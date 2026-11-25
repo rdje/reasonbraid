@@ -284,6 +284,37 @@ impl Worker<crate::GuestTaskAdapter> {
 
 #[cfg(unix)]
 impl Worker<crate::GuestSystemTaskAdapter> {
+    /// Explicit system context mode with original settings4 and finite local
+    /// headroom. Capture and its actual owner stay in the system registry;
+    /// copied context DATA cannot select this route or replace its original cut.
+    pub fn new_guest_system_context_task(
+        node: Node,
+        config: crate::GuestSystemContextTaskWorkerConfig,
+        local: Arc<LocalBudget>,
+        poll_interval: Duration,
+    ) -> std::io::Result<Self> {
+        if !cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::Unsupported,
+                "guest system context task requires Darwin arm64",
+            ));
+        }
+        if !local.has_finite_ceiling() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "guest system context task local ceiling must be finite",
+            ));
+        }
+        Ok(Self {
+            node,
+            mode: ExecutionMode::GuestSystemTask(Box::new(task::SystemTaskRuntime::new_context(
+                config,
+            ))),
+            local,
+            poll_interval,
+            mailbox: None,
+        })
+    }
     /// Explicit system Task mode with original settings3 and finite local
     /// headroom. No ordinary adapter or fixture/context fallback is selected.
     pub fn new_guest_system_task(
@@ -707,17 +738,26 @@ impl<A: Adapter> Worker<A> {
 
         #[cfg(unix)]
         if let ExecutionMode::GuestSystemTask(task) = &self.mode {
-            let work: reasonbraid_core::WorkItem = serde_json::from_value(payload.clone())
-                .map_err(|_| {
-                    WorkerError::MalformedPayload("unsupported original system task work".into())
+            if task.context_enabled() {
+                let deadline = Utc::now()
+                    + ChronoDuration::from_std(task.lifetime())
+                        .expect("bounded configured system context task duration");
+                task.start_context(&self.node, &operation_id, deadline, self.local.clone())?;
+            } else {
+                let work: reasonbraid_core::WorkItem = serde_json::from_value(payload.clone())
+                    .map_err(|_| {
+                        WorkerError::MalformedPayload(
+                            "unsupported original system task work".into(),
+                        )
+                    })?;
+                let deadline = Utc::now()
+                    + ChronoDuration::from_std(task.lifetime())
+                        .expect("bounded configured system task duration");
+                let run = crate::GuestTaskRun::from_work(&work, deadline).map_err(|_| {
+                    WorkerError::MalformedPayload("unsupported original system task intent".into())
                 })?;
-            let deadline = Utc::now()
-                + ChronoDuration::from_std(task.config().lifetime())
-                    .expect("bounded configured system task duration");
-            let run = crate::GuestTaskRun::from_work(&work, deadline).map_err(|_| {
-                WorkerError::MalformedPayload("unsupported original system task intent".into())
-            })?;
-            task.start(&self.node, &operation_id, run, self.local.clone())?;
+                task.start(&self.node, &operation_id, run, self.local.clone())?;
+            }
             task.process_existing(&self.node, &operation_id).await?;
             return Ok(());
         }

@@ -11079,7 +11079,8 @@ admission, retry and schedulability checks precede a new original Task. The
 Worker creates its bounded deadline once and passes the actual Node, operation,
 settings and same local ledger to the original system Work owner. Fixture,
 context and ordinary adapter constructors retain their existing modes. System
-context settings4 and CLI settings3/4 routing remain later integration.
+context settings4 has a separate explicit constructor below; CLI settings3/4
+routing remains later integration.
 
 A separate private registry retains actual system Work results and custody. It
 registers the owning blocking join before once-only start, without an await.
@@ -11121,9 +11122,10 @@ env REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-compo
   -- --exact --ignored --nocapture --test-threads=1
 ```
 
-The exact Worker impl and new registry, current process/tick routing and existing
-legacy/context function contracts pass source mutation checks; CLI/context reach
-remains closed. These are focused implementation checks. They do not qualify
+The exact Worker impl and registry, current process/tick routing and existing
+legacy/context function contracts pass source mutation checks. System context
+has a separate explicit route below; direct SDK/Work and CLI reach remain
+closed. These are focused implementation checks. They do not qualify
 successful system provider-backed answers, terminal settlement/report delivery,
 runtime confinement, LAN or full CI.
 
@@ -11138,7 +11140,8 @@ remain unchanged. These controls cover refusal/cancellation/custody behavior;
 successful system VM/provider execution and terminal/report delivery remain
 separate later qualification.
 The earlier system Task Work/Worker checks remain separate results. Explicit
-system context Worker and CLI routes are still later integration.
+system context Worker has separate validation below; CLI routing remains later
+integration.
 
 The constructor takes the actual Node, operation, original bounded deadline,
 typed settings4 and finite local ledger. It accepts no work/context DTO, source
@@ -11224,8 +11227,9 @@ Every guarded retry uses a new ignored output name. Inventory the existing
 attempt directories before choosing it; never reuse a spent name or overwrite
 its receipt. Admission refusal before spawn leaves runtime validation pending.
 
-The source boundary pins the entire new context flow and original bounded DATA
-handoff, keeps exact narrow callers, and rejects context Worker/CLI reach.
+The source boundary pins the entire context flow and original bounded DATA
+handoff. It permits context Work only in its reviewed system registry; direct
+Worker/CLI Work construction remains closed.
 Existing legacy/context Work, system Task SDK/Work/Worker function contracts and
 seven Adapter declarations stay intact. This source check grants no runtime
 confinement, successful system provider execution, terminal/report delivery,
@@ -13626,3 +13630,47 @@ CLIstderr0. Sampled CPU/current/wall/output guards have no hard/peak/tree claim.
 Local input/config/key/TLS fixture acceptance is complete; system trust positive,
 host ID/usage/spend/journal and real operator dispatch remain distinct prerequisites.
 Credential TLS lifecycle consumes failed attempts (`docs/decisions/2026-10-04_credential-TLS-lifecycle-consumes-failed-attempts.md`).
+
+
+### Explicit original system context Worker
+
+`Worker<GuestSystemTaskAdapter>::new_guest_system_context_task()` selects bounded
+settings4 and the actual finite local ledger. **Implementation, selected
+Node/server-test types, formatting and static source controls pass; focused
+runtime validation is pending.**
+CLI settings3/4 and successful system provider-backed delivery remain later work.
+
+```rust,ignore
+node.reconcile().await?;
+let worker = Worker::<GuestSystemTaskAdapter>::new_guest_system_context_task(
+    node, system_context_settings4, local_ledger, Duration::from_millis(100),
+)?;
+// Keep this actual Worker across canceled observations and reconnects.
+worker.tick().await?;
+```
+
+The system registry keeps distinct typed settings3/settings4 and actual
+Task/context result variants. It computes a context cut once after the existing
+retry, cached-admission and schedulability gates, then hands actual Node,
+operation, settings4 and the same local ledger to the original context Work.
+Capture and once-only original start stay outside cancelable process/tick
+futures. No context DTO or ordinary Task fallback creates the owner.
+
+Registration retains the actual blocking join before once-only start. Both
+system modes progress original recovery before channel polling and before the
+host-scope skip. One unresolved slot prevents another root. First capture/start
+causes and returned original custody remain held, with bounded diagnostics.
+`guest_system_task_phase()` and `guest_system_task_recovery_pending()` cover both
+system modes and remain scheduling hints. Drop stops and consumes actual joins.
+Only actual Finished custody with its original receipt and local settlement can
+deliver an event; cancellation cannot replace custody with a report or refund.
+
+The new real-service control is prepared for held context capture plus canceled
+HTTP polling, missing inspection authority, local-parent denial and owning
+current-thread shutdown during SQLite admission. HTTP and independent writer
+guards release on unwind before Worker joins; observations are asserted after
+release/actual join. The existing system Task control is the directly affected
+compatibility check. Runtime admission was refused before spawn with 6.20 GiB
+available against the unchanged 8 GiB floor. Both runtime checks remain required
+under PEER-COLLAB.4.3.4.2.4.4.3.2.2 before CLI integration. No provider authority or
+successful terminal follows from the implementation/type/static checkpoint.

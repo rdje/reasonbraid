@@ -112,15 +112,15 @@ def braced(src, start):
 
 
 
-# R1609: only the exact explicit system Worker impl may name its Adapter.
+# R1615: exact explicit system Task/context Worker impl only; CLI stays closed.
 SYSTEM_WORKER_MARKER = "impl Worker<crate::GuestSystemTaskAdapter>"
-PINNED_SYSTEM_WORKER_IMPL = "c3c2aaba7b333a50169e00ccc23515b78a59ec56c9787388df8ac21f18fef3d6"
-PINNED_SYSTEM_TASK_REGISTRY = "1fab99272c6f9c6a25f2a272e0f218a330e5a8f50cc26cbad6e51dd9f0673665"
+PINNED_SYSTEM_WORKER_IMPL = "d8344df6c3e6c779811a21db7a211f35fa86340b62bd95310eadbda9f4f0a478"
+PINNED_SYSTEM_TASK_REGISTRY = "5c44947c6ce06931b8d07f6b6545906576866721693cbaadabffe820d7773322"
 
-# R1610: original context custody only; context Worker/CLI opt-in remains later.
+# R1610 original context Work stays exact; R1615 admits its pinned registry only.
 PINNED_SYSTEM_CONTEXT_WORK = "6bec0828425b6aa2e21584e42853e912771b357fdfae6a77e02fefb6bd354b9b"
 PINNED_SYSTEM_CONTEXT_HANDOFF = "e95f2f3278a88c05fa4a6166d538f12dd6d7a0fda70f9edd8bf090a560c067bd"
-SYSTEM_CONTEXT_CALLER_FILES = {SYSTEM_CONTEXT_WORK, SYSTEM_TASK_WORK, TASK_WORK, GUEST_DATA, "crates/reasonbraid-node/src/lib.rs"}
+SYSTEM_CONTEXT_CALLER_FILES = {SYSTEM_CONTEXT_WORK, SYSTEM_TASK_WORK, TASK_WORK, GUEST_DATA, "crates/reasonbraid-node/src/lib.rs", SYSTEM_TASK_REGISTRY}
 
 # Exact reviewed request-parser bytes, including literal values. Scope moves
 # require explicit review; this fingerprint is not a confinement proof.
@@ -166,7 +166,7 @@ PINNED_TASK_CONTEXT_WORK = "8dc8e692e63ccd8352e012b35205e58e08e43ef5576b06b231a8
 # R1517: mailbox-disabled task ctor and optional tick prefix reviewed; selected
 # original Native frozen-terminal tick passes. All other task premises unchanged.
 PINNED_TASK_WORKER_CTOR = "ca8d1b0b3376d1a339f408ad99bde0f70f5f261e607c172f63dc9fdfae4204dc"
-PINNED_TASK_WORKER_PROCESS = "2347cbdb124288cb808b880a3a23f1a9bb736243d62fe64444028bff5d08eb17"
+PINNED_TASK_WORKER_PROCESS = "4fa52ddc36c96a2bd03793878b40b23a6f948b61a05d6bac26eb5e9992350a40"
 PINNED_TASK_WORKER_TICK = "b09774fe2173b4a57ac6c02b319e7c781e664092664829b0aad05cfa3731b0d6"
 PINNED_TASK_REGISTRY_START = "b144b8919168566ba8339611b45ab3845eefafadd00022843a4f78365bfca5bc"
 PINNED_TASK_REGISTRY_POLL = "24729ae3029a2baf19a67d7aea264ace65a8900611862a3d59ba6a7185aa6a88"
@@ -360,7 +360,7 @@ def guest_scope_breaches(sources):
     for path, source in sources.items():
         if path not in SYSTEM_CONTEXT_CALLER_FILES and re.search(context_work_references, source):
             breaches.append(f"{path}: system context Work reached unreviewed source; context Worker/CLI integration remains DUE")
-    system_routes = r"\b(?:new_guest_system_task|SystemTaskRuntime)\b"
+    system_routes = r"\b(?:new_guest_system_task|new_guest_system_context_task|SystemTaskRuntime)\b"
     for path, source in sources.items():
         if path not in {TASK_WORKER, TASK_REGISTRY, SYSTEM_TASK_REGISTRY} and re.search(system_routes, source):
             breaches.append(f"{path}: system Worker route reached unreviewed source; CLI/context integration remains DUE")
@@ -717,6 +717,10 @@ if SELF_TEST:
         ("system context config DATA replaced", SYSTEM_TASK_CONFIG, "self.0\n", "other_settings\n"),
         ("system registry loses registration", SYSTEM_TASK_REGISTRY, "slots.insert(operation.into(), slot.clone());", "slots.clear();"),
         ("system registry replaces actual work", SYSTEM_TASK_REGISTRY, "let execution = GuestSystemTaskWorkExecution::spawn(", "let execution = copied_owner("),
+        ("system registry replaces actual context Work", SYSTEM_TASK_REGISTRY, "let execution = GuestSystemContextTaskWorkExecution::spawn(", "let execution = copied_context_owner("),
+        ("system registry erases actual context result", SYSTEM_TASK_REGISTRY, "OriginalResult::Context(Box::new(result))", "OriginalResult::Task(Box::new(result))"),
+        ("system registry selects Task settings for context", SYSTEM_TASK_REGISTRY, "config: SystemConfig::Context(config),", "config: SystemConfig::Task(config),"),
+        ("system Worker renews context deadline", TASK_WORKER, "ChronoDuration::from_std(task.lifetime())", "ChronoDuration::seconds(3600)"),
         ("system registry skips local settlement", SYSTEM_TASK_REGISTRY, "finisher.locally_settled()", "true"),
         ("system registry skips actual joined custody", SYSTEM_TASK_REGISTRY, "*state = State::Joined(joined);", "drop(joined);"),
         ("system registry Drop loses actual join", SYSTEM_TASK_REGISTRY, "let result = consume_join(handle);", "return;"),
@@ -848,6 +852,19 @@ if SELF_TEST:
     changed = dict(actual)
     changed["crates/future/src/lib.rs"] = "// Worker::new_guest_task selected here"
     scope_cases.append(("task constructor reaches unreviewed source", changed))
+    source = actual[TASK_WORKER]
+    constructor = braced(source, source.index("pub fn new_guest_system_context_task("))
+    for label, old, new in (
+            ("system context Worker admits unbounded local", "!local.has_finite_ceiling()", "false"),
+            ("system context Worker replaces original configuration", "SystemTaskRuntime::new_context(", "SystemTaskRuntime::new(")):
+        assert old in constructor, label
+        changed = dict(actual)
+        changed[TASK_WORKER] = source.replace(constructor, constructor.replace(old, new, 1), 1)
+        scope_cases.append((label, changed))
+    for path in (TASK_CLI, "crates/future/src/system_context_worker.rs"):
+        changed = dict(actual)
+        changed[path] = changed.get(path, "") + "\n// new_guest_system_context_task reached here\n"
+        scope_cases.append(("unreviewed system context constructor " + path, changed))
     changed = dict(actual)
     changed["crates/future/src/context_worker.rs"] = "// Worker::new_guest_context_task selected here"
     scope_cases.append(("context Worker constructor reaches unreviewed source", changed))
@@ -896,7 +913,8 @@ if SELF_TEST:
         for reference in ("GuestTaskAdapter", "prepare_guest_task_sdk", "prepare_guest_context_task_sdk",
                           "GuestTaskWorkExecution", "GuestContextTaskWorkExecution", "new_guest_task", "new_guest_context_task",
                           "GuestSystemTaskAdapter", "prepare_guest_system_task_sdk", "prepare_guest_system_context_task_sdk",
-                          "GuestSystemTaskWorkExecution", "new_guest_system_task", "GuestSystemContextTaskWorkExecution"):
+                          "GuestSystemTaskWorkExecution", "new_guest_system_task", "GuestSystemContextTaskWorkExecution",
+                          "new_guest_system_context_task"):
             changed = dict(actual)
             changed[TASK_CONTEXT_DATA] += "\n// " + reference + " reached here\n"
             PINNED_TASK_CONTEXT_DATA = hashlib.sha256(changed[TASK_CONTEXT_DATA].encode()).hexdigest()

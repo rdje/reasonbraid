@@ -30029,11 +30029,48 @@ silently promoted.
                       overwrite; source/test unchanged, book/pointer/normal clean
                       commit. Runtime2.2 stays pending; no qualification upgrade.
                 - ID: `PEER-COLLAB.4.3.4.2.4.4.3.2`
-                  Status: `pending`
+                  Status: `active`
+                  Owner: REASONBRAID-REPAIR-1615 after cleanbcd98278/R1614,
+                    normal27 gates0/145s/wrapper206.752053s/full log/native0/
+                    brief0/untracked/exact empty consumed; runtime jobs finished.
+                  Scope: explicit typed settings4 constructor and private system
+                    config/result variants retain actual context Work separately
+                    from system Task and unchanged legacy/context registry.
+                    Original once-only deadline/Node/current admission/capture/
+                    joins/first causes/metadata/receipt settlement gates remain.
+                  Checks: selected real-service held-capture/canceled-poll,
+                    missing-inspection/local denial/current-thread owning drop;
+                    directly affected actual system Task three-case compatibility.
+                    Source-boundary exact module/impl/process review/mutations,
+                    Node/server types/format/book and normal clean commit.
+                    No CLI/provider grant or broad verification in this unit.
                   Goal: explicit settings4 system context Worker mode/registry,
                     retained actual capture/SDK/finishing across canceled polls.
                   Acceptance: focused actual routing/refusal/retention and
                     directly affected Task3 compatibility, no ordinary fallback.
+                  Checkpoint: R1615 implementation/types/static controls pass;
+                    runtime admission refused before spawn at6656212992B,
+                    below unchanged8GiB floor. Director requests stop at next
+                    clean checkpoint; complete child1, leave required child2
+                    before CLI4. Parent remains active without a running job.
+                  - ID: `PEER-COLLAB.4.3.4.2.4.4.3.2.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1615; parent2 owns all source
+                      edits before this coherent implementation checkpoint split.
+                    Goal: explicit settings4 context Worker/typed system registry
+                      and focused service controls, with honest pending runtime.
+                    Acceptance: selected server-test cargo check0, format0,
+                      source boundary/mutations0, scoped staged review/book and
+                      normal clean commit before required runtime child2.
+                  - ID: `PEER-COLLAB.4.3.4.2.4.4.3.2.2`
+                    Status: `pending`
+                    Goal: run new four-case actual service context Worker bank
+                      and directly affected original system Task Native3 bank.
+                    Acceptance: fresh8GiB admission, one j1/thread1 job at a
+                      time, unchanged cuts/inputs, continuous host RAM guard,
+                      actual full logs/native results/owned PG cleanup and
+                      original joins. Own any failure before closing parent2
+                      or starting CLI4; no provider authority inferred.
               - ID: `PEER-COLLAB.4.3.4.2.4.4.4`
                 Status: `pending`
                 Goal: explicit CLI system settings3/4, held originals through
@@ -49561,7 +49598,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.4.3.2` | `pending` | R1614 corrected original context Work six-case service bank passes; original Work/validation parents close. Explicit settings4 context Worker registry next after normal clean commit; CLI4 and broader6 later. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.4.3.2.2` | `pending` | R1615 implementation/types/static checkpoint complete; required four-case service and affected system Task3 runtime checks await fresh8GiB admission before CLI4. Director requested a clean stop; no runtime job started. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92635,3 +92672,18 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **CUSTODY / CLEANUP** — PG result primary/cleanup null, exit0, state stopped; target/pg-tests/run-px100tqn is removed and independently absent. All16 selected before/after source hashes agree exactly, including current test and original Node flow/SDK/serial/preparation/capture plus runner/launcher/guard; no transitive closure claim. Initial readback mistakenly expected state removed; canonical receipt correctly keeps stopped plus path_exists false, and corrected independent readback exits0. No receipt or cleanup behavior is altered. Release quiet window immediately after completion/stop; all own runtime jobs consumed, original failed run-j12xbvnv/evidence retained.
 - [x] **LOCKSTEP / COMMIT** — Existing context Work book now states the passing focused bank and remaining positive/provider/Worker/CLI/full-verification limits. Update tree/index/MEMORY, derive ignored review pages, review complete staged authored diff/complete-index artifact check, normal COMMIT/full log/native result/brief0/untracked/exact empty before activating context Worker3.2. Full PNT continues; no push or provider request.
 - Commit: REASONBRAID-REPAIR-1614 (leaf PEER-COLLAB.4.3.4.2.4.4.3.1.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.3.4.2.4.4.3.2.1
+
+- Change record: 2026-11-25 | REASONBRAID-REPAIR-1615 | Add explicit original system context Worker custody
+- Behavior: New typed settings4 library constructor selects actual original context Work through the system registry. Private Task/context settings and returned owners remain distinct; shared physical registration/progress/join logic preserves original context capture, first causes, cut and conservative holds across canceled process/tick observations.
+- Limits: Implementation and selected Node/server-test types pass; new service runtime and affected Task compatibility remain required under child2 before CLI4. Runtime admission refused before any child/PG at6656212992B against8GiB. No CLI route, provider/VM request/grant/positive answer/terminal/report/LAN/full CI or deferred-incident qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — R1614 closes original context Work validation at bcd98278, normal27 gates0/145s/wrapper206.752053s/full log/native0/brief0/exact empty. Read roadmap adapter/budget invariants, original mixed host/SDK ownership decision, current Worker/registry/config/Work/actual service fixtures and book/source contracts before owned R1615 edits. Only settings3 system registry exists; no settings4 Worker route can retain original context owners yet. No other writer or background job inferred.
+- [x] **FIX / ADDRESSED** — Explicit constructor checks original finite local/Darwin requirements, preserves original typed config4 and uses a private Context discriminator. Original Node/current admission and context Work own all capture/start/SDK/finish gates; Worker computes its cut once after existing gates. Actual original Result variants remain boxed/private, no legacy/context type broadened; actual join is registered before sole start and retained across cancellation. Only actual Finished/receipt/locally-settled delivery qualifies removal. First causes and original context/start custody retain bounded diagnostics, never reports. New actual service bank covers held capture/canceled poll, inspection refusal/local denial and current-thread owning drop; guards release HTTP/writer before unwind joins and assertions. Reuse only typed fixture helper visibility, not old deferred unsafe controls. Focused runtime still pending.
+- [x] **NO REGRESSION / FOCUSED CHECK** — Canonical cargo fmt --all -- --check exits0/2.448061s. Actual action-boundary exits0/0.655618s; fresh self-test exits0/57.702893s:20 audit/3 real parses/2 struct/6 census/148 scope/14 matched-hash context negatives and seven unchanged Adapters. Update only exact system registry/impl/process pins, context registry caller and closed constructor-reference rules; original legacy/context/SDK/Work/function pins remain enforced. Selected cargo check --release --locked -j1 -p reasonbraid-server --test node_channel exits0/13.79s/no warnings at09:25:06Z; actual full log/guard/native0 consumed. It checks production and new service-test types, not runtime behavior.
+- [x] **SOURCE REVIEW / LIMITS** — Scoped staged comparison exits0:657→657, changes only worker.rs and worker/task/system.rs, no added/removed paths. Contracts/Python maps/namespaces/native ABI/loader/images/bounds and all declared review instruments stay exact; both mailbox maps remain110/1038372B and53/395849B at R1582. Fresh R1615 marker admits exact staged guest sources and matching new record; only guest marker advances. Server fixture/control and action-boundary script are separately reviewed outside Node prefix. No transitive/runtime qualification inferred.
+- [x] **RESOURCE / HANDOFF** — Type guard admits6735904768/6738624512/6704463872 available bytes against separate6GiB metadata-only floor. Service http-1 then refuses before spawn at6656212992B/74.170494% total-host used/pressure1 against unchanged8GiB floor, child_exit null; full failure receipt/native1 consumed. No compiler/test/PG started for that attempt. Affected Task runtime is unstarted and needs the same headroom. Preserve ignored recipes/results under target/system-context-worker-r1615; no generated evidence tracked. Director requests next handoff-ready stop; finish normal COMMIT/book/full result/brief0/exact empty and no-background check, then stop without activating another leaf or requesting a window.
+- [x] **COMMIT INTEGRITY / REPAIR** — First normal commit exits1/412.940270s: all checks except instrument self-test pass. My nonstandard active_work_unit sentence omitted the parseable tree/frontier shape; the live-file positive self-control correctly refuses it. Restore the standard PEER-COLLAB → frontier leaf/pending fields while retaining explicit no-execution/stop wording. Focused check_pointer_currency.py --self-test exits0/0.374736s, all17 controls. No checker is weakened; full failed log/native1 consumed before normal retry. Regenerate current book and review staged pointer/record diff; normal hooks remain required.
+- Commit: REASONBRAID-REPAIR-1615 (leaf PEER-COLLAB.4.3.4.2.4.4.3.2.1).

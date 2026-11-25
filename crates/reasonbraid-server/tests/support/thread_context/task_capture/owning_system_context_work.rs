@@ -6,7 +6,7 @@ use reasonbraid_node::{
     GuestTaskRun, GuestTaskWorkError, GuestTaskWorkPhase,
 };
 
-fn config(fixture: &Fixture) -> GuestSystemContextTaskWorkerConfig {
+pub(super) fn config(fixture: &Fixture) -> GuestSystemContextTaskWorkerConfig {
     let root = reasonbraid_core::repository_root().unwrap();
     let missing = fixture.join("never-created");
     let relative = missing.strip_prefix(root).unwrap().to_str().unwrap();
@@ -18,7 +18,7 @@ fn config(fixture: &Fixture) -> GuestSystemContextTaskWorkerConfig {
     })).unwrap()).unwrap()
 }
 
-async fn operation(node: &Node, thread: &str) -> String {
+pub(super) async fn operation(node: &Node, thread: &str) -> String {
     node.journal()
         .work_items()
         .await
@@ -35,7 +35,7 @@ async fn operation(node: &Node, thread: &str) -> String {
         .operation_id
         .unwrap()
 }
-fn local() -> Arc<LocalBudget> {
+pub(super) fn local() -> Arc<LocalBudget> {
     Arc::new(LocalBudget::new(BudgetDimensions {
         calls: Some(10),
         input_tokens: Some(10000),
@@ -43,7 +43,7 @@ fn local() -> Arc<LocalBudget> {
         wall_clock_seconds: Some(600),
     }))
 }
-async fn db(node: &Node) -> sqlx::SqlitePool {
+pub(super) async fn db(node: &Node) -> sqlx::SqlitePool {
     sqlx::SqlitePool::connect_with(
         sqlx::sqlite::SqliteConnectOptions::new().filename(node.journal().path()),
     )
@@ -56,7 +56,7 @@ async fn joined(execution: Execution) -> reasonbraid_node::GuestSystemContextTas
         .unwrap()
         .unwrap()
 }
-async fn no_terminal(node: &Node, operation: &str, local: &LocalBudget) {
+pub(super) async fn no_terminal(node: &Node, operation: &str, local: &LocalBudget) {
     let attempts = node
         .journal()
         .attempts_for_operation(operation)

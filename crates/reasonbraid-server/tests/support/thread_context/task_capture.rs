@@ -42,6 +42,10 @@ mod system_work;
 #[path = "task_capture/context_worker_route.rs"]
 mod worker_route;
 
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[path = "task_capture/system_context_worker_route.rs"]
+mod system_worker_route;
+
 #[derive(Default)]
 struct Gate {
     hold: AtomicBool,

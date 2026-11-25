@@ -11130,12 +11130,13 @@ runtime confinement, LAN or full CI.
 ### Original system context Work custody
 
 `GuestSystemContextTaskWorkExecution` adds the settings4 owning library flow.
-**Node library and corrected server-test metadata type checks, formatting and
-static source/mutation controls pass. A passing six-case runtime bank remains
-pending.** The first server-test binary linked and ran; its final case exposed an
-incorrect test expectation about startup refusal. The corrected test type-checks
-without warnings; runtime rerun awaits RAM admission. Separate metadata checks
-omit the final binary link, PG and VM; they do not qualify runtime behavior.
+**The focused six-case public-service test passes**, alongside Node library and
+server-test type checks, formatting and static source/mutation controls. The
+corrected test builds without warnings and consumes actual owning joins. Its
+owned PostgreSQL workspace stops and is removed; selected source identities
+remain unchanged. These controls cover refusal/cancellation/custody behavior;
+successful system VM/provider execution and terminal/report delivery remain
+separate later qualification.
 The earlier system Task Work/Worker checks remain separate results. Explicit
 system context Worker and CLI routes are still later integration.
 
@@ -11196,7 +11197,8 @@ first host readiness IO and the actual joined, recorded original uncertainty.
 The original history is prepared → dispatched → outcome_unknown. No execution or
 source grant, VM/provider request, terminal, unused proof or refund follows.
 The first runtime run exposed an incorrect test expectation of active preparation
-custody; the corrected six-case bank still needs its passing runtime result.
+custody. The corrected six-case bank now passes with recorded uncertainty and
+no terminal or refund in this startup-file refusal case.
 The Node library check is `python3 -B
 scripts/project_env.py cargo check --locked -j1 -p reasonbraid-node --lib`.
 The selected server-test type check also passes with no warnings:

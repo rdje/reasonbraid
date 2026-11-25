@@ -29930,7 +29930,7 @@ silently promoted.
                 Children: original settings4 owning Context Work/capture/system
                   SDK/private finishing1; explicit context Worker registry2.
                 - ID: `PEER-COLLAB.4.3.4.2.4.4.3.1`
-                  Status: `active`
+                  Status: `done`
                   Owner: REASONBRAID-REPAIR-1610 after cleanfeef74f7/R1609,
                     normal27 gates0/443s/wrapper579.967473s/full log/native0/
                     brief0/untracked/exact porcelain b'' consumed.
@@ -29943,23 +29943,23 @@ silently promoted.
                   Children: implementation-only checkpoint1; required immediate
                     type/public-service validation2 before context Worker3.2.
                   - ID: `PEER-COLLAB.4.3.4.2.4.4.3.1.1`
-                    Status: `done` — R1610 Node library types/format/static pass; server-test types/runtime pending2
+                    Status: `done` — R1610 checkpoint; selected server types R1611 and corrected runtime R1614 now pass
                     Owner: REASONBRAID-REPAIR-1610, parent1 ownership above.
                     Goal: save coherent settings4 original context custody and
                       exact source review under actual RAM admission blockade.
                     Acceptance: canonical formatting/static mutation checks,
                       explicit immediate type/runtime validator before Worker.
                   - ID: `PEER-COLLAB.4.3.4.2.4.4.3.1.2`
-                    Status: `active`
+                    Status: `done`
                     Goal: compile and run exact prepared public-service six-case
                       bank, own failures and consume owned PG/actual joins.
                     Acceptance: fresh8GiB/j1/thread1/continuous guard, actual
                       full bank/native result/PG cleanup/source identity; normal
                       clean commit before system context Worker3.2.
-                    Runtime: R1612 http-3 builds/runs, exposes incorrect startup
-                      refusal expectation in final case; checkpoint1 corrects
-                      test/book and metadata types pass. Required passing rerun2
-                      awaits fresh8GiB before Worker. No provider/VM grant inferred.
+                    Runtime: R1614 http-8 passes corrected six-case service bank;
+                      original http-3 RED/test correction R1612 remain distinct.
+                      Owned PG stopped/removed,16 source hashes unchanged. Close
+                      validation before Worker; no provider/VM grant inferred.
                     Owner: REASONBRAID-REPAIR-1611 after clean8be4f15a/
                       CLEANUP0024 normal27 gates0/full result/brief0/exact empty.
                     Split: required server-test metadata type check1 can run under
@@ -29976,10 +29976,11 @@ silently promoted.
                       identity; any fixes reviewed and narrowly checked, book and
                       normal clean commit. No server linking/PG/runtime claim.
                   - ID: `PEER-COLLAB.4.3.4.2.4.4.3.1.2.2`
-                    Status: `active`
+                    Status: `done`
                     Owner: REASONBRAID-REPAIR-1612 after cleana7abf4d2,
                       normal27 gates0/full result/brief0/untracked/exact empty.
-                    Defect: P1 current validation blocker, http-3 native101 at
+                    Defect: resolved by R1612 correction/R1614 actual focused
+                      service pass; original http-3 native101 at
                       owning_system_context_work.rs:331. Missing runtime is DATA
                       for the isolated fixed child, not Rust source preparation.
                       The child opens the missing provider profile first; actual
@@ -29988,9 +29989,9 @@ silently promoted.
                       authored empty-error/Active-preparation expectation.
                     Reproduce: exact original six-case public-service command
                       recorded by http-3; first five case assertions complete.
-                    Impact/fix now: test/book misstate the missing-runtime stage
-                      and actual conservative custody. Correct those expectations
-                      and verify the same bank; production gates remain unchanged.
+                    Resolution: R1612 corrects test/book startup stage/custody;
+                      R1614 verifies the same original six-case bank. Production
+                      gates remain unchanged; original failure evidence retained.
                     Goal: run the required original public-service six-case bank
                       after type check, with actual owned PG/joins/cleanup.
                     Acceptance: unchanged8GiB admission/j1/thread1/alone/continuous
@@ -30007,7 +30008,12 @@ silently promoted.
                       format and selected server-test cargo check0, explicit
                       pending runtime2, normal clean commit before next leaf.
                   - ID: `PEER-COLLAB.4.3.4.2.4.4.3.1.2.2.2`
-                    Status: `pending`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1614 after clean1acbbab5/R1613,
+                      normal27 gates0/full result/brief0/untracked/exact empty.
+                    Runtime: http-8 native0,1 selected test/six cases pass2.71s;
+                      build2m54/no warnings,16 source hashes match, owned PG
+                      run-px100tqn stopped/removed/path independently absent.
                     Goal: passing original public-service six-case bank after
                       corrected startup-refusal expectation; own any recurrence.
                     Acceptance: fresh8GiB/j1/thread1/alone/continuous guard,
@@ -49555,7 +49561,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.4.3.1.2.2.2` | `pending` | R1612 corrects native-exposed startup-refusal test/book expectation; corrected metadata check0/no warnings. Required passing six-case rerun retains8GiB floor before context Worker3.2; fresh http-5 after normal clean commit. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.4.3.2` | `pending` | R1614 corrected original context Work six-case service bank passes; original Work/validation parents close. Explicit settings4 context Worker registry next after normal clean commit; CLI4 and broader6 later. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92615,3 +92621,17 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **NO REGRESSION / FOCUSED CHECK** — Consume both actual native1/complete refusal receipts; each reason observation_or_run_failed/child_exit null/error identifies8GiB admission. Independent readback confirms no corresponding PG output directory exists. No child/PG/test runs; code/test/checker stay exact20a56257. All raw observations/receipts remain ignored under target/system-context-work-r1610/. This records expected guard refusal, not passing runtime evidence.
 - [x] **LOCKSTEP / COMMIT** — Update bounded MEMORY/current book, retain same task frontier, derive ignored review pages and review complete staged authored diff/index artifact check. Normal COMMIT/full log/native result/brief0/untracked/exact empty before another admission attempt or handoff. No own heavy job/window reserved; sole writer/full PNT continues when real admission permits.
 - Commit: REASONBRAID-REPAIR-1613 (leaf PEER-COLLAB.4.3.4.2.4.4.3.1.2.3).
+
+
+## Change record — PEER-COLLAB.4.3.4.2.4.4.3.1.2.2.2
+
+- Change record: 2026-11-25 | REASONBRAID-REPAIR-1614 | Validate original system context Work through the real service
+- Behavior: The corrected six-case public-service bank passes through actual enrollment, assignment, Node admission/capture/start, SDK preparation refusal and owning joins. Close required runtime/type validation and original context Work parent; explicit settings4 context Worker registry is next. No Rust changes in this unit.
+- Limits: Focused refusal/cancellation/session/custody controls, not successful system VM/provider execution, private successful finish/terminal/local settlement/report, context Worker/CLI/LAN/full CI or historical incident qualification. R1612 corrected test expectation is now runtime-verified; original RED/refusals remain distinct. Deferred fixture6.4/history/broader6 stay deferred.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — After clean1acbbab5/R1613 normal27 gates0/full result/brief0/untracked/exact empty, inventory prior http-1..7 and use fresh http-8. It admits8767913984/8762605568/8763260928 available bytes against unchanged8GiB floor, starts one owned PG and the original selected release locked j1/thread1 bank. Existing pending runtime owner precedes the job; activate R1614 before any source edit, with no concurrent own heavy job or provider authority. Earlier http-7 is another pre-spawn refusal, not a test result.
+- [x] **FIX / ADDRESSED** — No further source change is necessary: R1612's exact readiness IO/recorded Uncertain/two original transitions expectation passes. Consume the entire original six-case function, close runtime2.2/validator2/Work1, and correct current book/frontier. Queued stop, SQLite admission stop, held capture observation cancellation, actual session fence, missing inspection authority and startup-file refusal preserve actual original custody and full parent without fabricated terminal/refund. No ordinary/legacy path, source predicate, budget, selector or source-review marker changes.
+- [x] **NO REGRESSION / FOCUSED CHECK** — Actual cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --exact thread_context::task_capture::system_work::original_system_context_work_keeps_original_capture_fences_and_preparation_custody --nocapture --test-threads=1 exits0:1 passed/0 failed/0 ignored/93 filtered, six cases2.71s; build2m54/no warnings. Guard starts08:40:31Z/completed08:43:33Z/child_exit0/no cooperative stop. All180 memory samples pressure1/minimum6318473216 available bytes/max total-host75.481097%. Full bank/native wrapper0/receipt consumed under ignored target/system-context-work-r1610/http-8/; no isolated own-process peak claim.
+- [x] **CUSTODY / CLEANUP** — PG result primary/cleanup null, exit0, state stopped; target/pg-tests/run-px100tqn is removed and independently absent. All16 selected before/after source hashes agree exactly, including current test and original Node flow/SDK/serial/preparation/capture plus runner/launcher/guard; no transitive closure claim. Initial readback mistakenly expected state removed; canonical receipt correctly keeps stopped plus path_exists false, and corrected independent readback exits0. No receipt or cleanup behavior is altered. Release quiet window immediately after completion/stop; all own runtime jobs consumed, original failed run-j12xbvnv/evidence retained.
+- [x] **LOCKSTEP / COMMIT** — Existing context Work book now states the passing focused bank and remaining positive/provider/Worker/CLI/full-verification limits. Update tree/index/MEMORY, derive ignored review pages, review complete staged authored diff/complete-index artifact check, normal COMMIT/full log/native result/brief0/untracked/exact empty before activating context Worker3.2. Full PNT continues; no push or provider request.
+- Commit: REASONBRAID-REPAIR-1614 (leaf PEER-COLLAB.4.3.4.2.4.4.3.1.2.2.2).

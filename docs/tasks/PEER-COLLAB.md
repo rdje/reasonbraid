@@ -30013,6 +30013,15 @@ silently promoted.
                     Acceptance: fresh8GiB/j1/thread1/alone/continuous guard,
                       actual full bank/native/16-source identity/PG cleanup;
                       normal clean commit closes runtime2/validator before Worker.
+                  - ID: `PEER-COLLAB.4.3.4.2.4.4.3.1.2.3`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1613 after clean20a56257/R1612,
+                      normal27 gates0/full result/brief0/untracked/exact empty.
+                    Goal: preserve admission refusals and make the required runtime
+                      resume select an unused output name instead of a spent one.
+                    Acceptance: actual guarded refusals/no child or PG, no result
+                      overwrite; source/test unchanged, book/pointer/normal clean
+                      commit. Runtime2.2 stays pending; no qualification upgrade.
                 - ID: `PEER-COLLAB.4.3.4.2.4.4.3.2`
                   Status: `pending`
                   Goal: explicit settings4 system context Worker mode/registry,
@@ -92593,3 +92602,16 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Commit: REASONBRAID-REPAIR-1612 (leaf PEER-COLLAB.4.3.4.2.4.4.3.1.2.2.1).
 
 - Commit-integrity correction: first normal commit-1 exits1 after247.319599s; all other26 gates pass. TASK-ACCEPTANCE requires its recognized label at the start of the ticked box, so FOCUSED CHECK / NO REGRESSION does not answer NO REGRESSION. Put NO REGRESSION first, preserving the actual metadata/format evidence and pending runtime limitation; no checker, waiver, source or passing-result claim changes. Full failed log/receipt consumed; rerun normal hooks as commit-2, never bypass.
+
+
+## Change record — PEER-COLLAB.4.3.4.2.4.4.3.1.2.3
+
+- Change record: 2026-11-25 | REASONBRAID-REPAIR-1613 | Preserve guarded runtime retry continuity
+- Behavior: Replace the resume pointer's single spent attempt name with explicit inventory/new-unused-name instructions. Preserve both actual pre-spawn refusals; required corrected six-case runtime remains the same pending frontier before context Worker/CLI. No product/test/checker or admission threshold changes.
+- Limits: Admission and resume continuity only, no Cargo/PG spawn, new runtime pass, provider/VM request/grant, terminal/report/LAN/full CI qualification. R1612 corrected metadata checks remain their prior result; deferred repairs stay deferred.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — After clean20a56257/normal27 gates0/full result/brief0/exact empty, current retry probe8996487168B exceeds8GiB, but http-5 admission falls to8007450624B/7.46GiB at07:42:48Z and refuses before spawn. Bounded eight-sample three-second observation later has three consecutive values above8GiB, but http-6 admission falls to8335048704B/7.76GiB at07:44:12Z and refuses. Headroom fluctuates within seconds; do not infer a compiler/test failure. A hardcoded fresh-name pointer becomes spent after these read-only guarded retries.
+- [x] **FIX / ADDRESSED** — Own this continuity correction before edits. Pointer and existing book now require inventorying ignored attempt directories and selecting a new unused http-N, preserving prior outputs. Runtime2.2 remains pending with original8GiB/j1/thread1/continuous guard/owned PG/full bank/native cleanup requirements. No lowered floor, automatic overwrite, execution retry, source change or new work direction.
+- [x] **NO REGRESSION / FOCUSED CHECK** — Consume both actual native1/complete refusal receipts; each reason observation_or_run_failed/child_exit null/error identifies8GiB admission. Independent readback confirms no corresponding PG output directory exists. No child/PG/test runs; code/test/checker stay exact20a56257. All raw observations/receipts remain ignored under target/system-context-work-r1610/. This records expected guard refusal, not passing runtime evidence.
+- [x] **LOCKSTEP / COMMIT** — Update bounded MEMORY/current book, retain same task frontier, derive ignored review pages and review complete staged authored diff/index artifact check. Normal COMMIT/full log/native result/brief0/untracked/exact empty before another admission attempt or handoff. No own heavy job/window reserved; sole writer/full PNT continues when real admission permits.
+- Commit: REASONBRAID-REPAIR-1613 (leaf PEER-COLLAB.4.3.4.2.4.4.3.1.2.3).

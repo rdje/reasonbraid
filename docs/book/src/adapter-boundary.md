@@ -11218,6 +11218,10 @@ python3 -B scripts/project_env.py cargo test --release --locked -j1 \
   --nocapture --test-threads=1
 ```
 
+Every guarded retry uses a new ignored output name. Inventory the existing
+attempt directories before choosing it; never reuse a spent name or overwrite
+its receipt. Admission refusal before spawn leaves runtime validation pending.
+
 The source boundary pins the entire new context flow and original bounded DATA
 handoff, keeps exact narrow callers, and rejects context Worker/CLI reach.
 Existing legacy/context Work, system Task SDK/Work/Worker function contracts and

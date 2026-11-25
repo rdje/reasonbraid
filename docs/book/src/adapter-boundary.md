@@ -11130,10 +11130,11 @@ runtime confinement, LAN or full CI.
 ### Original system context Work custody
 
 `GuestSystemContextTaskWorkExecution` adds the settings4 owning library flow.
-**Node library type checking, formatting and static source/mutation controls
-pass. The selected server test has not compiled or run.** Its memory guard
-refused before the service build or PostgreSQL started. The separate library
-check performs metadata validation without the final binary link, PG or VM.
+**Node library and selected server-test metadata type checks, formatting and
+static source/mutation controls pass. Final server-test linking and the six
+runtime cases remain unverified.** The full-service guard refused before Cargo
+or PostgreSQL started. Separate metadata checks omit the final binary link,
+PG and VM; their success does not qualify runtime behavior.
 The earlier system Task Work/Worker checks remain separate results. Explicit
 system context Worker and CLI routes are still later integration.
 
@@ -11192,7 +11193,17 @@ Task and first IO cause in preparation custody; it must not invent an unknown
 closure, unused proof, terminal or refund. These are authored expectations,
 **not passing runtime evidence**. The Node library check is `python3 -B
 scripts/project_env.py cargo check --locked -j1 -p reasonbraid-node --lib`.
-The selected Rust command, in the canonical owned PostgreSQL environment, is:
+The selected server-test type check also passes with no warnings:
+
+```bash
+python3 -B scripts/project_env.py cargo check --release --locked -j1 \
+  -p reasonbraid-server --test node_channel
+```
+
+This metadata check uses a separate6GiB admission budget with an estimated2GiB
+job peak; that estimate is not an isolated process-memory measurement. Actual
+service validation retains its8GiB admission floor. The selected runtime command,
+in the canonical owned PostgreSQL environment, is:
 
 ```bash
 python3 -B scripts/project_env.py cargo test --release --locked -j1 \

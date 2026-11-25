@@ -29950,15 +29950,38 @@ silently promoted.
                     Acceptance: canonical formatting/static mutation checks,
                       explicit immediate type/runtime validator before Worker.
                   - ID: `PEER-COLLAB.4.3.4.2.4.4.3.1.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: compile and run exact prepared public-service six-case
                       bank, own failures and consume owned PG/actual joins.
                     Acceptance: fresh8GiB/j1/thread1/continuous guard, actual
                       full bank/native result/PG cleanup/source identity; normal
                       clean commit before system context Worker3.2.
-                    Blocker: R1610 http-1 refused before compiler/PG spawn at
-                      7.71GiB; later6.67/6.13GiB remain below8GiB. Quiet-window
-                      question pending; no test/PG/runtime job has started.
+                    Blocker: actual service six-case runtime still awaits8GiB;
+                      http-2 refused before Cargo/PG spawn. Node library and
+                      selected server-test metadata types pass separately; no
+                      actual service runtime job/window has started or is reserved.
+                    Owner: REASONBRAID-REPAIR-1611 after clean8be4f15a/
+                      CLEANUP0024 normal27 gates0/full result/brief0/exact empty.
+                    Split: required server-test metadata type check1 can run under
+                      distinct6GiB/estimated2GiB budget without link/PG; required
+                      actual service/runtime2 keeps its original8GiB floor and
+                      must finish before context Worker3.2. No provider authority.
+                  - ID: `PEER-COLLAB.4.3.4.2.4.4.3.1.2.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1611 before source changes.
+                    Goal: compile-check the selected original server context Work
+                      integration test, fixing actual type errors if exposed.
+                    Acceptance: guarded single-worker release metadata cargo check
+                      --test node_channel, actual full log/native status/source
+                      identity; any fixes reviewed and narrowly checked, book and
+                      normal clean commit. No server linking/PG/runtime claim.
+                  - ID: `PEER-COLLAB.4.3.4.2.4.4.3.1.2.2`
+                    Status: `pending`
+                    Goal: run the required original public-service six-case bank
+                      after type check, with actual owned PG/joins/cleanup.
+                    Acceptance: unchanged8GiB admission/j1/thread1/alone/continuous
+                      guard, full actual bank/native result/PG cleanup/16-source
+                      identity and normal clean commit before Worker3.2.
                 - ID: `PEER-COLLAB.4.3.4.2.4.4.3.2`
                   Status: `pending`
                   Goal: explicit settings4 system context Worker mode/registry,
@@ -49492,7 +49515,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.4.3.1.2` | `pending` | R1610 context Work checkpoint1 Node library check/format/static pass; required server-test types/public-service six-case validation2 awaits8GiB RAM before context Worker3.2. CLI4 later; prose5/harness6.4 and broader6 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.4.3.1.2.2` | `pending` | R1611 selected server-test metadata types pass/no warnings; required actual service six-case runtime2 retains8GiB floor before context Worker3.2. CLI4 later; deferred repairs/broader6 stay deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92504,3 +92527,18 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Limits: Server-test types/runtime and selected actual public-service checks remain pending; Node library check0 is separate. No VM/provider grant/request/positive system answer/terminal/local settlement/report delivery, system context Worker/CLI/LAN/fullCI/publication or historical-cause qualification follows from formatting/static checks. System Task Work/Worker focused passes remain separate historical results. Deferred peers6.1/terminal6.2/startup6.3/fixture unwind6.4 remain under22/24, including related source-derived old context SQL assertion-before-release location; no runtime hang observed. No job/window/push or provider authority inferred.
 - Admission/book: selected http-1 guard refuses before Cargo/PG spawn at8283275264B/7.71GiB against8GiB floor, child status/pid null; no service compiler/test result. Later RAM6.67/6.13GiB still below8GiB; fresh quiet-window question pending, no job/window reserved. Canonical book draft book-1 exits0/60.452244s/865 records, checkpoint book-2 exits0/56.747522s/866 and final Node-type-result book-3 exits0/55.810835s/866/full logs/native0 consumed. Final prose wrapping and this concise outcome record are regenerated by normal hooks. Complete authored staged review/integrity and normal COMMIT/full result/brief0/untracked/exact clean precede validator2; it is immediately required before Worker, not deferred broad verification. No own job remains.
 - Documentation: current
+
+- R1611 preparation (2026-11-25): CLEANUP0024 commits8be4f15a after all27 normal gates0/142s, wrapper202.479541s/full log/native0, brief0/untracked/exact empty. Daily review removes0, preserves required warm compiler outputs; no other own job/window. Current full-service admission still below8GiB (6572359680 available bytes). A smaller selected server-test metadata check avoids final server linking/PG; expected own peak2GiB is an engineering estimate,6GiB admission, unchanged continuous above90/rising stop. guard_server_check.py server-check-1 admits7004307456/7045414912/6838976512 bytes, starts exact cargo check --release --locked -j1 -p reasonbraid-server --test node_channel. Own original validation2, split types child1/runtime child2; no relaxation of service floor or runtime qualification. Full PNT resumes product after clean cleanup boundary; no subagent/provider/push.
+
+
+## Change record — PEER-COLLAB.4.3.4.2.4.4.3.1.2.1
+
+- Change record: 2026-11-25 | REASONBRAID-REPAIR-1611 | Type-check the original system context service test
+- Behavior: Validate the selected original context Work server-test types without final binary linking or PostgreSQL. Exact single-worker release metadata cargo check passes with no warnings; no Rust changes are needed. Keep the required real-service six-case runtime as immediate child2 before context Worker3.2/CLI4.
+- Limits: Metadata type checking only; no server-test binary link, PG/VM/provider execution, six-case runtime pass, successful system completion/terminal/report, LAN or full CI qualification. Expected own peak2GiB is an engineering estimate, not an isolated process measurement. The smaller job's6GiB admission budget does not lower the original full-service8GiB floor. Deferred fixture6.4/history/broader6 remain deferred.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — After clean8be4f15a/CLEANUP0024 normal27 gates0/full result/brief0/untracked/exact empty, full-service admission remains blocked at6572359680 available bytes. Split required validator into metadata types1 and actual service runtime2 so smaller useful product verification can proceed. Existing owner covers the guarded check before any source change; activate R1611 with no other own heavy job/provider grant/window. Only ignored guard command changes from the existing metadata Node check to the selected server-test metadata target; canonical memory/owned-child guard remains unchanged.
+- [x] **FOCUSED CHECK / ACTUAL RESULT** — python3 -B scripts/project_env.py cargo check --release --locked -j1 -p reasonbraid-server --test node_channel has actual child_exit0/completed2026-11-25T05:43:41Z, Cargo2m50s/no warnings. Guard server-check-1 starts05:40:48Z, admits7004307456/7045414912/6838976512 available bytes and retains171 actual memory samples. Minimum available4297326592 bytes, maximum total-host use83.324178%, pressure1/no cooperative stop. No conclusion about isolated own-process peak is drawn; no PG starts. Full compiler log/actual receipt/native wrapper0 are consumed and stay ignored under target/system-context-work-r1610/server-check-1/.
+- [x] **SOURCE CUSTODY / NO REGRESSION** — Actual Git comparison against R1610 clean checkpoint30f327ac returns0 for reasonbraid-node, the server context module/new six-case test and Cargo.lock; HEAD remains8be4f15a during the check. No implementation/pin/census/parser/grant/budget change follows the successful type check, so R1610 source/mutation controls remain their preceding result. This validates the selected test's types and directly required dependencies, not its authored runtime expectations or the deferred old fixtures.
+- [x] **LOCKSTEP / RESUME** — Correct the existing context Work book to distinguish Node/server metadata success from pending binary link/runtime; add the exact selected metadata command and separate budget limits. Update tree/index/MEMORY, derive review pages and complete staged/index artifact review plus normal COMMIT/full log/native result/brief0/untracked/exact empty before child2. Recheck RAM for fresh guard_http.py http-3, unchanged8GiB/j1/thread1/alone/canonical owned PG/full bank/native16-source identity/actual cleanup. Continue PNT to Worker3.2 only after the required actual service result.
+- Commit: REASONBRAID-REPAIR-1611 (leaf PEER-COLLAB.4.3.4.2.4.4.3.1.2.1).

@@ -11130,11 +11130,12 @@ runtime confinement, LAN or full CI.
 ### Original system context Work custody
 
 `GuestSystemContextTaskWorkExecution` adds the settings4 owning library flow.
-**Node library and selected server-test metadata type checks, formatting and
-static source/mutation controls pass. Final server-test linking and the six
-runtime cases remain unverified.** The full-service guard refused before Cargo
-or PostgreSQL started. Separate metadata checks omit the final binary link,
-PG and VM; their success does not qualify runtime behavior.
+**Node library and corrected server-test metadata type checks, formatting and
+static source/mutation controls pass. A passing six-case runtime bank remains
+pending.** The first server-test binary linked and ran; its final case exposed an
+incorrect test expectation about startup refusal. The corrected test type-checks
+without warnings; runtime rerun awaits RAM admission. Separate metadata checks
+omit the final binary link, PG and VM; they do not qualify runtime behavior.
 The earlier system Task Work/Worker checks remain separate results. Explicit
 system context Worker and CLI routes are still later integration.
 
@@ -11186,12 +11187,17 @@ owning native join; unresolved cleanup can keep it pending.
 The prepared public-service test uses real Node/Role enrollment, assignment,
 admission, context reads and original start. Its six cases cover queued stop,
 stop during a held SQLite admission, canceled capture observation, actual session
-change, missing inspection authority, and missing-runtime system preparation.
+change, missing inspection authority, and missing system preparation inputs.
 Barriers are released and actual joins consumed before captured assertions.
-Missing-runtime refusal is designed to retain the same already-dispatched active
-Task and first IO cause in preparation custody; it must not invent an unknown
-closure, unused proof, terminal or refund. These are authored expectations,
-**not passing runtime evidence**. The Node library check is `python3 -B
+Rust holds the fixed worker entry point and interpreter; runtime/provider paths
+remain DATA until the isolated child starts. The child opens the provider profile
+before the runtime. With both paths absent, its pre-Ready failure retains the
+first host readiness IO and the actual joined, recorded original uncertainty.
+The original history is prepared → dispatched → outcome_unknown. No execution or
+source grant, VM/provider request, terminal, unused proof or refund follows.
+The first runtime run exposed an incorrect test expectation of active preparation
+custody; the corrected six-case bank still needs its passing runtime result.
+The Node library check is `python3 -B
 scripts/project_env.py cargo check --locked -j1 -p reasonbraid-node --lib`.
 The selected server-test type check also passes with no warnings:
 

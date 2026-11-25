@@ -299,9 +299,10 @@ async fn original_system_context_work_keeps_original_capture_fences_and_preparat
     still_prepared(&node, &local, context).await;
     no_terminal(&node, &operation, &local).await;
 
-    // Protected system preparation rejects the missing runtime after original
-    // context Dispatch. Its actual active owner and first IO cause remain in
-    // preparation custody; no VM/provider/unknown closure/unused proof is made.
+    // Runtime/provider paths are DATA for the fixed isolated child. Its first
+    // profile open fails before Ready, after original context Dispatch. The
+    // actual join retains the first Ready IO and recorded original uncertainty;
+    // no execution/source grant, VM/provider request, terminal or refund is made.
     let (fixture, node) = enrolled_node(&http, &server, &owner, true).await;
     let thread = assigned(&http, &server, &owner, &node).await;
     let operation = self::operation(&node, &thread).await;
@@ -328,34 +329,36 @@ async fn original_system_context_work_keeps_original_capture_fences_and_preparat
     assert_eq!(serial.run(), run);
     assert_eq!(serial.known_sources(), 0);
     assert!(serial.answer().is_none());
-    assert!(serial.errors().is_empty());
-    let reasonbraid_node::GuestSystemTaskSerialCustody::Preparation(preparation) = serial.custody()
+    assert!(
+        matches!(
+            serial.errors(),
+            [reasonbraid_node::GuestSystemTaskSerialError::Io(_)]
+        ),
+        "original Ready IO retained: {:?}",
+        serial.errors()
+    );
+    let reasonbraid_node::GuestSystemTaskSerialCustody::Uncertain(uncertain) = serial.custody()
     else {
-        panic!("actual system preparation refusal required")
+        panic!("actual joined original uncertainty retained: {serial:?}")
     };
-    assert!(preparation.first_error().is_some());
-    let reasonbraid_node::GuestTaskPreparationCustody::Active(active) = preparation.custody()
-    else {
-        panic!("same original active context Task must remain owned")
-    };
-    assert_eq!(active.run(), run);
-    assert_eq!(active.scope().binding["operation_id"], operation);
-    assert_eq!(active.scope().deadline, run.deadline());
+    assert!(uncertain.recorded());
     let attempts = node
         .journal()
         .attempts_for_operation(&operation)
         .await
         .unwrap();
     assert_eq!(attempts.len(), 1);
-    assert_eq!(attempts[0].status, "dispatched");
+    assert_eq!(attempts[0].status, "outcome_unknown");
     let history = node
         .journal()
         .attempt_history(&attempts[0].attempt_id)
         .await
         .unwrap();
-    assert_eq!(history.len(), 1);
+    assert_eq!(history.len(), 2);
     assert_eq!(history[0].from_status, "prepared");
     assert_eq!(history[0].to_status, "dispatched");
+    assert_eq!(history[1].from_status, "dispatched");
+    assert_eq!(history[1].to_status, "outcome_unknown");
     no_terminal(&node, &operation, &local).await;
     assert!(!fixture.join("never-created").exists());
     println!("original system context Work: queued/SQL stop/held capture/fence/inspection refusal and actual SDK preparation/join preserve original custody; no VM/provider/report/terminal");

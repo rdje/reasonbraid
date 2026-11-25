@@ -33,6 +33,8 @@ TASK_SDK = "crates/reasonbraid-node/src/guest_adapter/task_sdk.rs"
 SYSTEM_TASK_SDK = "crates/reasonbraid-node/src/guest_adapter/system_task_sdk.rs"
 SYSTEM_TASK_COMPLETION = "crates/reasonbraid-node/src/guest_adapter/system_task_serial/completion.rs"
 SYSTEM_TASK_WORK = "crates/reasonbraid-node/src/guest_adapter/task_work/system.rs"
+SYSTEM_CONTEXT_WORK = "crates/reasonbraid-node/src/guest_adapter/task_work/system/context.rs"
+SYSTEM_TASK_CONFIG = "crates/reasonbraid-node/src/guest_adapter/task_config/system.rs"
 TASK_START = "crates/reasonbraid-node/src/node/host_admission/task_start.rs"
 TASK_SUPERVISOR = "crates/reasonbraid-node/src/supervisor.rs"
 TASK_WORK = "crates/reasonbraid-node/src/guest_adapter/task_work.rs"
@@ -59,8 +61,8 @@ GUEST_CALLER_FILES = {
 
 TASK_CALLER_FILES = GUEST_CALLER_FILES | {TASK_DATA, TASK_SDK, TASK_WORK, TASK_CONTEXT_WORK, TASK_WORKER, TASK_REGISTRY, TASK_CLI}
 # R1606: separate original system SDK library; no Worker/CLI opt-in.
-SYSTEM_TASK_CALLER_FILES = {GUEST_DATA, SYSTEM_TASK_SDK, SYSTEM_TASK_WORK, TASK_SUPERVISOR, "crates/reasonbraid-node/src/lib.rs"}
-SYSTEM_WORK_CALLER_FILES = {SYSTEM_TASK_WORK, SYSTEM_TASK_REGISTRY, TASK_WORK, GUEST_DATA, "crates/reasonbraid-node/src/lib.rs"}
+SYSTEM_TASK_CALLER_FILES = {GUEST_DATA, SYSTEM_TASK_SDK, SYSTEM_TASK_WORK, SYSTEM_CONTEXT_WORK, TASK_SUPERVISOR, "crates/reasonbraid-node/src/lib.rs"}
+SYSTEM_WORK_CALLER_FILES = {SYSTEM_TASK_WORK, SYSTEM_CONTEXT_WORK, SYSTEM_TASK_REGISTRY, TASK_WORK, GUEST_DATA, "crates/reasonbraid-node/src/lib.rs"}
 
 # The payload keys the dispatch is allowed to carry. A NEW key is the breach:
 # it is how "acquired bytes" or "evidence" would first reach a run.
@@ -114,6 +116,11 @@ def braced(src, start):
 SYSTEM_WORKER_MARKER = "impl Worker<crate::GuestSystemTaskAdapter>"
 PINNED_SYSTEM_WORKER_IMPL = "c3c2aaba7b333a50169e00ccc23515b78a59ec56c9787388df8ac21f18fef3d6"
 PINNED_SYSTEM_TASK_REGISTRY = "1fab99272c6f9c6a25f2a272e0f218a330e5a8f50cc26cbad6e51dd9f0673665"
+
+# R1610: original context custody only; context Worker/CLI opt-in remains later.
+PINNED_SYSTEM_CONTEXT_WORK = "6bec0828425b6aa2e21584e42853e912771b357fdfae6a77e02fefb6bd354b9b"
+PINNED_SYSTEM_CONTEXT_HANDOFF = "e95f2f3278a88c05fa4a6166d538f12dd6d7a0fda70f9edd8bf090a560c067bd"
+SYSTEM_CONTEXT_CALLER_FILES = {SYSTEM_CONTEXT_WORK, SYSTEM_TASK_WORK, TASK_WORK, GUEST_DATA, "crates/reasonbraid-node/src/lib.rs"}
 
 # Exact reviewed request-parser bytes, including literal values. Scope moves
 # require explicit review; this fingerprint is not a confinement proof.
@@ -312,6 +319,7 @@ def guest_scope_breaches(sources):
     system_sdk = sources.get(SYSTEM_TASK_SDK, "")
     for path, source, marker, pin, label in (
         (TASK_WORKER, sources.get(TASK_WORKER, ""), SYSTEM_WORKER_MARKER, PINNED_SYSTEM_WORKER_IMPL, "explicit bounded Worker implementation"),
+        (SYSTEM_TASK_CONFIG, sources.get(SYSTEM_TASK_CONFIG, ""), "pub(crate) fn into_work_config(", PINNED_SYSTEM_CONTEXT_HANDOFF, "private original bounded settings DATA handoff"),
         (SYSTEM_TASK_WORK, sources.get(SYSTEM_TASK_WORK, ""), "pub fn spawn(", PINNED_SYSTEM_WORK_SPAWN, "original work bounded constructor"),
         (SYSTEM_TASK_WORK, sources.get(SYSTEM_TASK_WORK, ""), "async fn run_admitted(", PINNED_SYSTEM_WORK_ADMISSION, "original Node issuance and binding"),
         (SYSTEM_TASK_WORK, sources.get(SYSTEM_TASK_WORK, ""), "async fn run_bound(", PINNED_SYSTEM_WORK_BOUND, "independent join/private proof/frozen terminal recovery"),
@@ -346,6 +354,12 @@ def guest_scope_breaches(sources):
             breaches.append(f"{path}: system Task Work reached unreviewed production source; registry/CLI opt-in remains DUE")
     if hashlib.sha256(sources.get(SYSTEM_TASK_REGISTRY, "").encode()).hexdigest() != PINNED_SYSTEM_TASK_REGISTRY:
         breaches.append(f"{SYSTEM_TASK_REGISTRY}: reviewed original system registry/custody changed; scoped review required")
+    if hashlib.sha256(sources.get(SYSTEM_CONTEXT_WORK, "").encode()).hexdigest() != PINNED_SYSTEM_CONTEXT_WORK:
+        breaches.append(f"{SYSTEM_CONTEXT_WORK}: reviewed original context admission/capture/fence/SDK/finish changed; scoped review required")
+    context_work_references = r"\b(?:GuestSystemContextTaskWorkExecution|GuestSystemContextTaskWorkCustody|GuestSystemContextTaskWorkResult)\b"
+    for path, source in sources.items():
+        if path not in SYSTEM_CONTEXT_CALLER_FILES and re.search(context_work_references, source):
+            breaches.append(f"{path}: system context Work reached unreviewed source; context Worker/CLI integration remains DUE")
     system_routes = r"\b(?:new_guest_system_task|SystemTaskRuntime)\b"
     for path, source in sources.items():
         if path not in {TASK_WORKER, TASK_REGISTRY, SYSTEM_TASK_REGISTRY} and re.search(system_routes, source):
@@ -692,6 +706,15 @@ if SELF_TEST:
     changed["crates/reasonbraid-node/src/worker.rs"] += "\n// prepare_guest_actions_fixture_sdk selected here\n"
     scope_cases.append(("ordinary action factory selection appears", changed))
     for label, path, old, new in (
+        ("system context cut widened", SYSTEM_CONTEXT_WORK, "value > config.lifetime()", "false"),
+        ("system context issuer replaced", SYSTEM_CONTEXT_WORK, ".prepare_host_work(", ".prepare_host_turn("),
+        ("system context original deadline replaced", SYSTEM_CONTEXT_WORK, "input.deadline", "chrono::Utc::now()"),
+        ("system context actual preparation lost", SYSTEM_CONTEXT_WORK, "prepared.prepare_context_task()", "copied_context_data()"),
+        ("system context capture lost", SYSTEM_CONTEXT_WORK, "context.capture_context().await", "other_context.capture_context().await"),
+        ("system context original start lost", SYSTEM_CONTEXT_WORK, "attached.begin().await", "other_attachment.begin().await"),
+        ("system context actual binder lost", SYSTEM_CONTEXT_WORK, "prepare_guest_system_context_task_sdk(", "prepare_guest_system_task_sdk("),
+        ("system context original config handoff lost", SYSTEM_CONTEXT_WORK, "self.config.into_work_config()", "other_config()"),
+        ("system context config DATA replaced", SYSTEM_TASK_CONFIG, "self.0\n", "other_settings\n"),
         ("system registry loses registration", SYSTEM_TASK_REGISTRY, "slots.insert(operation.into(), slot.clone());", "slots.clear();"),
         ("system registry replaces actual work", SYSTEM_TASK_REGISTRY, "let execution = GuestSystemTaskWorkExecution::spawn(", "let execution = copied_owner("),
         ("system registry skips local settlement", SYSTEM_TASK_REGISTRY, "finisher.locally_settled()", "true"),
@@ -841,6 +864,10 @@ if SELF_TEST:
         changed = dict(actual)
         changed[path] = changed.get(path, "") + "\n// new_guest_system_task reached here\n"
         scope_cases.append(("unreviewed system Worker route " + path, changed))
+    for path in (TASK_WORKER, TASK_CLI, TASK_CONTEXT_DATA, "crates/future/src/system_context_work.rs"):
+        changed = dict(actual)
+        changed[path] = changed.get(path, "") + "\n// GuestSystemContextTaskWorkExecution reached here\n"
+        scope_cases.append(("unreviewed system context Work reach " + path, changed))
     changed = dict(actual)
     marker = "pub fn prepare_guest_system_context_task_sdk("
     start = actual[TASK_SUPERVISOR].find(marker)
@@ -869,7 +896,7 @@ if SELF_TEST:
         for reference in ("GuestTaskAdapter", "prepare_guest_task_sdk", "prepare_guest_context_task_sdk",
                           "GuestTaskWorkExecution", "GuestContextTaskWorkExecution", "new_guest_task", "new_guest_context_task",
                           "GuestSystemTaskAdapter", "prepare_guest_system_task_sdk", "prepare_guest_system_context_task_sdk",
-                          "GuestSystemTaskWorkExecution", "new_guest_system_task"):
+                          "GuestSystemTaskWorkExecution", "new_guest_system_task", "GuestSystemContextTaskWorkExecution"):
             changed = dict(actual)
             changed[TASK_CONTEXT_DATA] += "\n// " + reference + " reached here\n"
             PINNED_TASK_CONTEXT_DATA = hashlib.sha256(changed[TASK_CONTEXT_DATA].encode()).hexdigest()

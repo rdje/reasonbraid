@@ -1,4 +1,10 @@
 //! Original system Task work owns admission, actual joins and frozen finishing.
+mod context;
+pub use context::{
+    GuestSystemContextTaskWorkCustody, GuestSystemContextTaskWorkExecution,
+    GuestSystemContextTaskWorkResult,
+};
+
 use super::*;
 use crate::{
     prepare_guest_system_task_sdk, GuestSystemTaskFinishError, GuestSystemTaskSdkPrepareError,

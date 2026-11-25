@@ -1506,7 +1506,7 @@ numbers are distinct from TaskInput1/2, signed Node9 and terminal report8.
 | `GuestTaskWorkerConfig` | 1 | Existing explicit fixture Task Worker |
 | `GuestContextTaskWorkerConfig` | 2 | Existing explicit fixture context Worker |
 | `GuestSystemTaskWorkerConfig` | 3 | Explicit original Task Work/Worker focused checks pass; CLI integration pending |
-| `GuestSystemContextTaskWorkerConfig` | 4 | Settings DATA only; original context/source/Worker integration pending |
+| `GuestSystemContextTaskWorkerConfig` | 4 | Context Work Node library types/static checks pass; service test/Worker/CLI pending |
 
 Each parser rejects the other versions. System settings contain `version`,
 `turn`, `guest` and `call`; every nested field is closed. For example, a Task3
@@ -10919,8 +10919,9 @@ preserves that original attachment, context evidence, Dispatch and clock. Copied
 context DATA or a fabricated SDK request cannot create that owner. The system
 adapter's private context comparison checks consistency with its retained data;
 the public Task parser remains version1. Explicit system Task Worker selection
-passes focused refusal/recovery checks; system context/CLI routing remains later
-integration.
+passes focused refusal/recovery checks. The original system context Work library
+passes Node library type checking; public-service validation and context
+Worker/CLI routing remain pending.
 
 The distinct `GuestSystemTaskAdapter` owns data and control only. Invalid
 invocations refuse before the once claim, so they do not consume its valid
@@ -11125,6 +11126,87 @@ legacy/context function contracts pass source mutation checks; CLI/context reach
 remains closed. These are focused implementation checks. They do not qualify
 successful system provider-backed answers, terminal settlement/report delivery,
 runtime confinement, LAN or full CI.
+
+### Original system context Work custody
+
+`GuestSystemContextTaskWorkExecution` adds the settings4 owning library flow.
+**Node library type checking, formatting and static source/mutation controls
+pass. The selected server test has not compiled or run.** Its memory guard
+refused before the service build or PostgreSQL started. The separate library
+check performs metadata validation without the final binary link, PG or VM.
+The earlier system Task Work/Worker checks remain separate results. Explicit
+system context Worker and CLI routes are still later integration.
+
+The constructor takes the actual Node, operation, original bounded deadline,
+typed settings4 and finite local ledger. It accepts no work/context DTO, source
+selector, descriptor or caller callback:
+
+```rust,ignore
+let original = GuestSystemContextTaskWorkExecution::spawn(
+    node, original_operation, original_deadline, system_settings4, local_ledger,
+)?;
+let control = original.control().expect("original queued context owner");
+control.start()?;
+// Retain this actual join job outside cancelable scheduling observations.
+let result = tokio::task::spawn_blocking(move || original.into_result()).await??;
+let frozen_input = result.run(); // Optional consistency DATA only.
+```
+
+The original deadline must already fit the configuration; queueing cannot renew
+it. The fixed owning stack calls actual `prepare_host_work()` with that cut and
+local ledger, derives context preparation from the returned original root, and
+awaits its real context capture. Original command/role, session pair, context
+bytes and cutoff checks remain in that owner. Stop cannot cancel admission,
+capture or original start. A canceled observation owns no root.
+
+After capture, the flow retains the actual context attachment through its
+once-only `begin()` and `into_active()`. First start errors remain in that
+attachment. Only the actual active context enters
+`prepare_guest_system_context_task_sdk()`. A private settings4 handoff then
+shares the existing system Work's SDK observation, independent actual join,
+private joined-result finish and frozen recording recovery. The handoff moves
+bounded settings DATA; it creates no context, grant or second root. There is no
+fixture or ordinary adapter fallback.
+
+| Returned context custody | Meaning |
+| --- | --- |
+| Unprepared | No original root returned here; storage/native failure can still leave uncertainty |
+| Prepared | Actual admitted root retained after stop or context-preparation refusal |
+| Context | Original capture owner, with input absent on failed capture or exact frozen input after capture |
+| Attachment | Actual once-start owner, including its original first start error when present |
+| Active | Original active context/root/session/cut retained before SDK handoff |
+| Work | Actual system binding/completion/frozen finisher custody described above |
+
+`run()` is absent before successful capture. Its presence or an empty top-level
+error list cannot prove completion or unused work. Returned preparation and
+nested errors retain their actual owners. Drop requests stop and consumes the
+owning native join; unresolved cleanup can keep it pending.
+
+The prepared public-service test uses real Node/Role enrollment, assignment,
+admission, context reads and original start. Its six cases cover queued stop,
+stop during a held SQLite admission, canceled capture observation, actual session
+change, missing inspection authority, and missing-runtime system preparation.
+Barriers are released and actual joins consumed before captured assertions.
+Missing-runtime refusal is designed to retain the same already-dispatched active
+Task and first IO cause in preparation custody; it must not invent an unknown
+closure, unused proof, terminal or refund. These are authored expectations,
+**not passing runtime evidence**. The Node library check is `python3 -B
+scripts/project_env.py cargo check --locked -j1 -p reasonbraid-node --lib`.
+The selected Rust command, in the canonical owned PostgreSQL environment, is:
+
+```bash
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-server --test node_channel -- --exact \
+  thread_context::task_capture::system_work::original_system_context_work_keeps_original_capture_fences_and_preparation_custody \
+  --nocapture --test-threads=1
+```
+
+The source boundary pins the entire new context flow and original bounded DATA
+handoff, keeps exact narrow callers, and rejects context Worker/CLI reach.
+Existing legacy/context Work, system Task SDK/Work/Worker function contracts and
+seven Adapter declarations stay intact. This source check grants no runtime
+confinement, successful system provider execution, terminal/report delivery,
+LAN or full CI qualification.
 
 ### Protected system producer Session
 

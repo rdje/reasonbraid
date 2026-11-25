@@ -173,6 +173,12 @@ impl GuestSystemContextTaskWorkerConfig {
     pub fn call(&self) -> &HostGuestSystemCallPolicy {
         self.0.call()
     }
+
+    // Shared bounded settings DATA only. The owning context flow calls this
+    // after binding its actual active context; no context or grant is created.
+    pub(crate) fn into_work_config(self) -> GuestSystemTaskWorkerConfig {
+        self.0
+    }
 }
 
 /// Original protected version3 settings source; supplies no execution authority.

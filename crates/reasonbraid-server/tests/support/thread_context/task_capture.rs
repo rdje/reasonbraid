@@ -35,6 +35,10 @@ mod native;
 mod work;
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[path = "task_capture/owning_system_context_work.rs"]
+mod system_work;
+
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 #[path = "task_capture/context_worker_route.rs"]
 mod worker_route;
 

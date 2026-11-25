@@ -29922,11 +29922,49 @@ silently promoted.
                     custody/once plus directly affected legacy compatibility;
                     settings3 CLI remains4 and context Worker remains3.
               - ID: `PEER-COLLAB.4.3.4.2.4.4.3`
-                Status: `pending`
+                Status: `active`
                 Goal: original system context work/capture/reentry/grant/Worker
                   under actual settings4 with first causes and original cut.
                 Acceptance: focused context DATA/source/admission/recovery and
                   unchanged actual context ownership, no inferred provider grant.
+                Children: original settings4 owning Context Work/capture/system
+                  SDK/private finishing1; explicit context Worker registry2.
+                - ID: `PEER-COLLAB.4.3.4.2.4.4.3.1`
+                  Status: `active`
+                  Owner: REASONBRAID-REPAIR-1610 after cleanfeef74f7/R1609,
+                    normal27 gates0/443s/wrapper579.967473s/full log/native0/
+                    brief0/untracked/exact porcelain b'' consumed.
+                  Goal: own original Node/local/operation/settings4/clock before
+                    admission, actual context capture/session/start and system
+                    SDK/actual joins/private finish with first-cause custody.
+                  Acceptance: focused actual public-service queued/SQL-stop/
+                    held capture/session fence/no-inspect/preparation refusal
+                    with original root/parent/cut/causes/joins; no provider grant.
+                  Children: implementation-only checkpoint1; required immediate
+                    type/public-service validation2 before context Worker3.2.
+                  - ID: `PEER-COLLAB.4.3.4.2.4.4.3.1.1`
+                    Status: `done` — R1610 Node library types/format/static pass; server-test types/runtime pending2
+                    Owner: REASONBRAID-REPAIR-1610, parent1 ownership above.
+                    Goal: save coherent settings4 original context custody and
+                      exact source review under actual RAM admission blockade.
+                    Acceptance: canonical formatting/static mutation checks,
+                      explicit immediate type/runtime validator before Worker.
+                  - ID: `PEER-COLLAB.4.3.4.2.4.4.3.1.2`
+                    Status: `pending`
+                    Goal: compile and run exact prepared public-service six-case
+                      bank, own failures and consume owned PG/actual joins.
+                    Acceptance: fresh8GiB/j1/thread1/continuous guard, actual
+                      full bank/native result/PG cleanup/source identity; normal
+                      clean commit before system context Worker3.2.
+                    Blocker: R1610 http-1 refused before compiler/PG spawn at
+                      7.71GiB; later6.67/6.13GiB remain below8GiB. Quiet-window
+                      question pending; no test/PG/runtime job has started.
+                - ID: `PEER-COLLAB.4.3.4.2.4.4.3.2`
+                  Status: `pending`
+                  Goal: explicit settings4 system context Worker mode/registry,
+                    retained actual capture/SDK/finishing across canceled polls.
+                  Acceptance: focused actual routing/refusal/retention and
+                    directly affected Task3 compatibility, no ordinary fallback.
               - ID: `PEER-COLLAB.4.3.4.2.4.4.4`
                 Status: `pending`
                 Goal: explicit CLI system settings3/4, held originals through
@@ -30058,6 +30096,13 @@ silently promoted.
               cause after fixture repair and actual source/guest/thread cleanup;
               ordinary focused case still passes. Do not weaken production
               retained pending custody or manufacture native cleanup.
+            Related source finding (R1610): owning_context_work.rs unwraps its
+              SQL COUNT query before releasing the writer declared before
+              Execution. Unwind can enter the blocking owning join while that
+              writer remains held. No runtime failure was observed; repair this
+              fixture before affected broader reuse. The new system control
+              already captures start/query results, releases the writer and
+              consumes the actual join before asserting captured observations.
 
     - ID: `PEER-COLLAB.4.4`
       Status: `in_progress`
@@ -49447,7 +49492,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.4.3` | `pending` | R1609 explicit system Task Worker/registry Native3 and legacy1/default1 pass; original system context Work/capture/grant/Worker3 follows normal clean commit, then CLI4. Prose5/harness6.4 and broader6 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.4.3.1.2` | `pending` | R1610 context Work checkpoint1 Node library check/format/static pass; required server-test types/public-service six-case validation2 awaits8GiB RAM before context Worker3.2. CLI4 later; prose5/harness6.4 and broader6 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92439,4 +92484,23 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **LOCKSTEP** — Book adds exact explicit system Worker library construction/settings3, original retained registry/diagnostics/joins/canonical delivery gate and actual three-case Native plus legacy/default checks. Old Work Native4 remains accurately separate; initial uncompiled draft warning is replaced by consumed results. Parent2/Worker2.2 close at focused implementation bar; frontier/index/MEMORY name original system context3 pending after normal COMMIT/full result/brief0/untracked/exact clean only, then CLI4. Source review advances R1609 with exact new routing and actual narrow checks, no blanket Worker SDK factory exemption. Generated review output stays ignored. No qualification snapshot/roadmap scope change or maintenance pivot.
 - Limits: Actual focused original system Worker refusal/canceled-poll/source recovery/owning joins and affected legacy/default controls pass. No successful system provider-backed answer/private finish/root terminal/local settlement/report delivery, system context/CLI selection, runtime confinement/LAN/fullCI/publication or historical-cause qualification follows. Provider4/5 and broader6 remain later; deferred6.1/6.2/6.3/fixture6.4 stay under22/24. RAM guards native-2/legacy-1/default-1 have56/4/4samples, minima7024148480/9489776640/9304047616B available, peaks72.742716%/63.174820%/63.895543% used/pressure1/no stop; initial3 each above7.5GiB/one own heavy job/j1/thread1/Native alone. Total-host observations, not isolated peaks/benchmarks. Initial native-1 refused before spawn at5.62GiB; intermediate7.14GiB remained below floor, later7.91GiB read enabled fresh admitted retry. Quiet-window question was superseded by observed recovery and completed checks; no user window reserved or remaining resource request. Initial local runner filename typo started no guard/child and was corrected. A first RAM-summary reader expected events for pre-spawn refusal and failed; passing-job-only followup exits0, no test failure or missing successful-job evidence follows. No runtime job/window remains.
 - Canonical book: target/system-task-worker-r1609/book-2 exits0/133.388270s/865 records, full log/native0 consumed; it replaces the earlier pending-validation draft after actual focused results. Complete authored staged review/integrity and normal COMMIT/full result/brief0/untracked/exact clean precede context3 activation. No code/checker changes after passing tests; no runtime job/window or resource request remains.
+- Documentation: current
+
+## Work preparation — PEER-COLLAB.4.3.4.2.4.4.3.1
+
+- R1610 starts only after R1609 feef74f736b8df50ad39424f73dfe8dad7236901 normal27 gates0/443s/wrapper579.967473s/full log/native0/brief0/untracked/exact clean consumed. Full PNT/no running job/all work ours. Delayed director quiet-window confirmation arrived after all requested Worker controls passed; released immediately, no repeat of unchanged tests or resource reservation. Parent3 splits into owning Context Work1 and explicit context Worker2 before code; CLI4 unchanged later.
+- Reviewed Knowledge Map node/control-plane/tooling entries and canonical active tree, ROADMAP11/14 original supervisor/current admission/both budgets, full existing context Work and relevant book, original context capture/start/session/cut APIs, actual active-context system SDK binder, system Work private joined finishing/config4 representation, actual public-service context tests/fixtures and source-boundary caller/pin contracts. Required focused public-service runner/owned PostgreSQL details are being recovered before execution; no broad suite is planned.
+- Add separate GuestSystemContextTaskWorkExecution/Custody/Result beneath system Work, sharing only original physical Control/Error/Phase and post-binding system SDK/join/frozen finishing. Spawn accepts actual Node/operation/deadline/typed settings4/local ledger, no work/context DTO or callback. Keep actual admission/capture/attachment/start/active owners and first errors across every await/stop. Only actual active context reaches prepare_guest_system_context_task_sdk; retained encoded run remains consistency DATA. Private settings4-to-shared bounded DATA handoff occurs only after that original binding; no public settings3/context downgrade or second root.
+- Keep legacy/context Work and system Task Work function bodies unchanged; additive exports/module and crate-private configuration DATA helper only. ACTION-BOUNDARY will pin whole exact new context flow/private handoff and narrow its SDK/Work/public type callers. Ordinary/context Worker/CLI routes remain unchanged until child2/CLI4. New public-service control covers queued stop, stop during original SQLite admission, held context observation cancellation, actual session change, missing inspection grant, and missing-runtime original system SDK preparation refusal. Repair/release barriers and consume actual joins before captured assertions; no VM/provider grant or positive terminal/report is fabricated. Positive operator/provider4/5 and broader6 remain later; existing fixture unwind repair6.4 stays deferred before affected broader reuse.
+
+## Change record — PEER-COLLAB.4.3.4.2.4.4.3.1.1
+
+- Change record: 2026-11-25 | REASONBRAID-REPAIR-1610 | Checkpoint original system context admission and capture custody
+- Behavior: Add distinct GuestSystemContextTaskWorkExecution/Custody/Result with actual Node/operation/original deadline/typed settings4/local ledger owned before first admission await. Actual prepared root captures its original role/session/context/cut, retains attachment/start/active custody and first causes across stop/canceled observations, then only actual active context enters the existing system SDK binder. After binding, private bounded settings DATA handoff shares unchanged original system SDK join/private finish/frozen metadata/terminal recovery; no new root, DTO permit, fixture conversion or ordinary fallback. New root/module exports are additive; legacy/context Work and system Task Work/Worker bodies remain unchanged. Context Worker/CLI routing remains later.
+- [x] **ROOT CAUSE / WHERE** — git diff --cached review of the new357-line context Work, existing complete context flow/public capture/start/session/cut APIs and actual active-context system factory establishes the missing owning system context flow before Worker routing. Context config4 remains distinct at entry; private into_work_config moves original bounded fields only after actual context binding. Scope/optional run/phase data cannot create original ownership. Missing-runtime source refusal is expected to retain actual active Task in system preparation custody, first IO cause and already-dispatched root, with no fabricated unknown closure or unused proof.
+- [x] **ADDRESSED / LIBRARY TYPE CHECK** — python3 -B scripts/project_env.py cargo check --locked -j1 -p reasonbraid-node --lib has exit code 0: target/system-context-work-r1610/check-1 completed2026-11-25T00:46:39Z/full bank log/receipt/native0 consumed,1m41s compilation/no warnings. This validates Node library types only; server-test compilation and runtime remain pending. No final Node/server binary, PG, VM or provider runs. Separate metadata-only budget estimates2GiB peak and requires6GiB admission (initial3 each above6GiB), distinct from unchanged8GiB full service-test floor; continuous guard104samples/min5644271616B available/peak78.097343% used/pressure1/no stop. These are total-host observations, not isolated own peak measurements. python3 -B scripts/project_env.py cargo fmt --all -- --check also exits0/full native result consumed. Prepared exact selected command: cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --exact thread_context::task_capture::system_work::original_system_context_work_keeps_original_capture_fences_and_preparation_custody --nocapture --test-threads=1, through canonical project_env and owned run_pg_tests.Cluster start/run_test_command/finish, fresh8GiB admission/continuous guard/j1/thread1. New six-case control uses real service Node/Role enrollment/assignment/admission/capture/start; queued stop, held original SQL admission, canceled capture observation, actual session change, missing inspection grant and actual SDK missing-runtime preparation refusal. Repair/release barriers and actual joins precede captured assertions. This is the ready test design, not a passing runtime result.
+- [x] **NO REGRESSION / STATIC BOUNDARY** — bash scripts/check_action_boundary.sh has exit code 0/0.586122s; bash scripts/check_action_boundary.sh --self-test has exit code 0/52.239646s/full logs/native0 consumed,20 audit/3 real parses/2 struct/6 census negatives/140 scope negatives/13 matched-hash context execution negatives/node capability mutation. New exact original context flow/private DATA handoff/narrow callers require review on change; all old Task/Worker/legacy/context function pins and seven Adapter declarations remain, new context Worker/CLI references refuse. No Rust source selector, native ABI/image or namespace bounds widened; scoped source comparison exits0: guest656->657, Node new1/changed5 old Rust/remove0; new server test/registration are separately reviewed outside the unchanged Node-only source prefix. Python/maps/namespaces/native ABI/loader/images/caps/source-review instruments and both mailbox maps110/1038372,53/395849 remain exact at R1582. Embedded ACTION-BOUNDARY deliberately extended; no generated proof tracked.
+- [x] **LOCKSTEP** — Book documents exact settings4 owning context entry/custody/first causes/active-origin system binder/private DATA handoff, Node library check0 and ready selected public-service command with explicit server-test/runtime-pending limits. Current parent3.1 decomposes into checkpoint1 and required immediate validator2 under COMMIT implementation-only allowance; context Worker3.2 cannot start before that check and normal clean commit. Tree/index/MEMORY/source-review owner name checkpoint1 and concrete next validator2. No qualification snapshot, source selector/bound or roadmap scope change.
+- Limits: Server-test types/runtime and selected actual public-service checks remain pending; Node library check0 is separate. No VM/provider grant/request/positive system answer/terminal/local settlement/report delivery, system context Worker/CLI/LAN/fullCI/publication or historical-cause qualification follows from formatting/static checks. System Task Work/Worker focused passes remain separate historical results. Deferred peers6.1/terminal6.2/startup6.3/fixture unwind6.4 remain under22/24, including related source-derived old context SQL assertion-before-release location; no runtime hang observed. No job/window/push or provider authority inferred.
+- Admission/book: selected http-1 guard refuses before Cargo/PG spawn at8283275264B/7.71GiB against8GiB floor, child status/pid null; no service compiler/test result. Later RAM6.67/6.13GiB still below8GiB; fresh quiet-window question pending, no job/window reserved. Canonical book draft book-1 exits0/60.452244s/865 records, checkpoint book-2 exits0/56.747522s/866 and final Node-type-result book-3 exits0/55.810835s/866/full logs/native0 consumed. Final prose wrapping and this concise outcome record are regenerated by normal hooks. Complete authored staged review/integrity and normal COMMIT/full result/brief0/untracked/exact clean precede validator2; it is immediately required before Worker, not deferred broad verification. No own job remains.
 - Documentation: current

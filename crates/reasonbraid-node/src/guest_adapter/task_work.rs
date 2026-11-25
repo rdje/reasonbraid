@@ -17,7 +17,9 @@ use crate::{
 
 mod system;
 pub use system::{
-    GuestSystemTaskWorkCustody, GuestSystemTaskWorkExecution, GuestSystemTaskWorkResult,
+    GuestSystemContextTaskWorkCustody, GuestSystemContextTaskWorkExecution,
+    GuestSystemContextTaskWorkResult, GuestSystemTaskWorkCustody, GuestSystemTaskWorkExecution,
+    GuestSystemTaskWorkResult,
 };
 
 mod context;

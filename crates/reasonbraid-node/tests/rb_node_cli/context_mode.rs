@@ -11,15 +11,22 @@ fn relative(path: &Path) -> String {
         .unwrap()
         .into()
 }
-fn settings(fixture: &Fixture, version: u8) -> String {
+pub(super) fn settings(fixture: &Fixture, version: u8) -> String {
     let base = relative(fixture.path());
-    let value = json!({
+    let mut value = json!({
         "version":version,
         "turn":{"lifetime_ms":25000,"limits":{"calls":1,"input_tokens":2000,"output_tokens":2000,"wall_clock_seconds":30,"request_bytes":131072,"response_bytes":131072}},
         "guest":{"runtime_profile":format!("{base}/unopened/runtime.json"),"artifacts":format!("{base}/unopened/artifacts"),"host_control_port":4312,"lifetime_ms":18000},
         "call":{"provider_profile":format!("{base}/unopened/provider.json"),"fixture_port":4313,"lifetime_ms":5000,"limits":{"calls":1,"input_tokens":2000,"output_tokens":2000,"wall_clock_seconds":5,"request_bytes":131072,"response_bytes":131072}},
         "certificate":format!("{base}/unopened/ca.pem")
     });
+    if matches!(version, 3 | 4) {
+        value.as_object_mut().unwrap().remove("certificate");
+        value["call"]
+            .as_object_mut()
+            .unwrap()
+            .remove("fixture_port");
+    }
     let path = fixture.join("context.json");
     fs::write(&path, serde_json::to_vec(&value).unwrap()).unwrap();
     fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();

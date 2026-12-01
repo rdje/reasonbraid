@@ -1495,18 +1495,16 @@ runtime and live-provider/LAN qualification remain separately owned.
 
 ### System-provider settings DATA
 
-Separate typed settings prepare the system-trust provider integration. These are
-operator DATA. The explicit system Task Worker accepts version3 and passes
-focused refusal/recovery checks. Existing fixture Worker/CLI modes retain
-versions1/2, and system context/CLI integration remains later. Settings version
-numbers are distinct from TaskInput1/2, signed Node9 and terminal report8.
+Separate typed settings configure the system-trust Workers. The settings carry
+operator data. Settings versions, TaskInput versions, signed channel versions
+and terminal report versions each have their own contract.
 
 | Settings type | Exact JSON version | Current selection |
 | --- | --- | --- |
 | `GuestTaskWorkerConfig` | 1 | Existing explicit fixture Task Worker |
 | `GuestContextTaskWorkerConfig` | 2 | Existing explicit fixture context Worker |
-| `GuestSystemTaskWorkerConfig` | 3 | Explicit original Task Work/Worker focused checks pass; CLI integration pending |
-| `GuestSystemContextTaskWorkerConfig` | 4 | Context Work Node library types/static checks pass; service test/Worker/CLI pending |
+| `GuestSystemTaskWorkerConfig` | 3 | Explicit system Task Worker and [system Task CLI](#explicit-system-task-cli) |
+| `GuestSystemContextTaskWorkerConfig` | 4 | Explicit system context Worker and [system context Task CLI](#explicit-system-task-cli) |
 
 Each parser rejects the other versions. System settings contain `version`,
 `turn`, `guest` and `call`; every nested field is closed. For example, a Task3
@@ -1568,15 +1566,79 @@ let call_maximum = settings.config().call().maximum();
 // These are DATA bounds, not an original Node/source or provider grant.
 ```
 
-The separate [system transport primitive](#separate-system-trust-transport-primitive)
-and these settings are not yet connected through an original Worker. The current
-legacy/context constructors and CLI accept only their original1/2 settings.
-Focused closed-version/forbidden-field/finite-bound and held-source controls pass,
-along with directly affected legacy settings protections. Correctly typed fixture
-and destination selectors still refuse. Invalid limits use the system parser's
-fixed diagnostic; the shared fixture helper and legacy wording stay unchanged.
-This qualifies settings DATA only. Original source/control/SDK/Worker/CLI
-integration and actual permitted provider dispatch remain later tasks.
+The [system transport primitive](#separate-system-trust-transport-primitive)
+is wired through the original system Workers. Their operator settings parsers
+have focused controls for version separation, forbidden fields, finite bounds
+and held sources. Legacy fixture modes use their own settings1/2 parsers.
+Successful provider-backed completion requires separate qualification.
+
+### Explicit system Task CLI
+
+| Settings | Fresh enrollment | Existing identity and journal |
+| --- | --- | --- |
+| Version 3, system Task | `--guest-system-task-config REPO_PATH` | `--resume-system-task REPO_PATH` |
+| Version 4, system context Task | `--guest-system-context-task-config REPO_PATH` | `--resume-system-context-task REPO_PATH` |
+
+Select one flag. Each needs Darwin arm64, a protected repository-relative
+settings file of the selected version, and finite calls, input tokens, output
+tokens and wall-clock seconds in the local ceiling. Fresh enrollment requires
+both token and nonce. Resume requires the existing regular journal and its
+private identity. The flags conflict with the other execution modes, offline
+identity recovery, status lookup and user-supplied declaration facts.
+
+For version 3, prepare the bounded settings shown above and use an authorized
+role enrollment token with a private identity directory:
+
+```bash
+mkdir -p target/system-operator/identity
+chmod 700 target/system-operator/identity
+python3 -B scripts/project_env.py cargo run -p reasonbraid-node --bin rb-node -- \
+  --journal target/system-operator/identity/node.db \
+  --server http://127.0.0.1:4310 --node-id "$ROLE_ID" \
+  --enroll-token "$TOKEN" --enroll-nonce "$NONCE" \
+  --guest-system-task-config target/system-operator/worker.json \
+  --local-ceiling '{"calls":1,"input_tokens":2000,"output_tokens":2000,"wall_clock_seconds":120}'
+```
+
+After shutdown, resume with the same journal and identity:
+
+```bash
+python3 -B scripts/project_env.py cargo run -p reasonbraid-node --bin rb-node -- \
+  --journal target/system-operator/identity/node.db \
+  --server http://127.0.0.1:4310 --node-id "$ROLE_ID" \
+  --resume-system-task target/system-operator/worker.json \
+  --local-ceiling '{"calls":1,"input_tokens":2000,"output_tokens":2000,"wall_clock_seconds":120}'
+```
+
+For context work, use the version 4 file with the corresponding fresh or resume
+flag. Channel9 is required for both modes. Actual context capture also requires
+the current role's thread inspection grant and the original work's context
+and budget checks.
+
+Enrollment records the `system-trust` transport, `operator-profile` model
+label, fixed Task harness label, settings and input versions, and bounded
+turn/guest/call facts under `lineage: configured-only`. The declaration omits
+profile paths, model identity, endpoints and credentials. It describes the
+configured mode. Actual provider selection, authorization and accounting
+remain in the protected work path.
+
+The CLI holds the opened settings source through enrollment, resume, and
+channel reentry. Before the Worker starts, it checks that the original file
+still matches and compares the declaration with the enrolled facts over signed
+channel9. Fresh enrollment persists its issued identity and initializes its
+journal before a settings-change refusal. Resume compares the current declared
+values. Within a running process, a same-byte replacement of the held file
+also refuses at a checked boundary. During reconnect, the CLI rechecks the
+source and compares the declaration on the new session before reentering the
+same Worker. It checks at startup and reconnect boundaries.
+
+Once `system-task worker ready` or `system-context-task worker ready` appears,
+SIGINT and SIGTERM stop polling. The CLI joins its heartbeat and drops the
+owning Worker, which requests stop and consumes its registry joins before exit.
+The journal retains prepared or uncertain work for conservative recovery.
+Focused argument, settings, and enrollment-request controls cover the new
+flags. Authenticated service CLI reentry and shutdown checks are tracked in
+`PEER-COLLAB.4.3.4.2.4.4.4.2`.
 
 ### Explicit context task CLI
 
@@ -10810,10 +10872,9 @@ worker, source/error, original Task/root/all scope fields/holds/full parent and
 guest join. The affected target compiles without warnings. Verified synthetic
 keys are removed before these operations, with no provider grant, consumed frame,
 new slot, final observation, answer, event or root terminal. Successful
-provider-backed continuation and Task/root finishing, pending-fault matrices and
-SDK/Worker/CLI integration remain separately owned. The owning Task execution
-below is now implemented with focused refusal/recovery checks. These controls
-do not qualify provider TLS, live models, LAN or full CI.
+provider-backed continuation and the pending-fault matrices remain separately
+owned. The owning Task execution below has focused refusal/recovery checks.
+Provider TLS, live models, LAN and full CI require separate checks.
 
 ### Owning original system Task execution and finish
 
@@ -10822,8 +10883,8 @@ creates one inert owning thread for the actual original Task. The host supplies
 trusted `HostGuestConfig` and `HostGuestSystemCallPolicy` directly; no fixture
 policy, CA, provider port, callback, descriptor or replacement root enters. Spawn
 or unsupported-host refusal retains that attachment and both configuration
-values. This component is separate from the fixture execution and is not yet
-selected by SDK/Worker/CLI settings3/4.
+values. Both system Worker modes reach this component through original Work
+and the system SDK binder.
 
 ```rust,ignore
 let mut execution = GuestSystemTaskSerialExecution::spawn(
@@ -10877,8 +10938,7 @@ Refusal returns `GuestSystemTaskFinishError::Unverified` with the same actual
 result, causes and recovery owner. Success only freezes the original
 `FinishingHostTurn`; canonical terminal SQL and local settlement remain explicit
 through existing original Task/recovery gates. No clock, admission or root is
-renewed. The SDK bridge below is implemented separately; report/Worker/CLI
-selection remains the next integration work.
+renewed. The SDK bridge below keeps ownership through the Worker and CLI.
 
 One selected actual Native bank passes four original cases: queued stop returns
 untouched prepared attachment; observer loss returns recorded uncertainty;
@@ -10918,10 +10978,9 @@ guest, system_policy)` accepts only the actual already-active context Task. It
 preserves that original attachment, context evidence, Dispatch and clock. Copied
 context DATA or a fabricated SDK request cannot create that owner. The system
 adapter's private context comparison checks consistency with its retained data;
-the public Task parser remains version1. Explicit system Task Worker selection
-passes focused refusal/recovery checks. The original system context Work library
-passes Node library type checking; public-service validation and context
-Worker/CLI routing remain pending.
+the public Task parser remains version1. The system Task and context Workers
+have focused refusal/recovery checks. The [system CLI](#explicit-system-task-cli)
+selects these Workers through separate flags.
 
 The distinct `GuestSystemTaskAdapter` owns data and control only. Invalid
 invocations refuse before the once claim, so they do not consume its valid
@@ -10958,8 +11017,9 @@ ACTION-BOUNDARY now reviews seven production Adapters, including this separate
 system implementation. Exact system binding/invocation, actual join/full result
 predicate, original Task/context factories and capability delegation are checked;
 new SDK references are restricted to reviewed library sources and the exact
-pinned explicit system Task Worker implementation. Other Worker SDK factories,
-CLI and unreviewed/context-DATA reach refuse. Existing six Adapter pins, callers
+pinned explicit system Task Worker implementation. The reviewed CLI reaches the
+two Worker constructors. Direct SDK reach from the CLI, other Worker factories,
+and context-DATA reach refuse. Existing six Adapter pins, callers
 and mutation controls remain. The real source check and its selected
 mutation bank pass, including changed binding, Ready acknowledgement, lost join,
 missing cleanup/error checks and lost context origin. This is source review,
@@ -10984,8 +11044,7 @@ remain separately owned after integration and provider authority.
 The separate `GuestSystemTaskWorkExecution` implementation connects settings3
 DATA to original Node admission, the bound system SDK and frozen host finishing.
 The affected Rust target compiles without warnings, and the selected actual
-Native admission/refusal/recovery checks pass. Ordinary Worker and CLI routes
-still select their existing modes. Explicit system Worker integration has its
+Native admission/refusal/recovery checks pass. The explicit system Worker has its
 own passing focused refusal/recovery and affected compatibility checks.
 
 The Work owns the actual Node, finite local ledger, operation, settings and
@@ -11077,10 +11136,9 @@ Construction refuses unsupported hosts and unbounded local headroom. Settings
 remain out of band; no SDK request selector opts into this mode. Existing cached
 admission, retry and schedulability checks precede a new original Task. The
 Worker creates its bounded deadline once and passes the actual Node, operation,
-settings and same local ledger to the original system Work owner. Fixture,
-context and ordinary adapter constructors retain their existing modes. System
-context settings4 has a separate explicit constructor below; CLI settings3/4
-routing remains later integration.
+settings and same local ledger to the original system Work owner. System
+context settings4 has a separate explicit constructor below. See
+[system CLI flags](#explicit-system-task-cli) for startup selection.
 
 A separate private registry retains actual system Work results and custody. It
 registers the owning blocking join before once-only start, without an await.
@@ -11123,11 +11181,10 @@ env REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-compo
 ```
 
 The exact Worker impl and registry, current process/tick routing and existing
-legacy/context function contracts pass source mutation checks. System context
-has a separate explicit route below; direct SDK/Work and CLI reach remain
-closed. These are focused implementation checks. They do not qualify
-successful system provider-backed answers, terminal settlement/report delivery,
-runtime confinement, LAN or full CI.
+legacy/context function contracts pass source mutation checks. The CLI uses the
+explicit Worker constructors. Direct CLI construction of SDK or Work refuses
+the source check. Successful provider-backed answers, terminal settlement,
+runtime confinement, LAN and full CI have separate qualification.
 
 ### Original system context Work custody
 
@@ -11139,9 +11196,9 @@ owned PostgreSQL workspace stops and is removed; selected source identities
 remain unchanged. These controls cover refusal/cancellation/custody behavior;
 successful system VM/provider execution and terminal/report delivery remain
 separate later qualification.
-The earlier system Task Work/Worker checks remain separate results. Explicit
-system context Worker has separate validation below; CLI routing remains later
-integration.
+The earlier system Task Work/Worker checks remain separate results. See the
+[system CLI startup contract](#explicit-system-task-cli) and the system
+context Worker controls below.
 
 The constructor takes the actual Node, operation, original bounded deadline,
 typed settings4 and finite local ledger. It accepts no work/context DTO, source
@@ -13636,8 +13693,8 @@ Credential TLS lifecycle consumes failed attempts (`docs/decisions/2026-10-04_cr
 
 `Worker<GuestSystemTaskAdapter>::new_guest_system_context_task()` selects bounded
 settings4 and the actual finite local ledger. **Focused service and Native
-compatibility checks pass.**
-CLI settings3/4 and successful system provider-backed delivery remain later work.
+compatibility checks pass.** The [system CLI](#explicit-system-task-cli)
+uses this constructor. Provider-backed delivery remains pending.
 
 ```rust,ignore
 node.reconcile().await?;

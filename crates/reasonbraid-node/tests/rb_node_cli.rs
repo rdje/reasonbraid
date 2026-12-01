@@ -16,6 +16,10 @@ mod task_mode;
 mod context_mode;
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
+#[path = "rb_node_cli/system_task_mode.rs"]
+mod system_task_mode;
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 #[path = "rb_node_cli/mailbox_mode.rs"]
 mod mailbox_mode;
 

@@ -2,7 +2,7 @@
 //!
 //! The demo/development worker: reconcile against the control plane, poll the
 //! inbox tail, execute thread work items behind the configured fake adapter or
-//! explicit fixed synthetic task mode, and emit `work_result` events.
+//! explicit fixed task mode, and emit `work_result` events.
 //! The journal is the durable half (WAL +
 //! `synchronous=FULL`); killing this process and restarting it on the same journal
 //! recovers dispatched-but-unresolved attempts as `outcome_unknown` — bounded,
@@ -23,15 +23,24 @@ use reasonbraid_node::{
 };
 #[cfg(unix)]
 use reasonbraid_node::{
-    GuestContextTaskWorkerConfig, GuestTaskAdapter, GuestTaskWorkerConfig,
-    HeldGuestContextTaskWorkerConfig, HeldGuestTaskWorkerConfig, HeldMailboxWorkerConfig,
-    MailboxWorkerConfig, GUEST_MAILBOX_PROFILE, GUEST_TASK_PROFILE,
+    GuestContextTaskWorkerConfig, GuestSystemContextTaskWorkerConfig, GuestSystemTaskAdapter,
+    GuestSystemTaskWorkerConfig, GuestTaskAdapter, GuestTaskWorkerConfig,
+    HeldGuestContextTaskWorkerConfig, HeldGuestSystemContextTaskWorkerConfig,
+    HeldGuestSystemTaskWorkerConfig, HeldGuestTaskWorkerConfig, HeldMailboxWorkerConfig,
+    HostBudgetLimits, HostGuestConfig, HostGuestSystemCallPolicy, MailboxWorkerConfig,
+    GUEST_MAILBOX_PROFILE, GUEST_TASK_PROFILE,
 };
 
 type Error = Box<dyn std::error::Error>;
 
 #[derive(Debug, Parser)]
 #[command(name = "rb-node", version, about = "ReasonBraid node worker (Phase 0)")]
+#[command(group(clap::ArgGroup::new("system_task_mode")
+    .args(["guest_system_task_config", "resume_system_task",
+        "guest_system_context_task_config", "resume_system_context_task"])
+    .conflicts_with_all(["guest_task_config", "resume_task", "guest_context_task_config",
+        "resume_context_task", "mailbox_worker_config", "resume_mailbox", "fake_script",
+        "status_lookup", "recover_identity", "provider", "model", "harness", "config"])))]
 struct Args {
     /// Path to the node's SQLite journal file.
     #[arg(long)]
@@ -55,7 +64,7 @@ struct Args {
     #[arg(
         long,
         value_name = "JSON",
-        required_unless_present_any = ["recover_identity", "guest_task_config", "resume_task", "guest_context_task_config", "resume_context_task"]
+        required_unless_present_any = ["recover_identity", "guest_task_config", "resume_task", "guest_context_task_config", "resume_context_task", "system_task_mode"]
     )]
     fake_script: Option<String>,
 
@@ -95,6 +104,22 @@ struct Args {
             "recover_identity", "provider", "model", "harness", "config",
             "enroll_token", "enroll_nonce"])]
     resume_context_task: Option<String>,
+
+    /// Enroll with protected repository-relative system Task settings, version 3.
+    #[arg(long, value_name = "REPO_PATH", requires_all = ["enroll_token", "enroll_nonce"])]
+    guest_system_task_config: Option<String>,
+
+    /// Resume system Task mode with its existing private identity and journal.
+    #[arg(long, value_name = "REPO_PATH", conflicts_with_all = ["enroll_token", "enroll_nonce"])]
+    resume_system_task: Option<String>,
+
+    /// Enroll with protected repository-relative system context Task settings, version 4.
+    #[arg(long, value_name = "REPO_PATH", requires_all = ["enroll_token", "enroll_nonce"])]
+    guest_system_context_task_config: Option<String>,
+
+    /// Resume system context Task mode with its existing private identity and journal.
+    #[arg(long, value_name = "REPO_PATH", conflicts_with_all = ["enroll_token", "enroll_nonce"])]
+    resume_system_context_task: Option<String>,
 
     /// Add fixed synthetic mailbox progress to the explicit ordinary fake script.
     /// Fresh enrollment declares protected repository-relative version1 JSON.
@@ -164,6 +189,42 @@ struct Args {
     config: Option<String>,
 }
 
+#[derive(Clone, Copy)]
+enum SystemTaskKind {
+    Task,
+    Context,
+}
+
+impl SystemTaskKind {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Task => "system-task",
+            Self::Context => "system-context-task",
+        }
+    }
+}
+
+impl Args {
+    fn system_task_selection(&self) -> Option<(&str, SystemTaskKind, bool)> {
+        [
+            (&self.guest_system_task_config, SystemTaskKind::Task, false),
+            (&self.resume_system_task, SystemTaskKind::Task, true),
+            (
+                &self.guest_system_context_task_config,
+                SystemTaskKind::Context,
+                false,
+            ),
+            (
+                &self.resume_system_context_task,
+                SystemTaskKind::Context,
+                true,
+            ),
+        ]
+        .into_iter()
+        .find_map(|(path, kind, resume)| path.as_deref().map(|path| (path, kind, resume)))
+    }
+}
+
 enum SelectedMode {
     Fake(FakeAdapter),
     #[cfg(unix)]
@@ -175,6 +236,8 @@ enum SelectedMode {
     ContextTask {
         settings: Box<HeldGuestContextTaskWorkerConfig>,
     },
+    #[cfg(unix)]
+    SystemTask(SystemTaskSettings),
     #[cfg(unix)]
     Mailbox {
         adapter: FakeAdapter,
@@ -189,8 +252,179 @@ struct EnrollmentFacts {
     config: Option<serde_json::Value>,
 }
 
+#[cfg(unix)]
+enum SystemTaskSettings {
+    Task(Box<HeldGuestSystemTaskWorkerConfig>),
+    Context(Box<HeldGuestSystemContextTaskWorkerConfig>),
+}
+
+#[cfg(unix)]
+impl SystemTaskSettings {
+    fn hold(
+        path: &str,
+        kind: SystemTaskKind,
+        resume: bool,
+        ceiling: &BudgetDimensions,
+    ) -> Result<Self, Error> {
+        let name = kind.name();
+        let flag = if resume {
+            format!("--resume-{name}")
+        } else {
+            format!("--guest-{name}-config")
+        };
+        let settings = match kind {
+            SystemTaskKind::Task => GuestSystemTaskWorkerConfig::hold_file(path)
+                .map(|settings| Self::Task(Box::new(settings))),
+            SystemTaskKind::Context => GuestSystemContextTaskWorkerConfig::hold_file(path)
+                .map(|settings| Self::Context(Box::new(settings))),
+        }
+        .map_err(|error| format!("{flag} refused: {error}"))?;
+        if !cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+            return Err(format!("rb-node: {name} requires Darwin arm64").into());
+        }
+        if [
+            ceiling.calls,
+            ceiling.input_tokens,
+            ceiling.output_tokens,
+            ceiling.wall_clock_seconds,
+        ]
+        .iter()
+        .any(Option::is_none)
+        {
+            return Err(format!("rb-node: {name} local ceiling must be finite").into());
+        }
+        Ok(settings)
+    }
+
+    fn kind(&self) -> SystemTaskKind {
+        match self {
+            Self::Task(_) => SystemTaskKind::Task,
+            Self::Context(_) => SystemTaskKind::Context,
+        }
+    }
+
+    fn check_source(&self) -> Result<(), Error> {
+        match self {
+            Self::Task(settings) => settings.check_source(),
+            Self::Context(settings) => settings.check_source(),
+        }
+        .map_err(|error| {
+            format!(
+                "rb-node: {} startup source changed: {error}",
+                self.kind().name()
+            )
+            .into()
+        })
+    }
+
+    fn enrollment_facts(&self) -> Result<EnrollmentFacts, Error> {
+        self.check_source()?;
+        let (mode, version, input_version, lifetime, limits, guest, call) = match self {
+            Self::Task(settings) => {
+                let config = settings.config();
+                (
+                    "guest_system_task",
+                    3,
+                    1,
+                    config.lifetime(),
+                    config.limits(),
+                    config.guest(),
+                    config.call(),
+                )
+            }
+            Self::Context(settings) => {
+                let config = settings.config();
+                (
+                    "guest_system_context_task",
+                    4,
+                    2,
+                    config.lifetime(),
+                    config.limits(),
+                    config.guest(),
+                    config.call(),
+                )
+            }
+        };
+        Ok(system_task_facts(
+            mode,
+            version,
+            input_version,
+            lifetime,
+            limits,
+            guest,
+            call,
+        ))
+    }
+
+    fn new_worker(
+        &self,
+        node: Node,
+        local: LocalBudget,
+        poll: Duration,
+    ) -> Result<Worker<GuestSystemTaskAdapter>, Error> {
+        self.check_source()?;
+        let local = std::sync::Arc::new(local);
+        Ok(match self {
+            Self::Task(settings) => Worker::<GuestSystemTaskAdapter>::new_guest_system_task(
+                node,
+                settings.config().clone(),
+                local,
+                poll,
+            )?,
+            Self::Context(settings) => {
+                Worker::<GuestSystemTaskAdapter>::new_guest_system_context_task(
+                    node,
+                    settings.config().clone(),
+                    local,
+                    poll,
+                )?
+            }
+        })
+    }
+}
+
+#[cfg(unix)]
+fn system_task_facts(
+    mode: &str,
+    version: u8,
+    input_version: u8,
+    lifetime: Duration,
+    limits: HostBudgetLimits,
+    guest: &HostGuestConfig,
+    call: &HostGuestSystemCallPolicy,
+) -> EnrollmentFacts {
+    let maximum = call.maximum();
+    EnrollmentFacts {
+        provider: Some("system-trust".into()),
+        model: Some("operator-profile".into()),
+        harness: Some("codex-0.160.0-serial-task".into()),
+        config: Some(serde_json::json!({
+            "mode":mode, "profile":GUEST_TASK_PROFILE, "version":version,
+            "transport":"system-trust", "lineage":"configured-only",
+            "input_version":input_version, "requires_channel_version":9,
+            "requires_thread_inspect": input_version == 2,
+            "turn":{"lifetime_ms":lifetime.as_millis(), "limits":limits.dimensions(),
+                "request_bytes":limits.request_bytes(), "response_bytes":limits.response_bytes()},
+            "guest_lifetime_ms":guest.lifetime_ms(), "call_lifetime_ms":call.lifetime_ms(),
+            "call_limits":maximum.dimensions(), "call_request_bytes":maximum.request_bytes(),
+            "call_response_bytes":maximum.response_bytes(),
+        })),
+    }
+}
+
 impl SelectedMode {
     fn from_args(args: &Args, ceiling: &BudgetDimensions) -> Result<Self, Error> {
+        if let Some((path, kind, resume)) = args.system_task_selection() {
+            #[cfg(unix)]
+            return Ok(Self::SystemTask(SystemTaskSettings::hold(
+                path, kind, resume, ceiling,
+            )?));
+            #[cfg(not(unix))]
+            {
+                let _ = (path, resume);
+                return Err(format!("rb-node: {} requires Darwin arm64", kind.name()).into());
+            }
+        }
         if let Some(path) = args
             .guest_context_task_config
             .as_deref()
@@ -332,6 +566,10 @@ impl SelectedMode {
 
     fn check_startup_source(&self) -> Result<(), Error> {
         #[cfg(unix)]
+        if let Self::SystemTask(settings) = self {
+            return settings.check_source();
+        }
+        #[cfg(unix)]
         if let Self::ContextTask { settings } = self {
             settings.check_source().map_err(|error| {
                 format!("rb-node: context task startup source changed: {error}")
@@ -358,6 +596,8 @@ impl SelectedMode {
 
     fn enrollment_facts(&self, args: &Args) -> Result<EnrollmentFacts, Error> {
         match self {
+            #[cfg(unix)]
+            Self::SystemTask(settings) => settings.enrollment_facts(),
             Self::Fake(_) => Ok(EnrollmentFacts {
                 provider: args.provider.clone(),
                 model: args.model.clone(),
@@ -460,7 +700,10 @@ async fn main() -> Result<(), Error> {
         .map_err(|e| format!("--local-ceiling is not BudgetDimensions JSON: {e}"))?;
     // Data/platform/headroom checks precede enrollment and any identity write.
     let mode = SelectedMode::from_args(&args, &ceiling)?;
-    let resume_kind = if args.resume_mailbox.is_some() {
+    let system_selection = args.system_task_selection();
+    let resume_kind = if let Some((_, kind, true)) = system_selection {
+        Some(kind.name())
+    } else if args.resume_mailbox.is_some() {
         Some("mailbox")
     } else if args.resume_task.is_some() {
         Some("task")
@@ -469,11 +712,12 @@ async fn main() -> Result<(), Error> {
     } else {
         None
     };
-    let declaration_kind = resume_kind.or_else(|| {
-        args.guest_context_task_config
+    let declaration_kind = resume_kind
+        .or(system_selection.map(|(_, kind, _)| kind.name()))
+        .or(args
+            .guest_context_task_config
             .as_ref()
-            .map(|_| "context-task")
-    });
+            .map(|_| "context-task"));
     let startup_declaration = if declaration_kind.is_some() {
         if let Some(kind) = resume_kind {
             let journal_error =
@@ -555,7 +799,7 @@ async fn main() -> Result<(), Error> {
     // Preserve a resumable local journal beside any issued identity before
     // refusing settings changed during enrollment. No reconcile or Worker has
     // started; explicit resume can restore the original declaration and source.
-    if args.guest_context_task_config.is_some() {
+    if system_selection.is_some() || args.guest_context_task_config.is_some() {
         mode.check_startup_source()?;
     }
     node.reconcile().await?;
@@ -563,18 +807,7 @@ async fn main() -> Result<(), Error> {
 
     if let Some(declaration) = &startup_declaration {
         let kind = declaration_kind.expect("declaration is constructed for explicit startup");
-        mode.check_startup_source()?;
-        let check = node
-            .channel()
-            .check_startup_declaration(declaration)
-            .await
-            .map_err(|e| format!("rb-node: {kind} startup declaration check failed: {e}"))?;
-        mode.check_startup_source()?;
-        if !check.matched() {
-            return Err(
-                format!("rb-node: {kind} startup declaration differs from enrollment").into(),
-            );
-        }
+        verify_declaration(&node, kind, declaration, || mode.check_startup_source()).await?;
         if resume_kind.is_some() {
             eprintln!("rb-node: existing {kind} startup declaration matched");
         } else {
@@ -588,12 +821,12 @@ async fn main() -> Result<(), Error> {
     match mode {
         SelectedMode::Fake(adapter) => {
             let worker = Worker::new(node.clone(), adapter, local, poll);
-            run_worker(node, worker, heartbeat, poll, false).await
+            run_worker(node, worker, heartbeat, poll, WorkerShutdown::Ordinary).await
         }
         #[cfg(unix)]
         SelectedMode::Mailbox { adapter, settings } => {
             let worker = Worker::new_mailbox(node.clone(), adapter, local, poll, *settings);
-            run_worker(node, worker, heartbeat, poll, false).await
+            run_worker(node, worker, heartbeat, poll, WorkerShutdown::Ordinary).await
         }
         #[cfg(unix)]
         SelectedMode::Task {
@@ -606,7 +839,7 @@ async fn main() -> Result<(), Error> {
                 std::sync::Arc::new(local),
                 poll,
             )?;
-            run_worker(node, worker, heartbeat, poll, false).await
+            run_worker(node, worker, heartbeat, poll, WorkerShutdown::Ordinary).await
         }
         #[cfg(unix)]
         SelectedMode::ContextTask { settings } => {
@@ -619,29 +852,95 @@ async fn main() -> Result<(), Error> {
                 std::sync::Arc::new(local),
                 poll,
             )?;
-            run_worker(node, worker, heartbeat, poll, true).await
+            run_worker(
+                node,
+                worker,
+                heartbeat,
+                poll,
+                WorkerShutdown::Original("context"),
+            )
+            .await
+        }
+        #[cfg(unix)]
+        SelectedMode::SystemTask(settings) => {
+            let declaration = startup_declaration
+                .as_ref()
+                .expect("system Task modes always check their configured declaration");
+            let worker = settings.new_worker(node.clone(), local, poll)?;
+            run_worker(
+                node,
+                worker,
+                heartbeat,
+                poll,
+                WorkerShutdown::System {
+                    settings: &settings,
+                    declaration,
+                },
+            )
+            .await
+        }
+    }
+}
+
+async fn verify_declaration(
+    node: &Node,
+    kind: &str,
+    declaration: &StartupDeclaration,
+    check_source: impl Fn() -> Result<(), Error>,
+) -> Result<(), Error> {
+    check_source()?;
+    let check = node
+        .channel()
+        .check_startup_declaration(declaration)
+        .await
+        .map_err(|e| format!("rb-node: {kind} startup declaration check failed: {e}"))?;
+    check_source()?;
+    if !check.matched() {
+        return Err(format!("rb-node: {kind} startup declaration differs from enrollment").into());
+    }
+    Ok(())
+}
+
+#[derive(Clone, Copy)]
+enum WorkerShutdown<'a> {
+    Ordinary,
+    Original(&'a str),
+    #[cfg(unix)]
+    System {
+        settings: &'a SystemTaskSettings,
+        declaration: &'a StartupDeclaration,
+    },
+}
+
+impl WorkerShutdown<'_> {
+    fn original_label(&self) -> Option<&str> {
+        match self {
+            Self::Ordinary => None,
+            Self::Original(label) => Some(label),
+            #[cfg(unix)]
+            Self::System { settings, .. } => Some(settings.kind().name()),
         }
     }
 }
 
 // Fixed operator signals only; this is stop intent, never cleanup proof.
-async fn context_shutdown_signal() -> std::io::Result<()> {
+async fn original_shutdown_signal(label: &str) -> std::io::Result<()> {
     #[cfg(unix)]
     {
         use tokio::signal::unix::{signal, SignalKind};
         let mut interrupt = signal(SignalKind::interrupt())?;
         let mut terminate = signal(SignalKind::terminate())?;
-        eprintln!("rb-node: context worker ready; interrupt or terminate to drain");
+        eprintln!("rb-node: {label} worker ready; interrupt or terminate to drain");
         tokio::select! {
             signal = interrupt.recv() => signal,
             signal = terminate.recv() => signal,
         }
-        .ok_or_else(|| std::io::Error::other("context shutdown signal source closed"))
+        .ok_or_else(|| std::io::Error::other(format!("{label} shutdown signal source closed")))
     }
     #[cfg(not(unix))]
     Err(std::io::Error::new(
         std::io::ErrorKind::Unsupported,
-        "context shutdown signals require Unix",
+        format!("{label} shutdown signals require Unix"),
     ))
 }
 
@@ -670,7 +969,7 @@ async fn run_worker<A: Adapter>(
     worker: Worker<A>,
     heartbeat: Duration,
     poll: Duration,
-    graceful_context_shutdown: bool,
+    shutdown: WorkerShutdown<'_>,
 ) -> Result<(), Error> {
     // The lease heartbeat (`.1.2.2`): keep the server-side lease alive while the
     // process runs. A refused heartbeat (fenced by a newer handshake, or expired)
@@ -688,19 +987,19 @@ async fn run_worker<A: Adapter>(
 
     // Poll fixed signal registration before context work can create a job.
     // The canceled observation borrows Worker; its actual registry stays here.
-    let result: Result<(), Error> = if graceful_context_shutdown {
+    let result: Result<(), Error> = if let Some(label) = shutdown.original_label() {
         tokio::select! {
             biased;
-            signal = context_shutdown_signal() => {
+            signal = original_shutdown_signal(label) => {
                 match signal {
                     Ok(()) => {
-                        eprintln!("rb-node: context shutdown requested; draining original worker");
+                        eprintln!("rb-node: {label} shutdown requested; draining original worker");
                         Ok(())
                     }
-                    Err(error) => Err(format!("rb-node: context shutdown signal failed: {error}").into()),
+                    Err(error) => Err(format!("rb-node: {label} shutdown signal failed: {error}").into()),
                 }
             }
-            result = work_loop(&node, &worker) => result,
+            result = work_loop(&node, &worker, shutdown) => result,
         }
     } else {
         let (stop, mut stopping) = tokio::sync::watch::channel(false);
@@ -728,10 +1027,9 @@ async fn run_worker<A: Adapter>(
     // Returning a fatal error must pass through the actual registry's owning
     // Drop joins. process::exit would bypass those joins and strand children.
     drop(worker);
-    if graceful_context_shutdown && result.is_ok() {
-        eprintln!("rb-node: context shutdown complete; original worker drained");
-    } else if result.is_ok() {
-        eprintln!("rb-node: ordinary shutdown complete; original worker drained");
+    if result.is_ok() {
+        let label = shutdown.original_label().unwrap_or("ordinary");
+        eprintln!("rb-node: {label} shutdown complete; original worker drained");
     }
     result
 }
@@ -790,7 +1088,11 @@ async fn ordinary_work_loop<A: Adapter>(
     }
 }
 
-async fn work_loop<A: Adapter>(node: &Node, worker: &Worker<A>) -> Result<(), Error> {
+async fn work_loop<A: Adapter>(
+    node: &Node,
+    worker: &Worker<A>,
+    #[cfg_attr(not(unix), allow(unused_variables))] shutdown: WorkerShutdown<'_>,
+) -> Result<(), Error> {
     loop {
         let reason = match worker.run().await {
             Ok(()) => unreachable!("the work loop runs until an error"),
@@ -808,11 +1110,29 @@ async fn work_loop<A: Adapter>(node: &Node, worker: &Worker<A>) -> Result<(), Er
         // Retry the RECONCILE until it succeeds, backing off
         // (`SIGNOFF-REPAIR.4.4.5.3`); the count restarts with each recovery.
         let mut failures = 0u32;
-        while let Err(e) = node.reconcile().await {
+        loop {
+            #[cfg(unix)]
+            if let WorkerShutdown::System { settings, .. } = shutdown {
+                settings.check_source()?;
+            }
+            let Err(e) = node.reconcile().await else {
+                break;
+            };
             let wait = reconcile_backoff(failures);
             failures = failures.saturating_add(1);
             eprintln!("rb-node: reconcile failed ({e}) — retrying in {wait:?}");
             tokio::time::sleep(wait).await;
+        }
+        #[cfg(unix)]
+        if let WorkerShutdown::System {
+            settings,
+            declaration,
+        } = shutdown
+        {
+            verify_declaration(node, settings.kind().name(), declaration, || {
+                settings.check_source()
+            })
+            .await?;
         }
         eprintln!("rb-node: reconciled");
     }

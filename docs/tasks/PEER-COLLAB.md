@@ -30095,11 +30095,25 @@ silently promoted.
                       Acceptance: exact focused service rerun, owned PG cleanup,
                         and completion of the parent compatibility check.
               - ID: `PEER-COLLAB.4.3.4.2.4.4.4`
-                Status: `pending`
+                Status: `active`
                 Goal: explicit CLI system settings3/4, held originals through
                   enroll/resume/reentry, declarations and graceful owning shutdown.
                 Acceptance: focused parse/service/normal entry/refusal and old1/2
                   compatibility; live provider and broad6 stay separately owned.
+                - ID: `PEER-COLLAB.4.3.4.2.4.4.4.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1618 from clean 0a0fe605/R1617.
+                  Goal: explicitly select typed settings3/4 on fresh and resume
+                    CLI paths, with signed9 configured facts and original source
+                    checks around startup/reentry. Drain the actual system Worker.
+                  Acceptance: selected real CLI argument/admission checks with
+                    existing settings1/2, plus exact source boundary controls.
+                - ID: `PEER-COLLAB.4.3.4.2.4.4.4.2`
+                  Status: `pending`
+                  Goal: qualify system CLI through authenticated service with
+                    fresh/resume/reentry, refusal and owning signal shutdown.
+                  Acceptance: actual declarations/identity/journal/original join
+                    and no fallback or external provider qualification.
           - ID: `PEER-COLLAB.4.3.4.2.5`
             Status: `pending`
             Goal: focused normal-entry system routing/refusal and directly
@@ -49621,7 +49635,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.4.4` | `pending` | R1617 closes focused original Context Worker validation. Next is explicit settings3/4 CLI selection and retention through enroll, resume and shutdown. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.4.4.2` | `pending` | R1618 passes focused settings3/4 CLI and source controls. Next is authenticated enrollment, resume, reentry and owning shutdown. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92767,3 +92781,18 @@ exit, full log, joins and cleanup before advancing to CLI integration.
 - Limits: Focused runtime checks cover selected refusal, cancellation, recovery and custody paths. CLI integration, provider-backed positive completion, broader verification and publication remain separate.
 - Documentation: current
 - Commit: REASONBRAID-REPAIR-1617 (leaf PEER-COLLAB.4.3.4.2.4.4.3.2.2.2).
+
+## Change record — PEER-COLLAB.4.3.4.2.4.4.4.1
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1618 | Expose explicit system Task and context CLI modes
+- Behavior: Add distinct fresh and resume flags for system Task settings3 and system context settings4. Keep each typed protected original source through enrollment, resume and reconnect. Require signed9 declared-mode comparison before startup and before reentering the same Worker after reconcile. Require finite local bounds and use the owning Worker constructors and signal shutdown, retaining the existing fixture, fake and mailbox CLI paths.
+- Limits: CLI argument, protected settings, and loopback enrollment request controls only. Authenticated reentry and signal shutdown via the real CLI remain owned by `PEER-COLLAB.4.3.4.2.4.4.4.2`. No provider-backed completion, VM run or broad verification.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — Inspect the baseline `git show 0a0fe605:crates/reasonbraid-node/src/bin/rb-node.rs` against the original system Worker library constructors. No settings3/4 flags or constructor references occur in the CLI.
+- [x] **ROOT CAUSE / OWNERSHIP** — CLI Args and SelectedMode only routed to synthetic Task1/context2, fake, and mailbox; the existing system constructors had no normal CLI selection. The action boundary deliberately refused any system constructor reference in rb-node. Own this slice under the nested leaf before edits.
+- [x] **FIX** — Select the system types through four mutually exclusive options. Reuse protected file holds and the signed9 declaration comparison. System enrollment sends configured transport/limits without provider identity or paths. Recheck original settings before and after the declaration exchange and on reentry; keep the same Worker and drain its actual registry on INT/TERM. Pin the reviewed CLI, including Clap attributes; direct system registry/Work/SDK reach remains gated even with a matching CLI hash.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --release --locked -j1 -p reasonbraid-node --test rb_node_cli -- --test-threads=1` exits0, 38 passed including four new controls. Guard receipt `target/system-task-cli-r1618/cli-ogwxu7sd/guard/receipt.json` records completed/native0 with three fresh samples above8GiB. The outer one-off wrapper exits1 after completion because it reads a nonexistent verdict key; the receipt's reason/child_exit and complete bank log independently confirm Cargo0. Future invocations use reason.
+- [x] **NO REGRESSION** — Same CLI run passes settings1/2, fake, mailbox and identity controls. `bash scripts/check_action_boundary.sh` and its `--self-test` pass through project_env, including153 scope negatives and six direct matched-hash CLI execution negatives. `cargo fmt --all -- --check` passes.
+- [x] **SOURCE REVIEW** — First normal hook exits1 with the expected guest-action source drift. Compare R1615 to the reviewed candidate with `git diff --name-status 27b6345c -- crates/reasonbraid-node`: only the CLI, suite root, shared settings fixture and new system CLI test change. Both premise review instruments are byte-identical across those revisions. Record this four-file adjudication in the authored R1618 marker and keep both mailbox reviews and all runtime qualification markers intact.
+- [x] **LOCKSTEP** — Update mdBook settings and operator flags/examples, tree/index and resume pointer. Retain the authenticated CLI service check separately and the due cleanup at the next clean boundary. Derive ignored book views and run the normal commit workflow.
+- Commit: REASONBRAID-REPAIR-1618 (leaf PEER-COLLAB.4.3.4.2.4.4.4.1).

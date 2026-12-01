@@ -60,7 +60,7 @@ GUEST_CALLER_FILES = {
 }
 
 TASK_CALLER_FILES = GUEST_CALLER_FILES | {TASK_DATA, TASK_SDK, TASK_WORK, TASK_CONTEXT_WORK, TASK_WORKER, TASK_REGISTRY, TASK_CLI}
-# R1606: separate original system SDK library; no Worker/CLI opt-in.
+# Direct system SDK references remain restricted to the original owners.
 SYSTEM_TASK_CALLER_FILES = {GUEST_DATA, SYSTEM_TASK_SDK, SYSTEM_TASK_WORK, SYSTEM_CONTEXT_WORK, TASK_SUPERVISOR, "crates/reasonbraid-node/src/lib.rs"}
 SYSTEM_WORK_CALLER_FILES = {SYSTEM_TASK_WORK, SYSTEM_CONTEXT_WORK, SYSTEM_TASK_REGISTRY, TASK_WORK, GUEST_DATA, "crates/reasonbraid-node/src/lib.rs"}
 
@@ -112,7 +112,7 @@ def braced(src, start):
 
 
 
-# R1615: exact explicit system Task/context Worker impl only; CLI stays closed.
+# Exact reviewed system Task/context Worker implementation and registry.
 SYSTEM_WORKER_MARKER = "impl Worker<crate::GuestSystemTaskAdapter>"
 PINNED_SYSTEM_WORKER_IMPL = "d8344df6c3e6c779811a21db7a211f35fa86340b62bd95310eadbda9f4f0a478"
 PINNED_SYSTEM_TASK_REGISTRY = "5c44947c6ce06931b8d07f6b6545906576866721693cbaadabffe820d7773322"
@@ -181,34 +181,10 @@ PINNED_TASK_REGISTRY_WHOLE = "acc0394a6f3ec71a68d2be17f9695a6432d1f7633af538c7e9
 PINNED_TASK_CONFIG_LEGACY = "90213a29401c167a14a24ab9cda3d3b954a9c20641ca636724a845ab51e30606"
 PINNED_TASK_CONFIG_BOUNDS = "cecb6ed634bb0b909fac335f53a81668a19a9ae8177bd8fc8d3f382c924e4df9"
 PINNED_TASK_CONFIG_CONTEXT = "9aa3483858d1fcbf1917e011f8262078c1400857cec76abbd10e4ce5a8b08831"
-# R1550: explicit protected Task resume reuses the current declaration API.
-# Reviewed Args/selection/facts/main retain fresh Task enrollment, finite/platform
-# checks, exact declared metadata and original Worker; mailbox resume is disjoint.
-# Only resume retains/rechecks protected settings after both startup waits.
-# Owning teardown/fatal-loop/Worker markers and all refusal controls stay intact.
-# Static review only; focused CLI/service checks are separate and grant no Task
-# execution/Native recovery, operator/live/full or runtime confinement claim.
-# R1563: separate explicit fresh/resume context flags and held settings, fixed
-# configured-only synthetic requirements, original signed9 declaration compare
-# after reconcile and source checks after waits. Fresh enrollment preserves a
-# local resumable journal before source refusal, before reconcile/Worker.
-# No grant or model attestation.
-# Legacy startup and actual owning teardown/fatal loop remain unchanged.
-PINNED_TASK_CLI_ARGS = "35eb7bcb82c059a084ef81c99d8833ba920fde1fe910e16227f687fb4b54757c"
-PINNED_TASK_CLI_MODE = "a0d3969bb46aae348ff30469ba2720d84a8314663d9de2dcf43a1acf714632f3"
-PINNED_TASK_CLI_SELECT = "cb16bb278411745f1a1774081d9413103cfbc29c148fbb0312eda55f2f49762f"
-PINNED_TASK_CLI_SOURCE = "e5913ae8e5dabdd553b8df1c62ab5542a156693e103b2f55a98e26d91d59394f"
-PINNED_TASK_CLI_FACTS = "cd418899cafe4c737888950136b15be1fc5a42c7d8bd2fc84a947565950c36d6"
-PINNED_TASK_CLI_MAIN = "9e24ba7b8a7f60df5cb6111c062c57e840be0f2d464518dfe137d0916b1a1988"
-PINNED_TASK_CLI_OWNER = "673b3a4ac29983e46750c8af4245d142bf4c6b7c62cc4ec15359a17c155c3b12"
-PINNED_TASK_CLI_LOOP = "112c24f393b07f82a5ae7eb55bb7b7dfd640f6e7e002816dd52128f691c64c5a"
-# R1565: context-only fixed Unix INT/TERM registered before work polling;
-# common heartbeat abort/join and actual Worker Drop consume original custody.
-PINNED_TASK_CLI_SIGNAL = "1cee47d725d436fd16079ed1050e155bca376b0c93d99091842185867772e068"
-# R1567: ordinary stop only ends scheduling; the original active tick is
-# awaited before heartbeat join/owning Drop. No adapter/SDK permission change.
-PINNED_TASK_CLI_ORDINARY_SIGNAL = "20d9697065f6a2815062157b6a40a5eee581c4daf2c1447202b9d2281c54e696"
-PINNED_TASK_CLI_ORDINARY_LOOP = "cfd2867bfd1ec4361b2412654b80b82057a6b21dde5339a39016762b97e04cbf"
+# Review the whole CLI because Clap group attributes and typed helper calls
+# jointly enforce explicit selection, held sources, signed declarations and
+# teardown. Only the exact CLI may name the two system Worker constructors.
+PINNED_TASK_CLI = "dcf68f2d6bf8e90e8d21d6ef4f88ee9caf7ce1bc094fc95ac3dd02c8e79e9a05"
 
 
 
@@ -293,17 +269,6 @@ def guest_scope_breaches(sources):
         (TASK_REGISTRY, sources.get(TASK_REGISTRY, ""), "pub(super) async fn process_existing(", PINNED_TASK_REGISTRY_POLL, "pinned_task_registry_poll"),
         (TASK_REGISTRY, sources.get(TASK_REGISTRY, ""), "impl Drop for Slot", PINNED_TASK_REGISTRY_DROP, "pinned_task_registry_drop"),
         (TASK_REGISTRY, sources.get(TASK_REGISTRY, ""), "fn consume_join(", PINNED_TASK_REGISTRY_JOIN, "pinned_task_registry_join"),
-        (TASK_CLI, sources.get(TASK_CLI, ""), "struct Args", PINNED_TASK_CLI_ARGS, "CLI mode arguments"),
-        (TASK_CLI, sources.get(TASK_CLI, ""), "enum SelectedMode", PINNED_TASK_CLI_MODE, "CLI actual typed mode storage"),
-        (TASK_CLI, sources.get(TASK_CLI, ""), "fn from_args(", PINNED_TASK_CLI_SELECT, "CLI bounded mode selection"),
-        (TASK_CLI, sources.get(TASK_CLI, ""), "fn check_startup_source(", PINNED_TASK_CLI_SOURCE, "CLI held original source checks"),
-        (TASK_CLI, sources.get(TASK_CLI, ""), "fn enrollment_facts(", PINNED_TASK_CLI_FACTS, "CLI configured synthetic facts"),
-        (TASK_CLI, sources.get(TASK_CLI, ""), "async fn main(", PINNED_TASK_CLI_MAIN, "CLI original Worker routing"),
-        (TASK_CLI, sources.get(TASK_CLI, ""), "async fn run_worker", PINNED_TASK_CLI_OWNER, "CLI owning teardown"),
-        (TASK_CLI, sources.get(TASK_CLI, ""), "async fn context_shutdown_signal(", PINNED_TASK_CLI_SIGNAL, "CLI fixed context operator signals"),
-        (TASK_CLI, sources.get(TASK_CLI, ""), "async fn work_loop", PINNED_TASK_CLI_LOOP, "CLI fatal return"),
-        (TASK_CLI, sources.get(TASK_CLI, ""), "async fn ordinary_shutdown_signal(", PINNED_TASK_CLI_ORDINARY_SIGNAL, "CLI fixed ordinary operator signals"),
-        (TASK_CLI, sources.get(TASK_CLI, ""), "async fn ordinary_work_loop", PINNED_TASK_CLI_ORDINARY_LOOP, "CLI original ordinary tick drain"),
     ):
         start = source.find(marker)
         body = braced(source, start) if start >= 0 else None
@@ -338,6 +303,10 @@ def guest_scope_breaches(sources):
     delegate = braced(system_sdk, start) if start >= 0 else None
     if delegate is None or re.sub(r"\s+", "", delegate) != "{GuestTaskRun::capabilities()}":
         breaches.append(f"{SYSTEM_TASK_SDK}: reviewed system Task capability delegate changed")
+    cli = sources.get(TASK_CLI, "")
+    cli_reviewed = hashlib.sha256(cli.encode()).hexdigest() == PINNED_TASK_CLI
+    if not cli_reviewed:
+        breaches.append(f"{TASK_CLI}: reviewed CLI mode, source and Worker boundary changed; scoped review required")
     system_references = r"\b(?:GuestSystemTaskAdapter|GuestSystemTaskSdkExecution|prepare_guest_system_task_sdk|prepare_guest_system_context_task_sdk)\b"
     for path, source in sources.items():
         if path == TASK_WORKER:
@@ -346,6 +315,8 @@ def guest_scope_breaches(sources):
             if body is not None and hashlib.sha256(body.encode()).hexdigest() == PINNED_SYSTEM_WORKER_IMPL:
                 end = source.find("{", start) + len(body)
                 source = source[:start] + source[end:]
+        if path == TASK_CLI and cli_reviewed:
+            source = re.sub(r"\bGuestSystemTaskAdapter\b", "", source)
         if path not in SYSTEM_TASK_CALLER_FILES and re.search(system_references, source):
             breaches.append(f"{path}: system Task SDK reached unreviewed production source; Worker/CLI opt-in remains DUE")
     work_references = r"\b(?:GuestSystemTaskWorkExecution|GuestSystemTaskWorkCustody|GuestSystemTaskWorkResult)\b"
@@ -362,6 +333,8 @@ def guest_scope_breaches(sources):
             breaches.append(f"{path}: system context Work reached unreviewed source; context Worker/CLI integration remains DUE")
     system_routes = r"\b(?:new_guest_system_task|new_guest_system_context_task|SystemTaskRuntime)\b"
     for path, source in sources.items():
+        if path == TASK_CLI and cli_reviewed:
+            source = re.sub(r"\b(?:new_guest_system_task|new_guest_system_context_task)\b", "", source)
         if path not in {TASK_WORKER, TASK_REGISTRY, SYSTEM_TASK_REGISTRY} and re.search(system_routes, source):
             breaches.append(f"{path}: system Worker route reached unreviewed source; CLI/context integration remains DUE")
     context_data = sources.get(TASK_CONTEXT_DATA, "")
@@ -385,7 +358,6 @@ def guest_scope_breaches(sources):
     # construction elsewhere in this source would bypass its retained owner.
     if re.search(r"\b(?:prepare_guest_task_sdk|prepare_guest_context_task_sdk|GuestTaskWorkExecution|GuestContextTaskWorkExecution|GUEST_TASK_PROFILE)\b", sources.get(TASK_WORKER, "")):
         breaches.append(f"{TASK_WORKER}: direct task construction bypasses reviewed registry")
-    cli = sources.get(TASK_CLI, "")
     if re.search(r"\b(?:prepare_guest_task_sdk|prepare_guest_context_task_sdk|GuestTaskWorkExecution|GuestContextTaskWorkExecution)\b", cli):
         breaches.append(f"{TASK_CLI}: direct task construction bypasses reviewed Worker")
     if re.search(r"\bprocess\s*::\s*exit\s*\(", cli):
@@ -785,7 +757,7 @@ if SELF_TEST:
         ("context registry replaces actual owner", TASK_REGISTRY, "let execution = GuestContextTaskWorkExecution::spawn(", "let execution = copied_data_scope("),
         ("context result loses actual custody", TASK_REGISTRY, "GuestContextTaskWorkCustody::Work(custody) => Some(custody)", "_ => Some(copied_custody)"),
         ("task CLI loses enrollment requirement", TASK_CLI, 'requires_all = ["enroll_token", "enroll_nonce"]', 'requires_all = []'),
-        ("context CLI permits unbounded local", TASK_CLI, '.any(Option::is_none)', '.any(|_| false)'),
+        ("system CLI permits unbounded local", TASK_CLI, '.any(Option::is_none)', '.any(|_| false)'),
         ("task CLI claims live provider", TASK_CLI, 'Some("synthetic-loopback".into())', 'Some("openai".into())'),
         ("task CLI changes Worker route", TASK_CLI, 'Worker::<GuestTaskAdapter>::new_guest_task(', 'Worker::new('),
         ("task CLI skips owning Drop", TASK_CLI, 'drop(worker);', 'std::mem::forget(worker);'),
@@ -793,9 +765,13 @@ if SELF_TEST:
         ("context CLI takes snapshot instead of held source", TASK_CLI, 'GuestContextTaskWorkerConfig::hold_file(path)', 'GuestContextTaskWorkerConfig::load_file(path)'),
         ("context CLI changes required signed version", TASK_CLI, '"requires_channel_version":9', '"requires_channel_version":8'),
         ("context CLI claims inspection proof", TASK_CLI, '"requires_thread_inspect":true', '"inspection_verified":true'),
-        ("context CLI skips pre-reconcile recovery source check", TASK_CLI, 'if args.guest_context_task_config.is_some()', 'if false'),
+        ("CLI skips pre-reconcile recovery source check", TASK_CLI, 'if system_selection.is_some() || args.guest_context_task_config.is_some()', 'if false'),
         ("context CLI changes actual Worker", TASK_CLI, 'Worker::<GuestTaskAdapter>::new_guest_context_task(', 'Worker::<GuestTaskAdapter>::new_guest_task('),
-        ("context CLI disables graceful original shutdown", TASK_CLI, 'run_worker(node, worker, heartbeat, poll, true)', 'run_worker(node, worker, heartbeat, poll, false)'),
+        ("context CLI disables graceful original shutdown", TASK_CLI, 'WorkerShutdown::Original("context")', 'WorkerShutdown::Ordinary'),
+        ("system CLI selects multiple modes", TASK_CLI, 'ArgGroup::new("system_task_mode")', 'ArgGroup::new("system_task_mode").multiple(true)'),
+        ("system CLI snapshots instead of retaining settings", TASK_CLI, 'GuestSystemTaskWorkerConfig::hold_file(path)', 'GuestSystemTaskWorkerConfig::load_file(path)'),
+        ("system CLI context falls back to Task", TASK_CLI, 'Worker::<GuestSystemTaskAdapter>::new_guest_system_context_task(', 'Worker::<GuestSystemTaskAdapter>::new_guest_system_task('),
+        ("system CLI omits reentry declaration comparison", TASK_CLI, 'verify_declaration(node, settings.kind().name(), declaration,', 'skip_declaration(node, settings.kind().name(), declaration,'),
         ("context CLI loses signal registration priority", TASK_CLI, 'biased;', ''),
         ("context CLI loses original heartbeat join", TASK_CLI, 'let _ = heartbeat_job.await;', 'drop(heartbeat_job);'),
         ("context CLI loses termination handling", TASK_CLI, 'signal(SignalKind::terminate())?', 'signal(SignalKind::interrupt())?'),
@@ -816,6 +792,7 @@ if SELF_TEST:
         ("legacy Worker replaces original cut", TASK_WORKER, "let work: reasonbraid_core::WorkItem =", "ChronoDuration::from_std(task.config().lifetime())", "ChronoDuration::seconds(3600)"),
         ("context registry loses registration", TASK_REGISTRY, "pub(super) fn start_context(", "slots.insert(operation.into(), slot.clone());", "slots.clear();"),
         ("legacy CLI permits unbounded local", TASK_CLI, ".guest_task_config\n", '.any(Option::is_none)', '.any(|_| false)'),
+        ("context CLI permits unbounded local", TASK_CLI, ".guest_context_task_config\n", '.any(Option::is_none)', '.any(|_| false)'),
         ("ordinary CLI loses stop check", TASK_CLI, "async fn ordinary_work_loop", 'if *stopping.borrow()', 'if false'),
         ("ordinary CLI loses termination handling", TASK_CLI, "async fn ordinary_shutdown_signal(", 'signal(SignalKind::terminate())?', 'signal(SignalKind::interrupt())?'),
         ("ordinary CLI loses signal priority", TASK_CLI, "let (stop, mut stopping)", 'biased;', ''),
@@ -924,6 +901,20 @@ if SELF_TEST:
             execution_checks += 1
     finally:
         PINNED_TASK_CONTEXT_DATA = original_context_pin
+    original_cli_pin = PINNED_TASK_CLI
+    cli_execution_checks = 0
+    try:
+        for reference in ("GuestSystemTaskSdkExecution", "prepare_guest_system_task_sdk",
+                          "prepare_guest_system_context_task_sdk", "GuestSystemTaskWorkExecution",
+                          "GuestSystemContextTaskWorkExecution", "SystemTaskRuntime"):
+            changed = dict(actual)
+            changed[TASK_CLI] += "\n// " + reference + " reached here\n"
+            PINNED_TASK_CLI = hashlib.sha256(changed[TASK_CLI].encode()).hexdigest()
+            if not guest_scope_breaches(changed):
+                print(f"SELF-TEST: CLI permits {reference} under matched hash", file=sys.stderr); fails += 1
+            cli_execution_checks += 1
+    finally:
+        PINNED_TASK_CLI = original_cli_pin
     changed = dict(actual)
     changed[GUEST_DATA] = changed[GUEST_DATA].replace("tool_support: false", "tool_support: true", 1)
     changed_declarations = tool_declarations({path: changed.get(path, "") for path in TOOL_DECL_FILES})
@@ -936,7 +927,8 @@ if SELF_TEST:
     print(f"ACTION-BOUNDARY: --self-test ok ({len(cases)} audit cases, "
           f"3 real-file parses, 2 struct cases, {len(census_cases)} census negatives, "
           f"generic/qualified count, {len(scope_cases)} scope negatives, "
-          f"{execution_checks} matched-hash context execution negatives, node capability mutation)")
+          f"{execution_checks} matched-hash context and {cli_execution_checks} CLI execution negatives, "
+          f"node capability mutation)")
     sys.exit(0)
 
 # --- the real run ---

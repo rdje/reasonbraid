@@ -93,6 +93,7 @@ impl PreparationClaim {
                 NativePause::at(&mut pause, true)?;
                 files.check()?;
                 key.check().map_err(io::Error::other)?;
+                data.check_system_files()?;
                 let lifetime = process.remaining_lifetime_ms()?;
                 let frame = data.frame(lifetime).map_err(io::Error::other)?;
                 process.send_preparation(&frame)?;
@@ -102,6 +103,7 @@ impl PreparationClaim {
                 }
                 files.check()?;
                 key.check().map_err(io::Error::other)?;
+                data.check_system_files()?;
                 process.check_started()?;
                 #[cfg(test)]
                 NativePause::at(&mut pause, false)?;

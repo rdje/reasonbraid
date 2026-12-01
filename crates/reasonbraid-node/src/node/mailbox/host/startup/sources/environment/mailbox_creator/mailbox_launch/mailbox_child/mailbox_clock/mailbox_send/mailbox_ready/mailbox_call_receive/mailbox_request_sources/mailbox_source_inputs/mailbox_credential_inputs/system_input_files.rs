@@ -8,14 +8,22 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 
 pub(super) struct SystemInputFilesSlot {
-    resource: OnceLock<SystemInputFiles>,
+    resource: OnceLock<Arc<SystemInputFiles>>,
     held: AtomicBool,
 }
 
 // Terminal physical owners only. The credential slot retains these until cleanup.
-struct SystemInputFiles {
+pub(in super::super) struct SystemInputFiles {
     physical: MailboxInputFiles,
     endpoint: Arc<MailboxSourceEndpoint>,
+}
+
+impl SystemInputFiles {
+    pub(in super::super) fn check(&self) -> std::io::Result<()> {
+        self.endpoint.check()?;
+        self.physical.check()?;
+        self.endpoint.check()
+    }
 }
 
 impl PreparedMailboxHostCredentialInputs {
@@ -33,7 +41,10 @@ impl PreparedMailboxHostCredentialInputs {
         Ok((request.operator.terminal_files()?, files))
     }
 
-    fn check_system_resources(&self, slot: &SystemInputFilesSlot) -> Result<(), MailboxHostError> {
+    fn check_system_resources<'slot>(
+        &self,
+        slot: &'slot SystemInputFilesSlot,
+    ) -> Result<&'slot Arc<SystemInputFiles>, MailboxHostError> {
         let held = slot
             .resource
             .get()
@@ -47,7 +58,8 @@ impl PreparedMailboxHostCredentialInputs {
         held.physical
             .check_system_original(&operator, request)
             .map_err(MailboxHostError::Source)?;
-        current(self.monotonic_deadline())
+        current(self.monotonic_deadline())?;
+        Ok(held)
     }
 
     /// Retain the seven system roles using this original Call and endpoint.
@@ -94,7 +106,7 @@ impl PreparedMailboxHostCredentialInputs {
                 .bind_system_input_files(request.clone())
                 .map_err(MailboxHostError::Source)?;
             slot.resource
-                .set(SystemInputFiles { physical, endpoint })
+                .set(Arc::new(SystemInputFiles { physical, endpoint }))
                 .map_err(|_| MailboxHostError::CredentialInputsClaimed)?;
         }
         self.check_local().await?;
@@ -116,16 +128,23 @@ impl PreparedMailboxHostCredentialInputs {
         Ok(())
     }
 
-    /// Recheck retained system files, credential, original endpoint and cutoff.
-    pub async fn check_system_input_files(&self) -> Result<(), MailboxHostError> {
+    pub(super) fn held_system_input_files(
+        &self,
+    ) -> Result<&Arc<SystemInputFiles>, MailboxHostError> {
         let slot = self
             .slot
             .system_input_files
             .get()
             .filter(|slot| slot.held.load(Ordering::Acquire))
             .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
-        self.check_system_resources(slot)?;
-        self.check_local().await?;
         self.check_system_resources(slot)
+    }
+
+    /// Recheck retained system files, credential, original endpoint and cutoff.
+    pub async fn check_system_input_files(&self) -> Result<(), MailboxHostError> {
+        self.held_system_input_files()?;
+        self.check_local().await?;
+        self.held_system_input_files()?;
+        Ok(())
     }
 }

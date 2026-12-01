@@ -30554,10 +30554,31 @@ silently promoted.
                             physical identity, mixed-mode and replacement
                             refusal. Keep source launch/dispatch in `.2.3`.
                       - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3`
-                        Status: `pending`
+                        Status: `active`
                         Goal: send the protected system source preparation,
                           receive Ready and dispatch through the original
                           lease pair and source slot.
+                        Children: `.2.3.1`, `.2.3.2`, `.2.3.3`.
+                        - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.1`
+                          Status: `done` — R1644 wires launch and preparation.
+                          Owner: REASONBRAID-REPAIR-1644 after clean `4a4d53cb`.
+                          Goal: launch the fixed original system consumer and
+                            send the closed preparation frame under the same
+                            original files, credential, endpoint and Call cut.
+                          Acceptance: explicit system launch requires system
+                            file custody and keeps fixture-only launch closed
+                            to system inputs. The native sender and diagnostic
+                            derive the exact frame and absence of fixture
+                            port from the retained protected startup family.
+                            Keep Ready and dispatch in later children.
+                        - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.2`
+                          Status: `pending`
+                          Goal: receive and check system Ready against the
+                            seven original files and exact original Call.
+                        - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.3`
+                          Status: `pending`
+                          Goal: publish dispatch with the existing original
+                            source-use and budget checks after system Ready.
                     - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3`
                       Status: `pending`
                       Goal: verify completion, reply delivery, accounting and
@@ -30590,6 +30611,12 @@ silently promoted.
             original startup cutoff during a received Call alias recheck
             before credential or source file association. Run in the
             integrated bank at the same cutoffs with fresh guarded headroom.
+            Also owns the R1644 linked `source_preparation_` selection.
+            The guard declined its attempts at 7,412,580,352 and
+            4,888,707,072 bytes available before Cargo. Current Node library
+            type-check and the five fixed Python source-worker cases passed.
+            Exercise the original system native launch and preparation with
+            the new source Ready controls from `.2.3.2`.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -50100,7 +50127,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3` | `pending` | The protected system files bind to the original Call and endpoint. Next send preparation through that same lease pair and reach source Ready. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.2` | `pending` | The native launch and system preparation frame are wired. Receive and check Ready against the seven files and original Call next. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93612,3 +93639,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **DIAGNOSIS / DEFERRED VERIFICATION** — The selected pinned native synthetic-key case exits 101 at the received Call alias `check_local()`, before source inputs or key custody. The complete request is written 27.634 seconds after the startup file against a 30,000 ms startup profile. The actual Python worker diagnostic records `parent_reason=deadline`, negative remaining startup time and the original startup guard during the Call check. The new missing-endpoint, once-only and joined cleanup assertions do not run. Keep the production and test cuts and retain this case under `.4.3.4.3.5`. Local receipts are ignored under `target/system-mailbox-file-custody-r1643/`.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3` for original system source launch, preparation and Ready.
 - Commit: REASONBRAID-REPAIR-1643 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2.2).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1644 | Wire protected system mailbox source launch and preparation
+- Behavior: The explicit system constructor requires the original held seven-role inputs before sharing the existing fixed source builder, credential and endpoint. The original sender and diagnostic frame select the closed fixture or system form from the same held startup and received Call. The system wire omits the fixture port. The native writer checks the system files and original endpoint before and after the write using the original cutoff.
+- Limits: The authoritative Node library type-check and focused Python source-worker checks pass. The linked Rust preparation selection waits for guarded headroom under `.4.3.4.3.5`. The integrated system source Ready and dispatch remain separate. No live provider or real agent exchange was attempted.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `4a4d53cb` the real Rust consumer can start only with a fixture CA, and the sender always derives the fixture port and kind. The fixed source main already expects a separately closed system preparation. Reuse the current original launch and native writer while requiring the held seven-role system custody at its boundary.
+- [x] **ADDRESSED** — Expose explicit system launch through the same actual source registry and builder. The retained system input and endpoint remain terminal resources on the preparation writer, with the original key, files, source clock and cutoff checks. Keep the fixture entry point restricted to its original CA and leave the Ready and dispatch gates closed for the system mode at this slice.
+- [x] **FOCUSED CHECK** — Guarded `python3 -B scripts/project_env.py cargo check --locked -j1 -p reasonbraid-node --lib` exits 0 in 8.47 seconds without warnings. Twelve native memory samples remain at pressure level 1. The selected `MailboxSourceWorkerControls.test_received_source_to_private_publication_and_refusal` passes with the actual pipe peer in five local fixture and system cases in 6.626 seconds. Every child joins with zero runtime children or HTTP POSTs. These Python cases exercise the receiving side independently of the Rust sender.
+- [x] **NO REGRESSION** — The selected Python fixture cases cover success, EOF and extra frame, and the system cases cover success and EOF. Rust fixture preparation derives the same six fields, bounds and original cutoff through the shared encoder. `cargo fmt --all -- --check` and `git diff --check` pass. The two Python mailbox source review maps stay exact.
+- [x] **DEFERRED VERIFICATION** — Both admissions for `cargo test --locked -j1 -p reasonbraid-node --lib source_preparation_ -- --test-threads=1` stop before Cargo at 7,412,580,352 and 4,888,707,072 available bytes with normal pressure. The exact Rust system frame control and original fixture writer controls remain scheduled under `.4.3.4.3.5`. Local receipts are ignored under `target/system-mailbox-source-prepare-r1644/`.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.2` for original system source Ready.
+- Commit: REASONBRAID-REPAIR-1644 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.1).

@@ -5260,8 +5260,21 @@ The system credential slot retains the work directory, request, provider profile
 profile directory, credential directory, attempts directory and repository root.
 Fixture custody also binds its selected CA to the same request. The system check
 revalidates the original file identities, credential, endpoint and cutoff around
-the admission waits. File preparation retains custody only. Source launch and
-dispatch have separate checks.
+the admission waits. After retaining those files, the caller can start the fixed
+system source and send its preparation frame on the same endpoint.
+
+```rust
+credential.prepare_consumer_sources().await?;
+credential.prepare_consumer_environment().await?;
+let source = credential.prepare_system_consumer().await?;
+source.receive_clock().await?;
+source.send_preparation().await?;
+```
+
+The system frame uses the original protected provider profile and complete Call
+labels. The native writer checks the same system files and endpoint around the
+write and derives the remaining lifetime from its existing cutoff. Receiving
+system source Ready and publishing dispatch are separate stages.
 
 The fixture certificate comes only from the actual held operator profile. A configured
 key or provider-attempts collision refuses before any certificate open. Its
@@ -5410,8 +5423,8 @@ In focused controls, an actual seven-descriptor transfer matches the original
 A changed input digest, different capsule scope, equal-byte replacement of
 `request.json`, closed capsule, fixture offer, and mismatched body model
 all refuse. These file controls leave the anonymous header unread. The fixed
-main can select these seven leases when the original preparation carries the
-system kind. The original Node producer still sends the fixture kind.
+main selects these seven leases when the original Node sender prepares a
+protected system Call. Fixture preparation continues to describe eight leases.
 
 #### Adopt the separate mailbox source bootstrap
 
@@ -8250,8 +8263,9 @@ the protected test model `operator-model`, sends seven actual descriptors on the
 original slot, receives a matching 22-byte binary reply and delivers its exact
 frame to the guest FIFO despite fragmented reads and writes. All control threads
 join and no descriptors remain. This uses controlled runtime pins and a local
-source peer. Rust system startup publication, normal Worker and CLI selection,
-and live verification remain pending.
+source peer. The Rust Node can send system startup and source preparation.
+System source Ready, normal Worker and CLI selection, and live verification
+remain pending.
 
 Seventeen focused native controls pass with original startup, full413,136-byte
 input, original first request/Call, actual eight received leases, private pipes

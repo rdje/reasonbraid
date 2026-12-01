@@ -54,6 +54,9 @@ fn check_resources(
     jobs: &Arc<MailboxSourceJobs>,
 ) -> Result<(), MailboxHostError> {
     let (files, environment) = original_resources(credential)?;
+    if matches!(credential.inputs.slot.certificate.get(), Some(None)) {
+        credential.held_system_input_files()?;
+    }
     let endpoint = credential.inputs.slot.consumer_endpoint()?;
     credential
         .slot
@@ -185,6 +188,24 @@ impl PreparedMailboxHostCredentialInputs {
     /// Cancellation leaves the same unreissuable claim/jobs for root cleanup.
     pub async fn prepare_consumer(&self) -> Result<PreparedMailboxHostConsumer, MailboxHostError> {
         self.inputs.slot.fixture_certificate()?;
+        self.start_original_consumer().await
+    }
+
+    /// Launch the same fixed consumer with the original protected system files.
+    /// Source readiness and dispatch remain separate original operations.
+    pub async fn prepare_system_consumer(
+        &self,
+    ) -> Result<PreparedMailboxHostConsumer, MailboxHostError> {
+        if !matches!(self.inputs.slot.certificate.get(), Some(None)) {
+            return Err(MailboxHostError::SourceInputsIncomplete);
+        }
+        self.held_system_input_files()?;
+        self.start_original_consumer().await
+    }
+
+    async fn start_original_consumer(
+        &self,
+    ) -> Result<PreparedMailboxHostConsumer, MailboxHostError> {
         let child = &self.inputs.request.received.ready.input.clock.child;
         let startup = &child.launch.channel.environment.sources.startup;
         let claim = {

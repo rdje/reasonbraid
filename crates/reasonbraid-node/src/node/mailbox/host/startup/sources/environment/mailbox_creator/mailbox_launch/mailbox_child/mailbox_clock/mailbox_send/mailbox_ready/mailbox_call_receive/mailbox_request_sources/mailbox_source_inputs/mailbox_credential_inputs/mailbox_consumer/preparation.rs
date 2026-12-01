@@ -1,24 +1,81 @@
 //! Original preparation DATA and fixed once sender; no source-use grant.
-use super::{native, MailboxHostError, PreparedMailboxHostConsumer};
+use super::super::system_input_files::SystemInputFiles;
+use super::{
+    native, MailboxHostError, PreparedMailboxHostConsumer, PreparedMailboxHostCredentialInputs,
+};
+use crate::node::mailbox::host::startup::StartupProfile;
 use crate::{MailboxStartupCallData, HOST_CONTROL_FRAME_BYTES};
+use std::io;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
-/// Terminal immutable labels, captured only from the original consumer below.
-/// No original owner, job, descriptor or encoded caller frame is retained here.
+/// Original terminal guards and immutable labels for the native writer.
 pub(in super::super) struct PreparationData {
     provider_profile: String,
-    fixture_port: u16,
+    family: PreparationFamily,
     call: serde_json::Value,
 }
+
+enum PreparationFamily {
+    Fixture(u16),
+    System(Arc<SystemInputFiles>),
+}
+
 impl PreparationData {
+    #[cfg(test)]
     pub(in super::super) fn capture(
         provider_profile: &str,
         fixture_port: u16,
         call: &MailboxStartupCallData,
     ) -> Result<Self, MailboxHostError> {
+        Self::with_family(
+            provider_profile,
+            PreparationFamily::Fixture(fixture_port),
+            call,
+        )
+    }
+
+    fn capture_original(
+        credential: &PreparedMailboxHostCredentialInputs,
+    ) -> Result<Self, MailboxHostError> {
+        let received = &credential.inputs.request.received;
+        let startup = &received
+            .ready
+            .input
+            .clock
+            .child
+            .launch
+            .channel
+            .environment
+            .sources
+            .startup;
+        let profile = startup
+            .startup
+            .profile
+            .get()
+            .ok_or(MailboxHostError::StartupIncomplete)?;
+        match profile {
+            StartupProfile::Fixture(held) => Self::with_family(
+                held.profile().provider_profile(),
+                PreparationFamily::Fixture(held.profile().fixture_port()),
+                received.data(),
+            ),
+            StartupProfile::System(held) => Self::with_family(
+                held.profile().provider_profile(),
+                PreparationFamily::System(credential.held_system_input_files()?.clone()),
+                received.data(),
+            ),
+        }
+    }
+
+    fn with_family(
+        provider_profile: &str,
+        family: PreparationFamily,
+        call: &MailboxStartupCallData,
+    ) -> Result<Self, MailboxHostError> {
         crate::configuration_path::relative(provider_profile)
             .map_err(|_| MailboxHostError::StartupData)?;
-        if fixture_port == 0
+        if matches!(family, PreparationFamily::Fixture(0))
             || provider_profile == call.work()
             || provider_profile.starts_with(&format!("{}/", call.work()))
             || call.work().starts_with(&format!("{provider_profile}/"))
@@ -27,29 +84,66 @@ impl PreparationData {
         }
         Ok(Self {
             provider_profile: provider_profile.into(),
-            fixture_port,
+            family,
             call: call.source_labels()?,
         })
     }
+
+    pub(in super::super) fn check_system_files(&self) -> io::Result<()> {
+        match &self.family {
+            PreparationFamily::Fixture(_) => Ok(()),
+            PreparationFamily::System(files) => files.check(),
+        }
+    }
+
     pub(in super::super) fn frame(&self, lifetime_ms: u64) -> Result<Vec<u8>, MailboxHostError> {
-        if !(1..=30000).contains(&lifetime_ms) {
-            return Err(MailboxHostError::StartupData);
-        }
-        let payload = serde_json::to_vec(
-            &serde_json::json!({"protocol":5,"kind":"prepare_mailbox_source",
-            "provider_profile":self.provider_profile,"fixture_port":self.fixture_port,
-            "lifetime_ms":lifetime_ms,"call":self.call}),
+        let fixture_port = match &self.family {
+            PreparationFamily::Fixture(port) => Some(*port),
+            PreparationFamily::System(_) => None,
+        };
+        encode_frame(
+            &self.provider_profile,
+            fixture_port,
+            &self.call,
+            lifetime_ms,
         )
-        .map_err(|_| MailboxHostError::StartupData)?;
-        if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
-            return Err(MailboxHostError::StartupData);
-        }
-        let mut frame = Vec::with_capacity(payload.len() + 4);
-        frame.extend_from_slice(&(payload.len() as u32).to_be_bytes());
-        frame.extend_from_slice(&payload);
-        Ok(frame)
     }
 }
+
+fn encode_frame(
+    provider_profile: &str,
+    fixture_port: Option<u16>,
+    call: &serde_json::Value,
+    lifetime_ms: u64,
+) -> Result<Vec<u8>, MailboxHostError> {
+    if !(1..=30000).contains(&lifetime_ms) {
+        return Err(MailboxHostError::StartupData);
+    }
+    let kind = if fixture_port.is_some() {
+        "prepare_mailbox_source"
+    } else {
+        "prepare_mailbox_source_system"
+    };
+    let mut labels = serde_json::json!({
+        "protocol": 5,
+        "kind": kind,
+        "provider_profile": provider_profile,
+        "lifetime_ms": lifetime_ms,
+        "call": call,
+    });
+    if let Some(port) = fixture_port {
+        labels["fixture_port"] = port.into();
+    }
+    let payload = serde_json::to_vec(&labels).map_err(|_| MailboxHostError::StartupData)?;
+    if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
+        return Err(MailboxHostError::StartupData);
+    }
+    let mut frame = Vec::with_capacity(payload.len() + 4);
+    frame.extend_from_slice(&(payload.len() as u32).to_be_bytes());
+    frame.extend_from_slice(&payload);
+    Ok(frame)
+}
+
 #[cfg(test)]
 fn encode(
     profile: &str,
@@ -106,12 +200,7 @@ impl PreparedMailboxHostConsumer {
             startup
                 .startup
                 .check_source_and_cut(&startup.host.context)?;
-            let profile = startup.fixture_profile()?;
-            let data = PreparationData::capture(
-                profile.provider_profile(),
-                profile.fixture_port(),
-                self.credential.inputs.request.received.data(),
-            )?;
+            let data = PreparationData::capture_original(&self.credential)?;
             claim.start(data).map_err(native)?;
         }
         self.jobs.wait_preparation().await.map_err(native)?;
@@ -152,24 +241,7 @@ impl PreparedMailboxHostConsumer {
             return Err(MailboxHostError::CredentialInputsIncomplete);
         }
         let lifetime_ms = self.jobs.remaining_lifetime_ms().map_err(native)?;
-        let received = &self.credential.inputs.request.received;
-        let startup = &received
-            .ready
-            .input
-            .clock
-            .child
-            .launch
-            .channel
-            .environment
-            .sources
-            .startup;
-        let profile = startup.fixture_profile()?;
-        let frame = PreparationData::capture(
-            profile.provider_profile(),
-            profile.fixture_port(),
-            received.data(),
-        )?
-        .frame(lifetime_ms)?;
+        let frame = PreparationData::capture_original(&self.credential)?.frame(lifetime_ms)?;
         self.check_local().await?;
         self.jobs.check_clock().map_err(native)?;
         Ok(frame)
@@ -185,6 +257,32 @@ mod tests {
             "work":"target/source-frame/attempts/call-1","request_bytes":2097152,"output_tokens":2048,
             "request_sha256":"a".repeat(64),"input_sha256":"b".repeat(64)})
     }
+    #[test]
+    fn system_source_preparation_frame_has_exact_call_profile_and_no_fixture_port() {
+        let call = call();
+        let profile = "target/source-frame/provider.json";
+        for lifetime in [1, 1500, 30000] {
+            let frame = encode_frame(profile, None, &call, lifetime).unwrap();
+            let size = u32::from_be_bytes(frame[..4].try_into().unwrap()) as usize;
+            assert_eq!(size, frame.len() - 4);
+            assert!(size <= HOST_CONTROL_FRAME_BYTES);
+            let payload: Value = serde_json::from_slice(&frame[4..]).unwrap();
+            assert_eq!(
+                payload,
+                json!({
+                    "protocol": 5,
+                    "kind": "prepare_mailbox_source_system",
+                    "provider_profile": profile,
+                    "lifetime_ms": lifetime,
+                    "call": call,
+                }),
+            );
+        }
+        for lifetime in [0, 30001] {
+            assert!(encode_frame(profile, None, &call, lifetime).is_err());
+        }
+    }
+
     #[test]
     fn source_preparation_data_preserves_closed_call_labels_and_rejects_unvalidated_fields() {
         let original = call();

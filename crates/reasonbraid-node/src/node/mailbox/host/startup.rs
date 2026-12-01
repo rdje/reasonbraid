@@ -210,10 +210,6 @@ impl OriginalStartup {
             .ok_or(MailboxHostError::StartupIncomplete)
     }
 
-    fn fixture_profile(&self) -> Result<&GuestMailboxProfile, MailboxHostError> {
-        Ok(self.startup.fixture_profile()?.profile())
-    }
-
     async fn check_local(&self) -> Result<(), MailboxHostError> {
         self.startup.check_prepared(&self.host).await
     }

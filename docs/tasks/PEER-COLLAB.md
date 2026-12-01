@@ -30494,9 +30494,43 @@ silently promoted.
                           or source activation. The initial attempt launched
                           no Cargo child at 7,611,973,632 bytes available.
                     - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: retain the exact protected system request, inputs,
                         credential and source preparation through dispatch.
+                      - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.1`
+                        Status: `active`
+                        Owner: REASONBRAID-REPAIR-1641 after clean `f98c48ac`.
+                        Goal: bind the same original full request and budget
+                          to the system source inputs and native endpoint.
+                        Acceptance: system claim retains an explicit
+                          certificate-free state. Exact body and finite
+                          original cuts remain checked. Fixture keeps its
+                          CA and the fixture credential factory refuses
+                          before opening a key on a system input. A native
+                          control exercises both the system source claim and
+                          its fixture-credential refusal before dispatch.
+                        - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.1.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1641, implementation.
+                          Acceptance: protected system input and native
+                            endpoint with no fixture CA, key or new cutoff.
+                            Focused Node type-check and actual initial
+                            source-input and endpoint observations.
+                        - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.1.2`
+                          Status: `pending` — deferred to `.4.3.4.3.5`.
+                          Verify: fresh guarded 8 GiB admission for corrected
+                            `original_system_mailbox_source_inputs_bind_budget_without_fixture_trust`
+                            and the existing fixture source-input controls.
+                            Require complete exact disposition/native joins.
+                      - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2`
+                        Status: `pending`
+                        Goal: hold the actual system credential and seven
+                          source files, with no fixture trust dependency.
+                      - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3`
+                        Status: `pending`
+                        Goal: send the protected system source preparation,
+                          receive Ready and dispatch through the original
+                          lease pair and source slot.
                     - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3`
                       Status: `pending`
                       Goal: verify completion, reply delivery, accounting and
@@ -30517,7 +30551,8 @@ silently promoted.
               before a new linked build and arrange a quiet window if
               host capacity is insufficient.
             Also owns deferred native Execute and Call verification from
-              `PEER-COLLAB.4.3.4.3.3.3.4.3.3.1.2`.
+              `PEER-COLLAB.4.3.4.3.3.3.4.3.3.1.2` and the corrected source
+              input bank `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.1.2`.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -50028,7 +50063,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2` | `pending` | Rust system Execute type-checks. Bind the protected system input and source preparation while native Call verification awaits guarded headroom. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2` | `pending` | Rust binds the system request, budget and native endpoint without a fixture CA. Bind the protected credential and seven system files next. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93498,3 +93533,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **RESOURCE / DEFERRED VERIFICATION** — The initial linked-test request stops before launching Cargo at 7,611,973,632 bytes available. Three fresh read-only samples stay below 8 GiB. Continue product implementation through source preparation and retain the actual VM/SDK cases under the separate integrated verification leaf. No VM, provider or local credential was started by these checks.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2` for system input and source preparation.
 - Commit: REASONBRAID-REPAIR-1640 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.1.1).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.1.1
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1641 | Bind the protected system request, budget and source endpoint
+- Behavior: The original source-input owner explicitly retains either the fixture CA or a completed system selection without a certificate. Both families hold the same validated request, actual budget and earlier cutoff. The system path can claim the original native source endpoint. Fixture certificate extent remains available, and system extent is zero. The still-fixture credential factory refuses system inputs before its claim or key open.
+- Limits: Current Node library type-check passes. The first native system test reached the source-input and endpoint assertions and later failed a repeated fixture policy check at the original cutoff. The corrected system test and fixture native compatibility run remain deferred under `.4.3.4.3.5`. System key, source launch and provider dispatch remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `f98c48ac` the input factory always opens a fixture CA after validating the exact original budget and body, although system producer export already omits it. The state must distinguish a completed system selection from a failed or incomplete claim and keep the fixture-only key factory closed until it can accept system inputs deliberately.
+- [x] **ADDRESSED** — Derive optional held CA only from the actual startup profile and retain the selection before completion. Current request, budget, cutoff, channel, alias and cleanup checks stay shared. Only fixture-specific consumers require a held certificate.
+- [x] **FOCUSED CHECK** — Guarded `python3 -B scripts/project_env.py cargo check --locked -j1 -p reasonbraid-node --lib` exits 0 without warnings in 3.55 seconds. Seven native samples stay at pressure level 1 with a 7,387,987,968-byte minimum. The initial selected system native test compiles and reaches the original budget and endpoint, once/duplicate and pre-claim fixture-credential checks. Independent readback confirms an `operator-model` request of 489,407 bytes preserving all 394,410 original input bytes and no certificate or key files.
+- [x] **DIAGNOSIS / DEFERRED VERIFICATION** — The initial full test exits 101 on its later positive policy recheck after running repeated fixture checks. The retained request write and policy restore are 5.531 seconds apart against a 5,000 ms Call allowance. The Python failure diagnostic reports parent closure during reply wait, with no credential or source process active. Keep the existing fixture bank for the full policy/revocation/SQL timing checks and run only the new source-input and endpoint assertions on the system branch. No production cutoff changed. The corrected test's guard refuses before Cargo at 8,112,308,224 bytes, and three fresh samples are also below 8 GiB. Defer the corrected system and fixture native banks rather than claiming a complete pass.
+- [x] **NO REGRESSION** — The type-check and `cargo fmt --all -- --check` and `git diff --check` exit 0. Fixture branches still acquire and check the same actual selected certificate at each original boundary. Native fixture assertions for policy revoke/restore, waiting SQL and first cut remain in the existing test. Local receipts are ignored under `target/system-mailbox-inputs-r1641/`.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2` for protected system credential and seven-source custody.
+- Commit: REASONBRAID-REPAIR-1641 (leaf PEER-COLLAB.4.3.4.3.3.4.3.3.2.1.1).

@@ -5209,7 +5209,7 @@ Call receipt remains unqualified by Python diagnostic-main controls. Its positiv
 factory/alias checks remain explicitly unqualified under the producer/composed
 owners; these file fixtures construct no original Call owner.
 
-#### Associate request, original budget and private certificate
+#### Associate the request, original budget and transport trust
 
 The source-input factory accepts the original budget binding described below:
 
@@ -5218,7 +5218,7 @@ let binding = call_intent.prepare_source_binding().await?;
 let inputs = request.prepare_source_inputs(&binding).await?;
 inputs.check_local().await?;
 let call_cut = inputs.monotonic_deadline();
-let certificate_extent = inputs.certificate_bytes(); // held DATA only
+let certificate_extent = inputs.certificate_bytes(); // Zero for system trust.
 inputs.finish_child_cleanup().await?;
 ```
 
@@ -5231,8 +5231,12 @@ The request's exact extent and received output declaration must fit that actual
 call's held maximum. The effective cut is the minimum of the native receipt cut
 and original budget call cut, with no fresh lifetime at this factory.
 
-`PreparedMailboxHostSourceInputs` retains the actual request/operator guards,
-terminal actual budget Call/source-slot references and private certificate FD.
+`PreparedMailboxHostSourceInputs` retains the actual request and operator
+guards, the terminal budget Call and source slot, and its transport choice.
+Fixture input custody holds the selected private certificate. System input
+custody can prepare the same original native source endpoint with no CA file.
+The fixture credential factory checks for its held CA before it claims work or
+opens a key. The system credential factory remains pending.
 Retained slots have no strong Host backreference. Complete-only
 `request.retained_source_inputs()` and `local_source_inputs_phase()` expose
 aliases or `Unclaimed`/`Claimed`/`Held` observations; current checks remain required.
@@ -5240,7 +5244,7 @@ Request/operator/native source guards are rechecked after budget SQL waits, and
 the immutable cut after every awaited group. Registration, synchronous open and
 final held marking share startup/child close gates, with no mutex across waits.
 
-The certificate comes only from the actual held operator profile. A configured
+The fixture certificate comes only from the actual held operator profile. A configured
 key or provider-attempts collision refuses before any certificate open. Its
 private protected file and final parent, exact held/named identity/bytes, regular
 single-link type, owner/mode/ACL, repository volume and no nested-repository
@@ -5250,7 +5254,7 @@ Child cleanup consumes the original native jobs/direct wait; file guards remain
 retained until their actual owners drop. `Joined` supplies no dropped-FD,
 known-unused, completion or accounting proof.
 
-Before opening that certificate, source-input preparation now applies the full
+Both families apply the full
 closed text/local-function provider body gate to the actual held request. It
 requires the selected model and received output declaration, `stream: true` and
 `store: false`. It accepts bounded text messages/history, reasoning, client
@@ -5293,6 +5297,14 @@ original budget binding and selected private certificate after full typed
 provider validation. An independently received original on another actual Node
 has the same visible command but its own budget owner; supplying that binding
 refuses before claiming the request slot.
+
+The first system native run preserved 394,410 original input bytes in the
+protected-model request and reached original budget and endpoint custody. It
+observed zero certificate bytes and refusal of the fixture credential factory
+before its claim. A subsequent repeated fixture policy check reached the
+original cutoff. The focused system test now ends after the system-specific
+assertions. The corrected native system and fixture runs remain pending guarded
+host headroom. The current Node library type-check passes.
 
 The native positive covers concurrent once claims, complete aliases after handle
 loss, policy revoke/restore, a canceled current SQLite check and a check held

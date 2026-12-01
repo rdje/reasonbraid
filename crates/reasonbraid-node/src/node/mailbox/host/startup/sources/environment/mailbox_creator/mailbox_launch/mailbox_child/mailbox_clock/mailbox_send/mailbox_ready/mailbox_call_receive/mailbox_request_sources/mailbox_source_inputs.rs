@@ -1,6 +1,6 @@
 //! Actual request/budget/certificate custody; private credential lease is separate.
 use super::{alias as request_alias, MailboxHostError, PreparedMailboxHostRequestSources};
-use crate::node::mailbox::host::calls::BoundCallSource;
+use crate::node::mailbox::host::{calls::BoundCallSource, startup::StartupProfile};
 use crate::PreparedMailboxHostCallSource;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -21,7 +21,7 @@ pub use mailbox_credential_inputs::{
 pub(super) struct InputSlot {
     budget: BoundCallSource,
     cut: Instant,
-    certificate: OnceLock<Arc<HeldMailboxCertificate>>,
+    certificate: OnceLock<Option<Arc<HeldMailboxCertificate>>>,
     body: OnceLock<Vec<u8>>,
     credential: OnceLock<Arc<mailbox_credential_inputs::CredentialSlot>>,
     endpoint: OnceLock<Arc<mailbox_source_endpoint::EndpointSlot>>,
@@ -34,9 +34,9 @@ pub enum MailboxHostSourceInputsPhase {
     Held,
 }
 
-/// Original received request, budget binding and private certificate custody.
+/// Original received request, budget binding and selected trust source custody.
 /// No Clone/serde/DATA constructor, key bytes, source-use or provider permission.
-#[must_use = "retain actual request/budget/certificate guards through consumer cleanup"]
+#[must_use = "retain actual request and budget guards through consumer cleanup"]
 pub struct PreparedMailboxHostSourceInputs {
     request: PreparedMailboxHostRequestSources,
     slot: Arc<InputSlot>,
@@ -96,11 +96,7 @@ async fn check(
     // Recheck actual request/operator/native source state after budget SQL waits.
     current(slot.cut)?;
     request.check_local().await?;
-    slot.certificate
-        .get()
-        .ok_or(MailboxHostError::SourceInputsIncomplete)?
-        .check()
-        .map_err(MailboxHostError::Source)?;
+    slot.check_certificate()?;
     current(slot.cut)
 }
 impl PreparedMailboxHostRequestSources {
@@ -187,16 +183,27 @@ impl PreparedMailboxHostRequestSources {
                 .set(body)
                 .map_err(|_| MailboxHostError::SourceInputsIncomplete)?;
             current(slot.cut)?;
-            let (attempts, key_path) = self.slot.operator.certificate_references()?;
+            let profile = startup
+                .startup
+                .profile
+                .get()
+                .ok_or(MailboxHostError::StartupIncomplete)?;
+            let certificate = match profile {
+                StartupProfile::Fixture(held) => {
+                    let (attempts, key_path) = self.slot.operator.certificate_references()?;
+                    Some(Arc::new(
+                        HeldMailboxCertificate::open(
+                            held.profile().certificate(),
+                            attempts,
+                            key_path,
+                        )
+                        .map_err(MailboxHostError::Source)?,
+                    ))
+                }
+                StartupProfile::System(_) => None,
+            };
             slot.certificate
-                .set(Arc::new(
-                    HeldMailboxCertificate::open(
-                        startup.fixture_profile()?.certificate(),
-                        attempts,
-                        key_path,
-                    )
-                    .map_err(MailboxHostError::Source)?,
-                ))
+                .set(certificate)
                 .map_err(|_| MailboxHostError::SourceInputsIncomplete)?;
         }
         check(self, &slot).await?;
@@ -208,11 +215,7 @@ impl PreparedMailboxHostRequestSources {
                 .lock()
                 .map_err(|_| MailboxHostError::SourceInputsIncomplete)?;
             super::super::open(&child.slot)?;
-            slot.certificate
-                .get()
-                .ok_or(MailboxHostError::SourceInputsIncomplete)?
-                .check()
-                .map_err(MailboxHostError::Source)?;
+            slot.check_certificate()?;
             startup
                 .startup
                 .check_source_and_cut(&startup.host.context)?;
@@ -235,13 +238,14 @@ impl PreparedMailboxHostSourceInputs {
     pub fn is_same_source_inputs(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.slot, &other.slot)
     }
-    /// Bounded held certificate extent DATA, never TLS or authorization proof.
+    /// Fixture certificate extent DATA. System input custody returns zero.
     pub fn certificate_bytes(&self) -> usize {
         self.slot
             .certificate
             .get()
-            .expect("sealed held certificate")
-            .len()
+            .expect("sealed original trust selection")
+            .as_ref()
+            .map_or(0, |certificate| certificate.len())
     }
     pub async fn finish_child_cleanup(&self) -> Result<(), MailboxHostError> {
         self.request.finish_child_cleanup().await
@@ -249,6 +253,24 @@ impl PreparedMailboxHostSourceInputs {
 }
 
 impl InputSlot {
+    fn check_certificate(&self) -> Result<(), MailboxHostError> {
+        if let Some(certificate) = self
+            .certificate
+            .get()
+            .ok_or(MailboxHostError::SourceInputsIncomplete)?
+        {
+            certificate.check().map_err(MailboxHostError::Source)?;
+        }
+        Ok(())
+    }
+
+    fn fixture_certificate(&self) -> Result<&Arc<HeldMailboxCertificate>, MailboxHostError> {
+        self.certificate
+            .get()
+            .and_then(Option::as_ref)
+            .ok_or(MailboxHostError::SourceInputsIncomplete)
+    }
+
     pub(super) fn stop_source_jobs(&self) -> Result<(), std::sync::Arc<std::io::Error>> {
         self.credential
             .get()

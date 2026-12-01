@@ -441,6 +441,26 @@ async fn original_mailbox_source_inputs_bind_original_budget_and_keep_canceled_c
     }
 }
 
+#[tokio::test]
+#[ignore = "explicit pinned assets/RAM admission; actual system VM/SDK Call and source input custody"]
+async fn original_system_mailbox_source_inputs_bind_budget_without_fixture_trust() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case_with_profile(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::SourceInputs),
+        false,
+        true,
+    )
+    .await;
+}
+
 async fn receive_request(
     ready: &crate::PreparedMailboxHostReady,
     operator: &crate::PreparedMailboxHostOperatorSources,
@@ -690,15 +710,41 @@ async fn assert_source_inputs(
     };
     assert!(matches!(error, MailboxHostError::SourceInputsClaimed));
     assert_eq!(inputs.monotonic_deadline(), cut);
-    assert_eq!(
-        inputs.certificate_bytes(),
-        std::fs::metadata(policy_path.with_file_name("certificate.pem"))
-            .unwrap()
-            .len() as usize
-    );
     let alias = request.retained_source_inputs().unwrap();
     assert!(alias.is_same_source_inputs(&inputs));
     drop(inputs);
+    let startup: Value =
+        serde_json::from_slice(&std::fs::read(policy_path.with_file_name("startup.json")).unwrap())
+            .unwrap();
+    let certificate = policy_path.with_file_name("certificate.pem");
+    if startup["version"] == 2 {
+        assert_eq!(alias.certificate_bytes(), 0);
+        assert!(!certificate.exists());
+        let endpoint = alias.prepare_source_endpoint().await.unwrap();
+        assert_eq!(endpoint.monotonic_deadline(), cut);
+        assert!(endpoint.is_same_source_endpoint(&alias.retained_source_endpoint().unwrap()));
+        assert!(matches!(
+            alias.prepare_source_endpoint().await,
+            Err(MailboxHostError::SourceEndpointClaimed)
+        ));
+        assert!(matches!(
+            alias.prepare_credential_inputs().await,
+            Err(MailboxHostError::SourceInputsIncomplete)
+        ));
+        assert_eq!(
+            alias.local_credential_inputs_phase(),
+            crate::MailboxHostCredentialInputsPhase::Unclaimed
+        );
+        assert!(alias.retained_credential_inputs().is_none());
+        assert_eq!(binding.hold(), &hold);
+        assert_eq!(binding.monotonic_deadline(), budget_cut);
+        println!("mailbox system source-input witness: original protected request and budget, original endpoint and cutoff, zero certificate bytes and fixture credential factory unclaimed");
+        return;
+    }
+    assert_eq!(
+        alias.certificate_bytes(),
+        std::fs::metadata(certificate).unwrap().len() as usize
+    );
     let mut disabled = policy_data.clone();
     disabled["enabled"] = json!(false);
     private_json(policy_path, &disabled);
@@ -1423,7 +1469,7 @@ async fn run_case_with_profile(
                                         &policy_path,
                                         &policy_data,
                                         &expected,
-                                        !case.uses_credential(),
+                                        !case.uses_credential() && !system,
                                     )
                                     .await;
                                     if let Some(fixture) = tls.as_mut() {

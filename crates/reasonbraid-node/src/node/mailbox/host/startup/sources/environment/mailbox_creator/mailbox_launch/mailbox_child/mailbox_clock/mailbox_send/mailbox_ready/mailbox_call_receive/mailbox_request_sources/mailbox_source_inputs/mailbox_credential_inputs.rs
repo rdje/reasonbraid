@@ -161,6 +161,7 @@ impl PreparedMailboxHostSourceInputs {
     pub async fn prepare_credential_inputs(
         &self,
     ) -> Result<PreparedMailboxHostCredentialInputs, MailboxHostError> {
+        self.slot.fixture_certificate()?;
         let child = &self.request.received.ready.input.clock.child;
         let startup = &child.launch.channel.environment.sources.startup;
         let (_, version) = self.request.slot.operator.credential_reference()?;

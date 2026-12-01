@@ -101,13 +101,7 @@ impl PreparedMailboxHostConsumer {
                 .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
             super::super::super::super::super::open(&child.slot)?;
             check_started(&self.credential, &self.jobs)?;
-            let original = self
-                .credential
-                .inputs
-                .slot
-                .certificate
-                .get()
-                .ok_or(MailboxHostError::SourceInputsIncomplete)?;
+            let original = self.credential.inputs.slot.fixture_certificate()?;
             let request = self
                 .credential
                 .inputs
@@ -155,12 +149,7 @@ impl PreparedMailboxHostConsumer {
             .get()
             .ok_or(MailboxHostError::CredentialInputsIncomplete)?
             .check_original(
-                self.credential
-                    .inputs
-                    .slot
-                    .certificate
-                    .get()
-                    .ok_or(MailboxHostError::SourceInputsIncomplete)?,
+                self.credential.inputs.slot.fixture_certificate()?,
                 self.credential
                     .inputs
                     .request

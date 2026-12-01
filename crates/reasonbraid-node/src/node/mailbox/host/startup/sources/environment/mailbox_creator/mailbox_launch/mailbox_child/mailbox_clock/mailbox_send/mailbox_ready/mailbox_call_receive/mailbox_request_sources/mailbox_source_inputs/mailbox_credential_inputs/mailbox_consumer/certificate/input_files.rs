@@ -94,15 +94,7 @@ impl PreparedMailboxHostConsumer {
             .resource
             .get()
             .ok_or(MailboxHostError::CredentialInputsIncomplete)?
-            .check_original(
-                self.credential
-                    .inputs
-                    .slot
-                    .certificate
-                    .get()
-                    .ok_or(MailboxHostError::SourceInputsIncomplete)?,
-                request,
-            )?;
+            .check_original(self.credential.inputs.slot.fixture_certificate()?, request)?;
         slot.resource
             .get()
             .ok_or(MailboxHostError::CredentialInputsIncomplete)?

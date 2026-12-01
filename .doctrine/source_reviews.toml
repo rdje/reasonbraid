@@ -1,13 +1,9 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1627"
-mailbox_worker = "REASONBRAID-REPAIR-1582"
-mailbox_source_worker = "REASONBRAID-REPAIR-1582"
+guest_action = "REASONBRAID-REPAIR-1628"
+mailbox_worker = "REASONBRAID-REPAIR-1628"
+mailbox_source_worker = "REASONBRAID-REPAIR-1628"
 
-[reviews.REASONBRAID-REPAIR-1582]
-leaf = "PEER-COLLAB.4.3.4.2.4.2.2.2"
-reason = "Review R1582 guest597 same paths against R1571: only GuestSession and GuestBrokerExecution change. Relocate the fixture-only VM gate from shared Session to its exact fixture coordinator; retain once claim/body, exact coordinator/Session/turn/parent/running-thread/received-grant checks and original cleanup. This removes the reverse fixture execution import from the independent system main; no fixture type is broadened. Both mailbox imported maps remain byte-identical110/1038372 and53/395849 against R1581; namespaces add only scripts/harness_system_task_broker_worker.py, remove0. Review instruments/native ABI/loader/images/limits stay exact. New fixed system Task main prospective full flat closure is115/1015002 under unchanged128/1048576 bounds, with no hidden import or exemption. Fixed isolated no-argument bootstrap0/null1/2 main sends causal guest clock, receives preparation5 and Task4 before its sole original parent reader, publishes closed ready5, then waits for original execution3. Retain actual inputs/profile/coordinator through joined broker and pending VM cleanup; preserve run/close causes, publish answer4/observation3 only after input cleanup, join pending readers before root finish. Actual main controls use real startup/pipe/FIFO custody with explicit runtime/image/VM/report/reply simulations; directly affected fixture and system coordinator controls pass. No Node/SDK/Worker/CLI selection, source/admission/budget/spend permission, provider/system-TLS/usage/unused/refund/goal/next-call proof, runtime/LAN/fullCI/publication qualification or historical-cause closure is granted. Original Rust routing and authorized provider cases remain later leaves."
-
-[reviews.REASONBRAID-REPAIR-1627]
-leaf = "PEER-COLLAB.4.3.4.3.2.2"
-reason = "Review the three Rust operator-file and startup custody paths against R1626. System startup claims the same operator slot and retains its exact private runtime/provider files. Shared named JSON validation rejects all four reproduced positional arrays before other I/O. System intent accepts a canonical bounded HTTPS Responses endpoint and model; fixture admission keeps its fixed pair. Package type-check and six isolated source/file controls pass. Both Python mailbox closures, instruments, ABI, loader, images and limits stay exact. This source review establishes configuration custody only."
+[reviews.REASONBRAID-REPAIR-1628]
+leaf = "PEER-COLLAB.4.3.4.3.3.1.1"
+reason = "Review the one changed runtime input, harness_mailbox_source_wire.py, against R1627 across all three imported scopes. Add a separate closed protocol 5 system preparation DATA codec with its own kind, no fixture port and the original nested Call and lifetime checks. The fixed fixture codec still rejects the system family. Both namespaces and file counts stay exact, with preparation 110/1039281 and consumer 53/396758 under the existing limits. Review instruments, Rust, ABI, loader and images stay exact. The test census now initializes the process-owned extension before its baseline, preserving the original descriptor assertions. Focused source channel and credential controls pass. Original system pipe, credential and native execution remain pending."

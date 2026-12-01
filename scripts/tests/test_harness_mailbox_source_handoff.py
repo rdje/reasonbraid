@@ -27,6 +27,7 @@ from probe_harness_mailbox_source_main import _read, _message, _SourceEnded
 from probe_harness_mailbox_source_transport import _channels, _rights
 from probe_harness_mailbox_source_child import transfer
 from test_harness_mailbox_producer_call import run_call
+from test_harness_mailbox_source_channel import prepare_native_image_baseline
 from test_harness_mailbox_request_inputs import KEY
 from test_harness_serial_startup import live
 
@@ -58,6 +59,7 @@ def _join(child, cut):
 
 def run_handoff(case):
     assert case in ('normal','partial')
+    prepare_native_image_baseline()
     expected_close=[]
     def inspect(startup,call,peer,reply):
         assert threading.active_count()==1

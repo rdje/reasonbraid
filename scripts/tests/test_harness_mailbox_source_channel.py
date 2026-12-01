@@ -1,7 +1,7 @@
 """Actual source clock/preparation custody for harness_mailbox_source_channel.py."""
 import array
 import copy
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import json
 import os
 from pathlib import Path
@@ -26,6 +26,7 @@ from harness_mailbox_source_startup import MailboxSourceStartup, MailboxSourceCl
 import harness_mailbox_source_wire as wire
 from harness_source_fixture_offer import parse_offer as legacy
 import harness_private_store as store
+from harness_native_file import open_readonly_at
 from harness_startup_rights import _raise_cleanup
 from test_harness_data_control import live
 
@@ -45,8 +46,16 @@ def refused(action):
     raise AssertionError('source operation unexpectedly accepted')
 
 
+def prepare_native_image_baseline():
+    # The validated extension image stays held for the interpreter lifetime.
+    # Load it and close the setup file before measuring mailbox ownership.
+    with store.Directory.root(ROOT) as root, closing(open_readonly_at(root.fd, 'README.md')):
+        pass
+
+
 @contextmanager
 def boot(*, header_bytes=None, keep_header_writer=False):
+    prepare_native_image_baseline()
     saved = os.dup(0)
     sender, bootstrap = socket.socketpair()
     incoming, node_write = os.pipe()
@@ -206,6 +215,53 @@ class MailboxSourceChannelControls(unittest.TestCase):
         self.assertNotIn('physical_source', repr(data))
         with self.assertRaises(AttributeError): data.lifetime_ms = 1
         with self.assertRaises(store.Refused): legacy(frame[4:])
+
+    def test_closed_system_source_preparation_keeps_original_call_and_cuts(self):
+        fixture = offer()
+        system = offer()
+        del system['fixture_port']
+        system['kind'] = 'prepare_mailbox_source_system'
+        frame = wire.system_preparation_frame(system)
+        payload = frame[4:]
+        self.assertEqual(int.from_bytes(frame[:4], 'big'), len(payload))
+        data = wire.parse_system_preparation(payload)
+        fixture_data = wire.parse_preparation(wire.preparation_frame(fixture)[4:])
+        self.assertEqual(data.call, fixture_data.call)
+        self.assertEqual(data.provider_profile, fixture_data.provider_profile)
+        self.assertEqual(data.lifetime_ms, 30000)
+        self.assertFalse(hasattr(data, 'fixture_port'))
+        self.assertNotIn('physical_source', repr(data))
+        with self.assertRaises(AttributeError):
+            data.lifetime_ms = 1
+        padded = payload + b' ' * (4096 - len(payload))
+        self.assertEqual(wire.parse_system_preparation(padded), data)
+
+        with self.assertRaises(store.Refused):
+            wire.parse_preparation(payload)
+        with self.assertRaises(store.Refused):
+            wire.parse_system_preparation(wire.preparation_frame(fixture)[4:])
+        with self.assertRaises(store.Refused):
+            legacy(payload)
+        for field in system:
+            missing = {name: value for name, value in system.items() if name != field}
+            with self.subTest(missing=field), self.assertRaises(store.Refused):
+                wire.system_preparation_frame(missing)
+        for field, invalid in (
+            ('protocol', True),
+            ('kind', 'prepare_mailbox_source'),
+            ('fixture_port', 12345),
+            ('certificate', 'target/private/ca.pem'),
+            ('lifetime_ms', 0),
+            ('lifetime_ms', 30001),
+            ('provider_profile', 'target/private/attempts/call-8/provider.json'),
+            ('call', {**system['call'], 'request_bytes': 2*1024*1024+1}),
+        ):
+            with self.subTest(field=field), self.assertRaises(store.Refused):
+                wire.system_preparation_frame({**system, field: invalid})
+        duplicate = payload[:-1] + b',"lifetime_ms":1}'
+        for invalid in (padded + b' ', duplicate):
+            with self.assertRaises(store.Refused):
+                wire.parse_system_preparation(invalid)
 
     def test_closed_source_data_strict_schema_bounds_paths_and_nested_call(self):
         bad = [('protocol', True), ('protocol', 2), ('kind', 'prepare_source_fixture'),

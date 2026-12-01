@@ -10,6 +10,7 @@ from harness_runtime_profile import relative_path
 
 FIELDS = frozenset(('protocol', 'kind', 'provider_profile', 'fixture_port',
                     'lifetime_ms', 'call'))
+SYSTEM_FIELDS = FIELDS - {'fixture_port'}
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -23,11 +24,20 @@ class MailboxSourceData:
         return '<MailboxSourceData untrusted preparation labels; no source owner>'
 
 
-def _value(value):
-    if (type(value) is not dict or set(value) != FIELDS
+@dataclass(frozen=True, slots=True, repr=False)
+class MailboxSystemSourceData:
+    provider_profile: str
+    lifetime_ms: int
+    call: MailboxCallData
+
+    def __repr__(self):
+        return '<MailboxSystemSourceData untrusted preparation labels; no source owner>'
+
+
+def _labels(value, fields, kind):
+    if (type(value) is not dict or set(value) != fields
             or type(value['protocol']) is not int or value['protocol'] != 5
-            or value['kind'] != 'prepare_mailbox_source'
-            or type(value['fixture_port']) is not int or not 1 <= value['fixture_port'] <= 65535
+            or value['kind'] != kind
             or type(value['lifetime_ms']) is not int or not 1 <= value['lifetime_ms'] <= 30000):
         raise ValueError()
     profile = relative_path(value['provider_profile'])
@@ -35,26 +45,57 @@ def _value(value):
     if (profile == call.work or profile.startswith(call.work+'/')
             or call.work.startswith(profile+'/')):
         raise ValueError()
-    return MailboxSourceData(profile, value['fixture_port'], value['lifetime_ms'], call)
+    return profile, value['lifetime_ms'], call
 
 
-def parse_preparation(payload):
-    """Decode one bounded payload; labels authenticate neither peer nor cut."""
+def _value(value):
+    profile, lifetime, call = _labels(value, FIELDS, 'prepare_mailbox_source')
+    port = value['fixture_port']
+    if type(port) is not int or not 1 <= port <= 65535:
+        raise ValueError()
+    return MailboxSourceData(profile, port, lifetime, call)
+
+
+def _system_value(value):
+    return MailboxSystemSourceData(*_labels(
+        value, SYSTEM_FIELDS, 'prepare_mailbox_source_system'))
+
+
+def _parse(payload, decode):
     try:
         if type(payload) is not bytes or not 1 <= len(payload) <= MAX_FRAME_BYTES:
             raise ValueError()
-        return _value(strict_json(payload))
+        return decode(strict_json(payload))
     except (ValueError, TypeError, UnicodeError, OverflowError, RecursionError):
         raise store.Refused('bounded mailbox source preparation refused') from None
 
 
-def preparation_frame(value):
-    """Encode bounded labels only, never an original write, grant or owner."""
+def parse_preparation(payload):
+    """Decode the existing fixture preparation labels."""
+    return _parse(payload, _value)
+
+
+def parse_system_preparation(payload):
+    """Decode bounded system preparation labels."""
+    return _parse(payload, _system_value)
+
+
+def _frame(value, decode):
     try:
-        _value(value)
+        decode(value)
         payload = json.dumps(value, separators=(',', ':'), allow_nan=False).encode('ascii')
         if not 1 <= len(payload) <= MAX_FRAME_BYTES:
             raise ValueError()
         return len(payload).to_bytes(4, 'big') + payload
     except (ValueError, TypeError, UnicodeError, OverflowError, RecursionError):
         raise store.Refused('bounded mailbox source preparation encoding refused') from None
+
+
+def preparation_frame(value):
+    """Encode fixture preparation labels."""
+    return _frame(value, _value)
+
+
+def system_preparation_frame(value):
+    """Encode system preparation labels."""
+    return _frame(value, _system_value)

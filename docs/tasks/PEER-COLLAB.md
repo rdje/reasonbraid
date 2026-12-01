@@ -30232,10 +30232,42 @@ silently promoted.
                 consumer expects named records. Refuse all four at the
                 shared operator source boundary before any work or key I/O.
           - ID: `PEER-COLLAB.4.3.4.3.3`
-            Status: `pending`
+            Status: `active`
             Goal: use the same fixed mailbox source entry with explicit
               system preparation, exact original credential/stdin and
               native transport, retaining cleanup and accounting.
+            - ID: `PEER-COLLAB.4.3.4.3.3.1`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1628 after clean `3e35acdf`.
+              Goal: define closed system source preparation labels and keep
+                the fixture codec's exact existing family.
+              Acceptance: system preparation changes only its explicit kind
+                and omits the fixture port. Preserve original Call labels,
+                lifetime/path limits and exact framing. Test cross-family
+                refusal and both static mailbox source limits.
+              - ID: `PEER-COLLAB.4.3.4.3.3.1.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1628, blocks its normal hook.
+                Reproduce: the isolated fixture credential case `valid`
+                  fails the final descriptor census with either the staged
+                  codec or the exact `3e35acdf` codec. The only post-baseline
+                  descriptor names the verified native extension image.
+                Cause: the test census predates native image custody for
+                  the interpreter lifetime. Private fixture setup first
+                  loads that image after the census.
+                Outer handoff reproduction: its producer census sees
+                  the same sole added image and no missing descriptors.
+                Acceptance: initialize the normal loader before capturing
+                  either baseline, close the setup owner, and retain the
+                  exact before/after mailbox descriptor assertions.
+            - ID: `PEER-COLLAB.4.3.4.3.3.2`
+              Status: `pending`
+              Goal: bind the system preparation to the same actual source
+                bootstrap, original Call/request and credential/stdin owners.
+            - ID: `PEER-COLLAB.4.3.4.3.3.3`
+              Status: `pending`
+              Goal: run the existing fixed source child through system TLS
+                with native once/cancel/cleanup and original accounting.
           - ID: `PEER-COLLAB.4.3.4.3.4`
             Status: `pending`
             Goal: add explicit local Worker and CLI selection through the
@@ -49761,7 +49793,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3` | `pending` | Original system startup retains the protected operator inputs. Next bind the fixed mailbox source and system transport. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.2` | `pending` | The explicit system source preparation codec passes. Bind it to the original source bootstrap, Call/request and credential/stdin. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93053,3 +93085,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All four existing fixture file/schema tests pass with the two new cases for all positional refusals and protected system endpoint/model intent. Same-byte replacement, directory privacy, duplicate/unknown fields and unopened protected references remain covered. `cargo fmt --all -- --check` and `git diff --check` pass. Local command receipts and both focused outcomes stay ignored under `target/system-mailbox-operator-r1627/`.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3` to wire the fixed source child and original credential/stdin path through system TLS.
 - Commit: REASONBRAID-REPAIR-1627 (leaf PEER-COLLAB.4.3.4.3.2.2).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.1.1
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1628 | Define the system mailbox source preparation
+- Behavior: Add closed protocol 5 system preparation under `prepare_mailbox_source_system`. It carries the same provider reference, finite lifetime and original mailbox Call labels, with its own immutable decoded type. The existing fixture codec retains its kind and port field.
+- Limits: Data codec and fixture-pipe compatibility. The actual bootstrap still selects fixture preparation. System Call/request, credential, stdin and native provider dispatch remain later.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Compare the fixed producer and receiver at `3e35acdf`. The current source preparation codec requires a fixture port, so it has no closed representation for the explicit system startup. Put both families in the existing reviewed source wire path.
+- [x] **ADDRESSED** — Use separate named codecs with the shared original Call and lifetime/path checks. `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_mailbox_source_channel.py` exits 0 with four tests in 9.702 seconds. The system control verifies a complete 2 MiB nested request label, initial lifetime bound, 4,096-byte framed payload limit, copied immutable data, strict named fields and mutual refusal between system, fixture and generic families.
+- [x] **NO REGRESSION** — The same Python module checks 13 actual fixture pipe cases, including partial reads, original clock ordering, deadlines and pending cleanup. A collector comparison against `3e35acdf` finds only the wire source changed in both compiled maps. The namespace stays equal. Preparation is 110 files / 1,039,281 bytes and consumer 53 files / 396,758 bytes under the existing limits. `git diff --check` exits 0.
+- [x] **ADDRESSED / FAILED-HOOK RECOVERY** — The first normal gate exposes fixture cleanup failures. In single isolated credential probes with the staged codec and the exact `3e35acdf` codec, both fail the same before/after assertion. In both, `fstat` and macOS `F_GETPATH` identify the sole added descriptor as the validated native extension image, opened without inheritance. `git log -S` traces interpreter-lifetime image retention to `d11b1122` and the older descriptor test to `778e42f1`. Initialize the actual fixed loader through its public acquisition API before the test baseline, immediately closing the temporary file owner and root. Keep the complete mailbox descriptor comparison. `check_script_controls.py --fresh --run test_harness_mailbox_source_credential.py` exits 0 with 22 cases, and the same fresh command for `test_harness_mailbox_source_channel.py` exits 0 with four tests and 13 fixture pipe cases.
+- [x] **NO REGRESSION / OUTER HANDOFF** — The first preflight without native loopback access refuses its port bind. The actual loopback-only run reaches the enclosing producer census and independently identifies the same one added extension image with no missing descriptors. Use the same explicit baseline setup before entering the outer handoff fixture. The fresh `test_harness_mailbox_source_handoff.py` control exits 0, two tests in 5.209 seconds. Both the complete export and partial refusal join the actual source before closing the original header, with zero leftovers.
+- [x] **LOCKSTEP** — Advance the three source reviews for this changed input, update the book, and resume at `PEER-COLLAB.4.3.4.3.3.2` for the actual original bootstrap and source inputs.
+- Commit: REASONBRAID-REPAIR-1628 (leaf PEER-COLLAB.4.3.4.3.3.1.1).

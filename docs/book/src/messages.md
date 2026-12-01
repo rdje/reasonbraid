@@ -5437,6 +5437,31 @@ repository-relative file label outside the work path. The fixture port is an
 integer1–65,535 and lifetime an integer1–30,000ms; booleans refuse. This new
 family is rejected by the generic source preparation decoder.
 
+The system preparation codec uses protocol 5 and the separate kind
+`prepare_mailbox_source_system`. It carries the same nested Call, provider
+profile reference and lifetime. Its closed schema has no fixture port or
+certificate field.
+
+```python
+system_frame = wire.system_preparation_frame({
+    "protocol": 5,
+    "kind": "prepare_mailbox_source_system",
+    "provider_profile": "target/private/provider.json",
+    "lifetime_ms": 1000,
+    "call": call_labels,  # The same complete protocol 5 Call object as above.
+})
+system_data = wire.parse_system_preparation(system_frame[4:])
+```
+
+Both codecs require their own kind and closed shape. Tests cover the nested
+request limit, all outer fields, the exact 4,096-byte payload ceiling and
+mutual refusal. The system codec currently handles preparation data. Its
+original-pipe and source-input binding are pending.
+
+The fixture descriptor checks initialize the verified native extension before
+measuring the mailbox startup. The interpreter retains its image, while the
+before-and-after comparison still checks all mailbox descriptors.
+
 ```python
 startup.announce_clock()
 data = startup.receive_preparation()  # Actual original pipe, not supplied DATA.

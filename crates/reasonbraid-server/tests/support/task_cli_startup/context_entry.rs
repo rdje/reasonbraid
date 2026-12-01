@@ -1,10 +1,11 @@
-//! Shipped context CLI, real enrollment/declaration and held settings waits.
+//! Shipped Task CLI, real enrollment/declaration and held settings waits.
 use super::*;
 use axum::{
     body::{to_bytes, Body},
     extract::State,
+    http::StatusCode,
     middleware::{self, Next},
-    response::Response,
+    response::{IntoResponse, Response},
 };
 use std::sync::{
     atomic::{AtomicBool, AtomicUsize, Ordering},
@@ -15,9 +16,11 @@ use std::sync::{
 struct Gate {
     enroll: AtomicBool,
     declaration: AtomicBool,
+    disconnect: AtomicBool,
     arrived: tokio::sync::Notify,
     release: tokio::sync::Notify,
     enrollment: Mutex<Option<Value>>,
+    enrollments: AtomicUsize,
     declarations: AtomicUsize,
     polls: AtomicUsize,
 }
@@ -42,9 +45,13 @@ async fn observe(
         return response;
     }
     if poll {
+        if gate.disconnect.swap(false, Ordering::SeqCst) {
+            return StatusCode::SERVICE_UNAVAILABLE.into_response();
+        }
         gate.polls.fetch_add(1, Ordering::SeqCst);
     }
     let hold = if enrollment {
+        gate.enrollments.fetch_add(1, Ordering::SeqCst);
         gate.enroll.swap(false, Ordering::SeqCst)
     } else if declaration {
         gate.declarations.fetch_add(1, Ordering::SeqCst);
@@ -61,14 +68,50 @@ async fn observe(
 fn disk_path(path: &str) -> std::path::PathBuf {
     reasonbraid_core::repository_root().unwrap().join(path)
 }
-fn settings(fixture: &Fixture) -> String {
+
+#[derive(Clone, Copy)]
+enum Mode {
+    Context,
+    SystemTask,
+    SystemContext,
+}
+
+impl Mode {
+    fn version(self) -> u8 {
+        match self {
+            Self::Context => 2,
+            Self::SystemTask => 3,
+            Self::SystemContext => 4,
+        }
+    }
+
+    fn flags(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Context => ("--guest-context-task-config", "--resume-context-task"),
+            Self::SystemTask => ("--guest-system-task-config", "--resume-system-task"),
+            Self::SystemContext => (
+                "--guest-system-context-task-config",
+                "--resume-system-context-task",
+            ),
+        }
+    }
+}
+
+fn settings(fixture: &Fixture, mode: Mode) -> String {
     let path = configuration(fixture);
     let mut value: Value = serde_json::from_slice(&fs::read(disk_path(&path)).unwrap()).unwrap();
-    value["version"] = json!(2);
+    value["version"] = json!(mode.version());
     value["turn"]["limits"]["calls"] = json!(1);
     for branch in ["turn", "call"] {
         value[branch]["limits"]["input_tokens"] = json!(2000);
         value[branch]["limits"]["output_tokens"] = json!(2000);
+    }
+    if matches!(mode, Mode::SystemTask | Mode::SystemContext) {
+        value.as_object_mut().unwrap().remove("certificate");
+        value["call"]
+            .as_object_mut()
+            .unwrap()
+            .remove("fixture_port");
     }
     fs::write(disk_path(&path), serde_json::to_vec(&value).unwrap()).unwrap();
     path
@@ -82,10 +125,12 @@ impl Cli {
         fixture: &Fixture,
         server: &TestServer,
         role: &str,
-        path: &str,
+        settings: (&str, Mode),
         enrollment: Option<&Value>,
         name: &str,
     ) -> Self {
+        let (path, mode) = settings;
+        let (fresh_flag, resume_flag) = mode.flags();
         let log = fixture.join(name);
         let output = fs::OpenOptions::new()
             .create_new(true)
@@ -107,9 +152,9 @@ impl Cli {
                 "--host-claim",
                 "task-cli-startup",
                 if enrollment.is_some() {
-                    "--guest-context-task-config"
+                    fresh_flag
                 } else {
-                    "--resume-context-task"
+                    resume_flag
                 },
                 path,
                 "--poll-ms",
@@ -134,19 +179,37 @@ impl Cli {
             log,
         }
     }
-    async fn wait(mut self) -> String {
+    async fn result(mut self) -> (std::process::ExitStatus, String) {
         let status = match tokio::time::timeout(Duration::from_secs(15), self.child.wait()).await {
             Ok(status) => status.unwrap(),
             Err(_) => {
                 self.child.start_kill().unwrap();
                 let status = self.child.wait().await.unwrap();
-                panic!("context CLI did not finish; reaped {status}");
+                panic!("Task CLI did not finish; reaped {status}");
             }
         };
         let output = fs::read_to_string(&self.log).unwrap();
-        println!("context CLI exit={status}:\n{output}");
-        assert_eq!(status.code(), Some(1), "{output}");
+        println!("Task CLI exit={status}:\n{output}");
         assert!(!output.contains("panicked at"), "{output}");
+        (status, output)
+    }
+
+    async fn wait(self) -> String {
+        let (status, output) = self.result().await;
+        assert_eq!(status.code(), Some(1), "{output}");
+        output
+    }
+
+    async fn stop(mut self, signal: &str) -> String {
+        assert!(self.child.try_wait().unwrap().is_none());
+        let pid = self.child.id().unwrap().to_string();
+        assert!(std::process::Command::new("/bin/kill")
+            .args([signal, &pid])
+            .status()
+            .unwrap()
+            .success());
+        let (status, output) = self.result().await;
+        assert_eq!(status.code(), Some(0), "{output}");
         output
     }
 }
@@ -183,26 +246,30 @@ fn changed(path: &str) {
     fs::write(disk_path(path), serde_json::to_vec(&value).unwrap()).unwrap();
 }
 
+async fn gated_server(pool: &PgPool, gate: Arc<Gate>) -> TestServer {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let router = api_router(pool.clone())
+        .merge(node_router(
+            pool.clone(),
+            Arc::new(ensure_server_ca(pool).await.unwrap()),
+        ))
+        .layer(middleware::from_fn_with_state(gate, observe));
+    TestServer {
+        addr,
+        handle: tokio::spawn(async move {
+            axum::serve(listener, router).await.unwrap();
+        }),
+    }
+}
+
 #[tokio::test]
 #[ignore = "shipped context CLI with real signed9 startup/source waits and per-work refusal; no VM/provider"]
 async fn context_cli_fresh_and_resume_keep_original_source_and_actual_authority() {
     let _guard = channel_guard().await;
     let pool = pool().await.expect("owned PostgreSQL fixture required");
     let gate = Arc::new(Gate::default());
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let addr = listener.local_addr().unwrap();
-    let router = api_router(pool.clone())
-        .merge(node_router(
-            pool.clone(),
-            Arc::new(ensure_server_ca(&pool).await.unwrap()),
-        ))
-        .layer(middleware::from_fn_with_state(gate.clone(), observe));
-    let server = TestServer {
-        addr,
-        handle: tokio::spawn(async move {
-            axum::serve(listener, router).await.unwrap();
-        }),
-    };
+    let server = gated_server(&pool, gate.clone()).await;
     let client = reqwest::Client::new();
     let owner = enroll(
         &client,
@@ -236,11 +303,18 @@ async fn context_cli_fresh_and_resume_keep_original_source_and_actual_authority(
     );
     let thread_path = path;
     let fixture = journal_fixture("context-cli-entry");
-    let path = settings(&fixture);
+    let path = settings(&fixture, Mode::Context);
     let original = fs::read(disk_path(&path)).unwrap();
     let issued = token(&client, &server, human, tenant, role).await;
     gate.declaration.store(true, Ordering::SeqCst);
-    let cli = Cli::start(&fixture, &server, role, &path, Some(&issued), "fresh.log");
+    let cli = Cli::start(
+        &fixture,
+        &server,
+        role,
+        (&path, Mode::Context),
+        Some(&issued),
+        "fresh.log",
+    );
     let arrived = tokio::time::timeout(Duration::from_secs(8), gate.arrived.notified()).await;
     // Assign work only after the real configured incarnation and signed session
     // exist, while its original declaration response is still held.
@@ -312,7 +386,14 @@ async fn context_cli_fresh_and_resume_keep_original_source_and_actual_authority(
     // Same real identity and declaration, changed only during its original wait.
     fs::write(disk_path(&path), &original).unwrap();
     gate.declaration.store(true, Ordering::SeqCst);
-    let cli = Cli::start(&fixture, &server, role, &path, None, "resume-source.log");
+    let cli = Cli::start(
+        &fixture,
+        &server,
+        role,
+        (&path, Mode::Context),
+        None,
+        "resume-source.log",
+    );
     let arrived = tokio::time::timeout(Duration::from_secs(8), gate.arrived.notified()).await;
     let polls = gate.polls.load(Ordering::SeqCst);
     changed(&path);
@@ -335,14 +416,14 @@ async fn context_cli_fresh_and_resume_keep_original_source_and_actual_authority(
     let role2 = role2["principal_id"].as_str().unwrap();
     let issued = token(&client, &server, human, tenant, role2).await;
     let fixture2 = journal_fixture("context-cli-enrollment-source");
-    let path = settings(&fixture2);
+    let path = settings(&fixture2, Mode::Context);
     let original2 = fs::read(disk_path(&path)).unwrap();
     gate.enroll.store(true, Ordering::SeqCst);
     let cli = Cli::start(
         &fixture2,
         &server,
         role2,
-        &path,
+        (&path, Mode::Context),
         Some(&issued),
         "source.log",
     );
@@ -362,7 +443,14 @@ async fn context_cli_fresh_and_resume_keep_original_source_and_actual_authority(
     );
     fs::write(disk_path(&path), &original2).unwrap();
     gate.declaration.store(true, Ordering::SeqCst);
-    let cli = Cli::start(&fixture2, &server, role2, &path, None, "recover-source.log");
+    let cli = Cli::start(
+        &fixture2,
+        &server,
+        role2,
+        (&path, Mode::Context),
+        None,
+        "recover-source.log",
+    );
     let arrived = tokio::time::timeout(Duration::from_secs(8), gate.arrived.notified()).await;
     changed(&path);
     gate.release.notify_one();
@@ -377,4 +465,195 @@ async fn context_cli_fresh_and_resume_keep_original_source_and_actual_authority(
     );
     assert!(!output.contains("enrolled on host claim"));
     assert!(!fixture2.join("unopened").exists());
+}
+
+async fn poll_after(gate: &Gate, previous: usize) -> bool {
+    tokio::time::timeout(Duration::from_secs(8), async {
+        while gate.polls.load(Ordering::SeqCst) <= previous {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .is_ok()
+}
+
+fn replace_with_same_bytes(path: &str) {
+    let path = disk_path(path);
+    let original = path.with_extension("before-replacement");
+    fs::rename(&path, &original).unwrap();
+    let bytes = fs::read(&original).unwrap();
+    let mut file = fs::OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .mode(0o600)
+        .open(&path)
+        .unwrap();
+    std::io::Write::write_all(&mut file, &bytes).unwrap();
+}
+
+#[tokio::test]
+#[ignore = "shipped system CLI with real signed9 enrollment, reentry and original settings refusal; no VM/provider"]
+async fn system_cli_modes_recheck_signed_declarations_and_held_settings_on_reentry() {
+    let _guard = channel_guard().await;
+    let pool = pool().await.expect("owned PostgreSQL fixture required");
+    let gate = Arc::new(Gate::default());
+    let server = gated_server(&pool, gate.clone()).await;
+    let client = reqwest::Client::new();
+    let owner = enroll(
+        &client,
+        &server,
+        json!({"kind":"human","name":"system-cli-owner"}),
+    )
+    .await;
+    let tenant = owner["tenant_id"].as_str().unwrap();
+    let human = owner["principal_id"].as_str().unwrap();
+
+    for (mode, kind, signal) in [
+        (Mode::SystemTask, "system-task", "-INT"),
+        (Mode::SystemContext, "system-context-task", "-TERM"),
+    ] {
+        let role = enroll(
+            &client,
+            &server,
+            json!({"kind":"role","name":kind,"tenant_id":tenant}),
+        )
+        .await;
+        let role = role["principal_id"].as_str().unwrap();
+        let fixture = journal_fixture(kind);
+        let path = settings(&fixture, mode);
+        let original = fs::read(disk_path(&path)).unwrap();
+        let issued = token(&client, &server, human, tenant, role).await;
+        let enrollments = gate.enrollments.load(Ordering::SeqCst);
+        let polls = gate.polls.load(Ordering::SeqCst);
+        let declarations = gate.declarations.load(Ordering::SeqCst);
+
+        let fresh = Cli::start(
+            &fixture,
+            &server,
+            role,
+            (&path, mode),
+            Some(&issued),
+            "fresh.log",
+        );
+        let initial_poll = poll_after(&gate, polls).await;
+        gate.declaration.store(true, Ordering::SeqCst);
+        gate.disconnect.store(true, Ordering::SeqCst);
+        let reentry = tokio::time::timeout(Duration::from_secs(8), gate.arrived.notified()).await;
+        let paused_polls = gate.polls.load(Ordering::SeqCst);
+        gate.release.notify_one();
+        let continued = poll_after(&gate, paused_polls).await;
+        let output = fresh.stop(signal).await;
+        assert!(initial_poll && reentry.is_ok() && continued, "{output}");
+        assert!(
+            output.contains(&format!("configured {kind} startup declaration matched")),
+            "{output}"
+        );
+        assert!(
+            output.contains(&format!(
+                "{kind} shutdown complete; original worker drained"
+            )),
+            "{output}"
+        );
+        assert_eq!(gate.declarations.load(Ordering::SeqCst), declarations + 2);
+        let facts = gate.enrollment.lock().unwrap().clone().unwrap();
+        assert_eq!(facts["provider"], "system-trust");
+        assert_eq!(facts["config"]["version"], mode.version());
+        assert_eq!(facts["config"]["requires_channel_version"], 9);
+        assert_eq!(
+            facts["config"]["requires_thread_inspect"],
+            mode.version() == 4
+        );
+        let cert = fs::read(fixture.join("cert.der")).unwrap();
+        let key = fs::read(fixture.join("key.der")).unwrap();
+
+        let polls = gate.polls.load(Ordering::SeqCst);
+        changed(&path);
+        let mismatch = Cli::start(&fixture, &server, role, (&path, mode), None, "mismatch.log");
+        let output = mismatch.wait().await;
+        assert!(
+            output.contains(&format!(
+                "{kind} startup declaration differs from enrollment"
+            )),
+            "{output}"
+        );
+        assert_eq!(gate.polls.load(Ordering::SeqCst), polls);
+        fs::write(disk_path(&path), &original).unwrap();
+
+        let resume = Cli::start(&fixture, &server, role, (&path, mode), None, "resume.log");
+        let resumed = poll_after(&gate, polls).await;
+        gate.declaration.store(true, Ordering::SeqCst);
+        gate.disconnect.store(true, Ordering::SeqCst);
+        let reentry = tokio::time::timeout(Duration::from_secs(8), gate.arrived.notified()).await;
+        let paused_polls = gate.polls.load(Ordering::SeqCst);
+        if reentry.is_ok() {
+            replace_with_same_bytes(&path);
+        }
+        gate.release.notify_one();
+        let output = resume.wait().await;
+        assert!(resumed && reentry.is_ok(), "{output}");
+        assert!(
+            output.contains(&format!("existing {kind} startup declaration matched")),
+            "{output}"
+        );
+        assert!(
+            output.contains(&format!("{kind} startup source changed")),
+            "{output}"
+        );
+        assert_eq!(gate.polls.load(Ordering::SeqCst), paused_polls);
+        assert_eq!(gate.enrollments.load(Ordering::SeqCst), enrollments + 1);
+        assert!(fs::read(fixture.join("cert.der")).unwrap() == cert);
+        assert!(fs::read(fixture.join("key.der")).unwrap() == key);
+        assert!(!fixture.join("unopened").exists());
+        let database = sqlx::SqlitePool::connect_with(
+            sqlx::sqlite::SqliteConnectOptions::new()
+                .filename(fixture.join("node.db"))
+                .read_only(true),
+        )
+        .await
+        .unwrap();
+        let attempts: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM attempts")
+            .fetch_one(&database)
+            .await
+            .unwrap();
+        assert_eq!(attempts, 0);
+        database.close().await;
+
+        let role = enroll(
+            &client,
+            &server,
+            json!({"kind":"role","name":format!("{kind}-source"),"tenant_id":tenant}),
+        )
+        .await;
+        let role = role["principal_id"].as_str().unwrap();
+        let fixture = journal_fixture(&format!("{kind}-source"));
+        let path = settings(&fixture, mode);
+        let issued = token(&client, &server, human, tenant, role).await;
+        let declarations = gate.declarations.load(Ordering::SeqCst);
+        gate.enroll.store(true, Ordering::SeqCst);
+        let fresh = Cli::start(
+            &fixture,
+            &server,
+            role,
+            (&path, mode),
+            Some(&issued),
+            "source.log",
+        );
+        let arrived = tokio::time::timeout(Duration::from_secs(8), gate.arrived.notified()).await;
+        if arrived.is_ok() {
+            replace_with_same_bytes(&path);
+        }
+        gate.release.notify_one();
+        let output = fresh.wait().await;
+        assert!(arrived.is_ok(), "{output}");
+        assert!(
+            output.contains(&format!("{kind} startup source changed")),
+            "{output}"
+        );
+        assert!(!output.contains("reconciled with"), "{output}");
+        for name in ["cert.der", "key.der", "node.db"] {
+            assert!(fixture.join(name).is_file(), "{name}");
+        }
+        assert_eq!(gate.declarations.load(Ordering::SeqCst), declarations);
+        assert_eq!(gate.polls.load(Ordering::SeqCst), paused_polls);
+    }
 }

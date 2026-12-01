@@ -1636,9 +1636,13 @@ Once `system-task worker ready` or `system-context-task worker ready` appears,
 SIGINT and SIGTERM stop polling. The CLI joins its heartbeat and drops the
 owning Worker, which requests stop and consumes its registry joins before exit.
 The journal retains prepared or uncertain work for conservative recovery.
-Focused argument, settings, and enrollment-request controls cover the new
-flags. Authenticated service CLI reentry and shutdown checks are tracked in
-`PEER-COLLAB.4.3.4.2.4.4.4.2`.
+The real-service controls pass for both modes. They exercise fresh enrollment,
+signed comparison after reconnect, and changed settings refusal on resume.
+They also verify that a same-byte replacement during reconnect ends the CLI
+before another poll, and that replacement during fresh enrollment preserves
+the issued identity and journal. Both modes pass idle signal shutdown. The
+held context capture shutdown check remains in
+`PEER-COLLAB.4.3.4.2.4.4.4.2.2`.
 
 ### Explicit context task CLI
 

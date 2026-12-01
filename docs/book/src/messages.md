@@ -10030,7 +10030,7 @@ host seam. A boolean data match cannot substitute for it or release resources.
 
 ### Dedicated mailbox operator profile data
 
-`GuestMailboxProfile::parse(bytes)` accepts closed version1 operator JSON for
+`GuestMailboxProfile::parse(bytes)` accepts a closed version 1 operator JSON object for
 `darwin_arm64_serial_mailbox`. `load_file(relative)` reads only that protected
 repository-local configuration file, capped at8192 bytes before parsing. It
 reuses the same-volume, owner/mode/ACL, no-symlink, no-extra-hardlink and
@@ -10130,6 +10130,43 @@ profile, credential, socket or process is opened. Actual startup/channel/Ready,
 held request and credential binding remain separate implementation steps under
 the original mailbox host. This file owner cannot authorize a producer or
 release a reservation.
+
+#### System-trust operator profile
+
+`GuestSystemMailboxProfile` uses a closed version 2 JSON object with the same
+mailbox family name. It accepts a nonzero host control port and three canonical,
+nonoverlapping repository-relative paths. Startup and call durations must be
+between 1 and 30,000 milliseconds, with the call duration at most the startup
+duration. Both profile versions require named fields and reject positional
+arrays. Version 2 rejects fixture certificate and port fields.
+
+```json
+{
+  "version": 2,
+  "profile": "darwin_arm64_serial_mailbox",
+  "runtime_profile": "target/mailbox-operator/runtime.json",
+  "artifacts": "target/mailbox-operator/artifacts",
+  "provider_profile": "target/mailbox-operator/provider.json",
+  "host_control_port": 4312,
+  "startup_lifetime_ms": 25000,
+  "call_lifetime_ms": 5000
+}
+```
+
+```rust
+let held_profile = GuestSystemMailboxProfile::hold_file(
+    "target/mailbox-operator/system-mailbox-profile.json",
+)?;
+held_profile.check_source()?;
+let requested_call = held_profile.profile().call_lifetime();
+```
+
+The hold opens only the protected profile file, with the same 8,192-byte limit
+and original-file checks as version 1. `check_source()` rejects even a
+same-byte replacement. Startup will need to apply the remaining original hold
+time and recheck admission. The version 2 implementation has passed
+formatting and source review. The focused Node profile tests and mailbox
+startup integration are pending.
 
 ### Independent complete mailbox CLI projection
 

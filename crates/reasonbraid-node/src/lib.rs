@@ -61,10 +61,11 @@ mod worker;
 pub use guest_mailbox::{
     decode_mailbox_answer_frames, decode_mailbox_input_frames, decode_mailbox_lifecycle_frame,
     encode_mailbox_input_frames, GuestMailboxAnswer, GuestMailboxDataError,
-    GuestMailboxLifecycleData, GuestMailboxProfile, GuestMailboxRun, HeldGuestMailboxProfile,
-    MailboxVmCaptureData, MailboxVmOutcomeData, MailboxVmThreadData, GUEST_MAILBOX_PROFILE,
-    MAILBOX_ANSWER_MAX_FRAMES, MAILBOX_ANSWER_MAX_STREAM_BYTES, MAILBOX_CLI_OTHER_BYTES,
-    MAILBOX_INPUT_MAX_FRAMES, MAILBOX_INPUT_MAX_STREAM_BYTES, MAILBOX_LIFECYCLE_MAX_FRAME_BYTES,
+    GuestMailboxLifecycleData, GuestMailboxProfile, GuestMailboxRun, GuestSystemMailboxProfile,
+    HeldGuestMailboxProfile, HeldGuestSystemMailboxProfile, MailboxVmCaptureData,
+    MailboxVmOutcomeData, MailboxVmThreadData, GUEST_MAILBOX_PROFILE, MAILBOX_ANSWER_MAX_FRAMES,
+    MAILBOX_ANSWER_MAX_STREAM_BYTES, MAILBOX_CLI_OTHER_BYTES, MAILBOX_INPUT_MAX_FRAMES,
+    MAILBOX_INPUT_MAX_STREAM_BYTES, MAILBOX_LIFECYCLE_MAX_FRAME_BYTES,
     MAILBOX_LIFECYCLE_MAX_STREAM_BYTES, MAX_MAILBOX_CLI_CAPTURE_BYTES,
     MAX_MAILBOX_PROFILE_JSON_BYTES, MAX_MAILBOX_RUN_JSON_BYTES, MAX_MAILBOX_SOURCE_REQUEST_BYTES,
 };

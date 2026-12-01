@@ -6,6 +6,9 @@ use serde::Deserialize;
 
 use super::Profile;
 
+mod system;
+pub use system::{GuestSystemMailboxProfile, HeldGuestSystemMailboxProfile};
+
 /// Complete operator JSON allowance, before deserialization.
 pub const MAX_MAILBOX_PROFILE_JSON_BYTES: usize = 8192;
 /// Finite space for CLI framing, diagnostics, progress and other console data.
@@ -82,6 +85,15 @@ fn refused() -> io::Error {
     )
 }
 
+fn check_envelope(bytes: &[u8]) -> io::Result<()> {
+    if bytes.len() > MAX_MAILBOX_PROFILE_JSON_BYTES
+        || bytes.iter().find(|byte| !byte.is_ascii_whitespace()) != Some(&b'{')
+    {
+        return Err(refused());
+    }
+    Ok(())
+}
+
 fn overlaps(left: &str, right: &str) -> bool {
     left == right
         || left
@@ -90,6 +102,20 @@ fn overlaps(left: &str, right: &str) -> bool {
         || right
             .strip_prefix(left)
             .is_some_and(|tail| tail.starts_with('/'))
+}
+
+fn check_paths(paths: &[&str]) -> io::Result<()> {
+    for (index, path) in paths.iter().enumerate() {
+        crate::configuration_path::relative(path).map_err(|_| refused())?;
+        if paths[..index].iter().any(|earlier| overlaps(path, earlier)) {
+            return Err(refused());
+        }
+    }
+    Ok(())
+}
+
+fn valid_lifetimes(startup_ms: u64, call_ms: u64) -> bool {
+    (1..=30000).contains(&startup_ms) && (1..=startup_ms).contains(&call_ms)
 }
 
 impl GuestMailboxProfile {
@@ -117,34 +143,25 @@ impl GuestMailboxProfile {
         )?)
     }
 
-    /// Closed version1 mailbox profile with exact integer types, canonical
+    /// Closed version1 mailbox profile object with exact integer types, canonical
     /// disjoint paths, distinct nonzero ports and lifetimes 1..=30000ms, call
     /// no longer than startup. Actual work uses the original hold's resources
     /// and the minimum of these requested durations and its first remaining cut.
     /// Input/answer/source/capture capacities cannot be overridden by JSON.
     pub fn parse(bytes: &[u8]) -> io::Result<Self> {
-        if bytes.is_empty() || bytes.len() > MAX_MAILBOX_PROFILE_JSON_BYTES {
-            return Err(refused());
-        }
+        check_envelope(bytes)?;
         let data: Data = serde_json::from_slice(bytes).map_err(|_| refused())?;
-        let paths = [
+        check_paths(&[
             data.runtime_profile.as_str(),
             data.artifacts.as_str(),
             data.provider_profile.as_str(),
             data.certificate.as_str(),
-        ];
-        for (index, path) in paths.iter().enumerate() {
-            crate::configuration_path::relative(path).map_err(|_| refused())?;
-            if paths[..index].iter().any(|earlier| overlaps(path, earlier)) {
-                return Err(refused());
-            }
-        }
+        ])?;
         if data.version != 1
             || data.host_control_port == 0
             || data.fixture_port == 0
             || data.host_control_port == data.fixture_port
-            || !(1..=30000).contains(&data.startup_lifetime_ms)
-            || !(1..=data.startup_lifetime_ms).contains(&data.call_lifetime_ms)
+            || !valid_lifetimes(data.startup_lifetime_ms, data.call_lifetime_ms)
         {
             return Err(refused());
         }

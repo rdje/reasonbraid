@@ -30158,12 +30158,50 @@ silently promoted.
                 focused source/Node/CLI routing and compatibility.
 
         - ID: `PEER-COLLAB.4.3.4.3`
-          Status: `pending`
+          Status: `active`
           Goal: integrate the equivalent explicit protected transport into the
             actual mailbox source credential/stdin/native path and closed local
             opt-in, retaining original sender/kind/recursion/both-budget gates.
           Acceptance: focused original-custody/refusal/compatibility controls;
             no alternate producer or generic credential adapter.
+          - ID: `PEER-COLLAB.4.3.4.3.1`
+            Status: `active`
+            Owner: REASONBRAID-REPAIR-1624 after clean `83ca2051`.
+            Goal: read an explicitly typed system mailbox startup profile,
+              with protected held-file identity and the existing mailbox bounds.
+              Version2 omits fixture certificate and port fields.
+            Defect: a small probe against the existing compiled fixture-profile
+              API confirms it accepts a fully populated positional array even
+              though the published profile uses named fields. The pinned JSON
+              decoder has a separate sequence path for structs. Require a JSON
+              object in both profile families and exercise the full arrays.
+            Acceptance: focused closed-version, path, finite lifetime and
+              held-file refusal checks with the fixture profile controls.
+            - ID: `PEER-COLLAB.4.3.4.3.1.1`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1624, implementation-only checkpoint.
+              Acceptance: protected system profile and named-object guard,
+                authored regression controls, format and staged scope review.
+            - ID: `PEER-COLLAB.4.3.4.3.1.2`
+              Status: `blocked`
+              Owner: engineering, focused integrated profile validation.
+              Blocker: Cargo did not start at 3.64 GiB available. Resume in a
+                confirmed quiet window with fresh guarded 8 GiB admission.
+              Acceptance: run the mailbox profile tests in the Node library
+                and verify the exit and selected cases before host binding.
+          - ID: `PEER-COLLAB.4.3.4.3.2`
+            Status: `pending`
+            Goal: bind the typed system profile to the original mailbox host,
+              protected policy and source inputs through original startup.
+          - ID: `PEER-COLLAB.4.3.4.3.3`
+            Status: `pending`
+            Goal: use the same fixed mailbox source entry with explicit
+              system preparation, exact original credential/stdin and
+              native transport, retaining cleanup and accounting.
+          - ID: `PEER-COLLAB.4.3.4.3.4`
+            Status: `pending`
+            Goal: add explicit local Worker and CLI selection through the
+              actual mailbox cycle, with focused refusal and compatibility.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -49669,7 +49707,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3` | `pending` | R1623 closes focused Task/context system integration. Next is original protected mailbox source and explicit local opt-in. |
+| 1 | `PEER-COLLAB.4.3.4.3.1.2` | `blocked` | R1624 implements the protected mailbox profile. Run focused Node profile validation in the confirmed quiet window, then bind the original mailbox host. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92908,3 +92946,18 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — R1618–R1620 cover CLI selection, settings refusal, authenticated reentry and original capture join. R1621 and R1622 cover the previously offered Task and context CLI paths using pinned synthetic fixtures. Each passed its original joins, versioned delivery and directly scoped accounting checks.
 - [x] **LOCKSTEP** — Close the focused integration parents. Link the tested scope in the book and resume at the original mailbox transport integration in `PEER-COLLAB.4.3.4.3`.
 - Commit: REASONBRAID-REPAIR-1623 (leaf PEER-COLLAB.4.3.4.2.4.4).
+
+## Change record — PEER-COLLAB.4.3.4.3.1.1
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1624 | Add protected system mailbox profile data
+- Behavior: Add a held version 2 mailbox profile with three disjoint repository-relative paths, a nonzero host control port and finite startup and call lifetimes. Require a named JSON object for both mailbox profile families.
+- Limits: Implementation-only checkpoint. New Rust type and behavior checks are pending. The profile opens only its original protected file. Host, credential, source and Worker wiring remain later leaves.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Link a small probe to the existing compiled public fixture mailbox profile API. Both the documented named object and a populated positional array are accepted. The JSON deserializer routes the array through the serde struct sequence visitor. Record and address that defect in the already active mailbox profile slice.
+- [x] **ADDRESSED** — Reuse protected file custody, canonical nonoverlapping paths and the 1–30000 ms bounds. Reject positional arrays before deserialization. The version 2 family excludes fixture certificate/port and other selectors. Authored controls cover both versions, strict shape, finite limits, protected loading and same-byte replacement.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` exit 0. Review the authored Rust scope for the exact protected data boundary. The first guarded Node library admission observes 3.64 GiB available, exits before starting Cargo and records no child exit under ignored `target/system-mailbox-profile-r1624/profile-qwz31z14/guard/`.
+- [x] **NO REGRESSION** — Staged `git diff --exit-code` against `523229d2` exits 0 for the original mailbox host startup, Worker/settings and three Python source/credential/stdin paths. `python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py` exits 0 on all 659 reviewed source inputs. This is static scope evidence. Runtime checks are assigned to the next leaf.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.1.2`. When the operator confirms a quiet window and fresh admission reaches 8 GiB, run `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-node --lib guest_mailbox::profile::tests:: -- --test-threads=1` under the native RAM guard. Verify the actual selected fixture and system checks before binding the host.
+- Commit integrity: the first normal hook exits 1 because the checklist omitted an explicit NO REGRESSION entry. Add the independently consumed source comparison and rerun the normal workflow.
+- Ancillary DBIQNP discussion, owned here for capture only. The director's interface goals are CLI, GUI and plugin integration for ChatGPT, Claude, Kimi and DeepSeek. Share ReasonBraid's permissions and workflow across clients and qualify each host's integration independently. The director also proposes teaching agents at enrollment. The inspected principal and node enrollment replies establish identity and authority or workload credentials, while the book and MCP describe separate operations. Propose a versioned, role-specific guide shared across interfaces that points to eligible work, the smallest useful context read and an example contribution with evidence, with structured refusal/retry guidance and an optional isolated practice task. Live grants and budgets remain enforced by the server. Revisit during authorized interface planning or a first-agent trial that exposes onboarding friction. Mailbox remains the active work.
+- Commit: REASONBRAID-REPAIR-1624 (leaf PEER-COLLAB.4.3.4.3.1.1).

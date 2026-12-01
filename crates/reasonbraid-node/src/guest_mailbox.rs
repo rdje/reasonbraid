@@ -14,8 +14,9 @@ mod source;
 pub use source::MAX_MAILBOX_SOURCE_REQUEST_BYTES;
 mod profile;
 pub use profile::{
-    GuestMailboxProfile, HeldGuestMailboxProfile, MAILBOX_CLI_OTHER_BYTES,
-    MAX_MAILBOX_CLI_CAPTURE_BYTES, MAX_MAILBOX_PROFILE_JSON_BYTES,
+    GuestMailboxProfile, GuestSystemMailboxProfile, HeldGuestMailboxProfile,
+    HeldGuestSystemMailboxProfile, MAILBOX_CLI_OTHER_BYTES, MAX_MAILBOX_CLI_CAPTURE_BYTES,
+    MAX_MAILBOX_PROFILE_JSON_BYTES,
 };
 mod input;
 pub use answer::{

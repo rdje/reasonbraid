@@ -13,6 +13,146 @@ fn configuration() -> Value {
     })
 }
 
+fn system_configuration() -> Value {
+    let mut value = configuration();
+    value["version"] = json!(2);
+    let fields = value.as_object_mut().unwrap();
+    fields.remove("certificate");
+    fields.remove("fixture_port");
+    value
+}
+
+#[test]
+fn mailbox_profile_families_require_named_fields() {
+    let mut fixture = configuration();
+    let mut system = system_configuration();
+    let common = [
+        "version",
+        "profile",
+        "runtime_profile",
+        "artifacts",
+        "provider_profile",
+    ];
+    let limits = ["startup_lifetime_ms", "call_lifetime_ms"];
+    let fixture_fields = common
+        .into_iter()
+        .chain(["certificate", "host_control_port", "fixture_port"])
+        .chain(limits);
+    let system_fields = common
+        .into_iter()
+        .chain(["host_control_port"])
+        .chain(limits);
+    let fixture_array = fixture_fields
+        .map(|field| fixture[field].take())
+        .collect::<Vec<_>>();
+    let system_array = system_fields
+        .map(|field| system[field].take())
+        .collect::<Vec<_>>();
+    assert_eq!(
+        (
+            GuestMailboxProfile::parse(&serde_json::to_vec(&fixture_array).unwrap()).is_ok(),
+            GuestSystemMailboxProfile::parse(&serde_json::to_vec(&system_array).unwrap()).is_ok(),
+        ),
+        (false, false),
+        "both profile families require JSON objects"
+    );
+}
+
+#[test]
+fn closed_system_profile_checks_version_bounds_and_unused_selectors() {
+    let value = system_configuration();
+    let bytes = serde_json::to_vec(&value).unwrap();
+    let profile = GuestSystemMailboxProfile::parse(&bytes).unwrap();
+    assert_eq!(
+        profile.runtime_profile(),
+        "target/mailbox-operator/runtime.json"
+    );
+    assert_eq!(profile.artifacts(), "target/mailbox-operator/artifacts");
+    assert_eq!(
+        profile.provider_profile(),
+        "target/mailbox-operator/provider.json"
+    );
+    assert_eq!(profile.host_control_port(), 4312);
+    assert_eq!(profile.startup_lifetime(), Duration::from_secs(25));
+    assert_eq!(profile.call_lifetime(), Duration::from_secs(5));
+    assert!(!format!("{profile:?}").contains("target/"));
+    assert!(GuestMailboxProfile::parse(&bytes).is_err());
+    assert!(
+        GuestSystemMailboxProfile::parse(&serde_json::to_vec(&configuration()).unwrap()).is_err()
+    );
+
+    for (field, invalid) in [
+        ("version", json!(1)),
+        ("profile", json!("darwin_arm64_serial_task")),
+        ("certificate", json!("target/fixture.pem")),
+        ("fixture_port", json!(4313)),
+        ("endpoint", json!("unused")),
+        ("model", json!("unused")),
+        ("credential", json!("unused")),
+        ("host_control_port", json!(0)),
+        ("host_control_port", json!(true)),
+        ("startup_lifetime_ms", json!(30_001)),
+        ("call_lifetime_ms", json!(25_001)),
+        ("provider_profile", json!("/provider.json")),
+        (
+            "provider_profile",
+            json!("target/mailbox-operator/artifacts/provider.json"),
+        ),
+        (
+            "provider_profile",
+            json!("target/mailbox-operator/runtime.json"),
+        ),
+    ] {
+        let mut candidate = value.clone();
+        candidate[field] = invalid;
+        assert!(
+            GuestSystemMailboxProfile::parse(&serde_json::to_vec(&candidate).unwrap()).is_err(),
+            "{field}"
+        );
+    }
+    let duplicate = String::from_utf8(bytes.clone()).unwrap().replacen(
+        "\"version\":2",
+        "\"version\":2,\"version\":2",
+        1,
+    );
+    assert_ne!(duplicate.as_bytes(), bytes);
+    assert!(GuestSystemMailboxProfile::parse(duplicate.as_bytes()).is_err());
+    let mut max = bytes;
+    max.resize(MAX_MAILBOX_PROFILE_JSON_BYTES, b' ');
+    assert!(GuestSystemMailboxProfile::parse(&max).is_ok());
+    max.push(b' ');
+    assert!(GuestSystemMailboxProfile::parse(&max).is_err());
+}
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[test]
+fn held_system_profile_refuses_a_same_byte_replacement() {
+    use reasonbraid_core::fixture::Fixture;
+    use std::{fs, os::unix::fs::PermissionsExt};
+
+    let fixture = Fixture::create("mailbox-profile-held", "system-replacement").unwrap();
+    let root = reasonbraid_core::repository_root().unwrap();
+    let path = fixture.join("system.json");
+    let relative = path.strip_prefix(&root).unwrap().to_str().unwrap();
+    let bytes = serde_json::to_vec(&system_configuration()).unwrap();
+    let write = || {
+        fs::write(&path, &bytes).unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+    };
+    write();
+    let held = GuestSystemMailboxProfile::hold_file(relative).unwrap();
+    held.check_source().unwrap();
+    assert!(!format!("{held:?}").contains(relative));
+    assert_eq!(fs::read_dir(fixture.path()).unwrap().count(), 1);
+    fs::rename(&path, fixture.join("original.json")).unwrap();
+    write();
+    assert!(held.check_source().is_err());
+    GuestSystemMailboxProfile::hold_file(relative)
+        .unwrap()
+        .check_source()
+        .unwrap();
+}
+
 #[test]
 fn closed_profile_retains_only_operator_data_and_fixed_full_capacity_requirements() {
     let mut bytes = serde_json::to_vec(&configuration()).unwrap();

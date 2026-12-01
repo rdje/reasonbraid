@@ -9,7 +9,6 @@ import weakref
 from harness_guest_input_capsule import _PrivateOwner
 from harness_mailbox_input_match import match_inputs
 from harness_mailbox_source_channel import _operation
-from harness_mailbox_source_startup import MailboxSourceStartup
 from harness_mailbox_source_wire import MailboxSourceData
 import harness_private_store as store
 
@@ -37,15 +36,18 @@ class _HeaderState:
                     or startup.deadline != self._deadline):
                 raise store.Refused('live original mailbox header state required')
             startup.check_preparation()
-            capsule, profile, work, body, certificate, request = self._inputs
-            match_inputs(capsule, profile=profile, work=work, body=body,
-                         certificate=certificate, request=request,
-                         call=startup.preparation_data.call)
-            if profile.relative != startup.preparation_data.provider_profile:
+            offer = startup.preparation_data
+            self._match_sources(offer.call)
+            if self._inputs[1].relative != offer.provider_profile:
                 raise store.Refused('original mailbox provider profile required')
-            if self._value is not None and self._value in request._reflection_shadow:
+            if self._value is not None and self._value in self._inputs[-1]._reflection_shadow:
                 raise store.Refused('mailbox header credential reflection refused')
             startup.check_preparation()
+
+    def _match_sources(self, call):
+        capsule, profile, work, body, certificate, request = self._inputs
+        match_inputs(capsule, profile=profile, work=work, body=body,
+                     certificate=certificate, request=request, call=call)
 
     def close(self):
         # Called outside the root lock: current checks hold this state lock
@@ -114,25 +116,27 @@ def _read_header(startup, state):
     return matched.group(1)
 
 
+def _hold_header(startup, state):
+    with startup._lock:
+        startup._guard()
+        object.__setattr__(startup, '_credential_state', state)
+    state.check(complete=False)  # Actual FD/file matching precedes material.
+    value = _read_header(startup, state)
+    with state._lock:
+        if value in state._inputs[-1]._reflection_shadow:
+            raise store.Refused('mailbox header credential reflection refused')
+        state._value = value  # Retained before any final current checks.
+        state.check(complete=False)
+        with startup._lock:
+            startup._guard(min(startup.deadline, startup.startup_started+5))
+            state._complete = True
+    return _alias(startup, state)
+
+
 def _prepare(startup, capsule, *, profile, work, body, certificate, request):
-    if type(startup) is not MailboxSourceStartup:
-        raise store.Refused('actual original mailbox source startup required')
     with _operation(startup, '_credential_attempted', writing=False):
         startup.check_preparation()
         if type(startup.preparation_data) is not MailboxSourceData:
             raise store.Refused('fixture mailbox source preparation required')
         state = _HeaderState(startup, (capsule, profile, work, body, certificate, request))
-        with startup._lock:
-            startup._guard()
-            object.__setattr__(startup, '_credential_state', state)
-        state.check(complete=False)  # Actual FD/file matching precedes material.
-        value = _read_header(startup, state)
-        with state._lock:
-            if value in request._reflection_shadow:
-                raise store.Refused('mailbox header credential reflection refused')
-            state._value = value  # Retained before any final current checks.
-            state.check(complete=False)
-            with startup._lock:
-                startup._guard(min(startup.deadline, startup.startup_started+5))
-                state._complete = True
-        return _alias(startup, state)
+        return _hold_header(startup, state)

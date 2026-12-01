@@ -6,7 +6,7 @@ import weakref
 
 from harness_guest_input_capsule import _PrivateOwner
 from harness_mailbox_request_inputs import MailboxValidatedRequest
-from harness_mailbox_source_credential import MailboxSourceCredential, _alias as credential_alias
+from harness_mailbox_source_credential import MailboxSourceCredential, _HeaderState, _alias as credential_alias
 from harness_mailbox_source_stdin import _prepare as prepare_stdin, _native_use
 from harness_mailbox_transport import OUTPUT_BYTES, _admit
 import harness_monitored_worker as monitor
@@ -69,7 +69,9 @@ class MailboxPreparedSourceCall(_PrivateOwner):
 
     @classmethod
     def from_credential(cls, credential, runtime):
-        if type(credential) is not MailboxSourceCredential or type(runtime) is not transport.FixtureRuntime:
+        if (type(credential) is not MailboxSourceCredential
+                or type(credential._state) is not _HeaderState
+                or type(runtime) is not transport.FixtureRuntime):
             raise store.Refused('actual source credential and fixed runtime required')
         root = credential._startup
         with root._lock:

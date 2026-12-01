@@ -1,9 +1,9 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1630"
-mailbox_worker = "REASONBRAID-REPAIR-1630"
-mailbox_source_worker = "REASONBRAID-REPAIR-1630"
+guest_action = "REASONBRAID-REPAIR-1631"
+mailbox_worker = "REASONBRAID-REPAIR-1631"
+mailbox_source_worker = "REASONBRAID-REPAIR-1631"
 
-[reviews.REASONBRAID-REPAIR-1630]
-leaf = "PEER-COLLAB.4.3.4.3.3.2.2"
-reason = "Review the shared mailbox request matcher and fixed source consumer against R1629. The original system preparation and seven actual pins retain one complete Call and raw request before any header use. Six actual system descriptor/pipe cases and seven fixture matcher controls pass. The preparation closure changes only the shared request matcher and stays at 110/1040078. The consumer changes the shared matcher and fixed source worker and adds the system mailbox matcher and three existing system input modules, at 57/415316. The system mailbox matcher is the sole namespace addition. The producer test baseline includes the existing held native image before its exact census; ten export and thirteen producer controls pass. Source limits, native loader and review instruments stay exact. Header/stdin and fixed main system selection remain pending."
+[reviews.REASONBRAID-REPAIR-1631]
+leaf = "PEER-COLLAB.4.3.4.3.3.2.3"
+reason = "Review the shared header state, fixture transport family check and fixed source worker against R1630. System material uses the existing once claim, strict parser, reflection check, original cut and one-use stdin. Five new actual pipe cases, six unchanged file cases, 22 fixture header cases and 16 fixture transport controls pass. Preparation changes only the header and fixture transport at 110/1040076. Consumer additionally changes the fixed worker at 57/416284. The checked namespace, source limits, loader and review instruments stay exact. The fixed main still selects the fixture route and system TLS dispatch remains pending."

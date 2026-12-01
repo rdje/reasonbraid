@@ -5335,8 +5335,9 @@ In focused controls, an actual seven-descriptor transfer matches the original
 482,342-byte request. A changed input digest, different capsule scope,
 equal-byte replacement of `request.json`, closed capsule, and fixture offer
 all refuse. Every case leaves the anonymous header unread. The fixed main
-still selects the fixture route. Binding system header and stdin, selecting
-the system route and running it are later integration steps.
+still selects the fixture route. The system header and stdin controls below
+exercise the next handoff on the matched inputs. Selecting and running the
+system route remains part of native integration.
 
 #### Adopt the separate mailbox source bootstrap
 
@@ -5758,7 +5759,7 @@ actual native run without a quiet window or any deadline/cap change.
 #### Prepare matched anonymous header custody
 
 After actual source preparation and quiescent reception of the eight-FD input
-capsule, the same startup offers one material-preparation factory:
+capsule, the fixture path prepares material on the original startup:
 
 ```python
 credential = startup.prepare_credential(
@@ -5794,6 +5795,14 @@ rather than forwarding arbitrary curl configuration. A raw request that hides a
 reflected key in JSON escapes is rejected against the existing canonical request
 shadow. The exact original raw request remains the future transport body.
 No credential file is opened or reopened by this operation.
+
+The fixed source worker's system preparation uses the same original header
+operation with the actual retained system offer and all seven current file
+identities. It compares the open inputs before any material read. A closed
+lease or a fixture offer leaves the original header unread. The full header
+syntax and the request's escaped-key reflection check apply in both modes.
+The fixture transport rejects a system credential before claiming a fixture
+call or accessing its runtime.
 
 The material read stays within the original startup+5s preparation cut and the
 original overall cut. The attempt claims once before matching or I/O. A refused,
@@ -5857,6 +5866,13 @@ its actual source and acquiring thread. The original root supplies its own stop
 Event. A foreign cancel Event, wider cut, other thread, absent scope or alternate
 stdin asset refuses before child creation. A duplicate or failed use cannot
 reissue the pipe. This is resource lifetime control, not a per-call Node grant.
+
+A system input control consumes the exact bounded header from this same
+stdin owner with the original cancellation token and deadline. It checks
+refusal outside the native scope and after its single permitted use, then
+confirms both the stdin pipe and the original header descriptor close with
+the startup. The controlled read starts no provider process. System route
+selection and native provider dispatch remain in the next integration step.
 
 `close()` requests cancellation while keeping native stdin and material held.
 `finish()` returns the same pending root while a native scope remains active;

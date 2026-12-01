@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1630 (parent e0577443). System mailbox inputs retain the original Call, raw request and seven protected file identities in focused source-child controls.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.3.4.3.3.2.3` pending.
-- next_action: Bind the system header and stdin to the original source child custody. Finish and verify the normal mailbox path locally before the Kimi and Claude exchange in `PEER-COLLAB.4.6`. Last artifact review 2026-12-01.
+- latest_commit: REASONBRAID-REPAIR-1631 (parent 64ae1ccf). Matched system source header and one-use native stdin pass focused controls on the original root.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.3.4.3.3.3` pending.
+- next_action: Connect the fixed source child and original producer to the system TLS call. Finish and verify the normal mailbox path locally before the Kimi and Claude exchange in `PEER-COLLAB.4.6`. Last artifact review 2026-12-01.

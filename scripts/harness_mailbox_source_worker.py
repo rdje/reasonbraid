@@ -12,6 +12,8 @@ from harness_guest_reply_pipe import GuestReplyWriter
 from harness_guest_source_bridge import require_fixed_stdio, require_bootstrap_bridge, prepare_bridge
 from harness_mailbox_provider import MAX_REQUEST_BYTES
 from harness_mailbox_request_inputs import MailboxValidatedRequest
+from harness_mailbox_source_channel import _operation
+from harness_mailbox_source_credential import _HeaderState, _hold_header
 from harness_mailbox_source_startup import MailboxSourceStartup, MailboxSourceCleanupPending
 from harness_mailbox_source_transport import MailboxPreparedSourceCall
 from harness_mailbox_source_wire import MailboxSystemSourceData
@@ -70,6 +72,25 @@ def _open_system_inputs(startup, capsule):
                             request=request, call=data.call)
         startup.check_preparation()
         yield profile, work, body, request
+
+
+class _SystemHeaderState(_HeaderState):
+    __slots__ = ()
+
+    def _match_sources(self, call):
+        capsule, profile, work, body, request = self._inputs
+        match_system_inputs(capsule, profile=profile, work=work, body=body,
+                            request=request, call=call)
+
+
+def _prepare_system_credential(startup, capsule, *, profile, work, body, request):
+    """Claim the same header operation for the actual retained system offer."""
+    with _operation(startup, '_credential_attempted', writing=False):
+        startup.check_preparation()
+        if type(startup.preparation_data) is not MailboxSystemSourceData:
+            raise store.Refused('system mailbox source preparation required')
+        state = _SystemHeaderState(startup, (capsule, profile, work, body, request))
+        return _hold_header(startup, state)
 
 
 def _run_received(startup,capsule,reply):

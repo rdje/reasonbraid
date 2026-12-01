@@ -30261,7 +30261,7 @@ silently promoted.
                   either baseline, close the setup owner, and retain the
                   exact before/after mailbox descriptor assertions.
             - ID: `PEER-COLLAB.4.3.4.3.3.2`
-              Status: `active`
+              Status: `done`
               Goal: bind the system preparation to the same actual source
                 bootstrap, original Call/request and credential/stdin owners.
               - ID: `PEER-COLLAB.4.3.4.3.3.2.1`
@@ -30291,9 +30291,18 @@ silently promoted.
                   Reuse the existing controlled loader setup before the
                   census. Preserve the complete equality assertion.
               - ID: `PEER-COLLAB.4.3.4.3.3.2.3`
-                Status: `pending`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1631 after clean `64ae1ccf`.
                 Goal: carry the original system header and stdin custody
                   through the native source consumer.
+                Acceptance: only the actual retained system offer and
+                  seven current sources can read the original header.
+                  Keep the shared one-use read, strict syntax, reflection
+                  check, private stdin and root cleanup. Keep the system
+                  matcher and credential binding on the fixed consumer
+                  import path. The fixture call cannot select system
+                  credentials. Prove actual bounded stdin reuse/refusal
+                  under the original root without starting a provider.
             - ID: `PEER-COLLAB.4.3.4.3.3.3`
               Status: `pending`
               Goal: run the existing fixed source child through system TLS
@@ -49823,7 +49832,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.2.3` | `pending` | System Call/request and seven original file identities pass focused controls. Bind its original header and stdin next. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3` | `pending` | Original system header and one-use stdin pass focused controls. Connect the fixed source child and producer to the system TLS call. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93156,3 +93165,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **COMMIT RECOVERY / PRODUCER CENSUS** — The second hook reaches the original export tests. All ten fail the outer producer baseline equality at `scripts/tests/test_harness_mailbox_producer_call.py:276`. An isolated child using the exact `e0577443` matcher and one using the current matcher both reproduce the single added noninheritable native extension image descriptor via macOS F_GETPATH, with no missing or changed descriptors. The producer's baseline dates to `5a7bb5aa` and precedes the lifetime image retention in `d11b1122`. The current child passes when the existing controlled loader runs before its census. Reuse that setup at the shared producer entry and preserve the exact equality check. The canonical export control passes all ten tests in 19.833 seconds, and the original producer control passes all thirteen in 22.357 seconds. Every case reports zero leftovers and all threads joined.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.2.3` for the original system header and stdin custody.
 - Commit: REASONBRAID-REPAIR-1630 (leaf PEER-COLLAB.4.3.4.3.3.2.2).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.2.3
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1631 | Bind original system mailbox header and native stdin
+- Behavior: The fixed source worker binds an actual system offer and seven current files to the original anonymous header operation. The resulting sealed alias uses the existing root-owned bounded stdin pipe and its one-use native scope. The fixture call checks the credential state family before claiming its call slot or using a runtime.
+- Limits: Controlled actual header and stdin pipes, including the native engine's private descriptor check, with no dispatched process or provider. The fixed main and Rust producer still select the fixture route. System TLS call, normal Worker and CLI selection, and integrated verification are later.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `64ae1ccf` the header state checks only fixture capsule/certificate inputs and the fixture transport checks only the outer credential alias. Share original header ownership, checks and cleanup with the new system state, retaining its matcher on the consumer import path. Distinguish the state before any fixture call claim.
+- [x] **ADDRESSED** — Reuse one original header read and one actual stdin owner. Before each read check the retained original system offer, its Call/request, pin identities and deadline. Keep the existing fixed syntax, escaped-reflection rejection, incomplete-state custody and root cleanup.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_system_input_match.py` exits 0 with two tests and eleven actual child cases in 4.782 seconds. Five cover the exact reconstructed stdin, original cut and native scope, duplicate use, fixture-call refusal, malformed header, escaped reflection, late lease close and fixture offer. The last two leave the header fully unread. The positive checks retirement of both actual pipes and the cleared retained credential. Six original file/pin cases still pass.
+- [x] **NO REGRESSION** — Canonical `test_harness_mailbox_source_credential.py` passes all 22 fixture cases in 13.860 seconds and `test_harness_mailbox_source_transport.py` passes all 16 controlled cases in 16.017 seconds. Compared with `64ae1ccf`, the preparation map stays at 110 files / 1,040,076 bytes and consumer at 57 / 416,284. No namespace delta. Preparation changes only the shared header and fixture transport. Consumer additionally changes the fixed source worker.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3` for the fixed source child and producer system TLS call.
+- Commit: REASONBRAID-REPAIR-1631 (leaf PEER-COLLAB.4.3.4.3.3.2.3).

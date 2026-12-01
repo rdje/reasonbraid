@@ -10164,9 +10164,12 @@ let requested_call = held_profile.profile().call_lifetime();
 The hold opens only the protected profile file, with the same 8,192-byte limit
 and original-file checks as version 1. `check_source()` rejects even a
 same-byte replacement. Startup will need to apply the remaining original hold
-time and recheck admission. The version 2 implementation has passed
-formatting and source review. The focused Node profile tests and mailbox
-startup integration are pending.
+time and recheck admission. Eight focused tests compiled from the current
+profile and protected-file sources pass. They cover both named profile
+versions, bounds, and replacement of a held source. The complete Node crate
+test run and the integrated mailbox startup checks are pending. The planned
+same-host Kimi and Claude trial will locate live sessions and exchange a
+status message and reply through ReasonBraid.
 
 ### Independent complete mailbox CLI projection
 

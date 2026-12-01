@@ -6,9 +6,10 @@ use crate::channel::MailboxLeasePin;
 use crate::node::mailbox::host::startup::mailbox_operator_sources::{
     check as check_operator, OperatorFiles, OperatorSlot,
 };
+use crate::node::mailbox::host::startup::StartupProfile;
 use crate::{
-    HeldGuestMailboxProfile, MailboxHostError, MailboxWireMetadata, MailboxWireMetadataResult,
-    MailboxWireOperation, PreparedMailboxExchange, PreparedMailboxHostOperatorSources,
+    MailboxHostError, MailboxWireMetadata, MailboxWireMetadataResult, MailboxWireOperation,
+    PreparedMailboxExchange, PreparedMailboxHostOperatorSources,
 };
 use sha2::{Digest, Sha256};
 use std::io;
@@ -27,7 +28,7 @@ pub(super) struct ExecutionSlot {
 // Host/Startup or slot backreference, including through the shared file guards.
 struct ExecutionFrame {
     physical: Arc<crate::node::host_admission::MailboxChannel>,
-    profile: Arc<HeldGuestMailboxProfile>,
+    profile: StartupProfile,
     operator: Arc<OperatorFiles>,
     pin: Arc<MailboxLeasePin>,
     bytes: Vec<u8>,
@@ -146,7 +147,12 @@ impl crate::Node {
         if !startup.attachment().is_retained_by(self) {
             return Err(MailboxHostError::ForeignOriginal);
         }
-        let profile = startup.startup.fixture_profile()?.clone();
+        let profile = startup
+            .startup
+            .profile
+            .get()
+            .cloned()
+            .ok_or(MailboxHostError::StartupIncomplete)?;
         let slot = Arc::new(ExecutionSlot {
             operator: operator.source_slot(startup)?,
             native: OnceLock::new(),

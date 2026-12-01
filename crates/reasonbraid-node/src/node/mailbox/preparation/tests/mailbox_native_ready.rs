@@ -405,6 +405,26 @@ async fn original_mailbox_received_call_retains_current_request_and_first_cut() 
 }
 
 #[tokio::test]
+#[ignore = "explicit pinned assets/RAM admission; actual system VM/SDK Call without provider dispatch"]
+async fn original_system_mailbox_call_retains_protected_request_and_first_cut() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case_with_profile(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::ReceiveCall),
+        false,
+        true,
+    )
+    .await;
+}
+
+#[tokio::test]
 #[ignore = "explicit pinned assets/RAM admission; actual original Call/budget/input custody and joined stop"]
 async fn original_mailbox_source_inputs_bind_original_budget_and_keep_canceled_claims() {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
@@ -465,6 +485,8 @@ async fn receive_request(
     assert_eq!(request.request_bytes() as u64, alias.data().request_bytes());
     // Inspect actual produced bytes independently; this read creates no owner.
     let root = reasonbraid_core::repository_root().unwrap();
+    let provider_path = root.join(policy_data["provider_profile"].as_str().unwrap());
+    let provider: Value = serde_json::from_slice(&std::fs::read(provider_path).unwrap()).unwrap();
     let raw = std::fs::read(root.join(alias.data().work()).join("request.json")).unwrap();
     assert_eq!(raw.len(), request.request_bytes());
     assert_eq!(
@@ -483,7 +505,7 @@ async fn receive_request(
         user["content"][0]["text"].as_str().unwrap().as_bytes(),
         expected_input
     );
-    assert_eq!(body["model"], "reasonbraid-probe-model");
+    assert_eq!(body["model"], provider["model"]);
     assert_eq!(body["max_output_tokens"], alias.data().output_tokens());
     let retained = alias.retained_request_sources().unwrap();
     assert!(retained.is_same_request_sources(&request));
@@ -1096,7 +1118,7 @@ async fn run_case_with_profile(
             )
             .await
             .unwrap();
-        let (cut, sources, fixture_startup) = if system {
+        let (cut, sources, operator) = if system {
             let startup = intent
                 .prepare_local_system_startup(&startup_name)
                 .await
@@ -1110,7 +1132,7 @@ async fn run_case_with_profile(
                 startup.prepare_source_files().await,
                 Err(MailboxHostError::SourcesClaimed)
             ));
-            (cut, sources, None)
+            (cut, sources, Some(operator))
         } else {
             let startup = intent.prepare_local_startup(&startup_name).await.unwrap();
             let cut = startup.monotonic_deadline();
@@ -1118,7 +1140,7 @@ async fn run_case_with_profile(
                 crate::node::mailbox::host::assert_native_operator_sources(&startup, &writer).await;
             }
             let sources = startup.prepare_source_files().await.unwrap();
-            (cut, sources, Some(startup))
+            (cut, sources, startup.retained_operator_sources())
         };
         let environment = sources.prepare_environment().await.unwrap();
         let channel = environment.prepare_channel().await.unwrap();
@@ -1199,11 +1221,7 @@ async fn run_case_with_profile(
             private_json(&fixture.join("policy.json"), &data);
             ready.check_local().await.unwrap();
             if let Some(case) = execution {
-                let operator = fixture_startup
-                    .as_ref()
-                    .unwrap()
-                    .retained_operator_sources()
-                    .unwrap();
+                let operator = operator.unwrap();
                 assert!(matches!(
                     foreign
                         .as_ref()
@@ -1373,6 +1391,15 @@ async fn run_case_with_profile(
                                 &expected,
                             )
                             .await;
+                            if system {
+                                let call = ready.retained_received_call(1).unwrap();
+                                let root = reasonbraid_core::repository_root().unwrap();
+                                assert!(!root
+                                    .join(call.data().work())
+                                    .join("certificate.pem")
+                                    .exists());
+                                assert!(!fixture.join("certificate.pem").exists());
+                            }
                         } else if case.binds_inputs() {
                             let (binding, foreign_binding) = bindings.take().unwrap();
                             let writer = writer.clone();

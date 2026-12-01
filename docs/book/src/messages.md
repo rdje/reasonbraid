@@ -4766,8 +4766,8 @@ started. They qualify controlled file preparation, not TLS or runtime execution.
 The system test reaches the same Ready owner through the original system
 startup, clock and input pipe. It checks the original input bytes and cutoff,
 duplicate refusal, retained aliases and worker exit 0 with joined cleanup.
-System preparation uses no fixture CA, key or Execute. System Execute and
-the normal Worker and CLI selection remain pending.
+System Ready preparation ends before Execute and needs no fixture CA or key.
+Normal Worker and CLI selection remain pending.
 
 ```rust
 let startup = intent.prepare_local_system_startup(profile_path).await?;
@@ -4823,6 +4823,12 @@ local policy, state, budget, source and first-cut checks after waits. A private
 fence retains the actual captured channel/token/epoch pair through subsequent
 waits; unchanged public context labels cannot replace it. This creates no new
 reservation or lifetime. `check_local()` does not renew the central check.
+
+Both protected startup families retain their actual held profile in the same
+native Execute job. The system path type-checks. Its pinned VM/SDK first-Call
+test remains pending because the guarded linked job could not start with the
+available host memory. The ready-stage system test above covers the path through
+native Ready.
 
 Before native I/O, the retained slot owns its exact frame and joined write job.
 The native closure retains terminal channel/file/pair resources, never a Node,

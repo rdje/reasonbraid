@@ -30464,14 +30464,35 @@ silently promoted.
                         Fixture behavior and cutoff remain shared. Local
                         Execute and system source admission are owned next.
                   - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3`
-                    Status: `pending`
+                    Status: `active`
                     Goal: retain system request, source preparation, credential,
                       dispatch and accounting through the original Rust Call.
                     - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.1`
-                      Status: `pending`
+                      Status: `active`
+                      Owner: REASONBRAID-REPAIR-1640 after clean `f2ffb316`.
                       Goal: publish the original system Execute and receive
                         the matching Call under the same retained profile,
                         current central gates, original deadlines and cleanup.
+                      Acceptance: actual pinned guest/SDK returns the first
+                        Call after a fresh central check. Rust holds the exact
+                        protected-model request and original full input bytes.
+                        Fixture compatibility, cutoff, first fault and native
+                        cleanup remain exact. No credential/source activation.
+                      - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.1.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1640, implementation.
+                        Acceptance: both held profile families through the
+                          original Execute job; guarded Node type-check and
+                          selected native system Call regression authored.
+                      - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.1.2`
+                        Status: `pending` — deferred to `.4.3.4.3.5`.
+                        Verify: on fresh guarded 8 GiB admission, run
+                          `original_system_mailbox_call_retains_protected_request_and_first_cut`
+                          and the existing fixture Call control with pinned
+                          assets. Require actual first Call, protected model,
+                          original cutoff, joined cleanup and no credential
+                          or source activation. The initial attempt launched
+                          no Cargo child at 7,611,973,632 bytes available.
                     - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2`
                       Status: `pending`
                       Goal: retain the exact protected system request, inputs,
@@ -30495,6 +30516,8 @@ silently promoted.
               pass under R1626. Require fresh guarded 8 GiB admission
               before a new linked build and arrange a quiet window if
               host capacity is insufficient.
+            Also owns deferred native Execute and Call verification from
+              `PEER-COLLAB.4.3.4.3.3.3.4.3.3.1.2`.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -50005,7 +50028,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.1` | `pending` | The Rust system sender reaches native Ready with the exact input and original cutoff. Publish system Execute and receive the original Call. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2` | `pending` | Rust system Execute type-checks. Bind the protected system input and source preparation while native Call verification awaits guarded headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93461,3 +93484,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ROUTE SCOPE** — The first normal gate reads the local test's loopback router as product code after its helper moves. Keep the helper explicitly marked `#[cfg(test)]`, as its previous location was, so the census recognizes the test-only scope through the refactor. Compare the exact route classifications before and after the annotation. Production routes and the census rules stay unchanged.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.1` for protected system Execute and the received original Call.
 - Commit: REASONBRAID-REPAIR-1639 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.2.2).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.3.3.1.1
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1640 | Retain the protected system profile through original mailbox Execute
+- Behavior: The once-only Execute job pins the original fixture or system profile as terminal file custody. It checks the original file, operator sources, current lease pair and first cut around the same native publication. The existing Call and protected request reader use that same original scope, exact input and selected operator model.
+- Limits: Node library type-check passes. The new pinned system VM/SDK Call control and the fixture runtime control remain pending under `.4.3.4.3.5` until a guarded linked run can start. System credential and source preparation remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `f2ffb316` native Ready accepts either protected startup, but Execute retrieves only the fixture profile before it claims work. Its native job needs the held file, which either already-selected startup family can check. No new profile, key or runtime authority is required for this publication.
+- [x] **ADDRESSED** — Retain the selected held profile in the same terminal native job and keep the original file/lease/cut checks. The new control selects a protected nonfixture model, expects exact original VM/SDK input and request bytes, checks the first Call cutoff, and keeps credential and certificate files absent.
+- [x] **FOCUSED CHECK** — Guarded `python3 -B scripts/project_env.py cargo check --locked -j1 -p reasonbraid-node --lib` exits 0 without warnings in 11.07 seconds. Fourteen memory samples stay at pressure level 1 with a 6,644,629,504-byte minimum. `cargo fmt --all -- --check` and `git diff --check` pass. Local receipts are ignored under `target/system-mailbox-call-r1640/`.
+- [x] **NO REGRESSION** — The exact native `ExecutionFrame` check/send implementation compares byte-for-byte equal to `f2ffb316`. Both profile arms still invoke their original file guard. Formatting and `git diff --check` exit 0. Fixture runtime verification remains in the same deferred bank as the new system case.
+- [x] **RESOURCE / DEFERRED VERIFICATION** — The initial linked-test request stops before launching Cargo at 7,611,973,632 bytes available. Three fresh read-only samples stay below 8 GiB. Continue product implementation through source preparation and retain the actual VM/SDK cases under the separate integrated verification leaf. No VM, provider or local credential was started by these checks.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2` for system input and source preparation.
+- Commit: REASONBRAID-REPAIR-1640 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.1.1).

@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1639"
+guest_action = "REASONBRAID-REPAIR-1640"
 mailbox_worker = "REASONBRAID-REPAIR-1636"
 mailbox_source_worker = "REASONBRAID-REPAIR-1634"
 
@@ -12,6 +12,6 @@ reason = "Review the original source wire/channel/startup and fixed consumer aga
 leaf = "PEER-COLLAB.4.3.4.3.3.3.4.2"
 reason = "Review the original system request, Call, source export and reply guards against R1635. The fixed guest model is validated before binding the held protected profile's selected model. The same original slot transfers seven system sources, and the actual source peer matches all pins and returns the raw reply through the guest FIFO. Fixture reply and eight-source export controls remain intact. Preparation adds the existing system wire and changes four producer modules at 111/1047377. The guest action and fixed consumer maps, namespaces, limits and loader stay exact. Rust publication remains pending."
 
-[reviews.REASONBRAID-REPAIR-1639]
-leaf = "PEER-COLLAB.4.3.4.3.3.3.4.3.2.2"
-reason = "Review the Rust original source binding, startup wire and guarded send to Ready against R1638. The two typed startups use the same actual host, once source and channel owners, first cut, and current checks. The native system and fixture Ready controls both pass with pinned files, exact original input and joined cleanup. The first run's missing artifact component is attributed by the actual worker diagnostic and corrected. The guest action review moves only for the thirteen changed Rust startup and test sources. Both Python mailbox maps stay exact. System Execute/source and live verification remain pending."
+[reviews.REASONBRAID-REPAIR-1640]
+leaf = "PEER-COLLAB.4.3.4.3.3.3.4.3.3.1.1"
+reason = "Review the Rust original Execute profile ownership and pinned Call control against R1639. The original fixture or system profile remains held with the same operator, lease pair and first cut in the existing native job. The guarded Node library type-check passes. Native Call verification remains pending after measured headroom refused the linked test before Cargo. Only three Rust sources change in the guest action map. Both Python mailbox maps stay exact."

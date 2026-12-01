@@ -59,6 +59,7 @@ pub enum MailboxHostStartupPhase {
     ProfileHeld,
 }
 
+#[derive(Clone)]
 enum StartupProfile {
     Fixture(Arc<HeldGuestMailboxProfile>),
     System(Arc<HeldGuestSystemMailboxProfile>),

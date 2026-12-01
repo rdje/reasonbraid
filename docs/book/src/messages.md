@@ -5277,8 +5277,18 @@ The system frame uses the original protected provider profile and complete Call
 labels. The native writer and Ready reader use the same seven system files,
 endpoint and cutoff. The one Ready read checks the complete original Call
 labels. Fixture Ready keeps its original eight-file and certificate checks.
-Receiving Ready establishes source preparation. Dispatch requires its own
-authorization and publication.
+
+Publish source dispatch through the original Node after source Ready.
+
+```rust
+node.publish_mailbox_source_dispatch(&source).await?;
+```
+
+The Node takes the same once-only dispatch claim for either trust profile.
+It obtains a fresh `CheckStart` decision with the original lease pair, then
+rechecks the original Ready, Call, physical files and cutoff before writing
+Dispatch. A refusal retains the first cause and prevents reissuing the claim.
+Completion, reply delivery and accounting require their separate checks.
 
 The fixture certificate comes only from the actual held operator profile. A configured
 key or provider-attempts collision refuses before any certificate open. Its

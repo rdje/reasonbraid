@@ -40,6 +40,12 @@ async fn original_system_mailbox_source_reaches_ready_without_dispatch() {
     run_system_case(ExecutionCase::SourceReady).await;
 }
 
+#[tokio::test]
+#[ignore = "explicit pinned assets/RAM admission; original system source after local denial with zero dispatch"]
+async fn original_system_mailbox_source_dispatch_retains_denied_check_start() {
+    run_system_case(ExecutionCase::SourceDispatchDenied).await;
+}
+
 async fn run_system_case(case: ExecutionCase) {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
         .expect("explicit pinned mailbox artifact");
@@ -295,6 +301,7 @@ pub(super) async fn run(
 pub(super) async fn run_system(
     request: &crate::PreparedMailboxHostRequestSources,
     binding: &crate::PreparedMailboxHostCallSource,
+    node: &crate::Node,
     case: ExecutionCase,
 ) -> crate::PreparedMailboxHostSourceInputs {
     let inputs = request.prepare_source_inputs(binding).await.unwrap();
@@ -341,7 +348,7 @@ pub(super) async fn run_system(
         Err(MailboxHostError::SourceInputsIncomplete)
     ));
     credential.assert_no_native_consumer_for_test();
-    if case == ExecutionCase::SourceReady {
+    if case.uses_source() {
         credential.prepare_consumer_sources().await.unwrap();
         credential.prepare_consumer_environment().await.unwrap();
         let consumer = credential.prepare_system_consumer().await.unwrap();
@@ -354,8 +361,31 @@ pub(super) async fn run_system(
             consumer.receive_ready().await,
             Err(MailboxHostError::Source(error)) if error.kind() == std::io::ErrorKind::AlreadyExists
         ));
+        if case == ExecutionCase::SourceDispatchDenied {
+            let Err(MailboxHostError::SourceDispatchFailed(first)) =
+                node.publish_mailbox_source_dispatch(&consumer).await
+            else {
+                panic!("actual fresh system CheckStart refusal required");
+            };
+            assert!(matches!(&*first, MailboxHostError::SourceDispatchRefused));
+            assert!(matches!(
+                consumer
+                    .source_dispatch_server_check_data()
+                    .unwrap()
+                    .result(),
+                crate::MailboxWireMetadataResult::NotFound {}
+            ));
+            assert!(Arc::ptr_eq(
+                &first,
+                &consumer.source_dispatch_failure().unwrap()
+            ));
+            assert!(matches!(
+                node.publish_mailbox_source_dispatch(&consumer).await,
+                Err(MailboxHostError::SourceDispatchClaimed)
+            ));
+        }
         consumer.assert_no_dispatch_for_test();
-        println!("mailbox system source Ready witness: exact original Call and seven protected roles; one Ready read and no dispatch");
+        println!("mailbox system source Ready witness: exact original Call and seven protected roles; one Ready read and no dispatch; case={case:?}");
     } else {
         println!("mailbox system credential witness: one protected synthetic key and anonymous loan; seven input roles on the original endpoint and cutoff; no consumer start");
     }

@@ -131,8 +131,7 @@ impl PreparedMailboxHostConsumer {
             .is_some_and(|slot| slot.published.load(Ordering::Acquire))
     }
     pub(super) fn dispatch_inputs(&self) -> Result<&Arc<InputFilesSlot>, MailboxHostError> {
-        self.input_certificate()?
-            .inputs
+        self.input_files_claim()?
             .get()
             .filter(|inputs| {
                 inputs.held.load(Ordering::Acquire) && inputs.ready_held.load(Ordering::Acquire)

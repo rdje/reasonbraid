@@ -1509,7 +1509,15 @@ async fn run_case_with_profile(
                                             .await,
                                         )
                                     } else if case.uses_credential() && system {
-                                        Some(credential::run_system(&request, &binding, case).await)
+                                        Some(
+                                            credential::run_system(
+                                                &request,
+                                                &binding,
+                                                &source_node,
+                                                case,
+                                            )
+                                            .await,
+                                        )
                                     } else if case.uses_credential() {
                                         Some(
                                             credential::run(

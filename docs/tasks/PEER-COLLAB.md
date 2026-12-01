@@ -30554,7 +30554,9 @@ silently promoted.
                             physical identity, mixed-mode and replacement
                             refusal. Keep source launch/dispatch in `.2.3`.
                       - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3`
-                        Status: `active`
+                        Status: `done` — system launch, preparation,
+                          Ready and dispatch are wired. Native verification
+                          remains under `.4.3.4.3.5`.
                         Goal: send the protected system source preparation,
                           receive Ready and dispatch through the original
                           lease pair and source slot.
@@ -30583,9 +30585,16 @@ silently promoted.
                             replaced custody refuses and fixture Ready remains
                             compatible. Keep system dispatch in `.2.3.3`.
                         - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.3`
-                          Status: `pending`
+                          Status: `done` — R1646 wires guarded dispatch.
+                          Owner: REASONBRAID-REPAIR-1646 after clean `15d1e4f1`.
                           Goal: publish dispatch with the existing original
                             source-use and budget checks after system Ready.
+                          Acceptance: either family's held Ready supplies
+                            the same original dispatch claim. Enforce fresh
+                            CheckStart, current lease pair, physical Call
+                            and first cutoff through the existing writer.
+                            A local system denial retains the first refusal
+                            and writes no Dispatch. Paid use remains separate.
                     - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3`
                       Status: `pending`
                       Goal: verify completion, reply delivery, accounting and
@@ -30630,6 +30639,11 @@ silently promoted.
             physical test admissions refused at 3,590,160,384 bytes with
             pressure 2 and 7,210,975,232 bytes with pressure 1, before
             Cargo. The native Ready control did not start.
+            Also owns the R1646 `--lib --tests` metadata check and pinned
+            `original_system_mailbox_source_dispatch_retains_denied_check_start`.
+            The guards declined at 3,068,919,808 and 2,865,709,056
+            available bytes respectively. Current source-format and
+            direct receiver-side system Ready/EOF checks pass.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -50140,7 +50154,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.3` | `pending` | The system Ready reader uses the original Call, endpoint and files. Next use the existing guarded dispatch publisher. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3` | `pending` | System dispatch uses the existing original admission and Ready. Connect and check completion, reply delivery, accounting and cleanup next. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93680,3 +93694,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **DEFERRED VERIFICATION** — Both admissions for `cargo test --locked -j1 -p reasonbraid-node --lib mailbox_consumer_input_files -- --test-threads=1` stop before Cargo at 3,590,160,384 and 7,210,975,232 available bytes. The local physical runtime checks and the pinned original system Ready exercise stay in `.4.3.4.3.5` for fresh guarded execution. Local receipts are ignored under `target/system-mailbox-source-ready-r1645/`.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.3` for original system dispatch under current admission.
 - Commit: REASONBRAID-REPAIR-1645 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.2).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.3
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1646 | Use original guarded dispatch for protected system mailbox Calls
+- Behavior: The original Ready slot in either trust family supplies the once-only dispatch claim. Both use the same fresh server admission, Node and lease-pair checks, original physical files, Call and cutoff before the native write. A denied fresh decision retains the first refusal.
+- Limits: The current source comparison, formatter and local system Ready/EOF receiver control pass. Host headroom prevented current Rust metadata and linked execution. The pinned original denial test stays in `.4.3.4.3.5`. No provider request, paid use, reply delivery or accounting qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `15d1e4f1` the real dispatch publisher obtains its original file/Ready claim only through the fixture certificate. The system consumer already holds the appropriate claim for the same native Ready job. Derive either original through that same current owner selection.
+- [x] **ADDRESSED** — Reuse the common file claim, retaining the existing held-plus-Ready filter and original dispatch admission/writer. The pinned system denial case expects the fresh local `NotFound`, exact retained first refusal, spent claim, and absence of native Dispatch or provider activity.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/tests/test_harness_mailbox_source_worker.py --child system-eof` exits 0. The independent physical peer receives Ready for the protected system Call, sends no Dispatch, and joins the source with zero runtime children or HTTP POSTs. `cargo fmt --all -- --check` and `git diff --check` pass. The Python case verifies the receiving side independently of current Rust publication.
+- [x] **NO REGRESSION** — Direct comparison to `15d1e4f1` shows the production publisher byte-identical except for selecting the original file claim. The shared fixture branch returns the exact previous certificate input slot. The two Python mailbox source review maps stay exact.
+- [x] **DEFERRED VERIFICATION** — The pinned dispatch test and `cargo check --locked -j1 -p reasonbraid-node --lib --tests` both refuse before Cargo at 2,865,709,056 and 3,068,919,808 available bytes at pressure 1. The preceding `15d1e4f1` type-check covers the same original claim accessor and writer. The current Rust metadata check and pinned denial test remain scheduled under `.4.3.4.3.5`. Local receipts are ignored under `target/system-mailbox-source-dispatch-r1646/`.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3` for original system completion and accounting.
+- Commit: REASONBRAID-REPAIR-1646 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.3).

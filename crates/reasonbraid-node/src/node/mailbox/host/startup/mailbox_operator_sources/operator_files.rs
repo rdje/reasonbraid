@@ -1,6 +1,7 @@
 //! Held private operator files and fixed DATA, no referenced file is opened.
 use crate::configuration_file::HeldConfiguration;
-use crate::GuestMailboxProfile;
+use crate::{GuestMailboxProfile, GuestSystemMailboxProfile};
+use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use std::io;
 use std::sync::Arc;
@@ -54,6 +55,55 @@ fn refused() -> io::Error {
         "fixed private mailbox operator source refused",
     )
 }
+fn parse_named<T: DeserializeOwned>(bytes: &[u8], named_children: &[&str]) -> io::Result<T> {
+    let shape: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| refused())?;
+    if !shape.is_object() || named_children.iter().any(|name| !shape[*name].is_object()) {
+        return Err(refused());
+    }
+    // Deserialize the original bytes so duplicate fields still refuse.
+    serde_json::from_slice(bytes).map_err(|_| refused())
+}
+
+fn system_provider_allowed(provider: &ProviderData) -> bool {
+    let Some(authority) = provider
+        .endpoint
+        .strip_prefix("https://")
+        .and_then(|route| route.strip_suffix("/v1/responses"))
+    else {
+        return false;
+    };
+    let host = authority.strip_suffix(":443").unwrap_or(authority);
+    let Some((_, suffix)) = host.rsplit_once('.') else {
+        return false;
+    };
+    if host.len() > 253
+        || !suffix
+            .as_bytes()
+            .first()
+            .is_some_and(u8::is_ascii_lowercase)
+    {
+        return false;
+    }
+    let dns_character = |byte: &u8| byte.is_ascii_lowercase() || byte.is_ascii_digit();
+    if !host.split('.').all(|label| {
+        let bytes = label.as_bytes();
+        bytes.len() <= 63
+            && bytes.first().is_some_and(dns_character)
+            && bytes.last().is_some_and(dns_character)
+            && bytes
+                .iter()
+                .all(|byte| dns_character(byte) || *byte == b'-')
+    }) {
+        return false;
+    }
+    let model = provider.model.as_bytes();
+    model.len() <= 128
+        && model.first().is_some_and(u8::is_ascii_alphanumeric)
+        && model
+            .iter()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"._:/-".contains(byte))
+}
+
 fn overlap(left: &str, right: &str) -> bool {
     left == right
         || left
@@ -71,12 +121,33 @@ impl OperatorFiles {
         Self::open(profile)
     }
     pub(super) fn open(profile: &GuestMailboxProfile) -> io::Result<Self> {
-        let runtime = HeldConfiguration::open_private(profile.runtime_profile(), MAX_BYTES)?;
-        let runtime_data: RuntimeData =
-            serde_json::from_slice(runtime.bytes()).map_err(|_| refused())?;
-        let provider = HeldConfiguration::open_private(profile.provider_profile(), MAX_BYTES)?;
-        let provider_data: ProviderData =
-            serde_json::from_slice(provider.bytes()).map_err(|_| refused())?;
+        Self::open_named(
+            profile.runtime_profile(),
+            profile.provider_profile(),
+            |provider| {
+                provider.endpoint == "https://provider.example.invalid/v1/responses"
+                    && provider.model == "reasonbraid-probe-model"
+            },
+        )
+    }
+
+    pub(super) fn open_system(profile: &GuestSystemMailboxProfile) -> io::Result<Self> {
+        Self::open_named(
+            profile.runtime_profile(),
+            profile.provider_profile(),
+            system_provider_allowed,
+        )
+    }
+
+    fn open_named(
+        runtime_relative: &str,
+        provider_relative: &str,
+        allowed_provider: fn(&ProviderData) -> bool,
+    ) -> io::Result<Self> {
+        let runtime = HeldConfiguration::open_private(runtime_relative, MAX_BYTES)?;
+        let runtime_data: RuntimeData = parse_named(runtime.bytes(), &[])?;
+        let provider = HeldConfiguration::open_private(provider_relative, MAX_BYTES)?;
+        let provider_data: ProviderData = parse_named(provider.bytes(), &["credential", "tls"])?;
         for path in [
             &runtime_data.assets,
             &runtime_data.attempts,
@@ -91,8 +162,7 @@ impl OperatorFiles {
             || overlap(&runtime_data.assets, &runtime_data.attempts)
             || provider_data.version != 1
             || provider_data.profile != PROFILE
-            || provider_data.endpoint != "https://provider.example.invalid/v1/responses"
-            || provider_data.model != "reasonbraid-probe-model"
+            || !allowed_provider(&provider_data)
             || provider_data.tls.minimum != "1.3"
             || provider_data.tls.trust != "system"
             || !(1..=128).contains(&credential.version.len())
@@ -102,10 +172,9 @@ impl OperatorFiles {
                 .all(|byte| byte.is_ascii_alphanumeric() || b"_.-".contains(&byte))
             || !credential.path.contains('/')
             || overlap(&credential.path, &provider_data.attempts)
-            || profile.provider_profile() == credential.path
-            || profile.provider_profile() == provider_data.attempts
-            || profile
-                .provider_profile()
+            || provider_relative == credential.path
+            || provider_relative == provider_data.attempts
+            || provider_relative
                 .strip_prefix(&provider_data.attempts)
                 .is_some_and(|tail| tail.starts_with('/'))
         {
@@ -116,7 +185,7 @@ impl OperatorFiles {
             provider,
             runtime_data,
             provider_data,
-            provider_relative: profile.provider_profile().to_owned(),
+            provider_relative: provider_relative.to_owned(),
         };
         files.check()?;
         Ok(files)

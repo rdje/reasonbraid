@@ -4972,11 +4972,21 @@ final parent must have no group/other permissions. Protected ancestor checks
 remain; the existing ordinary protected-reader mode is unchanged. A private
 holder also refuses if only its final parent's privacy changes after opening.
 
-Closed runtime DATA requires the fixed runtime-profile identifier and separate
-canonical asset/attempt references. Closed provider DATA requires the same
-identifier, fixed synthetic endpoint/model, TLS-1.3/system-trust intent, bounded
-versioned credential reference outside provider attempts, and configuration
-outside those attempts. These checks do not establish asset pins, named attempt
+Closed runtime data requires the fixed runtime-profile identifier and separate
+canonical asset and attempt references. Provider data requires the same
+identifier, TLS 1.3 with system trust, a bounded versioned credential
+reference outside provider attempts, and configuration outside those attempts.
+The runtime, provider, credential and TLS records all use named JSON fields.
+
+The fixture startup requires the fixed synthetic endpoint and model. A startup
+from `prepare_local_system_startup()` uses the same `prepare_operator_sources()`
+method and accepts an operator-selected model of up to 128 characters and a
+canonical HTTPS `/v1/responses` endpoint. For example,
+`https://api.example.com:443/v1/responses` and `model-1:/revision` meet the
+input rules. The endpoint must name a lowercase DNS host and use the default
+HTTPS port or explicit port 443.
+
+These checks do not establish asset pins, named attempt
 directory identity, TLS, a credential lease or provider-use permission.
 `runtime_attempts()`, `provider_attempts()` and `credential_reference()` return
 DATA references only. This API opens none of their named directories/files and
@@ -4991,9 +5001,9 @@ stored guards. There is no strong Host backreference from the retained slot.
 Startup cleanup joins consumers; these file guards remain until their owning
 original is dropped. File custody alone cannot release holds or authorize work.
 
-Focused native file controls pass exact-name/byte replacement, privacy, type,
-extent and closed-schema refusals, including changed parent privacy and the
-unchanged ordinary reader. An actual original startup passes concurrent claims,
+Six focused file controls pass, covering the fixture and system settings,
+same-byte replacement, privacy, type, extent and closed-schema refusals.
+The Node library type-check passes. An actual fixture startup passes concurrent claims,
 complete aliases/handle loss and canceled current SQL checking before the
 existing real pinned file-preparation Ready/cancellation/direct-cleanup control.
 Actual held request/work namespace, credential and original budget-call binding

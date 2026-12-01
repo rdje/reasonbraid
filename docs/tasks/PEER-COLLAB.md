@@ -30190,7 +30190,7 @@ silently promoted.
                 Use the original Node crate selection in the integrated
                 verification leaf `.4.3.4.3.5`.
           - ID: `PEER-COLLAB.4.3.4.3.2`
-            Status: `active`
+            Status: `done`
             Goal: bind the typed system profile to the original mailbox host,
               protected policy and source inputs through original startup.
             - ID: `PEER-COLLAB.4.3.4.3.2.1`
@@ -30214,9 +30214,23 @@ silently promoted.
                 Acceptance: compare the held file count to the compiled
                   reviewed snapshot and rerun the same original-host check.
             - ID: `PEER-COLLAB.4.3.4.3.2.2`
-              Status: `pending`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1627 after clean `c6b835c9`.
               Goal: hold the versioned system operator/source inputs from
                 that preparation through the original startup source chain.
+              Acceptance: keep the actual private runtime/provider files on
+                the same original operator slot. Check the system operator's
+                named configuration and bounded HTTPS/model intent while
+                preserving the fixture endpoint/model and original cutoff.
+                Source execution, work and credential I/O follow in `.3`.
+              Regression check: require JSON objects for operator runtime
+                and provider configuration, including nested credential and
+                TLS records. Check complete arrays because derived serde
+                structs in this codebase accept positional sequences.
+              Defect: the protected-file opener accepts all four complete
+                arrays in the focused current-source probe. The system
+                consumer expects named records. Refuse all four at the
+                shared operator source boundary before any work or key I/O.
           - ID: `PEER-COLLAB.4.3.4.3.3`
             Status: `pending`
             Goal: use the same fixed mailbox source entry with explicit
@@ -49747,7 +49761,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.2.2` | `pending` | The explicit system profile shares the original host startup claim and cut. Retain its private operator/source inputs next. |
+| 1 | `PEER-COLLAB.4.3.4.3.3` | `pending` | Original system startup retains the protected operator inputs. Next bind the fixed mailbox source and system transport. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93026,3 +93040,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Run the exact Cargo-built Node test binary under the canonical launcher with `guest_mailbox::profile::tests:: --test-threads=1`. Eight cases pass in 0.02 seconds with exit 0. Canonical `cargo fmt --all -- --check` and `git diff --check` pass. The native receipts and complete logs stay ignored in `target/system-mailbox-startup-r1626/`. The retest admitted on three fresh readings at or above 8 GiB, retained 34 samples with 7.15 GiB minimum and completed without cooperative stop.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.2.2` for the system operator/source inputs. Integrated provider and live agent exchange remain tracked.
 - Commit: REASONBRAID-REPAIR-1626 (leaf PEER-COLLAB.4.3.4.3.2.1.1).
+
+## Change record — PEER-COLLAB.4.3.4.3.2.2
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1627 | Retain protected system mailbox operator inputs
+- Behavior: The system startup uses the original once-only operator slot to retain its private runtime and provider files. It accepts a bounded canonical HTTPS Responses endpoint and model, with the original fixture pair still required for fixture startup. Runtime, provider, credential and TLS records require named objects.
+- Limits: The authoritative Node library type-check and six focused source/file controls pass. Positive end-to-end system startup, the source child and any actual credential/provider use remain in the integrated mailbox work.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — A guarded linked library test was deferred before Cargo at 7.26 GiB available. Reproduce in a small `rustc --test --edition=2021` harness using the same protected readers and cached dependency identities as R1625. Include the current operator file implementation and tests. The harness omits only the private downstream input-binding module, so its shared Arc import produces a harness-only warning. The selected regression exits 101 with `(true, [true, true, true])`, proving serde's struct-sequence branch admits complete runtime, provider, credential and TLS arrays in the old opener.
+- [x] **ADDRESSED** — Check named shape before typed decoding the original bytes, so duplicate/unknown fields still refuse. Keep the two startup methods on the same host/operator owners, with the same admission checks and retained files across waits. The system opener validates canonical DNS HTTPS Responses routes and model characters. The fixture opener keeps its fixed pair. The referenced key, attempt directories, assets and work are outside this phase.
+- [x] **FOCUSED CHECK** — Guarded `cargo check --locked -j1 -p reasonbraid-node --lib` exits 0 without warnings in 8.59 seconds. Compile the corrected current operator source in the same lightweight harness. Its `::operator_files::tests:: --nocapture --test-threads=1` selection passes six in 0.03 seconds. Both compile and test exit 0.
+- [x] **NO REGRESSION** — All four existing fixture file/schema tests pass with the two new cases for all positional refusals and protected system endpoint/model intent. Same-byte replacement, directory privacy, duplicate/unknown fields and unopened protected references remain covered. `cargo fmt --all -- --check` and `git diff --check` pass. Local command receipts and both focused outcomes stay ignored under `target/system-mailbox-operator-r1627/`.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3` to wire the fixed source child and original credential/stdin path through system TLS.
+- Commit: REASONBRAID-REPAIR-1627 (leaf PEER-COLLAB.4.3.4.3.2.2).

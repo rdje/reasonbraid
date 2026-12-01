@@ -140,6 +140,103 @@ fn private_operator_modes_types_and_extents_refuse_with_default_reader_unchanged
 }
 
 #[test]
+fn system_operator_profile_holds_only_protected_configuration() {
+    let (fixture, fixture_profile, _, mut provider) = setup();
+    let profile = GuestSystemMailboxProfile::parse(
+        &serde_json::to_vec(&json!({
+            "version": 2,
+            "profile": "darwin_arm64_serial_mailbox",
+            "runtime_profile": fixture_profile.runtime_profile(),
+            "provider_profile": fixture_profile.provider_profile(),
+            "artifacts": fixture_profile.artifacts(),
+            "host_control_port": 4312,
+            "startup_lifetime_ms": 25000,
+            "call_lifetime_ms": 1000
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let path = fixture.join("provider.json");
+    provider["endpoint"] = json!("https://api.example.com:443/v1/responses");
+    provider["model"] = json!("model-1:/revision");
+    let bytes = serde_json::to_vec(&provider).unwrap();
+    private_write(&path, &bytes);
+    let files = OperatorFiles::open_system(&profile).unwrap();
+    assert_eq!(files.model(), "model-1:/revision");
+    assert!(OperatorFiles::open(&fixture_profile).is_err());
+    assert!(files.check().is_ok());
+    assert!(!fixture.join("credentials").exists());
+    assert!(!fixture.join("unopened-assets").exists());
+    assert!(!fixture.join("provider-attempts").exists());
+    fs::rename(&path, fixture.join("original-provider.json")).unwrap();
+    private_write(&path, &bytes);
+    assert!(files.check().is_err());
+
+    for (field, invalid) in [
+        ("endpoint", "http://api.example.com/v1/responses"),
+        ("endpoint", "https://api.example.com:444/v1/responses"),
+        ("endpoint", "https://user@api.example.com/v1/responses"),
+        ("endpoint", "https://127.0.0.1/v1/responses"),
+        ("endpoint", "https://Api.example.com/v1/responses"),
+        ("endpoint", "https://api.example.com/v1/responses?extra=1"),
+        ("endpoint", "https://api.example.com/v1/responses#fragment"),
+        ("model", ""),
+        ("model", "-leading"),
+        ("model", "white space"),
+    ] {
+        let mut candidate = provider.clone();
+        candidate[field] = json!(invalid);
+        private_write(&path, &serde_json::to_vec(&candidate).unwrap());
+        assert!(OperatorFiles::open_system(&profile).is_err(), "{invalid}");
+    }
+}
+
+#[test]
+fn operator_configuration_requires_named_objects() {
+    let (fixture, profile, runtime, provider) = setup();
+    let runtime_path = fixture.join("runtime.json");
+    let provider_path = fixture.join("provider.json");
+    let positional_runtime = json!([
+        runtime["version"],
+        runtime["profile"],
+        runtime["assets"],
+        runtime["attempts"]
+    ]);
+    private_write(
+        &runtime_path,
+        &serde_json::to_vec(&positional_runtime).unwrap(),
+    );
+    let accepts_runtime_array = OperatorFiles::open(&profile).is_ok();
+    private_write(&runtime_path, &serde_json::to_vec(&runtime).unwrap());
+
+    let positional_provider = json!([
+        provider["version"],
+        provider["profile"],
+        provider["endpoint"],
+        provider["model"],
+        provider["credential"],
+        provider["attempts"],
+        provider["tls"]
+    ]);
+    let mut positional_credential = provider.clone();
+    positional_credential["credential"] = json!([
+        provider["credential"]["path"],
+        provider["credential"]["version"]
+    ]);
+    let mut positional_tls = provider.clone();
+    positional_tls["tls"] = json!([provider["tls"]["minimum"], provider["tls"]["trust"]]);
+    let accepted = [positional_provider, positional_credential, positional_tls].map(|case| {
+        private_write(&provider_path, &serde_json::to_vec(&case).unwrap());
+        OperatorFiles::open(&profile).is_ok()
+    });
+    assert_eq!(
+        (accepts_runtime_array, accepted),
+        (false, [false; 3]),
+        "runtime, provider, credential and TLS records use named fields"
+    );
+}
+
+#[test]
 fn closed_fixed_operator_schemas_refs_and_duplicate_fields_refuse() {
     let (fixture, profile, runtime, provider) = setup();
     for (field, bad) in [

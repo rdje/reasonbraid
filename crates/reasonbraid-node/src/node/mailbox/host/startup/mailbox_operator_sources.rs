@@ -1,5 +1,8 @@
 //! Original startup-retained private operator files, no key or work read.
-use super::{MailboxHostError, PreparedMailboxHostStartup};
+use super::{
+    Host, MailboxHostError, PreparedMailboxHostStartup, PreparedSystemMailboxHostStartup, Startup,
+};
+use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
@@ -21,7 +24,8 @@ pub enum MailboxHostOperatorSourcesPhase {
 /// No public constructor, Clone, serde or owner from copied settings/rows.
 #[must_use = "retain original operator sources through their consumer's cleanup"]
 pub struct PreparedMailboxHostOperatorSources {
-    startup: PreparedMailboxHostStartup,
+    host: Arc<Host>,
+    startup: Arc<Startup>,
     slot: Arc<OperatorSlot>,
 }
 impl std::fmt::Debug for PreparedMailboxHostOperatorSources {
@@ -31,14 +35,13 @@ impl std::fmt::Debug for PreparedMailboxHostOperatorSources {
     }
 }
 fn alias(
-    startup: &PreparedMailboxHostStartup,
+    host: &Arc<Host>,
+    startup: &Arc<Startup>,
     slot: Arc<OperatorSlot>,
 ) -> PreparedMailboxHostOperatorSources {
     PreparedMailboxHostOperatorSources {
-        startup: PreparedMailboxHostStartup {
-            host: startup.host.clone(),
-            startup: startup.startup.clone(),
-        },
+        host: host.clone(),
+        startup: startup.clone(),
         slot,
     }
 }
@@ -46,8 +49,15 @@ pub(super) async fn check(
     startup: &PreparedMailboxHostStartup,
     slot: &Arc<OperatorSlot>,
 ) -> Result<(), MailboxHostError> {
+    check_owned(&startup.host, &startup.startup, slot).await
+}
+
+async fn check_owned(
+    host: &Host,
+    startup: &Arc<Startup>,
+    slot: &Arc<OperatorSlot>,
+) -> Result<(), MailboxHostError> {
     if !startup
-        .startup
         .operator
         .get()
         .is_some_and(|actual| Arc::ptr_eq(actual, slot))
@@ -58,62 +68,102 @@ pub(super) async fn check(
         .files
         .get()
         .ok_or(MailboxHostError::OperatorSourcesIncomplete)?;
-    startup
-        .startup
-        .check_source_and_cut(&startup.host.context)?;
+    startup.check_source_and_cut(&host.context)?;
     files.check().map_err(MailboxHostError::Source)?;
-    startup.check_local().await?;
+    startup.check_prepared(host).await?;
     files.check().map_err(MailboxHostError::Source)?;
-    startup.startup.check_source_and_cut(&startup.host.context)
+    startup.check_source_and_cut(&host.context)
 }
+
+fn phase(startup: &Startup) -> MailboxHostOperatorSourcesPhase {
+    match startup.operator.get() {
+        None => MailboxHostOperatorSourcesPhase::Unclaimed,
+        Some(slot) if slot.held.load(Ordering::Acquire) => MailboxHostOperatorSourcesPhase::Held,
+        Some(_) => MailboxHostOperatorSourcesPhase::Claimed,
+    }
+}
+
+fn retained(
+    host: &Arc<Host>,
+    startup: &Arc<Startup>,
+) -> Option<PreparedMailboxHostOperatorSources> {
+    let slot = startup.operator.get()?;
+    slot.held
+        .load(Ordering::Acquire)
+        .then(|| alias(host, startup, slot.clone()))
+}
+
+async fn prepare(
+    host: &Arc<Host>,
+    startup: &Arc<Startup>,
+    open: impl FnOnce() -> io::Result<OperatorFiles>,
+) -> Result<PreparedMailboxHostOperatorSources, MailboxHostError> {
+    let slot = Arc::new(OperatorSlot {
+        files: OnceLock::new(),
+        held: AtomicBool::new(false),
+    });
+    {
+        let _gate = startup.lifecycle.preparing()?;
+        startup
+            .operator
+            .set(slot.clone())
+            .map_err(|_| MailboxHostError::OperatorSourcesClaimed)?;
+    }
+    startup.check_prepared(host).await?;
+    {
+        let _gate = startup.lifecycle.preparing()?;
+        let files = open().map_err(MailboxHostError::Source)?;
+        slot.files
+            .set(Arc::new(files))
+            .map_err(|_| MailboxHostError::OperatorSourcesIncomplete)?;
+    }
+    check_owned(host, startup, &slot).await?;
+    {
+        let _gate = startup.lifecycle.preparing()?;
+        startup.check_source_and_cut(&host.context)?;
+        slot.held.store(true, Ordering::Release);
+    }
+    Ok(alias(host, startup, slot))
+}
+
 impl PreparedMailboxHostStartup {
     pub fn local_operator_sources_phase(&self) -> MailboxHostOperatorSourcesPhase {
-        match self.startup.operator.get() {
-            None => MailboxHostOperatorSourcesPhase::Unclaimed,
-            Some(slot) if slot.held.load(Ordering::Acquire) => {
-                MailboxHostOperatorSourcesPhase::Held
-            }
-            Some(_) => MailboxHostOperatorSourcesPhase::Claimed,
-        }
+        phase(&self.startup)
     }
+
     /// Complete-only actual alias; no current/source-use permission.
     pub fn retained_operator_sources(&self) -> Option<PreparedMailboxHostOperatorSources> {
-        let slot = self.startup.operator.get()?;
-        slot.held
-            .load(Ordering::Acquire)
-            .then(|| alias(self, slot.clone()))
+        retained(&self.host, &self.startup)
     }
     /// Claim before awaits; read only the original startup's selected two private
     /// operator files, never a supplied profile, credential/work path or cut.
     pub async fn prepare_operator_sources(
         &self,
     ) -> Result<PreparedMailboxHostOperatorSources, MailboxHostError> {
-        let slot = Arc::new(OperatorSlot {
-            files: OnceLock::new(),
-            held: AtomicBool::new(false),
-        });
-        {
-            let _gate = self.startup.lifecycle.preparing()?;
-            self.startup
-                .operator
-                .set(slot.clone())
-                .map_err(|_| MailboxHostError::OperatorSourcesClaimed)?;
-        }
-        self.check_local().await?;
-        {
-            let _gate = self.startup.lifecycle.preparing()?;
-            let files = OperatorFiles::open(self.profile()).map_err(MailboxHostError::Source)?;
-            slot.files
-                .set(Arc::new(files))
-                .map_err(|_| MailboxHostError::OperatorSourcesIncomplete)?;
-        }
-        check(self, &slot).await?;
-        {
-            let _gate = self.startup.lifecycle.preparing()?;
-            self.startup.check_source_and_cut(&self.host.context)?;
-            slot.held.store(true, Ordering::Release);
-        }
-        Ok(alias(self, slot))
+        prepare(&self.host, &self.startup, || {
+            OperatorFiles::open(self.profile())
+        })
+        .await
+    }
+}
+
+impl PreparedSystemMailboxHostStartup {
+    pub fn local_operator_sources_phase(&self) -> MailboxHostOperatorSourcesPhase {
+        phase(&self.startup)
+    }
+
+    pub fn retained_operator_sources(&self) -> Option<PreparedMailboxHostOperatorSources> {
+        retained(&self.host, &self.startup)
+    }
+
+    /// Retain the original system runtime and provider configuration before work.
+    pub async fn prepare_operator_sources(
+        &self,
+    ) -> Result<PreparedMailboxHostOperatorSources, MailboxHostError> {
+        prepare(&self.host, &self.startup, || {
+            OperatorFiles::open_system(self.profile())
+        })
+        .await
     }
 }
 impl PreparedMailboxHostOperatorSources {
@@ -121,8 +171,7 @@ impl PreparedMailboxHostOperatorSources {
         &self,
         startup: &PreparedMailboxHostStartup,
     ) -> Result<Arc<OperatorSlot>, MailboxHostError> {
-        if !Arc::ptr_eq(&self.startup.host, &startup.host)
-            || !Arc::ptr_eq(&self.startup.startup, &startup.startup)
+        if !Arc::ptr_eq(&self.host, &startup.host) || !Arc::ptr_eq(&self.startup, &startup.startup)
         {
             return Err(MailboxHostError::ForeignOriginal);
         }
@@ -135,7 +184,7 @@ impl PreparedMailboxHostOperatorSources {
         if !self.slot.held.load(Ordering::Acquire) {
             return Err(MailboxHostError::OperatorSourcesIncomplete);
         }
-        check(&self.startup, &self.slot).await
+        check_owned(&self.host, &self.startup, &self.slot).await
     }
     fn files(&self) -> &OperatorFiles {
         self.slot.files.get().expect("sealed held operator sources")
@@ -151,7 +200,7 @@ impl PreparedMailboxHostOperatorSources {
         self.files().credential_reference()
     }
     pub fn monotonic_deadline(&self) -> Instant {
-        self.startup.monotonic_deadline()
+        *self.startup.cut.get().expect("sealed original startup cut")
     }
     pub fn is_same_operator_sources(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.slot, &other.slot)

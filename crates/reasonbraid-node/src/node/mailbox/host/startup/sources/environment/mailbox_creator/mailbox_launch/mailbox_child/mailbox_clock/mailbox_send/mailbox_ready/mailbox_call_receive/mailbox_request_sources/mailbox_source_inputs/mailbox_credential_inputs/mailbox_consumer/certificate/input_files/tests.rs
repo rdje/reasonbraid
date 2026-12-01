@@ -67,14 +67,7 @@ fn mailbox_consumer_input_files_bind_exact_terminal_owners_and_retain_selected_c
 #[test]
 fn mailbox_consumer_input_files_retain_incomplete_and_completed_claims_without_ownership_cycle() {
     let (fixture, operator, request, certificate) = setup();
-    let slot = Arc::new(InputFilesSlot {
-        resource: OnceLock::new(),
-        dispatch: OnceLock::new(),
-        completed: OnceLock::new(),
-        worker: OnceLock::new(),
-        held: AtomicBool::new(false),
-        ready_held: AtomicBool::new(false),
-    });
+    let slot = InputFilesSlot::new();
     let owner = CertificateSlot {
         inputs: OnceLock::new(),
         resource: OnceLock::new(),
@@ -103,4 +96,38 @@ fn mailbox_consumer_input_files_retain_incomplete_and_completed_claims_without_o
         "terminal owners must have no parent cycle"
     );
     assert!(!fixture.join("credentials/unopened.key").exists());
+}
+
+#[test]
+fn mailbox_consumer_input_files_bind_system_ready_to_original_endpoint_and_file_set() {
+    use crate::node::mailbox::host::startup::mailbox_operator_sources::operator_files::input_files::system_physical_for_control;
+    use std::time::{Duration, Instant};
+
+    let (fixture, operator, request) = system_physical_for_control();
+    let cut = Instant::now() + Duration::from_secs(5);
+    let (endpoint, _channel) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+    let (foreign, _foreign_channel) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+    let inputs = BoundInputs::open_system(&operator, request.clone(), endpoint.clone()).unwrap();
+    inputs.check().unwrap();
+    inputs
+        .check_system_original(&operator, &request, &endpoint)
+        .unwrap();
+    assert!(matches!(
+        inputs.check_system_original(&operator, &request, &foreign),
+        Err(MailboxHostError::ForeignOriginal)
+    ));
+    let (_fixture_ca, fixture_operator, fixture_request, certificate) = setup();
+    assert!(
+        BoundInputs::open_system(&fixture_operator, fixture_request, endpoint.clone()).is_err()
+    );
+    assert!(matches!(
+        inputs.check_original(&certificate, &operator, &request),
+        Err(MailboxHostError::ForeignOriginal)
+    ));
+
+    let path = fixture.join("attempts/call-one/request.json");
+    let previous = fixture.join("original-request.json");
+    fs::rename(&path, &previous).unwrap();
+    write(&path, &fs::read(previous).unwrap());
+    assert!(inputs.check().is_err());
 }

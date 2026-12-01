@@ -28,7 +28,7 @@ pub(super) struct CredentialSlot {
     consumer_preparation_held: AtomicBool,
     consumer_certificate: OnceLock<Arc<mailbox_consumer::certificate::CertificateSlot>>,
     consumer_sources: OnceLock<Arc<ConsumerSources>>,
-    system_input_files: OnceLock<system_input_files::SystemInputFilesSlot>,
+    system_input_files: OnceLock<Arc<mailbox_consumer::InputFilesSlot>>,
 }
 // Terminal source FDs only; no Host, key, Call or native-job backreference.
 struct ConsumerSources {

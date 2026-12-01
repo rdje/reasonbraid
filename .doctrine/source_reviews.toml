@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1644"
+guest_action = "REASONBRAID-REPAIR-1645"
 mailbox_worker = "REASONBRAID-REPAIR-1636"
 mailbox_source_worker = "REASONBRAID-REPAIR-1634"
 
@@ -12,6 +12,6 @@ reason = "Review the original source wire/channel/startup and fixed consumer aga
 leaf = "PEER-COLLAB.4.3.4.3.3.3.4.2"
 reason = "Review the original system request, Call, source export and reply guards against R1635. The fixed guest model is validated before binding the held protected profile's selected model. The same original slot transfers seven system sources, and the actual source peer matches all pins and returns the raw reply through the guest FIFO. Fixture reply and eight-source export controls remain intact. Preparation adds the existing system wire and changes four producer modules at 111/1047377. The guest action and fixed consumer maps, namespaces, limits and loader stay exact. Rust publication remains pending."
 
-[reviews.REASONBRAID-REPAIR-1644]
-leaf = "PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.1"
-reason = "Review the original system source launch and closed preparation publication against R1643. System launch requires retained seven-role custody and the writer rechecks those physical resources and the endpoint around publication. The Rust library type-check and five fixed source-worker pipe cases pass. The linked Rust preparation tests remain pending under integrated verification. Five Rust sources change in the guest action map. Both Python mailbox maps stay exact."
+[reviews.REASONBRAID-REPAIR-1645]
+leaf = "PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.2"
+reason = "Review the original protected system Ready binding against R1644. The same native job and input slot retain seven original system roles and the matching endpoint or the eight fixture roles and CA. The library and both new controls type-check. Linked and original native execution await the integrated guard. Eleven Rust sources change in the guest action map. Both Python mailbox maps stay exact."

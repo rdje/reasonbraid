@@ -176,3 +176,12 @@ pub(in crate::node::mailbox::host::startup) fn physical_for_control() -> (
 ) {
     tests::setup()
 }
+
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) fn system_physical_for_control() -> (
+    reasonbraid_core::fixture::Fixture,
+    Arc<OperatorFiles>,
+    Arc<MailboxRequestFiles>,
+) {
+    tests::setup_system()
+}

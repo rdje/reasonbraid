@@ -30572,9 +30572,16 @@ silently promoted.
                             port from the retained protected startup family.
                             Keep Ready and dispatch in later children.
                         - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.2`
-                          Status: `pending`
+                          Status: `done` — R1645 wires original system Ready.
+                          Owner: REASONBRAID-REPAIR-1645 after clean `2cf93f79`.
                           Goal: receive and check system Ready against the
                             seven original files and exact original Call.
+                          Acceptance: use the same once-only native reader
+                            and first cutoff for both closed trust families.
+                            Recheck the retained system request, files and
+                            endpoint after native/SQL waits. Show mixed or
+                            replaced custody refuses and fixture Ready remains
+                            compatible. Keep system dispatch in `.2.3.3`.
                         - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.3`
                           Status: `pending`
                           Goal: publish dispatch with the existing original
@@ -30617,6 +30624,12 @@ silently promoted.
             type-check and the five fixed Python source-worker cases passed.
             Exercise the original system native launch and preparation with
             the new source Ready controls from `.2.3.2`.
+            Also owns the R1645 linked `mailbox_consumer_input_files`
+            and pinned `original_system_mailbox_source_reaches_ready_without_dispatch`
+            controls. The Node library and test code type-check. The two
+            physical test admissions refused at 3,590,160,384 bytes with
+            pressure 2 and 7,210,975,232 bytes with pressure 1, before
+            Cargo. The native Ready control did not start.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -50127,7 +50140,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.2` | `pending` | The native launch and system preparation frame are wired. Receive and check Ready against the seven files and original Call next. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.3` | `pending` | The system Ready reader uses the original Call, endpoint and files. Next use the existing guarded dispatch publisher. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93653,3 +93666,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **DEFERRED VERIFICATION** — Both admissions for `cargo test --locked -j1 -p reasonbraid-node --lib source_preparation_ -- --test-threads=1` stop before Cargo at 7,412,580,352 and 4,888,707,072 available bytes with normal pressure. The exact Rust system frame control and original fixture writer controls remain scheduled under `.4.3.4.3.5`. Local receipts are ignored under `target/system-mailbox-source-prepare-r1644/`.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.2` for original system source Ready.
 - Commit: REASONBRAID-REPAIR-1644 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.1).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1645 | Wire original system mailbox source Ready
+- Behavior: Fixture and system consumers use the same once-only native Ready job and tracked file slot. The system path retains the unchanged seven original roles and exact sealed endpoint, and the fixture path retains the original CA. The original source profile identifies the appropriate file claim. The received Ready must match the same Call and cutoff before the slot is marked ready.
+- Limits: The current Node library and test code type-check. The new physical binding and original native Ready controls are scheduled under `.4.3.4.3.5` with the original cutoffs. The system dispatch and normal Worker/CLI activation remain later slices.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `2cf93f79` the real Ready reader retrieves its original file slot only from fixture certificate custody. The system launcher already holds the correct seven system roles and endpoint. Use those original terminal resources in the same native job and check their family at the boundary.
+- [x] **ADDRESSED** — Share the existing input file claim and native Ready job in both families. System trust binds its sealed endpoint and fixture trust binds its held certificate. Preserve the same pointer-identity check, native once registration and Call label validation. Add focused physical controls for a foreign endpoint, cross-family construction and a byte-identical replacement request. The pinned control stages an actual system Call with a synthetic key, receives Ready once and checks joined cleanup without a dispatch.
+- [x] **FOCUSED CHECK** — Guarded `python3 -B scripts/project_env.py cargo check --locked -j1 -p reasonbraid-node --lib` exits 0 in 8.67 seconds. The same command with `--tests` exits 0 in 47.48 seconds and includes both new Ready controls. Both finish without warnings and pressure stays at level 1. No linked tests execute.
+- [x] **NO REGRESSION** — The same cargo check includes the existing fixture Ready, file-ownership and cleanup tests. Fixture Ready keeps its native writer/reader and selected CA checks. `cargo fmt --all -- --check` and `git diff --check` pass. The two Python mailbox source review maps stay exact.
+- [x] **DEFERRED VERIFICATION** — Both admissions for `cargo test --locked -j1 -p reasonbraid-node --lib mailbox_consumer_input_files -- --test-threads=1` stop before Cargo at 3,590,160,384 and 7,210,975,232 available bytes. The local physical runtime checks and the pinned original system Ready exercise stay in `.4.3.4.3.5` for fresh guarded execution. Local receipts are ignored under `target/system-mailbox-source-ready-r1645/`.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.3` for original system dispatch under current admission.
+- Commit: REASONBRAID-REPAIR-1645 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.2).

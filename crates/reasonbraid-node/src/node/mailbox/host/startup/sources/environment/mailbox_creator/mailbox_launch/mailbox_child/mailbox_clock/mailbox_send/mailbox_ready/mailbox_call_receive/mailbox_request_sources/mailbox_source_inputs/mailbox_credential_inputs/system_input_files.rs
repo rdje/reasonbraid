@@ -1,30 +1,10 @@
 //! System input custody tied to the original credential, Call and endpoint.
+use super::mailbox_consumer::{BoundInputs, InputFilesSlot};
 use super::{current, MailboxHostError, PreparedMailboxHostCredentialInputs};
-use crate::node::host_admission::{MailboxRequestFiles, MailboxSourceEndpoint};
-use crate::node::mailbox::host::startup::mailbox_operator_sources::operator_files::{
-    input_files::MailboxInputFiles, OperatorFiles,
-};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, OnceLock};
-
-pub(super) struct SystemInputFilesSlot {
-    resource: OnceLock<Arc<SystemInputFiles>>,
-    held: AtomicBool,
-}
-
-// Terminal physical owners only. The credential slot retains these until cleanup.
-pub(in super::super) struct SystemInputFiles {
-    physical: MailboxInputFiles,
-    endpoint: Arc<MailboxSourceEndpoint>,
-}
-
-impl SystemInputFiles {
-    pub(in super::super) fn check(&self) -> std::io::Result<()> {
-        self.endpoint.check()?;
-        self.physical.check()?;
-        self.endpoint.check()
-    }
-}
+use crate::node::host_admission::MailboxRequestFiles;
+use crate::node::mailbox::host::startup::mailbox_operator_sources::operator_files::OperatorFiles;
+use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 impl PreparedMailboxHostCredentialInputs {
     fn system_file_owners(
@@ -41,23 +21,18 @@ impl PreparedMailboxHostCredentialInputs {
         Ok((request.operator.terminal_files()?, files))
     }
 
-    fn check_system_resources<'slot>(
+    pub(super) fn check_system_resources<'slot>(
         &self,
-        slot: &'slot SystemInputFilesSlot,
-    ) -> Result<&'slot Arc<SystemInputFiles>, MailboxHostError> {
+        slot: &'slot InputFilesSlot,
+    ) -> Result<&'slot Arc<BoundInputs>, MailboxHostError> {
         let held = slot
             .resource
             .get()
             .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
         let (operator, request) = self.system_file_owners()?;
         let endpoint = self.inputs.slot.consumer_endpoint()?;
-        if !Arc::ptr_eq(&endpoint, &held.endpoint) {
-            return Err(MailboxHostError::ForeignOriginal);
-        }
         self.slot.check()?;
-        held.physical
-            .check_system_original(&operator, request)
-            .map_err(MailboxHostError::Source)?;
+        held.check_system_original(&operator, request, &endpoint)?;
         current(self.monotonic_deadline())?;
         Ok(held)
     }
@@ -80,10 +55,7 @@ impl PreparedMailboxHostCredentialInputs {
             self.inputs.slot.consumer_endpoint()?;
             self.slot
                 .system_input_files
-                .set(SystemInputFilesSlot {
-                    resource: OnceLock::new(),
-                    held: AtomicBool::new(false),
-                })
+                .set(InputFilesSlot::new())
                 .map_err(|_| MailboxHostError::CredentialInputsClaimed)?;
             self.slot
                 .system_input_files
@@ -102,11 +74,9 @@ impl PreparedMailboxHostCredentialInputs {
             self.slot.check()?;
             let (operator, request) = self.system_file_owners()?;
             let endpoint = self.inputs.slot.consumer_endpoint()?;
-            let physical = operator
-                .bind_system_input_files(request.clone())
-                .map_err(MailboxHostError::Source)?;
+            let held = BoundInputs::open_system(&operator, request.clone(), endpoint)?;
             slot.resource
-                .set(Arc::new(SystemInputFiles { physical, endpoint }))
+                .set(Arc::new(held))
                 .map_err(|_| MailboxHostError::CredentialInputsClaimed)?;
         }
         self.check_local().await?;
@@ -128,9 +98,7 @@ impl PreparedMailboxHostCredentialInputs {
         Ok(())
     }
 
-    pub(super) fn held_system_input_files(
-        &self,
-    ) -> Result<&Arc<SystemInputFiles>, MailboxHostError> {
+    pub(super) fn held_system_input_files(&self) -> Result<&Arc<BoundInputs>, MailboxHostError> {
         let slot = self
             .slot
             .system_input_files

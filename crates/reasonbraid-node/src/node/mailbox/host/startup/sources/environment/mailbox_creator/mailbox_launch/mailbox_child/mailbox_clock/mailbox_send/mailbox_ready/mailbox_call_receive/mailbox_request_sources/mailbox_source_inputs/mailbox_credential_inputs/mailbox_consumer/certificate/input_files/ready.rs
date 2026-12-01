@@ -15,12 +15,7 @@ impl PreparedMailboxHostConsumer {
             .clock
             .child;
         let startup = &child.launch.channel.environment.sources.startup;
-        let slot = self
-            .input_certificate()?
-            .inputs
-            .get()
-            .filter(|slot| slot.held.load(Ordering::Acquire))
-            .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
+        let slot = self.held_input_files()?;
         let inputs = slot
             .resource
             .get()
@@ -77,14 +72,10 @@ impl PreparedMailboxHostConsumer {
     /// Current completed original Ready custody only; no dispatch permission.
     pub async fn check_ready(&self) -> Result<(), MailboxHostError> {
         self.check_input_files().await?;
-        let slot = self
-            .input_certificate()?
-            .inputs
-            .get()
-            .filter(|slot| {
-                slot.held.load(Ordering::Acquire) && slot.ready_held.load(Ordering::Acquire)
-            })
-            .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
+        let slot = self.held_input_files()?;
+        if !slot.ready_held.load(Ordering::Acquire) {
+            return Err(MailboxHostError::CredentialInputsIncomplete);
+        }
         let inputs = slot
             .resource
             .get()

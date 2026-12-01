@@ -3,23 +3,44 @@ use super::{
     Arc, AtomicBool, BoundCertificate, CertificateSlot, MailboxHostError, OnceLock, Ordering,
     PreparedMailboxHostConsumer,
 };
-use crate::node::host_admission::MailboxRequestFiles;
+use crate::node::host_admission::{MailboxRequestFiles, MailboxSourceEndpoint};
 use crate::node::mailbox::host::startup::mailbox_operator_sources::operator_files::{
     input_files::MailboxInputFiles, OperatorFiles,
 };
 
-pub(super) struct InputFilesSlot {
-    resource: OnceLock<Arc<BoundInputs>>,
+pub(in super::super::super) struct InputFilesSlot {
+    pub(in super::super::super) resource: OnceLock<Arc<BoundInputs>>,
     dispatch: OnceLock<Arc<dispatch::DispatchSlot>>,
     completed: OnceLock<Arc<completed::CompletionSlot>>,
     worker: OnceLock<Arc<worker_completion::WorkerCompletionSlot>>,
     ready_held: AtomicBool,
-    held: AtomicBool,
+    pub(in super::super::super) held: AtomicBool,
 }
+
+impl InputFilesSlot {
+    pub(in super::super::super) fn new() -> Arc<Self> {
+        Arc::new(Self {
+            resource: OnceLock::new(),
+            dispatch: OnceLock::new(),
+            completed: OnceLock::new(),
+            worker: OnceLock::new(),
+            ready_held: AtomicBool::new(false),
+            held: AtomicBool::new(false),
+        })
+    }
+}
+
+/// Terminal files and trust custody shared by the same native Ready job.
 pub(in super::super::super) struct BoundInputs {
-    certificate: Arc<BoundCertificate>,
+    trust: BoundTrust,
     physical: MailboxInputFiles,
 }
+
+enum BoundTrust {
+    Fixture(Arc<BoundCertificate>),
+    System(Arc<MailboxSourceEndpoint>),
+}
+
 impl BoundInputs {
     fn open(
         certificate: Arc<BoundCertificate>,
@@ -31,24 +52,64 @@ impl BoundInputs {
             .bind_input_files(request, certificate.work.clone())
             .map_err(MailboxHostError::Source)?;
         let held = Self {
-            certificate,
+            trust: BoundTrust::Fixture(certificate),
             physical,
         };
         held.check()?;
         Ok(held)
     }
-    pub(in super::super::super) fn check(&self) -> Result<(), MailboxHostError> {
-        self.certificate.check()?;
-        self.physical.check().map_err(MailboxHostError::Source)?;
-        self.certificate.check()
+    pub(in super::super::super) fn open_system(
+        operator: &Arc<OperatorFiles>,
+        request: Arc<MailboxRequestFiles>,
+        endpoint: Arc<MailboxSourceEndpoint>,
+    ) -> Result<Self, MailboxHostError> {
+        let held = Self {
+            trust: BoundTrust::System(endpoint),
+            physical: operator
+                .bind_system_input_files(request)
+                .map_err(MailboxHostError::Source)?,
+        };
+        held.check()?;
+        Ok(held)
     }
+
+    pub(in super::super::super) fn check(&self) -> Result<(), MailboxHostError> {
+        match &self.trust {
+            BoundTrust::Fixture(certificate) => {
+                certificate.check()?;
+                self.physical.check().map_err(MailboxHostError::Source)?;
+                certificate.check()
+            }
+            BoundTrust::System(endpoint) => {
+                endpoint.check().map_err(MailboxHostError::Source)?;
+                self.physical.check().map_err(MailboxHostError::Source)?;
+                endpoint.check().map_err(MailboxHostError::Source)
+            }
+        }
+    }
+
+    pub(in super::super::super) fn check_system_original(
+        &self,
+        operator: &Arc<OperatorFiles>,
+        request: &Arc<MailboxRequestFiles>,
+        endpoint: &Arc<MailboxSourceEndpoint>,
+    ) -> Result<(), MailboxHostError> {
+        if !matches!(&self.trust, BoundTrust::System(held) if Arc::ptr_eq(held, endpoint)) {
+            return Err(MailboxHostError::ForeignOriginal);
+        }
+        self.physical
+            .check_system_original(operator, request)
+            .map_err(MailboxHostError::Source)?;
+        endpoint.check().map_err(MailboxHostError::Source)
+    }
+
     fn check_original(
         &self,
         certificate: &Arc<BoundCertificate>,
         operator: &Arc<OperatorFiles>,
         request: &Arc<MailboxRequestFiles>,
     ) -> Result<(), MailboxHostError> {
-        if !Arc::ptr_eq(&self.certificate, certificate) {
+        if !matches!(&self.trust, BoundTrust::Fixture(held) if Arc::ptr_eq(held, certificate)) {
             return Err(MailboxHostError::ForeignOriginal);
         }
         self.physical
@@ -66,15 +127,38 @@ impl PreparedMailboxHostConsumer {
             .filter(|slot| slot.held.load(Ordering::Acquire))
             .ok_or(MailboxHostError::CredentialInputsIncomplete)
     }
+    fn system_inputs(&self) -> bool {
+        matches!(self.credential.inputs.slot.certificate.get(), Some(None))
+    }
+
+    fn input_files_claim(&self) -> Result<&OnceLock<Arc<InputFilesSlot>>, MailboxHostError> {
+        if self.system_inputs() {
+            Ok(&self.credential.slot.system_input_files)
+        } else {
+            Ok(&self.input_certificate()?.inputs)
+        }
+    }
+
+    fn held_input_files(&self) -> Result<&Arc<InputFilesSlot>, MailboxHostError> {
+        self.input_files_claim()?
+            .get()
+            .filter(|slot| slot.held.load(Ordering::Acquire))
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)
+    }
+
     fn check_input_bindings(&self, slot: &Arc<InputFilesSlot>) -> Result<(), MailboxHostError> {
-        let certificate = self.input_certificate()?;
-        if !certificate
-            .inputs
+        if !self
+            .input_files_claim()?
             .get()
             .is_some_and(|actual| Arc::ptr_eq(actual, slot))
         {
             return Err(MailboxHostError::ForeignOriginal);
         }
+        if self.system_inputs() {
+            self.credential.check_system_resources(slot)?;
+            return Ok(());
+        }
+        let certificate = self.input_certificate()?;
         let request = self
             .credential
             .inputs
@@ -127,14 +211,7 @@ impl PreparedMailboxHostConsumer {
             .clock
             .child;
         let startup = &child.launch.channel.environment.sources.startup;
-        let slot = Arc::new(InputFilesSlot {
-            resource: OnceLock::new(),
-            dispatch: OnceLock::new(),
-            completed: OnceLock::new(),
-            worker: OnceLock::new(),
-            held: AtomicBool::new(false),
-            ready_held: AtomicBool::new(false),
-        });
+        let slot = InputFilesSlot::new();
         {
             let _startup = startup.startup.lifecycle.preparing()?;
             let _child = child
@@ -207,14 +284,12 @@ impl PreparedMailboxHostConsumer {
     /// Check actual completed original custody after current original SQL checks;
     /// metadata or readiness DATA cannot construct or complete this claim.
     pub async fn check_input_files(&self) -> Result<(), MailboxHostError> {
-        self.check_work_certificate().await?;
-        let slot = self
-            .input_certificate()?
-            .inputs
-            .get()
-            .filter(|slot| slot.held.load(Ordering::Acquire))
-            .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
-        self.check_input_resources(slot)
+        if self.system_inputs() {
+            self.check_local().await?;
+        } else {
+            self.check_work_certificate().await?;
+        }
+        self.check_input_resources(self.held_input_files()?)
     }
 }
 #[cfg(all(test, any(target_os = "macos", target_os = "linux")))]

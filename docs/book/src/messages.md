@@ -5269,12 +5269,16 @@ credential.prepare_consumer_environment().await?;
 let source = credential.prepare_system_consumer().await?;
 source.receive_clock().await?;
 source.send_preparation().await?;
+source.receive_ready().await?;
+source.check_ready().await?;
 ```
 
 The system frame uses the original protected provider profile and complete Call
-labels. The native writer checks the same system files and endpoint around the
-write and derives the remaining lifetime from its existing cutoff. Receiving
-system source Ready and publishing dispatch are separate stages.
+labels. The native writer and Ready reader use the same seven system files,
+endpoint and cutoff. The one Ready read checks the complete original Call
+labels. Fixture Ready keeps its original eight-file and certificate checks.
+Receiving Ready establishes source preparation. Dispatch requires its own
+authorization and publication.
 
 The fixture certificate comes only from the actual held operator profile. A configured
 key or provider-attempts collision refuses before any certificate open. Its
@@ -8263,9 +8267,9 @@ the protected test model `operator-model`, sends seven actual descriptors on the
 original slot, receives a matching 22-byte binary reply and delivers its exact
 frame to the guest FIFO despite fragmented reads and writes. All control threads
 join and no descriptors remain. This uses controlled runtime pins and a local
-source peer. The Rust Node can send system startup and source preparation.
-System source Ready, normal Worker and CLI selection, and live verification
-remain pending.
+source peer. Rust Node wiring covers system startup, source preparation and
+source Ready. The complete native path, normal Worker and CLI selection, and
+live verification remain pending.
 
 Seventeen focused native controls pass with original startup, full413,136-byte
 input, original first request/Call, actual eight received leases, private pipes

@@ -29,6 +29,12 @@ pub(super) fn setup() -> (
     (fixture, operator, request, certificate)
 }
 
+pub(super) fn setup_system() -> (Fixture, Arc<OperatorFiles>, Arc<MailboxRequestFiles>) {
+    let (fixture, request) = MailboxRequestFiles::physical_for_control();
+    let operator = operator_for(&fixture, ProfileKind::System);
+    (fixture, operator, request)
+}
+
 fn operator_for(fixture: &Fixture, kind: ProfileKind) -> Arc<OperatorFiles> {
     fs::create_dir(fixture.join("credentials")).unwrap();
     fs::set_permissions(
@@ -196,8 +202,7 @@ fn mailbox_eight_source_files_refuse_replaced_files_directories_and_unsafe_names
 
 #[test]
 fn mailbox_seven_system_sources_hold_the_original_files_without_ca_or_key() {
-    let (fixture, request) = MailboxRequestFiles::physical_for_control();
-    let operator = operator_for(&fixture, ProfileKind::System);
+    let (fixture, operator, request) = setup_system();
     let (_other_fixture, other_operator, other_request, _other_certificate) = setup();
     assert!(other_operator
         .bind_system_input_files(other_request.clone())

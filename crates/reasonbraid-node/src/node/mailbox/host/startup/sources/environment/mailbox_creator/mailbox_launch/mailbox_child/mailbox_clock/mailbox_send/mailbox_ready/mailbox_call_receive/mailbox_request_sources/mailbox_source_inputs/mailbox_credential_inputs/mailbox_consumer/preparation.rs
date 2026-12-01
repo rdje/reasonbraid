@@ -1,7 +1,7 @@
 //! Original preparation DATA and fixed once sender; no source-use grant.
-use super::super::system_input_files::SystemInputFiles;
 use super::{
-    native, MailboxHostError, PreparedMailboxHostConsumer, PreparedMailboxHostCredentialInputs,
+    native, BoundInputs, MailboxHostError, PreparedMailboxHostConsumer,
+    PreparedMailboxHostCredentialInputs,
 };
 use crate::node::mailbox::host::startup::StartupProfile;
 use crate::{MailboxStartupCallData, HOST_CONTROL_FRAME_BYTES};
@@ -18,7 +18,7 @@ pub(in super::super) struct PreparationData {
 
 enum PreparationFamily {
     Fixture(u16),
-    System(Arc<SystemInputFiles>),
+    System(Arc<BoundInputs>),
 }
 
 impl PreparationData {
@@ -92,7 +92,10 @@ impl PreparationData {
     pub(in super::super) fn check_system_files(&self) -> io::Result<()> {
         match &self.family {
             PreparationFamily::Fixture(_) => Ok(()),
-            PreparationFamily::System(files) => files.check(),
+            PreparationFamily::System(files) => files.check().map_err(|error| match error {
+                MailboxHostError::Source(cause) => cause,
+                other => io::Error::other(other),
+            }),
         }
     }
 

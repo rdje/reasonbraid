@@ -1,4 +1,4 @@
-//! Actual original credential/cell custody; no source child or provider grant.
+//! Actual original credential, source preparation and system Ready controls.
 use super::*;
 use crate::{MailboxHostCredentialInputsPhase as Phase, PreparedMailboxHostCredentialInputs};
 use std::sync::mpsc;
@@ -31,21 +31,23 @@ async fn original_mailbox_credential_factory_borrow_expiry_and_cancellation_keep
 #[tokio::test]
 #[ignore = "explicit pinned assets/RAM admission; original system synthetic key and joined native custody"]
 async fn original_system_mailbox_credential_uses_one_protected_key_pipe() {
+    run_system_case(ExecutionCase::Credential).await;
+}
+
+#[tokio::test]
+#[ignore = "explicit pinned assets/RAM admission; original system source through Ready, synthetic key"]
+async fn original_system_mailbox_source_reaches_ready_without_dispatch() {
+    run_system_case(ExecutionCase::SourceReady).await;
+}
+
+async fn run_system_case(case: ExecutionCase) {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
         .expect("explicit pinned mailbox artifact");
     let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
         .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
     crate::configuration_path::relative(&artifacts).unwrap();
     crate::configuration_path::relative(&assets).unwrap();
-    run_case_with_profile(
-        &assets,
-        &artifacts,
-        false,
-        Some(ExecutionCase::Credential),
-        false,
-        true,
-    )
-    .await;
+    run_case_with_profile(&assets, &artifacts, false, Some(case), false, true).await;
 }
 
 // A test borrower, never a registered production SourceJob. The actual original
@@ -293,6 +295,7 @@ pub(super) async fn run(
 pub(super) async fn run_system(
     request: &crate::PreparedMailboxHostRequestSources,
     binding: &crate::PreparedMailboxHostCallSource,
+    case: ExecutionCase,
 ) -> crate::PreparedMailboxHostSourceInputs {
     let inputs = request.prepare_source_inputs(binding).await.unwrap();
     assert_eq!(inputs.certificate_bytes(), 0);
@@ -310,7 +313,7 @@ pub(super) async fn run_system(
         inputs.prepare_system_credential_inputs().await,
         Err(MailboxHostError::CredentialInputsClaimed)
     ));
-    {
+    if case == ExecutionCase::Credential {
         let loan = credential.prepare_credential_stdin().unwrap();
         loan.check().unwrap();
         assert!(matches!(
@@ -338,7 +341,24 @@ pub(super) async fn run_system(
         Err(MailboxHostError::SourceInputsIncomplete)
     ));
     credential.assert_no_native_consumer_for_test();
-    println!("mailbox system credential witness: one protected synthetic key and anonymous loan; seven input roles on the original endpoint and cutoff; no consumer start");
+    if case == ExecutionCase::SourceReady {
+        credential.prepare_consumer_sources().await.unwrap();
+        credential.prepare_consumer_environment().await.unwrap();
+        let consumer = credential.prepare_system_consumer().await.unwrap();
+        assert_eq!(consumer.monotonic_deadline(), endpoint.monotonic_deadline());
+        consumer.receive_clock().await.unwrap();
+        consumer.send_preparation().await.unwrap();
+        consumer.receive_ready().await.unwrap();
+        consumer.check_ready().await.unwrap();
+        assert!(matches!(
+            consumer.receive_ready().await,
+            Err(MailboxHostError::Source(error)) if error.kind() == std::io::ErrorKind::AlreadyExists
+        ));
+        consumer.assert_no_dispatch_for_test();
+        println!("mailbox system source Ready witness: exact original Call and seven protected roles; one Ready read and no dispatch");
+    } else {
+        println!("mailbox system credential witness: one protected synthetic key and anonymous loan; seven input roles on the original endpoint and cutoff; no consumer start");
+    }
     inputs
 }
 

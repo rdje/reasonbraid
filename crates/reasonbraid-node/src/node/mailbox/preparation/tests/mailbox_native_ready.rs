@@ -1485,7 +1485,7 @@ async fn run_case_with_profile(
                                         );
                                         fixture.expect_request(&raw);
                                     }
-                                    let observer = if case.uses_source() {
+                                    let observer = if case.uses_source() && !system {
                                         Some(
                                             source::run(
                                                 &request,
@@ -1509,7 +1509,7 @@ async fn run_case_with_profile(
                                             .await,
                                         )
                                     } else if case.uses_credential() && system {
-                                        Some(credential::run_system(&request, &binding).await)
+                                        Some(credential::run_system(&request, &binding, case).await)
                                     } else if case.uses_credential() {
                                         Some(
                                             credential::run(

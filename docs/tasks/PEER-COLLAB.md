@@ -30095,7 +30095,7 @@ silently promoted.
                       Acceptance: exact focused service rerun, owned PG cleanup,
                         and completion of the parent compatibility check.
               - ID: `PEER-COLLAB.4.3.4.2.4.4.4`
-                Status: `active`
+                Status: `done`
                 Goal: explicit CLI system settings3/4, held originals through
                   enroll/resume/reentry, declarations and graceful owning shutdown.
                 Acceptance: focused parse/service/normal entry/refusal and old1/2
@@ -30109,7 +30109,7 @@ silently promoted.
                   Acceptance: selected real CLI argument/admission checks with
                     existing settings1/2, plus exact source boundary controls.
                 - ID: `PEER-COLLAB.4.3.4.2.4.4.4.2`
-                  Status: `active`
+                  Status: `done`
                   Goal: qualify system CLI through authenticated service with
                     fresh/resume/reentry, refusal and owning signal shutdown.
                   Acceptance: actual declarations/identity/journal/original join
@@ -30123,7 +30123,8 @@ silently promoted.
                     Acceptance: exact shipped CLI, actual enrolled facts,
                       preserved identity and no work or provider invocation.
                   - ID: `PEER-COLLAB.4.3.4.2.4.4.4.2.2`
-                    Status: `pending`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1620 after clean `25630d5b`.
                     Goal: validate signal shutdown during actual system CLI
                       context Work capture, including join and journal custody.
                     Acceptance: real held capture, signal observed before
@@ -49649,7 +49650,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.4.4.2.2` | `pending` | R1619 passes authenticated registration, resume, reentry and idle signal controls. Next is signal shutdown with a held original context capture. |
+| 1 | `PEER-COLLAB.4.3.4.2.5` | `pending` | R1620 closes explicit system CLI integration. Next is focused normal-entry system routing/refusal and affected synthetic compatibility. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92824,3 +92825,17 @@ exit, full log, joins and cleanup before advancing to CLI integration.
 - [x] **NO REGRESSION / CUSTODY** — Both system modes exercise successful fresh/reconnect/idle shutdown, changed declaration refusal, same-identity resume with original source refusal, and issued enrollment recovery files. Existing context2 inspection and source refusal passes. Owned PG stops and is removed, with path absence independently verified. `cargo fmt --all -- --check` and `git diff --check` pass. Local full logs and receipts are under ignored `target/system-task-cli-r1619/service-5fu2ef6q/`.
 - [x] **LOCKSTEP** — Update current CLI documentation and resume pointer. Retain active original capture shutdown as the next focused child and keep provider/broad qualification separately owned.
 - Commit: REASONBRAID-REPAIR-1619 (leaf PEER-COLLAB.4.3.4.2.4.4.4.2.1).
+
+## Change record — PEER-COLLAB.4.3.4.2.4.4.4.2.2
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1620 | Verify settings4 CLI shutdown during original capture
+- Behavior: Start the shipped system context CLI and assign real thread work. Hold the successful signed context capture response. SIGTERM marks shutdown and the process stays live while the capture is held. Release the response and observe the actual owning shutdown and exit0. Compare the original attempt ID, operation ID and prepared state across shutdown.
+- Limits: Controlled signal shutdown during original context capture. The selected case has no dispatch, VM or provider work. Full qualification and live provider execution remain separate.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — R1619 proves idle signal shutdown. The existing held-capture process control in `crates/reasonbraid-server/tests/support/thread_context/task_capture/context_native_cli_reentry.rs` selects synthetic settings2. The system settings4 CLI needed its own original capture and join witness.
+- [x] **ROOT CAUSE / OWNERSHIP** — Settings4 uses a separate typed registry with actual owned Work. A running process observing a signal or its successful idle exit alone cannot demonstrate that the original join completes. Own this test in the dedicated shutdown child before editing.
+- [x] **FIX** — Extend the existing service fixture to hold the successful context response and inspect the same SQLite attempt before and after the signal. Wait for the shutdown marker and observe the process while the gate is still held. Release the gate before consuming and asserting the process result and original journal custody.
+- [x] **ADDRESSED / FOCUSED CHECK** — Repeat `cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --include-ignored task_cli_startup::context_entry:: --nocapture --test-threads=1` under the canonical launcher and owned PostgreSQL runner. The three tests pass in 1.69 seconds. The actual held settings4 CLI handles TERM and exits0 after release. The identical single attempt remains prepared, with zero transitions, call holds, terminal records and outgoing events.
+- [x] **NO REGRESSION / CUSTODY** — Both existing signed startup tests pass. The guard admits three fresh samples above8GiB and completes with native and outer exit0. All six scoped hashes, including the shipped binary, are unchanged during the run. PostgreSQL stops and its path is independently absent. Full logs and native receipts are ignored under `target/system-task-cli-r1620/service-jj89z4z_/`. `cargo fmt --all -- --check` and `git diff --check` pass.
+- [x] **LOCKSTEP** — Close the CLI integration leaves and update the CLI chapter, task index and resume pointer. Focused combined routing and compatibility is next under `PEER-COLLAB.4.3.4.2.5`.
+- Commit: REASONBRAID-REPAIR-1620 (leaf PEER-COLLAB.4.3.4.2.4.4.4.2.2).

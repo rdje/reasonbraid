@@ -1641,8 +1641,10 @@ signed comparison after reconnect, and changed settings refusal on resume.
 They also verify that a same-byte replacement during reconnect ends the CLI
 before another poll, and that replacement during fresh enrollment preserves
 the issued identity and journal. Both modes pass idle signal shutdown. The
-held context capture shutdown check remains in
-`PEER-COLLAB.4.3.4.2.4.4.4.2.2`.
+system context CLI also passes SIGTERM while the signed capture response is
+held. It stays live until release and exits after consuming the owning join.
+The same attempt stays prepared with zero dispatch transitions, provider-call
+holds, terminal records or outgoing events.
 
 ### Explicit context task CLI
 

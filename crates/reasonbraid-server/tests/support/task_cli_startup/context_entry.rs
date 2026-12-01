@@ -17,6 +17,7 @@ struct Gate {
     enroll: AtomicBool,
     declaration: AtomicBool,
     disconnect: AtomicBool,
+    capture: AtomicBool,
     arrived: tokio::sync::Notify,
     release: tokio::sync::Notify,
     enrollment: Mutex<Option<Value>>,
@@ -32,6 +33,7 @@ async fn observe(
     let enrollment = request.uri().path() == "/v1/nodes/enroll";
     let declaration = request.uri().path() == "/v1/nodes/startup-declaration";
     let poll = request.uri().path() == "/v1/nodes/poll";
+    let capture = request.uri().path() == "/v1/nodes/thread-context";
     let request = if enrollment {
         let (parts, body) = request.into_parts();
         let bytes = to_bytes(body, 8192).await.unwrap();
@@ -56,6 +58,8 @@ async fn observe(
     } else if declaration {
         gate.declarations.fetch_add(1, Ordering::SeqCst);
         gate.declaration.swap(false, Ordering::SeqCst)
+    } else if capture {
+        gate.capture.swap(false, Ordering::SeqCst)
     } else {
         false
     };
@@ -200,17 +204,39 @@ impl Cli {
         output
     }
 
-    async fn stop(mut self, signal: &str) -> String {
-        assert!(self.child.try_wait().unwrap().is_none());
+    fn signal(&mut self, signal: &str) -> bool {
+        if self.child.try_wait().unwrap().is_some() {
+            return false;
+        }
         let pid = self.child.id().unwrap().to_string();
-        assert!(std::process::Command::new("/bin/kill")
+        std::process::Command::new("/bin/kill")
             .args([signal, &pid])
             .status()
             .unwrap()
-            .success());
+            .success()
+    }
+
+    async fn stop(mut self, signal: &str) -> String {
+        assert!(self.signal(signal));
         let (status, output) = self.result().await;
         assert_eq!(status.code(), Some(0), "{output}");
         output
+    }
+
+    async fn saw(&mut self, marker: &str) -> bool {
+        tokio::time::timeout(Duration::from_secs(8), async {
+            loop {
+                if fs::read_to_string(&self.log).unwrap().contains(marker) {
+                    return true;
+                }
+                if self.child.try_wait().unwrap().is_some() {
+                    return false;
+                }
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .unwrap_or(false)
     }
 }
 async fn command(
@@ -656,4 +682,149 @@ async fn system_cli_modes_recheck_signed_declarations_and_held_settings_on_reent
         assert_eq!(gate.declarations.load(Ordering::SeqCst), declarations);
         assert_eq!(gate.polls.load(Ordering::SeqCst), paused_polls);
     }
+}
+
+#[tokio::test]
+#[ignore = "shipped settings4 CLI, actual signed context capture held across SIGTERM; no VM/provider"]
+async fn system_context_cli_drains_original_capture_before_exit() {
+    let _guard = channel_guard().await;
+    let pool = pool().await.expect("owned PostgreSQL fixture required");
+    let gate = Arc::new(Gate::default());
+    let server = gated_server(&pool, gate.clone()).await;
+    let client = reqwest::Client::new();
+    let owner = enroll(
+        &client,
+        &server,
+        json!({"kind":"human","name":"system-cli-capture-owner"}),
+    )
+    .await;
+    let tenant = owner["tenant_id"].as_str().unwrap();
+    let human = owner["principal_id"].as_str().unwrap();
+    let role = enroll(
+        &client,
+        &server,
+        json!({"kind":"role","name":"system-cli-capture-role","tenant_id":tenant,
+            "actions":["thread_contribute","thread_invitation_respond","thread_inspect"]}),
+    )
+    .await;
+    let role = role["principal_id"].as_str().unwrap();
+    let thread = command(
+        &client,
+        &server,
+        human,
+        "/v1/threads",
+        "thread.create",
+        json!({"tenant_id":tenant,"subject":"System CLI capture shutdown",
+            "objective":"Hold original context before dispatch","workflow_profile":"independent_panel"}),
+    )
+    .await;
+    let thread_path = format!(
+        "/v1/threads/{}/commands",
+        thread["thread_id"].as_str().unwrap()
+    );
+    let fixture = journal_fixture("system-context-cli-capture");
+    let path = settings(&fixture, Mode::SystemContext);
+    let issued = token(&client, &server, human, tenant, role).await;
+
+    gate.capture.store(true, Ordering::SeqCst);
+    let mut cli = Cli::start(
+        &fixture,
+        &server,
+        role,
+        (&path, Mode::SystemContext),
+        Some(&issued),
+        "capture.log",
+    );
+    let ready = poll_after(&gate, 0).await;
+    if ready {
+        command(
+            &client,
+            &server,
+            human,
+            &thread_path,
+            "thread.invite",
+            json!({"tenant_id":tenant,"agent_role":role}),
+        )
+        .await;
+        command(
+            &client,
+            &server,
+            role,
+            &thread_path,
+            "thread.accept_invitation",
+            json!({"tenant_id":tenant}),
+        )
+        .await;
+    }
+    let captured = ready
+        && tokio::time::timeout(Duration::from_secs(8), gate.arrived.notified())
+            .await
+            .is_ok();
+    let database = if captured {
+        Some(
+            sqlx::SqlitePool::connect_with(
+                sqlx::sqlite::SqliteConnectOptions::new()
+                    .filename(fixture.join("node.db"))
+                    .read_only(true),
+            )
+            .await,
+        )
+    } else {
+        None
+    };
+    let before = if let Some(Ok(database)) = &database {
+        Some(
+            sqlx::query_as::<_, (String, String, String)>(
+                "SELECT attempt_id, operation_id, status FROM attempts",
+            )
+            .fetch_all(database)
+            .await,
+        )
+    } else {
+        None
+    };
+    let signaled = cli.signal("-TERM");
+    let stopping = signaled
+        && cli
+            .saw("system-context-task shutdown requested; draining original worker")
+            .await;
+    let held = stopping
+        && tokio::time::timeout(Duration::from_millis(100), cli.child.wait())
+            .await
+            .is_err();
+    gate.release.notify_one();
+    let (status, output) = cli.result().await;
+    assert!(captured && stopping && held && status.success(), "{output}");
+    assert!(
+        output.contains("system-context-task shutdown complete; original worker drained"),
+        "{output}"
+    );
+    assert_eq!(gate.enrollments.load(Ordering::SeqCst), 1);
+    assert_eq!(gate.declarations.load(Ordering::SeqCst), 1);
+    assert!(!fixture.join("unopened").exists());
+    let database = database.unwrap().unwrap();
+    let before = before.unwrap().unwrap();
+    let after: Vec<(String, String, String)> =
+        sqlx::query_as("SELECT attempt_id, operation_id, status FROM attempts")
+            .fetch_all(&database)
+            .await
+            .unwrap();
+    assert_eq!(before, after);
+    assert_eq!(after.len(), 1);
+    assert_eq!(after[0].2, "prepared");
+    for table in [
+        "attempt_transitions",
+        "host_call_holds",
+        "host_turn_finalizations",
+        "outgoing_events",
+    ] {
+        let count: i64 = sqlx::query_scalar(&format!("SELECT COUNT(*) FROM {table}"))
+            .fetch_one(&database)
+            .await
+            .unwrap();
+        assert_eq!(count, 0, "{table}");
+    }
+    database.close().await;
+    server.handle.abort();
+    assert!(server.handle.await.unwrap_err().is_cancelled());
 }

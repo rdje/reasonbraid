@@ -8,7 +8,7 @@ import weakref
 from harness_guest_input_capsule import _PrivateOwner
 import harness_inference_broker as broker
 from harness_mailbox_producer_inputs import MailboxProducerInputs, _MailboxProducerPending, _closing
-from harness_mailbox_provider import MAX_REQUEST_BYTES, validate_mailbox_body
+from harness_mailbox_provider import MODEL, MAX_REQUEST_BYTES, validate_mailbox_body
 import harness_private_store as store
 from harness_provider_credentials import InputLimits
 from harness_provider_fixture import HeldBytes
@@ -21,8 +21,15 @@ class MailboxProducerStagePending(_MailboxProducerPending):
 
 def _encode(state, frame):
     state.provider.check()
-    return broker._safe_body(frame, InputLimits(state.provider.settings.model),
-        _validate=lambda body: validate_mailbox_body(body, state.vm.input.data))
+
+    def validate(body):
+        if state.system:
+            body['model'] = state.provider.settings.model
+        validate_mailbox_body(body, state.vm.input.data)
+
+    # The fixed guest sends the probe model; only the held system profile can
+    # choose the provider model after the original guest envelope is checked.
+    return broker._safe_body(frame, InputLimits(MODEL), _validate=validate)
 
 
 def _fresh_work(state, owner):
@@ -76,15 +83,18 @@ class MailboxProducerRequest(_PrivateOwner):
                 raise store.Refused('incomplete or closed mailbox request staging')
             if (self._frame is not self._producer._request
                     or self._canonical != _encode(state, self._frame)
-                    or self._body.work is not self._work or self._certificate.work is not self._work
+                    or self._body.work is not self._work
                     or self._body.expected != self._canonical
-                    or self._certificate.expected != state.certificate.expected
                     or not self._work.relative.startswith(state.provider.attempts.relative + '/')
                     or not self._work.still_named_by(state.provider.root)):
                 raise store.Refused('same original staged mailbox request required')
-            state.certificate.check()
             self._body.check()
-            self._certificate.check()
+            if not state.system:
+                if (self._certificate.work is not self._work
+                        or self._certificate.expected != state.certificate.expected):
+                    raise store.Refused('same original staged mailbox certificate required')
+                state.certificate.check()
+                self._certificate.check()
             if self._call is not None and self._call._request is not None and not self._call._closed:
                 self._call._check_bound(state)
 
@@ -198,11 +208,12 @@ def _prepare(producer):
             object.__setattr__(owner, '_body', owner._stack.enter_context(HeldBytes(
                 owner._work, 'request.json', owner._canonical, maximum=MAX_REQUEST_BYTES)))
             owner._guard(state)
-            state.certificate.check()
-            certificate = state.certificate.expected
-            owner._work.create_file('certificate.pem', certificate, maximum=4096)
-            object.__setattr__(owner, '_certificate', owner._stack.enter_context(HeldBytes(
-                owner._work, 'certificate.pem', certificate, maximum=4096)))
+            if not state.system:
+                state.certificate.check()
+                certificate = state.certificate.expected
+                owner._work.create_file('certificate.pem', certificate, maximum=4096)
+                object.__setattr__(owner, '_certificate', owner._stack.enter_context(HeldBytes(
+                    owner._work, 'certificate.pem', certificate, maximum=4096)))
             owner._guard(state)
             object.__setattr__(owner, '_prepared', True)
             owner._check_files(state)

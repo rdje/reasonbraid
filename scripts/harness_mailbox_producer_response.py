@@ -116,7 +116,8 @@ def _check(call, state, cut, *, full=True):
         state.check_profiles()
         _check_work(state)
         call._staged._body.check()
-        call._staged._certificate.check()
+        if not state.system:
+            call._staged._certificate.check()
         startup = state.startup()
         startup._root._require_claimed_slot(call._source_slot, call.data.sequence)
         call._reply_reader.check()

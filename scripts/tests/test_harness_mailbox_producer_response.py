@@ -25,16 +25,23 @@ import harness_mailbox_producer_response as module
 from harness_mailbox_producer_call import MailboxProducerCallPending
 from harness_mailbox_startup import MailboxStartupCleanupPending
 import harness_mailbox_source_messages as wire
+from harness_mailbox_system_input_match import match_system_inputs
 import harness_private_store as store
+from harness_system_input_capsule import SystemInputReceiver
 from test_harness_mailbox_producer_call import run_call
 from test_harness_serial_startup import live
 from probe_harness_prepared_guest import _ThreadCustody,_finish_threads
 
 
 def run_response(case):
+    scenario=case
+    system=case.startswith('system-')
+    case=case.removeprefix('system-')
+
     def inspect(startup,call,peer,writer):
         source=startup.retained_profile_sources();state=source._state
-        receiver=GuestInputReceiver(peer,deadline=startup.deadline);capsule=None
+        receiver_type=SystemInputReceiver if system else GuestInputReceiver
+        receiver=receiver_type(peer,deadline=startup.deadline);capsule=None
         source_thread=guest_thread=operation=None
         stop=threading.Event();release=threading.Event();entered=threading.Event()
         errors=[];failures=[];results=[];reads=[];writes=[];guest_bytes=bytearray();pending=[]
@@ -45,7 +52,16 @@ def run_response(case):
         try:
             if case!='missing-export':
                 call.export_inputs();capsule=receiver.receive()
-                assert len(capsule._fds)==8 and call.retained_input_export().published
+                assert len(capsule._fds)==(7 if system else 8) and call.retained_input_export().published
+                if system:
+                    staged=call._staged
+                    assert json.loads(staged._frame)['body']['model']=='reasonbraid-probe-model'
+                    assert json.loads(staged.canonical_data)['model']==state.provider.settings.model=='operator-model'
+                    assert staged._certificate is state.certificate is None
+                    assert not (ROOT/staged.work_relative/'certificate.pem').exists()
+                    assert not (ROOT/state.provider.settings.credential_path).exists()
+                    match_system_inputs(capsule,profile=state.provider,work=staged._work,body=staged._body,
+                                        request=call._request,call=call.data)
             assert call.retained_response() is None and call.response_delivery is None
             for bad in (lambda:call.receive_response(writer),lambda:call.deliver_response(b'caller body'),
                         module.MailboxProducerReply,module.MailboxProducerDelivery):
@@ -269,7 +285,7 @@ def run_response(case):
             with unittest.TestCase().assertRaises(store.Refused):call.deliver_response()
             assert call.private_causes==first and call.retained_response() is reply
             assert reply.body_for(call)==body
-            return {'case':case,'received':True,'delivered':not failed_write,'response_bytes':len(body)}
+            return {'case':scenario,'received':True,'delivered':not failed_write,'response_bytes':len(body)}
         finally:
             stop.set();release.set()
             if state is not None and operation is not None and not operation.joined:state.stop.set()
@@ -278,7 +294,7 @@ def run_response(case):
             if guest_handle is not None:guest_handle.close()
             if capsule is not None:capsule.close()
             writer.close()
-    return run_call('normal',inspect_source=inspect,startup_lifetime_ms=15000,closes_reply_writer=True)
+    return run_call('normal',inspect_source=inspect,startup_lifetime_ms=15000,closes_reply_writer=True,system=system)
 
 
 class MailboxProducerResponseControls(unittest.TestCase):
@@ -290,9 +306,12 @@ class MailboxProducerResponseControls(unittest.TestCase):
         self.assertEqual(result.returncode,0,(result.stdout,result.stderr));self.assertEqual(result.stderr,b'')
         record=json.loads(result.stdout);self.assertEqual(record['leftovers'],0)
         self.assertTrue(record['all_threads_joined']);self.assertFalse(record['node_admission'])
+        self.assertEqual(record['export']['case'],case)
         print(result.stdout.decode().strip())
     def test_exact_full_two_mib_reply_and_guest_frame_retained_after_close(self):self.child('maximum')
     def test_native_fragmentation_and_preprogress_interruptions(self):self.child('fragmented')
+    def test_system_call_stages_selected_model_exports_original_leases_and_delivers_reply(self):
+        self.child('system-fragmented')
     def test_actual_export_required_before_reading_private_pipe(self):self.child('missing-export')
     def test_foreign_full_call_labels_refuse(self):self.child('foreign-call')
     def test_complete_body_digest_must_match(self):self.child('wrong-digest')

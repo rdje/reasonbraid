@@ -32,14 +32,14 @@ from test_harness_mailbox_input import sample, encode
 from test_harness_mailbox_provider import body, frame as request_frame
 from test_harness_mailbox_source_channel import prepare_native_image_baseline
 from test_harness_mailbox_startup import frame
-from test_harness_mailbox_startup_wire import preparation
+from test_harness_mailbox_startup_wire import preparation, system_preparation
 from test_harness_mailbox_work import controlled
 from test_harness_serial_broker_worker import roles, exact
 from test_harness_serial_startup import live
 
 
 def run_call(case, inspect_export=None, expected_close=None, inspect_source=None, startup_lifetime_ms=None,
-             closes_reply_writer=False):
+             closes_reply_writer=False, *, system=False):
     prepare_native_image_baseline()
     saved = os.dup(0)
     startup = source = controller = guest = publisher = None
@@ -64,12 +64,12 @@ def run_call(case, inspect_export=None, expected_close=None, inspect_source=None
             baseline=live()
             if closes_reply_writer: baseline.pop(_reply.fileno())  # This control owns its required EOF.
             startup=MailboxStartup.from_stdio()
-            settings=preparation()
+            settings=system_preparation() if system else preparation()
             if startup_lifetime_ms is not None: settings['startup_lifetime_ms']=startup_lifetime_ms
             relative=parent.relative_to(ROOT).as_posix()
             for key,name in (('runtime_profile','runtime.json'),('provider_profile','provider.json'),
                              ('artifacts','artifacts'),('certificate','certificate.pem')):
-                settings[key]=relative+'/'+name
+                if key in settings:settings[key]=relative+'/'+name
             original=encode(sample())+b' '*10
             prepared=frame(settings)+b''.join(wire.input_frames(settings['scope_id'],original))
             cut=startup.startup_started+5
@@ -100,7 +100,7 @@ def run_call(case, inspect_export=None, expected_close=None, inspect_source=None
                         if len(data)>=7: partial.set()
                         if len(data)>=4 and len(data)>=4+int.from_bytes(data[:4],'big'): delivered.set()
                 except BaseException as error: errors.append(error)
-            with controlled(startup,parent,'original'):
+            with controlled(startup,parent,'system' if system else 'original'):
                 controller=threading.Thread(target=parent_io)
                 controller.start()
                 startup.announce_clock()

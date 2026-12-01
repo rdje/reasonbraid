@@ -54,6 +54,7 @@ class MailboxProducerCall(_PrivateOwner):
             if (self._closed or self._request is None or self._source_slot is None
                     or self._request._call is not self._labels
                     or self._request.profile is not state.provider
+                    or self._request._system is not state.system
                     or self._request.encoded != self._staged._canonical
                     or self._reply_reader is not self._source_slot._reply):
                 raise store.Refused('same original mailbox Call binding required')
@@ -292,7 +293,8 @@ def _prepare(staged):
                                      hashlib.sha256(raw).hexdigest(),
                                      hashlib.sha256(state.vm.input.data).hexdigest())
             object.__setattr__(owner, '_labels', labels)
-            object.__setattr__(owner, '_request', MailboxValidatedRequest(state.provider, raw, labels))
+            bind = MailboxValidatedRequest.for_system_profile if state.system else MailboxValidatedRequest
+            object.__setattr__(owner, '_request', bind(state.provider, raw, labels))
             owner._check_bound(state)
             owner._guard(state)
             with staged._lock:

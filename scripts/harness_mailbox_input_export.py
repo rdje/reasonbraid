@@ -1,4 +1,4 @@
-"""Original mailbox Call's eight readonly source leases; no source-use grant."""
+"""Original mailbox Call's readonly source leases; no source-use grant."""
 import array
 import os
 import selectors
@@ -11,6 +11,7 @@ from harness_mailbox_producer_call import MailboxProducerCall
 from harness_mailbox_producer_inputs import _MailboxProducerPending
 from harness_mailbox_producer_inputs import _position, _closing
 import harness_private_store as store
+import harness_system_input_wire as system_wire
 
 
 class MailboxInputExportPending(_MailboxProducerPending):
@@ -19,21 +20,25 @@ class MailboxInputExportPending(_MailboxProducerPending):
 
 def _sources(call, state):
     staged, profile = call._staged, state.provider
-    return (staged._work.fd, staged._body.fd, staged._certificate.fd, profile.fd,
+    certificate = () if state.system else (staged._certificate.fd,)
+    return (staged._work.fd, staged._body.fd, *certificate, profile.fd,
             profile.directory.fd, profile.credential_directory.fd, profile.attempts.fd, profile.root.fd)
 
 
 def _pins(call, state, descriptors):
-    pins = tuple(source_pin(fd, role, state.provider.root.device)
+    pin = system_wire.source_pin if state.system else source_pin
+    pins = tuple(pin(fd, role, state.provider.root.device)
                  for role, fd in enumerate(descriptors))
-    for role, owner in ((1, call._staged._body), (2, call._staged._certificate), (3, state.provider)):
+    staged = call._staged
+    certificate = () if state.system else (staged._certificate,)
+    for role, owner in enumerate((staged._body, *certificate, state.provider), start=1):
         if pins[role][:2] + pins[role][4:] != owner.stamp:
             raise store.Refused('same original held mailbox source version required')
     return pins
 
 
 class MailboxInputExport(_PrivateOwner):
-    """Root-retained actual local eight-lease send, not a receipt or Node grant.
+    """Root-retained actual local lease send, not a receipt or Node grant.
 
     No caller channel, descriptors, role list, cut or capsule constructor. The
     receiver independently owns received leases and its later consumer cleanup.
@@ -103,7 +108,7 @@ class MailboxInputExport(_PrivateOwner):
                     raise self._close_error
 
     def __repr__(self):
-        return '<MailboxInputExport original eight readonly leases; no source use permit>'
+        return '<MailboxInputExport original readonly leases; no source use permit>'
 
 
 def _export(call):
@@ -142,7 +147,8 @@ def _export(call):
         object.__setattr__(owner, '_descriptors', descriptors)
         pins = _pins(call, state, descriptors)
         object.__setattr__(owner, '_pins', pins)
-        data = memoryview(encode_capsule(call.data.scope_id, call.data.sequence, pins))
+        encode = system_wire.encode_capsule if state.system else encode_capsule
+        data = memoryview(encode(call.data.scope_id, call.data.sequence, pins))
         rights_pending = True
         with selectors.DefaultSelector() as selector:
             selector.register(channel, selectors.EVENT_WRITE)

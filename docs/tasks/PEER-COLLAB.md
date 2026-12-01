@@ -30395,7 +30395,8 @@ silently promoted.
                     Consume the current original terminal frame and verify
                     its final Call sequence and once state.
                 - ID: `PEER-COLLAB.4.3.4.3.3.3.4.2`
-                  Status: `pending`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1636 after clean `a2652876`.
                   Goal: stage the original system request and Call and
                     export seven actual sources from the original slot.
                   Source finding from R1635: the fixed mailbox guest
@@ -30408,6 +30409,13 @@ silently promoted.
                     constructing the provider body and Call digests, and
                     preserve the full original mailbox input and fixed
                     guest program.
+                  Acceptance: same original closed request reader, work
+                    and Call retain the published body and source versions.
+                    System export sends seven exact rights without a CA
+                    and receives/delivers its matching reply on the existing
+                    pipes. Fixture eight stays exact. Keep preparation
+                    closure under 1,048,576 bytes and 128 files. No live
+                    provider or system Rust sender in this slice.
                 - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3`
                   Status: `pending`
                   Goal: publish the system startup and source preparation
@@ -49945,7 +49953,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.2` | `pending` | The original producer pipe and protected owner accept system startup. Stage its original Call and export seven leases. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3` | `pending` | The original system Call stages, exports seven leases and delivers a matching reply locally. Wire Rust producer and source startup. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93346,3 +93354,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `test_harness_mailbox_startup_wire.py` passes six tests and `test_harness_mailbox_startup.py` passes four tests/seven real cases. Preparation changes only the wire, startup and source files at 110/1,042,736 bytes. The consumer remains exact at 59/437,160, including namespaces and limits. Storage and diff checks pass.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.2` for the system request, Call and source leases.
 - Commit: REASONBRAID-REPAIR-1635 (leaf PEER-COLLAB.4.3.4.3.3.3.4.1).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.2
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1636 | Stage and export the original system mailbox Call
+- Behavior: The original producer validates the guest's fixed model and binds the protected profile's selected model in the staged request before computing the Call digest. The same original Call slot, reply pipe and guest FIFO carry its seven-source export and matching reply. Fixture startup retains its original certificate and eight-source export.
+- Limits: Controlled runtime files and a local native source peer. No key, VM, provider or original Node admission. Rust system producer and source startup publication and normal Worker/CLI activation remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — With the protected system profile from `a2652876`, `_encode` receives the unchanged full 413,136-byte input and `reasonbraid-probe-model` from the fixed guest. Comparing that field directly to the held profile's `operator-model` refuses with `fixed model and fields required`. Validate the closed guest request first and select the protected provider model before canonical encoding.
+- [x] **ADDRESSED** — Stage and hold the actual canonical request, bind the protected system request to the original Call, and derive the correct capsule family from the retained startup. The existing guarded native send attaches the exact source rights to its first successful byte. System staging and per-fragment reply checks require the original request and profile without a fixture CA. Reply receipt retains the same original full-Call, content digest, EOF and FIFO cut.
+- [x] **FOCUSED CHECK** — Canonical `test_harness_mailbox_producer_response.py` passes 18 controls. The new system case stages the actual fixed guest frame with the selected `operator-model`, matches seven native source pins and the complete original input, receives the matching 22-byte body and delivers it to the original FIFO through forced fragmentation and transient interruptions. All original threads join with zero descriptor leftovers. The fixture reply cases and the original eight-rights exporter controls pass.
+- [x] **NO REGRESSION** — Compared with `a2652876`, the preparation map adds the existing system wire and changes the four producer modules at 111 files / 1,047,377 bytes. The cap remains 128 files / 1,048,576 bytes. The guest action map and fixed consumer at 59 files / 437,160 bytes remain exact, including the namespaces and all limits. Storage and diff checks pass.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3` for Rust startup publication and the protected endpoint-family refusal.
+- Commit: REASONBRAID-REPAIR-1636 (leaf PEER-COLLAB.4.3.4.3.3.3.4.2).

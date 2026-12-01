@@ -7892,11 +7892,15 @@ JSON field, remote tool, changed input, missing read or cancellation refuses
 before new attempt work. Provider keys remain unopened.
 
 Successful staging creates exclusive private `mailbox-call-*` work under the
-original provider profile's attempts directory. It writes and holds exact
-`request.json` and `certificate.pem` files; the certificate comes from the
-still-held original selected certificate. Current source/input/profile/selected
-certificate and held/named staged-file guards run before completion. An existing
-attempt is never adopted or repaired. Files remain retained when guards close.
+original provider profile's attempts directory and holds the exact `request.json`.
+Fixture startup also writes and holds `certificate.pem`, copied from the original
+selected certificate. For system startup, the guest still sends
+`reasonbraid-probe-model`. After validating that field, the producer puts the
+held protected profile's configured model into `request.json` and then computes
+the Call's request digest. The final user text and its input digest retain the
+complete original bytes. System staging creates no certificate and opens no key.
+Current source, input, profile and held staged-file guards run before completion.
+Every attempt uses a new directory. Files remain retained when guards close.
 `retained_request()` exposes only completed actual staging and remains available
 after close; it cannot reconstruct an owner from `canonical_data` or a path.
 Closing the producer/root retires staged guards before reader and outer scopes.
@@ -7980,18 +7984,18 @@ original opened sources on that same slot's bridge:
 ```python
 lease_export = call.export_inputs()
 assert call.retained_input_export() is lease_export
-# Local send completion only. The source independently adopts its eight leases.
+# Local send completion only. The source independently adopts the transferred leases.
 ```
 
-The fixed order is work directory, request, certificate, provider profile,
-profile directory, credential directory, attempts directory and repository root.
-The credential file is excluded. All eight descriptors must be read-only and
-noninheritable; original held-file stamps are compared with captured pins so a
-changed source cannot become a newly accepted version. The existing bounded
-capsule2 transport carries pins/labels and exactly eight rights with the first
-successful byte, followed by ordinary writes. The mailbox-specific exporter
-accepts no alternate bridge, descriptor list, role, labels or cut. The legacy
-sender and receiver wire remain unchanged.
+The system order is work directory, request, provider profile, profile directory,
+credential directory, attempts directory and repository root. The fixture order
+inserts its certificate between the request and provider profile. Both exclude
+the credential file. Every descriptor must be read-only and noninheritable, and
+captured pins must match the original held-file stamps. The original slot's
+bounded transfer sends exactly seven system rights or eight fixture rights with
+the first successful byte, followed by ordinary writes. The exporter derives the
+bridge, descriptor roles, labels and cut from the retained Call. Each receiver
+adopts its matching wire family.
 
 The root retains the export claim before guards or native I/O. Early refusal
 stops the canonical original bridge; a failed attempt cannot be retried. Active
@@ -8110,7 +8114,7 @@ The same original Call can now consume its private reply and write it to the
 guest response FIFO:
 
 ```python
-# call is the actual published first Call, after its completed eight-lease export.
+# call is the actual published first Call, after its completed source export.
 # Keep original startup/source owners and join every caller-owned I/O thread.
 reply = call.receive_response()   # No FD, body, labels, or deadline arguments.
 assert call.retained_response() is reply
@@ -8126,7 +8130,7 @@ delivery.require_original(call, reply)  # Object comparison, usable after close 
 
 `receive_response()` claims once before guards or native reads and consumes only
 the actual Call's frozen `GuestReplyReader`. The Call must have completed its
-original metadata publication and eight-source export. The strict protocol5
+original metadata publication and its matching source export. The strict protocol5
 response decoder checks the complete nested Call, a1–2,097,152-byte body extent
 and lowercase SHA-256 label. Receipt requires all body bytes, their matching
 SHA-256, and EOF; truncated, foreign, malformed or extra bytes refuse. A source
@@ -8163,6 +8167,14 @@ retires the same owners; it cannot retry the spent I/O operation. Exact first
 operation failures remain private, with cleanup failures retained separately.
 Complete reply DATA and any actual delivery binding remain inspectable after
 close, without granting further use.
+
+A local system-path control stages an original 413,136-byte mailbox input with
+the protected test model `operator-model`, sends seven actual descriptors on the
+original slot, receives a matching 22-byte binary reply and delivers its exact
+frame to the guest FIFO despite fragmented reads and writes. All control threads
+join and no descriptors remain. This uses controlled runtime pins and a local
+source peer. Rust system startup publication, normal Worker and CLI selection,
+and live verification remain pending.
 
 Seventeen focused native controls pass with original startup, full413,136-byte
 input, original first request/Call, actual eight received leases, private pipes

@@ -31,7 +31,7 @@ from test_harness_serial_startup import live
 
 @contextmanager
 def controlled(startup, parent, case):
-    pins = settings(startup, parent, 'original')
+    pins = settings(startup, parent, 'system' if case == 'system' else 'original')
     artifact = parent / 'artifacts'
     artifact.mkdir(mode=0o700)
     bodies = {'kernel': b'controlled kernel', 'initramfs.gz': b'controlled mailbox archive',

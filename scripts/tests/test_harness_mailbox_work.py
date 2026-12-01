@@ -21,6 +21,7 @@ import harness_mailbox_sources as sources
 import harness_mailbox_vm as vm
 import harness_mailbox_work as work_module
 import harness_private_store as store
+import harness_provider_fixture as fixture
 import harness_runtime_profile as runtime
 from harness_mailbox_startup import MailboxStartupCleanupPending
 from test_harness_mailbox_sources import settings, private
@@ -227,16 +228,18 @@ def run_work(case):
                     expected_causes.append(error)
                     target = state.vm.input._held.fd
                     native_close = os.close
+                    close_file_owner = fixture._close_file_owner
                     calls = []
                     with tempfile.TemporaryFile(dir=parent) as canary:
                         identity = os.fstat(canary.fileno()).st_ino
-                        def close(fd):
+                        def close(owner):
+                            fd = owner.fileno()
                             calls.append(fd)
-                            native_close(fd)
+                            close_file_owner(owner)
                             if fd == target:
                                 os.dup2(canary.fileno(), fd, inheritable=False)
                                 raise error
-                        with patch.object(os, 'close', side_effect=close):
+                        with patch.object(fixture, '_close_file_owner', side_effect=close):
                             close_sources()
                             close_sources()
                         assert calls.count(target) == 1

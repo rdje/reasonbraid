@@ -22,6 +22,13 @@ def encoded(value):
     return json.dumps(value, separators=(',', ':')).encode('ascii')
 
 
+def system_preparation():
+    value = preparation()
+    value['kind'] = 'prepare_mailbox_system'
+    del value['certificate'], value['fixture_port']
+    return value
+
+
 def cross_startup(scope, stream, expected_hash, startup_max_ms=5000, call_max_ms=1000):
     """Actual Rust original-bound frame/input -> Python decoder -> Ready DATA."""
     if (type(startup_max_ms) is not int or not 1 <= startup_max_ms <= 30000
@@ -43,6 +50,27 @@ def cross_startup(scope, stream, expected_hash, startup_max_ms=5000, call_max_ms
 
 
 class MailboxStartupWireControls(unittest.TestCase):
+    def test_selected_system_shape_keeps_the_original_cuts_without_fixture_fields(self):
+        value = system_preparation()
+        raw = encoded(value)
+        result = wire.parse_selected_preparation(raw)
+        self.assertIs(type(result), wire.MailboxSystemStartupData)
+        self.assertEqual((result.scope_id, result.host_control_port), ('original_scope', 4312))
+        self.assertEqual((result.startup_lifetime_ms, result.call_lifetime_ms), (5000, 1000))
+        self.assertFalse(hasattr(result, 'certificate') or hasattr(result, 'fixture_port'))
+        self.assertNotIn('target/', repr(result))
+        with self.assertRaises(store.Refused):
+            wire.parse_preparation(raw)
+        self.assertEqual(wire.parse_selected_preparation(encoded(preparation())),
+                         wire.parse_preparation(encoded(preparation())))
+        for field, invalid in (('kind', 'unknown'), ('host_control_port', True),
+                               ('fixture_port', 4313), ('certificate', 'target/private/ca.pem'),
+                               ('call_lifetime_ms', 5001), ('provider_profile', value['artifacts'])):
+            with self.subTest(field=field), self.assertRaises(store.Refused):
+                wire.parse_selected_preparation(encoded({**value, field: invalid}))
+        with self.assertRaises(store.Refused):
+            wire.parse_selected_preparation(raw[:-1] + b',"host_control_port":4312}')
+
     def test_independent_original_caps_cover_longer_valid_profiles_without_relaxing_bounds(self):
         from test_harness_mailbox_input import sample, encode
         value = {**preparation(), 'startup_lifetime_ms': 25000}

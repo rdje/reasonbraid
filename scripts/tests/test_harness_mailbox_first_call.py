@@ -35,6 +35,7 @@ import harness_private_store as store
 from test_harness_mailbox_input import sample,encode
 from test_harness_mailbox_provider import body,frame as request_frame
 from test_harness_mailbox_producer_execution import VERSION
+from test_harness_mailbox_source_channel import prepare_native_image_baseline
 from test_harness_mailbox_startup import frame
 from test_harness_mailbox_startup_wire import preparation
 from test_harness_mailbox_work import controlled
@@ -128,6 +129,7 @@ def join_peer(child,cut):
 
 def run_flow(case, *, before_flow=None, inspect_flow=None, inspect_pending=None,
              answer_text='first Call response consumed'):
+    prepare_native_image_baseline()
     saved=os.dup(0);startup=source=initial_task=parent_task=runner=launcher=None
     peer_child=None;vm_children=[];errors=[];failures=[];results=[];peer_records=[]
     stop=threading.Event();ready=threading.Event();release=threading.Event();launch_release=threading.Event()

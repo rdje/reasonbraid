@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT/'scripts/tests'))
 from harness_guest_input_capsule import GuestInputReceiver
 from harness_inference_broker import response_frame
 from harness_mailbox_execute_wire import execution_frame
+from harness_mailbox_lifecycle_wire import parse_lifecycle_frame
 import harness_mailbox_producer_inputs as inputs
 from harness_mailbox_sources import MailboxProfileSources
 from harness_mailbox_startup import MailboxStartup, MailboxStartupCleanupPending
@@ -31,6 +32,7 @@ import harness_private_store as store
 from harness_serial_startup import BOOTSTRAP
 from test_harness_mailbox_input import sample, encode
 from test_harness_mailbox_provider import body, frame as request_frame
+from test_harness_mailbox_source_channel import prepare_native_image_baseline
 from test_harness_mailbox_startup import frame
 from test_harness_mailbox_startup_wire import preparation
 from test_harness_mailbox_work import controlled
@@ -41,6 +43,7 @@ from test_harness_serial_startup import live
 @contextmanager
 def roles(capacity):
     """Create and retain every bootstrap/slot endpoint before any thread starts."""
+    prepare_native_image_baseline()
     with ExitStack() as held:
         sender, bootstrap = socket.socketpair()
         held.enter_context(sender); held.enter_context(bootstrap)
@@ -184,10 +187,16 @@ def run_case(case):
                     with unittest.TestCase().assertRaises(store.Refused): last.prepare_next_inputs()
                     for extra in (1, last.data, last.response_delivery):
                         with unittest.TestCase().assertRaises(TypeError): last.prepare_next_inputs(extra)
-                    # The automatic aggregate controller is deliberately a later slice.
-                    with unittest.TestCase().assertRaisesRegex(store.Refused, 'ordered mailbox lifecycle'):
+                    publication = source.publish_lifecycle()
+                    prefix = exact(node_read, 4, cut)
+                    size = int.from_bytes(prefix, 'big')
+                    assert 0 < size <= input_wire.MAX_FRAME_BYTES
+                    snapshot = parse_lifecycle_frame(startup.offer.scope_id,
+                                                     prefix + exact(node_read, size, cut))
+                    assert publication.published and publication.retired
+                    assert publication.snapshot == snapshot and snapshot.source_sequence == count
+                    with unittest.TestCase().assertRaises(store.Refused):
                         source.publish_lifecycle()
-                    assert source.retained_lifecycle_publication().snapshot is None
                 elif case == 'failed-next':
                     failure = OSError('controlled next original reader acquisition failure')
                     with patch.object(inputs.io, 'FileIO', side_effect=failure):

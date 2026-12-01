@@ -39,6 +39,7 @@ from test_harness_mailbox_first_call import GUEST, RESPONSE, NATIVE_POPEN, join_
 from test_harness_mailbox_input import sample, encode
 from test_harness_mailbox_producer_execution import VERSION
 from test_harness_mailbox_provider import body, frame as request_frame
+from test_harness_mailbox_source_channel import prepare_native_image_baseline
 from test_harness_mailbox_startup import frame
 from test_harness_mailbox_startup_wire import preparation
 from test_harness_mailbox_work import controlled
@@ -48,6 +49,7 @@ from test_harness_serial_startup import live
 
 
 def run_coordinator(case):
+    prepare_native_image_baseline()
     saved = os.dup(0)
     root = source = parent_task = launcher = tester = None
     peer_child = None

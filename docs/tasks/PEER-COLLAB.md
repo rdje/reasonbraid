@@ -30356,9 +30356,70 @@ silently promoted.
                   pipes and rights, and a controlled runtime/engine return.
                   Original producer selection and live provider remain later.
               - ID: `PEER-COLLAB.4.3.4.3.3.3.4`
-                Status: `pending`
+                Status: `active`
                 Goal: produce the system offer and seven leases from the
                   actual protected system Node and mailbox producer path.
+                Source budget: preparation has 7,270 bytes available under
+                  its original cap after R1634 and 5,840 after R1635.
+                  Keep system receive/runtime
+                  modules on the consumer side. Reuse the standalone system
+                  wire for producer export where it fits, and verify exact
+                  static inputs after every slice without changing limits.
+                - ID: `PEER-COLLAB.4.3.4.3.3.3.4.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1635 after clean `0732eea8`.
+                  Goal: receive a closed system producer startup on the
+                    original pipe and retain the actual protected runtime
+                    and provider without fixture port or certificate.
+                  Acceptance: strict typed system shape shares the original
+                    receive claim and input/cut. Actual protected files hold
+                    a distinct system provider model before work, with
+                    tested wrong family/schema and fixture profile refusal.
+                    Preserve fixture behavior and exact joined cleanup.
+                    No key, VM, source export or provider in this leaf.
+                  Recovery: R1635 also owns affected fixture controls.
+                    Exact parent/current probes isolate one runtime-image
+                    descriptor missing from the baseline and zero Python
+                    close calls on the actual native certificate owner.
+                    Use the original loader setup and inject at the
+                    native owner release boundary before the same no-retry
+                    and canary checks.
+                    The normal hook exposes 16 affected control failures
+                    dominated by the same census. Own the shared
+                    producer/work/flow/entrypoint fixture setup, keeping
+                    actual fixed-stdio admission before native loading and
+                    every exact baseline, fault and cleanup assertion.
+                    Two ordered-call controls still expect the temporary
+                    lifecycle refusal from `37ab9e49`, which was replaced
+                    by ordered terminal publication in `4c0c1ce2`.
+                    Consume the current original terminal frame and verify
+                    its final Call sequence and once state.
+                - ID: `PEER-COLLAB.4.3.4.3.3.3.4.2`
+                  Status: `pending`
+                  Goal: stage the original system request and Call and
+                    export seven actual sources from the original slot.
+                  Source finding from R1635: the fixed mailbox guest
+                    program inherits the literal `reasonbraid-probe-model`.
+                    Today the producer validates that field against the
+                    protected operator model and would refuse a normal
+                    guest request on the new system route. Reproduce this
+                    at the producer staging boundary. Validate the fixed
+                    guest model, bind the protected operator model before
+                    constructing the provider body and Call digests, and
+                    preserve the full original mailbox input and fixed
+                    guest program.
+                - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3`
+                  Status: `pending`
+                  Goal: publish the system startup and source preparation
+                    from the original typed protected Node route and retain
+                    key/runtime/accounting through its existing lifecycle.
+                  Tracked boundary mismatch from R1635: the current Rust
+                    system provider predicate accepts the fixed fixture DNS
+                    name as valid canonical HTTPS, while the actual Python
+                    system producer and transport refuse it. A Rust system
+                    profile could otherwise pass local operator preparation
+                    and fail after the handoff. Verify and align that
+                    refusal at the Rust source before selecting the route.
           - ID: `PEER-COLLAB.4.3.4.3.4`
             Status: `pending`
             Goal: add explicit local Worker and CLI selection through the
@@ -49884,7 +49945,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4` | `pending` | The fixed source selects its system route and passes controlled reply/EOF with an actual peer. Produce the original system offer and leases. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.2` | `pending` | The original producer pipe and protected owner accept system startup. Stage its original Call and export seven leases. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93269,3 +93330,19 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `test_harness_mailbox_source_channel.py` passes four tests, with 19 real pipe cases and exact selected kind/mixed shape/duplicate/unknown decoder controls, in 14.233 seconds. Compared with `b66e2084`, namespaces and limits are equal. Preparation is 110 files / 1,041,306 bytes and consumer 59 / 437,160. Only the wire, channel, startup and fixed consumer change across their existing source scopes. Storage and diff checks pass.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4` for the original system producer and seven-lease publication.
 - Commit: REASONBRAID-REPAIR-1634 (leaf PEER-COLLAB.4.3.4.3.3.3.3).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.1
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1635 | Retain protected system mailbox producer startup
+- Behavior: The original producer pipe accepts the separate protocol-5 `prepare_mailbox_system` and retains its complete input, original cut and actual protected runtime/provider files. The held model is the operator's configured model. The system shape carries no fixture port or certificate and the system owner rejects the fixture hostname.
+- Limits: Controlled actual pipe, files and original joins using small runtime asset pins. No credential, VM, source export or provider operation. The original Rust sender still selects the fixture route. Rust endpoint-family alignment and system publication remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `0732eea8` the real producer requires the fixture preparation fields and fixture provider model/endpoint before work. Select the closed system label on the same once-only receiver and retain the same current runtime/provider owners.
+- [x] **ADDRESSED** — Match the closed system schema and require its nonfixture endpoint from the actual protected profile. The first deadline, input bytes, protected source comparison, source claim and cleanup stay shared. The fixture still holds and checks its actual CA.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_sources.py` exits 0 with five tests and seven actual child cases in 3.600 seconds. The system path receives the complete 413,136-byte input through four imports, retains eleven real source descriptors and the configured model, and closes with zero leftovers and no certificate or key. The fixture DNS name refuses under system startup. Existing fixture cases preserve their thirteen held-source census and all native joins.
+- [x] **BLOCKING FIXTURE REPAIR** — Exact `0732eea8` and current fixture probes reproduce the single additional interpreter-native image and no missing/changed descriptors. Both also show zero Python close calls on the selected certificate FD. The old injection dates to `16ddc82e`, before `9c4f4e7b` moved the certificate to the native file owner and `d11b1122` retained its loader image. Use the existing native baseline setup and inject at the actual owner-release seam, after the real close and before the canary descriptor reuse. Preserve exact equality, one close, sticky error and canary checks. The corrected test reports the actual injected failure retained with no leftovers. The isolated child uses explicitly empty local bytecode lookup.
+- [x] **NORMAL HOOK RECOVERY** — The first hook reaches the original producer controls and reports sixteen failing modules. Shared startup, first-Call, coordinator, execution and ordered-flow fixtures initialize that same retained native image before their original exact baselines. Both fixed main controls initialize it after genuine inherited-stdio admission and before importing bootstrap descriptors, and keep their original final equality. The old work-input fault injection also targeted the pre-native Python close; move it to the same actual owner-release seam with the complete canary and sticky-error checks. The two/eight-Call controls expected the temporary pre-publication refusal from `37ab9e49`; `4c0c1ce2` implements ordered terminal publication. Consume the actual final frame and check the original final Call ordinal, retained snapshot and duplicate refusal.
+- [x] **RECOVERY CHECK** — Focused work (five tests/eleven cases), fixed worker (seven), ordered Calls (eleven), and fixed worker execution (fifteen) controls pass. Actual representative first-Call, coordinator, producer execution and startup channel children also each report zero leftovers. The work baseline again counts exactly forty scoped files and retains the actual injected close error. All original cleanup assertions remain.
+- [x] **NO REGRESSION** — `test_harness_mailbox_startup_wire.py` passes six tests and `test_harness_mailbox_startup.py` passes four tests/seven real cases. Preparation changes only the wire, startup and source files at 110/1,042,736 bytes. The consumer remains exact at 59/437,160, including namespaces and limits. Storage and diff checks pass.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.2` for the system request, Call and source leases.
+- Commit: REASONBRAID-REPAIR-1635 (leaf PEER-COLLAB.4.3.4.3.3.3.4.1).

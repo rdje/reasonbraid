@@ -1,9 +1,13 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
 guest_action = "REASONBRAID-REPAIR-1634"
-mailbox_worker = "REASONBRAID-REPAIR-1634"
+mailbox_worker = "REASONBRAID-REPAIR-1635"
 mailbox_source_worker = "REASONBRAID-REPAIR-1634"
 
 [reviews.REASONBRAID-REPAIR-1634]
 leaf = "PEER-COLLAB.4.3.4.3.3.3.3"
 reason = "Review the original source wire/channel/startup and fixed consumer against R1633. The one closed original preparation kind selects the matching actual fixture or system capsule and the same joined call/publication flow. Five real pipe-peer worker flows pass, including system completion and pre-dispatch EOF with controlled engine results, and 19 actual channel cases pass. Preparation changes the wire, channel and startup at 110/1041306. Consumer also changes its fixed worker at 59/437160. Namespaces, limits, loader and review instruments stay exact. Original producer system selection and live verification remain pending."
+
+[reviews.REASONBRAID-REPAIR-1635]
+leaf = "PEER-COLLAB.4.3.4.3.3.3.4.1"
+reason = "Review the original producer startup wire, input receipt and retained profile owner against R1634. The closed system shape uses the same once, actual pipe, full input and first cut, and retains the protected configured endpoint/model without a fixture certificate. Seven actual source cases, six wire tests and seven native startup cases pass with the repaired fixture close/census controls. Preparation changes only those three producer modules at 110/1042736. The guest action and fixed consumer maps, both namespaces, all limits and the loader stay exact. Original system request export and Rust publication remain pending."

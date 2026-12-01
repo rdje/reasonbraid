@@ -2,12 +2,14 @@
 from contextlib import ExitStack
 import threading
 import weakref
+from urllib.parse import urlsplit
 
 from harness_guest_input_capsule import _PrivateOwner
 from harness_mailbox_provider import MODEL
 from harness_mailbox_startup import MailboxStartup
+from harness_mailbox_startup_wire import MailboxSystemStartupData
 import harness_private_store as store
-from harness_provider_fixture import ENDPOINT, HeldBytes
+from harness_provider_fixture import ENDPOINT, HOST, HeldBytes
 from harness_provider_profile import QualifiedProviderProfile
 from harness_runtime_profile import QualifiedProfile, _preparation_guard
 
@@ -59,9 +61,14 @@ class _ProfileSources:
             raise store.Refused('incomplete or closed mailbox profile sources')
         self.runtime.check()
         self.provider.check()
-        if not self.certificate_directory.still_named_by(self.provider.root):
-            raise store.Refused('original mailbox certificate directory changed')
-        self.certificate.check()
+        if not self.system:
+            if not self.certificate_directory.still_named_by(self.provider.root):
+                raise store.Refused('original mailbox certificate directory changed')
+            self.certificate.check()
+
+    @property
+    def system(self):
+        return type(self.offer) is MailboxSystemStartupData
 
     def check(self):
         self.check_profiles()
@@ -184,17 +191,23 @@ class MailboxProfileSources(_PrivateOwner):
                     state.offer.runtime_profile, deadline=state.deadline, cancel=state.signal.is_set))
                 state.guard()
                 state.provider = state.stack.enter_context(QualifiedProviderProfile(state.offer.provider_profile))
-                if state.provider.settings.endpoint != ENDPOINT or state.provider.settings.model != MODEL:
-                    raise store.Refused('fixed synthetic mailbox provider profile required')
-                state.guard()
-                parent, _, name = state.offer.certificate.rpartition('/')
-                if not parent:
-                    raise store.Refused('protected mailbox certificate directory required')
-                state.certificate_directory = state.stack.enter_context(state.provider.root.walk(parent, private=True))
-                data = state.certificate_directory.read_file(name, maximum=4096)
-                if not data.startswith(b'-----BEGIN CERTIFICATE-----'):
-                    raise store.Refused('fixed mailbox certificate data required')
-                state.certificate = state.stack.enter_context(HeldBytes(state.certificate_directory, name, data, maximum=4096))
+                if state.system:
+                    if urlsplit(state.provider.settings.endpoint).hostname == HOST:
+                        raise store.Refused('protected system mailbox provider profile required')
+                else:
+                    if state.provider.settings.endpoint != ENDPOINT or state.provider.settings.model != MODEL:
+                        raise store.Refused('fixed synthetic mailbox provider profile required')
+                    state.guard()
+                    parent, _, name = state.offer.certificate.rpartition('/')
+                    if not parent:
+                        raise store.Refused('protected mailbox certificate directory required')
+                    state.certificate_directory = state.stack.enter_context(
+                        state.provider.root.walk(parent, private=True))
+                    data = state.certificate_directory.read_file(name, maximum=4096)
+                    if not data.startswith(b'-----BEGIN CERTIFICATE-----'):
+                        raise store.Refused('fixed mailbox certificate data required')
+                    state.certificate = state.stack.enter_context(
+                        HeldBytes(state.certificate_directory, name, data, maximum=4096))
                 state.guard()
                 state.prepared = True
                 state.check()

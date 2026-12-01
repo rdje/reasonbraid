@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'scripts/tests'))
 import harness_mailbox_sources as module
 import harness_private_store as store
+import harness_provider_fixture as fixture
 import harness_runtime_profile as runtime
 from harness_mailbox_startup import MailboxStartupCleanupPending
 from test_harness_mailbox_startup import run_case
@@ -38,17 +39,21 @@ def settings(startup, work, case):
     private(work / 'assets/small.dat', body)
     private(work / 'runtime.json', json.dumps({'version': 1, 'profile': runtime.PROFILE_ID,
         'assets': relative + '/assets', 'attempts': relative + '/runtime-attempts'}).encode())
+    endpoint = 'https://system.example.invalid/v1/responses' if case == 'system' else module.ENDPOINT
+    model = {'invalid': 'wrong-model', 'system': 'operator-model'}.get(case, module.MODEL)
     private(work / 'provider.json', json.dumps({'version': 1, 'profile': runtime.PROFILE_ID,
-        'endpoint': module.ENDPOINT, 'model': 'wrong-model' if case == 'invalid' else module.MODEL,
+        'endpoint': endpoint, 'model': model,
         'credential': {'path': relative + '/credentials/unopened.key', 'version': 'v1'},
         'attempts': relative + '/provider-attempts', 'tls': {'minimum': '1.3', 'trust': 'system'}}).encode())
-    private(work / 'certificate.pem', b'-----BEGIN CERTIFICATE-----\ncontrolled-data\n-----END CERTIFICATE-----\n')
+    if not case.startswith('system'):
+        private(work / 'certificate.pem', b'-----BEGIN CERTIFICATE-----\ncontrolled-data\n-----END CERTIFICATE-----\n')
     return {'small.dat': (len(body), hashlib.sha256(body).hexdigest())}
 
 
 def run_sources(case):
     references, close_errors = [], []
     native_close = os.close
+    close_file_owner = fixture._close_file_owner
     def cleanup(startup):
         try:
             startup.finish()
@@ -63,7 +68,7 @@ def run_sources(case):
         before = live()
         with patch.object(runtime, 'supported_host', return_value=True), \
                 patch.object(runtime, 'ASSETS', pins):
-            if case == 'invalid':
+            if case in ('invalid', 'system-fixture-domain'):
                 try:
                     module.MailboxProfileSources.from_startup(startup)
                 except store.Refused:
@@ -84,6 +89,10 @@ def run_sources(case):
             assert source.is_bound_to(startup) and not source.is_bound_to(object())
             assert source.deadline == startup.deadline
             assert source.provider_settings.credential_version == 'v1'
+            if case == 'system':
+                assert state.system and state.certificate is state.certificate_directory is None
+                assert source.provider_settings.model == 'operator-model'
+                assert not (work / 'certificate.pem').exists()
             assert not (work / 'credentials/unopened.key').exists()
             assert not list((work / 'runtime-attempts').iterdir())
             assert not list((work / 'provider-attempts').iterdir())
@@ -121,13 +130,14 @@ def run_sources(case):
                 calls = []
                 with tempfile.TemporaryFile(dir=work) as canary:
                     identity = os.fstat(canary.fileno()).st_ino
-                    def close(fd):
+                    def close(owner):
+                        fd = owner.fileno()
                         calls.append(fd)
-                        native_close(fd)
+                        close_file_owner(owner)
                         if fd == target:
                             os.dup2(canary.fileno(), fd, inheritable=False)
                             raise error
-                    with patch.object(os, 'close', side_effect=close):
+                    with patch.object(fixture, '_close_file_owner', side_effect=close):
                         for _ in range(2):
                             try:
                                 alias.close()
@@ -166,7 +176,7 @@ def run_sources(case):
                     'original_cut': alias.deadline == startup.deadline,
                     'cause_retained': case == 'close-reuse'}
 
-    result = run_case('full', inspect, cleanup)
+    result = run_case('full', inspect, cleanup, system=case.startswith('system'))
     if case != 'close-reuse':
         gc.collect()
         assert references[0]() is None, 'startup/profile state created an ownership cycle'
@@ -175,8 +185,10 @@ def run_sources(case):
 
 class MailboxProfileSourceControls(unittest.TestCase):
     def child(self, case):
-        result = subprocess.run([sys.executable, '-I', '-B', '-S', __file__, '--child', case],
-                                cwd=ROOT, capture_output=True, timeout=15)
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='mailbox-profile-cache-') as cache:
+            result = subprocess.run(
+                [sys.executable, '-X', 'pycache_prefix=' + cache, '-I', '-B', '-S', __file__, '--child', case],
+                cwd=ROOT, capture_output=True, timeout=15)
         self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
         self.assertEqual(result.stderr, b'')
         record = json.loads(result.stdout)
@@ -194,6 +206,10 @@ class MailboxProfileSourceControls(unittest.TestCase):
 
     def test_wrong_provider_fails_without_opening_key_or_work(self):
         self.child('invalid')
+
+    def test_original_system_profiles_allow_the_operator_model_and_refuse_fixture_domain(self):
+        self.child('system')
+        self.child('system-fixture-domain')
 
     def test_close_error_stays_owned_and_reused_descriptor_is_not_retried(self):
         self.child('close-reuse')

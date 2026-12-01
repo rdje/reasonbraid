@@ -3871,9 +3871,12 @@ scopes, duplicates, unknown fields and invalid integer types refuse.
 once-only receive or readiness transition and authenticates no worker source.
 
 `scripts/harness_mailbox_startup_wire.py` independently decodes the closed
-preparation data and encodes bounded Ready labels. It validates paths, ports,
-lifetimes and fixed family without opening any source. Four focused Python
-controls cover its accepted boundaries and malformed/ambiguous refusals. The
+preparation data and encodes bounded Ready labels. The system producer decoder
+accepts protocol 5 kind `prepare_mailbox_system` with the original scope,
+runtime, artifacts and provider references, host control port and both
+lifetimes. It rejects fixture port and certificate fields. The fixture
+decoder still requires the original complete fixture shape. Six focused
+Python tests check bounds, mixed/ambiguous refusals and original input. The
 selected actual original Rust control also crosses that decoder and the
 complete input reader, then validates its returned Ready data. This measures
 data interoperability on the controlled original; no worker/channel/VM or
@@ -3905,7 +3908,8 @@ finally:
 ```
 
 The owner reads one bounded preparation frame and then at most the finite
-mailbox input record stream. The complete shared input decoder validates every
+mailbox input record stream. It keeps the typed fixture or system preparation
+selected by that frame. The complete shared input decoder validates every
 record and the whole envelope before the owner publishes any input. It can
 retain the full413136-byte envelope. It uses a separate mailbox input binding;
 the contribution task's32768-byte input contract remains independent.
@@ -3959,12 +3963,13 @@ startup.finish()
 ```
 
 Preparation holds the operator-selected runtime profile and pinned assets,
-provider profile and its protected directories, and exact certificate bytes.
-The provider must name the fixed synthetic endpoint and mailbox probe model.
-Certificate loading is capped at4096 bytes and checks the PEM header plus held
-file/name/bytes; this is not X.509 or TLS qualification. Credential contents
-stay unread, and no attempt/work, boot, disk, executable query, VM, network or
-provider operation begins.
+the provider profile and its protected directories. The fixture kind also
+holds exact certificate bytes and requires the fixed endpoint and probe model.
+Certificate loading is capped at 4,096 bytes and checks the PEM header and
+held name and bytes. The system kind uses the protected HTTPS profile and
+operator model, refuses the fixture hostname, and opens no certificate.
+Neither shape reads credential contents or starts work, a VM, a runtime
+query or a provider operation.
 
 The original startup retains one actual source state, with a weak cancellation
 reference back to that startup. A lookup aliases only that state; saved data,
@@ -3980,12 +3985,14 @@ the original preparation/close exceptions as diagnostics. Startup cleanup keeps
 source close failures visible too; a later clean-looking callback return cannot
 erase the original failure or establish completion/accounting credit.
 
-Four focused source controls run five isolated native children with actual
+Five focused source controls run seven isolated native children with actual
 complete input and protected files, using small controlled asset pins. They
 exercise retained lookup/handle loss, cancellation, equal-byte provider and
 certificate replacement, wrong model, and a positively observed native close
 failure with descriptor reuse. All source descriptors close; the input owner's
-four imports stay held until its scopes end. Normal-path weak references show
+four imports stay held until its scopes end. The system cases verify the
+complete input, first cut, configured provider model, no certificate, and
+fixture-domain refusal. Normal-path weak references show
 no startup/source ownership cycle. The seven directly affected native input
 cases also pass. No real installed-asset, TLS, Node, worker or VM qualification
 follows these controlled source tests. Explicit boot/work preparation follows

@@ -21,6 +21,7 @@ from harness_mailbox_startup import MailboxStartup
 from harness_mailbox_startup_channel import CLOCK_STARTED
 import harness_mailbox_input_wire as wire
 from test_harness_mailbox_input import sample, encode
+from test_harness_mailbox_source_channel import prepare_native_image_baseline
 from test_harness_mailbox_startup import frame
 from test_harness_mailbox_startup_wire import preparation
 from test_harness_mailbox_work import controlled
@@ -37,8 +38,12 @@ def child_main(case, relative):
     original_factory = MailboxStartup.from_stdio
     original_close = MailboxProfileSources.close
     cwd_override = None
+    before = None
     def factory():
-        nonlocal cwd_override
+        nonlocal before, cwd_override
+        # The fixed main has checked actual inherited stdio before this factory.
+        prepare_native_image_baseline()
+        before = live()
         owner = original_factory()
         observed.append(owner)
         if case == 'cwd-mismatch':
@@ -61,7 +66,6 @@ def child_main(case, relative):
             value['model'] = 'wrong-mailbox-model'
             path.write_text(json.dumps(value))
         sys.argv = [str(SCRIPT)]
-        before = live()
         try:
             runpy.run_path(str(SCRIPT), run_name='__main__')
         except SystemExit as result:

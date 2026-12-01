@@ -37,6 +37,7 @@ from test_harness_mailbox_first_call import GUEST, RESPONSE, NATIVE_POPEN, join_
 from test_harness_mailbox_input import sample, encode
 from test_harness_mailbox_producer_execution import VERSION
 from test_harness_mailbox_provider import body, frame as request_frame
+from test_harness_mailbox_source_channel import prepare_native_image_baseline
 from test_harness_mailbox_startup import frame
 from test_harness_mailbox_startup_wire import preparation
 from test_harness_mailbox_work import controlled
@@ -77,9 +78,13 @@ def child_main(case, relative):
     observer_error = KeyboardInterrupt('controlled main cleanup observation interruption')
     main_thread = threading.current_thread()
     vm_lookup = parent/'vm-lookup'; vm_lookup.mkdir(mode=0o700)
-    before = live()
+    before = None
 
     def factory():
+        nonlocal before
+        # The fixed main has checked actual inherited stdio before this factory.
+        prepare_native_image_baseline()
+        before = live()
         root = native_factory(); roots.append(root); return root
 
     def wait_release():

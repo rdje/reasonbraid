@@ -22,6 +22,7 @@ from harness_mailbox_sources import MailboxProfileSources
 from harness_mailbox_startup import MailboxStartup, MailboxStartupCleanupPending
 import harness_private_store as store
 from test_harness_mailbox_input import sample, encode
+from test_harness_mailbox_source_channel import prepare_native_image_baseline
 from test_harness_mailbox_startup import frame, run_case
 from test_harness_mailbox_startup_wire import preparation
 from test_harness_mailbox_work import controlled
@@ -148,6 +149,7 @@ def concurrent_execution(startup, publication_release):
 
 
 def flow(case):
+    prepare_native_image_baseline()
     saved = os.dup(0)
     startup = source = controller = None
     stop, errors, notices = threading.Event(), [], []

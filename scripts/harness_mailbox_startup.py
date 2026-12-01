@@ -11,7 +11,7 @@ from harness_fixture_worker import _read
 from harness_guest_input_capsule import _PrivateOwner
 from harness_inference_broker import strict_json
 import harness_mailbox_input_wire as input_wire
-from harness_mailbox_startup_wire import parse_preparation
+from harness_mailbox_startup_wire import parse_selected_preparation
 import harness_private_store as store
 from harness_serial_startup import SerialStartup
 
@@ -129,7 +129,7 @@ class MailboxStartup(_PrivateOwner):
             object.__setattr__(self, '_receiving', True)
         try:
             payload, _ = self._frame()
-            offer = parse_preparation(payload)
+            offer = parse_selected_preparation(payload)
             object.__setattr__(self, '_offer', offer)
             # Anchor once to the original child origin, before bootstrap waits;
             # never start a replacement timer when a delayed frame arrives.

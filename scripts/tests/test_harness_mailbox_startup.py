@@ -24,7 +24,8 @@ import harness_mailbox_input_wire as wire
 import harness_private_store as store
 from harness_serial_startup import BOOTSTRAP
 from test_harness_mailbox_input import sample, encode
-from test_harness_mailbox_startup_wire import preparation, encoded
+from test_harness_mailbox_source_channel import prepare_native_image_baseline
+from test_harness_mailbox_startup_wire import preparation, system_preparation, encoded
 from test_harness_serial_startup import live
 
 
@@ -33,7 +34,8 @@ def frame(value):
     return len(payload).to_bytes(4, 'big') + payload
 
 
-def run_case(case, inspect_sources=None, inspect_cleanup=None):
+def run_case(case, inspect_sources=None, inspect_cleanup=None, *, system=False):
+    prepare_native_image_baseline()
     saved = os.dup(0)
     sender, bootstrap = socket.socketpair()
     bridge, peer = socket.socketpair()
@@ -82,11 +84,12 @@ def run_case(case, inspect_sources=None, inspect_cleanup=None):
         origin = owner.startup_started
         source_result = None
         with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='mailbox-startup-control-') as work:
-            settings = preparation()
+            settings = system_preparation() if system else preparation()
             relative = Path(work).relative_to(ROOT).as_posix()
             for key, name in (('runtime_profile', 'runtime.json'), ('provider_profile', 'provider.json'),
                               ('artifacts', 'artifacts'), ('certificate', 'certificate.pem')):
-                settings[key] = relative + '/' + name
+                if key in settings:
+                    settings[key] = relative + '/' + name
             value = sample()
             if case != 'full':
                 value['command']['input']['body'] = 'small exact\r\n雪'

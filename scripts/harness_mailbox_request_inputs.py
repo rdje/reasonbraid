@@ -23,12 +23,12 @@ def _labels(call):
                        **{name: getattr(call, name) for name in CALL_FIELDS}})
 
 
-def _validate(profile, raw, call):
+def _validate(profile, raw, call, *, system):
     labels = _labels(call)
     if (type(raw) is not bytes or not 1 <= len(raw) <= MAX_REQUEST_BYTES
             or len(raw) != call.request_bytes
             or hashlib.sha256(raw).hexdigest() != call.request_sha256
-            or profile.settings.model != MODEL):
+            or (not system and profile.settings.model != MODEL)):
         raise ValueError()
     body = strict_json(raw)
     if (type(body) is not dict or body.get('model') != profile.settings.model
@@ -68,17 +68,28 @@ class MailboxValidatedRequest:
     matching FD leases/current admission and once dispatch remain external.
     """
     __slots__ = ('_profile', '_profile_sha256', '_encoded', '_body_sha256',
-                 '_call', '_labels', '_reflection_shadow')
+                 '_call', '_labels', '_reflection_shadow', '_system')
 
     def __init__(self, profile, raw, call):
+        self._bind(profile, raw, call, system=False)
+
+    @classmethod
+    def for_system_profile(cls, profile, raw, call):
+        """Bind the required body model to the original protected system profile."""
+        request = object.__new__(cls)
+        request._bind(profile, raw, call, system=True)
+        return request
+
+    def _bind(self, profile, raw, call, *, system):
         try:
             if hasattr(self, '_profile') or type(profile) is not QualifiedProviderProfile:
                 raise ValueError()
             profile.check()
-            labels, shadow = _validate(profile, raw, call)
+            labels, shadow = _validate(profile, raw, call, system=system)
             for name, value in (('_profile', profile), ('_profile_sha256', profile.sha256),
                                 ('_encoded', raw), ('_body_sha256', hashlib.sha256(raw).digest()),
-                                ('_call', call), ('_labels', labels), ('_reflection_shadow', shadow)):
+                                ('_call', call), ('_labels', labels), ('_reflection_shadow', shadow),
+                                ('_system', system)):
                 object.__setattr__(self, name, value)
             profile.check()
         except (ValueError, TypeError, AttributeError, OSError, UnicodeError,
@@ -105,7 +116,7 @@ class MailboxValidatedRequest:
                     or hashlib.sha256(self._encoded).digest() != self._body_sha256):
                 raise ValueError()
             profile.check()
-            labels, shadow = _validate(profile, self._encoded, self._call)
+            labels, shadow = _validate(profile, self._encoded, self._call, system=self._system)
             if labels != self._labels or shadow != self._reflection_shadow:
                 raise ValueError()
             profile.check()

@@ -32,7 +32,7 @@ def match_inputs(capsule, *, profile, work, body, certificate, request, call):
             or type(profile) is not QualifiedProviderProfile
             or type(work) is not store.Directory or type(body) is not HeldBytes
             or type(certificate) is not HeldBytes
-            or type(request) is not MailboxValidatedRequest
+            or type(request) is not MailboxValidatedRequest or request._system
             or type(call) is not MailboxCallData):
         raise store.Refused('actual protected mailbox source inputs required')
     with capsule._lock:

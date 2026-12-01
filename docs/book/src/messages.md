@@ -5332,9 +5332,10 @@ uses the original capsule labels and physical file pins and rechecks the
 retained preparation before yielding the open inputs.
 
 In focused controls, an actual seven-descriptor transfer matches the original
-482,342-byte request. A changed input digest, different capsule scope,
-equal-byte replacement of `request.json`, closed capsule, and fixture offer
-all refuse. Every case leaves the anonymous header unread. The fixed main
+482,333-byte request for a separate system profile and its `operator-model`.
+A changed input digest, different capsule scope, equal-byte replacement of
+`request.json`, closed capsule, fixture offer, and mismatched body model
+all refuse. These file controls leave the anonymous header unread. The fixed main
 still selects the fixture route. The system header and stdin controls below
 exercise the next handoff on the matched inputs. Selecting and running the
 system route remains part of native integration.
@@ -9105,7 +9106,11 @@ with CredentialLease(profile, request, deadline=original_cut, cancel=original_ev
 
 The request must match the Call's exact byte count, raw SHA-256 and output-token
 declaration, with a maximum of 2,097,152 request bytes and 2,048 output tokens.
-The held model must be `reasonbraid-probe-model`. The sole wider final user text
+The fixture constructor requires the held model `reasonbraid-probe-model`.
+The fixed system source uses
+`MailboxValidatedRequest.for_system_profile(profile, raw_request, call_data)`
+and requires the body model to equal the held operator model. Each physical
+source matcher checks the request's validation family. The sole wider final user text
 must contain a valid complete mailbox envelope whose unchanged UTF-8 bytes match
 the Call's whole-input digest. Every other field retains the closed bounded
 text/local-function subset, including remote-input/tool/reference refusal.
@@ -9122,10 +9127,11 @@ changed labels, bytes or shadow. It is read-only, noncopyable and nonserializabl
 Neither validation nor a later check chooses or renews a clock. The generic
 `ValidatedRequest` keeps its existing input limits and canonical behavior.
 
-Seven focused physical controls pass full raw input/noncanonical spelling,
+Eight focused physical controls pass full raw input/noncanonical spelling,
 Call/schema/extent/digest/final-user/reflection refusal, profile/label identity,
 actual private key and anonymous header-pipe custody, precancel/tamper refusal
-before key open, and key-name/first-cut checks. Nine existing credential controls
+before key open, key-name/first-cut checks, and exact operator-model binding.
+Nine existing credential controls
 also pass. No provider child, source worker, original received Call, paid use or
 full native consumer qualification is established by these fixtures.
 

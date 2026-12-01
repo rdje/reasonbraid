@@ -28,11 +28,15 @@ KEY = 'synthetic-mailbox-source-key'
 
 
 @contextmanager
-def profile_fixture(*, with_key=True):
+def profile_fixture(*, with_key=True, system=False):
     with private_work() as work:
         for name in ('secrets', 'attempts'):
             os.mkdir(name, 0o700, dir_fd=work.fd)
-        value = {**settings(work), 'model': mailbox.MODEL}
+        value = settings(work)
+        if system:
+            value['endpoint'] = 'https://system.example.invalid/v1/responses'
+        else:
+            value['model'] = mailbox.MODEL
         work.create_file('provider.json', json.dumps(value).encode())
         relative = work.relative + '/provider.json'
         with QualifiedProviderProfile(relative) as profile:
@@ -51,9 +55,10 @@ def original_input(*, full=False):
     return raw + b' ' * (mailbox.MAX_MAILBOX_BYTES - len(raw)) if full else raw
 
 
-def request_bytes(original):
+def request_bytes(original, *, model=mailbox.MODEL):
     # Deliberately preserve an accepted noncanonical JSON spelling.
-    return json.dumps({**body(original), 'max_output_tokens': 2048}, indent=1).encode()
+    return json.dumps({**body(original), 'model': model, 'max_output_tokens': 2048},
+                      indent=1).encode()
 
 
 def call_data(work, raw, original):
@@ -65,6 +70,24 @@ def call_data(work, raw, original):
 
 
 class MailboxRequestInputControls(unittest.TestCase):
+    def test_explicit_system_request_uses_the_protected_operator_model(self):
+        with profile_fixture(with_key=False, system=True) as (work, profile, _, _):
+            original = original_input(full=True)
+            raw = request_bytes(original, model=profile.settings.model)
+            call = call_data(work, raw, original)
+            self.assertNotEqual(profile.settings.model, mailbox.MODEL)
+            request = mailbox.MailboxValidatedRequest.for_system_profile(profile, raw, call)
+            self.assertIs(request.encoded, raw)
+            self.assertTrue(request._system)
+            request.check(profile)
+            with self.assertRaises(store.Refused):
+                mailbox.MailboxValidatedRequest(profile, raw, call)
+
+            other = request_bytes(original)
+            with self.assertRaises(store.Refused):
+                mailbox.MailboxValidatedRequest.for_system_profile(
+                    profile, other, call_data(work, other, original))
+
     def test_full_raw_original_unchanged_actual_key_stdin_and_default_subset_unchanged(self):
         with profile_fixture() as (work, profile, envelope, _):
             original = original_input(full=True)

@@ -14,7 +14,7 @@ def match_system_inputs(capsule, *, profile, work, body, request, call):
     if (type(capsule) is not OpenedSystemInputCapsule
             or type(profile) is not QualifiedProviderProfile
             or type(work) is not store.Directory or type(body) is not HeldBytes
-            or type(request) is not MailboxValidatedRequest
+            or type(request) is not MailboxValidatedRequest or not request._system
             or type(call) is not MailboxCallData):
         raise store.Refused('actual protected system mailbox inputs required')
     with capsule._lock:

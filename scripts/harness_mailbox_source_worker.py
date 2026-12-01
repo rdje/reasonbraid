@@ -65,7 +65,7 @@ def _open_system_inputs(startup, capsule):
         root = inputs.enter_context(store.Directory.root())
         work = inputs.enter_context(root.walk(data.call.work, private=True))
         raw = work.read_file('request.json', maximum=MAX_REQUEST_BYTES)
-        request = MailboxValidatedRequest(profile, raw, data.call)
+        request = MailboxValidatedRequest.for_system_profile(profile, raw, data.call)
         body = inputs.enter_context(transport.HeldBytes(
             work, 'request.json', raw, maximum=MAX_REQUEST_BYTES))
         match_system_inputs(capsule, profile=profile, work=work, body=body,

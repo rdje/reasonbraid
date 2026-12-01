@@ -59,6 +59,15 @@ def bound(*, reflection=False):
 
 
 class MailboxInputMatchControls(unittest.TestCase):
+    def test_fixture_match_refuses_system_request_with_same_labels_and_bytes(self):
+        with bound() as (capsule, inputs, _relative):
+            original = inputs['request']
+            system = MailboxValidatedRequest.for_system_profile(
+                inputs['profile'], original.encoded, inputs['call'])
+            with self.assertRaises(store.Refused):
+                mailbox.match_inputs(capsule, **{**inputs, 'request': system})
+            mailbox.match_inputs(capsule, **inputs)
+
     def test_full_raw_mailbox_matches_actual_received_fds_without_opening_key(self):
         with bound() as (capsule, inputs, _relative):
             self.assertGreater(len(inputs['request'].encoded), 32*1024)

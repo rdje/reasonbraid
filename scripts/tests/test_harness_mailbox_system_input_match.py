@@ -29,7 +29,7 @@ from test_harness_mailbox_source_channel import boot, clock, offer, system_offer
 
 
 FILE_CASES = ('valid', 'changed-input', 'different-scope', 'replaced-request',
-              'closed-capsule', 'fixture-preparation')
+              'closed-capsule', 'fixture-preparation', 'wrong-body-model')
 HEADER_CASES = ('system-stdin', 'malformed-header', 'escaped-reflection', 'late-lease-close',
                 'fixture-header')
 
@@ -99,13 +99,14 @@ def check_system_material(case, startup, capsule, inputs, header):
 
 
 def run_case(case):
+    fixture_offer = case in ('fixture-preparation', 'fixture-header')
     header_bytes = None
     if case in HEADER_CASES:
         header_bytes = PREFIX + KEY.encode() + SUFFIX
         if case == 'malformed-header':
             header_bytes += b'url = "https://other.invalid"\n'
     with (
-        profile_fixture(with_key=False) as (directory, profile, _key, relative),
+        profile_fixture(with_key=False, system=not fixture_offer) as (directory, profile, _key, relative),
         profile.attempts.walk('not-opened', create=True, private=True) as work,
     ):
         original = original_input(full=True)
@@ -113,7 +114,8 @@ def run_case(case):
             value = json.loads(original)
             value['command']['input']['body'] = KEY
             original = json.dumps(value, separators=(',', ':'), ensure_ascii=True).encode()
-        raw = request_bytes(original)
+        model = 'other-operator-model' if case == 'wrong-body-model' else profile.settings.model
+        raw = request_bytes(original, model=model)
         if case == 'escaped-reflection':
             raw = raw.replace(KEY.encode(), b'\\u0073' + KEY[1:].encode())
         call = call_data(directory, raw, original)
@@ -137,7 +139,7 @@ def run_case(case):
                 labels = {'protocol': 5, 'kind': 'guest_mailbox_call', **asdict(call)}
                 if case == 'changed-input':
                     labels['input_sha256'] = 'c' * 64
-                if case in ('fixture-preparation', 'fixture-header'):
+                if fixture_offer:
                     value = offer()
                     value.update(provider_profile=relative, call=labels)
                     os.write(node_write, wire.preparation_frame(value))
@@ -166,6 +168,7 @@ def run_case(case):
                 if case == 'valid':
                     with _open_system_inputs(startup, capsule) as (opened, actual_work, actual_body, request):
                         assert opened.relative == relative and actual_work.relative == work.relative
+                        assert opened.settings.model == 'operator-model'
                         assert actual_body.expected == request.encoded == raw
                         assert request._call == call and len(capsule._fds) == 7
                         actual_body.check()

@@ -227,12 +227,7 @@ impl crate::Node {
                 .clone();
             let owned = Arc::new(ExecutionFrame {
                 physical,
-                profile: startup
-                    .startup
-                    .profile
-                    .get()
-                    .ok_or(MailboxHostError::StartupIncomplete)?
-                    .clone(),
+                profile: startup.startup.fixture_profile()?.clone(),
                 operator: slot.operator.terminal_files()?,
                 pin,
                 bytes: frame(ready)?,

@@ -122,6 +122,14 @@ impl Snapshot {
     }
 }
 
+#[cfg(test)]
+pub(super) fn reviewed_source_count() -> usize {
+    Snapshot::parse(RECORD)
+        .expect("valid compiled mailbox worker review")
+        .sources
+        .len()
+}
+
 #[derive(PartialEq, Eq)]
 struct Stamp {
     bytes: u64,

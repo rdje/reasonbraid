@@ -2,7 +2,10 @@
 use super::{
     Context, Host, LocalStage, MailboxHostAttachment, MailboxHostError, MailboxHostLocalIntent,
 };
-use crate::{GuestMailboxProfile, HeldGuestMailboxProfile};
+use crate::{
+    GuestMailboxProfile, GuestSystemMailboxProfile, HeldGuestMailboxProfile,
+    HeldGuestSystemMailboxProfile,
+};
 #[cfg(unix)]
 pub use sources::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 #[cfg(unix)]
@@ -13,9 +16,10 @@ pub use sources::{
     PreparedMailboxHostRequestSources, PreparedMailboxHostSourceEndpoint,
     PreparedMailboxHostSourceInputs,
 };
+use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 mod frame;
 pub use frame::{MailboxStartupCallData, MailboxStartupReadyData};
@@ -55,12 +59,47 @@ pub enum MailboxHostStartupPhase {
     ProfileHeld,
 }
 
+enum StartupProfile {
+    Fixture(Arc<HeldGuestMailboxProfile>),
+    System(Arc<HeldGuestSystemMailboxProfile>),
+}
+
+impl StartupProfile {
+    fn binding(&self) -> (&str, &str, Duration) {
+        match self {
+            Self::Fixture(held) => {
+                let profile = held.profile();
+                (
+                    profile.runtime_profile(),
+                    profile.provider_profile(),
+                    profile.startup_lifetime(),
+                )
+            }
+            Self::System(held) => {
+                let profile = held.profile();
+                (
+                    profile.runtime_profile(),
+                    profile.provider_profile(),
+                    profile.startup_lifetime(),
+                )
+            }
+        }
+    }
+
+    fn check_source(&self) -> io::Result<()> {
+        match self {
+            Self::Fixture(held) => held.check_source(),
+            Self::System(held) => held.check_source(),
+        }
+    }
+}
+
 // Retained by the original Host before the first await. No strong Host/Node
 // backreference: losing a caller keeps custody without a registry cycle.
 pub(super) struct Startup {
     lifecycle: mailbox_cleanup::Lifecycle,
     claimed_at: Instant,
-    profile: OnceLock<Arc<HeldGuestMailboxProfile>>,
+    profile: OnceLock<StartupProfile>,
     cut: OnceLock<Instant>,
     prepared: AtomicBool,
     #[cfg(unix)]
@@ -107,6 +146,25 @@ impl Startup {
         // The SQL/state waits and filesystem reads cannot renew either cut.
         self.check_source_and_cut(context)
     }
+
+    fn fixture_profile(&self) -> Result<&Arc<HeldGuestMailboxProfile>, MailboxHostError> {
+        match self.profile.get() {
+            Some(StartupProfile::Fixture(held)) => Ok(held),
+            _ => Err(MailboxHostError::StartupIncomplete),
+        }
+    }
+
+    async fn check_prepared(self: &Arc<Self>, host: &Host) -> Result<(), MailboxHostError> {
+        if !host
+            .startup
+            .get()
+            .is_some_and(|held| Arc::ptr_eq(held, self))
+            || !self.prepared.load(Ordering::Acquire)
+        {
+            return Err(MailboxHostError::StartupIncomplete);
+        }
+        self.check_local(&host.context).await
+    }
 }
 
 /// One returned preparation for this original host's retained profile slot.
@@ -121,6 +179,19 @@ pub struct PreparedMailboxHostStartup {
 impl std::fmt::Debug for PreparedMailboxHostStartup {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("PreparedMailboxHostStartup { original profile custody; no launch permit }")
+    }
+}
+
+/// Original system-trust profile preparation for one actual mailbox host.
+#[must_use = "retain the original system startup through its consumer's cleanup"]
+pub struct PreparedSystemMailboxHostStartup {
+    host: Arc<Host>,
+    startup: Arc<Startup>,
+}
+
+impl std::fmt::Debug for PreparedSystemMailboxHostStartup {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("PreparedSystemMailboxHostStartup { original system profile custody }")
     }
 }
 
@@ -145,6 +216,40 @@ impl MailboxHostLocalIntent {
         &self,
         profile_file: &str,
     ) -> Result<PreparedMailboxHostStartup, MailboxHostError> {
+        let startup = self
+            .prepare_startup(profile_file, |name| {
+                GuestMailboxProfile::hold_file(name)
+                    .map(|held| StartupProfile::Fixture(Arc::new(held)))
+            })
+            .await?;
+        Ok(PreparedMailboxHostStartup {
+            host: self.host.clone(),
+            startup,
+        })
+    }
+
+    /// Select the version 2 system profile through the same original startup slot.
+    pub async fn prepare_local_system_startup(
+        &self,
+        profile_file: &str,
+    ) -> Result<PreparedSystemMailboxHostStartup, MailboxHostError> {
+        let startup = self
+            .prepare_startup(profile_file, |name| {
+                GuestSystemMailboxProfile::hold_file(name)
+                    .map(|held| StartupProfile::System(Arc::new(held)))
+            })
+            .await?;
+        Ok(PreparedSystemMailboxHostStartup {
+            host: self.host.clone(),
+            startup,
+        })
+    }
+
+    async fn prepare_startup(
+        &self,
+        profile_file: &str,
+        hold: fn(&str) -> io::Result<StartupProfile>,
+    ) -> Result<Arc<Startup>, MailboxHostError> {
         crate::configuration_path::relative(profile_file).map_err(MailboxHostError::Source)?;
         self.host.context.check_open()?;
         let startup = Arc::new(Startup::new());
@@ -155,24 +260,22 @@ impl MailboxHostLocalIntent {
         self.check_local().await?;
         {
             let _gate = startup.lifecycle.preparing()?;
-            let profile =
-                GuestMailboxProfile::hold_file(profile_file).map_err(MailboxHostError::Source)?;
+            let profile = hold(profile_file).map_err(MailboxHostError::Source)?;
+            let (runtime, provider, lifetime) = profile.binding();
             let policy = &self.host.context.hold.policy;
-            if profile.profile().runtime_profile() != policy.runtime_profile()
-                || profile.profile().provider_profile() != policy.provider_profile()
-            {
+            if runtime != policy.runtime_profile() || provider != policy.provider_profile() {
                 return Err(MailboxHostError::ProfileMismatch);
             }
             // Include all time already spent awaiting initial admission and reading
             // the profile; loading/rechecking never starts another lifetime.
             let cut = startup
                 .claimed_at
-                .checked_add(profile.profile().startup_lifetime())
+                .checked_add(lifetime)
                 .ok_or(MailboxHostError::Expired)?
                 .min(self.host.context.cut);
             startup
                 .profile
-                .set(Arc::new(profile))
+                .set(profile)
                 .map_err(|_| MailboxHostError::StartupIncomplete)?;
             startup
                 .cut
@@ -184,10 +287,7 @@ impl MailboxHostLocalIntent {
             let _gate = startup.lifecycle.preparing()?;
             startup.prepared.store(true, Ordering::Release);
         }
-        Ok(PreparedMailboxHostStartup {
-            host: self.host.clone(),
-            startup,
-        })
+        Ok(startup)
     }
 }
 
@@ -202,9 +302,8 @@ impl PreparedMailboxHostStartup {
     /// Immutable operator DATA; no current attestation or execution permission.
     pub fn profile(&self) -> &GuestMailboxProfile {
         self.startup
-            .profile
-            .get()
-            .expect("sealed held profile")
+            .fixture_profile()
+            .expect("sealed held fixture profile")
             .profile()
     }
 
@@ -215,16 +314,33 @@ impl PreparedMailboxHostStartup {
     /// As-of original local/policy/source checks only. Actual server, fixed
     /// worker/Call/credential, native joins and paid admission remain separate.
     pub async fn check_local(&self) -> Result<(), MailboxHostError> {
-        if !self
-            .host
-            .startup
-            .get()
-            .is_some_and(|held| Arc::ptr_eq(held, &self.startup))
-            || !self.startup.prepared.load(Ordering::Acquire)
-        {
-            return Err(MailboxHostError::StartupIncomplete);
+        self.startup.check_prepared(&self.host).await
+    }
+}
+
+impl PreparedSystemMailboxHostStartup {
+    /// Alias the same original mailbox host.
+    pub fn attachment(&self) -> MailboxHostAttachment {
+        MailboxHostAttachment {
+            host: self.host.clone(),
         }
-        self.startup.check_local(&self.host.context).await
+    }
+
+    /// Immutable version 2 settings for the original startup.
+    pub fn profile(&self) -> &GuestSystemMailboxProfile {
+        match self.startup.profile.get() {
+            Some(StartupProfile::System(held)) => held.profile(),
+            _ => unreachable!("sealed held system profile"),
+        }
+    }
+
+    pub fn monotonic_deadline(&self) -> Instant {
+        *self.startup.cut.get().expect("sealed original startup cut")
+    }
+
+    /// Recheck the retained source and the actual original local policy.
+    pub async fn check_local(&self) -> Result<(), MailboxHostError> {
+        self.startup.check_prepared(&self.host).await
     }
 }
 
@@ -295,6 +411,10 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
         host.local_startup_phase(),
         MailboxHostStartupPhase::ProfileHeld
     );
+    assert!(matches!(
+        intent.prepare_local_system_startup(&name).await,
+        Err(MailboxHostError::StartupClaimed)
+    ));
     startup.check_local().await.unwrap();
     startup.check_local().await.unwrap();
     frame::assert_startup_wire(&startup, fixture, writer).await;

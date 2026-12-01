@@ -175,7 +175,8 @@ pub use mailbox::{
     MailboxHostStartupPhase, MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory,
     MailboxOriginalObservation, MailboxPreparationError, MailboxRetainError, MailboxRetainRefusal,
     MailboxStartupCallData, MailboxStartupReadyData, PendingMailboxHostCall,
-    PreparedMailboxHostStartup, PreparedMailboxOriginal, RetainedMailboxOriginal,
+    PreparedMailboxHostStartup, PreparedMailboxOriginal, PreparedSystemMailboxHostStartup,
+    RetainedMailboxOriginal,
 };
 #[cfg(unix)]
 pub use mailbox::{

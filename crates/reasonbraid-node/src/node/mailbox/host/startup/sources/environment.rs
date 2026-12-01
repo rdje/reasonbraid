@@ -233,7 +233,7 @@ pub(in crate::node::mailbox::host::startup) async fn assert_original_environment
         MailboxHostEnvironmentPhase::Held
     );
     assert_eq!(owner.monotonic_deadline(), first_cut);
-    assert_eq!(owner.source_count(), 107);
+    assert_eq!(owner.source_count(), super::files::reviewed_source_count());
     let relative = owner.environment().to_string();
     assert!(relative.starts_with("target/mailbox-workers/worker-"));
     let recovered = sources.retained_environment().unwrap();

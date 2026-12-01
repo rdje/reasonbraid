@@ -81,7 +81,7 @@ pub use startup::{
 };
 pub use startup::{
     MailboxHostStartupCleanupPhase, MailboxHostStartupPhase, MailboxStartupCallData,
-    MailboxStartupReadyData, PreparedMailboxHostStartup,
+    MailboxStartupReadyData, PreparedMailboxHostStartup, PreparedSystemMailboxHostStartup,
 };
 
 // The context deliberately owns no Node/Original-slot strong backreference.

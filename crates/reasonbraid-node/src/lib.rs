@@ -141,6 +141,7 @@ pub use node::{
     MailboxHostCallPhase, MailboxHostError, MailboxHostLocalIntent, MailboxHostLocalPhase,
     MailboxHostStartupCleanupPhase, MailboxHostStartupPhase, MailboxStartupCallData,
     MailboxStartupReadyData, PendingMailboxHostCall, PreparedMailboxHostStartup,
+    PreparedSystemMailboxHostStartup,
 };
 #[cfg(unix)]
 pub use node::{

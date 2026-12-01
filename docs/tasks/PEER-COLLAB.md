@@ -30190,9 +30190,33 @@ silently promoted.
                 Use the original Node crate selection in the integrated
                 verification leaf `.4.3.4.3.5`.
           - ID: `PEER-COLLAB.4.3.4.3.2`
-            Status: `pending`
+            Status: `active`
             Goal: bind the typed system profile to the original mailbox host,
               protected policy and source inputs through original startup.
+            - ID: `PEER-COLLAB.4.3.4.3.2.1`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1626 after clean `f8603c3e`.
+              Goal: claim one original startup slot across the two profile
+                families with explicit system selection. Retain the protected
+                source, original policy paths and first cutoff through local
+                admission and cleanup. Keep the fixture public interface.
+              Acceptance: system selection cannot return a fixture producer
+                handle, both selections contend for the original slot, and
+                local checks revalidate either held source after waits.
+              - ID: `PEER-COLLAB.4.3.4.3.2.1.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1626, blocks the exact startup check.
+                Reproduce: the owned HTTP/SQLite startup control reaches
+                  `sources.rs` and expects 107 files where the checked source
+                  owner holds 110. Three legacy assertions share this literal.
+                Impact: test stops before later source/environment cleanup
+                  and custody assertions on a valid reviewed source bundle.
+                Acceptance: compare the held file count to the compiled
+                  reviewed snapshot and rerun the same original-host check.
+            - ID: `PEER-COLLAB.4.3.4.3.2.2`
+              Status: `pending`
+              Goal: hold the versioned system operator/source inputs from
+                that preparation through the original startup source chain.
           - ID: `PEER-COLLAB.4.3.4.3.3`
             Status: `pending`
             Goal: use the same fixed mailbox source entry with explicit
@@ -30209,8 +30233,10 @@ silently promoted.
               wired mailbox through its normal entry points. Run
               `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-node --lib guest_mailbox::profile::tests:: -- --test-threads=1`
               under the native memory guard. The initial result was 3.64 GiB
-              available with no Cargo child. Confirm the quiet window and
-              fresh 8 GiB admission before this crate build.
+              available with no Cargo child. The eight crate tests later
+              pass under R1626. Require fresh guarded 8 GiB admission
+              before a new linked build and arrange a quiet window if
+              host capacity is insufficient.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -49721,7 +49747,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.2` | `pending` | Eight focused original-source profile tests passed. Bind the typed system profile to the original mailbox host. |
+| 1 | `PEER-COLLAB.4.3.4.3.2.2` | `pending` | The explicit system profile shares the original host startup claim and cut. Retain its private operator/source inputs next. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92987,3 +93013,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All existing fixture controls in that profile test module pass. `git diff --exit-code c73cba16 -- crates/reasonbraid-node/src` exits 0. The successful compiler and test have five and four native samples, at least 5.13 and 5.50 GiB respectively and pressure level 1. The source copy, exact compiler invocation and both successful receipts are ignored under `target/system-mailbox-profile-r1624/profile-source-jks_bxx8/`. These results do not qualify the full crate or mailbox startup.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.2` to wire the original mailbox host. Capture the director's concrete session discovery, status exchange and reply criteria in the existing real-agent scenario. No host scheduler is needed for that scenario.
 - Commit: REASONBRAID-REPAIR-1625 (leaf PEER-COLLAB.4.3.4.3.1.2).
+
+## Change record — PEER-COLLAB.4.3.4.3.2.1.1
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1626 | Bind the system profile to original mailbox startup
+- Behavior: Explicit version 2 startup shares the original once-only slot, policy path comparison, first monotonic cutoff and before/after source checks with the fixture profile. Its typed prepared handle exposes the original host and system settings.
+- Limits: Controlled original HTTP/SQLite verifies the fixture startup and refusal of a second claim through the system entry. The current Node profile tests verify both codecs and held-file behavior. System operator inputs, positive system startup routing and normal CLI execution remain later.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The exact original startup control reaches the new cross-family once assertion, then exits 101 at `crates/reasonbraid-node/src/node/mailbox/host/startup/sources.rs:251` with held count 110 versus literal 107. `git log -S` locates the literal in `7c0e9446`; the two source/environment test paths still match that revision. Re-derive archived records with the canonical mailbox collector and regular Git source view. The reviewed count stays 107 through `90ba7f2b` and becomes 110 at `9c4f4e7b`, adding the native file builder, loader and C source. The three test literals did not follow that change.
+- [x] **ADDRESSED** — Reuse one original startup claim and checked cutoff for the separate version 2 owner. Keep the fixture publication bound to its retained fixture profile. Compare the three held counts to the compiled reviewed snapshot. The current source checker exits 0 at preparation 110 and consumer 53, with the original marker and byte/file limits.
+- [x] **FOCUSED CHECK** — `cargo check --locked -j1 -p reasonbraid-node --lib` exits 0 in 10.51 seconds. `cargo test --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows -- --exact --nocapture --test-threads=1` then exits 0 with one selected test in 6.70 seconds after a 23.65-second rebuild. The captured earlier failure is retained. The successful run passes the shared fixture/system slot assertion, 110-file custody and existing cancellation, once, and cleanup cases.
+- [x] **NO REGRESSION** — Run the exact Cargo-built Node test binary under the canonical launcher with `guest_mailbox::profile::tests:: --test-threads=1`. Eight cases pass in 0.02 seconds with exit 0. Canonical `cargo fmt --all -- --check` and `git diff --check` pass. The native receipts and complete logs stay ignored in `target/system-mailbox-startup-r1626/`. The retest admitted on three fresh readings at or above 8 GiB, retained 34 samples with 7.15 GiB minimum and completed without cooperative stop.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.2.2` for the system operator/source inputs. Integrated provider and live agent exchange remain tracked.
+- Commit: REASONBRAID-REPAIR-1626 (leaf PEER-COLLAB.4.3.4.3.2.1.1).

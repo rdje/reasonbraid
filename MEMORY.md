@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1625 (parent c73cba16). Eight focused profile source tests pass, including protected source replacement and both JSON profile versions.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.3.4.3.2` pending.
-- next_action: Bind the held system mailbox profile to the original mailbox host startup and protected policy/source inputs. Integrated Node verification is owned by `PEER-COLLAB.4.3.4.3.5` and still needs the confirmed quiet window. The same-host Kimi and Claude session exchange is tracked by `PEER-COLLAB.4.6`. Last artifact review 2026-12-01.
+- latest_commit: REASONBRAID-REPAIR-1626 (parent f8603c3e). Explicit system mailbox startup shares the original once claim. The exact current host test and eight Node profile cases pass.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.3.4.3.2.2` pending.
+- next_action: Retain the protected system operator/source inputs through the original mailbox startup. Finish the normal mailbox path and verify it locally before the Kimi and Claude exchange in `PEER-COLLAB.4.6`. Last artifact review 2026-12-01.

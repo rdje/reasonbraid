@@ -3800,6 +3800,26 @@ before and after current local budget/policy and Node checks, including SQL
 waits, then sample the startup cut again. A valid equal-byte file replacement
 during a SQL wait therefore refuses when the wait finishes.
 
+`MailboxHostLocalIntent::prepare_local_system_startup(profile_file)` selects the
+held version 2 profile through the same original startup slot. The version 1
+and version 2 methods compete for that slot. Whichever claims it first retains
+the claim through failure or cancellation.
+
+```rust
+let startup = intent.prepare_local_system_startup(
+    "target/mailbox-operator/system-mailbox-profile.json",
+).await?;
+startup.check_local().await?;
+let first_startup_cut = startup.monotonic_deadline();
+let system_settings = startup.profile();
+```
+
+The resulting `PreparedSystemMailboxHostStartup` keeps the original host and
+protected profile together. It checks the original policy's runtime and
+provider names, uses the earlier startup cutoff, and rechecks the held file
+and local admission across waits. The system version exposes its own profile
+data. System runtime/source preparation and execution require later steps.
+
 `local_startup_phase()` on the attachment reports Unclaimed, Claimed or
 ProfileHeld. These are as-of observations: ProfileHeld remains an observation
 if the source later changes or expires. Cancellation, failure or handle loss
@@ -10163,11 +10183,12 @@ let requested_call = held_profile.profile().call_lifetime();
 
 The hold opens only the protected profile file, with the same 8,192-byte limit
 and original-file checks as version 1. `check_source()` rejects even a
-same-byte replacement. Startup will need to apply the remaining original hold
-time and recheck admission. Eight focused tests compiled from the current
-profile and protected-file sources pass. They cover both named profile
-versions, bounds, and replacement of a held source. The complete Node crate
-test run and the integrated mailbox startup checks are pending. The planned
+same-byte replacement. Original host startup applies the remaining original
+hold time and rechecks admission. Eight focused tests in the current Node
+library pass, covering both named profile versions, bounds, and replacement
+of a held source. The original host test also verifies that a system request
+cannot obtain a second startup slot after the fixture request claims it.
+System source and startup end-to-end checks are pending. The planned
 same-host Kimi and Claude trial will locate live sessions and exchange a
 status message and reply through ReasonBraid.
 

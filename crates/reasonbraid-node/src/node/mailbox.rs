@@ -76,6 +76,7 @@ pub use host::{
     MailboxHostCallPhase, MailboxHostError, MailboxHostLocalIntent, MailboxHostLocalPhase,
     MailboxHostStartupCleanupPhase, MailboxHostStartupPhase, MailboxStartupCallData,
     MailboxStartupReadyData, PendingMailboxHostCall, PreparedMailboxHostStartup,
+    PreparedSystemMailboxHostStartup,
 };
 pub use inspection::{
     MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,

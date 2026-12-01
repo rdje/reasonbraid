@@ -76,7 +76,8 @@ fn system_provider_allowed(provider: &ProviderData) -> bool {
     let Some((_, suffix)) = host.rsplit_once('.') else {
         return false;
     };
-    if host.len() > 253
+    if host == "provider.example.invalid"
+        || host.len() > 253
         || !suffix
             .as_bytes()
             .first()

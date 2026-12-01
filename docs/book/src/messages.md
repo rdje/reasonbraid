@@ -4991,7 +4991,9 @@ method and accepts an operator-selected model of up to 128 characters and a
 canonical HTTPS `/v1/responses` endpoint. For example,
 `https://api.example.com:443/v1/responses` and `model-1:/revision` meet the
 input rules. The endpoint must name a lowercase DNS host and use the default
-HTTPS port or explicit port 443.
+HTTPS port or explicit port 443. System startup rejects the reserved fixture
+hostname `provider.example.invalid` in both port forms before opening the
+referenced provider credential or handing configuration to a worker.
 
 These checks do not establish asset pins, named attempt
 directory identity, TLS, a credential lease or provider-use permission.

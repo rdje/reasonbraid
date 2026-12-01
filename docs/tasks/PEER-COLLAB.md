@@ -30417,17 +30417,31 @@ silently promoted.
                     closure under 1,048,576 bytes and 128 files. No live
                     provider or system Rust sender in this slice.
                 - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3`
-                  Status: `pending`
+                  Status: `active`
                   Goal: publish the system startup and source preparation
                     from the original typed protected Node route and retain
                     key/runtime/accounting through its existing lifecycle.
-                  Tracked boundary mismatch from R1635: the current Rust
-                    system provider predicate accepts the fixed fixture DNS
-                    name as valid canonical HTTPS, while the actual Python
-                    system producer and transport refuse it. A Rust system
-                    profile could otherwise pass local operator preparation
-                    and fail after the handoff. Verify and align that
-                    refusal at the Rust source before selecting the route.
+                  - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1637 after clean `33f8cfc6`.
+                    Goal: align protected Rust operator endpoint validation
+                      with Python system startup and system TLS dispatch.
+                    Reproduce: the Rust predicate accepts
+                      `provider.example.invalid` with either HTTPS port form.
+                      Python refuses this fixture host on system startup.
+                      The mismatch admits operator input that fails after
+                      the original handoff.
+                    Acceptance: both URL forms refuse through the held system
+                      opener. Ordinary DNS and the exact fixture route retain
+                      their existing admission. No key or transport use.
+                  - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.2`
+                    Status: `pending`
+                    Goal: publish the closed system producer frame and exact
+                      input through the original Rust startup and Ready flow.
+                  - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3`
+                    Status: `pending`
+                    Goal: retain system request, source preparation, credential,
+                      dispatch and accounting through the original Rust Call.
           - ID: `PEER-COLLAB.4.3.4.3.4`
             Status: `pending`
             Goal: add explicit local Worker and CLI selection through the
@@ -49953,7 +49967,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3` | `pending` | The original system Call stages, exports seven leases and delivers a matching reply locally. Wire Rust producer and source startup. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.2` | `pending` | Rust and Python both refuse the fixture host on system startup. Send the original system producer frame and input from Rust. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93367,3 +93381,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Compared with `a2652876`, the preparation map adds the existing system wire and changes the four producer modules at 111 files / 1,047,377 bytes. The cap remains 128 files / 1,048,576 bytes. The guest action map and fixed consumer at 59 files / 437,160 bytes remain exact, including the namespaces and all limits. Storage and diff checks pass.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3` for Rust startup publication and the protected endpoint-family refusal.
 - Commit: REASONBRAID-REPAIR-1636 (leaf PEER-COLLAB.4.3.4.3.3.3.4.2).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.3.1
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1637 | Refuse the reserved fixture host on system mailbox startup
+- Behavior: The Rust system operator-file opener refuses `provider.example.invalid` with either implicit HTTPS or explicit port 443, consistent with the system producer and TLS consumer. The fixture opener still accepts its exact fixed endpoint and model. Other canonical HTTPS hostnames retain their existing policy.
+- Limits: Focused native source/file tests using actual protected configurations. Original Rust startup publication, connected Worker/CLI, and live verification remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The Rust DNS syntax guard from `3e35acdf` accepts the reserved hostname, which Python already refuses. An actual protected-file control against `33f8cfc6` compiles from the current source with the new regression and exits 101 with `[false, false]` for the two system refusals while the original fixture opener succeeds. The test stops at the opener without credential or network access.
+- [x] **ADDRESSED** — Refuse the exact fixture hostname after canonical HTTPS port selection, before accepting system operator configuration. The system opener rejects the reserved host whether the provider URL spells the default port explicitly or implicitly.
+- [x] **FOCUSED CHECK** — The guarded current-source `rustc --test --edition=2021` operator-file control compiles successfully. Its `operator_files::tests:: --nocapture --test-threads=1` selection exits 0 with six tests in 0.03 seconds. Both fixture URL spellings refuse in the actual system opener, a canonical nonfixture endpoint and protected model still pass, and the original fixture mode remains accepted. All native samples report pressure level 1. The source probe isolates downstream bindings, leaving a test-wrapper-only Arc warning. Local receipts are ignored under `target/system-mailbox-operator-r1637/`.
+- [x] **NO REGRESSION** — All existing current-source operator file tests for ownership, names, serialized records and referenced files pass. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` pass. The original crate integration remains owned by `PEER-COLLAB.4.3.4.3.5`.
+- [x] **SOURCE REVIEW** — The first normal hook identifies the changed Rust inputs in the guest action scope. Compare the exact index against `33f8cfc6` and review only the operator-file source and its tests. Both Python mailbox maps remain exact. Advance the guest action marker without moving either mailbox marker.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.2` for the Rust system producer frame and original input.
+- Commit: REASONBRAID-REPAIR-1637 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.1).

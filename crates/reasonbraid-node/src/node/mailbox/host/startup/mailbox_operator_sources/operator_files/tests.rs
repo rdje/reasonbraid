@@ -157,6 +157,19 @@ fn system_operator_profile_holds_only_protected_configuration() {
     )
     .unwrap();
     let path = fixture.join("provider.json");
+    OperatorFiles::open(&fixture_profile).unwrap();
+    let fixture_refused = [
+        "https://provider.example.invalid/v1/responses",
+        "https://provider.example.invalid:443/v1/responses",
+    ]
+    .map(|endpoint| {
+        let mut candidate = provider.clone();
+        candidate["endpoint"] = json!(endpoint);
+        private_write(&path, &serde_json::to_vec(&candidate).unwrap());
+        OperatorFiles::open_system(&profile).is_err()
+    });
+    assert_eq!(fixture_refused, [true, true]);
+
     provider["endpoint"] = json!("https://api.example.com:443/v1/responses");
     provider["model"] = json!("model-1:/revision");
     let bytes = serde_json::to_vec(&provider).unwrap();

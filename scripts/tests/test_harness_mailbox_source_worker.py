@@ -3,6 +3,7 @@
 No runtime/HTTP is executed. A separate actual pipe-peer process is consumed.
 """
 from dataclasses import asdict
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -23,22 +24,27 @@ sys.path.insert(0,str(ROOT/'scripts/tests'))
 import harness_mailbox_source_worker as worker
 import harness_mailbox_source_messages as wire
 import harness_mailbox_source_transport as source_transport
+from harness_mailbox_source_channel import CLOCK_STARTED
+from harness_mailbox_source_wire import system_preparation_frame
 from harness_mailbox_fixture import full_response
 from harness_mailbox_source_credential import PREFIX,SUFFIX
 import harness_owned_child as owned
 import harness_private_store as store
 import harness_provider_fixture as transport
+import harness_provider_system as system_transport
 from harness_runtime_dependencies import PublicCommandCleanupPending
+from harness_system_input_wire import encode_capsule, source_pin
+from test_harness_guest_input_capsule import pair, send
 from test_harness_mailbox_input_match import bound
-from test_harness_mailbox_request_inputs import KEY
-from test_harness_mailbox_source_channel import boot
+from test_harness_mailbox_request_inputs import KEY, call_data, original_input, profile_fixture, request_bytes
+from test_harness_mailbox_source_channel import boot, system_offer
 from test_harness_mailbox_source_credential import begin
 from test_harness_mailbox_source_publication import reply_pipe
 from test_harness_mailbox_transport import ANSWER
 from test_harness_provider_fixture import PublicTool
 from test_harness_provider_response import output,process
 
-CASES=('positive','eof','extra')
+CASES=('positive','eof','extra','system-positive','system-eof')
 
 
 def transfer(fd,data_or_count,*,writing=False):
@@ -63,8 +69,11 @@ def message(fd,parser):
     return parser(transfer(fd,size))
 
 
-def peer(case,read,write,reply,scope_end):
-    assert case in CASES
+def peer(case,read,write,reply,scope_end,preparation=None):
+    assert case in ('positive','eof','extra')
+    if preparation is not None:
+        assert transfer(read, len(CLOCK_STARTED)) == CLOCK_STARTED
+        transfer(write, bytes.fromhex(preparation), writing=True)
     ready=message(read,wire.parse_ready)
     assert ready.response_bytes==wire.MAX_RESPONSE_BYTES
     if case=='eof':
@@ -96,42 +105,85 @@ def peer(case,read,write,reply,scope_end):
     return {'case':case,'ready':True,'completed':True,'body_bytes':len(body)}
 
 
+@contextmanager
+def source_inputs(system):
+    if not system:
+        with bound() as (capsule, files, relative):
+            yield capsule, files, relative, None
+        return
+    with (
+        profile_fixture(with_key=False, system=True) as (directory, profile, _, relative),
+        profile.attempts.walk('not-opened', create=True, private=True) as work,
+    ):
+        original = original_input(full=True)
+        raw = request_bytes(original, model=profile.settings.model)
+        call = call_data(directory, raw, original)
+        work.create_file('request.json', raw, maximum=store.MAX_BYTES)
+        with (
+            transport.HeldBytes(work, 'request.json', raw, maximum=store.MAX_BYTES) as body,
+            pair() as (sender, bridge),
+        ):
+            fds = (work.fd, body.fd, profile.fd, profile.directory.fd,
+                   profile.credential_directory.fd, profile.attempts.fd, profile.root.fd)
+            pins = tuple(source_pin(fd, role, profile.root.device) for role, fd in enumerate(fds))
+            send(sender, encode_capsule(call.scope_id, call.sequence, pins), fds)
+            value = system_offer()
+            value.update(provider_profile=relative, call={'protocol': 5, 'kind': 'guest_mailbox_call',
+                                                         **asdict(call)})
+            yield bridge, {'work': work, 'call': call}, relative, system_preparation_frame(value)
+
+
 def run_case(case):
     assert case in CASES
+    system = case.startswith('system-')
+    peer_case = case.removeprefix('system-')
     resource.setrlimit(resource.RLIMIT_NOFILE,(256,256))
     child=None
     scope_read=scope_write=-1
     with reply_pipe() as (reply,reply_read),boot(header_bytes=PREFIX+KEY.encode()+SUFFIX) as (root,read,write,originals,_), \
-            bound() as (capsule,files,relative):
-        begin(root,read,write,files,relative)
+            source_inputs(system) as (source, files, relative, preparation):
+        if not system:
+            begin(root,read,write,files,relative)
+        runtime = system_transport if system else transport
         body=full_response(ANSWER);raw=output(body);row=process(raw)
         calls=[]
         def engine(args,work,limits,**options):
             assert root._parent_state is not None and root._parent_state._complete
             assert root._native_active is not None and threading.active_count()==2
+            if system:
+                assert root.preparation_data.call == files['call']
+                assert args[-1] == 'https://system.example.invalid/v1/responses'
+                assert len(options['_pass_fds']) == 1
+                assert '--cacert' not in args and '--connect-to' not in args
             root._guard();calls.append(True)
             options['_capture'].append((raw,b'',row))
             return raw,b'',row
         try:
             scope_read,scope_write=os.pipe()
-            child=subprocess.Popen([sys.executable,'-X','pycache_prefix='+sys.pycache_prefix,'-I','-B','-S',__file__,'--peer',case,str(read),str(write),str(reply_read),str(scope_read)],
+            payload = [] if preparation is None else [preparation.hex()]
+            child=subprocess.Popen([sys.executable,'-X','pycache_prefix='+sys.pycache_prefix,'-I','-B','-S',
+                __file__,'--peer',peer_case,str(read),str(write),str(reply_read),str(scope_read),*payload],
                 cwd=ROOT,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
                 start_new_session=True,pass_fds=(read,write,reply_read,scope_read),close_fds=True)
             closing,scope_read=scope_read,-1;os.close(closing)
             # Parent test copies must retire after spawn: its actual peer owns
             # the write direction, so its EOF reaches the actual source reader.
             os.close(write);originals.remove(write)
-            with patch.object(transport,'Executable',PublicTool), \
-                    patch.object(transport,'qualify_runtime',return_value={'controlled_query_data':True}), \
+            with patch.object(runtime,'Executable',PublicTool), \
+                    patch.object(runtime,'qualify_runtime',return_value={'controlled_query_data':True}), \
                     patch.object(source_transport.monitor,'_run',side_effect=engine):
                 failure=None
-                try:result=worker._run_received(root,capsule,reply)
+                try:
+                    if system:
+                        result=worker.run_source(root,source,reply)
+                    else:
+                        result=worker._run_received(root,source,reply)
                 except BaseException as error:failure=error;result=None
             assert root._finished and root._native_active is None and root._active is None
             closing,scope_write=scope_write,-1;os.close(closing)
             assert root._parent_state is None or root._parent_state._reader.closed
-            assert len(calls)==(1 if case=='positive' else 0)
-            if case=='extra':
+            assert len(calls)==(1 if peer_case=='positive' else 0)
+            if peer_case=='extra':
                 assert failure is not None and root.retained_publication() is None
                 assert files['work'].read_file('source-error.log',maximum=2*1024*1024)
             else:
@@ -146,7 +198,7 @@ def run_case(case):
                         'completion_sent':state is not None and state._completion_sent,
                         'source_cancelled':root._cancel.is_set(),'source_failure_type':type(root._failure).__name__}),flush=True)
                 assert failure is None,failure
-                assert result==('provider_completed' if case=='positive' else 'parent_closed')
+                assert result==('provider_completed' if peer_case=='positive' else 'parent_closed')
             cut=time.monotonic()+3
             while not owned.exited_unreaped(child):
                 assert time.monotonic()<cut
@@ -154,7 +206,7 @@ def run_case(case):
             owned.kill_and_reap(child)
             stdout=child.stdout.read(8193);stderr=child.stderr.read(8193)
             assert child.returncode==0,(stdout,stderr)
-            data=json.loads(stdout);assert data['completed'] is (case=='positive')
+            data=json.loads(stdout);assert data['completed'] is (peer_case=='positive')
         finally:
             cleanup=[]
             try:
@@ -196,6 +248,6 @@ class MailboxSourceWorkerControls(unittest.TestCase):
 
 if __name__=='__main__':
     if len(sys.argv)==3 and sys.argv[1]=='--child':print(json.dumps(run_case(sys.argv[2]),sort_keys=True))
-    elif len(sys.argv)==7 and sys.argv[1]=='--peer':
-        print(json.dumps(peer(sys.argv[2],*(int(value) for value in sys.argv[3:])),sort_keys=True))
+    elif len(sys.argv) in (7, 8) and sys.argv[1]=='--peer':
+        print(json.dumps(peer(sys.argv[2],*(int(value) for value in sys.argv[3:7]),*sys.argv[7:]),sort_keys=True))
     else:unittest.main()

@@ -1,9 +1,9 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1633"
-mailbox_worker = "REASONBRAID-REPAIR-1633"
-mailbox_source_worker = "REASONBRAID-REPAIR-1633"
+guest_action = "REASONBRAID-REPAIR-1634"
+mailbox_worker = "REASONBRAID-REPAIR-1634"
+mailbox_source_worker = "REASONBRAID-REPAIR-1634"
 
-[reviews.REASONBRAID-REPAIR-1633]
-leaf = "PEER-COLLAB.4.3.4.3.3.3.2"
-reason = "Review the original mailbox source call and fixed consumer against R1632. The system branch reuses the once, original cut, native stdin, monitored mailbox output and completion, with the original protected endpoint and one body FD. Fifteen system source controls including three controlled-engine cases and sixteen fixture transport cases pass. Preparation changes only the shared call module at 110/1040812. Consumer also changes its worker and adds two existing system runtime/session sources at 59/435583. The checked namespaces, limits, loader and review instruments stay exact. There was no provider contact. Fixed main and original producer selection remain pending."
+[reviews.REASONBRAID-REPAIR-1634]
+leaf = "PEER-COLLAB.4.3.4.3.3.3.3"
+reason = "Review the original source wire/channel/startup and fixed consumer against R1633. The one closed original preparation kind selects the matching actual fixture or system capsule and the same joined call/publication flow. Five real pipe-peer worker flows pass, including system completion and pre-dispatch EOF with controlled engine results, and 19 actual channel cases pass. Preparation changes the wire, channel and startup at 110/1041306. Consumer also changes its fixed worker at 59/437160. Namespaces, limits, loader and review instruments stay exact. Original producer system selection and live verification remain pending."

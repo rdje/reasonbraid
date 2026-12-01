@@ -11,6 +11,8 @@ from harness_runtime_profile import relative_path
 FIELDS = frozenset(('protocol', 'kind', 'provider_profile', 'fixture_port',
                     'lifetime_ms', 'call'))
 SYSTEM_FIELDS = FIELDS - {'fixture_port'}
+FIXTURE_KIND = 'prepare_mailbox_source'
+SYSTEM_KIND = 'prepare_mailbox_source_system'
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -49,7 +51,7 @@ def _labels(value, fields, kind):
 
 
 def _value(value):
-    profile, lifetime, call = _labels(value, FIELDS, 'prepare_mailbox_source')
+    profile, lifetime, call = _labels(value, FIELDS, FIXTURE_KIND)
     port = value['fixture_port']
     if type(port) is not int or not 1 <= port <= 65535:
         raise ValueError()
@@ -58,7 +60,18 @@ def _value(value):
 
 def _system_value(value):
     return MailboxSystemSourceData(*_labels(
-        value, SYSTEM_FIELDS, 'prepare_mailbox_source_system'))
+        value, SYSTEM_FIELDS, SYSTEM_KIND))
+
+
+def _selected_value(value):
+    if type(value) is not dict:
+        raise ValueError()
+    kind = value.get('kind')
+    if kind == FIXTURE_KIND:
+        return _value(value)
+    if kind == SYSTEM_KIND:
+        return _system_value(value)
+    raise ValueError()
 
 
 def _parse(payload, decode):
@@ -78,6 +91,11 @@ def parse_preparation(payload):
 def parse_system_preparation(payload):
     """Decode bounded system preparation labels."""
     return _parse(payload, _system_value)
+
+
+def parse_selected_preparation(payload):
+    """Decode the one closed preparation family selected on the original pipe."""
+    return _parse(payload, _selected_value)
 
 
 def _frame(value, decode):

@@ -30341,10 +30341,20 @@ silently promoted.
                   endpoint refusal and before-dispatch cancellation.
                   No live provider request or fixed main selection yet.
               - ID: `PEER-COLLAB.4.3.4.3.3.3.3`
-                Status: `pending`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1634 after clean `b66e2084`.
                 Goal: select the system family in the fixed source main from
                   the original closed preparation, with seven leases and
                   original readiness, dispatch, publication and cleanup.
+                Acceptance: select exact fixture or system wire kind on the
+                  original control once/cut, with no alternate argv, stdin,
+                  offer owner or fallback. Match the retained kind to its
+                  actual capsule, preserve original runtime/credential and
+                  reply ownership through completion and joins, and retain
+                  fixture compatibility. Check the system branch through
+                  the fixed source runner with an actual peer process,
+                  pipes and rights, and a controlled runtime/engine return.
+                  Original producer selection and live provider remain later.
               - ID: `PEER-COLLAB.4.3.4.3.3.3.4`
                 Status: `pending`
                 Goal: produce the system offer and seven leases from the
@@ -49874,7 +49884,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.3` | `pending` | Original system TLS call passes controlled engine cases. Select the system route in the fixed source main. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4` | `pending` | The fixed source selects its system route and passes controlled reply/EOF with an actual peer. Produce the original system offer and leases. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93246,3 +93256,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `test_harness_mailbox_source_transport.py` passes all sixteen fixture cases in 13.938 seconds. Compared with `e5d30f6c`, preparation changes only the shared call module at 110/1,040,812 bytes. The fixed consumer additionally changes its worker and adds the already authored system provider and session sources at 59/435,583 bytes. Both namespaces and limits remain exact. Storage and diff checks pass.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.3` for closed source main selection.
 - Commit: REASONBRAID-REPAIR-1633 (leaf PEER-COLLAB.4.3.4.3.3.3.2).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.3
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1634 | Select the system route in the fixed mailbox source
+- Behavior: The fixed source reads the original preparation once and selects its closed fixture or system schema by kind. The matching actual capsule selects the proper inputs, credential and runtime inside the original joined cleanup scope. Ready, dispatch, parent cancellation, completion and reply use the same original flow.
+- Limits: Controlled runtime qualification and engine result with an actual native pipe-peer process and descriptor transfer. No provider request. Original producer system publication, Worker/CLI activation and live end-to-end verification remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `b66e2084` the fixed runner invokes only the fixture receipt and eight-file receiver even though the system offer and call are implemented. Select the known kind on the original pipe, without replacing the once claim, cut or cleanup.
+- [x] **ADDRESSED** — Decode one closed preparation and require its matching actual capsule family. The system branch holds its seven files and protected runtime through the shared watched dispatch and joined private publication. The explicit fixture and system receipt methods retain their original individual shape rejection.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_source_worker.py` exits 0 with two tests and five received flows in 11.753 seconds. Both new system peers consume the original clock and send a closed system frame. The actual seven-rights transfer reaches Ready. The positive peer verifies complete raw reply/hash/original Call, matching completion and 1/1 usage. Pre-dispatch peer EOF causes no engine call. Every actual peer child/native-control scope joins. Original fixture completion/EOF/extra-input and entry flag/argument/stdio refusals still pass.
+- [x] **NO REGRESSION** — `test_harness_mailbox_source_channel.py` passes four tests, with 19 real pipe cases and exact selected kind/mixed shape/duplicate/unknown decoder controls, in 14.233 seconds. Compared with `b66e2084`, namespaces and limits are equal. Preparation is 110 files / 1,041,306 bytes and consumer 59 / 437,160. Only the wire, channel, startup and fixed consumer change across their existing source scopes. Storage and diff checks pass.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4` for the original system producer and seven-lease publication.
+- Commit: REASONBRAID-REPAIR-1634 (leaf PEER-COLLAB.4.3.4.3.3.3.3).

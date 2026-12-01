@@ -266,6 +266,7 @@ class MailboxSourceChannelControls(unittest.TestCase):
     def test_closed_source_data_full_mailbox_bounds_and_legacy_refusal(self):
         value = offer(); frame = wire.preparation_frame(value)
         data = wire.parse_preparation(frame[4:])
+        self.assertEqual(wire.parse_selected_preparation(frame[4:]), data)
         self.assertEqual(data.call.request_bytes, 2*1024*1024)
         self.assertEqual((data.call.sequence, data.call.input_sha256), (8, 'b'*64))
         self.assertEqual(data.provider_profile, value['provider_profile'])
@@ -281,6 +282,7 @@ class MailboxSourceChannelControls(unittest.TestCase):
         payload = frame[4:]
         self.assertEqual(int.from_bytes(frame[:4], 'big'), len(payload))
         data = wire.parse_system_preparation(payload)
+        self.assertEqual(wire.parse_selected_preparation(payload), data)
         fixture_data = wire.parse_preparation(wire.preparation_frame(fixture)[4:])
         self.assertEqual(data.call, fixture_data.call)
         self.assertEqual(data.provider_profile, fixture_data.provider_profile)
@@ -318,6 +320,12 @@ class MailboxSourceChannelControls(unittest.TestCase):
         for invalid in (padded + b' ', duplicate):
             with self.assertRaises(store.Refused):
                 wire.parse_system_preparation(invalid)
+            with self.assertRaises(store.Refused):
+                wire.parse_selected_preparation(invalid)
+        for invalid in ({**system, 'fixture_port': 12345}, {**system, 'kind': 'unknown'},
+                        {**fixture, 'kind': 'prepare_mailbox_source_system'}):
+            with self.assertRaises(store.Refused):
+                wire.parse_selected_preparation(json.dumps(invalid).encode())
 
     def test_closed_source_data_strict_schema_bounds_paths_and_nested_call(self):
         bad = [('protocol', True), ('protocol', 2), ('kind', 'prepare_source_fixture'),

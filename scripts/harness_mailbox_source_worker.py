@@ -1,4 +1,4 @@
-"""Unselected fixed synthetic source main; no original Node or VM authority."""
+"""Fixed mailbox source main; no original Node or VM authority."""
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 import socket
@@ -13,18 +13,18 @@ from harness_guest_reply_pipe import GuestReplyWriter
 from harness_guest_source_bridge import require_fixed_stdio, require_bootstrap_bridge, prepare_bridge
 from harness_mailbox_provider import MAX_REQUEST_BYTES
 from harness_mailbox_request_inputs import MailboxValidatedRequest
-from harness_mailbox_source_channel import _operation
+from harness_mailbox_source_channel import _operation, _receive_preparation
 from harness_mailbox_source_credential import MailboxSourceCredential, _HeaderState, _hold_header
 from harness_mailbox_source_startup import MailboxSourceStartup, MailboxSourceCleanupPending
 from harness_mailbox_source_transport import MailboxPreparedSourceCall, _SourceCallState, _prepare_call
-from harness_mailbox_source_wire import MailboxSystemSourceData
+from harness_mailbox_source_wire import MailboxSourceData, MailboxSystemSourceData, parse_selected_preparation
 from harness_mailbox_system_input_match import match_system_inputs
 import harness_private_store as store
 import harness_provider_fixture as transport
 from harness_provider_profile import QualifiedProviderProfile
 import harness_provider_system as system_transport
 from harness_startup_rights import _raise_cleanup
-from harness_system_input_capsule import OpenedSystemInputCapsule
+from harness_system_input_capsule import OpenedSystemInputCapsule, SystemInputReceiver
 
 
 def _finish_inputs(startup, failures):
@@ -125,29 +125,40 @@ def _run_received(startup,capsule,reply):
     No task/command/runtime/result/cut selector. Original Node/key/source binding
     and a fresh authorization remain the original launcher's separate duties.
     """
-    if (type(startup) is not MailboxSourceStartup or type(capsule) is not OpenedInputCapsule
-            or type(reply) is not GuestReplyWriter):
+    if type(startup) is not MailboxSourceStartup or type(reply) is not GuestReplyWriter:
         raise store.Refused('actual received source owners required')
     startup.check_preparation()
     data = startup.preparation_data
+    system = type(data) is MailboxSystemSourceData
+    if not ((system and type(capsule) is OpenedSystemInputCapsule)
+            or (type(data) is MailboxSourceData and type(capsule) is OpenedInputCapsule)):
+        raise store.Refused('original mailbox preparation and capsule family required')
     work, failures, result = None, [], None
     with ExitStack() as inputs:
         try:
-            profile = inputs.enter_context(QualifiedProviderProfile(data.provider_profile))
-            root = inputs.enter_context(store.Directory.root())
-            work = inputs.enter_context(root.walk(data.call.work,private=True))
-            raw = work.read_file('request.json',maximum=MAX_REQUEST_BYTES)
-            certificate = work.read_file('certificate.pem',maximum=4096)
-            request = MailboxValidatedRequest(profile,raw,data.call)
-            body = inputs.enter_context(transport.HeldBytes(work,'request.json',raw,maximum=MAX_REQUEST_BYTES))
-            ca = inputs.enter_context(transport.HeldBytes(work,'certificate.pem',certificate,maximum=4096))
-            credential = startup.prepare_credential(capsule,profile=profile,work=work,
-                body=body,certificate=ca,request=request)
             # Runtime qualification consumes its own pending query before any
             # executable/work unwind. Stdin preparation still precedes threads.
-            runtime = inputs.enter_context(transport.FixtureRuntime(work,
-                deadline=startup.deadline,cancel=startup._cancel))
-            call = MailboxPreparedSourceCall.from_credential(credential,runtime)
+            if system:
+                profile, work, body, request = inputs.enter_context(_open_system_inputs(startup, capsule))
+                credential = _prepare_system_credential(startup, capsule, profile=profile,
+                                                        work=work, body=body, request=request)
+                runtime = inputs.enter_context(system_transport.SystemRuntime(
+                    work, deadline=startup.deadline, cancel=startup._cancel))
+                call = _prepare_system_call(credential, runtime)
+            else:
+                profile = inputs.enter_context(QualifiedProviderProfile(data.provider_profile))
+                root = inputs.enter_context(store.Directory.root())
+                work = inputs.enter_context(root.walk(data.call.work,private=True))
+                raw = work.read_file('request.json',maximum=MAX_REQUEST_BYTES)
+                certificate = work.read_file('certificate.pem',maximum=4096)
+                request = MailboxValidatedRequest(profile,raw,data.call)
+                body = inputs.enter_context(transport.HeldBytes(work,'request.json',raw,maximum=MAX_REQUEST_BYTES))
+                ca = inputs.enter_context(transport.HeldBytes(work,'certificate.pem',certificate,maximum=4096))
+                credential = startup.prepare_credential(capsule,profile=profile,work=work,
+                    body=body,certificate=ca,request=request)
+                runtime = inputs.enter_context(transport.FixtureRuntime(work,
+                    deadline=startup.deadline,cancel=startup._cancel))
+                call = MailboxPreparedSourceCall.from_credential(credential,runtime)
             startup.announce_readiness()
             if startup.receive_dispatch() is None:
                 result = 'parent_closed'
@@ -179,8 +190,10 @@ def run_source(startup,bridge,reply):
         raise store.Refused('actual source startup/reply required')
     prepare_bridge(startup.control,bridge)
     startup.announce_clock()
-    startup.receive_preparation()
-    with GuestInputReceiver(bridge,deadline=min(startup.deadline,startup.startup_started+5)).receive() as capsule:
+    data = _receive_preparation(startup, decode=parse_selected_preparation)
+    receiver = SystemInputReceiver if type(data) is MailboxSystemSourceData else GuestInputReceiver
+    deadline = min(startup.deadline, startup.startup_started+5)
+    with receiver(bridge, deadline=deadline).receive() as capsule:
         return _run_received(startup,capsule,reply)
 
 

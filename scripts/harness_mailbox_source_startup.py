@@ -230,7 +230,8 @@ class MailboxSourceStartup(_PrivateOwner):
     def receive_system_preparation(self):
         """Once receive system preparation on the original control."""
         from harness_mailbox_source_channel import _receive_preparation
-        return _receive_preparation(self, system=True)
+        from harness_mailbox_source_wire import parse_system_preparation
+        return _receive_preparation(self, decode=parse_system_preparation)
 
     def check_preparation(self):
         self._guard()

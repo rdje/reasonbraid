@@ -5335,10 +5335,9 @@ In focused controls, an actual seven-descriptor transfer matches the original
 482,333-byte request for a separate system profile and its `operator-model`.
 A changed input digest, different capsule scope, equal-byte replacement of
 `request.json`, closed capsule, fixture offer, and mismatched body model
-all refuse. These file controls leave the anonymous header unread. The fixed main
-still selects the fixture route. The system header and stdin controls below
-exercise the next handoff on the matched inputs. Selecting and running the
-system route remains part of native integration.
+all refuse. These file controls leave the anonymous header unread. The fixed
+main can select these seven leases when the original preparation carries the
+system kind. The original Node producer still sends the fixture kind.
 
 #### Adopt the separate mailbox source bootstrap
 
@@ -5473,8 +5472,9 @@ system_data = wire.parse_system_preparation(system_frame[4:])
 
 Both codecs require their own kind and closed shape. Tests cover the nested
 request limit, all outer fields, the exact 4,096-byte payload ceiling and
-mutual refusal. The system codec currently handles preparation data. Its
-source-input binding is pending.
+mutual refusal. The fixed main decodes one complete frame and selects the
+closed schema by kind. Unknown kinds, duplicate labels and a fixture port in
+a system frame refuse without falling back to another schema.
 
 The fixture descriptor checks initialize the verified native extension before
 measuring the mailbox startup. The interpreter retains its image, while the
@@ -5501,8 +5501,8 @@ The fixture and system receive methods consume the same original once claim.
 The fixture method refuses system preparation, and the system method refuses
 fixture preparation. The fixture credential factory also refuses a retained
 system offer before reading the anonymous header. Six actual system receipt
-cases pass alongside the existing fixture pipe and header checks. Selection
-in the fixed main and binding the system request and header remain pending.
+cases pass alongside the existing fixture pipe and header checks. The fixed
+main binds the selected system request and header using the same pipe owner.
 
 Clock publication and preparation receipt both finish within five seconds of the
 origin captured **before bootstrap waiting**. The accepted lifetime remains
@@ -5963,7 +5963,7 @@ and returns a mailbox response larger than 16 KiB with explicit one-token
 usage fields. The completion remains bound to the exact original
 request. Cancelled dispatch and a fixture endpoint produce zero engine
 invocations. These tests substitute the engine result and make no provider
-request. The fixed source main still selects the fixture route.
+request. The fixed source main selects the call from the original kind.
 
 Response admission recognizes exactly the legacy key-file lease and the separate
 sealed source credential. It does not use a structural lease adapter or reopen
@@ -6166,7 +6166,7 @@ The entrypoint connects these existing owners in this order:
 | Stage | Actual lifetime requirement |
 | --- | --- |
 | Adopt reply and three bootstrap roles | Quiescent main thread; original physical stdio stays held |
-| Clock, anchored preparation and eight source leases | Original cuts and source handles; no renewed deadline |
+| Clock and anchored preparation | Original once claim and cut. The frame kind selects eight fixture leases or seven system leases |
 | Open/match inputs, read anonymous header, query runtime, prepare sealed stdin/call | All complete before any parent watcher thread |
 | Ready and exact matching dispatch | Original synchronous pipe I/O; labels establish no Node permission |
 | Start parent watch and consume source call once | Root retains the actual reader/thread before start; EOF, extra input or original cut cancels the same root |
@@ -6203,10 +6203,13 @@ before the work scope ends; an existing log is not overwritten.
 Eleven isolated physical parent cases pass: original/duplicate/lost aliases,
 pending finish, EOF/extra/cut, before-dispatch refusal, failed and interrupted
 starts, interrupted join and first read error. Two focused main controls exercise
-three real received-input flows with separate pipe-peer processes: full private
-body/completion, no-dispatch EOF and extra-input refusal, plus actual entrypoint
-flag/argument/stdio refusals. Runtime results are controlled DATA; runtime/HTTP0,
-all actual peer children/readers joined. The positive peer keeps its writer
+five received-input flows with separate pipe-peer processes. Fixture cases cover
+full private body and completion, no-dispatch EOF and extra-input refusal. System
+cases receive the clock, send the original system preparation, match seven
+descriptors and check both full body/completion and no-dispatch EOF. Actual
+entrypoint flag, argument and stdio refusals also pass. Runtime output is
+controlled, with no provider call and all actual peer children/readers joined.
+The positive peer keeps its writer
 through actual source scope cleanup: exiting immediately after reading completion
 labels correctly caused the source's final current check to refuse. This check
 and the original cut remain unchanged. The original Rust94-file custody control
@@ -6214,13 +6217,11 @@ also passes. The actual full TLS main positive now passes as described next;
 the protocol and TLS/reflection refusals below also pass. Actual held-POST
 cancellation and the separately instrumented pending-cleanup proof below also pass.
 
-This source main remains **unselected**. Separate reviewed flat records cover the
-mailbox producer main and the source main, including the parent libraries.
-Current counts are stated with the producer composition below. Original Rust
-factory integration must retain the actual source closure through native jobs
-before activation. Static inclusion renews no runtime qualification; profile/
-program/qualification identifiers retain their original scope. Original Node/source/key/cut binding,
-fresh authorization, producer/VM/paid/accounting and full proof remain later.
+The original Node producer still sends fixture preparation. System producer
+publication, normal Worker and CLI selection, and end-to-end live provider
+verification remain later. Separate reviewed flat records cover the mailbox
+producer main and source main. Static inclusion does not qualify the runtime
+or establish original Node/source/key binding and authorization.
 
 #### Exercise the unchanged fixed main through real TLS
 

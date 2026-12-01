@@ -30435,9 +30435,26 @@ silently promoted.
                       opener. Ordinary DNS and the exact fixture route retain
                       their existing admission. No key or transport use.
                   - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: publish the closed system producer frame and exact
                       input through the original Rust startup and Ready flow.
+                    - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.2.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1638 after clean `49fb2a43`.
+                      Goal: expose closed protocol-5 producer preparation
+                        from the original held system startup. Use the same
+                        first cutoff, profile/source guards, framing limit
+                        and fixture wire.
+                      Acceptance: exact closed system/fixture shapes, no
+                        fixture fields on system, same scope, whole
+                        milliseconds and bounded call lifetime. Verify from
+                        actual held profiles with a focused native codec
+                        control. This encoding performs no native send.
+                    - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.2.2`
+                      Status: `pending`
+                      Goal: send that typed producer preparation and actual
+                        original input through retained Rust files, launch,
+                        clock, Ready and joined cleanup.
                   - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3`
                     Status: `pending`
                     Goal: retain system request, source preparation, credential,
@@ -49967,7 +49984,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.2` | `pending` | Rust and Python both refuse the fixture host on system startup. Send the original system producer frame and input from Rust. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.2.2` | `pending` | Rust encodes both closed producer startup families. Send the system frame and exact input through the original clock and Ready path. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93395,3 +93412,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **SOURCE REVIEW** — The first normal hook identifies the changed Rust inputs in the guest action scope. Compare the exact index against `33f8cfc6` and review only the operator-file source and its tests. Both Python mailbox maps remain exact. Advance the guest action marker without moving either mailbox marker.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.2` for the Rust system producer frame and original input.
 - Commit: REASONBRAID-REPAIR-1637 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.1).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.3.2.1
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1638 | Encode the original system mailbox preparation frame
+- Behavior: The prepared Rust system startup exposes `preparation_frame()` from its held version 2 profile. Both typed startup handles derive the bounded JSON from the same original host and first cutoff. The system shape carries its exact separate kind and omits the fixture certificate and port. The fixture retains its closed shape.
+- Limits: The selected Node crate test checks the actual held profile data and frame limits. This API encodes data only. Native system startup, Ready/input receipt, credential and provider use remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `49fb2a43` the original Rust encoder exists solely on `PreparedMailboxHostStartup` and reads the fixture certificate and port unconditionally. The Python producer already accepts the closed system kind. Derive either shape from the retained typed startup without choosing a new source or timer.
+- [x] **ADDRESSED** — Recheck the retained startup, original profile and policy before and after the shared encoding. The remaining whole milliseconds come from the original cutoff and cap the call allowance. Length framing and the payload maximum remain common.
+- [x] **FOCUSED CHECK** — Guarded `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-node --lib held_profiles_encode_their_closed_startup_family_and_remaining_cut -- --test-threads=1` exits 0. Compile/link takes 44.84 seconds. The selected test passes both original profile families at two remaining cut values, exact lengths and JSON fields, the sub-millisecond expiration and the frame cap. Forty-eight native samples stay at pressure level 1, with at least 8,533,557,248 bytes available. Local receipts are ignored under `target/system-mailbox-startup-r1638/`.
+- [x] **NO REGRESSION** — Exact fixture fields and the finite current-frame checks pass in the same control. `cargo fmt --all -- --check` and `git diff --check` pass. The scoped guest action review moves only for `frame.rs`; both Python mailbox maps stay exact.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.2.2` for the native Rust startup send and Ready flow.
+- Commit: REASONBRAID-REPAIR-1638 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.2.1).

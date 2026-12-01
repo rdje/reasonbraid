@@ -3850,15 +3850,23 @@ let ready_data = startup.parse_readiness(&ready_json_payload).await?;
 ```
 
 The preparation frame has a four-byte big-endian length followed by at most
-4096 bytes of closed JSON. Its fields are protocol5, kind prepare_mailbox,
-profile darwin_arm64_serial_mailbox, the actual original scope, the four held
-profile paths, the two fixed operator ports and remaining startup/call
-lifetimes in milliseconds. Remaining whole startup milliseconds come from the
+4,096 bytes of closed JSON. Both families carry protocol 5, profile
+`darwin_arm64_serial_mailbox`, the original scope, held runtime, artifacts and
+provider paths, the operator's host control port and both remaining lifetimes.
+Fixture startup uses kind `prepare_mailbox` and adds its certificate path and
+fixture port. `PreparedSystemMailboxHostStartup::preparation_frame()` encodes
+kind `prepare_mailbox_system` with the three protected paths and host control
+port. Remaining whole startup milliseconds come from the
 first cut; the call allowance is capped by that remainder. Less than one whole
 millisecond refuses. Oversized combined configuration refuses rather than
 truncating a name or increasing the frame allowance.
 
-Both methods check original local/policy/source state before and after encoding.
+Each preparation method checks original local, policy and source state before
+and after encoding. A selected Node test reads both actual protected profile
+shapes, checks exact wire fields, call lifetime clamping, expiration and the
+payload cap. The system encoder provides local frame data. The original Rust
+native system sender is still pending.
+
 Input records carry that same original scope and exact complete canonical run;
 they use the existing [bounded input record contract](#bounded-mailbox-input-records).
 No mailbox text becomes a path, script or budget selector.

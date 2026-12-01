@@ -1,10 +1,13 @@
 //! Finite original-bound startup labels; no channel receipt or launch authority.
-use super::PreparedMailboxHostStartup;
+use super::{
+    Host, PreparedMailboxHostStartup, PreparedSystemMailboxHostStartup, Startup, StartupProfile,
+};
 use crate::{
     encode_mailbox_input_frames, MailboxHostError, GUEST_MAILBOX_PROFILE, HOST_CONTROL_FRAME_BYTES,
 };
 use serde::Deserialize;
-use std::time::Instant;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 mod mailbox_call_wire;
 pub use mailbox_call_wire::MailboxStartupCallData;
 
@@ -36,42 +39,96 @@ impl std::fmt::Debug for MailboxStartupReadyData {
     }
 }
 
+fn encode_preparation(
+    scope_id: &str,
+    profile: &StartupProfile,
+    remaining: Duration,
+) -> Result<Vec<u8>, MailboxHostError> {
+    let lifetime_ms =
+        u64::try_from(remaining.as_millis()).map_err(|_| MailboxHostError::Expired)?;
+    if lifetime_ms == 0 {
+        return Err(MailboxHostError::Expired);
+    }
+    let (runtime, provider, _) = profile.binding();
+    let (kind, artifacts, port, call_lifetime, fixture) = match profile {
+        StartupProfile::Fixture(held) => {
+            let profile = held.profile();
+            (
+                "prepare_mailbox",
+                profile.artifacts(),
+                profile.host_control_port(),
+                profile.call_lifetime(),
+                Some((profile.certificate(), profile.fixture_port())),
+            )
+        }
+        StartupProfile::System(held) => {
+            let profile = held.profile();
+            (
+                "prepare_mailbox_system",
+                profile.artifacts(),
+                profile.host_control_port(),
+                profile.call_lifetime(),
+                None,
+            )
+        }
+    };
+    let call_lifetime_ms = u64::try_from(call_lifetime.as_millis())
+        .map_err(|_| MailboxHostError::StartupData)?
+        .min(lifetime_ms);
+    let mut data = serde_json::json!({
+        "protocol": 5,
+        "kind": kind,
+        "profile": GUEST_MAILBOX_PROFILE,
+        "scope_id": scope_id,
+        "runtime_profile": runtime,
+        "artifacts": artifacts,
+        "provider_profile": provider,
+        "host_control_port": port,
+        "startup_lifetime_ms": lifetime_ms,
+        "call_lifetime_ms": call_lifetime_ms,
+    });
+    if let Some((certificate, fixture_port)) = fixture {
+        data["certificate"] = serde_json::json!(certificate);
+        data["fixture_port"] = serde_json::json!(fixture_port);
+    }
+    let payload = serde_json::to_vec(&data).map_err(|_| MailboxHostError::StartupData)?;
+    if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
+        return Err(MailboxHostError::StartupData);
+    }
+    let mut frame = Vec::with_capacity(payload.len() + 4);
+    frame.extend_from_slice(&(payload.len() as u32).to_be_bytes());
+    frame.extend_from_slice(&payload);
+    Ok(frame)
+}
+
+impl Startup {
+    pub(super) async fn preparation_frame(
+        self: &Arc<Self>,
+        host: &Host,
+    ) -> Result<Vec<u8>, MailboxHostError> {
+        self.check_prepared(host).await?;
+        let cut = self.cut.get().ok_or(MailboxHostError::StartupIncomplete)?;
+        let profile = self
+            .profile
+            .get()
+            .ok_or(MailboxHostError::StartupIncomplete)?;
+        let frame = encode_preparation(
+            &host.context.scope,
+            profile,
+            cut.saturating_duration_since(Instant::now()),
+        )?;
+        self.check_prepared(host).await?;
+        Ok(frame)
+    }
+}
+
 impl PreparedMailboxHostStartup {
     /// Copy bounded preparation DATA from the retained original; write nothing.
     /// Remaining whole milliseconds come from the first cut, never a new clock.
     /// An actual sender must derive fresh data and enforce that same cut through
     /// its send/receive and native cleanup; this frame grants no launch permit.
     pub async fn preparation_frame(&self) -> Result<Vec<u8>, MailboxHostError> {
-        self.check_local().await?;
-        let remaining = self
-            .monotonic_deadline()
-            .saturating_duration_since(Instant::now());
-        let lifetime_ms =
-            u64::try_from(remaining.as_millis()).map_err(|_| MailboxHostError::Expired)?;
-        if lifetime_ms == 0 {
-            return Err(MailboxHostError::Expired);
-        }
-        let profile = self.profile();
-        let call_lifetime_ms = u64::try_from(profile.call_lifetime().as_millis())
-            .map_err(|_| MailboxHostError::StartupData)?
-            .min(lifetime_ms);
-        let payload = serde_json::to_vec(&serde_json::json!({
-            "protocol":5,"kind":"prepare_mailbox","profile":GUEST_MAILBOX_PROFILE,
-            "scope_id":self.host.context.scope,
-            "runtime_profile":profile.runtime_profile(),"artifacts":profile.artifacts(),
-            "provider_profile":profile.provider_profile(),"certificate":profile.certificate(),
-            "host_control_port":profile.host_control_port(),"fixture_port":profile.fixture_port(),
-            "startup_lifetime_ms":lifetime_ms,"call_lifetime_ms":call_lifetime_ms,
-        }))
-        .map_err(|_| MailboxHostError::StartupData)?;
-        if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
-            return Err(MailboxHostError::StartupData);
-        }
-        let mut frame = Vec::with_capacity(payload.len() + 4);
-        frame.extend_from_slice(&(payload.len() as u32).to_be_bytes());
-        frame.extend_from_slice(&payload);
-        self.check_local().await?;
-        Ok(frame)
+        self.startup.preparation_frame(&self.host).await
     }
 
     /// Encode the exact original run under its retained scope. This does not
@@ -105,6 +162,94 @@ impl PreparedMailboxHostStartup {
         }
         self.check_local().await?;
         Ok(ready)
+    }
+}
+
+impl PreparedSystemMailboxHostStartup {
+    /// Encode the bounded system startup using its held profile and first cut.
+    /// The frame contains the original scope and no fixture certificate or port.
+    pub async fn preparation_frame(&self) -> Result<Vec<u8>, MailboxHostError> {
+        self.startup.preparation_frame(&self.host).await
+    }
+}
+
+#[cfg(all(test, unix))]
+#[test]
+fn held_profiles_encode_their_closed_startup_family_and_remaining_cut() {
+    use crate::{GuestMailboxProfile, GuestSystemMailboxProfile};
+    use reasonbraid_core::fixture::Fixture;
+    use serde_json::json;
+    use std::{fs, os::unix::fs::PermissionsExt};
+
+    let fixture = Fixture::create("mailbox-startup-frame", "protected-profiles").unwrap();
+    let root = reasonbraid_core::repository_root().unwrap();
+    let system = json!({
+        "version": 2,
+        "profile": "darwin_arm64_serial_mailbox",
+        "runtime_profile": "target/mailbox-startup-frame/runtime.json",
+        "artifacts": "target/mailbox-startup-frame/artifacts",
+        "provider_profile": "target/mailbox-startup-frame/provider.json",
+        "host_control_port": 4312,
+        "startup_lifetime_ms": 25000,
+        "call_lifetime_ms": 1000,
+    });
+    let mut synthetic = system.clone();
+    synthetic["version"] = json!(1);
+    synthetic["certificate"] = json!("target/mailbox-startup-frame/certificate.pem");
+    synthetic["fixture_port"] = json!(4313);
+    let profile_path = |name, data: &serde_json::Value| {
+        let path = fixture.join(name);
+        fs::write(&path, serde_json::to_vec(data).unwrap()).unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+        path.strip_prefix(&root)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_owned()
+    };
+    let protected =
+        GuestSystemMailboxProfile::hold_file(&profile_path("system.json", &system)).unwrap();
+    let fixture_profile =
+        GuestMailboxProfile::hold_file(&profile_path("fixture.json", &synthetic)).unwrap();
+    let scope = "scope_original_startup";
+    for (profile, mut expected, kind) in [
+        (
+            StartupProfile::System(Arc::new(protected)),
+            system,
+            "prepare_mailbox_system",
+        ),
+        (
+            StartupProfile::Fixture(Arc::new(fixture_profile)),
+            synthetic,
+            "prepare_mailbox",
+        ),
+    ] {
+        expected.as_object_mut().unwrap().remove("version");
+        expected["protocol"] = json!(5);
+        expected["kind"] = json!(kind);
+        expected["scope_id"] = json!(scope);
+        for (remaining_ms, call_ms) in [(1500, 1000), (600, 600)] {
+            let remaining = Duration::from_micros(remaining_ms * 1000 + 999);
+            let frame = encode_preparation(scope, &profile, remaining).unwrap();
+            let size = u32::from_be_bytes(frame[..4].try_into().unwrap()) as usize;
+            assert_eq!(size, frame.len() - 4);
+            expected["startup_lifetime_ms"] = json!(remaining_ms);
+            expected["call_lifetime_ms"] = json!(call_ms);
+            let actual: serde_json::Value = serde_json::from_slice(&frame[4..]).unwrap();
+            assert_eq!(actual, expected);
+        }
+        assert!(matches!(
+            encode_preparation(scope, &profile, Duration::from_micros(999)),
+            Err(MailboxHostError::Expired)
+        ));
+        assert!(matches!(
+            encode_preparation(
+                &"s".repeat(HOST_CONTROL_FRAME_BYTES),
+                &profile,
+                Duration::from_secs(1)
+            ),
+            Err(MailboxHostError::StartupData)
+        ));
     }
 }
 

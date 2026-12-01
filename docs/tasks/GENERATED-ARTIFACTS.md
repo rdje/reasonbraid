@@ -1372,6 +1372,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     book/task/index/MEMORY, normal COMMIT/full result/brief0/exact empty, then
     recheck RAM for PEER-COLLAB.4.3.4.2.4.4.3.1.2 using fresh http-3.
 
+- ID: `GENERATED-ARTIFACTS.5.7`
+  Status: `done`
+  Owner: REASONBRAID-CLEANUP-0025 after normal clean `2580da88`.
+  Goal: run the due daily PostgreSQL, browser and Rust artifact review through
+    the existing guards. Protect original evidence and active compiler outputs.
+  Acceptance: read all four command receipts and full reports. Retire only
+    candidates proven disposable by the applicable public guard. Update the
+    cleanup clock and book, commit, and resume the system CLI service check.
+
 - ID: `GENERATED-ARTIFACTS.4.1.1`
   Status: `done`
   Priority: P1 ledger retrieval foundation before notice/history migration.
@@ -1585,7 +1594,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | Deferred under director24 until publication becomes a concrete blocker. Cleanup5.5 complete; resume PEER fixed Task main after normal clean commit. |
-| 1b | `GENERATED-ARTIFACTS.5.6` | `done` | CLEANUP0024 daily review0/four commands0, no safely disposable candidates. Normal clean commit, then PEER context validation/fresh RAM admission; preserve warm compiler outputs. |
+| 1b | `GENERATED-ARTIFACTS.5.7` | `done` | CLEANUP0025 daily review complete. All reviewed files retained. Resume authenticated system CLI tests after the normal clean commit. |
 | 1c | `GENERATED-ARTIFACTS.5.5.2` | `done` | CLEANUP0023 browser pairs qualified; combined target reduction85.339920GiB. Normal commit/clean before PEER resume. |
 | 1a | `GENERATED-ARTIFACTS.5.4` | `done` | CLEANUP0021 guarded daily review complete, zero safe disposal; return PEER9.16 after normal commit/brief0/clean. History/donor work stays deferred under24. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
@@ -3253,3 +3262,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / CUSTODY** — Independent readback verifies all eight output/error byte lengths and SHA256 hashes, all native statuses, unique NUL-terminated listing extents/suffix counts, full browser report and every PG KEEP-reason group. Four reviewed driver/guard/launcher sources have identical before/after hashes; scope binds actual HEAD30f327ac and completion2026-11-25T05:33:04.608076Z. Full streams/receipts stay ignored; preserve cited/ambiguous/unique evidence and other repositories. No payload integrity or exclusive APFS recovery claim is made.
 - [x] **LOCKSTEP / RESUME** — Overwrite latest-only cleanup clock; update existing build-book guidance/tree/index/MEMORY and derive review pages. Review complete staged authored diff/index artifact check, then consume normal COMMIT/full log/native result/brief0/untracked/exact empty before returning to PEER-COLLAB.4.3.4.2.4.4.3.1.2. Recheck RAM and use fresh http-3 for original six-case public-service validation; Worker3.2/CLI4 follow only after its required result. Deferred fixture6.4 and publication-history work stay deferred.
 - Commit: REASONBRAID-CLEANUP-0024 (leaf GENERATED-ARTIFACTS.5.6).
+
+## Change record — GENERATED-ARTIFACTS.5.7
+
+- Change record: 2026-12-01 | REASONBRAID-CLEANUP-0025 | Complete the December 1 guarded artifact review
+- Behavior: Run the overdue review through the existing guarded PostgreSQL and browser/console censuses and Rust and top-level bin/log listings. All reviewed files are retained. Update the cleanup clock and return to the authenticated system CLI validation.
+- Limits: Review covers the declared roots and guard decisions. Keep prior failed evidence, warm compiler outputs and files of unproven provenance. Asset history and publication checks remain deferred.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The 2026-11-25 cleanup clock was over 24 hours old. Open this leaf after R1618 at clean `2580da88`. Run the November 8 recipe, setting the output base to `target/cleanup_2026-12-01` and preserving the tracked November 6 driver and public guard commands.
+- [x] **ADDRESSED / FOCUSED CHECK** — The canonical `python3 -B scripts/project_env.py` review exits0; all four native commands exit0 with empty stderr. The PostgreSQL guard keeps all 409 fixtures from two populations, with no strays. It protects 256 reduced sets, 152 cited sets, and the stopped R1617 failed http-7 fixture `target/pg-tests/run-ihd4jsn3` below the age floor. Its failure receipt confirms that it is distinct from the successful http-8 workspace that was removed. The browser guard keeps all 22 browser and 18 console fixtures with zero reducible payload.
+- [x] **NO REGRESSION / CUSTODY** — Verify lengths and SHA-256 for all eight streams and unique NUL-delimited listing extents. All six Rust roots exist and yield 75 bin paths. The top-level listing yields 2,627 logs and one bin. The driver, both guards and launcher remain byte-identical to R1618. No deletion occurs. Actual receipts stay in ignored `target/cleanup_2026-12-01/review-c_p44x3h/capture/`.
+- [x] **LOCKSTEP** — Overwrite the cleanup clock, update the build book, task index and resume pointer. Regenerate ignored book pages, verify staged authored sources and commit normally. Next action is `PEER-COLLAB.4.3.4.2.4.4.4.2`.
+- Commit: REASONBRAID-CLEANUP-0025 (leaf GENERATED-ARTIFACTS.5.7).

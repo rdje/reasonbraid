@@ -2209,15 +2209,14 @@ that state. Commands and limits remain in the dated recipe above; actual results
 are recorded under `GENERATED-ARTIFACTS.5.5.2`. No browser execution, new network
 acquisition, provider/VM test, full CI or historical replay is claimed.
 
-The November 25 daily review uses the unchanged public guards in
-`docs/tasks/artifacts/peer-collab/cleanup_2026_11_08/README.md`, with fresh output
-under `target/cleanup_2026-11-25/`. All four commands pass. The guards retain407
-protected PostgreSQL clusters and40 browser/console fixtures with no reproducible
-payload left; no candidate qualifies for deletion. The Rust/top-level bin/log
-listings establish filenames only. Warm compiler outputs remain available for
-the pending context service test. This review removes no files and adds no new
-runtime qualification. The November24 reductions above are separate completed
-operations; never repeat their retirement namespace.
+Daily review uses the guards in
+`docs/tasks/artifacts/peer-collab/cleanup_2026_11_08/README.md`. The current
+cleanup clock and receipt pointer live in `docs/ARTIFACT_CLEANUP.md`.
+The December 1 review kept all files. The PostgreSQL review protects retained
+test receipts and failed-run evidence, and the browser and console fixtures
+hold no reducible payload. File extensions and age alone are insufficient to
+remove compiler outputs or diagnostics. The November 24 reductions above
+used their own reviewed procedure and exact retirement scope.
 
 The October 31, 2026 director-requested deps-only compiler
 retirement removed 10,830 single-link compiler files, totaling 14,224,731,881

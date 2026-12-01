@@ -1,7 +1,7 @@
 //! Actual fixed source/refusal/join controls, no original Call or Ready positive.
 use super::super::super::mailbox_consumer::BoundInputs;
 use super::super::super::mailbox_source_jobs::MailboxSourceJobs;
-use super::super::super::{CredentialSlot, SourceRegistry};
+use super::super::super::CredentialSlot;
 use super::*;
 use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
 use crate::node::mailbox::host::startup::sources::files::WorkerSources;
@@ -12,17 +12,7 @@ fn labels() -> serde_json::Value {
         "request_sha256":"a".repeat(64),"input_sha256":"b".repeat(64)})
 }
 pub(super) fn slot(key: &Arc<CredentialCell>) -> Arc<CredentialSlot> {
-    Arc::new(CredentialSlot {
-        source_jobs: SourceRegistry::new(key.clone()),
-        files: key.clone(),
-        version: "v1".into(),
-        held: AtomicBool::new(false),
-        consumer_held: AtomicBool::new(false),
-        consumer_clock_held: AtomicBool::new(false),
-        consumer_preparation_held: AtomicBool::new(false),
-        consumer_certificate: std::sync::OnceLock::new(),
-        consumer_sources: std::sync::OnceLock::new(),
-    })
+    Arc::new(CredentialSlot::new(key.clone(), "v1"))
 }
 #[test]
 fn mailbox_ready_job_canceled_wait_keeps_reader_files_and_key_until_actual_join() {

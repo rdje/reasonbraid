@@ -42,12 +42,19 @@ struct Tls {
     trust: String,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ProfileKind {
+    Fixture,
+    System,
+}
+
 pub(in crate::node::mailbox::host::startup) struct OperatorFiles {
     runtime: HeldConfiguration,
     provider: HeldConfiguration,
     runtime_data: RuntimeData,
     provider_data: ProviderData,
     provider_relative: String,
+    kind: ProfileKind,
 }
 fn refused() -> io::Error {
     io::Error::new(
@@ -125,10 +132,7 @@ impl OperatorFiles {
         Self::open_named(
             profile.runtime_profile(),
             profile.provider_profile(),
-            |provider| {
-                provider.endpoint == "https://provider.example.invalid/v1/responses"
-                    && provider.model == "reasonbraid-probe-model"
-            },
+            ProfileKind::Fixture,
         )
     }
 
@@ -136,14 +140,14 @@ impl OperatorFiles {
         Self::open_named(
             profile.runtime_profile(),
             profile.provider_profile(),
-            system_provider_allowed,
+            ProfileKind::System,
         )
     }
 
     fn open_named(
         runtime_relative: &str,
         provider_relative: &str,
-        allowed_provider: fn(&ProviderData) -> bool,
+        kind: ProfileKind,
     ) -> io::Result<Self> {
         let runtime = HeldConfiguration::open_private(runtime_relative, MAX_BYTES)?;
         let runtime_data: RuntimeData = parse_named(runtime.bytes(), &[])?;
@@ -158,12 +162,19 @@ impl OperatorFiles {
             crate::configuration_path::relative(path).map_err(|_| refused())?;
         }
         let credential = &provider_data.credential;
+        let allowed_provider = match kind {
+            ProfileKind::Fixture => {
+                provider_data.endpoint == "https://provider.example.invalid/v1/responses"
+                    && provider_data.model == "reasonbraid-probe-model"
+            }
+            ProfileKind::System => system_provider_allowed(&provider_data),
+        };
         if runtime_data.version != 1
             || runtime_data.profile != PROFILE
             || overlap(&runtime_data.assets, &runtime_data.attempts)
             || provider_data.version != 1
             || provider_data.profile != PROFILE
-            || !allowed_provider(&provider_data)
+            || !allowed_provider
             || provider_data.tls.minimum != "1.3"
             || provider_data.tls.trust != "system"
             || !(1..=128).contains(&credential.version.len())
@@ -187,6 +198,7 @@ impl OperatorFiles {
             runtime_data,
             provider_data,
             provider_relative: provider_relative.to_owned(),
+            kind,
         };
         files.check()?;
         Ok(files)

@@ -319,11 +319,26 @@ pub(super) async fn run_system(
         ));
     }
     assert!(matches!(
+        credential.prepare_system_input_files().await,
+        Err(MailboxHostError::SourceEndpointIncomplete)
+    ));
+    let endpoint = inputs.prepare_source_endpoint().await.unwrap();
+    assert_eq!(
+        endpoint.monotonic_deadline(),
+        credential.monotonic_deadline()
+    );
+    credential.prepare_system_input_files().await.unwrap();
+    credential.check_system_input_files().await.unwrap();
+    assert!(matches!(
+        credential.prepare_system_input_files().await,
+        Err(MailboxHostError::CredentialInputsClaimed)
+    ));
+    assert!(matches!(
         credential.prepare_consumer().await,
         Err(MailboxHostError::SourceInputsIncomplete)
     ));
     credential.assert_no_native_consumer_for_test();
-    println!("mailbox system credential witness: one protected synthetic key and anonymous loan; original cutoff and no consumer start");
+    println!("mailbox system credential witness: one protected synthetic key and anonymous loan; seven input roles on the original endpoint and cutoff; no consumer start");
     inputs
 }
 

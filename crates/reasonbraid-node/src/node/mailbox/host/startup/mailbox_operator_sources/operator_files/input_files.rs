@@ -1,5 +1,5 @@
 //! Complete physical source custody; observations never create received leases.
-use super::{Arc, OperatorFiles};
+use super::{Arc, OperatorFiles, ProfileKind};
 use crate::node::host_admission::{
     MailboxInputDirectories, MailboxRequestFiles, MailboxWorkCertificate,
 };
@@ -10,7 +10,7 @@ use std::io;
 pub(in crate::node::mailbox::host::startup) struct MailboxInputFiles {
     operator: Arc<OperatorFiles>,
     request: Arc<MailboxRequestFiles>,
-    certificate: Arc<MailboxWorkCertificate>,
+    certificate: Option<Arc<MailboxWorkCertificate>>,
     directories: MailboxInputDirectories,
 }
 fn refused() -> io::Error {
@@ -25,8 +25,32 @@ impl OperatorFiles {
         request: Arc<MailboxRequestFiles>,
         certificate: Arc<MailboxWorkCertificate>,
     ) -> io::Result<MailboxInputFiles> {
+        if self.kind != ProfileKind::Fixture {
+            return Err(refused());
+        }
+        self.bind_files(request, Some(certificate))
+    }
+
+    pub(in crate::node::mailbox::host::startup) fn bind_system_input_files(
+        self: &Arc<Self>,
+        request: Arc<MailboxRequestFiles>,
+    ) -> io::Result<MailboxInputFiles> {
+        if self.kind != ProfileKind::System {
+            return Err(refused());
+        }
+        self.bind_files(request, None)
+    }
+
+    fn bind_files(
+        self: &Arc<Self>,
+        request: Arc<MailboxRequestFiles>,
+        certificate: Option<Arc<MailboxWorkCertificate>>,
+    ) -> io::Result<MailboxInputFiles> {
         self.check()?;
-        if !certificate.is_same_request(&request) {
+        if certificate
+            .as_ref()
+            .is_some_and(|held| !held.is_same_request(&request))
+        {
             return Err(refused());
         }
         let directories = request.bind_input_directories(
@@ -47,11 +71,13 @@ impl OperatorFiles {
 impl MailboxInputFiles {
     pub(in crate::node::mailbox::host::startup) fn check(&self) -> io::Result<()> {
         self.operator.check()?;
-        if !self.certificate.is_same_request(&self.request) {
-            return Err(refused());
-        }
         self.request.source_metadata()?;
-        self.certificate.source_metadata()?;
+        if let Some(certificate) = &self.certificate {
+            if !certificate.is_same_request(&self.request) {
+                return Err(refused());
+            }
+            certificate.source_metadata()?;
+        }
         self.operator.provider.source_metadata()?;
         self.directories.check()?;
         self.operator.check()
@@ -64,7 +90,24 @@ impl MailboxInputFiles {
     ) -> io::Result<()> {
         if !Arc::ptr_eq(&self.operator, operator)
             || !Arc::ptr_eq(&self.request, request)
-            || !Arc::ptr_eq(&self.certificate, certificate)
+            || !self
+                .certificate
+                .as_ref()
+                .is_some_and(|held| Arc::ptr_eq(held, certificate))
+        {
+            return Err(refused());
+        }
+        self.check()
+    }
+
+    pub(in crate::node::mailbox::host::startup) fn check_system_original(
+        &self,
+        operator: &Arc<OperatorFiles>,
+        request: &Arc<MailboxRequestFiles>,
+    ) -> io::Result<()> {
+        if !Arc::ptr_eq(&self.operator, operator)
+            || !Arc::ptr_eq(&self.request, request)
+            || self.certificate.is_some()
         {
             return Err(refused());
         }
@@ -78,7 +121,11 @@ impl MailboxInputFiles {
     ) -> io::Result<[Metadata; 8]> {
         self.check()?;
         let [work, request, attempts, root] = self.request.source_metadata()?;
-        let certificate = self.certificate.source_metadata()?;
+        let certificate = self
+            .certificate
+            .as_ref()
+            .ok_or_else(refused)?
+            .source_metadata()?;
         let provider = self.operator.provider.source_metadata()?;
         let [profile_directory, credential_directory] = self.directories.source_metadata()?;
         self.check()?;
@@ -86,6 +133,29 @@ impl MailboxInputFiles {
             work,
             request,
             certificate,
+            provider,
+            profile_directory,
+            credential_directory,
+            attempts,
+            root,
+        ])
+    }
+
+    #[cfg(test)]
+    pub(in crate::node::mailbox::host::startup) fn system_source_metadata(
+        &self,
+    ) -> io::Result<[Metadata; 7]> {
+        if self.certificate.is_some() {
+            return Err(refused());
+        }
+        self.check()?;
+        let [work, request, attempts, root] = self.request.source_metadata()?;
+        let provider = self.operator.provider.source_metadata()?;
+        let [profile_directory, credential_directory] = self.directories.source_metadata()?;
+        self.check()?;
+        Ok([
+            work,
+            request,
             provider,
             profile_directory,
             credential_directory,

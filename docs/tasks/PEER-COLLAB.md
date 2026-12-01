@@ -30541,10 +30541,18 @@ silently promoted.
                             profiles/current cuts, and the unfinished system
                             consumer cannot start. Use synthetic keys only.
                         - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2.2`
-                          Status: `pending`
+                          Status: `done` — R1643 binds the seven physical roles.
+                            Native original-cut check remains under `.4.3.4.3.5`.
+                          Owner: REASONBRAID-REPAIR-1643 after clean `15db9f56`.
                           Goal: bind the seven protected system sources to
                             the original received Call and sealed native
                             source endpoint without a fixture CA.
+                          Acceptance: explicit protected system profile,
+                            exact current request/endpoint and original
+                            credential/cut retain the seven-role file set.
+                            Fixture input retains its eight roles. Exercise
+                            physical identity, mixed-mode and replacement
+                            refusal. Keep source launch/dispatch in `.2.3`.
                       - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3`
                         Status: `pending`
                         Goal: send the protected system source preparation,
@@ -30576,6 +30584,12 @@ silently promoted.
               cutoffs, use guarded admission and record each case disposition.
               Its expiry case passed, its second case reached the startup cut
               before key acquisition, and its third case did not run.
+            Also owns the R1643 native system seven-role control
+            `original_system_mailbox_credential_uses_one_protected_key_pipe`.
+            The focused physical tests passed. Native Execute reached its
+            original startup cutoff during a received Call alias recheck
+            before credential or source file association. Run in the
+            integrated bank at the same cutoffs with fresh guarded headroom.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -50086,7 +50100,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2.2` | `pending` | The native system path holds one protected key and stdin loan through cleanup. Bind and check the seven original system files next. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3` | `pending` | The protected system files bind to the original Call and endpoint. Next send preparation through that same lease pair and reach source Ready. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93583,3 +93597,18 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All existing protected named envelope/version/character/reflection and physical file-mode checks pass. The fixture expiry case checks the system-entry refusal before claim and passes its original key/loan/expiry and joined cleanup assertions. The second fixture case reaches the original cutoff at `request.prepare_source_inputs()` before any credential call. Its staged request write is 24.611 seconds after the startup file write, and the actual worker trace reaches its startup deadline guard while waiting for the reply. Record the full fixture bank under `.4.3.4.3.5` with the original cutoffs. `cargo fmt --all -- --check` and `git diff --check` exit 0. Local receipts are ignored under `target/system-mailbox-credential-r1642/`.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2.2` for protected system file custody.
 - Commit: REASONBRAID-REPAIR-1642 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1643 | Bind the seven protected system mailbox sources to the original Call
+- Behavior: The held system credential claims the protected file set once under the original lifecycle and child gates. It derives the request, provider profile, protected directories and native endpoint from the same received Call. System custody has seven file roles. Fixture custody retains its eight roles and selected CA.
+- Limits: The four current Rust physical tests pass. The native VM/SDK case reaches its original deadline before the new file binding and remains with `.4.3.4.3.5`. System consumer launch, source Ready and dispatch remain in the next leaf.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `15db9f56` the Rust physical file binding always requires the fixture CA, although the original system request, endpoint and protected key are already held. Select the seven-role family explicitly from that held system operator and bind it to the same original credential and Call.
+- [x] **ADDRESSED** — Retain actual terminal resources before the final admission wait. Recheck the current original credential, pair, physical identities and first cutoff. A missing endpoint refuses before claiming files, and a completed or canceled claim cannot be issued again. Keep the fixture consumer gate in place. The first linked compile exposed nine test literals missing the new slot field. Use the same slot constructor for those controls and the production factory with the same initial values.
+- [x] **FOCUSED CHECK** — Guarded `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-node --lib operator_files::input_files::tests:: -- --test-threads=1` exits 0. Four tests run in 0.21 seconds. The system control verifies all seven original role identities against live metadata, refuses foreign request/operator, refuses fixture/system mixing in both directions, and refuses byte-identical provider replacement. It checks the absence of a CA and key in the seven-role set. Sixty-one memory samples stay at pressure level 1, with a 6,647,103,488-byte minimum after admission.
+- [x] **NO REGRESSION** — All three existing eight-role fixture file tests pass in the same selection, covering exact identity, foreign custody, same-content replacement and unsafe modes/links/names. `cargo fmt --all -- --check` and `git diff --check` pass. The two Python mailbox source review maps stay exact.
+- [x] **DIAGNOSIS / DEFERRED VERIFICATION** — The selected pinned native synthetic-key case exits 101 at the received Call alias `check_local()`, before source inputs or key custody. The complete request is written 27.634 seconds after the startup file against a 30,000 ms startup profile. The actual Python worker diagnostic records `parent_reason=deadline`, negative remaining startup time and the original startup guard during the Call check. The new missing-endpoint, once-only and joined cleanup assertions do not run. Keep the production and test cuts and retain this case under `.4.3.4.3.5`. Local receipts are ignored under `target/system-mailbox-file-custody-r1643/`.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3` for original system source launch, preparation and Ready.
+- Commit: REASONBRAID-REPAIR-1643 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2.2).

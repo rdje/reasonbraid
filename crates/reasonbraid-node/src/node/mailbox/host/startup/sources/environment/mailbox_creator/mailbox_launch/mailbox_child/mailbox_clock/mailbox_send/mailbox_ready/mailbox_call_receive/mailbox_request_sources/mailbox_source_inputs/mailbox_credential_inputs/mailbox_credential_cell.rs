@@ -787,17 +787,7 @@ mod tests {
         runtime.block_on(async {
             let (_fixture, path) = setup();
             let cell = cell(&path, Instant::now() + Duration::from_secs(5));
-            let slot = Arc::new(super::super::CredentialSlot {
-                source_jobs: super::super::SourceRegistry::new(cell.clone()),
-                files: cell.clone(),
-                version: "v1".into(),
-                held: AtomicBool::new(false),
-                consumer_certificate: std::sync::OnceLock::new(),
-                consumer_sources: std::sync::OnceLock::new(),
-                consumer_held: AtomicBool::new(false),
-                consumer_clock_held: AtomicBool::new(false),
-                consumer_preparation_held: AtomicBool::new(false),
-            });
+            let slot = Arc::new(super::super::CredentialSlot::new(cell.clone(), "v1"));
             let claim = slot.source_jobs.claim().unwrap();
             drop(claim); // Caller canceled during a later wait; original claim is not reset.
             assert!(slot.source_jobs.claim().is_err());
@@ -821,17 +811,7 @@ mod tests {
             let (_fixture, path) = setup();
             let cut = Instant::now() + Duration::from_secs(5);
             let cell = cell(&path, cut);
-            let slot = Arc::new(super::super::CredentialSlot {
-                source_jobs: super::super::SourceRegistry::new(cell.clone()),
-                files: cell.clone(),
-                version: "v1".into(),
-                held: AtomicBool::new(false),
-                consumer_certificate: std::sync::OnceLock::new(),
-                consumer_sources: std::sync::OnceLock::new(),
-                consumer_held: AtomicBool::new(false),
-                consumer_clock_held: AtomicBool::new(false),
-                consumer_preparation_held: AtomicBool::new(false),
-            });
+            let slot = Arc::new(super::super::CredentialSlot::new(cell.clone(), "v1"));
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
             let jobs = slot
@@ -976,17 +956,7 @@ mod tests {
             let (_fixture, path) = setup();
             let cut = Instant::now() + Duration::from_secs(5);
             let cell = cell(&path, cut);
-            let slot = super::super::CredentialSlot {
-                source_jobs: super::super::SourceRegistry::new(cell.clone()),
-                files: cell.clone(),
-                version: "v1".into(),
-                held: AtomicBool::new(false),
-                consumer_certificate: std::sync::OnceLock::new(),
-                consumer_sources: std::sync::OnceLock::new(),
-                consumer_held: AtomicBool::new(false),
-                consumer_clock_held: AtomicBool::new(false),
-                consumer_preparation_held: AtomicBool::new(false),
-            }; // Deliberately incomplete original typed slot; cleanup needs no held alias.
+            let slot = super::super::CredentialSlot::new(cell.clone(), "v1"); // Deliberately incomplete original typed slot; cleanup needs no held alias.
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
             let jobs = slot
@@ -1023,17 +993,7 @@ mod tests {
             let (_fixture, path) = setup();
             let cut = Instant::now() + Duration::from_secs(5);
             let cell = cell(&path, cut);
-            let slot = super::super::CredentialSlot {
-                source_jobs: super::super::SourceRegistry::new(cell.clone()),
-                files: cell.clone(),
-                version: "v1".into(),
-                held: AtomicBool::new(false),
-                consumer_certificate: std::sync::OnceLock::new(),
-                consumer_sources: std::sync::OnceLock::new(),
-                consumer_held: AtomicBool::new(false),
-                consumer_clock_held: AtomicBool::new(false),
-                consumer_preparation_held: AtomicBool::new(false),
-            };
+            let slot = super::super::CredentialSlot::new(cell.clone(), "v1");
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
             let jobs = slot
@@ -1106,17 +1066,7 @@ mod tests {
             let (_fixture, path) = setup();
             let cut = Instant::now() + Duration::from_secs(5);
             let cell = cell(&path, cut);
-            let slot = super::super::CredentialSlot {
-                source_jobs: super::super::SourceRegistry::new(cell.clone()),
-                files: cell.clone(),
-                version: "v1".into(),
-                held: AtomicBool::new(false),
-                consumer_certificate: std::sync::OnceLock::new(),
-                consumer_sources: std::sync::OnceLock::new(),
-                consumer_held: AtomicBool::new(false),
-                consumer_clock_held: AtomicBool::new(false),
-                consumer_preparation_held: AtomicBool::new(false),
-            };
+            let slot = super::super::CredentialSlot::new(cell.clone(), "v1");
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
             let jobs = slot
@@ -1391,17 +1341,7 @@ mod tests {
             let (_fixture, path) = setup();
             let cut = Instant::now() + Duration::from_secs(5);
             let key = cell(&path, cut);
-            let slot = super::super::CredentialSlot {
-                source_jobs: super::super::SourceRegistry::new(key.clone()),
-                files: key.clone(),
-                version: "v1".into(),
-                held: AtomicBool::new(false),
-                consumer_held: AtomicBool::new(false),
-                consumer_clock_held: AtomicBool::new(false),
-                consumer_preparation_held: AtomicBool::new(false),
-                consumer_certificate: std::sync::OnceLock::new(),
-                consumer_sources: std::sync::OnceLock::new(),
-            };
+            let slot = super::super::CredentialSlot::new(key.clone(), "v1");
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
             let jobs = slot
@@ -1643,11 +1583,7 @@ mod tests {
         runtime.block_on(async {
             let (_fixture,path) = setup(); let cut=Instant::now()+Duration::from_secs(3);
             let key=cell(&path,cut);
-            let slot=super::super::CredentialSlot {
-                source_jobs:super::super::SourceRegistry::new(key.clone()),files:key.clone(),version:"v1".into(),
-                held:AtomicBool::new(false),consumer_held:AtomicBool::new(false),consumer_clock_held:AtomicBool::new(false),
-                consumer_preparation_held:AtomicBool::new(false),consumer_certificate:std::sync::OnceLock::new(),consumer_sources:std::sync::OnceLock::new(),
-            };
+            let slot=super::super::CredentialSlot::new(key.clone(), "v1");
             let environment=Arc::new(crate::node::host_admission::MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint,_pair)=crate::node::host_admission::MailboxSourceEndpoint::physical_for_control(cut).unwrap();
             let jobs=slot.source_jobs.claim().unwrap().prepare(environment.prepare_builder().unwrap(),endpoint,
@@ -2011,17 +1947,7 @@ mod tests {
     fn terminal_native_key_borrow_keeps_actual_storage_after_slot_loss_and_blocks_close() {
         let (_fixture, path) = setup();
         let cell = cell(&path, Instant::now() + Duration::from_secs(5));
-        let slot = Arc::new(super::super::CredentialSlot {
-            source_jobs: super::super::SourceRegistry::new(cell.clone()),
-            files: cell.clone(),
-            version: "v1".into(),
-            held: AtomicBool::new(false),
-            consumer_certificate: std::sync::OnceLock::new(),
-            consumer_sources: std::sync::OnceLock::new(),
-            consumer_held: AtomicBool::new(false),
-            consumer_clock_held: AtomicBool::new(false),
-            consumer_preparation_held: AtomicBool::new(false),
-        });
+        let slot = Arc::new(super::super::CredentialSlot::new(cell.clone(), "v1"));
         let weak_slot = Arc::downgrade(&slot);
         let weak_cell = Arc::downgrade(&cell);
         std::thread::scope(|scope| {

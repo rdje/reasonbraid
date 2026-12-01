@@ -14,6 +14,7 @@ mod mailbox_source_jobs;
 mod mailbox_source_registry;
 use mailbox_source_registry::SourceRegistry;
 mod mailbox_consumer;
+mod system_input_files;
 pub use mailbox_consumer::PreparedMailboxHostConsumer;
 
 pub(super) struct CredentialSlot {
@@ -27,6 +28,7 @@ pub(super) struct CredentialSlot {
     consumer_preparation_held: AtomicBool,
     consumer_certificate: OnceLock<Arc<mailbox_consumer::certificate::CertificateSlot>>,
     consumer_sources: OnceLock<Arc<ConsumerSources>>,
+    system_input_files: OnceLock<system_input_files::SystemInputFilesSlot>,
 }
 // Terminal source FDs only; no Host, key, Call or native-job backreference.
 struct ConsumerSources {
@@ -58,6 +60,21 @@ impl ConsumerEnvironment {
     }
 }
 impl CredentialSlot {
+    fn new(files: Arc<CredentialCell>, version: &str) -> Self {
+        Self {
+            source_jobs: SourceRegistry::new(files.clone()),
+            files,
+            version: version.into(),
+            held: AtomicBool::new(false),
+            consumer_certificate: OnceLock::new(),
+            consumer_sources: OnceLock::new(),
+            system_input_files: OnceLock::new(),
+            consumer_held: AtomicBool::new(false),
+            consumer_clock_held: AtomicBool::new(false),
+            consumer_preparation_held: AtomicBool::new(false),
+        }
+    }
+
     fn check(&self) -> Result<(), MailboxHostError> {
         self.files.check()
     }
@@ -183,17 +200,7 @@ impl PreparedMailboxHostSourceInputs {
         let startup = &child.launch.channel.environment.sources.startup;
         let (_, version) = self.request.slot.operator.credential_reference()?;
         let files = Arc::new(CredentialCell::new());
-        let slot = Arc::new(CredentialSlot {
-            source_jobs: SourceRegistry::new(files.clone()),
-            files,
-            version: version.into(),
-            held: AtomicBool::new(false),
-            consumer_certificate: OnceLock::new(),
-            consumer_sources: OnceLock::new(),
-            consumer_held: AtomicBool::new(false),
-            consumer_clock_held: AtomicBool::new(false),
-            consumer_preparation_held: AtomicBool::new(false),
-        });
+        let slot = Arc::new(CredentialSlot::new(files, version));
         {
             let _startup = startup.startup.lifecycle.preparing()?;
             let _child = child

@@ -5245,6 +5245,24 @@ Request/operator/native source guards are rechecked after budget SQL waits, and
 the immutable cut after every awaited group. Registration, synchronous open and
 final held marking share startup/child close gates, with no mutex across waits.
 
+For an original system Call, the held credential and original endpoint are
+prerequisites for retaining the protected input files.
+
+```rust
+let endpoint = inputs.prepare_source_endpoint().await?;
+let credential = inputs.prepare_system_credential_inputs().await?;
+credential.prepare_system_input_files().await?;
+credential.check_system_input_files().await?;
+assert_eq!(credential.monotonic_deadline(), endpoint.monotonic_deadline());
+```
+
+The system credential slot retains the work directory, request, provider profile,
+profile directory, credential directory, attempts directory and repository root.
+Fixture custody also binds its selected CA to the same request. The system check
+revalidates the original file identities, credential, endpoint and cutoff around
+the admission waits. File preparation retains custody only. Source launch and
+dispatch have separate checks.
+
 The fixture certificate comes only from the actual held operator profile. A configured
 key or provider-attempts collision refuses before any certificate open. Its
 private protected file and final parent, exact held/named identity/bytes, regular

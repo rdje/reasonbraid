@@ -5,6 +5,7 @@ import socket
 import sys
 import time
 import traceback
+from urllib.parse import urlsplit
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from harness_guest_input_capsule import GuestInputReceiver, OpenedInputCapsule
@@ -13,14 +14,15 @@ from harness_guest_source_bridge import require_fixed_stdio, require_bootstrap_b
 from harness_mailbox_provider import MAX_REQUEST_BYTES
 from harness_mailbox_request_inputs import MailboxValidatedRequest
 from harness_mailbox_source_channel import _operation
-from harness_mailbox_source_credential import _HeaderState, _hold_header
+from harness_mailbox_source_credential import MailboxSourceCredential, _HeaderState, _hold_header
 from harness_mailbox_source_startup import MailboxSourceStartup, MailboxSourceCleanupPending
-from harness_mailbox_source_transport import MailboxPreparedSourceCall
+from harness_mailbox_source_transport import MailboxPreparedSourceCall, _SourceCallState, _prepare_call
 from harness_mailbox_source_wire import MailboxSystemSourceData
 from harness_mailbox_system_input_match import match_system_inputs
 import harness_private_store as store
 import harness_provider_fixture as transport
 from harness_provider_profile import QualifiedProviderProfile
+import harness_provider_system as system_transport
 from harness_startup_rights import _raise_cleanup
 from harness_system_input_capsule import OpenedSystemInputCapsule
 
@@ -91,6 +93,30 @@ def _prepare_system_credential(startup, capsule, *, profile, work, body, request
             raise store.Refused('system mailbox source preparation required')
         state = _SystemHeaderState(startup, (capsule, profile, work, body, request))
         return _hold_header(startup, state)
+
+
+class _SystemSourceCallState(_SourceCallState):
+    __slots__ = ()
+    _timeout = 30
+
+    def _invocation(self, _root):
+        _capsule, profile, work, body, _request = self._credential._inputs
+        target = profile.settings.endpoint
+        if (type(self._runtime) is not system_transport.SystemRuntime
+                or urlsplit(target).hostname == transport.HOST):
+            raise store.Refused('actual protected system mailbox transport required')
+        self._runtime.check()
+        body.rewind()
+        arguments = system_transport._arguments(self._runtime, body, target)
+        return arguments, work, (body.fd,)
+
+
+def _prepare_system_call(credential, runtime):
+    if (type(credential) is not MailboxSourceCredential
+            or type(credential._state) is not _SystemHeaderState
+            or type(runtime) is not system_transport.SystemRuntime):
+        raise store.Refused('actual system source credential and runtime required')
+    return _prepare_call(credential, runtime, _SystemSourceCallState)
 
 
 def _run_received(startup,capsule,reply):

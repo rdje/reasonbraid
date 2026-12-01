@@ -30326,10 +30326,20 @@ silently promoted.
                   output bounds and require matching request mode at physical
                   source matching. No provider dispatch in this leaf.
               - ID: `PEER-COLLAB.4.3.4.3.3.3.2`
-                Status: `pending`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1633 after clean `e5d30f6c`.
                 Goal: prepare the bounded system TLS call using the existing
                   matched header, native stdin, monitored execution and
                   mailbox completion facts.
+                Acceptance: use the actual system header state and held
+                  runtime with only the original body descriptor and
+                  protected HTTPS endpoint under system trust. Preserve
+                  the existing mailbox response bound, one claim, original
+                  cancellation, native cleanup and request-bound accounting.
+                  Keep TLS-only imports out of the preparation closure.
+                  Exercise controlled monitored invocation/result, fixture
+                  endpoint refusal and before-dispatch cancellation.
+                  No live provider request or fixed main selection yet.
               - ID: `PEER-COLLAB.4.3.4.3.3.3.3`
                 Status: `pending`
                 Goal: select the system family in the fixed source main from
@@ -49864,7 +49874,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.2` | `pending` | Original system requests bind the held provider model and pass current pipe controls. Prepare the monitored system TLS call. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.3` | `pending` | Original system TLS call passes controlled engine cases. Select the system route in the fixed source main. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93223,3 +93233,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `test_harness_mailbox_request_inputs.py` and `test_harness_mailbox_input_match.py` each pass eight tests. The legacy constructor refuses the operator model, and the fixture matcher refuses the system-validated request even when its labels, bytes and source files match. The static comparison with `363ca0e2` retains both namespaces and limits at preparation 110/1,040,601 bytes and consumer 57/416,851 bytes. Storage and diff checks pass.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.2` for the monitored system TLS call.
 - Commit: REASONBRAID-REPAIR-1632 (leaf PEER-COLLAB.4.3.4.3.3.3.1).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.2
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1633 | Prepare the bounded system mailbox source call
+- Behavior: The fixed consumer prepares a system call from its actual matched header, pinned system runtime and original request. It uses the system TLS argument recipe with only the original body descriptor and private stdin, the original cancellation and overall cut, and the same once-only monitored mailbox response admission and accounting.
+- Limits: Controlled runtime qualification and monitored engine return. Actual pipes, current sources and captures are exercised without starting a provider process or connecting to an endpoint. The fixed source main and original producer still select the fixture route.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The existing source-call factory admits only the fixture runtime, endpoint, synthetic credential and CA. Reuse its original root-retained once, stdin, monitor and response sequence, keeping system-only runtime modules on the fixed consumer import path.
+- [x] **ADDRESSED** — Each typed family produces its own checked invocation from actual retained inputs. The system branch holds the configured endpoint and original request FD, rejects the synthetic fixture hostname, and uses the existing system TLS command under the original mailbox cut. The shared invocation retains the agreed mailbox capture ceiling and native cleanup, with completion facts bound to the exact request.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_system_input_match.py` exits 0 with three tests and fifteen actual child cases in 8.664 seconds. The controlled system call reads the original reconstructed header, checks HTTPS, TLS 1.3, the single body descriptor and absence of fixture trust/route options, and returns the original mailbox response plus exact 1/1 usage once. Cancellation and fixture endpoint produce zero engine invocations. The other twelve file and header cases pass.
+- [x] **NO REGRESSION** — `test_harness_mailbox_source_transport.py` passes all sixteen fixture cases in 13.938 seconds. Compared with `e5d30f6c`, preparation changes only the shared call module at 110/1,040,812 bytes. The fixed consumer additionally changes its worker and adds the already authored system provider and session sources at 59/435,583 bytes. Both namespaces and limits remain exact. Storage and diff checks pass.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.3` for closed source main selection.
+- Commit: REASONBRAID-REPAIR-1633 (leaf PEER-COLLAB.4.3.4.3.3.3.2).

@@ -5912,7 +5912,7 @@ TLS/provider/VM work and creates no original Node/Call owner.
 
 #### Prepare the fixed source call and admit its response
 
-The source credential now has a separate fixed synthetic transport:
+The fixture path prepares a source call from its matched credential:
 
 ```python
 from harness_mailbox_source_transport import MailboxPreparedSourceCall
@@ -5949,6 +5949,21 @@ after return. The private native scope consumes actual child cleanup before
 unwind. Actual generated process data and private capture survive a later current
 or semantic refusal, without accepting caller-produced evidence. No refusal
 reissues the call. The original overall cut is always the ceiling.
+
+The system call uses the actual system header state and held `SystemRuntime`.
+It derives the HTTPS endpoint from the protected profile and rejects the
+fixture hostname. Its TLS 1.3 command uses system trust, the original body
+descriptor and private stdin, without a fixture CA, loopback route override,
+proxy or retry. It shares the original one-use, cancellation and monitored
+cleanup path and admits the same bounded mailbox response. The system
+dispatch interval is capped at 30 seconds and by the original overall cut.
+
+A controlled engine test reads the exact stdin header in the native scope
+and returns a mailbox response larger than 16 KiB with explicit one-token
+usage fields. The completion remains bound to the exact original
+request. Cancelled dispatch and a fixture endpoint produce zero engine
+invocations. These tests substitute the engine result and make no provider
+request. The fixed source main still selects the fixture route.
 
 Response admission recognizes exactly the legacy key-file lease and the separate
 sealed source credential. It does not use a structural lease adapter or reopen

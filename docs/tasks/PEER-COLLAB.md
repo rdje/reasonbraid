@@ -30130,13 +30130,30 @@ silently promoted.
                     Acceptance: real held capture, signal observed before
                       release, consumed process and original prepared state.
           - ID: `PEER-COLLAB.4.3.4.2.5`
-            Status: `pending`
+            Status: `active`
+            Owner: REASONBRAID-REPAIR-1621 after clean `7f8b3bb2`.
             Goal: focused normal-entry system routing/refusal and directly
               affected actual synthetic Task/context compatibility after complete
               integration; own current failures without raising original bounds.
             Acceptance: actual source/Node/CLI entry and original joins/accounting,
               honest separation of synthetic checks from authorized external
               provider cases in4.3.4.5; full verification stays later6.
+            - ID: `PEER-COLLAB.4.3.4.2.5.1`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1621.
+              Reproduce: exact Native Task CLI original goal control fails at
+                task_cli_goal.rs:164 on delivered wire8 versus expected9. Its
+                retained journal joins one original terminal record to event8.
+              Impact: R1493 changed seven host-terminal expectations to the
+                session version. These checks falsely fail a valid report and
+                skip subsequent custody/accounting assertions.
+              Acceptance: keep fixed report8 as an independent test expectation.
+                Verify the seven directly affected completion/replay controls
+                and staged source review before context CLI compatibility.
+            - ID: `PEER-COLLAB.4.3.4.2.5.2`
+              Status: `pending`
+              Goal: verify actual synthetic context CLI success and close
+                focused source/Node/CLI routing and compatibility.
 
         - ID: `PEER-COLLAB.4.3.4.3`
           Status: `pending`
@@ -49650,7 +49667,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.5` | `pending` | R1620 closes explicit system CLI integration. Next is focused normal-entry system routing/refusal and affected synthetic compatibility. |
+| 1 | `PEER-COLLAB.4.3.4.2.5.2` | `pending` | R1621 repairs the host-terminal test expectations and passes seven targeted compatibility controls. Next is actual synthetic context CLI success and focused combined close. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92839,3 +92856,29 @@ exit, full log, joins and cleanup before advancing to CLI integration.
 - [x] **NO REGRESSION / CUSTODY** — Both existing signed startup tests pass. The guard admits three fresh samples above8GiB and completes with native and outer exit0. All six scoped hashes, including the shipped binary, are unchanged during the run. PostgreSQL stops and its path is independently absent. Full logs and native receipts are ignored under `target/system-task-cli-r1620/service-jj89z4z_/`. `cargo fmt --all -- --check` and `git diff --check` pass.
 - [x] **LOCKSTEP** — Close the CLI integration leaves and update the CLI chapter, task index and resume pointer. Focused combined routing and compatibility is next under `PEER-COLLAB.4.3.4.2.5`.
 - Commit: REASONBRAID-REPAIR-1620 (leaf PEER-COLLAB.4.3.4.2.4.4.4.2.2).
+
+## Change record — PEER-COLLAB.4.3.4.2.5.1
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1621 | Check saved host terminal wire version independently
+- Behavior: Restore fixed host-terminal report8 expectations in seven CLI, runtime and accounting assertions. A signed9 session still delivers or replays the original saved report8. The tests keep their payload, ID, custody, budget and settlement assertions.
+- Limits: Focused native and controlled loopback TLS/HTTP verification. This changes test assertions. Actual synthetic context CLI success and the combined routing review remain owned by `PEER-COLLAB.4.3.4.2.5.2`.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — `cargo test --locked -j1 -p reasonbraid-node --test worker_delivery guest_native::task_cli_goal::task_cli_original_goal_is_durable_before_subsequent_local_refusal -- --exact --ignored --nocapture --test-threads=1` exits101 at the wire-version comparison. The actual delivered value is8 and the test expects9. Read-only SQLite joins one saved outgoing event8 to its original host terminal receipt.
+- [x] **ROOT CAUSE / OWNERSHIP** — `git show bdef8942 -- crates/reasonbraid-node/tests` traces the substitution of session `CHANNEL_VERSION` for fixed host report8. `journal/host_budget/terminal.rs` saves report8 and `node.rs` delivers using the actual saved context. Classify the seven remaining affected assertions against that source. Ordinary adapter receipts continue to check their session writer semantics.
+- [x] **FIX** — Introduce a test-only fixed host-terminal wire expectation. Apply it to the two Task CLI goal controls, known Task CLI restart, joined Task completion, fixed TLS completion, conservation and durable finisher retry. Leave library, CLI and journal delivery behavior intact.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --locked -j1 -p reasonbraid-node --test worker_delivery -- --include-ignored <seven case names below> --nocapture --test-threads=1` passes7 in 50.15 seconds under the canonical launcher and fresh8GiB guard. Use the same image/assets environment as R1617. Actual Cargo and wrapper exit0. Full local receipts are in `target/system-task-cli-r1621/terminal-report-yjvugnu9/`. The original failure and its local fixture remain retained.
+- [x] **NO REGRESSION / SOURCE REVIEW** — Completion, original replay IDs/payloads, conservative unknowns, local refusal, joined physical custody and accounting predicates pass in the same seven controls. Exact comparison to R1618 changes seven Node test files only. Both review instruments and mailbox review markers remain unchanged. Bind those authored test sources to R1621 before commit. `cargo fmt --all -- --check` and `git diff --check` pass.
+- [x] **LOCKSTEP** — Update the book's report-version compatibility note, task frontier and resume pointer. Focused context CLI and combined close follow after normal commit.
+- Commit: REASONBRAID-REPAIR-1621 (leaf PEER-COLLAB.4.3.4.2.5.1).
+
+Repeat the focused check with these test filters:
+
+```text
+guest_native::task_cli_goal::task_cli_original_goal_is_durable_before_subsequent_local_refusal
+guest_native::task_cli_goal::task_cli_two_original_tasks_have_distinct_correlated_answers
+guest_native::task_cli_restart::task_cli_restart_delivers_original_known_event_without_new_work
+guest_native::task_completion::bound_native_joined_task_completion_preserves_original_goal_and_refuses_unknown
+host_complete::bound_host_turn_actual_fixed_tls_completion_through_original_terminal
+host_conservation::counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_through_http
+host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
+```

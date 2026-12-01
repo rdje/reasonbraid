@@ -143,7 +143,7 @@ async fn completion_case(case: &str) {
         assert_eq!(stub.events().len(), 1);
         assert_eq!(
             stub.events()[0].channel_version,
-            reasonbraid_node::CHANNEL_VERSION
+            HOST_TERMINAL_REPORT_VERSION
         );
         assert_eq!(stub.events()[0].payload, first.event().payload);
     } else {

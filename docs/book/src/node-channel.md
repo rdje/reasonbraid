@@ -824,6 +824,11 @@ original compatible writer **before upgrading that writer/window**. Server-known
 receipts can still acknowledge without resend. See the journal's
 [upgrade procedure](node-journal.md#upgrade-with-unversioned-pending-events).
 
+Host-terminal checks independently require wire version 8 for original CLI
+delivery, restart replay and host accounting. The same receipt keeps its
+original event ID and payload on replay. The signed9 session version governs
+the handshake and leaves the saved host report's version intact.
+
 The original worker8 controls covered direct/proven success/failure and
 measured zero/unknown tokens. The current focused saved-context control checks
 current9 and unchanged saved8 sends, retained7/future/peer/unknown refusals and

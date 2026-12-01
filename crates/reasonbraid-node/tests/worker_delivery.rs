@@ -8,6 +8,9 @@
 
 mod support;
 
+// Durable host terminal reports have a fixed wire version across session upgrades.
+const HOST_TERMINAL_REPORT_VERSION: u32 = 8;
+
 #[path = "worker_delivery/host_conservation.rs"]
 mod host_conservation;
 

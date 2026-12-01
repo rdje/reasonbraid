@@ -1651,7 +1651,9 @@ modes using the pinned synthetic TLS fixtures. Task1 delivers fixed version-8
 host reports and preserves the original receipt on replay. Context2 delivers
 a contribution after fresh enrollment and a revision after resume with the
 same identity and journal. Both context2 workers drain on their selected
-signal. Successful system-provider execution requires its own live checks.
+signal. The focused system integration record is
+`PEER-COLLAB.4.3.4.2.4.4`. Successful system-provider execution requires its
+own live checks.
 
 ### Explicit context task CLI
 

@@ -29316,7 +29316,7 @@ silently promoted.
             filtered completion, one-use/concurrent/uncertain cleanup retention.
             Mocked engine observations do not qualify actual system TLS/provider.
         - ID: `PEER-COLLAB.4.3.4.2`
-          Status: `active`
+          Status: `done` — R1623 closes focused Task and context integration
           Goal: integrate explicit versioned host-only system transport into
             original Task/context source/Node grants with fixed producer entry,
             current source/input/cut checks and original report/charge/joins.
@@ -29437,7 +29437,7 @@ silently promoted.
                 Acceptance: focused actual bootstrap/stdio/family/source/cut/
                   refusal/cleanup/response controls and exact import bounds.
           - ID: `PEER-COLLAB.4.3.4.2.4`
-            Status: `active`
+            Status: `done`
             Goal: connect separate actual system sources through Node/SDK/task
               ownership and explicit CLI3/4 selection/retained settings/reentry.
             Acceptance: existing original grants, both budgets, current source/
@@ -29847,14 +29847,13 @@ silently promoted.
                       Acceptance: focused original Task/result/error/cleanup
                         integration; SDK/Worker/CLI4 and provider4/5 follow.
             - ID: `PEER-COLLAB.4.3.4.2.4.4`
-              Status: `active`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1623 after clean `534cbcbf`.
               Goal: explicit SDK/Worker/CLI settings3/4 selection with actual
                 source references, retained settings/reentry/context grant and
                 original report/terminal/delivery/accounting/joins.
               Acceptance: focused normal entry/refusal/retention and old1/2
                 selection compatibility; broader qualification remains2.5/6.
-              Next: after R1622 clean commit, reconcile the verified selection,
-                both Worker routes and control outcomes in this parent record.
               Children: exact system SDK/original Task/context binders1;
                 original system Task work/Worker registry2; original system
                 context work/capture/grant/Worker3; explicit settings3/4 CLI/
@@ -49670,7 +49669,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.4` | `active` | R1622 closes focused compatibility. Close the pending SDK/Worker/CLI parent against the committed evidence before mailbox transport. |
+| 1 | `PEER-COLLAB.4.3.4.3` | `pending` | R1623 closes focused Task/context system integration. Next is original protected mailbox source and explicit local opt-in. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92897,3 +92896,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — R1621 verifies the affected Task fixture success, report8 replay and accounting. The present context2 case verifies successful contribution and revision through the changed CLI entry point. The expected calls and CLI shutdown markers come from the original owned test processes.
 - [x] **LOCKSTEP** — Close the focused compatibility lane, update the book and resume pointer. The first hook requires an independent record for the deeper SDK/Worker/CLI parent under `PEER-COLLAB.4.3.4.2.4.4`. Keep that parent active for its own normal close. The tested implementation and receipts remain the same.
 - Commit: REASONBRAID-REPAIR-1622 (leaf PEER-COLLAB.4.3.4.2.5.2).
+
+## Change record — PEER-COLLAB.4.3.4.2.4.4
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1623 | Close focused system Task and context routes
+- Behavior: Close the original Task and context system routes at the focused integration bar. Explicit CLI settings3 and settings4 select their respective owning SDK and Worker routes. The covered cases retain startup and reconnect checks, original Work custody and prepared state on interrupted capture.
+- Limits: The verified normal-entry system cases cover routing, refusal and custody. Successful provider-backed completion and broad verification remain scoped to `PEER-COLLAB.4.3.4.5` and `PEER-COLLAB.4.3.4.6`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The CLI leaf and independent compatibility lane are closed. The feature parent requires its own normal closure record. Reconcile this parent, its accepted children and the current source identity after clean `534cbcbf`.
+- [x] **ADDRESSED / FOCUSED CHECK** — Actual `bash scripts/check_action_boundary.sh` through the canonical launcher exits0 on current source. `git diff --name-status 0a0fe605 HEAD -- crates/reasonbraid-node/src crates/reasonbraid-server/src scripts` finds the reviewed CLI and checker changes. The Worker, SDK/source/host admission and service implementation remain byte-identical to the R1617 runtime check. The original source and Work evidence remains in the accepted children rather than being copied here.
+- [x] **NO REGRESSION** — R1618–R1620 cover CLI selection, settings refusal, authenticated reentry and original capture join. R1621 and R1622 cover the previously offered Task and context CLI paths using pinned synthetic fixtures. Each passed its original joins, versioned delivery and directly scoped accounting checks.
+- [x] **LOCKSTEP** — Close the focused integration parents. Link the tested scope in the book and resume at the original mailbox transport integration in `PEER-COLLAB.4.3.4.3`.
+- Commit: REASONBRAID-REPAIR-1623 (leaf PEER-COLLAB.4.3.4.2.4.4).

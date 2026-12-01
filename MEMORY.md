@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1616 (this checkpoint; parent 27b6345c/R1615). Both exact runtime recipes are now in the owning task tree. R1615 implementation/type/static checks stand and runtime is unverified.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4.4.3.2.2` (`blocked`). Fresh headroom below 8 GiB. Quiet window requested; no job started.
-- next_action: After quiet-window confirmation, check fresh RAM and run the exact service and affected Native tests in the R1616 record, one guarded job at a time. Available ignored runners: `target/system-context-worker-r1615/guard_http.py` and `guard_native.py`. Choose unused output names; http-1 and http-2 refused before spawn. Consume results, cleanup and original joins, then commit validation before CLI4. No provider authority or push. Last cleanup: 2026-11-25T05:33:04Z.
+- latest_commit: REASONBRAID-REPAIR-1617 (this checkpoint; parent def9acc0/R1616). Held poll fixture exit fixed. Four service cases and three affected Native cases pass with original joins and owned PG cleanup.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4.4.4` (`pending`). Focused Context Worker runtime validation complete.
+- next_action: Read original Task/context Worker constructors, CLI settings1/2 parsing and enroll/resume/shutdown paths, then activate the CLI settings3/4 leaf. Preserve distinct types and existing modes and select a focused parser/runtime slice. Provider-positive and broad qualification later. Last cleanup: 2026-11-25T05:33:04Z.

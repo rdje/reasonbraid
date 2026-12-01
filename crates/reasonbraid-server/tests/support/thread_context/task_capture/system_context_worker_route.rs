@@ -10,15 +10,27 @@ struct PollGate {
     hold: AtomicBool,
     arrived: tokio::sync::Notify,
     release: tokio::sync::Notify,
-    finished: tokio::sync::Notify,
+    released: AtomicBool,
+    exited: tokio::sync::Notify,
 }
+
+struct HeldPoll<'a>(&'a PollGate);
+
+impl Drop for HeldPoll<'_> {
+    fn drop(&mut self) {
+        self.0.exited.notify_one();
+    }
+}
+
 async fn hold_poll(State(gate): State<Arc<PollGate>>, request: Request, next: Next) -> Response {
     let poll = request.uri().path().ends_with("/poll");
     let response = next.run(request).await;
     if poll && gate.hold.swap(false, Ordering::SeqCst) {
+        // The disconnected client can drop this future while it is held.
+        let _held = HeldPoll(&gate);
         gate.arrived.notify_one();
         gate.release.notified().await;
-        gate.finished.notify_one();
+        gate.released.store(true, Ordering::SeqCst);
     }
     response
 }
@@ -233,8 +245,8 @@ async fn explicit_system_context_worker_retains_capture_poll_refusals_and_owning
                 let attempts = node.journal().attempts_for_operation(&operation).await;
                 let charge = local.consumed().await;
                 release.release();
-                let handler =
-                    tokio::time::timeout(Duration::from_secs(2), poll.finished.notified()).await;
+                let handler_exit =
+                    tokio::time::timeout(Duration::from_secs(2), poll.exited.notified()).await;
                 held_snapshot = Some((
                     arrived,
                     poll_arrived,
@@ -243,7 +255,7 @@ async fn explicit_system_context_worker_retains_capture_poll_refusals_and_owning
                     repeated,
                     attempts,
                     charge,
-                    handler,
+                    handler_exit,
                 ));
             }
             let first = if let Some(error) = start_error.take() {
@@ -278,13 +290,17 @@ async fn explicit_system_context_worker_retains_capture_poll_refusals_and_owning
             sent.unwrap();
             joined.unwrap().unwrap();
         }
-        if let Some((arrived, polled, phase, recovery, repeated, attempts, charge, handler)) =
+        if let Some((arrived, polled, phase, recovery, repeated, attempts, charge, handler_exit)) =
             held_snapshot
         {
             arrived.unwrap();
             assert!(polled.unwrap());
             repeated.unwrap();
-            handler.unwrap();
+            handler_exit.expect("held poll middleware exits on release or client cancellation");
+            eprintln!(
+                "held poll middleware exited; observed release: {}",
+                poll.released.load(Ordering::SeqCst)
+            );
             assert_eq!(phase, Some(GuestTaskWorkPhase::Preparing));
             assert_eq!(recovery, Some(false));
             let attempts = attempts.unwrap();

@@ -13635,9 +13635,8 @@ Credential TLS lifecycle consumes failed attempts (`docs/decisions/2026-10-04_cr
 ### Explicit original system context Worker
 
 `Worker<GuestSystemTaskAdapter>::new_guest_system_context_task()` selects bounded
-settings4 and the actual finite local ledger. **Implementation, selected
-Node/server-test types, formatting and static source controls pass; focused
-runtime validation is pending.**
+settings4 and the actual finite local ledger. **Focused service and Native
+compatibility checks pass.**
 CLI settings3/4 and successful system provider-backed delivery remain later work.
 
 ```rust,ignore
@@ -13665,12 +13664,14 @@ system modes and remain scheduling hints. Drop stops and consumes actual joins.
 Only actual Finished custody with its original receipt and local settlement can
 deliver an event; cancellation cannot replace custody with a report or refund.
 
-The new real-service control is prepared for held context capture plus canceled
-HTTP polling, missing inspection authority, local-parent denial and owning
-current-thread shutdown during SQLite admission. HTTP and independent writer
-guards release on unwind before Worker joins; observations are asserted after
-release/actual join. The existing system Task control is the directly affected
-compatibility check. The resumed service test was refused before spawn because
-the host had less than 8 GiB of available RAM. Both runtime checks and their
-exact commands are owned by PEER-COLLAB.4.3.4.2.4.4.3.2.2 and remain required
-before CLI integration. Provider-backed completion remains unverified.
+The real-service control passes four cases. It verifies held context capture
+across a canceled HTTP poll, missing inspection authority, local-parent denial
+and owning current-thread shutdown during SQLite admission. The poll fixture
+signals both normal release and exit on client cancellation. The canceled poll
+case observed the latter while preserving the original Work custody. The
+independent SQLite writer releases before the Worker consumes its join.
+
+The Native system Task compatibility check passes local denial, owning shutdown
+and recovery across a canceled poll. Both exact commands and their results are
+recorded under PEER-COLLAB.4.3.4.2.4.4.3.2.2. Provider-backed completion remains
+unverified.

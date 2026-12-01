@@ -29922,7 +29922,7 @@ silently promoted.
                     custody/once plus directly affected legacy compatibility;
                     settings3 CLI remains4 and context Worker remains3.
               - ID: `PEER-COLLAB.4.3.4.2.4.4.3`
-                Status: `active`
+                Status: `done` — original Context Work and Worker pass focused runtime checks
                 Goal: original system context work/capture/reentry/grant/Worker
                   under actual settings4 with first causes and original cut.
                 Acceptance: focused context DATA/source/admission/recovery and
@@ -30029,7 +30029,7 @@ silently promoted.
                       overwrite; source/test unchanged, book/pointer/normal clean
                       commit. Runtime2.2 stays pending; no qualification upgrade.
                 - ID: `PEER-COLLAB.4.3.4.2.4.4.3.2`
-                  Status: `active`
+                  Status: `done` — R1617 service and Native checks pass
                   Owner: REASONBRAID-REPAIR-1615 after cleanbcd98278/R1614,
                     normal27 gates0/145s/wrapper206.752053s/full log/native0/
                     brief0/untracked/exact empty consumed; runtime jobs finished.
@@ -30048,11 +30048,9 @@ silently promoted.
                     retained actual capture/SDK/finishing across canceled polls.
                   Acceptance: focused actual routing/refusal/retention and
                     directly affected Task3 compatibility, no ordinary fallback.
-                  Checkpoint: R1615 implementation/types/static controls pass;
-                    runtime admission refused before spawn at6656212992B,
-                    below unchanged8GiB floor. Director requests stop at next
-                    clean checkpoint; complete child1, leave required child2
-                    before CLI4. Parent remains active without a running job.
+                  Checkpoints: R1615 implementation/types/static controls;
+                    R1616 runtime admission refusal and resume recipe;
+                    R1617 fixture repair and focused runtime passes.
                   - ID: `PEER-COLLAB.4.3.4.2.4.4.3.2.1`
                     Status: `done`
                     Owner: REASONBRAID-REPAIR-1615; parent2 owns all source
@@ -30063,7 +30061,7 @@ silently promoted.
                       source boundary/mutations0, scoped staged review/book and
                       normal clean commit before required runtime child2.
                   - ID: `PEER-COLLAB.4.3.4.2.4.4.3.2.2`
-                    Status: `blocked`
+                    Status: `done`
                     Goal: run new four-case actual service context Worker bank
                       and directly affected original system Task Native3 bank.
                     Acceptance: fresh8GiB admission, one j1/thread1 job at a
@@ -30071,11 +30069,10 @@ silently promoted.
                       actual full logs/native results/owned PG cleanup and
                       original joins. Own any failure before closing parent2
                       or starting CLI4; no provider authority inferred.
-                    Blocker: fresh host headroom below 8 GiB at resumed service
-                      admission. Wait for the requested quiet window and admit
-                      again before running either test.
                     Resume: exact commands and runner lifecycle in the R1616
                       change record below.
+                    Verification: R1617 passes service4 and affected Native3,
+                      with actual joins and successful owned PG removal.
                     - ID: `PEER-COLLAB.4.3.4.2.4.4.3.2.2.1`
                       Status: `done`
                       Owner: REASONBRAID-REPAIR-1616
@@ -30084,6 +30081,19 @@ silently promoted.
                       Acceptance: consume refusal and confirm no child/PG;
                         record exact recipes, block runtime on fresh headroom
                         and complete the normal commit workflow.
+                    - ID: `PEER-COLLAB.4.3.4.2.4.4.3.2.2.2`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1617
+                      Reproduce: R1616 exact service test, http-7/2026-12-01,
+                        verifies held poll arrival and successful repeated
+                        process, then fails at handler.unwrap with Elapsed.
+                      Impact: the middleware only signals after release, so a
+                        canceled client that drops it can strand the fixture's
+                        completion observation and mask product assertions.
+                      Goal: prove the held middleware exits on release or
+                        cancellation, preserving all Worker custody assertions.
+                      Acceptance: exact focused service rerun, owned PG cleanup,
+                        and completion of the parent compatibility check.
               - ID: `PEER-COLLAB.4.3.4.2.4.4.4`
                 Status: `pending`
                 Goal: explicit CLI system settings3/4, held originals through
@@ -49611,7 +49621,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.4.3.2.2` | `blocked` | R1616 records the exact four-case service and affected system Task Native checks. Quiet window requested after fresh admission refusal; both await 8 GiB before CLI4. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.4.4` | `pending` | R1617 closes focused original Context Worker validation. Next is explicit settings3/4 CLI selection and retention through enroll, resume and shutdown. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92744,3 +92754,16 @@ with `native_memory`, refuse spawn unless each of the first three samples
 has at least 8 GiB available, and retain the continuous guard during the run.
 Use a fresh ignored result directory for each attempt. Consume the native
 exit, full log, joins and cleanup before advancing to CLI integration.
+
+## Change record — PEER-COLLAB.4.3.4.2.4.4.3.2.2.2
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1617 | Validate original system context Worker runtime
+- Behavior: The held poll fixture observes middleware exit on normal release and on client cancellation. The resumed real-service check exercises held capture across a canceled poll, missing inspection authority, local budget refusal and current-thread shutdown. The existing Native control exercises the affected system Task Worker mode.
+- [x] **ROOT CAUSE / WHERE** — Exact R1616 service selection at def9acc0 (http-7) compiled without warnings and failed in 2.75 seconds with Cargo exit 101. The held poll reached the middleware, tick was canceled, and a repeated Worker observation succeeded. At system_context_worker_route.rs:287 the completion wait timed out because the middleware only notified after resuming from the release wait. The rerun observes exit with `released = false`, distinguishing client cancellation from normal release. Original source hashes match and PG stopped with failed fixtures retained.
+- [x] **ADDRESSED** — A fixture-owned scope guard emits the exit notification on Drop. The real HTTP hold and cancellation, source capture and original Worker assertions stay in place. The fixture records whether the middleware observed release to distinguish the two paths.
+- [x] **FOCUSED CHECK** — The exact R1616 cargo test --release --locked -j1 -p reasonbraid-server --test node_channel selection has exit code 0 (http-8): one selected test, four cases, 2.75 seconds, 1m58s build, no warnings. The original holds, first causes, and owning joins pass; PG stopped and removed target/pg-tests/run-iqvie04z, independently confirmed absent. All 21 scoped before/after source hashes match.
+- [x] **NO REGRESSION / FOCUSED CHECK** — The exact R1616 cargo test -p reasonbraid-node --test worker_delivery -j1 Native selection has exit code 0 (native-1): one selected test, three cases, 4.50 seconds, 41.14s build, no warnings. Local denial, owning shutdown and canceled poll recovery retain original custody. The pinned assets and original synthetic-key fixture were used. Canonical cargo fmt --all -- --check and git diff --check exit 0.
+- [x] **RESOURCE / LOCKSTEP** — Three fresh readings at or above 8 GiB admitted each job; continuous guards retained 189/124/49 samples for http-7/http-8/native-1 with pressure 1 and no cooperative stop. Full logs and native receipts consumed and retained under ignored target/system-context-worker-r1615/. The book and resume pointer record the passing focused scope and the next CLI leaf.
+- Limits: Focused runtime checks cover selected refusal, cancellation, recovery and custody paths. CLI integration, provider-backed positive completion, broader verification and publication remain separate.
+- Documentation: current
+- Commit: REASONBRAID-REPAIR-1617 (leaf PEER-COLLAB.4.3.4.2.4.4.3.2.2.2).

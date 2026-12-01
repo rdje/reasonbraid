@@ -28,6 +28,26 @@ async fn original_mailbox_credential_factory_borrow_expiry_and_cancellation_keep
     }
 }
 
+#[tokio::test]
+#[ignore = "explicit pinned assets/RAM admission; original system synthetic key and joined native custody"]
+async fn original_system_mailbox_credential_uses_one_protected_key_pipe() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case_with_profile(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::Credential),
+        false,
+        true,
+    )
+    .await;
+}
+
 // A test borrower, never a registered production SourceJob. The actual original
 // owner stays live until this thread joins. Even failed assertions release/join
 // this handle before the original host can unwind or close its outer scopes.
@@ -110,6 +130,11 @@ pub(super) async fn run(
             .monotonic_deadline()
             .min(binding.monotonic_deadline())
     );
+    assert_eq!(inputs.local_credential_inputs_phase(), Phase::Unclaimed);
+    assert!(matches!(
+        inputs.prepare_system_credential_inputs().await,
+        Err(MailboxHostError::SourceInputsIncomplete)
+    ));
     assert_eq!(inputs.local_credential_inputs_phase(), Phase::Unclaimed);
     if case == ExecutionCase::CredentialCanceled {
         let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
@@ -262,6 +287,43 @@ pub(super) async fn run(
         assert_eq!(inputs.local_credential_inputs_phase(), Phase::Closing);
         println!("mailbox original credential preparation witness: actual factory/concurrent once/alias loss/current policy/canceled SQLite check; consumer_files={count}, untouched fixed environment, duplicate preparation refuses; checked once stdin/same-thread close WouldBlock retains key until loan returns and original root drains. No source child/grant/provider/usage/refund");
     }
+    inputs
+}
+
+pub(super) async fn run_system(
+    request: &crate::PreparedMailboxHostRequestSources,
+    binding: &crate::PreparedMailboxHostCallSource,
+) -> crate::PreparedMailboxHostSourceInputs {
+    let inputs = request.prepare_source_inputs(binding).await.unwrap();
+    assert_eq!(inputs.certificate_bytes(), 0);
+    assert!(matches!(
+        inputs.prepare_credential_inputs().await,
+        Err(MailboxHostError::SourceInputsIncomplete)
+    ));
+    assert_eq!(inputs.local_credential_inputs_phase(), Phase::Unclaimed);
+    let credential = inputs.prepare_system_credential_inputs().await.unwrap();
+    assert_eq!(inputs.local_credential_inputs_phase(), Phase::Held);
+    assert_eq!(credential.credential_version(), "v1");
+    assert_eq!(credential.monotonic_deadline(), inputs.monotonic_deadline());
+    assert!(credential.is_same_credential_inputs(&inputs.retained_credential_inputs().unwrap()));
+    assert!(matches!(
+        inputs.prepare_system_credential_inputs().await,
+        Err(MailboxHostError::CredentialInputsClaimed)
+    ));
+    {
+        let loan = credential.prepare_credential_stdin().unwrap();
+        loan.check().unwrap();
+        assert!(matches!(
+            credential.prepare_credential_stdin(),
+            Err(MailboxHostError::CredentialInputsClaimed)
+        ));
+    }
+    assert!(matches!(
+        credential.prepare_consumer().await,
+        Err(MailboxHostError::SourceInputsIncomplete)
+    ));
+    credential.assert_no_native_consumer_for_test();
+    println!("mailbox system credential witness: one protected synthetic key and anonymous loan; original cutoff and no consumer start");
     inputs
 }
 

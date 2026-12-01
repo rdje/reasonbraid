@@ -184,6 +184,7 @@ impl PreparedMailboxHostCredentialInputs {
     /// Claim before SQL waits and retain actual jobs before start/observation.
     /// Cancellation leaves the same unreissuable claim/jobs for root cleanup.
     pub async fn prepare_consumer(&self) -> Result<PreparedMailboxHostConsumer, MailboxHostError> {
+        self.inputs.slot.fixture_certificate()?;
         let child = &self.inputs.request.received.ready.input.clock.child;
         let startup = &child.launch.channel.environment.sources.startup;
         let claim = {

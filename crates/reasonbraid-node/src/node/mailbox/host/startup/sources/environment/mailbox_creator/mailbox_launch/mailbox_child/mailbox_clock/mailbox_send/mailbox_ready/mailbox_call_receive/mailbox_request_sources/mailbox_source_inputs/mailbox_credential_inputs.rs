@@ -155,13 +155,30 @@ impl PreparedMailboxHostSourceInputs {
             .load(Ordering::Acquire)
             .then(|| alias(self, slot.clone()))
     }
-    /// Claim before SQL waits. The actual original validated request/operator/
+    /// Claim the original fixture key before SQL waits. The validated request/operator/
     /// budget/certificate guards and first cut choose every input. No caller
     /// path, key, DATA owner, replacement deadline or reservation is accepted.
     pub async fn prepare_credential_inputs(
         &self,
     ) -> Result<PreparedMailboxHostCredentialInputs, MailboxHostError> {
         self.slot.fixture_certificate()?;
+        self.prepare_credential().await
+    }
+
+    /// Claim the original protected system key from its certificate-free input.
+    /// Key location, version, request and cut come from that same original.
+    pub async fn prepare_system_credential_inputs(
+        &self,
+    ) -> Result<PreparedMailboxHostCredentialInputs, MailboxHostError> {
+        if !matches!(self.slot.certificate.get(), Some(None)) {
+            return Err(MailboxHostError::SourceInputsIncomplete);
+        }
+        self.prepare_credential().await
+    }
+
+    async fn prepare_credential(
+        &self,
+    ) -> Result<PreparedMailboxHostCredentialInputs, MailboxHostError> {
         let child = &self.request.received.ready.input.clock.child;
         let startup = &child.launch.channel.environment.sources.startup;
         let (_, version) = self.request.slot.operator.credential_reference()?;

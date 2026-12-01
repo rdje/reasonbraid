@@ -1508,6 +1508,8 @@ async fn run_case_with_profile(
                                             )
                                             .await,
                                         )
+                                    } else if case.uses_credential() && system {
+                                        Some(credential::run_system(&request, &binding).await)
                                     } else if case.uses_credential() {
                                         Some(
                                             credential::run(

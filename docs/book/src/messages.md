@@ -5235,8 +5235,9 @@ and original budget call cut, with no fresh lifetime at this factory.
 guards, the terminal budget Call and source slot, and its transport choice.
 Fixture input custody holds the selected private certificate. System input
 custody can prepare the same original native source endpoint with no CA file.
-The fixture credential factory checks for its held CA before it claims work or
-opens a key. The system credential factory remains pending.
+Fixture credential acquisition requires its held CA. System credential
+acquisition requires the original completed certificate-free input selection.
+Each checks that family before it claims work or opens a key.
 Retained slots have no strong Host backreference. Complete-only
 `request.retained_source_inputs()` and `local_source_inputs_phase()` expose
 aliases or `Unclaimed`/`Claimed`/`Held` observations; current checks remain required.
@@ -6760,9 +6761,10 @@ before source use, fresh grant, provider dispatch or accounting.
 
 #### Hold and close the private credential
 
-The separate `inputs.prepare_credential_inputs().await` accepts only actual
-original validated source inputs and no caller-supplied path, bytes, version,
-cut, receipt or replacement reservation:
+Fixture startup uses `inputs.prepare_credential_inputs().await`. System startup
+uses `inputs.prepare_system_credential_inputs().await` on its validated original
+source inputs. The methods derive the exact path, version and cut from the same
+held operator, input and budget. They share one claim and one private cell:
 
 ```rust
 let credential = inputs.prepare_credential_inputs().await?;
@@ -6773,7 +6775,7 @@ credential.close_credential_inputs()?;
 credential.finish_child_cleanup().await?;
 ```
 
-The selected private file contains a closed versioned envelope, for example this
+The selected private file contains a closed named JSON object, for example this
 **synthetic fixture value**:
 
 ```json
@@ -6783,7 +6785,7 @@ The selected private file contains a closed versioned envelope, for example this
 Its version must match the actual held provider configuration. The bounded read
 accepts at most 1,024 bytes, with an 8–512 byte value from the fixed ASCII
 alphabet of letters, digits, `_ . + = / -`. Unknown/duplicate fields, wrong types,
-version/kind mismatch and unsafe characters refuse. Private file/final-parent
+version/kind mismatch, positional arrays and unsafe characters refuse. Private file/final-parent
 modes, regular single-link type, owner/ACL, repository volume and exact repeated
 held/named identity/bytes use the shared protected reader. A key reflected in the
 validated canonical request shadow refuses, including text originally hidden by
@@ -6806,6 +6808,15 @@ active terminal borrowed scope, takes and drops actual retained key storage,
 then reports Closed. Poisoned bookkeeping is recovered only to drop
 that storage and still returns an error. Neither raw nor parsed key memory is
 claimed to be zeroized.
+
+A guarded native system test uses a synthetic protected key and verifies its
+single thread-bound anonymous stdin loan, retained version and original cutoff.
+Root cleanup joins the worker and closes the key cell. System consumer start
+stays closed until the source preparation is wired. Four protected-file tests
+pass, including refusal of the positional shape previously accepted by Rust.
+The native fixture expiry case passes. The later fixture case reaches the
+original startup cutoff before key acquisition, so fixture revalidation remains
+in the integrated verification task.
 
 The private key storage is a separate terminal cell shared with its original
 slot. A native borrower acquires its checked, thread-bound scope inside its own

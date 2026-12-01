@@ -49,6 +49,9 @@ impl HeldMailboxCredential {
             return Err(refused());
         }
         let file = HeldConfiguration::open_private(path, 1024)?;
+        if file.bytes().iter().find(|byte| !byte.is_ascii_whitespace()) != Some(&b'{') {
+            return Err(refused());
+        }
         let envelope: Envelope = serde_json::from_slice(file.bytes()).map_err(|_| refused())?;
         if envelope.version != version
             || envelope.kind != "api-key"
@@ -149,6 +152,11 @@ mod tests {
         exact.push(b' ');
         write(&fixture.join("credential.json"), &exact);
         assert!(open(&path).is_err());
+        write(
+            &fixture.join("credential.json"),
+            &serde_json::to_vec(&json!(["v1", "api-key", VALUE])).unwrap(),
+        );
+        assert!(open(&path).is_err(), "credential must be a named object");
         for data in [
             json!({"version":"v2","kind":"api-key","value":VALUE}),
             json!({"version":1,"kind":"api-key","value":VALUE}),

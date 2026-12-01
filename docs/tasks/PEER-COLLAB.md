@@ -30523,9 +30523,28 @@ silently promoted.
                             and the existing fixture source-input controls.
                             Require complete exact disposition/native joins.
                       - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2`
-                        Status: `pending`
+                        Status: `active`
                         Goal: hold the actual system credential and seven
                           source files, with no fixture trust dependency.
+                        - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1642 after clean `7f9959c6`.
+                          Goal: acquire a bounded protected system key from
+                            the original system input owner and retain it
+                            in the existing once-only anonymous pipe lease.
+                          Verify the shared Rust credential opener's JSON
+                            shape against the Python named-record contract.
+                            If complete positional arrays currently open,
+                            refuse them in both modes and prove the defect.
+                          Acceptance: either explicit family refuses the
+                            other before key I/O, both retain exact named
+                            profiles/current cuts, and the unfinished system
+                            consumer cannot start. Use synthetic keys only.
+                        - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2.2`
+                          Status: `pending`
+                          Goal: bind the seven protected system sources to
+                            the original received Call and sealed native
+                            source endpoint without a fixture CA.
                       - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3`
                         Status: `pending`
                         Goal: send the protected system source preparation,
@@ -30553,6 +30572,10 @@ silently promoted.
             Also owns deferred native Execute and Call verification from
               `PEER-COLLAB.4.3.4.3.3.3.4.3.3.1.2` and the corrected source
               input bank `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.1.2`.
+            Also owns the R1642 fixture credential bank. Keep the original
+              cutoffs, use guarded admission and record each case disposition.
+              Its expiry case passed, its second case reached the startup cut
+              before key acquisition, and its third case did not run.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -50063,7 +50086,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2` | `pending` | Rust binds the system request, budget and native endpoint without a fixture CA. Bind the protected credential and seven system files next. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2.2` | `pending` | The native system path holds one protected key and stdin loan through cleanup. Bind and check the seven original system files next. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93547,3 +93570,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The type-check and `cargo fmt --all -- --check` and `git diff --check` exit 0. Fixture branches still acquire and check the same actual selected certificate at each original boundary. Native fixture assertions for policy revoke/restore, waiting SQL and first cut remain in the existing test. Local receipts are ignored under `target/system-mailbox-inputs-r1641/`.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2` for protected system credential and seven-source custody.
 - Commit: REASONBRAID-REPAIR-1641 (leaf PEER-COLLAB.4.3.4.3.3.4.3.3.2.1.1).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2.1
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1642 | Retain the protected system mailbox credential
+- Behavior: `prepare_system_credential_inputs()` selects the original certificate-free system input and shares the same once-only protected key and anonymous stdin custody. The fixture and system entry points refuse the other family before claiming or opening any key. Both Rust modes require a named credential record. System consumer start remains closed until its source preparation is wired.
+- Limits: Four focused physical file tests and the selected native system key test pass. The fixture expiry case passes. The second fixture case reaches the original deadline before key acquisition, and the third does not run. The complete fixture bank stays in `.4.3.4.3.5`. All keys are synthetic. No system source launch, dispatch or provider use.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `7f9959c6` only the explicit fixture method can reach the original protected key cell. Reuse its exact claim, current input and cutoff checks for the system family. The guarded exact opener test also compiles and exits 101 on the new named-shape assertion. Serde's struct sequence branch accepts a complete three-value array, while Python requires a named object for the same credential contract.
+- [x] **ADDRESSED** — Refuse a non-object root before parsing the original bounded bytes into the closed type. The check does not allocate another JSON copy of the key. The same original cells and thread-bound anonymous stdin lease serve the explicit system acquisition. The fixture-only source consumer checks its held CA before it registers a native job.
+- [x] **FOCUSED CHECK** — Guarded current-source `rustc --test --edition=2021` with exact protected file/identity modules and cached dependency identities passes all four `mailbox_credential_file::tests::` cases in 0.14 seconds. The selected guarded `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-node --lib original_system_mailbox_credential_uses_one_protected_key_pipe -- --ignored --nocapture --test-threads=1` passes in 28.26 seconds with explicit pinned local assets. Actual original Node/VM/SDK source input holds one synthetic system key and pipe, refuses fixture acquisition before claim, retains the original cutoff and rejects a second lease and consumer start. Root cleanup joins the worker and closes the actual cell. Fifty-nine native samples stay at pressure level 1. The initial compile identifies the test's thread-bound loan across an await. End the loan's lexical scope before the async consumer refusal and keep the original loan type.
+- [x] **NO REGRESSION** — All existing protected named envelope/version/character/reflection and physical file-mode checks pass. The fixture expiry case checks the system-entry refusal before claim and passes its original key/loan/expiry and joined cleanup assertions. The second fixture case reaches the original cutoff at `request.prepare_source_inputs()` before any credential call. Its staged request write is 24.611 seconds after the startup file write, and the actual worker trace reaches its startup deadline guard while waiting for the reply. Record the full fixture bank under `.4.3.4.3.5` with the original cutoffs. `cargo fmt --all -- --check` and `git diff --check` exit 0. Local receipts are ignored under `target/system-mailbox-credential-r1642/`.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2.2` for protected system file custody.
+- Commit: REASONBRAID-REPAIR-1642 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.2.1).

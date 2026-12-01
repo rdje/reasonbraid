@@ -138,9 +138,9 @@ impl PreparedMailboxHostClock {
         }
         self.check_local().await?;
         let startup = &self.child.launch.channel.environment.sources.startup;
-        let preparation = startup.preparation_frame().await?;
+        let preparation = startup.startup.preparation_frame(&startup.host).await?;
         let mut frames = vec![preparation];
-        frames.extend(startup.input_frames().await?);
+        frames.extend(startup.startup.input_frames(&startup.host).await?);
         let physical = self
             .child
             .launch

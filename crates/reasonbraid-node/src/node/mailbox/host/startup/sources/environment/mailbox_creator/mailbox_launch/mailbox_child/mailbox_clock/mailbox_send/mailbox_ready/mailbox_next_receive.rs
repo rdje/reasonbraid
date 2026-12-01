@@ -76,7 +76,7 @@ impl PreparedMailboxHostReady {
             .ok_or(MailboxHostError::ChannelIncomplete)?
             .clone();
         let cut = self.monotonic_deadline();
-        let lifetime = startup.profile().call_lifetime();
+        let lifetime = startup.call_lifetime()?;
         {
             let _gate = child
                 .slot

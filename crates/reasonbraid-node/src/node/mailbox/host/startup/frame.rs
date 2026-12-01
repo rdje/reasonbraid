@@ -50,14 +50,13 @@ fn encode_preparation(
         return Err(MailboxHostError::Expired);
     }
     let (runtime, provider, _) = profile.binding();
-    let (kind, artifacts, port, call_lifetime, fixture) = match profile {
+    let (kind, artifacts, port, fixture) = match profile {
         StartupProfile::Fixture(held) => {
             let profile = held.profile();
             (
                 "prepare_mailbox",
                 profile.artifacts(),
                 profile.host_control_port(),
-                profile.call_lifetime(),
                 Some((profile.certificate(), profile.fixture_port())),
             )
         }
@@ -67,12 +66,11 @@ fn encode_preparation(
                 "prepare_mailbox_system",
                 profile.artifacts(),
                 profile.host_control_port(),
-                profile.call_lifetime(),
                 None,
             )
         }
     };
-    let call_lifetime_ms = u64::try_from(call_lifetime.as_millis())
+    let call_lifetime_ms = u64::try_from(profile.call_lifetime().as_millis())
         .map_err(|_| MailboxHostError::StartupData)?
         .min(lifetime_ms);
     let mut data = serde_json::json!({
@@ -120,6 +118,37 @@ impl Startup {
         self.check_prepared(host).await?;
         Ok(frame)
     }
+
+    pub(super) async fn input_frames(
+        self: &Arc<Self>,
+        host: &Host,
+    ) -> Result<Vec<Vec<u8>>, MailboxHostError> {
+        self.check_prepared(host).await?;
+        let frames =
+            encode_mailbox_input_frames(&host.context.scope, host.context.run.encoded_payload())
+                .map_err(|_| MailboxHostError::StartupData)?;
+        self.check_prepared(host).await?;
+        Ok(frames)
+    }
+
+    pub(super) async fn parse_readiness(
+        self: &Arc<Self>,
+        host: &Host,
+        payload: &[u8],
+    ) -> Result<MailboxStartupReadyData, MailboxHostError> {
+        self.check_prepared(host).await?;
+        if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
+            return Err(MailboxHostError::StartupData);
+        }
+        let ready: MailboxStartupReadyData =
+            serde_json::from_slice(payload).map_err(|_| MailboxHostError::StartupData)?;
+        let ReadyKind::Mailbox = ready.kind;
+        if ready.protocol != 5 || ready.scope_id != host.context.scope {
+            return Err(MailboxHostError::StartupData);
+        }
+        self.check_prepared(host).await?;
+        Ok(ready)
+    }
 }
 
 impl PreparedMailboxHostStartup {
@@ -134,14 +163,7 @@ impl PreparedMailboxHostStartup {
     /// Encode the exact original run under its retained scope. This does not
     /// send a channel, claim delivery or authenticate a worker/Ready/Call.
     pub async fn input_frames(&self) -> Result<Vec<Vec<u8>>, MailboxHostError> {
-        self.check_local().await?;
-        let frames = encode_mailbox_input_frames(
-            &self.host.context.scope,
-            self.host.context.run.encoded_payload(),
-        )
-        .map_err(|_| MailboxHostError::StartupData)?;
-        self.check_local().await?;
-        Ok(frames)
+        self.startup.input_frames(&self.host).await
     }
 
     /// Parse only one already bounded JSON payload, excluding its length prefix.
@@ -150,18 +172,7 @@ impl PreparedMailboxHostStartup {
         &self,
         payload: &[u8],
     ) -> Result<MailboxStartupReadyData, MailboxHostError> {
-        self.check_local().await?;
-        if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
-            return Err(MailboxHostError::StartupData);
-        }
-        let ready: MailboxStartupReadyData =
-            serde_json::from_slice(payload).map_err(|_| MailboxHostError::StartupData)?;
-        let ReadyKind::Mailbox = ready.kind;
-        if ready.protocol != 5 || ready.scope_id != self.host.context.scope {
-            return Err(MailboxHostError::StartupData);
-        }
-        self.check_local().await?;
-        Ok(ready)
+        self.startup.parse_readiness(&self.host, payload).await
     }
 }
 

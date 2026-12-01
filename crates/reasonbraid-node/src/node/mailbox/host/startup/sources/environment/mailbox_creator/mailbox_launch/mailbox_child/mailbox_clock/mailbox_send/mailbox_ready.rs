@@ -134,7 +134,7 @@ impl PreparedMailboxHostInput {
         self.check_local().await?;
         let raw = physical.ready_payload().map_err(MailboxHostError::Source)?;
         let startup = &self.clock.child.launch.channel.environment.sources.startup;
-        let data = startup.parse_readiness(&raw).await?;
+        let data = startup.startup.parse_readiness(&startup.host, &raw).await?;
         slot.data
             .set(data)
             .map_err(|_| MailboxHostError::ReadyIncomplete)?;
@@ -244,7 +244,11 @@ pub(in crate::node::mailbox::host::startup) async fn assert_actual_ready(
     use std::time::Duration;
     let cut = input.monotonic_deadline();
     let (left, right) = tokio::join!(input.receive_ready(), input.receive_ready());
-    assert_ne!(left.is_ok(), right.is_ok());
+    assert_ne!(
+        left.is_ok(),
+        right.is_ok(),
+        "original Ready results: {left:?}, {right:?}"
+    );
     let (ready, error) = if let Ok(ready) = left {
         (ready, right.unwrap_err())
     } else {

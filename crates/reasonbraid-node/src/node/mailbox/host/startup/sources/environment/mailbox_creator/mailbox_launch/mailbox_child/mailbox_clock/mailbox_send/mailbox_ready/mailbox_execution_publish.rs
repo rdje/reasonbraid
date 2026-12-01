@@ -146,6 +146,7 @@ impl crate::Node {
         if !startup.attachment().is_retained_by(self) {
             return Err(MailboxHostError::ForeignOriginal);
         }
+        let profile = startup.startup.fixture_profile()?.clone();
         let slot = Arc::new(ExecutionSlot {
             operator: operator.source_slot(startup)?,
             native: OnceLock::new(),
@@ -227,7 +228,7 @@ impl crate::Node {
                 .clone();
             let owned = Arc::new(ExecutionFrame {
                 physical,
-                profile: startup.startup.fixture_profile()?.clone(),
+                profile,
                 operator: slot.operator.terminal_files()?,
                 pin,
                 bytes: frame(ready)?,

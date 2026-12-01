@@ -165,7 +165,7 @@ impl PreparedMailboxHostReady {
             .ok_or(MailboxHostError::ChannelIncomplete)?
             .clone();
         let cut = self.monotonic_deadline();
-        let lifetime = startup.profile().call_lifetime();
+        let lifetime = startup.call_lifetime()?;
         {
             let _gate = child
                 .slot
@@ -197,7 +197,10 @@ impl PreparedMailboxHostReady {
         let raw = physical
             .call_payload(sequence)
             .map_err(MailboxHostError::Source)?;
-        let data = startup.parse_call_offer(sequence, &raw).await?;
+        let data = startup
+            .startup
+            .parse_call_offer(&startup.host, sequence, &raw)
+            .await?;
         slot.data
             .set(data)
             .map_err(|_| MailboxHostError::CallReceiveIncomplete)?;

@@ -1,8 +1,9 @@
 //! Closed protocol5 Call labels compared with the original, never a receive.
-use super::PreparedMailboxHostStartup;
+use super::{Host, PreparedMailboxHostStartup, Startup};
 use crate::{MailboxHostError, HOST_CONTROL_FRAME_BYTES, MAX_MAILBOX_SOURCE_REQUEST_BYTES};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
+use std::sync::Arc;
 
 /// Untrusted bounded labels only. No original received Call or file custody.
 #[derive(Deserialize)]
@@ -95,16 +96,15 @@ fn digest_label(value: &str) -> bool {
             .bytes()
             .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
-impl PreparedMailboxHostStartup {
-    /// Parse supplied DATA against this original's scope/full input/caps/current
-    /// gates. This performs no native receive, once claim, file open or dispatch.
-    pub async fn parse_call_offer(
-        &self,
+impl Startup {
+    pub(in crate::node::mailbox::host::startup) async fn parse_call_offer(
+        self: &Arc<Self>,
+        host: &Host,
         expected_sequence: u64,
         payload: &[u8],
     ) -> Result<MailboxStartupCallData, MailboxHostError> {
-        self.check_local().await?;
-        let context = &self.host.context;
+        self.check_prepared(host).await?;
+        let context = &host.context;
         if !(1..=context.hold.held.calls.min(8)).contains(&expected_sequence)
             || payload.is_empty()
             || payload.len() > HOST_CONTROL_FRAME_BYTES
@@ -127,8 +127,22 @@ impl PreparedMailboxHostStartup {
         }
         crate::configuration_path::relative(&data.work)
             .map_err(|_| MailboxHostError::StartupData)?;
-        self.check_local().await?;
+        self.check_prepared(host).await?;
         Ok(data)
+    }
+}
+
+impl PreparedMailboxHostStartup {
+    /// Parse supplied DATA against this original's scope/full input/caps/current
+    /// gates. This performs no native receive, once claim, file open or dispatch.
+    pub async fn parse_call_offer(
+        &self,
+        expected_sequence: u64,
+        payload: &[u8],
+    ) -> Result<MailboxStartupCallData, MailboxHostError> {
+        self.startup
+            .parse_call_offer(&self.host, expected_sequence, payload)
+            .await
     }
 }
 

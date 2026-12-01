@@ -92,6 +92,13 @@ impl StartupProfile {
             Self::System(held) => held.check_source(),
         }
     }
+
+    fn call_lifetime(&self) -> Duration {
+        match self {
+            Self::Fixture(held) => held.profile().call_lifetime(),
+            Self::System(held) => held.profile().call_lifetime(),
+        }
+    }
 }
 
 // Retained by the original Host before the first await. No strong Host/Node
@@ -164,6 +171,50 @@ impl Startup {
             return Err(MailboxHostError::StartupIncomplete);
         }
         self.check_local(&host.context).await
+    }
+}
+
+// Both typed startup handles lead to the same retained producer lifecycle.
+#[cfg(unix)]
+#[derive(Clone)]
+struct OriginalStartup {
+    host: Arc<Host>,
+    startup: Arc<Startup>,
+}
+
+#[cfg(unix)]
+impl OriginalStartup {
+    fn new(host: &Arc<Host>, startup: &Arc<Startup>) -> Self {
+        Self {
+            host: host.clone(),
+            startup: startup.clone(),
+        }
+    }
+
+    fn attachment(&self) -> MailboxHostAttachment {
+        MailboxHostAttachment {
+            host: self.host.clone(),
+        }
+    }
+
+    fn monotonic_deadline(&self) -> Instant {
+        *self.startup.cut.get().expect("sealed original startup cut")
+    }
+
+    fn call_lifetime(&self) -> Result<Duration, MailboxHostError> {
+        self.startup
+            .profile
+            .get()
+            .map(StartupProfile::call_lifetime)
+            .ok_or(MailboxHostError::StartupIncomplete)
+    }
+
+    fn fixture_profile(&self) -> Result<&GuestMailboxProfile, MailboxHostError> {
+        Ok(self.startup.fixture_profile()?.profile())
+    }
+
+    async fn check_local(&self) -> Result<(), MailboxHostError> {
+        self.startup.check_prepared(&self.host).await
     }
 }
 

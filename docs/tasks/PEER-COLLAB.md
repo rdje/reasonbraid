@@ -30435,7 +30435,7 @@ silently promoted.
                       opener. Ordinary DNS and the exact fixture route retain
                       their existing admission. No key or transport use.
                   - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.2`
-                    Status: `active`
+                    Status: `done`
                     Goal: publish the closed system producer frame and exact
                       input through the original Rust startup and Ready flow.
                     - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.2.1`
@@ -30451,14 +30451,35 @@ silently promoted.
                         actual held profiles with a focused native codec
                         control. This encoding performs no native send.
                     - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.2.2`
-                      Status: `pending`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1639 after clean `078b967e`.
                       Goal: send that typed producer preparation and actual
                         original input through retained Rust files, launch,
                         clock, Ready and joined cleanup.
+                      Acceptance: system selection reaches the same once
+                        source, channel, input and Ready owners as fixture
+                        selection. An actual pinned producer preparation
+                        reports the original scope and exact input at Ready
+                        and joins cleanly without a fixture CA, key or Execute.
+                        Fixture behavior and cutoff remain shared. Local
+                        Execute and system source admission are owned next.
                   - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3`
                     Status: `pending`
                     Goal: retain system request, source preparation, credential,
                       dispatch and accounting through the original Rust Call.
+                    - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.1`
+                      Status: `pending`
+                      Goal: publish the original system Execute and receive
+                        the matching Call under the same retained profile,
+                        current central gates, original deadlines and cleanup.
+                    - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.2`
+                      Status: `pending`
+                      Goal: retain the exact protected system request, inputs,
+                        credential and source preparation through dispatch.
+                    - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3`
+                      Status: `pending`
+                      Goal: verify completion, reply delivery, accounting and
+                        joined original cleanup for the system source.
           - ID: `PEER-COLLAB.4.3.4.3.4`
             Status: `pending`
             Goal: add explicit local Worker and CLI selection through the
@@ -49984,7 +50005,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.2.2` | `pending` | Rust encodes both closed producer startup families. Send the system frame and exact input through the original clock and Ready path. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.1` | `pending` | The Rust system sender reaches native Ready with the exact input and original cutoff. Publish system Execute and receive the original Call. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93425,3 +93446,18 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Exact fixture fields and the finite current-frame checks pass in the same control. `cargo fmt --all -- --check` and `git diff --check` pass. The scoped guest action review moves only for `frame.rs`; both Python mailbox maps stay exact.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.2.2` for the native Rust startup send and Ready flow.
 - Commit: REASONBRAID-REPAIR-1638 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.2.1).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.3.2.2
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1639 | Reach native Ready through the original system mailbox sender
+- Behavior: The protected Rust system startup reaches the existing once-only producer source, launch, clock, bounded input write and Ready owners. Native startup derives its exact frame and complete input from that retained original. Fixture and system keep the same checks, cutoff and joined cleanup. The Execute gate still requires fixture startup.
+- Limits: Two focused native tests use the actual pinned assets, installed executable, Python child and pipes with the local HTTP/SQLite control. System Ready is file preparation only. System Execute, provider credentials and Worker/CLI activation remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `078b967e` the actual source-file handle and downstream startup retain only `PreparedMailboxHostStartup`. Its typed system counterpart cannot enter the native clock and input send chain. Both already have the same actual host/startup slots, profile guard and cleanup, so reuse those owners through Ready.
+- [x] **ADDRESSED** — Expose fixed source preparation with the protected system handle and use a shared original binding for both typed starts. The actual sender derives the appropriate closed frame, then holds the exact original input and cutoff. Readiness revalidates the original scope. Scope/input/cut comparisons and the still-fixture-specific Execute/credential factories keep checking their actual original owners.
+- [x] **FOCUSED CHECK** — With the pinned local artifact and assets in the test environment, guarded `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-node --lib original_system_mailbox_ready_preserves_input_and_joins_without_execute -- --ignored --nocapture --test-threads=1` exits 0. The native case takes 2.29 seconds, proves exact bytes and scope, original cutoff, duplicate refusal and alias retention, direct worker exit 0 and joined cleanup. The certificate/key files and provider attempts are absent. Thirty native samples stay at pressure level 1 with at least 9,483,534,336 bytes available.
+- [x] **DIAGNOSIS** — The first invocation used a 30-character artifact component instead of the known 32-character directory. Its actual worker diagnostic locates `FileNotFoundError` at the artifact directory walk, before work or Ready, with 24,202 ms remaining. The corrected invocation validates and uses the existing local pin directory. The Ready control now prints both native results if neither once claimant succeeds.
+- [x] **NO REGRESSION** — Under the same guard, the selected native `original_mailbox_ready_uses_real_pinned_file_preparation_and_direct_cleanup` test exits 0 in 3.14 seconds. It covers the existing fixture Ready, canceled Call read with joined job, and bad-provider EOF refusal. Both banks stay under the tracked cutoff and pressure contract. `cargo fmt --all -- --check` and `git diff --check` pass. Local receipts are ignored under `target/system-mailbox-ready-r1639/`.
+- [x] **ROUTE SCOPE** — The first normal gate reads the local test's loopback router as product code after its helper moves. Keep the helper explicitly marked `#[cfg(test)]`, as its previous location was, so the census recognizes the test-only scope through the refactor. Compare the exact route classifications before and after the annotation. Production routes and the census rules stay unchanged.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.1` for protected system Execute and the received original Call.
+- Commit: REASONBRAID-REPAIR-1639 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.2.2).

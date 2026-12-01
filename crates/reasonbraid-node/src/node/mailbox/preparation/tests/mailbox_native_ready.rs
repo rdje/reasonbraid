@@ -35,6 +35,18 @@ async fn original_mailbox_ready_uses_real_pinned_file_preparation_and_direct_cle
     }
 }
 
+#[tokio::test]
+#[ignore = "explicit pinned system mailbox assets and installed QEMU; file preparation only"]
+async fn original_system_mailbox_ready_preserves_input_and_joins_without_execute() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit repository-relative mailbox artifact required");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case_with_profile(&assets, &artifacts, false, None, false, true).await;
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ExecutionCase {
     Publish,
@@ -736,6 +748,18 @@ async fn run_case_with_start(
     execution: Option<ExecutionCase>,
     composed: bool,
 ) {
+    run_case_with_profile(assets, artifacts, bad_provider, execution, composed, false).await;
+}
+
+#[cfg(test)]
+async fn run_case_with_profile(
+    assets: &str,
+    artifacts: &str,
+    bad_provider: bool,
+    execution: Option<ExecutionCase>,
+    composed: bool,
+    system: bool,
+) {
     let mut fixture = reasonbraid_core::fixture::Fixture::create(
         "mailbox-native-ready",
         if bad_provider {
@@ -780,12 +804,12 @@ async fn run_case_with_start(
     private_json(
         &fixture.join("provider.json"),
         &json!({"version":1,"profile":profile_id,
-        "endpoint":"https://provider.example.invalid/v1/responses",
-        "model":if bad_provider {"wrong-mailbox-model"} else {"reasonbraid-probe-model"},
+        "endpoint":if system {"https://system.example.invalid/v1/responses"} else {"https://provider.example.invalid/v1/responses"},
+        "model":if system {"operator-model"} else if bad_provider {"wrong-mailbox-model"} else {"reasonbraid-probe-model"},
         "credential":{"path":format!("{base}/credentials/unopened.key"),"version":"v1"},
         "attempts":format!("{base}/provider-attempts"),"tls":{"minimum":"1.3","trust":"system"}}),
     );
-    if tls.is_none() {
+    if tls.is_none() && !system {
         std::fs::write(fixture.join("certificate.pem"), b"-----BEGIN CERTIFICATE-----\ncontrolled-file-preparation-data\n-----END CERTIFICATE-----\n").unwrap();
         std::fs::set_permissions(
             fixture.join("certificate.pem"),
@@ -1021,14 +1045,16 @@ async fn run_case_with_start(
         } else {
             1000
         };
-        private_json(
-            &fixture.join("startup.json"),
-            &json!({"version":1,"profile":"darwin_arm64_serial_mailbox",
+        let mut startup_data = json!({"version":if system {2} else {1},"profile":"darwin_arm64_serial_mailbox",
             "runtime_profile":format!("{base}/runtime.json"),"provider_profile":format!("{base}/provider.json"),
-            "artifacts":artifacts,"certificate":format!("{base}/certificate.pem"),"host_control_port":4312,"fixture_port":fixture_port,
+            "artifacts":artifacts,"host_control_port":4312,
             "startup_lifetime_ms":if execution.is_some_and(ExecutionCase::uses_credential) {30000} else {25000},
-            "call_lifetime_ms":call_lifetime_ms}),
-        );
+            "call_lifetime_ms":call_lifetime_ms});
+        if !system {
+            startup_data["certificate"] = json!(format!("{base}/certificate.pem"));
+            startup_data["fixture_port"] = json!(fixture_port);
+        }
+        private_json(&fixture.join("startup.json"), &startup_data);
         let mut input_probe = if let Some(other) = input_probe_intent.as_ref() {
             Some(source::prepare_input_association_probe(other, &startup_name).await)
         } else {
@@ -1063,8 +1089,6 @@ async fn run_case_with_start(
             Box::pin(control.run(execution.unwrap())).await;
             return;
         }
-        let startup = intent.prepare_local_startup(&startup_name).await.unwrap();
-        let cut = startup.monotonic_deadline();
         let writer = sqlx::sqlite::SqlitePoolOptions::new()
             .max_connections(1)
             .connect_with(
@@ -1072,10 +1096,30 @@ async fn run_case_with_start(
             )
             .await
             .unwrap();
-        if !bad_provider {
-            crate::node::mailbox::host::assert_native_operator_sources(&startup, &writer).await;
-        }
-        let sources = startup.prepare_source_files().await.unwrap();
+        let (cut, sources, fixture_startup) = if system {
+            let startup = intent
+                .prepare_local_system_startup(&startup_name)
+                .await
+                .unwrap();
+            let operator = startup.prepare_operator_sources().await.unwrap();
+            let cut = startup.monotonic_deadline();
+            assert_eq!(operator.monotonic_deadline(), cut);
+            let sources = startup.prepare_source_files().await.unwrap();
+            assert!(sources.is_same_sources(&startup.retained_source_files().unwrap()));
+            assert!(matches!(
+                startup.prepare_source_files().await,
+                Err(MailboxHostError::SourcesClaimed)
+            ));
+            (cut, sources, None)
+        } else {
+            let startup = intent.prepare_local_startup(&startup_name).await.unwrap();
+            let cut = startup.monotonic_deadline();
+            if !bad_provider {
+                crate::node::mailbox::host::assert_native_operator_sources(&startup, &writer).await;
+            }
+            let sources = startup.prepare_source_files().await.unwrap();
+            (cut, sources, Some(startup))
+        };
         let environment = sources.prepare_environment().await.unwrap();
         let channel = environment.prepare_channel().await.unwrap();
         let launch = channel.prepare_launch().await.unwrap();
@@ -1155,7 +1199,11 @@ async fn run_case_with_start(
             private_json(&fixture.join("policy.json"), &data);
             ready.check_local().await.unwrap();
             if let Some(case) = execution {
-                let operator = startup.retained_operator_sources().unwrap();
+                let operator = fixture_startup
+                    .as_ref()
+                    .unwrap()
+                    .retained_operator_sources()
+                    .unwrap();
                 assert!(matches!(
                     foreign
                         .as_ref()
@@ -1658,6 +1706,20 @@ async fn run_case_with_start(
                     }
                 );
                 println!("mailbox original execution-publication witness: actual Node/Ready/operator once claim, fresh post-marker central check/current local source gates, same-epoch pair fence, exact native frame/job/first cut/full hold; case={case:?}, actual worker exit={expected_worker_exit}. Published Execute reaches the fixed coordinator; every native job/direct wait consumed. Publication DATA alone establishes no successful VM/SDK/source/provider/paid/accounting result");
+            } else if system {
+                assert_eq!(
+                    ready.local_execution_phase(),
+                    crate::MailboxHostExecutionPhase::Unclaimed
+                );
+                host.finish_local_startup_cleanup().await.unwrap();
+                assert_eq!(
+                    host.local_startup_cleanup_phase(),
+                    crate::MailboxHostStartupCleanupPhase::Joined
+                );
+                crate::node::mailbox::host::assert_execution_native_exit(&ready, 0);
+                assert!(ready.check_local().await.is_err());
+                assert!(!fixture.join("certificate.pem").exists());
+                println!("mailbox system Ready witness: exact original input and cutoff, direct worker exit 0 and joined cleanup without Execute, fixture CA or key");
             } else {
                 crate::node::mailbox::host::assert_native_canceled_mailbox_call_read(ready, &host)
                     .await;

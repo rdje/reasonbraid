@@ -106,7 +106,7 @@ impl PreparedMailboxHostConsumer {
             startup
                 .startup
                 .check_source_and_cut(&startup.host.context)?;
-            let profile = startup.profile();
+            let profile = startup.fixture_profile()?;
             let data = PreparationData::capture(
                 profile.provider_profile(),
                 profile.fixture_port(),
@@ -163,7 +163,7 @@ impl PreparedMailboxHostConsumer {
             .environment
             .sources
             .startup;
-        let profile = startup.profile();
+        let profile = startup.fixture_profile()?;
         let frame = PreparationData::capture(
             profile.provider_profile(),
             profile.fixture_port(),

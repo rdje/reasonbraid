@@ -191,7 +191,7 @@ impl PreparedMailboxHostRequestSources {
             slot.certificate
                 .set(Arc::new(
                     HeldMailboxCertificate::open(
-                        startup.profile().certificate(),
+                        startup.fixture_profile()?.certificate(),
                         attempts,
                         key_path,
                     )

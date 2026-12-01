@@ -1,6 +1,7 @@
 //! Original startup-retained private operator files, no key or work read.
 use super::{
-    Host, MailboxHostError, PreparedMailboxHostStartup, PreparedSystemMailboxHostStartup, Startup,
+    Host, MailboxHostError, OriginalStartup, PreparedMailboxHostStartup,
+    PreparedSystemMailboxHostStartup, Startup,
 };
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -46,7 +47,7 @@ fn alias(
     }
 }
 pub(super) async fn check(
-    startup: &PreparedMailboxHostStartup,
+    startup: &OriginalStartup,
     slot: &Arc<OperatorSlot>,
 ) -> Result<(), MailboxHostError> {
     check_owned(&startup.host, &startup.startup, slot).await
@@ -169,7 +170,7 @@ impl PreparedSystemMailboxHostStartup {
 impl PreparedMailboxHostOperatorSources {
     pub(super) fn source_slot(
         &self,
-        startup: &PreparedMailboxHostStartup,
+        startup: &OriginalStartup,
     ) -> Result<Arc<OperatorSlot>, MailboxHostError> {
         if !Arc::ptr_eq(&self.host, &startup.host) || !Arc::ptr_eq(&self.startup, &startup.startup)
         {

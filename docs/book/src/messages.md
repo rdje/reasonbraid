@@ -3864,8 +3864,7 @@ truncating a name or increasing the frame allowance.
 Each preparation method checks original local, policy and source state before
 and after encoding. A selected Node test reads both actual protected profile
 shapes, checks exact wire fields, call lifetime clamping, expiration and the
-payload cap. The system encoder provides local frame data. The original Rust
-native system sender is still pending.
+payload cap. The native sender uses the same encoder after the original clock.
 
 Input records carry that same original scope and exact complete canonical run;
 they use the existing [bounded input record contract](#bounded-mailbox-input-records).
@@ -4310,9 +4309,10 @@ original channel/producer/full gates remain separate.
 
 #### Hold source files on the original Rust startup
 
-`PreparedMailboxHostStartup::prepare_source_files()` claims once on that actual
-startup before its first local/SQL await. It accepts no caller-supplied source
-path, manifest, descriptor or deadline. The source record is compiled into the
+Both prepared Rust startup types expose `prepare_source_files()`. It claims
+once on the actual original startup before its first local/SQL await. It
+accepts no caller-supplied source path, manifest, descriptor or deadline.
+The source record is compiled into the
 Node binary, and all accepted paths are fixed flat names below the actual
 repository's `scripts/` directory.
 
@@ -4669,9 +4669,10 @@ provider, paid-use or full loaded-source qualification follows from this clock.
 #### Send the original preparation and full input once
 
 `clock.send_startup_input().await` claims once before any wait. It derives the
-preparation frame after the actual clock receipt, encodes the complete retained
-original run, and stores those immutable frames before the final current check
-and native job await. It accepts no supplied input, endpoint, path or deadline.
+preparation frame from the held fixture or system profile after the actual clock
+receipt. It encodes the complete retained original run and stores those
+immutable frames before the final current check and native job await.
+It accepts no supplied input, endpoint, path or deadline.
 Each frame's actual prefix/length, the frame count and total stream size are
 bounded. The frames retain their same actual physical owner and first cut,
 without a Host or task-slot backreference.
@@ -4762,7 +4763,26 @@ joined cleanup/direct exit1 and leaves no runtime work. These use fresh private
 runtime/provider/work files and a synthetic certificate, with an installed
 read-only QEMU handle; no credential is opened, QEMU queried or VM/provider
 started. They qualify controlled file preparation, not TLS or runtime execution.
-The mailbox route remains unselected.
+The system test reaches the same Ready owner through the original system
+startup, clock and input pipe. It checks the original input bytes and cutoff,
+duplicate refusal, retained aliases and worker exit 0 with joined cleanup.
+System preparation uses no fixture CA, key or Execute. System Execute and
+the normal Worker and CLI selection remain pending.
+
+```rust
+let startup = intent.prepare_local_system_startup(profile_path).await?;
+let operator = startup.prepare_operator_sources().await?;
+let files = startup.prepare_source_files().await?;
+let environment = files.prepare_environment().await?;
+let channel = environment.prepare_channel().await?;
+let launch = channel.prepare_launch().await?;
+let child = launch.start_child().await?;
+let clock = child.receive_startup_clock().await?;
+let sent = clock.send_startup_input().await?;
+let ready = sent.receive_ready().await?;
+assert_eq!(ready.monotonic_deadline(), operator.monotonic_deadline());
+startup.attachment().finish_local_startup_cleanup().await?;
+```
 
 To select that protected-input control, set repository-relative input paths and
 use the canonical project environment (one build worker/test thread):
@@ -4771,7 +4791,7 @@ use the canonical project environment (one build worker/test thread):
 REASONBRAID_NATIVE_MAILBOX_ARTIFACTS=target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427 \
 REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets \
 python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-node --lib \
-  original_mailbox_ready_uses_real_pinned_file_preparation_and_direct_cleanup \
+  original_system_mailbox_ready_preserves_input_and_joins_without_execute \
   -- --ignored --nocapture --test-threads=1
 ```
 

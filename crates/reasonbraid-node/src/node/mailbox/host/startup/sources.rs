@@ -1,5 +1,7 @@
 //! Original-host retained source files; no interpreter, launch or paid permit.
-use super::{MailboxHostError, PreparedMailboxHostStartup};
+use super::{
+    MailboxHostError, OriginalStartup, PreparedMailboxHostStartup, PreparedSystemMailboxHostStartup,
+};
 #[cfg(unix)]
 pub use environment::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 #[cfg(unix)]
@@ -102,7 +104,7 @@ pub enum MailboxHostSourcesPhase {
 /// Clone or serde. Interpreter/work/channel/Call and paid gates remain separate.
 #[must_use = "retain original mailbox source custody through its consumer's cleanup"]
 pub struct PreparedMailboxHostSources {
-    startup: PreparedMailboxHostStartup,
+    startup: OriginalStartup,
     slot: Arc<SourceSlot>,
 }
 impl std::fmt::Debug for PreparedMailboxHostSources {
@@ -110,22 +112,13 @@ impl std::fmt::Debug for PreparedMailboxHostSources {
         f.write_str("PreparedMailboxHostSources { original files; no launch permit }")
     }
 }
-fn alias(
-    startup: &PreparedMailboxHostStartup,
-    slot: Arc<SourceSlot>,
-) -> PreparedMailboxHostSources {
+fn alias(startup: &OriginalStartup, slot: Arc<SourceSlot>) -> PreparedMailboxHostSources {
     PreparedMailboxHostSources {
-        startup: PreparedMailboxHostStartup {
-            host: startup.host.clone(),
-            startup: startup.startup.clone(),
-        },
+        startup: startup.clone(),
         slot,
     }
 }
-async fn check(
-    startup: &PreparedMailboxHostStartup,
-    slot: &Arc<SourceSlot>,
-) -> Result<(), MailboxHostError> {
+async fn check(startup: &OriginalStartup, slot: &Arc<SourceSlot>) -> Result<(), MailboxHostError> {
     if !startup
         .startup
         .sources
@@ -148,8 +141,8 @@ async fn check(
     startup.startup.check_source_and_cut(&startup.host.context)
 }
 
-impl PreparedMailboxHostStartup {
-    pub fn local_sources_phase(&self) -> MailboxHostSourcesPhase {
+impl OriginalStartup {
+    fn local_sources_phase(&self) -> MailboxHostSourcesPhase {
         match self.startup.sources.get() {
             None => MailboxHostSourcesPhase::Unclaimed,
             Some(slot) if slot.held.load(Ordering::Acquire) => MailboxHostSourcesPhase::Held,
@@ -157,21 +150,14 @@ impl PreparedMailboxHostStartup {
         }
     }
 
-    /// Alias only an actual complete retained slot, including after handle loss.
-    /// The returned owner still requires fresh original local/source checks.
-    pub fn retained_source_files(&self) -> Option<PreparedMailboxHostSources> {
+    fn retained_source_files(&self) -> Option<PreparedMailboxHostSources> {
         let slot = self.startup.sources.get()?;
         slot.held
             .load(Ordering::Acquire)
             .then(|| alias(self, slot.clone()))
     }
 
-    /// Claim before the first await; open only the fixed compiled source set.
-    /// Error/cancel retains the original claim and any stored files. This opens
-    /// no interpreter/work, process, channel, provider or ordinary Node root.
-    pub async fn prepare_source_files(
-        &self,
-    ) -> Result<PreparedMailboxHostSources, MailboxHostError> {
+    async fn prepare_source_files(&self) -> Result<PreparedMailboxHostSources, MailboxHostError> {
         let slot = Arc::new(SourceSlot {
             files: OnceLock::new(),
             held: AtomicBool::new(false),
@@ -201,6 +187,49 @@ impl PreparedMailboxHostStartup {
         Ok(alias(self, slot))
     }
 }
+
+impl PreparedMailboxHostStartup {
+    pub fn local_sources_phase(&self) -> MailboxHostSourcesPhase {
+        OriginalStartup::new(&self.host, &self.startup).local_sources_phase()
+    }
+
+    /// Alias the completed original slot, including after handle loss.
+    /// The returned owner still requires fresh original local/source checks.
+    pub fn retained_source_files(&self) -> Option<PreparedMailboxHostSources> {
+        OriginalStartup::new(&self.host, &self.startup).retained_source_files()
+    }
+
+    /// Claim once before any wait and open the fixed compiled source set.
+    /// The original startup retains the claim and stored files on error.
+    pub async fn prepare_source_files(
+        &self,
+    ) -> Result<PreparedMailboxHostSources, MailboxHostError> {
+        OriginalStartup::new(&self.host, &self.startup)
+            .prepare_source_files()
+            .await
+    }
+}
+
+impl PreparedSystemMailboxHostStartup {
+    pub fn local_sources_phase(&self) -> MailboxHostSourcesPhase {
+        OriginalStartup::new(&self.host, &self.startup).local_sources_phase()
+    }
+
+    /// Alias the system startup's completed original source slot.
+    pub fn retained_source_files(&self) -> Option<PreparedMailboxHostSources> {
+        OriginalStartup::new(&self.host, &self.startup).retained_source_files()
+    }
+
+    /// Claim the once-only original source slot and open its fixed files.
+    pub async fn prepare_source_files(
+        &self,
+    ) -> Result<PreparedMailboxHostSources, MailboxHostError> {
+        OriginalStartup::new(&self.host, &self.startup)
+            .prepare_source_files()
+            .await
+    }
+}
+
 impl PreparedMailboxHostSources {
     /// Current local/profile/file observation only, not server/Call permission.
     pub async fn check_local(&self) -> Result<(), MailboxHostError> {

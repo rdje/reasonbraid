@@ -40,6 +40,13 @@ def offer():
                 'output_tokens': 2048, 'request_sha256': 'a'*64, 'input_sha256': 'b'*64}}
 
 
+def system_offer():
+    value = offer()
+    del value['fixture_port']
+    value['kind'] = 'prepare_mailbox_source_system'
+    return value
+
+
 def refused(action):
     try: action()
     except store.Refused: return
@@ -136,8 +143,59 @@ def pending(startup, action, *, writing):
     startup.finish()
 
 
+def run_system_case(case):
+    with boot() as (startup, node_read, node_write, _originals, header):
+        receive = startup.receive_system_preparation
+        if case == 'system-before-clock':
+            refused(receive)
+            assert startup._preparation_attempted and startup.preparation_data is None
+            refused(startup.receive_preparation)
+        else:
+            clock(startup, node_read)
+            if case == 'system-refuses-fixture':
+                frame = wire.preparation_frame(offer())
+            else:
+                value = system_offer()
+                if case == 'system-delayed-cut':
+                    value['lifetime_ms'] = 100
+                    time.sleep(.12)
+                frame = wire.system_preparation_frame(value)
+            os.write(node_write, frame)
+            if case in ('system-refuses-fixture', 'system-delayed-cut'):
+                refused(receive)
+                assert startup._failure is not None and startup.preparation_data is None
+                refused(startup.receive_preparation)
+                if case == 'system-delayed-cut':
+                    assert startup.deadline == startup.startup_started+.1
+            elif case == 'system-refused-by-fixture':
+                refused(startup.receive_preparation)
+                assert startup._failure is not None and startup.preparation_data is None
+                refused(receive)
+            else:
+                data = receive()
+                assert data == wire.parse_system_preparation(frame[4:])
+                assert startup.preparation_data is data
+                assert startup.deadline == startup.startup_started+value['lifetime_ms']/1000
+                refused(receive)
+                refused(startup.receive_preparation)
+                startup.check_preparation()
+                if case == 'system-refuses-fixture-credential':
+                    with unittest.TestCase().assertRaisesRegex(
+                            store.Refused, r'^fixture mailbox source preparation required$'):
+                        startup.prepare_credential(None, profile=None, work=None, body=None,
+                                                   certificate=None, request=None)
+                    assert startup._credential_attempted and startup._credential_state is None
+                    assert startup.preparation_data is data
+        assert os.read(startup._header, 1024) == header
+        assert os.read(startup._header, 1) == b''
+    return {'case': case, 'io_returned': startup._active is None,
+            'header_consumed_by_preparation': False, 'no_node_grant': True}
+
+
 def run_case(case):
     resource.setrlimit(resource.RLIMIT_NOFILE, (256, 256))
+    if case.startswith('system-'):
+        return run_system_case(case)
     with boot() as (startup, node_read, node_write, originals, header):
         if case == 'pending-clock':
             while True:
@@ -218,9 +276,7 @@ class MailboxSourceChannelControls(unittest.TestCase):
 
     def test_closed_system_source_preparation_keeps_original_call_and_cuts(self):
         fixture = offer()
-        system = offer()
-        del system['fixture_port']
-        system['kind'] = 'prepare_mailbox_source_system'
+        system = system_offer()
         frame = wire.system_preparation_frame(system)
         payload = frame[4:]
         self.assertEqual(int.from_bytes(frame[:4], 'big'), len(payload))
@@ -293,7 +349,9 @@ class MailboxSourceChannelControls(unittest.TestCase):
     def test_actual_clock_preparation_once_cut_and_pending_native_borrows(self):
         for case in ('valid', 'fragmented', 'before-clock', 'pending-clock', 'pending-read',
                      'zero', 'oversize', 'partial-prefix', 'partial-payload', 'foreign-family',
-                     'delayed-cut', 'short-live', 'timeout'):
+                     'delayed-cut', 'short-live', 'timeout', 'system-valid',
+                     'system-before-clock', 'system-delayed-cut', 'system-refuses-fixture',
+                     'system-refused-by-fixture', 'system-refuses-fixture-credential'):
             with self.subTest(case=case), \
                     tempfile.TemporaryDirectory(prefix='mailbox-source-io-cache-', dir=ROOT/'target') as cache:
                 result = subprocess.run([sys.executable, '-X', 'pycache_prefix='+cache,

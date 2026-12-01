@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1628 (parent 3e35acdf). Closed system source preparation codec and existing fixture pipe controls pass.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.3.4.3.3.2` pending.
-- next_action: Bind the system preparation to the same actual source bootstrap and original Call/request, credential and stdin owners. Finish and verify the normal mailbox path locally before the Kimi and Claude exchange in `PEER-COLLAB.4.6`. Last artifact review 2026-12-01.
+- latest_commit: REASONBRAID-REPAIR-1629 (parent 3595d54d). Explicit system preparation passes on the original source pipe, including shared once/cut and fixture credential refusal.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.3.4.3.3.2.2` pending.
+- next_action: Bind the original system request and protected file identities through the fixed mailbox source child. Finish and verify the normal mailbox path locally before the Kimi and Claude exchange in `PEER-COLLAB.4.6`. Last artifact review 2026-12-01.

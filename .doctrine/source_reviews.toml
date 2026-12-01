@@ -1,9 +1,9 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1628"
-mailbox_worker = "REASONBRAID-REPAIR-1628"
-mailbox_source_worker = "REASONBRAID-REPAIR-1628"
+guest_action = "REASONBRAID-REPAIR-1629"
+mailbox_worker = "REASONBRAID-REPAIR-1629"
+mailbox_source_worker = "REASONBRAID-REPAIR-1629"
 
-[reviews.REASONBRAID-REPAIR-1628]
-leaf = "PEER-COLLAB.4.3.4.3.3.1.1"
-reason = "Review the one changed runtime input, harness_mailbox_source_wire.py, against R1627 across all three imported scopes. Add a separate closed protocol 5 system preparation DATA codec with its own kind, no fixture port and the original nested Call and lifetime checks. The fixed fixture codec still rejects the system family. Both namespaces and file counts stay exact, with preparation 110/1039281 and consumer 53/396758 under the existing limits. Review instruments, Rust, ABI, loader and images stay exact. The test census now initializes the process-owned extension before its baseline, preserving the original descriptor assertions. Focused source channel and credential controls pass. Original system pipe, credential and native execution remain pending."
+[reviews.REASONBRAID-REPAIR-1629]
+leaf = "PEER-COLLAB.4.3.4.3.3.2.1"
+reason = "Review the original mailbox source startup, channel and credential inputs against R1628 across all three imported scopes. The explicit system method takes the same adopted control pipe, original clock/cut and once claim. Cross-family and late receipts refuse; fixture credential preparation requires its retained fixture type before material. Six actual system pipe cases, thirteen fixture pipe cases and twenty-two fixture credential cases pass. Both namespaces and counts stay exact with preparation 110/1039830 and consumer 53/397307 under the existing limits. Rust, fixtures outside the selected test, ABI, loader, images and review instruments stay exact. System main selection, request/file/header custody and execution remain pending."

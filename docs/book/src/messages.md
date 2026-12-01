@@ -5456,7 +5456,7 @@ system_data = wire.parse_system_preparation(system_frame[4:])
 Both codecs require their own kind and closed shape. Tests cover the nested
 request limit, all outer fields, the exact 4,096-byte payload ceiling and
 mutual refusal. The system codec currently handles preparation data. Its
-original-pipe and source-input binding are pending.
+source-input binding is pending.
 
 The fixture descriptor checks initialize the verified native extension before
 measuring the mailbox startup. The interpreter retains its image, while the
@@ -5469,6 +5469,22 @@ startup.check_preparation()           # Physical custody and original live cut.
 assert startup.deadline == startup.startup_started + data.lifetime_ms / 1000
 # This has not opened a key, queried a runtime, announced Ready or granted use.
 ```
+
+An explicit system caller can use the same actual source owner and clock:
+
+```python
+startup.announce_clock()
+data = startup.receive_system_preparation()
+startup.check_preparation()
+assert startup.deadline == startup.startup_started + data.lifetime_ms / 1000
+```
+
+The fixture and system receive methods consume the same original once claim.
+The fixture method refuses system preparation, and the system method refuses
+fixture preparation. The fixture credential factory also refuses a retained
+system offer before reading the anonymous header. Six actual system receipt
+cases pass alongside the existing fixture pipe and header checks. Selection
+in the fixed main and binding the system request and header remain pending.
 
 Clock publication and preparation receipt both finish within five seconds of the
 origin captured **before bootstrap waiting**. The accepted lifetime remains

@@ -10,6 +10,7 @@ from harness_guest_input_capsule import _PrivateOwner
 from harness_mailbox_input_match import match_inputs
 from harness_mailbox_source_channel import _operation
 from harness_mailbox_source_startup import MailboxSourceStartup
+from harness_mailbox_source_wire import MailboxSourceData
 import harness_private_store as store
 
 PREFIX = b'header = "Authorization: Bearer '
@@ -118,6 +119,8 @@ def _prepare(startup, capsule, *, profile, work, body, certificate, request):
         raise store.Refused('actual original mailbox source startup required')
     with _operation(startup, '_credential_attempted', writing=False):
         startup.check_preparation()
+        if type(startup.preparation_data) is not MailboxSourceData:
+            raise store.Refused('fixture mailbox source preparation required')
         state = _HeaderState(startup, (capsule, profile, work, body, certificate, request))
         with startup._lock:
             startup._guard()

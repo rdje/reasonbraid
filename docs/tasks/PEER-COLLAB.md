@@ -30261,9 +30261,26 @@ silently promoted.
                   either baseline, close the setup owner, and retain the
                   exact before/after mailbox descriptor assertions.
             - ID: `PEER-COLLAB.4.3.4.3.3.2`
-              Status: `pending`
+              Status: `active`
               Goal: bind the system preparation to the same actual source
                 bootstrap, original Call/request and credential/stdin owners.
+              - ID: `PEER-COLLAB.4.3.4.3.3.2.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1629 after clean `3595d54d`.
+                Goal: receive the explicit system preparation under the same
+                  actual three-role bootstrap, original clock and once claim.
+                Acceptance: actual system pipe receipt anchors the first cut.
+                  Other-family, before-clock, duplicate and expired frames
+                  refuse. The fixture credential path refuses a system
+                  preparation before reading the anonymous header.
+              - ID: `PEER-COLLAB.4.3.4.3.3.2.2`
+                Status: `pending`
+                Goal: bind the original system request and protected file
+                  identities through the same fixed source child.
+              - ID: `PEER-COLLAB.4.3.4.3.3.2.3`
+                Status: `pending`
+                Goal: carry the original system header and stdin custody
+                  through the native source consumer.
             - ID: `PEER-COLLAB.4.3.4.3.3.3`
               Status: `pending`
               Goal: run the existing fixed source child through system TLS
@@ -49793,7 +49810,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.2` | `pending` | The explicit system source preparation codec passes. Bind it to the original source bootstrap, Call/request and credential/stdin. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.2.2` | `pending` | Explicit system preparation passes on the original pipe. Bind its original Call/request and held file identities next. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93099,3 +93116,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / OUTER HANDOFF** — The first preflight without native loopback access refuses its port bind. The actual loopback-only run reaches the enclosing producer census and independently identifies the same one added extension image with no missing descriptors. Use the same explicit baseline setup before entering the outer handoff fixture. The fresh `test_harness_mailbox_source_handoff.py` control exits 0, two tests in 5.209 seconds. Both the complete export and partial refusal join the actual source before closing the original header, with zero leftovers.
 - [x] **LOCKSTEP** — Advance the three source reviews for this changed input, update the book, and resume at `PEER-COLLAB.4.3.4.3.3.2` for the actual original bootstrap and source inputs.
 - Commit: REASONBRAID-REPAIR-1628 (leaf PEER-COLLAB.4.3.4.3.3.1.1).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.2.1
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1629 | Receive system mailbox preparation on the original pipe
+- Behavior: Explicit system receipt uses the same actually adopted source pipe, initial clock, once claim and anchored cutoff as fixture receipt. Each method refuses the other family. The fixture credential factory checks the retained fixture type before constructing custody or reading the header.
+- Limits: Controlled actual pipe receipt and fixture credential compatibility. The fixed source main and Rust sender still use the fixture path. System request/file matching, credential/stdin and execution are later leaves.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Compare the original startup, channel and credential paths at `3595d54d`. The real source pipe calls only the fixture codec. Extending receipt must preserve the one retained claim and keep the fixture credential factory out of a system offer.
+- [x] **ADDRESSED** — Reuse the same source read owner with explicit system selection. `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_mailbox_source_channel.py` exits 0 with four tests in 12.710 seconds. Six actual system cases cover valid receipt, either-method duplicate refusal, before-clock refusal sharing the once claim, delay through the initial cut, both cross-family directions, and the fixture credential refusal before any header read. Each case checks the intact synthetic header and consumed original I/O scope.
+- [x] **NO REGRESSION** — The same module passes the original 13 fixture pipe cases. The canonical fresh `test_harness_mailbox_source_credential.py` control exits 0 with 22 cases in 12.508 seconds. Both reviewed mailbox closures keep the same names, namespaces and bounds. Preparation is 110 files / 1,039,830 bytes and consumer 53 files / 397,307 bytes. Only the channel, startup and credential sources change. `git diff --check` passes.
+- [x] **LOCKSTEP** — Update the book and all affected source reviews. Resume at `PEER-COLLAB.4.3.4.3.3.2.2` for the system request and original file identities.
+- Commit: REASONBRAID-REPAIR-1629 (leaf PEER-COLLAB.4.3.4.3.3.2.1).

@@ -6,7 +6,7 @@ import time
 
 from harness_mailbox_input_wire import MAX_FRAME_BYTES
 from harness_mailbox_source_startup import MailboxSourceStartup
-from harness_mailbox_source_wire import parse_preparation
+from harness_mailbox_source_wire import parse_preparation, parse_system_preparation
 import harness_mailbox_source_messages as messages
 import harness_private_store as store
 from harness_startup_rights import _raise_cleanup
@@ -93,7 +93,8 @@ def _bytes(startup, selector, count, cut):
     return bytes(data)
 
 
-def _receive_preparation(startup):
+def _receive_preparation(startup, *, system=False):
+    decode = parse_system_preparation if system else parse_preparation
     with _operation(startup, '_preparation_attempted', writing=False):
         cut = startup.startup_started+5
         with selectors.DefaultSelector() as selector:
@@ -101,7 +102,7 @@ def _receive_preparation(startup):
             size = int.from_bytes(_bytes(startup, selector, 4, cut), 'big')
             if not 1 <= size <= MAX_FRAME_BYTES:
                 raise store.Refused('bounded mailbox source preparation frame required')
-            data = parse_preparation(_bytes(startup, selector, size, cut))
+            data = decode(_bytes(startup, selector, size, cut))
         # Anchor to the origin captured before bootstrap receipt. Waiting for
         # this frame can only consume its lifetime, never start another timer.
         with startup._lock:

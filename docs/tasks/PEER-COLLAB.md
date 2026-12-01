@@ -29853,6 +29853,8 @@ silently promoted.
                 original report/terminal/delivery/accounting/joins.
               Acceptance: focused normal entry/refusal/retention and old1/2
                 selection compatibility; broader qualification remains2.5/6.
+              Next: after R1622 clean commit, reconcile the verified selection,
+                both Worker routes and control outcomes in this parent record.
               Children: exact system SDK/original Task/context binders1;
                 original system Task work/Worker registry2; original system
                 context work/capture/grant/Worker3; explicit settings3/4 CLI/
@@ -30130,7 +30132,7 @@ silently promoted.
                     Acceptance: real held capture, signal observed before
                       release, consumed process and original prepared state.
           - ID: `PEER-COLLAB.4.3.4.2.5`
-            Status: `active`
+            Status: `done`
             Owner: REASONBRAID-REPAIR-1621 after clean `7f8b3bb2`.
             Goal: focused normal-entry system routing/refusal and directly
               affected actual synthetic Task/context compatibility after complete
@@ -30151,7 +30153,8 @@ silently promoted.
                 Verify the seven directly affected completion/replay controls
                 and staged source review before context CLI compatibility.
             - ID: `PEER-COLLAB.4.3.4.2.5.2`
-              Status: `pending`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1622 after clean `523229d2`.
               Goal: verify actual synthetic context CLI success and close
                 focused source/Node/CLI routing and compatibility.
 
@@ -49667,7 +49670,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.5.2` | `pending` | R1621 repairs the host-terminal test expectations and passes seven targeted compatibility controls. Next is actual synthetic context CLI success and focused combined close. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.4` | `active` | R1622 closes focused compatibility. Close the pending SDK/Worker/CLI parent against the committed evidence before mailbox transport. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92882,3 +92885,15 @@ host_complete::bound_host_turn_actual_fixed_tls_completion_through_original_term
 host_conservation::counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_through_http
 host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 ```
+
+## Change record — PEER-COLLAB.4.3.4.2.5.2
+
+- Change record: 2026-12-01 | REASONBRAID-REPAIR-1622 | Close focused Task and context CLI compatibility
+- Behavior: Recheck synthetic context2 fresh enrollment and same-identity resume through the shipped CLI and real signed service. Contribution and revision both reach their original Native source and durable terminal delivery. The two operator shutdowns consume the actual workers and keep the same certificate, key and journal across resume.
+- Limits: Combined focused coverage uses protected system routing and refusal cases plus supported synthetic completions. Actual system-provider completion and broad verification remain in `PEER-COLLAB.4.3.4.5` and `PEER-COLLAB.4.3.4.6`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Select the existing Native context CLI success control to complement R1621's current Task completion/replay and R1618–R1620's system CLI checks. The first run's source-file module name selects zero tests. Inspect the compiled test executable's `--list` output for the actual `native::cli` alias. Accept no qualification from the zero-test exit and independently verify its owned PG removal.
+- [x] **ADDRESSED / FOCUSED CHECK** — With the pinned R1617 image/assets environment and fresh8GiB guard, run `cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact thread_context::task_capture::native::cli::context_cli_native_fresh_then_resume_delivers_new_work_without_reenrollment --nocapture --test-threads=1` through the canonical owned PG runner. One test passes in 10.16 seconds with native and outer exit0. Two synthetic TLS calls and original work inputs, distinct contribution and revision, retained enrollment and SIGINT/SIGTERM clean exit pass. Own and stop the actual PG cluster and independently confirm path absence. The binary and six other scoped inputs match their before/after hashes. Full local receipts are ignored under `target/system-task-cli-r1622/native-context-cjroup5v/`.
+- [x] **NO REGRESSION** — R1621 verifies the affected Task fixture success, report8 replay and accounting. The present context2 case verifies successful contribution and revision through the changed CLI entry point. The expected calls and CLI shutdown markers come from the original owned test processes.
+- [x] **LOCKSTEP** — Close the focused compatibility lane, update the book and resume pointer. The first hook requires an independent record for the deeper SDK/Worker/CLI parent under `PEER-COLLAB.4.3.4.2.4.4`. Keep that parent active for its own normal close. The tested implementation and receipts remain the same.
+- Commit: REASONBRAID-REPAIR-1622 (leaf PEER-COLLAB.4.3.4.2.5.2).

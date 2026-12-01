@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1621 (parent 7f8b3bb2). Restore independent report8 test expectations. Seven affected Native, replay and accounting checks pass.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.3.4.2.5.2` pending.
-- next_action: Run the existing actual Native context2 CLI fresh/resume delivery control through owned PostgreSQL. Reconcile focused source/Worker/CLI routing and compatibility before mailbox system transport. Last artifact review 2026-12-01.
+- latest_commit: REASONBRAID-REPAIR-1622 (parent 523229d2). Actual synthetic context CLI contribution and revision pass across resume.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.3.4.2.4.4` active.
+- next_action: Close the SDK/Worker/CLI parent on its own scoped record after reviewing committed source, Worker and CLI checks. Then begin protected mailbox transport. Last artifact review 2026-12-01.

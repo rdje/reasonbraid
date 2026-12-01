@@ -1646,6 +1646,13 @@ held. It stays live until release and exits after consuming the owning join.
 The same attempt stays prepared with zero dispatch transitions, provider-call
 holds, terminal records or outgoing events.
 
+Focused compatibility also passes for the existing Task1 and context2 CLI
+modes using the pinned synthetic TLS fixtures. Task1 delivers fixed version-8
+host reports and preserves the original receipt on replay. Context2 delivers
+a contribution after fresh enrollment and a revision after resume with the
+same identity and journal. Both context2 workers drain on their selected
+signal. Successful system-provider execution requires its own live checks.
+
 ### Explicit context task CLI
 
 `--guest-context-task-config REPO_PATH` selects the original context Worker for

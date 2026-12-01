@@ -1,9 +1,9 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1629"
-mailbox_worker = "REASONBRAID-REPAIR-1629"
-mailbox_source_worker = "REASONBRAID-REPAIR-1629"
+guest_action = "REASONBRAID-REPAIR-1630"
+mailbox_worker = "REASONBRAID-REPAIR-1630"
+mailbox_source_worker = "REASONBRAID-REPAIR-1630"
 
-[reviews.REASONBRAID-REPAIR-1629]
-leaf = "PEER-COLLAB.4.3.4.3.3.2.1"
-reason = "Review the original mailbox source startup, channel and credential inputs against R1628 across all three imported scopes. The explicit system method takes the same adopted control pipe, original clock/cut and once claim. Cross-family and late receipts refuse; fixture credential preparation requires its retained fixture type before material. Six actual system pipe cases, thirteen fixture pipe cases and twenty-two fixture credential cases pass. Both namespaces and counts stay exact with preparation 110/1039830 and consumer 53/397307 under the existing limits. Rust, fixtures outside the selected test, ABI, loader, images and review instruments stay exact. System main selection, request/file/header custody and execution remain pending."
+[reviews.REASONBRAID-REPAIR-1630]
+leaf = "PEER-COLLAB.4.3.4.3.3.2.2"
+reason = "Review the shared mailbox request matcher and fixed source consumer against R1629. The original system preparation and seven actual pins retain one complete Call and raw request before any header use. Six actual system descriptor/pipe cases and seven fixture matcher controls pass. The preparation closure changes only the shared request matcher and stays at 110/1040078. The consumer changes the shared matcher and fixed source worker and adds the system mailbox matcher and three existing system input modules, at 57/415316. The system mailbox matcher is the sole namespace addition. The producer test baseline includes the existing held native image before its exact census; ten export and thirteen producer controls pass. Source limits, native loader and review instruments stay exact. Header/stdin and fixed main system selection remain pending."

@@ -7,6 +7,20 @@ from harness_provider_fixture import HeldBytes
 from harness_provider_profile import QualifiedProviderProfile
 
 
+def _match_mailbox_request(capsule, *, profile, work, body, request, call):
+    labels = _labels(call)  # A directly constructed dataclass is still untrusted.
+    request.check(profile)
+    if (labels != request._labels or call.scope_id != capsule.scope_id
+            or call.sequence != capsule.sequence or call.work != work.relative
+            or call.request_bytes != len(request.encoded)
+            or body.work is not work or body.name != 'request.json'
+            or body.expected != request.encoded
+            or not work.relative.startswith(profile.settings.attempts + '/')
+            or not work.still_named_by(profile.root)):
+        raise store.Refused('original mailbox input association required')
+    body.check()
+
+
 def match_inputs(capsule, *, profile, work, body, certificate, request, call):
     """Compare actual received and opened sources, returning no permission.
 
@@ -21,20 +35,12 @@ def match_inputs(capsule, *, profile, work, body, certificate, request, call):
             or type(request) is not MailboxValidatedRequest
             or type(call) is not MailboxCallData):
         raise store.Refused('actual protected mailbox source inputs required')
-    labels = _labels(call)  # A directly constructed dataclass is still untrusted.
     with capsule._lock:
         capsule.check()
-        request.check(profile)
-        if (labels != request._labels or call.scope_id != capsule.scope_id
-                or call.sequence != capsule.sequence or call.work != work.relative
-                or call.request_bytes != len(request.encoded)
-                or body.work is not work or certificate.work is not work
-                or body.name != 'request.json' or certificate.name != 'certificate.pem'
-                or body.expected != request.encoded
-                or not work.relative.startswith(profile.settings.attempts + '/')
-                or not work.still_named_by(profile.root)):
+        _match_mailbox_request(capsule, profile=profile, work=work, body=body,
+                               request=request, call=call)
+        if certificate.work is not work or certificate.name != 'certificate.pem':
             raise store.Refused('original mailbox input association required')
-        body.check()
         certificate.check()
         descriptors = (work.fd, body.fd, certificate.fd, profile.fd,
                        profile.directory.fd, profile.credential_directory.fd,

@@ -5322,6 +5322,22 @@ remain separately owned before any original source use. The matcher is included
 in the fixed mailbox main's reviewed import closure; inclusion and the new
 diagnostic-child execution path do not construct its original consumer/grant.
 
+The fixed source worker also has a system input helper for a retained
+`prepare_mailbox_source_system` offer. It opens the protected provider profile
+and original work, validates the exact bytes of `request.json` against the
+original mailbox Call, and holds the request open during comparison. The
+system capsule carries seven files: work, request, provider profile, profile
+directory, credential directory, attempts and repository root. The helper
+uses the original capsule labels and physical file pins and rechecks the
+retained preparation before yielding the open inputs.
+
+In focused controls, an actual seven-descriptor transfer matches the original
+482,342-byte request. A changed input digest, different capsule scope,
+equal-byte replacement of `request.json`, closed capsule, and fixture offer
+all refuse. Every case leaves the anonymous header unread. The fixed main
+still selects the fixture route. Binding system header and stdin, selecting
+the system route and running it are later integration steps.
+
 #### Adopt the separate mailbox source bootstrap
 
 The unselected `harness_mailbox_source_startup.MailboxSourceStartup` library has

@@ -30,6 +30,7 @@ from harness_mailbox_startup_channel import CLOCK_STARTED
 import harness_private_store as store
 from test_harness_mailbox_input import sample, encode
 from test_harness_mailbox_provider import body, frame as request_frame
+from test_harness_mailbox_source_channel import prepare_native_image_baseline
 from test_harness_mailbox_startup import frame
 from test_harness_mailbox_startup_wire import preparation
 from test_harness_mailbox_work import controlled
@@ -39,6 +40,7 @@ from test_harness_serial_startup import live
 
 def run_call(case, inspect_export=None, expected_close=None, inspect_source=None, startup_lifetime_ms=None,
              closes_reply_writer=False):
+    prepare_native_image_baseline()
     saved = os.dup(0)
     startup = source = controller = guest = publisher = None
     stop, release, entered, delivered, partial = (threading.Event() for _ in range(5))

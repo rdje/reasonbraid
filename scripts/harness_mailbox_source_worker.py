@@ -1,5 +1,5 @@
 """Unselected fixed synthetic source main; no original Node or VM authority."""
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 import socket
 import sys
@@ -14,10 +14,13 @@ from harness_mailbox_provider import MAX_REQUEST_BYTES
 from harness_mailbox_request_inputs import MailboxValidatedRequest
 from harness_mailbox_source_startup import MailboxSourceStartup, MailboxSourceCleanupPending
 from harness_mailbox_source_transport import MailboxPreparedSourceCall
+from harness_mailbox_source_wire import MailboxSystemSourceData
+from harness_mailbox_system_input_match import match_system_inputs
 import harness_private_store as store
 import harness_provider_fixture as transport
 from harness_provider_profile import QualifiedProviderProfile
 from harness_startup_rights import _raise_cleanup
+from harness_system_input_capsule import OpenedSystemInputCapsule
 
 
 def _finish_inputs(startup, failures):
@@ -43,6 +46,30 @@ def _finish_inputs(startup, failures):
             return
         else:
             return
+
+
+@contextmanager
+def _open_system_inputs(startup, capsule):
+    """Keep the original protected request and seven received leases in scope."""
+    if type(startup) is not MailboxSourceStartup or type(capsule) is not OpenedSystemInputCapsule:
+        raise store.Refused('actual system mailbox source owners required')
+    startup.check_preparation()
+    data = startup.preparation_data
+    if type(data) is not MailboxSystemSourceData:
+        raise store.Refused('original system mailbox preparation required')
+    capsule.check()
+    with ExitStack() as inputs:
+        profile = inputs.enter_context(QualifiedProviderProfile(data.provider_profile))
+        root = inputs.enter_context(store.Directory.root())
+        work = inputs.enter_context(root.walk(data.call.work, private=True))
+        raw = work.read_file('request.json', maximum=MAX_REQUEST_BYTES)
+        request = MailboxValidatedRequest(profile, raw, data.call)
+        body = inputs.enter_context(transport.HeldBytes(
+            work, 'request.json', raw, maximum=MAX_REQUEST_BYTES))
+        match_system_inputs(capsule, profile=profile, work=work, body=body,
+                            request=request, call=data.call)
+        startup.check_preparation()
+        yield profile, work, body, request
 
 
 def _run_received(startup,capsule,reply):

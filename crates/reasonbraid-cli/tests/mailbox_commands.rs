@@ -76,6 +76,109 @@ async fn rb(fixture: &Fixture, base: &str, args: &[&str]) -> (bool, String, Stri
 }
 
 type Requests = Arc<Mutex<Vec<(String, Value)>>>;
+
+async fn role_inbox(
+    State(requests): State<Requests>,
+    OriginalUri(uri): OriginalUri,
+    headers: HeaderMap,
+) -> Json<Value> {
+    let query = uri.query().unwrap();
+    requests.lock().await.push((
+        headers[reasonbraid_cli::PRINCIPAL_HEADER]
+            .to_str()
+            .unwrap()
+            .to_owned(),
+        json!(query),
+    ));
+    if query.contains("after=") {
+        return Json(json!({"messages":[],"next":null}));
+    }
+    Json(json!({
+        "messages":[{
+            "message_id":"msg_01", "kind":"question", "sender_id":"test-sender",
+            "body":"Can we build now?\n\u{001b}[2J",
+        }],
+        "next":"msg_01",
+    }))
+}
+
+#[tokio::test]
+async fn role_inbox_reuses_the_saved_role_and_lists_mail_without_writes() {
+    let fixture = Fixture::new();
+    let human = HumanPrincipalId::new().to_string();
+    let role = AgentRoleId::new().to_string();
+    let tenant = TenantId::new().to_string();
+    let requests: Requests = Arc::default();
+    let router = Router::new()
+        .route("/v1/messages", get(role_inbox))
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let args = ["mailbox", "inbox"];
+
+    let (ok, out, err) = rb(&fixture, &base, &args).await;
+    assert!(!ok && out.is_empty() && err.contains("No agent role is saved"));
+
+    let directory = fixture.0.join("state");
+    let mut state = StateFile {
+        version: 1,
+        ..StateFile::default()
+    };
+    for (name, kind, id) in [("alice", "human", human), ("worker", "role", role.clone())] {
+        state.principals.insert(
+            name.into(),
+            StoredPrincipal {
+                kind: kind.into(),
+                id,
+                tenant: tenant.clone(),
+            },
+        );
+    }
+    state.save(&directory).unwrap();
+    let before = std::fs::read(directory.join("state.json")).unwrap();
+
+    let (ok, out, err) = rb(&fixture, &base, &args).await;
+    assert!(ok, "{err}");
+    assert!(out.contains("Can we build now?") && out.contains("--after msg_01"));
+    assert!(!out.contains('\u{001b}'));
+
+    let json_args = [
+        "mailbox", "inbox", "--as", "worker", "--limit", "1", "--after", "msg_01", "--json",
+    ];
+    let (ok, out, err) = rb(&fixture, &base, &json_args).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({"messages":[],"next":null})
+    );
+
+    let (ok, out, err) = rb(&fixture, &base, &["mailbox", "inbox", "--as", "alice"]).await;
+    assert!(!ok && out.is_empty() && err.contains("Choose an enrolled agent role"));
+    assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
+
+    state.principals.insert(
+        "second-worker".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: AgentRoleId::new().to_string(),
+            tenant,
+        },
+    );
+    state.save(&directory).unwrap();
+    let (ok, out, err) = rb(&fixture, &base, &args).await;
+    assert!(!ok && out.is_empty() && err.contains("Choose one with --as ROLE_NAME"));
+    assert_eq!(
+        *requests.lock().await,
+        [
+            (role.clone(), json!("limit=20")),
+            (role, json!("limit=1&after=msg_01")),
+        ]
+    );
+    server.abort();
+    let _ = server.await;
+}
+
 async fn handle_grant(
     State(requests): State<Requests>,
     headers: HeaderMap,

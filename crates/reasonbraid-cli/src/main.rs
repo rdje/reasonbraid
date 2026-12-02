@@ -69,13 +69,28 @@ enum Command {
     /// Spend circuit breaker administration (`.3.2`).
     #[command(subcommand)]
     Breaker(BreakerCommand),
-    /// Explicit mailbox administration (no automatic activation or retry).
+    /// Read role mail and administer mailbox policies.
     #[command(subcommand)]
     Mailbox(MailboxCommand),
 }
 
 #[derive(Debug, Subcommand)]
 enum MailboxCommand {
+    /// Show waiting messages for an enrolled role.
+    Inbox {
+        /// Saved role name. Defaults to the only saved role.
+        #[arg(long)]
+        as_: Option<String>,
+        /// Number of messages to show.
+        #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u16).range(1..=200))]
+        limit: u16,
+        /// Cursor from the previous page.
+        #[arg(long)]
+        after: Option<String>,
+        /// Print the full message page as JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// Inspect or configure an explicit finite recipient policy.
     #[command(subcommand)]
     Policy(MailboxPolicyCommand),
@@ -717,7 +732,7 @@ enum InspectCommand {
     },
 }
 
-/// Explicit actor selection is required in the development profile.
+/// Administrative and thread commands require explicit actor selection.
 fn actor_name(as_: Option<&str>) -> Result<&str, reasonbraid_cli::CliError> {
     as_.ok_or_else(|| {
         reasonbraid_cli::CliError::Usage(
@@ -1201,6 +1216,22 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         Command::Inspect(InspectCommand::Usage { as_, tenant, json }) => {
             let principal = acting_principal(&state, as_.as_deref())?;
             run_inspect_usage(cfg, &principal, tenant.as_deref(), json).await
+        }
+        Command::Mailbox(MailboxCommand::Inbox {
+            as_,
+            limit,
+            after,
+            json,
+        }) => {
+            reasonbraid_cli::mailbox::run_inbox(
+                cfg,
+                &state,
+                as_.as_deref(),
+                limit,
+                after.as_deref(),
+                json,
+            )
+            .await
         }
         Command::Mailbox(MailboxCommand::Policy(MailboxPolicyCommand::Inspect {
             recipient,

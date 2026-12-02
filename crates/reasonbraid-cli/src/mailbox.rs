@@ -1,10 +1,102 @@
-//! Explicit mailbox administration over the existing bounded control client.
+//! Role mailbox reads and explicit administration over the bounded control client.
 
-use crate::{or_json, ApiClient, CliError, Config, PrincipalRef};
+use crate::{or_json, resolve_principal, ApiClient, CliError, Config, PrincipalRef, StateFile};
 use reasonbraid_core::{AgentRoleId, EventId, MailboxResources, TenantId};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use std::fmt::Write;
 use std::num::NonZeroU32;
+
+#[derive(Deserialize)]
+struct InboxPage {
+    messages: Vec<InboxMessage>,
+    next: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct InboxMessage {
+    message_id: String,
+    sender_id: String,
+    kind: String,
+    body: String,
+}
+
+/// Show the existing role's waiting mail with no change to the queue.
+pub async fn run_inbox(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    limit: u16,
+    after: Option<&str>,
+    json_out: bool,
+) -> Result<String, CliError> {
+    let role = match selected_role {
+        Some(name) => resolve_principal(state, name)?,
+        None => {
+            let mut roles = state
+                .principals
+                .iter()
+                .filter(|(_, entry)| entry.kind == "role");
+            let (name, _) = roles.next().ok_or_else(|| CliError::usage(
+                "No agent role is saved in this CLI state. Use your existing state or see /onboarding on your ReasonBraid server.".into(),
+            ))?;
+            if roles.next().is_some() {
+                return Err(CliError::usage(
+                    "Several agent roles are saved here. Choose one with --as ROLE_NAME.".into(),
+                ));
+            }
+            resolve_principal(state, name)?
+        }
+    };
+    if role.kind != "role" {
+        return Err(CliError::usage(
+            "Choose an enrolled agent role with --as ROLE_NAME.".into(),
+        ));
+    }
+
+    let api = ApiClient::for_base(&cfg.server_base)?;
+    let response = match api.mailbox_inbox(&role.id, limit, after).await {
+        Err(CliError::Http(error)) if error.is_connect() => {
+            return Err(CliError::usage(format!(
+                "Could not reach ReasonBraid at {}. Check that the service is running or pass --server SERVER_URL.",
+                cfg.server_base,
+            )));
+        }
+        result => result?,
+    };
+    if json_out {
+        return or_json(&response, true);
+    }
+    let page: InboxPage = serde_json::from_value(response)
+        .map_err(|error| CliError::Malformed(format!("inbox page: {error}")))?;
+    if page.messages.is_empty() {
+        return Ok("No waiting messages.\n".into());
+    }
+    let mut output = String::new();
+    for message in page.messages {
+        writeln!(
+            output,
+            "{} from {} ({})",
+            message.message_id.escape_debug(),
+            message.sender_id.escape_debug(),
+            message.kind.escape_debug(),
+        )
+        .expect("a String accepts writes");
+        for line in message.body.lines() {
+            writeln!(output, "  {}", line.escape_debug()).expect("a String accepts writes");
+        }
+        output.push('\n');
+    }
+    if let Some(cursor) = page.next {
+        writeln!(
+            output,
+            "For the next page, add --after {}.",
+            cursor.escape_debug()
+        )
+        .expect("a String accepts writes");
+    }
+    Ok(output)
+}
 
 fn scope(tenant: &str, recipient: &str) -> Result<(TenantId, AgentRoleId), CliError> {
     Ok((

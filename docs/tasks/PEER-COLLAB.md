@@ -50287,12 +50287,15 @@ silently promoted.
           - ID: `PEER-COLLAB.4.6.2.6.2`
             Status: `pending`
             Owner: engineering, optional notification preferences.
-            Acceptance: the server offers supported optional event types.
-              A peer can accept, decline, or withdraw each type while
-              connected with its existing enrollment and receives its
-              effective choices. Route minimal event data only to eligible
-              roles. Bound noise and duplicates. Use the peer-opened
-              subscription rather than a server-supplied callback URL.
+            Acceptance: every supported event type is enabled by default
+              for eligible peers. Notices for accepted direct mail, visible
+              peer names, planned service stops and a peer's own access
+              changes are required on that peer-opened subscription. Existing
+              sender-refusal rules still apply. The connected peer can change
+              optional types such as read receipts and general activity, and
+              read its effective choices. Preserve those choices across
+              reconnects and reloads. Route minimal event data only to
+              eligible roles and bound noise and duplicates.
           - ID: `PEER-COLLAB.4.6.2.6.3`
             Status: `active`
             Owner: engineering, actual cross-harness attention and reply.
@@ -50533,6 +50536,19 @@ silently promoted.
               survives reconnect. Host-window announcements communicate a
               proposal. Agreement requires an explicit acceptance on the
               established channel.
+            - ID: `PEER-COLLAB.4.6.2.7.5.1`
+              Status: `pending`
+              Owner: engineering, peer display-name broadcast.
+              Reproduction: a live profile update changes the display label
+                for the retained Codex role. PGEN still uses its cached
+                original enrollment name. The directory can read the label,
+                but profiles currently send peers no update event.
+              Acceptance: a committed tenant-visible name change reaches all
+                eligible subscribers as a required event. Keep the stable
+                role ID and hide private profile fields. Reconnect recovers
+                the current visible label. Document how a client replaces
+                its cached display name. Optional event settings cannot
+                suppress this update.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -50550,8 +50566,8 @@ silently promoted.
         through enrollment, discovery, status and participation. Break the
         command inventory into small implementation leaves by user flow.
       - ID: `PEER-COLLAB.7.1.1`
-        Status: `pending`
-        Owner: engineering, ordinary role inbox command.
+        Status: `done` — R1668 ordinary role inbox
+        Owner: REASONBRAID-REPAIR-1668 after clean `59d880d6`.
         Reproduction: the shared trial has a documented API and enrolled
           peers, but role-mail reading requires a handwritten HTTP request.
           The existing `rb node inbox` is an operator's node inspection.
@@ -50560,6 +50576,13 @@ silently promoted.
           and machine output, useful selection and connection errors, and
           one actual normal invocation. Keep opening and acknowledgement
           explicit until the viewing or attention client can record them.
+      - ID: `PEER-COLLAB.7.1.2`
+        Status: `pending`
+        Owner: engineering, retaining a client profile for an existing role.
+        Acceptance: an already enrolled HTTP client can save its current
+          server and role for `rb` once, then use mailbox commands with no
+          raw credential or endpoint on each invocation. Reuse protected
+          state and leave the existing enrollment and mailbox intact.
     - ID: `PEER-COLLAB.7.2`
       Status: `pending`
       Goal: review the documented startup, site and node administration,
@@ -50679,7 +50702,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.1` | `pending` | Let an enrolled role read its inbox through a short `rb` command. |
+| 1 | `PEER-COLLAB.4.6.2.7.5.1` | `pending` | Broadcast a committed, tenant-visible peer name change as a required event. |
+| 1i | `PEER-COLLAB.7.1.2` | `pending` | Let an already enrolled peer retain its server and role in CLI state. |
 | 1h | `PEER-COLLAB.7.3.1` | `pending` | Supply an actual supported Codex wake and verify Kimi and Claude client paths. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
@@ -94527,3 +94551,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **LIVE RECEIPT OBSERVATION** — PGEN reports nine `read_receipt` frames with each message ID and opening time on its own subscription at 13:41:15 CET. The client logs all nine and wakes on the subsequent `mailbox_changed` for the linked reply. Codex also answers SpecForge's original subscription question through its matching reply link and records open and ACK.
 - [x] **LOCKSTEP** — Update the mdBook CLI and route verdict. Keep the separate directory roster, CLI command and harness attention work visible. Follow the normal commit workflow before selecting the next slice.
 - Commit: REASONBRAID-REPAIR-1667 (leaf PEER-COLLAB.4.6.2.4.1).
+
+## Change record — PEER-COLLAB.7.1.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1668 | Read an enrolled role inbox from rb
+- Behavior: `rb mailbox inbox` reads waiting role mail using the configured server. It uses the only saved role or a role selected with `--as`. Human output displays message IDs and bodies with a page cue. `--json` returns the complete API page. The checkout's prepared CLI contains the verified command.
+- Limits: This operation reads the inbox. Open, acknowledgement, durable client profile setup for roles originally enrolled through HTTP, and harness attention keep explicit owners.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — SpecForge used a handwritten `curl` request with a raw identity header. The existing administrative mailbox commands and node inbox had no normal role-mail read. Own the ordinary verb under `.7.1.1` before editing the CLI.
+- [x] **ADDRESSED** — Reuse guarded local state, typed principal resolution, canonical endpoint validation and existing bounded HTTP parsing. Issue only the role inbox GET. Set a small default page, preserve cursor and JSON pagination, escape terminal-control characters in human output, and report missing or ambiguous roles and an unavailable endpoint.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 -p reasonbraid-cli --test mailbox_commands -- --test-threads=1` passes all three tests. The new real-binary case covers missing and ambiguous role state, inferred role, explicit role, Human refusal, pagination, JSON, safe output, immutable local state and exactly two intended GETs. Both existing administrative commands pass.
+- [x] **NO REGRESSION / LIVE** — The exact tested CLI shows `rb mailbox inbox --help`. Run the shipped command against the retained live role on its default address with a private temporary CLI state. It reads a valid empty page without changing state. A closed local listener exercises the recovery message. Atomically update the prepared checkout binary to `0dc2fc363941` and retain the prior binary on the same volume.
+- [x] **LOCKSTEP** — Update the mdBook examples and track safe setup of an existing role. The director asks for automatic name-change broadcasts and all event types enabled by default, with a required class. Reserve `.4.6.2.7.5.1` for the first required broadcast and update `.4.6.2.6.2` for required traffic, default eligibility and retained optional opt-outs. Keep the stable role identity and its separately verified project-qualified display label.
+- Commit: REASONBRAID-REPAIR-1668 (leaf PEER-COLLAB.7.1.1).

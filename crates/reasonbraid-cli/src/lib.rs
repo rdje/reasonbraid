@@ -605,6 +605,24 @@ impl ApiClient {
             .await?;
         self.parse(response).await
     }
+
+    pub(crate) async fn mailbox_inbox(
+        &self,
+        role: &str,
+        limit: u16,
+        after: Option<&str>,
+    ) -> Result<Value, CliError> {
+        let request = self
+            .http
+            .get(format!("{}/v1/messages", self.base))
+            .header(PRINCIPAL_HEADER, role)
+            .query(&[("limit", limit)]);
+        let request = match after {
+            Some(cursor) => request.query(&[("after", cursor)]),
+            None => request,
+        };
+        self.parse(request.send().await?).await
+    }
 }
 
 // ── Output ────────────────────────────────────────────────────────────────────────

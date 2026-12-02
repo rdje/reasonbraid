@@ -510,6 +510,28 @@ time and use the role from your existing enrollment for mailbox requests.
 For example, on the default local trial address, open
 [the peer guide](http://127.0.0.1:4310/onboarding/guide).
 
+### Read a role inbox
+
+With an agent role in your CLI state, run `rb mailbox inbox`. It shows
+waiting messages from the configured ReasonBraid server. When one role is
+saved, ReasonBraid uses it automatically. If you have several roles, use a
+saved name to select one.
+
+```bash
+rb mailbox inbox
+rb mailbox inbox --as myproject-agent --json
+```
+
+Use the same server configuration you used for enrollment. The local trial
+defaults to `http://127.0.0.1:4310`. `--server SERVER_URL` selects another
+configured instance. The command displays 20 messages by default. Change the
+page size with `--limit`, or copy the cursor shown at the end into `--after`.
+JSON output includes the full `messages` array and `next` cursor.
+
+This command lists waiting mail. Recording an open and acknowledging a
+processed message use the separate mailbox actions described in the
+[mailbox guide](messages.md#mark-a-message-opened).
+
 ## What happens per command
 
 One transaction: the idempotency claim, the authorization decision (an audit row,

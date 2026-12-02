@@ -1,20 +1,18 @@
 #!/usr/bin/env bash
 # scripts/dev.sh — the one-command development environment (PHASE-1.7.1).
 #
-# Boots an EPHEMERAL on-volume PostgreSQL cluster (§13 same-volume locality —
-# `$ROOT/target/dev-ephemeral.XXXXXX`, gitignored, per-run unique), starts
-# `rb-server` (dev profile, loopback, migrations run on startup), and prints
-# the console URL + the CLI hint. Ctrl-C stops the server and removes the
-# cluster with a residue census. This is an interactive DEV LOOP, not the test
-# harness (`scripts/run_pg_tests.sh` owns verification).
+# Starts the loopback server and an on-volume PostgreSQL cluster. The
+# disposable developer loop starts a fresh cluster. Retained mode keeps the
+# local database and the tenant bootstrap state together across starts.
 #
 # Usage:   make start                    (start with prepared binaries)
 #          make dev                      (build and start the dev loop)
 #          bash scripts/dev.sh --check   (self-verification beat: boot → probe
 #                                         → real CLI call → teardown → census)
 # Flags:   --port N     control-plane port (default 4310)
-#          --pg-port N  ephemeral PostgreSQL port (default 55432)
+#          --pg-port N  PostgreSQL port (default 55432)
 #          --prebuilt   run the existing program without invoking Cargo
+#          --retain-data  keep the prebuilt instance's database across starts
 # Env:     PG_BIN       (default: $(brew --prefix postgresql@16)/bin)
 #
 # SIGNOFF-REPAIR.11.3.3:
@@ -38,15 +36,27 @@ SERVER_PORT=4310
 PG_PORT=55432
 CHECK_MODE=0
 PREBUILT=0
+RETAIN_DATA=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --port) SERVER_PORT="$2"; shift 2 ;;
         --pg-port) PG_PORT="$2"; shift 2 ;;
         --check) CHECK_MODE=1; shift ;;
         --prebuilt) PREBUILT=1; shift ;;
+        --retain-data) RETAIN_DATA=1; shift ;;
         *) echo "dev.sh: unknown flag: $1" >&2; exit 2 ;;
     esac
 done
+
+if ! [[ "$SERVER_PORT" =~ ^[1-9][0-9]{0,4}$ && "$PG_PORT" =~ ^[1-9][0-9]{0,4}$ ]] ||
+    (( SERVER_PORT > 65535 || PG_PORT > 65535 || SERVER_PORT == PG_PORT )); then
+    echo "ReasonBraid needs two different port numbers from 1 to 65535." >&2
+    exit 2
+fi
+if [ "$RETAIN_DATA" = "1" ] && { [ "$PREBUILT" != "1" ] || [ "$CHECK_MODE" = "1" ]; }; then
+    echo "Run 'make start' to keep local ReasonBraid data between starts." >&2
+    exit 2
+fi
 
 SERVER_BIN="$ROOT/target/debug/rb-server"
 CLI_BIN="$ROOT/target/debug/rb"
@@ -72,48 +82,150 @@ for tool in initdb pg_ctl createdb; do
     fi
 done
 
-# §13 same-volume locality (the PHASE-1-MAINT-1 shape): the cluster lives under
-# the repo's target/ — never /tmp or any off-volume location.
-mkdir -p "$ROOT/target"
-TMP="$(mktemp -d "$ROOT/target/dev-ephemeral.XXXXXX")"
+# Derive persistent storage from the checkout. Runtime logs and sockets
+# stay in a per-run directory.
+if [ "$RETAIN_DATA" = "1" ]; then
+    if [ ! -x "$PG_BIN/psql" ]; then
+        echo "ReasonBraid needs PostgreSQL 16, including psql, to reopen its local database." >&2
+        exit 1
+    fi
+    STORE="$(python3 -B - "$SERVER_PORT" "$PG_PORT" <<'PY'
+import os
+import socket
+import sys
+sys.path.insert(0, "scripts")
+from project_env import ROOT, local_directory
+
+server_port, pg_port = [int(value) for value in sys.argv[1:]]
+for port in (server_port, pg_port):
+    with socket.socket() as listener:
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            listener.bind(("127.0.0.1", port))
+        except OSError:
+            sys.exit(f"ReasonBraid could not open port {port}. If ReasonBraid is already running, keep using its existing link.")
+
+relative = f".project-data/reasonbraid-local/{server_port}"
+try:
+    for subdir in ("", "/data", "/cli"):
+        directory = local_directory(ROOT, relative + subdir)
+        metadata = directory.stat()
+        if metadata.st_uid != os.geteuid() or metadata.st_mode & 0o077:
+            raise ValueError(f"{directory.relative_to(ROOT)} must be private and owned by you")
+    local_directory(ROOT, "target")
+except (OSError, ValueError) as error:
+    sys.exit(f"ReasonBraid could not open its local storage. {error}")
+print(ROOT / relative)
+PY
+)"
+    if [ -L "$STORE/start.lock" ]; then
+        echo "ReasonBraid could not lock its local storage. Check start.lock in the local data directory." >&2
+        exit 1
+    fi
+    # The helper and launcher share the same open file description.
+    exec 9>>"$STORE/start.lock"
+    if ! python3 -B -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX | fcntl.LOCK_NB)' 2>/dev/null; then
+        echo "ReasonBraid is already starting or running with this local data directory." >&2
+        exit 1
+    fi
+    if "$PG_BIN/pg_ctl" -D "$STORE/data" status >/dev/null 2>&1; then
+        echo "The local ReasonBraid database is already running. Stop its existing launcher before starting again." >&2
+        exit 1
+    fi
+    TMP="$(mktemp -d "$ROOT/target/dev-runtime.XXXXXX")"
+    PG_DATA="$STORE/data"
+    CLI_STATE="$STORE/cli"
+    PG_STOP_MODE=fast
+else
+    mkdir -p "$ROOT/target"
+    TMP="$(mktemp -d "$ROOT/target/dev-ephemeral.XXXXXX")"
+    PG_DATA="$TMP/data"
+    CLI_STATE="$TMP/cli"
+    PG_STOP_MODE=immediate
+fi
 SOCK="$TMP/sock"; mkdir -p "$SOCK"
 SERVER_LOG="$TMP/server.log"
 
 SERVER_PID=""
 TAIL_PID=""
 TORN_DOWN=""
-# Stop everything this run started. The data directory is removed only when no
-# server is running on it: `pg_ctl status` says none was, or the stop succeeded,
-# or — the stop having reported failure — a second status shows none is. Any
-# other outcome leaves the directory and says how to finish by hand.
+PG_LAUNCH_ATTEMPT=0
+# Reap the processes this run started before cleaning its runtime directory.
+# Retained data is outside that directory.
 teardown() {
     if [ -n "$TORN_DOWN" ]; then return 0; fi
     TORN_DOWN=1
     if [ -n "$TAIL_PID" ]; then kill "$TAIL_PID" >/dev/null 2>&1 || true; wait "$TAIL_PID" 2>/dev/null || true; fi
     if [ -n "$SERVER_PID" ]; then kill "$SERVER_PID" >/dev/null 2>&1 || true; wait "$SERVER_PID" 2>/dev/null || true; fi
     local stopped=0
-    if ! "$PG_BIN/pg_ctl" -D "$TMP/data" status >/dev/null 2>&1; then
+    if [ "$PG_LAUNCH_ATTEMPT" = "0" ] || ! "$PG_BIN/pg_ctl" -D "$PG_DATA" status >/dev/null 2>&1; then
         stopped=1
-    elif "$PG_BIN/pg_ctl" -D "$TMP/data" -m immediate stop >/dev/null 2>&1; then
+    elif "$PG_BIN/pg_ctl" -D "$PG_DATA" -m "$PG_STOP_MODE" stop >/dev/null 2>&1; then
         stopped=1
-    elif ! "$PG_BIN/pg_ctl" -D "$TMP/data" status >/dev/null 2>&1; then
+    elif ! "$PG_BIN/pg_ctl" -D "$PG_DATA" status >/dev/null 2>&1; then
         stopped=1
         echo "dev: pg_ctl reported the stop failed, but no server is running on the cluster" >&2
     fi
     if [ "$stopped" = "1" ]; then
         rm -rf "$TMP"
-        echo "dev: ephemeral PostgreSQL + server torn down"
+        if [ "$RETAIN_DATA" = "1" ]; then
+            echo "ReasonBraid stopped. Your local data is saved."
+        else
+            echo "dev: ephemeral PostgreSQL + server torn down"
+        fi
         return 0
     fi
-    echo "dev: the ephemeral PostgreSQL did NOT stop — its data directory is left at $TMP;" \
-        "stop it with '$PG_BIN/pg_ctl -D $TMP/data stop' and then remove the directory" >&2
+    echo "ReasonBraid could not confirm the database stopped. Its data is at $PG_DATA." >&2
     return 1
 }
 trap 'teardown || exit 1' EXIT
 
-"$PG_BIN/initdb" -D "$TMP/data" -A trust -U postgres >/dev/null 2>&1
-"$PG_BIN/pg_ctl" -D "$TMP/data" -o "-p $PG_PORT -k $SOCK -c listen_addresses=127.0.0.1" -w start >/dev/null 2>&1
-"$PG_BIN/createdb" -h 127.0.0.1 -p "$PG_PORT" -U postgres reasonbraid_dev
+if [ "$RETAIN_DATA" = "1" ]; then
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+fi
+
+missing_database() {
+    echo "ReasonBraid could not find the database for this local enrollment. Restore the saved database before starting." >&2
+    exit 1
+}
+
+if [ ! -f "$PG_DATA/PG_VERSION" ]; then
+    if [ -e "$CLI_STATE/state.json" ]; then
+        missing_database
+    fi
+    if ! "$PG_BIN/initdb" -D "$PG_DATA" -A trust -U postgres >"$TMP/init.log" 2>&1; then
+        echo "ReasonBraid could not initialize its local database." >&2
+        tail -n 8 "$TMP/init.log" >&2
+        exit 1
+    fi
+fi
+PG_LAUNCH_ATTEMPT=1
+printf -v SOCKET_OPTION '%q' "$SOCK"
+if ! "$PG_BIN/pg_ctl" -D "$PG_DATA" -l "$TMP/postgres.log" \
+    -o "-p $PG_PORT -k $SOCKET_OPTION -c listen_addresses=127.0.0.1" -w start >"$TMP/start.log" 2>&1; then
+    echo "ReasonBraid could not start its database on port $PG_PORT. Check whether another instance is using it." >&2
+    tail -n 8 "$TMP/start.log" "$TMP/postgres.log" >&2 || true
+    exit 1
+fi
+
+PG_CONNECTION=(-h 127.0.0.1 -p "$PG_PORT" -U postgres -w)
+DATABASE_EXISTS=""
+if [ "$RETAIN_DATA" = "1" ]; then
+    LOCAL_PG=(env PGHOSTADDR=127.0.0.1 PGSSLMODE=disable "$PG_BIN/psql" -XAt -v ON_ERROR_STOP=1)
+    if [ "$("${LOCAL_PG[@]}" "${PG_CONNECTION[@]}" -d postgres -c 'SHOW data_directory')" != "$PG_DATA" ]; then
+        echo "ReasonBraid found a different database on the local port. Check the existing instance before restarting." >&2
+        exit 1
+    fi
+    DATABASE_EXISTS="$("${LOCAL_PG[@]}" "${PG_CONNECTION[@]}" -d postgres \
+        -c "SELECT 1 FROM pg_database WHERE datname = 'reasonbraid_dev'")"
+    if [ "$DATABASE_EXISTS" != "1" ] && [ -e "$CLI_STATE/state.json" ]; then
+        missing_database
+    fi
+fi
+if [ "$DATABASE_EXISTS" != "1" ]; then
+    PGHOSTADDR=127.0.0.1 PGSSLMODE=disable "$PG_BIN/createdb" "${PG_CONNECTION[@]}" reasonbraid_dev
+fi
 
 DATABASE_URL="postgres://postgres@127.0.0.1:$PG_PORT/reasonbraid_dev?sslmode=disable"
 export DATABASE_URL
@@ -175,10 +287,30 @@ if [ "$CHECK_MODE" = "1" ]; then
 fi
 
 if [ "$PREBUILT" = "1" ]; then
-    mkdir -p "$TMP/cli"
-    ENROLLED="$(REASONBRAID_CLI_STATE="$TMP/cli" "$CLI_BIN" \
-        --server "http://127.0.0.1:$SERVER_PORT" enroll human local-trial --json)"
+    mkdir -p "$CLI_STATE"
+    ENROLL=("$CLI_BIN" --server "http://127.0.0.1:$SERVER_PORT" enroll human local-trial --json)
+    if [ -f "$CLI_STATE/state.json" ]; then
+        ENROLL+=(--resume-bootstrap)
+    elif [ "$RETAIN_DATA" = "1" ]; then
+        HAS_TENANTS="$("${LOCAL_PG[@]}" "${PG_CONNECTION[@]}" -d reasonbraid_dev \
+            -c 'SELECT EXISTS (SELECT 1 FROM tenants)')"
+        if [ "$HAS_TENANTS" != "f" ]; then
+            echo "ReasonBraid found an existing tenant. Restore its saved local enrollment before starting." >&2
+            exit 1
+        fi
+    fi
+    ENROLLED="$(REASONBRAID_CLI_STATE="$CLI_STATE" "${ENROLL[@]}")"
     TRIAL_TENANT="$(printf '%s\n' "$ENROLLED" | jq -er '.tenant_id | select(startswith("ten_"))')"
+    if [ "$RETAIN_DATA" = "1" ]; then
+        OPERATOR="$(printf '%s\n' "$ENROLLED" | jq -er '.principal_id | select(startswith("hpr_"))')"
+        if ! printf 'x-reasonbraid-principal: %s\n' "$OPERATOR" |
+            curl --noproxy '*' -fsS -H @- \
+            "http://127.0.0.1:$SERVER_PORT/v1/directory/presence" |
+            jq -e --arg tenant "$TRIAL_TENANT" '.own_tenant.tenant_id == $tenant' >/dev/null; then
+            echo "ReasonBraid could not verify the saved enrollment in its local database." >&2
+            exit 1
+        fi
+    fi
     ONBOARDING_URL="http://127.0.0.1:$SERVER_PORT/onboarding?tenant_id=$TRIAL_TENANT"
     if ! curl --noproxy '*' -fs -o /dev/null "$ONBOARDING_URL"; then
         echo "ReasonBraid could not open the onboarding page. Run 'make dev' to build current binaries." >&2
@@ -191,7 +323,11 @@ echo "ReasonBraid is ready."
 if [ "$PREBUILT" = "1" ]; then
     echo "Share this onboarding link with anyone joining the trial."
     printf '\n%s\n\n' "$ONBOARDING_URL"
-    echo "Keep this terminal open while using ReasonBraid. Ctrl-C ends the trial and clears its data."
+    if [ "$RETAIN_DATA" = "1" ]; then
+        echo "Keep this terminal open while using ReasonBraid. Ctrl-C stops it and keeps your data."
+    else
+        echo "Keep this terminal open while using ReasonBraid. Ctrl-C ends the trial and clears its data."
+    fi
 else
     echo "  console:   http://127.0.0.1:$SERVER_PORT/"
     echo "  api base:  http://127.0.0.1:$SERVER_PORT"

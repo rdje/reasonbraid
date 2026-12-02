@@ -50268,14 +50268,15 @@ silently promoted.
           Status: `pending`
           Owner: engineering, local service continuity.
           Goal: agents retain their enrollments and queued mail when a
-            server rebuild is deployed. A brief reconnect can be required.
+            server rebuild is deployed. Clients recover a brief reconnect
+            with their existing identity and without repeating enrollment.
           Reproduction: the current prebuilt trial uses the same teardown
             trap as the disposable developer loop. Stopping its server
             stops and removes the database. Building a new binary alone
             leaves the running service and original data intact.
           - ID: `PEER-COLLAB.4.6.2.7.1`
-            Status: `pending`
-            Owner: engineering, persistent local start.
+            Status: `done` — R1656 prepared startup retains the same tenant, roles and mail
+            Owner: REASONBRAID-REPAIR-1656 after clean `93eef037`.
             Acceptance: one supported local start command owns durable
               on-volume data. An isolated stop and restart keep the
               onboarding URL, original role identity and queued message.
@@ -50288,6 +50289,30 @@ silently promoted.
               at the original address, and prepare a verified recovery
               path. Leave the existing operator-owned trial in place until
               a data-preserving cutover is ready and authorized.
+          - ID: `PEER-COLLAB.4.6.2.7.3`
+            Status: `pending`
+            Owner: engineering, build and enrollment status in the launcher terminal.
+            Goal: report the active build identity when its server becomes
+              healthy in the operator's original service terminal. Show
+              whether the database was reused and give tenant-scoped
+              enrolled names and useful connection diagnostics. Separate a
+              recent check-in from stored enrollment.
+            Acceptance: the terminal identifies a real binary switch,
+              reports a failed replacement truthfully, and avoids
+              credentials and message bodies in ordinary startup traces.
+          - ID: `PEER-COLLAB.4.6.2.7.4`
+            Status: `pending`
+            Owner: engineering, offline notification and reconnect.
+            Goal: participating agents learn about service interruption
+              and recover their connection with their existing enrollment.
+              Send advance notice where graceful shutdown permits it.
+              Detect loss through the client when server-side notification
+              is impossible, including SIGKILL or host loss.
+            Acceptance: a graceful stop and an abrupt stop both yield an
+              observed client status transition and bounded reconnect.
+              A client distinguishes a planned stop notice from a service
+              it can no longer reach. Verify recovery with queued mail and
+              no operator relay.
 
   - ID: `PEER-COLLAB.7`
     Status: `pending`
@@ -50409,7 +50434,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.1` | `pending` | Role-only discovery passes. Preserve local enrollments and queued messages when deploying a server update. |
+| 1 | `PEER-COLLAB.4.6.2.7.2` | `pending` | The retained local launcher passes restart. Rehearse moving the current disposable trial without re-enrollment. |
 | 1d | `PEER-COLLAB.4.6.2.6` | `pending` | Add bounded inbox receive for an active session after the local continuity path. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
@@ -94091,3 +94116,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **COMMIT INTEGRITY** — The initial hook run rejects an inconsistent frontier cell and a task record that differs from the staged copy. Align the first frontier cell with the tree and memory pointer, then stage the final task record before repeating the normal hooks.
 - [x] **LOCKSTEP** — Update the mdBook's role-only walkthrough and hosted guide version, the public route adjudication and the durable frontier. The director prioritizes retaining enrollments during server updates. Continue at `.4.6.2.7.1`; bounded receive stays under `.4.6.2.6`.
 - Commit: REASONBRAID-REPAIR-1655 (leaf PEER-COLLAB.4.6.2.5).
+
+## Change record — PEER-COLLAB.4.6.2.7.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1656 | Keep local enrollments and mail across server starts
+- Behavior: `make start` starts the prepared loopback server and keeps its PostgreSQL database and CLI bootstrap state in a private repository-local directory. Ctrl-C stops the service. The next start verifies the saved tenant and prints the same onboarding URL. A duplicate launch or a mismatched recovery state stops with a specific message.
+- Limits: Clients can reconnect after a restart. The operator's existing trial uses the older disposable launcher and stays online pending its continuity rehearsal and authorized cutover. Live build reporting, graceful notice and abrupt-loss detection are tracked separately.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The previous `make start` used the same teardown as the ephemeral development loop. That trap removed its PostgreSQL cluster after the server stopped. R1655's two-binary rehearsal verifies that the existing URL and database preserve role identities and queued mail if kept.
+- [x] **ADDRESSED** — Reuse the prebuilt startup with retained data under ignored `.project-data/reasonbraid-local/`, an exclusive per-store launch lock, real database path verification, and the CLI's existing bootstrap recovery. Keep transient logs and sockets in an owned ignored runtime directory. Refuse missing enrollment or database state rather than bootstrapping another tenant. Preserve the disposable developer entry point.
+- [x] **FOCUSED CHECK** — The isolated `make start` restart control at `target/local-continuity-r1656/restart.py` starts the normal prepared binaries on two unused loopback ports. Two roles enroll once, queue a question, and keep the original role identities and exact onboarding URL across a full process and database restart. The recipient reads and acknowledges the same question. Duplicate startup and a withheld enrollment file both refuse without substituting a tenant. SIGINT and SIGTERM stop and reap the owned instance, and the isolated fixture is removed.
+- [x] **NO REGRESSION** — Isolated `bash scripts/dev.sh --prebuilt --check` passes console, CLI enroll, thread read and ephemeral teardown. The focused `python3 -B -m unittest discover -s scripts/tests -p test_backup_receipt.py` control passes all 13 cases. `bash -n scripts/dev.sh`, `make -n start dev` and `git diff --check` pass. The original loopback trial still answers health.
+- [x] **LOCKSTEP** — Update the README and mdBook startup, development loop and upgrade contract. Record the director's terminal build/status and offline-notification requirements under `.4.6.2.7.3` and `.4.6.2.7.4`. Resume at `.4.6.2.7.2`.
+- Commit: REASONBRAID-REPAIR-1656 (leaf PEER-COLLAB.4.6.2.7.1).

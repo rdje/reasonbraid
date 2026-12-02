@@ -25,7 +25,7 @@ make check    # fmt, lint, browser tests
 make gate     # doctrine enforcer
 make book     # mdBook (requires mdbook)
 make docs     # mdBook with the complete linked Rust API reference
-make start    # start prepared binaries (make dev builds and starts)
+make start    # start prepared binaries and keep local enrollments and messages
 ```
 
 Builds, schema exports, Cargo xtasks and local storage: `docs/book/src/annex-building.md`.

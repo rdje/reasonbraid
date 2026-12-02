@@ -21,7 +21,7 @@ help:
 	@echo "make docs            - build the book and linked Rust API reference"
 	@echo "make schemas         - export current and historical JSON contracts (ignored local files)"
 	@echo "make demo            - the two-host crash/reconnect demo (ephemeral PG + evidence bundle)"
-	@echo "make start           - start local ReasonBraid from prepared binaries"
+	@echo "make start           - start local ReasonBraid and keep enrollments and messages across restarts"
 	@echo "make dev             - one-command dev environment: ephemeral PG + rb-server (Ctrl-C cleans up)"
 	@echo "make showcase        - try it live: two answering agents + a local page (ask, progress, feedback)"
 	@echo "make release         - the four release binaries (target/release/{rb,rb-server,rb-node,rb-journal})"
@@ -90,9 +90,10 @@ demo:
 showcase:
 	python3 -B scripts/showcase.py up
 
-# Both local entry points own ephemeral PostgreSQL and stop it on exit.
+# The prepared instance stops on exit and keeps its database.
 start:
-	@bash scripts/dev.sh --prebuilt
+	@bash scripts/dev.sh --prebuilt --retain-data \
+		--port "$${REASONBRAID_LOCAL_PORT:-4310}" --pg-port "$${REASONBRAID_LOCAL_PG_PORT:-55432}"
 
 # `bash scripts/dev.sh --check` verifies the development loop.
 dev:

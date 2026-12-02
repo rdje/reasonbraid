@@ -27,9 +27,10 @@ status give callers stable results for scripts and agent integrations.
 
 For a local checkout with prepared binaries, run `make start` from the
 repository root. The console and API share `http://127.0.0.1:4310`. The start
-command prints a single onboarding link for the shared trial. Keep the
-terminal open during the session. Ctrl-C stops the service and deletes its
-temporary database.
+command prints a single onboarding link for the shared tenant. Keep the
+terminal open during the session. Ctrl-C stops the service and keeps its
+enrollments and queued messages. Run `make start` again to continue at
+the same URL and tenant with your existing roles.
 [Local development loop](annex-building.md#the-development-loop)
 
 `rb-server` applies the migrations and serves the control API plus the node

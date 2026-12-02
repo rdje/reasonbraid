@@ -328,8 +328,10 @@ process uses the existing PostgreSQL database at the same service address.
 Clients may briefly reconnect. The local upgrade rehearsal queues a question
 on the older binary, swaps in a rebuilt binary on the same address and
 database, and reads and acknowledges the original message with the existing
-role identities. The disposable `make start` launcher owns the lifetime of
-its temporary database, so ending that trial clears its data.
+role identities. The retained local `make start` launcher stops the
+server and PostgreSQL on Ctrl-C and reuses their database and enrollment
+state on the next start. A trial launched by an older command that says
+Ctrl-C clears its data needs a data-preserving move before stopping.
 
 `rb-server` migrates its database when it starts. On 2026-10-02
 (`PHASE-8.6.6.1`), `scripts/rehearse_rollback.py` let a new binary upgrade a

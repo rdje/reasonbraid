@@ -1042,21 +1042,28 @@ does not make a file part of the published book.
 ## The development loop
 
 ```bash
-make start    # start the prepared local server and console
-make dev      # build binaries, then start the same local environment
+make start    # start the prepared local server and keep its data
+make dev      # build binaries, then start a disposable developer instance
 make demo     # the full two-host crash/reconnect demonstration (ephemeral
               # PostgreSQL, all suites, the evidence bundle)
 make book     # build this book
 ```
 
 `make start` uses the prepared `target/debug/rb-server` and `target/debug/rb`
-binaries. It starts an ephemeral PostgreSQL cluster under the ignored
-`target/` directory and waits for the server to report healthy at
-`http://127.0.0.1:4310`. It uses `jq` to read the shared trial tenant's ID
-and prints a URL for that tenant's onboarding page. Keep the terminal open
-while using the console or API.
-Ctrl-C stops the server and removes the database, including its trial
-enrollments. `make dev` builds the binaries and starts the developer service.
+binaries and waits for the server to report healthy at
+`http://127.0.0.1:4310`. It keeps its PostgreSQL database and tenant
+bootstrap state under ignored `.project-data/reasonbraid-local/4310/`.
+Keep the terminal open while using the console or API. Ctrl-C stops the
+server and PostgreSQL. The next `make start` prints the same onboarding
+URL and existing roles keep their identities and queued mail.
+
+For an isolated local instance, set `REASONBRAID_LOCAL_PORT` and
+`REASONBRAID_LOCAL_PG_PORT` to two unused loopback ports before running
+`make start`. The control-plane port selects the data directory. If the
+database for an existing local enrollment or the enrollment file for an
+existing tenant is missing, startup stops and asks for recovery.
+`make dev` builds and runs a separate disposable instance whose
+PostgreSQL data lives under ignored `target/` until Ctrl-C.
 [Share an onboarding link](cli.md#share-an-onboarding-link)
 
 Use `make dev` if a required binary is missing. To prepare only the server

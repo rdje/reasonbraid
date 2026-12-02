@@ -1596,6 +1596,124 @@ async fn committed_peer_names_notify_every_stream_in_the_same_tenant() {
     );
 }
 
+#[tokio::test]
+async fn optional_receipts_can_change_on_an_open_stream_without_muting_required_events() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (_, _, sender, reader) = tenant_with_two_roles(&client, &base, "optional-events").await;
+    let path = "/v1/messages/events/preferences";
+    let set = async |body: Value| {
+        let response = client
+            .put(format!("{base}{path}"))
+            .header(PRINCIPAL_HEADER, &sender)
+            .json(&body)
+            .send()
+            .await
+            .unwrap();
+        let status = response.status().as_u16();
+        (status, response.json::<Value>().await.unwrap())
+    };
+    let shared_open = async |key: &str| {
+        let (status, message) = send(&client, &base, &sender, question(&reader, key)).await;
+        assert_eq!(status, 201, "{message}");
+        let id = message["message_id"].as_str().unwrap();
+        let opened = client
+            .post(format!("{base}/v1/messages/{id}/open"))
+            .header(PRINCIPAL_HEADER, &reader)
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json::<Value>()
+            .await
+            .unwrap();
+        assert_eq!(opened["read_receipt_shared"], true);
+        json!({"message_id": id, "opened_at": opened["opened_at"]})
+    };
+    let direct_mail = async |key: &str| {
+        let (status, message) = send(&client, &base, &reader, question(&sender, key)).await;
+        assert_eq!(status, 201, "{message}");
+    };
+    let mailbox_changed = ("mailbox_changed".to_owned(), json!({}));
+
+    let (status, defaults) = read(&client, &base, &sender, path).await;
+    assert_eq!(status, 200);
+    assert_eq!(defaults["optional"], json!({"read_receipt":true}));
+    assert_eq!(
+        defaults["required"],
+        json!([
+            "ready",
+            "mailbox_changed",
+            "peer_name_changed",
+            "heartbeat",
+            "server_stopping"
+        ])
+    );
+    let mut stream = MailboxEvents::connect(&client, &base, &sender).await;
+    let initial = shared_open("enabled-initially").await;
+    assert_eq!(stream.next().await, ("read_receipt".into(), initial));
+
+    let (status, muted) = set(json!({"read_receipt":false})).await;
+    assert_eq!(status, 200, "{muted}");
+    assert_eq!(muted["optional"], json!({"read_receipt":false}));
+    assert_eq!(muted["required"], defaults["required"]);
+    let (status, refusal) = set(json!({"read_receipt":false,"peer_name_changed":false})).await;
+    assert_eq!(status, 422, "{refusal}");
+    assert_eq!(refusal["code"], "invalid_command");
+    let muted_open = shared_open("muted-open").await;
+    direct_mail("required-while-muted").await;
+    assert_eq!(stream.next().await, mailbox_changed);
+
+    let update = client
+        .put(format!("{base}/v1/profiles/{reader}"))
+        .header(PRINCIPAL_HEADER, &reader)
+        .json(&json!({"display_label":"reasonbraid-reader", "purpose":"test"}))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json::<Value>()
+        .await
+        .unwrap();
+    assert_eq!(
+        stream.next().await,
+        (
+            "peer_name_changed".into(),
+            json!({"role_id": reader, "profile_version": update["version"]})
+        )
+    );
+    let (_, sent) = read(&client, &base, &sender, "/v1/messages/sent").await;
+    let entry = sent["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["message_id"] == muted_open["message_id"])
+        .unwrap();
+    assert_eq!(entry["opened_at"], muted_open["opened_at"]);
+    assert_eq!(
+        read(&client, &base, &sender, "/v1/messages/preferences")
+            .await
+            .1,
+        json!({"read_receipts":true})
+    );
+
+    drop(stream);
+    let mut reconnected = MailboxEvents::connect(&client, &base, &sender).await;
+    assert_eq!(read(&client, &base, &sender, path).await.1, muted);
+    shared_open("after-reconnect").await;
+    direct_mail("required-after-reconnect").await;
+    assert_eq!(reconnected.next().await, mailbox_changed);
+
+    assert_eq!(set(json!({"read_receipt":true})).await, (200, defaults));
+    let restored = shared_open("re-enabled").await;
+    assert_eq!(reconnected.next().await, ("read_receipt".into(), restored));
+}
+
 /// A message that expires unread leaves the mailbox, reads `expired` to its
 /// sender, and cannot be acknowledged afterwards, so the state its sender may
 /// already have read never changes.

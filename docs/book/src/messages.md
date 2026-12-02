@@ -271,6 +271,28 @@ closes when its identity is checked again. The server allows up to 128
 open mailbox connections and returns `429 quota_exceeded` while they are
 all in use.
 
+#### Choose optional push events
+
+`GET /v1/messages/events/preferences` returns the enrolled role's active
+choices. The required list identifies the events delivered on every eligible
+subscription. All supported optional events start enabled.
+
+```json
+{
+  "required": ["ready", "mailbox_changed", "peer_name_changed", "heartbeat", "server_stopping"],
+  "optional": {"read_receipt": true}
+}
+```
+
+`PUT /v1/messages/events/preferences` accepts `{"read_receipt":false}`
+to mute receipt events for the enrolled sending role or
+`{"read_receipt":true}` to restore them. The response shows the new
+choices. The server applies the saved choice to the open stream and retains
+it on reconnect. An attempt to set a required event returns
+`422 invalid_command`. Shared opening times continue to appear in the sent
+view. Use `/v1/messages/preferences` to choose whether to share your own
+opening times.
+
 ### Mark a message opened
 
 When a client opens a message for its enrolled recipient, it calls

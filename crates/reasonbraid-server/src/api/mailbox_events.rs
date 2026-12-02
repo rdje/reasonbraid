@@ -21,7 +21,8 @@ use tokio::{
 };
 
 use super::{
-    mailbox_owner, mailbox_peers::OnlinePeer, resolve_principal, ApiState, ControlApiError,
+    mailbox_owner, mailbox_peers::OnlinePeer, mailbox_receipts::receives_read_receipts,
+    resolve_principal, ApiState, ControlApiError,
 };
 
 const CHANNEL: &str = "rb_mailbox_changed";
@@ -193,25 +194,25 @@ async fn stopping(status: &mut Option<watch::Receiver<bool>>) {
 
 async fn next_event(mut subscription: Subscription) -> Option<(Event, Option<Subscription>)> {
     loop {
-        let next = tokio::select! {
+        let (next, read_receipt) = tokio::select! {
             biased;
             _ = stopping(&mut subscription.stopping) => {
                 return Some((event("server_stopping"), None));
             }
-            _ = subscription.heartbeat.tick() => event("heartbeat"),
+            _ = subscription.heartbeat.tick() => (event("heartbeat"), false),
             notice = subscription.notices.recv() => {
                 match notice {
-                    Ok(Notice::MailFor(role)) if role == subscription.role => event("mailbox_changed"),
+                    Ok(Notice::MailFor(role)) if role == subscription.role => (event("mailbox_changed"), false),
                     Ok(Notice::ReadReceipt(receipt)) if receipt.sender_role == subscription.role => {
-                        receipt.event()
+                        (receipt.event(), true)
                     }
                     Ok(Notice::PeerNameChanged(peer)) if peer.tenant_id == subscription.tenant => {
-                        peer.event()
+                        (peer.event(), false)
                     }
                     Ok(Notice::MailFor(_) | Notice::ReadReceipt(_) | Notice::PeerNameChanged(_)) => continue,
                     Ok(Notice::Resync) | Err(broadcast::error::RecvError::Lagged(_)) => {
                         // Keep the event name used by older inbox clients.
-                        Event::default().event("mailbox_changed").data(r#"{"resync":true}"#)
+                        (Event::default().event("mailbox_changed").data(r#"{"resync":true}"#), false)
                     }
                     Err(broadcast::error::RecvError::Closed) => return None,
                 }
@@ -223,6 +224,14 @@ async fn next_event(mut subscription: Subscription) -> Option<(Event, Option<Sub
             .ok()?
         {
             return None;
+        }
+        // Check the current choice for a receipt already queued by the relay.
+        if read_receipt
+            && !receives_read_receipts(&mut connection, &subscription.tenant, &subscription.role)
+                .await
+                .ok()?
+        {
+            continue;
         }
         return Some((next, Some(subscription)));
     }

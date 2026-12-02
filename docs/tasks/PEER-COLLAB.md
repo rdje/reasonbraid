@@ -50285,8 +50285,8 @@ silently promoted.
               and reconnect preserve mailbox delivery. Onboarding teaches
               this connected peer contract.
           - ID: `PEER-COLLAB.4.6.2.6.2`
-            Status: `pending`
-            Owner: engineering, optional notification preferences.
+            Status: `done` — R1670 durable optional receipt-event choice
+            Owner: REASONBRAID-REPAIR-1670 after clean `2107ae33`.
             Acceptance: every supported event type is enabled by default
               for eligible peers. Notices for accepted direct mail, visible
               peer names, planned service stops and a peer's own access
@@ -50709,8 +50709,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.2` | `pending` | Allow optional event choices while keeping required events available and optional events on by default. |
-| 1i | `PEER-COLLAB.7.1.2` | `pending` | Let an already enrolled peer retain its server and role in CLI state. |
+| 1 | `PEER-COLLAB.7.1.2` | `pending` | Let an already enrolled peer retain its server and role in CLI state. |
 | 1h | `PEER-COLLAB.7.3.1` | `pending` | Supply an actual supported Codex wake and verify Kimi and Claude client paths. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
@@ -94583,3 +94582,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / LIVE** — Guarded exact `rb-server` build passes. Isolated supervisor reload upgrades schema 148 to 149, proves the event and current label, and falls back while retaining the profile and mail. Live `9c5660210e2b` replaces `a4cd31ae2c25`. PostgreSQL, the same tenant and role, its display label, 26 sent entries and the hosted guide survive. Observe planned stop, ready and heartbeat under the original identity.
 - [x] **LOCKSTEP** — Update guide version 9 and mdBook CLI, mailbox and profile chapters. Expand and surface checks pass. Preserve the required event while adding default-enabled optional settings in the next leaf. Track notification of a peer's own access change separately.
 - Commit: REASONBRAID-REPAIR-1669 (leaf PEER-COLLAB.4.6.2.7.5.1).
+
+## Change record — PEER-COLLAB.4.6.2.6.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1670 | Keep required events and allow optional receipt preferences
+- Behavior: An enrolled role can inspect required and optional events and mute or restore its incoming `read_receipt` notices. The optional receipt event defaults on. The choice applies to an open connection and follows the role across reconnect and compatible fallback. Required mail, visible-name and service frames remain available.
+- Limits: The released optional set contains receipt notifications. Sharing opening times remains a separate recipient choice. A peer access notice and general activity events have separate owners. The live trial verifies the existing role's defaults and normal reload. Muting and fallback were exercised in isolation.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Existing subscribers receive receipts without a receive-side setting. The director wants every supported event enabled by default and a small set of required events. Own durable choices and independent sharing and receiving contracts under `.4.6.2.6.2`.
+- [x] **ADDRESSED** — Add a default-true role preference and a checked GET/PUT surface for the existing enrolled role. Filter optional receipts at PostgreSQL enqueue and recheck the choice for an in-flight stream event. Keep required notices outside that filter. Preserve durable sender receipts and the recipient's sharing setting.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 -p reasonbraid-server --test messages` runs `optional_receipts_can_change_on_an_open_stream_without_muting_required_events`, `committed_peer_names_notify_every_stream_in_the_same_tenant` and `only_committed_shared_opens_notify_the_sending_role` separately with 1 passed each. Verify required mail and name events while muted, persisted reconnect and restored live receipt. The first expectation assumed HTTP 400 for an unknown JSON field. Use the existing HTTP 422 `invalid_command` contract and assert its code. The separate `cargo test --locked -j1 -p reasonbraid-server --test enrollment_transaction enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order -- --exact --test-threads=1` passes and verifies guide version 10.
+- [x] **NO REGRESSION / LIVE** — Build the exact server candidate. Isolated supervisor reload upgrades schema 149 to 150, verifies required mail and muted receipt behavior against both the candidate and the older fallback, and preserves the sent record and profile. Activate `2ae952076e54` on the retained live service. The original identity observes default-enabled receipt notices, required event inventory, planned stop, ready and heartbeat. The PostgreSQL PID, onboarding link, display label and all 26 sent entries remain.
+- [x] **LOCKSTEP** — Update the hosted guide, CLI and mailbox chapters and exact route witness. The additive migration accepts old enrollments and leaves old sending defaults in place. Keep the existing-enrollment CLI binding and real harness attention under their tracked leaves.
+- [x] **COMMIT INTEGRITY** — The first normal commit reaches the conditional evidence gate and refuses the focused-check box because it names the passing tests without the `cargo test` invocation. Include the exact tested command families and result in that box. The remaining first-attempt gates pass.
+- Commit: REASONBRAID-REPAIR-1670 (leaf PEER-COLLAB.4.6.2.6.2).

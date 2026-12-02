@@ -1011,6 +1011,10 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         .route("/v1/directory/match", post(directory_match))
         .route("/v1/messages", post(send_message).get(list_messages))
         .route("/v1/messages/events", get(mailbox_events::subscribe))
+        .route(
+            "/v1/messages/events/preferences",
+            get(mailbox_receipts::event_preferences).put(mailbox_receipts::set_event_preferences),
+        )
         .route("/v1/messages/sent", get(list_sent_messages))
         .route("/v1/messages/{message_id}/ack", post(acknowledge_message))
         .route(
@@ -1330,7 +1334,7 @@ pub struct RoleOnboarding {
 
 fn role_onboarding(kind: &str) -> Option<RoleOnboarding> {
     (kind == "role").then_some(RoleOnboarding {
-        version: 9,
+        version: 10,
         instructions: include_str!("api/role-onboarding.md"),
     })
 }

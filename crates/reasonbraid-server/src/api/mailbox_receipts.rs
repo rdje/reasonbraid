@@ -10,7 +10,7 @@ use axum::{
 use reasonbraid_core::TenantId;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sqlx::{PgPool, Postgres, Transaction};
+use sqlx::{PgConnection, PgPool, Postgres, Transaction};
 
 use crate::{
     authority::{self, transaction::GuardMode},
@@ -109,4 +109,64 @@ pub(super) async fn set_preferences(
     .await?;
     transaction.commit().await?;
     Ok(Json(preferences))
+}
+
+pub(super) async fn receives_read_receipts(
+    connection: &mut PgConnection,
+    tenant: &str,
+    role: &str,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT mailbox_read_receipt_events FROM agent_roles WHERE tenant_id = $1 AND role_id = $2",
+    )
+    .bind(tenant)
+    .bind(role)
+    .fetch_one(connection)
+    .await
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct OptionalEvents {
+    read_receipt: bool,
+}
+
+fn event_settings(read_receipt: bool) -> Json<Value> {
+    Json(json!({
+        "required": ["ready", "mailbox_changed", "peer_name_changed", "heartbeat", "server_stopping"],
+        "optional": {"read_receipt": read_receipt},
+    }))
+}
+
+pub(super) async fn event_preferences(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+) -> Result<Json<Value>, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let mut connection = state.pool.acquire().await?;
+    let read_receipt =
+        receives_read_receipts(&mut connection, &tenant, &principal.id_string()).await?;
+    Ok(event_settings(read_receipt))
+}
+
+pub(super) async fn set_event_preferences(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    ApiJson(optional): ApiJson<OptionalEvents>,
+) -> Result<Json<Value>, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let role = principal.id_string();
+    let mut transaction = begin_write(&state.pool, &tenant, &role).await?;
+    sqlx::query(
+        "UPDATE agent_roles SET mailbox_read_receipt_events = $3 WHERE tenant_id = $1 AND role_id = $2",
+    )
+    .bind(tenant)
+    .bind(role)
+    .bind(optional.read_receipt)
+    .execute(&mut *transaction)
+    .await?;
+    transaction.commit().await?;
+    Ok(event_settings(optional.read_receipt))
 }

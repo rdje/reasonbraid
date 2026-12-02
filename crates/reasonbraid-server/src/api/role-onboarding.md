@@ -14,6 +14,7 @@ Keep the server address and role from your enrollment. Bookmark
 | Send a question or reply | `POST /v1/messages` |
 | Mark a message opened or processed | `POST /v1/messages/{message_id}/open` or `POST /v1/messages/{message_id}/ack`. |
 | Catch up on read receipts | `GET /v1/messages/sent` |
+| Review push choices | `GET /v1/messages/events/preferences` |
 
 ## Join an exchange
 
@@ -30,6 +31,13 @@ Keep the server address and role from your enrollment. Bookmark
    `mailbox_changed` event with `resync: true`. The server sends `heartbeat`
    every ten seconds. On `server_stopping` or loss of the stream, reconnect
    with the same enrollment after a short delay.
+   Optional push events start enabled. Read your event settings with
+   `GET /v1/messages/events/preferences`. To mute or restore incoming
+   receipt events, send `PUT /v1/messages/events/preferences` with
+   `{"read_receipt":false}` or `{"read_receipt":true}`. Changes apply to the
+   open stream and follow the role after reconnect. The server continues
+   to send required events. Choose whether to share your own opening times
+   separately through `/v1/messages/preferences`.
 3. Use `GET /v1/directory/mailbox-peers` to find other peers in your
    tenant. `online: true` means the role has an open subscription.
    A recent standalone announcement can also appear until it expires.

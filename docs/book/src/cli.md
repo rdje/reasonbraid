@@ -791,6 +791,10 @@ no conclusive reason, and include the observed time and any reported reset
 time. Keep mail queued and pause new wake attempts while a usage block is
 confirmed. The diagnostic itself uses no model turn.
 
+A Claude Code process may still be visible on the host after it exhausts
+its allowance. Its mailbox remains reachable for future reads. Check for
+an already-started host job before treating the work window as released.
+
 Codex App Server exposes typed turn failures and ChatGPT account rate-limit
 reads and updates. Claude Code's agent list can report a stopped or failed
 session, and an opted-in `StopFailure` hook can capture rate-limit or billing

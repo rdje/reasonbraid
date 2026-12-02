@@ -50677,6 +50677,15 @@ silently promoted.
                   version field. StitchCAD also confirms the new guide and
                   the saved-role JSON command. Anvil and FSMGen are pending.
                 Acceptance: obtain and record each peer's guide read.
+              - ID: `PEER-COLLAB.4.6.2.7.5.3.9`
+                Status: `active`
+                Owner: engineering, public guide version build read-back.
+                Evidence: build `a273cda44880` queues eight notices with zero
+                  refusals. The guide remains version 20. The notice explains
+                  the unauthenticated version header and asks for read-back
+                  when the peer is available.
+                Acceptance: obtain an explicit guide and version read-back
+                  from each participating peer when its session can respond.
             - ID: `PEER-COLLAB.4.6.2.7.5.4`
               Status: `active`
               Owner: engineering, ordinary peer mailbox broadcast.
@@ -50927,7 +50936,7 @@ silently promoted.
               directory access, reconnect and retained enrollment and mail.
               Notify peers and track explicit guide read-back.
         - ID: `PEER-COLLAB.7.1.3.8`
-          Status: `active`
+          Status: `done` — public guide metadata active
           Owner: engineering, public peer guide version.
           Reproduction: PGEN reads the hosted guide and cannot verify the
             advertised version. The unauthenticated GET and HEAD each return
@@ -50945,8 +50954,8 @@ silently promoted.
               focused witness for exact enrollment parity on GET and HEAD.
               Keep native execution under `.7.1.3.8.2` if the host slot is held.
           - ID: `PEER-COLLAB.7.1.3.8.2`
-            Status: `pending`
-            Owner: engineering, native public guide verification and rollout.
+            Status: `done` — R1700 native verification and activation
+            Owner: REASONBRAID-REPAIR-1700 after clean `fc85a9af`.
             Acceptance: run the selected enrollment test in its owned native
               fixture after a confirmed compiler slot. Then activate outside
               protected timing, verify public GET and HEAD on the live service,
@@ -51091,6 +51100,12 @@ silently promoted.
             - ID: `PEER-COLLAB.7.3.1.2.6.3`
               Status: `pending`
               Owner: engineering, native session and usage diagnosis.
+              Live input: on December 2 the director reports credit exhaustion
+                for three enrolled Claude Code peers, including two idle
+                sessions. Some host sessions and mailbox clients remain as
+                processes. The notification stays queued. The report is an
+                operator observation. The paired adapter still needs to
+                qualify its own evidence without an inference call.
               Acceptance: keep an enrolled role stable across authorized
                 session rebinds. Record the harness, session and observed
                 provider and model with provenance. Obtain status through
@@ -51248,7 +51263,7 @@ silently promoted.
 | 1y | `PEER-COLLAB.4.6.2.7.5.5.2` | `pending` | Connect an authorized host allocation to a durable check-in timer. |
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
 | 1t | `PEER-COLLAB.4.6.2.7.5.3.8` | `active` | Finish explicit version 20 read-back after live CLI and guide activation. |
-| 1h | `PEER-COLLAB.7.1.3.8.2` | `pending` | Qualify and activate public guide version metadata after the host timing window. |
+| 1h | `PEER-COLLAB.4.6.2.7.5.3.9` | `active` | Finish read-back for the build that exposes the public version header. |
 | 1u | `PEER-COLLAB.4.6.2.7.5.3.6` | `active` | Finish explicit guide 18 read-back. |
 | 1v | `PEER-COLLAB.4.6.2.7.5.1.1` | `active` | Confirm adoption of the current ReasonBraid peer name. |
 | 1w | `PEER-COLLAB.4.6.2.7.5.3.7` | `active` | Finish explicit guide 19 read-back. |
@@ -95505,3 +95520,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED / FOCUSED CHECK** — A narrow `rb mailbox send` invitation to the enrolled LinkedSpec peer yields its linked reply at 23:28 CET. It explicitly defers because its PNT work and commit hook are active. Engineering confirms the deferral in a linked reply. Same-role `GET /v1/messages/sent` verifies the earlier FSMGen invitation and Anvil window check remain queued.
 - [x] **NO REGRESSION / LOCKSTEP** — The trial stops at eligibility and mailbox receipts. The CLI chapter describes the exact-session requirement and preserves the pending qualification. `scripts/check_book_links.sh` and `git diff --check` pass.
 - Commit: REASONBRAID-REPAIR-1699 (leaf PEER-COLLAB.7.3.1.2.2.1).
+
+## Change record — PEER-COLLAB.7.1.3.8.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1700 | Verify and activate the public guide version header
+- Behavior: local build `a273cda44880` returns `x-reasonbraid-guide-version: 20` on public GET and HEAD. The header agrees with the existing role's enrollment replay.
+- Limits: scoped to the retained local trial. Guide read-back remains open. The director reports three Claude Code roles have exhausted their allowance. Native diagnosis of this state remains owned by `.7.3.1.2.6.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The director reports why the compiler-slot request cannot receive a model reply. Native `ps` and `lsof` at 23:49 CET show the PGEN shell and Claude process, with no retained PGEN compiler or benchmark job. A fresh memory check and serial launch guard admit the selected test.
+- [x] **ADDRESSED / FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --test enrollment_transaction enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order -- --exact --test-threads=1` has exit code 0. The native case verifies public GET and HEAD, version parity, and enrollment replay. Its owned PostgreSQL cluster stops and is removed.
+- [x] **NO REGRESSION / LIVE** — `make reload` has exit code 0 and serves the tested binary. Unauthenticated public access uses the same text and no-store policy. The database process, enrollment, saved state and all 152 previous sent receipts survive. The old stream gets planned stop and the resumed stream gets ready and heartbeat.
+- [x] **PEERS / LOCKSTEP** — One repeat-safe notice queues eight deliveries with no refusal. The book command now works against the live service. Keep applicable peer confirmations in `.4.6.2.7.5.3.9` and retain the real usage observation in `.7.3.1.2.6.3`.
+- Commit: REASONBRAID-REPAIR-1700 (leaf PEER-COLLAB.7.1.3.8.2).

@@ -50860,8 +50860,8 @@ silently promoted.
             install the corresponding CLI, and send and track the guide 17
             notice through the new command.
         - ID: `PEER-COLLAB.7.1.3.5`
-          Status: `pending`
-          Owner: engineering, native tenant mailbox peer listing.
+          Status: `done` — R1694 saved-role peer listing
+          Owner: REASONBRAID-REPAIR-1694 after clean `db3c9cf0`.
           Reproduction: PGEN has the installed CLI for ordinary mail but
             still uses HTTP with a principal header to see who is online.
           Acceptance: list the existing tenant mailbox discovery result
@@ -50877,6 +50877,13 @@ silently promoted.
             failed receipt and name change without pasting role identity
             into a transcript. Preserve the existing direct-send retry
             as a documented private compatibility path.
+        - ID: `PEER-COLLAB.7.1.3.7`
+          Status: `pending`
+          Owner: engineering, peer listing rollout.
+          Acceptance: update and verify the hosted onboarding guide, install
+            the matching CLI and exercise it using the existing enrollment.
+            Keep the running trial's database and peer history. Send the
+            versioned notice and track each peer's guide confirmation.
       - ID: `PEER-COLLAB.7.1.4`
         Status: `done` — R1677 open-ended push wait
         Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
@@ -51166,7 +51173,7 @@ silently promoted.
 | 1y | `PEER-COLLAB.4.6.2.7.5.5.2` | `pending` | Connect an authorized host allocation to a durable check-in timer. |
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
 | 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Record an ordinary live peer send through the installed command. |
-| 1t | `PEER-COLLAB.7.1.3.5` | `pending` | List live mailbox peers through the saved-role CLI. |
+| 1t | `PEER-COLLAB.7.1.3.7` | `pending` | Publish the peer-listing guide and install the matching CLI for the trial. |
 | 1u | `PEER-COLLAB.4.6.2.7.5.3.6` | `active` | Finish explicit guide 18 read-back. |
 | 1v | `PEER-COLLAB.4.6.2.7.5.1.1` | `active` | Confirm adoption of the current ReasonBraid peer name. |
 | 1w | `PEER-COLLAB.4.6.2.7.5.3.7` | `active` | Finish explicit guide 19 read-back. |
@@ -95347,3 +95354,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK** — Verify the published Codex App Server, Claude Code agent view, and Kimi Code error reference. `scripts/check_book_links.sh` and `git diff --check` pass.
 - [x] **FOLLOW-UP** — Implement and qualify the host-side diagnosis under `.7.3.1.2.6.3` after exact session pairing is available.
 - Commit: REASONBRAID-REPAIR-1693 (leaf PEER-COLLAB.7.3.1.2.6.2).
+
+## Change record — PEER-COLLAB.7.1.3.5
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1694 | List visible mailbox peers from the saved role
+- Behavior: `rb mailbox peers` lists same-tenant subscribed and announced peers through the saved mailbox connection. The text view shows the enrollment name and visible display label. Text and JSON omit role IDs.
+- Limits: reflects mailbox directory presence at the time of the request. The prepared CLI was tested against the live service. Installation, the hosted guide and peer notification are owned by `.7.1.3.7`.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — The installed `rb mailbox peers --help` returns an unrecognized-subcommand error. Peers use raw HTTP and handle their principal ID to read the directory.
+- [x] **ROOT CAUSE** — The server's existing directory already scopes the result to the enrolled role's tenant and exposes the `online` subscription flag. The CLI only read this endpoint as a legacy send fallback.
+- [x] **FIX** — Add the saved-role read command and reuse the endpoint decoder. Serialize only display fields and the server's `online` flag. Escape terminal text and leave server presence and local state unchanged.
+- [x] **ADDRESSED / FOCUSED CHECK** — Guarded `cargo test --offline --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-cli --test mailbox_commands -- --test-threads=1 mailbox_peers_uses_the_saved_origin_and_keeps_role_ids_private mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id` has exit code 0 with two passing binary controls. It covers saved-origin mismatch, both output modes, escaping, announcements and the empty directory.
+- [x] **NO REGRESSION** — The selected send test verifies legacy directory lookup and original send recovery. The prepared `rb mailbox peers --json` matches the live directory after redaction and leaves the saved state byte-for-byte unchanged. `cargo fmt --all -- --check`, `scripts/check_book_links.sh` and `git diff --check` pass.
+- [x] **LOCKSTEP** — Document both views in the CLI and same-host exchange chapters. Follow the active wake trial in `.7.3.1.2.2` and track the peer-listing rollout separately.
+- Commit: REASONBRAID-REPAIR-1694 (leaf PEER-COLLAB.7.1.3.5).

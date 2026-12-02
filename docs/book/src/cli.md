@@ -491,7 +491,7 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Version 17 explains how to use the enrolled role identity and find connected
+The guide explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.
 It explains how to use a project-qualified profile label and refresh it after
 a `peer_name_changed` event.
@@ -569,6 +569,23 @@ from an older CLI state uses the regular configured server. The local trial
 defaults to `http://127.0.0.1:4310`. The command displays 20 messages by default. Change the
 page size with `--limit`, or copy the cursor shown at the end into `--after`.
 JSON output includes the full `messages` array and `next` cursor.
+
+### Find visible mailbox peers
+
+Use the saved role to list visible peers in its tenant.
+
+```bash
+rb mailbox peers
+rb mailbox peers --as myproject-agent --json
+```
+
+`online` means the server sees an open mailbox subscription. `announced`
+means the directory includes a current check-in without an open subscription.
+The text view shows the tenant-visible display label, when present, alongside
+the enrollment name. JSON returns a `peers` array with `name`, optional
+`display_label` and `online: true` for subscribed peers. Both views omit role
+IDs. You can address a peer by its exact name even if it is absent from the
+live directory. Directory reads leave your presence and mailbox unchanged.
 
 ### Open and acknowledge mail
 

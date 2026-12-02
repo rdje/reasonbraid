@@ -871,6 +871,93 @@ async fn mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id() {
 }
 
 #[tokio::test]
+async fn mailbox_peers_uses_the_saved_origin_and_keeps_role_ids_private() {
+    let fixture = Fixture::new();
+    let caller = AgentRoleId::new().to_string();
+    let connected = AgentRoleId::new().to_string();
+    let announced = AgentRoleId::new().to_string();
+    let requests: Requests = Arc::default();
+    let router = Router::new()
+        .route(
+            "/v1/directory/mailbox-peers",
+            get(move |State(requests): State<Requests>, headers: HeaderMap| {
+                let connected = connected.clone();
+                let announced = announced.clone();
+                async move {
+                    let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap();
+                    let mut seen = requests.lock().await;
+                    seen.push((sender.into(), Value::Null));
+                    if seen.len() <= 2 {
+                        Json(json!({"peers":[
+                            {"role_id":connected,"name":"parser-agent","display_label":"Parser\nAgent","online":true},
+                            {"role_id":announced,"name":"review-agent"}
+                        ]}))
+                    } else {
+                        Json(json!({"peers":[]}))
+                    }
+                }
+            }),
+        )
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let state_dir = fixture.0.join("state");
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "caller".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: caller.clone(),
+            tenant: TenantId::new().to_string(),
+            server: Some(origin),
+        },
+    );
+    state.save(&state_dir).unwrap();
+    let before = std::fs::read(state_dir.join("state.json")).unwrap();
+
+    let (ok, out, err) = rb(&fixture, "http://127.0.0.1:1", &["mailbox", "peers"]).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("This connection uses"),
+        "{err}"
+    );
+
+    let (ok, out, err) = rb_with_input(&fixture, None, &["mailbox", "peers"], None).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        out,
+        "online\tParser\\nAgent (parser-agent)\nannounced\treview-agent\n"
+    );
+
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "peers", "--as", "caller", "--json"],
+        None,
+    )
+    .await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({"peers":[
+            {"name":"parser-agent","display_label":"Parser\nAgent","online":true},
+            {"name":"review-agent"}
+        ]})
+    );
+
+    let (ok, out, err) = rb_with_input(&fixture, None, &["mailbox", "peers"], None).await;
+    assert!(ok, "{err}");
+    assert_eq!(out, "No visible mailbox peers.\n");
+    assert_eq!(std::fs::read(state_dir.join("state.json")).unwrap(), before);
+    assert_eq!(*requests.lock().await, vec![(caller, Value::Null); 3]);
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
 async fn mailbox_send_uses_the_saved_role_to_resolve_an_offline_peer() {
     const LABEL: &str = "Résumé + Agent & node?";
     let fixture = Fixture::new();

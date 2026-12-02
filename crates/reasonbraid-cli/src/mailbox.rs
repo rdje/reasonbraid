@@ -466,16 +466,60 @@ fn format_sent(
     Ok(format!("{subject} {result} as {}.\n", id.escape_debug()))
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct DirectoryPeer {
+    #[serde(skip_serializing)]
     role_id: String,
     name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     display_label: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    online: Option<bool>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct PeerDirectory {
     peers: Vec<DirectoryPeer>,
+}
+
+async fn peer_directory(api: &ApiClient, role_id: &str) -> Result<PeerDirectory, CliError> {
+    let response = api.get("/v1/directory/mailbox-peers", role_id).await?;
+    serde_json::from_value(response)
+        .map_err(|error| CliError::Malformed(format!("peer directory: {error}")))
+}
+
+/// List the saved role's visible peers without changing their presence.
+pub async fn run_peers(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let directory = peer_directory(&api, &role.id).await?;
+    if json_out {
+        return serde_json::to_string_pretty(&directory)
+            .map_err(|error| CliError::Malformed(format!("peer directory: {error}")));
+    }
+    if directory.peers.is_empty() {
+        return Ok("No visible mailbox peers.\n".into());
+    }
+    let mut output = String::new();
+    for peer in directory.peers {
+        let status = if peer.online == Some(true) {
+            "online"
+        } else {
+            "announced"
+        };
+        let name = peer.name.escape_debug();
+        match peer.display_label.filter(|label| label != &peer.name) {
+            Some(label) => writeln!(output, "{status}\t{} ({name})", label.escape_debug()),
+            None => writeln!(output, "{status}\t{name}"),
+        }
+        .expect("a String accepts writes");
+    }
+    Ok(output)
 }
 
 #[derive(Deserialize)]
@@ -514,9 +558,7 @@ async fn resolve_mailbox_recipient(
         }) if code == "unknown" => {}
         Err(error) => return Err(error),
     }
-    let peers: PeerDirectory =
-        serde_json::from_value(api.get("/v1/directory/mailbox-peers", &sender.id).await?)
-            .map_err(|error| CliError::Malformed(format!("peer directory: {error}")))?;
+    let peers = peer_directory(api, &sender.id).await?;
     let mut matching = peers
         .peers
         .iter()

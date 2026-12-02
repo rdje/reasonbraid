@@ -106,6 +106,15 @@ enum MailboxCommand {
         #[arg(long)]
         json: bool,
     },
+    /// List visible tenant peers and their mailbox subscription status.
+    Peers {
+        /// Saved role name. Defaults to the only saved role.
+        #[arg(long)]
+        as_: Option<String>,
+        /// Print peer names and subscription status as JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// Wait for a server push, then show waiting messages.
     ///
     /// Checks for already waiting mail when it connects. Run it again after
@@ -903,6 +912,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         | Command::Mailbox(MailboxCommand::Connect { .. }) => StateFile::default(),
         Command::Mailbox(
             MailboxCommand::Inbox { .. }
+            | MailboxCommand::Peers { .. }
             | MailboxCommand::Wait { .. }
             | MailboxCommand::Open(_)
             | MailboxCommand::Ack(_)
@@ -1366,6 +1376,10 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 explicit_server,
             )
             .await
+        }
+        Command::Mailbox(MailboxCommand::Peers { as_, json }) => {
+            reasonbraid_cli::mailbox::run_peers(cfg, &state, as_.as_deref(), json, explicit_server)
+                .await
         }
         Command::Mailbox(MailboxCommand::Wait {
             as_,

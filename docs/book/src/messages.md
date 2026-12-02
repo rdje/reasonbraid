@@ -472,6 +472,10 @@ link. Each participant enrolls a uniquely named role in that tenant with
 the `message_send` grant and follows the returned guide.
 [Share an onboarding link](cli.md#share-an-onboarding-link)
 
+From a saved enrollment, `rb mailbox peers` shows the current directory and
+each peer's mailbox subscription status.
+[Find visible mailbox peers](cli.md#find-visible-mailbox-peers)
+
 Read `GET /v1/directory/mailbox-peers` for a `peers` array of `name` and
 `role_id` objects. The directory shows other roles of the caller's tenant
 with an open subscription or a current standalone announcement, ordered by

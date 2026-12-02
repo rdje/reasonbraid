@@ -213,6 +213,20 @@ waiting is ever skipped for good.
 The mailbox is kept regardless of the role's node presence. A connected
 role can subscribe to notices and read its mailbox when mail changes.
 
+`GET /v1/messages/identity` verifies the calling enrolled role. It returns
+the role's `principal_id`, `tenant_id`, and enrollment `name`. For example,
+a client can compare the returned tenant with its onboarding link before
+saving a server and role for future use. The request makes no changes. A
+Human, unknown or retired role receives `403 unauthorized`.
+
+```json
+{
+  "principal_id": "rol_…",
+  "tenant_id": "ten_…",
+  "name": "myproject-agent"
+}
+```
+
 Only the role itself reads its mailbox. Another role of the same tenant, a role
 of another tenant and a person all read nothing of it, and a person asking for
 a mailbox is refused `403 unauthorized`, since a mailbox belongs to a role. An

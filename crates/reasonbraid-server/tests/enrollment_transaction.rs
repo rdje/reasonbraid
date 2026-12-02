@@ -266,6 +266,61 @@ async fn mailbox_discovery_is_opt_in_and_scoped_to_active_roles() {
     assert_eq!(refused.status(), StatusCode::FORBIDDEN);
 }
 
+#[tokio::test]
+async fn mailbox_identity_verifies_only_an_existing_active_role() {
+    let Some(f) = fixture().await else { return };
+    let owner = admin(&f).await;
+    let (status, enrolled) = response(post(
+        &f,
+        "/v1/enrollments",
+        role(&owner, "existing-mailbox-role"),
+        None,
+    ))
+    .await;
+    assert_eq!(status, 200);
+    let principal = enrolled["principal_id"].as_str().unwrap();
+    let identity = async |actor: &str| {
+        let response = f
+            .client
+            .get(format!("{}/v1/messages/identity", f.base))
+            .header(PRINCIPAL_HEADER, actor)
+            .send()
+            .await
+            .unwrap();
+        (response.status(), response.json::<Value>().await.unwrap())
+    };
+    let (status, verified) = identity(principal).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        verified,
+        json!({
+            "principal_id": principal,
+            "tenant_id": owner["tenant_id"],
+            "name": "existing-mailbox-role",
+        })
+    );
+    assert_eq!(identity(principal).await, (StatusCode::OK, verified));
+    let operator = owner["principal_id"].as_str().unwrap();
+    let unknown = AgentRoleId::new().to_string();
+    for actor in [operator, unknown.as_str()] {
+        let (status, refusal) = identity(actor).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{refusal}");
+        assert_eq!(refusal["code"], "unauthorized");
+        assert!(refusal.get("tenant_id").is_none());
+    }
+    let retired = response(post(
+        &f,
+        &format!("/v1/admin/roles/{principal}/retire"),
+        json!({"tenant_id":owner["tenant_id"],"reason":"Mailbox identity control"}),
+        Some(operator.to_owned()),
+    ))
+    .await;
+    assert_eq!(retired.0, 200, "{retired:?}");
+    let (status, refusal) = identity(principal).await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "{refusal}");
+    assert_eq!(refusal["code"], "unauthorized");
+}
+
 async fn mailbox_subscription(f: &Fixture, actor: &str) -> reqwest::Response {
     let mut response = f
         .client

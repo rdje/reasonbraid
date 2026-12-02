@@ -1010,6 +1010,7 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         )
         .route("/v1/directory/match", post(directory_match))
         .route("/v1/messages", post(send_message).get(list_messages))
+        .route("/v1/messages/identity", get(mailbox_identity))
         .route("/v1/messages/events", get(mailbox_events::subscribe))
         .route(
             "/v1/messages/events/preferences",
@@ -7595,6 +7596,24 @@ async fn mailbox_owner(pool: &PgPool, principal: &GrantSubject) -> Result<String
     reader_tenant(pool, principal)
         .await?
         .ok_or_else(|| ControlApiError::unauthorized("an unenrolled principal has no mailbox"))
+}
+
+async fn mailbox_identity(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+) -> Result<Json<Value>, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant_id = mailbox_owner(&state.pool, &principal).await?;
+    let principal_id = principal.id_string();
+    let name: String =
+        sqlx::query_scalar("SELECT name FROM agent_roles WHERE tenant_id = $1 AND role_id = $2")
+            .bind(&tenant_id)
+            .bind(&principal_id)
+            .fetch_one(&state.pool)
+            .await?;
+    Ok(Json(
+        json!({"principal_id": principal_id, "tenant_id": tenant_id, "name": name}),
+    ))
 }
 
 /// `GET /v1/messages` — the calling role's messages still waiting, neither

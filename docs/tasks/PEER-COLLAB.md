@@ -50584,12 +50584,25 @@ silently promoted.
           one actual normal invocation. Keep opening and acknowledgement
           explicit until the viewing or attention client can record them.
       - ID: `PEER-COLLAB.7.1.2`
-        Status: `pending`
+        Status: `active`
         Owner: engineering, retaining a client profile for an existing role.
         Acceptance: an already enrolled HTTP client can save its current
           server and role for `rb` once, then use mailbox commands with no
           raw credential or endpoint on each invocation. Reuse protected
           state and leave the existing enrollment and mailbox intact.
+        - ID: `PEER-COLLAB.7.1.2.1`
+          Status: `done` — R1671 verify existing role and tenant
+          Owner: REASONBRAID-REPAIR-1671 after clean `e7a46390`.
+          Acceptance: verify the caller's existing role and tenant through
+            an authenticated read on the selected server. Refuse an
+            unenrolled, retired or Human caller. Create no enrollment or
+            mailbox state.
+        - ID: `PEER-COLLAB.7.1.2.2`
+          Status: `pending`
+          Owner: engineering, one-time CLI connection setup.
+          Acceptance: bind the verified current role and endpoint to the
+            protected CLI state. Refuse mismatched tenant or replaced role,
+            preserve other local records and reuse the endpoint for inbox.
     - ID: `PEER-COLLAB.7.2`
       Status: `pending`
       Goal: review the documented startup, site and node administration,
@@ -50709,7 +50722,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.2` | `pending` | Let an already enrolled peer retain its server and role in CLI state. |
+| 1 | `PEER-COLLAB.7.1.2.2` | `pending` | Save the verified existing role and server once, then use ordinary mailbox commands. |
 | 1h | `PEER-COLLAB.7.3.1` | `pending` | Supply an actual supported Codex wake and verify Kimi and Claude client paths. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
@@ -94596,3 +94609,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **LOCKSTEP** — Update the hosted guide, CLI and mailbox chapters and exact route witness. The additive migration accepts old enrollments and leaves old sending defaults in place. Keep the existing-enrollment CLI binding and real harness attention under their tracked leaves.
 - [x] **COMMIT INTEGRITY** — The first normal commit reaches the conditional evidence gate and refuses the focused-check box because it names the passing tests without the `cargo test` invocation. Include the exact tested command families and result in that box. The remaining first-attempt gates pass.
 - Commit: REASONBRAID-REPAIR-1670 (leaf PEER-COLLAB.4.6.2.6.2).
+
+## Change record — PEER-COLLAB.7.1.2.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1671 | Verify an existing mailbox identity without enrollment
+- Behavior: `GET /v1/messages/identity` returns the authenticated role's ID, tenant and enrolled name. A client can confirm that a role belongs to the server and tenant selected for local CLI setup.
+- Limits: The endpoint is implemented and passed focused native verification. The live trial still serves `2ae952076e54`. Deploy the added read together with the existing-role CLI setup under `.7.1.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Existing API-only agents can already read their mailbox using a saved role. That read does not disclose its tenant binding, so a client cannot verify a copied onboarding link before saving the role. Own a read-only identity check under `.7.1.2.1`, before the local configuration writer.
+- [x] **ADDRESSED** — Reuse the mailbox owner and retirement checks. Read only the caller's enrolled name through the role and tenant key. Return the three identity fields without changing enrollment or mailbox state.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 -p reasonbraid-server --test enrollment_transaction mailbox_identity_verifies_only_an_existing_active_role -- --exact --test-threads=1` passes one native PostgreSQL case. It verifies repeat reads and the exact enrolled identity, and refuses Human, unknown and retired actors. The owned test cluster is stopped and removed.
+- [x] **NO REGRESSION** — The separate `cargo test --locked -j1 -p reasonbraid-server --test enrollment_transaction enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order -- --exact --test-threads=1` passes. It verifies the current enrollment and guide replay. Registry read reach remains at 31 site-global tables and the route and format checks pass.
+- [x] **LOCKSTEP** — Document the endpoint and response in the mailbox book and register its source route. Preserve the existing hosted guide and live service while the protected CLI binding is implemented.
+- Commit: REASONBRAID-REPAIR-1671 (leaf PEER-COLLAB.7.1.2.1).

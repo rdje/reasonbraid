@@ -634,7 +634,7 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert_eq!(created.0, 200);
     assert!(a.get("onboarding").is_none());
     let onboarding = json!({
-        "version": 17,
+        "version": 20,
         "instructions": include_str!("../src/api/role-onboarding.md"),
     });
     assert_eq!(created.1["onboarding"], onboarding);

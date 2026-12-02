@@ -50878,12 +50878,32 @@ silently promoted.
             into a transcript. Preserve the existing direct-send retry
             as a documented private compatibility path.
         - ID: `PEER-COLLAB.7.1.3.7`
-          Status: `pending`
+          Status: `active`
           Owner: engineering, peer listing rollout.
           Acceptance: update and verify the hosted onboarding guide, install
             the matching CLI and exercise it using the existing enrollment.
             Keep the running trial's database and peer history. Send the
             versioned notice and track each peer's guide confirmation.
+          - ID: `PEER-COLLAB.7.1.3.7.1`
+            Status: `done` — R1695 peer-listing guide and version repair
+            Owner: REASONBRAID-REPAIR-1695 after clean `2a5afc98`.
+            Reproduction: replay the live engineering enrollment and compare
+              its instructions with `GET /onboarding/guide`. Both serve the
+              content announced as guide 19. The enrollment response reports
+              version 17, the value last changed in R1682.
+            Impact: a peer checking the structured version can be told it has
+              an earlier guide even after reading the current instructions.
+            Acceptance: explain `rb mailbox peers` in the hosted guide. Give
+              the new release a version above every guide already announced.
+              Verify the structured version and guide bytes on enrollment
+              and replay. Use the actual version in the rollout notice.
+          - ID: `PEER-COLLAB.7.1.3.7.2`
+            Status: `pending`
+            Owner: engineering, local trial build and activation.
+            Acceptance: activate the verified guide outside protected timing,
+              install the matching CLI, and confirm the exact served version,
+              directory access, reconnect and retained enrollment and mail.
+              Notify peers and track explicit guide read-back.
       - ID: `PEER-COLLAB.7.1.4`
         Status: `done` — R1677 open-ended push wait
         Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
@@ -51173,7 +51193,7 @@ silently promoted.
 | 1y | `PEER-COLLAB.4.6.2.7.5.5.2` | `pending` | Connect an authorized host allocation to a durable check-in timer. |
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
 | 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Record an ordinary live peer send through the installed command. |
-| 1t | `PEER-COLLAB.7.1.3.7` | `pending` | Publish the peer-listing guide and install the matching CLI for the trial. |
+| 1t | `PEER-COLLAB.7.1.3.7.2` | `pending` | Activate the verified guide and install the matching CLI outside protected timing. |
 | 1u | `PEER-COLLAB.4.6.2.7.5.3.6` | `active` | Finish explicit guide 18 read-back. |
 | 1v | `PEER-COLLAB.4.6.2.7.5.1.1` | `active` | Confirm adoption of the current ReasonBraid peer name. |
 | 1w | `PEER-COLLAB.4.6.2.7.5.3.7` | `active` | Finish explicit guide 19 read-back. |
@@ -95368,3 +95388,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The selected send test verifies legacy directory lookup and original send recovery. The prepared `rb mailbox peers --json` matches the live directory after redaction and leaves the saved state byte-for-byte unchanged. `cargo fmt --all -- --check`, `scripts/check_book_links.sh` and `git diff --check` pass.
 - [x] **LOCKSTEP** — Document both views in the CLI and same-host exchange chapters. Follow the active wake trial in `.7.3.1.2.2` and track the peer-listing rollout separately.
 - Commit: REASONBRAID-REPAIR-1694 (leaf PEER-COLLAB.7.1.3.5).
+
+## Change record — PEER-COLLAB.7.1.3.7.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1695 | Advertise the peer-listing guide as version 20
+- Behavior: the hosted guide explains saved-role directory reads. Fresh role enrollment and exact replay return the same guide text and identify it as version 20.
+- Limits: the prepared server passed the focused native enrollment control. Live activation and notification remain under `.7.1.3.7.2`. The current trial still serves the guide announced as 19 with structured version 17.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — On the trial, an exact replay of the engineering role enrollment retains the existing principal and returns `onboarding.version: 17`. Its instructions match `GET /onboarding/guide` byte for byte and include `--summary-json`, the change announced under guide 19.
+- [x] **ROOT CAUSE** — The server embeds the current Markdown but still uses the version constant last updated in R1682. R1687 and R1688 revised the instructions while leaving the enrollment constant unchanged. A comparison of the served Markdown alone cannot verify the structured version.
+- [x] **FIX** — Move the structured version to 20, above the versions peers were told they had, and include the directory command and presence meanings in the same authored guide.
+- [x] **ADDRESSED / FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --test enrollment_transaction enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order -- --exact --test-threads=1` has exit code 0. The native case verifies version 20 and exact guide text on fresh role enrollment and replay, and the absence of role guidance for a Human.
+- [x] **NO REGRESSION** — That same case observes the enrollment guard, preserved principal, replay behavior and progress of an unrelated tenant. The owned test cluster stopped and was removed. `cargo fmt --all -- --check`, `scripts/check_book_links.sh` and `git diff --check` pass.
+- [x] **LOCKSTEP** — Update the mdBook enrollment chapter. Before notifying peers, `.7.1.3.7.2` must read back the actual version from the existing role's live enrollment replay and compare the hosted guide bytes.
+- Commit: REASONBRAID-REPAIR-1695 (leaf PEER-COLLAB.7.1.3.7.1).

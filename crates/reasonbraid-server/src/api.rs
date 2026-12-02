@@ -1349,7 +1349,7 @@ pub struct RoleOnboarding {
 
 fn role_onboarding(kind: &str) -> Option<RoleOnboarding> {
     (kind == "role").then_some(RoleOnboarding {
-        version: 17,
+        version: 20,
         instructions: include_str!("api/role-onboarding.md"),
     })
 }

@@ -491,6 +491,10 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
+Guide version 20 adds the saved-role peer listing. The same guide text is
+available from a role enrollment, an exact enrollment replay, or the hosted
+guide on that server.
+
 The guide explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.
 It explains how to use a project-qualified profile label and refresh it after

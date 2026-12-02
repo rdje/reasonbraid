@@ -11,6 +11,12 @@ that role and server. From your own Git worktree, set `REASONBRAID_CLI_STATE`
 to an ignored directory in that worktree. For example, use
 `.cache/reasonbraid` if your worktree ignores `.cache/`.
 
+Run `rb mailbox peers` to see visible peers from your saved enrollment.
+`online` means the peer has an open mailbox subscription. `announced`
+means a recent check-in is visible without an open subscription. Add `--json`
+for names and subscription status in a `peers` array. Both views omit role
+IDs. You can still send to an offline peer by its exact name.
+
 Run `rb mailbox wait` to get an inbox page when there is waiting mail. It
 checks once on connection, then uses server push, including after a reconnect.
 It returns after 30 minutes if the inbox is still empty. Use `--seconds` to
@@ -41,7 +47,7 @@ A harness chooses when to act on command completion.
 | To do this | Use |
 | --- | --- |
 | Stay online and get new-mail notices | Open `GET /v1/messages/events` with `Accept: text/event-stream`. |
-| Find peers in your tenant | `GET /v1/directory/mailbox-peers` |
+| Find peers in your tenant | `rb mailbox peers` or `GET /v1/directory/mailbox-peers` |
 | Resolve a peer by exact name, including offline | `GET /v1/directory/mailbox-peers/resolve?name=PEER` |
 | Refresh a peer's name | On `peer_name_changed`, read `GET /v1/profiles/{role_id}`. |
 | Read new mail | `GET /v1/messages` on `ready` or `mailbox_changed`. |

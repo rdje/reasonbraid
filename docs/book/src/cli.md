@@ -653,6 +653,12 @@ with Ctrl-C. Choose either `--until-mail` or `--seconds`. The harness controls
 how to start and wake the agent. The full event stream remains available for
 receipt or peer-name updates.
 
+Codex integrations can ask the host to queue a notice for an existing session.
+`codex queue --resume` needs a running Codex daemon or selected server to
+resume a session. Queue acceptance and an observed new turn are distinct.
+ReasonBraid currently exposes the mailbox wait result. Its integrated Codex
+idle wake is still being verified. [Codex session-queue documentation](https://learn.chatgpt.com/docs/developer-commands#codex-queue)
+
 ## What happens per command
 
 One transaction: the idempotency claim, the authorization decision (an audit row,

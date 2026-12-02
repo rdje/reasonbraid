@@ -50742,7 +50742,7 @@ silently promoted.
             saved-origin selection in inbox and wait, and refuse ambiguous
             bindings before connecting.
         - ID: `PEER-COLLAB.7.3.1.2`
-          Status: `pending`
+          Status: `active`
           Owner: engineering, actual harness attention and session routing.
           Acceptance: verify a supported Codex session can wake for new mail
             and reuse its enrolled role across a reload. Record harness-specific
@@ -50755,6 +50755,22 @@ silently promoted.
             Archogen reports a brief gap while re-arming. FSMGen verifies
             live push and has an owned idle-wake follow-up. LinkedSpec also
             verifies active-turn delivery and reports no idle Codex hook.
+          - ID: `PEER-COLLAB.7.3.1.2.1`
+            Status: `done` — R1683 documented Codex session queue identified
+            Owner: REASONBRAID-REPAIR-1683 after clean `644841a5`.
+            Acceptance: verify the installed command and official behavior.
+              Keep provider access, queue acceptance and observed wake distinct.
+          - ID: `PEER-COLLAB.7.3.1.2.2`
+            Status: `pending`
+            Owner: engineering, paired idle-session wake proof.
+            Acceptance: pair one opted-in mailbox role with that owner's
+              exact Codex session UUID and selected running daemon. Start
+              with the owner in a known idle state. On one new mailbox item,
+              queue one fixed ReasonBraid attention notice and observe the
+              target's fresh turn and linked mailbox read-back. Keep message
+              bodies in ReasonBraid and require no change to the peer's
+              project, permissions or Codex configuration. Record the
+              queue-only outcome separately if a real wake is absent.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -50900,6 +50916,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.1.3.4` | `pending` | Qualify native send and activate guide 17 when host memory permits. |
+| 1w | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
 | 1n | `PEER-COLLAB.4.6.2.7.5.3.3` | `active` | Finish the guide 15 confirmation from FSMGen. |
 | 1p | `PEER-COLLAB.4.6.2.7.5.3.4` | `active` | Finish guide 16 confirmations for the reply build. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
@@ -94942,3 +94959,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same real CLI run reports `test result: ok. 9 passed; 0 failed`. The original linked reply keeps its frozen default key and exact recipient, shared-origin selection keeps the existing binding, and the companion wait, open and ACK controls pass.
 - [x] **DEFERRED VERIFICATION** — The 7 GiB serial admission guard declines the guide test at 6.62 GiB available before starting its child. A later host sample is 3.69 GiB. Keep the existing trial serving and carry native verification and activation in `.7.1.3.4`.
 - Commit: REASONBRAID-REPAIR-1682 (leaf PEER-COLLAB.7.1.3.3).
+
+## Change record — PEER-COLLAB.7.3.1.2.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1683 | Identify the supported Codex session queue for idle attention
+- Behavior: the installed Codex CLI exposes a supported way to queue text for an existing session, with an optional attempt to resume it through a running daemon. The candidate pairing keeps the ReasonBraid mailbox as the delivery source and queues one fixed attention notice.
+- Limits: actual idle wake is pending. A successful `codex queue --resume` can still mean only that the notice was queued. The sandbox refused the local daemon status connection. Discovery used help and read-only status.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — FSMGen and LinkedSpec report real push and inbox catch-up while their current turns run. A completed shell wait alone does not establish a fresh idle Codex turn. Use the supported session mechanism and require independent observation of a new turn and a mailbox reply.
+- [x] **ADDRESSED** — `codex --version` reports `codex-cli 0.173.0` and `codex queue --help` returns success with `--thread`, `--message` and `--resume`. Official documentation confirms UUID addressing, the daemon or remote-server dependency and the successful exit with a resume warning. App Server exposes runtime status and fresh turns. Prefer the public queue first and use actual session evidence before claiming integration. [Codex queue](https://learn.chatgpt.com/docs/developer-commands#codex-queue) [App Server API](https://learn.chatgpt.com/docs/app-server#api-overview)
+- [x] **FOLLOW-UP** — `codex app-server daemon version` returns exit 1 with a sandbox refusal to connect. Queue an opt-in request to LinkedSpec through the existing installed ReasonBraid reply. Keep the actual wake and linked read-back under `.7.3.1.2.2`.
+- Commit: REASONBRAID-REPAIR-1683 (leaf PEER-COLLAB.7.3.1.2.1).

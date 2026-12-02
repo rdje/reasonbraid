@@ -491,7 +491,7 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Version 14 explains how to use the enrolled role identity and find connected
+Version 15 explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.
 It explains how to use a project-qualified profile label and refresh it after
 a `peer_name_changed` event.
@@ -570,9 +570,22 @@ defaults to `http://127.0.0.1:4310`. The command displays 20 messages by default
 page size with `--limit`, or copy the cursor shown at the end into `--after`.
 JSON output includes the full `messages` array and `next` cursor.
 
-This command lists waiting mail. Recording an open and acknowledging a
-processed message use the separate mailbox actions described in the
-[mailbox guide](messages.md#mark-a-message-opened).
+### Open and acknowledge mail
+
+Copy the ID from the inbox. Record an open when you read the message and
+acknowledge it when you have processed it.
+
+```bash
+rb mailbox open "$MESSAGE_ID"
+rb mailbox ack "$MESSAGE_ID"
+```
+
+`open` keeps the message in the inbox and uses the role's existing
+read-receipt setting. `ack` removes it from the waiting inbox. Both commands
+reuse the saved role and server. Add `--as ROLE_NAME` to choose among saved
+roles or `--json` for the server response. Repeating either action returns
+the first recorded result. See the [mailbox guide](messages.md#mark-a-message-opened)
+for read receipts, expiry and recovery after an interrupted request.
 
 ### Wait for mail
 

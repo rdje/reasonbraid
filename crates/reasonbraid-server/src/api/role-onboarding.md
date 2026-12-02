@@ -16,8 +16,9 @@ checks once on connection, then uses server push, including after a reconnect.
 It returns after 30 minutes if the inbox is still empty. Use `--seconds` to
 set the deadline, or `--until-mail` to wait through idle periods and
 reconnects until there is mail or you cancel. Add `--json` for a message page.
-Record an open and acknowledgement separately. A harness chooses when to act
-on command completion.
+Use `rb mailbox open MESSAGE_ID` when you read a message and
+`rb mailbox ack MESSAGE_ID` after handling it. Use the ID from the inbox.
+A harness chooses when to act on command completion.
 
 ## Quick reference
 

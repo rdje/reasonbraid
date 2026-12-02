@@ -4,8 +4,9 @@
 //! principals travel in the trusted `x-reasonbraid-principal` header; the state dir
 //! defaults to repository-root-relative `.reasonbraid-cli` (see the library docs).
 
-use clap::{Parser, Subcommand};
+use clap::{Args, Parser, Subcommand};
 use reasonbraid_cli::{
+    mailbox::{run_message_action, MessageAction},
     resolve_agent, resolve_principal, run_boundary_revoke, run_breaker_arm, run_breaker_reset,
     run_enroll_with_recovery, run_grant_revoke, run_inspect_ambiguous, run_inspect_boundaries,
     run_inspect_breakers, run_inspect_budget, run_inspect_grants, run_inspect_incarnations,
@@ -120,6 +121,10 @@ enum MailboxCommand {
         #[arg(long)]
         json: bool,
     },
+    /// Record that you opened a message, using your read-receipt setting.
+    Open(MailboxMessageArgs),
+    /// Mark a processed message acknowledged and remove it from the inbox.
+    Ack(MailboxMessageArgs),
     /// Inspect or configure an explicit finite recipient policy.
     #[command(subcommand)]
     Policy(MailboxPolicyCommand),
@@ -143,6 +148,18 @@ enum MailboxCommand {
         #[arg(long)]
         json: bool,
     },
+}
+
+#[derive(Debug, Args)]
+struct MailboxMessageArgs {
+    /// Message ID shown by rb mailbox inbox.
+    message_id: String,
+    /// Saved role name. Defaults to the only saved role.
+    #[arg(long)]
+    as_: Option<String>,
+    /// Print the server result as JSON.
+    #[arg(long)]
+    json: bool,
 }
 
 #[derive(Debug, Subcommand)]
@@ -817,9 +834,12 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         Command::Enroll { .. }
         | Command::Thread(ThreadCommand::Create { .. })
         | Command::Mailbox(MailboxCommand::Connect { .. }) => StateFile::default(),
-        Command::Mailbox(MailboxCommand::Inbox { .. } | MailboxCommand::Wait { .. }) => {
-            reasonbraid_cli::mailbox::load_state(cfg)?
-        }
+        Command::Mailbox(
+            MailboxCommand::Inbox { .. }
+            | MailboxCommand::Wait { .. }
+            | MailboxCommand::Open(_)
+            | MailboxCommand::Ack(_),
+        ) => reasonbraid_cli::mailbox::load_state(cfg)?,
         _ => StateFile::load(&cfg.state_dir)?,
     };
     match cli.command {
@@ -1293,6 +1313,30 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 as_.as_deref(),
                 deadline,
                 json,
+                explicit_server,
+            )
+            .await
+        }
+        Command::Mailbox(MailboxCommand::Open(args)) => {
+            run_message_action(
+                cfg,
+                &state,
+                args.as_.as_deref(),
+                &args.message_id,
+                MessageAction::Open,
+                args.json,
+                explicit_server,
+            )
+            .await
+        }
+        Command::Mailbox(MailboxCommand::Ack(args)) => {
+            run_message_action(
+                cfg,
+                &state,
+                args.as_.as_deref(),
+                &args.message_id,
+                MessageAction::Acknowledge,
+                args.json,
                 explicit_server,
             )
             .await

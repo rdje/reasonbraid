@@ -6,7 +6,9 @@ use crate::{
     bootstrap_state::canonical_server, or_json, resolve_principal, state_store, ApiClient,
     CliError, Config, PrincipalRef, StateFile, StoredPrincipal, MAILBOX_CONNECTION_STATE_VERSION,
 };
-use reasonbraid_core::{AgentRoleId, EventId, HumanPrincipalId, MailboxResources, TenantId};
+use reasonbraid_core::{
+    AgentRoleId, EventId, HumanPrincipalId, MailboxMessageRef, MailboxResources, TenantId,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::fmt::Write;
@@ -256,6 +258,93 @@ pub async fn run_wait(
         None if json_out => format_inbox(json!({"messages": [], "next": null}), true),
         None => Ok("No waiting messages when the wait ended.\n".into()),
     }
+}
+
+/// An explicit recipient action on a waiting message.
+pub enum MessageAction {
+    Open,
+    Acknowledge,
+}
+
+/// Record receipt or completion for a message under the existing role.
+pub async fn run_message_action(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    message_id: &str,
+    action: MessageAction,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let bad_id = || CliError::usage("Copy a message ID from rb mailbox inbox.".into());
+    let message = MailboxMessageRef::new(message_id).map_err(|_| bad_id())?;
+    if matches!(message.as_str(), "." | "..") {
+        return Err(bad_id());
+    }
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let (operation, time_field) = match action {
+        MessageAction::Open => ("open", "opened_at"),
+        MessageAction::Acknowledge => ("ack", "acknowledged_at"),
+    };
+    let bad_server = || CliError::usage("The selected ReasonBraid server is invalid.".into());
+    let mut endpoint = reqwest::Url::parse(&api.base).map_err(|_| bad_server())?;
+    endpoint
+        .path_segments_mut()
+        .map_err(|()| bad_server())?
+        .pop_if_empty()
+        .extend(["v1", "messages", message.as_str(), operation]);
+    let response = api
+        .parse(
+            api.http
+                .post(endpoint)
+                .header(crate::PRINCIPAL_HEADER, &role.id)
+                .send()
+                .await?,
+        )
+        .await?;
+
+    let bad_reply = || CliError::Malformed(format!("invalid mailbox {operation} result"));
+    if response["message_id"].as_str() != Some(message.as_str()) {
+        return Err(bad_reply());
+    }
+    let at = response[time_field]
+        .as_str()
+        .filter(|value| !value.is_empty())
+        .ok_or_else(bad_reply)?;
+    let replayed = response["replayed"].as_bool().ok_or_else(bad_reply)?;
+    let (verb, detail) = match action {
+        MessageAction::Open => {
+            let shared = response["read_receipt_shared"]
+                .as_bool()
+                .ok_or_else(bad_reply)?;
+            let verb = if replayed { "Already opened" } else { "Opened" };
+            let detail = if shared {
+                " Read receipt shared."
+            } else {
+                " Opening time kept private."
+            };
+            (verb, detail)
+        }
+        MessageAction::Acknowledge => {
+            if response["state"].as_str() != Some("acknowledged") {
+                return Err(bad_reply());
+            }
+            let verb = if replayed {
+                "Already acknowledged"
+            } else {
+                "Acknowledged"
+            };
+            (verb, "")
+        }
+    };
+    if json_out {
+        return or_json(&response, true);
+    }
+    Ok(format!(
+        "{verb} {} at {}.{detail}\n",
+        message.as_str().escape_debug(),
+        at.escape_debug()
+    ))
 }
 
 fn format_inbox(response: serde_json::Value, json_out: bool) -> Result<String, CliError> {

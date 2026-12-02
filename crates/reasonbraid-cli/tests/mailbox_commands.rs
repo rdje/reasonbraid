@@ -1,7 +1,8 @@
 //! Real binary / owned HTTP-origin controls, not server authority qualification.
 
 use axum::{
-    extract::{OriginalUri, State},
+    body::Bytes,
+    extract::{OriginalUri, Path, State},
     http::{header, HeaderMap, StatusCode},
     routing::{get, post},
     Json, Router,
@@ -587,6 +588,124 @@ async fn mailbox_cli_uses_the_callers_ignored_worktree_storage() {
             (role.clone(), json!("limit=20")),
             (role, json!("limit=20")),
         ]
+    );
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
+async fn mailbox_open_and_ack_use_the_saved_role_and_preserve_the_exact_message() {
+    let fixture = Fixture::new();
+    let role = AgentRoleId::new().to_string();
+    let requests: Requests = Arc::default();
+    let action = |State(requests): State<Requests>,
+                  Path((message, action)): Path<(String, String)>,
+                  headers: HeaderMap,
+                  body: Bytes| async move {
+        assert!(body.is_empty());
+        let record = json!([message, action]);
+        let mut requests = requests.lock().await;
+        let replayed = requests.iter().any(|entry| entry.1 == record);
+        requests.push((
+            headers[reasonbraid_cli::PRINCIPAL_HEADER]
+                .to_str()
+                .unwrap()
+                .into(),
+            record,
+        ));
+        let at = "2026-12-02T15:00:00+00:00";
+        match (message.as_str(), action.as_str()) {
+            ("msg_missing", _) => (
+                StatusCode::NOT_FOUND,
+                Json(json!({"code":"not_found","message":"no message in this mailbox"})),
+            ),
+            (_, "open") => (
+                StatusCode::OK,
+                Json(
+                    json!({"message_id":message,"opened_at":at,"read_receipt_shared":false,"replayed":replayed}),
+                ),
+            ),
+            (_, "ack") => (
+                StatusCode::OK,
+                Json(
+                    json!({"message_id":message,"acknowledged_at":at,"state":"acknowledged","replayed":replayed}),
+                ),
+            ),
+            _ => panic!("unexpected action"),
+        }
+    };
+    let router = Router::new()
+        .route("/v1/messages/{message}/{action}", post(action))
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let directory = fixture.0.join("state");
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "caller".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role.clone(),
+            tenant: TenantId::new().to_string(),
+            server: Some(origin),
+        },
+    );
+    state.save(&directory).unwrap();
+    let before = std::fs::read(directory.join("state.json")).unwrap();
+    let message = "msg_exact/%?#";
+    for (args, reason) in [
+        (vec!["mailbox", "open", ".."], "Copy a message ID"),
+        (
+            vec!["mailbox", "ack", message, "--server", "http://127.0.0.1:9"],
+            "This connection uses",
+        ),
+    ] {
+        let (ok, out, err) = rb_with_input(&fixture, None, &args, None).await;
+        assert!(!ok && out.is_empty() && err.contains(reason), "{err}");
+    }
+    assert!(requests.lock().await.is_empty());
+    let (ok, out, err) = rb_with_input(&fixture, None, &["mailbox", "open", message], None).await;
+    assert!(ok && out.contains("Opening time kept private"), "{err}");
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "open", message, "--json"],
+        None,
+    )
+    .await;
+    assert!(ok, "{err}");
+    let response: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(response["message_id"], message);
+    assert_eq!(response["read_receipt_shared"], false);
+    assert_eq!(response["replayed"], true);
+    let (ok, out, err) = rb_with_input(&fixture, None, &["mailbox", "ack", message], None).await;
+    assert!(ok && out.starts_with("Acknowledged msg_exact"), "{err}");
+    let (ok, out, err) = rb_with_input(&fixture, None, &["mailbox", "ack", message], None).await;
+    assert!(
+        ok && out.starts_with("Already acknowledged msg_exact"),
+        "{err}"
+    );
+    let (ok, out, err) =
+        rb_with_input(&fixture, None, &["mailbox", "ack", "msg_missing"], None).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("404 not_found"),
+        "{err}"
+    );
+    assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
+    assert_eq!(
+        *requests.lock().await,
+        [
+            (message, "open"),
+            (message, "open"),
+            (message, "ack"),
+            (message, "ack"),
+            ("msg_missing", "ack")
+        ]
+        .map(|(message, action)| (role.clone(), json!([message, action])))
     );
     server.abort();
     let _ = server.await;

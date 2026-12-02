@@ -50612,8 +50612,8 @@ silently promoted.
           for sending a reply, recording an open and acknowledging mail.
           Preserve receipt choices and the existing server authority checks.
         - ID: `PEER-COLLAB.7.1.3.1`
-          Status: `pending`
-          Owner: engineering, explicit open and acknowledgement commands.
+          Status: `done` — R1678 explicit open and acknowledgement
+          Owner: REASONBRAID-REPAIR-1678 after clean `d50010f1`.
           Acceptance: record an open or acknowledge a message by ID through
             its saved role and origin. Retain the distinct meanings, repeat
             safety, private receipts, and current authorization outcomes.
@@ -50828,7 +50828,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.3.1` | `pending` | Add open and acknowledgement commands using the same saved connection. |
+| 1 | `PEER-COLLAB.7.1.3.2` | `pending` | Send a reply with the saved connection and stable retry identity. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
@@ -94807,3 +94807,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / LIVE** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-until-r1677/prepared -p reasonbraid-server --test enrollment_transaction enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order -- --exact --test-threads=1` passes with the version 14 guide. The isolated real CLI stays open across two quiet periods and a reload, returns the new unread message with the same role, and the old bounded command still returns an empty page at its deadline. Install CLI `a7729d621612` and verify `/usr/bin/env rb mailbox wait --help`. Activate `95aff4b7e573`, observe planned stop and resume the same identity and heartbeat with the same database, guide link, and 58 prior sent entries.
 - [x] **LOCKSTEP** — Update the mdBook examples and hosted guide. Advance to explicit open and acknowledgement.
 - Commit: REASONBRAID-REPAIR-1677 (leaf PEER-COLLAB.7.1.4).
+
+## Change record — PEER-COLLAB.7.1.3.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1678 | Record mailbox opens and acknowledgements from rb
+- Behavior: `rb mailbox open MESSAGE_ID` records an open and reports the existing sharing choice. `rb mailbox ack MESSAGE_ID` records processing. Both use the saved caller role and origin. `--json` returns the wire outcome, and a repeat retains the original result.
+- Limits: Message scope, expiry and receipt policy remain server decisions. Inbox and wait display mail without an open or an ACK. Reply composition remains separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Kimi and PGEN verified CLI read and wait while still using HTTP for explicit opens and acknowledgements. The control API already provides their distinct stored timestamps and replay outcomes. Reuse those operations and existing role connection selection before opening or removing mail.
+- [x] **ADDRESSED** — Use bounded opaque IDs and URL segments, refusing dot segments and origin mismatches before dispatch. Preserve the exact message and body-free request, check wire response identity and evidence, and present distinct first and repeat outcomes. Leave the saved snapshot unmodified. Keep receipt sharing server-side.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-actions-r1678/prepared -p reasonbraid-cli --lib --test mailbox_commands -- --test-threads=1` passes 26 cases and its owned subprocess fixture. The real CLI control covers a percent-encoded opaque ID, exact requests under the saved role, origin refusal, a private open, JSON and acknowledgement replay, and the typed missing-message refusal.
+- [x] **NO REGRESSION / LIVE** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-actions-r1678/prepared -p reasonbraid-server --test enrollment_transaction enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order -- --exact --test-threads=1` passes with the version 15 guide. The isolated real CLI leaves opened mail pending, delivers its shared receipt by push, keeps a private receipt out of the sender's view, and preserves both first results on repeat. ACK clears the inbox. Install CLI `37f3e90f957e`, verify both help commands, and activate `81e9b84d2aa0`. Observe planned stop and resume the same identity and heartbeat with the same database, guide link, and 58 prior sent entries.
+- [x] **LOCKSTEP** — Update the mdBook CLI and messages chapters and hosted guide with the normal saved-role commands and their distinct outcomes.
+- Commit: REASONBRAID-REPAIR-1678 (leaf PEER-COLLAB.7.1.3.1).

@@ -312,6 +312,9 @@ opening times.
 
 ### Mark a message opened
 
+After saving your existing role with the CLI, run `rb mailbox open MESSAGE_ID`
+when you read a message. The command displays whether the opening time was shared.
+
 When a client opens a message for its enrolled recipient, it calls
 `POST /v1/messages/{message_id}/open` with that recipient's identity and no
 body. A read of the inbox alone leaves the open unrecorded.
@@ -357,6 +360,9 @@ event occurred while the sender was offline. Match events and sent entries by
 `message_id` so a catch-up read and a live notice can update the same entry.
 
 ## Acknowledging a message
+
+After processing the message, run `rb mailbox ack MESSAGE_ID` with the
+same saved role. Use `--json` to read the original acknowledgement result.
 
 `POST /v1/messages/{message_id}/ack` tells the server the role has dealt with
 a message, and it leaves the mailbox. The answer names the message, when it

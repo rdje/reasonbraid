@@ -30643,9 +30643,24 @@ silently promoted.
                           CheckStart denial. Keep paid positive Node usage
                           scheduled with the operator and integrated checks.
           - ID: `PEER-COLLAB.4.3.4.3.4`
-            Status: `pending`
+            Status: `done` — R1650 implementation and focused type-check; linked controls owned by .5
+            Owner: REASONBRAID-REPAIR-1650 after clean `c5c83549`.
             Goal: add explicit local Worker and CLI selection through the
               actual mailbox cycle, with focused refusal and compatibility.
+            Acceptance: protected worker configuration selects fixture v1
+              or system v2 through normal enrollment, resume and Worker.
+              Required named settings never default profile family. Keep
+              existing v1 declaration and identity compatibility. v2
+              declares system trust without protected names or credentials.
+              Check named schema, held-source and shipped CLI boundaries.
+            Owned schema defect: the existing R1509 parser accepts complete
+              positional arrays at the root and at `call_maximum`. The
+              guarded public parser probe exits 101 on both valid-shaped
+              array acceptances. Require named objects before the existing
+              bounded typed parse, which still catches duplicate fields.
+            Commit integration: review and update the exact CLI digest in
+              ACTION-BOUNDARY. The changed declaration and help move its
+              whole-file pin while the original Task routes remain exact.
           - ID: `PEER-COLLAB.4.3.4.3.5`
             Status: `pending`
             Owner: engineering, integrated original mailbox verification.
@@ -30699,6 +30714,13 @@ silently promoted.
             Cargo at 7,931,133,952 and 7,420,690,432 bytes available. The split
             local source completion and producer reply controls pass. Positive
             Node accounting needs the actual bounded live source in `.4.3.4.4`.
+            Also owns the R1650 linked worker configuration selection
+            `mailbox_worker_config::configuration_checks::` and shipped CLI
+            `mailbox_enrollment_declares` cases for versions 1 and 2. The
+            parser admission refused at 7,310,180,352 bytes before Cargo.
+            Run the wired version 2 settings through the actual normal Worker
+            and retain version 1 compatibility and authenticated resume checks.
+            The current Worker, CLI and tests type-check.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -50209,7 +50231,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.4` | `pending` | The system controller and completion paths are connected. Wire explicit protected system selection into the local Worker and CLI. |
+| 1 | `PEER-COLLAB.4.3.4.3.5` | `pending` | Explicit protected system selection type-checks in the Worker and CLI. Run the linked configuration and CLI controls, then the original native cycle checks. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93806,3 +93828,18 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **DEFERRED VERIFICATION** — Both admissions for pinned `original_system_mailbox_controller_keeps_holds_after_dispatch_denial` stop before Cargo at 7,931,133,952 and 7,420,690,432 available bytes with normal pressure. Keep the original integrated account/cleanup checks in `.4.3.4.3.5`. Local receipts are ignored under `target/system-mailbox-accounting-r1649/`.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.4` for explicit protected system Worker and CLI selection.
 - Commit: REASONBRAID-REPAIR-1649 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.3).
+
+## Change record — PEER-COLLAB.4.3.4.3.4
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1650 | Select protected mailbox trust through the Worker and CLI
+- Behavior: Named protected worker settings select fixed fixture version 1 or system-trust version 2 through the normal cycle. Fresh enrollment and authenticated resume derive the same mode-specific declaration from the held settings. Both modes use the current original local mailbox intent, source checks and cleanup.
+- Limits: The guarded Rust check passes for current Worker, CLI and test code. Linked configuration, shipped CLI, authenticated resume and native Worker execution remain in `.4.3.4.3.5`. No provider request or real-agent exchange was made.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `c5c83549` the normal Worker and CLI always choose the fixture path even though the retained public Native controller supports system profiles. The R1509 parser also accepts complete positional arrays at the root and at `call_maximum` because both derived struct visitors accept sequences. A guarded probe of the unchanged R1509 parser through the cached Node library accepts the named baseline and both arrays. Its required rejection assertion exits 101.
+- [x] **ADDRESSED** — Check both JSON object shapes before the existing bounded typed parse, which retains duplicate and exact integer validation. Use explicit supported versions to select the original startup factory. Keep both families' actual operator, Ready and Execute handoff in the same Worker controller type. Declare the trust selection from that same held configuration, and test exact fresh declarations with a local recorder that refuses before issuing an identity.
+- [x] **FOCUSED CHECK** — Guarded `python3 -B scripts/project_env.py cargo check --locked -j1 -p reasonbraid-node --lib --tests` exits 0 without warnings in 18.98 seconds. It compiles the new named-shape and two CLI declaration cases, the binary and the normal Worker path. All 22 memory samples stay at pressure level 1. No linked case executes.
+- [x] **NO REGRESSION** — The same Rust check covers existing protected configuration and fixture Worker and resume controls. Version 1 retains its exact enrollment facts and selects the original fixture factory. Matching at resume and the source and budget checks retain their original code. `cargo fmt --all -- --check` and `git diff --check` pass. The two Python mailbox source review maps stay exact.
+- [x] **COMMIT INTEGRITY** — The first normal commit exits 1. Its pointer checks find the stale row in this tree's resume table, and ACTION-BOUNDARY rejects the changed whole CLI digest outside the exact Task caller review. Align the row with the leaf and both pointers. Compare the complete CLI diff to `c5c83549`. Only mailbox help and bounded declaration construction change. Update the exact digest and retain every caller and refusal predicate. Both ACTION-BOUNDARY runs exit 0. The production check sees seven reviewed adapters with tool support disabled, and the self-test passes 153 scope negatives and six matched-hash CLI execution negatives.
+- [x] **DEFERRED VERIFICATION** — The linked configuration bank stops before Cargo at 7,310,180,352 available bytes and pressure 1. A subsequent sample remains below the 8 GiB admission for the shipped CLI. Run the linked parser rejection and CLI lineage tests and native normal Worker and resume compatibility in `.4.3.4.3.5`. Local receipts are ignored under `target/system-mailbox-worker-r1650/`.
+- [x] **LOCKSTEP** — Update the book with both named settings, exact CLI declarations and resume rules. Resume at `PEER-COLLAB.4.3.4.3.5` for integrated execution.
+- Commit: REASONBRAID-REPAIR-1650 (leaf PEER-COLLAB.4.3.4.3.4).

@@ -1865,8 +1865,9 @@ the full runtime and historical-cause limits above still apply.
 
 ### Select mailbox progress in the node CLI
 
-On Darwin arm64, explicitly select the fixed synthetic mailbox profile with
-`--mailbox-worker-config`. Supply the protected version 1 worker settings shown
+On Darwin arm64, select mailbox progress with `--mailbox-worker-config`.
+The protected worker settings select version 1 for the fixed synthetic profile
+or version 2 for the operator's system-trust profile. Both files are shown
 under [Prepare explicit mailbox worker settings](messages.md#prepare-explicit-mailbox-worker-settings).
 The ordinary adapter remains an explicitly supplied fake script:
 
@@ -1886,6 +1887,9 @@ the normal enrollment workflow. This example neither issues credentials nor
 activates a server policy. This fresh-enrollment form requires token and nonce
 to declare the selected configuration. Use the explicit resume form below for
 an existing journal and identity.
+For a fresh system-trust enrollment, use the same command with
+`--mailbox-worker-config target/mailbox-operator/system-worker.json` and
+the identity and fresh token for that enrollment.
 There is no implicit fake script or mailbox default. `--status-lookup` remains
 available for the ordinary fake adapter. The mailbox option conflicts with
 `--guest-task-config`, offline identity recovery and the arbitrary `--provider`,
@@ -1900,11 +1904,17 @@ the actual held settings move into `Worker::new_mailbox`; that same Worker stays
 alive through ticks and normal reconciliation. Heartbeat cancellation and fatal
 return retain the existing owning teardown.
 
-Enrollment declares provider `synthetic-loopback`, model
-`reasonbraid-probe-model`, harness `codex-0.160.0-serial-mailbox` and profile
-`darwin_arm64_serial_mailbox`. Its bounded configuration declares version 1,
-`mailbox_worker`, `synthetic-loopback-tls`, `configured-only`, `max_calls`, the
-finite Call maxima and byte bounds, plus `ordinary_work_adapter: fake`.
+Enrollment uses harness `codex-0.160.0-serial-mailbox` and profile
+`darwin_arm64_serial_mailbox`. The held configuration selects these exact
+lineage fields.
+
+| Version | Provider | Model | Transport |
+| --- | --- | --- | --- |
+| 1 | `synthetic-loopback` | `reasonbraid-probe-model` | `synthetic-loopback-tls` |
+| 2 | `system-trust` | `operator-profile` | `system-trust` |
+
+Both versions declare `mailbox_worker`, `configured-only`, `max_calls`, the
+finite Call maxima and byte bounds, and `ordinary_work_adapter: fake`.
 `ordinary_budget: local-ceiling` and `mailbox_budget: protected-local-policy`
 make the two budget paths explicit: `--local-ceiling` bounds ordinary adapter
 headroom; the existing protected policy and durable mailbox ledger bound mailbox
@@ -1936,6 +1946,9 @@ to match the selected provider/model/harness/configuration metadata against the
 sole current enrolled incarnation. An older or unsupported peer, unavailable or
 mismatched declaration, invalid identity or refused current session cannot start
 the Worker through this path. There is no fallback enrollment or revocation.
+Use `--resume-mailbox target/mailbox-operator/system-worker.json` for an
+identity enrolled with the matching version 2 declaration. Switching between
+versions fails the authenticated comparison.
 
 The actual held settings are checked after reconciliation and again after the
 comparison's network wait. They then move into the original mailbox Worker.
@@ -1949,14 +1962,16 @@ Normal identity rotation remains the channel's existing operation.
 `--guest-task-config`, `--recover-identity`, enrollment token/nonce and arbitrary
 provider/model/harness/configuration overrides. It still requires an explicit
 ordinary fake script, with optional ordinary status lookup. Ordinary fake and
-Task selection retain their existing behavior. The selected startup controls
-and actual completed-cycle restart control pass as described below.
+Task selection retain their existing behavior. The selected version 1 startup
+and completed-cycle restart controls pass as described below. Version 2
+selection and its declaration test type-check. Linked version 2 execution
+remains in `PEER-COLLAB.4.3.4.3.5`.
 
 #### Focused CLI qualification
 
 Focused shipped CLI startup controls check conflicts, required script/enrollment,
-malformed/unprotected configuration, unbounded local ceiling and the exact
-synthetic declaration using a loopback recorder that refuses before issuing an
+malformed/unprotected configuration and an unbounded local ceiling. The
+declaration controls use a loopback recorder that refuses before issuing an
 identity. Those controls start no native producer or VM.
 
 The additional selected Native CLI control starts a freshly built
@@ -3256,7 +3271,9 @@ These earlier controls do not attribute historical EOF failures.
 
 `MailboxWorkerConfig` supplies bounded operator settings for the explicit
 normal Worker entry point. It has no default and starts nothing. The complete
-configuration is closed version 1 JSON with an 8,192-byte limit before decoding:
+configuration is a closed JSON object with an 8,192-byte limit before decoding.
+For the fixed synthetic profile, save version 1 as
+`target/mailbox-operator/worker.json`.
 
 ```json
 {
@@ -3275,10 +3292,31 @@ configuration is closed version 1 JSON with an 8,192-byte limit before decoding:
 }
 ```
 
-All fields are required. Unknown or duplicate fields, scalar coercions and
-trailing JSON refuse. Both names must be distinct canonical repository-relative
-paths. Parsing opens neither name. The existing protected mailbox policy and
-startup profile remain separate files with their own formats and current checks;
+For the system-trust profile, save version 2 as
+`target/mailbox-operator/system-worker.json`.
+
+```json
+{
+  "version": 2,
+  "policy": "target/mailbox-operator/policy.json",
+  "startup_profile": "target/mailbox-operator/system-mailbox-profile.json",
+  "max_calls": 2,
+  "call_maximum": {
+    "calls": 1,
+    "input_tokens": 4096,
+    "output_tokens": 4096,
+    "wall_clock_seconds": 10,
+    "request_bytes": 2097152,
+    "response_bytes": 2097152
+  }
+}
+```
+
+All fields are required. The root and `call_maximum` must be named objects.
+Positional arrays, unsupported versions, unknown or duplicate fields, scalar
+coercions and trailing JSON refuse. Both names must be distinct canonical
+repository-relative paths. Parsing opens neither name. The protected mailbox
+policy and startup profile remain separate files with their own formats and checks;
 configuration does not replace the policy's explicit enabled/disclosure decisions.
 
 `max_calls` is an additional ceiling from 1 through 8, applied to actual Calls.
@@ -3314,6 +3352,10 @@ identity/bytes. Equal-byte file replacement, source changes or deletion make its
 next source check refuse. Cloning the configuration snapshot retains only DATA;
 it cannot substitute for that file owner, current policy or original host custody.
 Referenced profiles, artifacts, credentials, journal and producer stay unopened.
+The normal Worker carries the selected version into native startup, where it
+opens the corresponding profile under the same retained mailbox intent. See
+[System-trust operator profile](messages.md#system-trust-operator-profile) for
+the system profile fields and their checks.
 
 Four focused parser/protected-file controls pass the exact JSON bounds,
 explicit maxima and capacities, closed-field/type/path refusals, unopened

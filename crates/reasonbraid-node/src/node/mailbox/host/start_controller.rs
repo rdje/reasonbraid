@@ -103,6 +103,30 @@ impl Node {
         })
     }
 
+    fn mailbox_worker_startup_controller(
+        &self,
+        intent: MailboxHostLocalIntent,
+        settings: &crate::MailboxWorkerConfig,
+    ) -> Result<MailboxHostStartupController<()>, MailboxHostError> {
+        self.retain_mailbox_startup(
+            intent,
+            settings.startup_profile(),
+            |node, intent, profile| {
+                if settings.system_trust() {
+                    Retained::new(async move {
+                        let started = node.start_system_mailbox_host(&intent, &profile).await?;
+                        Ok(Arc::new(started.into_worker_handoff()))
+                    })
+                } else {
+                    Retained::new(async move {
+                        let started = node.start_mailbox_host(&intent, &profile).await?;
+                        Ok(Arc::new(started.into_worker_handoff()))
+                    })
+                }
+            },
+        )
+    }
+
     fn retain_mailbox_startup<S>(
         &self,
         intent: MailboxHostLocalIntent,

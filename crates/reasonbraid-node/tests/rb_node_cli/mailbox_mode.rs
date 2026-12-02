@@ -14,9 +14,13 @@ fn relative(path: &Path) -> String {
 }
 
 fn configuration(fixture: &Fixture) -> String {
+    configuration_for_version(fixture, 1)
+}
+
+fn configuration_for_version(fixture: &Fixture, version: u8) -> String {
     let base = relative(fixture.path());
     let value = json!({
-        "version":1,"policy":format!("{base}/unopened/policy.json"),
+        "version":version,"policy":format!("{base}/unopened/policy.json"),
         "startup_profile":format!("{base}/unopened/startup.json"),"max_calls":2,
         "call_maximum":{"calls":1,"input_tokens":2048,"output_tokens":1024,
             "wall_clock_seconds":10,"request_bytes":131072,"response_bytes":65536}
@@ -299,12 +303,29 @@ fn mailbox_unsupported_host_refuses_before_enrollment() {
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 #[tokio::test]
 async fn mailbox_enrollment_declares_fixed_synthetic_and_ordinary_configuration_only() {
+    assert_mailbox_declaration(
+        1,
+        "synthetic-loopback",
+        "reasonbraid-probe-model",
+        "synthetic-loopback-tls",
+    )
+    .await;
+}
+
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[tokio::test]
+async fn mailbox_enrollment_declares_system_trust_without_opening_operator_sources() {
+    assert_mailbox_declaration(2, "system-trust", "operator-profile", "system-trust").await;
+}
+
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+async fn assert_mailbox_declaration(version: u8, provider: &str, model: &str, transport: &str) {
     use axum::{extract::State, http::StatusCode, routing::post, Json, Router};
     use serde_json::Value;
     use std::sync::{Arc, Mutex};
 
     let fixture = Fixture::create("journal-tests", "mailbox-cli-lineage").unwrap();
-    let path = configuration(&fixture);
+    let path = configuration_for_version(&fixture, version);
     let received = Arc::new(Mutex::new(Vec::<Value>::new()));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();
@@ -334,14 +355,14 @@ async fn mailbox_enrollment_declares_fixed_synthetic_and_ordinary_configuration_
     let bodies = received.lock().unwrap();
     assert_eq!(bodies.len(), 1);
     let body = &bodies[0];
-    assert_eq!(body["provider"], "synthetic-loopback");
-    assert_eq!(body["model"], "reasonbraid-probe-model");
+    assert_eq!(body["provider"], provider);
+    assert_eq!(body["model"], model);
     assert_eq!(body["harness"], "codex-0.160.0-serial-mailbox");
     assert_eq!(
         body["config"],
         json!({
             "mode":"mailbox_worker","profile":reasonbraid_node::GUEST_MAILBOX_PROFILE,
-            "version":1,"transport":"synthetic-loopback-tls","lineage":"configured-only",
+            "version":version,"transport":transport,"lineage":"configured-only",
             "ordinary_work_adapter":"fake","ordinary_budget":"local-ceiling",
             "mailbox_budget":"protected-local-policy","max_calls":2,
             "call_limits":{"calls":1,"input_tokens":2048,"output_tokens":1024,"wall_clock_seconds":10},

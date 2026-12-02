@@ -47,6 +47,29 @@ fn bounded_settings_preserve_explicit_operator_limits_without_execution() {
 }
 
 #[test]
+fn worker_versions_select_original_trust_family_and_require_named_settings() {
+    for version in [1, 2] {
+        let mut value = configuration();
+        value["version"] = json!(version);
+        let config = MailboxWorkerConfig::parse(&serde_json::to_vec(&value).unwrap()).unwrap();
+        assert_eq!(config.version(), version);
+        assert_eq!(config.system_trust(), version == 2);
+        assert_eq!(config.max_calls(), 2);
+
+        let positional = json!([
+            version,
+            value["policy"],
+            value["startup_profile"],
+            value["max_calls"],
+            value["call_maximum"],
+        ]);
+        assert!(MailboxWorkerConfig::parse(&serde_json::to_vec(&positional).unwrap()).is_err());
+        value["call_maximum"] = json!([1, 4096, 4096, 10, 2097152, 2097152]);
+        assert!(MailboxWorkerConfig::parse(&serde_json::to_vec(&value).unwrap()).is_err());
+    }
+}
+
+#[test]
 fn closed_settings_refuse_ambiguous_fields_types_names_and_impossible_maxima() {
     let original = configuration();
     let encoded = serde_json::to_string(&original).unwrap();
@@ -96,6 +119,7 @@ fn closed_settings_refuse_ambiguous_fields_types_names_and_impossible_maxima() {
     }
     for (pointer, replacement) in [
         ("/version", json!(0)),
+        ("/version", json!(3)),
         ("/version", json!(1.0)),
         ("/max_calls", json!(0)),
         ("/max_calls", json!(9)),

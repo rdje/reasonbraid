@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1649"
+guest_action = "REASONBRAID-REPAIR-1650"
 mailbox_worker = "REASONBRAID-REPAIR-1636"
 mailbox_source_worker = "REASONBRAID-REPAIR-1634"
 
@@ -12,6 +12,6 @@ reason = "Review the original source wire/channel/startup and fixed consumer aga
 leaf = "PEER-COLLAB.4.3.4.3.3.3.4.2"
 reason = "Review the original system request, Call, source export and reply guards against R1635. The fixed guest model is validated before binding the held protected profile's selected model. The same original slot transfers seven system sources, and the actual source peer matches all pins and returns the raw reply through the guest FIFO. Fixture reply and eight-source export controls remain intact. Preparation adds the existing system wire and changes four producer modules at 111/1047377. The guest action and fixed consumer maps, namespaces, limits and loader stay exact. Rust publication remains pending."
 
-[reviews.REASONBRAID-REPAIR-1649]
-leaf = "PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.3"
-reason = "Review the original protected system accounting control against R1648. The local controlled source completes an exact reply and usage frame, and the independent producer checks exact delivery and joins. The current Node test code type-checks. The pinned original denial and accounting test remains in integrated verification. Two Rust test sources change in the guest action map. Both Python mailbox maps stay exact."
+[reviews.REASONBRAID-REPAIR-1650]
+leaf = "PEER-COLLAB.4.3.4.3.4"
+reason = "Review explicit normal Worker and CLI trust selection against R1649. The named configuration keeps protected v1 fixture settings and adds explicit v2 system trust. Original startup handoff, current checks and cleanup are shared. Shipped declarations and refusal tests type-check with current Node source. Linked execution stays in integrated verification. Seven Rust sources change in the guest action map. Both Python mailbox maps stay exact."

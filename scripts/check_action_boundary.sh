@@ -184,7 +184,8 @@ PINNED_TASK_CONFIG_CONTEXT = "9aa3483858d1fcbf1917e011f8262078c1400857cec76abbd1
 # Review the whole CLI because Clap group attributes and typed helper calls
 # jointly enforce explicit selection, held sources, signed declarations and
 # teardown. Only the exact CLI may name the two system Worker constructors.
-PINNED_TASK_CLI = "dcf68f2d6bf8e90e8d21d6ef4f88ee9caf7ce1bc094fc95ac3dd02c8e79e9a05"
+# R1650 adds explicit mailbox lineage without changing either Task route.
+PINNED_TASK_CLI = "0745be42bdcc76f7b5cfcda0f63b25c243e74bb6944287c0aea825b981e391ca"
 
 
 

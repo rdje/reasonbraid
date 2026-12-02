@@ -60,6 +60,14 @@ impl<S> StartedMailboxHost<S> {
     pub(super) fn handoff(&self) -> &Arc<OriginalMailboxHandoff> {
         &self.handoff
     }
+
+    pub(super) fn into_worker_handoff(self) -> StartedMailboxHost<()> {
+        // Ready and execution custody retain the selected original startup.
+        StartedMailboxHost {
+            startup: (),
+            handoff: self.handoff,
+        }
+    }
 }
 impl<S> std::fmt::Debug for StartedMailboxHost<S> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

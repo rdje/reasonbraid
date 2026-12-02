@@ -121,8 +121,8 @@ struct Args {
     #[arg(long, value_name = "REPO_PATH", conflicts_with_all = ["enroll_token", "enroll_nonce"])]
     resume_system_context_task: Option<String>,
 
-    /// Add fixed synthetic mailbox progress to the explicit ordinary fake script.
-    /// Fresh enrollment declares protected repository-relative version1 JSON.
+    /// Add configured mailbox progress to the explicit ordinary fake script.
+    /// Fresh enrollment uses protected version 1 (fixture) or 2 (system) settings.
     /// Use --resume-mailbox for an existing identity and journal.
     #[arg(long, value_name = "REPO_PATH",
         conflicts_with_all = ["guest_task_config", "recover_identity",
@@ -614,17 +614,27 @@ impl SelectedMode {
                 settings
                     .check_source()
                     .map_err(|e| format!("--mailbox-worker-config changed: {e}"))?;
-                let maximum = settings.config().call_maximum();
+                let settings = settings.config();
+                let maximum = settings.call_maximum();
+                let (provider, model, transport) = if settings.system_trust() {
+                    ("system-trust", "operator-profile", "system-trust")
+                } else {
+                    (
+                        "synthetic-loopback",
+                        "reasonbraid-probe-model",
+                        "synthetic-loopback-tls",
+                    )
+                };
                 Ok(EnrollmentFacts {
-                    provider: Some("synthetic-loopback".into()),
-                    model: Some("reasonbraid-probe-model".into()),
+                    provider: Some(provider.into()),
+                    model: Some(model.into()),
                     harness: Some("codex-0.160.0-serial-mailbox".into()),
                     config: Some(serde_json::json!({
-                        "mode": "mailbox_worker", "profile": GUEST_MAILBOX_PROFILE, "version": 1,
-                        "transport": "synthetic-loopback-tls", "lineage": "configured-only",
+                        "mode": "mailbox_worker", "profile": GUEST_MAILBOX_PROFILE, "version": settings.version(),
+                        "transport": transport, "lineage": "configured-only",
                         "ordinary_work_adapter": "fake", "ordinary_budget": "local-ceiling",
                         "mailbox_budget": "protected-local-policy",
-                        "max_calls": settings.config().max_calls(),
+                        "max_calls": settings.max_calls(),
                         "call_limits": maximum.dimensions(),
                         "call_request_bytes": maximum.request_bytes(),
                         "call_response_bytes": maximum.response_bytes(),

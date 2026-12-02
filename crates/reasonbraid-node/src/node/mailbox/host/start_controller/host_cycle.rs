@@ -31,7 +31,7 @@ pub enum MailboxHostCyclePhase {
 #[must_use = "retain actual cycle owners through original cleanup and terminal handoff"]
 pub struct MailboxHostCycleController {
     settings: Arc<HeldMailboxWorkerConfig>,
-    startup: MailboxHostStartupController,
+    startup: MailboxHostStartupController<()>,
     next: Vec<MailboxHostNextController>,
     calls: Vec<MailboxHostCallController>,
     report: Option<MailboxHostReportController>,
@@ -358,8 +358,7 @@ impl Node {
         if settings.config().policy() != host.host.context.policy_file {
             return Err(MailboxHostError::ProfileMismatch);
         }
-        let startup =
-            self.mailbox_host_startup_controller(intent, settings.config().startup_profile())?;
+        let startup = self.mailbox_worker_startup_controller(intent, settings.config())?;
         Ok(MailboxHostCycleController {
             settings,
             startup,

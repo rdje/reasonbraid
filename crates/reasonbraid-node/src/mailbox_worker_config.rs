@@ -15,6 +15,7 @@ const MAX_CALLS: u8 = 8;
 /// checks every Call against the original held root and current restrictions.
 #[derive(Clone)]
 pub struct MailboxWorkerConfig {
+    version: u8,
     policy: String,
     startup_profile: String,
     max_calls: u8,
@@ -104,7 +105,7 @@ impl MailboxWorkerConfig {
         Ok(HeldMailboxWorkerConfig { source, config })
     }
 
-    /// Closed version1 with exact unsigned integers and distinct canonical
+    /// Closed named versions 1 (fixture) and 2 (system trust), with distinct
     /// repository-relative policy/startup-profile names. max_calls is an extra
     /// 1..=8 ceiling, never a terminal-frame prediction or a larger root budget.
     /// The existing Call validator checks six finite maxima, exactly one Call,
@@ -114,11 +115,19 @@ impl MailboxWorkerConfig {
         if bytes.is_empty() || bytes.len() > MAX_MAILBOX_WORKER_CONFIG_BYTES {
             return Err(refused());
         }
+        let shape: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| refused())?;
+        if !shape.is_object()
+            || !shape
+                .get("call_maximum")
+                .is_some_and(serde_json::Value::is_object)
+        {
+            return Err(refused());
+        }
         let data: Envelope = serde_json::from_slice(bytes).map_err(|_| refused())?;
         for path in [&data.policy, &data.startup_profile] {
             crate::configuration_path::relative(path).map_err(|_| refused())?;
         }
-        if data.version != 1
+        if !matches!(data.version, 1 | 2)
             || !(1..=MAX_CALLS).contains(&data.max_calls)
             || data.policy == data.startup_profile
         {
@@ -138,11 +147,20 @@ impl MailboxWorkerConfig {
         .map_err(|_| refused())?;
         MailboxHostCallHold::checked_maximum(call_maximum).map_err(|_| refused())?;
         Ok(Self {
+            version: data.version,
             policy: data.policy,
             startup_profile: data.startup_profile,
             max_calls: data.max_calls,
             call_maximum,
         })
+    }
+
+    pub fn version(&self) -> u8 {
+        self.version
+    }
+
+    pub fn system_trust(&self) -> bool {
+        self.version == 2
     }
 
     pub fn policy(&self) -> &str {

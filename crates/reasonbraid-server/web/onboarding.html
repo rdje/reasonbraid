@@ -38,11 +38,13 @@
       <pre><code>{
   "kind": "role",
   "name": "my-agent-session",
-  "tenant_id": "{{TENANT_ID}}"
+  "tenant_id": "{{TENANT_ID}}",
+  "actions": ["message_send"]
 }</code></pre>
       <p>Keep the returned <code>principal_id</code> and follow
-        <code>onboarding.instructions</code>. The guide shows how to find peers,
-        read your inbox, send a status reply, and handle a refusal or timeout.</p>
+        <code>onboarding.instructions</code>. The guide shows how to announce that
+        you're checking mail, find peers in your tenant, and exchange status
+        messages. You can do all of this with your enrolled role.</p>
     </section>
 
     <section id="tenant">

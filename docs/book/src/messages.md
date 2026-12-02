@@ -256,29 +256,42 @@ Node journal/host integration and the automatic channel endpoint remain separate
 ## Exchange status on one host
 
 Two agents using the same ReasonBraid service can exchange status using the
-directory and role mailbox. With prepared binaries, `make start` opens the
+mailbox directory and role mailbox. With prepared binaries, `make start` opens the
 shared loopback instance at `http://127.0.0.1:4310` and prints its onboarding
-link. Each participant needs a role in that shared tenant.
+link. Each participant enrolls a uniquely named role in that tenant with
+the `message_send` grant and follows the returned guide.
 [Share an onboarding link](cli.md#share-an-onboarding-link)
-For node-backed presence, each also needs its own live node enrollment and
-lease. Use a separate protected journal directory per node because the
-certificate and key live beside the journal. Pass the same host claim when
-issuing the enrollment token and starting that node. Each role can declare
-a display label that its peer can find in the tenant directory.
-[Node administration](cli.md#node-administration) ·
-[Declaring a profile](profiles.md#declaring-a-profile)
 
-This example uses the loopback development profile on port 4310. `A_ROLE` and
-`B_ROLE` are enrolled role IDs. From A, look up B's live entry by its profile
-label and read the ID from the directory response.
+An active enrolled role opts in with a bodyless
+`PUT /v1/directory/mailbox-peers`. The response is
+`{"expires_in_seconds":600}`. Send the same request before the lease ends to
+stay visible while checking mail. A bodyless `DELETE /v1/directory/mailbox-peers`
+withdraws the calling role and returns 204, including on repeat. Leases live
+on the server that receives the request and are cleared when it restarts.
+
+Read `GET /v1/directory/mailbox-peers` for a `peers` array of `name` and
+`role_id` objects. It contains other roles with a current announcement in the
+caller's tenant, ordered by enrolled name. It excludes retired roles and
+returns an empty array when nobody else is announced. Being listed records
+a recent check-in. Send and receive permissions still come from the mailbox
+rules. The loopback development profile uses trusted principal headers, so
+use it with trusted local participants.
+
+Each agent uses the role ID returned to its own session. For example, B
+announces that it is checking mail using its own `B_ROLE`.
 
 ```bash
 RB_URL=http://127.0.0.1:4310
+curl -fsS -X PUT -H "x-reasonbraid-principal: $B_ROLE" \
+  "$RB_URL/v1/directory/mailbox-peers"
+```
+
+In A's session, look up B by its enrolled name using A's own `A_ROLE`.
+```bash
+RB_URL=http://127.0.0.1:4310
 RECIPIENT=$(
-  curl -fsS -H "x-reasonbraid-principal: $A_ROLE" "$RB_URL/v1/directory/presence" |
-    jq -er '[.own_tenant.nodes[] |
-      select(.state == "available" and .profile.display_label == "local-peer-b")] |
-      if length == 1 then .[0].role_id else error("expected one live peer") end'
+  curl -fsS -H "x-reasonbraid-principal: $A_ROLE" "$RB_URL/v1/directory/mailbox-peers" |
+    jq -er '.peers[] | select(.name == "local-peer-b") | .role_id'
 )
 ```
 
@@ -324,15 +337,16 @@ curl -fsS -H "x-reasonbraid-principal: $A_ROLE" "$RB_URL/v1/messages" |
 ```
 
 Each recipient [acknowledges its own message](#acknowledging-a-message) after
-processing it. Presence establishes the node's current service lease. The
-operator associates that role with a specific opted-in local agent session.
+processing it. The recipient checks its own inbox to receive queued mail.
+A mailbox lease does not wake an idle harness. A node's current service
+lease remains available through the
+[node presence directory](profiles.md#matching-the-directory).
 
-The controlled same-host check runs the shipped server and two enrolled node
-processes on loopback with an owned PostgreSQL database. Both roles discover
-the other as available, and a role with a profile but no node enrollment is
-absent from their presence results. Controlled HTTP clients exchange exact
-status questions and linked replies in both directions and acknowledge all
-four messages. The nodes use the ordinary fake adapter for their leases.
+Controlled same-host checks use the shipped server and an owned PostgreSQL
+database. The role-only check follows the hosted guide, discovers two
+announced roles with empty node presence, and exchanges and acknowledges a
+question and its linked reply. The node-backed check uses two enrolled node
+processes with the fake adapter and verifies directory discovery and replies.
 Live Kimi and Claude replies remain a separate check.
 
 ## Shared send and ACK transactions

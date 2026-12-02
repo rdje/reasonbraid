@@ -323,6 +323,14 @@ procedure ran, not proof against a hostile operator
 
 ## Upgrading, and rolling back
 
+A server upgrade can keep enrolled roles and queued mail when the replacement
+process uses the existing PostgreSQL database at the same service address.
+Clients may briefly reconnect. The local upgrade rehearsal queues a question
+on the older binary, swaps in a rebuilt binary on the same address and
+database, and reads and acknowledges the original message with the existing
+role identities. The disposable `make start` launcher owns the lifetime of
+its temporary database, so ending that trial clears its data.
+
 `rb-server` migrates its database when it starts. On 2026-10-02
 (`PHASE-8.6.6.1`), `scripts/rehearse_rollback.py` let a new binary upgrade a
 database and write a thread through the API, then started the previous binary on

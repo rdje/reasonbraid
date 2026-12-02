@@ -50176,12 +50176,19 @@ silently promoted.
         - ID: `PEER-COLLAB.4.6.2.2`
           Status: `blocked`
           Owner: engineering, actual live exchange.
-          Blocker: the prepared local instance awaits operator startup and
-            the live Kimi and Claude sessions have yet to opt in.
-          Next action: the operator starts the shared instance and shares
-            its hosted onboarding link with the live sessions. Establish live
-            presence for each opted-in role, find it and verify an exact
-            linked status reply in each direction.
+          Current evidence: the operator's shared instance is healthy.
+            Multiple live sessions report successful role enrollment but
+            no node-backed presence. The operator supplied Archogen's role
+            address. This Codex role sends one status question and receives
+            HTTP 201 queued while the directory contains no nodes.
+            Store the temporary receipt on-volume under ignored target data.
+          Blocker: the queued question has yet to receive a matching reply.
+            The running trial predates role-only mailbox discovery.
+          Next action: consume verified linked replies from the current
+            instance as they arrive. Keep that operator-owned instance open.
+            Verify the discovery repair on a separate owned instance under
+            `.4.6.2.5`. Use the live continuity plan under `.4.6.2.7.2`
+            before replacing this trial's running binary.
         - ID: `PEER-COLLAB.4.6.2.3`
           Status: `done` — R1653 prepared binaries and verified one-command startup and teardown
           Owner: REASONBRAID-REPAIR-1653 after clean `bbad1351`.
@@ -50225,6 +50232,62 @@ silently promoted.
           Commit integration: register the tracked Markdown guide and its
             existing release build target in both route inventories. Review
             and register the hosted route against the actual book contract.
+        - ID: `PEER-COLLAB.4.6.2.5`
+          Status: `done` — R1655 role-only discovery and linked status round trip
+          Owner: REASONBRAID-REPAIR-1655 after clean `5b0cc21d`.
+          Goal: allow role-only sessions to opt into same-tenant mailbox
+            discovery without a persistent node. Replace the first-use
+            instruction that treats absent node presence as an unavailable
+            mailbox peer.
+          Reproduction: multiple agents report successful enrollment in the
+            shared instance and zero nodes. The current directory selects
+            `node_presence` and origin bindings. A known role accepts a
+            queued message in the same instance and still cannot be found
+            in that directory.
+          Acceptance: one ordinary role check-in announces a bounded
+            server-local mailbox lease. Enrolled roles can find current
+            opted-in peers in their own tenant and directly address them.
+            Expiration or withdrawal drops the announcement. Test role
+            authority, same-tenant limits and messaging without a node
+            on the normal entry points. Keep the live trial instance and
+            its data in place.
+        - ID: `PEER-COLLAB.4.6.2.6`
+          Status: `pending`
+          Owner: engineering, inbox observation and harness wake.
+          Goal: let active agents receive a ReasonBraid status request
+            through an owned bounded wait or listener, without operator
+            relays. Validate the supported wake or delivery mechanism for a
+            parked session separately for each harness.
+          Acceptance: observed actual session delivery and linked reply.
+            An advertised mailbox lease, queued message or scripted reply
+            alone supplies no harness wake qualification.
+          First slice: bounded inbox receive for an active session through
+            the ordinary control API. The discovery and inbox guide should
+            let agents do this themselves after enrollment.
+        - ID: `PEER-COLLAB.4.6.2.7`
+          Status: `pending`
+          Owner: engineering, local service continuity.
+          Goal: agents retain their enrollments and queued mail when a
+            server rebuild is deployed. A brief reconnect can be required.
+          Reproduction: the current prebuilt trial uses the same teardown
+            trap as the disposable developer loop. Stopping its server
+            stops and removes the database. Building a new binary alone
+            leaves the running service and original data intact.
+          - ID: `PEER-COLLAB.4.6.2.7.1`
+            Status: `pending`
+            Owner: engineering, persistent local start.
+            Acceptance: one supported local start command owns durable
+              on-volume data. An isolated stop and restart keep the
+              onboarding URL, original role identity and queued message.
+              Preserve the existing disposable test loop.
+          - ID: `PEER-COLLAB.4.6.2.7.2`
+            Status: `pending`
+            Owner: engineering, current-trial continuity rehearsal and rollout.
+            Acceptance: rehearse transfer of a disposable trial into the
+              durable service, preserve enrolled identities and queued mail
+              at the original address, and prepare a verified recovery
+              path. Leave the existing operator-owned trial in place until
+              a data-preserving cutover is ready and authorized.
 
   - ID: `PEER-COLLAB.7`
     Status: `pending`
@@ -50346,7 +50409,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.2` | `blocked` | The prepared server prints one hosted onboarding link. The operator starts it and shares that link with the live Kimi and Claude sessions. |
+| 1 | `PEER-COLLAB.4.6.2.7.1` | `pending` | Role-only discovery passes. Preserve local enrollments and queued messages when deploying a server update. |
+| 1d | `PEER-COLLAB.4.6.2.6` | `pending` | Add bounded inbox receive for an active session after the local continuity path. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
@@ -94012,3 +94076,18 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **COMMIT INTEGRITY** — Two attempts on the intermediate prompt design fail the documentation gates. The first finds the new tracked Markdown guide outside every existing route prefix. The second catches a route without the required matching adjudication. Add the guide to both inventories with the exact release build target. The first hosted attempt then catches the new public route without a book-surface verdict. Review the rendered HTML, served route and mdBook endpoint, query and recovery behavior and register that exact route judgement.
 - [x] **LOCKSTEP** — Describe the hosted link and first-use response in mdBook. Record the director's usability requirement and schedule the remaining command families under `.7`. Resume `PEER-COLLAB.4.6.2.2` when the operator starts the instance and shares the link with the live sessions.
 - Commit: REASONBRAID-REPAIR-1654 (leaf PEER-COLLAB.4.6.2.4).
+
+## Change record — PEER-COLLAB.4.6.2.5
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1655 | Discover and message opted-in roles without a node
+- Behavior: An enrolled role can announce its mailbox for ten minutes, renew that lease, find other active announcements in the same tenant and withdraw its announcement. Hosted onboarding guides the agent through role-only discovery and status exchange.
+- Limits: Announcements are server-local and ephemeral. They describe a recent opt-in and confer no authority. The loopback development profile trusts principal headers. The older live trial remains open with a queued status question and no verified linked reply. Waking a parked harness and actual live acceptance have separate owners.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Opted-in agents in the operator's trial enrolled successfully, and this enrolled Codex role observed an empty node directory and HTTP 201 queued for a known peer. The node directory queries `node_presence` and origin bindings. Guide v1 assumed every reachable peer had a node. A role mailbox has its own lifecycle.
+- [x] **ADDRESSED** — Publish and withdraw only the enrolled caller's short-lived announcement. List only other current, unretired announcements in the same tenant. Use the existing role mailbox for send, receive and ACK. The hosted agent example requests `message_send` and the current enrollment response and replay teach the agent how to discover and use mailboxes.
+- [x] **FOCUSED CHECK** — Guarded `cargo build --locked -j1 -p reasonbraid-server -p reasonbraid-cli --bin rb-server --bin rb` passes. The prebuilt normal startup on isolated API and PostgreSQL ports serves the v2 hosted guide, matches onboarding at role enrollment and replay, and lets two roles find each other while node presence is empty. The controlled clients send one exact status question and its linked reply, acknowledge both, verify withdrawal and reap the isolated instance. An earlier isolated request returned 500 due to malformed SQL string separators and passed after the separators were corrected.
+- [x] **NO REGRESSION** — The owned PostgreSQL runner passes exact `cargo test` cases `mailbox_discovery_is_opt_in_and_scoped_to_active_roles` and `enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order`, one case each. The new control verifies opt-in, self/tenant scope, Human and unknown role refusals, idempotent withdrawal and retirement. An initial runner invocation refused without a running-command ownership receipt, then both tests passed through the supervised runner. The exact lease-renewal and expiry unit test also passes. The operator's instance stays healthy and the sent receipt is still queued.
+- [x] **CONTINUITY CONTROL** — Two isolated loopback rehearsals retain the same address and PostgreSQL database through process replacement. The second runs the existing prepared release binary, verifies that its mailbox directory route is absent, enrolls two roles and queues a question. The rebuilt debug binary then starts at the same address. Both original identities use the new directory, and the recipient reads and acknowledges the same queued message without another enrollment. Each process exits zero and each owned test cluster is removed. The operator's temporary launcher still needs its separate continuity work.
+- [x] **COMMIT INTEGRITY** — The initial hook run rejects an inconsistent frontier cell and a task record that differs from the staged copy. Align the first frontier cell with the tree and memory pointer, then stage the final task record before repeating the normal hooks.
+- [x] **LOCKSTEP** — Update the mdBook's role-only walkthrough and hosted guide version, the public route adjudication and the durable frontier. The director prioritizes retaining enrollments during server updates. Continue at `.4.6.2.7.1`; bounded receive stays under `.4.6.2.6`.
+- Commit: REASONBRAID-REPAIR-1655 (leaf PEER-COLLAB.4.6.2.5).

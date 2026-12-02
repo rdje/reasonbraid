@@ -457,10 +457,11 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Version 1 explains how to use the enrolled role identity, find opted-in peers
-with current leases, read messages, send or acknowledge a status reply, and
-recover from a refusal or a timeout. It points agents to the existing public
-directory and mailbox routes.
+Version 2 explains how to use the enrolled role identity, announce that the
+agent is checking mail, and find opted-in mailbox peers in the same tenant.
+It covers reading messages, sending and acknowledging status replies, and
+recovering from a refusal or a timeout. A role needs the `message_send`
+grant to send status questions and replies.
 
 The [same-host walkthrough](messages.md#exchange-status-on-one-host) shows
 the discovery, question and reply requests in full.

@@ -9,9 +9,10 @@ use std::time::Duration;
 
 use chrono::Utc;
 use reasonbraid_core::{
-    BoundaryStatus, EnrollmentAuthorityBoundary, GrantAction, RiskClass, TenantId,
+    AgentRoleId, BoundaryStatus, EnrollmentAuthorityBoundary, GrantAction, RiskClass, TenantId,
 };
 use reasonbraid_server::{api_router, create_boundary, PRINCIPAL_HEADER};
+use reqwest::{Method, StatusCode};
 use serde_json::{json, Value};
 use sqlx::{PgPool, Postgres, Transaction};
 use tokio::sync::{Mutex, MutexGuard};
@@ -165,6 +166,80 @@ fn role(a: &Value, name: &str) -> Value {
     json!({"tenant_id":a["tenant_id"],"kind":"role","name":name})
 }
 
+#[tokio::test]
+async fn mailbox_discovery_is_opt_in_and_scoped_to_active_roles() {
+    let Some(f) = fixture().await else { return };
+    let owner = admin(&f).await;
+    let other_owner = admin(&f).await;
+    let enroll = |owner: &Value, name| post(&f, "/v1/enrollments", role(owner, name), None);
+    let (a_status, a) = response(enroll(&owner, "mailbox-a")).await;
+    let (b_status, b) = response(enroll(&owner, "mailbox-b")).await;
+    let (outside_status, outside) = response(enroll(&other_owner, "mailbox-outside")).await;
+    assert_eq!((a_status, b_status, outside_status), (200, 200, 200));
+    let a = a["principal_id"].as_str().unwrap();
+    let b = b["principal_id"].as_str().unwrap();
+    let outside = outside["principal_id"].as_str().unwrap();
+    let directory = |method, actor: &str| {
+        f.client
+            .request(method, format!("{}/v1/directory/mailbox-peers", f.base))
+            .header(PRINCIPAL_HEADER, actor)
+    };
+    let peers = |actor| {
+        let request = directory(Method::GET, actor);
+        async move {
+            request
+                .send()
+                .await
+                .unwrap()
+                .error_for_status()
+                .unwrap()
+                .json::<Value>()
+                .await
+                .unwrap()
+        }
+    };
+
+    for role in [a, outside] {
+        let announced = directory(Method::PUT, role).send().await.unwrap();
+        assert_eq!(announced.status(), StatusCode::OK);
+        assert_eq!(
+            announced.json::<Value>().await.unwrap(),
+            json!({"expires_in_seconds":600})
+        );
+    }
+    let empty = json!({"peers":[]});
+    assert_eq!(peers(a).await, empty);
+    assert_eq!(peers(outside).await, empty);
+    assert_eq!(
+        peers(b).await,
+        json!({"peers":[{"name":"mailbox-a","role_id":a}]})
+    );
+    let unknown = AgentRoleId::new().to_string();
+    for actor in [owner["principal_id"].as_str().unwrap(), &unknown] {
+        let refused = directory(Method::PUT, actor).send().await.unwrap();
+        assert_eq!(refused.status(), StatusCode::FORBIDDEN);
+    }
+
+    for _ in 0..2 {
+        let withdrawn = directory(Method::DELETE, a).send().await.unwrap();
+        assert_eq!(withdrawn.status(), StatusCode::NO_CONTENT);
+        assert_eq!(peers(b).await, empty);
+    }
+    let announced = directory(Method::PUT, a).send().await.unwrap();
+    assert_eq!(announced.status(), StatusCode::OK);
+    let retired = response(post(
+        &f,
+        &format!("/v1/admin/roles/{a}/retire"),
+        json!({"tenant_id":owner["tenant_id"],"reason":"Mailbox discovery control"}),
+        Some(owner["principal_id"].as_str().unwrap().to_string()),
+    ))
+    .await;
+    assert_eq!(retired.0, 200, "{retired:?}");
+    assert_eq!(peers(b).await, empty);
+    let refused = directory(Method::PUT, a).send().await.unwrap();
+    assert_eq!(refused.status(), StatusCode::FORBIDDEN);
+}
+
 fn revoke(f: &Fixture, a: &Value) -> JoinHandle<Result<(u16, Value), String>> {
     post(
         f,
@@ -262,7 +337,7 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert_eq!(created.0, 200);
     assert!(a.get("onboarding").is_none());
     let onboarding = json!({
-        "version": 1,
+        "version": 2,
         "instructions": include_str!("../src/api/role-onboarding.md"),
     });
     assert_eq!(created.1["onboarding"], onboarding);

@@ -29,6 +29,7 @@ use std::sync::Arc;
 
 mod bootstrap;
 pub(crate) mod mailbox_admin;
+mod mailbox_peers;
 mod recruitment_open;
 mod recruitment_transitions;
 pub(crate) mod thread_events;
@@ -784,6 +785,7 @@ pub struct ApiState {
     /// write inside. `None` is the fail-closed default — the verb refuses
     /// rather than opening whatever path the request body names.
     publication_repo_root: Option<std::path::PathBuf>,
+    mailbox_peers: mailbox_peers::Directory,
 }
 
 /// The gate's environment switch: `RB_ENABLE_R5R3RX=1|true` — OFF by
@@ -849,6 +851,7 @@ impl ApiState {
             r5r3rx_enabled: enabled,
             broker,
             publication_repo_root: None,
+            mailbox_peers: mailbox_peers::Directory::default(),
         }
     }
 
@@ -995,6 +998,12 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         )
         .route("/v1/admin/incidents", get(list_active_incidents))
         .route("/v1/directory/presence", get(directory_presence))
+        .route(
+            "/v1/directory/mailbox-peers",
+            get(mailbox_peers::list)
+                .put(mailbox_peers::announce)
+                .delete(mailbox_peers::withdraw),
+        )
         .route("/v1/directory/match", post(directory_match))
         .route("/v1/messages", post(send_message).get(list_messages))
         .route("/v1/messages/sent", get(list_sent_messages))
@@ -1308,7 +1317,7 @@ pub struct RoleOnboarding {
 
 fn role_onboarding(kind: &str) -> Option<RoleOnboarding> {
     (kind == "role").then_some(RoleOnboarding {
-        version: 1,
+        version: 2,
         instructions: include_str!("api/role-onboarding.md"),
     })
 }

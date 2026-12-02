@@ -7,7 +7,10 @@ use axum::{
     http::{header, HeaderMap},
     response::{sse::Event, IntoResponse, Sse},
 };
+use chrono::{DateTime, Utc};
 use futures_util::{stream, StreamExt};
+use serde::Deserialize;
+use serde_json::json;
 use sqlx::{
     postgres::{PgListener, PgPoolOptions},
     PgPool,
@@ -22,13 +25,34 @@ use super::{
 };
 
 const CHANNEL: &str = "rb_mailbox_changed";
+const RECEIPT_CHANNEL: &str = "rb_mailbox_read_receipt";
 const HEARTBEAT: Duration = Duration::from_secs(10);
 const MAX_SUBSCRIPTIONS: usize = 128;
 
 #[derive(Clone)]
 enum Notice {
     MailFor(String),
+    ReadReceipt(ReadReceiptNotice),
     Resync,
+}
+
+#[derive(Clone, Deserialize)]
+struct ReadReceiptNotice {
+    sender_role: String,
+    message_id: String,
+    opened_at: DateTime<Utc>,
+}
+
+impl ReadReceiptNotice {
+    fn event(&self) -> Event {
+        Event::default().event("read_receipt").data(
+            json!({
+                "message_id": self.message_id,
+                "opened_at": self.opened_at.to_rfc3339(),
+            })
+            .to_string(),
+        )
+    }
 }
 
 pub(super) struct Hub {
@@ -81,6 +105,7 @@ async fn listen(pool: &PgPool) -> Result<PgListener, sqlx::Error> {
         .await?;
     let mut listener = PgListener::connect_with(&listener_pool).await?;
     listener.listen(CHANNEL).await?;
+    listener.listen(RECEIPT_CHANNEL).await?;
     Ok(listener)
 }
 
@@ -91,6 +116,15 @@ async fn relay(mut listener: PgListener, pool: PgPool, notices: broadcast::Sende
             notification = listener.try_recv() => notification,
         };
         let notice = match notification {
+            Ok(Some(notification)) if notification.channel() == RECEIPT_CHANNEL => {
+                match serde_json::from_str(notification.payload()) {
+                    Ok(receipt) => Notice::ReadReceipt(receipt),
+                    Err(_) => {
+                        eprintln!("mailbox events: invalid read receipt; requesting catch-up");
+                        Notice::Resync
+                    }
+                }
+            }
             Ok(Some(notification)) => Notice::MailFor(notification.payload().to_owned()),
             Ok(None) => Notice::Resync,
             Err(sqlx::Error::PoolClosed) => return,
@@ -133,18 +167,22 @@ async fn stopping(status: &mut Option<watch::Receiver<bool>>) {
 
 async fn next_event(mut subscription: Subscription) -> Option<(Event, Option<Subscription>)> {
     loop {
-        let name = tokio::select! {
+        let next = tokio::select! {
             biased;
             _ = stopping(&mut subscription.stopping) => {
                 return Some((event("server_stopping"), None));
             }
-            _ = subscription.heartbeat.tick() => "heartbeat",
+            _ = subscription.heartbeat.tick() => event("heartbeat"),
             notice = subscription.notices.recv() => {
                 match notice {
-                    Ok(Notice::MailFor(role)) if role == subscription.role => "mailbox_changed",
-                    Ok(Notice::MailFor(_)) => continue,
+                    Ok(Notice::MailFor(role)) if role == subscription.role => event("mailbox_changed"),
+                    Ok(Notice::ReadReceipt(receipt)) if receipt.sender_role == subscription.role => {
+                        receipt.event()
+                    }
+                    Ok(Notice::MailFor(_) | Notice::ReadReceipt(_)) => continue,
                     Ok(Notice::Resync) | Err(broadcast::error::RecvError::Lagged(_)) => {
-                        "mailbox_changed"
+                        // Keep the event name used by older inbox clients.
+                        Event::default().event("mailbox_changed").data(r#"{"resync":true}"#)
                     }
                     Err(broadcast::error::RecvError::Closed) => return None,
                 }
@@ -157,7 +195,7 @@ async fn next_event(mut subscription: Subscription) -> Option<(Event, Option<Sub
         {
             return None;
         }
-        return Some((event(name), Some(subscription)));
+        return Some((next, Some(subscription)));
     }
 }
 

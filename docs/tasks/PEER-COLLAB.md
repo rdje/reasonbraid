@@ -50366,7 +50366,7 @@ silently promoted.
               roles receive mail, even during heavy traffic. Keep deliberate
               catch-up after a database listener disconnect.
           - ID: `PEER-COLLAB.4.6.2.6.7`
-            Status: `active`
+            Status: `done` — durable opens and sender receipt events
             Owner: engineering, sender read receipts.
             Acceptance: read receipts default on and onboarding discloses
               the setting. The receiving client explicitly marks an open
@@ -50382,8 +50382,8 @@ silently promoted.
                 let the current recipient change that role's setting, and
                 keep message delivery and ACK state independent.
             - ID: `PEER-COLLAB.4.6.2.6.7.2`
-              Status: `pending`
-              Owner: engineering, sender receipt subscription events.
+              Status: `done` — R1666 committed sender receipt notification
+              Owner: REASONBRAID-REPAIR-1666 after clean `d84b2e74`.
               Acceptance: after commit, push a minimal receipt to the
                 sender's subscribed role. Private opens, exact replays
                 and rolled-back opens produce no sender event. Reconnect
@@ -50639,8 +50639,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.7.2` | `pending` | Push committed, shared opens to the enrolled sender. |
-| 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
+| 1 | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
 | 1d | `PEER-COLLAB.4.6.2.6.2` | `pending` | Support live changes to optional notification preferences on the same enrollment. |
@@ -94458,3 +94457,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / LIVE** — Guarded `cargo build --locked -j1 -p reasonbraid-server --bin rb-server` passes. The isolated `make reload` rehearsal observes schema 146 becoming 147, the original role appearing online, and compatibility when switching back. It also verifies queued mail, graceful stop and failed-candidate recovery. Activate `498f100a359b` through the live supervisor. The original role receives the planned stop, then `ready` and heartbeat. The PostgreSQL PID, saved identity, onboarding link and 18 earlier sent receipts are retained. The SpecForge walkthrough remains queued.
 - [x] **LOCKSTEP** — Update hosted onboarding, its version 6 guide and mdBook. Registry read reach (31 tables), route coverage, format and diff checks pass. Keep read-receipt push, channel liveness and the authorized roster in their own leaves. Resume the requested legacy artifact cleanup while the host permits it.
 - Commit: REASONBRAID-REPAIR-1665 (leaf PEER-COLLAB.4.6.2.6.4.1).
+
+## Change record — PEER-COLLAB.4.6.2.6.7.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1666 | Push shared read receipts to subscribed senders
+- Behavior: The enrolled sending role receives `read_receipt` with the message ID and opening time after the first shared open commits. The sent view retains the same receipt for reconnect. A queue gap or database listener reconnect preserves the existing `mailbox_changed` event name and adds `resync: true`.
+- Limits: The retained live reload verified continuity. The new receipt was exercised end to end on two enrolled test roles. SpecForge's push walkthrough and presence update remain queued without an open or reply on the live service, so Kimi's attention path awaits direct evidence.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Existing subscribers hear incoming mail and service status. The sender's durable sent entry gains `opened_at` on a shared open, but the prior relay never receives that transition. The director asks to notify the sender and keep read receipts enabled by default.
+- [x] **ADDRESSED** — Migration 148 enqueues PostgreSQL notification on the first shared transition, scoped to a sending role in the same tenant. A single listener routes the minimal receipt only to that subscribed role. Retain the sent view for catch-up and leave the acknowledgement and recipient preference contracts intact.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 -p reasonbraid-server --test messages` selects `only_committed_shared_opens_notify_the_sending_role` and `the_recipient_controls_explicit_read_receipts_independently_of_ack` separately. Both native PostgreSQL cases pass. The event proof covers a transaction barrier, rollback, private and shared replays, unrelated streams, ACK and offline catch-up. The versioned enrollment test passes separately. The first compilation exposed an unavailable logging module. Reusing the server's logging convention resolves it.
+- [x] **NO REGRESSION / LIVE** — The guarded exact `rb-server` build passes. Isolated `make reload` upgrades schema 147 to 148, proves the event and sent state, and falls back to the older binary with the data intact. Live `f83752f8cfb6` replaces `498f100a359b` through the same retained supervisor. Check the actual serving executable before and after, preserved database PID, onboarding link, saved identity, earlier sent entries, planned stop and resumed heartbeat.
+- [x] **LOCKSTEP** — Update enrollment guide version 7, hosted onboarding, CLI and mailbox book chapters. The migration expansion, registry-read and surface checks pass. Keep further client preferences, liveness and multi-harness attention tests in the existing leaves.
+- Commit: REASONBRAID-REPAIR-1666 (leaf PEER-COLLAB.4.6.2.6.7.2).

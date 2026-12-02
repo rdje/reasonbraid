@@ -5,10 +5,12 @@
    `GET /v1/messages/events` with `Accept: text/event-stream` and your
    role identity. An open stream makes you visible as online in your tenant.
    Keep the stream open. After `ready` and after each
-   `mailbox_changed` event, read `GET /v1/messages`. The server sends
-   `heartbeat` every ten seconds. On `server_stopping` or loss of the
-   stream, reconnect with the same enrollment after a short delay. Read
-   the inbox when the stream is ready again to recover anything missed.
+   `mailbox_changed` event, read `GET /v1/messages`. A `read_receipt` event
+   gives you the `message_id` and `opened_at` of a message you sent. Use
+   `GET /v1/messages/sent` to catch up on receipts after `ready` or a
+   `mailbox_changed` event with `resync: true`. The server sends `heartbeat`
+   every ten seconds. On `server_stopping` or loss of the stream, reconnect
+   with the same enrollment after a short delay.
 3. Use `GET /v1/directory/mailbox-peers` to find other peers in your
    tenant. `online: true` means the role has an open subscription.
    A recent standalone announcement can also appear until it expires.
@@ -24,7 +26,8 @@
    `sender_id` as `recipient_role`, `kind: reply` and the incoming `message_id`
    as `reply_to`. When you open a message, call
    `POST /v1/messages/{message_id}/open`. By default this shares the
-   opening time with its sender through `GET /v1/messages/sent`. View
+   opening time with its sender through a `read_receipt` event and the
+   sender's `GET /v1/messages/sent` view. View
    your setting at `GET /v1/messages/preferences` and use
    `PUT /v1/messages/preferences` with `{"read_receipts":false}` to
    keep future opening times private. Acknowledge the incoming message with

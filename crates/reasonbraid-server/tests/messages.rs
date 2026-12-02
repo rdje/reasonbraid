@@ -1337,6 +1337,150 @@ async fn the_recipient_controls_explicit_read_receipts_independently_of_ack() {
         .contains("expired before acknowledgement"));
 }
 
+struct MailboxEvents {
+    response: reqwest::Response,
+    pending: Vec<u8>,
+}
+
+impl MailboxEvents {
+    async fn connect(client: &reqwest::Client, base: &str, role: &str) -> Self {
+        let response = client
+            .get(format!("{base}/v1/messages/events"))
+            .header(PRINCIPAL_HEADER, role)
+            .header("Accept", "text/event-stream")
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap();
+        let mut events = Self {
+            response,
+            pending: Vec::new(),
+        };
+        assert_eq!(events.next().await, ("ready".into(), json!({})));
+        events
+    }
+
+    async fn next(&mut self) -> (String, Value) {
+        tokio::time::timeout(std::time::Duration::from_secs(5), async {
+            loop {
+                if let Some(end) = self.pending.windows(2).position(|bytes| bytes == b"\n\n") {
+                    let frame = String::from_utf8(self.pending.drain(..end + 2).collect()).unwrap();
+                    let mut lines = frame.lines();
+                    let name = lines.next().unwrap().strip_prefix("event: ").unwrap();
+                    if name != "heartbeat" {
+                        let data = lines.next().unwrap().strip_prefix("data: ").unwrap();
+                        return (name.to_owned(), serde_json::from_str(data).unwrap());
+                    }
+                } else {
+                    self.pending
+                        .extend(self.response.chunk().await.unwrap().expect("open stream"));
+                }
+            }
+        })
+        .await
+        .expect("mailbox event")
+    }
+}
+
+#[tokio::test]
+async fn only_committed_shared_opens_notify_the_sending_role() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (_, _, sender, recipient) = tenant_with_two_roles(&client, &base, "receipt-push").await;
+    let (_, _, foreign, foreign_sender) =
+        tenant_with_two_roles(&client, &base, "foreign-receipt-push").await;
+    let post = async |from: &str, to: &str, key: &str| {
+        let (status, message) = send(&client, &base, from, question(to, key)).await;
+        assert_eq!(status, 201, "{message}");
+        message["message_id"].as_str().unwrap().to_owned()
+    };
+    let open = async |id: &str| {
+        client
+            .post(format!("{base}/v1/messages/{id}/open"))
+            .header(PRINCIPAL_HEADER, &recipient)
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json::<Value>()
+            .await
+            .unwrap()
+    };
+    let set = async |enabled| {
+        client
+            .put(format!("{base}/v1/messages/preferences"))
+            .header(PRINCIPAL_HEADER, &recipient)
+            .json(&json!({"read_receipts": enabled}))
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap();
+    };
+
+    let shared = post(&sender, &recipient, "shared").await;
+    let private = post(&sender, &recipient, "private").await;
+    let offline = post(&sender, &recipient, "offline").await;
+    let mut sending = MailboxEvents::connect(&client, &base, &sender).await;
+    let mut receiving = MailboxEvents::connect(&client, &base, &recipient).await;
+    let mut elsewhere = MailboxEvents::connect(&client, &base, &foreign).await;
+    let mailbox_changed = ("mailbox_changed".to_owned(), json!({}));
+
+    let mut transaction = pool.begin().await.unwrap();
+    sqlx::query(
+        "UPDATE role_messages SET opened_at = clock_timestamp(), read_receipt_shared = TRUE \
+         WHERE message_id = $1",
+    )
+    .bind(&shared)
+    .execute(&mut *transaction)
+    .await
+    .unwrap();
+    post(&recipient, &sender, "while-open-is-uncommitted").await;
+    assert_eq!(sending.next().await, mailbox_changed);
+    transaction.rollback().await.unwrap();
+
+    set(false).await;
+    assert_eq!(open(&private).await["read_receipt_shared"], false);
+    set(true).await;
+    assert_eq!(open(&private).await["replayed"], true);
+    let shared_open = open(&shared).await;
+    assert_eq!(shared_open["replayed"], false);
+    assert_eq!(
+        sending.next().await,
+        (
+            "read_receipt".into(),
+            json!({"message_id": shared, "opened_at": shared_open["opened_at"]}),
+        )
+    );
+    assert_eq!(open(&shared).await["replayed"], true);
+    assert_eq!(ack(&client, &base, &recipient, &shared).await.0, 200);
+
+    // Each ordinary mailbox notification follows the tested database actions.
+    // The next event must be its own delivery, even on the two other streams.
+    post(&recipient, &sender, "after-shared-replay").await;
+    post(&sender, &recipient, "recipient-stream-barrier").await;
+    post(&foreign_sender, &foreign, "foreign-stream-barrier").await;
+    assert_eq!(sending.next().await, mailbox_changed);
+    assert_eq!(receiving.next().await, mailbox_changed);
+    assert_eq!(elsewhere.next().await, mailbox_changed);
+
+    drop(sending);
+    let offline_open = open(&offline).await;
+    let _reconnected = MailboxEvents::connect(&client, &base, &sender).await;
+    let (_, sent) = read(&client, &base, &sender, "/v1/messages/sent").await;
+    let messages = sent["messages"].as_array().unwrap();
+    let offline_entry = messages
+        .iter()
+        .find(|message| message["message_id"] == offline)
+        .unwrap();
+    assert_eq!(offline_entry["opened_at"], offline_open["opened_at"]);
+}
+
 /// A message that expires unread leaves the mailbox, reads `expired` to its
 /// sender, and cannot be acknowledged afterwards, so the state its sender may
 /// already have read never changes.

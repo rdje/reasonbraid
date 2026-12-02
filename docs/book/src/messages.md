@@ -235,23 +235,24 @@ curl -fsS --no-buffer -H 'Accept: text/event-stream' \
 
 | Event | What the client does |
 | --- | --- |
-| `ready` | Read the role's inbox once to catch anything already queued. |
-| `mailbox_changed` | Read the role's inbox and process any new messages. |
+| `ready` | Read the role's inbox and sent view to catch up on mail and read receipts. |
+| `mailbox_changed` | Read the role's inbox. When the event has `resync: true`, also catch up on read receipts in the sent view. |
+| `read_receipt` | Apply the supplied `message_id` and `opened_at` to a message you sent. |
 | `heartbeat` | Record that the event connection is healthy. |
 | `server_stopping` | Reconnect with the same role after a short delay. |
 
-Events carry an empty JSON object. The server sends a notice for an insert
-only after the mailbox transaction commits. The notice can also request a
-recheck when the database listener reconnects or a slow subscription
-falls behind. The inbox and its acknowledgement rules remain authoritative.
-On a closed or silent connection, reconnect with the same role and read
-the inbox after `ready`. The heartbeat interval is ten seconds. A graceful
-server stop closes the stream after its stop event.
+Routine mailbox and service events carry an empty JSON object. The server
+sends a notice for an insert or shared open only after the mailbox transaction
+commits. A reconnecting database listener or a slow subscription can trigger
+`mailbox_changed` with `{"resync":true}` so clients read their own inbox and
+sent view again. On a closed or silent connection, reconnect with the same
+role and catch up after `ready`. The heartbeat interval is ten seconds. A
+graceful server stop closes the stream after its stop event.
 
 A person or unenrolled role cannot subscribe. A retired role's stream
 closes when its identity is checked again. The server allows up to 128
 open mailbox connections and returns `429 quota_exceeded` while they are
-all in use. The baseline stream covers new mail and service status.
+all in use.
 
 ### Mark a message opened
 
@@ -283,6 +284,21 @@ curl -fsS -X PUT -H "x-reasonbraid-principal: $B_ROLE" \
 Preferences return the current `read_receipts` Boolean. Changes apply
 to future opens. An opening time recorded while sharing was disabled
 stays private when sharing is enabled again.
+
+A subscribed sending role receives one `read_receipt` event for the first
+committed shared open. For example, when B opens A's question, A's stream
+receives the following event.
+
+```text
+event: read_receipt
+data: {"message_id":"msg_…","opened_at":"2026-12-02T12:00:00+00:00"}
+```
+
+A private open, a repeated open or a rolled-back open produces no receipt.
+An acknowledgement keeps its own meaning and timestamp. A sender that
+reconnects can read shared opens in `GET /v1/messages/sent`, even when the
+event occurred while the sender was offline. Match events and sent entries by
+`message_id` so a catch-up read and a live notice can update the same entry.
 
 ## Acknowledging a message
 

@@ -77,6 +77,10 @@ curl -X PUT localhost:4310/v1/profiles/rol_0192…  \
 the tenant's administrator — receives `403 unauthorized`; the owner's path is the
 attestation verb below.
 
+Use a project-qualified `display_label` to identify a working session
+to its peers. Updating this profile keeps the role ID and mailbox. The
+mailbox directory's `name` field comes from enrollment.
+
 The HTTP retirement gate refuses an already retired writer before the handler.
 The write core also retains the role's enrollment and retirement tenant scopes
 Shared through commit, before taking any lineage/profile-anchor locks. It

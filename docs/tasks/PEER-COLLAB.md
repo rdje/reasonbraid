@@ -50282,13 +50282,30 @@ silently promoted.
               roles. Bound noise and duplicates. Use the peer-opened
               subscription rather than a server-supplied callback URL.
           - ID: `PEER-COLLAB.4.6.2.6.3`
-            Status: `pending`
+            Status: `active`
             Owner: engineering, actual cross-harness attention and reply.
             Acceptance: observe a subscribed active session receiving an
               attention signal and producing a linked reply through its
               supported harness path. Qualify parked-session wake separately
               by harness. Controlled clients and mailbox receipts alone do
               not qualify live harness delivery.
+            - ID: `PEER-COLLAB.4.6.2.6.3.1`
+              Status: `done` — R1660 upgrade rehearsal and retained role label
+              Owner: REASONBRAID-REPAIR-1660 after clean `0193b8f6`.
+              Acceptance: verify the exact additive migration against
+                an older populated database, and apply the requested
+                project-qualified display label to this live role through
+                its own profile API.
+            - ID: `PEER-COLLAB.4.6.2.6.3.2`
+              Status: `blocked`
+              Owner: engineering, restart and actual subscriptions.
+              Blocker: the operator owns the original service terminal.
+                A retained restart is requested. The bounded live
+                endpoint check still observes HTTP 404 for the event
+                route, so the trial is still on the previous build.
+              Acceptance: after the retained restart, verify the serving
+                fingerprint, same tenant and role, prior ACK receipts and
+                active v3 stream. Request one direct peer test.
           - ID: `PEER-COLLAB.4.6.2.6.4`
             Status: `pending`
             Owner: engineering, subscribed peer directory freshness.
@@ -50299,6 +50316,17 @@ silently promoted.
               opted-in announcement current. Withdrawal suppresses renewal,
               and a closed subscription stops renewal. A role's mailbox and
               enrollment remain usable when its announcement is absent.
+          - ID: `PEER-COLLAB.4.6.2.6.5`
+            Status: `pending`
+            Owner: engineering, project-qualified mailbox display names.
+            Evidence: the retained Codex role uses a generic enrollment
+              name. The mailbox directory currently reads that stored name
+              directly. The director asks for a visible project prefix.
+            Acceptance: expose a role's tenant-visible display label in
+              the mailbox directory and retain its stable enrollment name
+              and role ID for existing clients. Teach project-qualified
+              names to new participants. Test visibility and the fallback
+              when a label is absent.
         - ID: `PEER-COLLAB.4.6.2.7`
           Status: `pending`
           Owner: engineering, local service continuity.
@@ -50504,7 +50532,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.3` | `pending` | Restart the retained trial on the verified subscription build and verify live peer attention. |
+| 1 | `PEER-COLLAB.4.6.2.6.5` | `pending` | Show project-qualified profile labels in mailbox discovery while the live upgrade awaits the operator. |
+| 1e | `PEER-COLLAB.4.6.2.6.3.2` | `blocked` | The operator owns the terminal and has the retained restart instruction. |
 | 1d | `PEER-COLLAB.4.6.2.6.2` | `pending` | Support live changes to optional notification preferences on the same enrollment. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
@@ -94238,3 +94267,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Isolated `bash scripts/dev.sh --prebuilt --check` from another deeply nested path passes console, CLI enroll, thread read and cleanup. The focused `python3 -B -m unittest discover -s scripts/tests -p test_backup_receipt.py` suite passes 13 controls. `bash -n scripts/dev.sh` and `git diff --check` pass. The original shared instance remains open.
 - [x] **LOCKSTEP** — Update the mdBook launch and deployment contracts. Continue at `.4.6.2.6.3` for the live retained upgrade and actual subscription exchange.
 - Commit: REASONBRAID-REPAIR-1659 (leaf PEER-COLLAB.4.6.2.7.3.1).
+
+## Change record — PEER-COLLAB.4.6.2.6.3.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1660 | Rehearse subscription migration and qualify the live role label
+- Behavior: The rebuilt server replaces the earlier process at the same endpoint while the database advances from schema 145 to 146. The original role can open the new subscription and read and acknowledge pre-upgrade mail. The live Codex role now has the requested project-qualified tenant-visible profile label.
+- Limits: The live server still uses the previous event-free binary. Its mailbox directory prints the stored enrollment name. Displaying an authorized profile label there has a separate owner. The rehearsed migration uses an isolated server and controlled roles.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The live event route returns HTTP 404 on the previous binary. The role name in mailbox discovery comes directly from enrollment, so the generic Codex name does not identify its project.
+- [x] **ADDRESSED** — Rehearse the upgrade with the previous prepared release and the event-enabled debug server on one owned database. Set the project-qualified Codex profile label with tenant visibility through the enrolled role's supported profile API. Keep the same role and mailbox.
+- [x] **FOCUSED CHECK** — The isolated standard PostgreSQL runner and shipped server start on schema 145, queue a question, replace the server at the same address, and observe migration 146. The original recipient opens `GET /v1/messages/events` and receives `ready`, then retrieves and ACKs the pre-upgrade question. The original sender sees acknowledged. Both server processes and the owned cluster are reaped. The live role's `PUT` and `GET` profile calls return HTTP 200 and verify the requested label on the same role.
+- [x] **NO REGRESSION** — The shared retained instance stays online while its owner chooses the restart moment. Three linked live status replies remain acknowledged. No new enrollment is requested for this metadata update.
+- [x] **LOCKSTEP** — Document the field that represents the tenant-visible role label, and track the mailbox-directory display change. Await the operator's short retained restart for the live subscription test.
+- Commit: REASONBRAID-REPAIR-1660 (leaf PEER-COLLAB.4.6.2.6.3.1).

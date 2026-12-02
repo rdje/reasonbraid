@@ -1216,7 +1216,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     steps, preserve authored work and coordinate a published rewrite explicitly.
 
 - ID: `GENERATED-ARTIFACTS.5`
-  Status: `done`
+  Status: `active`
   Goal: perform the due daily safe artifact cleanup, overwrite the cleanup record,
     and check README/claim/containment donor revisions as read-only inputs.
   Priority: this session after the active source-only workflow repair.
@@ -1380,6 +1380,40 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: read all four command receipts and full reports. Retire only
     candidates proven disposable by the applicable public guard. Update the
     cleanup clock and book, commit, and resume the system CLI service check.
+
+- ID: `GENERATED-ARTIFACTS.5.8`
+  Status: `active`
+  Owner: engineering after clean `977b5d26`, the 500-commit policy.
+  Goal: recover space from demonstrably regenerable ReasonBraid artifacts
+    after the director reports a large `target/`. Preserve live service
+    data and executables, warm CI intermediates, exact citations and
+    retained native, browser, PostgreSQL and mutation-worktree evidence.
+  Evidence: the completed `du -k -d 1 target` census reads 321310292 KiB,
+    including 80756960 KiB in legacy debug and 47439292 KiB in the
+    launcher-declared Cargo build root. The two populations need
+    independent ownership and liveness checks.
+  Acceptance: exact candidate and protected evidence, current native
+    process and open-file checks, retirement only through a guarded
+    operation, exact residue and same-method before/after size measurement.
+
+- ID: `GENERATED-ARTIFACTS.5.8.1`
+  Status: `done` — CLEANUP0026 fresh legacy scope and controls
+  Owner: REASONBRAID-CLEANUP-0026 after clean `977b5d26`.
+  Goal: prepare a fresh legacy compiler cleanup operation around the
+    existing selective predicates and controls. Target the legacy
+    debug deps and incremental roots while keeping current CI
+    intermediates available. Use a fresh same-volume receipt namespace.
+  Acceptance: verify the bounded population and test the fresh operation
+    on disposable fixtures. Record the exact reviewed procedure before
+    real removal.
+
+- ID: `GENERATED-ARTIFACTS.5.8.2`
+  Status: `pending`
+  Owner: engineering after the guarded recipe is committed.
+  Goal: retire only qualified candidates and measure the space recovered.
+    Wait for the active shared-host work window and the native handle
+    and resource checks before material disk work. Retain active and
+    cited data. Update the cleanup clock after actual qualified review.
 
 - ID: `GENERATED-ARTIFACTS.4.1.1`
   Status: `done`
@@ -1593,7 +1627,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | Deferred under director24 until publication becomes a concrete blocker. Cleanup5.5 complete; resume PEER fixed Task main after normal clean commit. |
+| 1 | `GENERATED-ARTIFACTS.5.8.2` | `pending` | Retire the exact qualified population once the host and artifact handles are clear. |
+| 1e | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | The 500-commit threshold has been reached. Resolve the unpublished artifact history prerequisite before safe push. |
 | 1b | `GENERATED-ARTIFACTS.5.7` | `done` | CLEANUP0025 daily review complete. All reviewed files retained. Resume authenticated system CLI tests after the normal clean commit. |
 | 1c | `GENERATED-ARTIFACTS.5.5.2` | `done` | CLEANUP0023 browser pairs qualified; combined target reduction85.339920GiB. Normal commit/clean before PEER resume. |
 | 1a | `GENERATED-ARTIFACTS.5.4` | `done` | CLEANUP0021 guarded daily review complete, zero safe disposal; return PEER9.16 after normal commit/brief0/clean. History/donor work stays deferred under24. |
@@ -1604,7 +1639,6 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 6 | `GENERATED-ARTIFACTS.2.5` | `done` | Cold complete export recipe passes; actual remote upload remains .6. |
 | 7 | `GENERATED-ARTIFACTS.4` | `pending` | Inspect unpublished history and coordinate published rewrites. |
 | 8 | `GENERATED-ARTIFACTS.6` | `pending` | Full verification after implementation, before publication. |
-| 9 | `GENERATED-ARTIFACTS.5` | `done` | Director-requested compiler/browser cleanup5.5 complete; protected/ambiguous data retained. |
 | 10 | `GENERATED-ARTIFACTS.1.1` | `done` | Portable gate/scaffold and hook-helper control reach repaired. |
 | 11 | `GENERATED-ARTIFACTS.1` | `done` | Local views untracked/regenerated; declared index safety enforced. |
 
@@ -3274,3 +3308,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / CUSTODY** — Verify lengths and SHA-256 for all eight streams and unique NUL-delimited listing extents. All six Rust roots exist and yield 75 bin paths. The top-level listing yields 2,627 logs and one bin. The driver, both guards and launcher remain byte-identical to R1618. No deletion occurs. Actual receipts stay in ignored `target/cleanup_2026-12-01/review-c_p44x3h/capture/`.
 - [x] **LOCKSTEP** — Overwrite the cleanup clock, update the build book, task index and resume pointer. Regenerate ignored book pages, verify staged authored sources and commit normally. Next action is `PEER-COLLAB.4.3.4.2.4.4.4.2`.
 - Commit: REASONBRAID-CLEANUP-0025 (leaf GENERATED-ARTIFACTS.5.7).
+
+## Change record — GENERATED-ARTIFACTS.5.8.1
+
+- Change record: 2026-12-02 | REASONBRAID-CLEANUP-0026 | Prepare the guarded legacy compiler cleanup
+- Behavior: Use a new local receipt namespace for the existing exact compiler retirement controls. The review binds the current wrapper and candidate manifest, and discloses counts and logical bytes by file type. Only the two legacy debug intermediate roots are in scope.
+- Limits: Controls use disposable fixtures. The real compiler population has not been frozen or retired. Wait for the current host window and native handle check. This leaves warm Cargo intermediates and active or exact-scope retained evidence available for qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The director requests safe disk recovery. `du -k -d 1 target` exits 0 and observes 321310292 KiB under target, including 80756960 KiB in legacy debug and 47439292 KiB in the Cargo intermediate root. The completed prior operations use frozen output namespaces and must remain historical.
+- [x] **ADDRESSED** — Reuse the November 5 two-root operation in a private repository-local namespace. Bind the new entry point, preserve the native and exact identity gates, and review the manifest before authorizing retirement. Current publication qualification needs the separate warm Cargo root.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/cleanup_2026_12_02/compiler.py controls --attempt 1` passes 22 controls, including 13 nested refusal cases. A separate disposable review verifies the exact byte and file counts and refuses foreign roots, shared files and a linked manifest. Optimized Python refuses before calling the inherited operation. Storage locality, source/output custody and diff checks pass.
+- [x] **NO REGRESSION** — The reused controls retain exact citations, both roots' hardlinks and noncompiler logs in their disposable fixtures. The existing refusal controls reject changes before unlink, live handles, unsafe paths and reused proofs. `bash scripts/check_storage_locality.sh` and the complete-index generated artifact check pass. The preparation leaves the real compiler population and earlier cleanup receipts untouched.
+- [x] **LOCKSTEP** — Record the fresh recipe in mdBook. Continue actual phase `.5.8.2` after the active host testing window clears. Update the cleanup clock after qualified retirement or a completed qualified review.
+- Commit: REASONBRAID-CLEANUP-0026 (leaf GENERATED-ARTIFACTS.5.8.1).

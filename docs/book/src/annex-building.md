@@ -1644,6 +1644,14 @@ Cargo clean, global-cache deletion or other-repository/submodule write is used.
 The original conservative controls remain, and selective controls prove cited/
 shared/log/unknown preservation, including a deliberately failing pin omission.
 
+The December 2 legacy compiler operation is prepared for
+`target/debug/deps/` and `target/debug/incremental/`. Its separate
+receipt namespace and review commands are in
+`docs/tasks/artifacts/peer-collab/cleanup_2026_12_02/README.md`.
+The preparation passed fixture checks. Real retirement awaits the shared
+host window and the native handle check. The current Cargo intermediates
+stay available for publication verification.
+
 On November 5, 2026 this removed 32,168 compiler files and 3,797 empty directories,
 102746692070 logical bytes. The two single-pass allocated measurements observe:
 

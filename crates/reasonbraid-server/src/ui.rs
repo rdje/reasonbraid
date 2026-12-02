@@ -28,6 +28,7 @@ pub fn ui_router() -> Router {
     Router::new()
         .route("/", get(serve_index))
         .route("/onboarding", get(serve_onboarding))
+        .route("/onboarding/guide", get(serve_role_guide))
         .route("/app.js", get(serve_app_js))
         .route("/style.css", get(serve_style_css))
 }
@@ -60,6 +61,13 @@ async fn serve_onboarding(query: Result<Query<OnboardingLink>, QueryRejection>) 
         .tenant_id
         .map_or_else(|| "YOUR_TENANT_ID".to_owned(), |id| id.to_string());
     Html(ONBOARDING_HTML.replace("{{TENANT_ID}}", &tenant)).into_response()
+}
+
+async fn serve_role_guide() -> impl IntoResponse {
+    (
+        [(header::CACHE_CONTROL, "no-store")],
+        include_str!("api/role-onboarding.md"),
+    )
 }
 
 fn typed(media_type: &'static str, bytes: &'static str) -> Response {
@@ -275,6 +283,30 @@ mod tests {
             "style.css content-type: {content_type}"
         );
 
+        let onboarding = client
+            .get(format!("http://{addr}/onboarding"))
+            .send()
+            .await
+            .expect("GET /onboarding");
+        assert_eq!(onboarding.status(), StatusCode::OK);
+        let html = onboarding.text().await.expect("onboarding body");
+        assert!(html.contains("href=\"/onboarding/guide\""));
+
+        let guide = client
+            .get(format!("http://{addr}/onboarding/guide"))
+            .send()
+            .await
+            .expect("GET /onboarding/guide without a role or tenant");
+        assert_eq!(guide.status(), StatusCode::OK);
+        assert_eq!(
+            guide.headers()[header::CONTENT_TYPE],
+            "text/plain; charset=utf-8"
+        );
+        assert_eq!(guide.headers()[header::CACHE_CONTROL], "no-store");
+        assert_eq!(
+            guide.text().await.unwrap(),
+            include_str!("api/role-onboarding.md")
+        );
         handle.abort();
     }
 }

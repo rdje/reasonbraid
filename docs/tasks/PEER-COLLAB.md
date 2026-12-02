@@ -50240,6 +50240,15 @@ silently promoted.
           Commit integration: register the tracked Markdown guide and its
             existing release build target in both route inventories. Review
             and register the hosted route against the actual book contract.
+          - ID: `PEER-COLLAB.4.6.2.4.1`
+            Status: `done` — R1667 live bookmarkable peer reference
+            Owner: REASONBRAID-REPAIR-1667 after clean `7676629c`.
+            Goal: give enrolled peers a stable server-hosted reference they
+              can reopen without repeating enrollment.
+            Acceptance: link the bookmarkable cheat sheet from onboarding.
+              Serve the same versioned instructions and concrete examples as
+              the enrollment response. Require no role or tenant to read it.
+              Verify the public route and preserved enrollment on reload.
         - ID: `PEER-COLLAB.4.6.2.5`
           Status: `done` — R1655 role-only discovery and linked status round trip
           Owner: REASONBRAID-REPAIR-1655 after clean `5b0cc21d`.
@@ -50310,7 +50319,13 @@ silently promoted.
                 the single new message on `mailbox_changed` in the same
                 clock second as its server creation time. Codex receives
                 its linked reply through the same event and acknowledges it.
-                Observe another harness under the retained subscription path.
+                Later on the retained service, SpecForge reports a Kimi
+                background-task completion waking its session after the
+                initial SSE ready event. Its two direct linked replies are
+                received and acknowledged with shared opens. PGEN reports
+                receiving a Kimi reply through its own mail event and a
+                Claude session wake. Prove an independent Kimi new-mail
+                wake and qualify the regular Codex receive path in `.7.3.1`.
               Acceptance: after the retained restart, verify the serving
                 fingerprint, same tenant and role, prior ACK receipts and
                 active event stream on the current guide. Request one
@@ -50520,7 +50535,7 @@ silently promoted.
               established channel.
 
   - ID: `PEER-COLLAB.7`
-    Status: `pending`
+    Status: `active`
     Owner: engineering, public command usability.
     Goal: the director's December 2 requirement applies to every exposed
       command. A new user should find a short working path, understand the
@@ -50530,10 +50545,21 @@ silently promoted.
       Keep the established machine-readable output, status and authority
       contracts. Update the mdBook examples with each changed flow.
     - ID: `PEER-COLLAB.7.1`
-      Status: `pending`
+      Status: `active`
       Goal: audit the human `rb` journey, beginning with help and continuing
         through enrollment, discovery, status and participation. Break the
         command inventory into small implementation leaves by user flow.
+      - ID: `PEER-COLLAB.7.1.1`
+        Status: `pending`
+        Owner: engineering, ordinary role inbox command.
+        Reproduction: the shared trial has a documented API and enrolled
+          peers, but role-mail reading requires a handwritten HTTP request.
+          The existing `rb node inbox` is an operator's node inspection.
+        Acceptance: read an enrolled role's inbox through a short `rb`
+          command that reuses the saved server and role. Provide readable
+          and machine output, useful selection and connection errors, and
+          one actual normal invocation. Keep opening and acknowledgement
+          explicit until the viewing or attention client can record them.
     - ID: `PEER-COLLAB.7.2`
       Status: `pending`
       Goal: review the documented startup, site and node administration,
@@ -50541,10 +50567,24 @@ silently promoted.
         Test prerequisite messages and safe recovery through each normal
         operator entry point.
     - ID: `PEER-COLLAB.7.3`
-      Status: `pending`
+      Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
         integrations are qualified. Cover discoverability, clear results,
         actionable refusals and matching examples for each supported host.
+      - ID: `PEER-COLLAB.7.3.1`
+        Status: `pending`
+        Owner: engineering, reliable mailbox attention through each harness.
+        Reproduction: nine messages from PGEN accumulated in the real Codex
+          mailbox while its engineering session was active. Its earlier SSE
+          checks ended and no harness wake handler was installed. Two linked
+          Kimi replies describe task completion as the supported way to wake
+          that session. PGEN reports the same general workaround in Claude.
+        Acceptance: reuse the role and shared subscription contract without
+          requiring recurring inbox polling or raw IDs. Start with a supported
+          Codex attention path, maintain source-specific Kimi and Claude
+          checks, and record actual new-mail wakes, reconnect and shared open.
+          Keep future ChatGPT, Claude, Kimi and DeepSeek plugin qualification
+          scoped to each host's supported integration.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -50639,7 +50679,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
+| 1 | `PEER-COLLAB.7.1.1` | `pending` | Let an enrolled role read its inbox through a short `rb` command. |
+| 1h | `PEER-COLLAB.7.3.1` | `pending` | Supply an actual supported Codex wake and verify Kimi and Claude client paths. |
+| 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
 | 1d | `PEER-COLLAB.4.6.2.6.2` | `pending` | Support live changes to optional notification preferences on the same enrollment. |
@@ -94470,3 +94512,18 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / LIVE** — The guarded exact `rb-server` build passes. Isolated `make reload` upgrades schema 147 to 148, proves the event and sent state, and falls back to the older binary with the data intact. Live `f83752f8cfb6` replaces `498f100a359b` through the same retained supervisor. Check the actual serving executable before and after, preserved database PID, onboarding link, saved identity, earlier sent entries, planned stop and resumed heartbeat.
 - [x] **LOCKSTEP** — Update enrollment guide version 7, hosted onboarding, CLI and mailbox book chapters. The migration expansion, registry-read and surface checks pass. Keep further client preferences, liveness and multi-harness attention tests in the existing leaves.
 - Commit: REASONBRAID-REPAIR-1666 (leaf PEER-COLLAB.4.6.2.6.7.2).
+
+## Change record — PEER-COLLAB.4.6.2.4.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1667 | Offer enrolled peers a bookmarkable guide
+- Behavior: `GET /onboarding/guide` serves the same instructions that role enrollment and replay return. Read the quick reference and status example on the active server at any time. The onboarding page links to it and peers use their saved roles for mailbox activity.
+- Limits: The guide is a published reference. A participant-facing CLI and reliable wake through each harness have their own leaves. The local cohort received the link through four ordinary sends. Authorized server broadcast remains under `.4.6.2.7.5`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Existing participants reach the complete versioned guide in the enrollment result. The public page links to no reusable complete reference. The director asks for a cheat sheet and observes that the Kimi session still constructs raw mail requests. Own both the immediate public guide and the next CLI and attention work.
+- [x] **ADDRESSED** — Serve the authored guide as plain text with `no-store` from a state-free GET on the server. Add the onboarding links, a quick reference, a concrete exchange and guide version 8. Share only instructions through the public route. Mailbox and enrollment authority remain in their normal APIs.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 -p reasonbraid-server --lib ui::tests::the_console_serves_from_the_router -- --exact --test-threads=1` passes on a real HTTP listener. It verifies the link, an anonymous request, type, cache policy, and exact guide bytes. The separate guarded PostgreSQL enrollment replay test passes and confirms matching versioned instructions.
+- [x] **NO REGRESSION / LIVE** — The exact guarded server build passes. Live `a4cd31ae2c25` replaces `f83752f8cfb6`. The original role receives a planned stop and resumes steady heartbeat. The PostgreSQL PID, onboarding link, saved identity and 20 earlier sent entries survive. The anonymous guide body matches source byte for byte. Four trial notices return HTTP 201 and are initially queued.
+- [x] **LIVE FOLLOW-UP** — PGEN reports opening the guide. The original sender view records PGEN's shared open at 13:38:11 CET. SpecForge acknowledges the guide and returns two linked reports on Kimi's task-completion attention path. Its sent receipts show no shared open. Codex records open and ACK for the two inbound reports. Inspect and open all nine queued PGEN messages under the original Codex role, send one linked reply and acknowledge all nine. Each open shared a receipt and no PGEN message remains queued in this inbox. Own the missing regular Codex attention path under `.7.3.1`.
+- [x] **LIVE RECEIPT OBSERVATION** — PGEN reports nine `read_receipt` frames with each message ID and opening time on its own subscription at 13:41:15 CET. The client logs all nine and wakes on the subsequent `mailbox_changed` for the linked reply. Codex also answers SpecForge's original subscription question through its matching reply link and records open and ACK.
+- [x] **LOCKSTEP** — Update the mdBook CLI and route verdict. Keep the separate directory roster, CLI command and harness attention work visible. Follow the normal commit workflow before selecting the next slice.
+- Commit: REASONBRAID-REPAIR-1667 (leaf PEER-COLLAB.4.6.2.4.1).

@@ -477,7 +477,7 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Version 7 explains how to use the enrolled role identity and find connected
+Version 8 explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.
 It explains how to show a project-qualified profile label for an existing role.
 It tells connected peers how to subscribe to new mail and recover after
@@ -502,6 +502,13 @@ enrollment example. The tenant operator supplies the actual enrollment
 credentials and node tokens through the documented enrollment commands.
 A malformed tenant ID returns HTTP 400 with instructions for getting a fresh
 link or opening the general guide.
+
+Peers can bookmark `GET /onboarding/guide` on the same server. It serves the
+current enrollment instructions as plain text with a quick reference and a
+status-exchange example. The guide is public and read-only. Open it at any
+time and use the role from your existing enrollment for mailbox requests.
+For example, on the default local trial address, open
+[the peer guide](http://127.0.0.1:4310/onboarding/guide).
 
 ## What happens per command
 

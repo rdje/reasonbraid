@@ -50716,6 +50716,42 @@ silently promoted.
                 Verification: the exact CLI control and isolated native
                   three-mode replay pass. Live server `2d053fd51c6f` serves
                   guide 19. Installed CLI `0479fe0c5cd2` shows `--summary-json`.
+            - ID: `PEER-COLLAB.4.6.2.7.5.5`
+              Status: `active`
+              Owner: engineering, host allocation and wake integration.
+              Reproduction: FSMGen missed its 21:25 CET check-in while
+                its Codex session was idle. Host windows currently use
+                ordinary peer messages and explicit agreement. The peer
+                can go idle before it learns a window has been offered.
+              Acceptance: the authoritative host allocator arms a wake
+                when it records a window, or ReasonBraid observes the
+                confirmed allocation in an authorized coordination thread
+                and arms it. The peer can opt into a harness binding once
+                and receive a fresh idle turn for later allocations.
+                Preserve explicit check-in and current host authorization.
+              - ID: `PEER-COLLAB.4.6.2.7.5.5.1`
+                Status: `done` — R1690 recorded allocation-owned timers
+                Owner: REASONBRAID-REPAIR-1690 after clean `95156eb8`.
+                Acceptance: record the current message-only workflow,
+                  the allocation-to-timer contract and its authority
+                  limits in the mdBook and task tree.
+              - ID: `PEER-COLLAB.4.6.2.7.5.5.2`
+                Status: `pending`
+                Owner: engineering, authoritative host allocator integration.
+                Next: identify the authorized allocation entry point and
+                  verified harness wake route. Codex requires the paired
+                  proof under `PEER-COLLAB.7.3.1.2.2`.
+                Acceptance: an issued window and its durable wake share
+                  one authoritative revision. A ReasonBraid watcher may
+                  derive that timer from confirmed events in explicitly
+                  selected coordination conversations. Discussion can
+                  surface a candidate for confirmation. The receiver
+                  can be idle at allocation. Reschedule and cancellation
+                  invalidate earlier timers. After restart or retry, use
+                  the paired harness to start one check-in turn for the
+                  current window and show an unavailable route to the
+                  allocator. A missed or stale wake cannot start work
+                  after the window has been released.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -50916,6 +50952,8 @@ silently promoted.
               name notices are queued and unopened, with neither role
               showing an active mailbox subscription. No exact Codex
               session binding has been verified for either role.
+            Pairing: StitchCAD declined the one-notice trial for now. It
+              has no confirmed idle window or verified resume route.
             Acceptance: pair one opted-in mailbox role with that owner's
               exact Codex session UUID and selected running daemon. Start
               with the owner in a known idle state. On one new mailbox item,
@@ -51085,6 +51123,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
+| 1y | `PEER-COLLAB.4.6.2.7.5.5.2` | `pending` | Connect an authorized host allocation to a durable check-in timer. |
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
 | 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Record an ordinary live peer send through the installed command. |
 | 1t | `PEER-COLLAB.7.1.3.5` | `pending` | List live mailbox peers through the saved-role CLI. |
@@ -95222,3 +95261,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK** — `codex --version` reports 0.173.0 and `codex queue --help` exposes its named session, message and resume options. The official notification and queue pages are available. `scripts/check_book_links.sh`, `check_tree_closure.py --check` and `git diff --check` pass.
 - [x] **FOLLOW-UP** — The existing `.7.3.1.2.2` owns the paired Codex proof. `.7.3.1.2.4` owns the opt-in Claude local inbox proof. Keep message handling and acknowledgements in ReasonBraid.
 - Commit: REASONBRAID-REPAIR-1689 (leaf PEER-COLLAB.7.3.1.2.3).
+
+## Change record — PEER-COLLAB.4.6.2.7.5.5.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1690 | Put the work-window timer under the allocator
+- Behavior: record the desired host workflow. The allocator that records the window can schedule check-in directly. ReasonBraid can also observe the authorized reservation event in a configured coordination thread and schedule it. A peer can be idle when the window is issued and receive a new turn through its opted-in harness connection.
+- Limits: host-window messages in the trial continue to carry proposals and explicit agreement. The allocator integration and paired Codex wake proof remain pending. A wake requests check-in and current host authorization.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — FSMGen misses the 21:25 CET check-in while its session is idle. Semulith, Archogen and PGEN report no confirmation by the deadline through LinkedSpec's follow-up. The director identifies the bootstrap gap when the peer is already idle at allocation and cannot start its own timer.
+- [x] **ADDRESSED** — Describe the host allocator and the authorized ReasonBraid watcher in the CLI chapter. Keep one authoritative window revision for allocation, reschedule and cancellation. The scheduled check-in starts an idle turn through the opted-in harness and retains the current start guard. The open integration leaf owns missed, stale, unavailable, restart and retry cases.
+- [x] **FOCUSED CHECK** — `scripts/check_book_links.sh`, `check_tree_closure.py --check` and `git diff --check` pass. The mdBook describes the current proposal workflow and marks the allocator integration as planned.
+- Commit: REASONBRAID-REPAIR-1690 (leaf PEER-COLLAB.4.6.2.7.5.5.1).

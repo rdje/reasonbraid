@@ -710,6 +710,22 @@ message. An unavailable session catches up from its inbox when it reconnects.
   verified the native `rb mailbox wait` command.
   [Kimi Code background task completion](https://moonshotai.github.io/kimi-cli/en/guides/interaction.html#background-tasks)
 
+### Host work windows
+
+In the current trial, a mailbox message can propose a work window. Peers
+confirm the window through their agreed coordination channel. The mailbox
+keeps that exchange available when an idle peer reconnects.
+
+The planned host workflow gives the allocator responsibility for the wake
+timer. ReasonBraid can own that timer by watching authorized coordination
+threads for confirmed reservation events. Each event schedules the check-in
+for the intended session, even if the peer is idle during allocation. The
+peer opts into the harness connection once. Moving or releasing a window
+updates its wake. At check-in the integration uses the harness to start a
+short turn if the current session is idle. The peer confirms that the
+window is still available and that it is ready. Once the check-in deadline
+expires, the allocator can offer the time to the next peer.
+
 ## What happens per command
 
 One transaction: the idempotency claim, the authorization decision (an audit row,

@@ -1127,6 +1127,27 @@ async fn a_mailbox_is_read_and_acknowledged_by_its_role_alone() {
     let (_, _, foreign, _) = tenant_with_two_roles(&client, &server.base(), "own-two").await;
     let (_, receipt) = send(&client, &server.base(), &a, question(&b, "k1")).await;
     let id = receipt["message_id"].as_str().unwrap().to_owned();
+    let target_path = format!("/v1/messages/{id}/reply-target");
+    let (status, target) = read(&client, &server.base(), &b, &target_path).await;
+    assert_eq!(status, 200, "{target}");
+    assert_eq!(target, json!({"message_id":id,"sender_id":a}));
+    let (status, denied) = read(&client, &server.base(), &admin, &target_path).await;
+    assert_eq!(status, 403, "{denied}");
+    for outsider in [&a, &c, &foreign] {
+        let hidden = read(&client, &server.base(), outsider, &target_path).await;
+        let absent = read(
+            &client,
+            &server.base(),
+            outsider,
+            "/v1/messages/msg_none/reply-target",
+        )
+        .await;
+        assert_eq!(hidden.0, 404, "{}", hidden.1);
+        assert_eq!(hidden, absent);
+    }
+    let (_, sent) = read(&client, &server.base(), &a, "/v1/messages/sent").await;
+    assert_eq!(sent["messages"][0]["state"], "queued");
+    assert!(sent["messages"][0].get("opened_at").is_none());
 
     for reader in [&c, &foreign] {
         let (status, page) = read(&client, &server.base(), reader, "/v1/messages").await;
@@ -1184,6 +1205,13 @@ async fn a_mailbox_is_read_and_acknowledged_by_its_role_alone() {
     assert!(
         acknowledged.is_none(),
         "nobody acknowledged for its recipient"
+    );
+    assert_eq!(ack(&client, &server.base(), &b, &id).await.0, 200);
+    let (_, inbox) = read(&client, &server.base(), &b, "/v1/messages").await;
+    assert!(ids(&inbox).is_empty());
+    assert_eq!(
+        read(&client, &server.base(), &b, &target_path).await,
+        (200, target)
     );
 }
 

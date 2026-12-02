@@ -286,6 +286,24 @@ pub async fn visible_to(
     .await
 }
 
+/// The author of a retained incoming message, scoped to its exact recipient.
+pub(crate) async fn incoming_sender(
+    connection: &mut PgConnection,
+    tenant_id: &str,
+    recipient_role: &str,
+    message_id: &str,
+) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT sender_id FROM role_messages \
+         WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3",
+    )
+    .bind(tenant_id)
+    .bind(recipient_role)
+    .bind(message_id)
+    .fetch_optional(connection)
+    .await
+}
+
 /// Write the message, created at `now` and expiring `ttl` seconds later.
 /// `None` when a concurrent send with the same key committed first: the caller
 /// rolls back and answers with that one.

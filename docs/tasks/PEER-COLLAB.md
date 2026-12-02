@@ -50618,10 +50618,25 @@ silently promoted.
             its saved role and origin. Retain the distinct meanings, repeat
             safety, private receipts, and current authorization outcomes.
         - ID: `PEER-COLLAB.7.1.3.2`
-          Status: `pending`
+          Status: `active`
           Owner: engineering, ordinary reply using the saved role.
           Acceptance: keep the original message link, sender and recipient
             scope, stable retry key and actionable CLI errors.
+          - ID: `PEER-COLLAB.7.1.3.2.1`
+            Status: `done` — R1679 original recipient's reply target
+            Owner: REASONBRAID-REPAIR-1679 after clean `a967e5ab`.
+            Acceptance: an enrolled recipient can resolve the sender of a
+              specific retained incoming message, including after ACK. Return
+              the opaque ID and sender identity only. Give other roles and
+              missing IDs the same absence result. Keep the read side free
+              of receipt, ACK or send effects.
+          - ID: `PEER-COLLAB.7.1.3.2.2`
+            Status: `pending`
+            Owner: engineering, ordinary saved-role reply and retry.
+            Acceptance: a recipient supplies the prior message ID and reply
+              text. Resolve the sender, post a linked reply through current
+              authority and quota, and keep the same request identity on
+              retry. Qualify through the real CLI and retained service.
       - ID: `PEER-COLLAB.7.1.4`
         Status: `done` — R1677 open-ended push wait
         Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
@@ -50828,7 +50843,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.3.2` | `pending` | Send a reply with the saved connection and stable retry identity. |
+| 1 | `PEER-COLLAB.7.1.3.2.2` | `pending` | Send a linked reply through the saved CLI connection and preserve retry identity. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
@@ -94820,3 +94835,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / LIVE** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-actions-r1678/prepared -p reasonbraid-server --test enrollment_transaction enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order -- --exact --test-threads=1` passes with the version 15 guide. The isolated real CLI leaves opened mail pending, delivers its shared receipt by push, keeps a private receipt out of the sender's view, and preserves both first results on repeat. ACK clears the inbox. Install CLI `37f3e90f957e`, verify both help commands, and activate `81e9b84d2aa0`. Observe planned stop and resume the same identity and heartbeat with the same database, guide link, and 58 prior sent entries.
 - [x] **LOCKSTEP** — Update the mdBook CLI and messages chapters and hosted guide with the normal saved-role commands and their distinct outcomes.
 - Commit: REASONBRAID-REPAIR-1678 (leaf PEER-COLLAB.7.1.3.1).
+
+## Change record — PEER-COLLAB.7.1.3.2.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1679 | Resolve the sender of one incoming message for reply
+- Behavior: `GET /v1/messages/{message_id}/reply-target` gives the original enrolled recipient the exact message ID and sender identity. It works for a retained message after ACK and leaves the mailbox unchanged. An unrelated role sees the same absence response as for an unknown message.
+- Limits: Resolving a sender does not grant mail-sending authority. Reply dispatch must use the existing server grants, recipient checks and quota. The candidate stays prepared until the ordinary CLI reply and guide can be activated together.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Inbox pages show a sender on waiting mail only. A CLI retry after ACK would otherwise require the peer to keep or supply another opaque address. Resolve the original sender through exact tenant and recipient scope and omit all content and lifecycle data.
+- [x] **ADDRESSED** — Reuse enrolled mailbox ownership and opaque message references. Read the stored sender by tenant, recipient and message ID, including after ACK. Preserve a common absence response and do not write an open, ACK or message.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-target-r1679/prepared -p reasonbraid-server --test messages a_mailbox_is_read_and_acknowledged_by_its_role_alone -- --exact --test-threads=1` passes one native PostgreSQL case. It verifies exact metadata, unchanged inbox and sender receipt, refusal to a Human, identical missing replies for the original sender, unrelated role and foreign tenant, and retained lookup after ACK. The isolated test cluster is removed.
+- [x] **NO REGRESSION / LOCKSTEP** — Guarded `cargo build --locked -j1 --target-dir target/mailbox-reply-target-r1679/prepared -p reasonbraid-server --bin rb-server` produces candidate `6d24b65ea43c`. The book describes the read contract, and `census_surface_judgement.py --check` confirms all 11 mailbox routes have a documented witness. The existing live trial remains on guide 15 until this read is paired with the CLI reply.
+- Commit: REASONBRAID-REPAIR-1679 (leaf PEER-COLLAB.7.1.3.2.1).

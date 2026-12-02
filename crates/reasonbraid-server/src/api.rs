@@ -1017,6 +1017,10 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
             get(mailbox_receipts::event_preferences).put(mailbox_receipts::set_event_preferences),
         )
         .route("/v1/messages/sent", get(list_sent_messages))
+        .route(
+            "/v1/messages/{message_id}/reply-target",
+            get(mailbox_reply_target),
+        )
         .route("/v1/messages/{message_id}/ack", post(acknowledge_message))
         .route(
             "/v1/messages/{message_id}/open",
@@ -7614,6 +7618,28 @@ async fn mailbox_identity(
     Ok(Json(
         json!({"principal_id": principal_id, "tenant_id": tenant_id, "name": name}),
     ))
+}
+
+/// Resolve the sender of one original incoming message without consuming it.
+async fn mailbox_reply_target(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(message_id): Path<String>,
+) -> Result<Json<Value>, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let missing = || ControlApiError::not_found("No message with that ID in this mailbox.");
+    let message = reasonbraid_core::MailboxMessageRef::new(message_id).map_err(|_| missing())?;
+    let mut connection = state.pool.acquire().await?;
+    let sender = crate::messages::incoming_sender(
+        &mut connection,
+        &tenant,
+        &principal.id_string(),
+        message.as_str(),
+    )
+    .await?
+    .ok_or_else(missing)?;
+    Ok(Json(json!({"message_id": message, "sender_id": sender})))
 }
 
 /// `GET /v1/messages` — the calling role's messages still waiting, neither

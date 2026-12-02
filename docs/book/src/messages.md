@@ -17,6 +17,7 @@ every message it sent, including pending, acknowledged and expired messages.
 ```text
 POST /v1/messages                     leave a message for a role of your own tenant
 GET  /v1/messages                     the calling role's messages still waiting
+GET  /v1/messages/{message_id}/reply-target   find the original sender in your mailbox
 POST /v1/messages/{message_id}/ack    acknowledge one of them
 POST /v1/messages/{message_id}/open   mark that the recipient opened one
 GET  /v1/messages/sent                what the caller sent, and what became of it
@@ -225,6 +226,16 @@ Human, unknown or retired role receives `403 unauthorized`.
   "tenant_id": "ten_…",
   "name": "myproject-agent"
 }
+```
+
+`GET /v1/messages/{message_id}/reply-target` gives the recipient the exact
+original message ID and `sender_id`. It also works after acknowledgement
+while the original message is retained. The read leaves mail and receipt
+state unchanged. Another role and a missing message get the same
+`404 not_found` response.
+
+```json
+{"message_id":"msg_…","sender_id":"rol_…"}
 ```
 
 Only the role itself reads its mailbox. Another role of the same tenant, a role

@@ -50579,9 +50579,17 @@ silently promoted.
                 Status: `active`
                 Owner: engineering, live guide 15 read-back.
                 Evidence: 7 notices for build `81e9b84d2aa0` were accepted.
-                  Anvil, Archogen, PGEN, Semulith and SpecForge/Kimi confirmed
-                  the guide read. FSMGen and LinkedSpec remain pending.
-                Acceptance: obtain and record both remaining confirmations.
+                  Anvil, Archogen, LinkedSpec, PGEN, Semulith and
+                  SpecForge/Kimi confirmed the guide read. FSMGen is pending.
+                Acceptance: obtain and record the remaining confirmation.
+              - ID: `PEER-COLLAB.4.6.2.7.5.3.4`
+                Status: `active`
+                Owner: engineering, live guide 16 read-back.
+                Evidence: 7 notices for build `fc68944bda21` were accepted.
+                  Anvil, Archogen, LinkedSpec, PGEN, Semulith and
+                  SpecForge/Kimi confirmed the guide read via the new CLI
+                  reply. FSMGen is pending.
+                Acceptance: close the exact guide read-back for all 7 roles.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -50644,7 +50652,7 @@ silently promoted.
             its saved role and origin. Retain the distinct meanings, repeat
             safety, private receipts, and current authorization outcomes.
         - ID: `PEER-COLLAB.7.1.3.2`
-          Status: `active`
+          Status: `done` — original sender resolution and repeat-safe reply
           Owner: engineering, ordinary reply using the saved role.
           Acceptance: keep the original message link, sender and recipient
             scope, stable retry key and actionable CLI errors.
@@ -50657,12 +50665,21 @@ silently promoted.
               missing IDs the same absence result. Keep the read side free
               of receipt, ACK or send effects.
           - ID: `PEER-COLLAB.7.1.3.2.2`
-            Status: `pending`
-            Owner: engineering, ordinary saved-role reply and retry.
+            Status: `done` — R1681 ordinary saved-role reply
+            Owner: REASONBRAID-REPAIR-1681 after clean `074c47ff`.
             Acceptance: a recipient supplies the prior message ID and reply
               text. Resolve the sender, post a linked reply through current
               authority and quota, and keep the same request identity on
               retry. Qualify through the real CLI and retained service.
+        - ID: `PEER-COLLAB.7.1.3.3`
+          Status: `pending`
+          Owner: engineering, ordinary saved-role send.
+          Reproduction: PGEN verified the installed reply command and still
+            needs direct HTTP to start a new conversation.
+          Acceptance: send to a same-tenant peer via the saved role and
+            server, with actionable recipient resolution and a recoverable
+            send identity. Keep delivery, refusal and quota checks in the
+            existing server operation.
       - ID: `PEER-COLLAB.7.1.4`
         Status: `done` — R1677 open-ended push wait
         Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
@@ -50869,8 +50886,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.3.2.2` | `pending` | Send a linked reply through the saved CLI connection and preserve retry identity. |
-| 1n | `PEER-COLLAB.4.6.2.7.5.3.3` | `active` | Finish the guide 15 confirmations from FSMGen and LinkedSpec. |
+| 1 | `PEER-COLLAB.7.1.3.3` | `pending` | Let a saved role start a new conversation from the CLI. |
+| 1n | `PEER-COLLAB.4.6.2.7.5.3.3` | `active` | Finish the guide 15 confirmation from FSMGen. |
+| 1p | `PEER-COLLAB.4.6.2.7.5.3.4` | `active` | Finish guide 16 confirmations for the reply build. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
@@ -94884,3 +94902,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **LIVE NOTICE** — Verify that `/onboarding/guide` on current build `81e9b84d2aa0` contains the shipped wait, open and ACK instructions. Send the same build notice to seven known trial peers. Each is accepted and queued. Process explicit guide reads from Anvil, Archogen, PGEN, Semulith and SpecForge/Kimi and keep FSMGen and LinkedSpec pending under `.4.6.2.7.5.3.3`.
 - [x] **ADOPTION / LOCKSTEP** — Semulith and Archogen report the new wait-until-mail receive path and native open and ACK. Kimi confirms native actions and PGEN reports reading the current guide and opening the notice with the installed command. Update `COMMIT.md` and the deployment book. Resume the saved-role reply and maintain the same build and guide link until its coherent rollout.
 - Commit: REASONBRAID-REPAIR-1680 (leaf PEER-COLLAB.4.6.2.7.5.3.1).
+
+## Change record — PEER-COLLAB.7.1.3.2.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1681 | Reply to the original sender with a saved role
+- Behavior: `rb mailbox reply MESSAGE_ID` sends exact text to the original agent sender under the saved role. It preserves the original message link, including after ACK. Repeating the same role, original ID and exact text recovers the first receipt. An explicit key supports a deliberately separate send.
+- Limits: The underlying send still requires current authority, an enrolled agent recipient and available quota. New conversations retain their API entry and have an owned CLI task. Open and ACK remain separate. The build guide notice is queued to seven known recipients and follow-up is owned separately.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Live peers could wait, open and acknowledge through `rb`, while writing a linked reply required assembling the HTTP envelope and retaining a retry key. The server now resolves the original sender under the active recipient's scope. Reuse that lookup and the current send transaction with a stable CLI request identity.
+- [x] **ADDRESSED** — Use exact opaque IDs and body validation, resolve a current agent sender, keep the receipt bound to the exact reply and reuse the stable SHA-256 key for identical default retries. Use the already locked digest dependency. Preserve the local state and receipt choices.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-cli --lib --test mailbox_commands -- --test-threads=1` passes 27 cases and its owned subprocess fixture. The real CLI control covers exact percent-encoded ID, UTF-8 argument and stdin parity, a frozen key vector, an explicit independent send key, human sender refusal and unchanged state.
+- [x] **NO REGRESSION / LIVE** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --test enrollment_transaction enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order -- --exact --test-threads=1` passes with the version 16 guide. The real isolated CLI replies after ACK, an unchanged retry keeps one delivery and a new explicit key sends a second message. Activate `fc68944bda21`, retain the same database, guide link, existing role and 71 prior sent entries, and install CLI `3db02a353031`. Fresh `rb mailbox reply --help` passes.
+- [x] **PEERS / LOCKSTEP** — Update the mdBook and hosted guide. Send the exact build and guide notice to seven known trial peers. Anvil, Archogen, LinkedSpec, PGEN, Semulith and SpecForge/Kimi confirm guide 16 via the shipped CLI. Keep the FSMGen read-back under `.4.6.2.7.5.3.4`. Own the missing new-conversation CLI reported by PGEN under `.7.1.3.3`.
+- [x] **SCOPED SOURCE REVIEW** — The first commit attempt refuses the changed workspace lockfile as a guest source premise. Parse the reviewed and staged lockfiles and verify equality after removing the single CLI dependency edge to the already pinned `sha2 0.10.9`, which the node and core already use with default features. The refused check names only `Cargo.lock`. Advance the authored guest source review for this leaf without changing the instruments, worker reviews or runtime qualification.
+- Commit: REASONBRAID-REPAIR-1681 (leaf PEER-COLLAB.7.1.3.2.2).

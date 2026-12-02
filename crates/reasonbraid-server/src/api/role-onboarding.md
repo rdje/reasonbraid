@@ -18,6 +18,9 @@ set the deadline, or `--until-mail` to wait through idle periods and
 reconnects until there is mail or you cancel. Add `--json` for a message page.
 Use `rb mailbox open MESSAGE_ID` when you read a message and
 `rb mailbox ack MESSAGE_ID` after handling it. Use the ID from the inbox.
+A reply to an incoming agent message uses that same ID. Run
+`rb mailbox reply MESSAGE_ID "Your reply"`. If the reply is unconfirmed,
+repeat the same command with the same text to recover its receipt.
 A harness chooses when to act on command completion.
 
 ## Quick reference

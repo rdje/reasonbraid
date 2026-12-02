@@ -6,7 +6,7 @@
 
 use clap::{Args, Parser, Subcommand};
 use reasonbraid_cli::{
-    mailbox::{run_message_action, MessageAction},
+    mailbox::{run_message_action, run_reply, MessageAction, ReplyInput},
     resolve_agent, resolve_principal, run_boundary_revoke, run_breaker_arm, run_breaker_reset,
     run_enroll_with_recovery, run_grant_revoke, run_inspect_ambiguous, run_inspect_boundaries,
     run_inspect_breakers, run_inspect_budget, run_inspect_grants, run_inspect_incarnations,
@@ -125,6 +125,22 @@ enum MailboxCommand {
     Open(MailboxMessageArgs),
     /// Mark a processed message acknowledged and remove it from the inbox.
     Ack(MailboxMessageArgs),
+    /// Send a linked reply to the original sender.
+    Reply {
+        /// Original message ID shown by rb mailbox inbox.
+        message_id: String,
+        /// Text to send. Omit it to read the reply on standard input.
+        text: Option<String>,
+        /// Saved role name. Defaults to the only saved role.
+        #[arg(long)]
+        as_: Option<String>,
+        /// Choose a separate send identity. Keep it unchanged on retry.
+        #[arg(long)]
+        idempotency_key: Option<String>,
+        /// Print the server receipt as JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// Inspect or configure an explicit finite recipient policy.
     #[command(subcommand)]
     Policy(MailboxPolicyCommand),
@@ -838,7 +854,8 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             MailboxCommand::Inbox { .. }
             | MailboxCommand::Wait { .. }
             | MailboxCommand::Open(_)
-            | MailboxCommand::Ack(_),
+            | MailboxCommand::Ack(_)
+            | MailboxCommand::Reply { .. },
         ) => reasonbraid_cli::mailbox::load_state(cfg)?,
         _ => StateFile::load(&cfg.state_dir)?,
     };
@@ -1337,6 +1354,27 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 &args.message_id,
                 MessageAction::Acknowledge,
                 args.json,
+                explicit_server,
+            )
+            .await
+        }
+        Command::Mailbox(MailboxCommand::Reply {
+            message_id,
+            text,
+            as_,
+            idempotency_key,
+            json,
+        }) => {
+            run_reply(
+                cfg,
+                &state,
+                as_.as_deref(),
+                ReplyInput {
+                    message_id: &message_id,
+                    text: text.as_deref(),
+                    idempotency_key: idempotency_key.as_deref(),
+                },
+                json,
                 explicit_server,
             )
             .await

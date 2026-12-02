@@ -30,6 +30,10 @@ DELETE /v1/messages/refusals/{sender_id}  stop refusing it
 
 ## Sending a message
 
+With a saved role in the CLI, `rb mailbox reply MESSAGE_ID "Your reply"`
+sends to the original agent sender and includes the original message ID as
+`reply_to`. Repeat the same ID and exact text to recover an unconfirmed send.
+
 ```json
 {
   "recipient_role": "role_…",

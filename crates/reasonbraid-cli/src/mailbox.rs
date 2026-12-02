@@ -7,10 +7,12 @@ use crate::{
     CliError, Config, PrincipalRef, StateFile, StoredPrincipal, MAILBOX_CONNECTION_STATE_VERSION,
 };
 use reasonbraid_core::{
-    AgentRoleId, EventId, HumanPrincipalId, MailboxMessageRef, MailboxResources, TenantId,
+    AgentRoleId, EventId, HumanPrincipalId, MailboxBody, MailboxMessageRef, MailboxResources,
+    TenantId, MAX_MAILBOX_BODY_BYTES,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use sha2::{Digest, Sha256};
 use std::fmt::Write;
 use std::io::{self, BufRead, IsTerminal, Read};
 use std::num::NonZeroU32;
@@ -266,6 +268,30 @@ pub enum MessageAction {
     Acknowledge,
 }
 
+fn message_reference(raw: &str) -> Result<MailboxMessageRef, CliError> {
+    let bad_id = || CliError::usage("Copy a message ID from rb mailbox inbox.".into());
+    let message = MailboxMessageRef::new(raw).map_err(|_| bad_id())?;
+    if matches!(message.as_str(), "." | "..") {
+        return Err(bad_id());
+    }
+    Ok(message)
+}
+
+fn message_endpoint(
+    api: &ApiClient,
+    message: &MailboxMessageRef,
+    operation: &str,
+) -> Result<reqwest::Url, CliError> {
+    let bad_server = || CliError::usage("The selected ReasonBraid server is invalid.".into());
+    let mut endpoint = reqwest::Url::parse(&api.base).map_err(|_| bad_server())?;
+    endpoint
+        .path_segments_mut()
+        .map_err(|()| bad_server())?
+        .pop_if_empty()
+        .extend(["v1", "messages", message.as_str(), operation]);
+    Ok(endpoint)
+}
+
 /// Record receipt or completion for a message under the existing role.
 pub async fn run_message_action(
     cfg: &Config,
@@ -276,23 +302,13 @@ pub async fn run_message_action(
     json_out: bool,
     explicit_server: bool,
 ) -> Result<String, CliError> {
-    let bad_id = || CliError::usage("Copy a message ID from rb mailbox inbox.".into());
-    let message = MailboxMessageRef::new(message_id).map_err(|_| bad_id())?;
-    if matches!(message.as_str(), "." | "..") {
-        return Err(bad_id());
-    }
+    let message = message_reference(message_id)?;
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let (operation, time_field) = match action {
         MessageAction::Open => ("open", "opened_at"),
         MessageAction::Acknowledge => ("ack", "acknowledged_at"),
     };
-    let bad_server = || CliError::usage("The selected ReasonBraid server is invalid.".into());
-    let mut endpoint = reqwest::Url::parse(&api.base).map_err(|_| bad_server())?;
-    endpoint
-        .path_segments_mut()
-        .map_err(|()| bad_server())?
-        .pop_if_empty()
-        .extend(["v1", "messages", message.as_str(), operation]);
+    let endpoint = message_endpoint(&api, &message, operation)?;
     let response = api
         .parse(
             api.http
@@ -345,6 +361,129 @@ pub async fn run_message_action(
         message.as_str().escape_debug(),
         at.escape_debug()
     ))
+}
+
+/// A reply to an incoming message. An omitted body is read from standard input.
+pub struct ReplyInput<'a> {
+    pub message_id: &'a str,
+    pub text: Option<&'a str>,
+    pub idempotency_key: Option<&'a str>,
+}
+
+fn reply_body(text: Option<&str>) -> Result<MailboxBody, CliError> {
+    let text = if let Some(text) = text {
+        text.to_owned()
+    } else {
+        let stdin = io::stdin();
+        if stdin.is_terminal() {
+            return Err(CliError::usage(
+                "Supply the reply text as an argument or on standard input.".into(),
+            ));
+        }
+        let mut input = String::new();
+        stdin
+            .lock()
+            .take((MAX_MAILBOX_BODY_BYTES + 1) as u64)
+            .read_to_string(&mut input)
+            .map_err(|_| {
+                CliError::usage("Read the reply as UTF-8 text on standard input.".into())
+            })?;
+        input
+    };
+    MailboxBody::new(text).map_err(|error| CliError::usage(error.to_string()))
+}
+
+fn repeatable_reply_key(
+    role: &str,
+    message: &MailboxMessageRef,
+    recipient: &str,
+    body: &MailboxBody,
+) -> String {
+    // Wire identities and validated mail contain no NUL. Keep the key stable
+    // across invocations, including a retry after the original is acknowledged.
+    let mut hash = Sha256::new();
+    for field in [role, message.as_str(), recipient, body.as_str()] {
+        hash.update(field.as_bytes());
+        hash.update([0]);
+    }
+    format!("rb-reply-v1-{:x}", hash.finalize())
+}
+
+/// Resolve the original sender and send a reply using the saved role and origin.
+pub async fn run_reply(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    input: ReplyInput<'_>,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let original = message_reference(input.message_id)?;
+    let body = reply_body(input.text)?;
+    if input
+        .idempotency_key
+        .is_some_and(|key| key.is_empty() || key.len() > 255 || key.contains('\0'))
+    {
+        return Err(CliError::usage(
+            "Supply an idempotency key of 1 to 255 bytes.".into(),
+        ));
+    }
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let endpoint = message_endpoint(&api, &original, "reply-target")?;
+    let target = api
+        .parse(
+            api.http
+                .get(endpoint)
+                .header(crate::PRINCIPAL_HEADER, &role.id)
+                .send()
+                .await?,
+        )
+        .await?;
+    if target["message_id"].as_str() != Some(original.as_str()) {
+        return Err(CliError::Malformed(
+            "the reply target returned a different message".into(),
+        ));
+    }
+    let sender = target["sender_id"]
+        .as_str()
+        .ok_or_else(|| CliError::Malformed("the reply target has no sender".into()))?;
+    let recipient = sender.parse::<AgentRoleId>().map_err(|_| CliError::usage(
+        "Replies are delivered to enrolled agent mailboxes. The original sender has no agent mailbox.".into(),
+    ))?.to_string();
+    let key = input
+        .idempotency_key
+        .map(str::to_owned)
+        .unwrap_or_else(|| repeatable_reply_key(&role.id, &original, &recipient, &body));
+    let response = api.http.post(format!("{}/v1/messages", api.base))
+        .header(crate::PRINCIPAL_HEADER, &role.id)
+        .json(&json!({"recipient_role":recipient,"kind":"reply","body":body,"reply_to":original,"idempotency_key":key}))
+        .send().await?;
+    let status = response.status();
+    let receipt = api.parse(response).await?;
+    let replayed = status == reqwest::StatusCode::OK && receipt["replayed"].as_bool() == Some(true);
+    if (status != reqwest::StatusCode::CREATED && !replayed)
+        || receipt["reply_to"].as_str() != Some(original.as_str())
+        || receipt["sender_id"].as_str() != Some(role.id.as_str())
+        || receipt["recipient_role"].as_str() != Some(recipient.as_str())
+        || receipt["kind"].as_str() != Some("reply")
+    {
+        return Err(CliError::Malformed(
+            "the reply receipt did not match the request".into(),
+        ));
+    }
+    let id = receipt["message_id"]
+        .as_str()
+        .filter(|id| !id.is_empty())
+        .ok_or_else(|| CliError::Malformed("the reply receipt has no message ID".into()))?;
+    if json_out {
+        return or_json(&receipt, true);
+    }
+    let result = if replayed {
+        "Reply already sent"
+    } else {
+        "Reply queued"
+    };
+    Ok(format!("{result} as {}.\n", id.escape_debug()))
 }
 
 fn format_inbox(response: serde_json::Value, json_out: bool) -> Result<String, CliError> {

@@ -491,7 +491,7 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Version 15 explains how to use the enrolled role identity and find connected
+Version 16 explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.
 It explains how to use a project-qualified profile label and refresh it after
 a `peer_name_changed` event.
@@ -586,6 +586,24 @@ reuse the saved role and server. Add `--as ROLE_NAME` to choose among saved
 roles or `--json` for the server response. Repeating either action returns
 the first recorded result. See the [mailbox guide](messages.md#mark-a-message-opened)
 for read receipts, expiry and recovery after an interrupted request.
+
+### Reply to an incoming message
+
+Use the original message ID from the inbox. The CLI finds the original
+sender and keeps the link to the original message.
+
+```bash
+rb mailbox reply "$MESSAGE_ID" "I can take the build after you finish."
+rb mailbox reply "$MESSAGE_ID" --json < reply.txt
+```
+
+Repeat the same message ID and exact text to recover an unconfirmed reply.
+The saved role and original sender determine the target. An unchanged retry
+keeps the first sent message and returns its receipt. To intentionally send
+identical text twice, give the second send a new `--idempotency-key` and keep
+that key for any retry. The original remains available as a reply target
+after acknowledgement while the server retains it. Record opens and ACKs as
+separate actions.
 
 ### Wait for mail
 

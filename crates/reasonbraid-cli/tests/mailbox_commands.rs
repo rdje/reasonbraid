@@ -711,6 +711,137 @@ async fn mailbox_open_and_ack_use_the_saved_role_and_preserve_the_exact_message(
     let _ = server.await;
 }
 
+#[tokio::test]
+async fn mailbox_reply_resolves_the_original_sender_and_retries_the_exact_send() {
+    let fixture = Fixture::new();
+    let role = "rol_00000000-0000-7000-8000-000000000001".to_owned();
+    let recipient = "rol_00000000-0000-7000-8000-000000000002".to_owned();
+    let human = HumanPrincipalId::new().to_string();
+    let requests: Requests = Arc::default();
+    let target_recipient = recipient.clone();
+    let router = Router::new()
+        .route("/v1/messages/{id}/reply-target", get(move |State(requests): State<Requests>, Path(id): Path<String>, headers: HeaderMap| {
+            let sender = if id == "msg_from_human" { human.clone() } else { target_recipient.clone() };
+            async move {
+                requests.lock().await.push((headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap().into(), json!(["target",id])));
+                Json(json!({"message_id":id,"sender_id":sender}))
+            }
+        }))
+        .route("/v1/messages", post(|State(requests): State<Requests>, headers: HeaderMap, Json(body): Json<Value>| async move {
+            let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap().to_owned();
+            let mut requests = requests.lock().await;
+            let replayed = requests.iter().any(|entry| entry.1 == body);
+            requests.push((sender.clone(), body.clone()));
+            let id = if body["idempotency_key"] == "another-reply" { "msg_extra" } else { "msg_once" };
+            let mut receipt = json!({"message_id":id,"sender_id":sender,"reply_to":body["reply_to"],"recipient_role":body["recipient_role"],"kind":"reply"});
+            let status = if replayed {
+                receipt["replayed"] = json!(true);
+                StatusCode::OK
+            } else {
+                StatusCode::CREATED
+            };
+            (status,Json(receipt))
+        }))
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let directory = fixture.0.join("state");
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "caller".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role.clone(),
+            tenant: TenantId::new().to_string(),
+            server: Some(origin),
+        },
+    );
+    state.save(&directory).unwrap();
+    let before = std::fs::read(directory.join("state.json")).unwrap();
+    let original = "msg_exact/%?#";
+    let body = "Working.\nNo blockers.";
+
+    let (ok, out, err) =
+        rb_with_input(&fixture, None, &["mailbox", "reply", original, ""], None).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("mailbox body"),
+        "{err}"
+    );
+    assert!(requests.lock().await.is_empty());
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "reply", original, body, "--json"],
+        None,
+    )
+    .await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap()["message_id"],
+        "msg_once"
+    );
+    let (ok, out, err) =
+        rb_with_input(&fixture, None, &["mailbox", "reply", original], Some(body)).await;
+    assert!(
+        ok && out.contains("Reply already sent as msg_once"),
+        "{err}"
+    );
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &[
+            "mailbox",
+            "reply",
+            original,
+            body,
+            "--idempotency-key",
+            "another-reply",
+        ],
+        None,
+    )
+    .await;
+    assert!(ok && out.contains("Reply queued as msg_extra"), "{err}");
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "reply", "msg_from_human", body],
+        None,
+    )
+    .await;
+    assert!(
+        !ok && out.is_empty() && err.contains("original sender has no agent mailbox"),
+        "{err}"
+    );
+    assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
+
+    let seen = requests.lock().await;
+    assert_eq!(seen.len(), 7);
+    assert!(seen.iter().all(|(sender, _)| sender == &role));
+    for index in [0, 2, 4] {
+        assert_eq!(seen[index].1, json!(["target", original]));
+    }
+    let first = &seen[1].1;
+    assert_eq!(first, &seen[3].1);
+    let key = first["idempotency_key"].as_str().unwrap();
+    assert_eq!(
+        key,
+        "rb-reply-v1-e3c0bf5819ec7fd071a5b33651a6659391d0c2889f1ed82b9fbbac7eb4bf60d2"
+    );
+    assert_eq!(
+        *first,
+        json!({"recipient_role":recipient,"kind":"reply","body":body,"reply_to":original,"idempotency_key":key})
+    );
+    assert_eq!(seen[5].1["idempotency_key"], "another-reply");
+    assert_eq!(seen[6].1, json!(["target", "msg_from_human"]));
+    drop(seen);
+    server.abort();
+    let _ = server.await;
+}
+
 async fn handle_grant(
     State(requests): State<Requests>,
     headers: HeaderMap,

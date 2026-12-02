@@ -25,6 +25,8 @@ clap = { version = "4", default-features = false, features = ["derive", "std", "
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Stable mailbox reply keys let a caller repeat an unconfirmed send.
+sha2 = "0.10"
 # The binary's async runtime (the control API client is async).
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
 # Fresh idempotency keys per invocation (opaque, no prefix — §9.2).

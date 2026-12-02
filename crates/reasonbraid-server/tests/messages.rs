@@ -1413,6 +1413,131 @@ impl MailboxEvents {
 }
 
 #[tokio::test]
+async fn a_peer_broadcast_keeps_its_original_scoped_deliveries_on_replay() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (tenant, admin, sender, online) = tenant_with_two_roles(&client, &base, "broadcast").await;
+    let (_, _, foreign, _) = tenant_with_two_roles(&client, &base, "broadcast-foreign").await;
+    let role = async |name, actions| {
+        enroll(
+            &client,
+            &base,
+            json!({"kind":"role", "tenant_id":tenant, "name":name, "actions":actions}),
+        )
+        .await["principal_id"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let offline = role("offline", ["message_send"]).await;
+    let refused = role("refused", ["message_send"]).await;
+    let opted_out = role("opted-out", ["thread_contribute"]).await;
+    let retired = role("retired", ["message_send"]).await;
+    sqlx::query("UPDATE agent_roles SET mailbox_broadcasts_enabled = FALSE WHERE role_id = $1")
+        .bind(&opted_out)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let response = client
+        .put(format!("{base}/v1/messages/refusals/{sender}"))
+        .header(PRINCIPAL_HEADER, &refused)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status().as_u16(), 201);
+    let response = client
+        .post(format!("{base}/v1/admin/roles/{retired}/retire"))
+        .header(PRINCIPAL_HEADER, &admin)
+        .json(&json!({"tenant_id":tenant,"reason":"test decommissioning"}))
+        .send()
+        .await
+        .unwrap();
+    assert!(
+        response.status().is_success(),
+        "{}",
+        response.text().await.unwrap()
+    );
+
+    let post = async |actor: &str, body: &str| {
+        let response = client
+            .post(format!("{base}/v1/messages/broadcast"))
+            .header(PRINCIPAL_HEADER, actor)
+            .json(&json!({"body":body,"idempotency_key":"test-broadcast"}))
+            .send()
+            .await
+            .unwrap();
+        (
+            response.status().as_u16(),
+            response.json::<Value>().await.unwrap(),
+        )
+    };
+    let body = "A quiet host is available.\nMerci.";
+    assert_eq!(post(&opted_out, body).await.0, 403);
+    assert_eq!(post(&admin, body).await.0, 403);
+    let mut stream = MailboxEvents::connect(&client, &base, &online).await;
+    let (first, second) = tokio::join!(post(&sender, body), post(&sender, body));
+    let (received, repeated) = if first.0 == 201 {
+        (first, second)
+    } else {
+        (second, first)
+    };
+    assert_eq!(received.0, 201, "{}", received.1);
+    let receipt = received.1;
+    assert_eq!(receipt["sender_id"], sender);
+    let deliveries = receipt["deliveries"].as_array().unwrap();
+    assert_eq!(deliveries.len(), 2);
+    let by_recipient = |recipient: &str| {
+        deliveries
+            .iter()
+            .find(|row| row["recipient_role"] == recipient)
+            .unwrap()
+    };
+    assert!(by_recipient(&online).get("body").is_none());
+    assert_eq!(receipt["refusals"], json!({"recipient_refuses":1}));
+    let mut expected = receipt.clone();
+    expected["replayed"] = json!(true);
+    assert_eq!(repeated, (200, expected.clone()));
+    assert_eq!(stream.next().await, ("mailbox_changed".into(), json!({})));
+
+    let late = role("late", ["message_send"]).await;
+    assert_eq!(post(&sender, body).await, (200, expected));
+    let (status, error) = post(&sender, "changed").await;
+    assert_eq!(status, 409);
+    assert_eq!(error["code"], "idempotency_mismatch");
+    let deliveries_in_store: Vec<(String, String, String)> = sqlx::query_as(
+        "SELECT recipient_role, message_id, body FROM role_messages WHERE sender_id = $1",
+    )
+    .bind(&sender)
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(deliveries_in_store.len(), 2);
+    for (recipient, message, text) in &deliveries_in_store {
+        assert_eq!(by_recipient(recipient)["message_id"], *message);
+        assert_eq!(text, body);
+    }
+    assert_eq!(by_recipient(&offline)["state"], "queued");
+    assert!([foreign, refused, opted_out.clone(), retired, late]
+        .iter()
+        .all(|id| deliveries_in_store
+            .iter()
+            .all(|(recipient, _, _)| recipient != id)));
+
+    let mut connection = pool.acquire().await.unwrap();
+    let carried = reasonbraid_server::tenant_export::read_carried(&mut connection, &tenant)
+        .await
+        .unwrap();
+    assert_eq!(carried["mailbox_broadcast_receipts"].len(), 1);
+    assert_eq!(carried["mailbox_broadcast_receipts"][0]["receipt"], receipt);
+    assert!(carried["agent_roles"]
+        .iter()
+        .any(|row| { row["role_id"] == opted_out && row["mailbox_broadcasts_enabled"] == false }));
+}
+
+#[tokio::test]
 async fn only_committed_shared_opens_notify_the_sending_role() {
     let _guard = guard().await;
     let Some(pool) = pool().await else { return };

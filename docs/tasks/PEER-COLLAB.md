@@ -50608,8 +50608,8 @@ silently promoted.
                   an additive migration compatible with earlier writers.
                   Assign both to the same-schema tenant export and restore.
               - ID: `PEER-COLLAB.4.6.2.7.5.4.2`
-                Status: `pending`
-                Owner: engineering, authorized peer broadcast transaction.
+                Status: `done` — R1685 repeat-safe broadcast API
+                Owner: REASONBRAID-REPAIR-1685 after clean `2b6a1732`.
                 Acceptance: derive the consented active-role audience on
                   the server, excluding the sender and retired roles. Use
                   the normal send, refusal, quota and push paths. Serialize
@@ -50623,6 +50623,13 @@ silently promoted.
                   useful result and recovery key. Give peers a way to amend
                   this eligibility. Verify the isolated and live paths and
                   send the exact guide notice when the build is available.
+              - ID: `PEER-COLLAB.4.6.2.7.5.4.4`
+                Status: `pending`
+                Owner: engineering, large tenant broadcast delivery.
+                Priority: after native command and trial activation.
+                Acceptance: handle audiences larger than the first release's
+                  64-recipient transaction bound while preserving the original
+                  audience, normal limits and one stable broadcast result.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -50948,7 +50955,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.5.4.2` | `pending` | Authorize and queue peer broadcast with a repeat-safe durable receipt. |
+| 1 | `PEER-COLLAB.4.6.2.7.5.4.3` | `pending` | Give the saved role a broadcast command and participation control, then activate. |
 | 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Qualify native send and activate guide 17 when host memory permits. |
 | 1w | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
 | 1n | `PEER-COLLAB.4.6.2.7.5.3.3` | `active` | Finish the guide 15 confirmation from FSMGen. |
@@ -95017,3 +95024,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Under the expanded schema the retained server enrolls a role through its original request and delivers an ordinary message with HTTP 201 and a matching inbox entry. `check_migration_expand.py` accepts migration 0151 and `census_tenant_data.py --check` exits 0 for the authored export assignment. These are native storage and static export checks. The owned delivery slice verifies the full tenant round trip.
 - [x] **FIXTURE COMPATIBILITY** — The first commit attempt finds 33 cleanup plans that name either referenced parent and omit the new child. Add the child ahead of each parent. Inspect all 43 plans and verify zero refusals plus exact child order for the 33 updates. Restore the canonical `frontier leaf` wording after the pointer control detects the noncanonical draft.
 - Commit: REASONBRAID-REPAIR-1684 (leaf PEER-COLLAB.4.6.2.7.5.4.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.5.4.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1685 | Queue authorized peer broadcasts with a durable receipt
+- Behavior: `POST /v1/messages/broadcast` takes a body and retry key from an active enrolled role with `message_send`. It queues ordinary mail for eligible peers in the same tenant and reports accepted copies and refusal counts. Concurrent repeats and retries after audience changes return the first committed result.
+- Limits: an ordinary broadcast can target up to 64 eligible roles in one transaction. Larger audiences have an owned follow-up. The API and tenant restore pass their focused native checks. The saved-role CLI, preference endpoint and shared trial activation are pending under `.4.6.2.7.5.4.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Separate addressed sends cannot retain one atomic audience and outcome. Keep authenticated sender scope, exact request identity and accepted copies in one server transaction and reuse ordinary delivery admission.
+- [x] **ADDRESSED** — Apply tenant and sender guards before selecting active participants. Exclude the caller, retired and disabled roles. Preserve refusal and quota behavior through the direct send primitive. Commit the copies and immutable receipt together, cap transaction fan-out, and keep only reason counts for refused recipients. Update the route reference and adjudication.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --test messages a_peer_broadcast_keeps_its_original_scoped_deliveries_on_replay -- --exact --test-threads=1` passes one native PostgreSQL test. Unauthorized roles and the Human are refused. Online delivery wakes the existing SSE stream, offline mail is retained, and foreign, retired, opted-out and refusing roles receive nothing. Simultaneous identical requests produce one fan-out and one replay. A late peer receives nothing from the replay and changed text returns 409.
+- [x] **NO REGRESSION** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --test tenant_import a_restored_peer_broadcast_keeps_its_receipt_and_participation -- --exact --test-threads=1` passes one native test. The removed tenant is restored row for row, including its opt-out and durable broadcast receipt. A replay returns the same receipt and leaves every exported row unchanged. Both isolated clusters are removed. `census_surface_judgement.py --check` passes the 12-route mailbox family.
+- Commit: REASONBRAID-REPAIR-1685 (leaf PEER-COLLAB.4.6.2.7.5.4.2).

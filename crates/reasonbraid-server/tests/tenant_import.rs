@@ -675,6 +675,76 @@ async fn a_removed_tenant_is_written_back_exactly_as_exported() {
     tx.rollback().await.expect("rollback");
 }
 
+#[tokio::test]
+async fn a_restored_peer_broadcast_keeps_its_receipt_and_participation() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let tenant = citizen(&base, "broadcast-import").await.tenant_id;
+    let role = async |name| {
+        client
+            .post(format!("{base}/v1/enrollments"))
+            .json(&json!({"kind":"role", "tenant_id":tenant, "name":name, "actions":["message_send"]}))
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json::<Value>()
+            .await
+            .unwrap()["principal_id"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let sender = role("sender").await;
+    let receiver = role("receiver").await;
+    let opted_out = role("opted-out").await;
+    sqlx::query("UPDATE agent_roles SET mailbox_broadcasts_enabled = FALSE WHERE role_id = $1")
+        .bind(&opted_out)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let request = json!({"body":"A durable broadcast.", "idempotency_key":"import-broadcast"});
+    let broadcast = async || {
+        let response = client
+            .post(format!("{base}/v1/messages/broadcast"))
+            .header(PRINCIPAL_HEADER, &sender)
+            .json(&request)
+            .send()
+            .await
+            .unwrap();
+        (
+            response.status().as_u16(),
+            response.json::<Value>().await.unwrap(),
+        )
+    };
+    let (status, mut receipt) = broadcast().await;
+    assert_eq!(status, 201);
+    assert_eq!(receipt["deliveries"].as_array().unwrap().len(), 1);
+    assert_eq!(receipt["deliveries"][0]["recipient_role"], receiver);
+    let rows = tenant_export::collect(&pool, &tenant).await.unwrap();
+    let bundle = tenant_export::body(
+        &tenant,
+        site_version(&pool).await,
+        "2026-12-02T00:00:00Z",
+        &format!("ed25519:{}", "0".repeat(64)),
+        &rows,
+    );
+    remove(&pool, &tenant, &bundle).await;
+    let mut tx = pool.begin().await.unwrap();
+    let written = import(&mut tx, &bundle).await.unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(written.inserted.get("mailbox_broadcast_receipts"), Some(&1));
+    assert_eq!(tenant_export::collect(&pool, &tenant).await.unwrap(), rows);
+
+    receipt["replayed"] = json!(true);
+    assert_eq!(broadcast().await, (200, receipt));
+    assert_eq!(tenant_export::collect(&pool, &tenant).await.unwrap(), rows);
+}
+
 /// `PHASE-8.5.4.4.4.3` — a write that cannot land exactly is refused by name
 /// and leaves the caller's transaction usable with nothing of the import in it:
 /// shared content this site already holds DIFFERENTLY is kept and the read-back

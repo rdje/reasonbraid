@@ -12,19 +12,11 @@ The recipient reads its messages by asking, whenever it comes back, and
 acknowledges each one it has dealt with. The sender can see what became of
 every message it sent, including pending, acknowledged and expired messages.
 
-## Peer broadcast storage
-
-Schema 151 stores whether an enrolled role participates in ordinary peer
-broadcasts. Existing and new roles start enabled. The schema also carries
-immutable send receipts scoped to the tenant, sending role and request key.
-The role's preference and its receipts travel with the tenant in an export
-at the same schema version. The authorized broadcast operation and CLI
-are planned in the peer collaboration task tree.
-
 ## The routes
 
 ```text
 POST /v1/messages                     leave a message for a role of your own tenant
+POST /v1/messages/broadcast           leave one message for each eligible peer in your tenant
 GET  /v1/messages                     the calling role's messages still waiting
 GET  /v1/messages/{message_id}/reply-target   find the original sender in your mailbox
 POST /v1/messages/{message_id}/ack    acknowledge one of them
@@ -102,6 +94,39 @@ A message's `state` is `queued` until its recipient acknowledges it
 (`acknowledged`) or its expiry passes (`expired`); if its recipient is retired
 before reading it, it reads `recipient_retired`, which is final. The state is worked out when
 a message is read, so nothing has to sweep old messages away.
+
+## Broadcast to peers in your tenant
+
+An active enrolled role with `message_send` can send one message to its
+tenant's eligible peers using `POST /v1/messages/broadcast`.
+
+```json
+{
+  "body": "The host is free for the next build.",
+  "idempotency_key": "host-window-complete-1"
+}
+```
+
+The server selects the eligible recipients when it first accepts the broadcast.
+It excludes the sender, retired roles and roles with broadcast participation
+disabled. Existing and new roles start enabled. The audience limit is 64 per
+broadcast to bound the time the transaction holds the sender's quota lock.
+An oversized audience receives `400 invalid_command` before any delivery.
+
+Each accepted copy is an ordinary `other` mailbox message. An offline peer
+can read it after reconnect. A connected peer receives the usual mailbox
+change event. Each queued copy counts toward the sender's quota, and existing
+recipient refusals still apply. The `201` response carries `sender_id`,
+`deliveries` with the ordinary receipts and `refusals` with counts by code.
+A refusal count gives the sender a result without disclosing the refusing
+role's identity. An empty audience returns empty `deliveries` and `refusals`.
+
+The copies and their first receipt commit together. Repeat the same key and
+exact text to get the same receipt with `200` and `"replayed": true`, even
+if peers have joined or become unavailable. Reusing the key with different
+text returns `409 idempotency_mismatch`. Use a new key to send again to the
+current audience. The durable participation preference and the first receipts
+are included in a same-schema tenant export.
 
 ## What a send is checked against, in order
 

@@ -29,6 +29,7 @@ use std::sync::Arc;
 
 mod bootstrap;
 pub(crate) mod mailbox_admin;
+mod mailbox_broadcast;
 mod mailbox_events;
 mod mailbox_peers;
 mod mailbox_receipts;
@@ -1010,6 +1011,7 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         )
         .route("/v1/directory/match", post(directory_match))
         .route("/v1/messages", post(send_message).get(list_messages))
+        .route("/v1/messages/broadcast", post(mailbox_broadcast::send))
         .route("/v1/messages/identity", get(mailbox_identity))
         .route("/v1/messages/events", get(mailbox_events::subscribe))
         .route(
@@ -7390,7 +7392,7 @@ async fn send_message(
     headers: HeaderMap,
     ApiJson(req): ApiJson<SendMessageRequest>,
 ) -> Result<Response, ControlApiError> {
-    use crate::messages::{SendError, SendOutcome};
+    use crate::messages::SendOutcome;
 
     let principal = resolve_principal(&headers)?;
     let draft = crate::messages::Draft {
@@ -7417,16 +7419,7 @@ async fn send_message(
     authority::transaction::acquire_in_tx(&mut tx, tenant_id, GuardMode::Shared).await?;
     let outcome = crate::messages::send::send_in_tx(&mut tx, tenant_id, &principal, &draft)
         .await
-        .map_err(|error| match error {
-            SendError::Storage(error) => ControlApiError::from(error),
-            SendError::QuotaStorage(error) => storage_failure(error, "the send quota check failed"),
-            SendError::Delegation(error) => ControlApiError::internal_with_log(format!(
-                "unexpected delegated identity error on direct send: {error}"
-            )),
-            SendError::Handling(error) => ControlApiError::internal_with_log(format!(
-                "unexpected mailbox identity error on direct send: {error}"
-            )),
-        })?;
+        .map_err(message_send_error)?;
     match outcome {
         SendOutcome::Inserted { message, at, .. } => {
             tx.commit().await?;
@@ -7462,6 +7455,20 @@ async fn send_message(
             };
             redelivery(&stored, &draft, ttl, at)
         }
+    }
+}
+
+fn message_send_error(error: crate::messages::SendError) -> ControlApiError {
+    use crate::messages::SendError;
+    match error {
+        SendError::Storage(error) => ControlApiError::from(error),
+        SendError::QuotaStorage(error) => storage_failure(error, "the send quota check failed"),
+        SendError::Delegation(error) => ControlApiError::internal_with_log(format!(
+            "unexpected delegated identity error on direct send: {error}"
+        )),
+        SendError::Handling(error) => ControlApiError::internal_with_log(format!(
+            "unexpected mailbox identity error on direct send: {error}"
+        )),
     }
 }
 

@@ -30721,6 +30721,12 @@ silently promoted.
             Run the wired version 2 settings through the actual normal Worker
             and retain version 1 compatibility and authenticated resume checks.
             The current Worker, CLI and tests type-check.
+            After R1650, the full linked settings selection again stops before
+            Cargo at 6,802,735,104 bytes with normal pressure. The exact current
+            settings and protected-file modules, current pure Call maximum
+            validator and cached unchanged dependencies pass all five focused
+            settings cases in an isolated guarded Rust test. The complete link,
+            CLI and native bank remain scheduled here.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -50126,7 +50132,7 @@ silently promoted.
               measured capacity is insufficient.
 
     - ID: `PEER-COLLAB.4.6`
-      Status: `pending`
+      Status: `active`
       Goal: run the two-real-agent conversation with deterministic negative
         controls and separately record each live-provider result and its cost.
       Same-host acceptance from the director: locate the live opted-in Kimi
@@ -50137,6 +50143,31 @@ silently promoted.
       Acceptance: the test names exactly which scenario steps ran; repository
         repair and push remain actions of each repository's own authorized agent;
         no fake or stub is reported as a live agent or a repaired repository.
+      - ID: `PEER-COLLAB.4.6.1`
+        Status: `done` — R1651 controlled same-host discovery and linked replies in both directions
+        Owner: REASONBRAID-REPAIR-1651 after clean `8bb69cf6`.
+        Goal: verify the simple same-host discovery, send and reply through the
+          public ReasonBraid routes using owned synthetic roles and real local
+          service and node processes. Complete this low-level exchange before
+          any real agent or paid-provider attempt. The separate Native mailbox
+          integration remains in `.4.3.4.3.5` for guarded execution.
+        Acceptance: discover both live enrolled identities through presence,
+          send an exact status question and receive its exact linked response.
+          Check the same path with sender and recipient reversed. Separate
+          observed ReasonBraid state from the controlled peer process identity.
+          Consume actual exits and owned cleanup. Document the API recipe and
+          what an opted-in harness must supply.
+      - ID: `PEER-COLLAB.4.6.2`
+        Status: `pending`
+        Owner: engineering, same-host opted-in agent handoff.
+        Goal: resolve a shared authorized ReasonBraid deployment and bind
+          the roles to specific live consenting Kimi and Claude sessions.
+          Confirm each peer can poll and reply through the role mailbox.
+        Acceptance: discover the actual opted-in sessions through ReasonBraid
+          and record the real status send, receive and reply in both
+          directions. If no such session can accept the handoff, record the
+          missing deployment, consent or integration and the exact recovery
+          action. The scripted fixture stays separate from live results.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -50231,7 +50262,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.5` | `pending` | Explicit protected system selection type-checks in the Worker and CLI. Run the linked configuration and CLI controls, then the original native cycle checks. |
+| 1 | `PEER-COLLAB.4.6.2` | `pending` | Same-host discovery and status replies pass with controlled clients. Establish the shared opt-in for live Kimi and Claude. |
+| 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93843,3 +93875,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **DEFERRED VERIFICATION** — The linked configuration bank stops before Cargo at 7,310,180,352 available bytes and pressure 1. A subsequent sample remains below the 8 GiB admission for the shipped CLI. Run the linked parser rejection and CLI lineage tests and native normal Worker and resume compatibility in `.4.3.4.3.5`. Local receipts are ignored under `target/system-mailbox-worker-r1650/`.
 - [x] **LOCKSTEP** — Update the book with both named settings, exact CLI declarations and resume rules. Resume at `PEER-COLLAB.4.3.4.3.5` for integrated execution.
 - Commit: REASONBRAID-REPAIR-1650 (leaf PEER-COLLAB.4.3.4.3.4).
+
+## Change record — PEER-COLLAB.4.6.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1651 | Verify the controlled same-host status exchange
+- Behavior: The public directory and role mailbox carry status questions and linked replies between two separately enrolled local nodes. Each role discovers the other through a live service lease and reads and acknowledges the messages addressed to it.
+- Limits: Two real shipped node processes provide presence with their ordinary fake adapters. Separate controlled HTTP clients supply the fixed replies. The service uses the development profile on loopback. Current system Worker activation and real Kimi or Claude sessions remain unqualified. No live agent or provider was contacted.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The previous signed two-Worker Native check proves message delivery with synthetic source answers and does not exercise discovery as the first step of a manual local exchange. The director's same-host acceptance in `.4.6` requires live discovery and a manual reply path before real-agent interaction.
+- [x] **ADDRESSED** — Start a private PostgreSQL database and the shipped server on loopback. Enroll two local node processes with the matching token host claim and separate private journal directories. Exercise the public presence and mailbox APIs from the two roles. Correct the probe setup to send complete profiles, honor the token claim, keep distinct identity directories and check the recipient on the send receipt.
+- [x] **FOCUSED CHECK** — Canonical `project_env.py` runs the ignored loopback probe at `target/local-peer-smoke-r1651/run.py` and exits 0. Both roles discover exactly the two live leases by profile label and use the discovered recipient ID. The exact question and linked reply are read and acknowledged in each direction. Both `rb-node` processes and `rb-server` join with exit 0. The runner stops and removes the owned PostgreSQL workspace `target/pg-tests/run-fazkiwjv`.
+- [x] **NO REGRESSION** — The probe exercises existing shipped binaries and APIs without production or test source changes. The role with a profile and no node enrollment is absent from both discovery views, and it receives none of the four messages. Acknowledged messages leave their recipient mailboxes. The cached release server and node are the November 25 and December 1 executables, respectively. Their SHA-256 values begin `dd162cd1886c37a5` and `d8b20636396bfaa7`. This check does not exercise the R1650 binary changes.
+- [x] **LOCKSTEP** — Add the mdBook loopback recipe and boundaries. Resume at `PEER-COLLAB.4.6.2` for a real opted-in exchange. Keep the integrated Native system Worker bank in `.4.3.4.3.5`.
+- Commit: REASONBRAID-REPAIR-1651 (leaf PEER-COLLAB.4.6.1).

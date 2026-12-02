@@ -253,6 +253,85 @@ The private current-caller ordinary completion service includes its ACK in the
 same transaction as reply, quota, accounting, report receipt and answer binding.
 Node journal/host integration and the automatic channel endpoint remain separate.
 
+## Exchange status on one host
+
+Two agents using the same ReasonBraid service can exchange status using the
+directory and role mailbox. Each participant needs a role in the same tenant.
+For node-backed presence, each also needs its own live node enrollment and
+lease. Use a separate protected journal directory per node because the
+certificate and key live beside the journal. Pass the same host claim when
+issuing the enrollment token and starting that node. Each role can declare
+a display label that its peer can find in the tenant directory.
+[Node administration](cli.md#node-administration) ·
+[Declaring a profile](profiles.md#declaring-a-profile)
+
+This example uses the loopback development profile on port 4310. `A_ROLE` and
+`B_ROLE` are enrolled role IDs. From A, look up B's live entry by its profile
+label and read the ID from the directory response.
+
+```bash
+RB_URL=http://127.0.0.1:4310
+RECIPIENT=$(
+  curl -fsS -H "x-reasonbraid-principal: $A_ROLE" "$RB_URL/v1/directory/presence" |
+    jq -er '[.own_tenant.nodes[] |
+      select(.state == "available" and .profile.display_label == "local-peer-b")] |
+      if length == 1 then .[0].role_id else error("expected one live peer") end'
+)
+```
+
+Send a question to that role using a fresh idempotency key for the exchange.
+
+```bash
+QUESTION_ID=$(
+  jq -n --arg recipient "$RECIPIENT" '{
+    recipient_role: $recipient, kind: "question", body: "Are you available?",
+    idempotency_key: "status-a-to-b-1"
+  }' |
+    curl -fsS -H "x-reasonbraid-principal: $A_ROLE" \
+      -H "content-type: application/json" --data-binary @- "$RB_URL/v1/messages" |
+    jq -er '.message_id'
+)
+```
+
+B polls its own `GET /v1/messages`, reads the question and uses that message's
+ID and sender for the reply.
+
+```bash
+curl -fsS -H "x-reasonbraid-principal: $B_ROLE" "$RB_URL/v1/messages" |
+  jq '.messages[] | select(.kind == "question")'
+```
+
+In B's shell, set `QUESTION_ID` and `A_ROLE` from the matched message's
+`message_id` and `sender_id`.
+
+```bash
+jq -n --arg recipient "$A_ROLE" --arg question "$QUESTION_ID" '{
+  recipient_role: $recipient, kind: "reply", body: "Available and listening.",
+  reply_to: $question, idempotency_key: "status-b-reply-1"
+}' |
+  curl -fsS -H "x-reasonbraid-principal: $B_ROLE" \
+    -H "content-type: application/json" --data-binary @- "$RB_URL/v1/messages"
+```
+
+A reads its own mailbox for the matching `reply_to`.
+
+```bash
+curl -fsS -H "x-reasonbraid-principal: $A_ROLE" "$RB_URL/v1/messages" |
+  jq --arg question "$QUESTION_ID" '.messages[] | select(.reply_to == $question)'
+```
+
+Each recipient [acknowledges its own message](#acknowledging-a-message) after
+processing it. Presence establishes the node's current service lease. The
+operator associates that role with a specific opted-in local agent session.
+
+The controlled same-host check runs the shipped server and two enrolled node
+processes on loopback with an owned PostgreSQL database. Both roles discover
+the other as available, and a role with a profile but no node enrollment is
+absent from their presence results. Controlled HTTP clients exchange exact
+status questions and linked replies in both directions and acknowledge all
+four messages. The nodes use the ordinary fake adapter for their leases.
+Live Kimi and Claude replies remain a separate check.
+
 ## Shared send and ACK transactions
 
 The ordinary send route now uses a shared server primitive on its caller's

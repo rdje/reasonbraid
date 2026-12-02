@@ -40,9 +40,33 @@ frontier after this work. No product qualification or roadmap exit changes here.
   Verification: See the single attached change record below.
   Commit: `REASONBRAID-FLOW-0002` (derive hash from Git subject).
 
+- ID: `WORKFLOW.3`
+  Status: `done`
+  Owner: REASONBRAID-FLOW-0003 after clean `0ecad38f`.
+  Goal: Set normal source publication to batches of about 500 commits,
+    as requested on December 2. Keep pre-push qualification and
+    post-push verification in the normal workflow.
+  Acceptance: Current policy and the book agree on 500 commits.
+    Verify the published baseline and local count, and route the actual
+    push through the separately owned history and full CI work.
+  Verification: See the single attached change record below.
+  Commit: `REASONBRAID-FLOW-0003` (derive hash from Git subject).
+
 ## Current Frontier
 
-Complete. Resume `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.4` after this clean commit.
+Complete. Open the requested safe cleanup before the publication audit.
+
+## Change record — WORKFLOW.3
+
+- Change record: 2026-12-02 | REASONBRAID-FLOW-0003 | Set the normal push cadence to 500 commits
+- Behavior: Normal source publication now uses batches of about 500 commits. The director authorizes a push when the project can pass its publication checks.
+- Limits: This change sets policy. Source publication still requires history review, a clean full local checkpoint and subsequent remote CI verification.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The director requests 500 in place of about 300. `git ls-remote --exit-code origin refs/heads/main` confirms remote `521c9c30`. After the completed read-receipt slice, `git rev-list --left-right --count origin/main...HEAD` reports zero behind and 506 ahead.
+- [x] **ADDRESSED** — Update the normal cadence and the return to it after a remote repair. The current book and CI runbook show 500. Label the earlier CI cadence as historical.
+- [x] **NO REGRESSION** — Targeted text checks confirm the live cadence and the unchanged complete local, normal hook and remote-result checks. The frontier and staged diff checks pass. No branch or remote change is part of this policy slice.
+- [x] **LOCKSTEP** — Keep the requested cleanup under the generated-artifact tree. Reopen `GENERATED-ARTIFACTS.4.1.4.4` for the now-due unpublished history review. Verify the exact clean publication candidate under the existing checkpoint and remote owners.
+- Commit: REASONBRAID-FLOW-0003 (leaf WORKFLOW.3).
 
 ## Change record — WORKFLOW.2
 
@@ -178,3 +202,4 @@ Recorded once in each leaf's change record and acceptance bullets.
 
 - `WORKFLOW.1`: `REASONBRAID-FLOW-0001` (derive hash from Git subject).
 - `WORKFLOW.2`: `REASONBRAID-FLOW-0002` (derive hash from Git subject).
+- `WORKFLOW.3`: `REASONBRAID-FLOW-0003` (derive hash from Git subject).

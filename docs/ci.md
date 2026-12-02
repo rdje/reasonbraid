@@ -169,6 +169,11 @@ refuses before fixture writes. See
 
 ## Scheduled pre-push checkpoint
 
+The normal source publication cadence is about 500 commits. Each push
+requires the full local checkpoint on a clean revision and verification
+of the resulting remote workflows. The exact commit and publication
+workflow is in `COMMIT.md`.
+
 The complete clean local checkpoint on131d9f6f passes all8 unchanged commands:
 Rust1961passed/0failed/113ignored, Python1201/OK, PostgreSQL864passed/0failed/
 0ignored and all34 demo checks PASS. Original receipts/full logs/native cleanup
@@ -204,8 +209,8 @@ controls pass, with full/remote deferred16.10.2 before next source publication.
 Later local scanner receipt correction54cfe453 has actual-child RED/GREEN,
 13 focused controls and normal hooks passing. Its changed source has full/
 remote verification deferred16.9.2 before the next source push, after coherent
-implementation; it does not inherit521c9c30 qualification. Normal approximately
-300-commit push cadence resumes after this green remote acceptance.
+implementation; it does not inherit521c9c30 qualification. The 300-commit
+cadence in effect at the time resumed after the green remote acceptance.
 
 Four historical unknown causes retain P1 affected-runtime production gates.
 No activation, release, hostile-tree guarantee or zero-defect claim follows.

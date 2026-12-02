@@ -1394,8 +1394,9 @@ are in `docs/tasks/artifacts/peer-collab/checkpoint_2026_10_25/README.md`; repai
 controls and scope are in
 `docs/tasks/artifacts/peer-collab/checkpoint_repair_2026_10_25/README.md`.
 
-Ordinary slices run focused checks and commit. Before a push, the scheduled
-checkpoint also runs workspace format/strict lint/tests, the full owned PostgreSQL
+Ordinary slices run focused checks and commit. The normal push cadence is
+about 500 commits. Before a push, the scheduled checkpoint also runs workspace
+format, strict lint and tests, the full owned PostgreSQL
 collection with explicit `--demo`, Python runner/environment controls, doctrine
 checks, fresh dependency checks, redacted Git-history scanning and the complete
 linked book/API reference.

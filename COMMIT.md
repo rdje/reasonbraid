@@ -114,15 +114,16 @@ ownership under the director's current instructions.
 
 ## Push cadence
 
-Commit per completed leaf; **push in batches of about 300 commits**. A push is
-not a per-commit operation: the remote is public and each push spends a CI run.
+Commit per completed leaf. **Push in batches of about 500 commits** under
+the director's December 2 instruction. Each push to the public remote
+starts a CI run.
 The director's 2026-10-25 instruction prioritizes feature implementation. Finish
 coherent feature work before scheduling the later full verification/push batch;
 passing the approximate cadence is not a reason to add broad checks to each
 implementation slice. The earlier director-requested checkpoint deferral is
 historical. The 2026-11-03 correction prioritizes the current qualified push and
 actual remote CI before further feature work. Return to the approximately
-300-commit cadence afterward; own a red publication gate before accumulating
+500-commit cadence afterward. Own a red publication gate before accumulating
 another feature batch unless the director explicitly changes that priority.
 
 
@@ -191,7 +192,7 @@ check, runtime activation, release signoff or unknown-cause closure is waived.
 **The one standing exception is turning remote CI green.** While a remote gate is
 red, each push IS the measurement — the runner is the only instrument that can
 observe a Linux-only or environment-dependent failure, so pushing one repair at a
-time is correct and deliberate. Return to the 300-commit cadence as soon as the
+time is correct and deliberate. Return to the 500-commit cadence as soon as the
 remote is green, and say so explicitly in the leaf that closes it.
 This exception changes push cadence; it does not waive the full local CI
 requirement before a push.

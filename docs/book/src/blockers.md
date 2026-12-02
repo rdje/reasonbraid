@@ -257,9 +257,8 @@ against the remote rather than against this project's own documents:
 | Latest `doctrines` / `rust` / `supply-chain` | **success**, all at `c17841c` |
 | `origin/main` | **`c17841c`** — the last commit CI observed *is* the remote head |
 
-So the remote gate is **green**, and the honest limit is narrower: 167 local
-commits sit beyond the last remotely-gated commit, which the ~300-commit cadence
-explicitly permits.
+At that checkpoint the remote gate was **green**. There were 167 local
+commits beyond the last remotely gated commit, within the cadence then in effect.
 
 The enforcement guide now also withdraws its surviving copy of that premise.
 The original local dependency and secret-scan failures remain historical

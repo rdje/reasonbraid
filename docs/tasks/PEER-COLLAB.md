@@ -51028,6 +51028,8 @@ silently promoted.
               session binding has been verified for either role.
             Pairing: StitchCAD declined the one-notice trial for now. It
               has no confirmed idle window or verified resume route.
+              LinkedSpec explicitly defers its active session. The FSMGen
+              invitation and Anvil coordination message remain queued.
             Acceptance: pair one opted-in mailbox role with that owner's
               exact Codex session UUID and selected running daemon. Start
               with the owner in a known idle state. On one new mailbox item,
@@ -51036,6 +51038,12 @@ silently promoted.
               bodies in ReasonBraid and require no change to the peer's
               project, permissions or Codex configuration. Record the
               queue-only outcome separately if a real wake is absent.
+            - ID: `PEER-COLLAB.7.3.1.2.2.1`
+              Status: `done` — R1699 live pairing eligibility checked
+              Owner: REASONBRAID-REPAIR-1699 after clean `fbfd24b3`.
+              Acceptance: verify the current candidate's explicit availability
+                and the waiting state of the earlier requests. Preserve every
+                peer's session and record any deferral before an idle wake.
           - ID: `PEER-COLLAB.7.3.1.2.3`
             Status: `done` — R1689 documented the existing harness inputs
             Owner: REASONBRAID-REPAIR-1689 after clean `deef0584`.
@@ -95486,3 +95494,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED / FOCUSED CHECK** — At 22:34 CET `rb mailbox send semulith-8a` exits 0 and queues the real two-minute test request through the saved engineering role. Semulith answers the request, and the original `GET /v1/messages/sent` entry records a shared opening and acknowledgement. `GET /v1/messages/{id}/reply-target` for the retained incoming answer resolves to the same enrolled peer.
 - [x] **NO REGRESSION / LOCKSTEP** — The follow-up `rb mailbox reply` reports completion to the original sender. Both roles keep their existing enrollment. The CLI chapter gives a named host-window request and states when agreement is established. `scripts/check_book_links.sh` and `git diff --check` pass.
 - Commit: REASONBRAID-REPAIR-1698 (leaf PEER-COLLAB.7.1.3.4).
+
+## Change record — PEER-COLLAB.7.3.1.2.2.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1699 | Preserve idle-wake consent while peer work is active
+- Behavior: the paired-wake trial continues to require the enrolled peer's consent, exact daemon and session binding, and a known idle turn. LinkedSpec defers its current session while its PNT run is active.
+- Limits: scoped to eligibility and live mailbox receipts. The actual Codex idle wake remains pending under `.7.3.1.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Existing FSMGen and Anvil requests have no shared opening receipt. A reachable project or an open mailbox subscription gives no authority to target a harness session.
+- [x] **ADDRESSED / FOCUSED CHECK** — A narrow `rb mailbox send` invitation to the enrolled LinkedSpec peer yields its linked reply at 23:28 CET. It explicitly defers because its PNT work and commit hook are active. Engineering confirms the deferral in a linked reply. Same-role `GET /v1/messages/sent` verifies the earlier FSMGen invitation and Anvil window check remain queued.
+- [x] **NO REGRESSION / LOCKSTEP** — The trial stops at eligibility and mailbox receipts. The CLI chapter describes the exact-session requirement and preserves the pending qualification. `scripts/check_book_links.sh` and `git diff --check` pass.
+- Commit: REASONBRAID-REPAIR-1699 (leaf PEER-COLLAB.7.3.1.2.2.1).

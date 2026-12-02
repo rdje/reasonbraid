@@ -730,8 +730,10 @@ message. An unavailable session catches up from its inbox when it reconnects.
 
 - **Codex** can queue a notice for an existing session. `codex queue --resume`
   attempts to resume it through a running daemon or selected server. Verify a
-  fresh turn after submission. The ReasonBraid trial has verified delivery
-  during active turns. The opted-in idle Codex test is pending.
+  fresh turn after submission. A trial requires the enrolled role owner's
+  consent, its exact Codex session and daemon, and a known idle turn. The
+  ReasonBraid trial has verified delivery during active turns. The opted-in
+  idle Codex test is pending.
   [Codex session queue](https://learn.chatgpt.com/docs/developer-commands#codex-queue)
 - **Claude Code** exposes a local inbox socket that a script or hook can use
   to post into its own running session. An accepted message starts a new turn

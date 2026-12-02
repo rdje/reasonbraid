@@ -1,0 +1,193 @@
+use crate::{ApiClient, CliError, PRINCIPAL_HEADER};
+use reqwest::header::{ACCEPT, CONTENT_TYPE};
+use reqwest::StatusCode;
+use serde_json::Value;
+use std::time::Duration;
+use tokio::time::{sleep, timeout};
+
+const STREAM_IDLE_LIMIT: Duration = Duration::from_secs(30);
+const RECONNECT_DELAY: Duration = Duration::from_secs(1);
+const MAX_EVENT_BYTES: usize = 8192;
+
+enum MailEvent {
+    Ready,
+    Changed,
+    Stopping,
+}
+
+#[derive(Default)]
+struct EventFrame {
+    size: usize,
+    line: Vec<u8>,
+    event: Option<MailEvent>,
+    has_data: bool,
+}
+
+impl EventFrame {
+    // The caller splits each network chunk at LF, including the delimiter.
+    // Retain a partial line across chunks, even when CR and LF arrive apart.
+    fn accept(&mut self, part: &[u8]) -> Result<Option<MailEvent>, CliError> {
+        self.size += part.len();
+        if self.size > MAX_EVENT_BYTES {
+            return Err(CliError::Malformed(
+                "a mailbox event exceeds the size limit".into(),
+            ));
+        }
+        self.line.extend_from_slice(part);
+        let Some(line) = self.line.strip_suffix(b"\n") else {
+            return Ok(None);
+        };
+        let line = line.strip_suffix(b"\r").unwrap_or(line);
+        let mut complete = None;
+        if line.is_empty() {
+            let event = self.event.take();
+            if self.has_data {
+                complete = event;
+            }
+            self.size = 0;
+            self.has_data = false;
+        } else if line == b"data" || line.starts_with(b"data:") {
+            self.has_data = true;
+        } else if let Some(name) = line.strip_prefix(b"event:") {
+            self.event = match name.strip_prefix(b" ").unwrap_or(name) {
+                b"ready" => Some(MailEvent::Ready),
+                b"mailbox_changed" => Some(MailEvent::Changed),
+                b"server_stopping" => Some(MailEvent::Stopping),
+                _ => None,
+            };
+        } else if line == b"event" {
+            self.event = None;
+        }
+        self.line.clear();
+        Ok(complete)
+    }
+}
+
+fn can_reconnect(error: &CliError) -> bool {
+    match error {
+        CliError::Http(error) => {
+            error.is_connect() || error.is_timeout() || error.is_body() || error.is_request()
+        }
+        CliError::Server { status, .. } => matches!(status, 429 | 502..=504),
+        _ => false,
+    }
+}
+
+/// A lost stream triggers a fresh subscription, whose `ready` catches up on mail
+/// that committed during the gap. A connected stream never polls the inbox.
+pub(super) async fn wait_for_mail(
+    api: &ApiClient,
+    role: &str,
+    wait: Duration,
+) -> Result<Option<Value>, CliError> {
+    let mut caught_up = false;
+    let result = timeout(wait, async {
+        loop {
+            match listen(api, role, wait, &mut caught_up).await {
+                Ok(Some(page)) => return Ok(Some(page)),
+                Ok(None) => (),
+                Err(error) if can_reconnect(&error) => (),
+                Err(error) => return Err(error),
+            }
+            caught_up = false;
+            sleep(RECONNECT_DELAY).await;
+        }
+    })
+    .await;
+    match result {
+        Ok(result) => result,
+        Err(_) if caught_up => Ok(None),
+        Err(_) => Err(CliError::usage(format!(
+            "Could not check the mailbox before the wait ended. Confirm ReasonBraid is running at {} and try again.",
+            api.base,
+        ))),
+    }
+}
+
+async fn listen(
+    api: &ApiClient,
+    role: &str,
+    wait: Duration,
+    caught_up: &mut bool,
+) -> Result<Option<Value>, CliError> {
+    let request = api
+        .http
+        .get(format!("{}/v1/messages/events", api.base))
+        .header(PRINCIPAL_HEADER, role)
+        .header(ACCEPT, "text/event-stream")
+        // The outer deadline decides whether we caught up. Keep the client's
+        // whole-request timer beyond it so expiry cannot look like stream loss.
+        .timeout(wait.saturating_add(STREAM_IDLE_LIMIT))
+        .send();
+    let Ok(response) = timeout(STREAM_IDLE_LIMIT, request).await else {
+        return Ok(None);
+    };
+    let mut response = response?;
+    if response.status() != StatusCode::OK {
+        let status = response.status();
+        api.response_body(response).await?;
+        return Err(CliError::Malformed(format!(
+            "the mailbox event stream returned {status}"
+        )));
+    }
+    let content_type = response.headers().get(CONTENT_TYPE);
+    if !content_type
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split(';').next())
+        .is_some_and(|value| value.trim().eq_ignore_ascii_case("text/event-stream"))
+    {
+        return Err(CliError::Malformed(
+            "the server did not return a mailbox event stream".into(),
+        ));
+    }
+
+    let mut frame = EventFrame::default();
+    while let Ok(next) = timeout(STREAM_IDLE_LIMIT, response.chunk()).await {
+        let Some(chunk) = next? else { break };
+        for part in chunk.split_inclusive(|&byte| byte == b'\n') {
+            match frame.accept(part)? {
+                Some(MailEvent::Ready) if *caught_up => (),
+                Some(MailEvent::Ready | MailEvent::Changed) => {
+                    *caught_up = false;
+                    let page = api.mailbox_inbox(role, 20, None).await?;
+                    let messages = page["messages"].as_array().ok_or_else(|| {
+                        CliError::Malformed("the inbox response has no message list".into())
+                    })?;
+                    if !messages.is_empty() {
+                        return Ok(Some(page));
+                    }
+                    *caught_up = true;
+                }
+                Some(MailEvent::Stopping) => return Ok(None),
+                None => (),
+            }
+        }
+    }
+    Ok(None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn event_requires_data_and_survives_split_lines() {
+        let mut frame = EventFrame::default();
+        for part in [
+            &b": comment\n"[..],
+            b"event: mailbox_",
+            b"changed\r",
+            b"\n",
+            b"data: {}\r\n",
+        ] {
+            assert!(frame.accept(part).unwrap().is_none());
+        }
+        assert!(matches!(
+            frame.accept(b"\r\n").unwrap(),
+            Some(MailEvent::Changed)
+        ));
+        assert!(frame.accept(b"event: mailbox_changed\n").unwrap().is_none());
+        assert!(frame.accept(b"\n").unwrap().is_none());
+        assert!(frame.accept(&[b'x'; MAX_EVENT_BYTES + 1]).is_err());
+    }
+}

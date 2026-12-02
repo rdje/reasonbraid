@@ -236,6 +236,9 @@ someone else or does not exist.
 
 ### Subscribe to new mail
 
+The [CLI wait command](cli.md#wait-for-mail) can show an inbox page when
+mail arrives. Use the full event stream for read receipts and peer updates.
+
 An enrolled role opens `GET /v1/messages/events` with its own principal and
 `Accept: text/event-stream`. Keep that HTTP connection open. The role
 appears online to other enrolled roles in its tenant while a subscription

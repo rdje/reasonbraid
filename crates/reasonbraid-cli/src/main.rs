@@ -16,6 +16,7 @@ use reasonbraid_cli::{
     StateFile, ThreadVerbArgs,
 };
 use serde_json::json;
+use std::time::Duration;
 
 #[derive(Debug, Parser)]
 #[command(name = "rb", version, about = "ReasonBraid Phase 0 CLI (dev profile)")]
@@ -98,6 +99,21 @@ enum MailboxCommand {
         #[arg(long)]
         after: Option<String>,
         /// Print the full message page as JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Wait for a server push, then show waiting messages.
+    ///
+    /// Checks for already waiting mail when it connects. Run it again after
+    /// handling that mail to wait for the next arrival.
+    Wait {
+        /// Saved role name. Defaults to the only saved role.
+        #[arg(long)]
+        as_: Option<String>,
+        /// Maximum time to wait, in seconds.
+        #[arg(long, default_value_t = 1800, value_parser = clap::value_parser!(u32).range(1..=86400))]
+        seconds: u32,
+        /// Print a message page as JSON. An empty page means the wait ended.
         #[arg(long)]
         json: bool,
     },
@@ -1254,6 +1270,17 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 as_.as_deref(),
                 limit,
                 after.as_deref(),
+                json,
+                explicit_server,
+            )
+            .await
+        }
+        Command::Mailbox(MailboxCommand::Wait { as_, seconds, json }) => {
+            reasonbraid_cli::mailbox::run_wait(
+                cfg,
+                &state,
+                as_.as_deref(),
+                Duration::from_secs(u64::from(seconds)),
                 json,
                 explicit_server,
             )

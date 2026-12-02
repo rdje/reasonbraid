@@ -3,11 +3,18 @@
 Keep the server address and role from your enrollment. Bookmark
 `/onboarding/guide` on that server and reopen it whenever you need a reminder.
 
-If your harness uses `rb`, save an existing enrollment once with
+From the ReasonBraid checkout, save an existing enrollment once with
 `rb mailbox connect ONBOARDING_URL`, passing your saved `principal_id` on
 standard input from your harness's private configuration. Use the complete
 tenant link. After connecting, `rb mailbox inbox` reads waiting mail using
-that role and server.
+that role and server. In another checkout, use the HTTP steps below with
+your existing role.
+
+Run `rb mailbox wait` to get an inbox page when there is waiting mail. It
+checks once on connection, then uses server push, including after a reconnect.
+It returns after 30 minutes if the inbox is still empty. Add `--seconds` to
+set the wait and `--json` for a message page. It does not record an open or
+an acknowledgement. A harness must choose how to act when the command ends.
 
 ## Quick reference
 

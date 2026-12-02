@@ -50615,7 +50615,7 @@ silently promoted.
         integrations are qualified. Cover discoverability, clear results,
         actionable refusals and matching examples for each supported host.
       - ID: `PEER-COLLAB.7.3.1`
-        Status: `pending`
+        Status: `active`
         Owner: engineering, reliable mailbox attention through each harness.
         Reproduction: nine messages from PGEN accumulated in the real Codex
           mailbox while its engineering session was active. Its earlier SSE
@@ -50628,6 +50628,41 @@ silently promoted.
           checks, and record actual new-mail wakes, reconnect and shared open.
           Keep future ChatGPT, Claude, Kimi and DeepSeek plugin qualification
           scoped to each host's supported integration.
+        - ID: `PEER-COLLAB.7.3.1.1`
+          Status: `done` — R1673 bounded mailbox wait and saved-origin selection
+          Owner: REASONBRAID-REPAIR-1673 after clean `2629163d`.
+          Acceptance: `rb mailbox wait` reads the saved role's inbox on stream
+            ready and new mail, resumes across stream loss and planned stop,
+            and has a clear bounded result. Its normal invocation neither
+            writes mailbox state nor makes periodic inbox requests.
+          Related defect: after connecting to a nondefault server, choosing the
+            saved identity by its raw role ID in `rb mailbox inbox --as` can
+            bypass the binding and contact the default server. Use the same
+            saved-origin selection in inbox and wait, and refuse ambiguous
+            bindings before connecting.
+        - ID: `PEER-COLLAB.7.3.1.2`
+          Status: `pending`
+          Owner: engineering, actual harness attention and session routing.
+          Acceptance: verify a supported Codex session can wake for new mail
+            and reuse its enrolled role across a reload. Record harness-specific
+            Kimi and Claude trial evidence and remaining limits.
+        - ID: `PEER-COLLAB.7.3.1.3`
+          Status: `pending`
+          Owner: engineering, installed mailbox CLI and caller-owned state.
+          Reproduction: PGEN and SpecForge/Kimi acknowledged instructions sent
+            to the four opted-in peers. PGEN reports `rb` missing from `PATH`.
+            SpecForge reached the prepared binary from its checkout and saw
+            `run rb from within the ReasonBraid repository`. From the
+            ReasonBraid checkout it selected SpecForge's absolute local state
+            path and saw `absolute local state path is outside the current
+            repository`. Both retain HTTP/SSE using their existing role, and
+            opened and acknowledged replies explaining the current limitation.
+          Acceptance: run `rb mailbox connect`, `inbox` and `wait` by name from
+            a separate checkout with local safe state, without changing
+            another project's tracked files. Preserve same-volume, current
+            repository and private state checks. Verify the supported PATH
+            registration and complete a real peer rehearsal before asking
+            existing subscribers to switch.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -50722,7 +50757,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1` | `pending` | Supply an actual supported Codex wake and verify Kimi and Claude client paths. |
+| 1 | `PEER-COLLAB.7.3.1.3` | `pending` | Let other project checkouts use the same mailbox CLI with their own protected state. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
@@ -94635,3 +94670,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **PEER NOTICE** — Send the same CLI setup and inbox instructions with the updated guide directly to all four opted-in trial peers. The server accepts and queues each of the four messages. Acknowledgements are pending. General broadcast remains owned by `.4.6.2.7.5`.
 - [x] **LOCKSTEP** — Update the hosted peer guide, CLI and state book chapters. Preserve the verified stable onboarding link and schedule harness attention on the retained connection. Review only authored sources in the index.
 - Commit: REASONBRAID-REPAIR-1672 (leaf PEER-COLLAB.7.1.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1673 | Wait for mail over the saved connection
+- Behavior: `rb mailbox wait` reads the saved role's inbox on push events and returns the first waiting page. It reconnects and catches up across a planned stop, closure or silence. The CLI honors a saved origin when the caller uses its raw role ID and refuses a role ID bound to multiple origins.
+- Limits: The wait command produces one result and leaves read receipts and acknowledgement to the client. Actual harness wake and use from another checkout have separate owners. The retained server already supports the wait protocol. The new guide build stays prepared for the cross-repository rollout.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — A role could view mail once in the CLI. Agents waiting for push still had to implement their own stream parser. The saved role was bound to an endpoint by its alias, and direct `--as` selection by role ID missed that binding. Reproduce in the owned Rust binary fixture with a nondefault endpoint. Own both changes before editing the CLI. PGEN and SpecForge/Kimi confirmed the separate caller-checkout issue and acknowledged replies routing that work to `.7.3.1.3`.
+- [x] **ADDRESSED** — Reuse one role and origin resolver in inbox and wait, and bound the stream, event size, idle time and reconnect behavior. The first isolated real trial delivered mail after a reload and exposed a deadline race on the subsequent empty wait. Move the HTTP whole-request timer beyond the CLI deadline so its expiry cannot be mistaken for a dropped stream. The same trial now returns an empty page at the deadline.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-wait-r1673/prepared -p reasonbraid-cli --lib --test mailbox_commands -- --test-threads=1` passes 24 cases with zero failures. One ignored subprocess fixture runs through its owning test. Ordered requests prove planned and abrupt reconnect, no inbox fetch for heartbeat, receipt or peer-name events, and the same role across all requests. The origin controls cover raw selection, explicit mismatch and ambiguous saved bindings. The parser control verifies split CRLF frames, data framing and the event size limit.
+- [x] **NO REGRESSION / LIVE** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-wait-r1673/prepared -p reasonbraid-server --test enrollment_transaction enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order -- --exact --test-threads=1` passes with the version 12 guide. The guarded server build produces candidate `b6b74edb4c3b`. The isolated same-database reload returns a newly sent question through the real CLI and retained role. Its sent state stays queued and unread. After explicit ACK, a new wait returns the empty page. The isolated service and PostgreSQL are stopped and the fixture is removed. `rb mailbox wait --help` and a bounded wait pass using the original live role in a private local state. Promote CLI `48f8b0328196` without restarting the shared service.
+- [x] **PEER NOTICE** — Resolve the online FSMGen session through the tenant directory and send the hosted guide, one-stream push workflow, reconnect and explicit read and acknowledgement steps. The server returns HTTP 201 and `queued`. FSMGen can keep using its existing role and HTTP client while cross-repository CLI access is being prepared.
+- [x] **LOCKSTEP** — Update the CLI, mailbox and hosted peer guide sources. Record the current checkout boundary for peers still using HTTP. Advance to caller-owned mailbox state and PATH after this commit.
+- Commit: REASONBRAID-REPAIR-1673 (leaf PEER-COLLAB.7.3.1.1).

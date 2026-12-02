@@ -2,7 +2,7 @@
 
 use axum::{
     extract::{OriginalUri, State},
-    http::{HeaderMap, StatusCode},
+    http::{header, HeaderMap, StatusCode},
     routing::{get, post},
     Json, Router,
 };
@@ -297,10 +297,20 @@ async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
 
     let (ok, out, err) = rb_with_input(&fixture, None, &["mailbox", "inbox"], None).await;
     assert!(ok && out.contains("Can we build now?"), "{err}");
+    let (ok, out, err) =
+        rb_with_input(&fixture, None, &["mailbox", "inbox", "--as", &role], None).await;
+    assert!(ok && out.contains("Can we build now?"), "{err}");
     let (ok, out, err) = rb_with_input(
         &fixture,
         None,
-        &["mailbox", "inbox", "--server", "http://127.0.0.1:9"],
+        &[
+            "mailbox",
+            "inbox",
+            "--as",
+            &role,
+            "--server",
+            "http://127.0.0.1:9",
+        ],
         None,
     )
     .await;
@@ -319,15 +329,126 @@ async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
         std::fs::read(original.join("state.json")).unwrap(),
         attached
     );
+    let mut ambiguous = StateFile::load(&original).unwrap();
+    let mut duplicate_role = ambiguous.principals["myproject-agent"].clone();
+    duplicate_role.server = Some("http://127.0.0.1:9".into());
+    ambiguous
+        .principals
+        .insert("other-server".into(), duplicate_role);
+    ambiguous.save(&original).unwrap();
+    let (ok, out, err) =
+        rb_with_input(&fixture, None, &["mailbox", "inbox", "--as", &role], None).await;
+    assert!(!ok && out.is_empty() && err.contains("more than one server"));
     assert_eq!(
         *requests.lock().await,
         [
             (role.clone(), json!("identity")),
             (role.clone(), json!("identity")),
             (role.clone(), json!("limit=20")),
+            (role.clone(), json!("limit=20")),
             (role.clone(), json!("identity")),
             (role, json!("identity")),
         ]
+    );
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
+async fn role_wait_reconnects_and_reads_only_on_ready_and_new_mail() {
+    let fixture = Fixture::new();
+    let role = AgentRoleId::new().to_string();
+    let requests: Requests = Arc::default();
+    let events = |State(requests): State<Requests>, headers: HeaderMap| async move {
+        assert_eq!(headers[header::ACCEPT], "text/event-stream");
+        let mut requests = requests.lock().await;
+        let stream = requests
+            .iter()
+            .filter(|(_, action)| action == "events")
+            .count();
+        requests.push((
+            headers[reasonbraid_cli::PRINCIPAL_HEADER]
+                .to_str()
+                .unwrap()
+                .into(),
+            json!("events"),
+        ));
+        let frames = match stream {
+            0 => concat!(
+                "event: ready\ndata: {}\n\n",
+                "event: heartbeat\ndata: {}\n\n",
+                "event: read_receipt\ndata: {}\n\n",
+                "event: peer_name_changed\ndata: {}\n\n",
+                "event: server_stopping\ndata: {}\n\n",
+            ),
+            1 => "event: ready\ndata: {}\n\n",
+            2 => concat!(
+                "event: ready\r\ndata: {}\r\n\r\n",
+                "event: mailbox_changed\r\ndata: {}\r\n\r\n",
+            ),
+            _ => panic!("unexpected subscription"),
+        };
+        ([(header::CONTENT_TYPE, "text/event-stream")], frames)
+    };
+    let inbox = |State(requests): State<Requests>, headers: HeaderMap| async move {
+        let mut requests = requests.lock().await;
+        requests.push((
+            headers[reasonbraid_cli::PRINCIPAL_HEADER]
+                .to_str()
+                .unwrap()
+                .into(),
+            json!("inbox"),
+        ));
+        if requests.len() == 7 {
+            Json(json!({"messages":[{
+                "message_id":"msg_01", "kind":"question", "sender_id":"test-sender",
+                "body":"New mail after the reconnect",
+            }],"next":null}))
+        } else {
+            Json(json!({"messages":[],"next":null}))
+        }
+    };
+    let router = Router::new()
+        .route("/v1/messages/events", get(events))
+        .route("/v1/messages", get(inbox))
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let directory = fixture.0.join("state");
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "myproject-agent".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role.clone(),
+            tenant: TenantId::new().to_string(),
+            server: Some(base),
+        },
+    );
+    state.save(&directory).unwrap();
+    let before = std::fs::read(directory.join("state.json")).unwrap();
+
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "wait", "--seconds", "12", "--json"],
+        None,
+    )
+    .await;
+    assert!(ok, "{err}");
+    let page: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(page["messages"][0]["body"], "New mail after the reconnect");
+    assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
+    let expected = [
+        "events", "inbox", "events", "inbox", "events", "inbox", "inbox",
+    ];
+    assert_eq!(
+        *requests.lock().await,
+        expected.map(|action| (role.clone(), json!(action)))
     );
     server.abort();
     let _ = server.await;

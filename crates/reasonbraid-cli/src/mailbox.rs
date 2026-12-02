@@ -1,4 +1,6 @@
-//! Role mailbox reads and explicit administration over the bounded control client.
+//! Role mailbox reads, event-driven attention, and explicit administration.
+
+mod events;
 
 use crate::{
     bootstrap_state::canonical_server, or_json, resolve_principal, state_store::Writer, ApiClient,
@@ -10,6 +12,7 @@ use serde_json::json;
 use std::fmt::Write;
 use std::io::{self, BufRead, IsTerminal, Read};
 use std::num::NonZeroU32;
+use std::time::Duration;
 
 #[derive(Deserialize)]
 struct InboxPage {
@@ -151,16 +154,12 @@ pub async fn run_connect(
     ))
 }
 
-/// Show the existing role's waiting mail with no change to the queue.
-pub async fn run_inbox(
+fn role_mailbox(
     cfg: &Config,
     state: &StateFile,
     selected_role: Option<&str>,
-    limit: u16,
-    after: Option<&str>,
-    json_out: bool,
     explicit_server: bool,
-) -> Result<String, CliError> {
+) -> Result<(ApiClient, PrincipalRef), CliError> {
     let name = match selected_role {
         Some(name) => name,
         None => {
@@ -186,15 +185,44 @@ pub async fn run_inbox(
         ));
     }
 
-    let server = state
-        .principals
-        .get(name)
-        .filter(|entry| entry.id == role.id)
-        .and_then(|entry| entry.server.as_deref());
+    let server = if name.parse::<AgentRoleId>().is_ok() {
+        let mut bindings = state
+            .principals
+            .values()
+            .filter(|entry| entry.id == role.id)
+            .filter_map(|entry| entry.server.as_deref());
+        let server = bindings.next();
+        if bindings.any(|other| Some(other) != server) {
+            return Err(CliError::usage(
+                "This role ID is saved for more than one server. Choose a saved name with --as ROLE_NAME."
+                    .into(),
+            ));
+        }
+        server
+    } else {
+        state
+            .principals
+            .get(name)
+            .and_then(|entry| entry.server.as_deref())
+    };
     if let Some(server) = server {
         check_configured_server(cfg, server, explicit_server)?;
     }
     let api = ApiClient::for_base(server.unwrap_or(&cfg.server_base))?;
+    Ok((api, role))
+}
+
+/// Show the existing role's waiting mail with no change to the queue.
+pub async fn run_inbox(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    limit: u16,
+    after: Option<&str>,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let response = match api.mailbox_inbox(&role.id, limit, after).await {
         Err(CliError::Http(error)) if error.is_connect() => {
             return Err(CliError::usage(format!(
@@ -204,6 +232,27 @@ pub async fn run_inbox(
         }
         result => result?,
     };
+    format_inbox(response, json_out)
+}
+
+/// Wait for a current inbox page over the saved connection, without changing mailbox state.
+pub async fn run_wait(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    wait: Duration,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    match events::wait_for_mail(&api, &role.id, wait).await? {
+        Some(page) => format_inbox(page, json_out),
+        None if json_out => format_inbox(json!({"messages": [], "next": null}), true),
+        None => Ok("No waiting messages when the wait ended.\n".into()),
+    }
+}
+
+fn format_inbox(response: serde_json::Value, json_out: bool) -> Result<String, CliError> {
     if json_out {
         return or_json(&response, true);
     }

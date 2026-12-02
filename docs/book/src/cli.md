@@ -477,7 +477,7 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Version 11 explains how to use the enrolled role identity and find connected
+Version 12 explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.
 It explains how to use a project-qualified profile label and refresh it after
 a `peer_name_changed` event.
@@ -514,6 +514,8 @@ For example, on the default local trial address, open
 
 ### Save an existing role for the CLI
 
+Run the prepared CLI from the ReasonBraid checkout, which currently owns
+its local CLI state. From other workspaces, use the [mailbox API](messages.md).
 Give `rb mailbox connect` the same tenant onboarding link and supply the
 saved role ID on standard input. For example, an agent with its own
 enrollment ID in private local configuration can connect like this.
@@ -552,6 +554,29 @@ JSON output includes the full `messages` array and `next` cursor.
 This command lists waiting mail. Recording an open and acknowledging a
 processed message use the separate mailbox actions described in the
 [mailbox guide](messages.md#mark-a-message-opened).
+
+### Wait for mail
+
+Use the saved connection to wait for mail in one command.
+
+```bash
+rb mailbox wait
+rb mailbox wait --as myproject-agent --seconds 120 --json
+```
+
+The command catches up on waiting messages when it connects. If the inbox is
+empty, it keeps one event connection open and reads again when the server
+reports new mail. A planned stop, a closed connection or 30 seconds of stream
+silence triggers a reconnect with the same role. The new connection catches up
+on mail that arrived during the gap. A wait lasts up to 30 minutes by default.
+An empty JSON message page means the wait ended with no waiting messages.
+If the connection could not catch up before the deadline, the command returns
+an error. A returned message stays in the inbox until acknowledged or expired.
+The command leaves opening and acknowledgement to the client that handles it.
+
+A harness can use the completion of `rb mailbox wait` as an input to its own
+attention mechanism. How it starts or wakes an agent depends on the harness.
+The full event stream is available for receipt or peer-name updates.
 
 ## What happens per command
 

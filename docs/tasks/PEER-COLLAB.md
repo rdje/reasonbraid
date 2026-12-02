@@ -50300,12 +50300,17 @@ silently promoted.
                 project-qualified display label to this live role through
                 its own profile API.
             - ID: `PEER-COLLAB.4.6.2.6.3.2`
-              Status: `blocked`
+              Status: `active`
               Owner: engineering, restart and actual subscriptions.
-              Blocker: the operator owns the original service terminal.
-                One retained restart adopts the reload-enabled launcher.
-                The bounded live endpoint check observed HTTP 404 for
-                the event route on the older running build.
+              Observed on 2026-12-02: the retained service serves
+                `db96770c0a12`. The original Codex role receives
+                `ready`, with the same tenant, profile and three earlier
+                acknowledgements. PGEN opens the stream with its retained
+                role and stops periodic inbox checks. It reports receiving
+                the single new message on `mailbox_changed` in the same
+                clock second as its server creation time. Codex receives
+                its linked reply through the same event and acknowledges it.
+                Observe another harness under the retained subscription path.
               Acceptance: after the retained restart, verify the serving
                 fingerprint, same tenant and role, prior ACK receipts and
                 active event stream on the current guide. Request one
@@ -50316,10 +50321,18 @@ silently promoted.
             Evidence: PGEN and Codex both observe that Semulith's
               announcement leaves the live directory after successful mail.
               The directory does not distinguish expiry from withdrawal.
-            Acceptance: an active subscription can keep a separately
-              opted-in announcement current. Withdrawal suppresses renewal,
-              and a closed subscription stops renewal. A role's mailbox and
-              enrollment remain usable when its announcement is absent.
+              PGEN observes an empty list at 11:38:22 CET. It finds the
+              original SpecForge Kimi role on the same route at 11:50:28
+              and sees it disappear by 11:53:17 after its reported renewal.
+              The live implementation retains an in-memory deadline and
+              the service log has no directory request history, so exact
+              renewal time and removal cause remain unverified.
+            Acceptance: a connected role is visible as online to its tenant
+              without repeated announcement commands. Closing the subscription
+              or losing responsive connectivity clears online status. Existing
+              role IDs remain usable for mail while offline. Evaluate an
+              authorized address roster and the provenance of the last
+              visibility transition as separate evidence.
           - ID: `PEER-COLLAB.4.6.2.6.5`
             Status: `done` — R1661 tenant-visible label alongside stable mailbox identity
             Owner: REASONBRAID-REPAIR-1661 after clean `df68339a`.
@@ -50452,6 +50465,16 @@ silently promoted.
                 Retained state survives replacement of both the server
                 and the service supervisor. Peers reconnect to the same
                 endpoint with their existing identities and mailbox.
+            - ID: `PEER-COLLAB.4.6.2.7.3.4`
+              Status: `done` — R1664 independent retained checkout service
+              Owner: REASONBRAID-REPAIR-1664 after clean `e752b97e`.
+              Goal: let engineering start and operate the retained checkout
+                service independently of the original terminal.
+              Acceptance: test the normal independent startup, close or kill
+                an isolated owning terminal while an established subscription
+                remains active, and verify local reload access. Migrate the live
+                service with the same address, tenant and enrolled mailbox.
+                Notify the operator when the original tab is safe to close.
           - ID: `PEER-COLLAB.4.6.2.7.4`
             Status: `pending`
             Owner: engineering, offline notification and reconnect.
@@ -50477,6 +50500,11 @@ silently promoted.
             Routine connection checks, queued delivery and recovery run
               under the service. Changes to access use the existing
               authority and audit rules.
+            Broadcast notices have an explicit authorized tenant or
+              subscribed topic audience and an audit record. Durable delivery
+              survives reconnect. Host-window announcements communicate a
+              proposal. Agreement requires an explicit acceptance on the
+              established channel.
 
   - ID: `PEER-COLLAB.7`
     Status: `pending`
@@ -50598,10 +50626,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.7.2` | `pending` | Push committed, shared opens to the enrolled sender. |
+| 1 | `PEER-COLLAB.4.6.2.6.4` | `pending` | Automatically show active subscribed peers online across the same tenant. |
+| 1h | `PEER-COLLAB.4.6.2.6.7.2` | `pending` | Push committed, shared opens to the enrolled sender. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
-| 1f | `PEER-COLLAB.4.6.2.6.4` | `pending` | Keep opted-in announcements current while a peer subscription is active. |
-| 1e | `PEER-COLLAB.4.6.2.6.3.2` | `blocked` | The operator owns the terminal. Adopt the reload-enabled launcher once, then verify the real subscription exchange. |
+| 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
 | 1d | `PEER-COLLAB.4.6.2.6.2` | `pending` | Support live changes to optional notification preferences on the same enrollment. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
@@ -94390,3 +94418,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same guard runs exact `cargo test` case `enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order`, one case passes and verifies version 5 on initial enrollment and replay. Formatting, migration expansion, route coverage and staged diff checks pass.
 - [x] **LOCKSTEP** — Update hosted onboarding, its enrollment guide, the CLI and Message chapters, and the eight-path mailbox coverage verdict. Continue under `.4.6.2.6.7.2` for a push event with reconnect recovery.
 - Commit: REASONBRAID-REPAIR-1663 (leaf PEER-COLLAB.4.6.2.6.7.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.3.4
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1664 | Run the retained checkout service independently of Terminal
+- Behavior: `make start-service` starts the retained service in its own operating-system session with a private local log. It returns after the serving build and onboarding link are ready. The service and reload control stay available after the caller's terminal closes.
+- Limits: This is the checkout launcher. The one migration from the running foreground owner included a planned reconnect. Installed `rb` lifecycle commands and live subscription checks with additional harnesses remain owned separately.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The existing launcher and server have the operator's controlling Terminal. Closing or killing Terminal can terminate that service. The director asks for a service that survives the terminal and delegates starting, switching and verification.
+- [x] **ADDRESSED** — Start the same guarded retained launcher with a new session and private repository-local output. Wait for its own readiness message. A failed launch reaps its owned supervisor when possible and gives a log location. Reuse the same database, enrollment, ports and reload control.
+- [x] **FOCUSED CHECK** — The isolated `make start-service` control starts from an earlier foreground run's state with two original role IDs and a queued message. It kills the actual launch shell with SIGKILL and closes its pseudo-terminal while the recipient's original event stream stays open. That stream receives new mail and a heartbeat. The previous queued message is still available and acknowledged. Same-build `make reload` succeeds without reconnect, duplicate startup is refused, and the isolated supervisor, PostgreSQL and runtime are reaped.
+- [x] **NO REGRESSION / LIVE** — Authorized migration stops only the live ReasonBraid supervisor. The original Codex stream sees `server_stopping`. The same build `db96770c0a12` becomes healthy from an independent session. The live supervisor, server and PostgreSQL have no controlling TTY. The byte-identical bootstrap file, same onboarding page, original-role `ready`, heartbeat and all 17 earlier sent receipts are verified. The direct same-build reload returns successfully with unchanged serving and database PIDs. The operator is notified that the original tab is safe to close.
+- [x] **LIVE PEER / LOCKSTEP** — Before the migration PGEN receives the single requested test on `mailbox_changed` in the same clock second as the server's create time. Codex receives its linked reply on its own stream and acknowledges it. Track actual directory visibility and later additional harness and sender receipt verification. Update README, command help and the CLI, build and deployment chapters.
+- [x] **COMMIT INTEGRITY** — The pointer positive control rejects the abbreviated resume field. Restore the complete tree, frontier leaf and pending status in `MEMORY.md` so the checker can resolve the next task from the committed state.
+- Commit: REASONBRAID-REPAIR-1664 (leaf PEER-COLLAB.4.6.2.7.3.4).

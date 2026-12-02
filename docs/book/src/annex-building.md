@@ -1043,6 +1043,7 @@ does not make a file part of the published book.
 
 ```bash
 make start    # start the prepared local server and keep its data
+make start-service  # start the retained service independently of the terminal
 make reload   # apply a prepared server binary to the running local service
 make dev      # build binaries, then start a disposable developer instance
 make demo     # the full two-host crash/reconnect demonstration (ephemeral
@@ -1061,9 +1062,16 @@ The launcher pins the prepared server executable for each run. Its
 fingerprint and a summary of the verified local tenant appear when
 startup succeeds.
 
+Use `make start-service` for terminal-independent operation. It uses the
+same prepared binaries, ports, database and onboarding link. It returns after
+the retained service verifies its startup and prints the service log path
+under `.project-data/reasonbraid-local/<port>/service/`. The launcher and
+server have a separate session from their caller. Close the launch terminal
+while clients continue to exchange messages on their existing subscriptions.
+
 After preparing a new `target/debug/rb-server`, run `make reload` from a
-second terminal in the same checkout. The original terminal reports which
-build becomes ready and refreshes the enrollment summary. The service keeps
+shell in the same checkout. The foreground terminal or service log reports
+which build becomes ready and refreshes the enrollment summary. The service keeps
 PostgreSQL running, preserves the onboarding link and reuses the enrolled
 roles and mail. Applying the same build reports that it is already serving.
 If a prepared replacement cannot start, the command returns an error and

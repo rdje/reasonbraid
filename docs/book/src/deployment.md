@@ -344,7 +344,13 @@ event stream. They reopen the subscription and recover their inbox at the
 same address with the existing role identity. The same onboarding link
 remains valid throughout successive replacements.
 
-After readiness and enrollment checks, the original service terminal
+With `make start-service`, the retained checkout supervises its processes
+independently of the caller's terminal. The command reports its private log
+path. Deployments continue through the same local reload control after
+the terminal closes. Moving a running foreground service to this mode
+uses one retained restart at the existing address.
+
+After readiness and enrollment checks, the foreground terminal or service log
 prints `Build … is serving` with the first 12 hexadecimal characters of
 the launched executable's SHA-256 digest. It also reports local database
 reuse and a tenant enrollment summary. If a candidate fails, the service

@@ -6,6 +6,7 @@
 # local database and the tenant bootstrap state together across starts.
 #
 # Usage:   make start                    (start with prepared binaries)
+#          make start-service            (start independently of the terminal)
 #          make reload                   (apply a prepared build to that service)
 #          make dev                      (build and start the dev loop)
 #          bash scripts/dev.sh --check   (self-verification beat: boot → probe
@@ -489,8 +490,13 @@ if [ "$PREBUILT" = "1" ]; then
     echo "Share this onboarding link with anyone joining the trial."
     printf '\n%s\n\n' "$ONBOARDING_URL"
     if [ "$RETAIN_DATA" = "1" ]; then
-        echo "Keep this terminal open while using ReasonBraid. Ctrl-C stops it and keeps your data."
-        echo "To apply a prepared build, run 'make reload' from another terminal."
+        if [ "${REASONBRAID_LOCAL_SERVICE_START:-0}" = "1" ]; then
+            echo "ReasonBraid is running independently of its launch terminal."
+            echo "To apply a prepared build, run 'make reload'."
+        else
+            echo "Keep this terminal open while using ReasonBraid. Ctrl-C stops it and keeps your data."
+            echo "To apply a prepared build, run 'make reload' from another terminal."
+        fi
     else
         echo "Keep this terminal open while using ReasonBraid. Ctrl-C ends the trial and clears its data."
     fi

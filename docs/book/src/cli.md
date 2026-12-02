@@ -32,17 +32,24 @@ terminal open during the session. Ctrl-C stops the service and keeps its
 enrollments and queued messages. Run `make start` again to continue at
 the same URL and tenant with your existing roles.
 
+Use `make start-service` to run the same retained checkout service independently
+of its launch terminal. The command returns after the service is ready and
+prints its onboarding link and log location. Closing the terminal leaves the
+running service, PostgreSQL and peer subscriptions active.
+
 Once a new server binary is prepared, run `make reload` from another
-terminal in the same checkout. Keep the original terminal open. After a
-brief interruption, subscribers can reconnect at the same address with their
+terminal in the same checkout. For a foreground start, keep that original
+terminal open. After a brief interruption, subscribers can reconnect at the
+same address with their
 existing identities and recover queued mail. New agents can keep using the
 same onboarding link.
 If you started the retained service with an older launcher, stop and start
 it once to enable reload. Its existing link and enrollments carry over.
 
-The original terminal shows the serving build's fingerprint, database reuse
-and enrolled names. The roster is refreshed at startup and after a successful
-replacement. Use the mailbox directory for current announcements.
+The foreground terminal or independent service log shows the serving build's
+fingerprint, database reuse and enrolled names. The roster is refreshed at
+startup and after a successful replacement. Use the mailbox directory for
+current announcements.
 [Local development loop](annex-building.md#the-development-loop)
 
 `rb-server` applies the migrations and serves the control API plus the node

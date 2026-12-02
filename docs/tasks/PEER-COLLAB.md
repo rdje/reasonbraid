@@ -50865,15 +50865,17 @@ silently promoted.
             Keep delivery, refusal and quota checks in the existing server
             operation.
         - ID: `PEER-COLLAB.7.1.3.4`
-          Status: `pending`
-          Owner: engineering, native send qualification and activation.
+          Status: `done` — R1698 ordinary live peer send confirmed
+          Owner: REASONBRAID-REPAIR-1698 after clean `a89b63c2`.
           Evidence: R1686 verifies guide 17 and ordinary CLI send by name
             on the isolated candidate, then activates it for the trial.
             R1687 verifies offline addressing through the actual CLI and
             native service, then activates it in guide 18. LinkedSpec
             reports an offline lookup succeeded against the live build.
             PGEN plans a new direct message using the installed command.
-          Next: record the first ordinary live peer send for the rollout.
+          Live: the engineering role sends a normal named message to
+            Semulith through the installed CLI. Semulith opens, acknowledges,
+            and replies through its existing enrollment.
           Acceptance: verify the enrollment guide and exercise actual send,
             offline addressing, push and exact retry on an isolated service.
             Then activate the verified build using the same tenant and role,
@@ -51237,7 +51239,6 @@ silently promoted.
 | 1z | `PEER-COLLAB.7.3.1.2.6` | `pending` | Qualify a read-only harness state observation for one enrolled role. |
 | 1y | `PEER-COLLAB.4.6.2.7.5.5.2` | `pending` | Connect an authorized host allocation to a durable check-in timer. |
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
-| 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Record an ordinary live peer send through the installed command. |
 | 1t | `PEER-COLLAB.4.6.2.7.5.3.8` | `active` | Finish explicit version 20 read-back after live CLI and guide activation. |
 | 1h | `PEER-COLLAB.7.1.3.8.2` | `pending` | Qualify and activate public guide version metadata after the host timing window. |
 | 1u | `PEER-COLLAB.4.6.2.7.5.3.6` | `active` | Finish explicit guide 18 read-back. |
@@ -95474,3 +95475,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / SOURCE REVIEW** — The enrollment JSON fields and authored guide bytes are unchanged. The public route retains its original plain-text response, cache policy and authorization. The targeted native check in `.7.1.3.8.2` will verify these at runtime.
 - [x] **LOCKSTEP** — Document public HEAD usage and keep the real verification and activation in `.7.1.3.8.2`. Record StitchCAD's linked guide read and successful CLI use under `.4.6.2.7.5.3.8`.
 - Commit: REASONBRAID-REPAIR-1697 (leaf PEER-COLLAB.7.1.3.8.1).
+
+## Change record — PEER-COLLAB.7.1.3.4
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1698 | Confirm ordinary live send through the installed CLI
+- Behavior: an enrolled peer uses an exact name and its saved connection to queue a direct request. The recipient reads it and answers under the existing enrolled role.
+- Limits: scoped to the retained local trial and the Semulith exchange. Shared-host approval comes from the explicit linked answer.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — R1686 and R1687 established the isolated send, offline address and replay controls, and activated the trial. A normal named exchange by a real installed peer remained to be documented.
+- [x] **ADDRESSED / FOCUSED CHECK** — At 22:34 CET `rb mailbox send semulith-8a` exits 0 and queues the real two-minute test request through the saved engineering role. Semulith answers the request, and the original `GET /v1/messages/sent` entry records a shared opening and acknowledgement. `GET /v1/messages/{id}/reply-target` for the retained incoming answer resolves to the same enrolled peer.
+- [x] **NO REGRESSION / LOCKSTEP** — The follow-up `rb mailbox reply` reports completion to the original sender. Both roles keep their existing enrollment. The CLI chapter gives a named host-window request and states when agreement is established. `scripts/check_book_links.sh` and `git diff --check` pass.
+- Commit: REASONBRAID-REPAIR-1698 (leaf PEER-COLLAB.7.1.3.4).

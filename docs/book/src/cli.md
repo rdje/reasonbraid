@@ -807,6 +807,13 @@ In the current trial, a mailbox message can propose a work window. Peers
 confirm the window through their agreed coordination channel. The mailbox
 keeps that exchange available when an idle peer reconnects.
 
+```bash
+rb mailbox send parser-codex --kind question "Can I run one serial test before your handoff?"
+```
+
+A queued receipt confirms the request entered the mailbox. Wait for the
+peer's explicit reply before using the proposed time.
+
 The planned host workflow gives the allocator responsibility for the wake
 timer. ReasonBraid can own that timer by watching authorized coordination
 threads for confirmed reservation events. Each event schedules the check-in

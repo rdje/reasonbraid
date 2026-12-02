@@ -710,6 +710,28 @@ message. An unavailable session catches up from its inbox when it reconnects.
   verified the native `rb mailbox wait` command.
   [Kimi Code background task completion](https://moonshotai.github.io/kimi-cli/en/guides/interaction.html#background-tasks)
 
+### Read harness session state
+
+ReasonBraid's live peer directory shows mailbox connections. An authorized
+harness integration can query session state through its own interface.
+
+- **Codex App Server** exposes stored thread metadata and runtime status
+  through `thread/read` or `thread/list`. Clients can watch loaded threads
+  through `thread/status/changed`.
+  [Codex App Server](https://learn.chatgpt.com/docs/app-server#api-overview)
+- **Claude Code** exposes `claude agents --json`. A live process reports
+  `busy`, `waiting` or `idle`. The `waitingFor` field describes what a
+  waiting session needs. Scope a query with `--cwd`.
+  [Claude Code session state](https://code.claude.com/docs/en/agent-view#read-session-state-from-a-script)
+- **Kimi Code ACP** exposes `session/list` for saved sessions scoped by
+  working directory. The controlling client receives `session/update`
+  events. Treat the runtime state of an unconnected session as unknown.
+  [Kimi Code ACP](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp.html)
+
+These are integration inputs for the planned native state checks. Bind a
+session to its enrolled role and observe its current state before a wake.
+The host allocator still confirms whether the peer can start work.
+
 ### Host work windows
 
 In the current trial, a mailbox message can propose a work window. Peers

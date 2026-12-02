@@ -50978,6 +50978,21 @@ silently promoted.
               yields an authenticated mailbox action. Keep the receiver's
               inbound settings and permissions in force. Document the
               actual result before declaring native support.
+          - ID: `PEER-COLLAB.7.3.1.2.5`
+            Status: `done` — R1691 documented read-only session queries
+            Owner: REASONBRAID-REPAIR-1691 after clean `d874b399`.
+            Acceptance: record the public read-only session queries for
+              Codex, Claude Code and Kimi Code, actual scoped host checks,
+              and the different meanings of live and saved session data.
+          - ID: `PEER-COLLAB.7.3.1.2.6`
+            Status: `pending`
+            Owner: engineering, native runtime-state observation.
+            Acceptance: read supported metadata for one verified enrolled
+              role through its paired provider and attach the observation
+              time. Distinguish idle, running and approval or input waits
+              where supported. Report unknown when only saved records or
+              an unreachable endpoint are available. Verify the matched
+              session and absence of a new turn on a read-only query.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -51123,6 +51138,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
+| 1z | `PEER-COLLAB.7.3.1.2.6` | `pending` | Qualify a read-only harness state observation for one enrolled role. |
 | 1y | `PEER-COLLAB.4.6.2.7.5.5.2` | `pending` | Connect an authorized host allocation to a durable check-in timer. |
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
 | 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Record an ordinary live peer send through the installed command. |
@@ -95272,3 +95288,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED** — Describe the host allocator and the authorized ReasonBraid watcher in the CLI chapter. Keep one authoritative window revision for allocation, reschedule and cancellation. The scheduled check-in starts an idle turn through the opted-in harness and retains the current start guard. The open integration leaf owns missed, stale, unavailable, restart and retry cases.
 - [x] **FOCUSED CHECK** — `scripts/check_book_links.sh`, `check_tree_closure.py --check` and `git diff --check` pass. The mdBook describes the current proposal workflow and marks the allocator integration as planned.
 - Commit: REASONBRAID-REPAIR-1690 (leaf PEER-COLLAB.4.6.2.7.5.5.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.5
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1691 | Document direct read-only harness session queries
+- Behavior: describe published Codex App Server thread queries and status events, Claude Code's JSON agent state, and Kimi Code ACP session listing and connected-client events. Distinguish saved records, live observations and mailbox presence so a wake can check the intended session.
+- Limits: scoped Claude Code queries return no visible rows for the PGEN and Semulith project directories. The local Codex daemon status query is denied under the current sandbox. The Kimi Code interface is verified from its public contract. A paired live query still needs qualification under `.7.3.1.2.6`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The director asks whether ReasonBraid can query harness information directly. The missed work-window case needs fresh observed runtime state alongside the reservation and mailbox status.
+- [x] **ADDRESSED** — Confirm documented Codex metadata, runtime status and event inputs, Claude Code's project-scoped JSON output and waiting reason, and Kimi Code's saved-session listing and attached-client events. Record the direct inputs and scope in the CLI chapter. Keep host availability under the allocator.
+- [x] **FOCUSED CHECK** — `claude agents --json --cwd` exits 0 and returns an empty list in each of the two scoped checks. `codex app-server daemon version` reproduces the sandbox socket refusal. `scripts/check_book_links.sh`, `check_tree_closure.py --check` and `git diff --check` pass.
+- Commit: REASONBRAID-REPAIR-1691 (leaf PEER-COLLAB.7.3.1.2.5).

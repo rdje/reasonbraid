@@ -336,6 +336,12 @@ its enrollments or messages must be kept. If an operator chooses to end
 that disposable trial, the first retained start prints a new onboarding
 link. Later starts of that retained instance reuse the same link.
 
+After readiness and enrollment checks, the original service terminal
+prints `Build … is serving` with the first 12 hexadecimal characters of
+the launched executable's SHA-256 digest. It also reports local database
+reuse and a tenant enrollment summary. A candidate that fails startup
+prints its failure before a serving build is reported.
+
 `rb-server` migrates its database when it starts. On 2026-10-02
 (`PHASE-8.6.6.1`), `scripts/rehearse_rollback.py` let a new binary upgrade a
 database and write a thread through the API, then started the previous binary on

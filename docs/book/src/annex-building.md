@@ -1056,6 +1056,9 @@ bootstrap state under ignored `.project-data/reasonbraid-local/4310/`.
 Keep the terminal open while using the console or API. Ctrl-C stops the
 server and PostgreSQL. The next `make start` prints the same onboarding
 URL and existing roles keep their identities and queued mail.
+The launcher pins the prepared server executable for each run. Its
+fingerprint and a summary of the verified local tenant appear when
+startup succeeds.
 
 For an isolated local instance, set `REASONBRAID_LOCAL_PORT` and
 `REASONBRAID_LOCAL_PG_PORT` to two unused loopback ports before running

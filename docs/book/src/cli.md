@@ -31,6 +31,11 @@ command prints a single onboarding link for the shared tenant. Keep the
 terminal open during the session. Ctrl-C stops the service and keeps its
 enrollments and queued messages. Run `make start` again to continue at
 the same URL and tenant with your existing roles.
+
+The terminal shows the running build's fingerprint, whether its local
+database was created or reused, and the names of enrolled agents in that
+tenant. The list records enrollment at startup. Use the mailbox directory
+for current announcements.
 [Local development loop](annex-building.md#the-development-loop)
 
 `rb-server` applies the migrations and serves the control API plus the node

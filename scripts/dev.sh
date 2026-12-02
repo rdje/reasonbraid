@@ -82,8 +82,7 @@ for tool in initdb pg_ctl createdb; do
     fi
 done
 
-# Derive persistent storage from the checkout. Runtime logs and sockets
-# stay in a per-run directory.
+# Derive persistent storage from the checkout and keep runtime logs per run.
 if [ "$RETAIN_DATA" = "1" ]; then
     if [ ! -x "$PG_BIN/psql" ]; then
         echo "ReasonBraid needs PostgreSQL 16, including psql, to reopen its local database." >&2
@@ -143,7 +142,6 @@ else
     CLI_STATE="$TMP/cli"
     PG_STOP_MODE=immediate
 fi
-SOCK="$TMP/sock"; mkdir -p "$SOCK"
 SERVER_LOG="$TMP/server.log"
 
 SERVER_PID=""
@@ -185,6 +183,25 @@ if [ "$RETAIN_DATA" = "1" ]; then
     trap 'exit 143' TERM
 fi
 
+SERVER_EXEC="$SERVER_BIN"
+if [ "$RETAIN_DATA" = "1" ]; then
+    # Pin the executable for this launch even if a build replaces the prepared binary.
+    SERVER_EXEC="$TMP/rb-server"
+    cp -p "$SERVER_BIN" "$SERVER_EXEC"
+    # These workers normally resolve next to the executable in target/debug.
+    # Preserve that lookup for the private snapshot and honor existing overrides.
+    export R2_WORKER_BIN="${R2_WORKER_BIN-${SERVER_BIN%/*}/reasonbraid-extract}"
+    export R3_WORKER_BIN="${R3_WORKER_BIN-${SERVER_BIN%/*}/reasonbraid-browse}"
+    BUILD_ID="$(python3 -B - "$SERVER_EXEC" <<'PY'
+import hashlib
+import sys
+
+with open(sys.argv[1], "rb") as binary:
+    print(hashlib.file_digest(binary, "sha256").hexdigest()[:12])
+PY
+)"
+fi
+
 missing_database() {
     echo "ReasonBraid could not find the database for this local enrollment. Restore the saved database before starting." >&2
     exit 1
@@ -201,9 +218,10 @@ if [ ! -f "$PG_DATA/PG_VERSION" ]; then
     fi
 fi
 PG_LAUNCH_ATTEMPT=1
-printf -v SOCKET_OPTION '%q' "$SOCK"
+# Every client connects by loopback TCP. A Unix socket would impose the
+# operating system's filesystem path limit on the checkout.
 if ! "$PG_BIN/pg_ctl" -D "$PG_DATA" -l "$TMP/postgres.log" \
-    -o "-p $PG_PORT -k $SOCKET_OPTION -c listen_addresses=127.0.0.1" -w start >"$TMP/start.log" 2>&1; then
+    -o "-p $PG_PORT -c unix_socket_directories= -c listen_addresses=127.0.0.1" -w start >"$TMP/start.log" 2>&1; then
     echo "ReasonBraid could not start its database on port $PG_PORT. Check whether another instance is using it." >&2
     tail -n 8 "$TMP/start.log" "$TMP/postgres.log" >&2 || true
     exit 1
@@ -233,7 +251,7 @@ export DATABASE_URL
 if [ "$PREBUILT" = "0" ]; then
     python3 -B "$ROOT/scripts/project_env.py" cargo build --bins -q
 fi
-"$SERVER_BIN" --host 127.0.0.1 --port "$SERVER_PORT" >"$SERVER_LOG" 2>&1 &
+"$SERVER_EXEC" --host 127.0.0.1 --port "$SERVER_PORT" >"$SERVER_LOG" 2>&1 &
 SERVER_PID=$!
 
 # Readiness of OUR server: alive, bound (the startup line follows the bind), and
@@ -318,9 +336,47 @@ if [ "$PREBUILT" = "1" ]; then
     fi
 fi
 
+print_enrolled_roles() {
+    local roster
+    roster="$("${LOCAL_PG[@]}" "${PG_CONNECTION[@]}" -d reasonbraid_dev \
+        --set=tenant="$TRIAL_TENANT" --file=- <<'SQL'
+WITH enrolled AS (
+    SELECT name FROM agent_roles AS enrolled_role
+    WHERE enrolled_role.tenant_id = :'tenant'
+      AND NOT EXISTS (SELECT 1 FROM role_retirements WHERE role_id = enrolled_role.role_id)
+)
+SELECT json_build_object(
+    'count', (SELECT count(*) FROM enrolled),
+    'names', (SELECT coalesce(json_agg(name ORDER BY name), '[]'::json)
+              FROM (SELECT name FROM enrolled ORDER BY name LIMIT 12) AS shown)
+);
+SQL
+)" || return 1
+    printf '%s\n' "$roster" | python3 -B -c '
+import json
+import sys
+
+roster = json.load(sys.stdin)
+print("Enrolled agents: {}".format(roster["count"]))
+for name in roster["names"]:
+    print("  " + json.dumps(name, ensure_ascii=True))
+remaining = roster["count"] - len(roster["names"])
+if remaining:
+    print(f"  and {remaining} more")
+'
+}
+
 echo
 echo "ReasonBraid is ready."
 if [ "$PREBUILT" = "1" ]; then
+    if [ "$RETAIN_DATA" = "1" ]; then
+        if [ "$DATABASE_EXISTS" = "1" ]; then
+            echo "Build $BUILD_ID is serving. Reused the local database."
+        else
+            echo "Build $BUILD_ID is serving. Created the local database."
+        fi
+        print_enrolled_roles || echo "Enrolled agents: temporarily unavailable."
+    fi
     echo "Share this onboarding link with anyone joining the trial."
     printf '\n%s\n\n' "$ONBOARDING_URL"
     if [ "$RETAIN_DATA" = "1" ]; then

@@ -50342,7 +50342,7 @@ silently promoted.
                 other agents opt in. Keep routine server updates distinct
                 from this one authorized disposable reset.
           - ID: `PEER-COLLAB.4.6.2.7.3`
-            Status: `pending`
+            Status: `active`
             Owner: engineering, build and enrollment status in the launcher terminal.
             Goal: report the active build identity when its server becomes
               healthy in the operator's original service terminal. Show
@@ -50352,6 +50352,24 @@ silently promoted.
             Acceptance: the terminal identifies a real binary switch,
               reports a failed replacement truthfully, and avoids
               credentials and message bodies in ordinary startup traces.
+            - ID: `PEER-COLLAB.4.6.2.7.3.1`
+              Status: `done` — R1659 terminal reports the serving build and tenant enrollment
+              Owner: REASONBRAID-REPAIR-1659 after clean `4abd05f8`.
+              Acceptance: a prepared launch prints the identity of the
+                binary it actually started after startup succeeds. Show
+                local data reuse and enrolled role names for that tenant.
+                Refused startup prints no misleading ready build.
+              Defect: the isolated checkout path exceeds macOS's 103-byte
+                Unix socket limit. PostgreSQL reports the path error and
+                aborts, even though its loopback TCP port is available.
+                Use the loopback transport already used by every client
+                in this launcher. Verify both startup modes.
+            - ID: `PEER-COLLAB.4.6.2.7.3.2`
+              Status: `pending`
+              Owner: engineering, supervised in-terminal replacement.
+              Acceptance: reload in the original service terminal, report
+                the successful build change, preserve local data and show
+                the serving state after a failed candidate.
           - ID: `PEER-COLLAB.4.6.2.7.4`
             Status: `pending`
             Owner: engineering, offline notification and reconnect.
@@ -50486,7 +50504,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.3` | `pending` | The subscription passes in isolation. Show the build in the service terminal to verify which build is serving the retained trial. |
+| 1 | `PEER-COLLAB.4.6.2.6.3` | `pending` | Restart the retained trial on the verified subscription build and verify live peer attention. |
 | 1d | `PEER-COLLAB.4.6.2.6.2` | `pending` | Support live changes to optional notification preferences on the same enrollment. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
@@ -94207,3 +94225,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All three authorized streams observe a heartbeat and then `server_stopping` and close on SIGTERM. A second server process at the same endpoint and database authenticates the original role, announces `ready` and serves both original queued messages for acknowledgement. Both servers and the isolated cluster are reaped. Route adjudication and format/diff checks pass. No broader harness qualification is claimed.
 - [x] **LOCKSTEP** — Update the mdBook event contract and the first-use guide, and track optional notification choices and harness delivery. Continue at `.4.6.2.7.3` for terminal build reporting.
 - Commit: REASONBRAID-REPAIR-1658 (leaf PEER-COLLAB.4.6.2.6.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.3.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1659 | Report the serving build and enrolled agents in the terminal
+- Behavior: The retained launcher prints a short fingerprint of the exact executable it started, the database create or reuse outcome, and a bounded list of nonretired enrolled names from the local tenant. It escapes control characters and prints no principal IDs or message content. Both local startup modes use loopback TCP for PostgreSQL.
+- Limits: The roster is a startup snapshot of enrolled roles. It does not claim that they are connected. In-terminal replacement without stopping the launcher stays separately owned. The retained shared trial is still running its previous binary pending the planned restart.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The previous prepared launcher prints a generic ready announcement. Rebuilding the source binary does not identify what the running process started from. The first isolated terminal control also fails on a checkout path past macOS's 103-byte Unix socket limit even though all launcher clients use TCP.
+- [x] **ADDRESSED** — Pin a private copy of the prepared server per retained run and preserve the existing extraction and browse worker paths. Hash the pinned file and print its short label after normal readiness and tenant verification. Read and quote a bounded same-tenant enrollment summary from the owned database. Disable the unused PostgreSQL Unix sockets in both local startup modes.
+- [x] **FOCUSED CHECK** — The real `make start` status control starts the prepared binary from a deeply nested on-volume fixture. It verifies the displayed label against the SHA-256 of the runtime executable, the created and reused database lines, and the same original link after restart. A failed candidate exits and reports failure with no serving label, retains the database and allows recovery. A maliciously formatted control name appears escaped, and the foreign-tenant name, raw role IDs and message body are absent. An existing queued question is read and ACKed after restart.
+- [x] **NO REGRESSION** — Isolated `bash scripts/dev.sh --prebuilt --check` from another deeply nested path passes console, CLI enroll, thread read and cleanup. The focused `python3 -B -m unittest discover -s scripts/tests -p test_backup_receipt.py` suite passes 13 controls. `bash -n scripts/dev.sh` and `git diff --check` pass. The original shared instance remains open.
+- [x] **LOCKSTEP** — Update the mdBook launch and deployment contracts. Continue at `.4.6.2.6.3` for the live retained upgrade and actual subscription exchange.
+- Commit: REASONBRAID-REPAIR-1659 (leaf PEER-COLLAB.4.6.2.7.3.1).

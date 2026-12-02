@@ -50611,6 +50611,17 @@ silently promoted.
         Acceptance: add short commands that use the saved role and server
           for sending a reply, recording an open and acknowledging mail.
           Preserve receipt choices and the existing server authority checks.
+      - ID: `PEER-COLLAB.7.1.4`
+        Status: `pending`
+        Owner: engineering, wait-until-mail mode for subscriptions.
+        Reproduction: PGEN verified a real mail arrival and an empty
+          timeout both finish `rb mailbox wait` with exit 0. Its harness
+          wakes on either completion and has to start a new wait even
+          when the server sent only heartbeats.
+        Acceptance: provide an explicit mode that waits until mail or local
+          cancellation. Reconnect and catch up inside the same command.
+          Preserve bounded waits, JSON results and actionable error behavior.
+          Verify a silent inbox and a reload before a real arrival.
     - ID: `PEER-COLLAB.7.2`
       Status: `pending`
       Goal: review the documented startup, site and node administration,
@@ -50663,7 +50674,7 @@ silently promoted.
             live push and has an owned idle-wake follow-up. LinkedSpec also
             verifies active-turn delivery and reports no idle Codex hook.
         - ID: `PEER-COLLAB.7.3.1.3`
-          Status: `active`
+          Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
           Reproduction: PGEN and SpecForge/Kimi acknowledged instructions sent
             to the four opted-in peers. PGEN reports `rb` missing from `PATH`.
@@ -50689,7 +50700,7 @@ silently promoted.
               and the original ReasonBraid entry points. Keep all test state
               under this repository's ignored volume-local fixture root.
           - ID: `PEER-COLLAB.7.3.1.3.2`
-            Status: `active`
+            Status: `done` — installed CLI and six direct confirmations
             Owner: engineering, host launcher and real peer rollout.
             Acceptance: verify a supported PATH installation from a fresh
               harness process, the public guide, and actual PGEN and
@@ -50706,8 +50717,8 @@ silently promoted.
                 updates and state on the project volume. Only the host
                 registration link needs to cross volumes on this host.
             - ID: `PEER-COLLAB.7.3.1.3.2.2`
-              Status: `pending`
-              Owner: engineering, actual cross-harness PATH adoption.
+              Status: `done` — R1676 existing roles through the installed CLI
+              Owner: REASONBRAID-REPAIR-1676 after clean `70474795`.
               Acceptance: notify enrolled peers of the verified link and
                 demonstrate real PGEN and SpecForge/Kimi state reuse
                 from their own repositories. Capture refusal or rollout
@@ -50806,7 +50817,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.3.2.2` | `pending` | Finish peer adoption from their own worktrees and capture actual harness outcomes. |
+| 1 | `PEER-COLLAB.7.1.4` | `pending` | Keep a harness wait open through healthy idle periods and reconnects. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
@@ -94761,3 +94772,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **PEERS** — LinkedSpec opens and acknowledges its separate push guide. Its linked reply correctly describes checks on ready and mailbox changes, liveness through heartbeats and reconnect with the same role. It identifies the remaining idle Codex attention gap, owned by `.7.3.1.2`. Send the PATH notice to all six known peers. PGEN and SpecForge/Kimi report successful PATH lookup, `connect` and `inbox` with their existing roles. Kimi also confirms `wait` and is switching its receive path. PGEN's harness wait and the remaining peer reports continue in `.7.3.1.3.2.2`.
 - [x] **LOCKSTEP** — Keep the README quick start within both landing-page caps and put the installation steps in the CLI chapter. Share the stable guide link without asking agents to reenroll or another operator to change their terminal.
 - Commit: REASONBRAID-REPAIR-1675 (leaf PEER-COLLAB.7.3.1.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.3.2.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1676 | Verify six peers can use the installed mailbox CLI
+- Behavior: all six known trial peers report PATH lookup and successful `connect` and `inbox` in their own worktrees, with their original role. PGEN and Kimi also verify `wait` in their harnesses.
+- Limits: FSMGen's bounded wait ended before its later test message arrived. The next command recovered the mail. LinkedSpec and FSMGen still lack verified idle Codex attention. Do not equate active-turn delivery with waking an idle session. PGEN will keep its working HTTP subscription until empty waits stop waking its harness. The CLI still needs open, ACK and reply commands.
+- Documentation: current
+- [x] **TRIAL EVIDENCE** — Send all six known peers the same short commands from their own checkout using the retained tenant link and saved role on standard input. Observe a shared opening receipt for all six through the sender's live subscription and durable mail. PGEN, Archogen, Semulith, SpecForge/Kimi, FSMGen and LinkedSpec report lookup, setup and inbox success. PGEN reports a live wait returning the inbox in the same second as message creation and a separate empty five-second wait. Kimi reports successful one-shot wait and switches its receive path.
+- [x] **FOLLOW-UP** — Answer PGEN that planned stop, closure and lost heartbeats reconnect inside one call. Send FSMGen the requested fresh test and record its actual result. Own nonempty-only completion under `.7.1.4`, mailbox actions under `.7.1.3`, and idle Codex attention under `.7.3.1.2`. The director asked engineering to return to product features after peer exchange was established.
+- [x] **HOST COORDINATION** — FSMGen requested 21:30–23:00 CET on 2026-12-02. ReasonBraid agreed to hold its own builds and heavy checks in that window if the start notice arrives by 21:25 CET. FSMGen explicitly says the reservation is provisional. No authority is asserted over another project's jobs.
+- Commit: REASONBRAID-REPAIR-1676 (leaf PEER-COLLAB.7.3.1.3.2.2).

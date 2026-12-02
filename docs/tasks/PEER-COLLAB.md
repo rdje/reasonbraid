@@ -30596,7 +30596,9 @@ silently promoted.
                             A local system denial retains the first refusal
                             and writes no Dispatch. Paid use remains separate.
                     - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3`
-                      Status: `active`
+                      Status: `done` — controller and completion routes
+                        are connected. Integrated execution remains in
+                        `.4.3.4.3.5`, with live authority in `.4.3.4.4`.
                       Goal: connect system completion, reply delivery,
                         accounting and joined original cleanup through the
                         retained startup and Call controllers.
@@ -30630,9 +30632,16 @@ silently promoted.
                           budget cut. Keep existing fixture callers and
                           cancel/cleanup behavior. No provider use.
                       - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.3`
-                        Status: `pending`
+                        Status: `done` — R1649 focused pipe checks pass.
+                        Owner: REASONBRAID-REPAIR-1649 after clean `6ed946a4`.
                         Goal: check original system reply delivery, source
                           and worker completion, accounting and joined cleanup.
+                        Acceptance: observe controlled system source reply and
+                          completion plus original producer delivery through
+                          real pipes. Exercise conservative accounting through
+                          the retained system controller after original
+                          CheckStart denial. Keep paid positive Node usage
+                          scheduled with the operator and integrated checks.
           - ID: `PEER-COLLAB.4.3.4.3.4`
             Status: `pending`
             Goal: add explicit local Worker and CLI selection through the
@@ -30684,6 +30693,12 @@ silently promoted.
             and 8,258,125,824 bytes available. The current Node library and
             test types pass. Run the existing fixture controller check with
             the integrated system controller.
+            Also owns the R1649 pinned
+            `original_system_mailbox_controller_keeps_holds_after_dispatch_denial`.
+            The type-check passes. The two linked admissions refuse before
+            Cargo at 7,931,133,952 and 7,420,690,432 bytes available. The split
+            local source completion and producer reply controls pass. Positive
+            Node accounting needs the actual bounded live source in `.4.3.4.4`.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -50194,7 +50209,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.3` | `pending` | The retained system controller can prepare the original Call through source Ready. Check original completion and accounting next. |
+| 1 | `PEER-COLLAB.4.3.4.3.4` | `pending` | The system controller and completion paths are connected. Wire explicit protected system selection into the local Worker and CLI. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93777,3 +93792,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **DEFERRED VERIFICATION** — Both admissions for pinned `original_system_mailbox_controller_retains_call_through_source_ready` stop before Cargo at 8,288,665,600 and 8,258,125,824 available bytes at pressure 1. Its execution and existing fixture controller compatibility remain in `.4.3.4.3.5` with unchanged cutoffs. Local receipts are ignored under `target/system-mailbox-call-controller-r1648/`.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.3` for original system reply delivery, completion and accounting.
 - Commit: REASONBRAID-REPAIR-1648 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.2).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.3
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1649 | Check system mailbox completion, reply delivery and accounting boundaries
+- Behavior: The existing system controller uses the original source completion, worker terminal and report operations. Current focused controls separately observe the exact system reply and usage frame and the original producer delivery. The new pinned Node control tests denied fresh admission, no known report, joined cleanup and conservative unknown reporting with the original holds.
+- Limits: The two independent system transport cases pass and current Node test code type-checks. The pinned original accounting control remains in `.4.3.4.3.5`. Positive Node settlement and paid-source use require the later allowed live case. No provider or real agent was contacted.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `6ed946a4` system startup/Call preparation can use the same completion and report controllers. Their accounting and exact reply behavior need evidence that distinguishes controlled source/producer transport from the original Node settlement outcome.
+- [x] **ADDRESSED** — Reuse the production source/worker/report operations without changing them. Add a pinned original system-denial test that rejects known reporting before actual worker completion, retains the same first denial, confirms no Dispatch, joins cleanup and checks one unknown report with no usage and no settlement. The first type-check identifies a shared reference to the retained startup future across an await in the spawned test. Borrow the controller exclusively in that helper and keep the original future type.
+- [x] **FOCUSED CHECK** — Canonical `project_env.py` Python `test_harness_mailbox_source_worker.py --child system-positive` exits 0. Its actual pipe peer checks matching reply, completion and synthetic usage of one Call, one input token and one output token. All peers join, with zero runtime children or HTTP POSTs. The separate `MailboxProducerResponseControls.test_system_call_stages_selected_model_exports_original_leases_and_delivers_reply` exits 0 in 3.217 seconds. It stages the 413,136-byte original input, transfers the system files, receives and delivers the exact 22-byte synthetic reply on the original guest FIFO with joined threads and zero leftover descriptors.
+- [x] **NO REGRESSION** — All changes to Rust are test-only. Guarded `cargo check --locked -j1 -p reasonbraid-node --lib --tests` passes in 4.30 seconds without warnings. Eight samples stay at pressure level 1. `cargo fmt --all -- --check` and `git diff --check` pass. The two Python mailbox source review maps stay exact.
+- [x] **DEFERRED VERIFICATION** — Both admissions for pinned `original_system_mailbox_controller_keeps_holds_after_dispatch_denial` stop before Cargo at 7,931,133,952 and 7,420,690,432 available bytes with normal pressure. Keep the original integrated account/cleanup checks in `.4.3.4.3.5`. Local receipts are ignored under `target/system-mailbox-accounting-r1649/`.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.4` for explicit protected system Worker and CLI selection.
+- Commit: REASONBRAID-REPAIR-1649 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.3).

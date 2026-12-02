@@ -3109,6 +3109,21 @@ lease pin or cutoff.
 Directly claiming either stage first makes the composite method refuse its
 original once guard.
 
+Fixture and system Calls use the same completion and report controllers.
+The source checks the reply length, digest and actual Call. The producer
+delivers that reply through the Call's original guest FIFO. After source
+agreement, the final worker must complete before a known-usage report can
+settle the original holds. If a fresh Dispatch decision denies use, the
+controller retains the refusal. Conservative reporting can record
+`OutcomeUnknown` with no usage and keep the original holds.
+
+Two local system controls exercise the source and producer independently.
+The source uses a controlled result to return a matching reply and completion
+with one Call, one input token and one output token. The producer receives and
+delivers a 22-byte synthetic reply for a 413,136-byte input on its original
+guest FIFO. Both controls join their peers. The original Node accounting
+control is scheduled in the integrated native verification task.
+
 ```rust
 let mut call = controller.call_controller(maximum)?;
 call.prepare().await?; // Only source Ready; no provider use yet.

@@ -67,7 +67,7 @@ impl Context {
         assert_eq!(self.checks.load(Ordering::SeqCst), 2);
     }
 
-    pub(super) async fn run_system_call(self) {
+    pub(super) async fn run_system_call(self, case: ExecutionCase) {
         let host = self.intent.attachment();
         let mut startup = self
             .node
@@ -120,7 +120,17 @@ impl Context {
         ready.consumer().assert_no_dispatch_for_test();
         assert_eq!(startup.intent().retained_call_count().await, 1);
 
-        call.finish_root_cleanup().await.unwrap();
+        if case == ExecutionCase::SourceDispatchDenied {
+            Box::pin(assert_system_denial_accounting(
+                &self.node,
+                &self.writer,
+                &mut startup,
+                &mut call,
+            ))
+            .await;
+        } else {
+            call.finish_root_cleanup().await.unwrap();
+        }
         call.result()
             .unwrap()
             .unwrap()
@@ -130,7 +140,14 @@ impl Context {
             startup.result().unwrap().unwrap().ready(),
             1,
         );
-        assert_eq!(self.checks.load(Ordering::SeqCst), 3);
+        assert_eq!(
+            self.checks.load(Ordering::SeqCst),
+            if case == ExecutionCase::SourceDispatchDenied {
+                4
+            } else {
+                3
+            }
+        );
     }
 
     pub(super) async fn run(self, case: ExecutionCase) {
@@ -339,4 +356,80 @@ impl Context {
         );
         println!("mailbox composed Node start witness: case={case:?}, same original mutex/intent/full hold/cut, actual startup/operator/Ready/Execute handoff, foreign/repeat/terminal refusal and original cleanup; no VM acceptance, source/provider use, completion or accounting proof");
     }
+}
+
+async fn assert_system_denial_accounting(
+    node: &Node,
+    writer: &sqlx::SqlitePool,
+    startup: &mut crate::MailboxHostStartupController<crate::PreparedSystemMailboxHostStartup>,
+    call: &mut crate::MailboxHostCallController,
+) {
+    let host = startup.host();
+    let hold = host.local_hold().clone();
+    let command = hold.command_id;
+    let failure = call.dispatch_and_complete_source().await.unwrap_err();
+    assert!(
+        matches!(failure, MailboxHostError::SourceDispatchFailed(first)
+        if matches!(first.as_ref(), MailboxHostError::SourceDispatchRefused))
+    );
+    let first = failure as *const _ as usize;
+    assert_eq!(
+        call.dispatch_and_complete_source().await.unwrap_err() as *const _ as usize,
+        first
+    );
+
+    let consumer = call.result().unwrap().unwrap().consumer();
+    consumer.assert_no_dispatch_for_test();
+    assert!(consumer.source_completion_usage_data().is_none());
+    assert!(consumer.worker_completion_answer_data().is_none());
+
+    let mut known = startup.known_report_controller(&[call]).unwrap();
+    assert!(matches!(
+        known.persist().await,
+        Err(MailboxHostError::WorkerCompletionIncomplete)
+    ));
+    assert!(node
+        .journal()
+        .mailbox_report(command)
+        .await
+        .unwrap()
+        .is_none());
+
+    assert!(matches!(call.finish_root_cleanup().await,
+        Err(MailboxHostError::Source(error)) if error.kind() == std::io::ErrorKind::PermissionDenied));
+    assert_eq!(
+        host.local_startup_cleanup_phase(),
+        crate::MailboxHostStartupCleanupPhase::Joined
+    );
+    let mut report = startup.unknown_report_controller();
+    let saved = report.persist().await.unwrap().clone();
+    assert_eq!(report.retry().await.unwrap(), &saved);
+    assert!(matches!(
+        saved.report.outcome,
+        reasonbraid_core::MailboxOutcome::OutcomeUnknown {
+            reason: reasonbraid_core::MailboxUnknownReason::CompletionUnavailable
+        }
+    ));
+    assert_eq!(saved.report.usage, None);
+    assert_eq!(
+        node.journal().mailbox_report(command).await.unwrap(),
+        Some(saved)
+    );
+    assert_eq!(
+        node.journal().mailbox_local_hold(command).await.unwrap(),
+        Some(hold)
+    );
+    let calls: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM mailbox_host_call_holds WHERE command_id=?")
+            .bind(command.to_string())
+            .fetch_one(writer)
+            .await
+            .unwrap();
+    let settlements: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM mailbox_local_settlements WHERE command_id=?")
+            .bind(command.to_string())
+            .fetch_one(writer)
+            .await
+            .unwrap();
+    assert_eq!((calls, settlements), (1, 0));
 }

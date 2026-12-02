@@ -410,6 +410,26 @@ async fn original_system_mailbox_controller_retains_call_through_source_ready() 
 }
 
 #[tokio::test]
+#[ignore = "explicit pinned assets/RAM admission; original system denial and conservative accounting"]
+async fn original_system_mailbox_controller_keeps_holds_after_dispatch_denial() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case_with_profile(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::SourceDispatchDenied),
+        true,
+        true,
+    )
+    .await;
+}
+
+#[tokio::test]
 #[ignore = "explicit pinned assets/RAM admission; actual composed Node startup and joined stop"]
 async fn original_mailbox_node_start_composes_actual_owners_and_serializes_terminal() {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
@@ -1196,7 +1216,10 @@ async fn run_case_with_profile(
                 outbox,
             };
             match (system, execution.unwrap()) {
-                (true, ExecutionCase::SourceReady) => Box::pin(control.run_system_call()).await,
+                (
+                    true,
+                    case @ (ExecutionCase::SourceReady | ExecutionCase::SourceDispatchDenied),
+                ) => Box::pin(control.run_system_call(case)).await,
                 (true, _) => Box::pin(control.run_system()).await,
                 (false, case) => Box::pin(control.run(case)).await,
             }

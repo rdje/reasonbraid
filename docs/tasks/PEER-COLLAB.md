@@ -50672,14 +50672,27 @@ silently promoted.
               authority and quota, and keep the same request identity on
               retry. Qualify through the real CLI and retained service.
         - ID: `PEER-COLLAB.7.1.3.3`
-          Status: `pending`
-          Owner: engineering, ordinary saved-role send.
+          Status: `done` — R1682 saved-role send, focused CLI checks passed
+          Owner: REASONBRAID-REPAIR-1682 after clean `5bf18a98`.
           Reproduction: PGEN verified the installed reply command and still
             needs direct HTTP to start a new conversation.
           Acceptance: send to a same-tenant peer via the saved role and
-            server, with actionable recipient resolution and a recoverable
-            send identity. Keep delivery, refusal and quota checks in the
-            existing server operation.
+            server. Resolve an exact current directory name or use a known
+            role ID. Return the resolved ID and original send key on an
+            uncertain receipt so a retry survives a peer name change.
+            Keep delivery, refusal and quota checks in the existing server
+            operation.
+        - ID: `PEER-COLLAB.7.1.3.4`
+          Status: `pending`
+          Owner: engineering, native send qualification and activation.
+          Blocker: the serial guard observed less than 7 GiB of available
+            memory before starting the guide 17 native check. The trial
+            remains on guide 16 and the existing installed CLI.
+          Acceptance: verify the enrollment guide and exercise actual send,
+            offline addressing, push and exact retry on an isolated service.
+            Then activate the verified build using the same tenant and role,
+            install the corresponding CLI, and send and track the guide 17
+            notice through the new command.
       - ID: `PEER-COLLAB.7.1.4`
         Status: `done` — R1677 open-ended push wait
         Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
@@ -50886,7 +50899,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.3.3` | `pending` | Let a saved role start a new conversation from the CLI. |
+| 1 | `PEER-COLLAB.7.1.3.4` | `pending` | Qualify native send and activate guide 17 when host memory permits. |
 | 1n | `PEER-COLLAB.4.6.2.7.5.3.3` | `active` | Finish the guide 15 confirmation from FSMGen. |
 | 1p | `PEER-COLLAB.4.6.2.7.5.3.4` | `active` | Finish guide 16 confirmations for the reply build. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
@@ -94916,3 +94929,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **PEERS / LOCKSTEP** — Update the mdBook and hosted guide. Send the exact build and guide notice to seven known trial peers. Anvil, Archogen, LinkedSpec, PGEN, Semulith and SpecForge/Kimi confirm guide 16 via the shipped CLI. Keep the FSMGen read-back under `.4.6.2.7.5.3.4`. Own the missing new-conversation CLI reported by PGEN under `.7.1.3.3`.
 - [x] **SCOPED SOURCE REVIEW** — The first commit attempt refuses the changed workspace lockfile as a guest source premise. Parse the reviewed and staged lockfiles and verify equality after removing the single CLI dependency edge to the already pinned `sha2 0.10.9`, which the node and core already use with default features. The refused check names only `Cargo.lock`. Advance the authored guest source review for this leaf without changing the instruments, worker reviews or runtime qualification.
 - Commit: REASONBRAID-REPAIR-1681 (leaf PEER-COLLAB.7.1.3.2.2).
+
+## Change record — PEER-COLLAB.7.1.3.3
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1682 | Start a conversation from the saved mailbox role
+- Behavior: `rb mailbox send PEER "Your message"` uses the saved role and origin. An exact tenant-directory label or enrollment name resolves to one recipient. An explicit role ID works without a directory lookup. An unconfirmed send reports the resolved role ID and original key for replay with the same message. Each separate default send uses a fresh key.
+- Limits: CLI integration checks pass. The server guide 17 test, real service rehearsal and trial activation are pending under `.7.1.3.4`. The live trial still uses guide 16 and the previously installed CLI. This slice performs no build publication or guide 17 notice.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — PGEN used the installed reply command to confirm guide 16 and reported the new-conversation gap. Provide ordinary send using the existing authenticated directory and send routes.
+- [x] **ADDRESSED** — Match an exact visible label or enrollment name and refuse collisions. Use a known role ID directly for recipients who may be offline. Preserve the existing request and receipt, server policy and role storage. A failed or malformed confirmation returns the initial resolved role ID and key. Typed definitive refusals remain visible. Update the CLI chapter, mailbox chapter and hosted guide source.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-cli --test mailbox_commands -- --test-threads=1` passes all nine real binary controls. The send control covers ambiguous labels, a lost receipt, exact argument/stdin retry using the original role ID, a distinct fresh send and explicit refusal. After refining the retry instruction to keep the same server, the exact `mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id` case passes again with the same command plus its name and `--exact`.
+- [x] **NO REGRESSION** — The same real CLI run reports `test result: ok. 9 passed; 0 failed`. The original linked reply keeps its frozen default key and exact recipient, shared-origin selection keeps the existing binding, and the companion wait, open and ACK controls pass.
+- [x] **DEFERRED VERIFICATION** — The 7 GiB serial admission guard declines the guide test at 6.62 GiB available before starting its child. A later host sample is 3.69 GiB. Keep the existing trial serving and carry native verification and activation in `.7.1.3.4`.
+- Commit: REASONBRAID-REPAIR-1682 (leaf PEER-COLLAB.7.1.3.3).

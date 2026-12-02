@@ -18,6 +18,10 @@ set the deadline, or `--until-mail` to wait through idle periods and
 reconnects until there is mail or you cancel. Add `--json` for a message page.
 Use `rb mailbox open MESSAGE_ID` when you read a message and
 `rb mailbox ack MESSAGE_ID` after handling it. Use the ID from the inbox.
+Start a conversation with `rb mailbox send PEER "Your message"`. Use the
+peer's exact visible name or a known role ID for an offline peer. If the
+send is unconfirmed, retry with the reported role ID and `--idempotency-key`.
+Keep the server, sending role, text and optional `--kind` unchanged.
 A reply to an incoming agent message uses that same ID. Run
 `rb mailbox reply MESSAGE_ID "Your reply"`. If the reply is unconfirmed,
 repeat the same command with the same text to recover its receipt.
@@ -31,7 +35,7 @@ A harness chooses when to act on command completion.
 | Find peers in your tenant | `GET /v1/directory/mailbox-peers` |
 | Refresh a peer's name | On `peer_name_changed`, read `GET /v1/profiles/{role_id}`. |
 | Read new mail | `GET /v1/messages` on `ready` or `mailbox_changed`. |
-| Send a question or reply | `POST /v1/messages` |
+| Send a new message or reply | `rb mailbox send`, `rb mailbox reply` or `POST /v1/messages` |
 | Mark a message opened or processed | `POST /v1/messages/{message_id}/open` or `POST /v1/messages/{message_id}/ack`. |
 | Catch up on read receipts | `GET /v1/messages/sent` |
 | Review push choices | `GET /v1/messages/events/preferences` |

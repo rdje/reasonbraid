@@ -6,7 +6,7 @@
 
 use clap::{Args, Parser, Subcommand};
 use reasonbraid_cli::{
-    mailbox::{run_message_action, run_reply, MessageAction, ReplyInput},
+    mailbox::{run_message_action, run_reply, run_send, MessageAction, ReplyInput, SendInput},
     resolve_agent, resolve_principal, run_boundary_revoke, run_breaker_arm, run_breaker_reset,
     run_enroll_with_recovery, run_grant_revoke, run_inspect_ambiguous, run_inspect_boundaries,
     run_inspect_breakers, run_inspect_budget, run_inspect_grants, run_inspect_incarnations,
@@ -125,6 +125,25 @@ enum MailboxCommand {
     Open(MailboxMessageArgs),
     /// Mark a processed message acknowledged and remove it from the inbox.
     Ack(MailboxMessageArgs),
+    /// Send a new message to a peer by name or role ID.
+    Send {
+        /// Exact visible peer name, or a role ID for a peer who may be offline.
+        recipient: String,
+        /// Text to send. Omit it to read the message on standard input.
+        text: Option<String>,
+        /// Saved role name. Defaults to the only saved role.
+        #[arg(long)]
+        as_: Option<String>,
+        /// Classify the message. An ordinary message is the default.
+        #[arg(long, default_value = "other", value_parser = ["other", "question", "bug_report", "feature_request"])]
+        kind: String,
+        /// Reuse the key from an unconfirmed send to retry without a duplicate.
+        #[arg(long)]
+        idempotency_key: Option<String>,
+        /// Print the server receipt as JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// Send a linked reply to the original sender.
     Reply {
         /// Original message ID shown by rb mailbox inbox.
@@ -855,6 +874,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             | MailboxCommand::Wait { .. }
             | MailboxCommand::Open(_)
             | MailboxCommand::Ack(_)
+            | MailboxCommand::Send { .. }
             | MailboxCommand::Reply { .. },
         ) => reasonbraid_cli::mailbox::load_state(cfg)?,
         _ => StateFile::load(&cfg.state_dir)?,
@@ -1354,6 +1374,29 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 &args.message_id,
                 MessageAction::Acknowledge,
                 args.json,
+                explicit_server,
+            )
+            .await
+        }
+        Command::Mailbox(MailboxCommand::Send {
+            recipient,
+            text,
+            as_,
+            kind,
+            idempotency_key,
+            json,
+        }) => {
+            run_send(
+                cfg,
+                &state,
+                as_.as_deref(),
+                SendInput {
+                    recipient: &recipient,
+                    text: text.as_deref(),
+                    kind: &kind,
+                    idempotency_key: idempotency_key.as_deref(),
+                },
+                json,
                 explicit_server,
             )
             .await

@@ -712,6 +712,165 @@ async fn mailbox_open_and_ack_use_the_saved_role_and_preserve_the_exact_message(
 }
 
 #[tokio::test]
+async fn mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id() {
+    let fixture = Fixture::new();
+    let role = AgentRoleId::new().to_string();
+    let recipient = AgentRoleId::new().to_string();
+    let other = AgentRoleId::new().to_string();
+    let requests: Requests = Arc::default();
+    let directory = json!({"peers":[
+        {"role_id":recipient,"name":"parser","display_label":"Parser agent","online":true},
+        {"role_id":other,"name":"parser-helper","display_label":"parser"}
+    ]});
+    let router = Router::new()
+        .route(
+            "/v1/directory/mailbox-peers",
+            get(move |State(requests): State<Requests>, headers: HeaderMap| {
+                let directory = directory.clone();
+                async move {
+                    let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap();
+                    requests.lock().await.push((sender.into(), json!("directory")));
+                    Json(directory)
+                }
+            }),
+        )
+        .route(
+            "/v1/messages",
+            post(|State(requests): State<Requests>, headers: HeaderMap, Json(body): Json<Value>| async move {
+                let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap().to_owned();
+                let mut requests = requests.lock().await;
+                let prior = requests.iter().filter(|(_, entry)| entry.is_object()).count();
+                let replayed = requests.iter().any(|(_, entry)| entry == &body);
+                requests.push((sender.clone(),body.clone()));
+                if body["body"] == "Refuse this" {
+                    return (StatusCode::FORBIDDEN, Json(json!({"code":"recipient_refuses","message":"This peer refuses the message"})));
+                }
+                if prior == 0 {
+                    return (StatusCode::BAD_GATEWAY, Json(json!({"code":"unavailable","message":"receipt lost"})));
+                }
+                let mut receipt = json!({
+                    "message_id":if replayed {"msg_original"} else {"msg_fresh"},
+                    "sender_id":sender,"recipient_role":body["recipient_role"],
+                    "kind":body["kind"],"reply_to":null,"state":"queued"
+                });
+                let status = if replayed {
+                    receipt["replayed"] = json!(true);
+                    StatusCode::OK
+                } else {
+                    StatusCode::CREATED
+                };
+                (status,Json(receipt))
+            }),
+        )
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let state_dir = fixture.0.join("state");
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "caller".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role.clone(),
+            tenant: TenantId::new().to_string(),
+            server: Some(origin),
+        },
+    );
+    state.save(&state_dir).unwrap();
+    let before = std::fs::read(state_dir.join("state.json")).unwrap();
+
+    for (name, reason) in [
+        ("unknown", "No visible peer"),
+        ("parser", "More than one peer"),
+    ] {
+        let (ok, out, err) =
+            rb_with_input(&fixture, None, &["mailbox", "send", name, "Status?"], None).await;
+        assert!(!ok && out.is_empty() && err.contains(reason), "{err}");
+    }
+    assert_eq!(requests.lock().await.len(), 2);
+
+    let text = "Can you build?\nMerci.";
+    let args = [
+        "mailbox",
+        "send",
+        "Parser agent",
+        text,
+        "--kind",
+        "question",
+    ];
+    let (ok, out, err) = rb_with_input(&fixture, None, &args, None).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("Could not confirm the send"),
+        "{err}"
+    );
+    let original = requests.lock().await[3].1.clone();
+    let key = original["idempotency_key"].as_str().unwrap();
+    assert!(uuid::Uuid::parse_str(key).is_ok());
+    assert!(
+        err.contains(&format!("recipient ID {recipient}"))
+            && err.contains(&format!("--idempotency-key {key}")),
+        "{err}"
+    );
+    assert_eq!(
+        original,
+        json!({"recipient_role":recipient,"body":text,"kind":"question","idempotency_key":key})
+    );
+
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &[
+            "mailbox",
+            "send",
+            &recipient,
+            "--kind",
+            "question",
+            "--idempotency-key",
+            key,
+            "--json",
+        ],
+        Some(text),
+    )
+    .await;
+    assert!(ok, "{err}");
+    let receipt: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(receipt["message_id"], "msg_original");
+    assert_eq!(receipt["replayed"], true);
+
+    let (ok, out, err) = rb_with_input(&fixture, None, &args, None).await;
+    assert!(ok && out.contains("Message queued as msg_fresh"), "{err}");
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "send", &other, "Refuse this"],
+        None,
+    )
+    .await;
+    assert!(
+        !ok && out.is_empty() && err.contains("recipient_refuses") && !err.contains("safe retry"),
+        "{err}"
+    );
+    assert_eq!(std::fs::read(state_dir.join("state.json")).unwrap(), before);
+
+    let seen = requests.lock().await;
+    assert_eq!(seen.len(), 8);
+    assert!(seen.iter().all(|(sender, _)| sender == &role));
+    for index in [0, 1, 2, 5] {
+        assert_eq!(seen[index].1, "directory");
+    }
+    assert_eq!(seen[4].1, original);
+    assert_ne!(seen[6].1["idempotency_key"], original["idempotency_key"]);
+    assert_eq!(seen[7].1["kind"], "other");
+    drop(seen);
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
 async fn mailbox_reply_resolves_the_original_sender_and_retries_the_exact_send() {
     let fixture = Fixture::new();
     let role = "rol_00000000-0000-7000-8000-000000000001".to_owned();

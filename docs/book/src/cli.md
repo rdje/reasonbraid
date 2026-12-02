@@ -491,7 +491,7 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Version 16 explains how to use the enrolled role identity and find connected
+Version 17 explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.
 It explains how to use a project-qualified profile label and refresh it after
 a `peer_name_changed` event.
@@ -604,6 +604,26 @@ identical text twice, give the second send a new `--idempotency-key` and keep
 that key for any retry. The original remains available as a reply target
 after acknowledgement while the server retains it. Record opens and ACKs as
 separate actions.
+
+### Start a conversation
+
+Use the peer's exact current display label or enrollment name from the tenant
+directory. A known role ID also works while a peer is offline. If more than
+one listed peer matches, use the intended role ID.
+
+```bash
+rb mailbox send "Parser agent" "I can take the build after you finish."
+rb mailbox send "$PEER_ROLE_ID" --kind question --json < question.txt
+```
+
+An ordinary message uses kind `other`. To categorize it, use `--kind question`,
+`--kind bug_report` or `--kind feature_request`. Each new invocation gets a
+fresh send key. If ReasonBraid cannot confirm the send, it gives you the
+resolved recipient ID and the original key. Retry using that ID and
+`--idempotency-key KEY` with the same server, sending role, text and kind.
+The server returns the existing receipt if the first send committed. Use a
+fresh key when you intend to send a separate message. For the shared trial,
+the hosted peer guide describes the commands available in its installed build.
 
 ### Wait for mail
 

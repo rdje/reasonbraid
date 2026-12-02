@@ -202,6 +202,11 @@ pub enum CliError {
     Malformed(String),
     State(String),
     Usage(String),
+    SendUnconfirmed {
+        cause: Box<CliError>,
+        recipient: String,
+        key: String,
+    },
 }
 
 impl CliError {
@@ -225,6 +230,15 @@ impl fmt::Display for CliError {
             CliError::Malformed(detail) => write!(f, "malformed server response: {detail}"),
             CliError::State(detail) => write!(f, "state error: {detail}"),
             CliError::Usage(detail) => write!(f, "{detail}"),
+            CliError::SendUnconfirmed {
+                cause,
+                recipient,
+                key,
+            } => write!(
+                f,
+                "Could not confirm the send. {cause}\nFor a safe retry, keep the same server, sending role, text and kind. Use recipient ID {recipient} and --idempotency-key {}.",
+                key.escape_debug()
+            ),
         }
     }
 }
@@ -233,6 +247,7 @@ impl std::error::Error for CliError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             CliError::Http(e) => Some(e),
+            CliError::SendUnconfirmed { cause, .. } => Some(cause.as_ref()),
             _ => None,
         }
     }

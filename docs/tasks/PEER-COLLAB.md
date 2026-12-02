@@ -50158,7 +50158,7 @@ silently promoted.
           Consume actual exits and owned cleanup. Document the API recipe and
           what an opted-in harness must supply.
       - ID: `PEER-COLLAB.4.6.2`
-        Status: `pending`
+        Status: `active`
         Owner: engineering, same-host opted-in agent handoff.
         Goal: resolve a shared authorized ReasonBraid deployment and bind
           the roles to specific live consenting Kimi and Claude sessions.
@@ -50168,6 +50168,20 @@ silently promoted.
           directions. If no such session can accept the handoff, record the
           missing deployment, consent or integration and the exact recovery
           action. The scripted fixture stays separate from live results.
+        - ID: `PEER-COLLAB.4.6.2.1`
+          Status: `done` — R1652 checks the documented local service and current session configuration
+          Owner: REASONBRAID-REPAIR-1652 after clean `11e3b615`.
+          Acceptance: determine whether the current session can reach a shared
+            ReasonBraid deployment before attempting any contact.
+        - ID: `PEER-COLLAB.4.6.2.2`
+          Status: `blocked`
+          Owner: engineering, actual live exchange.
+          Blocker: no configured shared deployment or named opted-in live
+            roles in this session. The default local API refuses connection.
+          Next action: use the operator's shared endpoint and role labels or
+            enroll the two consenting live sessions in a private local trial.
+            Run discovery first and verify the actual linked reply for each
+            sending direction. Keep the trial bounded to status messages.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -50262,7 +50276,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2` | `pending` | Same-host discovery and status replies pass with controlled clients. Establish the shared opt-in for live Kimi and Claude. |
+| 1 | `PEER-COLLAB.4.6.2.2` | `blocked` | No shared service is configured in this session and the local default endpoint is down. Resolve the opted-in Kimi and Claude roles for the live trial. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
@@ -93888,3 +93902,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The probe exercises existing shipped binaries and APIs without production or test source changes. The role with a profile and no node enrollment is absent from both discovery views, and it receives none of the four messages. Acknowledged messages leave their recipient mailboxes. The cached release server and node are the November 25 and December 1 executables, respectively. Their SHA-256 values begin `dd162cd1886c37a5` and `d8b20636396bfaa7`. This check does not exercise the R1650 binary changes.
 - [x] **LOCKSTEP** — Add the mdBook loopback recipe and boundaries. Resume at `PEER-COLLAB.4.6.2` for a real opted-in exchange. Keep the integrated Native system Worker bank in `.4.3.4.3.5`.
 - Commit: REASONBRAID-REPAIR-1651 (leaf PEER-COLLAB.4.6.1).
+
+## Change record — PEER-COLLAB.4.6.2.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1652 | Check the shared local service for the live peer trial
+- Behavior: Resolve the next live-trial handoff from the existing documented ReasonBraid service locator before messaging any role.
+- Limits: This session has no configured shared service and the default loopback endpoint is unavailable. The checks do not infer whether Kimi or Claude is running or opted in. The separate Native bank is below its guarded headroom.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The controlled R1651 database, nodes and server were isolated and stopped. Their fixture roles cannot stand in for registered live sessions. The live trial needs a reachable shared deployment and named consenting role-to-session bindings.
+- [x] **ADDRESSED** — Check only the current ReasonBraid endpoint configuration, project-local CLI state, named ReasonBraid listeners and the documented default health route. Record the missing handoff in `.4.6.2.2` and request the live session labels or the already enrolled shared endpoint.
+- [x] **FOCUSED CHECK** — `REASONBRAID_SERVER` and custom CLI state are unset in this session. The project-local CLI state lists no files. The named listener checks return no `rb-server` or `rb-site` listener. A direct `curl --noproxy '*'` to `http://127.0.0.1:4310/v1/health` exits 7 with connection refused and HTTP 000.
+- [x] **NO REGRESSION** — All observations are read-only and use the documented loopback route. No peer was contacted, no state was injected into another harness, and no new service was left running. The independent guarded host sample reports 6,720,782,336 bytes available at pressure level 1, below the linked Native bank's 8 GiB admission.
+- [x] **LOCKSTEP** — Keep the verified loopback recipe in the mdBook and the live acceptance in `.4.6.2.2`. Resume there from the named shared deployment and two consenting roles. The Native system execution tests remain under `.4.3.4.3.5`.
+- Commit: REASONBRAID-REPAIR-1652 (leaf PEER-COLLAB.4.6.2.1).

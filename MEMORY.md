@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1703 (parent cc02adab). The native Claude metadata query finds the three live project sessions that the restricted query misses. SpecForge verifies CLI 635db81e50ce. Live server a273cda44880 advertises guide 20.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.2.2` pending.
-- next_action: Recheck compiler and handle inactivity at 00:20 CET, then run `GENERATED-ARTIFACTS.5.8.2` in the agreed 00:30–01:50 CET cleanup window. After cleanup preserve the pending exact idle pairing and the native usage adapter under `.7.3.1.2.6.3.2`.
+- latest_commit: REASONBRAID-CLEANUP-0027 (parent e4146b00). The guarded legacy compiler review retains all files. Eight stopped PostgreSQL fixtures in the main checkout qualify for payload reduction. SpecForge verifies CLI 635db81e50ce.
+- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf `GENERATED-ARTIFACTS.5.9` pending.
+- next_action: Reduce the eight qualified main-checkout PostgreSQL payloads using the existing fixture reducer. Verify preserved runner receipts and diagnostics, release the compiler-idle window, then resume PEER-COLLAB idle pairing and the native usage adapter.

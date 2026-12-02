@@ -1408,12 +1408,34 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     real removal.
 
 - ID: `GENERATED-ARTIFACTS.5.8.2`
-  Status: `pending`
-  Owner: engineering after the guarded recipe is committed.
+  Status: `done` — CLEANUP0027 qualified review kept all compiler files
+  Owner: REASONBRAID-CLEANUP-0027 after clean `e4146b00`.
   Goal: retire only qualified candidates and measure the space recovered.
     Wait for the active shared-host work window and the native handle
     and resource checks before material disk work. Retain active and
     cited data. Update the cleanup clock after actual qualified review.
+
+- ID: `GENERATED-ARTIFACTS.5.8.3`
+  Status: `pending`
+  Owner: engineering, shared legacy compiler link provenance.
+  Trigger: a later approved artifact window or a concrete storage blocker.
+  Observation: the December 3 review finds no eligible legacy compiler file.
+    Almost every regular file has multiple filesystem links. The first
+    representative per root does not match the same name under the current
+    intermediate root. Identifying the remaining links needs its own census.
+  Acceptance: determine which producers and maintained paths own the existing
+    links. Estimate allocated savings before proposing any further guarded
+    retirement. Preserve active caches, cited data and repository boundaries.
+
+- ID: `GENERATED-ARTIFACTS.5.9`
+  Status: `pending`
+  Owner: engineering, reduce the newly eligible main-checkout PostgreSQL fixtures.
+  Goal: use the existing payload reducer for the eight stopped fixtures
+    discovered on December 3. Preserve their diagnostics and runner receipts.
+  Acceptance: prove the selected root stays inside `target/pg-tests`. Read
+    the fresh guard result, reduce only reproducible PGDATA payload as
+    authorized and verify exact surviving evidence and residue. Update the
+    cleanup clock and book with the scope and actual result.
 
 - ID: `GENERATED-ARTIFACTS.4.1.1`
   Status: `done`
@@ -1627,7 +1649,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.5.8.2` | `pending` | Retire the exact qualified population once the host and artifact handles are clear. |
+| 1 | `GENERATED-ARTIFACTS.5.9` | `pending` | Reduce eight eligible main-checkout PostgreSQL fixtures while preserving their diagnostics. |
+| 1d | `GENERATED-ARTIFACTS.5.8.3` | `pending` | Establish shared legacy compiler link ownership before extending safe retirement. |
 | 1e | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | The 500-commit threshold has been reached. Resolve the unpublished artifact history prerequisite before safe push. |
 | 1b | `GENERATED-ARTIFACTS.5.7` | `done` | CLEANUP0025 daily review complete. All reviewed files retained. Resume authenticated system CLI tests after the normal clean commit. |
 | 1c | `GENERATED-ARTIFACTS.5.5.2` | `done` | CLEANUP0023 browser pairs qualified; combined target reduction85.339920GiB. Normal commit/clean before PEER resume. |
@@ -3321,3 +3344,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The reused controls retain exact citations, both roots' hardlinks and noncompiler logs in their disposable fixtures. The existing refusal controls reject changes before unlink, live handles, unsafe paths and reused proofs. `bash scripts/check_storage_locality.sh` and the complete-index generated artifact check pass. The preparation leaves the real compiler population and earlier cleanup receipts untouched.
 - [x] **LOCKSTEP** — Record the fresh recipe in mdBook. Continue actual phase `.5.8.2` after the active host testing window clears. Update the cleanup clock after qualified retirement or a completed qualified review.
 - Commit: REASONBRAID-CLEANUP-0026 (leaf GENERATED-ARTIFACTS.5.8.1).
+
+## Change record — GENERATED-ARTIFACTS.5.8.2
+
+- Change record: 2026-12-03 | REASONBRAID-CLEANUP-0027 | Complete the guarded legacy compiler review
+- Behavior: the scheduled review freezes and checks the legacy debug deps and incremental roots. The manifest contains 3,439,493 retained entries and selects zero compiler files for removal.
+- Limits: scoped to the declared roots. The manifest gives file identities and logical sizes, with no allocated-space or hardlink-alias attribution. PostgreSQL payload reduction remains separately owned by `.5.9`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The first native check finds an active StitchCAD compiler, and a later check finds a short SpecForge Cargo process. Their authenticated clearance messages and the fresh positive-control census establish the quiet window. The actual candidate binding uses clean `e4146b00` and a fresh attempt 3.
+- [x] **ADDRESSED / FOCUSED CHECK** — The documented `compiler.py controls --attempt 3` command passes 22 disposable controls. `freeze --attempt 3` and `review --attempt 3` have exit code 0. Review retains the entire population. An independent manifest pass finds 3,436,515 regular files with multiple links, 109 outside the compiler predicates and one exact cited file. It reproduces zero eligible files and checks live identities from four reason/root samples.
+- [x] **NO REGRESSION / DAILY REVIEW** — The independent read-back verifies the four daily census receipts and hashes. The browser and console census retains all 40 fixtures. The PostgreSQL guards find eight stopped main-checkout candidates, with 409 clusters kept by the broad census and no strays in its declared depth. The actual compiler namespace contains no retirement intent. Preserve diagnostic names and the UTF-8 recovery body with unknown provenance.
+- [x] **LOCKSTEP** — Update the cleanup clock, task index, and building annex. Schedule main-checkout-only PGDATA reduction under `.5.9` and own the shared-link provenance under `.5.8.3`. Compiler and daily review receipts remain ignored on the repository volume.
+- Commit: REASONBRAID-CLEANUP-0027 (leaf GENERATED-ARTIFACTS.5.8.2).

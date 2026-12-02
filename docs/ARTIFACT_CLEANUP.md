@@ -15,4 +15,4 @@ Future censuses include the launcher-declared intermediate root `target/cargo-bu
 as well as preserved legacy paths; the dated procedure remains a frozen historical
 operation, not authority to delete a new population.
 
-Last cleanup: 2026-12-01T14:44:57Z — guarded review found no safely disposable files and kept all 409 PostgreSQL and 40 browser/console fixtures. Owner `GENERATED-ARTIFACTS.5.7`. Local receipts are under `target/cleanup_2026-12-01/review-c_p44x3h/capture/`.
+Last cleanup: 2026-12-02T23:46:53Z — the guarded legacy compiler review retained all files. The daily census retained 40 browser/console fixtures and identified eight stopped main-checkout PostgreSQL payloads for `.5.9`. Owner `GENERATED-ARTIFACTS.5.8.2`. Local receipts are under `target/cleanup_2026-12-02/capture-attempt-3/` and `target/cleanup_2026-12-03/review-e6udpoij/capture/`.

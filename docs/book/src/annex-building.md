@@ -1652,13 +1652,14 @@ Cargo clean, global-cache deletion or other-repository/submodule write is used.
 The original conservative controls remain, and selective controls prove cited/
 shared/log/unknown preservation, including a deliberately failing pin omission.
 
-The December 2 legacy compiler operation is prepared for
+The December 2 legacy compiler operation scopes
 `target/debug/deps/` and `target/debug/incremental/`. Its separate
 receipt namespace and review commands are in
 `docs/tasks/artifacts/peer-collab/cleanup_2026_12_02/README.md`.
-The preparation passed fixture checks. Real retirement awaits the shared
-host window and the native handle check. The current Cargo intermediates
-stay available for publication verification.
+The December 3 review retained all entries. Shared filesystem links,
+the exact cited artifact and files outside the compiler predicates
+account for every regular file. The current Cargo intermediates stay
+available for publication verification.
 
 On November 5, 2026 this removed 32,168 compiler files and 3,797 empty directories,
 102746692070 logical bytes. The two single-pass allocated measurements observe:
@@ -2263,11 +2264,11 @@ acquisition, provider/VM test, full CI or historical replay is claimed.
 Daily review uses the guards in
 `docs/tasks/artifacts/peer-collab/cleanup_2026_11_08/README.md`. The current
 cleanup clock and receipt pointer live in `docs/ARTIFACT_CLEANUP.md`.
-The December 1 review kept all files. The PostgreSQL review protects retained
-test receipts and failed-run evidence, and the browser and console fixtures
-hold no reducible payload. File extensions and age alone are insufficient to
-remove compiler outputs or diagnostics. The November 24 reductions above
-used their own reviewed procedure and exact retirement scope.
+The December 3 review found no eligible legacy compiler files or reducible
+browser and console payload. The PostgreSQL review protects retained test
+receipts and failed-run evidence. Eight stopped main-checkout PostgreSQL
+fixtures qualify for the next scoped payload reduction. File extensions and
+age alone do not establish that a compiler output or diagnostic is disposable.
 
 The October 31, 2026 director-requested deps-only compiler
 retirement removed 10,830 single-link compiler files, totaling 14,224,731,881

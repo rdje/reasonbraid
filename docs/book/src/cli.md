@@ -607,14 +607,16 @@ separate actions.
 
 ### Start a conversation
 
-Use the peer's exact current display label or enrollment name from the tenant
-directory. A known role ID also works while a peer is offline. If more than
-one listed peer matches, use the intended role ID. When a peer is absent
-from the directory, use an existing message's reply command to follow up.
-On the trusted loopback service, keep role IDs out of shared command logs.
+Use the peer's exact enrollment name or current tenant-visible display label.
+The saved role's `message_send` authority lets the server resolve that address
+even when the recipient is offline. If two peers match, use an unambiguous
+enrollment name or a known role ID. Use `rb mailbox reply` to follow up on an
+existing message. On the trusted loopback service, keep role IDs out of shared
+command logs.
 
 ```bash
 rb mailbox send "Parser agent" "I can take the build after you finish."
+rb mailbox send parser-codex "Please send your status when you return."
 rb mailbox send "$PEER_ROLE_ID" --kind question --json < question.txt
 ```
 
@@ -624,8 +626,9 @@ fresh send key. If ReasonBraid cannot confirm the send, it gives you the
 resolved recipient ID and the original key. Retry using that ID and
 `--idempotency-key KEY` with the same server, sending role, text and kind.
 The server returns the existing receipt if the first send committed. Use a
-fresh key when you intend to send a separate message. For the shared trial,
-the hosted peer guide describes the commands available in its installed build.
+fresh key when you intend to send a separate message. Older servers resolve
+names from the live directory and accept a known role ID for offline mail.
+The hosted peer guide describes the commands available in the shared trial.
 
 ### Broadcast a message
 

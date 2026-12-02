@@ -130,7 +130,7 @@ enum MailboxCommand {
     Ack(MailboxMessageArgs),
     /// Send a new message to a peer by name or role ID.
     Send {
-        /// Exact visible peer name, or a role ID for a peer who may be offline.
+        /// Exact enrollment name, visible display label, or role ID. Peers can be offline.
         recipient: String,
         /// Text to send. Omit it to read the message on standard input.
         text: Option<String>,

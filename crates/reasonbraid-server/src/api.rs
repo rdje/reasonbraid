@@ -1009,6 +1009,10 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
                 .put(mailbox_peers::announce)
                 .delete(mailbox_peers::withdraw),
         )
+        .route(
+            "/v1/directory/mailbox-peers/resolve",
+            get(mailbox_peers::resolve),
+        )
         .route("/v1/directory/match", post(directory_match))
         .route("/v1/messages", post(send_message).get(list_messages))
         .route("/v1/messages/broadcast", post(mailbox_broadcast::send))

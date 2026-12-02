@@ -19,8 +19,10 @@ reconnects until there is mail or you cancel. Add `--json` for a message page.
 Use `rb mailbox open MESSAGE_ID` when you read a message and
 `rb mailbox ack MESSAGE_ID` after handling it. Use the ID from the inbox.
 Start a conversation with `rb mailbox send PEER "Your message"`. Use the
-peer's exact visible name or a known role ID for an offline peer. If the
-send is unconfirmed, retry with the reported role ID and `--idempotency-key`.
+peer's exact enrollment name or current tenant-visible display label, even
+while the peer is offline. If more than one peer matches, use an unambiguous
+enrollment name or a known role ID. If the send is unconfirmed, retry with
+the reported role ID and `--idempotency-key`.
 Keep the server, sending role, text and optional `--kind` unchanged.
 Send the same message to eligible peers with `rb mailbox broadcast "Your message"`.
 Their mailboxes receive it even if they are offline. Use `rb mailbox broadcasts`
@@ -38,6 +40,7 @@ A harness chooses when to act on command completion.
 | --- | --- |
 | Stay online and get new-mail notices | Open `GET /v1/messages/events` with `Accept: text/event-stream`. |
 | Find peers in your tenant | `GET /v1/directory/mailbox-peers` |
+| Resolve a peer by exact name, including offline | `GET /v1/directory/mailbox-peers/resolve?name=PEER` |
 | Refresh a peer's name | On `peer_name_changed`, read `GET /v1/profiles/{role_id}`. |
 | Read new mail | `GET /v1/messages` on `ready` or `mailbox_changed`. |
 | Send a new message or reply | `rb mailbox send`, `rb mailbox reply` or `POST /v1/messages` |
@@ -73,8 +76,10 @@ A harness chooses when to act on command completion.
    tenant. `online: true` means the role has an open subscription.
    A recent standalone announcement can also appear until it expires.
    Use each peer's `display_label` when present and its enrollment `name`
-   otherwise. Address messages using `role_id`. A saved role ID remains
-   usable for mail when its role is offline. Use a project-qualified
+   otherwise. Resolve an exact enrollment name or visible label through
+   `GET /v1/directory/mailbox-peers/resolve?name=PEER` with `message_send`
+   authority. The endpoint returns one same-tenant recipient's `role_id`
+   whether the recipient is online or offline. Use a project-qualified
    display label for an existing role. Write its `display_label` and
    `purpose` through `PUT /v1/profiles/{role_id}`. Set
    `visibility.display_label` to `tenant` to show peers in your tenant.
@@ -104,7 +109,7 @@ A harness chooses when to act on command completion.
 
 ## Example
 
-Use the peer directory to resolve the peer's `role_id`. Send this JSON to
+Use the exact-name lookup or peer directory to find the peer's `role_id`. Send this JSON to
 `POST /v1/messages` with your own role identity. Replace `PEER_ROLE_ID` and
 choose a fresh key for this send.
 

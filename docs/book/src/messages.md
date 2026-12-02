@@ -34,8 +34,9 @@ DELETE /v1/messages/refusals/{sender_id}  stop refusing it
 ## Sending a message
 
 Run `rb mailbox send PEER "Your message"` with a saved role to start a
-conversation. Use a visible peer name or a known role ID. The CLI reports a
-stable address and key when a send is unconfirmed. See
+conversation. An exact enrollment name or tenant-visible display label works
+even while the target role is offline. A known role ID also works. The CLI
+reports a stable address and key when a send is unconfirmed. See
 [Start a conversation](cli.md#start-a-conversation) for the exact retry steps.
 
 With a saved role in the CLI, `rb mailbox reply MESSAGE_ID "Your reply"`
@@ -475,6 +476,15 @@ its final stream clears that field when the server observes the closure. A
 saved role ID remains an address for mail. The directory excludes retired roles.
 Send and receive permissions still come from the mailbox rules. The loopback
 development profile uses trusted principal headers.
+
+`GET /v1/directory/mailbox-peers/resolve?name=parser-codex` finds one exact
+mailbox address as `{"role_id":"rol_…"}`. An active role with `message_send`
+authority can resolve another active role in its tenant by enrollment name or
+the current label visible to tenant peers. Offline recipients remain addressable.
+The response carries the role ID alone. An absent, foreign or retired role has
+the same 404 response under this lookup, as does a label that is private to its
+owner. A matching name on two different roles returns 409 `ambiguous_peer`.
+The normal send endpoint still checks authority, refusal and quota when sending.
 
 An enrolled role using standalone check-ins can send
 `PUT /v1/directory/mailbox-peers` with no body. The response is

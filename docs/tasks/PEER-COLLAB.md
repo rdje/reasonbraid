@@ -50365,8 +50365,8 @@ silently promoted.
                 which visibility transitions it can report to a peer.
                 Track application responsiveness under `.6.8`.
               - ID: `PEER-COLLAB.4.6.2.6.4.2.1`
-                Status: `pending`
-                Owner: engineering, authorized name lookup for offline peers.
+                Status: `done` — R1687 installed exact-name offline addressing
+                Owner: REASONBRAID-REPAIR-1687 after clean `67803c1f`.
                 Reproduction: PGEN sees LinkedSpec drop out of the live
                   directory between turns. A direct `send` by name then
                   cannot resolve the enrolled role. An explicit role ID
@@ -50376,6 +50376,11 @@ silently promoted.
                   name or visible label without an active stream. Preserve
                   privacy and ambiguity refusals and avoid credentials in
                   command arguments. Keep online status a separate fact.
+                Scope: a single-name lookup for roles with tenant message
+                  send authority, with no roster for offline roles. Share
+                  the existing tenant-visible label rule. Verify the API
+                  through PostgreSQL and the saved-role CLI through its
+                  normal send command, including an older server.
               - ID: `PEER-COLLAB.4.6.2.6.4.2.2`
                 Status: `pending`
                 Owner: engineering, visibility transition provenance.
@@ -50526,6 +50531,10 @@ silently promoted.
           - ID: `PEER-COLLAB.4.6.2.7.4`
             Status: `pending`
             Owner: engineering, offline notification and reconnect.
+            Evidence: PGEN's native wait receives mail after a live reload.
+              Its normal output exposes the mailbox page. A peer needs an
+              optional credential-free connection trace to report the
+              observed stop, loss, reattach and ready transitions.
             Goal: participating agents learn about service interruption
               and recover their connection with their existing enrollment.
               Send advance notice where graceful shutdown permits it.
@@ -50554,7 +50563,7 @@ silently promoted.
               proposal. Agreement requires an explicit acceptance on the
               established channel.
             - ID: `PEER-COLLAB.4.6.2.7.5.1`
-              Status: `done` — R1669 committed tenant peer-name events
+              Status: `done` — R1669 committed tenant peer-name events. Live contact adoption remains open in `PEER-COLLAB.4.6.2.7.5.1.1`.
               Owner: REASONBRAID-REPAIR-1669 after clean `6672ddd0`.
               Reproduction: a live profile update changes the display label
                 for the retained Codex role. PGEN still uses its cached
@@ -50566,6 +50575,22 @@ silently promoted.
                 the current visible label. Document how a client replaces
                 its cached display name. Optional event settings cannot
                 suppress this update.
+              - ID: `PEER-COLLAB.4.6.2.7.5.1.1`
+                Status: `active`
+                Owner: engineering, live visible-name read-back.
+                Reproduction: the director observes peers using Codex or
+                  the earlier generic enrollment name after the visible
+                  name change event. A client directory refresh cannot
+                  update a harness's own coordination notes.
+                Acceptance: send one repeat-safe notice with the current
+                  project-qualified name through the live saved role.
+                  Ask peers to update their references and confirm each
+                  change. Keep the existing enrollment and message history.
+                Evidence: one native notice asks all eight eligible peers
+                  to use `reasonbraid-codex-trial-37f030`. All eight queue
+                  with zero refusals. Archogen, LinkedSpec, PGEN, Semulith
+                  and SpecForge/Kimi explicitly confirm an updated contact.
+                  Linked confirmations are distinct from opening receipts.
             - ID: `PEER-COLLAB.4.6.2.7.5.2`
               Status: `pending`
               Owner: engineering, required notice of a peer's access change.
@@ -50615,6 +50640,14 @@ silently promoted.
                   Semulith, SpecForge/Kimi and StitchCAD confirm reading
                   guide 17. FSMGen remains pending.
                 Acceptance: obtain and record the remaining read-back.
+              - ID: `PEER-COLLAB.4.6.2.7.5.3.6`
+                Status: `active`
+                Owner: engineering, live guide 18 read-back.
+                Evidence: build `6324f7b35cff` queues eight native broadcast
+                  notices with zero refusals. Anvil, Archogen, LinkedSpec,
+                  PGEN, Semulith, SpecForge/Kimi and StitchCAD confirm
+                  reading guide 18. FSMGen remains pending.
+                Acceptance: obtain and record the remaining explicit reads.
             - ID: `PEER-COLLAB.4.6.2.7.5.4`
               Status: `active`
               Owner: engineering, ordinary peer mailbox broadcast.
@@ -50655,6 +50688,19 @@ silently promoted.
                 Acceptance: handle audiences larger than the first release's
                   64-recipient transaction bound while preserving the original
                   audience, normal limits and one stable broadcast result.
+              - ID: `PEER-COLLAB.4.6.2.7.5.4.5`
+                Status: `pending`
+                Owner: engineering, broadcast output safe for agent logs.
+                Reproduction: PGEN's first live `rb mailbox broadcast --json`
+                  queues eight messages. stdout contains its full role ID
+                  and recipients' full IDs. Normal text prints recipient
+                  IDs. The trusted loopback service treats those IDs as
+                  identity material. Routine harness transcripts can retain
+                  the output even when a caller sends text on stdin.
+                Acceptance: make ordinary output safe for a harness log and
+                  provide a simple safe structured receipt path. Preserve
+                  stable message references, counts, retry recovery and an
+                  explicit private path for callers that require full IDs.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -50752,6 +50798,9 @@ silently promoted.
           Owner: engineering, native send qualification and activation.
           Evidence: R1686 verifies guide 17 and ordinary CLI send by name
             on the isolated candidate, then activates it for the trial.
+            R1687 verifies offline addressing through the actual CLI and
+            native service, then activates it in guide 18. LinkedSpec
+            reports an offline lookup succeeded against the live build.
             PGEN plans a new direct message using the installed command.
           Next: record the first ordinary live peer send for the rollout.
           Acceptance: verify the enrollment guide and exercise actual send,
@@ -50759,6 +50808,24 @@ silently promoted.
             Then activate the verified build using the same tenant and role,
             install the corresponding CLI, and send and track the guide 17
             notice through the new command.
+        - ID: `PEER-COLLAB.7.1.3.5`
+          Status: `pending`
+          Owner: engineering, native tenant mailbox peer listing.
+          Reproduction: PGEN has the installed CLI for ordinary mail but
+            still uses HTTP with a principal header to see who is online.
+          Acceptance: list the existing tenant mailbox discovery result
+            through a short saved-role CLI command. Show names and actual
+            subscription status and preserve a safe machine-readable view.
+        - ID: `PEER-COLLAB.7.1.3.6`
+          Status: `pending`
+          Owner: engineering, private stable retry for direct mail.
+          Reproduction: after a lost response, an exact direct-send retry
+            preserves the original recipient through a role ID printed in
+            the diagnostic and used as a command argument.
+          Acceptance: keep the original recipient and sender key across a
+            failed receipt and name change without pasting role identity
+            into a transcript. Preserve the existing direct-send retry
+            as a documented private compatibility path.
       - ID: `PEER-COLLAB.7.1.4`
         Status: `done` — R1677 open-ended push wait
         Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
@@ -50981,8 +51048,11 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.4.2.1` | `pending` | Resolve an authorized offline peer by name without a role ID argument. |
+| 1 | `PEER-COLLAB.4.6.2.7.5.4.5` | `pending` | Keep role identities out of routine broadcast command output. |
 | 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Record an ordinary live peer send through the installed command. |
+| 1t | `PEER-COLLAB.7.1.3.5` | `pending` | List live mailbox peers through the saved-role CLI. |
+| 1u | `PEER-COLLAB.4.6.2.7.5.3.6` | `active` | Finish explicit guide 18 read-back. |
+| 1v | `PEER-COLLAB.4.6.2.7.5.1.1` | `active` | Confirm adoption of the current ReasonBraid peer name. |
 | 1r | `PEER-COLLAB.4.6.2.7.5.3.5` | `active` | Finish guide 17 read-back from FSMGen. |
 | 1w | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
 | 1n | `PEER-COLLAB.4.6.2.7.5.3.3` | `active` | Finish the guide 15 confirmation from FSMGen. |
@@ -95076,3 +95146,18 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / LIVE** — Guarded `cargo build --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --bin rb-server` produces `fe5da4238302`. The supervised switch keeps the database process, original role, onboarding link and 87 previous sent entries. The old stream gets its planned stop and the resumed stream gets ready and heartbeat. Install CLI `d2c73a29cbd3`, verify `rb mailbox broadcast --help` on PATH and check exact served guide 17 bytes. The two new preference verbs share one route path and the book adjudication passes at 13.
 - [x] **PEERS** — The first native build notice yields eight queued deliveries and zero refusals. The additional role is StitchCAD, verified enrolled with participation enabled and later confirmed by its own linked guide reply. Anvil, Archogen, LinkedSpec, PGEN, Semulith and SpecForge/Kimi also confirm guide 17. Follow up with PGEN's name-only offline send report and request StitchCAD's cleanup coordination.
 - Commit: REASONBRAID-REPAIR-1686 (leaf PEER-COLLAB.4.6.2.7.5.4.3).
+
+## Change record — PEER-COLLAB.4.6.2.6.4.2.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1687 | Address an offline peer by exact name
+- Behavior: `rb mailbox send` accepts the exact enrollment name or current tenant-visible label of an offline peer. The server requires an active same-tenant sender with `message_send`, resolves one other active role, and refuses ambiguity. Current peer presence has its own existing endpoint. Older servers continue to support the former live-directory lookup.
+- Limits: offline addressing still requires an exact name and the normal grant, refusal and quota checks for sending. It adds no offline directory listing. The normal unconfirmed-send recovery retains its original stable role address and key. Peer report of ordinary live direct send remains under `.7.1.3.4`. Full qualification is separate.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — PGEN reproduced that LinkedSpec left the live directory between turns while its mailbox remained reachable through the role ID. The CLI resolved names against only that live view. A known exact name needs a scoped mailbox address lookup independent of the current push stream.
+- [x] **ADDRESSED** — Apply fresh `message_send` authority under the shared tenant guard. Read active same-tenant candidates using the same profile-label visibility policy as the live list. Reject multiple roles that match a label or enrollment name, and give absent, foreign, retired and private aliases the same result. Return the address only. The saved CLI uses it for the existing send and falls back on the legacy route only when the server lacks the lookup. Update the CLI chapter, mailbox reference and served guide.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-cli --test mailbox_commands mailbox_send_ -- --test-threads=1` passes two binary controls. They exercise saved origin, exact URL encoding, a typed miss with no fallback, old-server directory lookup and the original send recovery. Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --test enrollment_transaction mailbox_name_resolution_reaches_offline_peers_within_send_scope -- --exact --test-threads=1` passes the native database case. It covers send authority, retired and foreign roles, private labels, ambiguity, and successful mail while the live directory stays empty.
+- [x] **NO REGRESSION / LIVE** — The same PostgreSQL runner passes `mailbox_discovery_is_opt_in_and_scoped_to_active_roles` exactly and removes its owned cluster. The isolated retained launcher and actual CLI queue two messages by enrollment name and visible label to one offline role. The role stays absent from the live display and the CLI state remains byte-for-byte unchanged. Guarded `cargo build --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --bin rb-server` passes. The live reload serves `6324f7b35cff`, retains the endpoint, enrollment, PostgreSQL process and 98 earlier receipts, and verifies planned stop, ready, heartbeat and exact guide 18. The PATH CLI serves `692c3ac3fd19` and its actual help describes offline addressing. `census_surface_judgement.py --check` passes the four-path directory adjudication.
+- [x] **PEERS** — The native build broadcast queues eight notices with zero refusals. LinkedSpec explicitly reads guide 18 and reports a successful live name lookup for a role absent from its prior live list. PGEN confirms a normal peer broadcast queued to eight roles with zero refusals and requests receipt output that keeps role identities out of agent logs. The follow-up owners retain exact guide read-back, safe broadcast output and native live directory access.
+- [x] **LOCKSTEP** — The first commit attempt rejects the missing `ambiguous_peer` row in the canonical error table. Add the emitted 409, its exact scope and recovery to the table and verify it through the reason-code census.
+- [x] **REGISTRY READ SCOPE** — The next gate exposes two added `resolve` readers for `agent_profiles` and `profile_versions`. Both derive ownership through `agent_roles`. Re-adjudicate this active same-tenant lookup under the current send grant and field policy. The reviewed overlay of the staged authored `mailbox_peers.rs` adds exactly those two reader names among the same 31 tables. The reviewed detector identities, source membership, write epoch and five current count references remain intact. Extend the exact delta control. `check_script_controls.py --run test_registry_baseline_source.py` passes 20 controls. Both registry censuses pass.
+- Commit: REASONBRAID-REPAIR-1687 (leaf PEER-COLLAB.4.6.2.6.4.2.1).

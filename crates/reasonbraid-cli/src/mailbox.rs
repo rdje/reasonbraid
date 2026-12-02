@@ -478,6 +478,11 @@ struct PeerDirectory {
     peers: Vec<DirectoryPeer>,
 }
 
+#[derive(Deserialize)]
+struct ResolvedPeer {
+    role_id: AgentRoleId,
+}
+
 async fn resolve_mailbox_recipient(
     api: &ApiClient,
     sender: &PrincipalRef,
@@ -488,6 +493,26 @@ async fn resolve_mailbox_recipient(
     }
     if input.trim().is_empty() {
         return Err(CliError::usage("Supply a peer name or role ID.".into()));
+    }
+    let response = api
+        .http
+        .get(format!("{}/v1/directory/mailbox-peers/resolve", api.base))
+        .header(crate::PRINCIPAL_HEADER, &sender.id)
+        .query(&[("name", input)])
+        .send()
+        .await?;
+    match api.parse(response).await {
+        Ok(body) => {
+            let peer: ResolvedPeer = serde_json::from_value(body)
+                .map_err(|error| CliError::Malformed(format!("peer address: {error}")))?;
+            return Ok(peer.role_id);
+        }
+        // Older servers return an untyped 404 for this route. Do not retry a
+        // current server's typed lookup failure against the live directory.
+        Err(CliError::Server {
+            status: 404, code, ..
+        }) if code == "unknown" => {}
+        Err(error) => return Err(error),
     }
     let peers: PeerDirectory =
         serde_json::from_value(api.get("/v1/directory/mailbox-peers", &sender.id).await?)

@@ -2,7 +2,7 @@
 
 use axum::{
     body::Bytes,
-    extract::{OriginalUri, Path, State},
+    extract::{OriginalUri, Path, Query, State},
     http::{header, HeaderMap, StatusCode},
     routing::{get, post},
     Json, Router,
@@ -10,7 +10,7 @@ use axum::{
 use reasonbraid_cli::{StateFile, StoredPrincipal};
 use reasonbraid_core::{AgentRoleId, EventId, HumanPrincipalId, TenantId};
 use serde_json::{json, Value};
-use std::{path::PathBuf, process::Stdio, sync::Arc, time::Duration};
+use std::{collections::BTreeMap, path::PathBuf, process::Stdio, sync::Arc, time::Duration};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     sync::Mutex,
@@ -865,6 +865,93 @@ async fn mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id() {
     assert_eq!(seen[4].1, original);
     assert_ne!(seen[6].1["idempotency_key"], original["idempotency_key"]);
     assert_eq!(seen[7].1["kind"], "other");
+    drop(seen);
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
+async fn mailbox_send_uses_the_saved_role_to_resolve_an_offline_peer() {
+    const LABEL: &str = "Résumé + Agent & node?";
+    let fixture = Fixture::new();
+    let role = AgentRoleId::new().to_string();
+    let recipient = AgentRoleId::new().to_string();
+    let requests: Requests = Arc::default();
+    let address = recipient.clone();
+    let router = Router::new()
+        .route(
+            "/v1/directory/mailbox-peers/resolve",
+            get(move |State(requests): State<Requests>, headers: HeaderMap, Query(query): Query<BTreeMap<String, String>>| {
+                let address = address.clone();
+                async move {
+                    let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap();
+                    assert_eq!(query.len(), 1);
+                    let name = &query["name"];
+                    requests.lock().await.push((sender.into(), json!(name)));
+                    if name == LABEL {
+                        (StatusCode::OK, Json(json!({"role_id":address})))
+                    } else {
+                        (StatusCode::NOT_FOUND, Json(json!({"code":"not_found","message":"No addressable peer with that name."})))
+                    }
+                }
+            }),
+        )
+        .route(
+            "/v1/messages",
+            post(|State(requests): State<Requests>, headers: HeaderMap, Json(body): Json<Value>| async move {
+                let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap();
+                requests.lock().await.push((sender.into(), body.clone()));
+                (StatusCode::CREATED, Json(json!({
+                    "message_id":"msg_offline","sender_id":sender,"recipient_role":body["recipient_role"],
+                    "kind":body["kind"],"reply_to":null,"state":"queued"
+                })))
+            }),
+        )
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "caller".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role.clone(),
+            tenant: TenantId::new().to_string(),
+            server: Some(origin),
+        },
+    );
+    state.save(&fixture.0.join("state")).unwrap();
+
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "send", LABEL, "For when you return."],
+        None,
+    )
+    .await;
+    assert!(ok && out.contains("Message queued as msg_offline"), "{err}");
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "send", "unknown", "No delivery."],
+        None,
+    )
+    .await;
+    assert!(
+        !ok && out.is_empty() && err.contains("No addressable peer"),
+        "{err}"
+    );
+    let seen = requests.lock().await;
+    assert_eq!(seen.len(), 3);
+    assert!(seen.iter().all(|(sender, _)| sender == &role));
+    assert_eq!(seen[0].1, LABEL);
+    assert_eq!(seen[1].1["recipient_role"], recipient);
+    assert_eq!(seen[1].1["body"], "For when you return.");
+    assert_eq!(seen[2].1, "unknown");
     drop(seen);
     server.abort();
     let _ = server.await;

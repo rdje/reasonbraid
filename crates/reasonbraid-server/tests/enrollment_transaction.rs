@@ -267,6 +267,120 @@ async fn mailbox_discovery_is_opt_in_and_scoped_to_active_roles() {
 }
 
 #[tokio::test]
+async fn mailbox_name_resolution_reaches_offline_peers_within_send_scope() {
+    let Some(f) = fixture().await else { return };
+    let owner = admin(&f).await;
+    let other_owner = admin(&f).await;
+    let enroll = async |owner: &Value, request: Value| {
+        let mut request = request;
+        request["tenant_id"] = owner["tenant_id"].clone();
+        request["kind"] = json!("role");
+        let (status, enrolled) = response(post(&f, "/v1/enrollments", request, None)).await;
+        assert_eq!(status, 200, "{enrolled}");
+        enrolled["principal_id"].as_str().unwrap().to_owned()
+    };
+    let sender = enroll(&owner, json!({"name":"offline-sender"})).await;
+    let target = enroll(&owner, json!({"name":"offline-target"})).await;
+    let alias = "Résumé + Agent & node?";
+    let duplicate = enroll(&owner, json!({"name":"offline-collision"})).await;
+    let foreign = enroll(&other_owner, json!({"name":"foreign-offline"})).await;
+    let restricted = enroll(
+        &owner,
+        json!({"name":"offline-no-send", "actions":["thread_contribute"]}),
+    )
+    .await;
+    let label = async |actor: &str, name: &str, visibility: &str| {
+        f.client
+            .put(format!("{}/v1/profiles/{actor}", f.base))
+            .header(PRINCIPAL_HEADER, actor)
+            .json(
+                &json!({"display_label":name,"purpose":"Address lookup control",
+                          "visibility":{"display_label":visibility}}),
+            )
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap();
+    };
+    let lookup = async |actor: &str, name: &str| {
+        let reply = f
+            .client
+            .get(format!("{}/v1/directory/mailbox-peers/resolve", f.base))
+            .header(PRINCIPAL_HEADER, actor)
+            .query(&[("name", name)])
+            .send()
+            .await
+            .unwrap();
+        (reply.status(), reply.json::<Value>().await.unwrap())
+    };
+    let visible = (StatusCode::OK, json!({"role_id":target}));
+    let missing = lookup(&sender, "never-enrolled").await;
+    assert_eq!(missing.0, StatusCode::NOT_FOUND);
+    for name in ["offline-sender", "foreign-offline", "Offline-target"] {
+        assert_eq!(lookup(&sender, name).await, missing);
+    }
+    for actor in [owner["principal_id"].as_str().unwrap(), &restricted] {
+        let denied = lookup(actor, "offline-target").await;
+        assert_eq!(denied.0, StatusCode::FORBIDDEN, "{denied:?}");
+        assert_eq!(denied.1["code"], "unauthorized");
+    }
+    assert_eq!(lookup(&sender, "offline-target").await, visible);
+    label(&target, alias, "tenant").await;
+    label(&foreign, alias, "public").await;
+    label(&duplicate, alias, "self_only").await;
+    assert_eq!(lookup(&sender, alias).await, visible);
+    label(&duplicate, alias, "tenant").await;
+    let ambiguous = lookup(&sender, alias).await;
+    assert_eq!(ambiguous.0, StatusCode::CONFLICT);
+    assert_eq!(ambiguous.1["code"], "ambiguous_peer");
+    label(&duplicate, "offline-target", "tenant").await;
+    assert_eq!(lookup(&sender, "offline-target").await, ambiguous);
+    assert_eq!(lookup(&sender, alias).await, visible);
+
+    let accepted = response(post(
+        &f,
+        "/v1/messages",
+        json!({"recipient_role":visible.1["role_id"],"body":"Queued while offline.",
+               "kind":"question","idempotency_key":"offline-mailbox-name-control"}),
+        Some(sender.clone()),
+    ))
+    .await;
+    assert_eq!(accepted.0, 201, "{accepted:?}");
+    let online = f
+        .client
+        .get(format!("{}/v1/directory/mailbox-peers", f.base))
+        .header(PRINCIPAL_HEADER, &sender)
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json::<Value>()
+        .await
+        .unwrap();
+    assert_eq!(online, json!({"peers":[]}));
+
+    label(&target, alias, "self_only").await;
+    assert_eq!(lookup(&sender, alias).await, missing);
+    let retired = response(post(
+        &f,
+        &format!("/v1/admin/roles/{target}/retire"),
+        json!({"tenant_id":owner["tenant_id"],"reason":"Mailbox address lookup control"}),
+        Some(owner["principal_id"].as_str().unwrap().to_owned()),
+    ))
+    .await;
+    assert_eq!(retired.0, 200, "{retired:?}");
+    assert_eq!(lookup(&sender, alias).await, missing);
+    assert_eq!(
+        lookup(&target, "offline-sender").await.0,
+        StatusCode::FORBIDDEN
+    );
+    label(&duplicate, "offline-collision", "tenant").await;
+    assert_eq!(lookup(&sender, "offline-target").await, missing);
+}
+
+#[tokio::test]
 async fn mailbox_identity_verifies_only_an_existing_active_role() {
     let Some(f) = fixture().await else { return };
     let owner = admin(&f).await;

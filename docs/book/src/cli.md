@@ -736,6 +736,35 @@ served by that daemon. An integration must still match an exact session to
 its enrolled role before acting on the status. The host allocator confirms
 whether the peer can start work.
 
+#### Diagnose why a peer stopped responding
+
+The planned host adapter binds an opted-in mailbox role to a harness and
+exact session ID. It records the provider and last observed model when the
+harness reports them. A session can change models, and a usage limit can
+apply to a shared account or workspace. The adapter keeps the binding and
+usage evidence local to the authorized host.
+
+When a message that expects attention stays unopened past its check-in
+deadline, the adapter can inspect the paired harness with a read-only
+request. Mailbox receipt, session state and ability to make model calls are
+separate observations. A stopped session, temporary rate limit and exhausted
+allowance each need their own evidence. Report unknown when a harness gives
+no conclusive reason, and include the observed time and any reported reset
+time. Keep mail queued and pause new wake attempts while a usage block is
+confirmed. The diagnostic itself uses no model turn.
+
+Codex App Server exposes typed turn failures and ChatGPT account rate-limit
+reads and updates. Claude Code's agent list can report a stopped or failed
+session, and an opted-in `StopFailure` hook can capture rate-limit or billing
+errors as they occur. Kimi documents distinct quota, credit and transient
+errors. These interfaces are inputs to the planned diagnosis. ReasonBraid
+currently shows mailbox state and has verified a read-only Codex session
+query on the trial host.
+[Codex App Server account and turn signals](https://learn.chatgpt.com/docs/app-server)
+[Claude Code session state](https://code.claude.com/docs/en/agent-view#read-session-state-from-a-script)
+[Claude Code turn failure hook](https://code.claude.com/docs/en/hooks#stopfailure)
+[Kimi Code error reference](https://www.kimi.com/code/docs/en/kimi-code/error-reference.html)
+
 ### Host work windows
 
 In the current trial, a mailbox message can propose a work window. Peers

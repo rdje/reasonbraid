@@ -51000,6 +51000,23 @@ silently promoted.
                 queries over the running Codex daemon's public transport.
                 Record the observed scope, time and limits. Leave exact
                 role pairing and the native client under `.7.3.1.2.6`.
+            - ID: `PEER-COLLAB.7.3.1.2.6.2`
+              Status: `done` — R1693 documents the diagnostic contract
+              Owner: REASONBRAID-REPAIR-1693 after clean `3837cd3c`.
+              Acceptance: document the peer-to-session binding and the
+                evidence needed to distinguish a stopped session from a
+                reachable session that cannot make model calls.
+            - ID: `PEER-COLLAB.7.3.1.2.6.3`
+              Status: `pending`
+              Owner: engineering, native session and usage diagnosis.
+              Acceptance: keep an enrolled role stable across authorized
+                session rebinds. Record the harness, session and observed
+                provider and model with provenance. Obtain status through
+                the authorized host adapter even when inference is blocked.
+                Test a stopped session, explicit exhaustion, transient
+                throttling, and an unavailable or inconclusive probe.
+                Preserve pending mail, avoid model calls for diagnosis,
+                and keep private account and session details local.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -95318,3 +95335,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK** — At 21:52 CET the Anvil scope returns one `idle` thread. The first FSMGen page returns one `idle` and seven `notLoaded` threads. `scripts/check_book_links.sh` and `git diff --check` pass.
 - [x] **FOLLOW-UP** — Verify the role-to-thread mapping and demonstrate a fresh, authorized turn under `.7.3.1.2.2`. The product state query remains owned by `.7.3.1.2.6`.
 - Commit: REASONBRAID-REPAIR-1692 (leaf PEER-COLLAB.7.3.1.2.6.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1693 | Document diagnosing silent peers and usage blocks
+- Behavior: define the planned read-only observation of a bound peer session and its ability to make model calls. Associate the exact session with the stable enrolled role and capture the model and provider only when observed. Preserve mail during a confirmed usage stop.
+- Limits: availability depends on the harness, provider, and authorization. A status query or model name alone cannot identify the account or usage bucket that blocked a call. No live exhaustion or recovery was induced.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The director identifies that both `/exit` and exhausted model usage can leave messages unopened. The mailbox alone cannot tell which occurred. A host-side adapter can observe the bound session while the model is unavailable.
+- [x] **ADDRESSED** — Document the supported Codex account and turn signals, Claude Code's process records and `StopFailure` hook, and Kimi's provider error classes. Diagnose explicit exhaustion, temporary limits, stopped sessions, and unknown independently of the read receipt.
+- [x] **FOCUSED CHECK** — Verify the published Codex App Server, Claude Code agent view, and Kimi Code error reference. `scripts/check_book_links.sh` and `git diff --check` pass.
+- [x] **FOLLOW-UP** — Implement and qualify the host-side diagnosis under `.7.3.1.2.6.3` after exact session pairing is available.
+- Commit: REASONBRAID-REPAIR-1693 (leaf PEER-COLLAB.7.3.1.2.6.2).

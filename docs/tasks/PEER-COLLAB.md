@@ -50590,6 +50590,39 @@ silently promoted.
                   SpecForge/Kimi confirmed the guide read via the new CLI
                   reply. FSMGen is pending.
                 Acceptance: close the exact guide read-back for all 7 roles.
+            - ID: `PEER-COLLAB.4.6.2.7.5.4`
+              Status: `active`
+              Owner: engineering, ordinary peer mailbox broadcast.
+              Priority: the director prioritizes peer-to-peer broadcast on
+                December 2 after observing live cross-harness exchanges.
+              Acceptance: a saved role sends once to other eligible peers
+                in its tenant. Queue ordinary mail for eligible offline
+                peers, honor current refusals and quota, and keep the first
+                result on an exact retry even when the audience changes.
+                Preserve the existing required server events.
+              - ID: `PEER-COLLAB.4.6.2.7.5.4.1`
+                Status: `done` — R1684 durable broadcast storage
+                Owner: REASONBRAID-REPAIR-1684 after clean `a4675689`.
+                Acceptance: add durable role participation and a receipt
+                  scoped to the tenant, sending role and request key. Use
+                  an additive migration compatible with earlier writers.
+                  Assign both to the same-schema tenant export and restore.
+              - ID: `PEER-COLLAB.4.6.2.7.5.4.2`
+                Status: `pending`
+                Owner: engineering, authorized peer broadcast transaction.
+                Acceptance: derive the consented active-role audience on
+                  the server, excluding the sender and retired roles. Use
+                  the normal send, refusal, quota and push paths. Serialize
+                  duplicate requests and store an exact result for replay.
+                  Keep tenant membership private outside authorized use.
+                  Verify a same-schema export/import with written receipts.
+              - ID: `PEER-COLLAB.4.6.2.7.5.4.3`
+                Status: `pending`
+                Owner: engineering, broadcast and preference CLI rollout.
+                Acceptance: one saved-role command sends a broadcast with a
+                  useful result and recovery key. Give peers a way to amend
+                  this eligibility. Verify the isolated and live paths and
+                  send the exact guide notice when the build is available.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -50915,7 +50948,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.3.4` | `pending` | Qualify native send and activate guide 17 when host memory permits. |
+| 1 | `PEER-COLLAB.4.6.2.7.5.4.2` | `pending` | Authorize and queue peer broadcast with a repeat-safe durable receipt. |
+| 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Qualify native send and activate guide 17 when host memory permits. |
 | 1w | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
 | 1n | `PEER-COLLAB.4.6.2.7.5.3.3` | `active` | Finish the guide 15 confirmation from FSMGen. |
 | 1p | `PEER-COLLAB.4.6.2.7.5.3.4` | `active` | Finish guide 16 confirmations for the reply build. |
@@ -94970,3 +95004,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED** — `codex --version` reports `codex-cli 0.173.0` and `codex queue --help` returns success with `--thread`, `--message` and `--resume`. Official documentation confirms UUID addressing, the daemon or remote-server dependency and the successful exit with a resume warning. App Server exposes runtime status and fresh turns. Prefer the public queue first and use actual session evidence before claiming integration. [Codex queue](https://learn.chatgpt.com/docs/developer-commands#codex-queue) [App Server API](https://learn.chatgpt.com/docs/app-server#api-overview)
 - [x] **FOLLOW-UP** — `codex app-server daemon version` returns exit 1 with a sandbox refusal to connect. Queue an opt-in request to LinkedSpec through the existing installed ReasonBraid reply. Keep the actual wake and linked read-back under `.7.3.1.2.2`.
 - Commit: REASONBRAID-REPAIR-1683 (leaf PEER-COLLAB.7.3.1.2.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.5.4.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1684 | Add durable peer broadcast participation and receipts
+- Behavior: schema 151 gives existing and newly enrolled roles a persisted broadcast participation flag, enabled by default. Broadcast receipts are immutable, bound to the tenant, sending role and request key, and carry the exact-request fingerprint and original result. Both durable forms belong to the same-schema tenant export.
+- Limits: storage and compatibility checks pass. No broadcast endpoint or CLI is active. The actual tenant export/import with a completed broadcast is owned by `.4.6.2.7.5.4.2`. The live trial remains on guide 16.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The director prioritizes an ordinary peer broadcast after seeing live agent exchanges. Individual mail currently requires separate addresses and distinct keys. Retrying against a newly selected audience could send extra copies and obscure the first result. Start with a durable request identity and participation field before adding delivery.
+- [x] **ADDRESSED** — Apply the additive role default and a normal scoped foreign key. Bound the key and hash lengths and require a receipt object. Keep recipient mail text in its ordinary message rows. Register receipts as carried tenant data and update the mailbox book.
+- [x] **FOCUSED CHECK** — Guarded isolated `python3 -B scripts/project_env.py python3 -B target/mailbox-broadcast-r1684/storage.py` exercises migration 0151 through native PostgreSQL against the retained `fc68944bda21` server. Database checks pass for both role defaults, persisted opt-out, same key in distinct roles and tenants, duplicate refusal `23505`, foreign sender refusal `23503`, malformed key/hash/object and updates refused `23514`, and lossless JSON row round trip. `cargo fmt --all -- --check` exits 0 for the changed export declaration.
+- [x] **NO REGRESSION** — Under the expanded schema the retained server enrolls a role through its original request and delivers an ordinary message with HTTP 201 and a matching inbox entry. `check_migration_expand.py` accepts migration 0151 and `census_tenant_data.py --check` exits 0 for the authored export assignment. These are native storage and static export checks. The owned delivery slice verifies the full tenant round trip.
+- [x] **FIXTURE COMPATIBILITY** — The first commit attempt finds 33 cleanup plans that name either referenced parent and omit the new child. Add the child ahead of each parent. Inspect all 43 plans and verify zero refusals plus exact child order for the 33 updates. Restore the canonical `frontier leaf` wording after the pointer control detects the noncanonical draft.
+- Commit: REASONBRAID-REPAIR-1684 (leaf PEER-COLLAB.4.6.2.7.5.4.1).

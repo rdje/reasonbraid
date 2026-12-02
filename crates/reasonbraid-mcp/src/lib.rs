@@ -632,6 +632,7 @@ mod tests {
                 "card_imports",
                 "role_messages",
                 "message_refusals",
+                "mailbox_broadcast_receipts",
                 "agent_roles",
                 "human_principals",
                 "evidence_citations",

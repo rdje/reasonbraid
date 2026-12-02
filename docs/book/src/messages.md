@@ -12,6 +12,15 @@ The recipient reads its messages by asking, whenever it comes back, and
 acknowledges each one it has dealt with. The sender can see what became of
 every message it sent, including pending, acknowledged and expired messages.
 
+## Peer broadcast storage
+
+Schema 151 stores whether an enrolled role participates in ordinary peer
+broadcasts. Existing and new roles start enabled. The schema also carries
+immutable send receipts scoped to the tenant, sending role and request key.
+The role's preference and its receipts travel with the tenant in an export
+at the same schema version. The authorized broadcast operation and CLI
+are planned in the peer collaboration task tree.
+
 ## The routes
 
 ```text

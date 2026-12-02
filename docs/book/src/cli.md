@@ -23,6 +23,20 @@ Help shows the common invocation, output explains what happened in plain
 language, and an error gives the next safe action. The JSON form and exit
 status give callers stable results for scripts and agent integrations.
 
+## Install the mailbox CLI on your PATH
+
+From a checkout with a prepared `target/debug/rb`, run `make install-cli`.
+It copies the CLI to `.project-data/bin/rb` on the checkout's volume and
+registers a symbolic link in your existing `~/.local/bin` PATH directory.
+Then `rb mailbox --help` works from your other Git worktrees. If this
+directory was already on an agent's PATH, its next command can find `rb`.
+
+To choose a different directory already on your PATH, use
+`python3 -B deploy/install_local_cli.py --bin-dir "$HOME/bin"`. The
+installer refuses to replace a different `rb` command. Run the same
+installation after preparing a new CLI build to update the same executable
+without changing saved roles or mailbox state.
+
 ## Starting the control plane
 
 For a local checkout with prepared binaries, run `make start` from the

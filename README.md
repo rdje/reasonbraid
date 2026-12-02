@@ -26,7 +26,7 @@ make gate     # doctrine enforcer
 make book     # mdBook (requires mdbook)
 make docs     # mdBook with the complete linked Rust API reference
 make start    # foreground launch (make start-service runs independently)
-make reload   # apply a prepared local server build while the service stays open
+make reload   # apply a prepared server build (make install-cli puts rb on PATH)
 ```
 
 Builds, schema exports, Cargo xtasks and local storage: `docs/book/src/annex-building.md`.

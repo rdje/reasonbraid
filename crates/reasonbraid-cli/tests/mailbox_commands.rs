@@ -10,7 +10,10 @@ use reasonbraid_cli::{StateFile, StoredPrincipal};
 use reasonbraid_core::{AgentRoleId, EventId, HumanPrincipalId, TenantId};
 use serde_json::{json, Value};
 use std::{path::PathBuf, process::Stdio, sync::Arc, time::Duration};
-use tokio::{io::AsyncReadExt, sync::Mutex};
+use tokio::{
+    io::{AsyncReadExt, AsyncWriteExt},
+    sync::Mutex,
+};
 
 struct Fixture(PathBuf);
 impl Fixture {
@@ -36,17 +39,43 @@ impl Drop for Fixture {
 }
 
 async fn rb(fixture: &Fixture, base: &str, args: &[&str]) -> (bool, String, String) {
-    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
+    rb_with_input(fixture, Some(base), args, None).await
+}
+
+async fn rb_with_input(
+    fixture: &Fixture,
+    base: Option<&str>,
+    args: &[&str],
+    input: Option<&str>,
+) -> (bool, String, String) {
+    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+    match base {
+        Some(base) => command.env("REASONBRAID_SERVER", base),
+        None => command.env_remove("REASONBRAID_SERVER"),
+    };
+    let mut child = command
         .args(args)
-        .env("REASONBRAID_SERVER", base)
         .env("REASONBRAID_CLI_STATE", fixture.0.join("state"))
         .env("NO_PROXY", "127.0.0.1,localhost")
-        .stdin(Stdio::null())
+        .stdin(if input.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true)
         .spawn()
         .unwrap();
+    if let Some(input) = input {
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(input.as_bytes())
+            .await
+            .unwrap();
+    }
     let mut stdout = child.stdout.take().unwrap().take(1_048_577);
     let mut stderr = child.stderr.take().unwrap().take(1_048_577);
     let mut out = Vec::new();
@@ -132,6 +161,7 @@ async fn role_inbox_reuses_the_saved_role_and_lists_mail_without_writes() {
                 kind: kind.into(),
                 id,
                 tenant: tenant.clone(),
+                server: None,
             },
         );
     }
@@ -163,6 +193,7 @@ async fn role_inbox_reuses_the_saved_role_and_lists_mail_without_writes() {
             kind: "role".into(),
             id: AgentRoleId::new().to_string(),
             tenant,
+            server: None,
         },
     );
     state.save(&directory).unwrap();
@@ -173,6 +204,129 @@ async fn role_inbox_reuses_the_saved_role_and_lists_mail_without_writes() {
         [
             (role.clone(), json!("limit=20")),
             (role, json!("limit=1&after=msg_01")),
+        ]
+    );
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
+async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
+    let fixture = Fixture::new();
+    let human = HumanPrincipalId::new().to_string();
+    let role = AgentRoleId::new().to_string();
+    let tenant = TenantId::new().to_string();
+    let requests: Requests = Arc::default();
+    let identity_requests = requests.clone();
+    let identity_response =
+        json!({"principal_id":role,"tenant_id":tenant,"name":"myproject-agent"});
+    let router = Router::new()
+        .route("/v1/messages", get(role_inbox))
+        .with_state(requests.clone())
+        .route(
+            "/v1/messages/identity",
+            get(move |headers: HeaderMap| {
+                let requests = identity_requests.clone();
+                let data = identity_response.clone();
+                async move {
+                    requests.lock().await.push((
+                        headers[reasonbraid_cli::PRINCIPAL_HEADER]
+                            .to_str()
+                            .unwrap()
+                            .to_owned(),
+                        json!("identity"),
+                    ));
+                    Json(data)
+                }
+            }),
+        );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let original = fixture.0.join("state");
+    let mut before = StateFile {
+        version: 1,
+        ..StateFile::default()
+    };
+    before.principals.insert(
+        "alice".into(),
+        StoredPrincipal {
+            kind: "human".into(),
+            id: human,
+            tenant: tenant.clone(),
+            server: None,
+        },
+    );
+    before.save(&original).unwrap();
+    let previous = std::fs::read(original.join("state.json")).unwrap();
+    let input = format!("{role}\n");
+    let link = format!("{base}/onboarding?tenant_id={tenant}");
+    let wrong = format!("{base}/onboarding?tenant_id={}", TenantId::new());
+
+    let (ok, help, err) =
+        rb_with_input(&fixture, None, &["mailbox", "connect", "--help"], None).await;
+    assert!(ok && help.contains("standard input"), "{err}");
+
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "connect", &wrong],
+        Some(&input),
+    )
+    .await;
+    assert!(!ok && out.is_empty() && err.contains("tenant from the onboarding link"));
+    assert_eq!(
+        std::fs::read(original.join("state.json")).unwrap(),
+        previous
+    );
+
+    let args = ["mailbox", "connect", &link];
+    let (ok, out, err) = rb_with_input(&fixture, None, &args, Some(&input)).await;
+    assert!(ok, "{err}");
+    assert!(out.contains("Connected myproject-agent") && !out.contains(&role));
+    let state = StateFile::load(&original).unwrap();
+    assert_eq!(state.version, 3);
+    assert_eq!(state.principals["alice"].kind, "human");
+    assert_eq!(state.principals["myproject-agent"].id, role);
+    assert_eq!(state.principals["myproject-agent"].tenant, tenant);
+    assert_eq!(
+        state.principals["myproject-agent"].server.as_deref(),
+        Some(base.as_str())
+    );
+    let attached = std::fs::read(original.join("state.json")).unwrap();
+
+    let (ok, out, err) = rb_with_input(&fixture, None, &["mailbox", "inbox"], None).await;
+    assert!(ok && out.contains("Can we build now?"), "{err}");
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "inbox", "--server", "http://127.0.0.1:9"],
+        None,
+    )
+    .await;
+    assert!(!ok && out.is_empty() && err.contains("This connection uses"));
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "connect", &link, "--as", "alice"],
+        Some(&input),
+    )
+    .await;
+    assert!(!ok && out.is_empty() && err.contains("already identifies another connection"));
+    let (ok, _, err) = rb_with_input(&fixture, None, &args, Some(&input)).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        std::fs::read(original.join("state.json")).unwrap(),
+        attached
+    );
+    assert_eq!(
+        *requests.lock().await,
+        [
+            (role.clone(), json!("identity")),
+            (role.clone(), json!("identity")),
+            (role.clone(), json!("limit=20")),
+            (role.clone(), json!("identity")),
+            (role, json!("identity")),
         ]
     );
     server.abort();
@@ -237,6 +391,7 @@ async fn explicit_handle_request_preserves_wire_identity_and_never_retries() {
                 kind: kind.into(),
                 id: id.clone(),
                 tenant: tenant.clone(),
+                server: None,
             },
         );
     }
@@ -448,6 +603,7 @@ async fn policy_cli_requires_explicit_finite_cas_and_preserves_recovery_data() {
                 kind: kind.into(),
                 id: id.clone(),
                 tenant: tenant.clone(),
+                server: None,
             },
         );
     }

@@ -111,11 +111,37 @@ fn recovery_snapshots_preserve_pending_and_completed_request_identity() {
 }
 
 #[test]
+fn version_three_preserves_bootstrap_recovery_and_a_verified_role_binding() {
+    let fixture = Fixture::new();
+    let dir = fixture.path();
+    std::fs::create_dir(&dir).unwrap();
+    let mut expected = snapshot(true);
+    expected["version"] = json!(3);
+    expected["principals"]["myproject-agent"] = json!({
+        "kind": "role",
+        "id": "rol_00000000-0000-7000-8000-000000000001",
+        "tenant": "ten_00000000-0000-7000-8000-000000000001",
+        "server": "http://127.0.0.1:4310",
+    });
+    std::fs::write(
+        dir.join("state.json"),
+        serde_json::to_vec_pretty(&expected).unwrap(),
+    )
+    .unwrap();
+    let state = StateFile::load(&dir).unwrap();
+    state.save(&dir).unwrap();
+    assert_eq!(
+        serde_json::to_value(StateFile::load(&dir).unwrap()).unwrap(),
+        expected
+    );
+}
+
+#[test]
 fn malformed_recovery_records_are_refused_and_preserved() {
     let mut cases = Vec::new();
     for (pointer, bad) in [
         ("/version", json!(1)),
-        ("/version", json!(3)),
+        ("/version", json!(4)),
         ("/bootstrap", Value::Null),
         ("/bootstrap", json!({"pending":null,"completed":null})),
         ("/bootstrap", json!({"pending":request()})),
@@ -329,6 +355,7 @@ fn publication_preserves_pending_identity_and_requires_completed_principal_befor
             kind: "human".into(),
             id: outcome()["principal_id"].as_str().unwrap().into(),
             tenant: outcome()["tenant_id"].as_str().unwrap().into(),
+            server: None,
         },
     );
     current.save(&dir).unwrap();

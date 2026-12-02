@@ -44,6 +44,7 @@ pub use bootstrap_state::{
 pub const DEFAULT_SERVER: &str = "http://127.0.0.1:4310";
 /// The dev-profile principal header (mirrors the server's `PRINCIPAL_HEADER`).
 pub const PRINCIPAL_HEADER: &str = "x-reasonbraid-principal";
+pub(crate) const MAILBOX_CONNECTION_STATE_VERSION: u32 = 3;
 
 // ── Configuration ────────────────────────────────────────────────────────────────
 
@@ -80,6 +81,8 @@ pub struct StoredPrincipal {
     pub kind: String,
     pub id: String,
     pub tenant: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub server: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -688,12 +691,20 @@ pub async fn run_enroll_with_recovery(
         body["actions"] = json!(a);
     }
     let response = client.enroll(body).await?;
-    let principal = enrollment_binding(&response, kind, name, tenant)?;
+    let mut principal = enrollment_binding(&response, kind, name, tenant)?;
 
     // Record the principal (and the tenant it belongs to) locally.
     let state = writer.state_mut();
     if state.version == 0 {
         state.version = 1;
+    }
+    if let Some(previous) = state.principals.get(name) {
+        if previous.id == principal.id
+            && previous.tenant == principal.tenant
+            && previous.server.as_deref() == Some(client.base.as_str())
+        {
+            principal.server.clone_from(&previous.server);
+        }
     }
     state.principals.insert(name.to_string(), principal);
     writer.publish()?;
@@ -766,6 +777,7 @@ fn enrollment_binding(
         kind: kind.to_owned(),
         id: id.to_owned(),
         tenant: replied.to_owned(),
+        server: None,
     })
 }
 
@@ -2066,6 +2078,7 @@ mod tests {
                 kind: "human".to_string(),
                 id: "hpr_00000000-0000-7000-8000-000000000001".to_string(),
                 tenant: "ten_00000000-0000-7000-8000-000000000001".to_string(),
+                server: None,
             },
         );
 
@@ -2141,6 +2154,7 @@ mod tests {
                 kind: "human".to_string(),
                 id: "hpr_00000000-0000-7000-8000-000000000001".to_string(),
                 tenant: "ten_00000000-0000-7000-8000-000000000001".to_string(),
+                server: None,
             },
         );
         let wire = serde_json::to_string(&state).unwrap();

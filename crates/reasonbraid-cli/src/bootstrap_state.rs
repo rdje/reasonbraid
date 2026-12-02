@@ -189,6 +189,9 @@ mod validation {
                 Ok(())
             };
         }
+        if version == crate::MAILBOX_CONNECTION_STATE_VERSION && root.get("bootstrap").is_none() {
+            return Ok(());
+        }
         let recovery = &root["bootstrap"];
         let pending = &recovery["pending"];
         let completed = &recovery["completed"];

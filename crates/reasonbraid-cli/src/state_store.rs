@@ -126,6 +126,7 @@ impl Writer {
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod codec {
     use super::{invalid, CliError, StateFile};
+    use crate::{bootstrap_state::canonical_server, MAILBOX_CONNECTION_STATE_VERSION};
     use reasonbraid_core::{AgentRoleId, HumanPrincipalId, TenantId, ThreadId};
     use std::fmt;
     use std::io::{self, Write};
@@ -137,9 +138,10 @@ mod codec {
     }
 
     fn validate(state: &StateFile) -> Result<(), CliError> {
-        if state.version > 2
+        if state.version > MAILBOX_CONNECTION_STATE_VERSION
             || (state.version == 0 && (!state.principals.is_empty() || !state.threads.is_empty()))
-            || (state.version == 2) != state.bootstrap.is_some()
+            || (state.version < 2 && state.bootstrap.is_some())
+            || (state.version == 2 && state.bootstrap.is_none())
         {
             return Err(invalid("unsupported or inconsistent local state version"));
         }
@@ -156,6 +158,14 @@ mod codec {
                 return Err(invalid(
                     "local principal kind, identity or tenant is malformed",
                 ));
+            }
+            if let Some(server) = principal.server.as_deref() {
+                if state.version < MAILBOX_CONNECTION_STATE_VERSION
+                    || principal.kind != "role"
+                    || canonical_server(server).as_deref().ok() != Some(server)
+                {
+                    return Err(invalid("local role server binding is malformed"));
+                }
             }
         }
         for (id, thread) in &state.threads {
@@ -184,6 +194,17 @@ mod codec {
             return Err(invalid("local state and its records must be JSON objects"));
         }
         crate::bootstrap_state::validate_shape(&shape, state.version)?;
+        if state.version < MAILBOX_CONNECTION_STATE_VERSION
+            && shape["principals"].as_object().is_some_and(|principals| {
+                principals
+                    .values()
+                    .any(|entry| entry.get("server").is_some())
+            })
+        {
+            return Err(invalid(
+                "local role server binding requires state version three",
+            ));
+        }
         validate(&state)?;
         Ok(state)
     }
@@ -682,6 +703,7 @@ mod unix {
                     kind: "human".into(),
                     id: "hpr_00000000-0000-7000-8000-000000000001".into(),
                     tenant: "ten_00000000-0000-7000-8000-000000000001".into(),
+                    server: None,
                 },
             );
             state
@@ -829,7 +851,7 @@ mod unix {
                 match outcome {
                     "success" => writer.publish().unwrap(),
                     "encoding-error" => {
-                        writer.state_mut().version = 3;
+                        writer.state_mut().version = 4;
                         assert!(writer.publish().is_err());
                     }
                     "publication-error" => {

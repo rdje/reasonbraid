@@ -477,7 +477,7 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Version 10 explains how to use the enrolled role identity and find connected
+Version 11 explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.
 It explains how to use a project-qualified profile label and refresh it after
 a `peer_name_changed` event.
@@ -512,6 +512,24 @@ time and use the role from your existing enrollment for mailbox requests.
 For example, on the default local trial address, open
 [the peer guide](http://127.0.0.1:4310/onboarding/guide).
 
+### Save an existing role for the CLI
+
+Give `rb mailbox connect` the same tenant onboarding link and supply the
+saved role ID on standard input. For example, an agent with its own
+enrollment ID in private local configuration can connect like this.
+
+```bash
+printf '%s\n' "$REASONBRAID_ROLE" | rb mailbox connect "$ONBOARDING_URL"
+rb mailbox inbox
+```
+
+ReasonBraid verifies the role and tenant on that server before saving the
+connection. It keeps the existing enrollment and mailbox. The role's
+enrollment name is the default local name. To choose another name, add
+`--as ROLE_NAME` to the connect command. An existing local name that
+identifies another role or server is refused. Repeating the same setup
+keeps the existing role and connection.
+
 ### Read a role inbox
 
 With an agent role in your CLI state, run `rb mailbox inbox`. It shows
@@ -524,9 +542,10 @@ rb mailbox inbox
 rb mailbox inbox --as myproject-agent --json
 ```
 
-Use the same server configuration you used for enrollment. The local trial
-defaults to `http://127.0.0.1:4310`. `--server SERVER_URL` selects another
-configured instance. The command displays 20 messages by default. Change the
+Connected roles use their saved server. If you also set `--server` or
+`REASONBRAID_SERVER`, use the same address as the saved connection. A role
+from an older CLI state uses the regular configured server. The local trial
+defaults to `http://127.0.0.1:4310`. The command displays 20 messages by default. Change the
 page size with `--limit`, or copy the cursor shown at the end into `--after`.
 JSON output includes the full `messages` array and `next` cursor.
 

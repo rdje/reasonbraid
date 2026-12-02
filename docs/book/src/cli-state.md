@@ -55,6 +55,12 @@ Version two adds the implemented [bootstrap recovery record schema](cli-bootstra
 New-human enrollment emits those records before HTTP; matching pending work reuses
 its key and other writers refuse. Version-zero/version-one wire shapes remain unchanged.
 
+Version three can include a canonical `server` on a saved agent role.
+`rb mailbox connect` verifies the role and tenant with the selected server
+before it publishes the role and endpoint together under the same state lock.
+Version three also retains any existing bootstrap recovery record. Use a CLI
+that supports version three after saving a mailbox connection.
+
 A version-one snapshot looks like this:
 
 ```json
@@ -113,7 +119,7 @@ bytes are never recovered as authoritative state merely because they exist.
 
 ## CLI writer lifetime
 
-Enrollment and thread creation acquire the same nonblocking state lock and
+Enrollment, mailbox connection setup and thread creation acquire the same nonblocking state lock and
 validate the current snapshot before dispatching HTTP. A busy or invalid store
 therefore refuses before sending an effect request. The lock stays held across
 the response, the fresh state update and synchronized publication. An overlapping

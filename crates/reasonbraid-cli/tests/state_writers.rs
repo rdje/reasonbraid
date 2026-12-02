@@ -71,6 +71,7 @@ impl Fixture {
                 kind: "human".into(),
                 id: ALICE.into(),
                 tenant: TENANT.into(),
+                server: None,
             },
         );
         state.threads.insert(
@@ -1145,6 +1146,7 @@ async fn bootstrap_checks_completion_capacity_before_dispatch_at_the_exact_bound
                 kind: "human".into(),
                 id: BOB.into(),
                 tenant: TENANT.into(),
+                server: None,
             },
         );
         completion.bootstrap = Some(BootstrapRecovery {

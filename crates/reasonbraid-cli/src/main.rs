@@ -76,6 +76,16 @@ enum Command {
 
 #[derive(Debug, Subcommand)]
 enum MailboxCommand {
+    /// Save a server and existing role for later mailbox commands.
+    ///
+    /// Supply your saved role ID on standard input.
+    Connect {
+        /// The complete ReasonBraid onboarding link for your tenant.
+        onboarding_link: String,
+        /// Local name for this role. Defaults to its enrollment name.
+        #[arg(long)]
+        as_: Option<String>,
+    },
     /// Show waiting messages for an enrolled role.
     Inbox {
         /// Saved role name. Defaults to the only saved role.
@@ -782,11 +792,14 @@ async fn main() {
 }
 
 async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError> {
+    let explicit_server = cli.server.is_some() || std::env::var_os("REASONBRAID_SERVER").is_some();
     // The two writers acquire their own lock before loading any local state.
     // Other verbs use this single read-only snapshot for local name resolution.
     let state = if matches!(
         &cli.command,
-        Command::Enroll { .. } | Command::Thread(ThreadCommand::Create { .. })
+        Command::Enroll { .. }
+            | Command::Thread(ThreadCommand::Create { .. })
+            | Command::Mailbox(MailboxCommand::Connect { .. })
     ) {
         StateFile::default()
     } else {
@@ -1217,6 +1230,18 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             let principal = acting_principal(&state, as_.as_deref())?;
             run_inspect_usage(cfg, &principal, tenant.as_deref(), json).await
         }
+        Command::Mailbox(MailboxCommand::Connect {
+            onboarding_link,
+            as_,
+        }) => {
+            reasonbraid_cli::mailbox::run_connect(
+                cfg,
+                &onboarding_link,
+                as_.as_deref(),
+                explicit_server,
+            )
+            .await
+        }
         Command::Mailbox(MailboxCommand::Inbox {
             as_,
             limit,
@@ -1230,6 +1255,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 limit,
                 after.as_deref(),
                 json,
+                explicit_server,
             )
             .await
         }

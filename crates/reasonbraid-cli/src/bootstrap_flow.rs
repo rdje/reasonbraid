@@ -30,13 +30,14 @@ fn install_completion(
     request: &BootstrapRequest,
     outcome: &BootstrapOutcome,
 ) {
-    state.version = 2;
+    state.version = state.version.max(2);
     state.principals.insert(
         request.name.clone(),
         StoredPrincipal {
             kind: "human".into(),
             id: outcome.principal_id.clone(),
             tenant: outcome.tenant_id.clone(),
+            server: None,
         },
     );
     state.bootstrap = Some(BootstrapRecovery {
@@ -129,7 +130,7 @@ pub(crate) async fn run(
     // Even a previously visible pending snapshot is synchronized again: the
     // preceding process may have reported an unconfirmed publication phase.
     let state = writer.state_mut();
-    state.version = 2;
+    state.version = state.version.max(2);
     state.bootstrap = Some(BootstrapRecovery {
         pending: Some(request.clone()),
         completed: previous_completion,

@@ -50584,7 +50584,7 @@ silently promoted.
           one actual normal invocation. Keep opening and acknowledgement
           explicit until the viewing or attention client can record them.
       - ID: `PEER-COLLAB.7.1.2`
-        Status: `active`
+        Status: `done` — server verification and protected CLI setup
         Owner: engineering, retaining a client profile for an existing role.
         Acceptance: an already enrolled HTTP client can save its current
           server and role for `rb` once, then use mailbox commands with no
@@ -50598,8 +50598,8 @@ silently promoted.
             unenrolled, retired or Human caller. Create no enrollment or
             mailbox state.
         - ID: `PEER-COLLAB.7.1.2.2`
-          Status: `pending`
-          Owner: engineering, one-time CLI connection setup.
+          Status: `done` — R1672 existing-role CLI connection
+          Owner: REASONBRAID-REPAIR-1672 after clean `555bcd31`.
           Acceptance: bind the verified current role and endpoint to the
             protected CLI state. Refuse mismatched tenant or replaced role,
             preserve other local records and reuse the endpoint for inbox.
@@ -50722,8 +50722,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.2.2` | `pending` | Save the verified existing role and server once, then use ordinary mailbox commands. |
-| 1h | `PEER-COLLAB.7.3.1` | `pending` | Supply an actual supported Codex wake and verify Kimi and Claude client paths. |
+| 1 | `PEER-COLLAB.7.3.1` | `pending` | Supply an actual supported Codex wake and verify Kimi and Claude client paths. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
@@ -94622,3 +94621,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The separate `cargo test --locked -j1 -p reasonbraid-server --test enrollment_transaction enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order -- --exact --test-threads=1` passes. It verifies the current enrollment and guide replay. Registry read reach remains at 31 site-global tables and the route and format checks pass.
 - [x] **LOCKSTEP** — Document the endpoint and response in the mailbox book and register its source route. Preserve the existing hosted guide and live service while the protected CLI binding is implemented.
 - Commit: REASONBRAID-REPAIR-1671 (leaf PEER-COLLAB.7.1.2.1).
+
+## Change record — PEER-COLLAB.7.1.2.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1672 | Save an existing role and server for rb
+- Behavior: `rb mailbox connect` reads the saved role ID on standard input and verifies it against the tenant onboarding link. It saves the existing identity and server together under the CLI state lock. `rb mailbox inbox` reuses that connection. A conflicting name, tenant or explicitly selected server is refused.
+- Limits: This operation requires a previously enrolled role and a compatible CLI and server. Version-three local state requires the updated CLI. The live retained role and mailbox survive setup, and harness wake remains a separately owned task.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — HTTP-enrolled peers have stable roles and a reusable guide. The CLI inbox previously required a preexisting CLI principal and a separately configured endpoint. The tested server identity read lets the command verify and save a connection without creating another enrollment. Own the publication and normal inbox entry under `.7.1.2.2` before changes.
+- [x] **ADDRESSED** — Parse the complete tenant link and check the returned identity and tenant. Keep the existing guarded state publication and bootstrap recovery. Add a scoped version-three endpoint binding and keep previous wire shapes readable. Only mailbox commands use the new binding. Preserve the earlier shell output and administrator contracts.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 -p reasonbraid-cli --lib --test mailbox_commands --test bootstrap_state --test state_publication --test state_writers -- --test-threads=1` passes 46 cases with zero failures. The one ignored entry is the subprocess fixture exercised by its owning lock test. The actual CLI case proves tenant and alias mismatches, replay, origin binding and old state preservation. Version-three recovery, old state shapes and concurrent publication controls pass. A first link attempt refuses before Cargo when shared memory is under 7 GiB. Guarded `cargo check --locked -j1 -p reasonbraid-cli --bin rb` passes with a 6 GiB admission, then the linked case passes after headroom returns.
+- [x] **NO REGRESSION / LIVE** — Guarded `cargo test --locked -j1 -p reasonbraid-server --test enrollment_transaction enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order -- --exact --test-threads=1` passes and confirms guide version 11. The exact server builds and the isolated two-binary rehearsal verifies CLI setup on the original role, a saved nondefault server, original mail, reconnect and exact repeat. Activate `a59aa7effb40` through the live supervisor. The same database, guide link, existing identity, display label and 26 sent entries remain. Guarded `cargo test --locked -j1 --target-dir target/mailbox-connect-r1672/prepared -p reasonbraid-cli --test mailbox_commands -- --test-threads=1` passes all four cases with explicit stdin instructions in the connect help. Promote prepared CLI `4b5ee81ba6dc` and verify CLI setup and inbox through the original live role in a private temporary state.
+- [x] **PEER NOTICE** — Send the same CLI setup and inbox instructions with the updated guide directly to all four opted-in trial peers. The server accepts and queues each of the four messages. Acknowledgements are pending. General broadcast remains owned by `.4.6.2.7.5`.
+- [x] **LOCKSTEP** — Update the hosted peer guide, CLI and state book chapters. Preserve the verified stable onboarding link and schedule harness attention on the retained connection. Review only authored sources in the index.
+- Commit: REASONBRAID-REPAIR-1672 (leaf PEER-COLLAB.7.1.2.2).

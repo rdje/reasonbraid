@@ -55,6 +55,7 @@ fn state(name: &str) -> StateFile {
             kind: "human".into(),
             id: "hpr_00000000-0000-7000-8000-000000000001".into(),
             tenant: "ten_00000000-0000-7000-8000-000000000001".into(),
+            server: None,
         },
     );
     state

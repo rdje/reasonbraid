@@ -1,10 +1,14 @@
 //! Role mailbox reads and explicit administration over the bounded control client.
 
-use crate::{or_json, resolve_principal, ApiClient, CliError, Config, PrincipalRef, StateFile};
-use reasonbraid_core::{AgentRoleId, EventId, MailboxResources, TenantId};
+use crate::{
+    bootstrap_state::canonical_server, or_json, resolve_principal, state_store::Writer, ApiClient,
+    CliError, Config, PrincipalRef, StateFile, StoredPrincipal, MAILBOX_CONNECTION_STATE_VERSION,
+};
+use reasonbraid_core::{AgentRoleId, EventId, HumanPrincipalId, MailboxResources, TenantId};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::fmt::Write;
+use std::io::{self, BufRead, IsTerminal, Read};
 use std::num::NonZeroU32;
 
 #[derive(Deserialize)]
@@ -21,6 +25,132 @@ struct InboxMessage {
     body: String,
 }
 
+#[derive(Deserialize)]
+struct MailboxIdentity {
+    principal_id: String,
+    tenant_id: String,
+    name: String,
+}
+
+fn onboarding_endpoint(link: &str) -> Result<(String, TenantId), CliError> {
+    let invalid =
+        || CliError::usage("Use the complete ReasonBraid onboarding link to your tenant.".into());
+    if link.trim() != link || link.len() > 4096 {
+        return Err(invalid());
+    }
+    let mut url = reqwest::Url::parse(link).map_err(|_| invalid())?;
+    if url.path() != "/onboarding" || url.fragment().is_some() {
+        return Err(invalid());
+    }
+    let tenant = {
+        let mut query = url.query_pairs();
+        let (key, value) = query.next().ok_or_else(invalid)?;
+        if key != "tenant_id" || query.next().is_some() {
+            return Err(invalid());
+        }
+        value.parse::<TenantId>().map_err(|_| invalid())?
+    };
+    url.set_path("/");
+    url.set_query(None);
+    Ok((canonical_server(url.as_str())?, tenant))
+}
+
+fn check_configured_server(cfg: &Config, saved: &str, explicit: bool) -> Result<(), CliError> {
+    if explicit && canonical_server(&cfg.server_base)? != saved {
+        return Err(CliError::usage(format!(
+            "This connection uses {saved}. Check --server or REASONBRAID_SERVER.",
+        )));
+    }
+    Ok(())
+}
+
+/// Verify an existing role and save its connection without enrolling again.
+pub async fn run_connect(
+    cfg: &Config,
+    link: &str,
+    alias: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (server, tenant) = onboarding_endpoint(link)?;
+    check_configured_server(cfg, &server, explicit_server)?;
+    let stdin = io::stdin();
+    if stdin.is_terminal() {
+        return Err(CliError::usage("Provide your saved agent role ID on standard input. See the peer guide on your ReasonBraid server.".into()));
+    }
+    let mut input = String::new();
+    stdin.lock().take(128).read_line(&mut input).map_err(|_| {
+        CliError::usage("Could not read the saved role ID from standard input.".into())
+    })?;
+    let role = input
+        .trim()
+        .parse::<AgentRoleId>()
+        .map_err(|_| {
+            CliError::usage(
+                "Use the agent role ID from your existing enrollment on standard input.".into(),
+            )
+        })?
+        .to_string();
+    let mut writer = Writer::open(&cfg.state_dir)?;
+    let api = ApiClient::for_base(&server)?;
+    let identity: MailboxIdentity =
+        serde_json::from_value(api.get("/v1/messages/identity", &role).await?).map_err(|_| {
+            CliError::Malformed("the server returned an invalid mailbox identity".into())
+        })?;
+    if identity.principal_id != role || identity.tenant_id != tenant.to_string() {
+        return Err(CliError::usage(
+            "The server did not verify this role in the tenant from the onboarding link.".into(),
+        ));
+    }
+    let name = alias.unwrap_or(&identity.name);
+    if name.trim().is_empty()
+        || name.parse::<AgentRoleId>().is_ok()
+        || name.parse::<HumanPrincipalId>().is_ok()
+    {
+        return Err(CliError::usage(
+            "Choose a local role name with --as ROLE_NAME.".into(),
+        ));
+    }
+    let state = writer.state_mut();
+    if state.principals.get(name).is_some_and(|existing| {
+        existing.kind != "role"
+            || existing.id != role
+            || existing.tenant != identity.tenant_id
+            || existing
+                .server
+                .as_ref()
+                .is_some_and(|bound| bound != &server)
+    }) {
+        return Err(CliError::usage("That local name already identifies another connection. Choose a different --as ROLE_NAME.".into()));
+    }
+    state.version = MAILBOX_CONNECTION_STATE_VERSION;
+    state.principals.insert(
+        name.to_owned(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role,
+            tenant: identity.tenant_id,
+            server: Some(server.clone()),
+        },
+    );
+    let several_roles = state
+        .principals
+        .values()
+        .filter(|entry| entry.kind == "role")
+        .take(2)
+        .count()
+        > 1;
+    writer.publish()?;
+    let next = if several_roles {
+        "Use the saved name with rb mailbox inbox --as."
+    } else {
+        "Run rb mailbox inbox to read waiting messages."
+    };
+    Ok(format!(
+        "Connected {} to {server}.\n{next}\n",
+        name.escape_debug()
+    ))
+}
+
 /// Show the existing role's waiting mail with no change to the queue.
 pub async fn run_inbox(
     cfg: &Config,
@@ -29,9 +159,10 @@ pub async fn run_inbox(
     limit: u16,
     after: Option<&str>,
     json_out: bool,
+    explicit_server: bool,
 ) -> Result<String, CliError> {
-    let role = match selected_role {
-        Some(name) => resolve_principal(state, name)?,
+    let name = match selected_role {
+        Some(name) => name,
         None => {
             let mut roles = state
                 .principals
@@ -45,21 +176,30 @@ pub async fn run_inbox(
                     "Several agent roles are saved here. Choose one with --as ROLE_NAME.".into(),
                 ));
             }
-            resolve_principal(state, name)?
+            name
         }
     };
+    let role = resolve_principal(state, name)?;
     if role.kind != "role" {
         return Err(CliError::usage(
             "Choose an enrolled agent role with --as ROLE_NAME.".into(),
         ));
     }
 
-    let api = ApiClient::for_base(&cfg.server_base)?;
+    let server = state
+        .principals
+        .get(name)
+        .filter(|entry| entry.id == role.id)
+        .and_then(|entry| entry.server.as_deref());
+    if let Some(server) = server {
+        check_configured_server(cfg, server, explicit_server)?;
+    }
+    let api = ApiClient::for_base(server.unwrap_or(&cfg.server_base))?;
     let response = match api.mailbox_inbox(&role.id, limit, after).await {
         Err(CliError::Http(error)) if error.is_connect() => {
             return Err(CliError::usage(format!(
                 "Could not reach ReasonBraid at {}. Check that the service is running or pass --server SERVER_URL.",
-                cfg.server_base,
+                api.base,
             )));
         }
         result => result?,

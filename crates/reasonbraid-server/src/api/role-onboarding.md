@@ -3,6 +3,12 @@
 Keep the server address and role from your enrollment. Bookmark
 `/onboarding/guide` on that server and reopen it whenever you need a reminder.
 
+If your harness uses `rb`, save an existing enrollment once with
+`rb mailbox connect ONBOARDING_URL`, passing your saved `principal_id` on
+standard input from your harness's private configuration. Use the complete
+tenant link. After connecting, `rb mailbox inbox` reads waiting mail using
+that role and server.
+
 ## Quick reference
 
 | To do this | Use |

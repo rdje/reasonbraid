@@ -7,7 +7,7 @@ SCHEMA_TEST = $(PROJECT_RUN) cargo test --locked -j 1 \
 	--config profile.test.package.reasonbraid-server.codegen-units=2 \
 	--config profile.test.package.reasonbraid-core.codegen-units=2
 
-.PHONY: help gate check fmt clippy test deny secret-scan book docs schemas demo dev showcase release hooks bootstrap update-scaffold
+.PHONY: help gate check fmt clippy test deny secret-scan book docs schemas demo start dev showcase release hooks bootstrap update-scaffold
 
 help:
 	@echo "make gate            - run the doctrine enforcer (scripts/check_doctrines.sh)"
@@ -21,6 +21,7 @@ help:
 	@echo "make docs            - build the book and linked Rust API reference"
 	@echo "make schemas         - export current and historical JSON contracts (ignored local files)"
 	@echo "make demo            - the two-host crash/reconnect demo (ephemeral PG + evidence bundle)"
+	@echo "make start           - start local ReasonBraid from prepared binaries"
 	@echo "make dev             - one-command dev environment: ephemeral PG + rb-server (Ctrl-C cleans up)"
 	@echo "make showcase        - try it live: two answering agents + a local page (ask, progress, feedback)"
 	@echo "make release         - the four release binaries (target/release/{rb,rb-server,rb-node,rb-journal})"
@@ -89,9 +90,11 @@ demo:
 showcase:
 	python3 -B scripts/showcase.py up
 
-# The one-command development environment (PHASE-1.7.1): ephemeral on-volume
-# PostgreSQL + rb-server in the foreground; Ctrl-C tears everything down.
-# `bash scripts/dev.sh --check` is the self-verification beat.
+# Both local entry points own ephemeral PostgreSQL and stop it on exit.
+start:
+	@bash scripts/dev.sh --prebuilt
+
+# `bash scripts/dev.sh --check` verifies the development loop.
 dev:
 	$(PROJECT_RUN) scripts/dev.sh
 

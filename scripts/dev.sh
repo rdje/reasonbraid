@@ -8,11 +8,13 @@
 # cluster with a residue census. This is an interactive DEV LOOP, not the test
 # harness (`scripts/run_pg_tests.sh` owns verification).
 #
-# Usage:   make dev                      (foreground dev loop)
+# Usage:   make start                    (start with prepared binaries)
+#          make dev                      (build and start the dev loop)
 #          bash scripts/dev.sh --check   (self-verification beat: boot → probe
 #                                         → real CLI call → teardown → census)
 # Flags:   --port N     control-plane port (default 4310)
 #          --pg-port N  ephemeral PostgreSQL port (default 55432)
+#          --prebuilt   run the existing program without invoking Cargo
 # Env:     PG_BIN       (default: $(brew --prefix postgresql@16)/bin)
 #
 # SIGNOFF-REPAIR.11.3.3:
@@ -27,6 +29,7 @@
 #   · `--check`'s CLI state lives in the run's own directory, and the database
 #     URL reaches no command line (rb-server reads DATABASE_URL).
 set -euo pipefail
+umask 077
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -34,14 +37,27 @@ cd "$ROOT"
 SERVER_PORT=4310
 PG_PORT=55432
 CHECK_MODE=0
+PREBUILT=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --port) SERVER_PORT="$2"; shift 2 ;;
         --pg-port) PG_PORT="$2"; shift 2 ;;
         --check) CHECK_MODE=1; shift ;;
+        --prebuilt) PREBUILT=1; shift ;;
         *) echo "dev.sh: unknown flag: $1" >&2; exit 2 ;;
     esac
 done
+
+SERVER_BIN="$ROOT/target/debug/rb-server"
+CLI_BIN="$ROOT/target/debug/rb"
+if [ "$PREBUILT" = "1" ]; then
+    for binary in "$SERVER_BIN" "$CLI_BIN"; do
+        if [ ! -x "$binary" ]; then
+            echo "ReasonBraid needs ${binary##*/}. Run 'make dev' to build and start it." >&2
+            exit 1
+        fi
+    done
+fi
 
 PG_PREFIX="${PG_PREFIX:-$(brew --prefix postgresql@16 2>/dev/null || true)}"
 PG_BIN="${PG_BIN:-$PG_PREFIX/bin}"
@@ -98,10 +114,9 @@ trap 'teardown || exit 1' EXIT
 DATABASE_URL="postgres://postgres@127.0.0.1:$PG_PORT/reasonbraid_dev?sslmode=disable"
 export DATABASE_URL
 
-python3 -B "$ROOT/scripts/project_env.py" cargo build --bins -q
-
-SERVER_BIN="$ROOT/target/debug/rb-server"
-CLI_BIN="$ROOT/target/debug/rb"
+if [ "$PREBUILT" = "0" ]; then
+    python3 -B "$ROOT/scripts/project_env.py" cargo build --bins -q
+fi
 "$SERVER_BIN" --host 127.0.0.1 --port "$SERVER_PORT" >"$SERVER_LOG" 2>&1 &
 SERVER_PID=$!
 
@@ -111,7 +126,7 @@ SERVER_PID=$!
 server_ready() {
     kill -0 "$SERVER_PID" 2>/dev/null \
         && grep -q "^rb-server listening on http://127.0.0.1:$SERVER_PORT " "$SERVER_LOG" \
-        && curl -s -o /dev/null "http://127.0.0.1:$SERVER_PORT/v1/threads"
+        && curl --noproxy '*' -fs -o /dev/null "http://127.0.0.1:$SERVER_PORT/v1/health"
 }
 UP=0
 for _ in $(seq 1 100); do
@@ -129,7 +144,7 @@ if [ "$CHECK_MODE" = "1" ]; then
     fail() { echo "dev-check: FAIL — $1" >&2; exit 1; }
 
     # 1. The console serves from the SAME binary at / (the .1.6.2 shell marker).
-    curl -s "http://127.0.0.1:$SERVER_PORT/" | grep -q 'inspection console' \
+    curl --noproxy '*' -fs "http://127.0.0.1:$SERVER_PORT/" | grep -q 'inspection console' \
         || fail "console shell not served at /"
     echo "dev-check: PASS — console served at /"
 
@@ -156,7 +171,7 @@ if [ "$CHECK_MODE" = "1" ]; then
 fi
 
 echo
-echo "== ReasonBraid dev environment (PHASE-1.7.1) =="
+echo "ReasonBraid is ready."
 echo "  console:   http://127.0.0.1:$SERVER_PORT/"
 echo "  api base:  http://127.0.0.1:$SERVER_PORT"
 echo "  postgres:  127.0.0.1:$PG_PORT, database reasonbraid_dev, user postgres, no password (ephemeral — dropped on exit)"

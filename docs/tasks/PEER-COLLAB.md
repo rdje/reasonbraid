@@ -50182,6 +50182,27 @@ silently promoted.
             enroll the two consenting live sessions in a private local trial.
             Run discovery first and verify the actual linked reply for each
             sending direction. Keep the trial bounded to status messages.
+        - ID: `PEER-COLLAB.4.6.2.3`
+          Status: `done` — R1653 prepared binaries and verified one-command startup and teardown
+          Owner: REASONBRAID-REPAIR-1653 after clean `bbad1351`.
+          Goal: build the local server and CLI and give the operator one
+            command to start the shared ReasonBraid instance from the
+            prepared binaries.
+          Acceptance: startup serves the local API and console without
+            compiling, reuses the established owned PostgreSQL lifecycle,
+            reports a useful error when required binaries are missing, and
+            cleans up an owned verification instance. Preserve the existing
+            development entry point. Document the startup and shutdown.
+        - ID: `PEER-COLLAB.4.6.2.4`
+          Status: `pending`
+          Owner: engineering, first-use guidance for enrolling roles.
+          Goal: deliver concise, versioned first-use guidance at successful
+            role enrollment for the same-host trial.
+          Acceptance: teach the enrolling role how to identify itself, find
+            opted-in peers, read and send a status reply, and handle refusal
+            or ambiguous delivery. Keep authority, Human enrollment and
+            workload credentials independent of the guide. Verify through
+            the actual local enrollment path before handing it to agents.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -50276,7 +50297,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.2` | `blocked` | No shared service is configured in this session and the local default endpoint is down. Resolve the opted-in Kimi and Claude roles for the live trial. |
+| 1 | `PEER-COLLAB.4.6.2.4` | `pending` | The operator can start the prepared shared service. Prepare first-use guidance when the trial roles enroll. |
+| 1d | `PEER-COLLAB.4.6.2.2` | `blocked` | Resolve the opted-in Kimi and Claude roles for the live trial after the operator starts the shared instance. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
@@ -93915,3 +93937,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All observations are read-only and use the documented loopback route. No peer was contacted, no state was injected into another harness, and no new service was left running. The independent guarded host sample reports 6,720,782,336 bytes available at pressure level 1, below the linked Native bank's 8 GiB admission.
 - [x] **LOCKSTEP** — Keep the verified loopback recipe in the mdBook and the live acceptance in `.4.6.2.2`. Resume there from the named shared deployment and two consenting roles. The Native system execution tests remain under `.4.3.4.3.5`.
 - Commit: REASONBRAID-REPAIR-1652 (leaf PEER-COLLAB.4.6.2.1).
+
+## Change record — PEER-COLLAB.4.6.2.3
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1653 | Start the prepared local ReasonBraid instance with one command
+- Behavior: `make start` starts the prepared ReasonBraid server and temporary PostgreSQL database on loopback. It announces the console and API after the actual server answers its health check. Ctrl-C stops and removes the owned instance. Missing binaries are reported before database initialization.
+- Limits: The database and its trial enrollment data are temporary. The built executables stay ignored on this checkout's volume. The live-agent exchange remains in `.4.6.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `bbad1351`, the existing one-command `make dev` always invokes Cargo. The operator asked engineering to build the binaries ahead of time and hand over one simple startup command.
+- [x] **ADDRESSED** — Reuse the existing PostgreSQL setup, server bind, wait and teardown in an explicit prebuilt launcher. Skip the build environment on the prepared path. Check for the built server and CLI before opening the database. Verify the owned server's health on loopback before announcing readiness.
+- [x] **FOCUSED CHECK** — Guarded `cargo build --locked -j1 -p reasonbraid-server -p reasonbraid-cli --bin rb-server --bin rb` through `project_env.py` exits 0 in 4m 00s. Both binaries are prepared under ignored `target/debug/`. Actual `make start` serves HTTP 200 on the health and console routes at port 4310 with failing `cargo`, `rustc`, `python3` and `cc` stand-ins first in PATH. None runs. Ctrl-C returns signal 2 from Make and the owned cluster is removed.
+- [x] **NO REGRESSION** — `bash scripts/dev.sh --prebuilt --check` exits 0 and checks the real console, ordinary CLI enrollment and thread inspection, plus teardown and absence of its cluster. The missing-build fixture refuses with the recovery command before creating runtime state. Both existing launcher boundary controls pass. `bash -n scripts/dev.sh`, `make -n start dev` and `git diff --check` pass. The original `make dev` compile branch remains in place.
+- [x] **LOCKSTEP** — Document the single command, health, temporary lifetime and exact preparation recipe in the mdBook. Keep `README.md` within its existing cap. Resume at `PEER-COLLAB.4.6.2.4` for the agent's first-use handoff.
+- Commit: REASONBRAID-REPAIR-1653 (leaf PEER-COLLAB.4.6.2.3).

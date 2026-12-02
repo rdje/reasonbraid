@@ -20,6 +20,11 @@ receipt surface below is accessed directly over HTTP.
 
 ## Starting the control plane
 
+For a local checkout with prepared binaries, run `make start` from the
+repository root. The console and API share `http://127.0.0.1:4310`. Keep the
+terminal open during the session. Ctrl-C stops the service and deletes its
+temporary database. [Local development loop](annex-building.md#the-development-loop)
+
 `rb-server` applies the migrations and serves the control API plus the node
 channel (dev profile, loopback):
 

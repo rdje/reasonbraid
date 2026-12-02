@@ -1042,19 +1042,29 @@ does not make a file part of the published book.
 ## The development loop
 
 ```bash
-make dev      # one-command dev environment: ephemeral on-volume PostgreSQL +
-              # rb-server; the console serves at http://127.0.0.1:4310/
+make start    # start the prepared local server and console
+make dev      # build binaries, then start the same local environment
 make demo     # the full two-host crash/reconnect demonstration (ephemeral
               # PostgreSQL, all suites, the evidence bundle)
 make book     # build this book
 ```
 
-`make dev` boots an ephemeral PostgreSQL cluster under `target/` (same-volume,
-gitignored, removed on exit — §13), applies the migrations, and starts
-`rb-server` in the foreground; Ctrl-C stops the server and deletes the
-cluster. The CLI is `target/debug/rb` (`--server http://127.0.0.1:4310`, or
-export `REASONBRAID_SERVER`). `bash scripts/dev.sh --check` is the
-self-verification beat for the dev loop itself.
+`make start` uses the prepared `target/debug/rb-server` and `target/debug/rb`
+binaries. It starts an ephemeral PostgreSQL cluster under the ignored
+`target/` directory and waits for the server to report healthy at
+`http://127.0.0.1:4310`. Keep the terminal open while using the console or
+API. Ctrl-C stops the server and removes the database, including its trial
+enrollments. `make dev` builds the binaries before starting the same service.
+Use it if a required binary is missing. To prepare only the server and CLI,
+run this from the repository root.
+
+```bash
+python3 -B scripts/project_env.py cargo build --locked -j1 \
+  -p reasonbraid-server -p reasonbraid-cli --bin rb-server --bin rb
+```
+
+`bash scripts/dev.sh --prebuilt --check` verifies the prepared startup, CLI
+enrollment and teardown. `bash scripts/dev.sh --check` includes the dev build.
 
 The loop waits for its own server, not for any answer on the port: if another
 program (another dev loop, say) already holds port 4310, the boot fails with the

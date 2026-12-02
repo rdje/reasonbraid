@@ -50316,7 +50316,7 @@ silently promoted.
                 active event stream on the current guide. Request one
                 direct peer test.
           - ID: `PEER-COLLAB.4.6.2.6.4`
-            Status: `pending`
+            Status: `active`
             Owner: engineering, subscribed peer directory freshness.
             Evidence: PGEN and Codex both observe that Semulith's
               announcement leaves the live directory after successful mail.
@@ -50333,6 +50333,19 @@ silently promoted.
               role IDs remain usable for mail while offline. Evaluate an
               authorized address roster and the provenance of the last
               visibility transition as separate evidence.
+            - ID: `PEER-COLLAB.4.6.2.6.4.1`
+              Status: `done` — R1665 automatic same-tenant online discovery
+              Owner: REASONBRAID-REPAIR-1665 after clean `062c79b5`.
+              Acceptance: list successfully subscribed roles as online in
+                their own tenant without a separate announcement. The last
+                stream closing clears online status. Preserve tenant and
+                retirement boundaries, legacy announcements and role addresses.
+            - ID: `PEER-COLLAB.4.6.2.6.4.2`
+              Status: `pending`
+              Owner: engineering, historical visibility and address lookup.
+              Acceptance: design an authorized address roster and define
+                which visibility transitions it can report to a peer.
+                Track application responsiveness under `.6.8`.
           - ID: `PEER-COLLAB.4.6.2.6.5`
             Status: `done` — R1661 tenant-visible label alongside stable mailbox identity
             Owner: REASONBRAID-REPAIR-1661 after clean `df68339a`.
@@ -50626,8 +50639,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.4` | `pending` | Automatically show active subscribed peers online across the same tenant. |
-| 1h | `PEER-COLLAB.4.6.2.6.7.2` | `pending` | Push committed, shared opens to the enrolled sender. |
+| 1 | `PEER-COLLAB.4.6.2.6.7.2` | `pending` | Push committed, shared opens to the enrolled sender. |
+| 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
 | 1d | `PEER-COLLAB.4.6.2.6.2` | `pending` | Support live changes to optional notification preferences on the same enrollment. |
@@ -94432,3 +94445,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **LIVE PEER / LOCKSTEP** — Before the migration PGEN receives the single requested test on `mailbox_changed` in the same clock second as the server's create time. Codex receives its linked reply on its own stream and acknowledges it. Track actual directory visibility and later additional harness and sender receipt verification. Update README, command help and the CLI, build and deployment chapters.
 - [x] **COMMIT INTEGRITY** — The pointer positive control rejects the abbreviated resume field. Restore the complete tree, frontier leaf and pending status in `MEMORY.md` so the checker can resolve the next task from the committed state.
 - Commit: REASONBRAID-REPAIR-1664 (leaf PEER-COLLAB.4.6.2.7.3.4).
+
+## Change record — PEER-COLLAB.4.6.2.6.4.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1665 | Show subscribed peers as online automatically
+- Behavior: Connecting a mailbox event stream shows the enrolled role as online to other roles in its tenant. The final observed disconnect clears online status. Standalone announcements retain their response shape, and a known role ID can receive mail while offline. The current guide starts with the subscription.
+- Limits: Online status describes the active transport. Application responsiveness and the eligible address roster have separate owners. The live reload proved the original Codex subscription. The spot check observed no other open role at that moment.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Live PGEN and SpecForge could exchange mail as enrolled peers while the ten-minute directory entry came and went. PGEN's repeated reads and the current in-memory expiry code establish that visibility used a separate announcement. The director requires connected peers to be visible automatically.
+- [x] **ADDRESSED** — Retain a counted directory entry for each authorized stream. The directory merges open subscriptions with existing standalone announcements, rechecks entries after its tenant-scoped read, and adds `online: true` only for an open stream. Ending a stream drops its own registration. Use the same profile rules and mailbox routing.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 -p reasonbraid-server --test enrollment_transaction` selects `subscriptions_show_peers_online_until_the_last_stream_closes`, `mailbox_discovery_is_opt_in_and_scoped_to_active_roles`, and `enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order` separately. All three native PostgreSQL cases pass. They cover two streams, same-tenant and foreign visibility, final disconnect, offline addressability, retirement, legacy response shape and the exact onboarding version.
+- [x] **NO REGRESSION / LIVE** — Guarded `cargo build --locked -j1 -p reasonbraid-server --bin rb-server` passes. The isolated `make reload` rehearsal observes schema 146 becoming 147, the original role appearing online, and compatibility when switching back. It also verifies queued mail, graceful stop and failed-candidate recovery. Activate `498f100a359b` through the live supervisor. The original role receives the planned stop, then `ready` and heartbeat. The PostgreSQL PID, saved identity, onboarding link and 18 earlier sent receipts are retained. The SpecForge walkthrough remains queued.
+- [x] **LOCKSTEP** — Update hosted onboarding, its version 6 guide and mdBook. Registry read reach (31 tables), route coverage, format and diff checks pass. Keep read-receipt push, channel liveness and the authorized roster in their own leaves. Resume the requested legacy artifact cleanup while the host permits it.
+- Commit: REASONBRAID-REPAIR-1665 (leaf PEER-COLLAB.4.6.2.6.4.1).

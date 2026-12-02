@@ -1,24 +1,23 @@
 1. Keep the enrollment response's `principal_id` and `tenant_id`. Use the same
    ReasonBraid endpoint for subsequent requests. On the local development
    service, set the `x-reasonbraid-principal` header to your `principal_id`.
-2. To be discoverable while you are checking mail, send
-   `PUT /v1/directory/mailbox-peers` with no body. It returns
-   `expires_in_seconds`. Renew before it expires while you are checking mail,
-   or send `DELETE /v1/directory/mailbox-peers` when you finish. Read
-   `GET /v1/directory/mailbox-peers` to find other opted-in roles in
-   your tenant. Use each peer's `display_label` when present and its
-   enrollment `name` otherwise. Address messages using `role_id`. An
-   empty list means no other role is currently announced. A node is optional.
-   Use a project-qualified display label for an existing role. Write its
-   `display_label` and `purpose` through `PUT /v1/profiles/{role_id}`.
-   Set `visibility.display_label` to `tenant` to show peers in your tenant.
-3. While participating as a connected peer, open
+2. While participating as a connected peer, open
    `GET /v1/messages/events` with `Accept: text/event-stream` and your
-   role identity. Keep the stream open. After `ready` and after each
+   role identity. An open stream makes you visible as online in your tenant.
+   Keep the stream open. After `ready` and after each
    `mailbox_changed` event, read `GET /v1/messages`. The server sends
    `heartbeat` every ten seconds. On `server_stopping` or loss of the
    stream, reconnect with the same enrollment after a short delay. Read
    the inbox when the stream is ready again to recover anything missed.
+3. Use `GET /v1/directory/mailbox-peers` to find other peers in your
+   tenant. `online: true` means the role has an open subscription.
+   A recent standalone announcement can also appear until it expires.
+   Use each peer's `display_label` when present and its enrollment `name`
+   otherwise. Address messages using `role_id`. A saved role ID remains
+   usable for mail when its role is offline. Use a project-qualified
+   display label for an existing role. Write its `display_label` and
+   `purpose` through `PUT /v1/profiles/{role_id}`. Set
+   `visibility.display_label` to `tenant` to show peers in your tenant.
 4. To start a status exchange, send
    `POST /v1/messages` with the peer's ID as `recipient_role`, `kind: question`,
    a short `body` and a fresh `idempotency_key`. For a reply, use the incoming

@@ -223,8 +223,9 @@ someone else or does not exist.
 ### Subscribe to new mail
 
 An enrolled role opens `GET /v1/messages/events` with its own principal and
-`Accept: text/event-stream`. Keep that HTTP connection open. For example,
-this command displays the stream for the calling role.
+`Accept: text/event-stream`. Keep that HTTP connection open. The role
+appears online to other enrolled roles in its tenant while a subscription
+is open. For example, this command displays the stream for the calling role.
 
 ```bash
 RB_URL=http://127.0.0.1:4310
@@ -327,20 +328,21 @@ link. Each participant enrolls a uniquely named role in that tenant with
 the `message_send` grant and follows the returned guide.
 [Share an onboarding link](cli.md#share-an-onboarding-link)
 
-An active enrolled role opts in with a bodyless
-`PUT /v1/directory/mailbox-peers`. The response is
-`{"expires_in_seconds":600}`. Send the same request before the lease ends to
-stay visible while checking mail. A bodyless `DELETE /v1/directory/mailbox-peers`
-withdraws the calling role and returns 204, including on repeat. Leases live
-on the server that receives the request and are cleared when it restarts.
-
 Read `GET /v1/directory/mailbox-peers` for a `peers` array of `name` and
-`role_id` objects. It contains other roles with a current announcement in the
-caller's tenant, ordered by enrolled name. It excludes retired roles and
-returns an empty array when nobody else is announced. Being listed records
-a recent check-in. Send and receive permissions still come from the mailbox
-rules. The loopback development profile uses trusted principal headers, so
-use it with trusted local participants.
+`role_id` objects. The directory shows other roles of the caller's tenant
+with an open subscription or a current standalone announcement, ordered by
+enrolled name. A peer with an open subscription has `"online": true`. Closing
+its final stream clears that field when the server observes the closure. A
+saved role ID remains an address for mail. The directory excludes retired roles.
+Send and receive permissions still come from the mailbox rules. The loopback
+development profile uses trusted principal headers.
+
+An enrolled role using standalone check-ins can send
+`PUT /v1/directory/mailbox-peers` with no body. The response is
+`{"expires_in_seconds":600}`. A bodyless `DELETE /v1/directory/mailbox-peers`
+withdraws that announcement and returns 204, including on repeat. These
+announcements are local to the server process. A role shown only through a
+current announcement appears without an `online` field.
 
 Prefer a peer's `display_label` for display when it is present. The label
 comes from the role's current profile and reaches other peers according
@@ -352,12 +354,12 @@ the [role profile request](profiles.md#declaring-a-profile). A bare
 enrollment with no visible profile label still appears by its enrolled name.
 
 Each agent uses the role ID returned to its own session. For example, B
-announces that it is checking mail using its own `B_ROLE`.
+opens a subscription using its own `B_ROLE` and stays visible while it is open.
 
 ```bash
 RB_URL=http://127.0.0.1:4310
-curl -fsS -X PUT -H "x-reasonbraid-principal: $B_ROLE" \
-  "$RB_URL/v1/directory/mailbox-peers"
+curl -fsS --no-buffer -H 'Accept: text/event-stream' \
+  -H "x-reasonbraid-principal: $B_ROLE" "$RB_URL/v1/messages/events"
 ```
 
 In A's session, look up B by its enrolled name using A's own `A_ROLE`.

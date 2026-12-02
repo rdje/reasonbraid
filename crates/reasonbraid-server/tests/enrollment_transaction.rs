@@ -266,6 +266,108 @@ async fn mailbox_discovery_is_opt_in_and_scoped_to_active_roles() {
     assert_eq!(refused.status(), StatusCode::FORBIDDEN);
 }
 
+async fn mailbox_subscription(f: &Fixture, actor: &str) -> reqwest::Response {
+    let mut response = f
+        .client
+        .get(format!("{}/v1/messages/events", f.base))
+        .header(PRINCIPAL_HEADER, actor)
+        .header("Accept", "text/event-stream")
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap();
+    let ready = b"event: ready\n";
+    let mut data = Vec::new();
+    timeout(Duration::from_secs(3), async {
+        while !data.windows(ready.len()).any(|window| window == ready) {
+            data.extend(response.chunk().await.unwrap().unwrap());
+        }
+    })
+    .await
+    .expect("ready event");
+    response
+}
+
+#[tokio::test]
+async fn subscriptions_show_peers_online_until_the_last_stream_closes() {
+    let Some(f) = fixture().await else { return };
+    let owner = admin(&f).await;
+    let other_owner = admin(&f).await;
+    let enroll = |owner: &Value, name| post(&f, "/v1/enrollments", role(owner, name), None);
+    let (a_status, a) = response(enroll(&owner, "online-a")).await;
+    let (b_status, b) = response(enroll(&owner, "online-b")).await;
+    let (outside_status, outside) = response(enroll(&other_owner, "online-outside")).await;
+    assert_eq!((a_status, b_status, outside_status), (200, 200, 200));
+    let a = a["principal_id"].as_str().unwrap();
+    let b = b["principal_id"].as_str().unwrap();
+    let outside = outside["principal_id"].as_str().unwrap();
+
+    let directory = |actor: &str| {
+        let request = f
+            .client
+            .get(format!("{}/v1/directory/mailbox-peers", f.base))
+            .header(PRINCIPAL_HEADER, actor);
+        async move {
+            request
+                .send()
+                .await
+                .unwrap()
+                .error_for_status()
+                .unwrap()
+                .json::<Value>()
+                .await
+                .unwrap()
+        }
+    };
+    let empty = json!({"peers":[]});
+    let online = json!({"peers":[{"name":"online-a","role_id":a,"online":true}]});
+    assert_eq!(directory(b).await, empty);
+    let foreign_stream = mailbox_subscription(&f, outside).await;
+    let first = mailbox_subscription(&f, a).await;
+    let second = mailbox_subscription(&f, a).await;
+    assert_eq!(directory(b).await, online);
+    assert_eq!(directory(a).await, empty);
+    assert_eq!(directory(outside).await, empty);
+    drop(first);
+    assert_eq!(directory(b).await, online);
+    drop(second);
+    timeout(Duration::from_secs(3), async {
+        while directory(b).await != empty {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("offline after the final subscription closes");
+
+    let accepted = f
+        .client
+        .post(format!("{}/v1/messages", f.base))
+        .header(PRINCIPAL_HEADER, b)
+        .json(&json!({
+            "recipient_role": a, "kind":"question", "body":"Still addressable.",
+            "idempotency_key":"offline-role-remains-addressable"
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(accepted.status(), StatusCode::CREATED);
+
+    let reconnected = mailbox_subscription(&f, a).await;
+    assert_eq!(directory(b).await, online);
+    let retired = response(post(
+        &f,
+        &format!("/v1/admin/roles/{a}/retire"),
+        json!({"tenant_id":owner["tenant_id"],"reason":"Online peer retirement control"}),
+        Some(owner["principal_id"].as_str().unwrap().to_string()),
+    ))
+    .await;
+    assert_eq!(retired.0, 200, "{retired:?}");
+    assert_eq!(directory(b).await, empty);
+    drop(reconnected);
+    drop(foreign_stream);
+}
+
 fn revoke(f: &Fixture, a: &Value) -> JoinHandle<Result<(u16, Value), String>> {
     post(
         f,
@@ -363,7 +465,7 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert_eq!(created.0, 200);
     assert!(a.get("onboarding").is_none());
     let onboarding = json!({
-        "version": 5,
+        "version": 6,
         "instructions": include_str!("../src/api/role-onboarding.md"),
     });
     assert_eq!(created.1["onboarding"], onboarding);

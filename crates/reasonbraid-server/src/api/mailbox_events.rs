@@ -17,7 +17,9 @@ use tokio::{
     task::JoinHandle,
 };
 
-use super::{mailbox_owner, resolve_principal, ApiState, ControlApiError};
+use super::{
+    mailbox_owner, mailbox_peers::OnlinePeer, resolve_principal, ApiState, ControlApiError,
+};
 
 const CHANNEL: &str = "rb_mailbox_changed";
 const HEARTBEAT: Duration = Duration::from_secs(10);
@@ -117,6 +119,7 @@ struct Subscription {
     notices: broadcast::Receiver<Notice>,
     stopping: Option<watch::Receiver<bool>>,
     heartbeat: tokio::time::Interval,
+    _online: OnlinePeer,
     _permit: OwnedSemaphorePermit,
 }
 
@@ -168,7 +171,7 @@ pub(super) async fn subscribe(
     status: Option<Extension<watch::Receiver<bool>>>,
 ) -> Result<impl IntoResponse, ControlApiError> {
     let principal = resolve_principal(&headers)?;
-    mailbox_owner(&state.pool, &principal).await?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
     let permit = state
         .mailbox_events
         .subscriptions
@@ -180,15 +183,18 @@ pub(super) async fn subscribe(
             )
         })?;
     let notices = state.mailbox_events.subscribe(&state.pool).await?;
+    let role = principal.id_string();
+    let online = state.mailbox_peers.connect(tenant, &role)?;
     let now = tokio::time::Instant::now();
     let mut heartbeat = tokio::time::interval_at(now + HEARTBEAT, HEARTBEAT);
     heartbeat.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     let subscription = Subscription {
-        role: principal.id_string(),
+        role,
         pool: state.pool.clone(),
         notices,
         stopping: status.map(|Extension(status)| status),
         heartbeat,
+        _online: online,
         _permit: permit,
     };
     let events = stream::once(async { event("ready") })

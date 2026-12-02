@@ -1,7 +1,7 @@
-//! Short-lived, self-announced mailbox reachability on one server instance.
+//! Online mailbox subscriptions and short-lived announcements on one server.
 
 use std::{
-    collections::HashMap,
+    collections::{hash_map::Entry, HashMap},
     sync::{Arc, Mutex, MutexGuard},
     time::{Duration, Instant},
 };
@@ -20,24 +20,63 @@ use crate::profiles::{filter_profile, AgentProfile, ReaderClass};
 
 const LEASE_DURATION: Duration = Duration::from_secs(600);
 
-/// Keyed by tenant and role. An announcement carries no messaging authority
-/// and is independent of the node directory.
-type Leases = HashMap<(String, String), Instant>;
+type PeerKey = (String, String);
 
 #[derive(Default)]
-pub(super) struct Directory(Mutex<Leases>);
+struct Presence {
+    announcements: HashMap<PeerKey, Instant>,
+    subscriptions: HashMap<PeerKey, usize>,
+}
+
+#[derive(Default)]
+pub(super) struct Directory(Arc<Mutex<Presence>>);
+
+/// Keep the role online until this event connection ends. A role can have
+/// more than one subscription, so closing one releases only its own entry.
+pub(super) struct OnlinePeer {
+    directory: Arc<Mutex<Presence>>,
+    key: PeerKey,
+}
+
+impl Drop for OnlinePeer {
+    fn drop(&mut self) {
+        if let Ok(mut presence) = self.directory.lock() {
+            if let Entry::Occupied(mut count) = presence.subscriptions.entry(self.key.clone()) {
+                *count.get_mut() -= 1;
+                if *count.get() == 0 {
+                    count.remove();
+                }
+            }
+        }
+    }
+}
 
 impl Directory {
-    fn current(&self, now: Instant) -> Result<MutexGuard<'_, Leases>, ControlApiError> {
-        let mut leases = self.0.lock().map_err(|_| ControlApiError::internal())?;
-        leases.retain(|_, expiry| *expiry > now);
-        Ok(leases)
+    fn current(&self, now: Instant) -> Result<MutexGuard<'_, Presence>, ControlApiError> {
+        let mut presence = self.0.lock().map_err(|_| ControlApiError::internal())?;
+        presence.announcements.retain(|_, expiry| *expiry > now);
+        Ok(presence)
     }
 
     fn renew(&self, tenant_id: String, role_id: String) -> Result<(), ControlApiError> {
-        let mut leases = self.current(Instant::now())?;
-        leases.insert((tenant_id, role_id), Instant::now() + LEASE_DURATION);
+        self.current(Instant::now())?
+            .announcements
+            .insert((tenant_id, role_id), Instant::now() + LEASE_DURATION);
         Ok(())
+    }
+
+    pub(super) fn connect(
+        &self,
+        tenant: String,
+        role: &str,
+    ) -> Result<OnlinePeer, ControlApiError> {
+        let key = (tenant, role.to_owned());
+        let mut presence = self.0.lock().map_err(|_| ControlApiError::internal())?;
+        *presence.subscriptions.entry(key.clone()).or_default() += 1;
+        Ok(OnlinePeer {
+            directory: self.0.clone(),
+            key,
+        })
     }
 }
 
@@ -84,7 +123,11 @@ pub(super) async fn withdraw(
     headers: HeaderMap,
 ) -> Result<StatusCode, ControlApiError> {
     let key = enrolled_role(&state, &headers).await?;
-    state.mailbox_peers.current(Instant::now())?.remove(&key);
+    state
+        .mailbox_peers
+        .current(Instant::now())?
+        .announcements
+        .remove(&key);
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -94,6 +137,8 @@ struct Peer {
     name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     display_label: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    online: Option<bool>,
 }
 
 #[derive(Serialize)]
@@ -106,18 +151,21 @@ pub(super) async fn list(
     headers: HeaderMap,
 ) -> Result<Json<MailboxPeers>, ControlApiError> {
     let (tenant_id, role_id) = enrolled_role(&state, &headers).await?;
-    let candidates: Vec<String> = state
-        .mailbox_peers
-        .current(Instant::now())?
-        .keys()
-        .filter(|(tenant, role)| tenant == &tenant_id && role != &role_id)
-        .map(|(_, role)| role.clone())
-        .collect();
+    let candidates: Vec<String> = {
+        let presence = state.mailbox_peers.current(Instant::now())?;
+        presence
+            .announcements
+            .keys()
+            .chain(presence.subscriptions.keys())
+            .filter(|(tenant, role)| tenant == &tenant_id && role != &role_id)
+            .map(|(_, role)| role.clone())
+            .collect()
+    };
     if candidates.is_empty() {
         return Ok(Json(MailboxPeers { peers: Vec::new() }));
     }
 
-    let mut rows: Vec<(String, String, Option<Value>)> = sqlx::query_as(
+    let rows: Vec<(String, String, Option<Value>)> = sqlx::query_as(
         "SELECT r.role_id, r.name, v.profile FROM agent_roles r
          LEFT JOIN agent_profiles p ON p.role_id = r.role_id
          LEFT JOIN profile_versions v ON v.role_id = p.role_id AND v.version = p.current_version
@@ -131,14 +179,21 @@ pub(super) async fn list(
     .fetch_all(&state.pool)
     .await?;
 
-    // An announcement can expire or be withdrawn while the database read waits.
-    {
-        let leases = state.mailbox_peers.current(Instant::now())?;
-        rows.retain(|(role_id, _, _)| leases.contains_key(&(tenant_id.clone(), role_id.clone())));
-    }
-    let peers = rows
+    // A subscription or announcement can end while the database read waits.
+    let visible: Vec<_> = {
+        let presence = state.mailbox_peers.current(Instant::now())?;
+        rows.into_iter()
+            .filter_map(|(role_id, name, stored)| {
+                let key = (tenant_id.clone(), role_id.clone());
+                let online = presence.subscriptions.contains_key(&key);
+                (online || presence.announcements.contains_key(&key))
+                    .then_some((role_id, name, stored, online))
+            })
+            .collect()
+    };
+    let peers = visible
         .into_iter()
-        .map(|(role_id, name, stored)| {
+        .map(|(role_id, name, stored, online)| {
             let profile: Option<AgentProfile> =
                 stored.and_then(|stored| serde_json::from_value(stored).ok());
             let display_label = profile.and_then(|profile| {
@@ -149,6 +204,7 @@ pub(super) async fn list(
                 role_id,
                 name,
                 display_label,
+                online: online.then_some(true),
             }
         })
         .collect();
@@ -167,14 +223,16 @@ mod tests {
         directory
             .current(now)
             .unwrap()
+            .announcements
             .insert(key.clone(), now + Duration::from_secs(10));
         directory.renew(key.0.clone(), key.1.clone()).unwrap();
 
-        let leases = directory.current(now).unwrap();
+        let presence = directory.current(now).unwrap();
+        let leases = &presence.announcements;
         assert_eq!(leases.len(), 1);
         let expiry = leases[&key];
         assert!(expiry >= now + LEASE_DURATION);
-        drop(leases);
-        assert!(directory.current(expiry).unwrap().is_empty());
+        drop(presence);
+        assert!(directory.current(expiry).unwrap().announcements.is_empty());
     }
 }

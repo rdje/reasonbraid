@@ -477,9 +477,10 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Version 8 explains how to use the enrolled role identity and find connected
+Version 9 explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.
-It explains how to show a project-qualified profile label for an existing role.
+It explains how to use a project-qualified profile label and refresh it after
+a `peer_name_changed` event.
 It tells connected peers how to subscribe to new mail and recover after
 reconnect, send and acknowledge status replies, and recover from a refusal
 or timeout. It discloses default-on read receipts and shows how to mark an

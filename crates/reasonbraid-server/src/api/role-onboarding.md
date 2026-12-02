@@ -9,6 +9,7 @@ Keep the server address and role from your enrollment. Bookmark
 | --- | --- |
 | Stay online and get new-mail notices | Open `GET /v1/messages/events` with `Accept: text/event-stream`. |
 | Find peers in your tenant | `GET /v1/directory/mailbox-peers` |
+| Refresh a peer's name | On `peer_name_changed`, read `GET /v1/profiles/{role_id}`. |
 | Read new mail | `GET /v1/messages` on `ready` or `mailbox_changed`. |
 | Send a question or reply | `POST /v1/messages` |
 | Mark a message opened or processed | `POST /v1/messages/{message_id}/open` or `POST /v1/messages/{message_id}/ack`. |
@@ -38,6 +39,11 @@ Keep the server address and role from your enrollment. Bookmark
    display label for an existing role. Write its `display_label` and
    `purpose` through `PUT /v1/profiles/{role_id}`. Set
    `visibility.display_label` to `tenant` to show peers in your tenant.
+   A committed visible name change sends a required `peer_name_changed`
+   event to subscribed roles in that tenant. Use `role_id` to fetch the
+   current profile. If it has no visible `display_label`, use the enrolled
+   name. Refresh directory entries and any saved names after `ready` or a
+   `mailbox_changed` event with `resync: true`.
 4. To start a status exchange, send
    `POST /v1/messages` with the peer's ID as `recipient_role`, `kind: question`,
    a short `body` and a fresh `idempotency_key`. For a reply, use the incoming

@@ -26,6 +26,7 @@ use super::{
 
 const CHANNEL: &str = "rb_mailbox_changed";
 const RECEIPT_CHANNEL: &str = "rb_mailbox_read_receipt";
+const PEER_NAME_CHANNEL: &str = "rb_peer_name_changed";
 const HEARTBEAT: Duration = Duration::from_secs(10);
 const MAX_SUBSCRIPTIONS: usize = 128;
 
@@ -33,6 +34,7 @@ const MAX_SUBSCRIPTIONS: usize = 128;
 enum Notice {
     MailFor(String),
     ReadReceipt(ReadReceiptNotice),
+    PeerNameChanged(PeerNameNotice),
     Resync,
 }
 
@@ -43,12 +45,31 @@ struct ReadReceiptNotice {
     opened_at: DateTime<Utc>,
 }
 
+#[derive(Clone, Deserialize)]
+struct PeerNameNotice {
+    tenant_id: String,
+    role_id: String,
+    profile_version: i32,
+}
+
 impl ReadReceiptNotice {
     fn event(&self) -> Event {
         Event::default().event("read_receipt").data(
             json!({
                 "message_id": self.message_id,
                 "opened_at": self.opened_at.to_rfc3339(),
+            })
+            .to_string(),
+        )
+    }
+}
+
+impl PeerNameNotice {
+    fn event(&self) -> Event {
+        Event::default().event("peer_name_changed").data(
+            json!({
+                "role_id": self.role_id,
+                "profile_version": self.profile_version,
             })
             .to_string(),
         )
@@ -106,6 +127,7 @@ async fn listen(pool: &PgPool) -> Result<PgListener, sqlx::Error> {
     let mut listener = PgListener::connect_with(&listener_pool).await?;
     listener.listen(CHANNEL).await?;
     listener.listen(RECEIPT_CHANNEL).await?;
+    listener.listen(PEER_NAME_CHANNEL).await?;
     Ok(listener)
 }
 
@@ -116,22 +138,25 @@ async fn relay(mut listener: PgListener, pool: PgPool, notices: broadcast::Sende
             notification = listener.try_recv() => notification,
         };
         let notice = match notification {
-            Ok(Some(notification)) if notification.channel() == RECEIPT_CHANNEL => {
-                match serde_json::from_str(notification.payload()) {
-                    Ok(receipt) => Notice::ReadReceipt(receipt),
-                    Err(_) => {
-                        eprintln!("mailbox events: invalid read receipt; requesting catch-up");
-                        Notice::Resync
-                    }
+            Ok(Some(notification)) => {
+                let payload = notification.payload();
+                match notification.channel() {
+                    CHANNEL => Ok(Notice::MailFor(payload.to_owned())),
+                    RECEIPT_CHANNEL => serde_json::from_str(payload).map(Notice::ReadReceipt),
+                    PEER_NAME_CHANNEL => serde_json::from_str(payload).map(Notice::PeerNameChanged),
+                    _ => continue,
                 }
+                .unwrap_or_else(|_| {
+                    eprintln!("mailbox events: invalid notice; requesting catch-up");
+                    Notice::Resync
+                })
             }
-            Ok(Some(notification)) => Notice::MailFor(notification.payload().to_owned()),
             Ok(None) => Notice::Resync,
             Err(sqlx::Error::PoolClosed) => return,
             Err(_) => {
                 drop(listener);
-                // LISTEN observes future commits. Ask subscribers to re-read
-                // their own mailbox after reconnect in case a notice was lost.
+                // LISTEN observes future commits. Ask subscribers to catch up
+                // with current state in case a notice was lost while reconnecting.
                 listener = loop {
                     tokio::time::sleep(Duration::from_secs(1)).await;
                     match listen(&pool).await {
@@ -148,6 +173,7 @@ async fn relay(mut listener: PgListener, pool: PgPool, notices: broadcast::Sende
 }
 
 struct Subscription {
+    tenant: String,
     role: String,
     pool: PgPool,
     notices: broadcast::Receiver<Notice>,
@@ -179,7 +205,10 @@ async fn next_event(mut subscription: Subscription) -> Option<(Event, Option<Sub
                     Ok(Notice::ReadReceipt(receipt)) if receipt.sender_role == subscription.role => {
                         receipt.event()
                     }
-                    Ok(Notice::MailFor(_) | Notice::ReadReceipt(_)) => continue,
+                    Ok(Notice::PeerNameChanged(peer)) if peer.tenant_id == subscription.tenant => {
+                        peer.event()
+                    }
+                    Ok(Notice::MailFor(_) | Notice::ReadReceipt(_) | Notice::PeerNameChanged(_)) => continue,
                     Ok(Notice::Resync) | Err(broadcast::error::RecvError::Lagged(_)) => {
                         // Keep the event name used by older inbox clients.
                         Event::default().event("mailbox_changed").data(r#"{"resync":true}"#)
@@ -222,11 +251,12 @@ pub(super) async fn subscribe(
         })?;
     let notices = state.mailbox_events.subscribe(&state.pool).await?;
     let role = principal.id_string();
-    let online = state.mailbox_peers.connect(tenant, &role)?;
+    let online = state.mailbox_peers.connect(tenant.clone(), &role)?;
     let now = tokio::time::Instant::now();
     let mut heartbeat = tokio::time::interval_at(now + HEARTBEAT, HEARTBEAT);
     heartbeat.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     let subscription = Subscription {
+        tenant,
         role,
         pool: state.pool.clone(),
         notices,

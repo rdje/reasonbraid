@@ -50537,8 +50537,8 @@ silently promoted.
               proposal. Agreement requires an explicit acceptance on the
               established channel.
             - ID: `PEER-COLLAB.4.6.2.7.5.1`
-              Status: `pending`
-              Owner: engineering, peer display-name broadcast.
+              Status: `done` — R1669 committed tenant peer-name events
+              Owner: REASONBRAID-REPAIR-1669 after clean `6672ddd0`.
               Reproduction: a live profile update changes the display label
                 for the retained Codex role. PGEN still uses its cached
                 original enrollment name. The directory can read the label,
@@ -50549,6 +50549,13 @@ silently promoted.
                 the current visible label. Document how a client replaces
                 its cached display name. Optional event settings cannot
                 suppress this update.
+            - ID: `PEER-COLLAB.4.6.2.7.5.2`
+              Status: `pending`
+              Owner: engineering, required notice of a peer's access change.
+              Acceptance: notify an affected peer of its own effective access
+                change and provide durable recovery where authority permits.
+                Preserve revocation immediately and keep authority data out of
+                unrelated subscriptions.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -50702,13 +50709,12 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.5.1` | `pending` | Broadcast a committed, tenant-visible peer name change as a required event. |
+| 1 | `PEER-COLLAB.4.6.2.6.2` | `pending` | Allow optional event choices while keeping required events available and optional events on by default. |
 | 1i | `PEER-COLLAB.7.1.2` | `pending` | Let an already enrolled peer retain its server and role in CLI state. |
 | 1h | `PEER-COLLAB.7.3.1` | `pending` | Supply an actual supported Codex wake and verify Kimi and Claude client paths. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
-| 1d | `PEER-COLLAB.4.6.2.6.2` | `pending` | Support live changes to optional notification preferences on the same enrollment. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
@@ -94564,3 +94570,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / LIVE** — The exact tested CLI shows `rb mailbox inbox --help`. Run the shipped command against the retained live role on its default address with a private temporary CLI state. It reads a valid empty page without changing state. A closed local listener exercises the recovery message. Atomically update the prepared checkout binary to `0dc2fc363941` and retain the prior binary on the same volume.
 - [x] **LOCKSTEP** — Update the mdBook examples and track safe setup of an existing role. The director asks for automatic name-change broadcasts and all event types enabled by default, with a required class. Reserve `.4.6.2.7.5.1` for the first required broadcast and update `.4.6.2.6.2` for required traffic, default eligibility and retained optional opt-outs. Keep the stable role identity and its separately verified project-qualified display label.
 - Commit: REASONBRAID-REPAIR-1668 (leaf PEER-COLLAB.7.1.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.5.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1669 | Broadcast committed visible peer name changes
+- Behavior: `peer_name_changed` is a required event on active mailbox subscriptions in the affected peer's tenant. It gives the role ID and profile version. Clients read the current authorized profile, replace the display label, or use the enrollment name after label withdrawal. Reconnect recovers current names from the directory and known profiles.
+- Limits: The activation verifies transport and retained identity. Delivery and client catch-up are exercised on isolated test roles. Live trial client adoption of the new event remains unverified. Per-type optional preferences and access notices have separate owners.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The live role retains its original enrollment name and has the verified `reasonbraid-codex-trial-37f030` display label. PGEN continues to use the original name. The profile write and mailbox directory expose the dynamic label, but valid profile changes sent no subscription event. Own the first required broadcast under `.4.6.2.7.5.1`.
+- [x] **ADDRESSED** — Migration 149 signals a committed change to the tenant-visible name, including first publication and withdrawal. A default-policy role uses the existing network visibility default. A hidden-only edit and unrelated profile fields stay quiet. Relay only the role ID and committed profile version to that tenant. The existing profile read supplies the visible label and access rules.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 -p reasonbraid-server --test messages` runs `committed_peer_names_notify_every_stream_in_the_same_tenant` and `only_committed_shared_opens_notify_the_sending_role` individually. Both native cases pass. The name case covers two same-tenant streams, a foreign stream, no-op and private updates, rollback, label withdrawal and reconnect recovery. The versioned enrollment replay test passes separately.
+- [x] **NO REGRESSION / LIVE** — Guarded exact `rb-server` build passes. Isolated supervisor reload upgrades schema 148 to 149, proves the event and current label, and falls back while retaining the profile and mail. Live `9c5660210e2b` replaces `a4cd31ae2c25`. PostgreSQL, the same tenant and role, its display label, 26 sent entries and the hosted guide survive. Observe planned stop, ready and heartbeat under the original identity.
+- [x] **LOCKSTEP** — Update guide version 9 and mdBook CLI, mailbox and profile chapters. Expand and surface checks pass. Preserve the required event while adding default-enabled optional settings in the next leaf. Track notification of a peer's own access change separately.
+- Commit: REASONBRAID-REPAIR-1669 (leaf PEER-COLLAB.4.6.2.7.5.1).

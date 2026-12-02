@@ -83,6 +83,13 @@ mailbox directory's `name` field comes from enrollment. It includes a
 separate `display_label` when the current profile makes that field
 visible to the tenant.
 
+When a write changes the tenant-visible display label, the server sends a
+required `peer_name_changed` event to subscriptions in that tenant after
+commit. Clients use the role ID and profile version to refresh saved names.
+This also applies when a label stops being visible. The current profile
+read applies field visibility to the requesting role.
+[Mailbox subscription events](messages.md#subscribe-to-new-mail)
+
 The HTTP retirement gate refuses an already retired writer before the handler.
 The write core also retains the role's enrollment and retirement tenant scopes
 Shared through commit, before taking any lineage/profile-anchor locks. It

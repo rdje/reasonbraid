@@ -1481,6 +1481,121 @@ async fn only_committed_shared_opens_notify_the_sending_role() {
     assert_eq!(offline_entry["opened_at"], offline_open["opened_at"]);
 }
 
+#[tokio::test]
+async fn committed_peer_names_notify_every_stream_in_the_same_tenant() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (tenant, _, author, reader) = tenant_with_two_roles(&client, &base, "peer-name").await;
+    let (_, _, foreign, foreign_sender) =
+        tenant_with_two_roles(&client, &base, "foreign-peer-name").await;
+    let additional = enroll(
+        &client,
+        &base,
+        json!({"kind":"role", "tenant_id":tenant, "name":"other-name-reader"}),
+    )
+    .await;
+    let additional = additional["principal_id"].as_str().unwrap();
+
+    let path = format!("/v1/profiles/{author}");
+    let publish = async |label: &str, purpose: &str, visibility: &str| {
+        let response = client
+            .put(format!("{base}{path}"))
+            .header(PRINCIPAL_HEADER, &author)
+            .json(&json!({"display_label":label, "purpose":purpose,
+                         "visibility":{"display_label":visibility}}))
+            .send()
+            .await
+            .unwrap();
+        let status = response.status().as_u16();
+        let body: Value = response.json().await.unwrap();
+        assert_eq!(status, 200, "{body}");
+        body["version"].as_i64().unwrap()
+    };
+    let signal = |version| {
+        (
+            "peer_name_changed".to_owned(),
+            json!({"role_id": author, "profile_version": version}),
+        )
+    };
+    let mut first = MailboxEvents::connect(&client, &base, &reader).await;
+    let mut second = MailboxEvents::connect(&client, &base, additional).await;
+    let mut outside = MailboxEvents::connect(&client, &base, &foreign).await;
+
+    publish("Private first name", "trial", "self_only").await;
+    let first_visible = publish("reasonbraid-peer", "trial", "tenant").await;
+    assert_eq!(first.next().await, signal(first_visible));
+    assert_eq!(second.next().await, signal(first_visible));
+    let (status, profile) = read(&client, &base, &reader, &path).await;
+    assert_eq!(status, 200, "{profile}");
+    assert_eq!(profile["profile"]["display_label"], "reasonbraid-peer");
+
+    let (status, _) = send(
+        &client,
+        &base,
+        &foreign_sender,
+        question(&foreign, "foreign-barrier"),
+    )
+    .await;
+    assert_eq!(status, 201);
+    assert_eq!(outside.next().await, ("mailbox_changed".into(), json!({})));
+
+    publish("reasonbraid-peer", "updated purpose", "tenant").await;
+    let renamed = publish("reasonbraid-updated-peer", "updated purpose", "network").await;
+    assert_eq!(first.next().await, signal(renamed));
+    assert_eq!(second.next().await, signal(renamed));
+
+    let mut provisional = pool.begin().await.unwrap();
+    sqlx::query(
+        "INSERT INTO profile_versions (version_id, role_id, version, content_hash, profile, written_by, written_at) \
+         SELECT 'test-provisional-name', v.role_id, 99, v.content_hash, \
+                v.profile || jsonb_build_object('display_label', 'Rolled back'), v.written_by, v.written_at \
+         FROM profile_versions v WHERE v.role_id = $1 AND v.version = $2",
+    )
+    .bind(&author)
+    .bind(i32::try_from(renamed).unwrap())
+    .execute(&mut *provisional)
+    .await
+    .unwrap();
+    sqlx::query("UPDATE agent_profiles SET current_version = 99 WHERE role_id = $1")
+        .bind(&author)
+        .execute(&mut *provisional)
+        .await
+        .unwrap();
+    let (status, _) = send(
+        &client,
+        &base,
+        &author,
+        question(&reader, "pre-commit-barrier"),
+    )
+    .await;
+    assert_eq!(status, 201);
+    assert_eq!(first.next().await, ("mailbox_changed".into(), json!({})));
+    provisional.rollback().await.unwrap();
+
+    let withdrawn = publish("Private replacement", "trial", "self_only").await;
+    assert_eq!(first.next().await, signal(withdrawn));
+    assert_eq!(second.next().await, signal(withdrawn));
+    let (status, profile) = read(&client, &base, &reader, &path).await;
+    assert_eq!(status, 200, "{profile}");
+    assert!(profile["profile"].get("display_label").is_none());
+
+    drop(first);
+    publish("Private edit", "trial", "self_only").await;
+    let restored = publish("reasonbraid-latest-peer", "trial", "tenant").await;
+    assert_eq!(second.next().await, signal(restored));
+    let _reconnected = MailboxEvents::connect(&client, &base, &reader).await;
+    let (status, profile) = read(&client, &base, &reader, &path).await;
+    assert_eq!(status, 200, "{profile}");
+    assert_eq!(profile["version"], restored);
+    assert_eq!(
+        profile["profile"]["display_label"],
+        "reasonbraid-latest-peer"
+    );
+}
+
 /// A message that expires unread leaves the mailbox, reads `expired` to its
 /// sender, and cannot be acknowledged afterwards, so the state its sender may
 /// already have read never changes.

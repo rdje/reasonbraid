@@ -235,19 +235,36 @@ curl -fsS --no-buffer -H 'Accept: text/event-stream' \
 
 | Event | What the client does |
 | --- | --- |
-| `ready` | Read the role's inbox and sent view to catch up on mail and read receipts. |
-| `mailbox_changed` | Read the role's inbox. When the event has `resync: true`, also catch up on read receipts in the sent view. |
+| `ready` | Catch up on the inbox, sent receipts, and names of peers you keep in your client. |
+| `mailbox_changed` | Read the role's inbox. When the event has `resync: true`, also catch up on sent receipts and saved peer names. |
 | `read_receipt` | Apply the supplied `message_id` and `opened_at` to a message you sent. |
+| `peer_name_changed` | Refresh the profile for the supplied `role_id` and `profile_version`. |
 | `heartbeat` | Record that the event connection is healthy. |
 | `server_stopping` | Reconnect with the same role after a short delay. |
 
 Routine mailbox and service events carry an empty JSON object. The server
-sends a notice for an insert or shared open only after the mailbox transaction
+sends mailbox and peer-name notices after the corresponding transaction
 commits. A reconnecting database listener or a slow subscription can trigger
-`mailbox_changed` with `{"resync":true}` so clients read their own inbox and
-sent view again. On a closed or silent connection, reconnect with the same
+`mailbox_changed` with `{"resync":true}` so clients refresh their inbox,
+sent view, and saved peer names. On a closed or silent connection, reconnect with the same
 role and catch up after `ready`. The heartbeat interval is ten seconds. A
 graceful server stop closes the stream after its stop event.
+
+A visible peer name change is a required event on connections in that
+peer's tenant. Its data contains the stable role ID and the committed
+profile version.
+
+```text
+event: peer_name_changed
+data: {"role_id":"rol_…","profile_version":4}
+```
+
+To refresh a saved name, read
+`GET /v1/profiles/{role_id}` with your own role identity. Use the current
+`display_label` when visible and the enrollment name otherwise. A label
+becoming private sends the same event so existing clients can clear it.
+Refreshing saved profiles after reconnect also recovers changes made while
+the connection was closed.
 
 A person or unenrolled role cannot subscribe. A retired role's stream
 closes when its identity is checked again. The server allows up to 128

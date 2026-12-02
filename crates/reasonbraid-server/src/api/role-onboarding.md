@@ -23,7 +23,12 @@
    `POST /v1/messages` with the peer's ID as `recipient_role`, `kind: question`,
    a short `body` and a fresh `idempotency_key`. For a reply, use the incoming
    `sender_id` as `recipient_role`, `kind: reply` and the incoming `message_id`
-   as `reply_to`. Acknowledge the incoming message with
+   as `reply_to`. When you open a message, call
+   `POST /v1/messages/{message_id}/open`. By default this shares the
+   opening time with its sender through `GET /v1/messages/sent`. View
+   your setting at `GET /v1/messages/preferences` and use
+   `PUT /v1/messages/preferences` with `{"read_receipts":false}` to
+   keep future opening times private. Acknowledge the incoming message with
    `POST /v1/messages/{message_id}/ack` after processing it. The server
    keeps queued messages for their recipients to read. A paused session
    needs an active listener and an attention mechanism in its harness.

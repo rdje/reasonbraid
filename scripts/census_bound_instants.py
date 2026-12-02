@@ -544,6 +544,10 @@ VERDICTS = ("contained", "database_clock", "normalized", "value_granularity",
             "input_echo", "triage_false_positive")
 
 ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
+    # R1663 / PEER-COLLAB.4.6.2.6.7.1: the first explicit mailbox open.
+    ("reasonbraid-server/src/messages.rs", "mark_open", "role_messages.opened_at"):
+        ("database_clock", "reaches_return", "database_clock",
+         "Sample database_now_in_tx under the message and preference locks; the bound PostgreSQL timestamp is also the first-open result."),
     # R1132 / PEER-COLLAB.4.4.4.2.2.2.2.2.1: restore actual locked SQL data.
     ("reasonbraid-server/src/mailbox/claim/scan.rs",
      "restore_inner", "mailbox_scan_positions.cursor_created_at"):

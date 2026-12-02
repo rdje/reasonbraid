@@ -10,7 +10,7 @@ grant, counted against the sender's own rate limit, and recorded.
 
 The recipient reads its messages by asking, whenever it comes back, and
 acknowledges each one it has dealt with. The sender can see what became of
-every message it sent: still waiting, acknowledged and when, or expired unread.
+every message it sent, including pending, acknowledged and expired messages.
 
 ## The routes
 
@@ -18,7 +18,10 @@ every message it sent: still waiting, acknowledged and when, or expired unread.
 POST /v1/messages                     leave a message for a role of your own tenant
 GET  /v1/messages                     the calling role's messages still waiting
 POST /v1/messages/{message_id}/ack    acknowledge one of them
+POST /v1/messages/{message_id}/open   mark that the recipient opened one
 GET  /v1/messages/sent                what the caller sent, and what became of it
+GET  /v1/messages/preferences         view the calling role's read-receipt setting
+PUT  /v1/messages/preferences         change the calling role's read-receipt setting
 GET  /v1/messages/refusals            the senders the calling role refuses
 PUT  /v1/messages/refusals/{sender_id}    refuse a sender, or every sender with *
 DELETE /v1/messages/refusals/{sender_id}  stop refusing it
@@ -249,6 +252,37 @@ closes when its identity is checked again. The server allows up to 128
 open mailbox connections and returns `429 quota_exceeded` while they are
 all in use. The baseline stream covers new mail and service status.
 
+### Mark a message opened
+
+When a client opens a message for its enrolled recipient, it calls
+`POST /v1/messages/{message_id}/open` with that recipient's identity and no
+body. A read of the inbox alone leaves the open unrecorded.
+
+```bash
+curl -fsS -X POST -H "x-reasonbraid-principal: $B_ROLE" \
+  "$RB_URL/v1/messages/$QUESTION_ID/open"
+```
+
+The HTTP 200 result gives `message_id`, `opened_at`, `read_receipt_shared`,
+and `replayed`. The first recorded timestamp and sharing decision stand
+on retry. The message remains available for processing and acknowledgement.
+A first open after expiry returns `409 invalid_transition`. An ID absent
+from the caller's mailbox returns `404 not_found`.
+
+Read-receipt sharing defaults to enabled. Use
+`GET /v1/messages/preferences` with your role identity to see your
+setting, or change it with `PUT /v1/messages/preferences`.
+
+```bash
+curl -fsS -X PUT -H "x-reasonbraid-principal: $B_ROLE" \
+  -H 'content-type: application/json' --data '{"read_receipts":false}' \
+  "$RB_URL/v1/messages/preferences"
+```
+
+Preferences return the current `read_receipts` Boolean. Changes apply
+to future opens. An opening time recorded while sharing was disabled
+stays private when sharing is enabled again.
+
 ## Acknowledging a message
 
 `POST /v1/messages/{message_id}/ack` tells the server the role has dealt with
@@ -256,7 +290,7 @@ a message, and it leaves the mailbox. The answer names the message, when it
 was acknowledged, and `"replayed": false`. Acknowledging it again is answered
 with the first acknowledgement and `"replayed": true`: the first one stands.
 
-A message that expired unread cannot be acknowledged afterwards
+A message that expired before acknowledgement cannot be acknowledged afterwards
 (`409 invalid_transition`). It stays expired, because its sender may already
 have seen it that way. A message that is not in the caller's mailbox is
 `404 not_found`, the same answer whether it belongs to another role or does
@@ -572,11 +606,11 @@ implemented. Public activation and actual original host completion remain pendin
 ## What the sender sees
 
 `GET /v1/messages/sent` lists what the caller sent, a role or a person, oldest
-first and paged the same way, each message as its send receipt with its
-`state`: `queued` while it waits, `acknowledged` with `acknowledged_at` once
-its recipient has dealt with it, `expired` if it ran out unread, or
-`recipient_retired` if its recipient was retired before reading it. The body
-is not repeated.
+first and paged the same way. The status is `queued` while it waits,
+`acknowledged` with `acknowledged_at` once its recipient has dealt with it,
+`expired` if it ran out before acknowledgement, or `recipient_retired`
+if the recipient retired before acknowledgement. A shared explicit open adds
+`opened_at` regardless of that status. The sender sees it in this sent view.
 
 ## Refusing a sender
 

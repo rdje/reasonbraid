@@ -1224,6 +1224,119 @@ async fn an_acknowledged_message_leaves_the_mailbox_and_its_sender_sees_when() {
     assert!(sent["messages"][0].get("body").is_none());
 }
 
+#[tokio::test]
+async fn the_recipient_controls_explicit_read_receipts_independently_of_ack() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (_, _, sender, recipient) = tenant_with_two_roles(&client, &base, "read-receipt").await;
+    let (_, _, foreign, _) = tenant_with_two_roles(&client, &base, "other-receipt").await;
+    let (_, preferences) = read(&client, &base, &recipient, "/v1/messages/preferences").await;
+    assert_eq!(preferences, json!({"read_receipts": true}));
+
+    let (status, first) = send(&client, &base, &sender, question(&recipient, "shared")).await;
+    assert_eq!(status, 201, "{first}");
+    let first_id = first["message_id"].as_str().unwrap();
+    let (_, inbox) = read(&client, &base, &recipient, "/v1/messages").await;
+    assert_eq!(ids(&inbox), vec![first_id]);
+    let (_, sent) = read(&client, &base, &sender, "/v1/messages/sent").await;
+    assert!(sent["messages"][0].get("opened_at").is_none());
+
+    let open = |role: &str, id: &str| {
+        client
+            .post(format!("{base}/v1/messages/{id}/open"))
+            .header(PRINCIPAL_HEADER, role)
+            .send()
+    };
+    for role in [&sender, &foreign] {
+        let response = open(role, first_id).await.unwrap();
+        assert_eq!(response.status().as_u16(), 404);
+    }
+
+    let response = open(&recipient, first_id).await.unwrap();
+    assert_eq!(response.status().as_u16(), 200);
+    let first_open: Value = response.json().await.unwrap();
+    assert_eq!(first_open["read_receipt_shared"], true);
+    assert_eq!(first_open["replayed"], false);
+    let replay: Value = open(&recipient, first_id)
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(replay["opened_at"], first_open["opened_at"]);
+    assert_eq!(replay["replayed"], true);
+    let (_, inbox) = read(&client, &base, &recipient, "/v1/messages").await;
+    assert_eq!(ids(&inbox), vec![first_id]);
+    let (_, sent) = read(&client, &base, &sender, "/v1/messages/sent").await;
+    assert_eq!(sent["messages"][0]["opened_at"], first_open["opened_at"]);
+    assert_eq!(sent["messages"][0]["state"], "queued");
+    let (status, _) = ack(&client, &base, &recipient, first_id).await;
+    assert_eq!(status, 200);
+
+    let set = |enabled| {
+        client
+            .put(format!("{base}/v1/messages/preferences"))
+            .header(PRINCIPAL_HEADER, &recipient)
+            .json(&json!({"read_receipts": enabled}))
+            .send()
+    };
+    let response = set(false).await.unwrap();
+    assert_eq!(response.status().as_u16(), 200);
+    let (_, private) = send(&client, &base, &sender, question(&recipient, "private")).await;
+    let private_id = private["message_id"].as_str().unwrap();
+    let private_open: Value = open(&recipient, private_id)
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(private_open["read_receipt_shared"], false);
+    assert_eq!(set(true).await.unwrap().status().as_u16(), 200);
+    let private_replay: Value = open(&recipient, private_id)
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(private_replay["opened_at"], private_open["opened_at"]);
+    assert_eq!(private_replay["read_receipt_shared"], false);
+    let (_, sent) = read(&client, &base, &sender, "/v1/messages/sent").await;
+    let entries = sent["messages"].as_array().unwrap();
+    let shared = entries
+        .iter()
+        .find(|row| row["message_id"] == first_id)
+        .unwrap();
+    let private = entries
+        .iter()
+        .find(|row| row["message_id"] == private_id)
+        .unwrap();
+    assert_eq!(shared["state"], "acknowledged");
+    assert_eq!(shared["opened_at"], first_open["opened_at"]);
+    assert!(private.get("opened_at").is_none());
+
+    let (_, expired) = send(&client, &base, &sender, question(&recipient, "expired")).await;
+    let expired_id = expired["message_id"].as_str().unwrap();
+    sqlx::query(
+        "UPDATE role_messages SET created_at = now() - interval '2 days', \
+         expires_at = now() - interval '1 day' WHERE message_id = $1",
+    )
+    .bind(expired_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let response = open(&recipient, expired_id).await.unwrap();
+    assert_eq!(response.status().as_u16(), 409);
+    let (status, expired_ack) = ack(&client, &base, &recipient, expired_id).await;
+    assert_eq!(status, 409);
+    assert!(expired_ack["message"]
+        .as_str()
+        .unwrap()
+        .contains("expired before acknowledgement"));
+}
+
 /// A message that expires unread leaves the mailbox, reads `expired` to its
 /// sender, and cannot be acknowledged afterwards, so the state its sender may
 /// already have read never changes.

@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1662 (parent a322710c). Retained reload replaces prepared builds, keeps the database, and restores the old compatible build after a failed startup. Isolated checks pass.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.6.2.6.7` pending.
-- next_action: Implement default-on sender read receipts. Use one operator-side retained restart to adopt reload and run the live subscription test `.4.6.2.6.3.2`. Long-unread checks and administrative notices are owned by `.4.6.2.6.8` and `.4.6.2.7.5`. Last artifact review 2026-12-01.
+- latest_commit: REASONBRAID-REPAIR-1663 (parent 814fcd41). Explicit message opens share a durable sent receipt by default. The recipient can opt out. Two exact PostgreSQL checks pass.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.6.2.6.7.2` pending.
+- next_action: Push shared openings to the subscribed sender. The operator's one retained restart enables the live subscription test `.4.6.2.6.3.2`. Long-unread checks and administrative notices remain `.4.6.2.6.8` and `.4.6.2.7.5`. Last artifact review 2026-12-01.

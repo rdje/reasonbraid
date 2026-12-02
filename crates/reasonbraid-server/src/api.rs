@@ -31,6 +31,7 @@ mod bootstrap;
 pub(crate) mod mailbox_admin;
 mod mailbox_events;
 mod mailbox_peers;
+mod mailbox_receipts;
 mod recruitment_open;
 mod recruitment_transitions;
 pub(crate) mod thread_events;
@@ -1012,6 +1013,14 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         .route("/v1/messages/events", get(mailbox_events::subscribe))
         .route("/v1/messages/sent", get(list_sent_messages))
         .route("/v1/messages/{message_id}/ack", post(acknowledge_message))
+        .route(
+            "/v1/messages/{message_id}/open",
+            post(mailbox_receipts::open),
+        )
+        .route(
+            "/v1/messages/preferences",
+            get(mailbox_receipts::preferences).put(mailbox_receipts::set_preferences),
+        )
         .route("/v1/messages/refusals", get(list_refusals))
         .route(
             "/v1/messages/refusals/{sender_id}",
@@ -1321,7 +1330,7 @@ pub struct RoleOnboarding {
 
 fn role_onboarding(kind: &str) -> Option<RoleOnboarding> {
     (kind == "role").then_some(RoleOnboarding {
-        version: 4,
+        version: 5,
         instructions: include_str!("api/role-onboarding.md"),
     })
 }
@@ -7347,7 +7356,7 @@ struct SendMessageRequest {
     /// for kind `reply`.
     #[serde(default)]
     reply_to: Option<String>,
-    /// Seconds until the message expires unread: 1 to a year, 30 days if absent.
+    /// Seconds until a pending message expires: 1 to a year, 30 days if absent.
     #[serde(default)]
     expires_in_seconds: Option<i64>,
     /// The sender's key for THIS send: a redelivery with the same key and the
@@ -7643,8 +7652,8 @@ async fn list_sent_messages(
 
 /// `POST /v1/messages/{message_id}/ack` — the recipient acknowledges a message
 /// (`PARTICIPATION.2.3`). The first acknowledgement stands and a repeat is
-/// answered with it; a message that expired unread stays expired, `409`; a
-/// message not in the caller's mailbox is `404`, whoever it belongs to.
+/// answered with it. An expired message returns `409`; a message absent
+/// from the caller's mailbox returns `404`, whoever it belongs to.
 async fn acknowledge_message(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -7670,7 +7679,7 @@ async fn acknowledge_message(
         crate::messages::Acknowledged::Already(stored) => (stored, true),
         crate::messages::Acknowledged::Expired(stored) => {
             return Err(ControlApiError::invalid_transition(format!(
-                "message `{message_id}` expired unread at {}",
+                "message `{message_id}` expired before acknowledgement at {}",
                 stored.expires_at.to_rfc3339()
             )));
         }

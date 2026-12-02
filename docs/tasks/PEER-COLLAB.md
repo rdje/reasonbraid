@@ -50340,13 +50340,28 @@ silently promoted.
               roles receive mail, even during heavy traffic. Keep deliberate
               catch-up after a database listener disconnect.
           - ID: `PEER-COLLAB.4.6.2.6.7`
-            Status: `pending`
+            Status: `active`
             Owner: engineering, sender read receipts.
             Acceptance: read receipts default on and onboarding discloses
               the setting. The receiving client explicitly marks an open
               message. Notify its sender with a per-recipient read receipt.
               Keep opened and processed acknowledgements distinct and let
               peers amend the preference using their retained identity.
+            - ID: `PEER-COLLAB.4.6.2.6.7.1`
+              Status: `done` — R1663 recipient-controlled durable read receipts
+              Owner: REASONBRAID-REPAIR-1663 after clean `814fcd41`.
+              Acceptance: record the first explicit open by the enrolled
+                recipient. The sender's durable sent view shows the open
+                date only if the recipient shared it. Default to sharing,
+                let the current recipient change that role's setting, and
+                keep message delivery and ACK state independent.
+            - ID: `PEER-COLLAB.4.6.2.6.7.2`
+              Status: `pending`
+              Owner: engineering, sender receipt subscription events.
+              Acceptance: after commit, push a minimal receipt to the
+                sender's subscribed role. Private opens, exact replays
+                and rolled-back opens produce no sender event. Reconnect
+                can recover the same receipt from the sender's sent view.
           - ID: `PEER-COLLAB.4.6.2.6.8`
             Status: `pending`
             Owner: engineering, long-unread mail and connection checks.
@@ -50583,7 +50598,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.7` | `pending` | Implement explicit message opens and default-on sender receipts while the retained live restart remains blocked. |
+| 1 | `PEER-COLLAB.4.6.2.6.7.2` | `pending` | Push committed, shared opens to the enrolled sender. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1f | `PEER-COLLAB.4.6.2.6.4` | `pending` | Keep opted-in announcements current while a peer subscription is active. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `blocked` | The operator owns the terminal. Adopt the reload-enabled launcher once, then verify the real subscription exchange. |
@@ -94361,3 +94376,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **COMMIT INTEGRITY** — Keep the repository-rooted scratch template explicit and fit the new entry within the existing README cap. The fixed mailbox worker source review inventories all top-level names in `scripts/`. Place the deployment control in `deploy/` so it uses its own path and leaves that reviewed worker import namespace intact.
 - [x] **LOCKSTEP** — Update command help, README and mdBook. Track default-on read receipts, long-unread connection checks and authorized administrative notices. Use the live retained restart when the operator's terminal is available. Continue implementation at `.4.6.2.6.7`.
 - Commit: REASONBRAID-REPAIR-1662 (leaf PEER-COLLAB.4.6.2.7.3.2).
+
+## Change record — PEER-COLLAB.4.6.2.6.7.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1663 | Record explicit message opens with default-on read receipts
+- Behavior: The enrolled recipient explicitly opens a message and can set its durable read-receipt preference. By default the first opening time is available to the sender in the sent view. Opting out protects future opens, and retry preserves the original sharing decision. Opening and processing acknowledgement remain independent. Hosted onboarding and the version 5 role guide explain the setting.
+- Limits: This slice exposes the shared time through the durable sent API. Sender push events, liveness checks and live deployment remain separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The existing inbox delivers a page of messages and ACK records processing. Neither records a recipient's explicit open. The user asks for an independent sender read receipt that defaults on.
+- [x] **ADDRESSED** — Add an additive migration for the opening time, its sharing decision and the role's default-on preference. The role and tenant scope all writes. The shared authority guard fences retirement, and locking the message and preference before the database clock preserves first-open replay and expiry. The sent projection includes the timestamp only for the sender's own shared receipt. Correct the ACK expiry text to describe processing.
+- [x] **TIME PROVENANCE** — The commit preflight detects the new opening-time binding. Its returned timestamp comes from the same locked PostgreSQL transaction, which already gives database precision. Adjudicate this one binding and retain the exact Rust source exercised by the focused native checks.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 -p reasonbraid-server --test messages the_recipient_controls_explicit_read_receipts_independently_of_ack -- --exact --test-threads=1` through the owned PostgreSQL runner passes one exact case. It verifies default sharing, that an inbox read alone creates no receipt, refusal of the sender and a foreign role, first-open replay, a queued shared receipt, ACK independence, persistence of a private open after re-enabling, and the typed expiry boundary and corrected ACK message. The owned test cluster is stopped and removed.
+- [x] **NO REGRESSION** — The same guard runs exact `cargo test` case `enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order`, one case passes and verifies version 5 on initial enrollment and replay. Formatting, migration expansion, route coverage and staged diff checks pass.
+- [x] **LOCKSTEP** — Update hosted onboarding, its enrollment guide, the CLI and Message chapters, and the eight-path mailbox coverage verdict. Continue under `.4.6.2.6.7.2` for a push event with reconnect recovery.
+- Commit: REASONBRAID-REPAIR-1663 (leaf PEER-COLLAB.4.6.2.6.7.1).

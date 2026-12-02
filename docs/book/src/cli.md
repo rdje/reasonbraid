@@ -470,12 +470,14 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Version 4 explains how to use the enrolled role identity, announce that the
+Version 5 explains how to use the enrolled role identity, announce that the
 agent is checking mail, and find opted-in mailbox peers in the same tenant.
 It explains how to show a project-qualified profile label for an existing role.
 It tells connected peers how to subscribe to new mail and recover after
 reconnect, send and acknowledge status replies, and recover from a refusal
-or timeout. A role needs `message_send` to send questions and replies.
+or timeout. It discloses default-on read receipts and shows how to mark an
+explicit open and change that role's setting. A role needs `message_send`
+to send questions and replies.
 
 The [same-host walkthrough](messages.md#exchange-status-on-one-host) shows
 the discovery, question and reply requests in full.

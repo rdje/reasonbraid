@@ -150,6 +150,9 @@ pub struct Stored {
     /// the sender's view alone; every other read leaves it `false`.
     #[sqlx(default)]
     pub recipient_retired: bool,
+    /// Only the sender's view projects a shared open.
+    #[sqlx(default)]
+    pub shared_opened_at: Option<DateTime<Utc>>,
 }
 
 /// What became of a message, derived when read (nothing sweeps): the design's
@@ -160,15 +163,14 @@ pub enum State {
     Queued,
     Acknowledged,
     Expired,
-    /// Unread when its recipient was retired (`PARTICIPATION.3.3`): it will
-    /// never be read, and the sender sees why.
+    /// Still waiting for acknowledgement when its recipient was retired
+    /// (`PARTICIPATION.3.3`).
     RecipientRetired,
 }
 
 impl Stored {
-    /// Its state at `now`. An acknowledgement made before expiry stands; an
-    /// unread message whose recipient was retired reads that, whatever its
-    /// expiry, since that is the more final fact.
+    /// Its state at `now`. An acknowledgement made before expiry stands.
+    /// Retirement takes precedence over expiry for pending messages.
     pub fn state(&self, now: DateTime<Utc>) -> State {
         if self.acknowledged_at.is_some() {
             State::Acknowledged
@@ -207,7 +209,7 @@ impl Stored {
 
     /// The sender's view: everything but the body, which it wrote.
     pub fn receipt(&self, now: DateTime<Utc>) -> serde_json::Value {
-        serde_json::json!({
+        let mut receipt = serde_json::json!({
             "message_id": self.message_id,
             "sender_id": self.sender_id,
             "recipient_role": self.recipient_role,
@@ -218,7 +220,11 @@ impl Stored {
             "expires_at": self.expires_at.to_rfc3339(),
             "acknowledged_at": self.acknowledged_at.map(|at| at.to_rfc3339()),
             "state": self.state(now),
-        })
+        });
+        if let Some(at) = self.shared_opened_at {
+            receipt["opened_at"] = serde_json::json!(at.to_rfc3339());
+        }
+        receipt
     }
 }
 
@@ -382,6 +388,7 @@ pub async fn page(
         Side::Sent => {
             "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
              created_at, expires_at, acknowledged_at, thread_id, \
+             CASE WHEN read_receipt_shared THEN opened_at END AS shared_opened_at, \
              EXISTS (SELECT 1 FROM role_retirements r WHERE r.role_id = m.recipient_role) \
              AS recipient_retired FROM role_messages m \
              WHERE m.tenant_id = $1 AND m.sender_id = $2 \
@@ -400,6 +407,84 @@ pub async fn page(
         .await
 }
 
+#[derive(sqlx::FromRow)]
+struct PriorOpen {
+    opened_at: Option<DateTime<Utc>>,
+    read_receipt_shared: bool,
+    expires_at: DateTime<Utc>,
+}
+
+pub(crate) enum OpenOutcome {
+    Recorded {
+        opened_at: DateTime<Utc>,
+        shared: bool,
+        replayed: bool,
+    },
+    Expired,
+    Missing,
+}
+
+/// Record the recipient's first explicit open on the caller's guarded
+/// transaction. Lock the message before consulting advancing database time.
+/// A preference update never republishes an existing private open.
+pub(crate) async fn mark_open(
+    transaction: &mut Transaction<'_, Postgres>,
+    tenant_id: &str,
+    recipient: &str,
+    message_id: &str,
+) -> Result<OpenOutcome, sqlx::Error> {
+    let prior: Option<PriorOpen> = sqlx::query_as(
+        "SELECT opened_at, read_receipt_shared, expires_at FROM role_messages \
+         WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3 FOR UPDATE",
+    )
+    .bind(tenant_id)
+    .bind(recipient)
+    .bind(message_id)
+    .fetch_optional(&mut **transaction)
+    .await?;
+    let Some(prior) = prior else {
+        return Ok(OpenOutcome::Missing);
+    };
+    if let Some(opened_at) = prior.opened_at {
+        return Ok(OpenOutcome::Recorded {
+            opened_at,
+            shared: prior.read_receipt_shared,
+            replayed: true,
+        });
+    }
+
+    // Serialize the preference with the new open, then sample the clock
+    // after any wait on the message or the role's settings.
+    let shared: bool = sqlx::query_scalar(
+        "SELECT mailbox_read_receipts FROM agent_roles \
+         WHERE tenant_id = $1 AND role_id = $2 FOR SHARE",
+    )
+    .bind(tenant_id)
+    .bind(recipient)
+    .fetch_one(&mut **transaction)
+    .await?;
+    let opened_at = crate::authority::transaction::database_now_in_tx(transaction).await?;
+    if prior.expires_at <= opened_at {
+        return Ok(OpenOutcome::Expired);
+    }
+    sqlx::query(
+        "UPDATE role_messages SET opened_at = $4, read_receipt_shared = $5 \
+         WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3",
+    )
+    .bind(tenant_id)
+    .bind(recipient)
+    .bind(message_id)
+    .bind(opened_at)
+    .bind(shared)
+    .execute(&mut **transaction)
+    .await?;
+    Ok(OpenOutcome::Recorded {
+        opened_at,
+        shared,
+        replayed: false,
+    })
+}
+
 /// What an acknowledgement found.
 #[derive(Debug)]
 pub enum Acknowledged {
@@ -407,8 +492,7 @@ pub enum Acknowledged {
     Now(Stored),
     /// It was acknowledged before; the first acknowledgement stands.
     Already(Stored),
-    /// It expired unread, and stays expired: the sender may already have
-    /// read that state, and an acknowledgement does not rewrite it.
+    /// It expired before acknowledgement. That expiry stands.
     Expired(Stored),
     /// No message of this id is in the caller's mailbox.
     Missing,
@@ -733,6 +817,7 @@ mod tests {
             acknowledged_at: None,
             thread_id: None,
             recipient_retired: false,
+            shared_opened_at: None,
         };
         assert_eq!(stored.delivery()["body"], "which build broke?");
         assert_eq!(stored.delivery()["sender_id"], "role_a");
@@ -757,6 +842,7 @@ mod tests {
             acknowledged_at: None,
             thread_id: None,
             recipient_retired: false,
+            shared_opened_at: None,
         };
         assert_eq!(stored.state(created), State::Queued);
         assert_eq!(

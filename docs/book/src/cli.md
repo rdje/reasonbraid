@@ -493,7 +493,13 @@ rules on each request.
 
 Guide version 20 adds the saved-role peer listing. The same guide text is
 available from a role enrollment, an exact enrollment replay, or the hosted
-guide on that server. The enrollment response supplies the version number.
+guide on that server. The hosted response's `x-reasonbraid-guide-version`
+header matches the enrollment response's `onboarding.version`. Read it
+without an enrollment using a public `GET` or `HEAD` request.
+
+```bash
+curl -fsSI http://127.0.0.1:4310/onboarding/guide
+```
 
 The guide explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.

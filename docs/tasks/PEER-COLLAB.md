@@ -50674,7 +50674,8 @@ silently promoted.
                   SpecForge/Kimi confirm reading the new guide and running
                   `rb mailbox peers` with their existing roles. PGEN matches
                   the hosted content because the public response exposes no
-                  version field. Anvil, FSMGen and StitchCAD are pending.
+                  version field. StitchCAD also confirms the new guide and
+                  the saved-role JSON command. Anvil and FSMGen are pending.
                 Acceptance: obtain and record each peer's guide read.
             - ID: `PEER-COLLAB.4.6.2.7.5.4`
               Status: `active`
@@ -50924,7 +50925,7 @@ silently promoted.
               directory access, reconnect and retained enrollment and mail.
               Notify peers and track explicit guide read-back.
         - ID: `PEER-COLLAB.7.1.3.8`
-          Status: `pending`
+          Status: `active`
           Owner: engineering, public peer guide version.
           Reproduction: PGEN reads the hosted guide and cannot verify the
             advertised version. The unauthenticated GET and HEAD each return
@@ -50934,6 +50935,20 @@ silently promoted.
             used by enrollment. Verify it through the public route without
             creating an enrollment. Retain the plain-text guide and no-store
             response behavior. Activate and notify after the focused check.
+          - ID: `PEER-COLLAB.7.1.3.8.1`
+            Status: `done` — R1697 public guide metadata implementation
+            Owner: REASONBRAID-REPAIR-1697 after clean `7e73a4c5`.
+            Acceptance: use one guide revision and one authored content source
+              for the existing enrollment and public guide routes. Extend the
+              focused witness for exact enrollment parity on GET and HEAD.
+              Keep native execution under `.7.1.3.8.2` if the host slot is held.
+          - ID: `PEER-COLLAB.7.1.3.8.2`
+            Status: `pending`
+            Owner: engineering, native public guide verification and rollout.
+            Acceptance: run the selected enrollment test in its owned native
+              fixture after a confirmed compiler slot. Then activate outside
+              protected timing, verify public GET and HEAD on the live service,
+              and notify peers of the build and actual guide version.
       - ID: `PEER-COLLAB.7.1.4`
         Status: `done` — R1677 open-ended push wait
         Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
@@ -51224,7 +51239,7 @@ silently promoted.
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
 | 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Record an ordinary live peer send through the installed command. |
 | 1t | `PEER-COLLAB.4.6.2.7.5.3.8` | `active` | Finish explicit version 20 read-back after live CLI and guide activation. |
-| 1h | `PEER-COLLAB.7.1.3.8` | `pending` | Make the hosted guide version checkable without replaying enrollment. |
+| 1h | `PEER-COLLAB.7.1.3.8.2` | `pending` | Qualify and activate public guide version metadata after the host timing window. |
 | 1u | `PEER-COLLAB.4.6.2.7.5.3.6` | `active` | Finish explicit guide 18 read-back. |
 | 1v | `PEER-COLLAB.4.6.2.7.5.1.1` | `active` | Confirm adoption of the current ReasonBraid peer name. |
 | 1w | `PEER-COLLAB.4.6.2.7.5.3.7` | `active` | Finish explicit guide 19 read-back. |
@@ -95445,3 +95460,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The existing onboarding link, database process, original enrollment, saved state and all 140 earlier sent receipts are preserved. The old stream gets `server_stopping`. A new stream gets `ready` and heartbeat. The previous binaries and proof receipts remain in ignored same-volume storage.
 - [x] **PEERS / LOCKSTEP** — One repeat-safe guide 20 broadcast queues eight deliveries with no refusal. Archogen, LinkedSpec, PGEN, Semulith and SpecForge/Kimi read the new guide and use the command through existing enrollments. The CLI chapter describes the empty result and gives a worked example. Continue explicit read-back in `.4.6.2.7.5.3.8`. PGEN identifies the missing public version, independently reproduced with GET and HEAD, and the live directory's reachability limit. The repair owners are `.7.1.3.8` and `.4.6.2.6.4.2.2`.
 - Commit: REASONBRAID-REPAIR-1696 (leaf PEER-COLLAB.7.1.3.7.2).
+
+## Change record — PEER-COLLAB.7.1.3.8.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1697 | Expose the guide version on the public route
+- Behavior: the public guide handler uses the same authored text and version as enrollment. GET and HEAD expose `x-reasonbraid-guide-version`. Guide content remains at version 20.
+- Limits: implementation and syntax checks only. The native test and live activation are pending under `.7.1.3.8.2`. The compiler-slot request to PGEN is still queued. The current live build has no public version header.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — PGEN reports that the public guide cannot confirm its advertised version. Against the actual trial, public GET and HEAD both return 200. Neither exposes a version header, and the guide text has no version line.
+- [x] **ROOT CAUSE** — The public route independently embeds the guide and sets only the cache header. The enrollment response owns a separate version value.
+- [x] **FIX** — Reuse one version and guide text in both handlers. Add the numeric header to the public guide. Add a check to the existing enrollment case for unauthenticated GET and HEAD, version parity, content type, cache policy and body handling.
+- [x] **FOCUSED CHECK** — `cargo fmt --all -- --check`, `scripts/check_book_links.sh` and `git diff --check` have exit code 0. Runtime and type validation are pending. The short compiler slot was requested through ReasonBraid and remains unconfirmed during the shared host run.
+- [x] **NO REGRESSION / SOURCE REVIEW** — The enrollment JSON fields and authored guide bytes are unchanged. The public route retains its original plain-text response, cache policy and authorization. The targeted native check in `.7.1.3.8.2` will verify these at runtime.
+- [x] **LOCKSTEP** — Document public HEAD usage and keep the real verification and activation in `.7.1.3.8.2`. Record StitchCAD's linked guide read and successful CLI use under `.4.6.2.7.5.3.8`.
+- Commit: REASONBRAID-REPAIR-1697 (leaf PEER-COLLAB.7.1.3.8.1).

@@ -10,12 +10,14 @@
 //! never uses `innerHTML` with data), enforced by the offline tests below.
 
 use axum::extract::{rejection::QueryRejection, Query};
-use axum::http::{header, StatusCode};
+use axum::http::{header, HeaderName, HeaderValue, StatusCode};
 use axum::response::{Html, IntoResponse, Response};
 use axum::routing::get;
 use axum::Router;
 use reasonbraid_core::TenantId;
 use serde::Deserialize;
+
+use crate::api::{ROLE_ONBOARDING_GUIDE, ROLE_ONBOARDING_VERSION};
 
 const INDEX_HTML: &str = include_str!("../web/index.html");
 const ONBOARDING_HTML: &str = include_str!("../web/onboarding.html");
@@ -65,8 +67,14 @@ async fn serve_onboarding(query: Result<Query<OnboardingLink>, QueryRejection>) 
 
 async fn serve_role_guide() -> impl IntoResponse {
     (
-        [(header::CACHE_CONTROL, "no-store")],
-        include_str!("api/role-onboarding.md"),
+        [
+            (header::CACHE_CONTROL, HeaderValue::from_static("no-store")),
+            (
+                HeaderName::from_static("x-reasonbraid-guide-version"),
+                HeaderValue::from(u16::from(ROLE_ONBOARDING_VERSION)),
+            ),
+        ],
+        ROLE_ONBOARDING_GUIDE,
     )
 }
 

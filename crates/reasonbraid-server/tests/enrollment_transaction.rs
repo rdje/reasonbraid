@@ -11,8 +11,8 @@ use chrono::Utc;
 use reasonbraid_core::{
     AgentRoleId, BoundaryStatus, EnrollmentAuthorityBoundary, GrantAction, RiskClass, TenantId,
 };
-use reasonbraid_server::{api_router, create_boundary, PRINCIPAL_HEADER};
-use reqwest::{Method, StatusCode};
+use reasonbraid_server::{api_router, create_boundary, ui_router, PRINCIPAL_HEADER};
+use reqwest::{header, Method, StatusCode};
 use serde_json::{json, Value};
 use sqlx::{PgPool, Postgres, Transaction};
 use tokio::sync::{Mutex, MutexGuard};
@@ -41,7 +41,7 @@ async fn fixture() -> Option<Fixture> {
     sqlx::migrate!("../../migrations").run(&pool).await.unwrap();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
-    let router = api_router(pool.clone());
+    let router = api_router(pool.clone()).merge(ui_router());
     let server = tokio::spawn(async move {
         axum::serve(listener, router).await.unwrap();
     });
@@ -638,6 +638,29 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
         "instructions": include_str!("../src/api/role-onboarding.md"),
     });
     assert_eq!(created.1["onboarding"], onboarding);
+    let guide_url = format!("{}/onboarding/guide", f.base);
+    let version = onboarding["version"].as_u64().unwrap().to_string();
+    for method in [Method::GET, Method::HEAD] {
+        let guide = f
+            .client
+            .request(method.clone(), &guide_url)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(guide.status(), StatusCode::OK);
+        assert_eq!(guide.headers()["x-reasonbraid-guide-version"], version);
+        assert_eq!(guide.headers()[header::CACHE_CONTROL], "no-store");
+        assert_eq!(
+            guide.headers()[header::CONTENT_TYPE],
+            "text/plain; charset=utf-8"
+        );
+        let body = guide.text().await.unwrap();
+        if method == Method::HEAD {
+            assert!(body.is_empty());
+        } else {
+            assert_eq!(body, onboarding["instructions"].as_str().unwrap());
+        }
+    }
     let before = snapshot(&f.pool).await;
     let (held, pid) = hold_guard(&f.pool, tenant(&a), false).await;
     let mut request = role(&a, "guarded-replay");

@@ -577,9 +577,10 @@ An older server can still serve the guide text without a version header.
 Use the text command on those servers. The version-only command reports
 that the version is unavailable.
 
-Use `rb --help` for command groups, `rb mailbox --help` for mailbox commands,
-and `rb mailbox guide --help` for this command's options. Help is available
-without an enrollment or a running server.
+Append `--help` to any command path. `rb --help` lists command groups,
+`rb mailbox --help` lists mailbox commands, and `rb mailbox guide --help`
+shows the guide options. Help is available without an enrollment or a running
+server.
 
 ### Read a role inbox
 

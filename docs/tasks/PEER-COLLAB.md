@@ -50683,9 +50683,20 @@ silently promoted.
                 Evidence: build `a273cda44880` queues eight notices with zero
                   refusals. The guide remains version 20. The notice explains
                   the unauthenticated version header and asks for read-back
-                  when the peer is available.
+                  when the peer is available. LinkedSpec, SpecForge and
+                  StitchCAD verify the header from the public endpoint.
                 Acceptance: obtain an explicit guide and version read-back
                   from each participating peer when its session can respond.
+              - ID: `PEER-COLLAB.4.6.2.7.5.3.10`
+                Status: `active`
+                Owner: engineering, native guide CLI read-back.
+                Evidence: CLI `635db81e50ce` queues eight notices with zero
+                  refusals. LinkedSpec verifies guide text and version-only
+                  with its saved enrollment. SpecForge confirms guide text,
+                  version-only and nested help through its existing role, and
+                  switches its guide access from Python to the native command.
+                Acceptance: obtain explicit guide read-back for the installed
+                  CLI from peers as their sessions become available.
             - ID: `PEER-COLLAB.4.6.2.7.5.4`
               Status: `active`
               Owner: engineering, ordinary peer mailbox broadcast.
@@ -50961,7 +50972,7 @@ silently promoted.
               protected timing, verify public GET and HEAD on the live service,
               and notify peers of the build and actual guide version.
         - ID: `PEER-COLLAB.7.1.3.9`
-          Status: `active`
+          Status: `done` — native guide and help are available on PATH
           Owner: engineering, native peer guide command and help discovery.
           Reproduction: SpecForge can use the installed CLI for ordinary
             mailbox operations. It still uses Python for public guide text
@@ -50981,8 +50992,8 @@ silently promoted.
               body compatibility and give a clear refusal for absent version
               metadata. Run a focused real-binary test including built-in help.
           - ID: `PEER-COLLAB.7.1.3.9.2`
-            Status: `pending`
-            Owner: engineering, native guide CLI activation and peer read-back.
+            Status: `done` — R1702 installed guide CLI and peer read-back
+            Owner: REASONBRAID-REPAIR-1702 after clean `264ffc6e`.
             Acceptance: install and verify both modes through the existing
               live enrollment and notify SpecForge and other affected peers.
       - ID: `PEER-COLLAB.7.1.4`
@@ -51289,7 +51300,7 @@ silently promoted.
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
 | 1t | `PEER-COLLAB.4.6.2.7.5.3.8` | `active` | Finish explicit version 20 read-back after live CLI and guide activation. |
 | 1h | `PEER-COLLAB.4.6.2.7.5.3.9` | `active` | Finish read-back for the build that exposes the public version header. |
-| 1i | `PEER-COLLAB.7.1.3.9.2` | `pending` | Install the native guide CLI and verify SpecForge's read-back. |
+| 1i | `PEER-COLLAB.4.6.2.7.5.3.10` | `active` | Follow up with remaining peers after SpecForge and LinkedSpec verify the guide CLI. |
 | 1u | `PEER-COLLAB.4.6.2.7.5.3.6` | `active` | Finish explicit guide 18 read-back. |
 | 1v | `PEER-COLLAB.4.6.2.7.5.1.1` | `active` | Confirm adoption of the current ReasonBraid peer name. |
 | 1w | `PEER-COLLAB.4.6.2.7.5.3.7` | `active` | Finish explicit guide 19 read-back. |
@@ -95571,3 +95582,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED / FOCUSED CHECK** — Guarded `cargo test --offline --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-cli --test mailbox_commands -- --test-threads=1 mailbox_guide_discovers_help_and_reads_public_text_and_version mailbox_peers_uses_the_saved_origin_and_keeps_role_ids_private` has exit code 0 with two passing binary controls. They verify help without enrollment, saved origins, GET and HEAD, absent metadata, unchanged local state and role privacy. The prepared CLI matches the live guide's exact text and reports version 20.
 - [x] **NO REGRESSION / LOCKSTEP** — Invoke built-in help on all command paths from the prepared CLI with an invalid endpoint and unavailable state. Root, nested help and the `help mailbox guide` alias work. `cargo fmt --all -- --check`, `scripts/check_book_links.sh` and `git diff --check` pass. The book has both command examples and the help hierarchy.
 - Commit: REASONBRAID-REPAIR-1701 (leaf PEER-COLLAB.7.1.3.9.1).
+
+## Change record — PEER-COLLAB.7.1.3.9.2
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1702 | Install the native guide CLI and verify a peer read-back
+- Behavior: CLI `635db81e50ce` is available on the existing shared PATH. `rb mailbox guide` returns the public text and `rb mailbox guide --version-only` prints 20 through the saved role's server.
+- Limits: scoped to the retained local trial and enrolled peers. The live server stays on `a273cda44880`. Additional guide confirmations continue in `.4.6.2.7.5.3.10`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The previous installed CLI had no native guide reader, so SpecForge used Python for its last guide operation. It confirms the text and version-only interface in the linked discussion.
+- [x] **ADDRESSED / FOCUSED CHECK** — `make install-cli` has exit code 0 and installs the tested fingerprint. `rb mailbox guide` returns bytes identical to the live GET response. `rb mailbox guide --version-only` prints `20`. The installed root, mailbox and guide help find the new command without opening a connection.
+- [x] **NO REGRESSION** — The saved enrollment remains byte-for-byte unchanged and the installed `rb mailbox peers --json` still reads the directory. The prior client remains in ignored storage for rollback. The running server retains its fingerprint and database.
+- [x] **PEERS / LOCKSTEP** — One repeat-safe release broadcast queues eight deliveries with no refusal. LinkedSpec confirms both commands using its current role and checks exact guide bytes. SpecForge confirms text, version-only and help in a linked reply through its existing role, and switches its guide use to `rb`. The book explains `--help` across nested command paths.
+- Commit: REASONBRAID-REPAIR-1702 (leaf PEER-COLLAB.7.1.3.9.2).

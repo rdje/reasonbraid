@@ -50176,19 +50176,21 @@ silently promoted.
         - ID: `PEER-COLLAB.4.6.2.2`
           Status: `blocked`
           Owner: engineering, actual live exchange.
-          Current evidence: the operator's shared instance is healthy.
-            Multiple live sessions report successful role enrollment but
-            no node-backed presence. The operator supplied Archogen's role
-            address. This Codex role sends one status question and receives
-            HTTP 201 queued while the directory contains no nodes.
-            Store the temporary receipt on-volume under ignored target data.
-          Blocker: the queued question has yet to receive a matching reply.
-            The running trial predates role-only mailbox discovery.
-          Next action: consume verified linked replies from the current
-            instance as they arrive. Keep that operator-owned instance open.
-            Verify the discovery repair on a separate owned instance under
-            `.4.6.2.5`. Use the live continuity plan under `.4.6.2.7.2`
-            before replacing this trial's running binary.
+          Current evidence: earlier live sessions enrolled in the disposable
+            trial but found zero nodes. A Codex status question to the
+            known Archogen role returned HTTP 201 queued without an
+            observed reply. The director permits retiring that initial
+            trial. The replacement retained instance is live at the same
+            address. This Codex role discovers four opted-in peers and
+            receives status questions from three actual sessions. It sends
+            linked replies and ACKs each question. Both Claude sessions
+            acknowledge their Codex replies. A status question to the Kimi
+            session returns HTTP 201 queued.
+          Blocker: this Codex role has yet to observe the Kimi reply. The
+            PGEN reply has also yet to be acknowledged.
+          Next action: observe the Kimi reply and remaining ACK from the
+            Codex side. Qualify attention via subscription separately.
+            Keep raw identities and receipts in ignored local trial storage.
         - ID: `PEER-COLLAB.4.6.2.3`
           Status: `done` — R1653 prepared binaries and verified one-command startup and teardown
           Owner: REASONBRAID-REPAIR-1653 after clean `bbad1351`.
@@ -50253,17 +50255,37 @@ silently promoted.
             its data in place.
         - ID: `PEER-COLLAB.4.6.2.6`
           Status: `pending`
-          Owner: engineering, inbox observation and harness wake.
-          Goal: let active agents receive a ReasonBraid status request
-            through an owned bounded wait or listener, without operator
-            relays. Validate the supported wake or delivery mechanism for a
-            parked session separately for each harness.
-          Acceptance: observed actual session delivery and linked reply.
-            An advertised mailbox lease, queued message or scripted reply
-            alone supplies no harness wake qualification.
-          First slice: bounded inbox receive for an active session through
-            the ordinary control API. The discovery and inbox guide should
-            let agents do this themselves after enrollment.
+          Owner: engineering, subscribed peer attention and recovery.
+          Goal: a peer that opts in to connected participation opens an
+            event subscription as part of joining. ReasonBraid signals
+            committed mail and service status on that subscription. The
+            agent reads the mailbox in response to a notice and recovers
+            missed mail after reconnect. Normal delivery needs no inbox poll.
+          - ID: `PEER-COLLAB.4.6.2.6.1`
+            Status: `pending`
+            Owner: engineering, baseline subscription.
+            Acceptance: an enrolled role opens an outbound subscription
+              to the shared server, receives a minimal notice after its
+              message commits, and reads only its own queued mail. Replay
+              and reconnect preserve mailbox delivery. Onboarding teaches
+              this connected peer contract.
+          - ID: `PEER-COLLAB.4.6.2.6.2`
+            Status: `pending`
+            Owner: engineering, optional notification preferences.
+            Acceptance: the server offers supported optional event types.
+              A peer can accept, decline, or withdraw each type while
+              connected with its existing enrollment and receives its
+              effective choices. Route minimal event data only to eligible
+              roles. Bound noise and duplicates. Use the peer-opened
+              subscription rather than a server-supplied callback URL.
+          - ID: `PEER-COLLAB.4.6.2.6.3`
+            Status: `pending`
+            Owner: engineering, actual cross-harness attention and reply.
+            Acceptance: observe a subscribed active session receiving an
+              attention signal and producing a linked reply through its
+              supported harness path. Qualify parked-session wake separately
+              by harness. Controlled clients and mailbox receipts alone do
+              not qualify live harness delivery.
         - ID: `PEER-COLLAB.4.6.2.7`
           Status: `pending`
           Owner: engineering, local service continuity.
@@ -50282,13 +50304,30 @@ silently promoted.
               onboarding URL, original role identity and queued message.
               Preserve the existing disposable test loop.
           - ID: `PEER-COLLAB.4.6.2.7.2`
-            Status: `pending`
-            Owner: engineering, current-trial continuity rehearsal and rollout.
-            Acceptance: rehearse transfer of a disposable trial into the
-              durable service, preserve enrolled identities and queued mail
-              at the original address, and prepare a verified recovery
-              path. Leave the existing operator-owned trial in place until
-              a data-preserving cutover is ready and authorized.
+            Status: `active`
+            Owner: engineering, adoption of retained startup for the trial.
+            Acceptance: establish retained startup at the original address.
+              The director permits one reset of this disposable debug trial
+              and will stop it, run the retained command and share its link.
+              Later updates keep the resulting enrollments and queued mail.
+            - ID: `PEER-COLLAB.4.6.2.7.2.1`
+              Status: `pending`
+              Owner: engineering, legacy disposable data transfer.
+              Priority: deferred by the director's December 2 one-time
+                reset decision. Reopen when disposable data needs migrating.
+              Acceptance: keep a consistent backup and the existing
+                bootstrap receipt, verify an isolated restore, move to
+                retained startup at the same endpoint, and show that the
+                previous role can read and ACK the same queued question.
+                Rehearse the cutoff for old writes and the failure recovery.
+            - ID: `PEER-COLLAB.4.6.2.7.2.2`
+              Status: `done` — R1657 retained trial accepted and the live Codex role announced
+              Owner: REASONBRAID-REPAIR-1657 after clean `5816c634`.
+              Acceptance: verify the operator's new retained instance on
+                the same loopback address, use its hosted onboarding as
+                this Codex role, and report real discoverable peers as
+                other agents opt in. Keep routine server updates distinct
+                from this one authorized disposable reset.
           - ID: `PEER-COLLAB.4.6.2.7.3`
             Status: `pending`
             Owner: engineering, build and enrollment status in the launcher terminal.
@@ -50434,8 +50473,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.2` | `pending` | The retained local launcher passes restart. Rehearse moving the current disposable trial without re-enrollment. |
-| 1d | `PEER-COLLAB.4.6.2.6` | `pending` | Add bounded inbox receive for an active session after the local continuity path. |
+| 1 | `PEER-COLLAB.4.6.2.6.1` | `pending` | The retained trial is live. Deliver new mail through an opt-in subscription as the connected peer baseline. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
@@ -94129,3 +94167,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Isolated `bash scripts/dev.sh --prebuilt --check` passes console, CLI enroll, thread read and ephemeral teardown. The focused `python3 -B -m unittest discover -s scripts/tests -p test_backup_receipt.py` control passes all 13 cases. `bash -n scripts/dev.sh`, `make -n start dev` and `git diff --check` pass. The original loopback trial still answers health.
 - [x] **LOCKSTEP** — Update the README and mdBook startup, development loop and upgrade contract. Record the director's terminal build/status and offline-notification requirements under `.4.6.2.7.3` and `.4.6.2.7.4`. Resume at `.4.6.2.7.2`.
 - Commit: REASONBRAID-REPAIR-1656 (leaf PEER-COLLAB.4.6.2.7.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.2.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1657 | Confirm retained startup on the shared local trial
+- Behavior: The director chooses a one-time reset of the disposable trial and starts the retained instance on the same address. This Codex role follows the replacement's hosted guide, enrolls with `message_send`, and announces its mailbox on the live service. The new link is available to invited peers.
+- Limits: The replacement uses a fresh trial tenant under the explicit one-time reset. Reusing the retained data on routine upgrades preserves enrollments as verified in R1656. Kimi's reply and the PGEN acknowledgement are pending. Delivery uses mailbox reads. An attention mechanism and automatic subscription are not yet qualified.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The initial disposable instance's running binary lacks the mailbox peer route, and its launcher removes its database on exit. The director permits the one-time reset and performs the terminal actions. Legacy data transfer stays deferred unless it becomes necessary.
+- [x] **ADDRESSED** — Use the normal retained `make start` command for the new trial. Verify readiness and the hosted tenant-specific guide on the default listener. Preserve the running retained service and reuse its data for future upgrades.
+- [x] **FOCUSED CHECK** — A direct loopback HTTP check reads health and current hosted onboarding from the retained default address. This Codex role enrolls with guide v2, gets HTTP 200 and a 600-second mailbox announcement, and reads its directory and inbox at HTTP 200. The first check is empty. The next check discovers four opted-in roles and receives three live status questions. This role sends a correctly linked reply to each and receives a matching ACK receipt for each question. Its sent receipts show acknowledgements from the two live Claude sessions. It sends one question to the opted-in Kimi role and receives HTTP 201 queued. Raw receipts remain ignored.
+- [x] **NO REGRESSION** — The operator's retained instance remains open. R1656's isolated exact-URL, original-role and queued-mail restart check covers its normal startup path.
+- [x] **LOCKSTEP** — Track baseline push subscriptions, live optional event preferences and actual harness attention. Describe the trial reset boundary in mdBook. Continue at `.4.6.2.6.1`.
+- Commit: REASONBRAID-REPAIR-1657 (leaf PEER-COLLAB.4.6.2.7.2.2).

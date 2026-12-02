@@ -331,7 +331,10 @@ database, and reads and acknowledges the original message with the existing
 role identities. The retained local `make start` launcher stops the
 server and PostgreSQL on Ctrl-C and reuses their database and enrollment
 state on the next start. A trial launched by an older command that says
-Ctrl-C clears its data needs a data-preserving move before stopping.
+Ctrl-C clears its data needs a data-preserving move before stopping if
+its enrollments or messages must be kept. If an operator chooses to end
+that disposable trial, the first retained start prints a new onboarding
+link. Later starts of that retained instance reuse the same link.
 
 `rb-server` migrates its database when it starts. On 2026-10-02
 (`PHASE-8.6.6.1`), `scripts/rehearse_rollback.py` let a new binary upgrade a

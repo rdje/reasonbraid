@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1647"
+guest_action = "REASONBRAID-REPAIR-1648"
 mailbox_worker = "REASONBRAID-REPAIR-1636"
 mailbox_source_worker = "REASONBRAID-REPAIR-1634"
 
@@ -12,6 +12,6 @@ reason = "Review the original source wire/channel/startup and fixed consumer aga
 leaf = "PEER-COLLAB.4.3.4.3.3.3.4.2"
 reason = "Review the original system request, Call, source export and reply guards against R1635. The fixed guest model is validated before binding the held protected profile's selected model. The same original slot transfers seven system sources, and the actual source peer matches all pins and returns the raw reply through the guest FIFO. Fixture reply and eight-source export controls remain intact. Preparation adds the existing system wire and changes four producer modules at 111/1047377. The guest action and fixed consumer maps, namespaces, limits and loader stay exact. Rust publication remains pending."
 
-[reviews.REASONBRAID-REPAIR-1647]
-leaf = "PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.1"
-reason = "Review the explicit typed system Node startup against R1646. Both families share the same original intent guard and native handoff. Measured fixture stack overflow is fixed by removing the extra poll and retaining preparation on the heap. Guarded pinned fixture and system startup tests pass with unchanged stack limits and cutoffs. Three Rust sources change in the guest action map. Both Python mailbox maps stay exact."
+[reviews.REASONBRAID-REPAIR-1648]
+leaf = "PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.2"
+reason = "Review the retained original system startup and Call controller against R1647. Both families share the same actual Node handoff. The selected original family drives credential and seven system roles or eight fixture roles, while next-frame/report controllers keep original custody. The Node library and current test types pass. Pinned system and fixture controller execution remain in the integrated bank. Eight Rust sources change in the guest action map. Both Python mailbox maps stay exact."

@@ -238,6 +238,10 @@ impl PreparedMailboxHostSourceInputs {
     pub fn is_same_source_inputs(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.slot, &other.slot)
     }
+    pub(in crate::node::mailbox::host) fn system_trust(&self) -> bool {
+        matches!(self.slot.certificate.get(), Some(None))
+    }
+
     /// Fixture certificate extent DATA. System input custody returns zero.
     pub fn certificate_bytes(&self) -> usize {
         self.slot

@@ -91,7 +91,7 @@ impl MailboxHostReportController {
             .await
     }
 }
-impl MailboxHostStartupController {
+impl<S> MailboxHostStartupController<S> {
     /// Retain conservative reporting on this actual host, including after a
     /// failed startup. Stop pending producer controllers first; this method
     /// starts no work and creates no completion proof. The original Node must

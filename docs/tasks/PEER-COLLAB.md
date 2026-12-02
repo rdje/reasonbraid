@@ -30618,9 +30618,17 @@ silently promoted.
                           poll to 0x1c050 bytes. Both native checks pass at
                           unchanged stack limits and cutoffs.
                       - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.2`
-                        Status: `pending`
+                        Status: `done` — R1648 wires retained system Call preparation.
+                        Owner: REASONBRAID-REPAIR-1648 after clean `5b724aee`.
                         Goal: retain the system startup and prepare a system
                           Call for the shared source and worker controllers.
+                        Acceptance: explicit protected system controller
+                          retains one typed startup future. The next frame,
+                          Call and reporting controllers reuse the original
+                          Ready and operator. Prepare system Call/credential/
+                          source Ready with its seven held roles and first
+                          budget cut. Keep existing fixture callers and
+                          cancel/cleanup behavior. No provider use.
                       - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.3`
                         Status: `pending`
                         Goal: check original system reply delivery, source
@@ -30670,6 +30678,12 @@ silently promoted.
             R1647 type-checks the R1646 source and tests and links the
             current crate. That covers the deferred Rust metadata check.
             The pinned original dispatch denial remains unrun.
+            Also owns the R1648 pinned
+            `original_system_mailbox_controller_retains_call_through_source_ready`.
+            The guard stopped both admissions before Cargo at 8,288,665,600
+            and 8,258,125,824 bytes available. The current Node library and
+            test types pass. Run the existing fixture controller check with
+            the integrated system controller.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -50180,7 +50194,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.2` | `pending` | Explicit Node startup passes for system and fixture. Retain the protected system Call through the shared completion controllers next. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.3` | `pending` | The retained system controller can prepare the original Call through source Ready. Check original completion and accounting next. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93749,3 +93763,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **CURRENT BUILD** — Guarded `cargo check --locked -j1 -p reasonbraid-node --lib --tests` passes in 27.64 seconds, covering R1646 source and test types. The final focused native compile also includes those unchanged tests. The R1646 native denial remains in `.4.3.4.3.5`.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.2` for the retained system Call and shared completion controllers.
 - Commit: REASONBRAID-REPAIR-1647 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.1).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1648 | Retain protected system mailbox Calls through source Ready
+- Behavior: `Node::system_mailbox_host_startup_controller` retains the typed protected startup in the existing cancelable-observer controller. System and fixture next-frame, Call and report controllers retain the same actual Node handoff. The Call prepares its original system endpoint, key and seven files or its original fixture certificate and eight files before checking source Ready.
+- Limits: The authoritative Node library and current test types pass. The original pinned system controller and the affected fixture controller execution remain scheduled under `.4.3.4.3.5`. This slice reaches source preparation in code. Completion, provider use and normal Worker activation remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `5b724aee` the retained startup controller and Call preparation require the fixture type and certificate, even after the typed protected system handoff succeeds. Reuse shared original startup custody and select resource preparation from the held original source-input family.
+- [x] **ADDRESSED** — Retain actual operator files, Ready and Execute publication in the same original handoff and pass that custody into the existing Call and next-frame controllers. Keep the fixture public default type. Use the existing once-only system input, credential and consumer stages at the correct boundaries. Add a pinned control for canceled startup observation, one original allocation, one Ready, and no Dispatch.
+- [x] **FOCUSED CHECK** — Guarded `python3 -B scripts/project_env.py cargo check --locked -j1 -p reasonbraid-node --lib --tests` exits 0 without warnings in 30.86 seconds. It compiles the new original system controller control and existing fixture controller cases. All 34 samples stay at pressure level 1, with a 6,800,818,176-byte minimum after admission.
+- [x] **NO REGRESSION** — The current type-check covers the fixture public API, call controller, next-frame and reporting methods. The fixture branch uses the same original credential, fixed consumer, certificate and Ready steps. `cargo fmt --all -- --check` and `git diff --check` pass. The two Python mailbox source review maps stay exact.
+- [x] **DEFERRED VERIFICATION** — Both admissions for pinned `original_system_mailbox_controller_retains_call_through_source_ready` stop before Cargo at 8,288,665,600 and 8,258,125,824 available bytes at pressure 1. Its execution and existing fixture controller compatibility remain in `.4.3.4.3.5` with unchanged cutoffs. Local receipts are ignored under `target/system-mailbox-call-controller-r1648/`.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.3` for original system reply delivery, completion and accounting.
+- Commit: REASONBRAID-REPAIR-1648 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.2).

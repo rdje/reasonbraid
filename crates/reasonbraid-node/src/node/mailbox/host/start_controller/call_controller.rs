@@ -1,7 +1,7 @@
 //! Original Call/source preparation and explicit retained guarded source use.
 use super::{
-    MailboxHostError, MailboxHostLocalIntent, MailboxHostStartupController, Node, Retained,
-    StartedMailboxHost,
+    MailboxHostError, MailboxHostLocalIntent, MailboxHostStartupController, Node,
+    OriginalMailboxHandoff, Retained,
 };
 use crate::{
     HostBudgetLimits, PreparedMailboxHostCallSource, PreparedMailboxHostConsumer,
@@ -49,7 +49,7 @@ impl std::fmt::Debug for ReadyMailboxHostCall {
 #[must_use = "retain actual Call and source owners through completion and root cleanup"]
 pub struct MailboxHostCallController {
     node: Node,
-    _startup: Arc<StartedMailboxHost>,
+    _startup: Arc<OriginalMailboxHandoff>,
     intent: Arc<MailboxHostLocalIntent>,
     maximum: HostBudgetLimits,
     preparation: Retained<Arc<ReadyMailboxHostCall>>,
@@ -174,7 +174,7 @@ impl MailboxHostCallController {
             .await
     }
 }
-impl MailboxHostStartupController {
+impl<S> MailboxHostStartupController<S> {
     /// Prepare the next actual Call with one caller's fixed finite maximum.
     /// A pending/failed startup cannot create this owner. Construction starts no
     /// native work; prepare runs all original current scope/policy/budget gates.
@@ -188,6 +188,7 @@ impl MailboxHostStartupController {
             .result()
             .and_then(Result::ok)
             .ok_or(MailboxHostError::StartupIncomplete)?
+            .handoff()
             .clone();
         if self.host().local_startup_cleanup_phase()
             != crate::MailboxHostStartupCleanupPhase::Unclaimed
@@ -213,14 +214,27 @@ impl MailboxHostStartupController {
                 .await?;
             let inputs = request.prepare_source_inputs(&binding).await?;
             let _endpoint = inputs.prepare_source_endpoint().await?;
-            let credential = inputs.prepare_credential_inputs().await?;
+            let system_trust = inputs.system_trust();
+            let credential = if system_trust {
+                let credential = inputs.prepare_system_credential_inputs().await?;
+                credential.prepare_system_input_files().await?;
+                credential
+            } else {
+                inputs.prepare_credential_inputs().await?
+            };
             credential.prepare_consumer_sources().await?;
             credential.prepare_consumer_environment().await?;
-            let consumer = credential.prepare_consumer().await?;
+            let consumer = if system_trust {
+                credential.prepare_system_consumer().await?
+            } else {
+                credential.prepare_consumer().await?
+            };
             consumer.receive_clock().await?;
             consumer.send_preparation().await?;
-            consumer.bind_work_certificate().await?;
-            consumer.prepare_input_files().await?;
+            if !system_trust {
+                consumer.bind_work_certificate().await?;
+                consumer.prepare_input_files().await?;
+            }
             consumer.receive_ready().await?;
             consumer.check_ready().await?;
             Ok(Arc::new(ReadyMailboxHostCall {

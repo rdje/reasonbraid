@@ -67,6 +67,72 @@ impl Context {
         assert_eq!(self.checks.load(Ordering::SeqCst), 2);
     }
 
+    pub(super) async fn run_system_call(self) {
+        let host = self.intent.attachment();
+        let mut startup = self
+            .node
+            .system_mailbox_host_startup_controller(self.intent, &self.profile)
+            .unwrap();
+        assert!(startup.result().is_none());
+        assert_eq!(
+            host.local_startup_phase(),
+            crate::MailboxHostStartupPhase::Unclaimed
+        );
+
+        let block = self.writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+        {
+            let mut observer = Box::pin(startup.start());
+            assert!(
+                tokio::time::timeout(Duration::from_millis(20), &mut observer)
+                    .await
+                    .is_err()
+            );
+        }
+        assert!(startup.result().is_none());
+        block.rollback().await.unwrap();
+        let started = startup.start().await.unwrap();
+        assert!(started.startup().attachment().is_same_host(&host));
+
+        let mut next = startup.next_step_controller().unwrap();
+        assert_eq!(
+            next.receive().await.unwrap().kind(),
+            crate::MailboxHostNextKind::Call
+        );
+        let maximum = HostBudgetLimits::new(
+            reasonbraid_core::BudgetDimensions {
+                calls: Some(1),
+                input_tokens: Some(10),
+                output_tokens: Some(2048),
+                wall_clock_seconds: Some(40),
+            },
+            2 * 1024 * 1024,
+            2 * 1024 * 1024,
+        )
+        .unwrap();
+        let mut call = startup.call_controller(maximum).unwrap();
+        let ready = call.prepare().await.unwrap();
+        assert_eq!(ready.received().data().sequence(), 1);
+        assert_eq!(ready.source_inputs().certificate_bytes(), 0);
+        assert_eq!(
+            ready.source_inputs().monotonic_deadline(),
+            ready.consumer().monotonic_deadline()
+        );
+        ready.consumer().assert_no_dispatch_for_test();
+        assert_eq!(startup.intent().retained_call_count().await, 1);
+
+        call.finish_root_cleanup().await.unwrap();
+        call.result()
+            .unwrap()
+            .unwrap()
+            .consumer()
+            .assert_stopped_native_jobs_for_test(0);
+        crate::node::mailbox::host::assert_execution_native_exit(
+            startup.result().unwrap().unwrap().ready(),
+            1,
+        );
+        assert_eq!(self.checks.load(Ordering::SeqCst), 3);
+    }
+
     pub(super) async fn run(self, case: ExecutionCase) {
         if matches!(
             case,

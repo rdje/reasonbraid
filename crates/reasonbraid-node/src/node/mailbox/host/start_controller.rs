@@ -1,6 +1,8 @@
 //! Keep the actual startup future outside a cancelable worker tick.
+use super::start::OriginalMailboxHandoff;
 use super::{
-    MailboxHostAttachment, MailboxHostError, MailboxHostLocalIntent, Node, StartedMailboxHost,
+    MailboxHostAttachment, MailboxHostError, MailboxHostLocalIntent, Node,
+    PreparedMailboxHostStartup, PreparedSystemMailboxHostStartup, StartedMailboxHost,
 };
 use std::sync::Arc;
 mod retained;
@@ -19,18 +21,18 @@ pub use next_controller::{MailboxHostNextController, MailboxHostNextKind, Mailbo
 /// No Clone, serde or history constructor. Keep this owner through Call handling
 /// and original cleanup. Node retains the actual native owners independently.
 #[must_use = "retain the original controller through startup and cleanup"]
-pub struct MailboxHostStartupController {
+pub struct MailboxHostStartupController<S = PreparedMailboxHostStartup> {
     // Keep the actual registry alive even after the startup future completes.
     _node: Node,
     intent: Arc<MailboxHostLocalIntent>,
-    startup: Retained<Arc<StartedMailboxHost>>,
+    startup: Retained<Arc<StartedMailboxHost<S>>>,
 }
-impl std::fmt::Debug for MailboxHostStartupController {
+impl<S> std::fmt::Debug for MailboxHostStartupController<S> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("MailboxHostStartupController { retained original startup; no terminal proof }")
     }
 }
-impl MailboxHostStartupController {
+impl<S> MailboxHostStartupController<S> {
     pub fn intent(&self) -> &MailboxHostLocalIntent {
         &self.intent
     }
@@ -39,14 +41,14 @@ impl MailboxHostStartupController {
     }
     /// Borrow only the actual completed first result. Pending is not a terminal
     /// observation or permission to construct another startup.
-    pub fn result(&self) -> Option<Result<&StartedMailboxHost, &MailboxHostError>> {
+    pub fn result(&self) -> Option<Result<&StartedMailboxHost<S>, &MailboxHostError>> {
         self.startup.result().map(|result| result.map(Arc::as_ref))
     }
 
     /// Await the same original future. Dropping this borrowed observer does not
     /// drop that future. Once finished, return the same borrowed result, including
     /// its first failure; no new attempt, lifetime, hold or permission is created.
-    pub async fn start(&mut self) -> Result<&StartedMailboxHost, &MailboxHostError> {
+    pub async fn start(&mut self) -> Result<&StartedMailboxHost<S>, &MailboxHostError> {
         self.startup.wait().await.map(Arc::as_ref)
     }
 
@@ -75,19 +77,48 @@ impl Node {
         intent: MailboxHostLocalIntent,
         startup_profile: &str,
     ) -> Result<MailboxHostStartupController, MailboxHostError> {
+        self.retain_mailbox_startup(intent, startup_profile, |node, intent, profile| {
+            Retained::new(async move {
+                node.start_mailbox_host(&intent, &profile)
+                    .await
+                    .map(Arc::new)
+            })
+        })
+    }
+
+    /// Retain the original system startup using its protected version 2 profile.
+    /// The first startup future and cleanup owners follow the same controller rules.
+    pub fn system_mailbox_host_startup_controller(
+        &self,
+        intent: MailboxHostLocalIntent,
+        startup_profile: &str,
+    ) -> Result<MailboxHostStartupController<PreparedSystemMailboxHostStartup>, MailboxHostError>
+    {
+        self.retain_mailbox_startup(intent, startup_profile, |node, intent, profile| {
+            Retained::new(async move {
+                node.start_system_mailbox_host(&intent, &profile)
+                    .await
+                    .map(Arc::new)
+            })
+        })
+    }
+
+    fn retain_mailbox_startup<S>(
+        &self,
+        intent: MailboxHostLocalIntent,
+        startup_profile: &str,
+        start: impl FnOnce(
+            Node,
+            Arc<MailboxHostLocalIntent>,
+            String,
+        ) -> Retained<Arc<StartedMailboxHost<S>>>,
+    ) -> Result<MailboxHostStartupController<S>, MailboxHostError> {
         if !intent.attachment().is_retained_by(self) {
             return Err(MailboxHostError::ForeignOriginal);
         }
         crate::configuration_path::relative(startup_profile).map_err(MailboxHostError::Source)?;
         let intent = Arc::new(intent);
-        let original = intent.clone();
-        let node = self.clone();
-        let profile = startup_profile.to_owned();
-        let startup = Retained::new(async move {
-            node.start_mailbox_host(&original, &profile)
-                .await
-                .map(Arc::new)
-        });
+        let startup = start(self.clone(), intent.clone(), startup_profile.to_owned());
         Ok(MailboxHostStartupController {
             _node: self.clone(),
             intent,

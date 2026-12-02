@@ -3030,6 +3030,20 @@ match controller.start().await {
 controller.finish_cleanup().await?;
 ```
 
+For protected system startup, construct the controller with
+`Node::system_mailbox_host_startup_controller`. It holds the original version 2
+startup and supports the same next-frame, Call, report and cleanup operations.
+
+```rust
+let mut startup = node.system_mailbox_host_startup_controller(
+    intent,
+    "target/mailbox-operator/system-mailbox-profile.json",
+)?;
+startup.start().await?;
+let mut call = startup.call_controller(maximum)?;
+let ready = call.prepare().await?;
+```
+
 ### Retain one bounded Call through source Ready
 
 After actual startup succeeds, `controller.call_controller(maximum)` prepares
@@ -3054,10 +3068,12 @@ Construction requires this controller's actual successful, open startup, but
 starts no work. `prepare` freshly checks the actual Ready before allocating,
 then reserves one local Call, records its intent and source
 binding, receives the next actual SDK Call, prepares its original request/input
-sources, endpoint, credential, consumer, clock, certificate and input files, and
-receives source Ready. Each existing factory retains its current checks and
-first cut. The controller retains those actual objects in `ReadyMailboxHostCall`;
-`prepare` returns a borrowed reference. There is no history constructor or
+sources, endpoint, credential, consumer and clock, and receives source Ready.
+The fixture path checks its selected certificate and eight source roles. The
+system path binds seven roles and uses its protected credential and endpoint
+from the same Call. Each factory retains its current checks and first cut.
+The controller retains those objects in `ReadyMailboxHostCall` and returns a
+borrowed reference from `prepare`. There is no history constructor or
 serialization conversion.
 
 Canceling a borrowed `prepare` observer retains the same future. Repeated

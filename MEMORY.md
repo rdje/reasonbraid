@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1647 (parent bec295d5). Explicit protected system Node startup and fixture compatibility pass pinned native checks through original Execute and joined cleanup.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.2` pending.
-- next_action: Retain system startup and prepare a system Call for shared completion and accounting. Integrated Rust verification remains `PEER-COLLAB.4.3.4.3.5`. The real agent exchange is owned by `PEER-COLLAB.4.6`. Last artifact review 2026-12-01.
+- latest_commit: REASONBRAID-REPAIR-1648 (parent 5b724aee). The typed system controller retains original Call preparation through source Ready. Current Node library and test types pass.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.3` pending.
+- next_action: Check system reply delivery, completion, original accounting and cleanup. The guarded integrated native bank remains `PEER-COLLAB.4.3.4.3.5`. The real agent exchange is owned by `PEER-COLLAB.4.6`. Last artifact review 2026-12-01.

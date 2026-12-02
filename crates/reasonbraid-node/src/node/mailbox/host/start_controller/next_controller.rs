@@ -1,7 +1,7 @@
 //! Retained actual next-frame read; family DATA never supplies completion.
 use super::{
-    MailboxHostAttachment, MailboxHostError, MailboxHostStartupController, Node, Retained,
-    StartedMailboxHost,
+    MailboxHostAttachment, MailboxHostError, MailboxHostStartupController, Node,
+    OriginalMailboxHandoff, Retained,
 };
 use std::sync::Arc;
 
@@ -28,7 +28,7 @@ impl std::fmt::Debug for MailboxHostNextStep {
 #[must_use = "retain actual next-read operation through receive or original root cleanup"]
 pub struct MailboxHostNextController {
     _node: Node,
-    _started: Arc<StartedMailboxHost>,
+    _started: Arc<OriginalMailboxHandoff>,
     host: MailboxHostAttachment,
     receive: Retained<MailboxHostNextStep>,
 }
@@ -68,7 +68,7 @@ impl MailboxHostNextController {
         self._started.ready().pause_next_after_read_for_test()
     }
 }
-impl MailboxHostStartupController {
+impl<S> MailboxHostStartupController<S> {
     /// Construct only from successful actual startup, never a phase/row/ordinal.
     /// Starts no native read until receive; duplicate underlying reads refuse.
     pub fn next_step_controller(&self) -> Result<MailboxHostNextController, MailboxHostError> {
@@ -77,6 +77,7 @@ impl MailboxHostStartupController {
             .result()
             .and_then(Result::ok)
             .ok_or(MailboxHostError::StartupIncomplete)?
+            .handoff()
             .clone();
         let host = self.host();
         if host.local_startup_cleanup_phase() != crate::MailboxHostStartupCleanupPhase::Unclaimed {

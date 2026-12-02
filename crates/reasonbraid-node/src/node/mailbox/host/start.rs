@@ -24,22 +24,41 @@ type StartupPreparation<S> = Result<
 #[must_use = "retain actual startup owners through Call handling and original cleanup"]
 pub struct StartedMailboxHost<S = PreparedMailboxHostStartup> {
     startup: S,
+    handoff: Arc<OriginalMailboxHandoff>,
+}
+
+// These actual owners are common to either trust profile.
+pub(super) struct OriginalMailboxHandoff {
     operator: PreparedMailboxHostOperatorSources,
     ready: PreparedMailboxHostReady,
     publication: PreparedMailboxHostExecutionPublication,
 }
+
+impl OriginalMailboxHandoff {
+    pub(super) fn operator_sources(&self) -> &PreparedMailboxHostOperatorSources {
+        &self.operator
+    }
+
+    pub(super) fn ready(&self) -> &PreparedMailboxHostReady {
+        &self.ready
+    }
+}
+
 impl<S> StartedMailboxHost<S> {
     pub fn startup(&self) -> &S {
         &self.startup
     }
     pub fn operator_sources(&self) -> &PreparedMailboxHostOperatorSources {
-        &self.operator
+        self.handoff.operator_sources()
     }
     pub fn ready(&self) -> &PreparedMailboxHostReady {
-        &self.ready
+        self.handoff.ready()
     }
     pub fn publication(&self) -> &PreparedMailboxHostExecutionPublication {
-        &self.publication
+        &self.handoff.publication
+    }
+    pub(super) fn handoff(&self) -> &Arc<OriginalMailboxHandoff> {
+        &self.handoff
     }
 }
 impl<S> std::fmt::Debug for StartedMailboxHost<S> {
@@ -135,9 +154,11 @@ impl Node {
         let publication = self.publish_mailbox_execution(&ready, &operator).await?;
         Ok(StartedMailboxHost {
             startup,
-            operator,
-            ready,
-            publication,
+            handoff: Arc::new(OriginalMailboxHandoff {
+                operator,
+                ready,
+                publication,
+            }),
         })
     }
 }

@@ -390,6 +390,26 @@ async fn original_system_mailbox_node_start_composes_original_owners() {
 }
 
 #[tokio::test]
+#[ignore = "explicit pinned assets/RAM admission; original retained system Call through source Ready"]
+async fn original_system_mailbox_controller_retains_call_through_source_ready() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case_with_profile(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::SourceReady),
+        true,
+        true,
+    )
+    .await;
+}
+
+#[tokio::test]
 #[ignore = "explicit pinned assets/RAM admission; actual composed Node startup and joined stop"]
 async fn original_mailbox_node_start_composes_actual_owners_and_serializes_terminal() {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
@@ -1082,6 +1102,7 @@ async fn run_case_with_profile(
         let mut input_probe_intent = None;
         let mut bindings = if execution.is_some_and(|case| {
             case.binds_inputs()
+                && !(composed && system)
                 && !matches!(
                     case,
                     ExecutionCase::KnownReportOrderedPriorExpired
@@ -1174,10 +1195,10 @@ async fn run_case_with_profile(
                 tls,
                 outbox,
             };
-            if system {
-                Box::pin(control.run_system()).await;
-            } else {
-                Box::pin(control.run(execution.unwrap())).await;
+            match (system, execution.unwrap()) {
+                (true, ExecutionCase::SourceReady) => Box::pin(control.run_system_call()).await,
+                (true, _) => Box::pin(control.run_system()).await,
+                (false, case) => Box::pin(control.run(case)).await,
             }
             return;
         }

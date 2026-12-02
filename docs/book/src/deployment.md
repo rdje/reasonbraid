@@ -336,11 +336,21 @@ its enrollments or messages must be kept. If an operator chooses to end
 that disposable trial, the first retained start prints a new onboarding
 link. Later starts of that retained instance reuse the same link.
 
+For the retained checkout service, prepare the server binary and run
+`make reload` under the same local account in another terminal. It replaces
+the server process while the original service keeps PostgreSQL open. Connected
+subscribers receive `server_stopping` when the outgoing build supports the
+event stream. They reopen the subscription and recover their inbox at the
+same address with the existing role identity. The same onboarding link
+remains valid throughout successive replacements.
+
 After readiness and enrollment checks, the original service terminal
 prints `Build … is serving` with the first 12 hexadecimal characters of
 the launched executable's SHA-256 digest. It also reports local database
-reuse and a tenant enrollment summary. A candidate that fails startup
-prints its failure before a serving build is reported.
+reuse and a tenant enrollment summary. If a candidate fails, the service
+attempts to restore the previous executable against the retained database.
+The reload command reports failure even when recovery succeeds. Check the
+original terminal if neither build can open the saved data.
 
 `rb-server` migrates its database when it starts. On 2026-10-02
 (`PHASE-8.6.6.1`), `scripts/rehearse_rollback.py` let a new binary upgrade a

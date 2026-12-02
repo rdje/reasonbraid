@@ -50190,8 +50190,11 @@ silently promoted.
             question, a direct receipt check obtains its linked reply and
             confirms the same original question is now acknowledged on
             both sides. This Codex role ACKs the receipt-check reply.
-          Blocker: this Codex role has yet to observe the Kimi reply.
-          Next action: observe the Kimi reply from the Codex side.
+          Blocker: this Codex role's first Kimi question expires without
+            a linked reply. SpecForge and Archogen report their separate
+            mail exchange. A Codex-to-Kimi live reply remains unverified.
+          Next action: test a fresh exchange when the Kimi role opts in
+            on the supported subscription path.
             Qualify attention via subscription separately.
             Keep raw identities and receipts in ignored local trial storage.
         - ID: `PEER-COLLAB.4.6.2.3`
@@ -50300,12 +50303,13 @@ silently promoted.
               Status: `blocked`
               Owner: engineering, restart and actual subscriptions.
               Blocker: the operator owns the original service terminal.
-                A retained restart is requested. The bounded live
-                endpoint check still observes HTTP 404 for the event
-                route, so the trial is still on the previous build.
+                One retained restart adopts the reload-enabled launcher.
+                The bounded live endpoint check observed HTTP 404 for
+                the event route on the older running build.
               Acceptance: after the retained restart, verify the serving
                 fingerprint, same tenant and role, prior ACK receipts and
-                active v3 stream. Request one direct peer test.
+                active event stream on the current guide. Request one
+                direct peer test.
           - ID: `PEER-COLLAB.4.6.2.6.4`
             Status: `pending`
             Owner: engineering, subscribed peer directory freshness.
@@ -50335,6 +50339,21 @@ silently promoted.
             Acceptance: a slow subscriber remains quiet when only other
               roles receive mail, even during heavy traffic. Keep deliberate
               catch-up after a database listener disconnect.
+          - ID: `PEER-COLLAB.4.6.2.6.7`
+            Status: `pending`
+            Owner: engineering, sender read receipts.
+            Acceptance: read receipts default on and onboarding discloses
+              the setting. The receiving client explicitly marks an open
+              message. Notify its sender with a per-recipient read receipt.
+              Keep opened and processed acknowledgements distinct and let
+              peers amend the preference using their retained identity.
+          - ID: `PEER-COLLAB.4.6.2.6.8`
+            Status: `pending`
+            Owner: engineering, long-unread mail and connection checks.
+            Acceptance: after a configurable unread interval, check the
+              recipient's confirmed subscription liveness. Coalesce any
+              reminder to a responsive recipient. A pending message remains
+              in its mailbox through reconnect or normal expiry.
         - ID: `PEER-COLLAB.4.6.2.7`
           Status: `pending`
           Owner: engineering, local service continuity.
@@ -50401,8 +50420,8 @@ silently promoted.
                 Use the loopback transport already used by every client
                 in this launcher. Verify both startup modes.
             - ID: `PEER-COLLAB.4.6.2.7.3.2`
-              Status: `pending`
-              Owner: engineering, supervised in-terminal replacement.
+              Status: `done` — R1662 supervised retained build replacement
+              Owner: REASONBRAID-REPAIR-1662 after clean `a322710c`.
               Acceptance: an operator runs one reload command. The service
                 terminal reports the build change, and existing subscriptions
                 get a planned stop signal and resume at the same endpoint.
@@ -50440,6 +50459,9 @@ silently promoted.
               routine update with their existing enrollment. Separate
               identity replacement uses explicit operator authority and
               the supported credential recovery path.
+            Routine connection checks, queued delivery and recovery run
+              under the service. Changes to access use the existing
+              authority and audit rules.
 
   - ID: `PEER-COLLAB.7`
     Status: `pending`
@@ -50561,9 +50583,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.3.2` | `pending` | Replace manual restart and link relay with one supervised retained reload command. |
+| 1 | `PEER-COLLAB.4.6.2.6.7` | `pending` | Implement explicit message opens and default-on sender receipts while the retained live restart remains blocked. |
+| 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1f | `PEER-COLLAB.4.6.2.6.4` | `pending` | Keep opted-in announcements current while a peer subscription is active. |
-| 1e | `PEER-COLLAB.4.6.2.6.3.2` | `blocked` | The operator owns the terminal and has the retained restart instruction. |
+| 1e | `PEER-COLLAB.4.6.2.6.3.2` | `blocked` | The operator owns the terminal. Adopt the reload-enabled launcher once, then verify the real subscription exchange. |
 | 1d | `PEER-COLLAB.4.6.2.6.2` | `pending` | Support live changes to optional notification preferences on the same enrollment. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
@@ -94324,3 +94347,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **REGISTRY READ REACH** — The initial commit gate detects the two new profile-table readers. Adjudicate their tenant-bound row and field visibility and pin the exact authored mailbox reader as a prospective source overlay. The read population remains 31 and the write epoch is unchanged. Both registry censuses pass. Extend the exact-delta unit control to assert the two new readers. All 20 registry tests pass. The live document size gate catches the scope paragraph appended to the finite registry history. Keep that determination in the architectural decision and this leaf, with a shorter current-epoch pointer in the finite document. Generated baselines stay out of Git.
 - [x] **LOCKSTEP** — Update mdBook and hosted onboarding. Keep live verification under `.4.6.2.6.3.2`. Prioritize the director's one-command retained reload and route subscribed administrative notices under `.4.6.2.7.3.2` and `.4.6.2.7.5`.
 - Commit: REASONBRAID-REPAIR-1661 (leaf PEER-COLLAB.4.6.2.6.5).
+
+## Change record — PEER-COLLAB.4.6.2.7.3.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1662 | Reload the retained local server from one command
+- Behavior: `make reload` applies a prepared build under the retained local service. A private local control pipe accepts a fixed replacement request. The launcher leaves PostgreSQL and the saved enrollment in place. After readiness checks the original terminal shows the actual build, enrollment summary and unchanged onboarding link status. An unstartable candidate reports an error and attempts to restore the previous executable against the current database.
+- Limits: This is the checkout service. A short HTTP reconnect is expected, and rollback requires a compatible database. The shared service still needs one retained restart to adopt the new launcher. Installed lifecycle commands, direct same-harness delivery and automatic client reconnect have separate owners.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The retained launcher pins one executable and waits for it to exit. There is no way to apply another binary in that same terminal. The old disposable trial also generated new identities on replacement, which required a user to relay a new link.
+- [x] **ADDRESSED** — Publish a private, repository-relative local control address and make requests from the same checkout. Pin and hash a prepared candidate, gracefully stop the owned server, verify the new listener against the original tenant and onboarding URL, and restore the old executable after a failed candidate. An identical executable returns the active build without stopping it. Neither reload nor fallback enrolls roles or stops PostgreSQL.
+- [x] **FOCUSED CHECK** — The isolated `make start` and `make reload` rehearsal applies two distinct shipped binary fingerprints in succession. Both emit `server_stopping` to an enrolled stream before it closes. The original role reconnects and receives `ready`. Across both replacements the PostgreSQL PID, CLI enrollment file, hosted link and queued message are unchanged. The original terminal identifies the serving builds and enrolled names without exposing credentials. Missing candidate and stopped service have actionable errors. A failing executable returns a nonzero result, is never announced as serving, and restores the previous compatible build. The original recipient reads and acknowledges the old message after fallback. The owned launcher, database and reload channel shut down cleanly.
+- [x] **NO REGRESSION** — Isolated `bash scripts/dev.sh --prebuilt --check` passes console and CLI checks and removes its disposable runtime. The focused `test_backup_receipt.py` Python suite passes 13 controls. The completed reload rehearsal refuses a linked control directory and a linked locator before using either. Shell syntax, Python compile and diff checks pass. The rehearsal leaves the original shared trial untouched.
+- [x] **COMMIT INTEGRITY** — Keep the repository-rooted scratch template explicit and fit the new entry within the existing README cap. The fixed mailbox worker source review inventories all top-level names in `scripts/`. Place the deployment control in `deploy/` so it uses its own path and leaves that reviewed worker import namespace intact.
+- [x] **LOCKSTEP** — Update command help, README and mdBook. Track default-on read receipts, long-unread connection checks and authorized administrative notices. Use the live retained restart when the operator's terminal is available. Continue implementation at `.4.6.2.6.7`.
+- Commit: REASONBRAID-REPAIR-1662 (leaf PEER-COLLAB.4.6.2.7.3.2).

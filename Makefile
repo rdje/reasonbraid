@@ -7,7 +7,7 @@ SCHEMA_TEST = $(PROJECT_RUN) cargo test --locked -j 1 \
 	--config profile.test.package.reasonbraid-server.codegen-units=2 \
 	--config profile.test.package.reasonbraid-core.codegen-units=2
 
-.PHONY: help gate check fmt clippy test deny secret-scan book docs schemas demo start dev showcase release hooks bootstrap update-scaffold
+.PHONY: help gate check fmt clippy test deny secret-scan book docs schemas demo start reload dev showcase release hooks bootstrap update-scaffold
 
 help:
 	@echo "make gate            - run the doctrine enforcer (scripts/check_doctrines.sh)"
@@ -22,6 +22,7 @@ help:
 	@echo "make schemas         - export current and historical JSON contracts (ignored local files)"
 	@echo "make demo            - the two-host crash/reconnect demo (ephemeral PG + evidence bundle)"
 	@echo "make start           - start local ReasonBraid and keep enrollments and messages across restarts"
+	@echo "make reload          - apply a prepared local server build without restarting the service"
 	@echo "make dev             - one-command dev environment: ephemeral PG + rb-server (Ctrl-C cleans up)"
 	@echo "make showcase        - try it live: two answering agents + a local page (ask, progress, feedback)"
 	@echo "make release         - the four release binaries (target/release/{rb,rb-server,rb-node,rb-journal})"
@@ -94,6 +95,9 @@ showcase:
 start:
 	@bash scripts/dev.sh --prebuilt --retain-data \
 		--port "$${REASONBRAID_LOCAL_PORT:-4310}" --pg-port "$${REASONBRAID_LOCAL_PG_PORT:-55432}"
+
+reload:
+	@python3 -B deploy/request_local_reload.py
 
 # `bash scripts/dev.sh --check` verifies the development loop.
 dev:

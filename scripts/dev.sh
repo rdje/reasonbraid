@@ -6,6 +6,7 @@
 # local database and the tenant bootstrap state together across starts.
 #
 # Usage:   make start                    (start with prepared binaries)
+#          make reload                   (apply a prepared build to that service)
 #          make dev                      (build and start the dev loop)
 #          bash scripts/dev.sh --check   (self-verification beat: boot → probe
 #                                         → real CLI call → teardown → census)
@@ -127,6 +128,11 @@ PY
         echo "ReasonBraid is already starting or running with this local data directory." >&2
         exit 1
     fi
+    RELOAD_LOCATOR="$STORE/reload.locator"
+    if [ -L "$RELOAD_LOCATOR" ] || { [ -e "$RELOAD_LOCATOR" ] && [ ! -f "$RELOAD_LOCATOR" ]; }; then
+        echo "ReasonBraid found an invalid reload address in its local data directory." >&2
+        exit 1
+    fi
     if "$PG_BIN/pg_ctl" -D "$STORE/data" status >/dev/null 2>&1; then
         echo "The local ReasonBraid database is already running. Stop its existing launcher before starting again." >&2
         exit 1
@@ -148,11 +154,16 @@ SERVER_PID=""
 TAIL_PID=""
 TORN_DOWN=""
 PG_LAUNCH_ATTEMPT=0
+RELOAD_CONTROL=""
 # Reap the processes this run started before cleaning its runtime directory.
 # Retained data is outside that directory.
 teardown() {
     if [ -n "$TORN_DOWN" ]; then return 0; fi
     TORN_DOWN=1
+    if [ -n "$RELOAD_CONTROL" ]; then
+        rm -f "$RELOAD_LOCATOR"
+        exec 8>&-
+    fi
     if [ -n "$TAIL_PID" ]; then kill "$TAIL_PID" >/dev/null 2>&1 || true; wait "$TAIL_PID" 2>/dev/null || true; fi
     if [ -n "$SERVER_PID" ]; then kill "$SERVER_PID" >/dev/null 2>&1 || true; wait "$SERVER_PID" 2>/dev/null || true; fi
     local stopped=0
@@ -183,23 +194,26 @@ if [ "$RETAIN_DATA" = "1" ]; then
     trap 'exit 143' TERM
 fi
 
-SERVER_EXEC="$SERVER_BIN"
-if [ "$RETAIN_DATA" = "1" ]; then
-    # Pin the executable for this launch even if a build replaces the prepared binary.
-    SERVER_EXEC="$TMP/rb-server"
-    cp -p "$SERVER_BIN" "$SERVER_EXEC"
-    # These workers normally resolve next to the executable in target/debug.
-    # Preserve that lookup for the private snapshot and honor existing overrides.
-    export R2_WORKER_BIN="${R2_WORKER_BIN-${SERVER_BIN%/*}/reasonbraid-extract}"
-    export R3_WORKER_BIN="${R3_WORKER_BIN-${SERVER_BIN%/*}/reasonbraid-browse}"
-    BUILD_ID="$(python3 -B - "$SERVER_EXEC" <<'PY'
+pin_server() {
+    cp -p "$SERVER_BIN" "$1" || return 1
+    python3 -B - "$1" <<'PY'
 import hashlib
 import sys
 
 with open(sys.argv[1], "rb") as binary:
-    print(hashlib.file_digest(binary, "sha256").hexdigest()[:12])
+    print(hashlib.file_digest(binary, "sha256").hexdigest())
 PY
-)"
+}
+
+SERVER_EXEC="$SERVER_BIN"
+if [ "$RETAIN_DATA" = "1" ]; then
+    # Pin the executable for this launch even if a build replaces the prepared binary.
+    SERVER_EXEC="$TMP/rb-server"
+    SERVER_SHA="$(pin_server "$SERVER_EXEC")"
+    # These workers normally resolve next to the executable in target/debug.
+    # Preserve that lookup for the private snapshot and honor existing overrides.
+    export R2_WORKER_BIN="${R2_WORKER_BIN-${SERVER_BIN%/*}/reasonbraid-extract}"
+    export R3_WORKER_BIN="${R3_WORKER_BIN-${SERVER_BIN%/*}/reasonbraid-browse}"
 fi
 
 missing_database() {
@@ -251,24 +265,27 @@ export DATABASE_URL
 if [ "$PREBUILT" = "0" ]; then
     python3 -B "$ROOT/scripts/project_env.py" cargo build --bins -q
 fi
-"$SERVER_EXEC" --host 127.0.0.1 --port "$SERVER_PORT" >"$SERVER_LOG" 2>&1 &
-SERVER_PID=$!
-
 # Readiness of OUR server: alive, bound (the startup line follows the bind), and
 # answering. Any answer on the port proved nothing: with the port already held,
 # our server failed to bind and `--check` went on against the other one.
 server_ready() {
     kill -0 "$SERVER_PID" 2>/dev/null \
-        && grep -q "^rb-server listening on http://127.0.0.1:$SERVER_PORT " "$SERVER_LOG" \
-        && curl --noproxy '*' -fs -o /dev/null "http://127.0.0.1:$SERVER_PORT/v1/health"
+        && grep -q "^rb-server listening on http://127.0.0.1:$SERVER_PORT " "$1" \
+        && curl --noproxy '*' --max-time 1 -fs -o /dev/null "http://127.0.0.1:$SERVER_PORT/v1/health"
 }
-UP=0
-for _ in $(seq 1 100); do
-    if server_ready; then UP=1; break; fi
-    kill -0 "$SERVER_PID" 2>/dev/null || break
-    sleep 0.1
-done
-if [ "$UP" != "1" ]; then
+start_server() {
+    local executable="$1" log="$2" deadline=$((SECONDS + 10))
+    "$executable" --host 127.0.0.1 --port "$SERVER_PORT" >"$log" 2>&1 8>&- &
+    SERVER_PID=$!
+    while (( SECONDS < deadline )); do
+        if server_ready "$log"; then return 0; fi
+        kill -0 "$SERVER_PID" 2>/dev/null || break
+        sleep 0.1
+    done
+    return 1
+}
+
+if ! start_server "$SERVER_EXEC" "$SERVER_LOG"; then
     echo "error: rb-server did not come up on port $SERVER_PORT — its log:" >&2
     sed 's/^/    /' "$SERVER_LOG" >&2
     exit 1
@@ -304,6 +321,17 @@ if [ "$CHECK_MODE" = "1" ]; then
     exit 0
 fi
 
+verify_saved_enrollment() {
+    printf 'x-reasonbraid-principal: %s\n' "$OPERATOR" |
+        curl --noproxy '*' --max-time 2 -fsS -H @- \
+        "http://127.0.0.1:$SERVER_PORT/v1/directory/presence" |
+        jq -e --arg tenant "$TRIAL_TENANT" '.own_tenant.tenant_id == $tenant' >/dev/null
+}
+
+verify_onboarding() {
+    curl --noproxy '*' --max-time 2 -fs -o /dev/null "$ONBOARDING_URL"
+}
+
 if [ "$PREBUILT" = "1" ]; then
     mkdir -p "$CLI_STATE"
     ENROLL=("$CLI_BIN" --server "http://127.0.0.1:$SERVER_PORT" enroll human local-trial --json)
@@ -321,16 +349,13 @@ if [ "$PREBUILT" = "1" ]; then
     TRIAL_TENANT="$(printf '%s\n' "$ENROLLED" | jq -er '.tenant_id | select(startswith("ten_"))')"
     if [ "$RETAIN_DATA" = "1" ]; then
         OPERATOR="$(printf '%s\n' "$ENROLLED" | jq -er '.principal_id | select(startswith("hpr_"))')"
-        if ! printf 'x-reasonbraid-principal: %s\n' "$OPERATOR" |
-            curl --noproxy '*' -fsS -H @- \
-            "http://127.0.0.1:$SERVER_PORT/v1/directory/presence" |
-            jq -e --arg tenant "$TRIAL_TENANT" '.own_tenant.tenant_id == $tenant' >/dev/null; then
+        if ! verify_saved_enrollment; then
             echo "ReasonBraid could not verify the saved enrollment in its local database." >&2
             exit 1
         fi
     fi
     ONBOARDING_URL="http://127.0.0.1:$SERVER_PORT/onboarding?tenant_id=$TRIAL_TENANT"
-    if ! curl --noproxy '*' -fs -o /dev/null "$ONBOARDING_URL"; then
+    if ! verify_onboarding; then
         echo "ReasonBraid could not open the onboarding page. Run 'make dev' to build current binaries." >&2
         exit 1
     fi
@@ -366,14 +391,98 @@ if remaining:
 '
 }
 
+stop_server_for_reload() {
+    local deadline=$((SECONDS + 5))
+    kill -TERM "$SERVER_PID" 2>/dev/null || true
+    while kill -0 "$SERVER_PID" 2>/dev/null; do
+        if (( SECONDS >= deadline )); then return 1; fi
+        sleep 0.1
+    done
+    wait "$SERVER_PID" 2>/dev/null || true
+    SERVER_PID=""
+}
+
+reload_reply() {
+    local request_id="$1" status="$2" message="$3"
+    printf '%s\n' "$message"
+    printf '%s\n%s\n' "$status" "$message" >"$RELOAD_CONTROL/$request_id.pending"
+    mv -f "$RELOAD_CONTROL/$request_id.pending" "$RELOAD_CONTROL/$request_id.reply"
+}
+
+reload_server() {
+    local request_id="$1" candidate sha old_id="${SERVER_SHA:0:12}"
+    if [ ! -x "$SERVER_BIN" ]; then
+        reload_reply "$request_id" error "No prepared ReasonBraid build was found. Build rb-server and try again."
+        return
+    fi
+    if ! candidate="$(mktemp -d "$ROOT/target/${TMP##*/}/replacement.XXXXXX")"; then
+        reload_reply "$request_id" error "ReasonBraid could not prepare the replacement in its local runtime directory."
+        return
+    fi
+    if ! sha="$(pin_server "$candidate/rb-server")"; then
+        rm -rf "$candidate"
+        reload_reply "$request_id" error "ReasonBraid could not copy the prepared build. Build rb-server and try again."
+        return
+    fi
+    if [ "$sha" = "$SERVER_SHA" ]; then
+        rm -rf "$candidate"
+        reload_reply "$request_id" ok "Build $old_id is already serving."
+        return
+    fi
+
+    echo "Switching ReasonBraid from build $old_id to ${sha:0:12}."
+    if ! stop_server_for_reload; then
+        rm -rf "$candidate"
+        reload_reply "$request_id" error "Build $old_id did not stop in time. No replacement was started. Check this service terminal."
+        return
+    fi
+    if start_server "$candidate/rb-server" "$candidate/server.log" &&
+        verify_saved_enrollment && verify_onboarding; then
+        rm -f "$SERVER_EXEC" "$SERVER_LOG" || true
+        if [ "${SERVER_EXEC%/*}" != "$TMP" ]; then rmdir "${SERVER_EXEC%/*}" || true; fi
+        SERVER_EXEC="$candidate/rb-server"
+        SERVER_LOG="$candidate/server.log"
+        SERVER_SHA="$sha"
+        print_enrolled_roles || echo "Enrolled agents: temporarily unavailable."
+        reload_reply "$request_id" ok "Build ${sha:0:12} is serving. Kept the local database and the same onboarding link."
+        return
+    fi
+
+    echo "Build ${sha:0:12} could not reopen ReasonBraid. Attempting to restore $old_id." >&2
+    tail -n 8 "$candidate/server.log" >&2 || true
+    if stop_server_for_reload &&
+        start_server "$SERVER_EXEC" "$SERVER_LOG" &&
+        verify_saved_enrollment && verify_onboarding; then
+        rm -rf "$candidate"
+        reload_reply "$request_id" error "Build ${sha:0:12} failed. Restored build $old_id with your saved data."
+        return
+    fi
+    reload_reply "$request_id" error "ReasonBraid could not restore build $old_id. Your local data is saved. Check the service terminal."
+    # Give the requester time to consume the result before the EXIT trap removes it.
+    for _ in $(seq 1 20); do
+        [ -e "$RELOAD_CONTROL/$request_id.reply" ] || break
+        sleep 0.1
+    done
+    exit 1
+}
+
+if [ "$RETAIN_DATA" = "1" ]; then
+    RELOAD_CONTROL="$TMP/reload"
+    mkdir "$RELOAD_CONTROL"
+    mkfifo "$RELOAD_CONTROL/commands"
+    exec 8<>"$RELOAD_CONTROL/commands"
+    printf '%s\n' "target/${TMP##*/}/reload" >"$RELOAD_CONTROL/locator"
+    mv -f "$RELOAD_CONTROL/locator" "$RELOAD_LOCATOR"
+fi
+
 echo
 echo "ReasonBraid is ready."
 if [ "$PREBUILT" = "1" ]; then
     if [ "$RETAIN_DATA" = "1" ]; then
         if [ "$DATABASE_EXISTS" = "1" ]; then
-            echo "Build $BUILD_ID is serving. Reused the local database."
+            echo "Build ${SERVER_SHA:0:12} is serving. Reused the local database."
         else
-            echo "Build $BUILD_ID is serving. Created the local database."
+            echo "Build ${SERVER_SHA:0:12} is serving. Created the local database."
         fi
         print_enrolled_roles || echo "Enrolled agents: temporarily unavailable."
     fi
@@ -381,6 +490,7 @@ if [ "$PREBUILT" = "1" ]; then
     printf '\n%s\n\n' "$ONBOARDING_URL"
     if [ "$RETAIN_DATA" = "1" ]; then
         echo "Keep this terminal open while using ReasonBraid. Ctrl-C stops it and keeps your data."
+        echo "To apply a prepared build, run 'make reload' from another terminal."
     else
         echo "Keep this terminal open while using ReasonBraid. Ctrl-C ends the trial and clears its data."
     fi
@@ -394,6 +504,15 @@ else
     echo
     tail -n +1 -f "$SERVER_LOG" &
     TAIL_PID=$!
+fi
+
+if [ "$RETAIN_DATA" = "1" ]; then
+    while kill -0 "$SERVER_PID" 2>/dev/null; do
+        if IFS=' ' read -r -t 1 -u 8 action request_id extra &&
+            [ "$action" = "reload" ] && [[ "$request_id" =~ ^[0-9a-f]{32}$ ]] && [ -z "$extra" ]; then
+            reload_server "$request_id"
+        fi
+    done
 fi
 
 wait "$SERVER_PID" || {

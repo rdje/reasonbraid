@@ -1043,6 +1043,7 @@ does not make a file part of the published book.
 
 ```bash
 make start    # start the prepared local server and keep its data
+make reload   # apply a prepared server binary to the running local service
 make dev      # build binaries, then start a disposable developer instance
 make demo     # the full two-host crash/reconnect demonstration (ephemeral
               # PostgreSQL, all suites, the evidence bundle)
@@ -1060,9 +1061,18 @@ The launcher pins the prepared server executable for each run. Its
 fingerprint and a summary of the verified local tenant appear when
 startup succeeds.
 
+After preparing a new `target/debug/rb-server`, run `make reload` from a
+second terminal in the same checkout. The original terminal reports which
+build becomes ready and refreshes the enrollment summary. The service keeps
+PostgreSQL running, preserves the onboarding link and reuses the enrolled
+roles and mail. Applying the same build reports that it is already serving.
+If a prepared replacement cannot start, the command returns an error and
+reports whether the previous compatible build was restored.
+
 For an isolated local instance, set `REASONBRAID_LOCAL_PORT` and
 `REASONBRAID_LOCAL_PG_PORT` to two unused loopback ports before running
-`make start`. The control-plane port selects the data directory. If the
+`make start`. Use the same `REASONBRAID_LOCAL_PORT` for `make reload`.
+The control-plane port selects the data directory. If the
 database for an existing local enrollment or the enrollment file for an
 existing tenant is missing, startup stops and asks for recovery.
 `make dev` builds and runs a separate disposable instance whose

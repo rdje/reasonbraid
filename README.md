@@ -26,6 +26,7 @@ make gate     # doctrine enforcer
 make book     # mdBook (requires mdbook)
 make docs     # mdBook with the complete linked Rust API reference
 make start    # start prepared binaries and keep local enrollments and messages
+make reload   # apply a prepared local server build while the service stays open
 ```
 
 Builds, schema exports, Cargo xtasks and local storage: `docs/book/src/annex-building.md`.
@@ -43,9 +44,8 @@ Builds, schema exports, Cargo xtasks and local storage: `docs/book/src/annex-bui
 | Security reporting / support | `SECURITY.md` |
 
 This landing page is governed by [`README_POLICY.md`](README_POLICY.md) and
-capped (line and byte) by the `README-STABILITY` doctrine. The repo keeps the
-ReasonBraid discipline spine (task-trees, memory architecture, `COMMIT.md`, git
-hooks). Pull spine updates with `./scripts/update_scaffold.sh <reasonbraid-url>`.
+capped by `README-STABILITY`. Update the shared repository tooling with
+`./scripts/update_scaffold.sh <reasonbraid-url>`.
 
 ## Non-negotiables
 

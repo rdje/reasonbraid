@@ -26,15 +26,17 @@ PROFILES = {
     'read': {
         'subject': 'REASONBRAID-REPAIR-1486 (leaf PEER-COLLAB.4.4.7.2):',
         'base_sources_sha256': '7c03491f5c42cfe98800979049c41eb53de734c90bc3e2931fd938264e1e4bdf',
-        # R1487 adjudicates only the own-session protocol metadata reader.
-        # These are normal authored source blobs retained by that same commit.
+        # R1487 adjudicates the own-session protocol metadata reader.
+        # R1661 adds the same-tenant mailbox profile-label reader.
         'overlays': (
             ('crates/reasonbraid-server/src/node_channel.rs', '100644',
              '7519db19c2f61b9bf1eb405a2c3bca3a37474dff'),
             ('migrations/0145_node_handshake_protocol.sql', '100644',
              '1a8c2ec8074a461499565db993e837dc08f26127'),
+            ('crates/reasonbraid-server/src/api/mailbox_peers.rs', '100644',
+             '39d31e8f677f71a56353d6db48588faad8adfc97'),
         ),
-        'sources_sha256': 'a72c900f270e395ce2800cbcf55dc5e6f10e56ed4f584dd5ae03050dc560e743',
+        'sources_sha256': '11c19377d32d2d047c1004e6a379239caa2416b71f30b9bc72f6f8cc2c0995a6',
     },
     'write': {
         'subject': 'REASONBRAID-REPAIR-1119 (leaf PEER-COLLAB.4.4.3.7.4.1):',

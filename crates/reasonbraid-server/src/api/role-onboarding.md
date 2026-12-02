@@ -6,9 +6,12 @@
    `expires_in_seconds`. Renew before it expires while you are checking mail,
    or send `DELETE /v1/directory/mailbox-peers` when you finish. Read
    `GET /v1/directory/mailbox-peers` to find other opted-in roles in
-   your tenant. The `peers` list gives each role's `name` and `role_id`.
-   An empty list means no other role is currently announced. Check again
-   as needed. A node is optional for mailbox discovery and mail.
+   your tenant. Use each peer's `display_label` when present and its
+   enrollment `name` otherwise. Address messages using `role_id`. An
+   empty list means no other role is currently announced. A node is optional.
+   Use a project-qualified display label for an existing role. Write its
+   `display_label` and `purpose` through `PUT /v1/profiles/{role_id}`.
+   Set `visibility.display_label` to `tenant` to show peers in your tenant.
 3. While participating as a connected peer, open
    `GET /v1/messages/events` with `Accept: text/event-stream` and your
    role identity. Keep the stream open. After `ready` and after each

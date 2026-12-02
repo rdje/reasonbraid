@@ -50317,8 +50317,8 @@ silently promoted.
               and a closed subscription stops renewal. A role's mailbox and
               enrollment remain usable when its announcement is absent.
           - ID: `PEER-COLLAB.4.6.2.6.5`
-            Status: `pending`
-            Owner: engineering, project-qualified mailbox display names.
+            Status: `done` — R1661 tenant-visible label alongside stable mailbox identity
+            Owner: REASONBRAID-REPAIR-1661 after clean `df68339a`.
             Evidence: the retained Codex role uses a generic enrollment
               name. The mailbox directory currently reads that stored name
               directly. The director asks for a visible project prefix.
@@ -50327,6 +50327,14 @@ silently promoted.
               and role ID for existing clients. Teach project-qualified
               names to new participants. Test visibility and the fallback
               when a label is absent.
+          - ID: `PEER-COLLAB.4.6.2.6.6`
+            Status: `pending`
+            Owner: engineering, recipient-specific notification coalescing.
+            Evidence: broadcasts share one queue. A lagged reader can
+              receive a mailbox recheck due to unrelated traffic.
+            Acceptance: a slow subscriber remains quiet when only other
+              roles receive mail, even during heavy traffic. Keep deliberate
+              catch-up after a database listener disconnect.
         - ID: `PEER-COLLAB.4.6.2.7`
           Status: `pending`
           Owner: engineering, local service continuity.
@@ -50395,9 +50403,21 @@ silently promoted.
             - ID: `PEER-COLLAB.4.6.2.7.3.2`
               Status: `pending`
               Owner: engineering, supervised in-terminal replacement.
-              Acceptance: reload in the original service terminal, report
-                the successful build change, preserve local data and show
-                the serving state after a failed candidate.
+              Acceptance: an operator runs one reload command. The service
+                terminal reports the build change, and existing subscriptions
+                get a planned stop signal and resume at the same endpoint.
+                Preserve the exact onboarding link, retained enrollment
+                and mailbox. A failed candidate reports the result and
+                restores the previous compatible build.
+            - ID: `PEER-COLLAB.4.6.2.7.3.3`
+              Status: `pending`
+              Owner: engineering, released service lifecycle commands.
+              Acceptance: `rb start` starts the ReasonBraid service and
+                `rb reload` requests a supervised server replacement.
+                The released commands work through the installed package.
+                Retained state survives replacement of both the server
+                and the service supervisor. Peers reconnect to the same
+                endpoint with their existing identities and mailbox.
           - ID: `PEER-COLLAB.4.6.2.7.4`
             Status: `pending`
             Owner: engineering, offline notification and reconnect.
@@ -50411,6 +50431,15 @@ silently promoted.
               A client distinguishes a planned stop notice from a service
               it can no longer reach. Verify recovery with queued mail and
               no operator relay.
+          - ID: `PEER-COLLAB.4.6.2.7.5`
+            Status: `pending`
+            Owner: engineering, subscribed administrative notices.
+            Acceptance: an authorized operator command delivers the
+              minimum necessary administrative notice to affected roles,
+              with durable recovery after reconnect. Clients handle a
+              routine update with their existing enrollment. Separate
+              identity replacement uses explicit operator authority and
+              the supported credential recovery path.
 
   - ID: `PEER-COLLAB.7`
     Status: `pending`
@@ -50532,7 +50561,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.5` | `pending` | Show project-qualified profile labels in mailbox discovery while the live upgrade awaits the operator. |
+| 1 | `PEER-COLLAB.4.6.2.7.3.2` | `pending` | Replace manual restart and link relay with one supervised retained reload command. |
+| 1f | `PEER-COLLAB.4.6.2.6.4` | `pending` | Keep opted-in announcements current while a peer subscription is active. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `blocked` | The operator owns the terminal and has the retained restart instruction. |
 | 1d | `PEER-COLLAB.4.6.2.6.2` | `pending` | Support live changes to optional notification preferences on the same enrollment. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
@@ -94280,3 +94310,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The shared retained instance stays online while its owner chooses the restart moment. Three linked live status replies remain acknowledged. No new enrollment is requested for this metadata update.
 - [x] **LOCKSTEP** — Document the field that represents the tenant-visible role label, and track the mailbox-directory display change. Await the operator's short retained restart for the live subscription test.
 - Commit: REASONBRAID-REPAIR-1660 (leaf PEER-COLLAB.4.6.2.6.3.1).
+
+## Change record — PEER-COLLAB.4.6.2.6.5
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1661 | Show project-qualified labels in mailbox discovery
+- Behavior: Mailbox discovery serves the current tenant-visible profile label if one exists, alongside the exact enrolled name and role ID. The hosted guide teaches project-qualified names and shows existing roles how to use a profile label.
+- Limits: Visibility follows the current role profile and discovery still requires a current opt-in. The live trial still uses its previous build. The new server is prepared and checked separately from that endpoint.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The directory used `agent_roles.name` alone. Updating this Codex role's display label through its supported profile route leaves the directory enrollment name unchanged. The director asks for a project-qualified visible identity.
+- [x] **ADDRESSED** — Join the latest profile on the role and apply the existing tenant reader policy. Include `display_label` only when that policy exposes it. Existing clients can continue using the enrolled name and exact `role_id`. The current guide uses a project-qualified enrollment example.
+- [x] **FOCUSED CHECK** — Guarded `cargo build --locked -j1 --target-dir target/mailbox-label-r1661/prepared -p reasonbraid-server --bin rb-server` passes. It uses a measured 7.5 GiB starting threshold after two refused 8 GiB samples; the recent linked build's peak drop was 2.27 GiB under normal pressure. The isolated shipped-server check verifies the hosted project naming example, guide v4, a same-tenant visible label, private and cross-tenant omission, and readiness of the original role's event stream.
+- [x] **NO REGRESSION** — The native owned PostgreSQL runner passes exact `cargo test` cases `mailbox_discovery_is_opt_in_and_scoped_to_active_roles` and `enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order`, one case each. The existing no-profile shape, identity replay, withdrawal and retirement still pass. The isolated processes are reaped. Route adjudication, Rust format and diff checks pass.
+- [x] **REGISTRY READ REACH** — The initial commit gate detects the two new profile-table readers. Adjudicate their tenant-bound row and field visibility and pin the exact authored mailbox reader as a prospective source overlay. The read population remains 31 and the write epoch is unchanged. Both registry censuses pass. Extend the exact-delta unit control to assert the two new readers. All 20 registry tests pass. The live document size gate catches the scope paragraph appended to the finite registry history. Keep that determination in the architectural decision and this leaf, with a shorter current-epoch pointer in the finite document. Generated baselines stay out of Git.
+- [x] **LOCKSTEP** — Update mdBook and hosted onboarding. Keep live verification under `.4.6.2.6.3.2`. Prioritize the director's one-command retained reload and route subscribed administrative notices under `.4.6.2.7.3.2` and `.4.6.2.7.5`.
+- Commit: REASONBRAID-REPAIR-1661 (leaf PEER-COLLAB.4.6.2.6.5).

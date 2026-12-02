@@ -64,7 +64,7 @@ It reuses `census_get_route_binding.tenant_dimensioned_tables()` and
 `census_shared_registry_writes.collect()` rather than re-deriving either, so
 there is one answer to *does this table carry a tenant dimension*, not two that
 can drift. The current gate reconstructs the fixed adjudicated R1486 Rust/SQL
-base plus two explicitly reviewed R1487 authored source blobs through
+base and the reviewed R1487 and R1661 authored source blobs through
 `scripts/registry_baseline_source.py`, with pinned current
 detectors. The generated TSV is removed/ignored; its authored comments remain
 in `docs/registry_baseline_adjudications.md`. Missing source and exact-set drift
@@ -147,6 +147,11 @@ in code without ever writing down. It is written down now. It is consistent with
 bound `GET /v1/nodes/presence` — that route answers about ONE named node, where a
 foreign answer is an existence oracle; the directory answers about the network,
 where the set is the point and the fields are the secret.
+
+The mailbox directory adds a role-only reader in R1661. It selects
+announced roles from the caller's tenant before joining the current
+profile. The existing tenant field policy governs the displayed label.
+Those rows and labels support discovery, and the role ID addresses mail.
 
 ### B. Within DOC-0029's decision — one table the record undercounted
 

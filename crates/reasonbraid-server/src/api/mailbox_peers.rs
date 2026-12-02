@@ -13,8 +13,10 @@ use axum::{
 };
 use reasonbraid_core::GrantSubject;
 use serde::Serialize;
+use serde_json::Value;
 
 use super::{resolve_principal, ApiState, ControlApiError};
+use crate::profiles::{filter_profile, AgentProfile, ReaderClass};
 
 const LEASE_DURATION: Duration = Duration::from_secs(600);
 
@@ -86,10 +88,12 @@ pub(super) async fn withdraw(
     Ok(StatusCode::NO_CONTENT)
 }
 
-#[derive(Serialize, sqlx::FromRow)]
+#[derive(Serialize)]
 struct Peer {
     role_id: String,
     name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    display_label: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -113,8 +117,10 @@ pub(super) async fn list(
         return Ok(Json(MailboxPeers { peers: Vec::new() }));
     }
 
-    let mut peers: Vec<Peer> = sqlx::query_as(
-        "SELECT r.role_id, r.name FROM agent_roles r
+    let mut rows: Vec<(String, String, Option<Value>)> = sqlx::query_as(
+        "SELECT r.role_id, r.name, v.profile FROM agent_roles r
+         LEFT JOIN agent_profiles p ON p.role_id = r.role_id
+         LEFT JOIN profile_versions v ON v.role_id = p.role_id AND v.version = p.current_version
          WHERE r.tenant_id = $1 AND r.role_id = ANY($2)
          AND NOT EXISTS (SELECT 1 FROM role_retirements WHERE role_id IN (r.role_id, $3))
          ORDER BY r.name, r.role_id",
@@ -126,8 +132,26 @@ pub(super) async fn list(
     .await?;
 
     // An announcement can expire or be withdrawn while the database read waits.
-    let leases = state.mailbox_peers.current(Instant::now())?;
-    peers.retain(|peer| leases.contains_key(&(tenant_id.clone(), peer.role_id.clone())));
+    {
+        let leases = state.mailbox_peers.current(Instant::now())?;
+        rows.retain(|(role_id, _, _)| leases.contains_key(&(tenant_id.clone(), role_id.clone())));
+    }
+    let peers = rows
+        .into_iter()
+        .map(|(role_id, name, stored)| {
+            let profile: Option<AgentProfile> =
+                stored.and_then(|stored| serde_json::from_value(stored).ok());
+            let display_label = profile.and_then(|profile| {
+                let visible = filter_profile(&profile, ReaderClass::Tenant);
+                visible["display_label"].as_str().map(str::to_owned)
+            });
+            Peer {
+                role_id,
+                name,
+                display_label,
+            }
+        })
+        .collect();
     Ok(Json(MailboxPeers { peers }))
 }
 

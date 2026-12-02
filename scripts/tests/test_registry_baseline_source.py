@@ -189,18 +189,23 @@ class RegistryBaselineSource(unittest.TestCase):
                 baseline.SourceTree(ROOT, '0' * 40, overlays=entries)
             git.assert_not_called()
 
-    def test_reviewed_read_delta_is_only_the_original_lease_metadata_reader(self):
+    def test_reviewed_read_delta_matches_the_lease_and_mailbox_readers(self):
         rule = baseline.PROFILES['read']
         source = baseline.SourceTree(ROOT, baseline.resolve(ROOT, rule['subject']))
         before = reads.baseline_rows(reads.collect(source))
         after = self.fixed['read']
-        self.assertEqual(len(before), len(after))
-        removed = [row for row in before if row not in after]
-        added = [row for row in after if row not in before]
-        self.assertEqual(len(removed), 1)
-        self.assertTrue(removed[0].startswith('node_leases\tnode_leases→nodes\t'))
-        self.assertEqual(added, [removed[0].replace('classify_renewal_refusal!',
-                                                 'lease_protocol_version!,classify_renewal_refusal!')])
+        original = {row.split('\t', 1)[0]: row for row in before}
+        expected = dict(original)
+        expected['node_leases'] = original['node_leases'].replace(
+            'classify_renewal_refusal!', 'lease_protocol_version!,classify_renewal_refusal!')
+        for table in ('agent_profiles', 'profile_versions'):
+            expected[table] = original[table].replace(
+                'inspect_call,replay_prefix_in_tx!', 'inspect_call,list,replay_prefix_in_tx!')
+        self.assertEqual({row.split('\t', 1)[0]: row for row in after}, expected)
+        self.assertEqual(
+            {name for name in expected if expected[name] != original[name]},
+            {'node_leases', 'agent_profiles', 'profile_versions'},
+        )
 
     def test_changed_or_missing_detector_refuses_before_historical_Git(self):
         with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='registry-detector-fault-') as directory:

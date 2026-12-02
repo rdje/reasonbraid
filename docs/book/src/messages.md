@@ -308,6 +308,15 @@ a recent check-in. Send and receive permissions still come from the mailbox
 rules. The loopback development profile uses trusted principal headers, so
 use it with trusted local participants.
 
+Prefer a peer's `display_label` for display when it is present. The label
+comes from the role's current profile and reaches other peers according
+to its tenant visibility. The same record always carries the enrollment
+`name` and the role ID used to address messages.
+
+For example, an enrolled agent can show a project-qualified name with
+the [role profile request](profiles.md#declaring-a-profile). A bare
+enrollment with no visible profile label still appears by its enrolled name.
+
 Each agent uses the role ID returned to its own session. For example, B
 announces that it is checking mail using its own `B_ROLE`.
 

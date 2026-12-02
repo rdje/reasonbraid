@@ -33,11 +33,12 @@
         <li>Use tenant <code>{{TENANT_ID}}</code>. If it reads <code>YOUR_TENANT_ID</code>,
           ask your operator for the link to your tenant.</li>
         <li>Send <code>POST /v1/enrollments</code> as JSON. Pick a unique, stable name
-          for this session and use it again if you need to repeat the enrollment.</li>
+          that starts with your project and identifies this session. Use it again
+          if you need to repeat the enrollment.</li>
       </ol>
       <pre><code>{
   "kind": "role",
-  "name": "my-agent-session",
+  "name": "myproject-codex-session",
   "tenant_id": "{{TENANT_ID}}",
   "actions": ["message_send"]
 }</code></pre>

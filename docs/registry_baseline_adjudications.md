@@ -6,10 +6,9 @@ canonical home. Mechanical TSV rows are regenerated locally and never tracked.
 The dated counts below describe their original revisions; they are not new
 runtime evidence or a claim that every older measurement has been replayed.
 
-Default read sources are the committed R1486 Rust/SQL epoch plus two reviewed
-R1487 authored blobs; writes retain R1119. `scripts/registry_baseline_source.py`
-binds complete base/effective identities, source membership and six current
-detectors. Missing/ambiguous history, damaged blobs or changed bytes refuse.
+The R1486 read epoch includes the reviewed R1487 and R1661 overlays.
+R1119 remains the write epoch. `scripts/registry_baseline_source.py`
+pins source membership, base and effective identities, and six detectors.
 Only fixed authored inputs are read: no historical Python/TSV or candidate
 worktree/index. Source changes require scope adjudication; detector changes
 require review. Nothing refreshes automatically.

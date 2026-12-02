@@ -214,6 +214,32 @@ async fn mailbox_discovery_is_opt_in_and_scoped_to_active_roles() {
         peers(b).await,
         json!({"peers":[{"name":"mailbox-a","role_id":a}]})
     );
+    for (visibility, expected) in [
+        (
+            "tenant",
+            json!({"peers":[{"name":"mailbox-a","role_id":a,"display_label":"project-codex-a"}]}),
+        ),
+        (
+            "self_only",
+            json!({"peers":[{"name":"mailbox-a","role_id":a}]}),
+        ),
+    ] {
+        let changed = f
+            .client
+            .put(format!("{}/v1/profiles/{a}", f.base))
+            .header(PRINCIPAL_HEADER, a)
+            .json(&json!({
+                "display_label": "project-codex-a",
+                "purpose": "Mailbox directory label control",
+                "visibility": {"display_label": visibility}
+            }))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(changed.status(), StatusCode::OK);
+        assert_eq!(peers(b).await, expected);
+        assert_eq!(peers(outside).await, empty);
+    }
     let unknown = AgentRoleId::new().to_string();
     for actor in [owner["principal_id"].as_str().unwrap(), &unknown] {
         let refused = directory(Method::PUT, actor).send().await.unwrap();
@@ -337,7 +363,7 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert_eq!(created.0, 200);
     assert!(a.get("onboarding").is_none());
     let onboarding = json!({
-        "version": 3,
+        "version": 4,
         "instructions": include_str!("../src/api/role-onboarding.md"),
     });
     assert_eq!(created.1["onboarding"], onboarding);

@@ -370,6 +370,26 @@ async fn original_mailbox_execution_publication_requires_current_original_and_jo
 }
 
 #[tokio::test]
+#[ignore = "explicit pinned assets/RAM admission; actual protected system Node startup and joined stop"]
+async fn original_system_mailbox_node_start_composes_original_owners() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case_with_profile(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::Publish),
+        true,
+        true,
+    )
+    .await;
+}
+
+#[tokio::test]
 #[ignore = "explicit pinned assets/RAM admission; actual composed Node startup and joined stop"]
 async fn original_mailbox_node_start_composes_actual_owners_and_serializes_terminal() {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
@@ -1154,7 +1174,11 @@ async fn run_case_with_profile(
                 tls,
                 outbox,
             };
-            Box::pin(control.run(execution.unwrap())).await;
+            if system {
+                Box::pin(control.run_system()).await;
+            } else {
+                Box::pin(control.run(execution.unwrap())).await;
+            }
             return;
         }
         let writer = sqlx::sqlite::SqlitePoolOptions::new()

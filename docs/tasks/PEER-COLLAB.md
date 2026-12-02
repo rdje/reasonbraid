@@ -30596,9 +30596,35 @@ silently promoted.
                             A local system denial retains the first refusal
                             and writes no Dispatch. Paid use remains separate.
                     - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3`
-                      Status: `pending`
-                      Goal: verify completion, reply delivery, accounting and
-                        joined original cleanup for the system source.
+                      Status: `active`
+                      Goal: connect system completion, reply delivery,
+                        accounting and joined original cleanup through the
+                        retained startup and Call controllers.
+                      Children: `.3.3.3.1`, `.3.3.3.2`, `.3.3.3.3`.
+                      - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.1`
+                        Status: `done` — R1647 system and fixture native passed.
+                        Owner: REASONBRAID-REPAIR-1647 after clean `bec295d5`.
+                        Goal: compose protected system startup through the
+                          same guarded Node handoff as fixture startup.
+                        Acceptance: explicit system entry returns the actual
+                          retained system startup, Ready and Execute
+                          publication. Preserve fixture callers and original
+                          preparation lock, identity, cut and cleanup.
+                        Fixed fixture stack regression: the initial stage
+                          aborts with an extra 0xc280-byte outer poll and a
+                          0x1f480-byte shared poll. The exact parent passes.
+                          Returning the future directly and placing the
+                          preparation future on the heap drops the shared
+                          poll to 0x1c050 bytes. Both native checks pass at
+                          unchanged stack limits and cutoffs.
+                      - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.2`
+                        Status: `pending`
+                        Goal: retain the system startup and prepare a system
+                          Call for the shared source and worker controllers.
+                      - ID: `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.3`
+                        Status: `pending`
+                        Goal: check original system reply delivery, source
+                          and worker completion, accounting and joined cleanup.
           - ID: `PEER-COLLAB.4.3.4.3.4`
             Status: `pending`
             Goal: add explicit local Worker and CLI selection through the
@@ -30639,11 +30665,11 @@ silently promoted.
             physical test admissions refused at 3,590,160,384 bytes with
             pressure 2 and 7,210,975,232 bytes with pressure 1, before
             Cargo. The native Ready control did not start.
-            Also owns the R1646 `--lib --tests` metadata check and pinned
+            Also owns the pinned R1646
             `original_system_mailbox_source_dispatch_retains_denied_check_start`.
-            The guards declined at 3,068,919,808 and 2,865,709,056
-            available bytes respectively. Current source-format and
-            direct receiver-side system Ready/EOF checks pass.
+            R1647 type-checks the R1646 source and tests and links the
+            current crate. That covers the deferred Rust metadata check.
+            The pinned original dispatch denial remains unrun.
         - ID: `PEER-COLLAB.4.3.4.4`
           Status: `pending`
           Goal: prepare concrete bounded live cases and operator-owned private
@@ -50154,7 +50180,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3` | `pending` | System dispatch uses the existing original admission and Ready. Connect and check completion, reply delivery, accounting and cleanup next. |
+| 1 | `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.2` | `pending` | Explicit Node startup passes for system and fixture. Retain the protected system Call through the shared completion controllers next. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -93708,3 +93734,18 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **DEFERRED VERIFICATION** — The pinned dispatch test and `cargo check --locked -j1 -p reasonbraid-node --lib --tests` both refuse before Cargo at 2,865,709,056 and 3,068,919,808 available bytes at pressure 1. The preceding `15d1e4f1` type-check covers the same original claim accessor and writer. The current Rust metadata check and pinned denial test remain scheduled under `.4.3.4.3.5`. Local receipts are ignored under `target/system-mailbox-source-dispatch-r1646/`.
 - [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3` for original system completion and accounting.
 - Commit: REASONBRAID-REPAIR-1646 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.2.3.3).
+
+## Change record — PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1647 | Compose protected system mailbox startup through the original Node
+- Behavior: `Node::start_system_mailbox_host` accepts the explicit protected version 2 profile and returns `StartedMailboxHost<PreparedSystemMailboxHostStartup>`. The original Node and lock guard the selected profile, native startup, Ready and Execute handoff. The default `StartedMailboxHost` and fixture methods preserve the existing public Call interface.
+- Limits: The guarded pinned system startup and fixture compatibility pass through original Execute publication and joined cleanup. The test stops before system source handoff, provider use and accounting. The system Call/controller composition and full integrated verification remain in their named leaves.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `bec295d5` the real composed Node handoff always calls the fixture startup constructor even though individual original factories support system. The first shared implementation passes system startup but causes the unchanged fixture bank to abort with stack overflow. An exact parent-source run on the same fixtures, memory guard and original stack settings passes all three cases in 5.66 seconds. The three locally backed-up changed sources are restored and byte-verified after that comparison.
+- [x] **ADDRESSED** — Share the original preparation lock and subsequent physical environment, child, input, Ready and Execute pipeline. Each public entry supplies its own typed lazy preparation. Return the shared future directly and keep the preparation future on the heap so the previously passing fixture path fits the same stack. The original source selection, every current check, all cutoffs and all assertions stay in place.
+- [x] **DIAGNOSIS** — The initial failed fixture run exits 101 with SIGABRT after a stack-guard fault. The native OS crash report and read-only installed LLDB show the added outer poll reserves 0xc280 bytes and the shared startup poll reserves 0x1f480 bytes, excluding saved registers. Removing only the outer poll still aborts in the original local admission check. The final linked fixture specialization reserves 0x1c050 bytes in the shared poll without the added outer poll. Use of the OS-generated report and installed LLDB is read-only and necessary for frame attribution. The local disassemblies and tests stay under ignored `target/system-mailbox-composed-start-r1647/`. `RUST_MIN_STACK` is unset.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 -p reasonbraid-node --lib original_system_mailbox_node_start_composes_original_owners -- --ignored --nocapture --test-threads=1` via canonical `project_env.py` passes in 3.02 seconds with the pinned native artifacts. It checks foreign Node refusal before claim, the same actual system host and cutoff, exact original Execute data, a second startup refusal, absence of certificate/key files, worker direct exit 1 and joined cleanup. Seven memory samples stay at pressure level 1.
+- [x] **NO REGRESSION** — Under the same guard, the unchanged fixture selection `original_mailbox_node_start_composes_actual_owners_and_serializes_terminal` passes all three cases in 5.50 seconds. Publication, policy refusal and canceled SQLite wait retain their original cases and checks. All 37 memory samples stay at pressure level 1. `cargo fmt --all -- --check` and `git diff --check` pass. The two Python mailbox source review maps stay exact.
+- [x] **CURRENT BUILD** — Guarded `cargo check --locked -j1 -p reasonbraid-node --lib --tests` passes in 27.64 seconds, covering R1646 source and test types. The final focused native compile also includes those unchanged tests. The R1646 native denial remains in `.4.3.4.3.5`.
+- [x] **LOCKSTEP** — Update the book and resume at `PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.2` for the retained system Call and shared completion controllers.
+- Commit: REASONBRAID-REPAIR-1647 (leaf PEER-COLLAB.4.3.4.3.3.3.4.3.3.3.1).

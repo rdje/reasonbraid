@@ -2943,6 +2943,26 @@ with their original cuts and current checks. No source/provider permission,
 measured usage, completion, ACK or budget release follows from the handoff.
 Published bytes alone do not prove VM acceptance.
 
+Use `Node::start_system_mailbox_host` with a protected version 2 startup
+profile. It runs the same original handoff and returns a
+`StartedMailboxHost<PreparedSystemMailboxHostStartup>`.
+
+```rust
+let started = node.start_system_mailbox_host(
+    &intent,
+    "target/mailbox-operator/system-mailbox-profile.json",
+).await?;
+let system_profile = started.startup().profile();
+let ready = started.ready();
+```
+
+The system handoff holds the original protected profile, source files, Ready
+and Execute publication under the same preparation lock and cutoff. Its
+startup accessor returns the typed system profile. The pinned control
+`original_system_mailbox_node_start_composes_original_owners` passes through
+original Execute and joined cleanup. Source preparation and completion use
+the original Call after startup.
+
 Cancellation or failure can leave incomplete startup without a returned
 `StartedMailboxHost`. The existing host retains those real slots/jobs; another
 start cannot reset them or construct a replacement owner. Keep the host for its

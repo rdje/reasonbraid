@@ -20,6 +20,53 @@ pub(super) struct Context {
     pub outbox: Arc<ReportOutbox>,
 }
 impl Context {
+    pub(super) async fn run_system(self) {
+        let host = self.intent.attachment();
+        assert!(matches!(
+            self.foreign
+                .start_system_mailbox_host(&self.intent, &self.profile)
+                .await,
+            Err(MailboxHostError::ForeignOriginal)
+        ));
+        assert_eq!(
+            host.local_startup_phase(),
+            crate::MailboxHostStartupPhase::Unclaimed
+        );
+
+        let started = self
+            .node
+            .start_system_mailbox_host(&self.intent, &self.profile)
+            .await
+            .unwrap();
+        assert!(started.startup().attachment().is_same_host(&host));
+        assert!(started.startup().monotonic_deadline() <= host.monotonic_deadline());
+        assert_eq!(
+            started.ready().monotonic_deadline(),
+            started.publication().monotonic_deadline()
+        );
+        started.operator_sources().check_local().await.unwrap();
+        crate::node::mailbox::host::assert_execution_data_agreement(
+            started.publication(),
+            host.run().encoded_payload(),
+        )
+        .await;
+        assert!(matches!(
+            self.node
+                .start_system_mailbox_host(&self.intent, &self.profile)
+                .await,
+            Err(MailboxHostError::StartupClaimed)
+        ));
+        assert!(!self.fixture.join("certificate.pem").exists());
+        assert!(std::fs::read_dir(self.fixture.join("credentials"))
+            .unwrap()
+            .next()
+            .is_none());
+
+        host.finish_local_startup_cleanup().await.unwrap();
+        crate::node::mailbox::host::assert_execution_native_exit(started.ready(), 1);
+        assert_eq!(self.checks.load(Ordering::SeqCst), 2);
+    }
+
     pub(super) async fn run(self, case: ExecutionCase) {
         if matches!(
             case,

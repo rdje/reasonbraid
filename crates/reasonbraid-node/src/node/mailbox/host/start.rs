@@ -2,22 +2,34 @@
 use super::{
     MailboxHostError, MailboxHostLocalIntent, MailboxHostLocalPhase, Node,
     PreparedMailboxHostExecutionPublication, PreparedMailboxHostOperatorSources,
-    PreparedMailboxHostReady, PreparedMailboxHostStartup,
+    PreparedMailboxHostReady, PreparedMailboxHostSources, PreparedMailboxHostStartup,
+    PreparedSystemMailboxHostStartup,
 };
+use std::future::Future;
+use std::pin::Pin;
 use std::sync::Arc;
+
+type StartupPreparation<S> = Result<
+    (
+        S,
+        PreparedMailboxHostOperatorSources,
+        PreparedMailboxHostSources,
+    ),
+    MailboxHostError,
+>;
 
 /// Actual startup, operator, Ready and published-frame custody from one Node
 /// operation. No Clone, serde or public constructor. A joined publication proves
 /// neither VM acceptance nor source/provider use, completion or budget release.
 #[must_use = "retain actual startup owners through Call handling and original cleanup"]
-pub struct StartedMailboxHost {
-    startup: PreparedMailboxHostStartup,
+pub struct StartedMailboxHost<S = PreparedMailboxHostStartup> {
+    startup: S,
     operator: PreparedMailboxHostOperatorSources,
     ready: PreparedMailboxHostReady,
     publication: PreparedMailboxHostExecutionPublication,
 }
-impl StartedMailboxHost {
-    pub fn startup(&self) -> &PreparedMailboxHostStartup {
+impl<S> StartedMailboxHost<S> {
+    pub fn startup(&self) -> &S {
         &self.startup
     }
     pub fn operator_sources(&self) -> &PreparedMailboxHostOperatorSources {
@@ -30,7 +42,7 @@ impl StartedMailboxHost {
         &self.publication
     }
 }
-impl std::fmt::Debug for StartedMailboxHost {
+impl<S> std::fmt::Debug for StartedMailboxHost<S> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(
             "StartedMailboxHost { original startup and execution handoff; no completion proof }",
@@ -48,11 +60,48 @@ impl Node {
     /// or error cannot reset startup or create another owner. Use the retained
     /// host for conservative unknown reporting and original cleanup afterward.
     /// No new reservation/cut, source grant or continuing permission is returned.
-    pub async fn start_mailbox_host(
+    pub fn start_mailbox_host<'a>(
+        &'a self,
+        intent: &'a MailboxHostLocalIntent,
+        startup_profile: &'a str,
+    ) -> impl Future<Output = Result<StartedMailboxHost, MailboxHostError>> + Send + 'a {
+        self.start_original_mailbox_host(
+            intent,
+            Box::pin(async move {
+                let startup = intent.prepare_local_startup(startup_profile).await?;
+                let operator = startup.prepare_operator_sources().await?;
+                let sources = startup.prepare_source_files().await?;
+                Ok((startup, operator, sources))
+            }),
+        )
+    }
+
+    /// Start the original local intent with an explicit protected system profile.
+    /// The same Node admission, input, cutoff and native cleanup own the handoff.
+    pub fn start_system_mailbox_host<'a>(
+        &'a self,
+        intent: &'a MailboxHostLocalIntent,
+        startup_profile: &'a str,
+    ) -> impl Future<
+        Output = Result<StartedMailboxHost<PreparedSystemMailboxHostStartup>, MailboxHostError>,
+    > + Send
+           + 'a {
+        self.start_original_mailbox_host(
+            intent,
+            Box::pin(async move {
+                let startup = intent.prepare_local_system_startup(startup_profile).await?;
+                let operator = startup.prepare_operator_sources().await?;
+                let sources = startup.prepare_source_files().await?;
+                Ok((startup, operator, sources))
+            }),
+        )
+    }
+
+    async fn start_original_mailbox_host<S>(
         &self,
         intent: &MailboxHostLocalIntent,
-        startup_profile: &str,
-    ) -> Result<StartedMailboxHost, MailboxHostError> {
+        prepare: Pin<Box<impl Future<Output = StartupPreparation<S>> + Send>>,
+    ) -> Result<StartedMailboxHost<S>, MailboxHostError> {
         let host = intent.attachment();
         if !host.is_retained_by(self) {
             return Err(MailboxHostError::ForeignOriginal);
@@ -75,9 +124,7 @@ impl Node {
         // Keep the original guard through the final publication result. No
         // called factory reacquires it; cleanup can still stop actual native
         // owners without requiring current admission or this original lock.
-        let startup = intent.prepare_local_startup(startup_profile).await?;
-        let operator = startup.prepare_operator_sources().await?;
-        let sources = startup.prepare_source_files().await?;
+        let (startup, operator, sources) = prepare.await?;
         let environment = sources.prepare_environment().await?;
         let channel = environment.prepare_channel().await?;
         let launch = channel.prepare_launch().await?;

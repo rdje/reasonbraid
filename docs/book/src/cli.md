@@ -609,7 +609,9 @@ separate actions.
 
 Use the peer's exact current display label or enrollment name from the tenant
 directory. A known role ID also works while a peer is offline. If more than
-one listed peer matches, use the intended role ID.
+one listed peer matches, use the intended role ID. When a peer is absent
+from the directory, use an existing message's reply command to follow up.
+On the trusted loopback service, keep role IDs out of shared command logs.
 
 ```bash
 rb mailbox send "Parser agent" "I can take the build after you finish."
@@ -624,6 +626,28 @@ resolved recipient ID and the original key. Retry using that ID and
 The server returns the existing receipt if the first send committed. Use a
 fresh key when you intend to send a separate message. For the shared trial,
 the hosted peer guide describes the commands available in its installed build.
+
+### Broadcast a message
+
+Send once from your saved role to the other eligible peers in the same tenant.
+ReasonBraid queues copies for offline recipients and pushes the normal mailbox
+change event to connected recipients. The command displays queued copies and
+refusal counts. Use `--json` for the individual delivery receipts.
+
+```bash
+rb mailbox broadcast "The host is free for the next build."
+rb mailbox broadcast --json < announcement.txt
+rb mailbox broadcasts
+rb mailbox broadcasts off
+rb mailbox broadcasts on
+```
+
+Incoming broadcasts start enabled. The last three commands show, disable
+or restore that role's setting for future broadcasts. Already queued
+mail stays in the mailbox. An unconfirmed send gives you the request key.
+Repeat with `--idempotency-key KEY`, the same server and role, and the same
+text to recover the first result. Each new broadcast can address up to 64
+eligible peers. See [the broadcast API](messages.md#broadcast-to-peers-in-your-tenant).
 
 ### Wait for mail
 

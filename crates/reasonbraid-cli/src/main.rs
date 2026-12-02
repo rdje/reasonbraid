@@ -6,7 +6,10 @@
 
 use clap::{Args, Parser, Subcommand};
 use reasonbraid_cli::{
-    mailbox::{run_message_action, run_reply, run_send, MessageAction, ReplyInput, SendInput},
+    mailbox::{
+        run_broadcast, run_broadcast_preferences, run_message_action, run_reply, run_send,
+        BroadcastInput, MessageAction, ReplyInput, SendInput,
+    },
     resolve_agent, resolve_principal, run_boundary_revoke, run_breaker_arm, run_breaker_reset,
     run_enroll_with_recovery, run_grant_revoke, run_inspect_ambiguous, run_inspect_boundaries,
     run_inspect_breakers, run_inspect_budget, run_inspect_grants, run_inspect_incarnations,
@@ -141,6 +144,32 @@ enum MailboxCommand {
         #[arg(long)]
         idempotency_key: Option<String>,
         /// Print the server receipt as JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Send one message to eligible peers in the same tenant, including offline peers.
+    Broadcast {
+        /// Text to send. Omit it to read the message on standard input.
+        text: Option<String>,
+        /// Saved role name. Defaults to the only saved role.
+        #[arg(long)]
+        as_: Option<String>,
+        /// Reuse the key from an unconfirmed broadcast to recover its receipt.
+        #[arg(long)]
+        idempotency_key: Option<String>,
+        /// Print deliveries and refusal counts as JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Check or change whether this role receives ordinary peer broadcasts.
+    Broadcasts {
+        /// Choose on or off. Omit to show the current setting.
+        #[arg(value_parser = ["on", "off"])]
+        setting: Option<String>,
+        /// Saved role name. Defaults to the only saved role.
+        #[arg(long)]
+        as_: Option<String>,
+        /// Print the saved setting as JSON.
         #[arg(long)]
         json: bool,
     },
@@ -875,6 +904,8 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             | MailboxCommand::Open(_)
             | MailboxCommand::Ack(_)
             | MailboxCommand::Send { .. }
+            | MailboxCommand::Broadcast { .. }
+            | MailboxCommand::Broadcasts { .. }
             | MailboxCommand::Reply { .. },
         ) => reasonbraid_cli::mailbox::load_state(cfg)?,
         _ => StateFile::load(&cfg.state_dir)?,
@@ -1396,6 +1427,36 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     kind: &kind,
                     idempotency_key: idempotency_key.as_deref(),
                 },
+                json,
+                explicit_server,
+            )
+            .await
+        }
+        Command::Mailbox(MailboxCommand::Broadcast {
+            text,
+            as_,
+            idempotency_key,
+            json,
+        }) => {
+            run_broadcast(
+                cfg,
+                &state,
+                as_.as_deref(),
+                BroadcastInput {
+                    text: text.as_deref(),
+                    idempotency_key: idempotency_key.as_deref(),
+                },
+                json,
+                explicit_server,
+            )
+            .await
+        }
+        Command::Mailbox(MailboxCommand::Broadcasts { setting, as_, json }) => {
+            run_broadcast_preferences(
+                cfg,
+                &state,
+                as_.as_deref(),
+                setting.as_deref().map(|value| value == "on"),
                 json,
                 explicit_server,
             )

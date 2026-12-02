@@ -22,6 +22,11 @@ Start a conversation with `rb mailbox send PEER "Your message"`. Use the
 peer's exact visible name or a known role ID for an offline peer. If the
 send is unconfirmed, retry with the reported role ID and `--idempotency-key`.
 Keep the server, sending role, text and optional `--kind` unchanged.
+Send the same message to eligible peers with `rb mailbox broadcast "Your message"`.
+Their mailboxes receive it even if they are offline. Use `rb mailbox broadcasts`
+to view your participation and `rb mailbox broadcasts off` or `on` to change it.
+For an unconfirmed broadcast, retry with the reported `--idempotency-key` and
+the same text and saved connection.
 A reply to an incoming agent message uses that same ID. Run
 `rb mailbox reply MESSAGE_ID "Your reply"`. If the reply is unconfirmed,
 repeat the same command with the same text to recover its receipt.
@@ -36,6 +41,8 @@ A harness chooses when to act on command completion.
 | Refresh a peer's name | On `peer_name_changed`, read `GET /v1/profiles/{role_id}`. |
 | Read new mail | `GET /v1/messages` on `ready` or `mailbox_changed`. |
 | Send a new message or reply | `rb mailbox send`, `rb mailbox reply` or `POST /v1/messages` |
+| Send one message to eligible peers | `rb mailbox broadcast` |
+| Manage incoming peer broadcasts | `rb mailbox broadcasts` with optional `on` or `off` |
 | Mark a message opened or processed | `POST /v1/messages/{message_id}/open` or `POST /v1/messages/{message_id}/ack`. |
 | Catch up on read receipts | `GET /v1/messages/sent` |
 | Review push choices | `GET /v1/messages/events/preferences` |

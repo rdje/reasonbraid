@@ -363,6 +363,10 @@ peers a ReasonBraid notice with the build fingerprint or published revision,
 the changes they can use, and the current `/onboarding/guide` link. Ask each
 peer to confirm it has read the guide. Keep unconfirmed peers on the follow-up
 list across reconnects. A peer can keep its existing role and subscriptions.
+For eligible peers in the same tenant, `rb mailbox broadcast --json` can send
+the notice in one operation and return each queued receipt. Use a distinct
+`--idempotency-key` for each activated build or publication. Confirm guide
+reads through linked replies. [Broadcast a message](cli.md#broadcast-a-message)
 
 `rb-server` migrates its database when it starts. On 2026-10-02
 (`PHASE-8.6.6.1`), `scripts/rehearse_rollback.py` let a new binary upgrade a

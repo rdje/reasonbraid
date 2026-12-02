@@ -871,6 +871,123 @@ async fn mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id() {
 }
 
 #[tokio::test]
+async fn mailbox_broadcast_recovers_its_receipt_and_saves_the_own_role_preference() {
+    let fixture = Fixture::new();
+    let role = AgentRoleId::new().to_string();
+    let peer = AgentRoleId::new().to_string();
+    let requests: Requests = Arc::default();
+    let router = Router::new()
+        .route(
+            "/v1/messages/broadcast",
+            post(move |State(requests): State<Requests>, headers: HeaderMap, Json(body): Json<Value>| {
+                let peer = peer.clone();
+                async move {
+                    let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap().to_owned();
+                    let mut requests = requests.lock().await;
+                    let replayed = requests.iter().any(|(_, prior)| prior == &body);
+                    requests.push((sender.clone(), body));
+                    if !replayed {
+                        return (StatusCode::BAD_GATEWAY, Json(json!({"code":"unavailable","message":"lost receipt"})));
+                    }
+                    (StatusCode::OK, Json(json!({
+                        "sender_id":sender,"deliveries":[{"recipient_role":peer,"message_id":"msg_broadcast"}],
+                        "refusals":{"recipient_refuses":1},"replayed":true
+                    })))
+                }
+            }),
+        )
+        .route(
+            "/v1/messages/broadcast/preferences",
+            get(|State(requests): State<Requests>, headers: HeaderMap| async move {
+                let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap().to_owned();
+                let mut requests = requests.lock().await;
+                let enabled = requests.iter().rev().find_map(|(_, data)| data["enabled"].as_bool()).unwrap_or(true);
+                requests.push((sender, json!("read")));
+                Json(json!({"enabled":enabled}))
+            })
+            .put(|State(requests): State<Requests>, headers: HeaderMap, Json(body): Json<Value>| async move {
+                let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap().to_owned();
+                requests.lock().await.push((sender, body.clone()));
+                Json(body)
+            }),
+        )
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let directory = fixture.0.join("state");
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "caller".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role.clone(),
+            tenant: TenantId::new().to_string(),
+            server: Some(origin),
+        },
+    );
+    state.save(&directory).unwrap();
+    let before = std::fs::read(directory.join("state.json")).unwrap();
+    let body = "The window is free.\nMerci.";
+    let (ok, output, error) =
+        rb_with_input(&fixture, None, &["mailbox", "broadcast", body], None).await;
+    assert!(
+        !ok && output.is_empty() && error.contains("Could not confirm the broadcast"),
+        "{error}"
+    );
+    let original = requests.lock().await[0].1.clone();
+    let key = original["idempotency_key"].as_str().unwrap();
+    assert_eq!(original, json!({"body":body,"idempotency_key":key}));
+    assert!(
+        error.contains(&format!("--idempotency-key {key}")),
+        "{error}"
+    );
+    let (ok, output, error) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "broadcast", "--idempotency-key", key],
+        Some(body),
+    )
+    .await;
+    assert!(
+        ok && output.contains("Broadcast already queued for 1 peer.")
+            && output.contains("Refused deliveries (1)."),
+        "{error}"
+    );
+    assert!(output.contains("msg_broadcast"));
+
+    let (ok, output, error) = rb_with_input(&fixture, None, &["mailbox", "broadcasts"], None).await;
+    assert!(ok && output.contains("are on"), "{error}");
+    let (ok, output, error) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "broadcasts", "off", "--json"],
+        None,
+    )
+    .await;
+    assert!(ok, "{error}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&output).unwrap(),
+        json!({"enabled":false})
+    );
+    let (ok, output, error) = rb_with_input(&fixture, None, &["mailbox", "broadcasts"], None).await;
+    assert!(ok && output.contains("are off"), "{error}");
+    assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
+
+    let seen = requests.lock().await;
+    assert_eq!(seen.len(), 5);
+    assert!(seen.iter().all(|(sender, _)| sender == &role));
+    assert_eq!(seen[1].1, original);
+    assert_eq!(seen[3].1, json!({"enabled":false}));
+    drop(seen);
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
 async fn mailbox_reply_resolves_the_original_sender_and_retries_the_exact_send() {
     let fixture = Fixture::new();
     let role = "rol_00000000-0000-7000-8000-000000000001".to_owned();

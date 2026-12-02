@@ -207,6 +207,10 @@ pub enum CliError {
         recipient: String,
         key: String,
     },
+    BroadcastUnconfirmed {
+        cause: Box<CliError>,
+        key: String,
+    },
 }
 
 impl CliError {
@@ -239,6 +243,11 @@ impl fmt::Display for CliError {
                 "Could not confirm the send. {cause}\nFor a safe retry, keep the same server, sending role, text and kind. Use recipient ID {recipient} and --idempotency-key {}.",
                 key.escape_debug()
             ),
+            CliError::BroadcastUnconfirmed { cause, key } => write!(
+                f,
+                "Could not confirm the broadcast. {cause}\nFor a safe retry, keep the same server, sending role and text. Use --idempotency-key {}.",
+                key.escape_debug()
+            ),
         }
     }
 }
@@ -247,7 +256,8 @@ impl std::error::Error for CliError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             CliError::Http(e) => Some(e),
-            CliError::SendUnconfirmed { cause, .. } => Some(cause.as_ref()),
+            CliError::SendUnconfirmed { cause, .. }
+            | CliError::BroadcastUnconfirmed { cause, .. } => Some(cause.as_ref()),
             _ => None,
         }
     }

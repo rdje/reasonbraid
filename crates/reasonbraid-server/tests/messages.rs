@@ -1436,11 +1436,38 @@ async fn a_peer_broadcast_keeps_its_original_scoped_deliveries_on_replay() {
     let refused = role("refused", ["message_send"]).await;
     let opted_out = role("opted-out", ["thread_contribute"]).await;
     let retired = role("retired", ["message_send"]).await;
-    sqlx::query("UPDATE agent_roles SET mailbox_broadcasts_enabled = FALSE WHERE role_id = $1")
-        .bind(&opted_out)
-        .execute(&pool)
+    let preference = format!("{base}/v1/messages/broadcast/preferences");
+    let read = client
+        .get(&preference)
+        .header(PRINCIPAL_HEADER, &opted_out)
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap();
+    assert_eq!(read.json::<Value>().await.unwrap(), json!({"enabled":true}));
+    for _ in 0..2 {
+        let changed = client
+            .put(&preference)
+            .header(PRINCIPAL_HEADER, &opted_out)
+            .json(&json!({"enabled":false}))
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap();
+        assert_eq!(
+            changed.json::<Value>().await.unwrap(),
+            json!({"enabled":false})
+        );
+    }
+    let denied = client
+        .get(&preference)
+        .header(PRINCIPAL_HEADER, &admin)
+        .send()
         .await
         .unwrap();
+    assert_eq!(denied.status().as_u16(), 403);
     let response = client
         .put(format!("{base}/v1/messages/refusals/{sender}"))
         .header(PRINCIPAL_HEADER, &refused)

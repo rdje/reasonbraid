@@ -9,13 +9,13 @@ use axum::{
     Json,
 };
 use reasonbraid_core::{actor_handle_for_subject, GrantAction, ResourceTarget, TenantId};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
 use super::{
-    mailbox_owner, message_send_error, message_send_refusal, resolve_principal, unrepresentable,
-    ApiJson, ApiState, ControlApiError,
+    mailbox_owner, message_send_error, message_send_refusal, resolve_principal,
+    retired_principal_error, unrepresentable, ApiJson, ApiState, ControlApiError,
 };
 use crate::{
     authority::{self, transaction::GuardMode, AuthorizationOutcome, CommandAuthz},
@@ -31,6 +31,60 @@ const MAX_RECIPIENTS: usize = 64;
 pub(super) struct BroadcastRequest {
     body: String,
     idempotency_key: String,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Preferences {
+    enabled: bool,
+}
+
+pub(super) async fn preferences(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+) -> Result<Json<Preferences>, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let role = principal.id_string();
+    let enabled = sqlx::query_scalar(
+        "SELECT mailbox_broadcasts_enabled FROM agent_roles WHERE tenant_id = $1 AND role_id = $2
+         AND NOT EXISTS (SELECT 1 FROM role_retirements WHERE role_id = $2)",
+    )
+    .bind(tenant)
+    .bind(&role)
+    .fetch_optional(&state.pool)
+    .await?
+    .ok_or_else(|| retired_principal_error(&role))?;
+    Ok(Json(Preferences { enabled }))
+}
+
+pub(super) async fn set_preferences(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    ApiJson(preferences): ApiJson<Preferences>,
+) -> Result<Json<Preferences>, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let tenant_id: TenantId = tenant.parse().map_err(|_| {
+        ControlApiError::internal_with_log(format!("stored tenant id `{tenant}` is malformed"))
+    })?;
+    let role = principal.id_string();
+    let mut tx = crate::db::begin(&state.pool).await?;
+    // Order participation changes against whole broadcast transactions.
+    authority::transaction::acquire_in_tx(&mut tx, tenant_id, GuardMode::Exclusive).await?;
+    let enabled = sqlx::query_scalar(
+        "UPDATE agent_roles SET mailbox_broadcasts_enabled = $3 WHERE tenant_id = $1 AND role_id = $2
+         AND NOT EXISTS (SELECT 1 FROM role_retirements WHERE role_id = $2)
+         RETURNING mailbox_broadcasts_enabled",
+    )
+    .bind(tenant)
+    .bind(&role)
+    .bind(preferences.enabled)
+    .fetch_optional(&mut *tx)
+    .await?
+    .ok_or_else(|| retired_principal_error(&role))?;
+    tx.commit().await?;
+    Ok(Json(Preferences { enabled }))
 }
 
 pub(super) async fn send(

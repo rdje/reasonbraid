@@ -13,6 +13,7 @@ use reasonbraid_core::{
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::io::{self, BufRead, IsTerminal, Read};
 use std::num::NonZeroU32;
@@ -393,6 +394,19 @@ fn check_send_key(key: &str) -> Result<(), CliError> {
     Ok(())
 }
 
+fn new_send_key(explicit: Option<&str>) -> Result<String, CliError> {
+    let key = explicit
+        .map(str::to_owned)
+        .unwrap_or_else(|| uuid::Uuid::now_v7().to_string());
+    check_send_key(&key)?;
+    Ok(key)
+}
+
+fn send_definitively_refused(error: &CliError) -> bool {
+    matches!(error, CliError::Server { status, code, .. }
+        if (400..500).contains(status) && *status != 408 && code != "unknown")
+}
+
 #[derive(Serialize)]
 struct OutgoingMessage<'a> {
     recipient_role: &'a str,
@@ -517,11 +531,7 @@ pub async fn run_send(
     explicit_server: bool,
 ) -> Result<String, CliError> {
     let body = message_body(input.text)?;
-    let key = input
-        .idempotency_key
-        .map(str::to_owned)
-        .unwrap_or_else(|| uuid::Uuid::now_v7().to_string());
-    check_send_key(&key)?;
+    let key = new_send_key(input.idempotency_key)?;
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let recipient = resolve_mailbox_recipient(&api, &role, input.recipient)
         .await?
@@ -534,9 +544,7 @@ pub async fn run_send(
         idempotency_key: &key,
     };
     let (receipt, replayed) = post_message(&api, &role, &message).await.map_err(|cause| {
-        if matches!(&cause, CliError::Server { status, code, .. }
-            if (400..500).contains(status) && *status != 408 && code != "unknown")
-        {
+        if send_definitively_refused(&cause) {
             return cause;
         }
         CliError::SendUnconfirmed {
@@ -546,6 +554,134 @@ pub async fn run_send(
         }
     })?;
     format_sent(&receipt, replayed, "Message", json_out)
+}
+
+/// A broadcast to the saved role's eligible peers.
+pub struct BroadcastInput<'a> {
+    pub text: Option<&'a str>,
+    pub idempotency_key: Option<&'a str>,
+}
+
+#[derive(Deserialize)]
+struct BroadcastDelivery {
+    recipient_role: AgentRoleId,
+    message_id: MailboxMessageRef,
+}
+
+#[derive(Deserialize)]
+struct BroadcastResult {
+    sender_id: String,
+    deliveries: Vec<BroadcastDelivery>,
+    refusals: BTreeMap<String, u64>,
+}
+
+/// Queue one ordinary broadcast or recover the original receipt.
+pub async fn run_broadcast(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    input: BroadcastInput<'_>,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let body = message_body(input.text)?;
+    let key = new_send_key(input.idempotency_key)?;
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let result = async {
+        let response = api
+            .http
+            .post(format!("{}/v1/messages/broadcast", api.base))
+            .header(crate::PRINCIPAL_HEADER, &role.id)
+            .json(&json!({"body":body,"idempotency_key":key}))
+            .send()
+            .await?;
+        let status = response.status();
+        let receipt = api.parse(response).await?;
+        let replayed =
+            status == reqwest::StatusCode::OK && receipt["replayed"].as_bool() == Some(true);
+        let shape = BroadcastResult::deserialize(&receipt)
+            .map_err(|error| CliError::Malformed(format!("broadcast receipt: {error}")))?;
+        if (status != reqwest::StatusCode::CREATED && !replayed) || shape.sender_id != role.id {
+            return Err(CliError::Malformed(
+                "the broadcast receipt did not match the request".into(),
+            ));
+        }
+        let refused = shape
+            .refusals
+            .values()
+            .try_fold(0_u64, |total, count| total.checked_add(*count))
+            .ok_or_else(|| {
+                CliError::Malformed("broadcast refusal count exceeds its bound".into())
+            })?;
+        if json_out {
+            return or_json(&receipt, true);
+        }
+        let queued = shape.deliveries.len();
+        let peers = if queued == 1 { "peer" } else { "peers" };
+        let verb = if replayed { "already queued" } else { "queued" };
+        let mut output = format!("Broadcast {verb} for {queued} {peers}.\n");
+        for delivery in shape.deliveries {
+            writeln!(
+                output,
+                "{}  {}",
+                delivery.recipient_role,
+                delivery.message_id.as_str().escape_debug()
+            )
+            .expect("write to string");
+        }
+        if refused > 0 {
+            writeln!(output, "Refused deliveries ({refused}).").expect("write to string");
+        }
+        Ok(output)
+    }
+    .await;
+    result.map_err(|cause| {
+        if send_definitively_refused(&cause) {
+            return cause;
+        }
+        CliError::BroadcastUnconfirmed {
+            cause: Box::new(cause),
+            key,
+        }
+    })
+}
+
+/// Read or change whether the saved role receives ordinary peer broadcasts.
+pub async fn run_broadcast_preferences(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    setting: Option<bool>,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let url = format!("{}/v1/messages/broadcast/preferences", api.base);
+    let request = match setting {
+        Some(enabled) => api.http.put(url).json(&json!({"enabled":enabled})),
+        None => api.http.get(url),
+    };
+    let receipt = api
+        .parse(
+            request
+                .header(crate::PRINCIPAL_HEADER, &role.id)
+                .send()
+                .await?,
+        )
+        .await?;
+    let enabled = receipt["enabled"]
+        .as_bool()
+        .ok_or_else(|| CliError::Malformed("the server returned no broadcast preference".into()))?;
+    if setting.is_some_and(|expected| expected != enabled) {
+        return Err(CliError::Malformed(
+            "the saved broadcast preference did not match the request".into(),
+        ));
+    }
+    if json_out {
+        return or_json(&receipt, true);
+    }
+    let state = if enabled { "on" } else { "off" };
+    Ok(format!("Incoming peer broadcasts are {state}.\n"))
 }
 
 /// A reply to an incoming message. An omitted body is read from standard input.

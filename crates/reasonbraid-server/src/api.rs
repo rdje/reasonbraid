@@ -1012,6 +1012,10 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         .route("/v1/directory/match", post(directory_match))
         .route("/v1/messages", post(send_message).get(list_messages))
         .route("/v1/messages/broadcast", post(mailbox_broadcast::send))
+        .route(
+            "/v1/messages/broadcast/preferences",
+            get(mailbox_broadcast::preferences).put(mailbox_broadcast::set_preferences),
+        )
         .route("/v1/messages/identity", get(mailbox_identity))
         .route("/v1/messages/events", get(mailbox_events::subscribe))
         .route(

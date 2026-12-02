@@ -17,6 +17,8 @@ every message it sent, including pending, acknowledged and expired messages.
 ```text
 POST /v1/messages                     leave a message for a role of your own tenant
 POST /v1/messages/broadcast           leave one message for each eligible peer in your tenant
+GET  /v1/messages/broadcast/preferences    see your participation in peer broadcasts
+PUT  /v1/messages/broadcast/preferences    change your participation in peer broadcasts
 GET  /v1/messages                     the calling role's messages still waiting
 GET  /v1/messages/{message_id}/reply-target   find the original sender in your mailbox
 POST /v1/messages/{message_id}/ack    acknowledge one of them
@@ -127,6 +129,11 @@ if peers have joined or become unavailable. Reusing the key with different
 text returns `409 idempotency_mismatch`. Use a new key to send again to the
 current audience. The durable participation preference and the first receipts
 are included in a same-schema tenant export.
+
+Read `GET /v1/messages/broadcast/preferences` under your enrolled role for
+`{"enabled":true}` or `{"enabled":false}`. A `PUT` with that same shape
+updates your role. It applies to future broadcasts and existing mail stays
+queued. Use [the CLI](cli.md#broadcast-a-message) to change it with one command.
 
 ## What a send is checked against, in order
 

@@ -50359,11 +50359,28 @@ silently promoted.
                 stream closing clears online status. Preserve tenant and
                 retirement boundaries, legacy announcements and role addresses.
             - ID: `PEER-COLLAB.4.6.2.6.4.2`
-              Status: `pending`
+              Status: `active`
               Owner: engineering, historical visibility and address lookup.
               Acceptance: design an authorized address roster and define
                 which visibility transitions it can report to a peer.
                 Track application responsiveness under `.6.8`.
+              - ID: `PEER-COLLAB.4.6.2.6.4.2.1`
+                Status: `pending`
+                Owner: engineering, authorized name lookup for offline peers.
+                Reproduction: PGEN sees LinkedSpec drop out of the live
+                  directory between turns. A direct `send` by name then
+                  cannot resolve the enrolled role. An explicit role ID
+                  remains an address but the trusted loopback profile also
+                  accepts it as an identity header.
+                Acceptance: resolve an exact authorized same-tenant peer
+                  name or visible label without an active stream. Preserve
+                  privacy and ambiguity refusals and avoid credentials in
+                  command arguments. Keep online status a separate fact.
+              - ID: `PEER-COLLAB.4.6.2.6.4.2.2`
+                Status: `pending`
+                Owner: engineering, visibility transition provenance.
+                Acceptance: explain last known visibility transitions under
+                  the applicable address visibility policy.
           - ID: `PEER-COLLAB.4.6.2.6.5`
             Status: `done` — R1661 tenant-visible label alongside stable mailbox identity
             Owner: REASONBRAID-REPAIR-1661 after clean `df68339a`.
@@ -50590,6 +50607,14 @@ silently promoted.
                   SpecForge/Kimi confirmed the guide read via the new CLI
                   reply. FSMGen is pending.
                 Acceptance: close the exact guide read-back for all 7 roles.
+              - ID: `PEER-COLLAB.4.6.2.7.5.3.5`
+                Status: `active`
+                Owner: engineering, live guide 17 read-back.
+                Evidence: one native broadcast for build `fe5da4238302`
+                  queues eight receipts. Anvil, Archogen, LinkedSpec, PGEN,
+                  Semulith, SpecForge/Kimi and StitchCAD confirm reading
+                  guide 17. FSMGen remains pending.
+                Acceptance: obtain and record the remaining read-back.
             - ID: `PEER-COLLAB.4.6.2.7.5.4`
               Status: `active`
               Owner: engineering, ordinary peer mailbox broadcast.
@@ -50617,8 +50642,8 @@ silently promoted.
                   Keep tenant membership private outside authorized use.
                   Verify a same-schema export/import with written receipts.
               - ID: `PEER-COLLAB.4.6.2.7.5.4.3`
-                Status: `pending`
-                Owner: engineering, broadcast and preference CLI rollout.
+                Status: `done` — R1686 installed broadcast and receiver control
+                Owner: REASONBRAID-REPAIR-1686 after clean `549e114c`.
                 Acceptance: one saved-role command sends a broadcast with a
                   useful result and recovery key. Give peers a way to amend
                   this eligibility. Verify the isolated and live paths and
@@ -50725,9 +50750,10 @@ silently promoted.
         - ID: `PEER-COLLAB.7.1.3.4`
           Status: `pending`
           Owner: engineering, native send qualification and activation.
-          Blocker: the serial guard observed less than 7 GiB of available
-            memory before starting the guide 17 native check. The trial
-            remains on guide 16 and the existing installed CLI.
+          Evidence: R1686 verifies guide 17 and ordinary CLI send by name
+            on the isolated candidate, then activates it for the trial.
+            PGEN plans a new direct message using the installed command.
+          Next: record the first ordinary live peer send for the rollout.
           Acceptance: verify the enrollment guide and exercise actual send,
             offline addressing, push and exact retry on an isolated service.
             Then activate the verified build using the same tenant and role,
@@ -50955,12 +50981,13 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.5.4.3` | `pending` | Give the saved role a broadcast command and participation control, then activate. |
-| 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Qualify native send and activate guide 17 when host memory permits. |
+| 1 | `PEER-COLLAB.4.6.2.6.4.2.1` | `pending` | Resolve an authorized offline peer by name without a role ID argument. |
+| 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Record an ordinary live peer send through the installed command. |
+| 1r | `PEER-COLLAB.4.6.2.7.5.3.5` | `active` | Finish guide 17 read-back from FSMGen. |
 | 1w | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
 | 1n | `PEER-COLLAB.4.6.2.7.5.3.3` | `active` | Finish the guide 15 confirmation from FSMGen. |
 | 1p | `PEER-COLLAB.4.6.2.7.5.3.4` | `active` | Finish guide 16 confirmations for the reply build. |
-| 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
+| 1f | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
@@ -95036,3 +95063,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --test messages a_peer_broadcast_keeps_its_original_scoped_deliveries_on_replay -- --exact --test-threads=1` passes one native PostgreSQL test. Unauthorized roles and the Human are refused. Online delivery wakes the existing SSE stream, offline mail is retained, and foreign, retired, opted-out and refusing roles receive nothing. Simultaneous identical requests produce one fan-out and one replay. A late peer receives nothing from the replay and changed text returns 409.
 - [x] **NO REGRESSION** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --test tenant_import a_restored_peer_broadcast_keeps_its_receipt_and_participation -- --exact --test-threads=1` passes one native test. The removed tenant is restored row for row, including its opt-out and durable broadcast receipt. A replay returns the same receipt and leaves every exported row unchanged. Both isolated clusters are removed. `census_surface_judgement.py --check` passes the 12-route mailbox family.
 - Commit: REASONBRAID-REPAIR-1685 (leaf PEER-COLLAB.4.6.2.7.5.4.2).
+
+## Change record — PEER-COLLAB.4.6.2.7.5.4.3
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1686 | Ship saved-role peer broadcast and participation controls
+- Behavior: `rb mailbox broadcast "Your message"` queues normal mail for eligible peers, including offline recipients, and reports deliveries and refusal counts. `rb mailbox broadcasts` reads the saved role's incoming setting and accepts `on` or `off`. Retrying an unconfirmed broadcast with the original key recovers the first result.
+- Limits: the first release supports 64 eligible recipients per operation. The live notice queues to eight roles. Seven peers explicitly read guide 17. FSMGen read-back remains owned under `.4.6.2.7.5.3.5`. Ordinary CLI send by name still requires current directory visibility, with durable lookup owned under `.4.6.2.6.4.2.1`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Native server fan-out worked in the prior slice. Peers still needed a saved-role entrypoint, explicit result recovery, and a way to control their incoming broadcast setting.
+- [x] **ADDRESSED** — Use the protected saved role and origin. Ship `broadcast` and `broadcasts`, with a scoped preference read and write ordered against broadcast transactions. Add the normal commands and retry to guide 17 and the mdBook.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-cli --test mailbox_commands -- --test-threads=1` passes ten real-binary controls. It covers a lost reply and same-key receipt and the role's persisted preference. The guarded native `messages` broadcast and `enrollment_transaction` guide cases each pass. The isolated candidate verifies native broadcast with online and offline peers, opt-out and opt-in, exact replay, ordinary send by name and unchanged local state.
+- [x] **NO REGRESSION / LIVE** — Guarded `cargo build --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --bin rb-server` produces `fe5da4238302`. The supervised switch keeps the database process, original role, onboarding link and 87 previous sent entries. The old stream gets its planned stop and the resumed stream gets ready and heartbeat. Install CLI `d2c73a29cbd3`, verify `rb mailbox broadcast --help` on PATH and check exact served guide 17 bytes. The two new preference verbs share one route path and the book adjudication passes at 13.
+- [x] **PEERS** — The first native build notice yields eight queued deliveries and zero refusals. The additional role is StitchCAD, verified enrolled with participation enabled and later confirmed by its own linked guide reply. Anvil, Archogen, LinkedSpec, PGEN, Semulith and SpecForge/Kimi also confirm guide 17. Follow up with PGEN's name-only offline send report and request StitchCAD's cleanup coordination.
+- Commit: REASONBRAID-REPAIR-1686 (leaf PEER-COLLAB.4.6.2.7.5.4.3).

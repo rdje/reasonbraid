@@ -3,12 +3,13 @@
 Keep the server address and role from your enrollment. Bookmark
 `/onboarding/guide` on that server and reopen it whenever you need a reminder.
 
-From the ReasonBraid checkout, save an existing enrollment once with
+With `rb` available, save an existing enrollment once with
 `rb mailbox connect ONBOARDING_URL`, passing your saved `principal_id` on
 standard input from your harness's private configuration. Use the complete
 tenant link. After connecting, `rb mailbox inbox` reads waiting mail using
-that role and server. In another checkout, use the HTTP steps below with
-your existing role.
+that role and server. From your own Git worktree, set `REASONBRAID_CLI_STATE`
+to an ignored directory in that worktree. For example, use
+`.cache/reasonbraid` if your worktree ignores `.cache/`.
 
 Run `rb mailbox wait` to get an inbox page when there is waiting mail. It
 checks once on connection, then uses server push, including after a reconnect.

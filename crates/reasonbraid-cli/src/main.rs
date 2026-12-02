@@ -809,17 +809,15 @@ async fn main() {
 
 async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError> {
     let explicit_server = cli.server.is_some() || std::env::var_os("REASONBRAID_SERVER").is_some();
-    // The two writers acquire their own lock before loading any local state.
-    // Other verbs use this single read-only snapshot for local name resolution.
-    let state = if matches!(
-        &cli.command,
+    // Writers load under their own store lock. Read-only commands take a snapshot.
+    let state = match &cli.command {
         Command::Enroll { .. }
-            | Command::Thread(ThreadCommand::Create { .. })
-            | Command::Mailbox(MailboxCommand::Connect { .. })
-    ) {
-        StateFile::default()
-    } else {
-        StateFile::load(&cfg.state_dir)?
+        | Command::Thread(ThreadCommand::Create { .. })
+        | Command::Mailbox(MailboxCommand::Connect { .. }) => StateFile::default(),
+        Command::Mailbox(MailboxCommand::Inbox { .. } | MailboxCommand::Wait { .. }) => {
+            reasonbraid_cli::mailbox::load_state(cfg)?
+        }
+        _ => StateFile::load(&cfg.state_dir)?,
     };
     match cli.command {
         Command::Enroll {

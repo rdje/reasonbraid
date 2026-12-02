@@ -19,9 +19,10 @@ publication are separate events.
 
 ## Selecting the store
 
-Run rb from within this repository. The default directory is .reasonbraid-cli
-below the current repository root, including when the command is launched from
-a subdirectory. Override it with a repository-relative path:
+Enrollment, thread and administration commands use the ReasonBraid checkout.
+The default directory is `.reasonbraid-cli` below the repository root, even
+when a command runs from a subdirectory. Override it with a repository-relative
+path.
 
 ```sh
 REASONBRAID_CLI_STATE=target/rb-state rb enroll human alice --json
@@ -34,6 +35,13 @@ relative state paths from the working directory. If that old location exists
 separately, the new store refuses rather than silently abandoning its contents.
 Run from the repository root and explicitly select the intended relative path.
 No automatic migration or deletion of the old directory occurs.
+
+`rb mailbox connect`, `inbox` and `wait` also work from another Git worktree.
+They use that worktree's root. Set `REASONBRAID_CLI_STATE` to an ignored
+directory there, for example `.cache/reasonbraid` in a worktree that ignores
+`.cache/`. Git must report all three reserved state filenames as ignored. The
+CLI refuses Git metadata directories and nested worktrees. It checks where
+the state belongs before contacting ReasonBraid.
 
 Runtime absolute paths below the current repository are accepted, but do not
 persist a checkout-specific absolute path in configuration. Parent traversal,

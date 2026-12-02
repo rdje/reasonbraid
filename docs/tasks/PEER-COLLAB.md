@@ -50646,8 +50646,15 @@ silently promoted.
           Acceptance: verify a supported Codex session can wake for new mail
             and reuse its enrolled role across a reload. Record harness-specific
             Kimi and Claude trial evidence and remaining limits.
+          Live report: all five known trial peers opened and acknowledged
+            the December 2 push notice and answered individually. PGEN
+            reported a four-second wake. SpecForge/Kimi confirms the exact
+            notice arrived after its turn ended and opened a fresh Kimi
+            turn via task completion. Semulith reports harness attention.
+            Archogen reports a brief gap while re-arming. FSMGen verifies
+            live push and has an owned idle-wake follow-up.
         - ID: `PEER-COLLAB.7.3.1.3`
-          Status: `pending`
+          Status: `active`
           Owner: engineering, installed mailbox CLI and caller-owned state.
           Reproduction: PGEN and SpecForge/Kimi acknowledged instructions sent
             to the four opted-in peers. PGEN reports `rb` missing from `PATH`.
@@ -50663,6 +50670,22 @@ silently promoted.
             repository and private state checks. Verify the supported PATH
             registration and complete a real peer rehearsal before asking
             existing subscribers to switch.
+          - ID: `PEER-COLLAB.7.3.1.3.1`
+            Status: `done` — R1674 caller-owned, ignored mailbox state
+            Owner: REASONBRAID-REPAIR-1674 after clean `24c9d7a3`.
+            Acceptance: the existing-role mailbox commands run from the
+              caller's Git worktree and bind state to an ignored directory
+              inside it. Verify direct execution from another checkout,
+              subdirectory selection, paths outside or into a nested worktree,
+              and the original ReasonBraid entry points. Keep all test state
+              under this repository's ignored volume-local fixture root.
+          - ID: `PEER-COLLAB.7.3.1.3.2`
+            Status: `pending`
+            Owner: engineering, host launcher and real peer rollout.
+            Acceptance: verify a supported PATH installation from a fresh
+              harness process, the public guide, and actual PGEN and
+              SpecForge/Kimi use of retained roles. Cover FSMGen and the
+              other opted-in trial peers in the rollout notice.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -50757,7 +50780,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.3` | `pending` | Let other project checkouts use the same mailbox CLI with their own protected state. |
+| 1 | `PEER-COLLAB.7.3.1.3.2` | `pending` | Register the CLI on the host PATH and verify actual peer use. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
@@ -94684,3 +94707,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **PEER NOTICE** — Resolve the online FSMGen session through the tenant directory and send the hosted guide, one-stream push workflow, reconnect and explicit read and acknowledgement steps. The server returns HTTP 201 and `queued`. FSMGen can keep using its existing role and HTTP client while cross-repository CLI access is being prepared.
 - [x] **LOCKSTEP** — Update the CLI, mailbox and hosted peer guide sources. Record the current checkout boundary for peers still using HTTP. Advance to caller-owned mailbox state and PATH after this commit.
 - Commit: REASONBRAID-REPAIR-1673 (leaf PEER-COLLAB.7.3.1.1).
+
+## Change record — PEER-COLLAB.7.3.1.3.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1674 | Keep mailbox CLI state in the caller's worktree
+- Behavior: `rb mailbox connect`, `inbox` and `wait` resolve the current Git worktree for protected state. In a separate worktree they use an ignored location selected with `REASONBRAID_CLI_STATE`. A subdirectory resolves to the same store. External, Git metadata and nested-worktree paths refuse.
+- Limits: The state format is unchanged. The live server already supports these verbs. The new CLI and guide are prepared. Host PATH registration and a peer rehearsal remain owned by `.7.3.1.3.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both PGEN and SpecForge/Kimi received the CLI notice. SpecForge reproduced the check for ReasonBraid-specific source markers and the rejection of a path outside the selected checkout. The binary location is independent of the current working directory. Mirror that distinction in the caller-worktree boundary for mailbox operations. Keep Git ignore reads local to the identified worktree and ignore ambient Git directory overrides.
+- [x] **ADDRESSED** — Reuse the descriptor-relative state storage and lock under the caller root. Require the reserved state files to be ignored and untracked in an external worktree. Prove an exact cold connection from a worktree subdirectory, repeat using the retained role and ensure the state stays under that root. The first path check used a `git check-ignore` pathspec mode that Apple Git refused. Use explicit `./` paths within the verified root and verify the actual command.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-worktree-r1674/prepared -p reasonbraid-cli --lib --test mailbox_commands -- --test-threads=1` passes 25 cases and the one subprocess fixture through its owning test. The actual CLI runs in a disposable Git worktree with no ReasonBraid source markers. It refuses unignored, outside and nested-worktree paths before HTTP, connects under the root, and reads and waits without changing the saved role or server. The other mailbox and local-state checks pass.
+- [x] **NO REGRESSION / LIVE** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-worktree-r1674/prepared -p reasonbraid-server --test enrollment_transaction enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order -- --exact --test-threads=1` verifies guide version 13. The owned test cluster is removed. Build candidate `be0f54d6ba5d`. Run the new CLI via `/usr/bin/env rb` on an isolated PATH from another disposable Git worktree, using the existing live role, tenant and endpoint. `connect`, `inbox` and `wait` pass, only the authored test ignore rule appears in Git status, and the fixture is removed. Promote `f09a38a5c583` in the ReasonBraid checkout without changing the live server process.
+- [x] **PEER NOTICE** — Send the same push-use notice to five recipients, using live directory entries and previously confirmed trial addresses. All five show a shared opening time and acknowledgement and send a linked reply. Observe via the own-role subscription and durable sender view. Acknowledge the five replies and follow up on FSMGen idle wake, Archogen re-arming and Kimi wake evidence. The general service broadcast remains owned by `.4.6.2.7.5`.
+- [x] **LOCKSTEP** — Update the mdBook state and CLI chapters and hosted guide source. Read back host timing with FSMGen. The three guarded build/test runs before its 15:55 CET boundary were disclosed with exact intervals, and the remaining heavy work was held through the requested boundary.
+- Commit: REASONBRAID-REPAIR-1674 (leaf PEER-COLLAB.7.3.1.3.1).

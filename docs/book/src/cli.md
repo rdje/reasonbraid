@@ -477,7 +477,7 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Version 12 explains how to use the enrolled role identity and find connected
+Version 13 explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.
 It explains how to use a project-qualified profile label and refresh it after
 a `peer_name_changed` event.
@@ -514,8 +514,6 @@ For example, on the default local trial address, open
 
 ### Save an existing role for the CLI
 
-Run the prepared CLI from the ReasonBraid checkout, which currently owns
-its local CLI state. From other workspaces, use the [mailbox API](messages.md).
 Give `rb mailbox connect` the same tenant onboarding link and supply the
 saved role ID on standard input. For example, an agent with its own
 enrollment ID in private local configuration can connect like this.
@@ -524,6 +522,13 @@ enrollment ID in private local configuration can connect like this.
 printf '%s\n' "$REASONBRAID_ROLE" | rb mailbox connect "$ONBOARDING_URL"
 rb mailbox inbox
 ```
+
+From another Git worktree, select an ignored location in that worktree once
+and keep using it for these mailbox commands. For example, `export
+REASONBRAID_CLI_STATE=.cache/reasonbraid` selects a directory when that
+worktree already ignores `.cache/`. The command accepts a relative path from
+any subdirectory and keeps state under the workspace root. See
+[CLI local state](cli-state.md#selecting-the-store) for the path rules.
 
 ReasonBraid verifies the role and tenant on that server before saving the
 connection. It keeps the existing enrollment and mailbox. The role's

@@ -40,6 +40,12 @@ fn invalid(detail: &str) -> CliError {
     CliError::state(detail.to_owned())
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Workspace {
+    ReasonBraid,
+    MailboxCaller,
+}
+
 /// Validate the actual encoded snapshot without touching the store. A caller
 /// can establish capacity for a later phase before causing a remote effect.
 pub(crate) fn check_snapshot(state: &StateFile) -> Result<(), CliError> {
@@ -67,7 +73,15 @@ pub(crate) struct Writer {
 
 impl Writer {
     pub(crate) fn open(path: &std::path::Path) -> Result<Self, CliError> {
-        let writer = Self::open_recovery(path)?;
+        Self::open_checked(path, Workspace::ReasonBraid)
+    }
+
+    pub(crate) fn open_mailbox(path: &std::path::Path) -> Result<Self, CliError> {
+        Self::open_checked(path, Workspace::MailboxCaller)
+    }
+
+    fn open_checked(path: &std::path::Path, workspace: Workspace) -> Result<Self, CliError> {
+        let writer = Self::open_in(path, workspace)?;
         if writer
             .state
             .bootstrap
@@ -82,15 +96,19 @@ impl Writer {
     /// Only the bootstrap coordinator may select and reconcile pending intent.
     /// The same path, snapshot and lock checks apply to both entrypoints.
     pub(crate) fn open_recovery(path: &std::path::Path) -> Result<Self, CliError> {
+        Self::open_in(path, Workspace::ReasonBraid)
+    }
+
+    fn open_in(path: &std::path::Path, workspace: Workspace) -> Result<Self, CliError> {
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         {
-            let publication = unix::Publication::open(path)?;
+            let publication = unix::Publication::open(path, workspace)?;
             let state = publication.load()?;
             Ok(Self { state, publication })
         }
         #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         {
-            let _ = path;
+            let _ = (path, workspace);
             Err(invalid(
                 "verified local state storage currently requires Linux or macOS",
             ))
@@ -234,6 +252,17 @@ mod codec {
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(super) use unix::{load, save};
 
+pub(crate) fn load_mailbox(path: &std::path::Path) -> Result<StateFile, CliError> {
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    {
+        unix::load_in(path, Workspace::MailboxCaller)
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    {
+        load(path)
+    }
+}
+
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
 pub(super) fn load(_: &std::path::Path) -> Result<StateFile, CliError> {
     Err(invalid(
@@ -253,14 +282,16 @@ mod unix {
     use std::ffi::OsString;
     use std::fs::{File, Metadata};
     use std::io::{Read, Write};
+    use std::os::unix::ffi::OsStrExt;
     use std::os::unix::fs::MetadataExt;
-    use std::path::{Component, Path, PathBuf};
+    use std::path::{Component, Path};
+    use std::process::Command;
 
     use rustix::fs::{self, AtFlags, FlockOperation, Mode, OFlags};
     use rustix::io::Errno;
 
     use super::codec::{decode, encode, MAX_STATE_BYTES};
-    use super::{invalid, CliError, StateFile};
+    use super::{invalid, CliError, StateFile, Workspace};
 
     const STATE: &str = "state.json";
     const LOCK: &str = "state.lock";
@@ -319,15 +350,73 @@ mod unix {
         Ok(meta)
     }
 
-    fn repository(cwd: &Path) -> Result<PathBuf, CliError> {
+    fn reasonbraid_source(path: &Path) -> bool {
+        path.join("Cargo.toml").is_file()
+            && path.join("crates/reasonbraid-cli/Cargo.toml").is_file()
+            && path.join("migrations").is_dir()
+    }
+
+    fn repository(cwd: &Path) -> Result<&Path, CliError> {
         cwd.ancestors()
-            .find(|path| {
-                path.join("Cargo.toml").is_file()
-                    && path.join("crates/reasonbraid-cli/Cargo.toml").is_file()
-                    && path.join("migrations").is_dir()
-            })
-            .map(Path::to_path_buf)
+            .find(|path| reasonbraid_source(path))
             .ok_or_else(|| invalid("run rb from within the ReasonBraid repository"))
+    }
+
+    fn mailbox_repository(cwd: &Path) -> Result<&Path, CliError> {
+        for path in cwd.ancestors() {
+            match std::fs::symlink_metadata(path.join(".git")) {
+                Ok(marker) if marker.is_file() || marker.is_dir() => return Ok(path),
+                Ok(_) => {
+                    return Err(invalid(
+                        "the current Git worktree has an unsafe .git marker",
+                    ))
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => (),
+                Err(error) => return Err(failure("Git worktree lookup failed", error)),
+            }
+        }
+        repository(cwd).map_err(|_| invalid("run rb mailbox from within your Git worktree"))
+    }
+
+    fn require_ignored_state(root: &Path, relative: &Path) -> Result<(), CliError> {
+        // A harness may inherit Git variables for a different checkout. Git
+        // should validate only the caller's worktree and its ignore rules.
+        let git = || {
+            let mut git = Command::new("git");
+            git.current_dir(root);
+            for (name, _) in
+                std::env::vars_os().filter(|(name, _)| name.as_bytes().starts_with(b"GIT_"))
+            {
+                git.env_remove(name);
+            }
+            git
+        };
+        let worktree = git()
+            .args(["rev-parse", "--show-toplevel"])
+            .output()
+            .map_err(|error| failure("could not locate the Git worktree", error))?;
+        if !worktree.status.success()
+            || worktree.stdout.strip_suffix(b"\n") != Some(root.as_os_str().as_bytes())
+        {
+            return Err(invalid("run rb mailbox from within your Git worktree"));
+        }
+        let result = git()
+            .args(["check-ignore", "--"])
+            .args([STATE, LOCK, NEXT].map(|name| Path::new(".").join(relative).join(name)))
+            .output()
+            .map_err(|error| failure("could not check Git ignore rules", error))?;
+        let ignored_files = result
+            .stdout
+            .split(|byte| *byte == b'\n')
+            .filter(|line| !line.is_empty());
+        // Git emits one quoted line per ignored input. Tracked inputs are not
+        // emitted, even if an ignore rule would otherwise match them.
+        if !result.status.success() || ignored_files.count() != 3 {
+            return Err(invalid(
+                "set REASONBRAID_CLI_STATE to an ignored directory in this worktree",
+            ));
+        }
+        Ok(())
     }
 
     fn components(path: &Path) -> Result<Vec<OsString>, CliError> {
@@ -361,6 +450,7 @@ mod unix {
         parts: &[OsString],
         device: u64,
         create: bool,
+        guard_worktree: bool,
     ) -> Result<Option<File>, CliError> {
         let mut parent = root
             .try_clone()
@@ -382,6 +472,17 @@ mod unix {
                 Err(error) => return Err(failure("directory open failed", error)),
             };
             metadata(&next, device, true)?;
+            if guard_worktree {
+                match fs::statat(&next, ".git", AtFlags::SYMLINK_NOFOLLOW) {
+                    Err(Errno::NOENT) => (),
+                    Err(error) => return Err(failure("nested worktree check failed", error)),
+                    Ok(_) => {
+                        return Err(invalid(
+                            "the local state path enters a different Git worktree",
+                        ))
+                    }
+                }
+            }
             if create {
                 synchronize(&parent)?;
             }
@@ -401,24 +502,42 @@ mod unix {
     }
 
     impl Directory {
-        fn open(path: &Path, create: bool) -> Result<Option<Self>, CliError> {
+        fn open(path: &Path, create: bool, workspace: Workspace) -> Result<Option<Self>, CliError> {
             let cwd = std::env::current_dir()
                 .map_err(|error| failure("current directory unavailable", error))?;
-            Self::from_cwd(path, create, &cwd)
+            Self::from_cwd(path, create, &cwd, workspace)
         }
 
-        fn from_cwd(path: &Path, create: bool, cwd: &Path) -> Result<Option<Self>, CliError> {
-            let root_path = repository(cwd)?;
+        fn from_cwd(
+            path: &Path,
+            create: bool,
+            cwd: &Path,
+            workspace: Workspace,
+        ) -> Result<Option<Self>, CliError> {
+            let guard_worktree = workspace == Workspace::MailboxCaller;
+            let root_path = if guard_worktree {
+                mailbox_repository(cwd)?
+            } else {
+                repository(cwd)?
+            };
             let relative = if path.is_absolute() {
-                path.strip_prefix(&root_path).map_err(|_| {
+                path.strip_prefix(root_path).map_err(|_| {
                     invalid("absolute local state path is outside the current repository")
                 })?
             } else {
                 path
             };
             let parts = components(relative)?;
+            if guard_worktree && parts.iter().any(|part| part == ".git") {
+                return Err(invalid(
+                    "select a local state directory outside Git metadata",
+                ));
+            }
+            if guard_worktree && !reasonbraid_source(root_path) {
+                require_ignored_state(root_path, relative)?;
+            }
             let root = File::from(
-                fs::open(&root_path, DIRECTORY, Mode::empty())
+                fs::open(root_path, DIRECTORY, Mode::empty())
                     .map_err(|error| failure("repository open failed", error))?,
             );
             let device = root
@@ -430,20 +549,22 @@ mod unix {
             // abandon an existing different store when adopting root-relative input.
             if !path.is_absolute() && cwd != root_path {
                 let legacy = cwd
-                    .strip_prefix(&root_path)
+                    .strip_prefix(root_path)
                     .map_err(|_| invalid("current directory left the repository"))?
                     .join(relative);
                 let legacy_parts = components(&legacy)?;
-                if descend(&root, &legacy_parts, device, false)?.is_some() {
+                if descend(&root, &legacy_parts, device, false, guard_worktree)?.is_some() {
                     return Err(invalid("ambiguous legacy CWD-relative state directory; select its explicit repository-relative path"));
                 }
             }
-            Ok(descend(&root, &parts, device, create)?.map(|file| Self {
-                file,
-                device,
-                #[cfg(test)]
-                fault: None,
-            }))
+            Ok(
+                descend(&root, &parts, device, create, guard_worktree)?.map(|file| Self {
+                    file,
+                    device,
+                    #[cfg(test)]
+                    fault: None,
+                }),
+            )
         }
 
         fn open_file(&self, name: &str) -> Result<Option<File>, CliError> {
@@ -629,7 +750,12 @@ mod unix {
     }
 
     pub(crate) fn load(path: &Path) -> Result<StateFile, CliError> {
-        Directory::open(path, false)?.map_or_else(|| Ok(StateFile::default()), |dir| dir.load())
+        load_in(path, Workspace::ReasonBraid)
+    }
+
+    pub(super) fn load_in(path: &Path, workspace: Workspace) -> Result<StateFile, CliError> {
+        Directory::open(path, false, workspace)?
+            .map_or_else(|| Ok(StateFile::default()), |dir| dir.load())
     }
 
     pub(super) struct Publication {
@@ -638,8 +764,8 @@ mod unix {
     }
 
     impl Publication {
-        pub(super) fn open(path: &Path) -> Result<Self, CliError> {
-            let directory = Directory::open(path, true)?
+        pub(super) fn open(path: &Path, workspace: Workspace) -> Result<Self, CliError> {
+            let directory = Directory::open(path, true, workspace)?
                 .ok_or_else(|| invalid("local state directory is missing"))?;
             let lock = directory.lock()?;
             Ok(Self { directory, lock })
@@ -658,7 +784,7 @@ mod unix {
         // Preserve the convenience API's validation-before-filesystem-effects
         // boundary, even though complete CLI updates open their guard earlier.
         let bytes = encode(state)?;
-        Publication::open(path)?.publish(&bytes)
+        Publication::open(path, Workspace::ReasonBraid)?.publish(&bytes)
     }
 
     #[cfg(test)]
@@ -668,11 +794,13 @@ mod unix {
         use crate::StoredPrincipal;
         use crate::{BootstrapOutcome, BootstrapRecovery, BootstrapRequest, CompletedBootstrap};
         use std::os::unix::fs::{symlink, PermissionsExt};
+        use std::path::PathBuf;
 
         struct Fixture(PathBuf);
         impl Fixture {
             fn new() -> Self {
-                let root = repository(&std::env::current_dir().unwrap()).unwrap();
+                let cwd = std::env::current_dir().unwrap();
+                let root = repository(&cwd).unwrap();
                 let base = root.join("target/cli-state-controls");
                 std::fs::create_dir_all(&base).unwrap();
                 let path = base.join(format!("unit-{}", uuid::Uuid::now_v7()));
@@ -1160,7 +1288,9 @@ mod unix {
                 let f = Fixture::new();
                 let path = f.dir();
                 state("original").save(&path).unwrap();
-                let mut directory = Directory::open(&path, true).unwrap().unwrap();
+                let mut directory = Directory::open(&path, true, Workspace::ReasonBraid)
+                    .unwrap()
+                    .unwrap();
                 directory.fault = Some(point);
                 let held = directory.lock().unwrap();
                 let error = directory
@@ -1286,7 +1416,9 @@ mod unix {
             let f = Fixture::new();
             let path = f.dir();
             state("original").save(&path).unwrap();
-            let directory = Directory::open(&path, true).unwrap().unwrap();
+            let directory = Directory::open(&path, true, Workspace::ReasonBraid)
+                .unwrap()
+                .unwrap();
             let held = directory.lock().unwrap();
             std::fs::remove_file(path.join(LOCK)).unwrap();
             let replacement = File::create(path.join(LOCK)).unwrap();
@@ -1310,10 +1442,12 @@ mod unix {
             let relative = path.strip_prefix(&root).unwrap();
             let cwd = f.0.join("cwd");
             std::fs::create_dir(&cwd).unwrap();
-            let selected = Directory::from_cwd(relative, false, &cwd).unwrap().unwrap();
+            let selected = Directory::from_cwd(relative, false, &cwd, Workspace::ReasonBraid)
+                .unwrap()
+                .unwrap();
             assert!(selected.load().unwrap().principals.contains_key("original"));
             std::fs::create_dir_all(cwd.join(relative)).unwrap();
-            assert!(Directory::from_cwd(relative, false, &cwd).is_err());
+            assert!(Directory::from_cwd(relative, false, &cwd, Workspace::ReasonBraid).is_err());
             let alias = f.0.join("alias");
             symlink(&path, &alias).unwrap();
             assert!(StateFile::load(&alias).is_err());
@@ -1321,7 +1455,7 @@ mod unix {
             assert!(StateFile::load(&path.join("..").join("store")).is_err());
             assert!(StateFile::load(Path::new("/outside-reasonbraid-owned-state")).is_err());
             let excessive: PathBuf = f.0.join((0..65).map(|_| "component").collect::<PathBuf>());
-            assert!(Directory::from_cwd(&excessive, true, &cwd).is_err());
+            assert!(Directory::from_cwd(&excessive, true, &cwd, Workspace::ReasonBraid).is_err());
             assert!(!f.0.join("component").exists());
         }
     }

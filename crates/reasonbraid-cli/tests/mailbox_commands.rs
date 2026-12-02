@@ -53,9 +53,17 @@ async fn rb_with_input(
         Some(base) => command.env("REASONBRAID_SERVER", base),
         None => command.env_remove("REASONBRAID_SERVER"),
     };
+    command.env("REASONBRAID_CLI_STATE", fixture.0.join("state"));
+    run_rb(command, args, input).await
+}
+
+async fn run_rb(
+    mut command: tokio::process::Command,
+    args: &[&str],
+    input: Option<&str>,
+) -> (bool, String, String) {
     let mut child = command
         .args(args)
-        .env("REASONBRAID_CLI_STATE", fixture.0.join("state"))
         .env("NO_PROXY", "127.0.0.1,localhost")
         .stdin(if input.is_some() {
             Stdio::piped()
@@ -449,6 +457,127 @@ async fn role_wait_reconnects_and_reads_only_on_ready_and_new_mail() {
     assert_eq!(
         *requests.lock().await,
         expected.map(|action| (role.clone(), json!(action)))
+    );
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
+async fn mailbox_cli_uses_the_callers_ignored_worktree_storage() {
+    let fixture = Fixture::new();
+    let worktree = fixture.0.join("caller");
+    let cwd = worktree.join("src/work");
+    let nested = worktree.join("vendor/nested");
+    std::fs::create_dir_all(&cwd).unwrap();
+    std::fs::create_dir_all(nested.join(".git")).unwrap();
+    let git = std::process::Command::new("git")
+        .env_clear()
+        .env("PATH", std::env::var_os("PATH").unwrap_or_default())
+        .args(["init", "--quiet", "--template=", "--"])
+        .arg(&worktree)
+        .output()
+        .unwrap();
+    assert!(
+        git.status.success(),
+        "{}",
+        String::from_utf8_lossy(&git.stderr)
+    );
+    std::fs::write(worktree.join(".gitignore"), ".cache/\n").unwrap();
+
+    let role = AgentRoleId::new().to_string();
+    let tenant = TenantId::new().to_string();
+    let requests: Requests = Arc::default();
+    let binding = json!({"principal_id":role,"tenant_id":tenant,"name":"caller-project"});
+    let identity_requests = requests.clone();
+    let router = Router::new()
+        .route("/v1/messages", get(role_inbox))
+        .route(
+            "/v1/messages/identity",
+            get(move |headers: HeaderMap| {
+                let binding = binding.clone();
+                let requests = identity_requests.clone();
+                async move {
+                    requests.lock().await.push((
+                        headers[reasonbraid_cli::PRINCIPAL_HEADER]
+                            .to_str()
+                            .unwrap()
+                            .into(),
+                        json!("identity"),
+                    ));
+                    Json(binding)
+                }
+            }),
+        )
+        .route(
+            "/v1/messages/events",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "text/event-stream")],
+                    "event: ready\ndata: {}\n\n",
+                )
+            }),
+        )
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let link = format!("{origin}/onboarding?tenant_id={tenant}");
+    let input = format!("{role}\n");
+    let connect = ["mailbox", "connect", &link];
+    let cli = |location: &std::path::Path, state: &std::path::Path| {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        command
+            .current_dir(location)
+            .env("REASONBRAID_CLI_STATE", state)
+            .env_remove("REASONBRAID_SERVER");
+        command
+    };
+    let ignored = std::path::Path::new(".cache/reasonbraid");
+    let visible = std::path::Path::new("visible-state");
+    let (ok, out, err) = run_rb(cli(&cwd, visible), &connect, Some(&input)).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("ignored directory"),
+        "{err}"
+    );
+    assert!(!worktree.join(visible).exists());
+    let outside = fixture.0.join("outside");
+    let (ok, out, err) = run_rb(cli(&cwd, &outside), &connect, Some(&input)).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("outside the current repository"),
+        "{err}"
+    );
+    assert!(!outside.exists());
+    let nested_state = std::path::Path::new("vendor/nested/.cache/state");
+    let (ok, out, err) = run_rb(cli(&cwd, nested_state), &connect, Some(&input)).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("different Git worktree"),
+        "{err}"
+    );
+    assert!(!nested.join(".cache").exists());
+    assert!(requests.lock().await.is_empty());
+
+    let (ok, out, err) = run_rb(cli(&cwd, ignored), &connect, Some(&input)).await;
+    assert!(ok && out.contains("Connected caller-project"), "{err}");
+    assert!(!cwd.join(ignored).exists());
+    let store = worktree.join(ignored).join("state.json");
+    let saved = std::fs::read(&store).unwrap();
+    let (ok, out, err) = run_rb(cli(&worktree, ignored), &["mailbox", "inbox"], None).await;
+    assert!(ok && out.contains("Can we build now?"), "{err}");
+    let (ok, out, err) = run_rb(
+        cli(&cwd, ignored),
+        &["mailbox", "wait", "--seconds", "4"],
+        None,
+    )
+    .await;
+    assert!(ok && out.contains("Can we build now?"), "{err}");
+    assert_eq!(std::fs::read(&store).unwrap(), saved);
+    assert_eq!(
+        *requests.lock().await,
+        [
+            (role.clone(), json!("identity")),
+            (role.clone(), json!("limit=20")),
+            (role, json!("limit=20")),
+        ]
     );
     server.abort();
     let _ = server.await;

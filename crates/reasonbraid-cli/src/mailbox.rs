@@ -3,7 +3,7 @@
 mod events;
 
 use crate::{
-    bootstrap_state::canonical_server, or_json, resolve_principal, state_store::Writer, ApiClient,
+    bootstrap_state::canonical_server, or_json, resolve_principal, state_store, ApiClient,
     CliError, Config, PrincipalRef, StateFile, StoredPrincipal, MAILBOX_CONNECTION_STATE_VERSION,
 };
 use reasonbraid_core::{AgentRoleId, EventId, HumanPrincipalId, MailboxResources, TenantId};
@@ -33,6 +33,11 @@ struct MailboxIdentity {
     principal_id: String,
     tenant_id: String,
     name: String,
+}
+
+/// Read the protected mailbox state in the caller's worktree.
+pub fn load_state(cfg: &Config) -> Result<StateFile, CliError> {
+    state_store::load_mailbox(&cfg.state_dir)
 }
 
 fn onboarding_endpoint(link: &str) -> Result<(String, TenantId), CliError> {
@@ -93,7 +98,7 @@ pub async fn run_connect(
             )
         })?
         .to_string();
-    let mut writer = Writer::open(&cfg.state_dir)?;
+    let mut writer = state_store::Writer::open_mailbox(&cfg.state_dir)?;
     let api = ApiClient::for_base(&server)?;
     let identity: MailboxIdentity =
         serde_json::from_value(api.get("/v1/messages/identity", &role).await?).map_err(|_| {

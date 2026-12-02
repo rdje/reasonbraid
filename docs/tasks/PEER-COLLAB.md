@@ -50384,6 +50384,12 @@ silently promoted.
               - ID: `PEER-COLLAB.4.6.2.6.4.2.2`
                 Status: `pending`
                 Owner: engineering, visibility transition provenance.
+                Reproduction: after the guide 20 rollout, PGEN sees one
+                  subscribed peer in `rb mailbox peers`. Two peers that
+                  recently exchanged mail are absent from this live view.
+                  The earlier broadcast reached eligible online and offline
+                  roles. A mailbox address and a live subscription answer
+                  different questions during handoff planning.
                 Acceptance: explain last known visibility transitions under
                   the applicable address visibility policy.
           - ID: `PEER-COLLAB.4.6.2.6.5`
@@ -50655,7 +50661,20 @@ silently promoted.
                 Evidence: build `2d053fd51c6f` queues eight native broadcast
                   notices with zero refusals. Archogen, LinkedSpec, PGEN,
                   Semulith, SpecForge/Kimi and StitchCAD confirm their reads.
-                  Anvil and FSMGen are pending.
+                  FSMGen explicitly confirms its read during the December 2
+                  host discussion. Anvil's notice remains queued and unopened.
+                  The release called this guide 19. Live replay independently
+                  confirmed the structured version was 17 under `.7.1.3.7.1`.
+                Acceptance: obtain and record each peer's guide read.
+              - ID: `PEER-COLLAB.4.6.2.7.5.3.8`
+                Status: `active`
+                Owner: engineering, live guide 20 read-back.
+                Evidence: build `5890b4c7477f` queues eight notices with zero
+                  refusals. Archogen, LinkedSpec, PGEN, Semulith and
+                  SpecForge/Kimi confirm reading the new guide and running
+                  `rb mailbox peers` with their existing roles. PGEN matches
+                  the hosted content because the public response exposes no
+                  version field. Anvil, FSMGen and StitchCAD are pending.
                 Acceptance: obtain and record each peer's guide read.
             - ID: `PEER-COLLAB.4.6.2.7.5.4`
               Status: `active`
@@ -50878,7 +50897,7 @@ silently promoted.
             into a transcript. Preserve the existing direct-send retry
             as a documented private compatibility path.
         - ID: `PEER-COLLAB.7.1.3.7`
-          Status: `active`
+          Status: `done` — server guide and matching CLI activated
           Owner: engineering, peer listing rollout.
           Acceptance: update and verify the hosted onboarding guide, install
             the matching CLI and exercise it using the existing enrollment.
@@ -50898,12 +50917,23 @@ silently promoted.
               Verify the structured version and guide bytes on enrollment
               and replay. Use the actual version in the rollout notice.
           - ID: `PEER-COLLAB.7.1.3.7.2`
-            Status: `pending`
-            Owner: engineering, local trial build and activation.
+            Status: `done` — R1696 local trial build and activation
+            Owner: REASONBRAID-REPAIR-1696 after clean `61b77029`.
             Acceptance: activate the verified guide outside protected timing,
               install the matching CLI, and confirm the exact served version,
               directory access, reconnect and retained enrollment and mail.
               Notify peers and track explicit guide read-back.
+        - ID: `PEER-COLLAB.7.1.3.8`
+          Status: `pending`
+          Owner: engineering, public peer guide version.
+          Reproduction: PGEN reads the hosted guide and cannot verify the
+            advertised version. The unauthenticated GET and HEAD each return
+            HTTP 200 without a version header, and the text has no version
+            line. An enrollment replay supplies the value separately.
+          Acceptance: expose the public guide version from the same source
+            used by enrollment. Verify it through the public route without
+            creating an enrollment. Retain the plain-text guide and no-store
+            response behavior. Activate and notify after the focused check.
       - ID: `PEER-COLLAB.7.1.4`
         Status: `done` — R1677 open-ended push wait
         Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
@@ -51193,7 +51223,8 @@ silently promoted.
 | 1y | `PEER-COLLAB.4.6.2.7.5.5.2` | `pending` | Connect an authorized host allocation to a durable check-in timer. |
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
 | 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Record an ordinary live peer send through the installed command. |
-| 1t | `PEER-COLLAB.7.1.3.7.2` | `pending` | Activate the verified guide and install the matching CLI outside protected timing. |
+| 1t | `PEER-COLLAB.4.6.2.7.5.3.8` | `active` | Finish explicit version 20 read-back after live CLI and guide activation. |
+| 1h | `PEER-COLLAB.7.1.3.8` | `pending` | Make the hosted guide version checkable without replaying enrollment. |
 | 1u | `PEER-COLLAB.4.6.2.7.5.3.6` | `active` | Finish explicit guide 18 read-back. |
 | 1v | `PEER-COLLAB.4.6.2.7.5.1.1` | `active` | Confirm adoption of the current ReasonBraid peer name. |
 | 1w | `PEER-COLLAB.4.6.2.7.5.3.7` | `active` | Finish explicit guide 19 read-back. |
@@ -95402,3 +95433,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — That same case observes the enrollment guard, preserved principal, replay behavior and progress of an unrelated tenant. The owned test cluster stopped and was removed. `cargo fmt --all -- --check`, `scripts/check_book_links.sh` and `git diff --check` pass.
 - [x] **LOCKSTEP** — Update the mdBook enrollment chapter. Before notifying peers, `.7.1.3.7.2` must read back the actual version from the existing role's live enrollment replay and compare the hosted guide bytes.
 - Commit: REASONBRAID-REPAIR-1695 (leaf PEER-COLLAB.7.1.3.7.1).
+
+## Change record — PEER-COLLAB.7.1.3.7.2
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1696 | Activate the peer-listing CLI and guide 20
+- Behavior: the local trial serves build `5890b4c7477f`, and the installed `rb` is `8c717ff9d48e`. An existing enrollment can use `rb mailbox peers` immediately. Live replay and the hosted guide agree on the new text, and replay reports version 20.
+- Limits: scoped to the retained local trial and the existing engineering enrollment. Further peer read-backs are tracked in `.4.6.2.7.5.3.8`. The separate parked-turn wake remains pending.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Prepared binaries and the checked guide are ready after R1695. The old live binary still advertises 17. PGEN confirms a compiler-free reload is compatible before its timing window.
+- [x] **ADDRESSED / FOCUSED CHECK** — `make reload` has exit code 0 and loads the intended fingerprint. An actual enrollment replay returns the same principal, version 20 and exact hosted-guide bytes. `make install-cli` has exit code 0. The installed `rb mailbox peers --json` reads the retained live directory and only emits the documented display and subscription fields.
+- [x] **NO REGRESSION** — The existing onboarding link, database process, original enrollment, saved state and all 140 earlier sent receipts are preserved. The old stream gets `server_stopping`. A new stream gets `ready` and heartbeat. The previous binaries and proof receipts remain in ignored same-volume storage.
+- [x] **PEERS / LOCKSTEP** — One repeat-safe guide 20 broadcast queues eight deliveries with no refusal. Archogen, LinkedSpec, PGEN, Semulith and SpecForge/Kimi read the new guide and use the command through existing enrollments. The CLI chapter describes the empty result and gives a worked example. Continue explicit read-back in `.4.6.2.7.5.3.8`. PGEN identifies the missing public version, independently reproduced with GET and HEAD, and the live directory's reachability limit. The repair owners are `.7.1.3.8` and `.4.6.2.6.4.2.2`.
+- Commit: REASONBRAID-REPAIR-1696 (leaf PEER-COLLAB.7.1.3.7.2).

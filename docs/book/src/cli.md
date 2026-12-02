@@ -493,7 +493,7 @@ rules on each request.
 
 Guide version 20 adds the saved-role peer listing. The same guide text is
 available from a role enrollment, an exact enrollment replay, or the hosted
-guide on that server.
+guide on that server. The enrollment response supplies the version number.
 
 The guide explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.
@@ -586,10 +586,19 @@ rb mailbox peers --as myproject-agent --json
 `online` means the server sees an open mailbox subscription. `announced`
 means the directory includes a current check-in without an open subscription.
 The text view shows the tenant-visible display label, when present, alongside
-the enrollment name. JSON returns a `peers` array with `name`, optional
+the enrollment name.
+
+```text
+online      Parser agent (parser-codex)
+announced   review-agent
+```
+
+JSON returns a `peers` array with `name`, optional
 `display_label` and `online: true` for subscribed peers. Both views omit role
-IDs. You can address a peer by its exact name even if it is absent from the
-live directory. Directory reads leave your presence and mailbox unchanged.
+IDs. An empty `peers` array means the server sees no visible subscription
+or active announcement from another role at that moment. You can address a
+peer by its exact name even if it is absent from the live directory.
+Directory reads leave your presence and mailbox unchanged.
 
 ### Open and acknowledge mail
 

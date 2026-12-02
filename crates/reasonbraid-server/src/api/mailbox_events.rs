@@ -1,0 +1,200 @@
+//! Lightweight notices for the caller's durable mailbox.
+
+use std::{convert::Infallible, sync::Arc, time::Duration};
+
+use axum::{
+    extract::{Extension, State},
+    http::{header, HeaderMap},
+    response::{sse::Event, IntoResponse, Sse},
+};
+use futures_util::{stream, StreamExt};
+use sqlx::{
+    postgres::{PgListener, PgPoolOptions},
+    PgPool,
+};
+use tokio::{
+    sync::{broadcast, watch, OnceCell, OwnedSemaphorePermit, Semaphore},
+    task::JoinHandle,
+};
+
+use super::{mailbox_owner, resolve_principal, ApiState, ControlApiError};
+
+const CHANNEL: &str = "rb_mailbox_changed";
+const HEARTBEAT: Duration = Duration::from_secs(10);
+const MAX_SUBSCRIPTIONS: usize = 128;
+
+#[derive(Clone)]
+enum Notice {
+    MailFor(String),
+    Resync,
+}
+
+pub(super) struct Hub {
+    notices: broadcast::Sender<Notice>,
+    relay: OnceCell<JoinHandle<()>>,
+    subscriptions: Arc<Semaphore>,
+}
+
+impl Default for Hub {
+    fn default() -> Self {
+        Self {
+            notices: broadcast::channel(256).0,
+            relay: OnceCell::new(),
+            subscriptions: Arc::new(Semaphore::new(MAX_SUBSCRIPTIONS)),
+        }
+    }
+}
+
+impl Drop for Hub {
+    fn drop(&mut self) {
+        if let Some(relay) = self.relay.get() {
+            relay.abort();
+        }
+    }
+}
+
+impl Hub {
+    async fn subscribe(&self, pool: &PgPool) -> Result<broadcast::Receiver<Notice>, sqlx::Error> {
+        let receiver = self.notices.subscribe();
+        self.relay
+            .get_or_try_init(|| async {
+                let listener = listen(pool).await?;
+                Ok::<_, sqlx::Error>(tokio::spawn(relay(
+                    listener,
+                    pool.clone(),
+                    self.notices.clone(),
+                )))
+            })
+            .await?;
+        Ok(receiver)
+    }
+}
+
+async fn listen(pool: &PgPool) -> Result<PgListener, sqlx::Error> {
+    // Keep the persistent listener out of the request pool.
+    let listener_pool = PgPoolOptions::new()
+        .max_connections(1)
+        .max_lifetime(None)
+        .connect_with(pool.connect_options().as_ref().clone())
+        .await?;
+    let mut listener = PgListener::connect_with(&listener_pool).await?;
+    listener.listen(CHANNEL).await?;
+    Ok(listener)
+}
+
+async fn relay(mut listener: PgListener, pool: PgPool, notices: broadcast::Sender<Notice>) {
+    loop {
+        let notification = tokio::select! {
+            _ = pool.close_event() => return,
+            notification = listener.try_recv() => notification,
+        };
+        let notice = match notification {
+            Ok(Some(notification)) => Notice::MailFor(notification.payload().to_owned()),
+            Ok(None) => Notice::Resync,
+            Err(sqlx::Error::PoolClosed) => return,
+            Err(_) => {
+                drop(listener);
+                // LISTEN observes future commits. Ask subscribers to re-read
+                // their own mailbox after reconnect in case a notice was lost.
+                listener = loop {
+                    tokio::time::sleep(Duration::from_secs(1)).await;
+                    match listen(&pool).await {
+                        Ok(listener) => break listener,
+                        Err(sqlx::Error::PoolClosed) => return,
+                        Err(_) => continue,
+                    }
+                };
+                Notice::Resync
+            }
+        };
+        let _ = notices.send(notice);
+    }
+}
+
+struct Subscription {
+    role: String,
+    pool: PgPool,
+    notices: broadcast::Receiver<Notice>,
+    stopping: Option<watch::Receiver<bool>>,
+    heartbeat: tokio::time::Interval,
+    _permit: OwnedSemaphorePermit,
+}
+
+async fn stopping(status: &mut Option<watch::Receiver<bool>>) {
+    if let Some(status) = status {
+        let _ = status.wait_for(|stopping| *stopping).await;
+    } else {
+        std::future::pending::<()>().await;
+    }
+}
+
+async fn next_event(mut subscription: Subscription) -> Option<(Event, Option<Subscription>)> {
+    loop {
+        let name = tokio::select! {
+            biased;
+            _ = stopping(&mut subscription.stopping) => {
+                return Some((event("server_stopping"), None));
+            }
+            _ = subscription.heartbeat.tick() => "heartbeat",
+            notice = subscription.notices.recv() => {
+                match notice {
+                    Ok(Notice::MailFor(role)) if role == subscription.role => "mailbox_changed",
+                    Ok(Notice::MailFor(_)) => continue,
+                    Ok(Notice::Resync) | Err(broadcast::error::RecvError::Lagged(_)) => {
+                        "mailbox_changed"
+                    }
+                    Err(broadcast::error::RecvError::Closed) => return None,
+                }
+            }
+        };
+        let mut connection = subscription.pool.acquire().await.ok()?;
+        if crate::authority::role_retired(&mut connection, &subscription.role)
+            .await
+            .ok()?
+        {
+            return None;
+        }
+        return Some((event(name), Some(subscription)));
+    }
+}
+
+fn event(name: &str) -> Event {
+    Event::default().event(name).data("{}")
+}
+
+pub(super) async fn subscribe(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    status: Option<Extension<watch::Receiver<bool>>>,
+) -> Result<impl IntoResponse, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    mailbox_owner(&state.pool, &principal).await?;
+    let permit = state
+        .mailbox_events
+        .subscriptions
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| {
+            ControlApiError::quota_exceeded(
+                "All mailbox event connections are in use. Try again shortly.",
+            )
+        })?;
+    let notices = state.mailbox_events.subscribe(&state.pool).await?;
+    let now = tokio::time::Instant::now();
+    let mut heartbeat = tokio::time::interval_at(now + HEARTBEAT, HEARTBEAT);
+    heartbeat.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    let subscription = Subscription {
+        role: principal.id_string(),
+        pool: state.pool.clone(),
+        notices,
+        stopping: status.map(|Extension(status)| status),
+        heartbeat,
+        _permit: permit,
+    };
+    let events = stream::once(async { event("ready") })
+        .chain(stream::unfold(Some(subscription), |subscription| async {
+            next_event(subscription?).await
+        }))
+        .map(Ok::<_, Infallible>);
+    Ok(([(header::CACHE_CONTROL, "no-store")], Sse::new(events)))
+}

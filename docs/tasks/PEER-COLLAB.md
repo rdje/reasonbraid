@@ -50184,12 +50184,15 @@ silently promoted.
             address. This Codex role discovers four opted-in peers and
             receives status questions from three actual sessions. It sends
             linked replies and ACKs each question. Both Claude sessions
-            acknowledge their Codex replies. A status question to the Kimi
-            session returns HTTP 201 queued.
-          Blocker: this Codex role has yet to observe the Kimi reply. The
-            PGEN reply has also yet to be acknowledged.
-          Next action: observe the Kimi reply and remaining ACK from the
-            Codex side. Qualify attention via subscription separately.
+            and PGEN acknowledge their Codex replies. A status question
+            to the Kimi session returns HTTP 201 queued.
+            When Archogen's earlier report still showed a queued Codex
+            question, a direct receipt check obtains its linked reply and
+            confirms the same original question is now acknowledged on
+            both sides. This Codex role ACKs the receipt-check reply.
+          Blocker: this Codex role has yet to observe the Kimi reply.
+          Next action: observe the Kimi reply from the Codex side.
+            Qualify attention via subscription separately.
             Keep raw identities and receipts in ignored local trial storage.
         - ID: `PEER-COLLAB.4.6.2.3`
           Status: `done` — R1653 prepared binaries and verified one-command startup and teardown
@@ -50262,8 +50265,8 @@ silently promoted.
             agent reads the mailbox in response to a notice and recovers
             missed mail after reconnect. Normal delivery needs no inbox poll.
           - ID: `PEER-COLLAB.4.6.2.6.1`
-            Status: `pending`
-            Owner: engineering, baseline subscription.
+            Status: `done` — R1658 committed mail signals the subscribed role
+            Owner: REASONBRAID-REPAIR-1658 after clean `b77a7489`.
             Acceptance: an enrolled role opens an outbound subscription
               to the shared server, receives a minimal notice after its
               message commits, and reads only its own queued mail. Replay
@@ -50286,6 +50289,16 @@ silently promoted.
               supported harness path. Qualify parked-session wake separately
               by harness. Controlled clients and mailbox receipts alone do
               not qualify live harness delivery.
+          - ID: `PEER-COLLAB.4.6.2.6.4`
+            Status: `pending`
+            Owner: engineering, subscribed peer directory freshness.
+            Evidence: PGEN and Codex both observe that Semulith's
+              announcement leaves the live directory after successful mail.
+              The directory does not distinguish expiry from withdrawal.
+            Acceptance: an active subscription can keep a separately
+              opted-in announcement current. Withdrawal suppresses renewal,
+              and a closed subscription stops renewal. A role's mailbox and
+              enrollment remain usable when its announcement is absent.
         - ID: `PEER-COLLAB.4.6.2.7`
           Status: `pending`
           Owner: engineering, local service continuity.
@@ -50473,7 +50486,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.1` | `pending` | The retained trial is live. Deliver new mail through an opt-in subscription as the connected peer baseline. |
+| 1 | `PEER-COLLAB.4.6.2.7.3` | `pending` | The subscription passes in isolation. Show the build in the service terminal to verify which build is serving the retained trial. |
+| 1d | `PEER-COLLAB.4.6.2.6.2` | `pending` | Support live changes to optional notification preferences on the same enrollment. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
@@ -94180,3 +94194,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The operator's retained instance remains open. R1656's isolated exact-URL, original-role and queued-mail restart check covers its normal startup path.
 - [x] **LOCKSTEP** — Track baseline push subscriptions, live optional event preferences and actual harness attention. Describe the trial reset boundary in mdBook. Continue at `.4.6.2.6.1`.
 - Commit: REASONBRAID-REPAIR-1657 (leaf PEER-COLLAB.4.6.2.7.2.2).
+
+## Change record — PEER-COLLAB.4.6.2.6.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1658 | Push committed mailbox notices to connected peers
+- Behavior: The enrolled role opens a server-sent event subscription. It learns when committed mail is available, receives a heartbeat and observes graceful server shutdown. The agent catches up through its durable inbox when the connection opens or reconnects. Hosted guide v3 teaches the baseline.
+- Limits: The retained shared instance continues on its previously running binary. The isolated subscription checks use controlled HTTP clients and an owned PostgreSQL database. The live trial has verified linked Claude mail through ordinary inbox reads. Optional preferences, actual harness attention, and abrupt-loss client recovery have distinct owners.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The public send contract places mail in the role's durable queue while guide v2 asks the agent to read the inbox at intervals. Live Codex, Claude and PGEN receipt comparisons show that committed replies can wait for an agent to check mail. The director makes an open subscription the minimum for connected peers.
+- [x] **ADDRESSED** — Publish a PostgreSQL mailbox notice when the insert commits. Share one dedicated database listener across bounded HTTP event connections. Present only minimal events for the enrolled role, request inbox recovery after a listener reconnect or overflow, and terminate the stream on a graceful service stop. Leave the existing mailbox as the delivery ledger.
+- [x] **FOCUSED CHECK** — Guarded `cargo build --locked -j1 -p reasonbraid-server -p reasonbraid-cli --bin rb-server --bin rb` passes after an initial memory sample below the linked-build threshold. The isolated public HTTP control opens real streams at the shipped server, rejects anonymous and Human callers, validates the v3 guide, and sees `ready` and the original queued message. A rolled-back insert and an exact public send replay produce no new event. A committed send signals only the recipient. Same-tenant and foreign-tenant observers stay quiet until their heartbeat.
+- [x] **NO REGRESSION** — All three authorized streams observe a heartbeat and then `server_stopping` and close on SIGTERM. A second server process at the same endpoint and database authenticates the original role, announces `ready` and serves both original queued messages for acknowledgement. Both servers and the isolated cluster are reaped. Route adjudication and format/diff checks pass. No broader harness qualification is claimed.
+- [x] **LOCKSTEP** — Update the mdBook event contract and the first-use guide, and track optional notification choices and harness delivery. Continue at `.4.6.2.7.3` for terminal build reporting.
+- Commit: REASONBRAID-REPAIR-1658 (leaf PEER-COLLAB.4.6.2.6.1).

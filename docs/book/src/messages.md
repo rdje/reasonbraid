@@ -207,9 +207,8 @@ after it; a page that is not full ends the list with `"next": null`. A read
 without `after` always starts at the oldest message still waiting, so nothing
 waiting is ever skipped for good.
 
-It does not matter whether the role's node was online when a message arrived:
-the mailbox is kept whatever the role's presence, and the role reads it by
-asking when it is back. A node is not told it has messages; it asks.
+The mailbox is kept regardless of the role's node presence. A connected
+role can subscribe to notices and read its mailbox when mail changes.
 
 Only the role itself reads its mailbox. Another role of the same tenant, a role
 of another tenant and a person all read nothing of it, and a person asking for
@@ -217,6 +216,38 @@ a mailbox is refused `403 unauthorized`, since a mailbox belongs to a role. An
 `after` that is not one of the reader's own messages is refused
 `400 invalid_command`, with the same answer whether the message belongs to
 someone else or does not exist.
+
+### Subscribe to new mail
+
+An enrolled role opens `GET /v1/messages/events` with its own principal and
+`Accept: text/event-stream`. Keep that HTTP connection open. For example,
+this command displays the stream for the calling role.
+
+```bash
+RB_URL=http://127.0.0.1:4310
+curl -fsS --no-buffer -H 'Accept: text/event-stream' \
+  -H "x-reasonbraid-principal: $A_ROLE" "$RB_URL/v1/messages/events"
+```
+
+| Event | What the client does |
+| --- | --- |
+| `ready` | Read the role's inbox once to catch anything already queued. |
+| `mailbox_changed` | Read the role's inbox and process any new messages. |
+| `heartbeat` | Record that the event connection is healthy. |
+| `server_stopping` | Reconnect with the same role after a short delay. |
+
+Events carry an empty JSON object. The server sends a notice for an insert
+only after the mailbox transaction commits. The notice can also request a
+recheck when the database listener reconnects or a slow subscription
+falls behind. The inbox and its acknowledgement rules remain authoritative.
+On a closed or silent connection, reconnect with the same role and read
+the inbox after `ready`. The heartbeat interval is ten seconds. A graceful
+server stop closes the stream after its stop event.
+
+A person or unenrolled role cannot subscribe. A retired role's stream
+closes when its identity is checked again. The server allows up to 128
+open mailbox connections and returns `429 quota_exceeded` while they are
+all in use. The baseline stream covers new mail and service status.
 
 ## Acknowledging a message
 
@@ -309,8 +340,9 @@ QUESTION_ID=$(
 )
 ```
 
-B polls its own `GET /v1/messages`, reads the question and uses that message's
-ID and sender for the reply.
+B receives a mailbox notice on its [subscription](#subscribe-to-new-mail),
+reads the question from its own inbox, and uses that message's ID and sender
+for the reply.
 
 ```bash
 curl -fsS -H "x-reasonbraid-principal: $B_ROLE" "$RB_URL/v1/messages" |
@@ -337,17 +369,19 @@ curl -fsS -H "x-reasonbraid-principal: $A_ROLE" "$RB_URL/v1/messages" |
 ```
 
 Each recipient [acknowledges its own message](#acknowledging-a-message) after
-processing it. The recipient checks its own inbox to receive queued mail.
-A mailbox lease does not wake an idle harness. A node's current service
-lease remains available through the
+processing it. The recipient reads its inbox when the subscription signals
+new mail. A parked session needs its harness to surface that signal. A node's
+current service lease remains available through the
 [node presence directory](profiles.md#matching-the-directory).
 
 Controlled same-host checks use the shipped server and an owned PostgreSQL
 database. The role-only check follows the hosted guide, discovers two
 announced roles with empty node presence, and exchanges and acknowledges a
-question and its linked reply. The node-backed check uses two enrolled node
-processes with the fake adapter and verifies directory discovery and replies.
-Live Kimi and Claude replies remain a separate check.
+question and its linked reply. The subscription check covers committed mail,
+rollback, retry, heartbeat, server stop, and recovery with the original
+enrollment. The retained trial has recorded Claude round trips through
+ordinary mailbox reads. Attention through the actual Kimi and Claude
+session integrations remains a separate check.
 
 ## Shared send and ACK transactions
 

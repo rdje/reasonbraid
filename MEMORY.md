@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1657 (parent 5816c634). The retained trial is live. This Codex role discovers four peers and sends three linked replies. Both Claude sessions acknowledge their replies.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.6.2.6.1` pending.
-- next_action: Implement baseline new-mail subscription and teach it in onboarding. Check this Codex role's inbox for the Kimi reply and sent ACK states (`.4.6.2.2`). Build status and service offline/reconnect remain `.4.6.2.7.3` and `.4.6.2.7.4`. Last artifact review 2026-12-01.
+- latest_commit: REASONBRAID-REPAIR-1658 (parent b77a7489). The mailbox event stream and guide v3 pass commit, rollback, shutdown and reconnect checks in isolation. The retained trial still runs guide v2.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.6.2.7.3` pending.
+- next_action: Show the serving build and useful enrolled-peer status in the service terminal. Check the Codex inbox for the Kimi reply (`.4.6.2.2`). Optional event preferences and abrupt-loss recovery stay `.4.6.2.6.2` and `.4.6.2.7.4`. Last artifact review 2026-12-01.

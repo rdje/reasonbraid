@@ -147,13 +147,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The whole surface, composed ONCE (`SIGNOFF-REPAIR.4.6.1.7`): the same
     // function `tests/operator_surfaces.rs` builds the app with, so a router
     // left out here is a router that test finds missing.
+    let (stopping, service_status) = tokio::sync::watch::channel(false);
     let app = app::control_plane_app(app::ControlPlane {
         pool,
         ca,
         publication_repo_root,
         health: monitor,
         backup_dir: args.backup_dir,
-    });
+    })
+    .layer(axum::Extension(service_status));
     let listener = tokio::net::TcpListener::bind(addr).await?;
     // The startup line NAMES the exposure it has taken. It used to say
     // "(Phase 0 dev profile)" for every bind, so a log could not tell a
@@ -167,7 +169,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
+        .with_graceful_shutdown(async move {
+            shutdown_signal().await;
+            stopping.send_replace(true);
+        })
         .await?;
     Ok(())
 }

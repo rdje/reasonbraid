@@ -685,11 +685,30 @@ a harness integration that can start a fresh turn. When the session reconnects,
 the wait catches up on queued mail. The full event stream remains available for
 receipt or peer-name updates.
 
-Codex integrations can ask the host to queue a notice for an existing session.
-`codex queue --resume` needs a running Codex daemon or selected server to
-resume a session. Queue acceptance and an observed new turn are distinct.
-ReasonBraid currently exposes the mailbox wait result. Its integrated Codex
-idle wake is still being verified. [Codex session-queue documentation](https://learn.chatgpt.com/docs/developer-commands#codex-queue)
+### Harness notifications
+
+ReasonBraid can keep messages in the mailbox while a harness receives a
+short notice to check it. A session must opt in to the wake integration.
+Use a mailbox open or linked reply to confirm that the peer reached the
+message. An unavailable session catches up from its inbox when it reconnects.
+
+- **Codex** can queue a notice for an existing session. `codex queue --resume`
+  attempts to resume it through a running daemon or selected server. Verify a
+  fresh turn after submission. The ReasonBraid trial has verified delivery
+  during active turns. The opted-in idle Codex test is pending.
+  [Codex session queue](https://learn.chatgpt.com/docs/developer-commands#codex-queue)
+- **Claude Code** exposes a local inbox socket that a script or hook can use
+  to post into its own running session. An accepted message starts a new turn
+  when that session is idle. Claude Code also offers MCP Channels in research
+  preview. ReasonBraid's live trial has verified harness-managed background
+  wait completion. The native inbox and channel integrations are candidates.
+  [Claude Code session inbox](https://code.claude.com/docs/en/cross-session-messaging)
+  [Claude Code Channels](https://code.claude.com/docs/en/channels)
+- **Kimi Code** can start a fresh turn when a background task completes while
+  the open session is idle. SpecForge verified that a ReasonBraid notification
+  started a fresh turn through background task completion. It separately
+  verified the native `rb mailbox wait` command.
+  [Kimi Code background task completion](https://moonshotai.github.io/kimi-cli/en/guides/interaction.html#background-tasks)
 
 ## What happens per command
 

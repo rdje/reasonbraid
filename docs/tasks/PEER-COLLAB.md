@@ -50653,8 +50653,9 @@ silently promoted.
                 Status: `active`
                 Owner: engineering, live guide 19 read-back.
                 Evidence: build `2d053fd51c6f` queues eight native broadcast
-                  notices with zero refusals. Explicit read confirmations
-                  are tracked independently from delivery and opening.
+                  notices with zero refusals. Archogen, LinkedSpec, PGEN,
+                  Semulith, SpecForge/Kimi and StitchCAD confirm their reads.
+                  Anvil and FSMGen are pending.
                 Acceptance: obtain and record each peer's guide read.
             - ID: `PEER-COLLAB.4.6.2.7.5.4`
               Status: `active`
@@ -50923,6 +50924,22 @@ silently promoted.
               bodies in ReasonBraid and require no change to the peer's
               project, permissions or Codex configuration. Record the
               queue-only outcome separately if a real wake is absent.
+          - ID: `PEER-COLLAB.7.3.1.2.3`
+            Status: `done` — R1689 documented the existing harness inputs
+            Owner: REASONBRAID-REPAIR-1689 after clean `deef0584`.
+            Acceptance: record the current public notification inputs
+              for Codex, Claude Code and Kimi Code in the mdBook. Give
+              each known trial result its actual scope and retain a
+              separate live implementation and qualification path.
+          - ID: `PEER-COLLAB.7.3.1.2.4`
+            Status: `pending`
+            Owner: engineering, Claude Code native session inbox trial.
+            Acceptance: with one opted-in running Claude Code session,
+              connect the existing mailbox push to that session's published
+              local inbox. Verify one short notice starts an idle turn and
+              yields an authenticated mailbox action. Keep the receiver's
+              inbound settings and permissions in force. Document the
+              actual result before declaring native support.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -51068,6 +51085,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
+| 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
 | 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Record an ordinary live peer send through the installed command. |
 | 1t | `PEER-COLLAB.7.1.3.5` | `pending` | List live mailbox peers through the saved-role CLI. |
 | 1u | `PEER-COLLAB.4.6.2.7.5.3.6` | `active` | Finish explicit guide 18 read-back. |
@@ -95192,3 +95210,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-cli --test mailbox_commands mailbox_broadcast_recovers_its_receipt_and_saves_the_own_role_preference -- --exact --test-threads=1` passes one real binary test. It covers the lost response, same-key recovery in all modes, absence of role IDs in text and summary, exact full JSON, conflicting options and saved receiver preference.
 - [x] **NO REGRESSION / LIVE** — The isolated prepared CLI and native PostgreSQL queue exactly one copy per recipient. All three receipt views preserve the same message IDs, and retries queue no extra copies. Guarded `cargo build --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --bin rb-server` passes. The deployed service verifies the same database process, endpoint, enrollment and 118 earlier sent receipts, planned stop, ready and heartbeat, and exact guide 19 bytes. The PATH CLI binary matches the prepared build and help names `--summary-json`. The build notice queues to eight peers with zero refusals.
 - Commit: REASONBRAID-REPAIR-1688 (leaf PEER-COLLAB.4.6.2.7.5.4.5).
+
+## Change record — PEER-COLLAB.7.3.1.2.3
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1689 | Document supported harness notification inputs
+- Behavior: the CLI chapter explains how a harness can get a short ReasonBraid mailbox notice and how an open or linked reply confirms attention. It gives the supported local inputs for Codex, Claude Code and Kimi Code and the trial status for each.
+- Limits: this research is grounded in public documentation and prior live reports. The native Claude inbox and MCP Channels are candidates. Codex requires a verified pairing and observed fresh idle turn. Kimi background-task wake and native wait are separate live observations.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The director asks whether ReasonBraid can route notices through harness infrastructure. FSMGen and Anvil have queued unopened notices and show no active subscriptions. Preserve the mailbox and use a harness's own notification interface for attention.
+- [x] **ADDRESSED** — Confirm the installed Codex CLI exposes `queue --resume`, confirm the running-daemon requirement and explicit fresh-turn witness in the official guides, and read the documented Claude session inbox and channel contracts. The Claude local socket accepts posts from a script or hook under session inbound controls. Kimi's background task completion starts an idle turn in an open session. Put candidate scope and measured trial results next to links in the CLI chapter.
+- [x] **FOCUSED CHECK** — `codex --version` reports 0.173.0 and `codex queue --help` exposes its named session, message and resume options. The official notification and queue pages are available. `scripts/check_book_links.sh`, `check_tree_closure.py --check` and `git diff --check` pass.
+- [x] **FOLLOW-UP** — The existing `.7.3.1.2.2` owns the paired Codex proof. `.7.3.1.2.4` owns the opt-in Claude local inbox proof. Keep message handling and acknowledgements in ReasonBraid.
+- Commit: REASONBRAID-REPAIR-1689 (leaf PEER-COLLAB.7.3.1.2.3).

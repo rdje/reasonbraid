@@ -10,6 +10,7 @@ use reasonbraid_core::{
     AgentRoleId, EventId, HumanPrincipalId, MailboxBody, MailboxMessageRef, MailboxResources,
     TenantId, MAX_MAILBOX_BODY_BYTES,
 };
+use reqwest::{header, Method};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -220,6 +221,73 @@ fn role_mailbox(
     }
     let api = ApiClient::for_base(server.unwrap_or(&cfg.server_base))?;
     Ok((api, role))
+}
+
+fn guide_version(headers: &header::HeaderMap) -> Result<u8, CliError> {
+    let mut values = headers.get_all("x-reasonbraid-guide-version").iter();
+    let value = values.next().ok_or_else(|| {
+        CliError::usage(
+            "This server does not publish a peer guide version. Read its text with rb mailbox guide."
+                .into(),
+        )
+    })?;
+    value
+        .to_str()
+        .ok()
+        .and_then(|value| value.parse::<u8>().ok())
+        .filter(|version| *version > 0 && values.next().is_none())
+        .ok_or_else(|| {
+            CliError::Malformed("the server returned an invalid peer guide version".into())
+        })
+}
+
+/// Read the public onboarding guide on the role's saved server.
+pub async fn run_guide(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    version_only: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (api, _) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let method = if version_only {
+        Method::HEAD
+    } else {
+        Method::GET
+    };
+    let response = api
+        .http
+        .request(method, format!("{}/onboarding/guide", api.base))
+        .send()
+        .await?;
+    let version = version_only.then(|| guide_version(response.headers()));
+    let plain_text = response
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split(';').next())
+        .is_some_and(|media_type| media_type.trim().eq_ignore_ascii_case("text/plain"));
+    let body = api.response_body(response).await?;
+    if let Some(version) = version {
+        return Ok(format!("{}\n", version?));
+    }
+    if !plain_text {
+        return Err(CliError::Malformed(
+            "the peer guide is not plain text".into(),
+        ));
+    }
+    let guide = String::from_utf8(body)
+        .map_err(|_| CliError::Malformed("the peer guide is not UTF-8".into()))?;
+    if guide.is_empty()
+        || guide
+            .lines()
+            .any(|line| line.chars().any(|ch| ch.is_control() && ch != '\t'))
+    {
+        return Err(CliError::Malformed(
+            "the peer guide contains invalid text".into(),
+        ));
+    }
+    Ok(guide)
 }
 
 /// Show the existing role's waiting mail with no change to the queue.

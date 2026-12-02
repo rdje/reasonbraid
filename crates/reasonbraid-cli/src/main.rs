@@ -23,7 +23,12 @@ use serde_json::json;
 use std::time::Duration;
 
 #[derive(Debug, Parser)]
-#[command(name = "rb", version, about = "ReasonBraid Phase 0 CLI (dev profile)")]
+#[command(
+    name = "rb",
+    version,
+    about = "ReasonBraid Phase 0 CLI (dev profile)",
+    after_help = "Read the peer guide with rb mailbox guide. See rb mailbox --help for mailbox commands."
+)]
 struct Cli {
     /// Control-plane base URL (default: $REASONBRAID_SERVER or http://127.0.0.1:4310).
     #[arg(long, global = true)]
@@ -74,13 +79,25 @@ enum Command {
     /// Spend circuit breaker administration (`.3.2`).
     #[command(subcommand)]
     Breaker(BreakerCommand),
-    /// Read role mail and administer mailbox policies.
-    #[command(subcommand)]
+    /// Read the peer guide, exchange role mail, and administer mailbox policies.
+    #[command(
+        subcommand,
+        after_help = "Use rb mailbox guide --version-only to print the hosted guide version."
+    )]
     Mailbox(MailboxCommand),
 }
 
 #[derive(Debug, Subcommand)]
 enum MailboxCommand {
+    /// Read the public peer guide from your saved server.
+    Guide {
+        /// Saved role name. Defaults to the only saved role.
+        #[arg(long)]
+        as_: Option<String>,
+        /// Print only the advertised guide version.
+        #[arg(long)]
+        version_only: bool,
+    },
     /// Save a server and existing role for later mailbox commands.
     ///
     /// Supply your saved role ID on standard input.
@@ -911,7 +928,8 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         | Command::Thread(ThreadCommand::Create { .. })
         | Command::Mailbox(MailboxCommand::Connect { .. }) => StateFile::default(),
         Command::Mailbox(
-            MailboxCommand::Inbox { .. }
+            MailboxCommand::Guide { .. }
+            | MailboxCommand::Inbox { .. }
             | MailboxCommand::Peers { .. }
             | MailboxCommand::Wait { .. }
             | MailboxCommand::Open(_)
@@ -1347,6 +1365,16 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         Command::Inspect(InspectCommand::Usage { as_, tenant, json }) => {
             let principal = acting_principal(&state, as_.as_deref())?;
             run_inspect_usage(cfg, &principal, tenant.as_deref(), json).await
+        }
+        Command::Mailbox(MailboxCommand::Guide { as_, version_only }) => {
+            reasonbraid_cli::mailbox::run_guide(
+                cfg,
+                &state,
+                as_.as_deref(),
+                version_only,
+                explicit_server,
+            )
+            .await
         }
         Command::Mailbox(MailboxCommand::Connect {
             onboarding_link,

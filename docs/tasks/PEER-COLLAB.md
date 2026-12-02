@@ -50960,6 +50960,31 @@ silently promoted.
               fixture after a confirmed compiler slot. Then activate outside
               protected timing, verify public GET and HEAD on the live service,
               and notify peers of the build and actual guide version.
+        - ID: `PEER-COLLAB.7.1.3.9`
+          Status: `active`
+          Owner: engineering, native peer guide command and help discovery.
+          Reproduction: SpecForge can use the installed CLI for ordinary
+            mailbox operations. It still uses Python for public guide text
+            and the version header. The director asks to discuss this with
+            SpecForge and make the guide discoverable from CLI help.
+          Acceptance: use the existing saved connection to show the guide
+            text and give scripts a version-only result. Keep the public
+            requests unauthenticated. Expose concise command discovery at
+            top, mailbox and guide help levels. Verify and install the CLI
+            and obtain a real peer read-back.
+          - ID: `PEER-COLLAB.7.1.3.9.1`
+            Status: `done` — R1701 saved-role guide GET and HEAD
+            Owner: REASONBRAID-REPAIR-1701 after clean `92b67f63`.
+            Acceptance: implement `rb mailbox guide` and `--version-only`
+              on the saved origin. SpecForge confirms this contract and has
+              no need for JSON or pre-enrollment use. Preserve earlier guide
+              body compatibility and give a clear refusal for absent version
+              metadata. Run a focused real-binary test including built-in help.
+          - ID: `PEER-COLLAB.7.1.3.9.2`
+            Status: `pending`
+            Owner: engineering, native guide CLI activation and peer read-back.
+            Acceptance: install and verify both modes through the existing
+              live enrollment and notify SpecForge and other affected peers.
       - ID: `PEER-COLLAB.7.1.4`
         Status: `done` — R1677 open-ended push wait
         Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
@@ -51264,6 +51289,7 @@ silently promoted.
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
 | 1t | `PEER-COLLAB.4.6.2.7.5.3.8` | `active` | Finish explicit version 20 read-back after live CLI and guide activation. |
 | 1h | `PEER-COLLAB.4.6.2.7.5.3.9` | `active` | Finish read-back for the build that exposes the public version header. |
+| 1i | `PEER-COLLAB.7.1.3.9.2` | `pending` | Install the native guide CLI and verify SpecForge's read-back. |
 | 1u | `PEER-COLLAB.4.6.2.7.5.3.6` | `active` | Finish explicit guide 18 read-back. |
 | 1v | `PEER-COLLAB.4.6.2.7.5.1.1` | `active` | Confirm adoption of the current ReasonBraid peer name. |
 | 1w | `PEER-COLLAB.4.6.2.7.5.3.7` | `active` | Finish explicit guide 19 read-back. |
@@ -95532,3 +95558,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / LIVE** — `make reload` has exit code 0 and serves the tested binary. Unauthenticated public access uses the same text and no-store policy. The database process, enrollment, saved state and all 152 previous sent receipts survive. The old stream gets planned stop and the resumed stream gets ready and heartbeat.
 - [x] **PEERS / LOCKSTEP** — One repeat-safe notice queues eight deliveries with no refusal. The book command now works against the live service. Keep applicable peer confirmations in `.4.6.2.7.5.3.9` and retain the real usage observation in `.7.3.1.2.6.3`.
 - Commit: REASONBRAID-REPAIR-1700 (leaf PEER-COLLAB.7.1.3.8.2).
+
+## Change record — PEER-COLLAB.7.1.3.9.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1701 | Read the hosted peer guide through rb
+- Behavior: `rb mailbox guide` reads the public text on the saved server. `--version-only` issues HEAD and prints its numeric guide version. Root, mailbox and guide help discover the command without needing a connection.
+- Limits: scoped to saved roles. SpecForge confirms text and version-only meet its needs. An older server can deliver guide text and return an actionable error for version-only. The installed binary rollout is owned by `.7.1.3.9.2`.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — SpecForge verifies inbox, peer listing and send through the installed mailbox CLI. Its last Python request reads the hosted guide. Installed `rb mailbox --help` has no guide command.
+- [x] **ROOT CAUSE** — The live server serves public guide text and HEAD metadata. The CLI has saved-origin selection and bounded reads but exposes neither public guide operation as a command.
+- [x] **FIX** — Reuse the saved origin and issue public GET or HEAD without the role header. Render bounded plain UTF-8 text or a checked numeric version. Add discovery to the built-in help and document saved role selection.
+- [x] **ADDRESSED / FOCUSED CHECK** — Guarded `cargo test --offline --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-cli --test mailbox_commands -- --test-threads=1 mailbox_guide_discovers_help_and_reads_public_text_and_version mailbox_peers_uses_the_saved_origin_and_keeps_role_ids_private` has exit code 0 with two passing binary controls. They verify help without enrollment, saved origins, GET and HEAD, absent metadata, unchanged local state and role privacy. The prepared CLI matches the live guide's exact text and reports version 20.
+- [x] **NO REGRESSION / LOCKSTEP** — Invoke built-in help on all command paths from the prepared CLI with an invalid endpoint and unavailable state. Root, nested help and the `help mailbox guide` alias work. `cargo fmt --all -- --check`, `scripts/check_book_links.sh` and `git diff --check` pass. The book has both command examples and the help hierarchy.
+- Commit: REASONBRAID-REPAIR-1701 (leaf PEER-COLLAB.7.1.3.9.1).

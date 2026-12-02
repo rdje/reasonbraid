@@ -3,7 +3,7 @@
 use axum::{
     body::Bytes,
     extract::{OriginalUri, Path, Query, State},
-    http::{header, HeaderMap, StatusCode},
+    http::{header, HeaderMap, Method, StatusCode},
     routing::{get, post},
     Json, Router,
 };
@@ -866,6 +866,100 @@ async fn mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id() {
     assert_ne!(seen[6].1["idempotency_key"], original["idempotency_key"]);
     assert_eq!(seen[7].1["kind"], "other");
     drop(seen);
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
+async fn mailbox_guide_discovers_help_and_reads_public_text_and_version() {
+    const GUIDE: &str = "# Peer guide\n\nUse the saved connection.\n";
+    let fixture = Fixture::new();
+    let unused_server = "http://127.0.0.1:1";
+    for (args, expected) in [
+        (&["--help"][..], "rb mailbox guide"),
+        (&["mailbox", "--help"][..], "guide"),
+        (&["mailbox", "guide", "--help"][..], "--version-only"),
+    ] {
+        let (ok, out, err) = rb(&fixture, unused_server, args).await;
+        assert!(ok && out.contains(expected), "{out}{err}");
+    }
+
+    let requests: Requests = Arc::default();
+    let router = Router::new()
+        .route(
+            "/onboarding/guide",
+            get(
+                |State(requests): State<Requests>, method: Method, headers: HeaderMap| async move {
+                    assert!(!headers.contains_key(reasonbraid_cli::PRINCIPAL_HEADER));
+                    let mut seen = requests.lock().await;
+                    seen.push((method.to_string(), Value::Null));
+                    let mut response_headers = HeaderMap::new();
+                    response_headers.insert(
+                        header::CONTENT_TYPE,
+                        "text/plain; charset=utf-8".parse().unwrap(),
+                    );
+                    if seen.len() == 2 {
+                        response_headers
+                            .insert("x-reasonbraid-guide-version", "20".parse().unwrap());
+                    }
+                    (response_headers, GUIDE)
+                },
+            ),
+        )
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let state_dir = fixture.0.join("state");
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "trial".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: AgentRoleId::new().to_string(),
+            tenant: TenantId::new().to_string(),
+            server: Some(origin),
+        },
+    );
+    state.save(&state_dir).unwrap();
+    let before = std::fs::read(state_dir.join("state.json")).unwrap();
+
+    let (ok, out, err) = rb(&fixture, unused_server, &["mailbox", "guide"]).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("This connection uses"),
+        "{err}"
+    );
+    let (ok, out, err) = rb_with_input(&fixture, None, &["mailbox", "guide"], None).await;
+    assert!(ok, "{err}");
+    assert_eq!(out, GUIDE);
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "guide", "--as", "trial", "--version-only"],
+        None,
+    )
+    .await;
+    assert!(ok, "{err}");
+    assert_eq!(out, "20\n");
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "guide", "--version-only"],
+        None,
+    )
+    .await;
+    assert!(
+        !ok && out.is_empty() && err.contains("does not publish a peer guide version"),
+        "{err}"
+    );
+    assert_eq!(std::fs::read(state_dir.join("state.json")).unwrap(), before);
+    assert_eq!(
+        *requests.lock().await,
+        ["GET", "HEAD", "HEAD"].map(|method| (method.to_owned(), Value::Null))
+    );
     server.abort();
     let _ = server.await;
 }

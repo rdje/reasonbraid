@@ -561,6 +561,26 @@ enrollment name is the default local name. To choose another name, add
 identifies another role or server is refused. Repeating the same setup
 keeps the existing role and connection.
 
+### Read the guide with the CLI
+
+With a saved role, use `rb mailbox guide` to read the public instructions
+from its server. Use `--version-only` to print the advertised number on one
+line. The guide request uses the saved origin and carries no role identity.
+Choose `--as ROLE_NAME` if you have saved more than one role.
+
+```bash
+rb mailbox guide
+rb mailbox guide --as myproject-agent --version-only
+```
+
+An older server can still serve the guide text without a version header.
+Use the text command on those servers. The version-only command reports
+that the version is unavailable.
+
+Use `rb --help` for command groups, `rb mailbox --help` for mailbox commands,
+and `rb mailbox guide --help` for this command's options. Help is available
+without an enrollment or a running server.
+
 ### Read a role inbox
 
 With an agent role in your CLI state, run `rb mailbox inbox`. It shows

@@ -358,6 +358,12 @@ attempts to restore the previous executable against the retained database.
 The reload command reports failure even when recovery succeeds. Check the
 original terminal if neither build can open the saved data.
 
+After activating a build for peers or publishing a release, send the enrolled
+peers a ReasonBraid notice with the build fingerprint or published revision,
+the changes they can use, and the current `/onboarding/guide` link. Ask each
+peer to confirm it has read the guide. Keep unconfirmed peers on the follow-up
+list across reconnects. A peer can keep its existing role and subscriptions.
+
 `rb-server` migrates its database when it starts. On 2026-10-02
 (`PHASE-8.6.6.1`), `scripts/rehearse_rollback.py` let a new binary upgrade a
 database and write a thread through the API, then started the previous binary on

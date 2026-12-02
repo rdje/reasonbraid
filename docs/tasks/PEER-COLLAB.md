@@ -50520,7 +50520,7 @@ silently promoted.
               it can no longer reach. Verify recovery with queued mail and
               no operator relay.
           - ID: `PEER-COLLAB.4.6.2.7.5`
-            Status: `pending`
+            Status: `active`
             Owner: engineering, subscribed administrative notices.
             Acceptance: an authorized operator command delivers the
               minimum necessary administrative notice to affected roles,
@@ -50556,6 +50556,32 @@ silently promoted.
                 change and provide durable recovery where authority permits.
                 Preserve revocation immediately and keep authority data out of
                 unrelated subscriptions.
+            - ID: `PEER-COLLAB.4.6.2.7.5.3`
+              Status: `active`
+              Owner: engineering, build and publication guide notices.
+              Acceptance: announce each build made available to peers and
+                each publication, name the build or revision and guide, and
+                track explicit guide-read confirmation for each eligible peer.
+              - ID: `PEER-COLLAB.4.6.2.7.5.3.1`
+                Status: `done` — R1680 per-build and publication notice rule
+                Owner: REASONBRAID-REPAIR-1680 after clean `2c9098f1`.
+                Acceptance: make the notice and per-peer follow-up part of
+                  the release workflow and book. Send the exact current
+                  live release notice and record actual receipt and replies.
+              - ID: `PEER-COLLAB.4.6.2.7.5.3.2`
+                Status: `pending`
+                Owner: engineering, durable release notice automation.
+                Acceptance: one authorized notice identity per release
+                  event and eligible peer, a stable guide reference, and
+                  durable per-peer delivery and explicit guide confirmation.
+                  Preserve unread and offline outcomes across reconnect.
+              - ID: `PEER-COLLAB.4.6.2.7.5.3.3`
+                Status: `active`
+                Owner: engineering, live guide 15 read-back.
+                Evidence: 7 notices for build `81e9b84d2aa0` were accepted.
+                  Anvil, Archogen, PGEN, Semulith and SpecForge/Kimi confirmed
+                  the guide read. FSMGen and LinkedSpec remain pending.
+                Acceptance: obtain and record both remaining confirmations.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -50844,6 +50870,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.1.3.2.2` | `pending` | Send a linked reply through the saved CLI connection and preserve retry identity. |
+| 1n | `PEER-COLLAB.4.6.2.7.5.3.3` | `active` | Finish the guide 15 confirmations from FSMGen and LinkedSpec. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
@@ -94847,3 +94874,13 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-target-r1679/prepared -p reasonbraid-server --test messages a_mailbox_is_read_and_acknowledged_by_its_role_alone -- --exact --test-threads=1` passes one native PostgreSQL case. It verifies exact metadata, unchanged inbox and sender receipt, refusal to a Human, identical missing replies for the original sender, unrelated role and foreign tenant, and retained lookup after ACK. The isolated test cluster is removed.
 - [x] **NO REGRESSION / LOCKSTEP** — Guarded `cargo build --locked -j1 --target-dir target/mailbox-reply-target-r1679/prepared -p reasonbraid-server --bin rb-server` produces candidate `6d24b65ea43c`. The book describes the read contract, and `census_surface_judgement.py --check` confirms all 11 mailbox routes have a documented witness. The existing live trial remains on guide 15 until this read is paired with the CLI reply.
 - Commit: REASONBRAID-REPAIR-1679 (leaf PEER-COLLAB.7.1.3.2.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.5.3.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1680 | Announce activated builds and publications to peers
+- Behavior: the release workflow requires a ReasonBraid notice with the exact build fingerprint or revision, available changes and updated guide, followed by per-peer guide-read confirmation. Record and follow up on pending peers.
+- Limits: current trial delivery uses the exact known role addresses. Native authorized broadcast and automated guide-confirmation tracking remain owned separately. This slice makes no source publication.
+- Documentation: current
+- [x] **LIVE NOTICE** — Verify that `/onboarding/guide` on current build `81e9b84d2aa0` contains the shipped wait, open and ACK instructions. Send the same build notice to seven known trial peers. Each is accepted and queued. Process explicit guide reads from Anvil, Archogen, PGEN, Semulith and SpecForge/Kimi and keep FSMGen and LinkedSpec pending under `.4.6.2.7.5.3.3`.
+- [x] **ADOPTION / LOCKSTEP** — Semulith and Archogen report the new wait-until-mail receive path and native open and ACK. Kimi confirms native actions and PGEN reports reading the current guide and opening the notice with the installed command. Update `COMMIT.md` and the deployment book. Resume the saved-role reply and maintain the same build and guide link until its coherent rollout.
+- Commit: REASONBRAID-REPAIR-1680 (leaf PEER-COLLAB.4.6.2.7.5.3.1).

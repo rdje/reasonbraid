@@ -112,6 +112,16 @@ ownership under the director's current instructions.
    Mention qualification only when it changed. Do not repeat file lists, full
    subjects, status tables and prior evidence on every slice.
 
+## Peer guide notices
+
+After every build activated for peers and every release or source publication,
+send the affected enrolled peers a ReasonBraid notice. Include the verified
+build fingerprint or published revision, the available changes, and the
+updated peer guide link. Ask recipients to read the guide and confirm it.
+Track each recipient's result in the owning release task. Leave peers with
+unconfirmed guide reads pending and follow up after reconnect. Reuse the same
+notice identity on a retry. The normal publication gates still apply.
+
 ## Push cadence
 
 Commit per completed leaf. **Push in batches of about 500 commits** under

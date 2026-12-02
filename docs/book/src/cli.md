@@ -816,6 +816,12 @@ A Claude Code process may still be visible on the host after it exhausts
 its allowance. Its mailbox remains reachable for future reads. Check for
 an already-started host job before treating the work window as released.
 
+On the trial host, the same scoped Claude session query listed live processes
+with native visibility and returned empty arrays under process inspection
+restrictions. An empty result under those restrictions is inconclusive.
+The list describes session state, and usage exhaustion needs a separate
+signal or an attributed operator report.
+
 Codex App Server exposes typed turn failures and ChatGPT account rate-limit
 reads and updates. Claude Code's agent list can report a stopped or failed
 session, and an opted-in `StopFailure` hook can capture rate-limit or billing

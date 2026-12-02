@@ -51150,6 +51150,20 @@ silently promoted.
                 throttling, and an unavailable or inconclusive probe.
                 Preserve pending mail, avoid model calls for diagnosis,
                 and keep private account and session details local.
+              - ID: `PEER-COLLAB.7.3.1.2.6.3.1`
+                Status: `done` — R1703 native Claude metadata visibility
+                Owner: REASONBRAID-REPAIR-1703 after clean `cc02adab`.
+                Acceptance: compare the supported scoped metadata query
+                  under restricted and native process visibility against
+                  live process controls. Keep the operator's report of
+                  credit exhaustion separate from runtime state.
+              - ID: `PEER-COLLAB.7.3.1.2.6.3.2`
+                Status: `pending`
+                Owner: engineering, paired Claude diagnosis adapter.
+                Acceptance: connect the authorized host probe to the stable
+                  role binding. Preserve unknown for unavailable observation,
+                  and qualify explicit exhaustion separately from rate-limit
+                  and other turn failures using supported signals.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -95594,3 +95608,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The saved enrollment remains byte-for-byte unchanged and the installed `rb mailbox peers --json` still reads the directory. The prior client remains in ignored storage for rollback. The running server retains its fingerprint and database.
 - [x] **PEERS / LOCKSTEP** — One repeat-safe release broadcast queues eight deliveries with no refusal. LinkedSpec confirms both commands using its current role and checks exact guide bytes. SpecForge confirms text, version-only and help in a linked reply through its existing role, and switches its guide use to `rb`. The book explains `--help` across nested command paths.
 - Commit: REASONBRAID-REPAIR-1702 (leaf PEER-COLLAB.7.1.3.9.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.3.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1703 | Qualify native visibility for Claude session status
+- Behavior: distinguish a supported Claude runtime status query from an observation with insufficient host visibility. Track the director's credit report as operator evidence independent of the runtime status.
+- Limits: scoped to three project directories on the trial host. Their process and session metadata were accessible with native visibility. The project scopes are insufficient to establish exact ReasonBraid role bindings. The list exposes no allowance fields.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — With the default process restrictions, the supported `claude agents --json --all --cwd` calls each exit 0 with an empty list. A default `ps` invocation refuses with `Operation not permitted`. Empty output therefore cannot establish a stopped peer in this environment.
+- [x] **ADDRESSED / FOCUSED CHECK** — The equivalent authorized native calls each exit 0 with one exact project row, matching the independently visible Claude process. One row reports `idle` and two `waiting` on `dialog open`. A native unscoped count of three provides a visibility control. The metadata calls consume no model inference and retain no peer session identifiers in tracked records.
+- [x] **NO REGRESSION / LOCKSTEP** — Keep the director's prior credit-exhaustion report attributed. Document the visibility limitation and preserve the separate adapter task under `.7.3.1.2.6.3.2`. `scripts/check_book_links.sh` and `git diff --check` pass.
+- Commit: REASONBRAID-REPAIR-1703 (leaf PEER-COLLAB.7.3.1.2.6.3.1).

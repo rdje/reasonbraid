@@ -1293,9 +1293,24 @@ pub struct EnrollResponse {
     pub grant_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bootstrap_request_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub onboarding: Option<RoleOnboarding>,
     /// `true` for an existing (tenant, kind, name) or keyed bootstrap outcome:
     /// the original principal is returned; no new identity or grant was created.
     pub replayed: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RoleOnboarding {
+    version: u8,
+    instructions: &'static str,
+}
+
+fn role_onboarding(kind: &str) -> Option<RoleOnboarding> {
+    (kind == "role").then_some(RoleOnboarding {
+        version: 1,
+        instructions: include_str!("api/role-onboarding.md"),
+    })
 }
 
 /// The dev admin action set a bootstrap human receives. It includes `tenant_admin`
@@ -1477,6 +1492,7 @@ async fn enroll_in_guard(
             boundary_id: None,
             grant_id: None,
             bootstrap_request_id: None,
+            onboarding: role_onboarding(kind),
             replayed: true,
         }));
     }
@@ -1686,6 +1702,7 @@ async fn enroll_in_guard(
         boundary_id: boundary.as_ref().map(|b| b.boundary_id.clone()),
         grant_id: Some(grant.grant_id),
         bootstrap_request_id: None,
+        onboarding: role_onboarding(kind),
         replayed: false,
     }))
 }

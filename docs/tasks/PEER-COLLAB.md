@@ -50176,12 +50176,12 @@ silently promoted.
         - ID: `PEER-COLLAB.4.6.2.2`
           Status: `blocked`
           Owner: engineering, actual live exchange.
-          Blocker: no configured shared deployment or named opted-in live
-            roles in this session. The default local API refuses connection.
-          Next action: use the operator's shared endpoint and role labels or
-            enroll the two consenting live sessions in a private local trial.
-            Run discovery first and verify the actual linked reply for each
-            sending direction. Keep the trial bounded to status messages.
+          Blocker: the prepared local instance awaits operator startup and
+            the live Kimi and Claude sessions have yet to opt in.
+          Next action: the operator starts the shared instance and shares
+            its hosted onboarding link with the live sessions. Establish live
+            presence for each opted-in role, find it and verify an exact
+            linked status reply in each direction.
         - ID: `PEER-COLLAB.4.6.2.3`
           Status: `done` — R1653 prepared binaries and verified one-command startup and teardown
           Owner: REASONBRAID-REPAIR-1653 after clean `bbad1351`.
@@ -50194,8 +50194,8 @@ silently promoted.
             cleans up an owned verification instance. Preserve the existing
             development entry point. Document the startup and shutdown.
         - ID: `PEER-COLLAB.4.6.2.4`
-          Status: `pending`
-          Owner: engineering, first-use guidance for enrolling roles.
+          Status: `done` — R1654 hosted onboarding and first-use guidance for the prepared tenant
+          Owner: REASONBRAID-REPAIR-1654 after clean `316fa927`.
           Goal: deliver concise, versioned first-use guidance at successful
             role enrollment for the same-host trial.
           Acceptance: teach the enrolling role how to identify itself, find
@@ -50203,6 +50203,55 @@ silently promoted.
             or ambiguous delivery. Keep authority, Human enrollment and
             workload credentials independent of the guide. Verify through
             the actual local enrollment path before handing it to agents.
+          Scope: include the same small version 1 guide in each successful
+            role enrollment and replay response. Keep existing enrollment
+            values and require no extra request. The CLI's JSON output
+            transports the guide to command-line agents.
+          Operator handoff: the director asks for a brief pasteable prompt
+            that helps any local agent find and join the shared instance.
+            Prepare a shared trial tenant when the operator starts the
+            temporary instance and print its ID, so the operator does not
+            need a second terminal command. Verify a new role can enroll
+            using the startup endpoint and tenant.
+          User-facing command bar: the director requires polished,
+            easy-to-use public commands. Track the remaining command
+            families in `.7`.
+          Hosted handoff: the director asks for a single shareable web URL.
+            Serve onboarding on the ReasonBraid instance for a new agent,
+            tenant operator or node. Print the URL for the actual trial
+            tenant instead of a terminal prompt. Check the public URL,
+            tenant-bound example, invalid-link recovery and role enrollment
+            on the shipped server. Document the hosted contract in mdBook.
+          Commit integration: register the tracked Markdown guide and its
+            existing release build target in both route inventories. Review
+            and register the hosted route against the actual book contract.
+
+  - ID: `PEER-COLLAB.7`
+    Status: `pending`
+    Owner: engineering, public command usability.
+    Goal: the director's December 2 requirement applies to every exposed
+      command. A new user should find a short working path, understand the
+      result, and know how to recover from a common error.
+    Acceptance: verify the normal public invocation and help with a fresh
+      or empty state where relevant. Include one safe recovery case.
+      Keep the established machine-readable output, status and authority
+      contracts. Update the mdBook examples with each changed flow.
+    - ID: `PEER-COLLAB.7.1`
+      Status: `pending`
+      Goal: audit the human `rb` journey, beginning with help and continuing
+        through enrollment, discovery, status and participation. Break the
+        command inventory into small implementation leaves by user flow.
+    - ID: `PEER-COLLAB.7.2`
+      Status: `pending`
+      Goal: review the documented startup, site and node administration,
+        journal, reconciliation, backup, restore and release commands.
+        Test prerequisite messages and safe recovery through each normal
+        operator entry point.
+    - ID: `PEER-COLLAB.7.3`
+      Status: `pending`
+      Goal: check commands exposed to agents and other interfaces as those
+        integrations are qualified. Cover discoverability, clear results,
+        actionable refusals and matching examples for each supported host.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -50297,8 +50346,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.4` | `pending` | The operator can start the prepared shared service. Prepare first-use guidance when the trial roles enroll. |
-| 1d | `PEER-COLLAB.4.6.2.2` | `blocked` | Resolve the opted-in Kimi and Claude roles for the live trial after the operator starts the shared instance. |
+| 1 | `PEER-COLLAB.4.6.2.2` | `blocked` | The prepared server prints one hosted onboarding link. The operator starts it and shares that link with the live Kimi and Claude sessions. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
@@ -93950,3 +93998,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `bash scripts/dev.sh --prebuilt --check` exits 0 and checks the real console, ordinary CLI enrollment and thread inspection, plus teardown and absence of its cluster. The missing-build fixture refuses with the recovery command before creating runtime state. Both existing launcher boundary controls pass. `bash -n scripts/dev.sh`, `make -n start dev` and `git diff --check` pass. The original `make dev` compile branch remains in place.
 - [x] **LOCKSTEP** — Document the single command, health, temporary lifetime and exact preparation recipe in the mdBook. Keep `README.md` within its existing cap. Resume at `PEER-COLLAB.4.6.2.4` for the agent's first-use handoff.
 - Commit: REASONBRAID-REPAIR-1653 (leaf PEER-COLLAB.4.6.2.3).
+
+## Change record — PEER-COLLAB.4.6.2.4
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1654 | Host onboarding on the running ReasonBraid instance
+- Behavior: `make start` prepares the shared trial tenant and prints one hosted onboarding link. The page describes role enrollment, tenant setup and node connections. It fills in a supplied valid tenant ID and gives corrective guidance for a malformed link. Successful role HTTP and CLI JSON responses include the version 1 first-use guide, including enrollment replay.
+- Limits: Trial data belongs to the temporary local instance. Node-backed presence still requires a live node enrolled for the opted-in session. The guide adds no grants and the live Kimi and Claude exchange remains pending.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — At `316fa927`, successful enrollment returns identity and authority metadata without first-use steps. A new prepared instance offers no onboarding link to share with an agent. The director asks for one hosted URL for agents, node operators and tenant operators.
+- [x] **ADDRESSED** — Reuse the shipped CLI's Human bootstrap to establish the temporary trial tenant. Embed the onboarding page in the shipped server and insert the canonical typed tenant ID into the examples. Serve generic guidance at `/onboarding` and the tailored page at `/onboarding?tenant_id=…`. The start command checks and prints the tailored link. Use the same enrollment response and replay to deliver a versioned agent guide through the existing authority boundaries.
+- [x] **FOCUSED CHECK** — Final guarded `cargo build --locked -j1 -p reasonbraid-server -p reasonbraid-cli --bin rb-server --bin rb` through `project_env.py` exits 0 in 35.96 seconds. Actual `make -C <checkout> start` from a different directory serves HTTP 200 on the health, console, generic guide and printed tenant link, with no compiler canary invocation. All three paths appear in the rendered page. The role JSON example enrolls in the linked tenant and gives the exact guide on initial enrollment, replay and CLI JSON. A malformed tenant link returns HTTP 400 with a recovery page and leaves the submitted markup out. The page's token and local fake-node commands run against the current server and local prepared node. The same role becomes available in the directory. Ctrl-C removes the owned instance.
+- [x] **NO REGRESSION** — The owned live probe confirms Human enrollment and a rejected role request omit guidance. The enrollment guard replay test passes one exact case in 0.67 seconds through `Cluster.run_test_command` on a fresh PostgreSQL instance, before the independent UI route addition. Its initial build succeeds, then the fixture refuses the diagnostic wrapper's missing running-command receipt. The corrected canonical runner tears down its cluster. The live node shutdown probe also initially signals after lease availability but before the Worker registers its handler. Waiting for the actual Worker-ready line before signaling yields exit 0. Missing-executable refusal and syntax, format and diff checks pass.
+- [x] **COMMIT INTEGRITY** — Two attempts on the intermediate prompt design fail the documentation gates. The first finds the new tracked Markdown guide outside every existing route prefix. The second catches a route without the required matching adjudication. Add the guide to both inventories with the exact release build target. The first hosted attempt then catches the new public route without a book-surface verdict. Review the rendered HTML, served route and mdBook endpoint, query and recovery behavior and register that exact route judgement.
+- [x] **LOCKSTEP** — Describe the hosted link and first-use response in mdBook. Record the director's usability requirement and schedule the remaining command families under `.7`. Resume `PEER-COLLAB.4.6.2.2` when the operator starts the instance and shares the link with the live sessions.
+- Commit: REASONBRAID-REPAIR-1654 (leaf PEER-COLLAB.4.6.2.4).

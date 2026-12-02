@@ -9,12 +9,16 @@
 //! NO write path. Page-side rendering is text-safe by construction (the app
 //! never uses `innerHTML` with data), enforced by the offline tests below.
 
+use axum::extract::{rejection::QueryRejection, Query};
 use axum::http::{header, StatusCode};
 use axum::response::{Html, IntoResponse, Response};
 use axum::routing::get;
 use axum::Router;
+use reasonbraid_core::TenantId;
+use serde::Deserialize;
 
 const INDEX_HTML: &str = include_str!("../web/index.html");
+const ONBOARDING_HTML: &str = include_str!("../web/onboarding.html");
 const APP_JS: &str = include_str!("../web/app.js");
 const STYLE_CSS: &str = include_str!("../web/style.css");
 
@@ -23,12 +27,39 @@ const STYLE_CSS: &str = include_str!("../web/style.css");
 pub fn ui_router() -> Router {
     Router::new()
         .route("/", get(serve_index))
+        .route("/onboarding", get(serve_onboarding))
         .route("/app.js", get(serve_app_js))
         .route("/style.css", get(serve_style_css))
 }
 
 async fn serve_index() -> impl IntoResponse {
     Html(INDEX_HTML)
+}
+
+#[derive(Deserialize)]
+struct OnboardingLink {
+    tenant_id: Option<TenantId>,
+}
+
+async fn serve_onboarding(query: Result<Query<OnboardingLink>, QueryRejection>) -> Response {
+    let Ok(Query(link)) = query else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Html(concat!(
+                "<!doctype html><meta charset=\"utf-8\"><title>Check your onboarding link</title>",
+                "<h1>Check your onboarding link</h1>",
+                "<p>Use the link printed by ReasonBraid or ask the operator for a fresh link.</p>",
+                "<p><a href=\"/onboarding\">Read the general onboarding guide</a></p>"
+            )),
+        )
+            .into_response();
+    };
+    // Only the canonical typed ID is inserted into HTML. This is display data;
+    // the enrollment API resolves the tenant and its authority separately.
+    let tenant = link
+        .tenant_id
+        .map_or_else(|| "YOUR_TENANT_ID".to_owned(), |id| id.to_string());
+    Html(ONBOARDING_HTML.replace("{{TENANT_ID}}", &tenant)).into_response()
 }
 
 fn typed(media_type: &'static str, bytes: &'static str) -> Response {

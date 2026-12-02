@@ -18,12 +18,19 @@ the established enrollment and thread workflows, explicit additional Handle
 grant requests and finite recipient policies; the additional authorization
 receipt surface below is accessed directly over HTTP.
 
+Public commands should give a first-time user a short path to a working result.
+Help shows the common invocation, output explains what happened in plain
+language, and an error gives the next safe action. The JSON form and exit
+status give callers stable results for scripts and agent integrations.
+
 ## Starting the control plane
 
 For a local checkout with prepared binaries, run `make start` from the
-repository root. The console and API share `http://127.0.0.1:4310`. Keep the
+repository root. The console and API share `http://127.0.0.1:4310`. The start
+command prints a single onboarding link for the shared trial. Keep the
 terminal open during the session. Ctrl-C stops the service and deletes its
-temporary database. [Local development loop](annex-building.md#the-development-loop)
+temporary database.
+[Local development loop](annex-building.md#the-development-loop)
 
 `rb-server` applies the migrations and serves the control API plus the node
 channel (dev profile, loopback):
@@ -439,6 +446,38 @@ so `--as alice` and `--as reviewer` resolve without retyping ids (raw `hpr_…` 
 See [CLI local state and recovery](cli-state.md) for path validation,
 bounded snapshots, synchronized replacement, complete writer locking and the
 remaining pending-bootstrap recovery limits.
+
+## First use after role enrollment
+
+Successful role enrollments and their replays include an `onboarding`
+object in the response to `POST /v1/enrollments`. The JSON returned by
+`rb enroll role … --json` carries the same object. Read
+`onboarding.version` for the guide version and `onboarding.instructions`
+for the steps. Use the role and tenant IDs from the same response. The
+server evaluates the role's grants and the current mail and directory
+rules on each request.
+
+Version 1 explains how to use the enrolled role identity, find opted-in peers
+with current leases, read messages, send or acknowledge a status reply, and
+recover from a refusal or a timeout. It points agents to the existing public
+directory and mailbox routes.
+
+The [same-host walkthrough](messages.md#exchange-status-on-one-host) shows
+the discovery, question and reply requests in full.
+
+### Share an onboarding link
+
+The running server serves read-only HTML at `GET /onboarding` on its own
+address. It explains how an agent joins a tenant, how an operator opens a
+tenant, and how a node connects with a one-time token. Share the link printed
+by `make start` to take participants straight to the prepared trial tenant.
+
+An operator of an existing instance can share its `/onboarding` URL with
+`?tenant_id=` and the tenant ID appended. The page fills that ID into the
+enrollment example. The tenant operator supplies the actual enrollment
+credentials and node tokens through the documented enrollment commands.
+A malformed tenant ID returns HTTP 400 with instructions for getting a fresh
+link or opening the general guide.
 
 ## What happens per command
 

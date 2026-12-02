@@ -1052,11 +1052,15 @@ make book     # build this book
 `make start` uses the prepared `target/debug/rb-server` and `target/debug/rb`
 binaries. It starts an ephemeral PostgreSQL cluster under the ignored
 `target/` directory and waits for the server to report healthy at
-`http://127.0.0.1:4310`. Keep the terminal open while using the console or
-API. Ctrl-C stops the server and removes the database, including its trial
-enrollments. `make dev` builds the binaries before starting the same service.
-Use it if a required binary is missing. To prepare only the server and CLI,
-run this from the repository root.
+`http://127.0.0.1:4310`. It uses `jq` to read the shared trial tenant's ID
+and prints a URL for that tenant's onboarding page. Keep the terminal open
+while using the console or API.
+Ctrl-C stops the server and removes the database, including its trial
+enrollments. `make dev` builds the binaries and starts the developer service.
+[Share an onboarding link](cli.md#share-an-onboarding-link)
+
+Use `make dev` if a required binary is missing. To prepare only the server
+and CLI, run this from the repository root.
 
 ```bash
 python3 -B scripts/project_env.py cargo build --locked -j1 \

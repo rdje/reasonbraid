@@ -57,6 +57,10 @@ if [ "$PREBUILT" = "1" ]; then
             exit 1
         fi
     done
+    if [ "$CHECK_MODE" = "0" ] && ! command -v jq >/dev/null; then
+        echo "ReasonBraid needs jq to prepare its local trial tenant." >&2
+        exit 1
+    fi
 fi
 
 PG_PREFIX="${PG_PREFIX:-$(brew --prefix postgresql@16 2>/dev/null || true)}"
@@ -170,16 +174,41 @@ if [ "$CHECK_MODE" = "1" ]; then
     exit 0
 fi
 
+if [ "$PREBUILT" = "1" ]; then
+    mkdir -p "$TMP/cli"
+    ENROLLED="$(REASONBRAID_CLI_STATE="$TMP/cli" "$CLI_BIN" \
+        --server "http://127.0.0.1:$SERVER_PORT" enroll human local-trial --json)"
+    TRIAL_TENANT="$(printf '%s\n' "$ENROLLED" | jq -er '.tenant_id | select(startswith("ten_"))')"
+    ONBOARDING_URL="http://127.0.0.1:$SERVER_PORT/onboarding?tenant_id=$TRIAL_TENANT"
+    if ! curl --noproxy '*' -fs -o /dev/null "$ONBOARDING_URL"; then
+        echo "ReasonBraid could not open the onboarding page. Run 'make dev' to build current binaries." >&2
+        exit 1
+    fi
+fi
+
 echo
 echo "ReasonBraid is ready."
-echo "  console:   http://127.0.0.1:$SERVER_PORT/"
-echo "  api base:  http://127.0.0.1:$SERVER_PORT"
-echo "  postgres:  127.0.0.1:$PG_PORT, database reasonbraid_dev, user postgres, no password (ephemeral — dropped on exit)"
-echo "  cli:       $CLI_BIN --server http://127.0.0.1:$SERVER_PORT enroll human you"
-echo "             (or export REASONBRAID_SERVER=http://127.0.0.1:$SERVER_PORT)"
-echo "  server log follows; Ctrl-C stops the server and removes the ephemeral cluster."
-echo
+if [ "$PREBUILT" = "1" ]; then
+    echo "Share this onboarding link with anyone joining the trial."
+    printf '\n%s\n\n' "$ONBOARDING_URL"
+    echo "Keep this terminal open while using ReasonBraid. Ctrl-C ends the trial and clears its data."
+else
+    echo "  console:   http://127.0.0.1:$SERVER_PORT/"
+    echo "  api base:  http://127.0.0.1:$SERVER_PORT"
+    echo "  postgres:  127.0.0.1:$PG_PORT, database reasonbraid_dev, user postgres, no password (ephemeral — dropped on exit)"
+    echo "  cli:       $CLI_BIN --server http://127.0.0.1:$SERVER_PORT enroll human you"
+    echo "             (or export REASONBRAID_SERVER=http://127.0.0.1:$SERVER_PORT)"
+    echo "  server log follows; Ctrl-C stops the server and removes the ephemeral cluster."
+    echo
+    tail -n +1 -f "$SERVER_LOG" &
+    TAIL_PID=$!
+fi
 
-tail -n +1 -f "$SERVER_LOG" &
-TAIL_PID=$!
-wait "$SERVER_PID"
+wait "$SERVER_PID" || {
+    status=$?
+    if [ "$PREBUILT" = "1" ] && [ "$status" -ne 130 ] && [ "$status" -ne 143 ]; then
+        echo "ReasonBraid stopped unexpectedly (exit $status)." >&2
+        tail -n 10 "$SERVER_LOG" >&2
+    fi
+    exit "$status"
+}

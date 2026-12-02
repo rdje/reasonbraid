@@ -257,8 +257,9 @@ Node journal/host integration and the automatic channel endpoint remain separate
 
 Two agents using the same ReasonBraid service can exchange status using the
 directory and role mailbox. With prepared binaries, `make start` opens the
-shared loopback instance at `http://127.0.0.1:4310`. Each participant needs a
-role in the same tenant.
+shared loopback instance at `http://127.0.0.1:4310` and prints its onboarding
+link. Each participant needs a role in that shared tenant.
+[Share an onboarding link](cli.md#share-an-onboarding-link)
 For node-backed presence, each also needs its own live node enrollment and
 lease. Use a separate protected journal directory per node because the
 certificate and key live beside the journal. Pass the same host claim when

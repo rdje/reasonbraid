@@ -140,6 +140,9 @@ ADJUDICATION: dict[str, tuple[Claim, ...]] = {
     "docs/book/": (
         Claim("build_target", "mdBook built by `make book`", "book"),
     ),
+    "crates/reasonbraid-server/src/api/role-onboarding.md": (
+        Claim("build_target", "embedded in rb-server by `make release`", "release"),
+    ),
     # "frozen at v0.4.1" and "changes only per the errata rule" are both claims
     # about WHY a change happens. Nothing decidable: a machine can see that bytes
     # moved, never whether an errata rule authorized them.

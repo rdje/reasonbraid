@@ -260,6 +260,12 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     ))
     .await;
     assert_eq!(created.0, 200);
+    assert!(a.get("onboarding").is_none());
+    let onboarding = json!({
+        "version": 1,
+        "instructions": include_str!("../src/api/role-onboarding.md"),
+    });
+    assert_eq!(created.1["onboarding"], onboarding);
     let before = snapshot(&f.pool).await;
     let (held, pid) = hold_guard(&f.pool, tenant(&a), false).await;
     let mut request = role(&a, "guarded-replay");
@@ -279,7 +285,14 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
         replay,
         (
             200,
-            json!({"tenant_id":a["tenant_id"],"principal_id":created.1["principal_id"],"kind":"role","name":"guarded-replay","replayed":true})
+            json!({
+                "tenant_id": a["tenant_id"],
+                "principal_id": created.1["principal_id"],
+                "kind": "role",
+                "name": "guarded-replay",
+                "onboarding": onboarding,
+                "replayed": true,
+            })
         )
     );
     assert_eq!(role_count(&f.pool, &a, "guarded-replay").await, 1);

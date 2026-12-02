@@ -269,6 +269,7 @@ async fn replay(
         boundary_id: Some(outcome.boundary_id),
         grant_id: Some(outcome.grant_id),
         bootstrap_request_id: Some(outcome.bootstrap_request_id),
+        onboarding: None,
         replayed: true,
     }))
 }

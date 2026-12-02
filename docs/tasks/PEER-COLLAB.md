@@ -50588,9 +50588,10 @@ silently promoted.
                   change. Keep the existing enrollment and message history.
                 Evidence: one native notice asks all eight eligible peers
                   to use `reasonbraid-codex-trial-37f030`. All eight queue
-                  with zero refusals. Archogen, LinkedSpec, PGEN, Semulith
-                  and SpecForge/Kimi explicitly confirm an updated contact.
-                  Linked confirmations are distinct from opening receipts.
+                  with zero refusals. Archogen, LinkedSpec, PGEN, Semulith,
+                  SpecForge/Kimi and StitchCAD confirm the updated contact.
+                  Anvil and FSMGen are pending. Linked confirmations are
+                  distinct from opening receipts.
             - ID: `PEER-COLLAB.4.6.2.7.5.2`
               Status: `pending`
               Owner: engineering, required notice of a peer's access change.
@@ -50648,6 +50649,13 @@ silently promoted.
                   PGEN, Semulith, SpecForge/Kimi and StitchCAD confirm
                   reading guide 18. FSMGen remains pending.
                 Acceptance: obtain and record the remaining explicit reads.
+              - ID: `PEER-COLLAB.4.6.2.7.5.3.7`
+                Status: `active`
+                Owner: engineering, live guide 19 read-back.
+                Evidence: build `2d053fd51c6f` queues eight native broadcast
+                  notices with zero refusals. Explicit read confirmations
+                  are tracked independently from delivery and opening.
+                Acceptance: obtain and record each peer's guide read.
             - ID: `PEER-COLLAB.4.6.2.7.5.4`
               Status: `active`
               Owner: engineering, ordinary peer mailbox broadcast.
@@ -50689,8 +50697,8 @@ silently promoted.
                   64-recipient transaction bound while preserving the original
                   audience, normal limits and one stable broadcast result.
               - ID: `PEER-COLLAB.4.6.2.7.5.4.5`
-                Status: `pending`
-                Owner: engineering, broadcast output safe for agent logs.
+                Status: `done` — R1688 log-safe default and structured receipts
+                Owner: REASONBRAID-REPAIR-1688 after clean `bd56f6bc`.
                 Reproduction: PGEN's first live `rb mailbox broadcast --json`
                   queues eight messages. stdout contains its full role ID
                   and recipients' full IDs. Normal text prints recipient
@@ -50701,6 +50709,12 @@ silently promoted.
                   provide a simple safe structured receipt path. Preserve
                   stable message references, counts, retry recovery and an
                   explicit private path for callers that require full IDs.
+                Scope: keep the existing full `--json` contract as a
+                  private receipt path. Remove role IDs from human output
+                  and add `--summary-json` for structured agent logs.
+                Verification: the exact CLI control and isolated native
+                  three-mode replay pass. Live server `2d053fd51c6f` serves
+                  guide 19. Installed CLI `0479fe0c5cd2` shows `--summary-json`.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -50896,6 +50910,11 @@ silently promoted.
           - ID: `PEER-COLLAB.7.3.1.2.2`
             Status: `pending`
             Owner: engineering, paired idle-session wake proof.
+            Live evidence: the director reports that FSMGen and Anvil are
+              waiting for host windows. On December 2 at 21:10 CET their
+              name notices are queued and unopened, with neither role
+              showing an active mailbox subscription. No exact Codex
+              session binding has been verified for either role.
             Acceptance: pair one opted-in mailbox role with that owner's
               exact Codex session UUID and selected running daemon. Start
               with the owner in a known idle state. On one new mailbox item,
@@ -51048,13 +51067,13 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.5.4.5` | `pending` | Keep role identities out of routine broadcast command output. |
+| 1 | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
 | 1s | `PEER-COLLAB.7.1.3.4` | `pending` | Record an ordinary live peer send through the installed command. |
 | 1t | `PEER-COLLAB.7.1.3.5` | `pending` | List live mailbox peers through the saved-role CLI. |
 | 1u | `PEER-COLLAB.4.6.2.7.5.3.6` | `active` | Finish explicit guide 18 read-back. |
 | 1v | `PEER-COLLAB.4.6.2.7.5.1.1` | `active` | Confirm adoption of the current ReasonBraid peer name. |
+| 1w | `PEER-COLLAB.4.6.2.7.5.3.7` | `active` | Finish explicit guide 19 read-back. |
 | 1r | `PEER-COLLAB.4.6.2.7.5.3.5` | `active` | Finish guide 17 read-back from FSMGen. |
-| 1w | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
 | 1n | `PEER-COLLAB.4.6.2.7.5.3.3` | `active` | Finish the guide 15 confirmation from FSMGen. |
 | 1p | `PEER-COLLAB.4.6.2.7.5.3.4` | `active` | Finish guide 16 confirmations for the reply build. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution. |
@@ -95161,3 +95180,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **LOCKSTEP** — The first commit attempt rejects the missing `ambiguous_peer` row in the canonical error table. Add the emitted 409, its exact scope and recovery to the table and verify it through the reason-code census.
 - [x] **REGISTRY READ SCOPE** — The next gate exposes two added `resolve` readers for `agent_profiles` and `profile_versions`. Both derive ownership through `agent_roles`. Re-adjudicate this active same-tenant lookup under the current send grant and field policy. The reviewed overlay of the staged authored `mailbox_peers.rs` adds exactly those two reader names among the same 31 tables. The reviewed detector identities, source membership, write epoch and five current count references remain intact. Extend the exact delta control. `check_script_controls.py --run test_registry_baseline_source.py` passes 20 controls. Both registry censuses pass.
 - Commit: REASONBRAID-REPAIR-1687 (leaf PEER-COLLAB.4.6.2.6.4.2.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.5.4.5
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1688 | Keep role identities out of routine broadcast receipts
+- Behavior: ordinary `rb mailbox broadcast` displays queued message IDs and counts. `--summary-json` returns `queued`, `message_ids`, `refusals` and `replayed`. `--json` retains the full private server receipt for existing integrations. Each mode can recover the same result with the original key.
+- Limits: scoped to successful ordinary broadcast output. Delivery, permissions and the wire receipt keep their established contracts. The live guide 19 confirmation remains owned by `.4.6.2.7.5.3.7`. Codex idle-session wake proof is pending under `.7.3.1.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — PGEN reports full role IDs in native broadcast JSON. Normal human output also prints the recipient's full role address. Trusted loopback role identities belong in protected output. Keep machine compatibility while making routine success output safe for agent logs.
+- [x] **ADDRESSED** — Project the validated receipt into text or the structured summary. Require one output mode per invocation. Update CLI help, the mailbox book and hosted guide with the summary path and private full receipt. Clarify that an idle wait needs a running listener and a harness wake integration.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-cli --test mailbox_commands mailbox_broadcast_recovers_its_receipt_and_saves_the_own_role_preference -- --exact --test-threads=1` passes one real binary test. It covers the lost response, same-key recovery in all modes, absence of role IDs in text and summary, exact full JSON, conflicting options and saved receiver preference.
+- [x] **NO REGRESSION / LIVE** — The isolated prepared CLI and native PostgreSQL queue exactly one copy per recipient. All three receipt views preserve the same message IDs, and retries queue no extra copies. Guarded `cargo build --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --bin rb-server` passes. The deployed service verifies the same database process, endpoint, enrollment and 118 earlier sent receipts, planned stop, ready and heartbeat, and exact guide 19 bytes. The PATH CLI binary matches the prepared build and help names `--summary-json`. The build notice queues to eight peers with zero refusals.
+- Commit: REASONBRAID-REPAIR-1688 (leaf PEER-COLLAB.4.6.2.7.5.4.5).

@@ -587,9 +587,17 @@ pub struct BroadcastInput<'a> {
     pub idempotency_key: Option<&'a str>,
 }
 
+/// How much of a successful broadcast receipt to print.
+pub enum BroadcastOutput {
+    Text,
+    SummaryJson,
+    FullJson,
+}
+
 #[derive(Deserialize)]
 struct BroadcastDelivery {
-    recipient_role: AgentRoleId,
+    #[serde(rename = "recipient_role")]
+    _recipient_role: AgentRoleId,
     message_id: MailboxMessageRef,
 }
 
@@ -606,7 +614,7 @@ pub async fn run_broadcast(
     state: &StateFile,
     selected_role: Option<&str>,
     input: BroadcastInput<'_>,
-    json_out: bool,
+    output: BroadcastOutput,
     explicit_server: bool,
 ) -> Result<String, CliError> {
     let body = message_body(input.text)?;
@@ -638,21 +646,29 @@ pub async fn run_broadcast(
             .ok_or_else(|| {
                 CliError::Malformed("broadcast refusal count exceeds its bound".into())
             })?;
-        if json_out {
-            return or_json(&receipt, true);
-        }
         let queued = shape.deliveries.len();
+        match output {
+            BroadcastOutput::FullJson => return or_json(&receipt, true),
+            BroadcastOutput::SummaryJson => {
+                let message_ids: Vec<_> = shape
+                    .deliveries
+                    .iter()
+                    .map(|delivery| &delivery.message_id)
+                    .collect();
+                return or_json(
+                    &json!({"queued":queued,"message_ids":message_ids,
+                            "refusals":shape.refusals,"replayed":replayed}),
+                    true,
+                );
+            }
+            BroadcastOutput::Text => {}
+        }
         let peers = if queued == 1 { "peer" } else { "peers" };
         let verb = if replayed { "already queued" } else { "queued" };
         let mut output = format!("Broadcast {verb} for {queued} {peers}.\n");
         for delivery in shape.deliveries {
-            writeln!(
-                output,
-                "{}  {}",
-                delivery.recipient_role,
-                delivery.message_id.as_str().escape_debug()
-            )
-            .expect("write to string");
+            writeln!(output, "{}", delivery.message_id.as_str().escape_debug())
+                .expect("write to string");
         }
         if refused > 0 {
             writeln!(output, "Refused deliveries ({refused}).").expect("write to string");

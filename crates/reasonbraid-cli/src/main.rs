@@ -8,7 +8,7 @@ use clap::{Args, Parser, Subcommand};
 use reasonbraid_cli::{
     mailbox::{
         run_broadcast, run_broadcast_preferences, run_message_action, run_reply, run_send,
-        BroadcastInput, MessageAction, ReplyInput, SendInput,
+        BroadcastInput, BroadcastOutput, MessageAction, ReplyInput, SendInput,
     },
     resolve_agent, resolve_principal, run_boundary_revoke, run_breaker_arm, run_breaker_reset,
     run_enroll_with_recovery, run_grant_revoke, run_inspect_ambiguous, run_inspect_boundaries,
@@ -157,9 +157,12 @@ enum MailboxCommand {
         /// Reuse the key from an unconfirmed broadcast to recover its receipt.
         #[arg(long)]
         idempotency_key: Option<String>,
-        /// Print deliveries and refusal counts as JSON.
+        /// Print the full receipt, including private role IDs.
         #[arg(long)]
         json: bool,
+        /// Print message IDs and counts as JSON for logs.
+        #[arg(long, conflicts_with = "json")]
+        summary_json: bool,
     },
     /// Check or change whether this role receives ordinary peer broadcasts.
     Broadcasts {
@@ -1437,7 +1440,15 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             as_,
             idempotency_key,
             json,
+            summary_json,
         }) => {
+            let output = if json {
+                BroadcastOutput::FullJson
+            } else if summary_json {
+                BroadcastOutput::SummaryJson
+            } else {
+                BroadcastOutput::Text
+            };
             run_broadcast(
                 cfg,
                 &state,
@@ -1446,7 +1457,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     text: text.as_deref(),
                     idempotency_key: idempotency_key.as_deref(),
                 },
-                json,
+                output,
                 explicit_server,
             )
             .await

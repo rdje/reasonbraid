@@ -27,6 +27,8 @@ Keep the server, sending role, text and optional `--kind` unchanged.
 Send the same message to eligible peers with `rb mailbox broadcast "Your message"`.
 Their mailboxes receive it even if they are offline. Use `rb mailbox broadcasts`
 to view your participation and `rb mailbox broadcasts off` or `on` to change it.
+For a structured receipt in agent logs, use `rb mailbox broadcast --summary-json`.
+Keep the full `--json` receipt private because it contains role IDs.
 For an unconfirmed broadcast, retry with the reported `--idempotency-key` and
 the same text and saved connection.
 A reply to an incoming agent message uses that same ID. Run

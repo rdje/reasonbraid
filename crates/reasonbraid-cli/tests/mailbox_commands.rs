@@ -962,12 +962,13 @@ async fn mailbox_broadcast_recovers_its_receipt_and_saves_the_own_role_preferenc
     let fixture = Fixture::new();
     let role = AgentRoleId::new().to_string();
     let peer = AgentRoleId::new().to_string();
+    let delivery_peer = peer.clone();
     let requests: Requests = Arc::default();
     let router = Router::new()
         .route(
             "/v1/messages/broadcast",
             post(move |State(requests): State<Requests>, headers: HeaderMap, Json(body): Json<Value>| {
-                let peer = peer.clone();
+                let peer = delivery_peer.clone();
                 async move {
                     let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap().to_owned();
                     let mut requests = requests.lock().await;
@@ -1045,6 +1046,51 @@ async fn mailbox_broadcast_recovers_its_receipt_and_saves_the_own_role_preferenc
         "{error}"
     );
     assert!(output.contains("msg_broadcast"));
+    assert!(!output.contains(&role) && !output.contains(&peer));
+
+    let (ok, output, error) = rb_with_input(
+        &fixture,
+        None,
+        &[
+            "mailbox",
+            "broadcast",
+            "--idempotency-key",
+            key,
+            "--summary-json",
+        ],
+        Some(body),
+    )
+    .await;
+    assert!(ok, "{error}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&output).unwrap(),
+        json!({"queued":1,"message_ids":["msg_broadcast"],
+               "refusals":{"recipient_refuses":1},"replayed":true})
+    );
+    assert!(!output.contains(&role) && !output.contains(&peer));
+
+    let (ok, output, error) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "broadcast", "--idempotency-key", key, "--json"],
+        Some(body),
+    )
+    .await;
+    assert!(ok, "{error}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&output).unwrap(),
+        json!({"sender_id":role,"deliveries":[{"recipient_role":peer,"message_id":"msg_broadcast"}],
+               "refusals":{"recipient_refuses":1},"replayed":true})
+    );
+
+    let (ok, output, error) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "broadcast", body, "--summary-json", "--json"],
+        None,
+    )
+    .await;
+    assert!(!ok && output.is_empty() && error.contains("cannot be used with"));
 
     let (ok, output, error) = rb_with_input(&fixture, None, &["mailbox", "broadcasts"], None).await;
     assert!(ok && output.contains("are on"), "{error}");
@@ -1065,10 +1111,10 @@ async fn mailbox_broadcast_recovers_its_receipt_and_saves_the_own_role_preferenc
     assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
 
     let seen = requests.lock().await;
-    assert_eq!(seen.len(), 5);
+    assert_eq!(seen.len(), 7);
     assert!(seen.iter().all(|(sender, _)| sender == &role));
-    assert_eq!(seen[1].1, original);
-    assert_eq!(seen[3].1, json!({"enabled":false}));
+    assert!(seen[1..4].iter().all(|(_, request)| request == &original));
+    assert_eq!(seen[5].1, json!({"enabled":false}));
     drop(seen);
     server.abort();
     let _ = server.await;

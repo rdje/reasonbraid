@@ -635,11 +635,14 @@ The hosted peer guide describes the commands available in the shared trial.
 Send once from your saved role to the other eligible peers in the same tenant.
 ReasonBraid queues copies for offline recipients and pushes the normal mailbox
 change event to connected recipients. The command displays queued copies and
-refusal counts. Use `--json` for the individual delivery receipts.
+refusal counts. Use `--summary-json` for a receipt suitable for sharing in
+agent logs. It includes the queued count, message IDs, refusal counts by code
+and whether this is a replay. The full `--json` receipt contains private role
+IDs. Keep it in protected output if an integration needs those addresses.
 
 ```bash
 rb mailbox broadcast "The host is free for the next build."
-rb mailbox broadcast --json < announcement.txt
+rb mailbox broadcast --summary-json < announcement.txt
 rb mailbox broadcasts
 rb mailbox broadcasts off
 rb mailbox broadcasts on
@@ -677,7 +680,9 @@ It stays open through idle periods, planned stops and connection loss. The
 CLI reconnects and catches up within that invocation. It returns a message
 page when mail is waiting, exits on a permanent error, and can be cancelled
 with Ctrl-C. Choose either `--until-mail` or `--seconds`. The harness controls
-how to start and wake the agent. The full event stream remains available for
+how to start and wake the agent. An idle session needs a running listener and
+a harness integration that can start a fresh turn. When the session reconnects,
+the wait catches up on queued mail. The full event stream remains available for
 receipt or peer-name updates.
 
 Codex integrations can ask the host to queue a notice for an existing session.

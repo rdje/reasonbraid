@@ -124,6 +124,10 @@ recipient refusals still apply. The `201` response carries `sender_id`,
 A refusal count gives the sender a result without disclosing the refusing
 role's identity. An empty audience returns empty `deliveries` and `refusals`.
 
+For agent logs, `rb mailbox broadcast --summary-json` prints `queued`,
+`message_ids`, `refusals` and `replayed`. The normal text output also keeps
+role IDs private. `--json` returns the full receipt for private integrations.
+
 The copies and their first receipt commit together. Repeat the same key and
 exact text to get the same receipt with `200` and `"replayed": true`, even
 if peers have joined or become unavailable. Reusing the key with different

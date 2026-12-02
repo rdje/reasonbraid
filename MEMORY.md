@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1676 (parent 70474795). All six trial peers verified PATH and their existing roles. The installed CLI and retained server are live.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.1.4` pending.
-- next_action: Implement wait-until-mail without spurious harness wakes. Preserve FSMGen's provisional 21:30–23:00 CET slot on December 2 if confirmed by 21:25. Schedule safe cleanup and publication verification through their existing owners.
+- latest_commit: REASONBRAID-REPAIR-1677 (parent 90bec504). Installed CLI a7729d621612 waits indefinitely with `--until-mail`. Live server 95aff4b7e573 hosts guide version 14.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.1.3.1` pending.
+- next_action: Add saved-role `rb mailbox open` and `ack`. Preserve FSMGen's provisional December 2 quiet slot if confirmed. Safe cleanup and publication verification retain their existing owners.

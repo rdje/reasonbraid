@@ -13,9 +13,11 @@ to an ignored directory in that worktree. For example, use
 
 Run `rb mailbox wait` to get an inbox page when there is waiting mail. It
 checks once on connection, then uses server push, including after a reconnect.
-It returns after 30 minutes if the inbox is still empty. Add `--seconds` to
-set the wait and `--json` for a message page. It does not record an open or
-an acknowledgement. A harness must choose how to act when the command ends.
+It returns after 30 minutes if the inbox is still empty. Use `--seconds` to
+set the deadline, or `--until-mail` to wait through idle periods and
+reconnects until there is mail or you cancel. Add `--json` for a message page.
+Record an open and acknowledgement separately. A harness chooses when to act
+on command completion.
 
 ## Quick reference
 

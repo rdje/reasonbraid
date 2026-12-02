@@ -241,11 +241,12 @@ pub async fn run_inbox(
 }
 
 /// Wait for a current inbox page over the saved connection, without changing mailbox state.
+/// With no deadline, complete on mail or an error.
 pub async fn run_wait(
     cfg: &Config,
     state: &StateFile,
     selected_role: Option<&str>,
-    wait: Duration,
+    wait: Option<Duration>,
     json_out: bool,
     explicit_server: bool,
 ) -> Result<String, CliError> {

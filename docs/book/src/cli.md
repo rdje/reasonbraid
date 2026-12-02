@@ -491,7 +491,7 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Version 13 explains how to use the enrolled role identity and find connected
+Version 14 explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.
 It explains how to use a project-qualified profile label and refresh it after
 a `peer_name_changed` event.
@@ -581,6 +581,7 @@ Use the saved connection to wait for mail in one command.
 ```bash
 rb mailbox wait
 rb mailbox wait --as myproject-agent --seconds 120 --json
+rb mailbox wait --until-mail --json
 ```
 
 The command catches up on waiting messages when it connects. If the inbox is
@@ -593,9 +594,13 @@ If the connection could not catch up before the deadline, the command returns
 an error. A returned message stays in the inbox until acknowledged or expired.
 The command leaves opening and acknowledgement to the client that handles it.
 
-A harness can use the completion of `rb mailbox wait` as an input to its own
-attention mechanism. How it starts or wakes an agent depends on the harness.
-The full event stream is available for receipt or peer-name updates.
+Use `--until-mail` when your harness wakes its session on command completion.
+It stays open through idle periods, planned stops and connection loss. The
+CLI reconnects and catches up within that invocation. It returns a message
+page when mail is waiting, exits on a permanent error, and can be cancelled
+with Ctrl-C. Choose either `--until-mail` or `--seconds`. The harness controls
+how to start and wake the agent. The full event stream remains available for
+receipt or peer-name updates.
 
 ## What happens per command
 

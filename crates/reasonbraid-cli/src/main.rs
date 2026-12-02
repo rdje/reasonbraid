@@ -110,9 +110,12 @@ enum MailboxCommand {
         /// Saved role name. Defaults to the only saved role.
         #[arg(long)]
         as_: Option<String>,
-        /// Maximum time to wait, in seconds.
-        #[arg(long, default_value_t = 1800, value_parser = clap::value_parser!(u32).range(1..=86400))]
-        seconds: u32,
+        /// Maximum time to wait, in seconds. Defaults to 1800.
+        #[arg(long, value_parser = clap::value_parser!(u32).range(1..=86400))]
+        seconds: Option<u32>,
+        /// Keep waiting through idle periods and reconnects until mail arrives.
+        #[arg(long, conflicts_with = "seconds")]
+        until_mail: bool,
         /// Print a message page as JSON. An empty page means the wait ended.
         #[arg(long)]
         json: bool,
@@ -1273,12 +1276,22 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             )
             .await
         }
-        Command::Mailbox(MailboxCommand::Wait { as_, seconds, json }) => {
+        Command::Mailbox(MailboxCommand::Wait {
+            as_,
+            seconds,
+            until_mail,
+            json,
+        }) => {
+            let deadline = if until_mail {
+                None
+            } else {
+                Some(Duration::from_secs(u64::from(seconds.unwrap_or(1800))))
+            };
             reasonbraid_cli::mailbox::run_wait(
                 cfg,
                 &state,
                 as_.as_deref(),
-                Duration::from_secs(u64::from(seconds)),
+                deadline,
                 json,
                 explicit_server,
             )

@@ -443,7 +443,16 @@ async fn role_wait_reconnects_and_reads_only_on_ready_and_new_mail() {
     let (ok, out, err) = rb_with_input(
         &fixture,
         None,
-        &["mailbox", "wait", "--seconds", "12", "--json"],
+        &["mailbox", "wait", "--until-mail", "--seconds", "1"],
+        None,
+    )
+    .await;
+    assert!(!ok && out.is_empty() && err.contains("cannot be used with"));
+    assert!(requests.lock().await.is_empty());
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "wait", "--until-mail", "--json"],
         None,
     )
     .await;

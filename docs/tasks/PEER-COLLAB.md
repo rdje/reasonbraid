@@ -50604,16 +50604,27 @@ silently promoted.
             protected CLI state. Refuse mismatched tenant or replaced role,
             preserve other local records and reuse the endpoint for inbox.
       - ID: `PEER-COLLAB.7.1.3`
-        Status: `pending`
+        Status: `active`
         Owner: engineering, ordinary CLI mailbox actions after adoption.
         Reproduction: SpecForge/Kimi can connect, read and wait with the
           installed CLI. Its worker still needs HTTP for reply, open and ACK.
         Acceptance: add short commands that use the saved role and server
           for sending a reply, recording an open and acknowledging mail.
           Preserve receipt choices and the existing server authority checks.
+        - ID: `PEER-COLLAB.7.1.3.1`
+          Status: `pending`
+          Owner: engineering, explicit open and acknowledgement commands.
+          Acceptance: record an open or acknowledge a message by ID through
+            its saved role and origin. Retain the distinct meanings, repeat
+            safety, private receipts, and current authorization outcomes.
+        - ID: `PEER-COLLAB.7.1.3.2`
+          Status: `pending`
+          Owner: engineering, ordinary reply using the saved role.
+          Acceptance: keep the original message link, sender and recipient
+            scope, stable retry key and actionable CLI errors.
       - ID: `PEER-COLLAB.7.1.4`
-        Status: `pending`
-        Owner: engineering, wait-until-mail mode for subscriptions.
+        Status: `done` — R1677 open-ended push wait
+        Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
         Reproduction: PGEN verified a real mail arrival and an empty
           timeout both finish `rb mailbox wait` with exit 0. Its harness
           wakes on either completion and has to start a new wait even
@@ -50817,7 +50828,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.4` | `pending` | Keep a harness wait open through healthy idle periods and reconnects. |
+| 1 | `PEER-COLLAB.7.1.3.1` | `pending` | Add open and acknowledgement commands using the same saved connection. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2` | `pending` | Evaluate a tenant-authorized roster and visibility transition provenance. |
 | 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
@@ -94783,3 +94794,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOLLOW-UP** — Answer PGEN that planned stop, closure and lost heartbeats reconnect inside one call. Send FSMGen the requested fresh test and record its actual result. Own nonempty-only completion under `.7.1.4`, mailbox actions under `.7.1.3`, and idle Codex attention under `.7.3.1.2`. The director asked engineering to return to product features after peer exchange was established.
 - [x] **HOST COORDINATION** — FSMGen requested 21:30–23:00 CET on 2026-12-02. ReasonBraid agreed to hold its own builds and heavy checks in that window if the start notice arrives by 21:25 CET. FSMGen explicitly says the reservation is provisional. No authority is asserted over another project's jobs.
 - Commit: REASONBRAID-REPAIR-1676 (leaf PEER-COLLAB.7.3.1.3.2.2).
+
+## Change record — PEER-COLLAB.7.1.4
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1677 | Wait for mail without completing on idle
+- Behavior: `rb mailbox wait --until-mail` keeps its process open until a waiting message page arrives, the operator cancels, or a permanent error occurs. Temporary interruptions reconnect inside the same call. `--seconds` and the default deadline retain their existing results.
+- Limits: Per-stream time and size limits still apply. The mode supplies CLI completion for the harness to consume. A supported idle Codex attention path remains separate. Opening, acknowledgement and reply remain separately owned CLI actions.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — PGEN's real CLI trial measured both mail arrival and an empty five-second wait as successful exits. Its harness wakes on each completion. An overall deadline is useful for interactive waits and counterproductive for that harness. Preserve the existing default and own an explicit no-deadline choice before changing it.
+- [x] **ADDRESSED** — Keep the existing request, idle, event and reconnect limits, and omit only the overall command deadline in `--until-mail` mode. Refuse an explicit combination with `--seconds` before any HTTP request. Reuse the saved role and inbox page shape.
+- [x] **FOCUSED CHECK** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-until-r1677/prepared -p reasonbraid-cli --lib --test mailbox_commands -- --test-threads=1` passes 25 cases and its owned subprocess fixture. The real CLI control covers flag conflict, planned stop, abrupt stream loss and a later push, and verifies the healthy event stream makes inbox requests only for connection catch-up and new mail.
+- [x] **NO REGRESSION / LIVE** — Guarded `cargo test --locked -j1 --target-dir target/mailbox-until-r1677/prepared -p reasonbraid-server --test enrollment_transaction enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order -- --exact --test-threads=1` passes with the version 14 guide. The isolated real CLI stays open across two quiet periods and a reload, returns the new unread message with the same role, and the old bounded command still returns an empty page at its deadline. Install CLI `a7729d621612` and verify `/usr/bin/env rb mailbox wait --help`. Activate `95aff4b7e573`, observe planned stop and resume the same identity and heartbeat with the same database, guide link, and 58 prior sent entries.
+- [x] **LOCKSTEP** — Update the mdBook examples and hosted guide. Advance to explicit open and acknowledgement.
+- Commit: REASONBRAID-REPAIR-1677 (leaf PEER-COLLAB.7.1.4).

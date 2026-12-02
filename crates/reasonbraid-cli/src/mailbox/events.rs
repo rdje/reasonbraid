@@ -7,6 +7,7 @@ use tokio::time::{sleep, timeout};
 
 const STREAM_IDLE_LIMIT: Duration = Duration::from_secs(30);
 const RECONNECT_DELAY: Duration = Duration::from_secs(1);
+const STREAM_REQUEST_LIMIT: Duration = Duration::from_secs(24 * 60 * 60);
 const MAX_EVENT_BYTES: usize = 8192;
 
 enum MailEvent {
@@ -78,12 +79,17 @@ fn can_reconnect(error: &CliError) -> bool {
 pub(super) async fn wait_for_mail(
     api: &ApiClient,
     role: &str,
-    wait: Duration,
+    wait: Option<Duration>,
 ) -> Result<Option<Value>, CliError> {
+    // Keep an individual request bounded. In an open-ended wait, ending that
+    // request simply reconnects. A bounded command decides its deadline first.
+    let request_limit = wait
+        .map(|deadline| deadline.saturating_add(STREAM_IDLE_LIMIT))
+        .unwrap_or(STREAM_REQUEST_LIMIT);
     let mut caught_up = false;
-    let result = timeout(wait, async {
+    let receive = async {
         loop {
-            match listen(api, role, wait, &mut caught_up).await {
+            match listen(api, role, request_limit, &mut caught_up).await {
                 Ok(Some(page)) => return Ok(Some(page)),
                 Ok(None) => (),
                 Err(error) if can_reconnect(&error) => (),
@@ -92,9 +98,11 @@ pub(super) async fn wait_for_mail(
             caught_up = false;
             sleep(RECONNECT_DELAY).await;
         }
-    })
-    .await;
-    match result {
+    };
+    let Some(wait) = wait else {
+        return receive.await;
+    };
+    match timeout(wait, receive).await {
         Ok(result) => result,
         Err(_) if caught_up => Ok(None),
         Err(_) => Err(CliError::usage(format!(
@@ -107,7 +115,7 @@ pub(super) async fn wait_for_mail(
 async fn listen(
     api: &ApiClient,
     role: &str,
-    wait: Duration,
+    request_limit: Duration,
     caught_up: &mut bool,
 ) -> Result<Option<Value>, CliError> {
     let request = api
@@ -115,9 +123,7 @@ async fn listen(
         .get(format!("{}/v1/messages/events", api.base))
         .header(PRINCIPAL_HEADER, role)
         .header(ACCEPT, "text/event-stream")
-        // The outer deadline decides whether we caught up. Keep the client's
-        // whole-request timer beyond it so expiry cannot look like stream loss.
-        .timeout(wait.saturating_add(STREAM_IDLE_LIMIT))
+        .timeout(request_limit)
         .send();
     let Ok(response) = timeout(STREAM_IDLE_LIMIT, request).await else {
         return Ok(None);

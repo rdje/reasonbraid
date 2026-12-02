@@ -50993,6 +50993,13 @@ silently promoted.
               where supported. Report unknown when only saved records or
               an unreachable endpoint are available. Verify the matched
               session and absence of a new turn on a read-only query.
+            - ID: `PEER-COLLAB.7.3.1.2.6.1`
+              Status: `done` — R1692 verifies the direct Codex state query
+              Owner: REASONBRAID-REPAIR-1692 after clean `f227ab3e`.
+              Acceptance: qualify direct, project-scoped, metadata-only
+                queries over the running Codex daemon's public transport.
+                Record the observed scope, time and limits. Leave exact
+                role pairing and the native client under `.7.3.1.2.6`.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -95299,3 +95306,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED** — Confirm documented Codex metadata, runtime status and event inputs, Claude Code's project-scoped JSON output and waiting reason, and Kimi Code's saved-session listing and attached-client events. Record the direct inputs and scope in the CLI chapter. Keep host availability under the allocator.
 - [x] **FOCUSED CHECK** — `claude agents --json --cwd` exits 0 and returns an empty list in each of the two scoped checks. `codex app-server daemon version` reproduces the sandbox socket refusal. `scripts/check_book_links.sh`, `check_tree_closure.py --check` and `git diff --check` pass.
 - Commit: REASONBRAID-REPAIR-1691 (leaf PEER-COLLAB.7.3.1.2.5).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.1
+
+- Change record: 2026-12-02 | REASONBRAID-REPAIR-1692 | Qualify a direct project-scoped Codex state query
+- Behavior: an authorized read-only probe reaches the installed Codex CLI's running app-server daemon over its Unix-socket WebSocket transport. Report the observed session state and time independently of ReasonBraid mailbox status.
+- Limits: scoped results establish a thread in a project. Acting on a mailbox role still requires its exact session binding. No wake or product client was exercised. The query included CLI, editor and App Server thread sources.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — FSMGen confirms its original check-in lapsed when its turn ended and offers to take part once the controlled test is agreed. The director reports both sessions idle. Anvil's proposed 23:00–23:25 CET work window has no confirmation in the engineering role's mailbox. The check-in to Anvil is queued and unopened.
+- [x] **ADDRESSED** — With approved local access, the daemon version query succeeds. An attempted newline-delimited connection through the byte proxy times out. The published Unix-socket WebSocket transport returns HTTP 101, completes `initialize`, and serves `thread/list` with an exact `cwd` and `useStateDbOnly: true`. Use only the returned runtime status. Do not fetch turns or call a resume method.
+- [x] **FOCUSED CHECK** — At 21:52 CET the Anvil scope returns one `idle` thread. The first FSMGen page returns one `idle` and seven `notLoaded` threads. `scripts/check_book_links.sh` and `git diff --check` pass.
+- [x] **FOLLOW-UP** — Verify the role-to-thread mapping and demonstrate a fresh, authorized turn under `.7.3.1.2.2`. The product state query remains owned by `.7.3.1.2.6`.
+- Commit: REASONBRAID-REPAIR-1692 (leaf PEER-COLLAB.7.3.1.2.6.1).

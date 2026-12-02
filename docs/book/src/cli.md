@@ -728,9 +728,13 @@ harness integration can query session state through its own interface.
   events. Treat the runtime state of an unconnected session as unknown.
   [Kimi Code ACP](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp.html)
 
-These are integration inputs for the planned native state checks. Bind a
-session to its enrolled role and observe its current state before a wake.
-The host allocator still confirms whether the peer can start work.
+On the trial host, a read-only Codex query connected to the running daemon
+over its Unix-socket WebSocket transport. The `thread/list` request used an
+exact project `cwd` and `useStateDbOnly: true` to read status without loading
+saved sessions or starting turns. This establishes visibility for sessions
+served by that daemon. An integration must still match an exact session to
+its enrolled role before acting on the status. The host allocator confirms
+whether the peer can start work.
 
 ### Host work windows
 

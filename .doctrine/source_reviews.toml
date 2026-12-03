@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1681"
+guest_action = "REASONBRAID-REPAIR-1707"
 mailbox_worker = "REASONBRAID-REPAIR-1636"
 mailbox_source_worker = "REASONBRAID-REPAIR-1634"
 
@@ -12,6 +12,6 @@ reason = "Review the original source wire/channel/startup and fixed consumer aga
 leaf = "PEER-COLLAB.4.3.4.3.3.3.4.2"
 reason = "Review the original system request, Call, source export and reply guards against R1635. The fixed guest model is validated before binding the held protected profile's selected model. The same original slot transfers seven system sources, and the actual source peer matches all pins and returns the raw reply through the guest FIFO. Fixture reply and eight-source export controls remain intact. Preparation adds the existing system wire and changes four producer modules at 111/1047377. The guest action and fixed consumer maps, namespaces, limits and loader stay exact. Rust publication remains pending."
 
-[reviews.REASONBRAID-REPAIR-1681]
-leaf = "PEER-COLLAB.7.1.3.2.2"
-reason = "Review the sole changed guest source premise against R1650. The structured Cargo.lock comparison identifies one dependency edge from reasonbraid-cli to the already pinned sha2 0.10.9. The node and core already use the same release and default features. All package records and the existing node, adapter, and guest sources are otherwise identical. Focused locked CLI and server tests and the isolated reply round trip pass. This static review does not change action qualification. Both mailbox worker reviews stay exact."
+[reviews.REASONBRAID-REPAIR-1707]
+leaf = "PEER-COLLAB.7.3.1.2.6.4"
+reason = "Review the sole changed guest source premise against R1681. A parsed lock comparison identifies three dependency edges from reasonbraid-cli to already pinned async-tungstenite 0.32.1, chrono 0.4.45 and futures-util 0.3.34. All other lock package records and the existing node, adapter and guest sources are identical. The locked focused CLI build and paired socket control pass, and the CLI reads one authorized live Codex session. This review covers static source drift. It grants no action qualification. Both mailbox worker reviews stay exact."

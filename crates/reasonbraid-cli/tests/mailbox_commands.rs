@@ -113,6 +113,182 @@ async fn run_rb(
     )
 }
 
+#[cfg(unix)]
+#[tokio::test]
+async fn paired_codex_session_state_uses_only_exact_metadata() {
+    use async_tungstenite::{tokio::accept_async, tungstenite::Message};
+    use futures_util::StreamExt;
+    use tokio::net::{TcpListener, UnixListener};
+
+    let fixture = Fixture::new();
+    let socket_dir = Fixture(
+        fixture
+            .0
+            .ancestors()
+            .nth(2)
+            .unwrap()
+            .join(format!("rs-{}", uuid::Uuid::now_v7().simple())),
+    );
+    std::fs::create_dir(&socket_dir.0).unwrap();
+    let socket_path = socket_dir.0.join("s");
+    let observer = AgentRoleId::new().to_string();
+    let peer = AgentRoleId::new();
+    let thread = uuid::Uuid::now_v7().to_string();
+    let mut state = StateFile {
+        version: 1,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "observer".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: observer.clone(),
+            tenant: TenantId::new().to_string(),
+            server: None,
+        },
+    );
+    let state_dir = fixture.0.join("state");
+    state.save(&state_dir).unwrap();
+    let before = std::fs::read(state_dir.join("state.json")).unwrap();
+    let resolved = peer.to_string();
+    let router = Router::new().route(
+        "/v1/directory/mailbox-peers/resolve",
+        get(
+            move |headers: HeaderMap, Query(query): Query<BTreeMap<String, String>>| {
+                let observer = observer.clone();
+                let resolved = resolved.clone();
+                async move {
+                    assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], observer);
+                    assert_eq!(query["name"], "opted-in-peer");
+                    Json(json!({"role_id": resolved}))
+                }
+            },
+        ),
+    );
+    let http = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", http.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(http, router).await.unwrap() });
+    let args = ["mailbox", "session-state", "opted-in-peer", "--json"];
+    let pairing = json!({
+        "role_id": peer,
+        "thread_id": thread,
+        "workspace": fixture.0,
+        "socket": socket_path,
+    });
+    let input = pairing.to_string();
+    let (ok, out, err) = rb_with_input(&fixture, Some(&base), &args, Some(&input)).await;
+    assert!(ok, "{err}");
+    let observation: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(observation["state"], "unknown");
+    assert_eq!(observation["reason"], "connection");
+
+    let listener = UnixListener::bind(&socket_path).unwrap();
+    let mut wrong_role = pairing.clone();
+    wrong_role["role_id"] = json!(AgentRoleId::new());
+    let (ok, out, err) =
+        rb_with_input(&fixture, Some(&base), &args, Some(&wrong_role.to_string())).await;
+    assert!(!ok && out.is_empty() && err.contains("differs from the authorized pairing"));
+
+    let statuses = [
+        (json!({"type":"idle"}), "idle", Value::Null),
+        (
+            json!({"type":"active","activeFlags":[]}),
+            "running",
+            Value::Null,
+        ),
+        (
+            json!({"type":"active","activeFlags":["waitingOnApproval","waitingOnUserInput"]}),
+            "waiting",
+            json!(["approval", "user_input"]),
+        ),
+        (json!({"type":"notLoaded"}), "unknown", json!("saved_only")),
+        (
+            json!({"type":"active","activeFlags":["futureFlag"]}),
+            "unknown",
+            json!("unsupported_status"),
+        ),
+    ];
+    let idle_metadata = json!({
+        "id":thread,"cwd":fixture.0,"status":{"type":"idle"},"preview":"private excerpt"
+    });
+    let mut cases: Vec<_> = statuses
+        .into_iter()
+        .map(|(status, expected, detail)| {
+            let mut metadata = idle_metadata.clone();
+            metadata["status"] = status;
+            (metadata, expected, detail)
+        })
+        .collect();
+    for (field, wrong_value) in [
+        ("id", json!(uuid::Uuid::now_v7().to_string())),
+        ("cwd", json!(socket_dir.0)),
+    ] {
+        let mut wrong_metadata = idle_metadata.clone();
+        wrong_metadata[field] = wrong_value;
+        cases.push((wrong_metadata, "unknown", json!("pairing_mismatch")));
+    }
+    for (metadata, expected, detail) in cases {
+        let reply = json!({"id":2,"result":{"thread":metadata}});
+        let client = rb_with_input(&fixture, Some(&base), &args, Some(&input));
+        let observe_traffic = async {
+            let (stream, _) = listener.accept().await.unwrap();
+            let mut socket = accept_async(stream).await.unwrap();
+            let initialize: Value =
+                serde_json::from_str(socket.next().await.unwrap().unwrap().to_text().unwrap())
+                    .unwrap();
+            assert_eq!(initialize["method"], "initialize");
+            socket
+                .send(Message::text(r#"{"id":1,"result":{}}"#))
+                .await
+                .unwrap();
+            let initialized = socket.next().await.unwrap().unwrap();
+            assert_eq!(
+                initialized.to_text().unwrap(),
+                r#"{"method":"initialized"}"#
+            );
+            let request: Value =
+                serde_json::from_str(socket.next().await.unwrap().unwrap().to_text().unwrap())
+                    .unwrap();
+            assert_eq!(
+                request,
+                json!({"id":2,"method":"thread/read","params":{
+                    "threadId":thread,"includeTurns":false
+                }})
+            );
+            socket.send(Message::text(reply.to_string())).await.unwrap();
+            assert!(!matches!(socket.next().await, Some(Ok(Message::Text(_)))));
+        };
+        let ((ok, out, err), ()) = tokio::time::timeout(Duration::from_secs(12), async {
+            tokio::join!(client, observe_traffic)
+        })
+        .await
+        .unwrap();
+        assert!(ok, "{err}");
+        let observation: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(observation["harness"], "codex");
+        assert!(
+            chrono::DateTime::parse_from_rfc3339(observation["observed_at"].as_str().unwrap())
+                .is_ok()
+        );
+        assert_eq!(observation["state"], expected);
+        assert_eq!(
+            observation[if expected == "waiting" {
+                "waiting_for"
+            } else {
+                "reason"
+            }],
+            detail
+        );
+        assert!(
+            !out.contains(&peer.to_string())
+                && !out.contains(&thread)
+                && !out.contains("private excerpt")
+        );
+    }
+    assert_eq!(std::fs::read(state_dir.join("state.json")).unwrap(), before);
+    server.abort();
+}
+
 type Requests = Arc<Mutex<Vec<(String, Value)>>>;
 
 async fn role_inbox(

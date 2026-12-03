@@ -121,6 +121,18 @@ enum MailboxCommand {
         #[arg(long)]
         json: bool,
     },
+    /// Read one explicitly paired Codex session through its local daemon.
+    #[cfg(unix)]
+    SessionState {
+        /// Exact enrolled peer name. Supply the authorized pairing as JSON on stdin.
+        peer: String,
+        /// Saved observing role name. Defaults to the only saved role.
+        #[arg(long)]
+        as_: Option<String>,
+        /// Print the observation as JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// Wait for a server push, then show waiting messages.
     ///
     /// Checks for already waiting mail when it connects. Run it again after
@@ -932,6 +944,10 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         Command::Enroll { .. }
         | Command::Thread(ThreadCommand::Create { .. })
         | Command::Mailbox(MailboxCommand::Connect { .. }) => StateFile::default(),
+        #[cfg(unix)]
+        Command::Mailbox(MailboxCommand::SessionState { .. }) => {
+            reasonbraid_cli::mailbox::load_state(cfg)?
+        }
         Command::Mailbox(
             MailboxCommand::Guide { .. }
             | MailboxCommand::Inbox(_)
@@ -1421,6 +1437,18 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         Command::Mailbox(MailboxCommand::Peers { as_, json }) => {
             reasonbraid_cli::mailbox::run_peers(cfg, &state, as_.as_deref(), json, explicit_server)
                 .await
+        }
+        #[cfg(unix)]
+        Command::Mailbox(MailboxCommand::SessionState { peer, as_, json }) => {
+            reasonbraid_cli::mailbox::run_session_state(
+                cfg,
+                &state,
+                as_.as_deref(),
+                &peer,
+                json,
+                explicit_server,
+            )
+            .await
         }
         Command::Mailbox(MailboxCommand::Wait {
             as_,

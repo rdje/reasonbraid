@@ -1,0 +1,285 @@
+//! Read metadata for one authorized role-to-Codex-session pairing.
+
+use super::{resolve_mailbox_peer_name, role_mailbox};
+use crate::{CliError, Config, StateFile};
+use async_tungstenite::{
+    tokio::{client_async_with_config, TokioAdapter},
+    tungstenite::{protocol::WebSocketConfig, Message},
+    WebSocketStream,
+};
+use futures_util::StreamExt;
+use reasonbraid_core::AgentRoleId;
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::{
+    fmt,
+    io::{self, IsTerminal, Read},
+    path::PathBuf,
+    time::Duration,
+};
+use tokio::net::UnixStream;
+use uuid::Uuid;
+
+const MAX_PAIRING_BYTES: u64 = 16 * 1024;
+const MAX_MESSAGE_BYTES: usize = 256 * 1024;
+const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Pairing {
+    role_id: AgentRoleId,
+    thread_id: String,
+    workspace: PathBuf,
+    socket: PathBuf,
+}
+
+impl Pairing {
+    fn read() -> Result<Self, CliError> {
+        let invalid = || {
+            CliError::usage(
+                "Supply the authorized Codex pairing as JSON on standard input: role_id, thread_id (UUID), workspace and socket (absolute paths).".into(),
+            )
+        };
+        let stdin = io::stdin();
+        if stdin.is_terminal() {
+            return Err(invalid());
+        }
+        let mut bytes = Vec::new();
+        stdin
+            .lock()
+            .take(MAX_PAIRING_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|_| invalid())?;
+        if bytes.len() as u64 > MAX_PAIRING_BYTES {
+            return Err(invalid());
+        }
+        let pairing: Self = serde_json::from_slice(&bytes).map_err(|_| invalid())?;
+        let thread_id = Uuid::parse_str(&pairing.thread_id).map_err(|_| invalid())?;
+        if pairing.thread_id != thread_id.to_string()
+            || !pairing.workspace.is_absolute()
+            || !pairing.socket.is_absolute()
+        {
+            return Err(invalid());
+        }
+        Ok(pairing)
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Unavailable {
+    Connection,
+    Timeout,
+    Protocol,
+    PairingMismatch,
+    SavedOnly,
+    SystemError,
+    UnsupportedStatus,
+}
+
+impl Unavailable {
+    fn label(&self) -> &'static str {
+        match self {
+            Self::Connection => "daemon unavailable",
+            Self::Timeout => "daemon query timed out",
+            Self::Protocol => "metadata request failed",
+            Self::PairingMismatch => "thread or workspace mismatch",
+            Self::SavedOnly => "saved session only",
+            Self::SystemError => "harness system error",
+            Self::UnsupportedStatus => "unsupported harness status",
+        }
+    }
+}
+
+#[derive(Deserialize, Serialize)]
+enum WaitFor {
+    #[serde(rename(deserialize = "waitingOnApproval", serialize = "approval"))]
+    Approval,
+    #[serde(rename(deserialize = "waitingOnUserInput", serialize = "user_input"))]
+    UserInput,
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+enum CodexStatus {
+    Idle,
+    Active {
+        #[serde(rename = "activeFlags")]
+        flags: Vec<WaitFor>,
+    },
+    NotLoaded,
+    SystemError,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "state", rename_all = "snake_case")]
+enum RuntimeState {
+    Idle,
+    Running,
+    Waiting { waiting_for: Vec<WaitFor> },
+    Unknown { reason: Unavailable },
+}
+
+impl fmt::Display for RuntimeState {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Idle => out.write_str("idle"),
+            Self::Running => out.write_str("running"),
+            Self::Waiting { waiting_for } => {
+                let reasons = waiting_for
+                    .iter()
+                    .map(|reason| match reason {
+                        WaitFor::Approval => "approval",
+                        WaitFor::UserInput => "user input",
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                write!(out, "waiting ({reasons})")
+            }
+            Self::Unknown { reason } => write!(out, "unknown ({})", reason.label()),
+        }
+    }
+}
+
+#[derive(Serialize)]
+struct Observation<'a> {
+    harness: &'static str,
+    observed_at: &'a str,
+    #[serde(flatten)]
+    state: RuntimeState,
+}
+
+#[derive(Deserialize)]
+struct ThreadMetadata {
+    id: String,
+    cwd: PathBuf,
+    status: Value,
+}
+
+#[derive(Deserialize)]
+struct ReadReply {
+    thread: ThreadMetadata,
+}
+
+impl ThreadMetadata {
+    fn state(self, pairing: &Pairing) -> Result<RuntimeState, Unavailable> {
+        if self.id != pairing.thread_id || self.cwd != pairing.workspace {
+            return Err(Unavailable::PairingMismatch);
+        }
+        let status =
+            serde_json::from_value(self.status).map_err(|_| Unavailable::UnsupportedStatus)?;
+        match status {
+            CodexStatus::Idle => Ok(RuntimeState::Idle),
+            CodexStatus::Active { flags } if flags.is_empty() => Ok(RuntimeState::Running),
+            CodexStatus::Active { flags } => Ok(RuntimeState::Waiting { waiting_for: flags }),
+            CodexStatus::NotLoaded => Err(Unavailable::SavedOnly),
+            CodexStatus::SystemError => Err(Unavailable::SystemError),
+        }
+    }
+}
+
+type Socket = WebSocketStream<TokioAdapter<UnixStream>>;
+
+async fn request<T: DeserializeOwned>(
+    socket: &mut Socket,
+    id: u32,
+    method: &str,
+    params: Value,
+) -> Result<T, Unavailable> {
+    socket
+        .send(Message::text(
+            json!({"id": id, "method": method, "params": params}).to_string(),
+        ))
+        .await
+        .map_err(|_| Unavailable::Connection)?;
+    while let Some(message) = socket.next().await {
+        match message.map_err(|_| Unavailable::Connection)? {
+            Message::Text(payload) => {
+                let mut reply: Value =
+                    serde_json::from_str(&payload).map_err(|_| Unavailable::Protocol)?;
+                if reply.get("id").and_then(Value::as_u64) != Some(u64::from(id))
+                    || reply.get("method").is_some()
+                {
+                    continue;
+                }
+                if reply.get("error").is_some() {
+                    return Err(Unavailable::Protocol);
+                }
+                return serde_json::from_value(reply["result"].take())
+                    .map_err(|_| Unavailable::Protocol);
+            }
+            Message::Close(_) => break,
+            _ => {}
+        }
+    }
+    Err(Unavailable::Connection)
+}
+
+async fn read_codex(pairing: &Pairing) -> Result<RuntimeState, Unavailable> {
+    let stream = UnixStream::connect(&pairing.socket)
+        .await
+        .map_err(|_| Unavailable::Connection)?;
+    let config = WebSocketConfig::default()
+        .max_message_size(Some(MAX_MESSAGE_BYTES))
+        .max_frame_size(Some(MAX_MESSAGE_BYTES));
+    let (mut socket, _) = client_async_with_config("ws://localhost/", stream, Some(config))
+        .await
+        .map_err(|_| Unavailable::Connection)?;
+    let initialized: Value = request(
+        &mut socket,
+        1,
+        "initialize",
+        json!({"clientInfo": {"name": "reasonbraid_session_state", "version": env!("CARGO_PKG_VERSION")}}),
+    )
+    .await?;
+    if !initialized.is_object() {
+        return Err(Unavailable::Protocol);
+    }
+    socket
+        .send(Message::text(r#"{"method":"initialized"}"#))
+        .await
+        .map_err(|_| Unavailable::Connection)?;
+    let reply: ReadReply = request(
+        &mut socket,
+        2,
+        "thread/read",
+        json!({"threadId": pairing.thread_id, "includeTurns": false}),
+    )
+    .await?;
+    reply.thread.state(pairing)
+}
+
+/// Verify an explicitly paired peer on its mailbox tenant, then read the local daemon.
+pub async fn run_session_state(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    peer: &str,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let pairing = Pairing::read()?;
+    let (api, observer) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    if resolve_mailbox_peer_name(&api, &observer, peer).await? != pairing.role_id {
+        return Err(CliError::usage(
+            "The resolved peer differs from the authorized pairing. Check the peer name and pairing.".into(),
+        ));
+    }
+    let state = match tokio::time::timeout(PROBE_TIMEOUT, read_codex(&pairing)).await {
+        Ok(Ok(state)) => state,
+        Ok(Err(reason)) => RuntimeState::Unknown { reason },
+        Err(_) => RuntimeState::Unknown {
+            reason: Unavailable::Timeout,
+        },
+    };
+    let observed_at = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    if json_out {
+        return serde_json::to_string_pretty(&Observation {
+            harness: "codex",
+            observed_at: &observed_at,
+            state,
+        })
+        .map_err(|_| CliError::Malformed("could not format the session observation".into()));
+    }
+    Ok(format!("codex {state} at {observed_at}\n"))
+}

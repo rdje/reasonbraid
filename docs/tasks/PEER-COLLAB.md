@@ -51146,7 +51146,7 @@ silently promoted.
               Codex, Claude Code and Kimi Code, actual scoped host checks,
               and the different meanings of live and saved session data.
           - ID: `PEER-COLLAB.7.3.1.2.6`
-            Status: `pending`
+            Status: `active` — paired Codex runtime state verified
             Owner: engineering, native runtime-state observation.
             Acceptance: read supported metadata for one verified enrolled
               role through its paired provider and attach the observation
@@ -51154,6 +51154,18 @@ silently promoted.
               where supported. Report unknown when only saved records or
               an unreachable endpoint are available. Verify the matched
               session and absence of a new turn on a read-only query.
+            - ID: `PEER-COLLAB.7.3.1.2.6.4`
+              Status: `done` — R1707 matched a live Codex session
+              Owner: REASONBRAID-REPAIR-1707 after clean `80e7b003`.
+              Acceptance: verify the caller-supplied pairing against the
+                enrolled peer's role and the daemon's exact thread and
+                workspace. Query only metadata, report supported wait
+                flags with an observation time, and fail closed on
+                unavailable, saved-only, or mismatched evidence.
+              Commit blocker: the authored source-review reader limits
+                its task record to 8 MiB, which this file already exceeds
+                at the parent revision. Retire the frozen Commit Log to its
+                exact predecessor bytes here. Own recurring capacity in `.8`.
             - ID: `PEER-COLLAB.7.3.1.2.6.1`
               Status: `done` — R1692 verifies the direct Codex state query
               Owner: REASONBRAID-REPAIR-1692 after clean `f227ab3e`.
@@ -51338,14 +51350,27 @@ silently promoted.
             no full CI/remote qualification from these focused repairs.
 
 
+  - ID: `PEER-COLLAB.8`
+    Status: `pending`
+    Owner: engineering, capacity for new authored source reviews.
+    Priority: before the next change that cannot fit a new review within
+      the existing 8 MiB owning-task bound.
+    Reproduction: R1707's new review refuses `docs/tasks/PEER-COLLAB.md` as
+      oversized. The preceding revision is already above the task bound.
+      R1707 retires the frozen historical Commit Log to its Git source.
+    Acceptance: keep new reviewed task records within the bounded reader
+      contract. Preserve open ownership, all dated change records, exact
+      retrieval of retired prose and derived mdBook navigation. Account
+      for the retired log if unpublished history is rewritten.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.2.6` | `pending` | Qualify a read-only harness state observation for one enrolled role. |
+| 1 | `PEER-COLLAB.4.6.2.7.5.5.2` | `pending` | Connect an authorized host allocation to a durable check-in timer. |
 | 1s | `PEER-COLLAB.7.1.3.10.2` | `done` | Installed the native sent receipt CLI and verified SpecForge read-back. |
 | 1z | `PEER-COLLAB.7.3.1.2.2` | `done` | Verified one paired FSMGen idle wake and authenticated mailbox reply. |
-| 1y | `PEER-COLLAB.4.6.2.7.5.5.2` | `pending` | Connect an authorized host allocation to a durable check-in timer. |
+| 1y | `PEER-COLLAB.7.3.1.2.6.4` | `done` | Verified a metadata-only observation against the paired FSMGen thread. |
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
 | 1t | `PEER-COLLAB.4.6.2.7.5.3.8` | `active` | Finish explicit version 20 read-back after live CLI and guide activation. |
 | 1h | `PEER-COLLAB.4.6.2.7.5.3.9` | `active` | Finish read-back for the build that exposes the public version header. |
@@ -51831,528 +51856,12 @@ silently promoted.
 
 ## Commit Log
 
-- `REASONBRAID-REPAIR-1488` (`PEER-COLLAB.4.4.7.3.2.1`): prepare explicit9 ordinary counted payload decoding with recognized failure routing/strict targetless validation. Selected4 controls0/final build3m47s, public8/7 unchanged; remaining coherent integration2 next.
-
-- `REASONBRAID-REPAIR-1487` (`PEER-COLLAB.4.4.7.3.1`): bind verified handshake protocol atomically to original token digest/epoch, unknown legacy and stale metadata refuse classification. Selected actual signed8/7 HTTP/PG1 passes/0.96s after compile0/3m33s; owned cluster stopped/removed. Separate build/run peaks resolve initial combined RAM refusal; coherent9/8 vocabulary2 next.
-
-- `REASONBRAID-REPAIR-1486` (`PEER-COLLAB.4.4.7.2`): preserve authored8 recipe/all16 current schema bytes, strict counted reports and ignored actual export; selected3 controls0/build3m25s. Correct new test-only type assertions; four unchanged Node warnings owned9.5. Coherent9/8 integration3 next, no activation.
-
-- `REASONBRAID-REPAIR-1485` (`PEER-COLLAB.4.4.7.1`): independent writer8 saves original report context before HTTP, exact saved7/8 replay/window refusal, unknown retention/server-known ACK. Fix ephemeral give-up and frozen ambiguous recovery; seven actual CLI/HTTP controls0, independence0. Preserved8 schema2 next, no server9 activation.
-
-- `REASONBRAID-REPAIR-1484` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.3`): selected Native1passes/two fixtures/29.92s; current unknown wins, real known-write rollback/canceled retry preserves first intent, exact Offline replay and once nullable accounting/all original joins. Independent node8 preparation/drain integration7 next; old P1/full9 remain separate.
-
-- `REASONBRAID-REPAIR-1483` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.4`): final-cut Native1passes/23.63s, first known refusal/full holds/no settlement/honest unknown cleanup and Offline replay. Current full-input EOF captured deadline expiry; focus only this new case's input-size axis, guards unchanged. First-choice/fault/retry sibling3 next.
-
-- `REASONBRAID-REPAIR-1482` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.3`): final earlier-cut Native1passes/29.49s; original current budget/input/key refuse expiry, accepted history and final current/root settle both once/all native joins/Offline replay. Compiler inference/test error-kind expectations and diagnostic corrected; final-expiry4 next.
-
-- `REASONBRAID-REPAIR-1481` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.2.2`): current omitted-earlier-usage Native1passes/25.97s; exact helper repair verified, full unknown token/wall holds and once calls2 settlement/native joins/Offline replay. Earlier-cut slice3 next after clean commit.
-
-- `REASONBRAID-REPAIR-1480` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.2.1`): implement omitted-earlier-usage selected control/TLS17 pass; initial compile0 then attributable TLS helper equality failure, final helper repair format/static only while Native5.818GiB refuses. P1 child2 current validation next.
-
-- `REASONBRAID-REPAIR-1479` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2.1`): current committed Main and six-list Native pass1/29.56s; earlier causes remain P1 before affected qualification, next planned nullable product slice after clean commit.
-
-- `REASONBRAID-REPAIR-1478` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.1`): original six-list Native1passes and final private bounded failure-capture7controls pass; final Main Native and two earlier causes remain open/P1 child2 after warm reproduction RAM refusal, exact revision via Git.
-
-- `REASONBRAID-REPAIR-1477` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.1`): implement six-list original Native refusal control with format/static review; real RAM refusals leave type/Native P1 child1.2 pending, exact revision via Git.
-
-- `REASONBRAID-REPAIR-1476` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.1`): fix physical last-Call terminal derivation; actual original two-Call Native positive/once-accounting, missing-Call claim and16 TLS transport controls pass; selected refusal/cut/retry siblings next, exact revision via Git.
-
-- `REASONBRAID-REPAIR-1475` (`PEER-COLLAB.4.4.6.4.2.3.2.3.1`): full Node test binary compiles and selected usage test passes; Native3.2 next, exact revision via Git.
-
-- `REASONBRAID-REPAIR-1421` (`PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.1`): owned before-request armed TLS fixture, six native client/EOF/cache/cleanup controls pass; confirmed legacy lookup repair3 then original positive integration2, exact revision via Git.
-
-- `REASONBRAID-REPAIR-1420` (`PEER-COLLAB.4.4.6.4.3.4.3.3.3.1`): actual original fresh source refusal/canceled SQL, three native cases and exact first causes/no publisher/root joins; positive TLS grant next, exact revision via Git.
-
-- `REASONBRAID-REPAIR-1419` (`PEER-COLLAB.4.4.6.4.3.4.3.3.5`): selected Darwin toolchain LLVM fallback repairs actual release stripping; native RED/GREEN and12 launcher controls pass, source grant3 next; exact revision via Git.
-
-- `REASONBRAID-REPAIR-1418` (`PEER-COLLAB.4.4.6.4.3.4.3.3.2`): actual optimized original preparation/eight received leases/Ready and canceled SQL, exact native source0/worker1/root key drain; loader repair5 next, exact revision via Git.
-
-- `REASONBRAID-REPAIR-1417` (`PEER-COLLAB.4.4.6.4.3.4.3.3.1`): actual original native source startup/clock and canceled constructor, two focused full-body native cases; preparation/Ready next, exact revision via Git.
-
-- `REASONBRAID-REPAIR-1155` (`PEER-COLLAB.4.4.5.4.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1156` (`PEER-COLLAB.4.4.5.5.1.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1157` (`PEER-COLLAB.4.4.5.5.1.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1158` (`PEER-COLLAB.4.4.5.6.1.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1159` (`PEER-COLLAB.4.4.5.6.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1160` (`PEER-COLLAB.4.4.5.6.3.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1161` (`PEER-COLLAB.4.4.5.6.3.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1162` (`PEER-COLLAB.4.4.5.6.3.2.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1163` (`PEER-COLLAB.4.4.5.6.3.3`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1164` (`PEER-COLLAB.4.4.5.6.4`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1165` (`PEER-COLLAB.4.4.5.5.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1166` (`PEER-COLLAB.4.4.5.6.5.1.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1167` (`PEER-COLLAB.4.4.5.6.5.1.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1168` (`PEER-COLLAB.4.4.5.6.5.1.2.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1169` (`PEER-COLLAB.4.4.5.5.2.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1170` (`PEER-COLLAB.4.4.5.6.5.4`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1171` (`PEER-COLLAB.4.4.5.5.2.3.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1172` (`PEER-COLLAB.4.4.5.5.2.3.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1173` (`PEER-COLLAB.4.4.6.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1174` (`PEER-COLLAB.4.4.6.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1175` (`PEER-COLLAB.4.4.6.2.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1176` (`PEER-COLLAB.4.4.6.2.2.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1177` (`PEER-COLLAB.4.4.6.2.3.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1178` (`PEER-COLLAB.4.4.6.3.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1179` (`PEER-COLLAB.4.4.6.2.3.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1180` (`PEER-COLLAB.4.4.6.2.3.2.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1181` (`PEER-COLLAB.4.4.6.2.3.2.2.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1182` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1183` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1184` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1185` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1186` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1187` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1188` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1189` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1190` (`PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1191` (`PEER-COLLAB.4.4.13.1`): see attached change record; exact revision via Git.
-
-- `REASONBRAID-REPAIR-1154` (`PEER-COLLAB.4.4.5.4.1`): see attached change record; exact revision via Git.
-
-- `REASONBRAID-REPAIR-1153` (`PEER-COLLAB.4.4.5.3.2`): see attached change record; exact revision via Git.
-
-- `REASONBRAID-REPAIR-1152` (`PEER-COLLAB.4.4.5.3.1`): see attached change record; exact revision via Git.
-
-- `REASONBRAID-REPAIR-1151` (`PEER-COLLAB.4.4.5.2.2.2`): see attached change record; exact revision via Git.
-
-- `REASONBRAID-REPAIR-1150` (`PEER-COLLAB.4.4.5.2.2.1`): see attached change record; exact revision via Git.
-
-- `REASONBRAID-REPAIR-1149` (`PEER-COLLAB.4.4.5.2.1`): see attached change record; exact revision via Git.
-
-- `REASONBRAID-REPAIR-1143` (`PEER-COLLAB.4.4.4.5.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1144` (`PEER-COLLAB.4.4.4.5.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-CLEANUP-0006` (`PEER-COLLAB.4.4.11.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1145` (`PEER-COLLAB.4.4.4.6.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1146` (`PEER-COLLAB.4.4.4.6.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1147` (`PEER-COLLAB.4.4.4.6.3`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1148` (`PEER-COLLAB.4.4.5.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1142` (`PEER-COLLAB.4.4.4.4.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1141` (`PEER-COLLAB.4.4.4.4.1.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1140` (`PEER-COLLAB.4.4.4.4.1.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1139` (`PEER-COLLAB.4.4.4.3.2.2`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1138` (`PEER-COLLAB.4.4.4.3.2.1`): see attached change record; exact revision via Git.
-- `REASONBRAID-REPAIR-1095` (`PEER-COLLAB.4.4.3.4.3.3`): fixed original scoped transport receipt after lock waits, no ACK/credit/execution proof; closes parent3 focused scope, exact revision via Git.
-- `REASONBRAID-REPAIR-1096` (`PEER-COLLAB.4.4.3.4.4.1`): original terminal accounting/known no-reply and sticky unknown, literal zero/overrun plus actual contender focused checks; report receipts child2, exact revision via Git.
-- `REASONBRAID-REPAIR-1097` (`PEER-COLLAB.4.4.3.4.4.2`): atomic original no-reply/unknown report receipt, exact replay/conflict and collision rollback, saved unknown answer/full hold; closes parent4 focused scope, exact revision via Git.
-- `REASONBRAID-REPAIR-1098` (`PEER-COLLAB.4.4.3.4.5.1`): immutable saved-answer correction data preserving unknown receipt/accounting/full hold, scoped carry/import/cleanup; actual admission/publication remains5.2/5.3, exact revision via Git.
-- `REASONBRAID-REPAIR-1099` (`PEER-COLLAB.4.4.3.4.5.2.1`): strict original-event saved-answer adjudication effect/0139 kind allowance, core/native focused controls; actual admission5.2.2 remains, exact revision via Git.
-- `REASONBRAID-REPAIR-1112` (`PEER-COLLAB.4.4.3.5.3`): actual tenant-admin combined usage and independent mailbox reported/missing counters, aggregate omission RED→GREEN, scoped malformed-data error/P2 doc fix; closes shared spend3.5 focused, custody3.6 next, exact revision via Git.
-- `REASONBRAID-REPAIR-1111` (`PEER-COLLAB.4.4.3.5.2.2`): actual mailbox shared-latch admission, both-ordering thread/mailbox waits and storage rollback, missing-prelock expiry RED→GREEN; closes3.5.2 focused scope, usage3.5.3 next, exact revision via Git.
-- `REASONBRAID-REPAIR-1110` (`PEER-COLLAB.4.4.3.5.2.1`): detailed shared breaker typed storage versus logical unavailability, actual Tx prelock/no permit metadata and compound caller storage RED→GREEN rollback; actual mailbox admission child2 next, exact revision via Git.
-- `REASONBRAID-REPAIR-1109` (`PEER-COLLAB.4.4.3.5.1`): shared conservative tenant mailbox amount in existing thread breaker, actual omission RED→GREEN trip/no issued reservation; mailbox admission/latch child2 next, exact revision via Git.
-- `REASONBRAID-REPAIR-1108` (`PEER-COLLAB.4.4.3.4.6.4.2`): actual saved-answer correction with current joint authority, whole publication/effect/replay, strict required history RED→GREEN and unknown full hold unchanged; closes required5.3/private services3.4 focused scope, shared spend3.5 next, exact revision via Git.
-- `REASONBRAID-REPAIR-1107` (`PEER-COLLAB.4.4.3.4.6.4.1`): actual direct/delegated caller administrative/Send conjunction with same final clock and actual audit metadata, quota-expiry RED→GREEN; original correction integration child2 next, exact revision via Git.
-- `REASONBRAID-REPAIR-1106` (`PEER-COLLAB.4.4.3.4.6.3.2.2.2`): ordinary whole-transaction terminal controller and first receipt replay, actual rollback/commit/unknown controls and replay-bypass RED→GREEN; required correction6.4/5.3 next, exact revision via Git.
-- `REASONBRAID-REPAIR-1105` (`PEER-COLLAB.4.4.3.4.6.3.2.2.1`): actual original gated reply/quota/ACK and selected send audit, policy/root wait clock RED→GREEN, ACK provenance judgment; terminal child2 next, exact revision via Git.
-- `REASONBRAID-REPAIR-1104` (`PEER-COLLAB.4.4.3.4.6.3.2.1`): actual answered accounting/receipt/answer storage and strict required-child replay, rollback-only row controls and missing-child RED→GREEN; live controller child2 next, exact revision via Git.
-- `REASONBRAID-REPAIR-1103` (`PEER-COLLAB.4.4.3.4.6.3.1`): actual guarded role Handle/Send conjunction at one post-wait instant with current cached-key gates, split-clock RED→restored GREEN; controller child2 next, exact revision via Git.
-- `REASONBRAID-REPAIR-1102` (`PEER-COLLAB.4.4.3.4.6.2`): explicit quota known no-reply core/forward0140/settlement/receipt contract, actual SQL omission RED→GREEN and focused core controls; next ordinary completion6.3, exact revision via Git.
-- `REASONBRAID-REPAIR-1101` (`PEER-COLLAB.4.4.3.4.6.1`): actual guarded delegated role send preserves caller/source permissions and actor, corrected owned-fixture RED→GREEN; next6.2 quota no-reply contract, exact revision via Git.
-- `REASONBRAID-REPAIR-1100` (`PEER-COLLAB.4.4.3.4.5.2.2`): actual guarded principal admission/fresh post-row-wait clock and refusal effects on original transaction, native expiry RED→GREEN; ready6/required5.3 remains open, exact revision via Git.
-
-- `REASONBRAID-REPAIR-1094` (`PEER-COLLAB.4.4.3.4.3.2`): original conservative exposure with post-lock clock/fixed instant and retained actual object on closed window; exact revision via Git and focused record.
-
-- `REASONBRAID-REPAIR-1093` (`PEER-COLLAB.4.4.3.4.3.1`): retain actual fresh creating transaction for private never-exposed release, no owner from metadata; exact revision via Git and focused record.
-
-- `REASONBRAID-REPAIR-1092` (`PEER-COLLAB.4.4.3.4.2.2.2.2`): atomic actual missing-ancestor lineage and requested handling/reservation; closes admission/inheritance parent2 with focused checks, exact revision via Git.
-
-- `REASONBRAID-REPAIR-1091` (`PEER-COLLAB.4.4.3.4.2.2.2.1`): bounded locked source ancestry data; exact revision via Git, focused evidence in attached record.
-
-- `REASONBRAID-REPAIR-1090` (`PEER-COLLAB.4.4.3.4.2.2.1`): ordinary manual replies retain original root and checked/stopped depth, no reversed late wait; exact revision via Git, focused evidence in attached record.
-
-- `REASONBRAID-REPAIR-1089` (`PEER-COLLAB.4.4.3.4.2.1`): atomic source-derived admission plus finite reservation; exact revision via Git, focused evidence in attached change record.
-
-- `REASONBRAID-REPAIR-1088` (`PEER-COLLAB.4.4.3.4.1`): private finite recipient/root reservation; exact revision via Git, focused evidence in its attached change record.
-- `REASONBRAID-REPAIR-0866` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.2`): fixed source producer/shared protected lifecycle; startup refusal issues reproduced/fixed, seven source plus selected legacy/bridge controls pass, Rust preparation next; exact commit via Git.
-- `REASONBRAID-REPAIR-0865` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.1`): strict bounded source fixture preparation data; two focused schema/family controls pass, fixed receiver next; exact commit via Git.
-- `REASONBRAID-REPAIR-0864` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3`): no-argument original fresh Node reserve/input factory; borrowed error-source lifetime corrected, same selected two controls pass; fixed producer next, exact commit via Git.
-- `REASONBRAID-REPAIR-0863` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.3`): actual pending/worker/endpoint custody under shared turn loan; focused endpoint and two-case original Node refusal controls pass, library parents complete within scope; fresh hold binding next, exact commit via Git.
-- `REASONBRAID-REPAIR-0862` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.2`): original Node source pair/explicit launch family; selected four-case Node control passes with original pending loan and exact child cleanup, producer handoff next; exact commit via Git.
-- `REASONBRAID-REPAIR-0861` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.1`): fixed source-bridge bootstrap/stdio ownership; six focused controls and six actual CLI children pass, original Node pair next; exact commit via Git.
-- `REASONBRAID-REPAIR-0860` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3`): actual protected producer sources match before queries/key and later use; five focused controls pass, capsule library complete within scope; original Node bridge next, exact commit via Git.
-- `REASONBRAID-REPAIR-0859` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.2`): original call source publication once under retained locks/version/cut; six focused actual-rights controls pass; producer matching separate, exact commit via Git.
-- `REASONBRAID-REPAIR-0858` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.1`): bounded startup source-lease receiver; six focused actual-rights controls pass after local JSON refusal normalization; sender/comparison separate, exact commit via Git.
-- `REASONBRAID-REPAIR-0857` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.1`): named dependency fd/pipe retry hazards and discarded secondary errors reproduced/fixed; final focused bank and existing pending-image bank pass; exact commit via Git.
-- `REASONBRAID-REPAIR-0856` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.1`): P1 ambiguous source-close fd reuse reproduced/fixed; same focused actual-fd control passes; capsule/native plan captured, implementation remains next; exact commit via Git.
-- `REASONBRAID-REPAIR-0855` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.1`): original-turn loan control, reproduced E0502 then actual Node and three affected stream controls pass; exact commit via Git.
-- `REASONBRAID-REPAIR-0854` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.3`): original terminal notice publication, unchanged focused backpressure control passes after bounded-writer correction; exact commit via Git.
-- `REASONBRAID-REPAIR-0853` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.2`): retained original Node broker-call reception, focused actual-stream control passes; exact commit via Git.
-- `REASONBRAID-REPAIR-0852` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.1`): original contained guest control clock, one focused invariant control passes; exact commit via Git.
-- `REASONBRAID-REPAIR-0851` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.1`): explicit fixed protocol2 Node startup, selected six-case Node control and six Python controls pass; exact commit via Git.
-- `REASONBRAID-REPAIR-0850` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.1`): retained original non-success exchange, five focused controls pass; exact commit via Git.
-- `REASONBRAID-REPAIR-0849` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.1`): original parent/terminal notice slot, seven focused controls pass after reproduced reader-stop correction; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0848` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.1`): bounded non-success notice codec, three Python controls/selected Rust actual cross-language control pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0847` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.3`): original bound control/once/contained call publication, five focused controls pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0846` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.2`): original FIFO/Event/canonical request/CA call custody, five focused controls pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0845` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.1`): reproduced/fixed independent Session-close metadata FD race, same focused control RED→GREEN; DBIQNP introspection capture only, exact commit via Git.
-
-- `REASONBRAID-REPAIR-0844` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.1`): original protocol2 readiness and sole-parent cancellation, five focused socket/file/thread controls pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0843` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.2`): protected original broker provider/CA/session/reader inputs, five focused controls pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0842` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.1`): explicit versioned broker preparation data, three Python controls/one original Node cross-language control pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0841` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.2`): host-policy-matched Rust guest-call decoder, one selected control passes; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0840` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.1`): strict original staged-call metadata codec, four focused controls pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0839` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.1`): immutable host-selected guest call policy, focused package check passes; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0838` (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.2`): original guest FIFO reader ownership and factory/execution/read-close coordination, eight focused controls pass including reproduced callback recursion fix; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0837` (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.1`): explicit original live disk/input inspection with unchanged initial/post-run guards, four focused small-file controls pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0836` (`PEER-COLLAB.4.3.2.2.2.4.3.4.1`): canonical original profile-bound guest request staging in fresh private work, four focused file controls pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0835` (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.2`): private original environment/fixed child/channel custody and direct cleanup, two focused actual process controls pass; close scoped bootstrap/process implementation ancestors, exact commit via Git.
-
-- `REASONBRAID-DOC-0312` (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`): complete R0834 generated Epoch index-link staging omitted from bb7239b8; same leaf before next selection, no runtime/code change.
-
-- `REASONBRAID-REPAIR-0834` (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`): fresh original guest startup admission through unchanged canonical scope gate, one focused closure/revocation control pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0833` (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.1`): bounded original guest preparation/readiness data codec and one focused original Node control pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0832` (`PEER-COLLAB.4.3.2.2.2.4.3.3.2`): compose protected original GuestSession/readiness/unarmed parent lifetime and isolated fixed CLI; six focused controls pass, exact commit via Git.
-
-- `REASONBRAID-REPAIR-0831` (`PEER-COLLAB.4.3.2.2.2.4.3.2.2.2`): consume original guest control/source/fixed interpreter into preparation with original remaining wall and error custody, two focused controls pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0830` (`PEER-COLLAB.4.3.2.2.2.4.3.2.2.1`): held fixed guest source preflight sharing canonical fixture guard, three focused controls pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0829` (`PEER-COLLAB.4.3.2.2.2.4.3.3.1`): strict immutable guest preparation data and bounded original-cut frame library, six focused controls pass; exact commit via Git.
-
-- `REASONBRAID-REPAIR-0828` (`PEER-COLLAB.4.3.2.2.2.4.3.2.1`): immutable fixed guest config data, syntax gate and actual package type confirmation; runtime/parser/native qualification later.
-
-- `REASONBRAID-REPAIR-0827` (`PEER-COLLAB.4.3.2.2.2.4.3.1`): original active guest-turn/private pair ownership, two focused controls pass; no worker/grant authority.
-
-- `REASONBRAID-REPAIR-0826` (`PEER-COLLAB.4.3.2.2.2.4.2.3`): consuming fixed guest execution with original deadline and bounded host observations, six focused controls pass; no broker/live route.
-
-- `REASONBRAID-REPAIR-0825` (`PEER-COLLAB.4.3.2.2.2.4.2.2`): original protected guest session preparation and fresh attempt ownership, six focused controls pass; consuming execution/structured data follows.
-
-- `REASONBRAID-REPAIR-0824` (`PEER-COLLAB.4.3.2.2.2.4.2.1`): optional bounded cancellable operator profile preparation, five focused controls pass; original protected session foundation next.
-
-- `REASONBRAID-REPAIR-0823` (`PEER-COLLAB.4.3.2.2.2.4.1`): keep original VM images through pending cleanup before unwind, four focused controls pass; typed session foundation follows.
-
-- `REASONBRAID-DOC-0311` (`PEER-COLLAB.4.3.2.2.2.3.4`): scoped original synthetic transport/accounting gate accepted from consumed native controls; current Worker8 book paragraph corrected, launcher foundation next.
-
-- `REASONBRAID-REPAIR-0822` (`PEER-COLLAB.4.3.2.2.2.3.3.4.5`): actual original post-grant cancellation preserves unknown/root; two focused native modes pass with consumed owned fixture cleanup.
-
-- `REASONBRAID-REPAIR-0821` (`PEER-COLLAB.4.3.2.2.2.3.3.4.4`): actual original fixed TLS completion through terminal8/local once and owned stub, one focused native control passes; broader faults remain.
-
-- `REASONBRAID-REPAIR-0820` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.2`): original outer uncertainty and late proof, three focused controls pass, actual producer/native qualification remains.
-
-- `REASONBRAID-REPAIR-0819` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.1`): original known-terminal finisher, bound durable8 before local once; three focused controls pass, outer uncertainty/recovery remains.
-
-- `REASONBRAID-REPAIR-0818` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2.1`): explicit original stopped resolution, frozen evidence and atomic canonical known/unknown/unused;3storage+1actual-worker controls pass, root/terminal integration remains.
-
-- `REASONBRAID-DOC-0310` (`PEER-COLLAB.4.3.2.2.2.3.40`): due daily public sweep removes0bytes/keeps304directory identities, preserves caches/evidence and records latest result; durable feature resolution resumes next.
-
-- `REASONBRAID-REPAIR-0817` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.1`): one original bounded completion read, required nullable counts/queued EOF support/stopped custody; three focused controls pass, durable accounting pending.
-
-- `REASONBRAID-REPAIR-0816` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.1`): publish one sanitized original completion frame after protected cleanup;17controls pass, original Node decoder/fact settlement pending.
-
-- `REASONBRAID-REPAIR-0815` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.2`): fresh original Dispatch before one bounded private grant; preserve in-flight/dispatched custody and holds; three focused controls pass, completion/terminal pending.
-
-- `REASONBRAID-REPAIR-0814` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.1`): fixed one-frame original-preparation dispatch, sole parent reader/lease cancellation and retained cleanup;14focused controls pass, fresh Node writer pending.
-
-- `REASONBRAID-REPAIR-0813` (`PEER-COLLAB.4.3.2.2.2.3.3.4.1`): calibrate exact27.0.1 counters/monitored outcomes before support; actual configured Node preparation/readiness now passes. Other workloads remain separately gated.
-
-- `REASONBRAID-REPAIR-0812` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.2`): fixed Node launch/original endpoint/direct-child EOF custody; ordinary focused refusal/reap passes, configured positive/current host calibration pending.
-
-- `REASONBRAID-REPAIR-0793` (`.4.3.2.2.2.3.3.3.1.3.3.3.2.1`): private borrowed-transaction transition writer preserves public7/SDK1 boundaries; focused existing collision and later caller rollback controls pass.
-
-- `REASONBRAID-REPAIR-0792` (`.4.3.2.2.2.3.3.3.1.3.3.3.1`): consistent original-parent accounting view with independent typed8 observations and conservative candidate charge; focused SQLite pass, no terminal/ledger/authority side effect.
-
-- `REASONBRAID-REPAIR-0791` (`.4.3.2.2.2.3.3.3.1.3.3.2.2`): saved-context HTTP delivery and identity guards, both window checks, explicit unknown refusal/drain path; actual baseline/final selected client control, native server/old binaries later.
-
-- `REASONBRAID-REPAIR-0790` (`.4.3.2.2.2.3.3.3.1.3.3.2.1`): immutable intended event context and typed conflicting replay refusal, selected baseline/final; node7 and unknown legacy history retained, transport follows.
-
-- `REASONBRAID-REPAIR-0789` (`.4.3.2.2.2.3.3.3.1.3.3.1`): independent terminal measured dimensions and durable-first local settlement; real collision baseline/final focused control, no SDK/wire/schema change.
-
-- `REASONBRAID-REPAIR-0788` (`.4.3.2.2.2.3.3.3.1.3.2`): durable scope closure and expanded-schema old-writer guards, selected SQLite pass; late facts/errors retained and no cleanup/report authority inferred.
-
-- `REASONBRAID-REPAIR-0787` (`.4.3.2.2.2.3.3.3.1.3.1`): independent measured host snapshot and checked known subtotals; selected SQLite control passes, no terminal report/permission change.
-
-- `REASONBRAID-REPAIR-0786` (`.4.3.2.2.2.3.3.3.1.2.2`): source8/7 window, frozen16 exact7 publications/current8 counted report; focused publication passes after retained serialization-order failure; full writer runtime root fixed, native server/relocation still pending.
-
-- `REASONBRAID-REPAIR-0785` (`.4.3.2.2.2.3.3.3.1.2.1`): shared count-preserving server decoder/all settlement exits; syntax/format smoke only, native controls authored/deferred, current7/6 gate unchanged.
-
-- `REASONBRAID-REPAIR-0784` (`.4.3.2.2.2.3.3.3.1.1`): separate prepared counted channel8 core and two focused controls; current7/6/node7/SDK1 unchanged, actual server/local/issuer work remains gated.
-
-- `REASONBRAID-REPAIR-0783` (`.4.3.2.2.2.3.3.2.2`): append-only dispatch/unknown/known/unused facts and conservative effective host charges; both focused SQLite controls pass, actual issuer/producer and P1 call conservation remain gated.
-
-- `REASONBRAID-REPAIR-0782` (`.4.3.2.2.2.3.3.2.1`): additive finite host scopes/aggregate conservative call holds in node journal; selected native SQLite control passes, actual issuer/settlement and P1 multi-call conservation remain owned.
-
-- `REASONBRAID-REPAIR-0781` (`.4.3.2.2.2.3.3.5`): shared checked clock snapshots; reproduced Worker panic, selected six native controls pass; no broad verification, finite host ledger next.
-
-- `2026-10-25` — REASONBRAID-DOC-0309 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.2): qualify fresh complete API/book actual native/source/graph/link/control/closure join and lossless85th CH rotation; close bounded node-writer parents and sync all records. Original unknown outer/failed proofs preserved. Exact commit through Git; director disk-note37 next from clean handoff.
-
-- `2026-10-25` — REASONBRAID-DOC-0308 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.1): commit qualified reference setup/readers and bounded lost-session recovery, retain full original/failed preparations and seal distinct replay with actual-artifact controls. Book/canonical/live/task aligned; exact commit through Git. DOC0309 fresh native confirmation remains pending from clean handoff.
-
-- `2026-10-25` — REASONBRAID-DOC-0307 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.1): qualify nine adjacent suites220 with exact source/raw/controls/native closure, retained R0759 proof/old reference and lossless84th CH rotation; book/canonical/live/task synchronized. Exact commit through Git. Complete current reference .3.2 next only after clean commit/handoff.
-
-- `2026-10-25` — REASONBRAID-DOC-0306 (leaf PEER-COLLAB.4.3.2.2.2.3.35): public guarded daily sweep/independent residue0,303 kept/zero removals, legacy6/FIFO and2472 protected entries exact;10777 compiler .bin/63965457302 logical bytes and2608 logs retained. Eleven copied faults/public refusal controls pass. Latest record/book/live/task aligned, permanent14 statuses exact, no rotation. Exact commit through Git. Next adjudication adjacent/current reference .20.6.4.5.3 only after clean commit/handoff.
-
-- `2026-10-25` — REASONBRAID-REPAIR-0759 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2): retained adjudication caller Shared/fresh coordination with exact admitted/HTTP preservation; PG94/seven states/source9/Shared19/framing10/Rust15, strict0/library294+4/fmt0 and native1056/2087 closure qualify. Both frozen banks/failed preparations preserved; source521/history22/provenance79 and post-native ledger proof0, lossless83rd CH rotation/14 statuses unchanged. Book701/0, canonical/map/live/task aligned. Exact commit via Git. Next .35 overdue cleanup from clean handoff, then adjacent/reference .5.3.
-
-- `2026-10-25` — REASONBRAID-DOC-0304 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2): qualified complete current reference and bounded selected-output-root repair; native0/2 control, strict0/xtask11/fmt0, nine-library full graph/29863 valid local targets/all143 prior links recovered, twenty faults and docs409/Rust190 closure. Both complete attempts/source banks retained; prune parents close. Exact commit through Git; P1 adjudication .20.6.4.5 next.
-
-- `REASONBRAID-DOC-0303` (`.4.3.2.2.2.3.20.6.4.4.4.3.1`): nine adjacent suites220 on checked source, complete raw/source/native qualification, preserved metadata-only observer correction and synchronized records; exact commit through Git.
-
-- `REASONBRAID-REPAIR-0758` (`.4.3.2.2.2.3.20.6.4.4.4.2`): checked prune ranges, public three-class rustdoc, exact source/PG136/library298/strict/fmt/native qualification and preserved interrupted-attempt custody; exact commit through Git.
-
-- `REASONBRAID-DOC-0302` (`.4.3.2.2.2.3.20.6.4.4.4.1`): original window19/16+3, full state/raw/native and observer/archive inverse qualification with original519 restored; commit8948249acc59898d52f86aa0d8b7e65640a2c6ca.
-
-- `REASONBRAID-DOC-0301` (`.4.3.2.2.2.3.20.6.4.4.3`): eleven adjacent suites260/source/raw/native confirmation and required lossless LIVE rotation; exact commit through Git.
-
-- `REASONBRAID-REPAIR-0757` (`.4.3.2.2.2.3.20.6.4.4.2`): retain prune caller Shared scopes, qualify focused87 and strict/library/fmt/source/raw/native closure; exact commit through Git.
-
-- `REASONBRAID-DOC-0300` (`.4.3.2.2.2.3.33`): guarded daily cleanup and exact retained evidence/cache inventories; exact commit through Git.
-
-- `REASONBRAID-DOC-0299` (`.4.3.2.2.2.3.20.6.4.4.1`): qualified current-original prune checkpoint, restored source, bounded reader/archival proof and book corrections; exact commit through Git.
-
-- `REASONBRAID-DOC-0294` (`.4.3.2.2.2.3.20.6.4.3.3`): qualify nine adjacent suites220 on unchanged508/history19, focused/Rust evidence carry and native closure; close R0756 parent and sync book/live/canonical/task. Resolve exact commit in Git; authorized tooling adoption next after clean boundary.
-
-- `REASONBRAID-REPAIR-0756` (`.4.3.2.2.2.3.20.6.4.3.2`): retain possible-duplicate caller coordination, final focused80/four bounded snapshots/Shared3, strict0/library293+4 exact297/fmt0/source/native signoff; preserve baseline, normalize only3 inherited borrows, rotate DEV losslessly and sync live/book/canonical records. Resolve exact commit via Git; adjacent .3.3 next, then authorized rustdoc/gradual xtask adoption.
-
-- `2026-10-23` — REASONBRAID-DOC-0293 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.1): qualify/archive possible-duplicate current-original races with independent reservation reader and exact restoration/native closure. Resolve exact commit in Git; R0756 repair .3.2 follows clean boundary.
-
-- `2026-10-23` — REASONBRAID-DOC-0292 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2): consume exact nine-suite adjacent220 qualification and complete raw/source/native closure on unchanged R0753 inputs; close plain replay parent only. Exact commit derives from Git; possible-duplicate replay starts after clean boundary.
-
-- `2026-10-23` — REASONBRAID-DOC-0291 (leaf PEER-COLLAB.4.3.2.2.2.3.31): clarify built retirement mechanisms and their remaining qualification/retry limits in the overview; exact commit derives from Git. Adjacent replay .20.6.4.2.2 only after clean native boundary.
-
-- `2026-10-23` — REASONBRAID-REPAIR-0755 (leaf PEER-COLLAB.4.3.2.2.2.3.32): derive plan/status prefix membership from staged canonical registry, retain historical fact with stable pointer, qualify public original/fixed controls. Exact commit derives from Git subject; .31 only after clean native boundary.
-
-- `2026-10-23` — REASONBRAID-DOC-0290 (leaf PEER-COLLAB.4.3.2.2.2.3.30): reconcile review framing with its historical exit while preserving all status values/gate rows; own detector-root and retirement-overview findings. Resolve exact commit in Git; next P1 .32 only after clean boundary.
-
-- `2026-10-23` — REASONBRAID-DOC-0289 (leaf PEER-COLLAB.4.3.2.2.2.3.29): complete due guarded cleanup with frozen/residue299 exact/0 removals, preserved input/FIFO/cache/log evidence and latest-only record. Exact commit derives from Git subject; .30 only after clean per-leaf boundary.
-
-- `2026-10-23` — REASONBRAID-REPAIR-0754 (leaf PEER-COLLAB.4.3.2.2.2.3.28): refuse unavailable/unusable census as3 UNVERIFIED, preserve actual blocking/clear classification and probe cleanup, publish complete help and bounded native/restricted qualification. Resolve exact commit from Git subject; due cleanup .29 only after the clean boundary.
-
-- `2026-10-23` — REASONBRAID-REPAIR-0753 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2): retain plain replay caller coordination; qualify original lifetime orders/Shared compatibility, preserve source/producer contracts and close focused lint/library/native checks. Exact commit derives from Git subject. Adjacent confirmation remains pending; P1 handoff .28 starts only after the clean per-leaf boundary.
-
-- `2026-10-22` — REASONBRAID-DOC-0288 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1): qualify/archive original plain replay baseline, restore exact sources, preserve diagnostic negative/follow-up and honor checkpoint pause. Exact commit derives from Git subject; pending .20.6.4.2.1.2 only after explicit director resume.
-
-- `2026-10-22` — REASONBRAID-DOC-0287 (leaf PEER-COLLAB.4.3.2.2.2.3.26.2.3): complete scoped preparation qualification with matched protected-worker positives/intentional negatives, frozen replay producers and native closure. Exact commit derives from Git subject; parents26.2/26 complete; plain20.6.4.2 is next after clean boundary.
-
-- `2026-10-22` — REASONBRAID-REPAIR-0752 (leaf PEER-COLLAB.4.3.2.2.2.3.26.2.2): scoped preparation implementation checkpoint with conservative fallback, matched controls/full selected286/native closure and readbacks. Exact commit derives from Git subject. DOC-0287/.26.2.3 owns protected profiles worker qualification; parent remains active.
-
-- `2026-10-22` — REASONBRAID-DOC-0286 (leaf PEER-COLLAB.4.3.2.2.2.3.26.2.1): recover bounded preparation contracts and exact sixteen-case original build-request baseline; preserve explicit native qualification requirements. Exact commit derives from Git subject; implementation remains pending until the clean boundary.
-
-- `2026-10-22` — REASONBRAID-REPAIR-0751 (leaf PEER-COLLAB.4.3.2.2.2.3.26.1): validate metadata/refusals before supervised preparation while retaining every valid wrapper run's full build. Exact commit derives from Git subject; .26.2 remains pending until this clean boundary.
-
-- `2026-10-22` — REASONBRAID-DOC-0285 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.2): consume full unchanged PG gate and native closure, finish quarantine qualification/book/live/canonical lockstep after implementation27bf8d45. Exact commit derives from Git subject. Preparation .26.1 remains pending until this clean boundary.
-
-- `2026-10-22` — REASONBRAID-REPAIR-0750 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.1): verified quarantine implementation checkpoint; exact commit derives from Git subject. Adjacent qualification remains active under .1.2/DOC-0285 with unchanged runner69699; no completed-parent or handoff-ready claim.
-
-- `2026-10-21` — `REASONBRAID-DOC-0284` (leaf `PEER-COLLAB.4.3.2.2.2.3.25`): record the director pause checkpoint in the durable pointer/frontier/live records. Resolve exact commit in Git; wait for explicit resume, then quarantine .20.6.4.1 remains the next pending leaf.
-
-- `2026-10-21` — `REASONBRAID-DOC-0283` (leaf `PEER-COLLAB.4.3.2.2.2.3.24`): close the owned persistent diagnostic runtime through its documented lifecycle, qualify unchanged native handoff0 and preserve R0749 source/raw/status custody. Book/live/canonical/task aligned; resolve exact commit in Git. Quarantine .20.6.4.1 next from clean state.
-
-- `2026-10-21` — `REASONBRAID-REPAIR-0749` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.6.3`): retain node-revoke caller coordination; qualify both lifetime orders and original guard/domain contracts with immutable baseline, seven ordinary controls and full source/raw/native custody. Book/live/canonical/task/replay aligned; resolve exact commit in Git. Quarantine .20.6.4.1 remains pending until this clean commit.
-
-- `2026-10-21` — `REASONBRAID-DOC-0282` (leaf `PEER-COLLAB.4.3.2.2.2.3.23`): overdue guarded zero-removal cleanup, exact retained custody and latest record/book/live sync. Resolve exact commit in Git; node-revoke .20.6.3 next under resumed PNT.
-
-- `2026-10-09` — `REASONBRAID-REPAIR-0748` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.6.2`): retain token caller Shared coordination/fresh postwait eligibility; frozen-v2 crash recovery strict0/library293+4/PG210, complete source/raw/native custody and book/live/canonical/task/replay sync. Resolve work-unit commit in Git. Stop at its committed clean handoff; node revoke .20.6.3 remains pending.
-
-- `2026-10-06` — `REASONBRAID-REPAIR-0747` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.6.1`): qualify immutable seven-kind public retirement baseline60pass/exact14 races; restore every original and preserve raw/source/native/replay custody, align book/live/canonical and own P1 individual repairs. Resolve exact commit in Git. Next .20.6.2 pending from clean handoff.
-
-- `2026-10-06` — `REASONBRAID-REPAIR-0746` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.5.3`): qualify complete breaker principal coordination and unchanged admitted contracts; preserve original producer/full source/raw/native evidence, align book/live/canonical/replay. Resolve exact commit in Git. Next .20.6.1 pending from clean handoff.
-
-- `2026-10-06` — `REASONBRAID-REPAIR-0745` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.5.2`): complete and qualify principal-aware revocation, preserving original producer and admitted outcomes; align book/live/canonical/replay and lossless changelog rotation. Resolve exact commit in Git. Next .20.5.3 from clean commit.
-
-- `2026-10-06` — `REASONBRAID-REPAIR-0744` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.5.1`): qualified immutable four-verb caller-retirement baseline, original source restoration and book/live/canonical/replay sync; resolve exact commit in Git. Next .20.5.2 from clean commit.
-
-- `2026-10-06` — `REASONBRAID-REPAIR-0743` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2`): implement and qualify restricted retirement consequence, receipt/count/recovery and namespace failure semantics; resolve exact commit in Git. Next .20.5.1 from clean commit.
-
-
-- `2026-10-06` — `REASONBRAID-DOC-0281` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.1`): durably accept director-selected Option A across ROADMAP/canonical/book/live/task records; no executable change or new runtime result. Resolve exact commit in Git. Implementation .20.4.2.2.2 next from clean commit.
-
-- `2026-10-06` — `REASONBRAID-REPAIR-0742` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.4.2.1`): complete source-bound retirement cleanup contract proposal, book/live/canonical sync and routine lossless LIVE rotation. Resolve exact commit in Git. Production .20.4.2.2 blocked on the explicit owner choice; no Rust or new runtime qualification.
-
-- `2026-10-06` — `REASONBRAID-REPAIR-0741` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.4.1`): closed original public settlement baseline16pass/exact3 desired failures and self-retry trap; original Rust restored, immutable producer/replay/full raw/source/native evidence retained, book/live/canonical qualification and immediate P1 repair owned. Resolve exact commit in Git. Next .20.4.2 pending after clean commit.
-
-- `2026-10-06` — `REASONBRAID-REPAIR-0740` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.10.1`): closed scoped call-token admission-census repair, preserved original red producer,36 ordinary/18 admission/17 token controls/script-controls0 and same140/73 population; four read labels/20 closure counts and maintained claims corrected, full historical evidence retained. Resolve exact commit in Git. Next .20.4.1 pending after clean commit.
-- `2026-10-06` — `REASONBRAID-REPAIR-0737` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.1`): qualify real foreign TenantAdmin premise and two administrative retirement races,10 PG passes/exact2 desired failures; source/raw/native closure and24086B immutable replay/361 restored inputs. Book/live/canonical/task aligned; resolve exact commit in Git. P1 .20.2 next after clean handoff.
-
-- `2026-10-06` — `REASONBRAID-REPAIR-0736` (leaf `PEER-COLLAB.4.3.2.2.2.3.21.2`): explicit zero/one-record no-safe-cut refusal,13 controls/44 self-controls/script-controls0 after exact10-error baseline; book/live/canonical aligned, parent .21 complete. Resolve exact commit in Git; .20.1 next.
-
-- `2026-10-06` — `REASONBRAID-REPAIR-0735` (leaf `PEER-COLLAB.4.3.2.2.2.3.21.1`): protect permanent live-status content at public check/plan/apply;11 controls/42 self-controls/staged script controls0, exact refusal/falsification/whole-section retention, synchronized docs. Resolve exact commit in Git; .21.2 next.
-
-- `2026-10-06` — `REASONBRAID-REPAIR-0734` (leaf `PEER-COLLAB.4.3.2.2.2.3.18.2`): retain closing-principal guards/fresh liveness and bounded refusal coordination;274 PG/strict0/library293-four unchanged ignores, full frozen/raw/native teardown. Book/live/canonical/tasks aligned; resolve exact commit in Git. Next P1 .21.1 after clean handoff, then .20.1.
-
-- `2026-10-06` — `REASONBRAID-REPAIR-0733` (leaf `PEER-COLLAB.4.3.2.2.2.3.18.1`): qualify earlier/queued closing-principal retirement gaps,186 PG passes/two desired failures/zero warnings; preserve20854B immutable replay and exact337 original sources, book/live/canonical sync. Resolve work-unit commit in Git; P1 .18.2 pending clean native handoff.
-
-- `2026-10-06` — `REASONBRAID-DOC-0280` (leaf `PEER-COLLAB.4.3.2.2.2.3.19`): preserve proof-owned artifacts and verified daily zero-removal sweep; timestamped latest record/book/live sync. Resolve work-unit commit in Git; closing-principal .3.18 next after native clean handoff.
-
-- `2026-10-06` — `REASONBRAID-REPAIR-0732` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.4.2`): repair global actor-cap coordination, four ordinary controls/269 fresh PG/strict0/library293-four declared ignores, precise historical/current book and lossless ledger rotation; resolve work-unit commit in Git. Next closing-principal .3.18 pending clean handoff.
-
-- `2026-10-05` — `REASONBRAID-REPAIR-0731` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.4.1`): actual cross-tenant global actor escape5 under4,181 passes/exact1 desired failure and sequential/distinct-actor positives;334 frozen/full raw/native teardown,12319B replay and all332 original source restoration exact. Immediate P1 .14.4.2 pending clean handoff; resolve work-unit commit in Git.
-
-- `2026-10-05` — `REASONBRAID-REPAIR-0730` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`): complete guarded open/fresh policy/atomic records and checked thread identity; final179 profiles/adjacent86 exact-source reuse/strict0/library293-four declared ignores, staged admission140/73 reconciled, replay/raw/native evidence and lossless DEV32 rotation. Next .14.4 pending clean handoff; resolve work-unit commit in Git.
-
-- `2026-10-05` — `REASONBRAID-REPAIR-0729` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.3.2.1`): choose complete bounded open contract from four actual baselines, preserving source qualification and planned/current book distinction. Atomic implementation .14.3.2.2 next after clean checkpoint; resolve work-unit commit in Git.
-
-- `2026-10-05` — `REASONBRAID-REPAIR-0728` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.3.1`): qualify actual trusted-service foreign-principal retirement baseline126 PG passes/two desired failures; restore exact sources and preserve public producer/book/live limits. Complete open .14.3.2 pending until clean checkpoint; resolve work-unit commit in Git.
-
-- `2026-10-05` — `REASONBRAID-REPAIR-0727` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.2.2`): qualify selected foreign offer/public direction order,127 actual PG passes/two desired-wait failures; original source restored, exact producer preserved and LIVE rotation lossless. Complete P1 open guard/time/principal routing repair .14.3 next only after clean checkpoint; resolve work-unit commit in Git.
-
-- `2026-10-05` — `REASONBRAID-REPAIR-0726` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.2.1`): qualify immutable directory-clock effects128 PG passes/two desired exclusion failures; restore exact sources and preserve producer, complete bounded repair remains P1. Next public direction .14.2.2 only after clean checkpoint; resolve work-unit commit in Git.
-
-- `2026-10-05` — `REASONBRAID-REPAIR-0725` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.1`): qualify immutable public open-admission versus grant/boundary revocation,127 actual PG passes/two desired-order failures; original sources restored and producer durable. Next directory .14.2 after clean commit; resolve work-unit commit in Git.
-
-- `2026-10-05` — `REASONBRAID-REPAIR-0724` (leaf `PEER-COLLAB.4.3.2.2.2.3.9.2.2`): retain complete recruitment authority scopes before call rows, borrowed admissions/card/effects, explicit scope refusal/retry;179 PG/final strict/library293 qualified. Next open .3.14 after clean commit; resolve work-unit commit in Git.
-- `2026-10-05` — `REASONBRAID-REPAIR-0723` (leaf `PEER-COLLAB.4.3.2.2.2.3.9.2.1`): qualify close row-before-admission guard order and both outcomes, restore exact source/track baseline producers; complete close/response .9.2.2 next, then open .3.14. Resolve work-unit commit in Git.
-- `2026-10-05` — `REASONBRAID-DOC-0279` (leaf `PEER-COLLAB.4.3.2.2.2.3.13`): record zero-removal guarded cleanup and preserve proof-owned artifacts; complete recruitment ordering .3.9.2 next. Resolve work-unit commit in Git.
-- `2026-10-05` — `REASONBRAID-REPAIR-0722` (leaf `PEER-COLLAB.4.3.2.2.2.3.9.1`): qualify remote-join revocation completion order, restore exact source and document current limit; parent retains complete ordering repair .3.9.2. Resolve work-unit commit in Git.
-
-- `2026-10-05` — `REASONBRAID-REPAIR-0721` (leaf `PEER-COLLAB.4.3.2.2.2.3.7`): fresh recruitment time after preceding waits; actual four-effect baseline, final125 PG controls/293 library/strict lint, lossless DEV rotation and precise book qualification. Resolve this work-unit commit in Git; next .3.9 only after clean handoff.
-
-- `REASONBRAID-REPAIR-0720` (`.4.3.2.2.2.3.6.2.2`): durable guarded offers retain central allowance past expiry; migration127/backfill/view and shared inspection/breakers,137 PG controls/strict lint/library pass, wire/schema constraints preserved; recruitment-time .3.7 next before binding/report/journal.
-
-- `REASONBRAID-REPAIR-0719` (`.4.3.2.2.2.3.6.2.1`): actual worker/PG ordinary failure expiry baseline25pass/sole desired-denial fails; original source restored/strict lint/doc gates pass, stamped-hold book corrected, LIVE lossless34th rotation; central delivery protection and late-receipt binding/typed report/atomic journal remain owned.
-- `REASONBRAID-REPAIR-0718` (`.4.3.2.2.2.3.6.1`): reason-only failure retains unmeasured token holds after direct/proven/output-bound failure; three-failure baseline/10 budget controls/full248 node+core tests/strict lint/book pass; SDK1/core arithmetic unchanged, central .6.2 next.
-
-- `REASONBRAID-REPAIR-0717` (`.4.3.2.2.2.3.5.2`): replace stale-PID test cleanup with owned guards, meaningful reaping/independent cancellation/unwind/startup controls, exact fixture branch preservation; parent .5 closed, host admission .3.2 next.
-
-- `REASONBRAID-REPAIR-0716` (`.4.3.2.2.2.3.5.1`): private lifetime FIFO/native and actual Rust qualification, test-only fixture feature, lossless note rotation/index reconciliation; .5.2 adoption next.
-
-- `2026-10-04` — `REASONBRAID-REPAIR-0715` (leaf `PEER-COLLAB.4.3.2.2.2.3.1`): invalid and overflowing Codex usage stays unknown.
-
-- `2026-10-04` — `REASONBRAID-REPAIR-0714` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2`): actual credential TLS trust/lifecycle/identity/local parent closure.
-
-- `2026-10-04` — `REASONBRAID-REPAIR-0713` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.1`): actual bounded adverse TLS responses/private reflection refusal.
-
-- `2026-10-04` — `REASONBRAID-REPAIR-0712` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.2.2`): actual fixed protected credential TLS producer/private response.
-
-- `2026-10-04` — `REASONBRAID-REPAIR-0711` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.2.1`): bounded private provider response/reflection filter.
-
-- `2026-10-04` — `REASONBRAID-REPAIR-0710` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.1`): checked anonymous credential stdin/private monitored lifecycle.
-
-- `2026-10-04` — `REASONBRAID-REPAIR-0709` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.1`): actual public provider TLS runtime/minimum/trust/name/redirect qualification.
-
-- `2026-10-04` — `REASONBRAID-REPAIR-0708` (leaf `PEER-COLLAB.4.3.2.2.2.2.2.2`): protected JIT credential lease/input binding/redacted lifecycle.
-
-- `2026-10-04` — `REASONBRAID-REPAIR-0707` (leaf `PEER-COLLAB.4.3.2.2.2.2.2.1`): protected provider configuration intent/no-read credential reference.
-
-- `2026-10-04` — `REASONBRAID-REPAIR-0706` (leaf `PEER-COLLAB.4.3.2.2.2.2.1`): strict bounded nested provider input/refusal before dispatch.
-
-- `2026-10-04` — `REASONBRAID-REPAIR-0705` (leaf `PEER-COLLAB.4.3.2.2.2.1.3.3.2.2`): actual active guest cancellation/current startup refusals.
-
-- `2026-10-04` — `REASONBRAID-REPAIR-0704` (leaf `PEER-COLLAB.4.3.2.2.2.1.3.3.2.1`): actual prepared guest/regular boot transport/CRLF/current qualification.
-
-- `REASONBRAID-REPAIR-0703` (`.4.3.2.2.2.1.3.3.1`): bounded fixed VM guard/log/FD policy and measured disk access-mode repair,9new/65 controls/paused lifecycle/full pins/book pass; preparation admission unchanged, actual guest next.
-
-- `REASONBRAID-REPAIR-0702` (`.4.3.2.2.2.1.3.2.3.3.4.4`): bounded fixed complete artifacts/six reservations/independent public decoded full pins and private copies/zero disk,13new/79 controls/native/book pass; assembly parents done, actual guest next.
-
-- `REASONBRAID-REPAIR-0701` (`.4.3.2.2.2.1.3.2.3.3.4.3`): required bridge fixes generated policy to9 entries, fixed shared templates/literal bodies/protected physical checks,9new/40 controls/native metadata/book pass; complete artifacts next.
-
-- `REASONBRAID-REPAIR-0700` (`.4.3.2.2.2.1.3.2.3.3.4.2`): bounded private prepared1GiB input/full initial and consumed pins plus unchanged base output,15new/54 controls/native/book pass; trusted generated content next.
-
-- `REASONBRAID-REPAIR-0699` (`.4.3.2.2.2.1.3.2.3.3.4.1`): fixed prefix/required source metadata binding and original versus transformed second pass,7new/62 controls/actual private/public readback/book pass; held prepared sources next.
-
-- `REASONBRAID-REPAIR-0698` (`.4.3.2.2.2.1.3.2.3.3.3.2`): fixed metadata/exact overlaps/root-opt/generated namespace/prefix time policy,14new/46 affected/native metadata/book pass; complete artifact assembly next.
-
-- `REASONBRAID-DOC-0278` (`.4.3.2.2.2.1.3.2.3.3.5.1`): correct DOC-0277 unsupported12-control claim using exact retained8-test summary/invocation/log SHA; docs/book synchronized, no code change, resume placement.
-
-- `REASONBRAID-DOC-0277` (`.4.3.2.2.2.1.3.2.3.3.5`): correct encoder policy versus shared Writer-cap claims with actual native boundaries/readback;8 controls/book pass, implementation unchanged, resume placement.
-
-- `REASONBRAID-DOC-0276` (`.4.3.2.2.2.1.3.2.3.3.3.1`): qualified finite layer metadata inventory/prefix/ownership/time, three type-transition finding owned,6new/32 controls/book pass; explicit policy next.
-
-- `REASONBRAID-REPAIR-0697` (`.4.3.2.2.2.1.3.2.3.3.2`): reserved bounded single-member gzip/final checkpoint/partial-byte controls plus actual pinned base encode/private decoded qualification,14new/50 controls/book pass; placement/overlaps next.
-
-- `REASONBRAID-DOC-0275` (`.4.3.2.2.2.1.3.2.3.3.1`): measured bounded pinned base newc source/public comparisons and diagnostic corrections,11new/55 controls/book pass; gzip encoder next.
-
-- `REASONBRAID-REPAIR-0696` (`.4.3.2.2.2.1.3.2.3.2.2.3`): optional fixed APK two-pass conversion before trailer, exact reservations/public independent readback and actual three outputs/11new/98 controls/book pass; APK parents done, complete images next.
-
-- `REASONBRAID-DOC-0274` (`.4.3.2.2.2.1.3.2.4`): daily guarded cleanup/frozen/residue/census and unchanged preparation evidence; latest cleanup record/book/live sync, resume selected APK conversion.
-
-- `REASONBRAID-REPAIR-0695` (`.4.3.2.2.2.1.3.2.3.2.2.2`): explicit strict APK PAX/body/link/section selected-data policy; actual symlink coverage gap fixed, three public dataset matches/14new/87 controls/book pass; actual newc conversion next after due cleanup.
-
-- `REASONBRAID-REPAIR-0694` (`.4.3.2.2.2.1.3.2.3.2.2.1`): bounded consumed member hashes and three actual APK datahash bindings, public/slice agreement/eight new/73 controls/book pass; strict measured APK subset next.
-
-- `REASONBRAID-DOC-0273` (`.4.3.2.2.2.1.3.2.3.2.1`): actual bounded APK public-format census, three independent dataset pairs, six new/27 controls/native/book pass; strict framing/datahash/selected conversion next.
-
-- `REASONBRAID-REPAIR-0693` (`.4.3.2.2.2.1.3.2.3.1`): shared owned monitored loop/private streamed-file sibling and actual ISO bytes/negative controls,13new/157 controls/native original guard/book pass; APK public semantics next.
-
-- `REASONBRAID-REPAIR-0692` (`.4.3.2.2.2.1.3.2.2.3.2`): held-source two-pass actual conversion/independent private newc readback,15 new/144 controls and7 native public commands pass; streaming codec parents done, image assembly next.
-
-- `REASONBRAID-REPAIR-0691` (`.4.3.2.2.2.1.3.2.2.3.1`): bounded newc plan/emitter, explicit time/link representation, native synthetic public reader/101 controls/book pass; actual pinned conversion next.
-
-- `REASONBRAID-REPAIR-0690` (`.4.3.2.2.2.1.3.2.2.2.2.2`): independent bounded tar byte reader, four actual per-entry public-reference datasets equal/84 controls/book pass; tar parents close, newc next.
-
-- `REASONBRAID-REPAIR-0689` (`.4.3.2.2.2.1.3.2.2.2.2.1`): absolute-root alias repaired/shared pure paths, six new/47 controls and unchanged native two-archive census/book pass; independent parser next.
-
-- `REASONBRAID-DOC-0272` (`.4.3.2.2.2.1.3.2.2.2.1`): actual public tar dialect/path/link census, guest-root symlink finding owned; two native children/41 controls/book pass, strict parser next.
-
-- `REASONBRAID-REPAIR-0688` (`.4.3.2.2.2.1.3.2.2.1`): bounded gzip exact-extent framing and provisional chunks; four pinned/reference guarded streams match,33 controls/book pass, tar/newc due.
-
-- `REASONBRAID-REPAIR-0687` (`.4.3.2.2.2.1.3.2.1`): private streaming
-  file/logical-length reservations, before-byte ACL/metadata checks and partial
-  evidence; late Git-marker check repaired,9 new/51 native controls pass.
-
-- `REASONBRAID-REPAIR-0686` (`.4.3.2.2.2.1.3.1.2.2.2`): explicit monitored
-  direct-process guards, pre-child hard/tree/unsupported refusal and retained
-  overshoot/unknown/cleanup ownership; actual eight cases and20 controls pass.
-
-- `REASONBRAID-REPAIR-0685` (`.4.3.2.2.2.1.3.1.2.2.1`): fix final group
-  signals after early reaping across identified diagnostics; public WNOWAIT
-  ownership, strict native zombie-only census and affected/native regressions.
-
-- `REASONBRAID-DOC-0271` (`.4.3.2.2.2.1.3.1.2.1`): qualify public native
-  direct-child Mach CPU and current footprint counters against living independent
-  controls, strict identity/failure judge; supervisor/launch still due.
-
-- `REASONBRAID-DOC-0270` (`.4.3.2.2.2.1.3.1.1`): measured/refused native
-  preparation limit premise, independent binding/counters, truthful replacement owned.
-
-- `REASONBRAID-REPAIR-0684` (`.4.3.2.2.2.1.2.2`): bounded installed public
-  runtime qualification, corrected ARM/fixture/classifier semantics; preparation next.
-
-- `REASONBRAID-REPAIR-0683` (`.4.3.2.2.2.1.2.1`): bounded protected
-  operator profile/held publisher assets and shared pins; runtime dependencies next.
-
-- `REASONBRAID-REPAIR-0682` (`.4.3.2.2.2.1.1`): protected descriptor-held
-  private host file primitive, seven controls; profile/preparation next.
-
-- `REASONBRAID-DOC-0269` (`.4.3.2.2.1.4`): conditional local guest profile
-  assessment, reproducible storage census and executable production prerequisites.
-
-- `REASONBRAID-DOC-0268` (`.4.3.2.2.1.3.3`): actual guest synthetic Codex
-  completion/host credential attribution and distinct startup/budget/tool controls.
-
-- `REASONBRAID-DOC-0267` (`.4.3.2.2.1.3.2`): fixed/bounded typed synthetic
-  host broker and conservative admitted-attempt charges; actual guest turn next.
-
-- `REASONBRAID-DOC-0266` (`.4.3.2.2.1.3.1`): public Linux CLI version/help
-  and sole bounded named guest channel; typed broker and actual inference next.
-
-- `REASONBRAID-DOC-0265` (`.4.3.2.2.1.2`): qualified local no-NIC/no-host-share
-  trusted guest boot and repository-backed full root; actual harness/broker next.
-
-- `REASONBRAID-DOC-0264` (`.4.3.2.2.1.1`): public exact-endpoint contract census;
-  bounded no-NIC guest/typed broker experiment selected and executable leaves owned.
-
-- `REASONBRAID-DOC-0263` (`.4.3.2.1`): actual Codex startup inside the outer
-  restricted profile and synthetic provider/config controls; exact gateway and
-  credential containment owned next, production profile unqualified.
-
-- `REASONBRAID-DOC-0262` (`.4.3.1`): offline harness command-boundary measurement and scoped restricted-read experiment; complete-harness enforcement remains next.
-
-- `REASONBRAID-REPAIR-0681` (`.4.2.2.3`): qualified offline previous-reader preparation; private rollback fixture and honest identity/handshake stage reporting; broader node confirmation consumed.
-
-- `REASONBRAID-REPAIR-0680` (`.4.2.2.2`): private ordered redo recovery, protected coherent reads and offline CLI; focused checks green, broader confirmation pending.
-
-- `REASONBRAID-DOC-0261` (`.4.2.2.1`): torn-pair reader reproduction and ADR-037 recovery/rollback experiment.
-
-- `REASONBRAID-REPAIR-0679` (`.4.2.1`): protected replacement, common safe hex and native macOS ACL refusal.
-
-- `REASONBRAID-DOC-0260` (`.4.1`): the agent-side security design and executable split.
-
-- `REASONBRAID-REPAIR-0678` (`.1`): the census, its record and the probe.
+The frozen historical log is available byte-for-byte in the preceding Git revision.
+Read the section from this command. Current entries live in the change records below.
+
+```bash
+git show 80e7b0030bbe35d1f97bbee32affc405ffcfb435:docs/tasks/PEER-COLLAB.md
+```
 
 ## Changelog
 
@@ -95690,3 +95199,19 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / PEER READ-BACK** — The joined sender receipt shows a shared open and acknowledgement. At 00:51:51.512 UTC, an authenticated reply linked to the exact test message confirms the notice started a fresh turn in the existing thread. Acknowledge the reply through the original engineering mailbox. Anvil receives no test notice.
 - [x] **LOCKSTEP** — Update the mdBook and task frontier with the scoped result. Keep the private journal ignored under `target/live-peer-trial/`. Continue read-only state integration and host allocation under their existing owners.
 - Commit: REASONBRAID-REPAIR-1706 (leaf PEER-COLLAB.7.3.1.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.4
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1707 | Read a paired Codex session without starting a turn
+- Behavior: `rb mailbox session-state` resolves a peer by name using the observing role's saved connection and checks the caller's authorized role ID. The Unix-socket query reads the exact Codex thread's metadata and reports timed idle, running, waits, or unknown. Role and thread IDs, paths and preview are absent from output.
+- Limits: explicit pairing on standard input, one local Codex daemon, and no inference about usage or host permission. Live verification covers idle only. The daemon socket is an existing harness input outside the project volume. No project data is stored there. Claude diagnosis remains owned by `.7.3.1.2.6.3.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The previous installed `rb mailbox --help` has no session-state command. R1692's direct daemon query requires a separate manual role match.
+- [x] **ROOT CAUSE** — The mailbox directory resolves enrolled roles and reports mailbox presence. It has no paired harness state. The installed Codex schema exposes `thread/read` with `includeTurns: false`, an exact thread ID, workspace, and runtime status.
+- [x] **FIX** — Verify the role through ReasonBraid before connecting. Send `initialize`, `initialized`, and a single bounded metadata read. Match returned thread and workspace and classify supported status and wait flags.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands --no-run -j 1` builds the focused binary, and `--exact paired_codex_session_state_uses_only_exact_metadata` passes under loopback access. The prepared CLI reports idle at 01:09:24.349 UTC against the original authorized FSMGen role and daemon. Independent `thread/list` reads scoped to the paired ID and workspace agree on idle and unchanged `updatedAt` around the command.
+- [x] **NO REGRESSION** — The focused binary checks the exact request sequence and unchanged saved observer state. It covers running and both wait flags, saved-only and unsupported states, socket absence, wrong role, wrong thread and wrong workspace. It checks that returned private metadata stays out of output.
+- [x] **PREMISE REVIEW** — The first normal commit refused the changed `Cargo.lock` as the sole changed guest action premise. A parsed lock comparison finds three new edges from the CLI to already pinned packages, with every other package record identical. Advance only the authored guest-action review under this unit. The selected guest/runtime qualification is unchanged.
+- [x] **REVIEW RECORD CAPACITY** — The new review reader refuses the oversized PEER-COLLAB task file. `git cat-file -s HEAD:docs/tasks/PEER-COLLAB.md` reports 8,430,908 bytes against the 8 MiB task limit. The frozen Commit Log is 64,864 bytes and all 295 listed work-unit IDs appear in Git subjects. Verify its exact predecessor bytes and replace the old section with its retrieval command so the current review fits without changing the checker. Schedule recurring capacity under `PEER-COLLAB.8`.
+- [x] **LOCKSTEP** — Update the mdBook's session-state contract, resume pointer and frontier. Regenerate the review views with `scripts/build_book_pages.py` and verify `scripts/check_book_links.sh`.
+- Commit: REASONBRAID-REPAIR-1707 (leaf PEER-COLLAB.7.3.1.2.6.4).

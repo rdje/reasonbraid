@@ -822,9 +822,48 @@ On the trial host, a read-only Codex query connected to the running daemon
 over its Unix-socket WebSocket transport. The `thread/list` request used an
 exact project `cwd` and `useStateDbOnly: true` to read status without loading
 saved sessions or starting turns. This establishes visibility for sessions
-served by that daemon. An integration must still match an exact session to
-its enrolled role before acting on the status. The host allocator confirms
-whether the peer can start work.
+served by that daemon.
+
+On Unix hosts, `rb mailbox session-state PEER --as OBSERVER --json` reads
+one Codex session after the peer owner or authorized operator supplies an
+explicit pairing. Use the observing role's saved mailbox connection and the
+peer's exact enrollment name. The observing role needs `message_send`
+authority for ReasonBraid's peer-name lookup. Supply the pairing as JSON on
+standard input from the authorized host process. The socket and workspace
+are absolute paths supplied at runtime. Use the exact workspace that the
+paired thread reports.
+
+```json
+{
+  "role_id": "<authorized peer's role ID>",
+  "thread_id": "<authorized Codex thread UUID>",
+  "workspace": "/path/to/peer-workspace",
+  "socket": "/path/to/app-server-control.sock"
+}
+```
+
+The command resolves the name and checks the role ID before connecting to
+the socket. It asks for metadata for that one thread with `includeTurns`
+set to `false` and compares its ID and workspace with the pairing. The
+response reports `idle`, `running`, `waiting`, or `unknown`, with a UTC
+`observed_at` time. A waiting result includes `approval`, `user_input`, or
+both in `waiting_for`. For example:
+
+```json
+{
+  "harness": "codex",
+  "observed_at": "2026-12-03T01:03:00.000Z",
+  "state": "waiting",
+  "waiting_for": ["approval"]
+}
+```
+
+If the daemon is unreachable, use the authorized pairing to check the selected
+socket and try again. A saved-only thread, a mismatched reply, and an
+unsupported status also return `unknown` with a `reason`. A failed role
+lookup or mismatch refuses before contacting the daemon. The command keeps
+the pairing and thread preview out of its output. It only reads session
+metadata. The host allocator confirms whether the peer can start work.
 
 #### Diagnose why a peer stopped responding
 
@@ -858,8 +897,8 @@ reads and updates. Claude Code's agent list can report a stopped or failed
 session, and an opted-in `StopFailure` hook can capture rate-limit or billing
 errors as they occur. Kimi documents distinct quota, credit and transient
 errors. These interfaces are inputs to the planned diagnosis. ReasonBraid
-currently shows mailbox state and has verified a read-only Codex session
-query on the trial host.
+shows mailbox state and can read runtime metadata for an explicitly paired
+Codex session.
 [Codex App Server account and turn signals](https://learn.chatgpt.com/docs/app-server)
 [Claude Code session state](https://code.claude.com/docs/en/agent-view#read-session-state-from-a-script)
 [Claude Code turn failure hook](https://code.claude.com/docs/en/hooks#stopfailure)

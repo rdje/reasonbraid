@@ -1,6 +1,11 @@
 //! Role mailbox reads, event-driven attention, and explicit administration.
 
 mod events;
+#[cfg(unix)]
+mod session;
+
+#[cfg(unix)]
+pub use session::run_session_state;
 
 use crate::{
     bootstrap_state::canonical_server, or_json, resolve_principal, state_store, ApiClient,
@@ -680,6 +685,14 @@ async fn resolve_mailbox_recipient(
     if let Ok(role) = input.parse::<AgentRoleId>() {
         return Ok(role);
     }
+    resolve_mailbox_peer_name(api, sender, input).await
+}
+
+async fn resolve_mailbox_peer_name(
+    api: &ApiClient,
+    sender: &PrincipalRef,
+    input: &str,
+) -> Result<AgentRoleId, CliError> {
     if input.trim().is_empty() {
         return Err(CliError::usage("Supply a peer name or role ID.".into()));
     }

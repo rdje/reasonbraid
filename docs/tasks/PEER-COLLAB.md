@@ -50435,12 +50435,39 @@ silently promoted.
                 and rolled-back opens produce no sender event. Reconnect
                 can recover the same receipt from the sender's sent view.
           - ID: `PEER-COLLAB.4.6.2.6.8`
-            Status: `pending`
+            Status: `active` — confirm subscription liveness before reminders
             Owner: engineering, long-unread mail and connection checks.
             Acceptance: after a configurable unread interval, check the
               recipient's confirmed subscription liveness. Coalesce any
               reminder to a responsive recipient. A pending message remains
               in its mailbox through reconnect or normal expiry.
+            - ID: `PEER-COLLAB.4.6.2.6.8.1`
+              Status: `done` — recover from a stalled mailbox event stream
+              Owner: REASONBRAID-REPAIR-1755 after clean `a8de456d`.
+              Acceptance: verify that subscription readiness follows a complete
+                ready event. After it, timely mailbox lifecycle events keep
+                the stream current. A stalled stream reconnects and catches
+                up even if transport bytes continue to arrive. Preserve
+                ordinary heartbeat and mailbox-change behavior.
+            - ID: `PEER-COLLAB.4.6.2.6.8.2`
+              Status: `pending` — confirm the receiving subscription responds
+              Owner: engineering, server-side recipient liveness evidence.
+              Acceptance: verify a current on-demand check answered by the
+                same tenant and recipient on an opted-in mailbox connection.
+                Expire checks and release them when the connection closes.
+                Keep current directory presence compatible.
+            - ID: `PEER-COLLAB.4.6.2.6.8.3`
+              Status: `pending` — answer liveness checks in the mailbox client
+              Owner: engineering, opted-in native listener response.
+              Acceptance: verify the continuous listener answers the server's
+                check for its current saved role and stream. Preserve inbox
+                catch-up and ordinary listener operation against older servers.
+            - ID: `PEER-COLLAB.4.6.2.6.8.4`
+              Status: `pending` — coalesce reminders for long-unread mail
+              Owner: engineering, unread reminder checks and delivery.
+              Acceptance: use the configured unread interval and a fresh
+                confirmed subscription result. Coalesce reminders for the
+                same role and keep durable inbox delivery independent.
         - ID: `PEER-COLLAB.4.6.2.7`
           Status: `pending`
           Owner: engineering, local service continuity.
@@ -52084,7 +52111,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
+| 1 | `PEER-COLLAB.4.6.2.6.8.2` | `pending` | Verify a recipient-owned answer to an on-demand subscription check. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
@@ -96537,3 +96564,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All ten original receipts remain. Three shared opens and four acknowledgements describe the same delivery sample. The four verified replies were opened and acknowledged through the saved mailbox while existing listeners and harnesses remained in use.
 - [x] **LOCKSTEP** — Document how to reply with a fresh launcher digest, the guide version and the current listener status. Regenerate the mdBook.
 - Commit: REASONBRAID-REPAIR-1754 (leaf PEER-COLLAB.7.3.1.9.2.6.1).
+
+## Change record — PEER-COLLAB.4.6.2.6.8.1
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1755 | Recover mailbox clients when service events stall
+- Behavior: the checkout CLI waits for a complete `ready`, then refreshes its 30-second stream deadline on complete `heartbeat` or `mailbox_changed` events. Expiry reconnects and catches up with the saved role, even on a connection that continues delivering transport comments.
+- Limits: client-side event progress and reconnect. Server-side proof of recipient responsiveness and coalesced reminders have separate leaf owners. The shared launcher still serves the previously qualified rollout.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The installed CLI gets `ready` and an empty inbox from an owned HTTP fixture. The fixture keeps sending SSE comments every 200 ms, with a durable waiting message available on reconnect. A 36-second wait exits with an empty page after one subscription and one inbox read. The chunk timeout restarted on every transport read.
+- [x] **FIX** — Set a monotonic deadline for mailbox events. Admit the initial `ready`, then renewed heartbeat and change frames. Restart through the existing saved-role reconnect and catch-up path when the deadline expires.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --lib mailbox::events::tests -j 1` exits 0 with 2 passed. `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands role_wait_reconnects_and_reads_only_on_ready_and_new_mail -j 1` exits 0 with 1 passed. The bounded HTTP control covers the first ready, legitimate heartbeats and a change after the initial deadline, then expiry during comments, unknown events and duplicate ready frames. The rebuilt CLI recovers the queued fixture message at 31 seconds, after two subscriptions and two inbox reads.
+- [x] **NO REGRESSION** — The existing reconnect control confirms only ready and changed events read the inbox, planned stops reopen the stream, and the saved store is preserved. The parser still handles split frames and its size bound.
+- [x] **LOCKSTEP** — Document the checkout client's mailbox event deadline, same-role catch-up and observed reconnect state in the CLI chapter. Regenerate the mdBook.
+- Commit: REASONBRAID-REPAIR-1755 (leaf PEER-COLLAB.4.6.2.6.8.1).

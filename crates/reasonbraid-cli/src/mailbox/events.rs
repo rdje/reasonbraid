@@ -3,7 +3,7 @@ use reqwest::header::{ACCEPT, CONTENT_TYPE};
 use reqwest::StatusCode;
 use serde_json::Value;
 use std::time::Duration;
-use tokio::time::{sleep, timeout};
+use tokio::time::{sleep, timeout, timeout_at, Instant};
 
 const STREAM_IDLE_LIMIT: Duration = Duration::from_secs(30);
 const RECONNECT_DELAY: Duration = Duration::from_secs(1);
@@ -13,6 +13,7 @@ const MAX_EVENT_BYTES: usize = 8192;
 enum MailEvent {
     Ready,
     Changed,
+    Heartbeat,
     Stopping,
 }
 
@@ -62,6 +63,7 @@ impl EventFrame {
             self.event = match name.strip_prefix(b" ").unwrap_or(name) {
                 b"ready" => Some(MailEvent::Ready),
                 b"mailbox_changed" => Some(MailEvent::Changed),
+                b"heartbeat" => Some(MailEvent::Heartbeat),
                 b"server_stopping" => Some(MailEvent::Stopping),
                 _ => None,
             };
@@ -112,7 +114,16 @@ pub(super) async fn receive_mail(
     let mut caught_up = false;
     let receive = async {
         loop {
-            match listen(api, role, request_limit, &mut caught_up, &mut observe).await {
+            match listen(
+                api,
+                role,
+                request_limit,
+                STREAM_IDLE_LIMIT,
+                &mut caught_up,
+                &mut observe,
+            )
+            .await
+            {
                 Ok(Some(page)) => return Ok(Some(page)),
                 Ok(None) => (),
                 Err(error) if can_reconnect(&error) => (),
@@ -140,6 +151,7 @@ async fn listen(
     api: &ApiClient,
     role: &str,
     request_limit: Duration,
+    idle_limit: Duration,
     caught_up: &mut bool,
     observe: &mut impl FnMut(SubscriptionEvent<'_>) -> Result<bool, CliError>,
 ) -> Result<Option<Value>, CliError> {
@@ -150,7 +162,7 @@ async fn listen(
         .header(ACCEPT, "text/event-stream")
         .timeout(request_limit)
         .send();
-    let Ok(response) = timeout(STREAM_IDLE_LIMIT, request).await else {
+    let Ok(response) = timeout(idle_limit, request).await else {
         return Ok(None);
     };
     let mut response = response?;
@@ -173,29 +185,41 @@ async fn listen(
     }
 
     let mut frame = EventFrame::default();
-    while let Ok(next) = timeout(STREAM_IDLE_LIMIT, response.chunk()).await {
+    let mut deadline = Instant::now() + idle_limit;
+    // Transport bytes can continue after the mailbox event stream stalls.
+    while Instant::now() < deadline {
+        let Ok(next) = timeout_at(deadline, response.chunk()).await else {
+            break;
+        };
         let Some(chunk) = next? else { break };
         for part in chunk.split_inclusive(|&byte| byte == b'\n') {
-            match frame.accept(part)? {
-                Some(MailEvent::Ready) if *caught_up => (),
-                Some(event @ (MailEvent::Ready | MailEvent::Changed)) => {
-                    *caught_up = false;
-                    let page = api.mailbox_page("/v1/messages", role, 20, None).await?;
-                    let messages = page["messages"].as_array().ok_or_else(|| {
-                        CliError::Malformed("the inbox response has no message list".into())
-                    })?;
-                    if observe(SubscriptionEvent::Inbox {
-                        ready: matches!(event, MailEvent::Ready),
-                        messages,
-                        has_more: !page["next"].is_null(),
-                    })? {
-                        return Ok(Some(page));
-                    }
-                    *caught_up = true;
-                }
-                Some(MailEvent::Stopping) => return Ok(None),
-                None => (),
+            let Some(event) = frame.accept(part)? else {
+                continue;
+            };
+            match event {
+                MailEvent::Stopping => return Ok(None),
+                MailEvent::Ready if !*caught_up => (),
+                MailEvent::Changed | MailEvent::Heartbeat if *caught_up => (),
+                _ => continue,
             }
+            deadline = Instant::now() + idle_limit;
+            if matches!(event, MailEvent::Heartbeat) {
+                continue;
+            }
+
+            *caught_up = false;
+            let page = api.mailbox_page("/v1/messages", role, 20, None).await?;
+            let messages = page["messages"].as_array().ok_or_else(|| {
+                CliError::Malformed("the inbox response has no message list".into())
+            })?;
+            if observe(SubscriptionEvent::Inbox {
+                ready: matches!(event, MailEvent::Ready),
+                messages,
+                has_more: !page["next"].is_null(),
+            })? {
+                return Ok(Some(page));
+            }
+            *caught_up = true;
         }
     }
     Ok(None)
@@ -204,6 +228,75 @@ async fn listen(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn mailbox_stream_expires_when_only_transport_activity_continues() {
+        use axum::{body::Body, http::header, routing::get, Json, Router};
+        use futures_util::stream;
+
+        let events = || async {
+            let frames = stream::unfold(0, |index| async move {
+                if index != 0 {
+                    sleep(Duration::from_millis(250)).await;
+                }
+                let frame = match index {
+                    0 => concat!(
+                        "event: mailbox_changed\ndata: {}\n\n",
+                        "event: ready\ndata: {}\n\n",
+                    ),
+                    1..=4 => "event: heartbeat\ndata: {}\n\n",
+                    5 => "event: mailbox_changed\ndata: {}\n\n",
+                    _ => concat!(
+                        ": keepalive\n\n",
+                        "event: other\ndata: {}\n\n",
+                        "event: ready\ndata: {}\n\n",
+                    ),
+                };
+                Some((Ok::<_, std::io::Error>(frame.as_bytes()), index + 1))
+            });
+            (
+                [(header::CONTENT_TYPE, "text/event-stream")],
+                Body::from_stream(frames),
+            )
+        };
+        let router = Router::new()
+            .route("/v1/messages/events", get(events))
+            .route(
+                "/v1/messages",
+                get(|| async { Json(serde_json::json!({"messages": [], "next": null})) }),
+            );
+        let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let api = ApiClient::new(format!("http://{}", socket.local_addr().unwrap()));
+        let server = tokio::spawn(async move { axum::serve(socket, router).await.unwrap() });
+        let mut caught_up = false;
+        let mut inbox_checks = Vec::new();
+        let result = timeout(
+            Duration::from_secs(5),
+            listen(
+                &api,
+                "fixture-role",
+                Duration::from_secs(10),
+                Duration::from_secs(1),
+                &mut caught_up,
+                &mut |event| {
+                    if let SubscriptionEvent::Inbox { ready, .. } = event {
+                        inbox_checks.push(ready);
+                    }
+                    Ok(false)
+                },
+            ),
+        )
+        .await;
+        server.abort();
+        let _ = server.await;
+        assert!(result
+            .expect("stalled stream should expire")
+            .unwrap()
+            .is_none());
+        assert!(caught_up);
+        assert_eq!(inbox_checks, [true, false]);
+    }
 
     #[test]
     fn event_requires_data_and_survives_split_lines() {

@@ -791,11 +791,13 @@ rb mailbox wait --as myproject-agent --seconds 120 --json
 rb mailbox wait --until-mail --json
 ```
 
-The command catches up on waiting messages when it connects. If the inbox is
-empty, it keeps one event connection open and reads again when the server
-reports new mail. A planned stop, a closed connection or 30 seconds of stream
-silence triggers a reconnect with the same role. The new connection catches up
-on mail that arrived during the gap. A wait lasts up to 30 minutes by default.
+The checkout command catches up on waiting messages after the stream's
+`ready` event. If the inbox is empty, the command keeps that connection open
+and reads again on `mailbox_changed`. After `ready`, complete `heartbeat`
+and `mailbox_changed` events renew the 30-second stream deadline. A planned
+stop, a closed connection or expiry of that deadline triggers a reconnect
+with the same role. The new connection catches up on mail that arrived
+during the gap. A wait lasts up to 30 minutes by default.
 An empty JSON message page means the wait ended with no waiting messages.
 If the connection could not catch up before the deadline, the command returns
 an error. A returned message stays in the inbox until acknowledged or expired.
@@ -858,9 +860,10 @@ rb mailbox listener status --as myproject-agent --stream
 ```
 
 `connecting` precedes the first inbox check. `ready` means the stream
-last checked its inbox successfully. `reconnecting` covers a lost stream
-or a retryable failure to connect. A free binding or an ordinary listener
-reports `"managed":false,"stream":null`. A managed worker from an
+last checked its inbox successfully. `reconnecting` covers a lost stream,
+a stalled mailbox event stream, or a retryable failure to connect. A free
+binding or an ordinary listener reports `"managed":false,"stream":null`.
+A managed worker from an
 earlier build can report `"managed":true,"stream":null`. The status
 command reads local state and leaves the server untouched.
 

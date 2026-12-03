@@ -51695,12 +51695,27 @@ silently promoted.
               and the owning session. Qualify against the installed Pi.
               An automatic turn is a distinct opt-in capability.
           - ID: `PEER-COLLAB.7.3.1.8.3`
-            Status: `pending` — qualify Codex and Claude Code display routes
+            Status: `active` — qualify Codex and Claude Code display routes
             Owner: engineering, supported host and native display surfaces.
             Acceptance: feed the same verbosity profile into supported
               Codex and Claude Code surfaces. Test idle rendering when the
               harness exposes it. Document the independent client view
               where a native terminal route is unavailable.
+            - ID: `PEER-COLLAB.7.3.1.8.3.1`
+              Status: `done` — R1730 provides a portable activity-only view
+              Owner: REASONBRAID-REPAIR-1730 after clean `ed4a22b7`.
+              Acceptance: allow the existing listener to print only the
+                same activity text to a local terminal for any saved role.
+                Support all verbosity levels with normal as the text-mode
+                default. Preserve structured output for native renderers.
+                Document the independent view for existing sessions.
+            - ID: `PEER-COLLAB.7.3.1.8.3.2`
+              Status: `pending` — verify a native Claude Code renderer
+              Owner: engineering, opted-in Claude Code mod and display proof.
+              Acceptance: qualify Claude Code's published mod interface
+                for background process streaming and idle transcript display.
+                Reuse the common activity profile and keep session activation
+                separate. Test against the installed Claude Code version.
           - ID: `PEER-COLLAB.7.3.1.8.4`
             Status: `pending` — qualify Kimi Code and DSH display routes
             Owner: engineering, supported host and native display surfaces.
@@ -51708,8 +51723,10 @@ silently promoted.
               for Kimi Code and DSH. Verify supported process and client
               surfaces using the versioned contracts in the mdBook.
           - ID: `PEER-COLLAB.7.3.1.8.5`
-            Status: `pending` — qualify the extension with the live Pi peer
+            Status: `blocked` — live Pi extension invitation queued
             Owner: engineering, opted-in deployment and peer verification.
+            Evidence: invitation `msg_01a23d3504be70d18cd6b7f98bb62ee7`
+              is queued for the enrolled Pi role after clean `ed4a22b7`.
             Acceptance: load the extension in the named Pi trial using the
               same saved binding. Transition only its previous listener.
               Verify a notice while Pi is between turns and a linked report
@@ -51821,9 +51838,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.8.3` | `pending` | Qualify the same activity display for Codex and Claude Code. |
+| 1 | `PEER-COLLAB.7.3.1.8.3.2` | `pending` | Qualify Claude Code's native display mod. |
 | 1vk | `PEER-COLLAB.7.3.1.8.4` | `pending` | Qualify the same activity display for Kimi Code and DSH. |
-| 1vl | `PEER-COLLAB.7.3.1.8.5` | `pending` | Verify idle extension display with the live Pi peer. |
+| 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The opt-in Pi extension invitation is queued. Verify native notice on readiness. |
 | 1md | `PEER-COLLAB.7.3.1.5.2.2.2` | `pending` | Add scoped start, stop, stream state and managed restarts. |
 | 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | Push reached the live Pi listener twice on one stream. Verify agent acknowledgments. |
 | 1ev | `PEER-COLLAB.7.3.1.7` | `proposed` | Review the published event inventory and select the first opt-in subscriptions. |
@@ -95951,3 +95968,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native focused `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` exits code 0. Extension loading is explicit, and the standalone mailbox JSON contract remains covered.
 - [x] **LOCKSTEP** — Document checkout activation, verbosity, scope, same-role listener contention, idle notification behavior and live trial limits in the mdBook. Rebuild and verify both rendered chapters.
 - Commit: REASONBRAID-REPAIR-1729 (leaf PEER-COLLAB.7.3.1.8.2).
+
+## Change record — PEER-COLLAB.7.3.1.8.3.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1730 | Provide a portable mailbox activity view
+- Behavior: `rb mailbox listen --text` prints the shared activity lines directly, with `normal` as the default. `--activity quiet` and `--activity verbose` keep their existing meanings. The view can run alongside any enrolled harness while the harness is idle.
+- Limits: independent terminal display. Native Pi is separately verified. Codex's published built-in TUI notification settings cover events it emits. Claude Code documents background jobs and transcript display in its mod API, with native qualification owned by `.7.3.1.8.3.2`. The live Pi trial invitation is queued under `.7.3.1.8.5`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The structured listener output still needed a renderer to present the shared text alongside harnesses without a qualified native display bridge.
+- [x] **FIX** — Select plain activity output at the existing listener entrypoint and reuse the same typed activity projection. Preserve JSON notifications by default. Keep the stream open and flush each displayed line.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands --no-run -j 1` exits 0. `role_listener_streams_only_activity_text` exits code 0 on the actual binary, covering normal default, quiet empty suppression, mail, reconnect and exact output. The candidate `mailbox listen --help` confirms `--text`.
+- [x] **NO REGRESSION** — Native focused `role_listener_formats_shared_activity_levels` and `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` each exit code 0. Structured notices and all verbosity options remain covered.
+- [x] **LOCKSTEP** — Document the standalone view, its ownership scope and the native display routes in the CLI and harness event chapters. Regenerate and verify the rendered links.
+- Commit: REASONBRAID-REPAIR-1730 (leaf PEER-COLLAB.7.3.1.8.3.1).

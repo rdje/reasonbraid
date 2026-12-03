@@ -27,8 +27,16 @@ can provide shared quiet, normal and verbose activity text independently of
 the harness. Rendering that text while a harness is idle requires a supported
 display route. A display can show activity without requesting a new model turn.
 The checkout [Pi extension](cli.md#display-activity-while-pi-is-idle) renders
-that shared output through Pi's UI API. Other native display routes remain
-separate qualification work.
+that shared output through Pi's UI API. The [separate terminal view](cli.md#watch-activity-in-a-separate-terminal)
+renders the same levels for a saved role alongside any harness.
+
+Codex's documented TUI settings govern notifications from Codex. The
+separate terminal view handles incoming ReasonBraid activity for a stock
+Codex session. Claude Code documents background jobs and user-visible
+transcript notices through its mod API. ReasonBraid's native Claude Code
+route remains to be qualified.
+[Codex notification settings](https://learn.chatgpt.com/docs/config-file/config-advanced#notifications),
+[Claude Code background display](https://code.claude.com/docs/en/plugins/mods/api#show-something-without-starting-a-turn)
 
 ## Codex
 

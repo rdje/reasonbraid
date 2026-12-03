@@ -1246,7 +1246,8 @@ async fn role_wait_reconnects_and_reads_only_on_ready_and_new_mail() {
 
 #[tokio::test]
 async fn role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect() {
-    assert_listener_notices(None, listener_notices()).await;
+    let expected = listener_notices().map(|notice| notice.to_string());
+    assert_listener_notices(&[], &expected).await;
 }
 
 fn listener_notices() -> [Value; 5] {
@@ -1301,11 +1302,35 @@ async fn role_listener_formats_shared_activity_levels() {
                 notice["activity"] = json!({"severity": severity, "text": text});
             }
         }
-        assert_listener_notices(Some(level), expected).await;
+        let expected = expected.map(|notice| notice.to_string());
+        assert_listener_notices(&["--activity", level], &expected).await;
     }
 }
 
-async fn assert_listener_notices(activity: Option<&str>, expected: [Value; 5]) {
+#[tokio::test]
+async fn role_listener_streams_only_activity_text() {
+    let reconnecting = "ReasonBraid mailbox disconnected. Reconnecting.";
+    let expected = [
+        "ReasonBraid mailbox connected. 0 waiting.",
+        "ReasonBraid mailbox updated. 1 waiting.",
+        "ReasonBraid mailbox updated. 2+ waiting.",
+        reconnecting,
+        "ReasonBraid mailbox connected. 1 waiting.",
+    ]
+    .map(str::to_owned);
+    assert_listener_notices(&["--text"], &expected).await;
+
+    let expected = [
+        "ReasonBraid mail is waiting.",
+        "ReasonBraid mail is waiting.",
+        reconnecting,
+        "ReasonBraid mail is waiting.",
+    ]
+    .map(str::to_owned);
+    assert_listener_notices(&["--text", "--activity", "quiet"], &expected).await;
+}
+
+async fn assert_listener_notices(options: &[&str], expected: &[String]) {
     use axum::body::Body;
     use futures_util::{stream, StreamExt};
     use tokio::io::{AsyncBufReadExt, BufReader};
@@ -1401,12 +1426,9 @@ async fn assert_listener_notices(activity: Option<&str>, expected: [Value; 5]) {
     state.save(&directory).unwrap();
     let before = std::fs::read(directory.join("state.json")).unwrap();
 
-    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
-    command.args(["mailbox", "listen"]);
-    if let Some(level) = activity {
-        command.args(["--activity", level]);
-    }
-    let mut child = command
+    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
+        .args(["mailbox", "listen"])
+        .args(options)
         .env("REASONBRAID_CLI_STATE", &directory)
         .env_remove("REASONBRAID_SERVER")
         .env("NO_PROXY", "127.0.0.1,localhost")
@@ -1423,7 +1445,7 @@ async fn assert_listener_notices(activity: Option<&str>, expected: [Value; 5]) {
                 .await
                 .unwrap()
                 .expect("listener ended early");
-            assert_eq!(serde_json::from_str::<Value>(&line).unwrap(), notice);
+            assert_eq!(&line, notice);
         }
     })
     .await

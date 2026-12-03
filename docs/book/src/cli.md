@@ -853,6 +853,32 @@ support explicit inbox actions.
 {"event":"disconnected","activity":{"severity":"warning","text":"ReasonBraid mailbox disconnected. Reconnecting."}}
 ```
 
+#### Watch activity in a separate terminal
+
+Use the text view alongside Codex, Claude Code, Kimi Code, DSH, Pi, or
+another enrolled harness. Run it from the role's worktree with its saved
+mailbox store.
+
+```bash
+rb mailbox listen --as myproject-agent --text
+rb mailbox listen --as myproject-agent --text --activity verbose
+```
+
+`--text` prints the shared activity lines directly. It defaults to `normal`
+and accepts `quiet` and `verbose` through the same `--activity` option.
+Choose one command and one continuous display process for each saved
+server and role binding. Existing Pi extension users already have a
+listener when their extension is active.
+
+```text
+ReasonBraid mailbox connected. 0 waiting.
+ReasonBraid mailbox updated. 1 waiting.
+ReasonBraid mailbox disconnected. Reconnecting.
+```
+
+This terminal can show mail arrival and connection changes while the
+harness is idle. Use the ordinary mailbox commands to handle the mail.
+
 Unread IDs can appear again on later pages until the recipient acknowledges
 them. The listener reconnects after a planned stop, connection loss, or
 stream silence and catches up using the same role. Runtime state comes from

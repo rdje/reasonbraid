@@ -178,7 +178,7 @@ enum MailboxCommand {
         #[arg(long)]
         json: bool,
     },
-    /// Keep a mailbox subscription open and stream JSON notices.
+    /// Keep a mailbox subscription open and stream notices.
     ///
     /// Use the regular inbox and acknowledgement commands to handle mail.
     /// Stop this listener with Ctrl-C or cancel its owning task.
@@ -186,9 +186,12 @@ enum MailboxCommand {
         /// Saved role name. Defaults to the only saved role.
         #[arg(long)]
         as_: Option<String>,
-        /// Include shared human-readable activity notices at the selected verbosity.
+        /// Share human-readable activity at the selected verbosity. Text mode defaults to normal.
         #[arg(long, value_enum)]
         activity: Option<reasonbraid_cli::mailbox::ActivityVerbosity>,
+        /// Print only activity text instead of JSON notices.
+        #[arg(long)]
+        text: bool,
     },
     /// Inspect the local mailbox listener for a saved role.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1675,13 +1678,18 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             )
             .await
         }
-        Command::Mailbox(MailboxCommand::Listen { as_, activity }) => {
+        Command::Mailbox(MailboxCommand::Listen {
+            as_,
+            activity,
+            text,
+        }) => {
             reasonbraid_cli::mailbox::run_listen(
                 cfg,
                 &state,
                 as_.as_deref(),
                 explicit_server,
                 activity,
+                text,
                 &mut std::io::stdout().lock(),
             )
             .await?;

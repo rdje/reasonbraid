@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1729 (parent 56a9e55d). The shared mailbox activity is visible in an idle Pi terminal and emitted as Pi RPC display frames.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.8.3` pending.
-- next_action: Qualify Codex and Claude Code activity display, then Kimi Code and DSH. Coordinate the Pi extension's live trial under `.7.3.1.8.5`. The two live Pi push acknowledgments remain open under `.7.3.1.5.3`.
+- latest_commit: REASONBRAID-REPAIR-1730 (parent ed4a22b7). The shared mailbox activity has a portable plain-text terminal view as well as native idle Pi display.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.8.3.2` pending.
+- next_action: Qualify the Claude Code mod for idle display against 2.1.335, then qualify Kimi Code and DSH routes. The Pi extension invitation awaits live read-back under `.7.3.1.8.5`.

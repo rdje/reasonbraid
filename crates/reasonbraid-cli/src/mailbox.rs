@@ -453,8 +453,14 @@ pub enum ActivityVerbosity {
     Verbose,
 }
 
+#[derive(Serialize)]
+struct MailboxActivity {
+    severity: &'static str,
+    text: String,
+}
+
 impl ActivityVerbosity {
-    fn inbox(self, ready: bool, waiting: usize, has_more: bool) -> Option<Value> {
+    fn inbox(self, ready: bool, waiting: usize, has_more: bool) -> Option<MailboxActivity> {
         let event = if ready {
             "ReasonBraid mailbox connected."
         } else {
@@ -476,7 +482,10 @@ impl ActivityVerbosity {
                 format!("{event} {waiting} waiting on the first page. {pages}")
             }
         };
-        Some(json!({"severity": "info", "text": text}))
+        Some(MailboxActivity {
+            severity: "info",
+            text,
+        })
     }
 }
 
@@ -487,6 +496,7 @@ pub async fn run_listen(
     selected_role: Option<&str>,
     explicit_server: bool,
     activity: Option<ActivityVerbosity>,
+    text_only: bool,
     output: &mut impl io::Write,
 ) -> Result<(), CliError> {
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
@@ -501,6 +511,7 @@ pub async fn run_listen(
         })?
     };
     let mut disconnected = false;
+    let activity = activity.or(text_only.then_some(ActivityVerbosity::Normal));
     events::receive_mail(&api, &role.id, None, |event| {
         use events::SubscriptionEvent;
         let (mut notice, presentation) = match event {
@@ -534,23 +545,27 @@ pub async fn run_listen(
                 disconnected = true;
                 (
                     json!({"event": "disconnected"}),
-                    activity.map(|_| {
-                        json!({
-                            "severity": "warning",
-                            "text": "ReasonBraid mailbox disconnected. Reconnecting."
-                        })
+                    activity.map(|_| MailboxActivity {
+                        severity: "warning",
+                        text: "ReasonBraid mailbox disconnected. Reconnecting.".into(),
                     }),
                 )
             }
         };
-        if let Some(presentation) = presentation {
-            notice["activity"] = presentation;
-        }
-        writeln!(output, "{notice}")
-            .and_then(|_| output.flush())
-            .map_err(|error| {
-                CliError::state(format!("Could not write mailbox notices: {error}"))
-            })?;
+        let written = if text_only {
+            let Some(presentation) = presentation else {
+                return Ok(false);
+            };
+            writeln!(output, "{}", presentation.text)
+        } else {
+            if let Some(presentation) = presentation {
+                notice["activity"] = json!(presentation);
+            }
+            writeln!(output, "{notice}")
+        };
+        written.and_then(|_| output.flush()).map_err(|error| {
+            CliError::state(format!("Could not write mailbox notices: {error}"))
+        })?;
         Ok(false)
     })
     .await?;

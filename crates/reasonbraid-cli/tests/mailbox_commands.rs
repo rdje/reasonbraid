@@ -1477,25 +1477,37 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
     use axum::body::Body;
     use futures_util::{stream, StreamExt};
     use tokio::io::{AsyncBufReadExt, BufReader};
+    use tokio::sync::Notify;
 
     let fixture = Fixture::new();
     let role = AgentRoleId::new().to_string();
     let other = AgentRoleId::new().to_string();
     let requests = Arc::new(Mutex::new(Vec::new()));
-    let events = |State(requests): State<Arc<Mutex<Vec<String>>>>, headers: HeaderMap| async move {
-        requests.lock().await.push(
-            headers[reasonbraid_cli::PRINCIPAL_HEADER]
+    let other_ready = Arc::new(Notify::new());
+    let events = {
+        let other = other.clone();
+        let other_ready = other_ready.clone();
+        move |State(requests): State<Arc<Mutex<Vec<String>>>>, headers: HeaderMap| {
+            let selected = headers[reasonbraid_cli::PRINCIPAL_HEADER]
                 .to_str()
                 .unwrap()
-                .into(),
-        );
-        let body = Body::from_stream(
-            stream::iter([Ok::<_, std::io::Error>(Bytes::from_static(
-                b"event: ready\ndata: {}\n\n",
-            ))])
-            .chain(stream::pending()),
-        );
-        ([(header::CONTENT_TYPE, "text/event-stream")], body)
+                .to_owned();
+            let gated = selected == other;
+            let other_ready = other_ready.clone();
+            async move {
+                requests.lock().await.push(selected);
+                if gated {
+                    other_ready.notified().await;
+                }
+                let body = Body::from_stream(
+                    stream::iter([Ok::<_, std::io::Error>(Bytes::from_static(
+                        b"event: ready\ndata: {}\n\n",
+                    ))])
+                    .chain(stream::pending()),
+                );
+                ([(header::CONTENT_TYPE, "text/event-stream")], body)
+            }
+        }
     };
     let router = Router::new()
         .route("/v1/messages/events", get(events))
@@ -1554,6 +1566,20 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
             json!({"stop_requested": requested})
         );
     };
+    let assert_stream = async |alias: &str, owned: bool, managed: bool, stream: Option<&str>| {
+        let (ok, out, err) = rb_with_input(
+            &fixture,
+            None,
+            &["mailbox", "listener", "status", "--stream", "--as", alias],
+            None,
+        )
+        .await;
+        assert!(ok, "{err}");
+        assert_eq!(
+            serde_json::from_str::<Value>(&out).unwrap(),
+            json!({"owned": owned, "managed": managed, "stream": stream})
+        );
+    };
     let launch = |alias: &str, managed: bool| {
         let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
         if managed {
@@ -1598,11 +1624,13 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
     tokio::time::timeout(Duration::from_secs(5), assert_ownership("primary", false))
         .await
         .expect("local status should work before the server starts");
+    assert_stream("primary", false, false, None).await;
     assert_stop("primary", false).await;
     assert!(!directory.join("listeners").exists());
     let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
     let (mut owner, _owner_notices) = start("primary", false).await;
     assert_stop("same-role", false).await;
+    assert_stream("same-role", true, false, None).await;
     assert_ownership("same-role", true).await;
     assert_ownership("other", false).await;
     let (ok, out, err) = tokio::time::timeout(
@@ -1624,7 +1652,23 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
     // The listener's lock is independent of the mailbox writer lock.
     state.save(&directory).unwrap();
 
-    let (mut independent, _independent_notices) = start("other", true).await;
+    let (mut independent, mut independent_notices) = launch("other", true);
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while !requests.lock().await.contains(&other) {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("managed listener should open its stream");
+    assert_stream("other", true, true, Some("connecting")).await;
+    other_ready.notify_one();
+    let ready = tokio::time::timeout(Duration::from_secs(5), independent_notices.next_line())
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert!(ready.contains("ReasonBraid mailbox connected."));
+    assert_stream("other", true, true, Some("ready")).await;
     owner.kill().await.unwrap();
     assert_ownership("primary", false).await;
     assert_ownership("other", true).await;
@@ -1637,11 +1681,14 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
     assert!(stopped.success());
     assert_stop("same-role", false).await;
     assert_ownership("primary", false).await;
+    assert_stream("same-role", false, false, None).await;
     assert_ownership("other", true).await;
     assert!(independent.try_wait().unwrap().is_none());
     let (mut restarted, _restarted_notices) = start("primary", true).await;
+    assert_stream("same-role", true, true, Some("ready")).await;
     restarted.kill().await.unwrap();
     assert_stop("primary", false).await;
+    assert_stream("primary", false, false, None).await;
     independent.kill().await.unwrap();
     assert_eq!(
         *requests.lock().await,
@@ -1661,6 +1708,7 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         reconnecting,
         "ReasonBraid mailbox disconnected. Reconnecting."
     );
+    assert_stream("same-role", true, true, Some("reconnecting")).await;
     assert_stop("same-role", true).await;
     let stopped = tokio::time::timeout(Duration::from_secs(5), offline.wait())
         .await

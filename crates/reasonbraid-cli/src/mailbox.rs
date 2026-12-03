@@ -439,10 +439,38 @@ pub fn run_listener_status(
     state: &StateFile,
     selected_role: Option<&str>,
     explicit_server: bool,
+    with_stream: bool,
 ) -> Result<String, CliError> {
+    use state_store::MailboxRecord;
+
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
-    let owned = state_store::MailboxRecord::is_owned(&listener_path(cfg, &api, &role))?;
-    Ok(format!("{}\n", json!({"owned": owned})))
+    let path = listener_path(cfg, &api, &role);
+    let owned = MailboxRecord::is_owned(&path)?;
+    if !with_stream {
+        return Ok(format!("{}\n", json!({"owned": owned})));
+    }
+
+    let registration = path.join("managed");
+    let managed = owned && MailboxRecord::is_owned(&registration)?;
+    let stream = registration.join("stream");
+    let stream = if managed && MailboxRecord::is_owned(&stream)? {
+        MailboxRecord::read(&stream)?
+            .as_deref()
+            .map(serde_json::from_slice::<ListenerStreamState>)
+            .transpose()
+            .map_err(|_| CliError::state("Invalid managed listener stream state.".into()))?
+    } else {
+        None
+    };
+    let (owned, managed, stream) = if managed && !MailboxRecord::is_owned(&registration)? {
+        (MailboxRecord::is_owned(&path)?, false, None)
+    } else {
+        (owned, managed, stream)
+    };
+    Ok(format!(
+        "{}\n",
+        json!({"owned": owned, "managed": managed, "stream": stream})
+    ))
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -470,12 +498,16 @@ pub async fn run_managed_listener(
     let path = listener_path(cfg, &api, &role);
     let _ownership = claim_listener(&path)?;
     let managed = path.join("managed");
-    let (_registration, control) = {
+    let (_registration, control, stream) = {
         // A stop and a new registration observe the same serialization lock.
         let record = MailboxRecord::open(&managed.join("control"))?;
+        let stream = MailboxRecord::open(&managed.join("stream"))?;
+        // Initialize this run's stream before publishing managed ownership.
+        let initial_state = json!(ListenerStreamState::Connecting).to_string();
+        stream.publish(initial_state.as_bytes())?;
         let registration = MailboxRecord::open(&managed)?;
         record.publish(b"running")?;
-        (registration, record.into_reader())
+        (registration, record.into_reader(), stream)
     };
 
     let stop = async {
@@ -492,9 +524,12 @@ pub async fn run_managed_listener(
             }
         }
     };
+    let receive = listen_notices(&api, &role.id, Some(activity), true, output, |state| {
+        stream.publish(json!(state).to_string().as_bytes())
+    });
     tokio::select! {
         result = stop => result,
-        result = listen_notices(&api, &role.id, Some(activity), true, output) => result,
+        result = receive => result,
     }
 }
 
@@ -535,6 +570,14 @@ pub enum ActivityVerbosity {
 struct MailboxActivity {
     severity: &'static str,
     text: String,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum ListenerStreamState {
+    Connecting,
+    Ready,
+    Reconnecting,
 }
 
 impl ActivityVerbosity {
@@ -580,7 +623,7 @@ pub async fn run_listen(
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     let _ownership = claim_listener(&listener_path(cfg, &api, &role))?;
-    listen_notices(&api, &role.id, activity, text_only, output).await
+    listen_notices(&api, &role.id, activity, text_only, output, |_| Ok(())).await
 }
 
 async fn listen_notices(
@@ -589,18 +632,25 @@ async fn listen_notices(
     activity: Option<ActivityVerbosity>,
     text_only: bool,
     output: &mut impl io::Write,
+    mut observe_stream: impl FnMut(ListenerStreamState) -> Result<(), CliError>,
 ) -> Result<(), CliError> {
-    let mut disconnected = false;
+    let mut stream = ListenerStreamState::Connecting;
     let activity = activity.or(text_only.then_some(ActivityVerbosity::Normal));
     events::receive_mail(api, role, None, |event| {
         use events::SubscriptionEvent;
+        let next_stream = match &event {
+            SubscriptionEvent::Inbox { .. } => ListenerStreamState::Ready,
+            SubscriptionEvent::Disconnected => ListenerStreamState::Reconnecting,
+        };
+        if stream == ListenerStreamState::Reconnecting && next_stream == stream {
+            return Ok(false);
+        }
         let (mut notice, presentation) = match event {
             SubscriptionEvent::Inbox {
                 ready,
                 messages,
                 has_more,
             } => {
-                disconnected = false;
                 let message_ids = messages
                     .iter()
                     .map(|message| {
@@ -620,18 +670,18 @@ async fn listen_notices(
                     presentation,
                 )
             }
-            SubscriptionEvent::Disconnected if disconnected => return Ok(false),
-            SubscriptionEvent::Disconnected => {
-                disconnected = true;
-                (
-                    json!({"event": "disconnected"}),
-                    activity.map(|_| MailboxActivity {
-                        severity: "warning",
-                        text: "ReasonBraid mailbox disconnected. Reconnecting.".into(),
-                    }),
-                )
-            }
+            SubscriptionEvent::Disconnected => (
+                json!({"event": "disconnected"}),
+                activity.map(|_| MailboxActivity {
+                    severity: "warning",
+                    text: "ReasonBraid mailbox disconnected. Reconnecting.".into(),
+                }),
+            ),
         };
+        if next_stream != stream {
+            observe_stream(next_stream)?;
+            stream = next_stream;
+        }
         let written = if text_only {
             let Some(presentation) = presentation else {
                 return Ok(false);

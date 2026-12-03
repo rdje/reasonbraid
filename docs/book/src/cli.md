@@ -815,6 +815,24 @@ binding and `{"owned":false}` when it is free. The local result remains
 available during a server outage. Use the listener's `ready` notice or
 server peer presence to check whether a subscription is connected.
 
+For a managed listener, add `--stream` to read its last observed stream
+state from the same local store.
+
+```bash
+rb mailbox listener status --as myproject-agent --stream
+```
+
+```json
+{"owned":true,"managed":true,"stream":"reconnecting"}
+```
+
+`connecting` precedes the first inbox check. `ready` means the stream
+last checked its inbox successfully. `reconnecting` covers a lost stream
+or a retryable failure to connect. A free binding or an ordinary listener
+reports `"managed":false,"stream":null`. A managed worker from an
+earlier build can report `"managed":true,"stream":null`. The status
+command reads local state and leaves the server untouched.
+
 The listener prints one JSON record per line and flushes each record as it
 occurs. It reads a page of up to 20 waiting messages on connection and when
 the server reports mail changes. Each inbox notice shows the waiting IDs

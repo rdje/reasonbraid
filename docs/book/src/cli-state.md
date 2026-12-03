@@ -74,6 +74,12 @@ An ordinary listener has no managed registration. Retained control records
 are initialized on a fresh managed run, and the operating system releases
 both ownership locks when the worker process exits.
 
+`rb mailbox listener status --stream` also reads the managed worker's
+last stream state. A worker initializes its stream record before holding
+its managed registration, then publishes state changes atomically. The
+status command consults the live locks before reporting that record. A
+retained stream record alone gives no ready status after exit.
+
 ## Valid snapshots
 
 Version two adds the implemented [bootstrap recovery record schema](cli-bootstrap-state.md).

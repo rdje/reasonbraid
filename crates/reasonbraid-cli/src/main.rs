@@ -327,7 +327,11 @@ struct MailboxMessageArgs {
 #[derive(Debug, Subcommand)]
 enum MailboxListenerCommand {
     /// Print local listener ownership as JSON.
-    Status,
+    Status {
+        /// Include the managed registration and last observed stream state.
+        #[arg(long)]
+        stream: bool,
+    },
     /// Run one stoppable local listener in the foreground with activity text.
     Run {
         /// Choose how much ReasonBraid activity to display.
@@ -1706,12 +1710,13 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
-            command: MailboxListenerCommand::Status,
+            command: MailboxListenerCommand::Status { stream },
         }) => reasonbraid_cli::mailbox::run_listener_status(
             cfg,
             &state,
             as_.as_deref(),
             explicit_server,
+            stream,
         ),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {

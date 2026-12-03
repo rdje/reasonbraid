@@ -51632,8 +51632,8 @@ silently promoted.
                     stop request through the verified local store. Preserve
                     ordinary listen and ensure other roles stay connected.
                 - ID: `PEER-COLLAB.7.3.1.5.2.2.2.2`
-                  Status: `pending` — report managed stream state
-                  Owner: engineering, role-owned worker observability.
+                  Status: `done` — R1734 reports managed stream state
+                  Owner: REASONBRAID-REPAIR-1734 after clean `26608377`.
                   Acceptance: report managed ownership and connecting,
                     ready and reconnecting states from the local worker.
                     Reject stale status after worker exit and replacement.
@@ -51889,8 +51889,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.2.2.2.2` | `pending` | Publish managed stream state. |
-| 1mr | `PEER-COLLAB.7.3.1.5.2.2.2.3` | `pending` | Supervise and recover the managed background worker. |
+| 1 | `PEER-COLLAB.7.3.1.5.2.2.2.3` | `pending` | Supervise and recover the managed background worker. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The opt-in Pi extension invitation is queued. Verify native notice on readiness. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
@@ -96072,3 +96071,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native focused `role_listener_streams_only_activity_text` and `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` each exit code 0. Existing structured and plain-text streaming remains covered.
 - [x] **LOCKSTEP** — Document foreground run and stop, the status receipt, reconnect behavior and the managed registration in the CLI and local state chapters. Regenerate and verify the rendered links.
 - Commit: REASONBRAID-REPAIR-1733 (leaf PEER-COLLAB.7.3.1.5.2.2.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.5.2.2.2.2
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1734 | Report managed mailbox stream state
+- Behavior: `rb mailbox listener status --stream` reports the binding's ownership, managed registration and last observed state. Managed workers publish `connecting`, `ready` and `reconnecting` through the verified local store. A stopped worker's remaining record is ignored. The default status receipt is unchanged.
+- Limits: the reading describes the local worker's latest stream observation. Earlier managed workers and ordinary listeners have a null stream field. Background worker restart remains `.7.3.1.5.2.2.2.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing status reports lock ownership during a network failure and during a ready stream. The operator needs those observations to be distinguishable while a worker is alive.
+- [x] **FIX** — Hold the stream record for the worker lifetime and initialize its state before exposing the managed registration. Drive later states from the same observation that produces activity text. Check the live ownership locks in the optional local status query so a retained record cannot stand in for an active worker.
+- [x] **FOCUSED CHECK / ADDRESSED** — Native focused `role_listener_excludes_aliases_and_can_restart_after_owner_exit` exits code 0 on the actual binary. The test gates the first stream reply to verify `connecting`, checks `ready` after catch-up, then checks `reconnecting` with the server down. It checks free and ordinary bindings, same-role aliases, replacement, independent ownership and stale status after both requested exit and process loss. `cargo fmt -p reasonbraid-cli -- --check` exits code 0.
+- [x] **NO REGRESSION** — Native focused `role_listener_streams_only_activity_text` and `role_listener_formats_shared_activity_levels` each exit code 0. The lifecycle test also confirms the exact original ownership-only status receipt.
+- [x] **LOCKSTEP** — Update the CLI and local state chapters with the detailed receipt, the phase meanings and the local snapshot boundary. Regenerate and verify the book.
+- Commit: REASONBRAID-REPAIR-1734 (leaf PEER-COLLAB.7.3.1.5.2.2.2.2).

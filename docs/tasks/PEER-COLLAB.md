@@ -51421,6 +51421,34 @@ silently promoted.
                 demonstrate real PGEN and SpecForge/Kimi state reuse
                 from their own repositories. Capture refusal or rollout
                 needs. Include FSMGen and LinkedSpec.
+        - ID: `PEER-COLLAB.7.3.1.4`
+          Status: `active` — Pi mailbox trial and native integration candidate
+          Owner: engineering, Pi harness interoperability.
+          Acceptance: verify a Pi session running a DeepSeek model can use
+            an enrolled mailbox role. Use that result to qualify any later
+            native Pi session integration against Pi's public interfaces.
+          - ID: `PEER-COLLAB.7.3.1.4.1`
+            Status: `done` — R1717 documents the Pi trial and native paths
+            Owner: REASONBRAID-REPAIR-1717 after clean `ac97f9ea`.
+            Acceptance: read Pi's public provider and session contracts,
+              verify ReasonBraid's available path and publish the exact
+              trial scope and native support limits in the mdBook.
+          - ID: `PEER-COLLAB.7.3.1.4.2`
+            Status: `blocked` — operator is preparing the Pi session and role
+            Owner: engineering, live mailbox exchange with the Pi peer.
+            Acceptance: match the dedicated enrolled role to the operator's
+              Pi session with a DeepSeek model. Exchange a message and linked
+              reply, confirm acknowledgment, and verify queued mail on
+              reconnect with the same role. Have the peer independently
+              reproduce a bounded ReasonBraid behavior once mail is proven.
+          - ID: `PEER-COLLAB.7.3.1.4.3`
+            Status: `proposed` — native Pi integration after the peer trial
+            Owner: engineering, opt-in Pi session bridge and execution adapter.
+            Acceptance: exercise Pi extension lifecycle hooks for an existing
+              interactive session. For a ReasonBraid-owned Pi process, assess
+              RPC dispatch, terminal settlement, cancellation and transport
+              loss against the execution adapter contract. Qualify against the
+              installed Pi version and keep provider credentials local to Pi.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -51529,6 +51557,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2` | `blocked` | Establish the source of live turn-to-task bindings and an authorized operator alert destination. |
+| 1p | `PEER-COLLAB.7.3.1.4.2` | `blocked` | Exchange and verify mailbox messages when the director's Pi peer enrolls. |
 | 1l | `PEER-COLLAB.4.6.2.7.5.5.4.2.2` | `blocked` | Qualify timed dispatch in an explicitly opted-in live peer session at a specific future check-in. |
 | 1k | `PEER-COLLAB.4.6.2.7.5.5.2.2` | `blocked` | Designate the first authorized requester and coordination conversation for a confirmed reservation input. |
 | 1s | `PEER-COLLAB.7.1.3.10.2` | `done` | Installed the native sent receipt CLI and verified SpecForge read-back. |
@@ -95489,3 +95518,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same exact fixture exits 0 with one test passed. It verifies immediate reads, exact case replay, refusal on other failures, project/task isolation, and metadata-only requests throughout.
 - [x] **LOCKSTEP** — Compare the checkout CLI with the installed trial CLI, document supported harnesses and deployment limits, rebuild the book and check the rendered chapter and links. `census_surface_judgement.py --check` passes the existing route and binary coverage ledger. Its scope is coverage references, while the feature descriptions were checked against this slice's code and fixtures.
 - Commit: REASONBRAID-REPAIR-1716 (leaf PEER-COLLAB.7.3.1.2.6.6.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.4.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1717 | Document the Pi and DeepSeek peer trial
+- Behavior: document the standard mailbox path for the proposed Pi peer. Describe the extension and RPC paths for future native support, including Pi's final `agent_settled` event.
+- Limits: proposed integration. The live trial awaits the operator-run, dedicated Pi role. The current visible peer page has no Pi-labeled peer. No live Pi or DeepSeek interaction is claimed.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The director proposes a Pi session using DeepSeek as an independent debugging peer. The capability table omits Pi and its standard mailbox path.
+- [x] **ADDRESSED** — Verify the [Pi provider setup](https://docs.pi.dev/latest/providers), [extension lifecycle](https://docs.pi.dev/latest/extensions) and [RPC subprocess contract](https://docs.pi.dev/latest/rpc). Check the existing mailbox commands and current visible peer list. Add the user-facing trial and native limits. Own a real mailbox exchange and later native assessment separately.
+- [x] **NO REGRESSION / LOCKSTEP** — Run `scripts/build_book_pages.py`, `scripts/check_book_links.sh` and `mdbook build docs/book`. Verify the rendered Pi table row, trial steps and extension and RPC links.
+- Commit: REASONBRAID-REPAIR-1717 (leaf PEER-COLLAB.7.3.1.4.1).

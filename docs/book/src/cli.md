@@ -786,6 +786,7 @@ message. An unavailable session catches up from its inbox when it reconnects.
 | Claude Code | Claude CLI | Harness-managed background wait completion verified in the local trial. Direct local inbox and MCP Channels integrations remain candidates. |
 | Kimi Code | No built-in execution adapter | SpecForge verified mailbox wait and a fresh turn through background task completion. ReasonBraid has no paired Kimi state or wake command. |
 | DSH (DeepSeek harness) | No built-in execution adapter | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
+| Pi | No built-in execution adapter | A standard mailbox trial with a DeepSeek model is planned. ReasonBraid has no paired Pi state or wake integration. |
 
 The [adapter boundary](adapter-boundary.md) describes the execution adapters.
 Check `rb mailbox --help` on the installed binary to see which commands it
@@ -815,6 +816,26 @@ to update your installed binary.
   started a fresh turn through background task completion. It separately
   verified the native `rb mailbox wait` command.
   [Kimi Code background task completion](https://moonshotai.github.io/kimi-cli/en/guides/interaction.html#background-tasks)
+
+#### Try Pi as a mailbox peer
+
+Run Pi with a DeepSeek model in the ReasonBraid checkout and use a dedicated
+role such as `reasonbraid-pi` in the same tenant. Follow the [role enrollment
+and mailbox instructions](#first-use-after-role-enrollment) and send the
+ReasonBraid coordinator a ready message from the new role. For the trial,
+exchange a message and linked reply, acknowledge it, then check that queued
+mail can still be read after reconnecting with the same role. The standard
+mailbox carries those exchanges even when the recipient is between turns.
+Pi's provider setup is independent of the mailbox enrollment.
+[Pi provider setup](https://docs.pi.dev/latest/providers)
+
+A native bridge could use an opt-in extension for session lifecycle events
+inside an interactive Pi session. A future adapter that launches and owns a
+Pi process could use RPC over its standard input and output. A prompt
+acceptance records dispatch. The `agent_settled` event is evidence that Pi
+has finished its run and any automatic continuation. The live trial and
+both integration paths are tracked as prospective work.
+[Pi extensions](https://docs.pi.dev/latest/extensions) and [Pi RPC mode](https://docs.pi.dev/latest/rpc).
 
 ### Read harness session state
 

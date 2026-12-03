@@ -51951,12 +51951,25 @@ silently promoted.
                 reserve the receipt, and request only the fixed inbox-check
                 turn. Exercise actual Pi with an owned model and mailbox.
             - ID: `PEER-COLLAB.7.3.1.9.2.5`
-              Status: `pending` — activate and confirm the Pi wake build
-              Owner: engineering, ordinary-idle mailbox wake rollout.
+              Status: `done` — activate the tested Pi wake build
+              Owner: REASONBRAID-REPAIR-1753 after clean `6521206c`.
               Acceptance: qualify the complete wake path on the current
                 checkout and activate the tested CLI through the existing
-                shared launcher. Keep wake opt-in for each live role and
-                collect a peer read-back only after it supplies a grant.
+                shared launcher. Send the guide notice and verify its receipts.
+            - ID: `PEER-COLLAB.7.3.1.9.2.6`
+              Status: `blocked` — await peer guide and CLI read-backs
+              Owner: engineering, Pi wake build rollout confirmations.
+              Acceptance: record each peer's guide and SHA-256 read-back
+                against the receipts for `pi-wake-cli-61b27def9cbd-20261204`.
+              Blocker: all ten receipts await peer confirmation. Follow up
+                after a pending peer reconnects or sends a linked reply.
+            - ID: `PEER-COLLAB.7.3.1.9.2.7`
+              Status: `blocked` — await an authorized live Pi wake trial
+              Owner: engineering, live ordinary-idle Pi wake qualification.
+              Acceptance: exercise one arrival and the durable receipt in
+                a live Pi session whose owner granted this exact trial.
+              Blocker: no live role has supplied a grant for its exact Pi
+                session, approved sender and class, and finite time window.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -52064,11 +52077,13 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.2.5` | `pending` | Verify the completed Pi wake path and activate the tested CLI. |
+| 1 | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
+| 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | The shared CLI is active. Ten recipients still owe guide and digest read-back. |
+| 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
 | 1cr | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Five connected peers verified. Collect rollout confirmation from peers still pending. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `done` | The operator confirmed connection and update notices in the live single-tab Pi session. |
-| 1mw | `PEER-COLLAB.7.3.1.9.2` | `active` | Isolated Pi wake passed; qualify the build and schedule a live opt-in trial. |
+| 1mw | `PEER-COLLAB.7.3.1.9.2` | `active` | Isolated Pi wake passed and the shared CLI is active. Live Pi opt-in awaits its owner. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
 | 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | Push reached the live Pi listener twice on one stream. Verify agent acknowledgments. |
@@ -52094,7 +52109,6 @@ silently promoted.
 | 1n | `PEER-COLLAB.4.6.2.7.5.3.3` | `active` | Finish the guide 15 confirmation from FSMGen. |
 | 1p | `PEER-COLLAB.4.6.2.7.5.3.4` | `active` | Finish guide 16 confirmations for the reply build. |
 | 1f | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution. |
-| 1g | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
@@ -96491,3 +96505,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Replaying the settled message starts no new model request. The grant control rejects absent, paused, untrusted, misbound and expired configurations. Without an active grant, the extension uses its previous display-only operation.
 - [x] **LOCKSTEP** — Document the supported Pi grant, display modes, receipt and operator recovery. Keep the remaining harnesses and live Pi rollout explicitly pending.
 - Commit: REASONBRAID-REPAIR-1752 (leaf PEER-COLLAB.7.3.1.9.2.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.2.5
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1753 | Activate the tested Pi mailbox wake CLI
+- Behavior: fresh invocations through the existing shared launcher select executable SHA-256 `61b27def9cbd06a40d19312cf40ff3f1bb0b25947d97f68707271eed60aa4efb`. They expose wake candidate and receipt operations and typed managed follower events.
+- Limits: host-local CLI activation. Running listeners retain their loaded executable. Live Pi wake still needs an exact owner grant and the corresponding extension version. Full publication CI and per-peer guide or digest confirmations remain separate.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing PATH launcher selected `f4a13041a199`. Pi wake passed in an isolated managed and standalone trial, and live Pi connected and displayed notices. The prior installed CLI predates the required wake commands and typed follower format.
+- [x] **FIX** — Retain and verify the prior binary on-volume under ignored `target/cli-rollout-r1753/prior-rb`. Publish the qualified build with `make install-cli`. Send a single idempotent guide notice to enrolled peers; the local receipt records the exact ten message IDs separately.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands -j 1 -- --test-threads=1` passes all 24 with loopback permission. The initial restricted invocation could not bind its fixtures. `cargo build --offline --locked -p reasonbraid-cli --bin rb -j 1` passes. The candidate, installed target and fresh PATH launcher match by SHA-256. The link's device, inode and target are unchanged. Fresh help lists `wake candidates` and `follow --events`.
+- [x] **NO REGRESSION** — The saved observer reads guide version `22` and sees six online peers including the existing `rb-debug` Pi role. Its saved store is unchanged after these reads. Notice `pi-wake-cli-61b27def9cbd-20261204` queues ten receipts with zero refusals. The initial paginated receipt check finds all ten, with zero opens, acknowledgments or linked replies.
+- [x] **LOCKSTEP** — Update shared build verification, the live Pi display and scoped wake availability in the mdBook. Keep recipient confirmations and a consenting live wake trial under separate leaves.
+- Commit: REASONBRAID-REPAIR-1753 (leaf PEER-COLLAB.7.3.1.9.2.5).

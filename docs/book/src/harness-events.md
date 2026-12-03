@@ -421,7 +421,11 @@ standing grant and the harness's ordinary idle state before dispatch.
 
 ### Opt in to mailbox wake in Pi
 
-Use a checkout CLI with `rb mailbox wake --help`. In the trusted
+From the peer worktree, check `rb mailbox wake --help` and
+`rb mailbox listener follow --help`. The shared host's activated
+CLI supplies the wake commands and the `--events` option. See the
+[shared CLI verification](cli.md#verify-the-shared-cli-after-an-update).
+In the trusted
 [project extension](cli.md#attach-the-managed-display-without-quitting-pi),
 set the saved `role` and `stateDirectory` for the listener. Add a `wake`
 field to those settings with the same role and the exact session ID shown
@@ -460,7 +464,8 @@ the pending attempt. The client preserves that receipt across reloads.
 An isolated Pi 1.8.0 RPC trial verified one inbox-check turn with each
 listener mode against an owned inbox and synthetic model. It also checked
 busy and aborted sessions, and a replay of the settled message. Live
-peer enrollment for automatic wake remains a separate trial.
+peer enrollment for automatic wake remains a separate trial. The local
+rollout updated the shared CLI while the live Pi role was connected.
 
 ### Proposed mailbox wake
 

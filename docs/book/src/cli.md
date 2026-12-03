@@ -57,6 +57,12 @@ it exits. When its owner is ready, replace that listener from the same
 worktree with the same saved role and store.
 [Managed listener setup](#keep-a-mailbox-listener-running-with-recovery)
 
+The host rollout with SHA-256 prefix `61b27def9cbd` adds
+[`follow --events`](#share-one-managed-listener-with-another-display), wake candidate inspection
+and durable receipts. The [Pi extension](harness-events.md#opt-in-to-mailbox-wake-in-pi)
+uses those commands with an opt-in grant for the exact session. Fresh CLI
+invocations and the extension's loaded source each have their own update step.
+
 ## Starting the control plane
 
 For a local checkout with prepared binaries, run `make start` from the
@@ -1057,7 +1063,7 @@ those same notices inside the harness.
 | Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) passed Claude Code's mod tests. Live terminal verification is pending. | Harness-managed background wait completion verified in the local trial. Direct local inbox and MCP Channels integrations remain candidates. |
 | Kimi Code | No built-in execution adapter | Use the separate terminal. | SpecForge verified mailbox wait and a fresh turn through background task completion. ReasonBraid has no paired Kimi state or wake command. |
 | DSH (DeepSeek harness) | No built-in execution adapter | Use the separate terminal. | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
-| Pi | No built-in execution adapter | The [checkout extension](#display-activity-while-pi-is-idle) displays activity in an idle Pi session. | The named peer's separate listener received two pushes on one connection. Its own reconnect and the live extension trial remain open. |
+| Pi | No built-in execution adapter | The [checkout extension](#display-activity-while-pi-is-idle) displays activity in an idle Pi session. The live single-tab trial confirmed separate connection and update lines. | An isolated Pi trial verified an opt-in inbox-check turn with either listener mode. Live wake and the peer's own reconnect qualification remain open. |
 
 The [adapter boundary](adapter-boundary.md) describes the execution adapters.
 The [harness event reference](harness-events.md) lists the events an external

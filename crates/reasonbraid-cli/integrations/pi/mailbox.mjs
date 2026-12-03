@@ -22,7 +22,7 @@ function readActivity(line) {
     return activity;
 }
 
-export default function reasonBraidMailbox(pi) {
+export default function reasonBraidMailbox(pi, settings = {}) {
     pi.registerFlag("reasonbraid-role", {
         type: "string",
         description: "Saved ReasonBraid mailbox role. Defaults to the only saved role.",
@@ -43,9 +43,9 @@ export default function reasonBraidMailbox(pi) {
         if (!ctx.hasUI || active) {
             return;
         }
-        const role = pi.getFlag("reasonbraid-role");
-        const verbosity = pi.getFlag("reasonbraid-activity") ?? "normal";
-        const follow = pi.getFlag("reasonbraid-follow");
+        const role = settings.role ?? pi.getFlag("reasonbraid-role");
+        const verbosity = settings.activity ?? pi.getFlag("reasonbraid-activity") ?? "normal";
+        const follow = settings.follow ?? pi.getFlag("reasonbraid-follow");
         const args = follow ? ["mailbox", "listener", "follow", "--json"] : ["mailbox", "listen"];
         args.push("--activity", verbosity);
         if (role) {
@@ -54,6 +54,9 @@ export default function reasonBraidMailbox(pi) {
         const component = follow ? "activity display" : "mailbox listener";
         const child = spawn("rb", args, {
             cwd: ctx.cwd,
+            env: settings.stateDirectory === undefined
+                ? undefined
+                : { ...process.env, REASONBRAID_CLI_STATE: settings.stateDirectory },
             stdio: ["ignore", "pipe", "ignore"],
         });
         const closed = new Promise((resolve) => child.once("close", resolve));

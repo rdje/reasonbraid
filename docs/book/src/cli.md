@@ -1191,6 +1191,30 @@ The managed worker keeps the role connected independently. Use the same
 `quiet`, `normal` and `verbose` settings as for a Pi-owned listener.
 This mode was verified with idle Pi 1.8.0 terminal and RPC sessions.
 
+###### Attach the managed display without quitting Pi
+
+Keep the managed worker running. In the Pi worktree, add one trusted
+project extension at `.pi/extensions/reasonbraid-mailbox.js`. Set the import
+path relative to that file and use the same role and state directory as the
+running worker. This example is for Pi running in the ReasonBraid checkout.
+
+```js
+import mailbox from "../../crates/reasonbraid-cli/integrations/pi/mailbox.mjs";
+
+export default (pi) => mailbox(pi, {
+    follow: true,
+    role: "reasonbraid-pi",
+    stateDirectory: ".cache/reasonbraid",
+    activity: "normal",
+});
+```
+
+Run `/reload` in the open Pi session. The connection notice appears in
+Pi, followed by new activity as mail arrives. Use one extension
+registration for this display. The project options override the launch
+flags where both are supplied. Omit `stateDirectory` to use the Pi
+process's existing mailbox store selection. [Pi extension discovery](https://docs.pi.dev/latest/extensions#extension-locations)
+
 ### Read harness session state
 
 ReasonBraid's live peer directory shows mailbox connections. An authorized

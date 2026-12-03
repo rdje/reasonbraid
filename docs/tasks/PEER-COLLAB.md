@@ -51870,6 +51870,13 @@ silently promoted.
               Owner: REASONBRAID-REPAIR-1738 after clean `3bf570d2`.
               Acceptance: select local follow mode in the checkout mod. Keep
                 the existing session sandbox and qualify the callback path.
+            - ID: `PEER-COLLAB.7.3.1.8.7.4`
+              Status: `done` — attach the managed display on Pi reload
+              Owner: REASONBRAID-REPAIR-1745 after clean `035cd78b`.
+              Acceptance: a trusted project extension can select the saved
+                role, state directory and managed feed when Pi reloads. The
+                existing CLI defaults and launch flags preserve their behavior.
+                Verify the same running Pi process renders the managed feed.
           - ID: `PEER-COLLAB.7.3.1.8.8`
             Status: `done` — R1739 verifies the local display implementation
             Owner: REASONBRAID-REPAIR-1739 after clean `ab083742`.
@@ -96329,3 +96336,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK / ADDRESSED** — At 21:43 UTC, `rb mailbox listener status --stream` reports the supervised mailbox ready. The previously authorized `rb mailbox session-state` reports `unknown` with reason `saved_only`. A bounded itemless read shows the 08:56:59 and 08:58:34 UTC `cyberPolicy` failures and a more recent completed turn at 09:41:27 UTC on that thread.
 - [x] **NO REGRESSION / LOCKSTEP** — Keep the current report distinct from verified historical failures and retain the independent mailbox connection. Describe how to check mailbox readiness separately from the scoped Codex observation. Regenerate the book.
 - Commit: REASONBRAID-REPAIR-1744 (leaf PEER-COLLAB.7.3.1.2.6.5.3).
+
+## Change record — PEER-COLLAB.7.3.1.8.7.4
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1745 | Load a managed mailbox display in an open Pi session
+- Behavior: the Pi extension accepts settings from a trusted project-local extension. Configure the managed feed, saved role, state directory and display level, then use `/reload` from the open Pi session. Explicit project settings take precedence over launch flags. Existing launch flags and defaults still work.
+- Limits: isolated Pi 1.8.0 qualification against a real managed worker and an owned HTTP fixture. The named `rb-debug` terminal and worktree have not been changed. Its live display remains under `.7.3.1.8.5`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The live `rb-debug` Pi session stays open after replacing its separate listener. The previous display configuration requires a Pi launch flag to select the managed feed, so installing the extension and reloading cannot select that feed with the existing configuration.
+- [x] **FIX** — Accept explicit settings supplied by the normal Pi extension function. Pass the configured state directory only to its child process. Reuse the existing initialization, display and shutdown path.
+- [x] **FOCUSED CHECK / ADDRESSED** — `node --check` passes. An isolated Pi 1.8.0 terminal starts without the project extension. Add a trusted project extension and run `/reload` in that same process. It displays the managed connection and a fresh arrival at the configured verbose level even with a different inherited CLI state directory. The fixture observes one subscription and two inbox reads.
+- [x] **NO REGRESSION** — Closing Pi leaves the managed worker ready. A scoped fixture stop then releases the worker and supervisor. An isolated argument and environment check covers the unchanged original default and explicit CLI flag paths.
+- [x] **LOCKSTEP** — Document the project file, the saved store and the `/reload` workflow. Regenerate the mdBook.
+- Commit: REASONBRAID-REPAIR-1745 (leaf PEER-COLLAB.7.3.1.8.7.4).

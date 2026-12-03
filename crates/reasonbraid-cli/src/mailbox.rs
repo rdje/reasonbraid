@@ -445,12 +445,48 @@ pub fn run_listener_status(
     Ok(format!("{}\n", json!({"owned": owned})))
 }
 
+/// Shared human-facing activity levels for mailbox listener consumers.
+#[derive(Clone, Copy, Debug, clap::ValueEnum)]
+pub enum ActivityVerbosity {
+    Quiet,
+    Normal,
+    Verbose,
+}
+
+impl ActivityVerbosity {
+    fn inbox(self, ready: bool, waiting: usize, has_more: bool) -> Option<Value> {
+        let event = if ready {
+            "ReasonBraid mailbox connected."
+        } else {
+            "ReasonBraid mailbox updated."
+        };
+        let text = match self {
+            Self::Quiet if waiting == 0 => return None,
+            Self::Quiet => "ReasonBraid mail is waiting.".into(),
+            Self::Normal => {
+                let more = if has_more { "+" } else { "" };
+                format!("{event} {waiting}{more} waiting.")
+            }
+            Self::Verbose => {
+                let pages = if has_more {
+                    "More pages available."
+                } else {
+                    "No more pages."
+                };
+                format!("{event} {waiting} waiting on the first page. {pages}")
+            }
+        };
+        Some(json!({"severity": "info", "text": text}))
+    }
+}
+
 /// Observe mailbox availability and waiting message IDs on a continuing stream.
 pub async fn run_listen(
     cfg: &Config,
     state: &StateFile,
     selected_role: Option<&str>,
     explicit_server: bool,
+    activity: Option<ActivityVerbosity>,
     output: &mut impl io::Write,
 ) -> Result<(), CliError> {
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
@@ -467,7 +503,7 @@ pub async fn run_listen(
     let mut disconnected = false;
     events::receive_mail(&api, &role.id, None, |event| {
         use events::SubscriptionEvent;
-        let notice = match event {
+        let (mut notice, presentation) = match event {
             SubscriptionEvent::Inbox {
                 ready,
                 messages,
@@ -482,18 +518,34 @@ pub async fn run_listen(
                         })
                     })
                     .collect::<Result<Vec<_>, _>>()?;
-                json!({
-                    "event": if ready { "ready" } else { "mailbox_changed" },
-                    "message_ids": message_ids,
-                    "has_more": has_more,
-                })
+                let presentation =
+                    activity.and_then(|level| level.inbox(ready, message_ids.len(), has_more));
+                (
+                    json!({
+                        "event": if ready { "ready" } else { "mailbox_changed" },
+                        "message_ids": message_ids,
+                        "has_more": has_more,
+                    }),
+                    presentation,
+                )
             }
             SubscriptionEvent::Disconnected if disconnected => return Ok(false),
             SubscriptionEvent::Disconnected => {
                 disconnected = true;
-                json!({"event": "disconnected"})
+                (
+                    json!({"event": "disconnected"}),
+                    activity.map(|_| {
+                        json!({
+                            "severity": "warning",
+                            "text": "ReasonBraid mailbox disconnected. Reconnecting."
+                        })
+                    }),
+                )
             }
         };
+        if let Some(presentation) = presentation {
+            notice["activity"] = presentation;
+        }
         writeln!(output, "{notice}")
             .and_then(|_| output.flush())
             .map_err(|error| {

@@ -1246,6 +1246,66 @@ async fn role_wait_reconnects_and_reads_only_on_ready_and_new_mail() {
 
 #[tokio::test]
 async fn role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect() {
+    assert_listener_notices(None, listener_notices()).await;
+}
+
+fn listener_notices() -> [Value; 5] {
+    [
+        json!({"event": "ready", "message_ids": [], "has_more": false}),
+        json!({"event": "mailbox_changed", "message_ids": ["msg_first"], "has_more": false}),
+        json!({"event": "mailbox_changed", "message_ids": ["msg_first", "msg_second"], "has_more": true}),
+        json!({"event": "disconnected"}),
+        json!({"event": "ready", "message_ids": ["msg_during_gap"], "has_more": false}),
+    ]
+}
+
+#[tokio::test]
+async fn role_listener_formats_shared_activity_levels() {
+    let reconnecting = "ReasonBraid mailbox disconnected. Reconnecting.";
+    for (level, texts) in [
+        (
+            "quiet",
+            [
+                None,
+                Some("ReasonBraid mail is waiting."),
+                Some("ReasonBraid mail is waiting."),
+                Some(reconnecting),
+                Some("ReasonBraid mail is waiting."),
+            ],
+        ),
+        (
+            "normal",
+            [
+                Some("ReasonBraid mailbox connected. 0 waiting."),
+                Some("ReasonBraid mailbox updated. 1 waiting."),
+                Some("ReasonBraid mailbox updated. 2+ waiting."),
+                Some(reconnecting),
+                Some("ReasonBraid mailbox connected. 1 waiting."),
+            ],
+        ),
+        (
+            "verbose",
+            [
+                Some("ReasonBraid mailbox connected. 0 waiting on the first page. No more pages."),
+                Some("ReasonBraid mailbox updated. 1 waiting on the first page. No more pages."),
+                Some("ReasonBraid mailbox updated. 2 waiting on the first page. More pages available."),
+                Some(reconnecting),
+                Some("ReasonBraid mailbox connected. 1 waiting on the first page. No more pages."),
+            ],
+        ),
+    ] {
+        let mut expected = listener_notices();
+        for (notice, text) in expected.iter_mut().zip(texts) {
+            if let Some(text) = text {
+                let severity = if notice["event"] == "disconnected" { "warning" } else { "info" };
+                notice["activity"] = json!({"severity": severity, "text": text});
+            }
+        }
+        assert_listener_notices(Some(level), expected).await;
+    }
+}
+
+async fn assert_listener_notices(activity: Option<&str>, expected: [Value; 5]) {
     use axum::body::Body;
     use futures_util::{stream, StreamExt};
     use tokio::io::{AsyncBufReadExt, BufReader};
@@ -1341,8 +1401,12 @@ async fn role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect()
     state.save(&directory).unwrap();
     let before = std::fs::read(directory.join("state.json")).unwrap();
 
-    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
-        .args(["mailbox", "listen"])
+    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+    command.args(["mailbox", "listen"]);
+    if let Some(level) = activity {
+        command.args(["--activity", level]);
+    }
+    let mut child = command
         .env("REASONBRAID_CLI_STATE", &directory)
         .env_remove("REASONBRAID_SERVER")
         .env("NO_PROXY", "127.0.0.1,localhost")
@@ -1352,13 +1416,6 @@ async fn role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect()
         .spawn()
         .unwrap();
     let mut stdout = BufReader::new(child.stdout.take().unwrap()).lines();
-    let expected = [
-        json!({"event": "ready", "message_ids": [], "has_more": false}),
-        json!({"event": "mailbox_changed", "message_ids": ["msg_first"], "has_more": false}),
-        json!({"event": "mailbox_changed", "message_ids": ["msg_first", "msg_second"], "has_more": true}),
-        json!({"event": "disconnected"}),
-        json!({"event": "ready", "message_ids": ["msg_during_gap"], "has_more": false}),
-    ];
     tokio::time::timeout(Duration::from_secs(10), async {
         for notice in expected {
             let line = stdout

@@ -186,6 +186,9 @@ enum MailboxCommand {
         /// Saved role name. Defaults to the only saved role.
         #[arg(long)]
         as_: Option<String>,
+        /// Include shared human-readable activity notices at the selected verbosity.
+        #[arg(long, value_enum)]
+        activity: Option<reasonbraid_cli::mailbox::ActivityVerbosity>,
     },
     /// Inspect the local mailbox listener for a saved role.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1672,12 +1675,13 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             )
             .await
         }
-        Command::Mailbox(MailboxCommand::Listen { as_ }) => {
+        Command::Mailbox(MailboxCommand::Listen { as_, activity }) => {
             reasonbraid_cli::mailbox::run_listen(
                 cfg,
                 &state,
                 as_.as_deref(),
                 explicit_server,
+                activity,
                 &mut std::io::stdout().lock(),
             )
             .await?;

@@ -22,6 +22,11 @@ an outage. Session state, mailbox presence, and host availability are separate
 facts. A connected mailbox listener can coexist with a failed session or a
 session occupied by its own work.
 
+The checkout [mailbox listener](cli.md#include-activity-text-for-a-user-facing-display)
+can provide shared quiet, normal and verbose activity text independently of
+the harness. Rendering that text while a harness is idle requires a supported
+display route. A display can show activity without requesting a new model turn.
+
 ## Codex
 
 ### App Server

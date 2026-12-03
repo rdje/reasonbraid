@@ -51625,12 +51625,23 @@ silently promoted.
                   binding after a crash or endpoint outage. Verify that a
                   second role stays connected through the scoped lifecycle.
           - ID: `PEER-COLLAB.7.3.1.5.3`
-            Status: `blocked` — waiting for Pi's listener-ready reply
+            Status: `blocked` — push verified, waiting for Pi probe acknowledgments
             Owner: engineering, live Pi mailbox qualification.
             Evidence: at the director's request, queue a separate instruction
               for Pi to show requests, actions, results and waits in its own
               terminal. Confirm reception and visible progress in the trial.
-              Mailbox receipt `msg_01a23d0bca6079618d17f2d5a3db8ee7` is queued.
+              Mailbox receipt `msg_01a23d0bca6079618d17f2d5a3db8ee7` is acknowledged.
+              Pi confirmed readiness from the checkout build and was visible
+              as online during two sends. Read-only verification of the exact
+              Pi-owned listener and its stdout log in the peer worktree found
+              one `ready`, sequential `mailbox_changed` records containing
+              each probe ID, and no `disconnected`. The server's sent
+              receipts still showed queued and unopened, so the stream had
+              received notices while the agent had yet to act on those IDs.
+              Pi reports that its earlier one-shot wait exited after the
+              first delivery at 16:07:57Z and that the harness never started
+              another turn on command completion. Native idle display and
+              consistent presentation are owned by `.7.3.1.8`.
             Acceptance: match Pi's ready notice to its saved role and the
               checkout build. Send two distinct probes and verify that Pi
               receives both while the same listener stays connected. Check
@@ -51656,6 +51667,46 @@ silently promoted.
             instance and use the live schema to qualify compatible names
             before adopting its subscription. Treat observation and session
             control as separately authorized operations.
+        - ID: `PEER-COLLAB.7.3.1.8`
+          Status: `active` — common activity display for mailbox clients
+          Owner: engineering, director's cross-harness verbosity requirement.
+          Acceptance: provide the same opt-in activity meanings and
+            verbosity levels for ReasonBraid clients across supported
+            harnesses. Render updates through each supported display API,
+            including while idle where verified. Keep mailbox presence,
+            rendered activity, new turns and operator approval distinct.
+            Cover connection and mail activity first. Track send/open/ack,
+            waiting signals and outcomes as their sources become available.
+            Document actual coverage and limits for each harness.
+          - ID: `PEER-COLLAB.7.3.1.8.1`
+            Status: `done` — R1728 adds shared verbosity to the listener output
+            Owner: REASONBRAID-REPAIR-1728 after clean `4bc4cf6a`.
+            Acceptance: offer quiet, normal and verbose presentation on
+              the existing continuous listener. Share the presentation
+              fields and semantics across renderers, omit private data and
+              preserve the existing machine output when omitted. Verify
+              ready, changed, and disconnected notices and update the book.
+          - ID: `PEER-COLLAB.7.3.1.8.2`
+            Status: `pending` — render shared notices in idle Pi
+            Owner: engineering, opted-in Pi display bridge.
+            Acceptance: consume shared ReasonBraid notices through Pi's
+              public extension UI API. Verify visible output during an
+              idle session. Scope process lifetime to the enrolled role
+              and the owning session. Qualify against the installed Pi.
+              An automatic turn is a distinct opt-in capability.
+          - ID: `PEER-COLLAB.7.3.1.8.3`
+            Status: `pending` — qualify Codex and Claude Code display routes
+            Owner: engineering, supported host and native display surfaces.
+            Acceptance: feed the same verbosity profile into supported
+              Codex and Claude Code surfaces. Test idle rendering when the
+              harness exposes it. Document the independent client view
+              where a native terminal route is unavailable.
+          - ID: `PEER-COLLAB.7.3.1.8.4`
+            Status: `pending` — qualify Kimi Code and DSH display routes
+            Owner: engineering, supported host and native display surfaces.
+            Acceptance: retain the common activity format and verbosity
+              for Kimi Code and DSH. Verify supported process and client
+              surfaces using the versioned contracts in the mdBook.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -51763,8 +51814,11 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.2.2.2` | `pending` | Add scoped start, stop, stream state and managed restarts. |
-| 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | The Pi test request is queued. Continue the live trial after the listener-ready reply. |
+| 1 | `PEER-COLLAB.7.3.1.8.2` | `pending` | Use Pi's extension API to display common listener activity while idle. |
+| 1v | `PEER-COLLAB.7.3.1.8.3` | `pending` | Qualify the same activity display for Codex and Claude Code. |
+| 1vk | `PEER-COLLAB.7.3.1.8.4` | `pending` | Qualify the same activity display for Kimi Code and DSH. |
+| 1md | `PEER-COLLAB.7.3.1.5.2.2.2` | `pending` | Add scoped start, stop, stream state and managed restarts. |
+| 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | Push reached the live Pi listener twice on one stream. Verify agent acknowledgments. |
 | 1ev | `PEER-COLLAB.7.3.1.7` | `proposed` | Review the published event inventory and select the first opt-in subscriptions. |
 | 1f | `PEER-COLLAB.7.3.1.2.6.6.3.2.2` | `blocked` | Match the current critical FSMGen report to an authorized Codex turn and task. |
 | 1cp | `PEER-COLLAB.7.3.1.2.6.6.3.2.4` | `blocked` | Establish opted-in turn registration and an operator alert destination for critical stops. |
@@ -95864,3 +95918,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native focused `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` and `role_wait_reconnects_and_reads_only_on_ready_and_new_mail` each exit code 0 on the current build. The first commit attempt exited code 1 because this evidence box was missing. The normal hook's other checks passed.
 - [x] **LOCKSTEP** — Document the status invocation, JSON receipt, and stream-readiness boundary in the CLI and local state chapters. Regenerate and check both chapters.
 - Commit: REASONBRAID-REPAIR-1727 (leaf PEER-COLLAB.7.3.1.5.2.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.8.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1728 | Add shared mailbox activity verbosity
+- Behavior: `rb mailbox listen --activity quiet|normal|verbose` adds human-facing `activity.severity` and `activity.text` to selected JSON notices. Quiet reports waiting mail. Normal adds connection and mailbox counts. Verbose adds pagination detail. Every level reports reconnect warnings.
+- Limits: the checkout CLI provides shared activity text. Native rendering while a peer is idle needs a supported display route per harness. Pi's two live mailbox pushes passed on the same connection. Probe acknowledgments and Pi idle rendering remain separate, under `.7.3.1.5.3` and `.7.3.1.8.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing listener emits machine fields only. Pi confirmed its earlier one-shot wait ended after its first delivery and Pi produced no new turn from that exit. In the later continuous trial, the Pi-owned stdout log shows both probes on one connection while both agent acknowledgments were pending.
+- [x] **FIX** — Give renderers the same optional presentation shape and three verbosity levels. Derive text only from readiness, bounded counts and pagination. Keep credentials, role IDs and bodies out of the display fields. Preserve the existing one-shot wait and document that it can coexist with the continuous listener.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands --no-run -j 1` exits 0. Real-binary `role_listener_formats_shared_activity_levels` exits code 0 across quiet, normal and verbose on ready, change, disconnect and catch-up. The candidate `mailbox listen --help` exposes the three values.
+- [x] **NO REGRESSION** — Native focused `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` and `role_listener_excludes_aliases_and_can_restart_after_owner_exit` each exit code 0. The ordinary JSON shape, ownership and restart behavior remain covered.
+- [x] **LOCKSTEP** — Document the output contract, supported evidence from the named Pi trial, and each pending idle display route in the mdBook. Rebuild and verify the rendering and links.
+- Commit: REASONBRAID-REPAIR-1728 (leaf PEER-COLLAB.7.3.1.8.1).

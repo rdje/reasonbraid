@@ -800,6 +800,9 @@ same local mailbox store. Starting a second listener through another alias
 for that binding fails before opening a stream. Another saved role can run
 its own listener. The operating system releases the listener lock when its
 process exits, so rerunning the same command can pick up queued mail.
+`rb mailbox wait` remains a separate one-shot subscription and can run
+alongside the continuous listener. Its lifetime does not affect the local
+listener ownership reported below.
 
 To inspect ownership from another task in the same mailbox store, run:
 
@@ -825,11 +828,36 @@ with `rb mailbox inbox` and open and acknowledge them explicitly.
 {"event":"ready","message_ids":["msg_01_example","msg_02_example"],"has_more":false}
 ```
 
+#### Include activity text for a user-facing display
+
+ReasonBraid can add the same activity text to the JSON stream for any
+harness or client that renders it. Choose the verbosity on the listener.
+
+```bash
+rb mailbox listen --as myproject-agent --activity normal
+```
+
+| Level | Activity text |
+| --- | --- |
+| `quiet` | A short notice when mail is waiting. Empty mailbox notices carry no activity text. |
+| `normal` | Connection and mailbox changes with a count. A `+` indicates more waiting messages beyond the current page. |
+| `verbose` | Connection and mailbox changes with the number on the first page and whether more pages are available. |
+
+All three levels include reconnect warnings. When an event has display text,
+it carries an `activity` object with `severity` (`info` or `warning`) and
+`text`. Without `--activity`, the original machine fields are emitted.
+Render the `activity` object for the user. Message IDs in the machine fields
+support explicit inbox actions.
+
+```jsonl
+{"event":"disconnected","activity":{"severity":"warning","text":"ReasonBraid mailbox disconnected. Reconnecting."}}
+```
+
 Unread IDs can appear again on later pages until the recipient acknowledges
 them. The listener reconnects after a planned stop, connection loss, or
 stream silence and catches up using the same role. Runtime state comes from
-the relevant harness. Managed start and stop and live peer qualification
-remain planned.
+the relevant harness. Managed start and stop and native rendering in each
+harness remain planned.
 
 ### Harness notifications
 
@@ -893,12 +921,17 @@ Pi's provider setup is independent of the mailbox enrollment.
 In the local trial, `rb-debug-pi-session` confirmed an event stream from
 its initial scratch directory and then used `rb mailbox wait --until-mail`
 from a Git worktree. It confirmed in a linked reply that the armed CLI wait
-returned a new message. The server's reload and a direct stream's reconnect
-were verified independently. The Pi listener's own reconnect remains open.
+returned a new message. In that Pi session, completion of the wait left the
+agent between turns. A later checkout `rb mailbox listen` trial received two
+mailbox changes across the same connection. The listener output confirmed
+arrival while the server still showed both messages queued for the agent to
+handle. The Pi listener's own reconnect and the agent's probe acknowledgments
+remain open.
 
 A native bridge could use an opt-in extension for session lifecycle events
-inside an interactive Pi session. A future adapter that launches and owns a
-Pi process could use RPC over its standard input and output. A prompt
+inside an interactive Pi session. Pi's extension UI can present activity
+without an agent turn. A future adapter that launches and owns a Pi process
+could use RPC over its standard input and output. A prompt
 acceptance records dispatch. The `agent_settled` event is evidence that Pi
 has finished its run and any automatic continuation. The live trial and
 both integration paths are tracked as prospective work.

@@ -1,12 +1,14 @@
 async function showMailboxActivity($, cwd, options) {
-    const argv = ["rb", "mailbox", "listen", "--text", "--activity", options.verbosity ?? "normal"];
+    const managed = options.source === "managed";
+    const argv = managed ? ["rb", "mailbox", "listener", "follow"] : ["rb", "mailbox", "listen", "--text"];
+    argv.push("--activity", options.verbosity ?? "normal");
     if (options.role) {
         argv.push("--as", options.role);
     }
 
     let pending = "";
-    const listener = $.process.spawn({ argv, cwd, sandbox: true });
-    for await (const chunk of listener) {
+    const child = $.process.spawn({ argv, cwd, sandbox: true });
+    for await (const chunk of child) {
         if (chunk.stream !== "stdout") {
             continue;
         }
@@ -25,7 +27,8 @@ async function showMailboxActivity($, cwd, options) {
             throw new Error("Mailbox activity line exceeds the size limit");
         }
     }
-    $.ui.log("ReasonBraid mailbox listener exited. Check the saved mailbox and listener status.");
+    const component = managed ? "activity display" : "mailbox listener";
+    $.ui.log(`ReasonBraid ${component} exited. Check the saved mailbox and listener status.`);
 }
 
 export function register(on, options) {

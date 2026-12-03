@@ -51783,7 +51783,7 @@ silently promoted.
               frontend or the operator names an installed compatible one.
               Qualify its idle display API before adopting it.
           - ID: `PEER-COLLAB.7.3.1.8.7`
-            Status: `active` — display activity from an existing managed worker
+            Status: `done` — common managed feed and both checkout renderers
             Owner: engineering, common activity subscription and native rendering.
             Acceptance: attach an authorized display to one role's managed
               listener without opening a second mailbox subscription. Carry
@@ -51803,10 +51803,18 @@ silently promoted.
               Acceptance: select local follow mode in the Pi extension and
                 prove idle display while a separate owned worker stays online.
             - ID: `PEER-COLLAB.7.3.1.8.7.3`
-              Status: `pending` — attach the Claude Code renderer to a worker
-              Owner: engineering, Claude Code transcript display qualification.
+              Status: `done` — R1738 adds managed-worker display to the mod
+              Owner: REASONBRAID-REPAIR-1738 after clean `3bf570d2`.
               Acceptance: select local follow mode in the checkout mod. Keep
                 the existing session sandbox and qualify the callback path.
+          - ID: `PEER-COLLAB.7.3.1.8.8`
+            Status: `pending` — verify the completed display implementation
+            Owner: engineering, deferred feature verification.
+            Acceptance: run the complete affected mailbox CLI integration
+              target after the common display and supported checkout renderers
+              are implemented. Reconcile native fixture evidence and the
+              live trial limits in the mdBook. Keep the clean full CI and
+              unpublished-history checks at the tracked publication boundary.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -51914,7 +51922,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.8.7.3` | `pending` | Attach the Claude Code mod to the worker. |
+| 1 | `PEER-COLLAB.7.3.1.8.8` | `pending` | Verify the completed display implementation. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The opt-in Pi extension invitation is queued. Verify native notice on readiness. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
@@ -96148,3 +96156,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same Pi 1.8.0 control checks the default RPC route. It renders idle notices using its own listener and releases that binding on session exit. All three native controls end with no owned test listener retained.
 - [x] **LOCKSTEP** — Document both Pi display modes, the shared worker launch, verbosity and lifetime in the CLI and harness event chapters. Regenerate and verify the corresponding rendered anchors.
 - Commit: REASONBRAID-REPAIR-1737 (leaf PEER-COLLAB.7.3.1.8.7.2).
+
+## Change record — PEER-COLLAB.7.3.1.8.7.3
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1738 | Display a managed worker's activity in Claude Code
+- Behavior: the Claude Code mod can start its own session listener or select the `managed` activity source for an existing role worker. Both modes use the same verbosity and transcript API. Following the local feed uses a display process independent of the worker.
+- Limits: the checkout mod's callbacks passed on the installed Claude Code 2.1.335 test runner. Authenticated idle terminal delivery and child cleanup still need the live trial under `.7.3.1.8.3.2.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The session-owned Claude Code listener takes the binding, so a separate managed worker prevents it from connecting. Claude Code needs an explicit display-only route for that binding.
+- [x] **FIX** — Select `rb mailbox listener follow` from the saved mod source and reuse the sandboxed process, shared verbosity and transcript output. Keep the original session listener as the default. Label a following process's exit as a display exit.
+- [x] **FOCUSED CHECK / ADDRESSED** — `node --check`, `claude plugin validate` and `claude plugin test crates/reasonbraid-cli/integrations/claude-mailbox` exit code 0 on Claude Code 2.1.335. The managed-source fixture asserts the exact follow command, saved role, verbose output, sandbox requirement, split output and display exit. The validator retains catalog warnings for this checkout mod.
+- [x] **NO REGRESSION** — The same `claude plugin test` run exits code 0 on the default listener case. Both fixture displays suppress the private stderr line and use only the shared stdout text.
+- [x] **LOCKSTEP** — Update the CLI and harness event chapters with both mod sources, process lifetime, scope and live qualification limits. Regenerate and verify the corresponding rendered anchors.
+- Commit: REASONBRAID-REPAIR-1738 (leaf PEER-COLLAB.7.3.1.8.7.3).

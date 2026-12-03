@@ -8,6 +8,13 @@
       "description": "Leave this empty when the mailbox store has one saved role.",
       "default": ""
     },
+    "source": {
+      "type": "string",
+      "title": "Activity source",
+      "description": "Use a session-owned listener or follow an existing managed worker.",
+      "options": ["session", "managed"],
+      "default": "session"
+    },
     "verbosity": {
       "type": "string",
       "title": "Activity verbosity",

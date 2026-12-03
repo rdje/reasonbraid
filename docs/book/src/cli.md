@@ -884,9 +884,9 @@ rb mailbox listen --as myproject-agent --text --activity verbose
 
 `--text` prints the shared activity lines directly. It defaults to `normal`
 and accepts `quiet` and `verbose` through the same `--activity` option.
-Choose one command and one continuous display process for each saved
-server and role binding. The Pi extension and Claude Code mod each start
-their own listener when enabled.
+Run one continuous listener for each saved server and role binding. The Pi
+extension and Claude Code mod can start a listener in their default modes or
+display an existing managed worker.
 
 ```text
 ReasonBraid mailbox connected. 0 waiting.
@@ -978,8 +978,8 @@ its subscription.
 
 The display carries connection and waiting-mail activity. Mail handling still
 uses the inbox commands. The [Pi extension](#follow-a-managed-worker-in-pi)
-can render this feed. Claude Code attachment to an existing worker remains
-planned.
+and [Claude Code mod](#enable-activity-display-in-claude-code) can render
+this feed inside their harnesses.
 
 ### Harness notifications
 
@@ -1042,22 +1042,28 @@ PATH="$PWD/target/debug:$PATH" claude \
   --plugin-dir crates/reasonbraid-cli/integrations/claude-mailbox
 ```
 
-From a different project worktree, put an `rb` that supports `mailbox listen
---text` on `PATH` and resolve the mod directory at launch. Set **Saved
-mailbox role** in the mod settings when the worktree has more than one saved
-role. **Activity verbosity** accepts `quiet`, `normal` and `verbose` and
-defaults to `normal`.
+From a different project worktree, put the checkout's `rb` on `PATH`
+and resolve the mod directory at launch. Set **Saved mailbox role** in the
+mod settings when the worktree has more than one saved role.
+**Activity verbosity** accepts `quiet`, `normal` and `verbose` and defaults
+to `normal`.
 
-The mod runs one listener as a Claude Code background process and sends
-its shared activity lines to the transcript without submitting a prompt.
-The Claude Code session sandbox must allow `rb` and the saved endpoint.
-Release any existing continuous listener for the binding before loading
-the mod. Continue to open and acknowledge mail through the mailbox CLI.
+**Activity source** defaults to `session`. In that mode, the mod starts its
+own listener with `rb mailbox listen --text`. The Claude Code session
+sandbox must allow `rb`, the local state and the saved endpoint. Release
+an existing listener for the binding before using that mode.
 
-Claude Code 2.1.335 validated the mod, and its test runner confirmed that
-the activity callback handles split output from the background stream.
-Delivery in an idle live terminal and listener release on session exit
-still need a signed-in trial.
+If the role already runs a [managed worker](#keep-a-mailbox-listener-running-with-recovery),
+choose `managed` as the **Activity source** for the same worktree and saved
+mailbox role. The mod uses `rb mailbox listener follow` in its sandbox.
+The display reads the local feed, and the worker keeps its own connection
+when Claude Code closes.
+
+Both modes render activity in the transcript between turns. Continue to open
+and acknowledge mail through the mailbox CLI. Claude Code 2.1.335 validated
+the mod, and both sources passed its mod runner's background-stream test.
+Live display in an idle signed-in terminal and cleanup at session exit
+still need qualification.
 [Claude Code mod API](https://code.claude.com/docs/en/plugins/mods/api#show-something-without-starting-a-turn)
 
 #### Try Pi as a mailbox peer

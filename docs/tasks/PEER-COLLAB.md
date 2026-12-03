@@ -51374,6 +51374,23 @@ silently promoted.
                 Acceptance: check only itemless turn metadata for the exact
                   authorized Anvil session. Preserve the observed error
                   category and the distinction from a work-window wait.
+              - ID: `PEER-COLLAB.7.3.1.2.6.5.3`
+                Status: `done` — R1744 records a later reported ANVIL stop
+                Owner: REASONBRAID-REPAIR-1744 after clean `149feb14`.
+                Acceptance: verify the mailbox and previously authorized
+                  thread without loading conversation items. Keep the newly
+                  reported event distinct from the morning failures.
+              - ID: `PEER-COLLAB.7.3.1.2.6.5.4`
+                Status: `blocked` — current ANVIL turn binding needed
+                Owner: engineering, critical Codex stop diagnosis.
+                Reproduction: the director saw a cybersecurity block in
+                  ANVIL's terminal and reported that its work had stopped.
+                  The earlier paired thread now reports `saved_only` while
+                  the supervisor still receives mailbox messages.
+                Acceptance: obtain the authorized current session, exact turn
+                  and project task. Read its typed error and open a review
+                  case when the exact turn supports one. The operator owns
+                  the review and the choice of permitted work.
             - ID: `PEER-COLLAB.7.3.1.2.6.6`
               Status: `active` — automate evidence and review routing
               Owner: engineering, policy-stop review workflow.
@@ -51987,7 +52004,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Five connected peers verified. Collect rollout confirmation from peers still pending. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
+| 1cr | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Five connected peers verified. Collect rollout confirmation from peers still pending. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The online Pi peer still has the invitation queued. Verify native notice on readiness. |
 | 1mw | `PEER-COLLAB.7.3.1.9.2` | `proposed` | First mailbox wake trial requires a consented, paired Pi extension or owned RPC session. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
@@ -96300,3 +96318,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All observations were read-only. No workers or harnesses were stopped or restarted for this check.
 - [x] **LOCKSTEP** — Document how to distinguish presence, managed readiness and verified supervision in the CLI guide. Regenerate the book.
 - Commit: REASONBRAID-REPAIR-1743 (leaf PEER-COLLAB.7.3.1.3.3.4).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.5.3
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1744 | Record the new ANVIL Codex stop report
+- Behavior: record the director's new report of an ANVIL stop with a cybersecurity banner. The mailbox remains ready. The current thread and typed error of the reported event await an exact binding.
+- Limits: scoped to the terminal report, the saved mailbox and the prior authorized Codex thread. The two verified morning failures have their own turn records. The new report stays pending under `.7.3.1.2.6.5.4`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The director reports an interrupted ANVIL session and supplies the banner. The excerpt carries no exact turn or task ID. A stoppage can leave pending work unattended while its separate mailbox stays visible.
+- [x] **FOCUSED CHECK / ADDRESSED** — At 21:43 UTC, `rb mailbox listener status --stream` reports the supervised mailbox ready. The previously authorized `rb mailbox session-state` reports `unknown` with reason `saved_only`. A bounded itemless read shows the 08:56:59 and 08:58:34 UTC `cyberPolicy` failures and a more recent completed turn at 09:41:27 UTC on that thread.
+- [x] **NO REGRESSION / LOCKSTEP** — Keep the current report distinct from verified historical failures and retain the independent mailbox connection. Describe how to check mailbox readiness separately from the scoped Codex observation. Regenerate the book.
+- Commit: REASONBRAID-REPAIR-1744 (leaf PEER-COLLAB.7.3.1.2.6.5.3).

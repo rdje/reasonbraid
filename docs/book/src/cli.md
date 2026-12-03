@@ -1368,6 +1368,11 @@ If the previously paired thread is `saved_only`, keep a new operator
 report pending verification until the session owner confirms the current
 pairing, exact turn and task. The saved thread describes its own history.
 
+Check mailbox readiness independently with `rb mailbox listener status
+--stream` from the saved role's worktree and state directory. A supervised
+listener can stay ready and receive mail when Codex has stopped a turn.
+Use the paired Codex metadata to establish the harness error.
+
 ##### Watch one bound Codex turn from a host process
 
 Supply the exact turn and its project task up front. Start the command in

@@ -423,6 +423,28 @@ pub async fn run_wait(
     }
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn listener_path(cfg: &Config, api: &ApiClient, role: &PrincipalRef) -> std::path::PathBuf {
+    let binding = format!(
+        "{:x}",
+        Sha256::digest(json!([api.base, role.id]).to_string())
+    );
+    cfg.state_dir.join("listeners").join(binding)
+}
+
+/// Report whether the local listener ownership lock is held for this binding.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub fn run_listener_status(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let owned = state_store::MailboxRecord::is_owned(&listener_path(cfg, &api, &role))?;
+    Ok(format!("{}\n", json!({"owned": owned})))
+}
+
 /// Observe mailbox availability and waiting message IDs on a continuing stream.
 pub async fn run_listen(
     cfg: &Config,
@@ -436,12 +458,7 @@ pub async fn run_listen(
     let _ownership = {
         // The saved binding owns the stream even while it reconnects. An
         // alternate alias for the same role must contend on the same lock.
-        let binding = format!(
-            "{:x}",
-            Sha256::digest(json!([api.base, role.id]).to_string())
-        );
-        let path = cfg.state_dir.join("listeners").join(binding);
-        state_store::MailboxRecord::open(&path).map_err(|error| {
+        state_store::MailboxRecord::open(&listener_path(cfg, &api, &role)).map_err(|error| {
             CliError::state(format!(
                 "Could not acquire mailbox listener ownership: {error}"
             ))

@@ -61,7 +61,10 @@ have no qualification claim here.
 directory of the selected store. The lock is scoped to the canonical server
 and role, so aliases share ownership. Other roles and ordinary state writes
 can proceed independently. The lock file can remain after a listener exits.
-Its presence alone does not establish an active process.
+`rb mailbox listener status` checks the operating-system lock in place. It
+can report a free binding before any listener starts and after a previous
+owner exits. It leaves local state untouched and works without a connection
+to the server.
 
 ## Valid snapshots
 

@@ -51603,12 +51603,27 @@ silently promoted.
                 process exit releases the lease and a replacement can
                 subscribe. Keep the saved snapshot and one-shot wait intact.
             - ID: `PEER-COLLAB.7.3.1.5.2.2`
-              Status: `pending` — expose local ownership and scoped lifecycle
+              Status: `active` — expose local ownership and scoped lifecycle
               Owner: engineering, per-role client lifecycle.
               Acceptance: provide a local status and scoped control for an
                 explicitly owned client. Qualify managed restart, reporting
                 reconnecting separately from connected and checking that a
                 stop cannot affect an independent peer's client.
+              - ID: `PEER-COLLAB.7.3.1.5.2.2.1`
+                Status: `done` — R1727 reports local listener ownership
+                Owner: REASONBRAID-REPAIR-1727 after clean `2874eb70`.
+                Acceptance: query the exact saved binding's operating-system
+                  lock without contacting the server or creating storage.
+                  Distinguish held ownership from a missing or released
+                  lock without treating a retained file as a live listener.
+                  Explain scope and limits in the mdBook.
+              - ID: `PEER-COLLAB.7.3.1.5.2.2.2`
+                Status: `pending` — manage an owned client process
+                Owner: engineering, scoped mailbox client control.
+                Acceptance: launch and stop exactly the registered local
+                  worker, report its stream state, and resume with the same
+                  binding after a crash or endpoint outage. Verify that a
+                  second role stays connected through the scoped lifecycle.
           - ID: `PEER-COLLAB.7.3.1.5.3`
             Status: `blocked` — waiting for Pi's listener-ready reply
             Owner: engineering, live Pi mailbox qualification.
@@ -51748,7 +51763,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.2.2` | `pending` | Expose local client status and add scoped start, stop, and restart. |
+| 1 | `PEER-COLLAB.7.3.1.5.2.2.2` | `pending` | Add scoped start, stop, stream state and managed restarts. |
 | 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | The Pi test request is queued. Continue the live trial after the listener-ready reply. |
 | 1ev | `PEER-COLLAB.7.3.1.7` | `proposed` | Review the published event inventory and select the first opt-in subscriptions. |
 | 1f | `PEER-COLLAB.7.3.1.2.6.6.3.2.2` | `blocked` | Match the current critical FSMGen report to an authorized Codex turn and task. |
@@ -95836,3 +95851,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native focused `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` and `role_wait_reconnects_and_reads_only_on_ready_and_new_mail` each exit code 0.
 - [x] **LOCKSTEP** — Update the mdBook CLI and store chapters with the ownership scope, independent state writes and explicit restart behavior. Regenerate the review surface and check the rendered chapters.
 - Commit: REASONBRAID-REPAIR-1726 (leaf PEER-COLLAB.7.3.1.5.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.5.2.2.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1727 | Report local mailbox listener ownership
+- Behavior: `rb mailbox listener status --as ROLE` reports whether a continuous listener holds the selected local server and role binding. It probes the operating-system lock and works before the server starts and after a listener exits.
+- Limits: this is a local ownership snapshot. `ready` or the server's peer presence verifies a connected stream. Managed start, stop and recovery belong to `.7.3.1.5.2.2.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The listener lock filename can survive the process. Its presence alone cannot distinguish an active owner from a previously used binding.
+- [x] **FIX** — Reuse the listener's binding key and descriptor-relative state checks. Probe the existing lock without creating a directory or opening a server connection.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands --no-run -j 1` exits 0. `role_listener_excludes_aliases_and_can_restart_after_owner_exit` exits code 0 on the actual CLI. It verifies a missing lock before the server starts, a held lock through a second alias, independence of another active role, and released ownership with the lock file retained after process exit.
+- [x] **NO REGRESSION** — Native focused `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` and `role_wait_reconnects_and_reads_only_on_ready_and_new_mail` each exit code 0 on the current build. The first commit attempt exited code 1 because this evidence box was missing. The normal hook's other checks passed.
+- [x] **LOCKSTEP** — Document the status invocation, JSON receipt, and stream-readiness boundary in the CLI and local state chapters. Regenerate and check both chapters.
+- Commit: REASONBRAID-REPAIR-1727 (leaf PEER-COLLAB.7.3.1.5.2.2.1).

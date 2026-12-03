@@ -1417,7 +1417,6 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         .with_state(requests.clone());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let origin = format!("http://{}", listener.local_addr().unwrap());
-    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
     let directory = fixture.0.join("state");
     let tenant = TenantId::new().to_string();
     let mut state = StateFile {
@@ -1438,6 +1437,20 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
     state.save(&directory).unwrap();
     let before = std::fs::read(directory.join("state.json")).unwrap();
 
+    let assert_ownership = async |alias: &str, owned: bool| {
+        let (ok, out, err) = rb_with_input(
+            &fixture,
+            None,
+            &["mailbox", "listener", "status", "--as", alias],
+            None,
+        )
+        .await;
+        assert!(ok, "{err}");
+        assert_eq!(
+            serde_json::from_str::<Value>(&out).unwrap(),
+            json!({"owned": owned})
+        );
+    };
     let start = async |alias: &str| {
         let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
             .args(["mailbox", "listen", "--as", alias])
@@ -1462,7 +1475,14 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         (child, notices)
     };
 
+    tokio::time::timeout(Duration::from_secs(5), assert_ownership("primary", false))
+        .await
+        .expect("local status should work before the server starts");
+    assert!(!directory.join("listeners").exists());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
     let (mut owner, _owner_notices) = start("primary").await;
+    assert_ownership("same-role", true).await;
+    assert_ownership("other", false).await;
     let (ok, out, err) = tokio::time::timeout(
         Duration::from_secs(5),
         rb_with_input(
@@ -1484,6 +1504,8 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
 
     let (mut independent, _independent_notices) = start("other").await;
     owner.kill().await.unwrap();
+    assert_ownership("primary", false).await;
+    assert_ownership("other", true).await;
     let (mut replacement, _replacement_notices) = start("same-role").await;
     assert!(independent.try_wait().unwrap().is_none());
     replacement.kill().await.unwrap();

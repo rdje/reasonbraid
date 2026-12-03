@@ -187,6 +187,15 @@ enum MailboxCommand {
         #[arg(long)]
         as_: Option<String>,
     },
+    /// Inspect the local mailbox listener for a saved role.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    Listener {
+        /// Saved role name. Defaults to the only saved role.
+        #[arg(long, global = true)]
+        as_: Option<String>,
+        #[command(subcommand)]
+        command: MailboxListenerCommand,
+    },
     /// Record that you opened a message, using your read-receipt setting.
     Open(MailboxMessageArgs),
     /// Mark a processed message acknowledged and remove it from the inbox.
@@ -306,6 +315,13 @@ struct MailboxMessageArgs {
     /// Print the server result as JSON.
     #[arg(long)]
     json: bool,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[derive(Debug, Subcommand)]
+enum MailboxListenerCommand {
+    /// Print local listener ownership as JSON.
+    Status,
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1043,9 +1059,11 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             reasonbraid_cli::mailbox::load_state(cfg)?
         }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
-        Command::Mailbox(MailboxCommand::CheckIn { .. } | MailboxCommand::PolicyReview { .. }) => {
-            reasonbraid_cli::mailbox::load_state(cfg)?
-        }
+        Command::Mailbox(
+            MailboxCommand::CheckIn { .. }
+            | MailboxCommand::PolicyReview { .. }
+            | MailboxCommand::Listener { .. },
+        ) => reasonbraid_cli::mailbox::load_state(cfg)?,
         Command::Mailbox(
             MailboxCommand::Guide { .. }
             | MailboxCommand::Inbox(_)
@@ -1665,6 +1683,16 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             .await?;
             Ok(String::new())
         }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::Status,
+        }) => reasonbraid_cli::mailbox::run_listener_status(
+            cfg,
+            &state,
+            as_.as_deref(),
+            explicit_server,
+        ),
         Command::Mailbox(MailboxCommand::Open(args)) => {
             run_message_action(
                 cfg,

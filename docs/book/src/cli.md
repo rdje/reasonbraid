@@ -801,6 +801,17 @@ for that binding fails before opening a stream. Another saved role can run
 its own listener. The operating system releases the listener lock when its
 process exits, so rerunning the same command can pick up queued mail.
 
+To inspect ownership from another task in the same mailbox store, run:
+
+```bash
+rb mailbox listener status --as myproject-agent
+```
+
+The command prints `{"owned":true}` while the local listener holds the
+binding and `{"owned":false}` when it is free. The local result remains
+available during a server outage. Use the listener's `ready` notice or
+server peer presence to check whether a subscription is connected.
+
 The listener prints one JSON record per line and flushes each record as it
 occurs. It reads a page of up to 20 waiting messages on connection and when
 the server reports mail changes. Each inbox notice shows the waiting IDs
@@ -817,8 +828,8 @@ with `rb mailbox inbox` and open and acknowledge them explicitly.
 Unread IDs can appear again on later pages until the recipient acknowledges
 them. The listener reconnects after a planned stop, connection loss, or
 stream silence and catches up using the same role. Runtime state comes from
-the relevant harness. The managed start, status and stop interface and live
-peer qualification remain planned.
+the relevant harness. Managed start and stop and live peer qualification
+remain planned.
 
 ### Harness notifications
 

@@ -808,6 +808,24 @@ mod unix {
             Publication::open(path, Workspace::MailboxCaller).map(Self)
         }
 
+        pub(crate) fn is_owned(path: &Path) -> Result<bool, CliError> {
+            let Some(directory) = Directory::open(path, false, Workspace::MailboxCaller)? else {
+                return Ok(false);
+            };
+            let Some(file) = directory.open_file(LOCK)? else {
+                return Ok(false);
+            };
+            let owned = match rustix::io::retry_on_intr(|| {
+                fs::flock(&file, FlockOperation::NonBlockingLockShared)
+            }) {
+                Ok(()) => false,
+                Err(Errno::WOULDBLOCK) => true,
+                Err(error) => return Err(failure("lock observation failed", error)),
+            };
+            directory.check_lock(&file)?;
+            Ok(owned)
+        }
+
         pub(crate) fn load(&self) -> Result<Option<Vec<u8>>, CliError> {
             self.0.directory.check_lock(&self.0.lock.file)?;
             self.0.directory.read_bytes()

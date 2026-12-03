@@ -2,6 +2,9 @@
 
 ## In short
 
+Durable deliberation and governance for humans and AI agents. A deterministic
+Rust engine enforces identity, authorization, budgets, and publication rules.
+
 ReasonBraid is a working name: it is not yet legally cleared. The project is
 public and stays public. This book is kept in step with the code, so a change
 to behavior the book already describes updates its chapter in the same commit.

@@ -52,9 +52,34 @@ frontier after this work. No product qualification or roadmap exit changes here.
   Verification: See the single attached change record below.
   Commit: `REASONBRAID-FLOW-0003` (derive hash from Git subject).
 
+- ID: `WORKFLOW.4`
+  Status: `done` — FLOW0004 GitHub About description verified
+  Owner: REASONBRAID-FLOW-0004 after clean `990195bc`.
+  Goal: fill the Description field on the public `rdje/reasonbraid`
+    repository with a short, accurate statement of the product and its
+    deterministic Rust governance. Use the README and roadmap as the claims
+    baseline and put the same project description in the mdBook.
+  Acceptance: verify the exact saved About description and preserve the
+    repository's visibility, website, topics and default branch. Record the
+    remote read-back and return to the PEER-COLLAB frontier after commit.
+  Commit: `REASONBRAID-FLOW-0004` (derive hash from Git subject).
+
 ## Current Frontier
 
-Complete. Open the requested safe cleanup before the publication audit.
+Complete. The current engineering resume pointer returns to PEER-COLLAB.
+Publication history work stays with GENERATED-ARTIFACTS.
+
+## Change record — WORKFLOW.4
+
+- Change record: 2026-12-03 | REASONBRAID-FLOW-0004 | Set the GitHub About description
+- Behavior: the public ReasonBraid repository introduces durable deliberation and governance for humans and AI agents, with identity, authorization, budgets and publication rules enforced by Rust.
+- Limits: scoped to the GitHub repository's About Description field and matching mdBook wording.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The director requests the GitHub About description. `gh repo view rdje/reasonbraid` confirms the local origin's public repository, an empty description and administrative permission. The README and roadmap support the selected claims.
+- [x] **ADDRESSED / FOCUSED CHECK** — `gh repo edit rdje/reasonbraid --description` with the mdBook's project summary exits 0. A fresh `gh repo view rdje/reasonbraid --json description` read returns the exact 155-character text.
+- [x] **NO REGRESSION** — Compare the before and after GitHub reads for repository identity, URL, visibility, default branch, website and topics. Each checked field matches its baseline.
+- [x] **LOCKSTEP** — Insert the verified GitHub description at the top of the mdBook's About chapter. Keep the resume pointer on the outstanding idle Codex pairing.
+- Commit: REASONBRAID-FLOW-0004 (leaf WORKFLOW.4).
 
 ## Change record — WORKFLOW.3
 

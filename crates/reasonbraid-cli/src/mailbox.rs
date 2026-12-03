@@ -18,7 +18,7 @@ mod wake_receipt;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use check_in::{run_check_in, CheckInAction};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use listener_activity::run_listener_follow;
+pub use listener_activity::{run_listener_follow, ListenerFollowOutput};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_supervisor::run_listener_supervisor;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -661,6 +661,15 @@ enum ListenerStreamState {
 }
 
 impl ListenerActivity {
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    fn event_name(self) -> &'static str {
+        match self {
+            Self::Inbox { ready: true, .. } => "ready",
+            Self::Inbox { ready: false, .. } => "mailbox_changed",
+            Self::Disconnected => "disconnected",
+        }
+    }
+
     fn stream_state(self) -> ListenerStreamState {
         match self {
             Self::Inbox { .. } => ListenerStreamState::Ready,

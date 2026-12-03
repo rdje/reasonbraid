@@ -404,6 +404,9 @@ enum MailboxListenerCommand {
         /// Print structured display-only activity as JSON lines.
         #[arg(long)]
         json: bool,
+        /// Print mailbox event types with optional display text as JSON lines.
+        #[arg(long, conflicts_with = "json")]
+        events: bool,
     },
     /// Request the selected managed listener's exit.
     Stop,
@@ -1871,15 +1874,28 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
-            command: MailboxListenerCommand::Follow { activity, json },
+            command:
+                MailboxListenerCommand::Follow {
+                    activity,
+                    json,
+                    events,
+                },
         }) => {
+            use reasonbraid_cli::mailbox::ListenerFollowOutput;
+            let format = if events {
+                ListenerFollowOutput::Events
+            } else if json {
+                ListenerFollowOutput::Json
+            } else {
+                ListenerFollowOutput::Text
+            };
             reasonbraid_cli::mailbox::run_listener_follow(
                 cfg,
                 &state,
                 as_.as_deref(),
                 explicit_server,
                 activity,
-                json,
+                format,
                 &mut std::io::stdout().lock(),
             )
             .await?;

@@ -378,6 +378,10 @@ does not supply the peer's consent to a timer or work window.
 
 ### Inspect mailbox wake candidates
 
+An independent managed follower can [read typed mailbox events](cli.md#share-one-managed-listener-with-another-display)
+to know when to check again. Use the candidate query to test which waiting
+messages match the grant's sender, class and arrival cutoff.
+
 Use the saved receiving role and supply the permitted sender, message class
 and start time. Senders can be specified by enrollment name or role ID.
 Repeat `--sender` or `--kind` to include additional values.

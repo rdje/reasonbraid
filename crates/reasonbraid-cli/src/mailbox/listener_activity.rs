@@ -12,6 +12,13 @@ use uuid::Uuid;
 
 const HISTORY_LIMIT: usize = 32;
 
+#[derive(Clone, Copy)]
+pub enum ListenerFollowOutput {
+    Text,
+    Json,
+    Events,
+}
+
 #[derive(Serialize, Deserialize)]
 struct ActivityHistory {
     generation: String,
@@ -54,7 +61,7 @@ pub async fn run_listener_follow(
     selected_role: Option<&str>,
     explicit_server: bool,
     activity: ActivityVerbosity,
-    json_out: bool,
+    format: ListenerFollowOutput,
     output: &mut impl io::Write,
 ) -> Result<(), CliError> {
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
@@ -63,17 +70,23 @@ pub async fn run_listener_follow(
     let registration = MailboxRecord::reader(&path)?.ok_or_else(missing)?;
     let feed = MailboxRecord::reader(&path.join("activity"))?.ok_or_else(missing)?;
     let mut cursor: Option<(String, u64)> = None;
+    let mut available = false;
     let mut poll = tokio::time::interval(Duration::from_millis(250));
 
     loop {
         poll.tick().await;
         if !registration.is_owned()? || !feed.is_owned()? {
+            if available {
+                write_activity(output, format, "unavailable", None)?;
+                available = false;
+            }
             continue;
         }
         let Some(bytes) = feed.read()? else { continue };
         if !registration.is_owned()? {
             continue;
         }
+        available = true;
         let invalid = || CliError::state("Invalid managed listener activity feed.".into());
         let history: ActivityHistory = serde_json::from_slice(&bytes).map_err(|_| invalid())?;
         let next = history
@@ -91,18 +104,22 @@ pub async fn run_listener_follow(
         if cursor.is_some() && position < history.first {
             write_activity(
                 output,
-                json_out,
-                MailboxActivity {
+                format,
+                "gap",
+                Some(MailboxActivity {
                     severity: "warning",
                     text: "ReasonBraid mailbox activity was missed. Showing recent notices.".into(),
-                },
+                }),
             )?;
         }
         let offset = position.saturating_sub(history.first) as usize;
         for event in history.events.into_iter().skip(offset) {
-            if let Some(notice) = event.presentation(activity) {
-                write_activity(output, json_out, notice)?;
-            }
+            write_activity(
+                output,
+                format,
+                event.event_name(),
+                event.presentation(activity),
+            )?;
         }
         cursor = Some((history.generation, next));
     }
@@ -110,13 +127,20 @@ pub async fn run_listener_follow(
 
 fn write_activity(
     output: &mut impl io::Write,
-    json_out: bool,
-    notice: MailboxActivity,
+    format: ListenerFollowOutput,
+    event: &str,
+    activity: Option<MailboxActivity>,
 ) -> Result<(), CliError> {
-    let result = if json_out {
-        writeln!(output, "{}", json!({"activity": notice}))
-    } else {
-        writeln!(output, "{}", notice.text)
+    let result = match (format, activity) {
+        (ListenerFollowOutput::Events, Some(notice)) => {
+            writeln!(output, "{}", json!({"event": event, "activity": notice}))
+        }
+        (ListenerFollowOutput::Events, None) => writeln!(output, "{}", json!({"event": event})),
+        (ListenerFollowOutput::Json, Some(notice)) => {
+            writeln!(output, "{}", json!({"activity": notice}))
+        }
+        (ListenerFollowOutput::Text, Some(notice)) => writeln!(output, "{}", notice.text),
+        (_, None) => return Ok(()),
     };
     result
         .and_then(|_| output.flush())

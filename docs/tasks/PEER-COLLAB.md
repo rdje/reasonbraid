@@ -51938,11 +51938,18 @@ silently promoted.
                 second message while one is outstanding cannot create a new
                 reservation. Recovery keeps an uncertain submission pending.
             - ID: `PEER-COLLAB.7.3.1.9.2.3`
-              Status: `pending` — expose typed mailbox activity to a wake client
-              Owner: engineering, ordinary-idle mailbox wake.
+              Status: `done` — expose typed mailbox activity to a wake client
+              Owner: REASONBRAID-REPAIR-1751 after clean `4be78614`.
               Acceptance: allow an opted-in local follower to distinguish
                 ready, changed, and lost connection using structured events.
                 Preserve the existing text and display-only JSON contracts.
+            - ID: `PEER-COLLAB.7.3.1.9.2.4`
+              Status: `pending` — connect a scoped ordinary-idle Pi wake
+              Owner: engineering, ordinary-idle mailbox wake.
+              Acceptance: verify an exact Pi session with a standing sender,
+                class and time grant. Check the idle and stopped states,
+                reserve the receipt, and request only the fixed inbox-check
+                turn. Exercise actual Pi with an owned model and mailbox.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -52050,11 +52057,11 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.2.3` | `pending` | Expose typed mailbox activity to the opted-in Pi wake client. |
+| 1 | `PEER-COLLAB.7.3.1.9.2.4` | `pending` | Connect eligible activity to one ordinary-idle Pi inbox-check turn. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
 | 1cr | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Five connected peers verified. Collect rollout confirmation from peers still pending. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `done` | The operator confirmed connection and update notices in the live single-tab Pi session. |
-| 1mw | `PEER-COLLAB.7.3.1.9.2` | `active` | Finish typed activity and verify ordinary-idle delivery in an opted-in Pi session. |
+| 1mw | `PEER-COLLAB.7.3.1.9.2` | `active` | Verify ordinary-idle delivery with a scoped grant and one durable receipt. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
 | 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | Push reached the live Pi listener twice on one stream. Verify agent acknowledgments. |
@@ -96451,3 +96458,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK / ADDRESSED** — `rb mailbox listener status --stream --as rb-debug-pi-session` returns ownership with `managed: false`. The server lists the role online. A fresh verification message queued at 22:50:34 UTC. The owner confirms one connection line and two update lines, all displayed as `20+ waiting` in Pi.
 - [x] **NO REGRESSION / LOCKSTEP** — Keep the full-page display checked in the live guide. The count describes page size and does not identify individual messages. A later acknowledgment remains a separate event.
 - Commit: REASONBRAID-REPAIR-1750 (leaf PEER-COLLAB.7.3.1.8.5).
+
+## Change record — PEER-COLLAB.7.3.1.9.2.3
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1751 | Expose typed mailbox activity to local followers
+- Behavior: `rb mailbox listener follow --events` emits lifecycle records from the existing managed activity feed. Each record includes its event name and any text selected by the display level. A quiet update can carry the event without display text.
+- Limits: scoped to local managed followers on macOS and Linux. It reports mailbox activity and observed worker availability. It supplies neither harness idle state nor authorization for a wake.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Display-only JSON can omit quiet events and has no field distinguishing a catch-up snapshot, a mailbox update or a source gap. A wake client needs those facts even when two notices would have identical text.
+- [x] **FIX** — Expose a separate typed output form from the same bounded feed. Surface observed worker loss to that form. Preserve the existing text and display-only JSON modes.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands role_listener_supervisor_recovers_its_worker_and_honors_stop -j 1` exits code 0 with 1 passed. The owned control verifies typed readiness, an empty quiet update, observed worker loss and readiness after replacement.
+- [x] **NO REGRESSION** — Text and display-only JSON followers in the same fixture retain their output. All five displays use the same local feed; the HTTP control sees one subscription per running worker.
+- [x] **LOCKSTEP** — Document the typed event names and optional activity. Link the event form to the candidate and receipt workflow, with harness dispatch in its own slice.
+- Commit: REASONBRAID-REPAIR-1751 (leaf PEER-COLLAB.7.3.1.9.2.3).

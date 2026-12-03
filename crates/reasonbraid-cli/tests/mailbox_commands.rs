@@ -1976,15 +1976,26 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     let role = AgentRoleId::new().to_string();
     let requests = Arc::new(AtomicUsize::new(0));
     let inbox_reads = Arc::new(AtomicUsize::new(0));
+    let change = Arc::new(tokio::sync::Notify::new());
     let events = {
         let role = role.clone();
+        let change = change.clone();
         move |State(requests): State<Arc<AtomicUsize>>, headers: HeaderMap| {
             assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.as_str());
+            let change = change.clone();
             async move {
                 requests.fetch_add(1, Ordering::SeqCst);
                 let ready =
                     Ok::<_, std::io::Error>(Bytes::from_static(b"event: ready\ndata: {}\n\n"));
-                let body = Body::from_stream(stream::iter([ready]).chain(stream::pending()));
+                let changed = stream::once(async move {
+                    change.notified().await;
+                    Ok(Bytes::from_static(b"event: mailbox_changed\ndata: {}\n\n"))
+                });
+                let body = Body::from_stream(
+                    stream::iter([ready])
+                        .chain(changed)
+                        .chain(stream::pending()),
+                );
                 ([(header::CONTENT_TYPE, "text/event-stream")], body)
             }
         }
@@ -1994,9 +2005,14 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
         move || {
             let inbox_reads = inbox_reads.clone();
             async move {
-                inbox_reads.fetch_add(1, Ordering::SeqCst);
+                let read = inbox_reads.fetch_add(1, Ordering::SeqCst);
+                let messages = if read == 1 {
+                    json!([])
+                } else {
+                    json!([{"message_id": "msg_fixture", "body": "Private fixture body"}])
+                };
                 Json(json!({
-                    "messages": [{"message_id": "msg_fixture", "body": "Private fixture body"}],
+                    "messages": messages,
                     "next": null,
                 }))
             }
@@ -2063,18 +2079,33 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     assert_eq!(next_notice(&mut notices).await, ready_notice);
     let first = worker_pid(supervisor_id);
     let mut followers = Vec::new();
-    for (level, json_out, expected) in [
-        ("quiet", false, "ReasonBraid mail is waiting."),
-        ("normal", false, ready_notice),
+    for (level, format, expected, updated) in [
+        ("quiet", None, "ReasonBraid mail is waiting.", None),
+        (
+            "normal",
+            None,
+            ready_notice,
+            Some("ReasonBraid mailbox updated. 0 waiting."),
+        ),
         (
             "verbose",
-            false,
+            None,
             "ReasonBraid mailbox connected. 1 waiting on the first page. No more pages.",
+            Some("ReasonBraid mailbox updated. 0 waiting on the first page. No more pages."),
         ),
         (
             "normal",
-            true,
+            Some("--json"),
             r#"{"activity":{"severity":"info","text":"ReasonBraid mailbox connected. 1 waiting."}}"#,
+            Some(
+                r#"{"activity":{"severity":"info","text":"ReasonBraid mailbox updated. 0 waiting."}}"#,
+            ),
+        ),
+        (
+            "quiet",
+            Some("--events"),
+            r#"{"activity":{"severity":"info","text":"ReasonBraid mail is waiting."},"event":"ready"}"#,
+            Some(r#"{"event":"mailbox_changed"}"#),
         ),
     ] {
         let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
@@ -2087,8 +2118,8 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
             "--activity",
             level,
         ]);
-        if json_out {
-            command.arg("--json");
+        if let Some(format) = format {
+            command.arg(format);
         }
         let mut follower = command
             .env("REASONBRAID_CLI_STATE", &directory)
@@ -2100,7 +2131,7 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
             .unwrap();
         let mut lines = BufReader::new(follower.stdout.take().unwrap()).lines();
         assert_eq!(next_notice(&mut lines).await, expected);
-        followers.push((follower, lines, expected));
+        followers.push((follower, lines, format, expected, updated));
     }
     assert_eq!(requests.load(Ordering::SeqCst), 1);
     assert_eq!(inbox_reads.load(Ordering::SeqCst), 1);
@@ -2116,6 +2147,17 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     .await
     .expect("a duplicate supervisor must return without streaming");
     assert!(!ok && err.contains("mailbox supervisor ownership"), "{err}");
+
+    change.notify_one();
+    assert_eq!(
+        next_notice(&mut notices).await,
+        "ReasonBraid mailbox updated. 0 waiting."
+    );
+    for (_, lines, _, _, updated) in &mut followers {
+        if let Some(updated) = updated {
+            assert_eq!(next_notice(lines).await, *updated);
+        }
+    }
 
     let managed_directory = directory
         .join("listeners")
@@ -2148,12 +2190,15 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     assert_eq!(next_notice(&mut notices).await, ready_notice);
     let replacement = worker_pid(supervisor_id);
     assert_ne!(replacement, first);
-    for (follower, lines, expected) in &mut followers {
+    for (follower, lines, format, expected, _) in &mut followers {
+        if *format == Some("--events") {
+            assert_eq!(next_notice(lines).await, r#"{"event":"unavailable"}"#);
+        }
         assert_eq!(next_notice(lines).await, *expected);
         follower.kill().await.unwrap();
     }
     assert_eq!(requests.load(Ordering::SeqCst), 2);
-    assert_eq!(inbox_reads.load(Ordering::SeqCst), 2);
+    assert_eq!(inbox_reads.load(Ordering::SeqCst), 3);
 
     // Hold our supervisor so stop lands after worker loss and before recovery.
     let supervisor_pid = Pid::from_raw(i32::try_from(supervisor_id).unwrap()).unwrap();

@@ -1019,6 +1019,21 @@ uses the inbox commands. The [Pi extension](#follow-a-managed-worker-in-pi)
 and [Claude Code mod](#enable-activity-display-in-claude-code) can render
 this feed inside their harnesses.
 
+Use `--events` to receive typed JSON records from the same feed.
+
+```bash
+rb mailbox listener follow --as myproject-agent --activity quiet --events
+```
+
+Each record carries an `event`. `ready` reports the connection snapshot,
+and `mailbox_changed` reports an updated inbox snapshot. `disconnected`
+reports a stream loss seen by the worker. `unavailable` reports that the
+managed worker disappeared from the follower's view. `gap` reports that the
+follower missed part of the bounded history. A record includes `activity`
+when the selected verbosity has text to display. For example, an update with
+an empty inbox still emits `{"event":"mailbox_changed"}` at `quiet`.
+The display-only `--json` form keeps its existing output.
+
 ### Harness notifications
 
 ReasonBraid can keep messages in the mailbox while a harness receives a

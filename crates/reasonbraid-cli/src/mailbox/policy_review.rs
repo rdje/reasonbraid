@@ -2,7 +2,7 @@
 
 use super::{
     mailbox_identity, resolve_mailbox_peer_name, role_mailbox,
-    session::{read_policy_stop_time, Pairing},
+    session::{read_review_turn, Pairing, ReviewTurn},
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, PrincipalRef, StateFile};
 use chrono::Utc;
@@ -13,6 +13,7 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet},
     path::Path,
+    time::Duration,
 };
 use uuid::Uuid;
 
@@ -28,6 +29,7 @@ pub enum PolicyReviewAction<'a> {
     Observe {
         peer: &'a str,
         turn: &'a str,
+        wait_seconds: Option<u16>,
     },
     Status,
     Record {
@@ -281,6 +283,30 @@ async fn verify_pairing(
     }
 }
 
+async fn observe_turn(
+    pairing: &Pairing,
+    turn: &str,
+    wait_seconds: Option<u16>,
+) -> Result<Option<ReviewTurn>, CliError> {
+    let Some(seconds) = wait_seconds else {
+        return read_review_turn(pairing, turn).await.map(Some);
+    };
+    let watch = async {
+        loop {
+            match read_review_turn(pairing, turn).await? {
+                ReviewTurn::NotListed | ReviewTurn::InProgress => {
+                    tokio::time::sleep(Duration::from_secs(2)).await;
+                }
+                terminal => return Ok(terminal),
+            }
+        }
+    };
+    tokio::time::timeout(Duration::from_secs(u64::from(seconds)), watch)
+        .await
+        .ok()
+        .transpose()
+}
+
 /// Observe or review cases under one saved coordinator's stable project label.
 pub async fn run_policy_review(
     cfg: &Config,
@@ -308,15 +334,39 @@ pub async fn run_policy_review(
     );
     let path = cfg.state_dir.join("policy-reviews").join(scope);
     let reply = match action {
-        PolicyReviewAction::Observe { peer, turn } => {
+        PolicyReviewAction::Observe {
+            peer,
+            turn,
+            wait_seconds,
+        } => {
             if !canonical_uuid(turn) {
                 return Err(CliError::usage("Supply the exact Codex turn UUID.".into()));
             }
             let pairing = Pairing::read()?;
             verify_pairing(&api, &observer, peer, &pairing).await?;
-            let completed_at = read_policy_stop_time(&pairing, turn).await?;
-            let (ledger, created) = observe(&path, task, turn, &pairing, completed_at)?;
-            json!({"project": project, "task": task, "created": created, "case": case_receipt(&ledger.cases[turn])})
+            match observe_turn(&pairing, turn, wait_seconds).await? {
+                Some(ReviewTurn::PolicyStop(completed_at)) => {
+                    let (ledger, created) = observe(&path, task, turn, &pairing, completed_at)?;
+                    json!({"project": project, "task": task, "created": created, "case": case_receipt(&ledger.cases[turn])})
+                }
+                Some(ReviewTurn::Ended) if wait_seconds.is_some() => {
+                    json!({"project": project, "task": task, "created": false, "state": "ended_without_policy_stop"})
+                }
+                None => {
+                    json!({"project": project, "task": task, "created": false, "state": "watch_expired"})
+                }
+                Some(ReviewTurn::NotListed) => {
+                    return Err(CliError::usage(
+                        "Choose a turn from the latest 20 turns on the paired session.".into(),
+                    ));
+                }
+                Some(ReviewTurn::InProgress | ReviewTurn::Ended) => {
+                    return Err(CliError::usage(
+                        "A review case requires a failed turn with a typed cyberPolicy stop."
+                            .into(),
+                    ));
+                }
+            }
         }
         PolicyReviewAction::Status => {
             let ledger = Ledger::read(MailboxRecord::read(&path)?)?;

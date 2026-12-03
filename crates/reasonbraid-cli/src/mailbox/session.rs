@@ -291,10 +291,18 @@ struct TurnFailure {
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub(super) async fn read_policy_stop_time(
+pub(super) enum ReviewTurn {
+    NotListed,
+    InProgress,
+    Ended,
+    PolicyStop(Option<i64>),
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) async fn read_review_turn(
     pairing: &Pairing,
     turn_id: &str,
-) -> Result<Option<i64>, CliError> {
+) -> Result<ReviewTurn, CliError> {
     let read = async {
         let mut socket = connect_codex(pairing).await?;
         read_thread(&mut socket, pairing).await?;
@@ -321,25 +329,26 @@ pub(super) async fn read_policy_stop_time(
         }
     };
     let mut matching = page.data.iter().filter(|turn| turn.id == turn_id);
-    let turn = matching.next().ok_or_else(|| {
-        CliError::usage("Choose a turn from the latest 20 turns on the paired session.".into())
-    })?;
+    let turn = matching.next();
     if matching.next().is_some() || page.data.iter().any(|entry| !entry.items.is_empty()) {
         return Err(CliError::Malformed(
             "Expected unique turn metadata without items.".into(),
         ));
     }
+    let Some(turn) = turn else {
+        return Ok(ReviewTurn::NotListed);
+    };
     let error = turn
         .error
         .as_ref()
         .and_then(|error| error.codex_error_info.as_ref())
         .and_then(Value::as_str);
-    if turn.status != "failed" || error != Some("cyberPolicy") {
-        return Err(CliError::usage(
-            "A review case requires a failed turn with a typed cyberPolicy stop.".into(),
-        ));
+    match (turn.status.as_str(), error) {
+        ("failed", Some("cyberPolicy")) => Ok(ReviewTurn::PolicyStop(turn.completed_at)),
+        ("completed" | "interrupted" | "failed", _) => Ok(ReviewTurn::Ended),
+        ("inProgress", _) => Ok(ReviewTurn::InProgress),
+        _ => Err(CliError::Malformed("Unsupported Codex turn status.".into())),
     }
-    Ok(turn.completed_at)
 }
 
 async fn observe_codex(pairing: &Pairing) -> RuntimeState {

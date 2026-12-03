@@ -6,9 +6,10 @@ The CLI, `rb`, is a command-line tool that drives the control plane over HTTP
 JSON. It covers the enrollment and thread workflows. It keeps a local state
 directory that maps names to ids, so `--as alice` works without retyping an id.
 Refusals use a stable set of named errors, such as `unauthorized` or
-`invalid_command`. Every verb is part of a published command protocol, so other
-clients can send the same requests. `rb inspect threads` lists a tenant's
-threads, and `--json` prints the raw responses for scripts.
+`invalid_command`. Control-plane verbs use the published command protocol.
+Mailbox tools also provide host-local commands for authorized harness
+sessions. `rb inspect threads` lists a tenant's threads, and `--json` prints
+the raw responses for scripts.
 
 ## What the CLI covers
 
@@ -779,13 +780,28 @@ short notice to check it. A session must opt in to the wake integration.
 Use a mailbox open or linked reply to confirm that the peer reached the
 message. An unavailable session catches up from its inbox when it reconnects.
 
+| Harness | Supervised execution adapter | Existing-session support in ReasonBraid |
+| --- | --- | --- |
+| Codex | Codex CLI | Paired metadata reader, timed check-in, and typed `cyberPolicy` review in the checkout CLI. Manual idle wake verified in the local trial. Timed dispatch and review have focused fixture evidence. |
+| Claude Code | Claude CLI | Harness-managed background wait completion verified in the local trial. Direct local inbox and MCP Channels integrations remain candidates. |
+| Kimi Code | No built-in execution adapter | SpecForge verified mailbox wait and a fresh turn through background task completion. ReasonBraid has no paired Kimi state or wake command. |
+| DSH (DeepSeek harness) | No built-in execution adapter | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
+
+The [adapter boundary](adapter-boundary.md) describes the execution adapters.
+Check `rb mailbox --help` on the installed binary to see which commands it
+has. The installed trial binary predates `session-state`, `check-in`, and
+`policy-review`. Build the CLI from this checkout and use `target/debug/rb`
+for those commands, or follow [the CLI installation instructions](#install-the-mailbox-cli-on-your-path)
+to update your installed binary.
+
 - **Codex** can queue a notice for an existing session. `codex queue --resume`
   attempts to resume it through a running daemon or selected server. Verify a
   fresh turn after submission. A trial requires the enrolled role owner's
   consent, its exact Codex session and daemon, and a known idle state. In a
   local trial, one notice moved FSMGen's enrolled thread from idle to active.
   FSMGen confirmed a fresh turn and opened, acknowledged, and replied to
-  the matching mailbox item. Automatic wake delivery remains planned.
+  the matching mailbox item. The timed check-in command below supports one
+  opted-in reminder. Live timed delivery still awaits a peer-approved trial.
   [Codex session queue](https://learn.chatgpt.com/docs/developer-commands#codex-queue)
 - **Claude Code** exposes a local inbox socket that a script or hook can use
   to post into its own running session. An accepted message starts a new turn
@@ -935,15 +951,15 @@ After a Codex policy stop, Anvil reported preserving its original draft for
 operator review and committed independent documentation of its module replay
 report. The documentation commit is `765cf804` in Anvil's repository.
 
-ReasonBraid could automate detection, open one review record per failed
-turn, route an alert, draft a report for approval, and track follow-up. The
-operator reviews the evidence, decides what to share, and selects the next
-permitted task. A policy-stop event opens review and leaves the stopped
-turn paused.
+ReasonBraid can open one review case per observed stop on an explicitly
+associated Codex turn. Automatic alert routing, report drafting, and
+follow-up tracking remain planned. The operator reviews the evidence,
+decides what to share, and selects the next permitted task. The stopped turn
+stays paused while review proceeds.
 
 ##### Keep a project task's review history
 
-On Linux and macOS, the prepared CLI can verify a typed `cyberPolicy` stop
+On Linux and macOS, `policy-review` can verify a typed `cyberPolicy` stop
 on one exact paired Codex turn and maintain the task's review history. Use
 the same authorized pairing JSON as `session-state`. Supply the stable
 project and task identifiers for the work that produced the turn.
@@ -973,7 +989,29 @@ session, use its own saved role for the coordinator and specify its exact
 enrollment name. The host process verifies that role and tenant through
 the existing mailbox identity endpoint before reading Codex metadata.
 The CLI currently uses an explicitly supplied task-to-turn association.
-A supervised collector and automatic operator alerts remain planned.
+
+##### Watch one bound Codex turn from a host process
+
+Supply the exact turn and its project task up front. Start the command in
+an independent host process if it must remain available when an agent
+stops. `--wait-seconds` accepts 1 through 3600. The CLI polls the same
+bounded metadata view every two seconds while the exact turn is in progress
+or its metadata has yet to appear.
+
+```bash
+rb mailbox policy-review --project "$PROJECT" --task "$TASK" \
+  observe "$PEER" --turn "$TURN_ID" --wait-seconds 300 \
+  < "$AUTHORIZED_PAIRING_INPUT"
+```
+
+A confirmed policy stop produces the same case receipt as immediate
+`observe`. A different terminal result returns `ended_without_policy_stop`.
+If the deadline passes without a definitive result, the receipt says
+`watch_expired`. Either of those outcomes leaves the ledger unchanged.
+Failed metadata reads report an error. Re-run observation with the same
+binding to recover any still-visible stop. Codex supplies at most the latest
+20 turns for each read. A continuous supervised collector, a trusted source
+of turn-to-task bindings, and automatic operator alerts remain planned.
 
 ### Host work windows
 

@@ -370,24 +370,43 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
     let second = uuid::Uuid::now_v7().to_string();
     let unrelated = uuid::Uuid::now_v7().to_string();
     let own_turn = uuid::Uuid::now_v7().to_string();
+    let completed = uuid::Uuid::now_v7().to_string();
+    let pending = uuid::Uuid::now_v7().to_string();
     let mut case_id = String::new();
-    for (turn, error, own_session) in [
-        (&first, "cyberPolicy", false),
-        (&first, "cyberPolicy", false),
-        (&second, "cyberPolicy", false),
-        (&unrelated, "usageLimitExceeded", false),
-        (&own_turn, "cyberPolicy", true),
+    for (turn, statuses, error, own_session, wait) in [
+        (&first, &["failed"][..], "cyberPolicy", false, None),
+        (&first, &["failed"][..], "cyberPolicy", false, None),
+        (&second, &["failed"][..], "cyberPolicy", false, None),
+        (
+            &unrelated,
+            &["failed"][..],
+            "usageLimitExceeded",
+            false,
+            None,
+        ),
+        (
+            &own_turn,
+            &["inProgress", "failed"][..],
+            "cyberPolicy",
+            true,
+            Some("8"),
+        ),
+        (&completed, &["completed"][..], "", true, Some("8")),
+        (&pending, &["inProgress"][..], "", true, Some("1")),
     ] {
         let (peer_name, input) = if own_session {
             ("reasonbraid-codex", own_pairing.as_str())
         } else {
             ("enrolled-peer", pairing.as_str())
         };
-        let args: Vec<_> = prefix
+        let mut args: Vec<_> = prefix
             .into_iter()
             .chain(["observe", peer_name, "--turn", turn])
             .collect();
-        let metadata = async {
+        if let Some(wait) = wait {
+            args.extend(["--wait-seconds", wait]);
+        }
+        let respond = async |status: &str| {
             let (stream, _) = daemon.accept().await.unwrap();
             let mut socket = accept_async(stream).await.unwrap();
             let initialize = socket.next().await.unwrap().unwrap();
@@ -422,14 +441,22 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
             socket
                 .send(Message::text(
                     json!({"id":3,"result":{"data":[{
-                        "id":turn,"status":"failed","items":[],"completedAt":1700000000,
-                        "error":{"codexErrorInfo":error,"message":"private original diagnostic"}
+                        "id":turn,"status":status,"items":[],
+                        "completedAt": (status != "inProgress").then_some(1700000000),
+                        "error": (status == "failed").then(|| json!({
+                            "codexErrorInfo":error,"message":"private original diagnostic"
+                        }))
                     }]}})
                     .to_string(),
                 ))
                 .await
                 .unwrap();
             assert!(!matches!(socket.next().await, Some(Ok(Message::Text(_)))));
+        };
+        let metadata = async {
+            for &status in statuses {
+                respond(status).await;
+            }
         };
         let ((ok, out, err), ()) = tokio::time::timeout(Duration::from_secs(12), async {
             tokio::join!(
@@ -439,7 +466,7 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
         })
         .await
         .unwrap();
-        if error != "cyberPolicy" {
+        if turn == &unrelated {
             assert!(!ok && out.is_empty() && err.contains("typed cyberPolicy"));
             continue;
         }
@@ -450,6 +477,17 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
                 && !out.contains("private original diagnostic")
         );
         let receipt: Value = serde_json::from_str(&out).unwrap();
+        if turn == &completed || turn == &pending {
+            let expected = if turn == &completed {
+                "ended_without_policy_stop"
+            } else {
+                "watch_expired"
+            };
+            assert_eq!(receipt["state"], expected);
+            assert_eq!(receipt["created"], false);
+            assert!(receipt.get("case").is_none());
+            continue;
+        }
         assert_eq!(receipt["case"]["error"], "cyberPolicy");
         if case_id.is_empty() {
             assert_eq!(receipt["created"], true);

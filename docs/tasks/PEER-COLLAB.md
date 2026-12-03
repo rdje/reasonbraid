@@ -51343,7 +51343,7 @@ silently promoted.
                   that a host process can observe the ReasonBraid agent's
                   own enrolled role from its saved connection.
               - ID: `PEER-COLLAB.7.3.1.2.6.6.3`
-                Status: `pending`
+                Status: `active`
                 Owner: engineering, independent policy-stop monitoring.
                 Acceptance: supervise a read-only host monitor independently
                   of the ReasonBraid agent session. Accept a trusted binding
@@ -51352,6 +51352,25 @@ silently promoted.
                   context without reissuing stopped work. Detect outages and
                   reconcile on reconnect, including a stop in the agent
                   operating ReasonBraid itself.
+                - ID: `PEER-COLLAB.7.3.1.2.6.6.3.1`
+                  Status: `done` — R1716 verifies bounded exact-turn observation
+                  Owner: REASONBRAID-REPAIR-1716 after clean `ff98ae9c`.
+                  Acceptance: let an independent host process watch one
+                    explicitly associated Codex turn for a bounded interval.
+                    Report a policy review case, a different terminal result,
+                    or expiration. Query metadata only. Exercise a transition
+                    and a deadline through the CLI. Align the book's harness
+                    coverage and deployment claims with the source and trial.
+                - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2`
+                  Status: `blocked` — authoritative live task binding and operator destination needed
+                  Owner: engineering, independent collection and operator notices.
+                  Acceptance: establish the producer that registers the exact
+                    Codex turn under its current project task, including
+                    changes of task within a session. Qualify collection and
+                    deduplicated operator alert delivery in a supervised host
+                    process. The Codex metadata supplies a thread and turn
+                    but no ReasonBraid task ID. The local trial has no
+                    producer for live bindings or designated alert inbox.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -51509,7 +51528,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3` | `pending` | Identify a trusted turn-to-task binding for an independent Codex monitor and operator alerts. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2` | `blocked` | Establish the source of live turn-to-task bindings and an authorized operator alert destination. |
 | 1l | `PEER-COLLAB.4.6.2.7.5.5.4.2.2` | `blocked` | Qualify timed dispatch in an explicitly opted-in live peer session at a specific future check-in. |
 | 1k | `PEER-COLLAB.4.6.2.7.5.5.2.2` | `blocked` | Designate the first authorized requester and coordination conversation for a confirmed reservation input. |
 | 1s | `PEER-COLLAB.7.1.3.10.2` | `done` | Installed the native sent receipt CLI and verified SpecForge read-back. |
@@ -95457,3 +95476,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The fixture verifies the metadata request sequence, empty turn items and unchanged saved mailbox snapshot. The existing paired metadata read and mailbox connect controls exercise the shared App Server and identity readers.
 - [x] **LOCKSTEP** — Document the CLI and the independent operating path. Keep future supervision and automatic routing under their named owner. Rebuild the book views and verify the rendered CLI chapter and links.
 - Commit: REASONBRAID-REPAIR-1715 (leaf PEER-COLLAB.7.3.1.2.6.6.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1716 | Watch one bound Codex turn from a host process
+- Behavior: `policy-review observe --wait-seconds` polls the exact bound Codex turn for up to the supplied deadline. It opens or returns a case for a typed `cyberPolicy` stop and distinguishes a different terminal result from expiration.
+- Limits: explicit pairing and exact project, task and turn only. Pending or absent turn metadata may outlast the deadline. The loop uses a bounded metadata page and returns read errors. Always-on deployment and operator alerts await the trusted binding and alert destination under `.7.3.1.2.6.6.3.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The immediate observation command refuses an in-progress turn. An operator supplied exact association cannot remain under observation while an independent host process waits for its result.
+- [x] **FIX** — Accept an optional bounded watch interval and classify the exact read-only Codex turn before recording a case. Keep the existing immediate-read behavior and case receipt. Leave ledger state unchanged on a different terminal result or deadline.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands --no-run -j 1` builds the test CLI. The exact `policy_review_uses_prior_task_findings_without_reopening_the_turn` fixture passes. It watches the coordinator's own paired session transition from `inProgress` to `failed`, verifies the new case and previous finding, and verifies that a normal completion and expiration create no cases.
+- [x] **NO REGRESSION** — The same exact fixture exits 0 with one test passed. It verifies immediate reads, exact case replay, refusal on other failures, project/task isolation, and metadata-only requests throughout.
+- [x] **LOCKSTEP** — Compare the checkout CLI with the installed trial CLI, document supported harnesses and deployment limits, rebuild the book and check the rendered chapter and links. `census_surface_judgement.py --check` passes the existing route and binary coverage ledger. Its scope is coverage references, while the feature descriptions were checked against this slice's code and fixtures.
+- Commit: REASONBRAID-REPAIR-1716 (leaf PEER-COLLAB.7.3.1.2.6.6.3.1).

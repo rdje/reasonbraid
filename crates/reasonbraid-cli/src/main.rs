@@ -340,6 +340,9 @@ enum MailboxPolicyReviewCommand {
         peer: String,
         #[arg(long)]
         turn: String,
+        /// Poll while the exact turn is pending, for up to this many seconds.
+        #[arg(long, value_parser = clap::value_parser!(u16).range(1..=3600))]
+        wait_seconds: Option<u16>,
     },
     /// List this task's cases and findings.
     Status,
@@ -1581,9 +1584,15 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         }) => {
             use reasonbraid_cli::mailbox::{PolicyReviewAction, ReviewFinding};
             let action = match &command {
-                MailboxPolicyReviewCommand::Observe { peer, turn } => {
-                    PolicyReviewAction::Observe { peer, turn }
-                }
+                MailboxPolicyReviewCommand::Observe {
+                    peer,
+                    turn,
+                    wait_seconds,
+                } => PolicyReviewAction::Observe {
+                    peer,
+                    turn,
+                    wait_seconds: *wait_seconds,
+                },
                 MailboxPolicyReviewCommand::Status => PolicyReviewAction::Status,
                 MailboxPolicyReviewCommand::Record {
                     case,

@@ -27,7 +27,8 @@ can provide shared quiet, normal and verbose activity text independently of
 the harness. Rendering that text while a harness is idle requires a supported
 display route. A display can show activity without requesting a new model turn.
 The checkout [Pi extension](cli.md#display-activity-while-pi-is-idle) renders
-that shared output through Pi's UI API. It can start a listener or
+the four most recent notices in the terminal through Pi's UI API. It can
+start a listener or
 [follow an existing managed worker](cli.md#follow-a-managed-worker-in-pi).
 The [separate terminal view](cli.md#watch-activity-in-a-separate-terminal)
 renders the same levels for a saved role alongside any harness.

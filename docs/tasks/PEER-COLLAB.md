@@ -51822,7 +51822,7 @@ silently promoted.
               for Kimi Code and DSH. Verify supported process and client
               surfaces using the versioned contracts in the mdBook.
           - ID: `PEER-COLLAB.7.3.1.8.5`
-            Status: `blocked` — live Pi extension invitation queued
+            Status: `blocked` — live arrival still needs display confirmation
             Owner: engineering, opted-in deployment and peer verification.
             Evidence: invitation `msg_01a23d3504be70d18cd6b7f98bb62ee7`
               is queued for the enrolled Pi role after clean `ed4a22b7`.
@@ -51831,11 +51831,22 @@ silently promoted.
               no open receipt, acknowledgment, or matching linked reply.
               The director sees Pi waiting for a new turn. R1742 verifies
               the managed listener and its separate terminal for that role.
-              The extension still awaits loading in the live Pi session.
+              The operator later restarted Pi with the extension and saw the
+              connection notice. The next probe queued, and a fresh notice
+              still awaits confirmation with the bounded display from R1749.
             Acceptance: load the extension in the named Pi trial using the
               same saved binding. Transition only its previous listener.
               Verify a notice while Pi is between turns and a linked report
               of the visible result from the peer.
+            - ID: `PEER-COLLAB.7.3.1.8.5.1`
+              Status: `done` — retain recent mailbox notices in Pi
+              Owner: REASONBRAID-REPAIR-1749 after clean `6fb6b464`.
+              Reproduction: with a full first inbox page, native Pi shows
+                connection and arrival notices on the same terminal row.
+                The live session owner saw the connection notice and did
+                not observe another row after the probe.
+              Acceptance: keep successive activity notices visible together
+                in the idle terminal without changing RPC notification delivery.
           - ID: `PEER-COLLAB.7.3.1.8.6`
             Status: `blocked` — DSH's installed package has no stock TUI
             Owner: engineering, native frontend compatibility. DSH owns
@@ -52040,7 +52051,7 @@ silently promoted.
 | 1 | `PEER-COLLAB.7.3.1.9.2.3` | `pending` | Expose typed mailbox activity to the opted-in Pi wake client. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
 | 1cr | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Five connected peers verified. Collect rollout confirmation from peers still pending. |
-| 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The online Pi peer still has the invitation queued. Verify native notice on readiness. |
+| 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | Pi owns its listener and showed connection. Verify a fresh arrival after loading the bounded display. |
 | 1mw | `PEER-COLLAB.7.3.1.9.2` | `active` | Finish typed activity and verify ordinary-idle delivery in an opted-in Pi session. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
@@ -96414,3 +96425,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same control rejects settlement through another role or session, verifies repeat-safe settlement and message suppression, then reserves a different message. The saved mailbox connection remains byte-for-byte identical.
 - [x] **LOCKSTEP** — Document the receipt’s exact scope and recovery semantics in the mdBook. Keep real harness dispatch under the ordinary-idle Pi trial.
 - Commit: REASONBRAID-REPAIR-1748 (leaf PEER-COLLAB.7.3.1.9.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.8.5.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1749 | Keep four recent mailbox notices visible in Pi
+- Behavior: the interactive Pi extension shows the four most recent notices above the editor. Connection and arrival stay on separate lines when their displayed mailbox counts are equal. RPC retains individual notification frames.
+- Limits: isolated Pi 1.8.0 terminal verification. The live `rb-debug` process still needs to load the updated source. The transport probe queued, and the operator's fresh arrival read-back remains open.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The operator sees `ReasonBraid mailbox connected. 20+ waiting.` after starting the one-tab Pi listener, then reports only one line after the probe. The isolated full-page terminal fixture receives both events. Cursor output shows the prior extension overwrites row 20 for both `connected` and `updated`.
+- [x] **FIX** — Retain four text notices in a namespaced Pi TUI widget and clear it on session shutdown. Continue using the existing individual notification route in RPC.
+- [x] **FOCUSED CHECK / ADDRESSED** — `node --check` passes. The real Pi 1.8.0 full-page fixture renders `connected. 20+ waiting.` on row 34 and `updated. 20+ waiting.` on row 35 in the same screen state. The owned server sees one subscription and two inbox reads.
+- [x] **NO REGRESSION** — The six-notice control retains the latest four in TUI mode, clears the widget on shutdown and emits six RPC notifications. In the full-page test, closing Pi leaves the managed worker ready. The separate Pi launch check confirms `/reload` ran while the `--extension` startup file kept its previous source.
+- [x] **LOCKSTEP** — Document the four visible rows, RPC behavior, and when a `--extension` launch needs restarting. Regenerate the mdBook.
+- Commit: REASONBRAID-REPAIR-1749 (leaf PEER-COLLAB.7.3.1.8.5.1).

@@ -1,6 +1,9 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
+const WIDGET_KEY = "reasonbraid-mailbox";
+const RECENT_NOTICE_LIMIT = 4;
+
 function readActivity(line) {
     if (line.length > 8192) {
         throw new Error("Mailbox notice exceeds the size limit");
@@ -63,6 +66,7 @@ export default function reasonBraidMailbox(pi, settings = {}) {
         const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
         active = { child, closed, lines };
 
+        const recent = [];
         let warned = false;
         lines.on("line", (line) => {
             if (active?.child !== child) {
@@ -78,7 +82,19 @@ export default function reasonBraidMailbox(pi, settings = {}) {
                 }
                 return;
             }
-            if (activity) {
+            if (!activity) {
+                return;
+            }
+            if (ctx.mode === "tui") {
+                const text = activity.severity === "warning"
+                    ? ctx.ui.theme.fg("warning", activity.text)
+                    : activity.text;
+                recent.push(text);
+                if (recent.length > RECENT_NOTICE_LIMIT) {
+                    recent.shift();
+                }
+                ctx.ui.setWidget(WIDGET_KEY, [...recent]);
+            } else {
                 ctx.ui.notify(activity.text, activity.severity);
             }
         });
@@ -97,9 +113,12 @@ export default function reasonBraidMailbox(pi, settings = {}) {
         });
     });
 
-    pi.on("session_shutdown", async () => {
+    pi.on("session_shutdown", async (_event, ctx) => {
         const listener = active;
         active = undefined;
+        if (ctx.mode === "tui") {
+            ctx.ui.setWidget(WIDGET_KEY, undefined);
+        }
         if (!listener) {
             return;
         }

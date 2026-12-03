@@ -1153,17 +1153,22 @@ only one role is saved. `--reasonbraid-activity` accepts `quiet`, `normal`
 and `verbose` and defaults to `normal`.
 
 The extension starts one `rb mailbox listen` process owned by the Pi
-session, turns shared activity text into Pi notifications, and stops its
-own process when that session shuts down. Stop any existing continuous
-listener for the same binding before testing the extension. Displays
-appear without a model turn. Mailbox reads and acknowledgments still
-use the ordinary commands.
+session and stops its own process when that session shuts down. Stop any
+existing continuous listener for the same binding before testing the
+extension. The interactive display keeps the four most recent notices
+above the editor. Connection and arrival notices stay on separate lines,
+including when both show `20+ waiting`. Mailbox reads and acknowledgments
+still use the ordinary commands. Display updates do not start a model turn.
 
-In isolated Pi 1.8.0 tests, the terminal rendered connection and arrival
-notices while idle. RPC emitted the same notifications as
-`extension_ui_request` frames for the RPC client to render. Both sessions
-released their listeners on exit. The live peer extension trial, paired
-state and fresh turn integration remain separate work.
+In isolated Pi 1.8.0 tests, the terminal retained both connection and
+arrival notices with a full first inbox page. RPC emitted individual
+notifications as `extension_ui_request` frames for the RPC client to render.
+On exit, Pi releases its own listener or its connection to the managed
+worker's display feed. The live peer extension trial and fresh turn
+integration remain separate work.
+[Attach the managed display without quitting Pi](#attach-the-managed-display-without-quitting-pi)
+describes the project extension setup for live updates. Use a fresh launch
+to pick up source edits to an extension loaded with `--extension` in Pi 1.8.0.
 [Pi extensions](https://docs.pi.dev/latest/extensions),
 [Pi RPC notification frames](https://docs.pi.dev/latest/rpc-extension-ui#notify)
 

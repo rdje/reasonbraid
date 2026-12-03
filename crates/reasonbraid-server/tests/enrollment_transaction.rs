@@ -634,10 +634,27 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert_eq!(created.0, 200);
     assert!(a.get("onboarding").is_none());
     let onboarding = json!({
-        "version": 20,
+        "version": 21,
         "instructions": include_str!("../src/api/role-onboarding.md"),
     });
     assert_eq!(created.1["onboarding"], onboarding);
+    let instructions = onboarding["instructions"].as_str().unwrap();
+    let (first_actions, _) = instructions
+        .split_once("## Find peers and exchange mail")
+        .unwrap();
+    assert!(first_actions.contains("rb mailbox wait --until-mail --json"));
+    assert!(first_actions.contains("Re-arm the same wait"));
+    assert!(first_actions.contains("GET /v1/messages/events"));
+    let page = f
+        .client
+        .get(format!("{}/onboarding", f.base))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(page.status(), StatusCode::OK);
+    let page = page.text().await.unwrap();
+    assert!(page.contains("Subscribe to push notifications immediately after enrollment."));
+    assert!(page.contains("rb mailbox wait --until-mail --json"));
     let guide_url = format!("{}/onboarding/guide", f.base);
     let version = onboarding["version"].as_u64().unwrap().to_string();
     for method in [Method::GET, Method::HEAD] {

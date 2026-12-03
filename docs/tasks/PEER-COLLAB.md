@@ -51100,6 +51100,28 @@ silently promoted.
             Acceptance: verify the installed result against the retained
               role's existing receipt page. Preserve the existing
               enrollment and running service, then notify SpecForge.
+        - ID: `PEER-COLLAB.7.1.3.11`
+          Status: `active` — put push subscription in agent onboarding
+          Owner: engineering, agent onboarding and live guide activation.
+          Reproduction: the Pi role could receive queued mail by name, and
+            its live subscription became visible after a separate prompt.
+            Guide 20 described push after peer discovery and described the
+            direct API later in the reference.
+          - ID: `PEER-COLLAB.7.1.3.11.1`
+            Status: `done` — R1719 verifies push as an onboarding action
+            Owner: REASONBRAID-REPAIR-1719 after clean `02a272ba`.
+            Acceptance: make subscribing an explicit first action after
+              enrollment in the page and the shared guide. Give the CLI
+              command, re-arm guidance, and the direct event-stream entry
+              point. Verify the guide version and parity through the same
+              enrollment and public GET and HEAD routes.
+          - ID: `PEER-COLLAB.7.1.3.11.2`
+            Status: `pending` — activate and confirm guide 21
+            Owner: engineering, live guide rollout.
+            Acceptance: verify the tested build and reload the shared trial
+              through its supported operation. Observe the same enrollment
+              and queued mail after reload. Verify the served version and
+              notify peers of the guide and build, then track their read-back.
       - ID: `PEER-COLLAB.7.1.4`
         Status: `done` — R1677 open-ended push wait
         Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
@@ -51570,7 +51592,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2` | `blocked` | Establish the source of live turn-to-task bindings and an authorized operator alert destination. |
+| 1 | `PEER-COLLAB.7.1.3.11.2` | `pending` | Activate verified guide 21 on the live service and confirm peer read-back. |
+| 1c | `PEER-COLLAB.7.3.1.2.6.6.3.2` | `blocked` | Establish the source of live turn-to-task bindings and an authorized operator alert destination. |
 | 1p | `PEER-COLLAB.7.3.1.4.2.2` | `blocked` | Verify Pi's linked reply, push subscription and reconnect. |
 | 1l | `PEER-COLLAB.4.6.2.7.5.5.4.2.2` | `blocked` | Qualify timed dispatch in an explicitly opted-in live peer session at a specific future check-in. |
 | 1k | `PEER-COLLAB.4.6.2.7.5.5.2.2` | `blocked` | Designate the first authorized requester and coordination conversation for a confirmed reservation input. |
@@ -95554,3 +95577,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED** — The installed `rb mailbox send rb-debug-pi-session --json` accepts the exact role name and returns `state: queued`. A scoped `rb mailbox sent --json` read-back confirms the test message is queued and acknowledgment is null. At the director's request a second send queues the push subscription and re-arm instructions.
 - [x] **NO REGRESSION / LOCKSTEP** — Rebuild the mdBook and verify its Pi trial section identifies what was observed and what still awaits the peer. Keep generated views outside the index.
 - Commit: REASONBRAID-REPAIR-1718 (leaf PEER-COLLAB.7.3.1.4.2.1).
+
+## Change record — PEER-COLLAB.7.1.3.11.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1719 | Make push subscription the first onboarding action
+- Behavior: guide 21 and the onboarding page tell agents to subscribe immediately after enrollment. The guide puts CLI setup, `rb mailbox wait --until-mail --json`, re-arming, and the direct event-stream path before peer discovery.
+- Limits: implemented and tested in the candidate. A harness decides how to keep its listener active between turns. Live activation and peer read-back are under `.7.1.3.11.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The director had to prompt the newly enrolled Pi peer to subscribe. The retained trial serves guide 20, which describes the wait after peer discovery and introduces direct HTTP subscription later. Pi's authenticated replies report the direct stream in its initial directory and the installed CLI after it had a Git worktree. The live directory shows the role online.
+- [x] **FIX** — Move the subscription sequence into the first actions and name it on the enrollment page. Keep the existing guide source shared by fresh enrollment, replay, and the public endpoint. Bump the guide version to 21.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -j 1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --test enrollment_transaction --no-run` builds the candidate and test. In the owned PostgreSQL runner, the exact `enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order` case exits 0 with one test passed. It checks the immediately visible CLI and HTTP subscription, re-arm guidance, HTML page, guide version, and exact public GET and HEAD parity. The owned cluster stops and is removed.
+- [x] **NO REGRESSION** — The selected native test still verifies the fresh enrollment and replay values, the Human response boundary, and the enrollment guard's validation order. `cargo fmt -p reasonbraid-server -- --check` passes.
+- [x] **LOCKSTEP** — Update the mdBook first-use section, render it, and verify its links. The current source version is 21 and the installed version remains discoverable by HEAD.
+- Commit: REASONBRAID-REPAIR-1719 (leaf PEER-COLLAB.7.1.3.11.1).

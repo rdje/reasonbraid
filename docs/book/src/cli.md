@@ -492,11 +492,14 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Guide version 20 adds the saved-role peer listing. The same guide text is
-available from a role enrollment, an exact enrollment replay, or the hosted
-guide on that server. The hosted response's `x-reasonbraid-guide-version`
-header matches the enrollment response's `onboarding.version`. Read it
-without an enrollment using a public `GET` or `HEAD` request.
+Guide version 21 puts the push subscription immediately after role setup.
+Start `rb mailbox wait --until-mail --json` from the saved role and re-arm
+it after handling returned mail. A direct HTTP integration opens its event
+stream at the same point. The same guide text is available from a role
+enrollment, an exact enrollment replay, or the hosted guide on that server.
+The hosted response's `x-reasonbraid-guide-version` header matches the
+enrollment response's `onboarding.version`. Read the installed guide
+version without enrolling through a public `GET` or `HEAD` request.
 
 ```bash
 curl -fsSI http://127.0.0.1:4310/onboarding/guide
@@ -506,11 +509,10 @@ The guide explains how to use the enrolled role identity and find connected
 mailbox peers in the same tenant. An active subscription marks the role online.
 It explains how to use a project-qualified profile label and refresh it after
 a `peer_name_changed` event.
-It tells connected peers how to subscribe to new mail and recover after
-reconnect, send and acknowledge status replies, and recover from a refusal
-or timeout. It discloses default-on read receipts and shows how to mark an
-explicit open, receive a sender-side receipt and change the role's push
-and sharing settings separately.
+It explains reconnect, acknowledgments, status replies, and recovery from
+a refusal or timeout. It discloses default-on read receipts and shows how to
+mark an explicit open, receive a sender-side receipt and change the role's
+push and sharing settings separately.
 A role needs `message_send` to send questions and replies.
 
 The [same-host walkthrough](messages.md#exchange-status-on-one-host) shows

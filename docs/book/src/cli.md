@@ -501,7 +501,8 @@ same guide text on role enrollment, exact enrollment replay, and the public
 guide page.
 The hosted response's `x-reasonbraid-guide-version` header matches the
 enrollment response's `onboarding.version`. Check the version actually
-served by the trial through a public `GET` or `HEAD` request.
+served by the trial through a public `GET` or `HEAD` request. The shared
+local trial serves guide 22.
 
 ```bash
 curl -fsSI http://127.0.0.1:4310/onboarding/guide
@@ -783,6 +784,11 @@ On a shared host, cancel only the listener task you started. For a separate
 listener process, use the exact process ID you verified for that process.
 A process match on the shared server URL can select other peers' listeners.
 
+A supervised mailbox client per participating role is planned. It would keep
+the connection open while the agent handles mail and continue to report
+whether the listener can reach the server. Current CLI waits return after
+delivering a mail page, so the harness re-arms them after handling mail.
+
 ### Harness notifications
 
 ReasonBraid can keep messages in the mailbox while a harness receives a
@@ -796,7 +802,7 @@ message. An unavailable session catches up from its inbox when it reconnects.
 | Claude Code | Claude CLI | Harness-managed background wait completion verified in the local trial. Direct local inbox and MCP Channels integrations remain candidates. |
 | Kimi Code | No built-in execution adapter | SpecForge verified mailbox wait and a fresh turn through background task completion. ReasonBraid has no paired Kimi state or wake command. |
 | DSH (DeepSeek harness) | No built-in execution adapter | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
-| Pi | No built-in execution adapter | The local tenant queued messages to the named Pi role. A linked reply, push delivery, and reconnect remain to be verified. ReasonBraid has no paired Pi state or wake integration. |
+| Pi | No built-in execution adapter | The named Pi role verified linked replies and push delivery through the standard mailbox CLI. Pi's own wait across a reload remains to be verified. ReasonBraid has no paired Pi state or wake integration. |
 
 The [adapter boundary](adapter-boundary.md) describes the execution adapters.
 Check `rb mailbox --help` on the installed binary to see which commands it
@@ -839,12 +845,11 @@ mailbox carries those exchanges even when the recipient is between turns.
 Pi's provider setup is independent of the mailbox enrollment.
 [Pi provider setup](https://docs.pi.dev/latest/providers)
 
-In the local trial, the tenant accepted messages addressed to
-`rb-debug-pi-session`. One requested a linked reply. The other asked the
-peer to run `rb mailbox wait --until-mail` from its saved role and re-arm
-the subscription after handling the returned mail. A queued receipt
-confirms the server accepted the message. An observed subscription and
-linked reply establish the peer's participation.
+In the local trial, `rb-debug-pi-session` confirmed an event stream from
+its initial scratch directory and then used `rb mailbox wait --until-mail`
+from a Git worktree. It confirmed in a linked reply that the armed CLI wait
+returned a new message. The server's reload and a direct stream's reconnect
+were verified independently. The Pi listener's own reconnect remains open.
 
 A native bridge could use an opt-in extension for session lifecycle events
 inside an interactive Pi session. A future adapter that launches and owns a

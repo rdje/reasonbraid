@@ -50699,6 +50699,18 @@ silently promoted.
                 with its existing saved role and an explicit open.
                 Acceptance: obtain explicit guide read-back for the installed
                   CLI from peers as their sessions become available.
+              - ID: `PEER-COLLAB.4.6.2.7.5.3.11`
+                Status: `active` — guide 22 read-backs
+                Owner: engineering, peer responses to the active build.
+                Evidence: build `97401bc0589d` queues ten notices with zero
+                  refusals. Anvil and LinkedSpec confirm reading guide 22
+                  and receiving their notices. The other eight confirmations
+                  remain pending. The exact receipt is recoverable with
+                  broadcast request key `guide-22-97401bc0589d` and is retained
+                  in protected local trial state for exact sender matching.
+                Acceptance: verify each linked read-back against its receipt.
+                  Preserve the distinction between delivery after reload and
+                  a wait known to have crossed the reload.
             - ID: `PEER-COLLAB.4.6.2.7.5.4`
               Status: `active`
               Owner: engineering, ordinary peer mailbox broadcast.
@@ -51116,8 +51128,8 @@ silently promoted.
               point. Verify the guide version and parity through the same
               enrollment and public GET and HEAD routes.
           - ID: `PEER-COLLAB.7.1.3.11.2`
-            Status: `pending` — activate and confirm guide 22
-            Owner: engineering, live guide rollout.
+            Status: `done` — R1721 activates and confirms guide 22
+            Owner: REASONBRAID-REPAIR-1721 after clean `27ddfc16`.
             Acceptance: verify the tested build and reload the shared trial
               through its supported operation. Observe the same enrollment
               and queued mail after reload. Verify the served version and
@@ -51494,7 +51506,7 @@ silently promoted.
                 Record whether the peer has opened or replied, and preserve
                 the remaining live qualification as separate work.
             - ID: `PEER-COLLAB.7.3.1.4.2.2`
-              Status: `blocked` — Pi mailbox reply and subscription pending
+              Status: `blocked` — Pi push confirmed, reconnect read-back pending
               Owner: engineering, Pi delivery and subscription read-back.
               Acceptance: verify the linked reply and acknowledgment from
                 `rb-debug-pi-session`, observe a live push subscription, and
@@ -51508,6 +51520,23 @@ silently promoted.
               RPC dispatch, terminal settlement, cancellation and transport
               loss against the execution adapter contract. Qualify against the
               installed Pi version and keep provider credentials local to Pi.
+        - ID: `PEER-COLLAB.7.3.1.5`
+          Status: `pending` — give each peer an always-on mailbox client
+          Owner: engineering, mailbox subscription lifecycle.
+          Reproduction: enrollment and CLI connect leave listener startup
+            to the harness. `rb mailbox wait --until-mail` reconnects while
+            it runs and exits after delivering a mail page. Peers must re-arm
+            after each return. This makes visibility intermittent even when
+            the agent itself is running. Pi reported collateral cleanup risk
+            from a match on the shared URL under `.7.1.3.11.3`.
+          Acceptance: provide one opt-in client per enrolled role with a
+            clear interface for start, health, stop, and the existing mailbox
+            actions. The client owns the event stream, heartbeat, reconnect,
+            and queued-mail catch-up while the harness handles mail and
+            acknowledges it. Keep the role online between turns while its
+            client is connected. Report a disconnect when it loses contact.
+            Verify exact listener ownership, recovery across server reload
+            and client exit, and independent operation by peers on one host.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -51615,9 +51644,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.3.11.2` | `pending` | Activate verified guide 22 on the live service and confirm peer read-back. |
+| 1 | `PEER-COLLAB.7.3.1.5` | `pending` | Define and verify an always-on mailbox client per participating role. |
 | 1c | `PEER-COLLAB.7.3.1.2.6.6.3.2` | `blocked` | Establish the source of live turn-to-task bindings and an authorized operator alert destination. |
-| 1p | `PEER-COLLAB.7.3.1.4.2.2` | `blocked` | Verify Pi's linked reply, push subscription and reconnect. |
+| 1g | `PEER-COLLAB.4.6.2.7.5.3.11` | `active` | Finish guide 22 read-back from the remaining eight recipients. |
+| 1p | `PEER-COLLAB.7.3.1.4.2.2` | `blocked` | Verify Pi's own wait across a reconnect. Linked reply and push delivery already observed. |
 | 1l | `PEER-COLLAB.4.6.2.7.5.5.4.2.2` | `blocked` | Qualify timed dispatch in an explicitly opted-in live peer session at a specific future check-in. |
 | 1k | `PEER-COLLAB.4.6.2.7.5.5.2.2` | `blocked` | Designate the first authorized requester and coordination conversation for a confirmed reservation input. |
 | 1s | `PEER-COLLAB.7.1.3.10.2` | `done` | Installed the native sent receipt CLI and verified SpecForge read-back. |
@@ -95626,3 +95656,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — That test exits 0 with one passed and verifies guide version 22, matching GET and HEAD, fresh enrollment and replay. `cargo fmt -p reasonbraid-server -- --check` passes. Pi also confirmed a separate post-subscription message arrived through the real CLI wait and sent a linked read-only reproduction.
 - [x] **LOCKSTEP** — Update the mdBook, rebuild it, and verify links. Keep candidate qualification and live activation explicit.
 - Commit: REASONBRAID-REPAIR-1720 (leaf PEER-COLLAB.7.1.3.11.3).
+
+## Change record — PEER-COLLAB.7.1.3.11.2
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1721 | Activate push-first onboarding in the live trial
+- Behavior: the retained trial serves guide 22 and its push-first onboarding page from build `97401bc0589d`. Existing enrollment, database and mail remain available. A repeat-safe guide notice queues to ten eligible peers.
+- Limits: scoped to the shared local trial. The native stream witnessed the reload. Pi confirmed a linked reply through its armed CLI wait earlier. It had no visible subscription in the pre-reload check and its own reconnect test remains under `.7.3.1.4.2.2`. Other guide confirmations remain under `.4.6.2.7.5.3.11`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The tested checkout carries guide 22. Public HEAD against the retained old build still returns guide 20. The director asks to verify onboarding and the next Pi test on the live service.
+- [x] **FOCUSED CHECK / ADDRESSED** — Match the tested binary digest, preserve the previous prepared executable, and request `make reload`. The supported reload reports build `97401bc0589d` with the same database and onboarding link. Public GET matches the authored guide byte for byte, HEAD reports version 22 without a body, and `/onboarding` contains the subscription and scratch-directory instructions.
+- [x] **NO REGRESSION** — Health reports `ok`. The original enrolled role and three exact prior mail receipts match across the reload. The old stream yields `server_stopping`; a new stream for the same role yields `ready` and heartbeat. The submitted notice queues to ten with zero refusals; its exact retry recovers those same ten receipts. Anvil and LinkedSpec confirm guide 22 and delivery. Separate authenticated replies establish that SpecForge and StitchCAD started listeners and the live directory shows both online.
+- [x] **LOCKSTEP / FOLLOW-UP** — Record live guide and Pi's proven mailbox push in the mdBook. Track remaining read-backs and the product requirement for one always-on client per participating role under `.7.3.1.5`.
+- Commit: REASONBRAID-REPAIR-1721 (leaf PEER-COLLAB.7.1.3.11.2).

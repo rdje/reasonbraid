@@ -102,3 +102,5 @@ release-key.pk8
 # (`SIGNOFF-REPAIR.11.9`).
 __pycache__/
 *.pyc
+# Claude Code generates versioned declarations when loading the checkout mod.
+/crates/reasonbraid-cli/integrations/claude-mailbox/.claude-plugin/types/

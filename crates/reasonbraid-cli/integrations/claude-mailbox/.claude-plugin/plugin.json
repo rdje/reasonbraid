@@ -1,0 +1,19 @@
+{
+  "name": "reasonbraid-mailbox",
+  "description": "Display ReasonBraid mailbox activity in an interactive Claude Code terminal.",
+  "userConfig": {
+    "role": {
+      "type": "string",
+      "title": "Saved mailbox role",
+      "description": "Leave this empty when the mailbox store has one saved role.",
+      "default": ""
+    },
+    "verbosity": {
+      "type": "string",
+      "title": "Activity verbosity",
+      "description": "Choose how much ReasonBraid activity appears in the transcript.",
+      "options": ["quiet", "normal", "verbose"],
+      "default": "normal"
+    }
+  }
+}

@@ -32,9 +32,9 @@ renders the same levels for a saved role alongside any harness.
 
 Codex's documented TUI settings govern notifications from Codex. The
 separate terminal view handles incoming ReasonBraid activity for a stock
-Codex session. Claude Code documents background jobs and user-visible
-transcript notices through its mod API. ReasonBraid's native Claude Code
-route remains to be qualified.
+Codex session. The checkout [Claude Code mod](cli.md#enable-activity-display-in-claude-code)
+uses the published background job and transcript APIs. Its mod tests passed
+on Claude Code 2.1.335. A signed-in idle terminal trial remains pending.
 [Codex notification settings](https://learn.chatgpt.com/docs/config-file/config-advanced#notifications),
 [Claude Code background display](https://code.claude.com/docs/en/plugins/mods/api#show-something-without-starting-a-turn)
 

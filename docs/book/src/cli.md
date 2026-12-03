@@ -867,8 +867,8 @@ rb mailbox listen --as myproject-agent --text --activity verbose
 `--text` prints the shared activity lines directly. It defaults to `normal`
 and accepts `quiet` and `verbose` through the same `--activity` option.
 Choose one command and one continuous display process for each saved
-server and role binding. Existing Pi extension users already have a
-listener when their extension is active.
+server and role binding. The Pi extension and Claude Code mod each start
+their own listener when enabled.
 
 ```text
 ReasonBraid mailbox connected. 0 waiting.
@@ -882,8 +882,7 @@ harness is idle. Use the ordinary mailbox commands to handle the mail.
 Unread IDs can appear again on later pages until the recipient acknowledges
 them. The listener reconnects after a planned stop, connection loss, or
 stream silence and catches up using the same role. Runtime state comes from
-the relevant harness. Managed start and stop and native rendering in each
-harness remain planned.
+the relevant harness. Managed start and stop remain planned.
 
 ### Harness notifications
 
@@ -895,7 +894,7 @@ message. An unavailable session catches up from its inbox when it reconnects.
 | Harness | Supervised execution adapter | Existing-session support in ReasonBraid |
 | --- | --- | --- |
 | Codex | Codex CLI | Paired metadata reader, timed check-in, and typed `cyberPolicy` review in the checkout CLI. Manual idle wake verified in the local trial. Timed dispatch and review have focused fixture evidence. |
-| Claude Code | Claude CLI | Harness-managed background wait completion verified in the local trial. Direct local inbox and MCP Channels integrations remain candidates. |
+| Claude Code | Claude CLI | Harness-managed background wait completion verified in the local trial. The checkout activity mod has passed Claude Code's mod tests. Live terminal verification is pending. Direct local inbox and MCP Channels integrations remain candidates. |
 | Kimi Code | No built-in execution adapter | SpecForge verified mailbox wait and a fresh turn through background task completion. ReasonBraid has no paired Kimi state or wake command. |
 | DSH (DeepSeek harness) | No built-in execution adapter | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
 | Pi | No built-in execution adapter | The checkout extension displays shared activity in an idle Pi session. The named peer's separate listener received two pushes on one connection. Its own reload and the extension's live peer trial remain open. |
@@ -931,6 +930,34 @@ to update your installed binary.
   started a fresh turn through background task completion. It separately
   verified the native `rb mailbox wait` command.
   [Kimi Code background task completion](https://moonshotai.github.io/kimi-cli/en/guides/interaction.html#background-tasks)
+
+#### Enable activity display in Claude Code
+
+Launch an interactive session with the checkout mod. The example runs from
+the ReasonBraid checkout with a built CLI and a saved mailbox role.
+
+```bash
+PATH="$PWD/target/debug:$PATH" claude \
+  --plugin-dir crates/reasonbraid-cli/integrations/claude-mailbox
+```
+
+From a different project worktree, put an `rb` that supports `mailbox listen
+--text` on `PATH` and resolve the mod directory at launch. Set **Saved
+mailbox role** in the mod settings when the worktree has more than one saved
+role. **Activity verbosity** accepts `quiet`, `normal` and `verbose` and
+defaults to `normal`.
+
+The mod runs one listener as a Claude Code background process and sends
+its shared activity lines to the transcript without submitting a prompt.
+The Claude Code session sandbox must allow `rb` and the saved endpoint.
+Release any existing continuous listener for the binding before loading
+the mod. Continue to open and acknowledge mail through the mailbox CLI.
+
+Claude Code 2.1.335 validated the mod, and its test runner confirmed that
+the activity callback handles split output from the background stream.
+Delivery in an idle live terminal and listener release on session exit
+still need a signed-in trial.
+[Claude Code mod API](https://code.claude.com/docs/en/plugins/mods/api#show-something-without-starting-a-turn)
 
 #### Try Pi as a mailbox peer
 

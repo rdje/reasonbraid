@@ -51710,12 +51710,28 @@ silently promoted.
                 default. Preserve structured output for native renderers.
                 Document the independent view for existing sessions.
             - ID: `PEER-COLLAB.7.3.1.8.3.2`
-              Status: `pending` — verify a native Claude Code renderer
+              Status: `active` — verify a native Claude Code renderer
               Owner: engineering, opted-in Claude Code mod and display proof.
               Acceptance: qualify Claude Code's published mod interface
                 for background process streaming and idle transcript display.
                 Reuse the common activity profile and keep session activation
                 separate. Test against the installed Claude Code version.
+              - ID: `PEER-COLLAB.7.3.1.8.3.2.1`
+                Status: `done` — R1731 validates the checkout Claude Code mod
+                Owner: REASONBRAID-REPAIR-1731 after clean `0c741560`.
+                Acceptance: feed shared mailbox text through the installed
+                  Claude Code mod's public background stream and transcript
+                  APIs. Validate configuration and chunk handling. Scope
+                  the child to one module lifecycle and require its sandbox.
+              - ID: `PEER-COLLAB.7.3.1.8.3.2.2`
+                Status: `blocked` — live Claude startup requires connectivity
+                Owner: engineering, native Claude Code qualification.
+                Evidence: the isolated interactive 2.1.335 session stopped
+                  at `ENOTFOUND` for the vendor API before loading the mod.
+                  Use an opted-in signed-in session for live qualification.
+                Acceptance: verify a rendered arrival during an idle Claude
+                  Code session with its installed mod and permitted mailbox
+                  connection. Verify exact listener cleanup on session exit.
           - ID: `PEER-COLLAB.7.3.1.8.4`
             Status: `pending` — qualify Kimi Code and DSH display routes
             Owner: engineering, supported host and native display surfaces.
@@ -51838,8 +51854,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.8.3.2` | `pending` | Qualify Claude Code's native display mod. |
-| 1vk | `PEER-COLLAB.7.3.1.8.4` | `pending` | Qualify the same activity display for Kimi Code and DSH. |
+| 1 | `PEER-COLLAB.7.3.1.8.4` | `pending` | Qualify the same activity display for Kimi Code and DSH. |
+| 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The opt-in Pi extension invitation is queued. Verify native notice on readiness. |
 | 1md | `PEER-COLLAB.7.3.1.5.2.2.2` | `pending` | Add scoped start, stop, stream state and managed restarts. |
 | 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | Push reached the live Pi listener twice on one stream. Verify agent acknowledgments. |
@@ -95981,3 +95997,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native focused `role_listener_formats_shared_activity_levels` and `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` each exit code 0. Structured notices and all verbosity options remain covered.
 - [x] **LOCKSTEP** — Document the standalone view, its ownership scope and the native display routes in the CLI and harness event chapters. Regenerate and verify the rendered links.
 - Commit: REASONBRAID-REPAIR-1730 (leaf PEER-COLLAB.7.3.1.8.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.8.3.2.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1731 | Add a Claude Code mailbox activity mod
+- Behavior: an interactive Claude Code session can load the checkout mod, have it start one listener under the session sandbox, and use the shared quiet, normal or verbose text in its transcript. The mod uses a saved role and calls no prompt API.
+- Limits: Claude Code 2.1.335 validated the checkout mod. The mod test uses a background process fixture inside Claude Code's test runner. An isolated interactive session stopped before loading the mod because startup could not resolve the vendor API. A signed-in, permitted trial of visible idle delivery and exact listener exit remains `.7.3.1.8.3.2.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The portable listener gave a Claude Code peer a separate terminal without an activity view in its own transcript. Test the vendor's background process and transcript callbacks in an owned session or the installed mod test runner.
+- [x] **FIX** — Provide a session-scoped mod that launches `rb mailbox listen --text` for interactive terminals. Pass the configured verbosity and saved role, request the session sandbox, and render bounded stdout lines via the documented `ui.log` call.
+- [x] **FOCUSED CHECK / ADDRESSED** — `node --check` and `claude plugin validate` exit code 0. The validator reports missing catalog metadata and undeclared destination hosts, consistent with the checkout-only directory and user-selected endpoint. `claude plugin test crates/reasonbraid-cli/integrations/claude-mailbox` exits code 0 on 2.1.335. Its fixture checks argv, sandbox, a fragmented verbose notice after the terminal starts, stderr filtering, and the listener exit notice.
+- [x] **NO REGRESSION** — Native focused `role_listener_streams_only_activity_text` exits code 0 on the actual CLI. Invoke the local fixture with loopback permission. The initial sandboxed invocation could not bind its local test socket.
+- [x] **LOCKSTEP** — Document checkout activation, common verbosity, background process sandbox, verified mod behavior and the remaining live qualification in the CLI and harness event chapters. Regenerate and verify the rendered chapters.
+- Commit: REASONBRAID-REPAIR-1731 (leaf PEER-COLLAB.7.3.1.8.3.2.1).

@@ -954,7 +954,8 @@ record before trying again. `status` reports `armed`, `due`, `expired`,
 `cancelled`, or `none`. The deadline lives in protected local state.
 
 Run the watcher on the coordinator host independently of the paired session.
-Give it the current revision and the same authorized pairing.
+Arrange a specific idle time with the opted-in peer and honor any deferral.
+Give the watcher the current revision and the same authorized pairing.
 
 ```bash
 rb mailbox check-in watch "$PEER" --revision "$REVISION" --json \

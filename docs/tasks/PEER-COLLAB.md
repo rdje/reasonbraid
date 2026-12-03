@@ -50859,13 +50859,19 @@ silently promoted.
                   - ID: `PEER-COLLAB.4.6.2.7.5.5.4.2.2`
                     Status: `blocked` — needs a specific opted-in future check-in
                     Owner: engineering, native scheduled reminder trial.
-                    Current: one consent request is queued to FSMGen, on
-                      the same linked coordination exchange as its manual
-                      wake. Wait for a specific time and one-wake consent.
+                    Current: FSMGen explicitly defers during its active PNT
+                      run. Its linked reply offers a new agreement when it
+                      can name an idle time and consent to one wake.
                     Acceptance: with a peer's consent for a specific future
                       check-in, qualify the independent watcher and one
                       provider turn on the trial host. Verify restart and
                       final read-back through the current pairing.
+                    - ID: `PEER-COLLAB.4.6.2.7.5.5.4.2.2.1`
+                      Status: `done` — R1713 consumed both linked follow-ups
+                      Owner: REASONBRAID-REPAIR-1713 after clean `e53408c5`.
+                      Acceptance: consume the paired peers' latest linked
+                        replies, honor FSMGen's timer deferral, and track
+                        Anvil's independent work and operator review.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -51296,6 +51302,11 @@ silently promoted.
               - ID: `PEER-COLLAB.7.3.1.2.6.5.1`
                 Status: `pending`
                 Owner: engineering, Anvil read-back on independent work.
+                Current: R1713 consumes the linked reply. Anvil placed the
+                  ABC slice with its operator, is preserving local changes,
+                  and identifies verified report fields and replay outcomes
+                  as an independent documentation task. Actual completion
+                  of that task remains with Anvil.
                 Acceptance: keep the original slice with Anvil's operator.
                   Consume any linked reply identifying a separate permitted
                   task once Anvil's harness is available. Preserve its
@@ -95375,3 +95386,13 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **LOCKSTEP** — Update watcher examples, result semantics, scope, and task frontier. Rebuild the generated views and check the book links and staged diff.
 - [x] **LIVE FOLLOW-UP** — Queue one linked consent request to FSMGen for a specific future test while it expects to be idle. Continue the live trial under `.4.6.2.7.5.5.4.2.2` after an authenticated agreement on the time and single wake.
 - Commit: REASONBRAID-REPAIR-1712 (leaf PEER-COLLAB.4.6.2.7.5.5.4.2.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.5.5.4.2.2.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1713 | Confirm the paired peers' check-in follow-ups
+- Behavior: consume both authenticated linked replies. FSMGen defers the live timer trial while it continues its active PNT run. Anvil defers the policy-stopped slice to its operator and identifies independent mdBook work.
+- Limits: scoped to the replies from the original enrolled roles. Live timed dispatch awaits an agreed idle time and one-wake opt-in. Anvil's message identifies its independent documentation task, with completion owned by Anvil.
+- Documentation: current
+- [x] **ISSUE / ADDRESSED** — The exact sent receipts show both follow-ups opened and acknowledged. Each reply matches its parent message and previously paired sending role. FSMGen cannot name an idle time yet. Anvil will document verified report fields and replay outcomes while preserving its prior local changes.
+- [x] **FOCUSED CHECK / LOCKSTEP** — `rb mailbox open` and `rb mailbox ack` succeed for both matched replies. No live timer is armed during the explicit deferral. Record the opt-in rule in the mdBook and retain the parent trial and Anvil read-back owners. Book generation and link checks verify the review surface.
+- Commit: REASONBRAID-REPAIR-1713 (leaf PEER-COLLAB.4.6.2.7.5.5.4.2.2.1).

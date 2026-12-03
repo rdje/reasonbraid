@@ -32,6 +32,11 @@ export default function reasonBraidMailbox(pi) {
         default: "normal",
         description: "ReasonBraid activity verbosity (quiet, normal, or verbose).",
     });
+    pi.registerFlag("reasonbraid-follow", {
+        type: "boolean",
+        default: false,
+        description: "Show activity from an existing managed ReasonBraid listener.",
+    });
 
     let active;
     pi.on("session_start", (_event, ctx) => {
@@ -40,10 +45,13 @@ export default function reasonBraidMailbox(pi) {
         }
         const role = pi.getFlag("reasonbraid-role");
         const verbosity = pi.getFlag("reasonbraid-activity") ?? "normal";
-        const args = ["mailbox", "listen", "--activity", verbosity];
+        const follow = pi.getFlag("reasonbraid-follow");
+        const args = follow ? ["mailbox", "listener", "follow", "--json"] : ["mailbox", "listen"];
+        args.push("--activity", verbosity);
         if (role) {
             args.push("--as", role);
         }
+        const component = follow ? "activity display" : "mailbox listener";
         const child = spawn("rb", args, {
             cwd: ctx.cwd,
             stdio: ["ignore", "pipe", "ignore"],
@@ -73,14 +81,14 @@ export default function reasonBraidMailbox(pi) {
         });
         child.once("error", () => {
             if (active?.child === child) {
-                ctx.ui.notify("Pi could not start the ReasonBraid mailbox listener. Check rb on PATH.", "warning");
+                ctx.ui.notify(`Pi could not start the ReasonBraid ${component}. Check rb on PATH.`, "warning");
             }
         });
         child.once("close", () => {
             if (active?.child === child) {
                 active = undefined;
                 if (child.pid !== undefined) {
-                    ctx.ui.notify("ReasonBraid mailbox listener exited. Check the saved mailbox and listener status.", "warning");
+                    ctx.ui.notify(`ReasonBraid ${component} exited. Check the saved mailbox and listener status.`, "warning");
                 }
             }
         });

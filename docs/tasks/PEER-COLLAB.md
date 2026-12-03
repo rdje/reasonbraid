@@ -51798,8 +51798,8 @@ silently promoted.
                 the saved binding through a crash and verify that displays
                 make no mailbox requests. Provide text and structured output.
             - ID: `PEER-COLLAB.7.3.1.8.7.2`
-              Status: `pending` — attach the Pi renderer to an existing worker
-              Owner: engineering, Pi terminal and RPC display qualification.
+              Status: `done` — R1737 connects idle Pi to an existing worker
+              Owner: REASONBRAID-REPAIR-1737 after clean `f02272f7`.
               Acceptance: select local follow mode in the Pi extension and
                 prove idle display while a separate owned worker stays online.
             - ID: `PEER-COLLAB.7.3.1.8.7.3`
@@ -51914,8 +51914,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.8.7.2` | `pending` | Attach idle Pi to the worker. |
-| 1ac | `PEER-COLLAB.7.3.1.8.7.3` | `pending` | Attach the Claude Code mod to the worker. |
+| 1 | `PEER-COLLAB.7.3.1.8.7.3` | `pending` | Attach the Claude Code mod to the worker. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The opt-in Pi extension invitation is queued. Verify native notice on readiness. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
@@ -96136,3 +96135,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native focused `role_listener_excludes_aliases_and_can_restart_after_owner_exit`, `role_listener_formats_shared_activity_levels`, and `role_listener_streams_only_activity_text` each exit code 0. Existing ownership, stop, structured and text behavior remains covered.
 - [x] **LOCKSTEP** — Document `follow`, its verbosity and data scope, worker replacement and the bounded history in the CLI and local state chapters. Regenerate and verify the corresponding rendered sections.
 - Commit: REASONBRAID-REPAIR-1736 (leaf PEER-COLLAB.7.3.1.8.7.1).
+
+## Change record — PEER-COLLAB.7.3.1.8.7.2
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1737 | Display a managed worker's activity in Pi
+- Behavior: the Pi extension's `--reasonbraid-follow` option displays an existing managed worker's activity at the selected verbosity while Pi is between turns. Pi owns only its display process in that mode. The managed worker continues when Pi closes.
+- Limits: isolated Pi 1.8.0 terminal and RPC qualification. The named peer's extension reload remains `.7.3.1.8.5`. The original Pi-owned listener is still the default.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The original Pi extension starts its own subscription. A managed worker already holds the binding, so Pi needs to read its local activity feed.
+- [x] **FIX** — Select `rb mailbox listener follow --json` from an explicit Pi boolean flag. Reuse the same activity parser, UI notifications and exact child lifetime. Pass through the saved role and common verbosity.
+- [x] **FOCUSED CHECK / ADDRESSED** — `node --check` and an isolated actual Pi 1.8.0 terminal and RPC control each exit code 0. RPC at normal verbosity reports connection and arrival while its state is idle. The TUI renders both at verbose with no prompt input before delivery. The loopback server observes one event connection and two inbox reads in each trial. Pi exits while the managed worker retains ownership, then scoped stop ends the separate test worker.
+- [x] **NO REGRESSION** — The same Pi 1.8.0 control checks the default RPC route. It renders idle notices using its own listener and releases that binding on session exit. All three native controls end with no owned test listener retained.
+- [x] **LOCKSTEP** — Document both Pi display modes, the shared worker launch, verbosity and lifetime in the CLI and harness event chapters. Regenerate and verify the corresponding rendered anchors.
+- Commit: REASONBRAID-REPAIR-1737 (leaf PEER-COLLAB.7.3.1.8.7.2).

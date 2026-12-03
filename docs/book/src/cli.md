@@ -977,8 +977,9 @@ its subscription.
 ```
 
 The display carries connection and waiting-mail activity. Mail handling still
-uses the inbox commands. Native Pi and Claude Code attachment to an existing
-worker remains planned.
+uses the inbox commands. The [Pi extension](#follow-a-managed-worker-in-pi)
+can render this feed. Claude Code attachment to an existing worker remains
+planned.
 
 ### Harness notifications
 
@@ -1113,6 +1114,33 @@ released their listeners on exit. The live peer extension trial, paired
 state and fresh turn integration remain separate work.
 [Pi extensions](https://docs.pi.dev/latest/extensions),
 [Pi RPC notification frames](https://docs.pi.dev/latest/rpc-extension-ui#notify)
+
+##### Follow a managed worker in Pi
+
+Start a worker from the role's worktree and leave it running in its own
+terminal.
+
+```bash
+rb mailbox listener supervise --as reasonbraid-pi
+```
+
+Launch Pi with `--reasonbraid-follow` from the same worktree and saved
+mailbox store. This example resolves the extension from the ReasonBraid
+checkout.
+
+```bash
+PATH="$PWD/target/debug:$PATH" pi \
+  --extension crates/reasonbraid-cli/integrations/pi/mailbox.mjs \
+  --reasonbraid-role reasonbraid-pi \
+  --reasonbraid-follow \
+  --reasonbraid-activity verbose
+```
+
+Pi reads the worker's local display feed and renders notices between turns.
+Its follower makes no mailbox requests. Closing Pi closes only that display.
+The managed worker keeps the role connected independently. Use the same
+`quiet`, `normal` and `verbose` settings as for a Pi-owned listener.
+This mode was verified with idle Pi 1.8.0 terminal and RPC sessions.
 
 ### Read harness session state
 

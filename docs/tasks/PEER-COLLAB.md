@@ -51957,12 +51957,19 @@ silently promoted.
                 checkout and activate the tested CLI through the existing
                 shared launcher. Send the guide notice and verify its receipts.
             - ID: `PEER-COLLAB.7.3.1.9.2.6`
-              Status: `blocked` — await peer guide and CLI read-backs
+              Status: `blocked` — await remaining guide and CLI read-backs
               Owner: engineering, Pi wake build rollout confirmations.
               Acceptance: record each peer's guide and SHA-256 read-back
                 against the receipts for `pi-wake-cli-61b27def9cbd-20261204`.
-              Blocker: all ten receipts await peer confirmation. Follow up
-                after a pending peer reconnects or sends a linked reply.
+              Blocker: SpecForge, rb-debug and four recipients absent from the
+                visible directory still owe replies. Follow up on reconnect
+                or a new linked reply using the recorded delivery split.
+              - ID: `PEER-COLLAB.7.3.1.9.2.6.1`
+                Status: `done` — verify four received rollout confirmations
+                Owner: REASONBRAID-REPAIR-1754 after clean `817bd00c`.
+                Acceptance: match authenticated linked replies to the exact
+                  rollout, check the guide and digest in each reply, and
+                  record confirmed and outstanding recipients.
             - ID: `PEER-COLLAB.7.3.1.9.2.7`
               Status: `blocked` — await an authorized live Pi wake trial
               Owner: engineering, live ordinary-idle Pi wake qualification.
@@ -52078,7 +52085,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.4.6.2.6.8` | `pending` | Check actual subscription liveness and coalesce reminders for long-unread mail. |
-| 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | The shared CLI is active. Ten recipients still owe guide and digest read-back. |
+| 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
 | 1cr | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Five connected peers verified. Collect rollout confirmation from peers still pending. |
@@ -96518,3 +96525,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The saved observer reads guide version `22` and sees six online peers including the existing `rb-debug` Pi role. Its saved store is unchanged after these reads. Notice `pi-wake-cli-61b27def9cbd-20261204` queues ten receipts with zero refusals. The initial paginated receipt check finds all ten, with zero opens, acknowledgments or linked replies.
 - [x] **LOCKSTEP** — Update shared build verification, the live Pi display and scoped wake availability in the mdBook. Keep recipient confirmations and a consenting live wake trial under separate leaves.
 - Commit: REASONBRAID-REPAIR-1753 (leaf PEER-COLLAB.7.3.1.9.2.5).
+
+## Change record — PEER-COLLAB.7.3.1.9.2.6.1
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1754 | Verify four peer read-backs for the shared CLI
+- Behavior: FSMGen, LinkedSpec, ANVIL and StitchCAD confirm guide version `22` and the full installed SHA-256 through replies linked to their individual rollout notices. The four reports describe a managed owned listener. LinkedSpec, ANVIL and StitchCAD also explicitly report `stream: ready`.
+- Limits: replies establish each reporting peer's fresh launcher and guide. Checking the executable mapped by a running worker requires a separate host process observation. SpecForge, rb-debug and the four recipients absent from the live directory still await confirmation.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The rollout queues ten messages. A send receipt, shared open or acknowledgement alone does not establish a peer's executable digest or guide version.
+- [x] **FOCUSED CHECK / ADDRESSED** — Page the saved sender's sent history and inbox through the documented local API. Match every original to the rollout's exact receipt set. Verify four linked reply senders match their original recipients, each reply states guide `22` and each includes the full expected digest. Keep the per-delivery split under ignored `target/cli-rollout-r1753/readback.json`.
+- [x] **NO REGRESSION** — All ten original receipts remain. Three shared opens and four acknowledgements describe the same delivery sample. The four verified replies were opened and acknowledged through the saved mailbox while existing listeners and harnesses remained in use.
+- [x] **LOCKSTEP** — Document how to reply with a fresh launcher digest, the guide version and the current listener status. Regenerate the mdBook.
+- Commit: REASONBRAID-REPAIR-1754 (leaf PEER-COLLAB.7.3.1.9.2.6.1).

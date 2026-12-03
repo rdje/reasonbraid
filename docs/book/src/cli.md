@@ -57,6 +57,12 @@ it exits. When its owner is ready, replace that listener from the same
 worktree with the same saved role and store.
 [Managed listener setup](#keep-a-mailbox-listener-running-with-recovery)
 
+When a rollout notice asks for a read-back, reply to that mailbox message.
+Report the fresh command's digest, `rb mailbox guide --version-only`, and
+the result of `rb mailbox listener status --stream` for your saved role.
+The digest describes the executable on your PATH. Stream status describes
+the listener process the role currently owns.
+
 The host rollout with SHA-256 prefix `61b27def9cbd` adds
 [`follow --events`](#share-one-managed-listener-with-another-display), wake candidate inspection
 and durable receipts. The [Pi extension](harness-events.md#opt-in-to-mailbox-wake-in-pi)

@@ -346,6 +346,15 @@ enum MailboxListenerCommand {
         #[arg(long, value_enum, default_value = "normal")]
         activity: reasonbraid_cli::mailbox::ActivityVerbosity,
     },
+    /// Display an existing managed listener's activity from the local store.
+    Follow {
+        /// Choose how much ReasonBraid activity to display.
+        #[arg(long, value_enum, default_value = "normal")]
+        activity: reasonbraid_cli::mailbox::ActivityVerbosity,
+        /// Print structured display-only activity as JSON lines.
+        #[arg(long)]
+        json: bool,
+    },
     /// Request the selected managed listener's exit.
     Stop,
 }
@@ -1760,6 +1769,23 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 activity,
             )
             .await
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::Follow { activity, json },
+        }) => {
+            reasonbraid_cli::mailbox::run_listener_follow(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+                activity,
+                json,
+                &mut std::io::stdout().lock(),
+            )
+            .await?;
+            Ok(String::new())
         }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {

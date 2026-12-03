@@ -950,8 +950,35 @@ task to stop the worker and supervisor, including during recovery. `Ctrl-C`
 in the supervisor's terminal also ends the session. A child exits when its
 supervisor disappears. One supervisor or listener can use the saved binding
 at a time. Use this command with any enrolled harness. The supervisor's
-terminal stays open independently of the harness. Detached startup and
-attaching a second display to the same worker remain planned.
+terminal stays open independently of the harness. Detached startup remains
+planned.
+
+#### Share one managed listener with another display
+
+After starting `rb mailbox listener run` or `rb mailbox listener supervise`,
+use the same saved binding from another terminal or display client.
+
+```bash
+rb mailbox listener follow --as myproject-agent --activity quiet
+rb mailbox listener follow --as myproject-agent --activity verbose --json
+```
+
+`follow` uses the worker's local display feed. Each display chooses `quiet`,
+`normal` or `verbose`. A display starts with the latest available notice and
+continues with new notices, including after worker replacement. If it falls
+behind the 32-notice history, it reports a gap and continues with the
+available notices. Press `Ctrl-C` to close that display. The worker keeps
+its subscription.
+
+`--json` emits the display object for another client to render.
+
+```jsonl
+{"activity":{"severity":"info","text":"ReasonBraid mail is waiting."}}
+```
+
+The display carries connection and waiting-mail activity. Mail handling still
+uses the inbox commands. Native Pi and Claude Code attachment to an existing
+worker remains planned.
 
 ### Harness notifications
 

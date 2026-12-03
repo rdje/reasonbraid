@@ -612,6 +612,10 @@ mod unix {
         }
 
         fn lock(&self) -> Result<StateLock, CliError> {
+            self.lock_with_retries(0)
+        }
+
+        fn lock_with_retries(&self, mut retries: u8) -> Result<StateLock, CliError> {
             let file = File::from(
                 fs::openat(
                     &self.file,
@@ -626,7 +630,16 @@ mod unix {
                 .map_err(|error| failure("lock open failed", error))?,
             );
             metadata(&file, self.device, false)?;
-            fs::flock(&file, FlockOperation::NonBlockingLockExclusive).map_err(|error| {
+            let acquired = loop {
+                match fs::flock(&file, FlockOperation::NonBlockingLockExclusive) {
+                    Err(Errno::WOULDBLOCK) if retries > 0 => {
+                        retries -= 1;
+                        std::thread::sleep(std::time::Duration::from_millis(1));
+                    }
+                    result => break result,
+                }
+            };
+            acquired.map_err(|error| {
                 if error == Errno::WOULDBLOCK {
                     // The holder is a writer, or a process a killed writer started
                     // that still shares its lock (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.3.2`):
@@ -826,6 +839,14 @@ mod unix {
 
         pub(crate) fn open(path: &Path) -> Result<Self, CliError> {
             Publication::open(path, Workspace::MailboxCaller).map(Self)
+        }
+
+        /// Give frequent lock probes a brief chance to release their shared lock.
+        pub(crate) fn open_with_observers(path: &Path) -> Result<Self, CliError> {
+            let directory = Directory::open(path, true, Workspace::MailboxCaller)?
+                .ok_or_else(|| invalid("local state directory is missing"))?;
+            let lock = directory.lock_with_retries(32)?;
+            Ok(Self(Publication { directory, lock }))
         }
 
         pub(crate) fn reader(path: &Path) -> Result<Option<MailboxRecordReader>, CliError> {

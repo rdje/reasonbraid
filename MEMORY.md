@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1735 (parent b36b9665). The independent listener supervisor displays shared activity, replaces a crashed worker for the same binding and honors a scoped stop during recovery.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.8.7` pending.
-- next_action: Allow a display to attach to the role's existing managed worker. Live Claude Code and Pi display trials remain tracked separately.
+- latest_commit: REASONBRAID-REPAIR-1736 (parent 74568278). Terminal and structured activity displays can follow a managed worker across replacement without opening a second mailbox subscription.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.8.7.2` pending.
+- next_action: Attach the Pi extension to the existing managed worker, then qualify the Claude Code mod. Named live peer trials remain tracked separately.

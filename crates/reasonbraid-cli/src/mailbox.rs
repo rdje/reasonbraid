@@ -4,6 +4,8 @@
 mod check_in;
 mod events;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod listener_activity;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_supervisor;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod policy_review;
@@ -12,6 +14,8 @@ mod session;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use check_in::{run_check_in, CheckInAction};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use listener_activity::run_listener_follow;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_supervisor::run_listener_supervisor;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -540,7 +544,7 @@ pub async fn run_managed_listener(
     } else {
         None
     };
-    let (_registration, control, stream) = {
+    let (_registration, control, stream, mut activity_log) = {
         // A stop and a new registration observe the same serialization lock.
         let record = MailboxRecord::open(&managed.join("control"))?;
         if supervisor.is_some() && !listener_should_run(record.load()?)? {
@@ -550,11 +554,12 @@ pub async fn run_managed_listener(
         // Initialize this run's stream before publishing managed ownership.
         let initial_state = json!(ListenerStreamState::Connecting).to_string();
         stream.publish(initial_state.as_bytes())?;
-        let registration = MailboxRecord::open(&managed)?;
+        let activity_log = listener_activity::ActivityWriter::open(&managed.join("activity"))?;
+        let registration = MailboxRecord::open_with_observers(&managed)?;
         if supervisor.is_none() {
             record.publish(b"running")?;
         }
-        (registration, record.into_reader(), stream)
+        (registration, record.into_reader(), stream, activity_log)
     };
 
     let stop = async {
@@ -571,8 +576,14 @@ pub async fn run_managed_listener(
             }
         }
     };
-    let receive = listen_notices(&api, &role.id, Some(activity), true, output, |state| {
-        stream.publish(json!(state).to_string().as_bytes())
+    let mut previous_state = ListenerStreamState::Connecting;
+    let receive = listen_notices(&api, &role.id, Some(activity), true, output, |event| {
+        let state = event.stream_state();
+        if state != previous_state {
+            stream.publish(json!(state).to_string().as_bytes())?;
+            previous_state = state;
+        }
+        activity_log.record(event)
     });
     tokio::select! {
         result = stop => result,
@@ -624,12 +635,46 @@ struct MailboxActivity {
     text: String,
 }
 
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(tag = "event", rename_all = "snake_case")]
+enum ListenerActivity {
+    Inbox {
+        ready: bool,
+        waiting: usize,
+        has_more: bool,
+    },
+    Disconnected,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum ListenerStreamState {
     Connecting,
     Ready,
     Reconnecting,
+}
+
+impl ListenerActivity {
+    fn stream_state(self) -> ListenerStreamState {
+        match self {
+            Self::Inbox { .. } => ListenerStreamState::Ready,
+            Self::Disconnected => ListenerStreamState::Reconnecting,
+        }
+    }
+
+    fn presentation(self, level: ActivityVerbosity) -> Option<MailboxActivity> {
+        match self {
+            Self::Inbox {
+                ready,
+                waiting,
+                has_more,
+            } => level.inbox(ready, waiting, has_more),
+            Self::Disconnected => Some(MailboxActivity {
+                severity: "warning",
+                text: "ReasonBraid mailbox disconnected. Reconnecting.".into(),
+            }),
+        }
+    }
 }
 
 impl ActivityVerbosity {
@@ -684,20 +729,13 @@ async fn listen_notices(
     activity: Option<ActivityVerbosity>,
     text_only: bool,
     output: &mut impl io::Write,
-    mut observe_stream: impl FnMut(ListenerStreamState) -> Result<(), CliError>,
+    mut observe_activity: impl FnMut(ListenerActivity) -> Result<(), CliError>,
 ) -> Result<(), CliError> {
     let mut stream = ListenerStreamState::Connecting;
     let activity = activity.or(text_only.then_some(ActivityVerbosity::Normal));
     events::receive_mail(api, role, None, |event| {
         use events::SubscriptionEvent;
-        let next_stream = match &event {
-            SubscriptionEvent::Inbox { .. } => ListenerStreamState::Ready,
-            SubscriptionEvent::Disconnected => ListenerStreamState::Reconnecting,
-        };
-        if stream == ListenerStreamState::Reconnecting && next_stream == stream {
-            return Ok(false);
-        }
-        let (mut notice, presentation) = match event {
+        let (mut notice, event) = match event {
             SubscriptionEvent::Inbox {
                 ready,
                 messages,
@@ -711,29 +749,30 @@ async fn listen_notices(
                         })
                     })
                     .collect::<Result<Vec<_>, _>>()?;
-                let presentation =
-                    activity.and_then(|level| level.inbox(ready, message_ids.len(), has_more));
                 (
                     json!({
                         "event": if ready { "ready" } else { "mailbox_changed" },
                         "message_ids": message_ids,
                         "has_more": has_more,
                     }),
-                    presentation,
+                    ListenerActivity::Inbox {
+                        ready,
+                        waiting: message_ids.len(),
+                        has_more,
+                    },
                 )
+            }
+            SubscriptionEvent::Disconnected if stream == ListenerStreamState::Reconnecting => {
+                return Ok(false)
             }
             SubscriptionEvent::Disconnected => (
                 json!({"event": "disconnected"}),
-                activity.map(|_| MailboxActivity {
-                    severity: "warning",
-                    text: "ReasonBraid mailbox disconnected. Reconnecting.".into(),
-                }),
+                ListenerActivity::Disconnected,
             ),
         };
-        if next_stream != stream {
-            observe_stream(next_stream)?;
-            stream = next_stream;
-        }
+        observe_activity(event)?;
+        stream = event.stream_state();
+        let presentation = activity.and_then(|level| event.presentation(level));
         let written = if text_only {
             let Some(presentation) = presentation else {
                 return Ok(false);

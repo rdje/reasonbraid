@@ -87,6 +87,13 @@ to a different binding. The worker checks that lease through an open local
 directory. A stop request shares the same role-scoped control record, so it
 also applies between workers.
 
+A managed worker publishes its latest 32 display events beneath its local
+registration. The record carries connection changes, waiting counts and
+pagination. It contains no message IDs or bodies. `rb mailbox listener follow`
+reads the verified record and formats it at the display's chosen verbosity.
+Each worker starts a new generation, which lets a display follow a replacement
+using the same saved binding.
+
 ## Valid snapshots
 
 Version two adds the implemented [bootstrap recovery record schema](cli-bootstrap-state.md).

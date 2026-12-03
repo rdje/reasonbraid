@@ -1730,6 +1730,7 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     let directory = fixture.0.join("state");
     let role = AgentRoleId::new().to_string();
     let requests = Arc::new(AtomicUsize::new(0));
+    let inbox_reads = Arc::new(AtomicUsize::new(0));
     let events = {
         let role = role.clone();
         move |State(requests): State<Arc<AtomicUsize>>, headers: HeaderMap| {
@@ -1743,12 +1744,22 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
             }
         }
     };
+    let inbox = {
+        let inbox_reads = inbox_reads.clone();
+        move || {
+            let inbox_reads = inbox_reads.clone();
+            async move {
+                inbox_reads.fetch_add(1, Ordering::SeqCst);
+                Json(json!({
+                    "messages": [{"message_id": "msg_fixture", "body": "Private fixture body"}],
+                    "next": null,
+                }))
+            }
+        }
+    };
     let router = Router::new()
         .route("/v1/messages/events", get(events))
-        .route(
-            "/v1/messages",
-            get(|| async { Json(json!({"messages": [], "next": null})) }),
-        )
+        .route("/v1/messages", get(inbox))
         .with_state(requests.clone());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let mut state = StateFile {
@@ -1800,12 +1811,54 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
             .unwrap();
         Pid::from_raw(pid).unwrap()
     };
-    let ready_notice = "ReasonBraid mailbox connected. 0 waiting.";
+    let ready_notice = "ReasonBraid mailbox connected. 1 waiting.";
     let mut supervisor = launch();
     let supervisor_id = supervisor.id().unwrap();
     let mut notices = BufReader::new(supervisor.stdout.take().unwrap()).lines();
     assert_eq!(next_notice(&mut notices).await, ready_notice);
     let first = worker_pid(supervisor_id);
+    let mut followers = Vec::new();
+    for (level, json_out, expected) in [
+        ("quiet", false, "ReasonBraid mail is waiting."),
+        ("normal", false, ready_notice),
+        (
+            "verbose",
+            false,
+            "ReasonBraid mailbox connected. 1 waiting on the first page. No more pages.",
+        ),
+        (
+            "normal",
+            true,
+            r#"{"activity":{"severity":"info","text":"ReasonBraid mailbox connected. 1 waiting."}}"#,
+        ),
+    ] {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        command.args([
+            "mailbox",
+            "listener",
+            "follow",
+            "--as",
+            "trial",
+            "--activity",
+            level,
+        ]);
+        if json_out {
+            command.arg("--json");
+        }
+        let mut follower = command
+            .env("REASONBRAID_CLI_STATE", &directory)
+            .env_remove("REASONBRAID_SERVER")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .kill_on_drop(true)
+            .spawn()
+            .unwrap();
+        let mut lines = BufReader::new(follower.stdout.take().unwrap()).lines();
+        assert_eq!(next_notice(&mut lines).await, expected);
+        followers.push((follower, lines, expected));
+    }
+    assert_eq!(requests.load(Ordering::SeqCst), 1);
+    assert_eq!(inbox_reads.load(Ordering::SeqCst), 1);
     let (ok, _, err) = tokio::time::timeout(
         Duration::from_secs(5),
         rb_with_input(
@@ -1819,14 +1872,43 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     .expect("a duplicate supervisor must return without streaming");
     assert!(!ok && err.contains("mailbox supervisor ownership"), "{err}");
 
+    let managed_directory = directory
+        .join("listeners")
+        .read_dir()
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path()
+        .join("managed");
+    let snapshot = managed_directory.join("activity/state.json");
+    let first_snapshot = std::fs::read(&snapshot).unwrap();
     kill_process(first, Signal::KILL).unwrap();
     assert_eq!(
         next_notice(&mut notices).await,
         "ReasonBraid mailbox worker exited unexpectedly. Restarting."
     );
+    // Model an observer sampling the registration as the replacement starts.
+    let observer = std::fs::File::open(managed_directory.join("state.lock")).unwrap();
+    rustix::fs::flock(&observer, rustix::fs::FlockOperation::NonBlockingLockShared).unwrap();
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while std::fs::read(&snapshot).unwrap() == first_snapshot {
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+    })
+    .await
+    .expect("replacement did not initialize its activity feed");
+    tokio::time::sleep(Duration::from_millis(5)).await;
+    drop(observer);
     assert_eq!(next_notice(&mut notices).await, ready_notice);
     let replacement = worker_pid(supervisor_id);
     assert_ne!(replacement, first);
+    for (follower, lines, expected) in &mut followers {
+        assert_eq!(next_notice(lines).await, *expected);
+        follower.kill().await.unwrap();
+    }
+    assert_eq!(requests.load(Ordering::SeqCst), 2);
+    assert_eq!(inbox_reads.load(Ordering::SeqCst), 2);
 
     // Hold our supervisor so stop lands after worker loss and before recovery.
     let supervisor_pid = Pid::from_raw(i32::try_from(supervisor_id).unwrap()).unwrap();

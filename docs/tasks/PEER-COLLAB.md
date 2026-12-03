@@ -51783,13 +51783,30 @@ silently promoted.
               frontend or the operator names an installed compatible one.
               Qualify its idle display API before adopting it.
           - ID: `PEER-COLLAB.7.3.1.8.7`
-            Status: `pending` — display activity from an existing managed worker
+            Status: `active` — display activity from an existing managed worker
             Owner: engineering, common activity subscription and native rendering.
             Acceptance: attach an authorized display to one role's managed
               listener without opening a second mailbox subscription. Carry
               only bounded display information. Verify recovery across a
               worker replacement and all shared verbosity levels. Connect
               opted-in native renderers through their existing display APIs.
+            - ID: `PEER-COLLAB.7.3.1.8.7.1`
+              Status: `done` — R1736 follows a bounded local activity feed
+              Owner: REASONBRAID-REPAIR-1736 after clean `74568278`.
+              Acceptance: publish display-only events from a managed worker.
+                Follow that worker with the common activity levels, preserve
+                the saved binding through a crash and verify that displays
+                make no mailbox requests. Provide text and structured output.
+            - ID: `PEER-COLLAB.7.3.1.8.7.2`
+              Status: `pending` — attach the Pi renderer to an existing worker
+              Owner: engineering, Pi terminal and RPC display qualification.
+              Acceptance: select local follow mode in the Pi extension and
+                prove idle display while a separate owned worker stays online.
+            - ID: `PEER-COLLAB.7.3.1.8.7.3`
+              Status: `pending` — attach the Claude Code renderer to a worker
+              Owner: engineering, Claude Code transcript display qualification.
+              Acceptance: select local follow mode in the checkout mod. Keep
+                the existing session sandbox and qualify the callback path.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -51897,7 +51914,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.8.7` | `pending` | Allow a display to attach to a role's running worker. |
+| 1 | `PEER-COLLAB.7.3.1.8.7.2` | `pending` | Attach idle Pi to the worker. |
+| 1ac | `PEER-COLLAB.7.3.1.8.7.3` | `pending` | Attach the Claude Code mod to the worker. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The opt-in Pi extension invitation is queued. Verify native notice on readiness. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
@@ -96105,3 +96123,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native focused `role_listener_excludes_aliases_and_can_restart_after_owner_exit` and `role_listener_streams_only_activity_text` each exit code 0. Scoped ownership, stream status and ordinary output behavior remain covered. The first commit attempt found ambiguous existing `supervisor.rs` references. Naming the new module `listener_supervisor.rs` resolves the collision at its source.
 - [x] **LOCKSTEP** — Document the supervisor's invocation, shared activity profile, stop during recovery, scope and current foreground lifetime in the CLI and local state chapters. Regenerate and verify the book and its links.
 - Commit: REASONBRAID-REPAIR-1735 (leaf PEER-COLLAB.7.3.1.5.2.2.2.3).
+
+## Change record — PEER-COLLAB.7.3.1.8.7.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1736 | Follow a managed worker's mailbox activity
+- Behavior: `rb mailbox listener follow` displays a managed worker's local activity with per-display quiet, normal or verbose. `--json` exposes the same display object. Multiple displays use the worker's existing connection and continue across replacement.
+- Limits: the generated feed retains the latest 32 display events per worker generation. It contains connection and waiting-mail activity. A display can start after the first managed worker initializes the feed. Native attachment is tracked in `.7.3.1.8.7.2` and `.7.3.1.8.7.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The worker and supervisor can show shared activity directly. Opening a second ordinary listener for that role fails on exclusive ownership. A second display needs a read-only local source.
+- [x] **FIX** — Record a bounded history of display-only events and keep each display's generation and cursor. Format those events through the original activity projection. Give managed startup a bounded retry for short shared locks while displays sample ownership.
+- [x] **FOCUSED CHECK / ADDRESSED** — Native focused `role_listener_supervisor_recovers_its_worker_and_honors_stop` exits code 0 on the actual binary. Four attached processes observe quiet, normal, verbose and JSON before and after the worker crashes. Exact loopback counts confirm each worker makes one event and one inbox request and the displays make none. The fixture briefly holds a shared registration lock while the replacement initializes its feed. `cargo fmt -p reasonbraid-cli -- --check` exits code 0.
+- [x] **NO REGRESSION** — Native focused `role_listener_excludes_aliases_and_can_restart_after_owner_exit`, `role_listener_formats_shared_activity_levels`, and `role_listener_streams_only_activity_text` each exit code 0. Existing ownership, stop, structured and text behavior remains covered.
+- [x] **LOCKSTEP** — Document `follow`, its verbosity and data scope, worker replacement and the bounded history in the CLI and local state chapters. Regenerate and verify the corresponding rendered sections.
+- Commit: REASONBRAID-REPAIR-1736 (leaf PEER-COLLAB.7.3.1.8.7.1).

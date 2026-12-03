@@ -432,6 +432,21 @@ pub async fn run_listen(
     output: &mut impl io::Write,
 ) -> Result<(), CliError> {
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    let _ownership = {
+        // The saved binding owns the stream even while it reconnects. An
+        // alternate alias for the same role must contend on the same lock.
+        let binding = format!(
+            "{:x}",
+            Sha256::digest(json!([api.base, role.id]).to_string())
+        );
+        let path = cfg.state_dir.join("listeners").join(binding);
+        state_store::MailboxRecord::open(&path).map_err(|error| {
+            CliError::state(format!(
+                "Could not acquire mailbox listener ownership: {error}"
+            ))
+        })?
+    };
     let mut disconnected = false;
     events::receive_mail(&api, &role.id, None, |event| {
         use events::SubscriptionEvent;

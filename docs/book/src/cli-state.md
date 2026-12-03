@@ -57,6 +57,12 @@ native runtime controls run on the macOS repository volume; other platforms
 refuse explicitly. Arbitrary network filesystems and physical power-cut survival
 have no qualification claim here.
 
+`rb mailbox listen` holds a separate lock beneath the ignored `listeners/`
+directory of the selected store. The lock is scoped to the canonical server
+and role, so aliases share ownership. Other roles and ordinary state writes
+can proceed independently. The lock file can remain after a listener exits.
+Its presence alone does not establish an active process.
+
 ## Valid snapshots
 
 Version two adds the implemented [bootstrap recovery record schema](cli-bootstrap-state.md).

@@ -1384,6 +1384,117 @@ async fn role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect()
 }
 
 #[tokio::test]
+async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
+    use axum::body::Body;
+    use futures_util::{stream, StreamExt};
+    use tokio::io::{AsyncBufReadExt, BufReader};
+
+    let fixture = Fixture::new();
+    let role = AgentRoleId::new().to_string();
+    let other = AgentRoleId::new().to_string();
+    let requests = Arc::new(Mutex::new(Vec::new()));
+    let events = |State(requests): State<Arc<Mutex<Vec<String>>>>, headers: HeaderMap| async move {
+        requests.lock().await.push(
+            headers[reasonbraid_cli::PRINCIPAL_HEADER]
+                .to_str()
+                .unwrap()
+                .into(),
+        );
+        let body = Body::from_stream(
+            stream::iter([Ok::<_, std::io::Error>(Bytes::from_static(
+                b"event: ready\ndata: {}\n\n",
+            ))])
+            .chain(stream::pending()),
+        );
+        ([(header::CONTENT_TYPE, "text/event-stream")], body)
+    };
+    let router = Router::new()
+        .route("/v1/messages/events", get(events))
+        .route(
+            "/v1/messages",
+            get(|| async { Json(json!({"messages": [], "next": null})) }),
+        )
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let directory = fixture.0.join("state");
+    let tenant = TenantId::new().to_string();
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    for (name, id) in [("primary", &role), ("same-role", &role), ("other", &other)] {
+        state.principals.insert(
+            name.into(),
+            StoredPrincipal {
+                kind: "role".into(),
+                id: id.clone(),
+                tenant: tenant.clone(),
+                server: Some(origin.clone()),
+            },
+        );
+    }
+    state.save(&directory).unwrap();
+    let before = std::fs::read(directory.join("state.json")).unwrap();
+
+    let start = async |alias: &str| {
+        let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
+            .args(["mailbox", "listen", "--as", alias])
+            .env("REASONBRAID_CLI_STATE", &directory)
+            .env_remove("REASONBRAID_SERVER")
+            .env("NO_PROXY", "127.0.0.1,localhost")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .kill_on_drop(true)
+            .spawn()
+            .unwrap();
+        let mut notices = BufReader::new(child.stdout.take().unwrap()).lines();
+        let ready = tokio::time::timeout(Duration::from_secs(5), notices.next_line())
+            .await
+            .expect("listener timed out")
+            .unwrap()
+            .expect("listener ended before subscribing");
+        assert_eq!(
+            serde_json::from_str::<Value>(&ready).unwrap()["event"],
+            "ready"
+        );
+        (child, notices)
+    };
+
+    let (mut owner, _owner_notices) = start("primary").await;
+    let (ok, out, err) = tokio::time::timeout(
+        Duration::from_secs(5),
+        rb_with_input(
+            &fixture,
+            None,
+            &["mailbox", "listen", "--as", "same-role"],
+            None,
+        ),
+    )
+    .await
+    .expect("duplicate listener should return before subscribing");
+    assert!(
+        !ok && out.is_empty() && err.contains("mailbox listener ownership"),
+        "{err}"
+    );
+    assert_eq!(*requests.lock().await, [role.clone()]);
+    // The listener's lock is independent of the mailbox writer lock.
+    state.save(&directory).unwrap();
+
+    let (mut independent, _independent_notices) = start("other").await;
+    owner.kill().await.unwrap();
+    let (mut replacement, _replacement_notices) = start("same-role").await;
+    assert!(independent.try_wait().unwrap().is_none());
+    replacement.kill().await.unwrap();
+    independent.kill().await.unwrap();
+    assert_eq!(*requests.lock().await, [role.clone(), other, role]);
+    assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
 async fn mailbox_cli_uses_the_callers_ignored_worktree_storage() {
     let fixture = Fixture::new();
     let worktree = fixture.0.join("caller");

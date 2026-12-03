@@ -795,6 +795,12 @@ your harness owns. Use Ctrl-C or cancel that exact task to stop it.
 rb mailbox listen --as myproject-agent
 ```
 
+Only one continuous listener can own a saved server and role within the
+same local mailbox store. Starting a second listener through another alias
+for that binding fails before opening a stream. Another saved role can run
+its own listener. The operating system releases the listener lock when its
+process exits, so rerunning the same command can pick up queued mail.
+
 The listener prints one JSON record per line and flushes each record as it
 occurs. It reads a page of up to 20 waiting messages on connection and when
 the server reports mail changes. Each inbox notice shows the waiting IDs

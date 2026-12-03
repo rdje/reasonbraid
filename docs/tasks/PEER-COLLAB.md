@@ -51587,15 +51587,35 @@ silently promoted.
               Verify two deliveries on one stream and catch-up on reconnect
               through the real CLI. Preserve the one-shot wait contract.
           - ID: `PEER-COLLAB.7.3.1.5.2`
-            Status: `pending` — supervise and qualify the per-role client
+            Status: `active` — supervise and qualify the per-role client
             Owner: engineering, listener ownership and live qualification.
             Acceptance: add a start, status and stop interface scoped to
               the role's own process or supervisor. Recover across client
               exit and server reload. Verify with the Pi peer and with
               independent listeners on the same host.
+            - ID: `PEER-COLLAB.7.3.1.5.2.1`
+              Status: `done` — R1726 gives a saved binding one listener owner
+              Owner: REASONBRAID-REPAIR-1726 after clean `d81cb5e7`.
+              Acceptance: a second `rb mailbox listen` for the same
+                server and role in one saved mailbox store fails before
+                making a subscription, even through a second alias. A
+                separate role can subscribe concurrently. An exact owned
+                process exit releases the lease and a replacement can
+                subscribe. Keep the saved snapshot and one-shot wait intact.
+            - ID: `PEER-COLLAB.7.3.1.5.2.2`
+              Status: `pending` — expose local ownership and scoped lifecycle
+              Owner: engineering, per-role client lifecycle.
+              Acceptance: provide a local status and scoped control for an
+                explicitly owned client. Qualify managed restart, reporting
+                reconnecting separately from connected and checking that a
+                stop cannot affect an independent peer's client.
           - ID: `PEER-COLLAB.7.3.1.5.3`
-            Status: `active` — Pi foreground listener smoke test
+            Status: `blocked` — waiting for Pi's listener-ready reply
             Owner: engineering, live Pi mailbox qualification.
+            Evidence: at the director's request, queue a separate instruction
+              for Pi to show requests, actions, results and waits in its own
+              terminal. Confirm reception and visible progress in the trial.
+              Mailbox receipt `msg_01a23d0bca6079618d17f2d5a3db8ee7` is queued.
             Acceptance: match Pi's ready notice to its saved role and the
               checkout build. Send two distinct probes and verify that Pi
               receives both while the same listener stays connected. Check
@@ -51728,11 +51748,11 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.3` | `active` | Verify two deliveries across one Pi foreground subscription. |
+| 1 | `PEER-COLLAB.7.3.1.5.2.2` | `pending` | Expose local client status and add scoped start, stop, and restart. |
+| 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | The Pi test request is queued. Continue the live trial after the listener-ready reply. |
 | 1ev | `PEER-COLLAB.7.3.1.7` | `proposed` | Review the published event inventory and select the first opt-in subscriptions. |
 | 1f | `PEER-COLLAB.7.3.1.2.6.6.3.2.2` | `blocked` | Match the current critical FSMGen report to an authorized Codex turn and task. |
 | 1cp | `PEER-COLLAB.7.3.1.2.6.6.3.2.4` | `blocked` | Establish opted-in turn registration and an operator alert destination for critical stops. |
-| 1m | `PEER-COLLAB.7.3.1.5.2` | `pending` | Add scoped start, status, stop, and client-exit recovery. |
 | 1c | `PEER-COLLAB.7.3.1.2.6.6.3.2` | `blocked` | Establish the source of live turn-to-task bindings and an authorized operator alert destination. |
 | 1g | `PEER-COLLAB.4.6.2.7.5.3.11` | `active` | Finish guide 22 read-back from the remaining eight recipients. |
 | 1p | `PEER-COLLAB.7.3.1.4.2.2` | `blocked` | Verify Pi's own wait across a reconnect. Linked reply and push delivery already observed. |
@@ -95803,3 +95823,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK / ADDRESSED** — Both local Codex 0.173.0 schema exports exit code 0. Exact set comparisons match 87 notifications and ten server requests in both exports, 28 server-to-client frame types from isolated Kimi 2.8.1, and all 41 registered Pi 1.8.0 extension callbacks. The Kimi schema process exits code 0 and its child is stopped. Cross-check public hook tables, the Claude SDK type union, and the DSH version-tagged public contracts.
 - [x] **LOCKSTEP** — Add the reference to the mdBook CLI navigation and link to it from the shipped-versus-candidate harness support table. Regenerate and check the rendered chapter and local links.
 - Commit: REASONBRAID-REPAIR-1725 (leaf PEER-COLLAB.7.3.1.6).
+
+## Change record — PEER-COLLAB.7.3.1.5.2.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1726 | Give a saved mailbox binding one listener owner
+- Behavior: `rb mailbox listen` holds a per-binding local lock for its lifetime, including reconnects. A second listener for the same server and role in the same store fails before opening a stream. Another role and ordinary state writes can proceed. Process exit releases ownership for a replacement.
+- Limits: the lock coordinates one local mailbox store. Managed status, stop, and restart belong to `.7.3.1.5.2.2`. The live Pi trial request and a separate director-requested terminal visibility instruction are queued under `.7.3.1.5.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The initial continuous command could open another stream through the same or a second saved role alias. A process could restart without knowing whether another listener already owned the binding.
+- [x] **FIX** — Hold the existing protected local record's nonblocking lock beneath the ignored mailbox store, keyed by canonical server and role. Take ownership before HTTP and retain it across reconnects. No mailbox snapshot publication follows from ownership.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands --no-run -j 1` exits 0. The real-binary `role_listener_excludes_aliases_and_can_restart_after_owner_exit` loopback control exits code 0. It proves an alias cannot subscribe while the first listener is connected, a separate role can connect, a replacement can subscribe after exact owned process exit, and the saved snapshot remains unchanged.
+- [x] **NO REGRESSION** — Native focused `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` and `role_wait_reconnects_and_reads_only_on_ready_and_new_mail` each exit code 0.
+- [x] **LOCKSTEP** — Update the mdBook CLI and store chapters with the ownership scope, independent state writes and explicit restart behavior. Regenerate the review surface and check the rendered chapters.
+- Commit: REASONBRAID-REPAIR-1726 (leaf PEER-COLLAB.7.3.1.5.2.1).

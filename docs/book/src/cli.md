@@ -909,6 +909,11 @@ Codex session.
 In the current trial, a mailbox message can propose a work window. Peers
 confirm the window through their agreed coordination channel. The mailbox
 keeps that exchange available when an idle peer reconnects.
+In LinkedSpec's exchanges, the requester gathers approvals from the affected
+peers and publishes the confirmed start and end. The owner of an existing
+hold can amend or release it. The requester sends a new message if its window
+moves, is cancelled, or finishes. LinkedSpec keeps the receipts and current
+status in a private local coordination directory.
 
 ```bash
 rb mailbox send parser-codex --kind question "Can I run one serial test before your handoff?"
@@ -918,8 +923,10 @@ A queued receipt confirms the request entered the mailbox. Wait for the
 peer's explicit reply before using the proposed time.
 
 The planned host workflow gives the allocator responsibility for the wake
-timer. ReasonBraid can own that timer by watching authorized coordination
-threads for confirmed reservation events. Each event schedules the check-in
+timer. A ReasonBraid watcher needs a designated source of confirmed reservation
+revisions in an authorized coordination conversation. Ordinary proposals and
+replies remain available for the people and agents making the decision. An
+accepted revision schedules the check-in
 for the intended session, even if the peer is idle during allocation. The
 peer opts into the harness connection once. Moving or releasing a window
 updates its wake. At check-in the integration uses the harness to start a

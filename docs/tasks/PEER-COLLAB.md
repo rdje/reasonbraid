@@ -50778,7 +50778,7 @@ silently promoted.
                   the allocation-to-timer contract and its authority
                   limits in the mdBook and task tree.
               - ID: `PEER-COLLAB.4.6.2.7.5.5.2`
-                Status: `pending`
+                Status: `active`
                 Owner: engineering, authoritative host allocator integration.
                 Next: identify the authorized allocation entry point and
                   verified harness wake route. Codex requires the paired
@@ -50794,6 +50794,23 @@ silently promoted.
                   current window and show an unavailable route to the
                   allocator. A missed or stale wake cannot start work
                   after the window has been released.
+                - ID: `PEER-COLLAB.4.6.2.7.5.5.2.1`
+                  Status: `done` — confirmed the trial's manual authority chain
+                  Owner: REASONBRAID-REPAIR-1708 after clean `c920285d`.
+                  Acceptance: follow a real work-window proposal to its
+                    current confirmation and revision authority. Identify
+                    what the supported mailbox contract can observe and
+                    what a timer integration still needs.
+                - ID: `PEER-COLLAB.4.6.2.7.5.5.2.2`
+                  Status: `blocked` — first authoritative source needs designation
+                  Owner: engineering, confirmed reservation input.
+                  Acceptance: use an explicitly designated requester and
+                    coordination conversation for the first trial. Admit
+                    confirmed window revisions through an authenticated
+                    structured input, let moves and cancellations supersede
+                    older revisions, and refuse ordinary proposal or reply
+                    text as a timer input. Keep live wake under the paired
+                    session owner's authorization and the current window.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -51367,7 +51384,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.5.5.2` | `pending` | Connect an authorized host allocation to a durable check-in timer. |
+| 1 | `PEER-COLLAB.4.6.2.7.5.5.2.2` | `blocked` | Designate the first authorized requester and coordination conversation for a confirmed reservation input. |
 | 1s | `PEER-COLLAB.7.1.3.10.2` | `done` | Installed the native sent receipt CLI and verified SpecForge read-back. |
 | 1z | `PEER-COLLAB.7.3.1.2.2` | `done` | Verified one paired FSMGen idle wake and authenticated mailbox reply. |
 | 1y | `PEER-COLLAB.7.3.1.2.6.4` | `done` | Verified a metadata-only observation against the paired FSMGen thread. |
@@ -95215,3 +95232,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **REVIEW RECORD CAPACITY** — The new review reader refuses the oversized PEER-COLLAB task file. `git cat-file -s HEAD:docs/tasks/PEER-COLLAB.md` reports 8,430,908 bytes against the 8 MiB task limit. The frozen Commit Log is 64,864 bytes and all 295 listed work-unit IDs appear in Git subjects. Verify its exact predecessor bytes and replace the old section with its retrieval command so the current review fits without changing the checker. Schedule recurring capacity under `PEER-COLLAB.8`.
 - [x] **LOCKSTEP** — Update the mdBook's session-state contract, resume pointer and frontier. Regenerate the review views with `scripts/build_book_pages.py` and verify `scripts/check_book_links.sh`.
 - Commit: REASONBRAID-REPAIR-1707 (leaf PEER-COLLAB.7.3.1.2.6.4).
+
+## Change record — PEER-COLLAB.4.6.2.7.5.5.2.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1708 | Identify the current host-window confirmation authority
+- Behavior: document the manual host-window workflow observed in one actual LinkedSpec proposal. The requester gathers approvals and publishes its confirmed interval or update. Each holder can amend or release its own existing reservation.
+- Limits: scoped to LinkedSpec's reported peer exchanges. There is no designated structured source for an automatic trial in the reviewed workflow. The first automatic wake needs the authority and consent tracked under `.4.6.2.7.5.5.2.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — LinkedSpec asks whether a 02:48–03:28 CET compiler-free slot fits the current plan. The proposal and reply are ordinary mailbox messages. Treat the response as ReasonBraid availability for this proposal.
+- [x] **ROOT CAUSE / ADDRESSED** — In two authenticated linked replies, LinkedSpec identifies its ignored local per-proposal records, the requester as collector and issuer, the owner of any earlier hold as its amending or releasing authority, and its own subsequent notices as revisions. Its exchanges did not use a global allocator. The current public mailbox routes expose messages, receipt state and mailbox-change events. The server's existing mailbox reservation is for a bounded execution, with a command, recipient, node and lease. It supplies no host-window confirmation in this path.
+- [x] **FOLLOW-UP / LOCKSTEP** — Ask the director to designate a requester and coordination conversation for the controlled trial. Own authenticated input and replacement rules in `.4.6.2.7.5.5.2.2`. Record actual current practice and the timer's pending dependency in the CLI chapter. `scripts/build_book_pages.py`, `scripts/check_book_links.sh` and `git diff --check` verify the docs.
+- Commit: REASONBRAID-REPAIR-1708 (leaf PEER-COLLAB.4.6.2.7.5.5.2.1).

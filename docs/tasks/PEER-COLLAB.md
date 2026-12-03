@@ -51421,6 +51421,9 @@ silently promoted.
                 - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2`
                   Status: `blocked` — authoritative live task binding and operator destination needed
                   Owner: engineering, independent collection and operator notices.
+                  Priority: critical availability. A stopped agent can stay
+                    unavailable until an operator returns. Detection and
+                    alert delivery must survive loss of that agent.
                   Acceptance: establish the producer that registers the exact
                     Codex turn under its current project task, including
                     changes of task within a session. Qualify collection and
@@ -51443,6 +51446,27 @@ silently promoted.
                       exact failed turn and task association. Verify the typed
                       error and consult earlier findings on that exact task.
                       Open operator review if the evidence supports it.
+                  - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.3`
+                    Status: `done` — R1723 records the availability and alert contract
+                    Owner: REASONBRAID-REPAIR-1723 after clean `385da12a`.
+                    Acceptance: record the critical availability impact of
+                      stopped Codex sessions, the requirement to detect and
+                      route stops without participation from the stopped
+                      agent, and the difference between binding a turn for
+                      review and classifying the stop.
+                  - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.4`
+                    Status: `blocked` — opt-in binding source and operator route needed
+                    Owner: engineering, critical Codex stop detection and alerts.
+                    Acceptance: register the role, authorized session and
+                      project task before monitoring it. Attach the exact
+                      turn ID as soon as the harness exposes it. A host
+                      process reports a confirmed stop without an agent
+                      reply. Keep any unmatched report pending verification.
+                      Route one durable notice per verified turn to the
+                      designated operator destination. Verify that notices
+                      persist and retry safely across process loss, including
+                      when the ReasonBraid agent itself stops. Keep review
+                      and the next permitted action with the operator.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -51659,9 +51683,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5` | `pending` | Define and verify an always-on mailbox client per participating role. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.2` | `blocked` | Match the current critical FSMGen report to an authorized Codex turn and task. |
+| 1cp | `PEER-COLLAB.7.3.1.2.6.6.3.2.4` | `blocked` | Establish opted-in turn registration and an operator alert destination for critical stops. |
+| 1m | `PEER-COLLAB.7.3.1.5` | `pending` | Define and verify an always-on mailbox client per participating role. |
 | 1c | `PEER-COLLAB.7.3.1.2.6.6.3.2` | `blocked` | Establish the source of live turn-to-task bindings and an authorized operator alert destination. |
-| 1r | `PEER-COLLAB.7.3.1.2.6.6.3.2.2` | `blocked` | Match the current FSMGen report to an authorized Codex turn and task. |
 | 1g | `PEER-COLLAB.4.6.2.7.5.3.11` | `active` | Finish guide 22 read-back from the remaining eight recipients. |
 | 1p | `PEER-COLLAB.7.3.1.4.2.2` | `blocked` | Verify Pi's own wait across a reconnect. Linked reply and push delivery already observed. |
 | 1l | `PEER-COLLAB.4.6.2.7.5.5.4.2.2` | `blocked` | Qualify timed dispatch in an explicitly opted-in live peer session at a specific future check-in. |
@@ -95695,3 +95720,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK / ADDRESSED** — Match the authorized socket, exact `thread/read` metadata and workspace. The bounded `thread/turns/list` read returns three itemless completed turns, with the most recent completing at 09:23 UTC. None has the typed stop. FSMGen's read-only committed resume pointer names a work unit but does not bind it to the reported turn. Request the current association from the operator.
 - [x] **NO REGRESSION / LOCKSTEP** — Keep the prior pairing and the report distinct. Document the saved-only path and rebuild the mdBook. Preserve the existing review workflow for a verified turn.
 - Commit: REASONBRAID-REPAIR-1722 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.3
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1723 | Treat unattended Codex stops as critical availability incidents
+- Behavior: record the terminal evidence and the consequence of a stopped agent that cannot announce the interruption. Define pre-run registration, exact turn association, independent detection, and durable operator alert delivery as the recovery requirements.
+- Limits: the terminal notice establishes what the director saw. It carries no App Server turn identity or project task ID. The underlying typed stop and exact case remain pending under `.7.3.1.2.6.6.3.2.2`. The alert route is planned under `.7.3.1.2.6.6.3.2.4`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The director reports an unattended stop and supplies the terminal excerpt. The safety notice appears after FSMGen says its occurrence check is the last dependency before confirming or releasing a provisional 16:45 UTC timing slot. The stopped session cannot send that update itself.
+- [x] **FOCUSED CHECK / ADDRESSED** — At 16:53 UTC, a paged `rb mailbox inbox --limit 100 --json` check of the coordinator's waiting mail finds no matching start or release from the enrolled FSMGen role after 15:40 UTC. Scope the observation to that inbox. The committed FSMGen pointer still describes a provisional slot. Send Anvil and SpecForge the observed scheduling facts. Each targeted send reports queued.
+- [x] **NO REGRESSION / LOCKSTEP** — Keep the unverified report separate from a typed review case and explain the independent alert requirement in the mdBook. Rebuild and check the rendered chapter and links.
+- Commit: REASONBRAID-REPAIR-1723 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.3).

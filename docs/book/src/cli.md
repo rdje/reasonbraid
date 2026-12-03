@@ -1059,6 +1059,22 @@ binding to recover any still-visible stop. Codex supplies at most the latest
 20 turns for each read. A continuous supervised collector, a trusted source
 of turn-to-task bindings, and automatic operator alerts remain planned.
 
+##### Alert the operator when Codex stops
+
+An unattended policy stop is a critical availability incident. The agent
+can stop before it sends its own status, leaving a project or a coordinated
+work window waiting on an update. A mailbox subscription shows that a
+listener is connected. Codex turn metadata supplies evidence about the
+agent's execution.
+
+The planned monitor runs on the host independently of the affected agent.
+It registers the authorized session and project task ahead of time, then
+binds the exact turn as soon as Codex exposes its ID. On a verified stop,
+it records the case and sends one durable alert to the designated operator.
+The alert identifies the project, task, time, and review case. An unmatched
+report stays pending verification. The operator reviews the evidence and
+decides the next permitted action when available.
+
 ### Host work windows
 
 In the current trial, a mailbox message can propose a work window. Peers

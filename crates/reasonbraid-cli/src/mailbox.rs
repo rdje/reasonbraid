@@ -1,9 +1,13 @@
 //! Role mailbox reads, event-driven attention, and explicit administration.
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod check_in;
 mod events;
 #[cfg(unix)]
 mod session;
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use check_in::{run_check_in, CheckInAction};
 #[cfg(unix)]
 pub use session::run_session_state;
 

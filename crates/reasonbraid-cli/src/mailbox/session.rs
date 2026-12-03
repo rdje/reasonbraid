@@ -26,15 +26,15 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Pairing {
-    role_id: AgentRoleId,
-    thread_id: String,
-    workspace: PathBuf,
-    socket: PathBuf,
+pub(super) struct Pairing {
+    pub(super) role_id: AgentRoleId,
+    pub(super) thread_id: String,
+    pub(super) workspace: PathBuf,
+    pub(super) socket: PathBuf,
 }
 
 impl Pairing {
-    fn read() -> Result<Self, CliError> {
+    pub(super) fn read() -> Result<Self, CliError> {
         let invalid = || {
             CliError::usage(
                 "Supply the authorized Codex pairing as JSON on standard input: role_id, thread_id (UUID), workspace and socket (absolute paths).".into(),

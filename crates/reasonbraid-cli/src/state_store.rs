@@ -263,6 +263,11 @@ pub(crate) fn load_mailbox(path: &std::path::Path) -> Result<StateFile, CliError
     }
 }
 
+/// A separate mailbox record under the same descriptor-relative path and lock
+/// checks as the mailbox state. The caller owns its codec and transitions.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) use unix::MailboxRecord;
+
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
 pub(super) fn load(_: &std::path::Path) -> Result<StateFile, CliError> {
     Err(invalid(
@@ -580,8 +585,13 @@ mod unix {
         }
 
         fn load(&self) -> Result<StateFile, CliError> {
+            self.read_bytes()?
+                .map_or_else(|| Ok(StateFile::default()), |bytes| decode(&bytes))
+        }
+
+        fn read_bytes(&self) -> Result<Option<Vec<u8>>, CliError> {
             let Some(file) = self.open_file(STATE)? else {
-                return Ok(StateFile::default());
+                return Ok(None);
             };
             if file
                 .metadata()
@@ -598,7 +608,7 @@ mod unix {
             if bytes.len() > MAX_STATE_BYTES {
                 return Err(invalid("local state exceeds the 8 MiB limit"));
             }
-            decode(&bytes)
+            Ok(Some(bytes))
         }
 
         fn lock(&self) -> Result<StateLock, CliError> {
@@ -667,6 +677,10 @@ mod unix {
             // any working-file cleanup or write can change the old snapshot.
             let replacement = decode(bytes)?;
             crate::bootstrap_state::validate_transition(&current, &replacement)?;
+            self.replace(held, bytes)
+        }
+
+        fn replace(&self, held: &File, bytes: &[u8]) -> Result<(), CliError> {
             // NEXT is a reserved private working file, never a source of truth.
             // Only remove an owned, private, bounded single-link regular residue.
             if let Some(stale) = self.open_file(NEXT)? {
@@ -777,6 +791,34 @@ mod unix {
 
         pub(super) fn publish(&self, bytes: &[u8]) -> Result<(), CliError> {
             self.directory.publish(&self.lock.file, bytes)
+        }
+    }
+
+    pub(crate) struct MailboxRecord(Publication);
+
+    impl MailboxRecord {
+        pub(crate) fn read(path: &Path) -> Result<Option<Vec<u8>>, CliError> {
+            match Directory::open(path, false, Workspace::MailboxCaller)? {
+                Some(directory) => directory.read_bytes(),
+                None => Ok(None),
+            }
+        }
+
+        pub(crate) fn open(path: &Path) -> Result<Self, CliError> {
+            Publication::open(path, Workspace::MailboxCaller).map(Self)
+        }
+
+        pub(crate) fn load(&self) -> Result<Option<Vec<u8>>, CliError> {
+            self.0.directory.check_lock(&self.0.lock.file)?;
+            self.0.directory.read_bytes()
+        }
+
+        pub(crate) fn publish(&self, bytes: &[u8]) -> Result<(), CliError> {
+            if bytes.len() > MAX_STATE_BYTES {
+                return Err(invalid("local mailbox record exceeds the 8 MiB limit"));
+            }
+            self.0.directory.check_lock(&self.0.lock.file)?;
+            self.0.directory.replace(&self.0.lock.file, bytes)
         }
     }
 

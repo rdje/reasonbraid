@@ -291,6 +291,173 @@ async fn paired_codex_session_state_uses_only_exact_metadata() {
 
 type Requests = Arc<Mutex<Vec<(String, Value)>>>;
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
+async fn waiting_check_in_survives_reopen_and_refuses_a_stale_revision() {
+    let fixture = Fixture::new();
+    let peer = AgentRoleId::new();
+    let observer = AgentRoleId::new().to_string();
+    let mut state = StateFile {
+        version: 1,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "coordinator".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: observer.clone(),
+            tenant: TenantId::new().to_string(),
+            server: None,
+        },
+    );
+    let store = fixture.0.join("state");
+    state.save(&store).unwrap();
+    let original = std::fs::read(store.join("state.json")).unwrap();
+    let router = Router::new().route(
+        "/v1/directory/mailbox-peers/resolve",
+        get(
+            move |headers: HeaderMap, Query(query): Query<BTreeMap<String, String>>| {
+                let observer = observer.clone();
+                async move {
+                    assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], observer);
+                    assert_eq!(query["name"], "waiting-peer");
+                    Json(json!({"role_id": peer}))
+                }
+            },
+        ),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+
+    let status = ["mailbox", "check-in", "status", "waiting-peer", "--json"];
+    let (ok, out, err) = rb(&fixture, &base, &status).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({"state":"none"})
+    );
+    assert!(!store.join("check-ins").exists());
+
+    let mut pairing = json!({
+        "role_id": AgentRoleId::new(),
+        "thread_id": uuid::Uuid::now_v7().to_string(),
+        "workspace": fixture.0,
+        "socket": fixture.0.join("daemon.sock"),
+    });
+    let now = chrono::Utc::now();
+    let at = (now + chrono::TimeDelta::hours(1)).to_rfc3339();
+    let later = (now + chrono::TimeDelta::hours(2)).to_rfc3339();
+    let expires = (now + chrono::TimeDelta::hours(3)).to_rfc3339();
+    let mut arm = [
+        "mailbox",
+        "check-in",
+        "arm",
+        "waiting-peer",
+        "--at",
+        &at,
+        "--expires-at",
+        &expires,
+        "--json",
+    ];
+    let (ok, out, err) =
+        rb_with_input(&fixture, Some(&base), &arm, Some(&pairing.to_string())).await;
+    assert!(!ok && out.is_empty() && err.contains("differs from the authorized pairing"));
+    assert!(!store.join("check-ins").exists());
+    pairing["role_id"] = json!(peer);
+    let input = pairing.to_string();
+
+    let (ok, scheduled, err) = rb_with_input(&fixture, Some(&base), &arm, Some(&input)).await;
+    assert!(ok, "{err}");
+    let receipt: Value = serde_json::from_str(&scheduled).unwrap();
+    assert_eq!(receipt["state"], "armed");
+    let revision = receipt["revision"].as_str().unwrap();
+    assert!(!scheduled.contains(pairing["thread_id"].as_str().unwrap()));
+    assert!(!scheduled.contains(&peer.to_string()));
+    assert!(!scheduled.contains("daemon.sock"));
+    let (ok, out, err) = rb_with_input(&fixture, Some(&base), &arm, Some(&input)).await;
+    assert!(ok, "{err}");
+    assert_eq!(out, scheduled);
+    let (ok, out, err) = rb(&fixture, &base, &status).await;
+    assert!(ok, "{err}");
+    assert_eq!(out, scheduled);
+
+    arm[5] = &later;
+    let (ok, out, err) = rb_with_input(&fixture, Some(&base), &arm, Some(&input)).await;
+    assert!(!ok && out.is_empty() && err.contains("revision changed"));
+    let replace: Vec<_> = arm.into_iter().chain(["--replace", revision]).collect();
+    #[cfg(debug_assertions)]
+    {
+        use std::os::unix::process::ExitStatusExt;
+        let mut interrupted = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        let mut child = interrupted
+            .args(&replace)
+            .env("REASONBRAID_SERVER", &base)
+            .env("REASONBRAID_CLI_STATE", &store)
+            .env("NO_PROXY", "127.0.0.1,localhost")
+            .env("REASONBRAID_CLI_KILL_AT", "publish:FileSynced")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .kill_on_drop(true)
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(input.as_bytes())
+            .await
+            .unwrap();
+        assert_eq!(
+            tokio::time::timeout(Duration::from_secs(8), child.wait())
+                .await
+                .unwrap()
+                .unwrap()
+                .signal(),
+            Some(9)
+        );
+        let (ok, out, err) = rb(&fixture, &base, &status).await;
+        assert!(ok, "{err}");
+        assert_eq!(out, scheduled);
+    }
+    let (ok, out, err) = rb_with_input(&fixture, Some(&base), &replace, Some(&input)).await;
+    assert!(ok, "{err}");
+    let replacement: Value = serde_json::from_str(&out).unwrap();
+    let current = replacement["revision"].as_str().unwrap();
+    assert_ne!(current, revision);
+    let mut cancel = [
+        "mailbox",
+        "check-in",
+        "cancel",
+        "waiting-peer",
+        "--revision",
+        revision,
+        "--json",
+    ];
+    let (ok, out, err) = rb(&fixture, &base, &cancel).await;
+    assert!(!ok && out.is_empty() && err.contains("revision changed"));
+    cancel[5] = current;
+    let (ok, cancelled, err) = rb(&fixture, &base, &cancel).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&cancelled).unwrap()["state"],
+        "cancelled"
+    );
+    let (ok, out, err) = rb_with_input(&fixture, Some(&base), &replace, Some(&input)).await;
+    assert!(ok, "{err}");
+    assert_eq!(out, cancelled);
+    assert_eq!(std::fs::read(store.join("state.json")).unwrap(), original);
+
+    let due = (now - chrono::TimeDelta::minutes(1)).to_rfc3339();
+    arm[5] = &due;
+    let arm_now: Vec<_> = arm.into_iter().chain(["--replace", current]).collect();
+    let (ok, out, err) = rb_with_input(&fixture, Some(&base), &arm_now, Some(&input)).await;
+    assert!(ok, "{err}");
+    assert_eq!(serde_json::from_str::<Value>(&out).unwrap()["state"], "due");
+    server.abort();
+}
+
 async fn role_inbox(
     State(requests): State<Requests>,
     OriginalUri(uri): OriginalUri,

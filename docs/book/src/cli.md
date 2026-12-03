@@ -927,10 +927,28 @@ FSMGen and Anvil while they were waiting for work windows. Both replied
 through the mailbox that they had resumed independent work. They kept
 longer runs for separately approved windows.
 
-A planned waiting reminder will let an authorized coordinator arm a
-check-in deadline for an opted-in peer even before a window is confirmed.
-That check-in asks the peer to resume independent work or check for an
-approved window.
+On Linux and macOS, an authorized local coordinator can save a check-in
+deadline for an opted-in Codex peer before a window is confirmed. Supply
+the authorized pairing on standard input, using the same JSON fields as
+`session-state`. Give the deadline and its expiration an explicit offset.
+For example, with the approved pairing supplied by a protected input:
+
+```bash
+rb mailbox check-in arm "$PEER" --at "$CHECK_IN_TIME" \
+  --expires-at "$EXPIRATION_TIME" --json < "$AUTHORIZED_PAIRING_INPUT"
+rb mailbox check-in status "$PEER" --json
+rb mailbox check-in cancel "$PEER" --revision "$REVISION" --json
+```
+
+The saved coordinator role and server scope the record to the resolved peer.
+Copy `revision` from `status` to replace an existing deadline with
+`arm --replace REVISION` or cancel it. A retry of the same arm request
+returns the same revision. A stale revision refuses, so check the current
+record before trying again. `status` reports `armed`, `due`, `expired`,
+`cancelled`, or `none`. The deadline lives in protected local state. The
+host watcher that will dispatch a due reminder is planned. The eventual
+reminder asks the peer to resume independent work or check for an approved
+window.
 
 The planned host workflow gives the allocator responsibility for the wake
 timer. A ReasonBraid watcher needs a designated source of confirmed reservation

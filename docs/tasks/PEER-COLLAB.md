@@ -50820,7 +50820,7 @@ silently promoted.
                   each eligible peer and check for a fresh turn and linked
                   response. Preserve all authority over shared host windows.
               - ID: `PEER-COLLAB.4.6.2.7.5.5.4`
-                Status: `pending`
+                Status: `active`
                 Owner: engineering, explicit reminder for a peer awaiting a window.
                 Acceptance: a paired peer or authorized host coordinator can
                   arm a durable check-in deadline while the peer waits for a
@@ -50831,6 +50831,23 @@ silently promoted.
                   independent work or check for a confirmed window. Actual
                   work-window approval remains with its existing holder and
                   affected peers under `.4.6.2.7.5.5.2`.
+                - ID: `PEER-COLLAB.4.6.2.7.5.5.4.1`
+                  Status: `done` — R1710 durable deadline and revision checks
+                  Owner: REASONBRAID-REPAIR-1710 after clean `3101f122`.
+                  Acceptance: through a private local coordinator CLI,
+                    arm, inspect, replace and cancel one paired peer's
+                    check-in deadline. Keep the saved mailbox state
+                    readable by existing clients. Verify rollback and
+                    stale revision refusal across separate processes.
+                - ID: `PEER-COLLAB.4.6.2.7.5.5.4.2`
+                  Status: `pending`
+                  Owner: engineering, due reminder dispatch and supervision.
+                  Acceptance: consume the durable deadline from an independent
+                    host watcher. Recheck exact live pairing and expiration
+                    under the current revision, record the attempted action
+                    before dispatch, and account for unknown delivery without
+                    an automatic duplicate wake. Qualify with explicit peer
+                    consent and preserve existing host-window approvals.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -51415,7 +51432,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.5.5.4` | `pending` | Implement an explicitly armed deadline for a peer waiting for a work window. |
+| 1 | `PEER-COLLAB.4.6.2.7.5.5.4.2` | `pending` | Dispatch one due reminder under the current opted-in pairing and supervise the watcher. |
 | 1k | `PEER-COLLAB.4.6.2.7.5.5.2.2` | `blocked` | Designate the first authorized requester and coordination conversation for a confirmed reservation input. |
 | 1s | `PEER-COLLAB.7.1.3.10.2` | `done` | Installed the native sent receipt CLI and verified SpecForge read-back. |
 | 1z | `PEER-COLLAB.7.3.1.2.2` | `done` | Verified one paired FSMGen idle wake and authenticated mailbox reply. |
@@ -95287,3 +95304,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / PEER READ-BACK** — Both instructions have shared opens and acknowledgements. In authenticated linked replies, FSMGen reports it resumed the disjoint-write regression reproduction and Anvil reports it resumed implementation of the ABC equivalence fallback. Each retains explicit approval for longer runs. Open and acknowledge both replies through the original engineering mailbox.
 - [x] **FOLLOW-UP / LOCKSTEP** — Anvil's paired harness reports `systemError` in one subsequent metadata query. Independent `thread/list` later reads active without another wake. The cause remains open under `.7.3.1.2.6.5`. Preserve the exact observed receipts under ignored `target/live-peer-trial/`. Record the manual read-back and the distinct waiting reminder in the CLI chapter. Book generation and link checks verify the review surface.
 - Commit: REASONBRAID-REPAIR-1709 (leaf PEER-COLLAB.4.6.2.7.5.5.3).
+
+## Change record — PEER-COLLAB.4.6.2.7.5.5.4.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1710 | Arm and manage durable waiting-peer deadlines
+- Behavior: `rb mailbox check-in arm`, `status`, and `cancel` manage a private deadline scoped to the saved coordinator, server, and resolved peer. An explicit pairing, expiration and guarded revision keep retries and replacements deterministic.
+- Limits: scoped to deadline management on Linux and macOS. A due deadline becomes observable in `status`. An independent watcher and actual wake remain under `.4.6.2.7.5.5.4.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing `rb mailbox --help` exposes session-state and mailbox wait. The live FSMGen and Anvil recovery uses manual Codex wakes. No CLI command records a persistent deadline for either peer.
+- [x] **ROOT CAUSE** — The mailbox wait watches server events during one invocation, and session-state samples the exact paired daemon. Neither path owns a durable coordinator deadline or a revision that can be cancelled or superseded.
+- [x] **FIX** — Reuse the descriptor-relative mailbox state lock and synchronized replacement for a separate, strict deadline record. Bind it to the authorized pairing, keep private paths out of the stored data, and require the current revision for a change.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands --test state_publication --no-run -j 1` builds the focused binaries. `waiting_check_in_survives_reopen_and_refuses_a_stale_revision` passes through separate CLI processes and an owned HTTP origin. It checks matching-role arming, reopen/replay, due state, replacement and cancellation, and a real SIGKILL before the file replacement followed by exact recovery.
+- [x] **NO REGRESSION** — The same control verifies the existing saved mailbox snapshot is byte-for-byte identical. The existing `an_open_reader_retains_its_original_snapshot_after_replacement` focused control passes against the shared publication code.
+- [x] **LOCKSTEP** — Update the mdBook's deadline commands, limits, and task frontier. Rebuild the generated views and check book links and the staged diff.
+- Commit: REASONBRAID-REPAIR-1710 (leaf PEER-COLLAB.4.6.2.7.5.5.4.1).

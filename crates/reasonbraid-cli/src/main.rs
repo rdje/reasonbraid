@@ -133,6 +133,18 @@ enum MailboxCommand {
         #[arg(long)]
         json: bool,
     },
+    /// Manage a local waiting peer's check-in deadline.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    CheckIn {
+        /// Saved coordinator role name. Defaults to the only saved role.
+        #[arg(long, global = true)]
+        as_: Option<String>,
+        /// Print the deadline receipt as JSON.
+        #[arg(long, global = true)]
+        json: bool,
+        #[command(subcommand)]
+        command: MailboxCheckInCommand,
+    },
     /// Wait for a server push, then show waiting messages.
     ///
     /// Checks for already waiting mail when it connects. Run it again after
@@ -270,6 +282,32 @@ struct MailboxMessageArgs {
     /// Print the server result as JSON.
     #[arg(long)]
     json: bool,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[derive(Debug, Subcommand)]
+enum MailboxCheckInCommand {
+    /// Record a deadline. Supply the authorized Codex pairing as JSON on stdin.
+    Arm {
+        peer: String,
+        /// Check-in time with an RFC 3339 offset.
+        #[arg(long)]
+        at: String,
+        /// Stop considering this reminder at this RFC 3339 time.
+        #[arg(long)]
+        expires_at: String,
+        /// Replace only this revision from check-in status.
+        #[arg(long)]
+        replace: Option<String>,
+    },
+    /// Read the current deadline and revision for an exact peer name.
+    Status { peer: String },
+    /// Cancel only the selected revision from check-in status.
+    Cancel {
+        peer: String,
+        #[arg(long)]
+        revision: String,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -948,6 +986,10 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         Command::Mailbox(MailboxCommand::SessionState { .. }) => {
             reasonbraid_cli::mailbox::load_state(cfg)?
         }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::CheckIn { .. }) => {
+            reasonbraid_cli::mailbox::load_state(cfg)?
+        }
         Command::Mailbox(
             MailboxCommand::Guide { .. }
             | MailboxCommand::Inbox(_)
@@ -1445,6 +1487,39 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 &state,
                 as_.as_deref(),
                 &peer,
+                json,
+                explicit_server,
+            )
+            .await
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::CheckIn { as_, json, command }) => {
+            use reasonbraid_cli::mailbox::CheckInAction;
+            let (peer, action) = match &command {
+                MailboxCheckInCommand::Arm {
+                    peer,
+                    at,
+                    expires_at,
+                    replace,
+                } => (
+                    peer,
+                    CheckInAction::Arm {
+                        at,
+                        expires_at,
+                        replace: replace.as_deref(),
+                    },
+                ),
+                MailboxCheckInCommand::Status { peer } => (peer, CheckInAction::Status),
+                MailboxCheckInCommand::Cancel { peer, revision } => {
+                    (peer, CheckInAction::Cancel { revision })
+                }
+            };
+            reasonbraid_cli::mailbox::run_check_in(
+                cfg,
+                &state,
+                as_.as_deref(),
+                peer,
+                action,
                 json,
                 explicit_server,
             )

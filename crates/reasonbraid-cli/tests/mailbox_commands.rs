@@ -965,6 +965,146 @@ async fn mailbox_guide_discovers_help_and_reads_public_text_and_version() {
 }
 
 #[tokio::test]
+async fn mailbox_sent_reads_saved_role_receipts_without_exposing_role_ids() {
+    let fixture = Fixture::new();
+    let (ok, out, err) = rb(
+        &fixture,
+        "http://127.0.0.1:1",
+        &["mailbox", "sent", "--help"],
+    )
+    .await;
+    assert!(
+        ok && out.contains("--after") && out.contains("shared opens"),
+        "{err}"
+    );
+
+    let caller = AgentRoleId::new().to_string();
+    let recipient = AgentRoleId::new().to_string();
+    let requests: Requests = Arc::default();
+    let receipt = json!({
+        "message_id": "msg_sent",
+        "kind": "question",
+        "state": "acknowledged",
+        "created_at": "2026-12-03T00:00:00Z",
+        "expires_at": "2026-12-04T00:00:00Z",
+        "acknowledged_at": "2026-12-03T00:02:00Z",
+        "opened_at": "2026-12-03T00:01:00Z",
+        "reply_to": null,
+        "thread_id": null,
+    });
+    let mut pending = receipt.clone();
+    pending["message_id"] = json!("msg_pending");
+    pending["state"] = json!("queued");
+    pending["acknowledged_at"] = Value::Null;
+    pending.as_object_mut().unwrap().remove("opened_at");
+    let mut wire_messages = [receipt.clone(), pending.clone()];
+    for row in &mut wire_messages {
+        row["sender_id"] = json!(caller);
+        row["recipient_role"] = json!(recipient);
+    }
+    let result = json!({"messages":wire_messages,"next":"cursor & more"});
+    let router = Router::new()
+        .route(
+            "/v1/messages/sent",
+            get(
+                move |State(requests): State<Requests>,
+                      headers: HeaderMap,
+                      Query(query): Query<BTreeMap<String, String>>| {
+                    let result = result.clone();
+                    async move {
+                        let role = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap();
+                        let has_cursor = query.contains_key("after");
+                        requests.lock().await.push((role.into(), json!(query)));
+                        if has_cursor {
+                            Json(json!({"messages":[],"next":null}))
+                        } else {
+                            Json(result)
+                        }
+                    }
+                },
+            ),
+        )
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let state_dir = fixture.0.join("state");
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "caller".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: caller.clone(),
+            tenant: TenantId::new().to_string(),
+            server: Some(origin),
+        },
+    );
+    state.save(&state_dir).unwrap();
+    let before = std::fs::read(state_dir.join("state.json")).unwrap();
+
+    let (ok, out, err) = rb(&fixture, "http://127.0.0.1:1", &["mailbox", "sent"]).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("This connection uses"),
+        "{err}"
+    );
+
+    let (ok, out, err) = rb_with_input(&fixture, None, &["mailbox", "sent"], None).await;
+    assert!(ok, "{err}");
+    assert!(out.contains("acknowledged  msg_sent") && out.contains("queued  msg_pending"));
+    assert_eq!(out.matches("Opened ").count(), 1);
+    assert!(out.contains("Opened 2026-12-03T00:01:00Z"));
+    assert!(out.contains("Acknowledged 2026-12-03T00:02:00Z"));
+    assert!(out.contains("For the next page, add --after cursor & more."));
+    assert!(!out.contains(&caller) && !out.contains(&recipient));
+
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &[
+            "mailbox", "sent", "--as", "caller", "--limit", "2", "--json",
+        ],
+        None,
+    )
+    .await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({"messages":[receipt, pending],"next":"cursor & more"})
+    );
+
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &[
+            "mailbox",
+            "sent",
+            "--after",
+            "cursor & more",
+            "--limit",
+            "2",
+        ],
+        None,
+    )
+    .await;
+    assert!(ok, "{err}");
+    assert_eq!(out, "No sent messages on this page.\n");
+    assert_eq!(std::fs::read(state_dir.join("state.json")).unwrap(), before);
+    assert_eq!(
+        *requests.lock().await,
+        vec![
+            (caller.clone(), json!({"limit":"20"})),
+            (caller.clone(), json!({"limit":"2"})),
+            (caller, json!({"limit":"2","after":"cursor & more"})),
+        ]
+    );
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
 async fn mailbox_peers_uses_the_saved_origin_and_keeps_role_ids_private() {
     let fixture = Fixture::new();
     let caller = AgentRoleId::new().to_string();

@@ -634,15 +634,16 @@ impl ApiClient {
         self.parse(response).await
     }
 
-    pub(crate) async fn mailbox_inbox(
+    pub(crate) async fn mailbox_page(
         &self,
+        path: &str,
         role: &str,
         limit: u16,
         after: Option<&str>,
     ) -> Result<Value, CliError> {
         let request = self
             .http
-            .get(format!("{}/v1/messages", self.base))
+            .get(format!("{}{path}", self.base))
             .header(PRINCIPAL_HEADER, role)
             .query(&[("limit", limit)]);
         let request = match after {

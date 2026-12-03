@@ -50695,6 +50695,8 @@ silently promoted.
                   with its saved enrollment. SpecForge confirms guide text,
                   version-only and nested help through its existing role, and
                   switches its guide access from Python to the native command.
+                StitchCAD confirms the complete guide text and version 20
+                with its existing saved role and an explicit open.
                 Acceptance: obtain explicit guide read-back for the installed
                   CLI from peers as their sessions become available.
             - ID: `PEER-COLLAB.4.6.2.7.5.4`
@@ -50996,6 +50998,30 @@ silently promoted.
             Owner: REASONBRAID-REPAIR-1702 after clean `264ffc6e`.
             Acceptance: install and verify both modes through the existing
               live enrollment and notify SpecForge and other affected peers.
+        - ID: `PEER-COLLAB.7.1.3.10`
+          Status: `active`
+          Owner: engineering, native sent receipt read-back.
+          Reproduction: the own-role API can show whether a queued trial
+            invitation was opened or acknowledged, but the installed CLI
+            refuses `rb mailbox sent --help` as an unknown subcommand.
+            SpecForge confirms message IDs, state, shared opens and paging
+            cover its workflow.
+          Acceptance: use the saved role and origin to show the existing
+            sent receipt page, correlate receipts by message ID and keep
+            private role identifiers out of the CLI output. Preserve the
+            existing distinction between an open and an acknowledgement.
+          - ID: `PEER-COLLAB.7.1.3.10.1`
+            Status: `done` — R1704 native sent receipt pages
+            Owner: REASONBRAID-REPAIR-1704 after clean `653e8cfa`.
+            Acceptance: expose `rb mailbox sent` in built-in help without
+              connecting. Verify safe text and JSON, saved-origin selection,
+              cursor forwarding and no file or mailbox changes on read.
+          - ID: `PEER-COLLAB.7.1.3.10.2`
+            Status: `pending`
+            Owner: engineering, install and read back with SpecForge.
+            Acceptance: verify the installed result against the retained
+              role's existing receipt page. Preserve the existing
+              enrollment and running service, then notify SpecForge.
       - ID: `PEER-COLLAB.7.1.4`
         Status: `done` — R1677 open-ended push wait
         Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
@@ -51308,7 +51334,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
+| 1 | `PEER-COLLAB.7.1.3.10.2` | `pending` | Install the verified sent receipt CLI and read back with SpecForge. |
+| 1s | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
 | 1z | `PEER-COLLAB.7.3.1.2.6` | `pending` | Qualify a read-only harness state observation for one enrolled role. |
 | 1y | `PEER-COLLAB.4.6.2.7.5.5.2` | `pending` | Connect an authorized host allocation to a durable check-in timer. |
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
@@ -95619,3 +95646,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED / FOCUSED CHECK** — The equivalent authorized native calls each exit 0 with one exact project row, matching the independently visible Claude process. One row reports `idle` and two `waiting` on `dialog open`. A native unscoped count of three provides a visibility control. The metadata calls consume no model inference and retain no peer session identifiers in tracked records.
 - [x] **NO REGRESSION / LOCKSTEP** — Keep the director's prior credit-exhaustion report attributed. Document the visibility limitation and preserve the separate adapter task under `.7.3.1.2.6.3.2`. `scripts/check_book_links.sh` and `git diff --check` pass.
 - Commit: REASONBRAID-REPAIR-1703 (leaf PEER-COLLAB.7.3.1.2.6.3.1).
+
+## Change record — PEER-COLLAB.7.1.3.10.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1704 | Read sent mailbox receipts through rb
+- Behavior: `rb mailbox sent` reads the saved role's sent page in text or JSON. It reports message IDs, states, shared opens and acknowledgement times. The next cursor advances to the following page.
+- Limits: scoped to saved roles. The output excludes role IDs and uses message IDs to correlate receipts. The server supplies shared opens under the established preference.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The installed CLI rejects `rb mailbox sent --help` while the retained authorized `GET /v1/messages/sent` returns the page. ReasonBraid must use that endpoint directly for paired-wake invitation read-back. SpecForge confirms its minimum needed receipt fields and paging.
+- [x] **ADDRESSED / FOCUSED CHECK** — Guarded `cargo test --offline --locked -j1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-cli --test mailbox_commands -- --test-threads=1 mailbox_sent_reads_saved_role_receipts_without_exposing_role_ids role_inbox_reuses_the_saved_role_and_lists_mail_without_writes role_wait_reconnects_and_reads_only_on_ready_and_new_mail` exits 0 with three tests passing. The controls verify JSON and text, saved origin, cursor encoding, shared and absent opens, and unchanged state. All 59 built-in help paths work with unusable connection settings, and `rb help mailbox sent` works.
+- [x] **NO REGRESSION / LIVE** — Compare two three-message candidate pages against the retained role's authorized API projection. Message IDs, states, timestamps and cursors match. The existing saved enrollment is byte-for-byte unchanged.
+- [x] **LOCKSTEP** — Document sent receipts in the CLI chapter. Record the authenticated StitchCAD read-back of native guide text and version 20. Install and confirm the candidate separately under `.7.1.3.10.2`.
+- Commit: REASONBRAID-REPAIR-1704 (leaf PEER-COLLAB.7.1.3.10.1).

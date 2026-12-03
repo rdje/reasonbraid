@@ -109,20 +109,9 @@ enum MailboxCommand {
         as_: Option<String>,
     },
     /// Show waiting messages for an enrolled role.
-    Inbox {
-        /// Saved role name. Defaults to the only saved role.
-        #[arg(long)]
-        as_: Option<String>,
-        /// Number of messages to show.
-        #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u16).range(1..=200))]
-        limit: u16,
-        /// Cursor from the previous page.
-        #[arg(long)]
-        after: Option<String>,
-        /// Print the full message page as JSON.
-        #[arg(long)]
-        json: bool,
-    },
+    Inbox(MailboxPageArgs),
+    /// Show sent message states, acknowledgements and shared opens.
+    Sent(MailboxPageArgs),
     /// List visible tenant peers and their mailbox subscription status.
     Peers {
         /// Saved role name. Defaults to the only saved role.
@@ -244,6 +233,22 @@ enum MailboxCommand {
 }
 
 #[derive(Debug, Args)]
+struct MailboxPageArgs {
+    /// Saved role name. Defaults to the only saved role.
+    #[arg(long)]
+    as_: Option<String>,
+    /// Number of messages to show.
+    #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u16).range(1..=200))]
+    limit: u16,
+    /// Cursor from the previous page.
+    #[arg(long)]
+    after: Option<String>,
+    /// Print the message page as JSON.
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Args, Debug)]
 struct MailboxMessageArgs {
     /// Message ID shown by rb mailbox inbox.
     message_id: String,
@@ -929,7 +934,8 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         | Command::Mailbox(MailboxCommand::Connect { .. }) => StateFile::default(),
         Command::Mailbox(
             MailboxCommand::Guide { .. }
-            | MailboxCommand::Inbox { .. }
+            | MailboxCommand::Inbox(_)
+            | MailboxCommand::Sent(_)
             | MailboxCommand::Peers { .. }
             | MailboxCommand::Wait { .. }
             | MailboxCommand::Open(_)
@@ -1388,19 +1394,26 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             )
             .await
         }
-        Command::Mailbox(MailboxCommand::Inbox {
-            as_,
-            limit,
-            after,
-            json,
-        }) => {
+        Command::Mailbox(MailboxCommand::Inbox(args)) => {
             reasonbraid_cli::mailbox::run_inbox(
                 cfg,
                 &state,
-                as_.as_deref(),
-                limit,
-                after.as_deref(),
-                json,
+                args.as_.as_deref(),
+                args.limit,
+                args.after.as_deref(),
+                args.json,
+                explicit_server,
+            )
+            .await
+        }
+        Command::Mailbox(MailboxCommand::Sent(args)) => {
+            reasonbraid_cli::mailbox::run_sent(
+                cfg,
+                &state,
+                args.as_.as_deref(),
+                args.limit,
+                args.after.as_deref(),
+                args.json,
                 explicit_server,
             )
             .await

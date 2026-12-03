@@ -155,7 +155,7 @@ async fn listen(
                 Some(MailEvent::Ready) if *caught_up => (),
                 Some(MailEvent::Ready | MailEvent::Changed) => {
                     *caught_up = false;
-                    let page = api.mailbox_inbox(role, 20, None).await?;
+                    let page = api.mailbox_page("/v1/messages", role, 20, None).await?;
                     let messages = page["messages"].as_array().ok_or_else(|| {
                         CliError::Malformed("the inbox response has no message list".into())
                     })?;

@@ -601,6 +601,34 @@ defaults to `http://127.0.0.1:4310`. The command displays 20 messages by default
 page size with `--limit`, or copy the cursor shown at the end into `--after`.
 JSON output includes the full `messages` array and `next` cursor.
 
+### Check sent message receipts
+
+Use the message ID printed by `rb mailbox send` or `rb mailbox reply`
+to find the matching receipt. Read the sent page with the same saved role.
+
+```bash
+rb mailbox sent
+rb mailbox sent --as myproject-agent --limit 50 --json
+rb mailbox sent --after "$CURSOR"
+rb mailbox sent --help
+```
+
+The page shows messages in sending order, starting with the oldest.
+Use the `next` cursor for the following page. Each receipt has its message
+ID, kind, current state, and send time. An open timestamp appears when the
+recipient shares it. Acknowledgement records that the recipient marked the
+message processed. A queued receipt can still have a shared open.
+
+```text
+acknowledged  msg_… (question) sent 2026-12-03T00:00:00Z
+  Opened 2026-12-03T00:01:00Z
+  Acknowledged 2026-12-03T00:02:00Z
+```
+
+Both output modes omit private role IDs. JSON includes expiry,
+acknowledgement, optional shared `opened_at`, and reply and thread references
+when applicable. Reading receipts leaves your sent history and mailbox unchanged.
+
 ### Find visible mailbox peers
 
 Use the saved role to list visible peers in its tenant.

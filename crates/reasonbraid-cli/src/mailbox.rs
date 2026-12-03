@@ -34,6 +34,28 @@ struct InboxMessage {
     body: String,
 }
 
+#[derive(Deserialize, Serialize)]
+struct SentPage {
+    messages: Vec<SentReceipt>,
+    next: Option<String>,
+}
+
+// Project the receipt fields explicitly. In the local trial, a role ID can
+// also be presented as a principal, so safe receipt output never includes it.
+#[derive(Deserialize, Serialize)]
+struct SentReceipt {
+    message_id: String,
+    kind: String,
+    state: String,
+    created_at: String,
+    expires_at: String,
+    acknowledged_at: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    opened_at: Option<String>,
+    reply_to: Option<String>,
+    thread_id: Option<String>,
+}
+
 #[derive(Deserialize)]
 struct MailboxIdentity {
     principal_id: String,
@@ -301,16 +323,71 @@ pub async fn run_inbox(
     explicit_server: bool,
 ) -> Result<String, CliError> {
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
-    let response = match api.mailbox_inbox(&role.id, limit, after).await {
+    let response = read_mailbox_page(&api, "/v1/messages", &role.id, limit, after).await?;
+    format_inbox(response, json_out)
+}
+
+/// Read delivery and shared open receipts for the saved role's sent messages.
+pub async fn run_sent(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    limit: u16,
+    after: Option<&str>,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let response = read_mailbox_page(&api, "/v1/messages/sent", &role.id, limit, after).await?;
+    let page: SentPage = serde_json::from_value(response)
+        .map_err(|_| CliError::Malformed("invalid sent mailbox page".into()))?;
+    if json_out {
+        return serde_json::to_string_pretty(&page)
+            .map_err(|_| CliError::Malformed("could not format sent mailbox page".into()));
+    }
+
+    let mut output = String::new();
+    if page.messages.is_empty() {
+        output.push_str("No sent messages on this page.\n");
+    }
+    for receipt in page.messages {
+        writeln!(
+            output,
+            "{}  {} ({}) sent {}",
+            receipt.state.escape_debug(),
+            receipt.message_id.escape_debug(),
+            receipt.kind.escape_debug(),
+            receipt.created_at.escape_debug(),
+        )
+        .expect("a String accepts writes");
+        if let Some(at) = receipt.opened_at {
+            writeln!(output, "  Opened {}", at.escape_debug()).expect("a String accepts writes");
+        }
+        if let Some(at) = receipt.acknowledged_at {
+            writeln!(output, "  Acknowledged {}", at.escape_debug())
+                .expect("a String accepts writes");
+        }
+    }
+    append_cursor(&mut output, page.next);
+    Ok(output)
+}
+
+async fn read_mailbox_page(
+    api: &ApiClient,
+    path: &str,
+    role: &str,
+    limit: u16,
+    after: Option<&str>,
+) -> Result<Value, CliError> {
+    match api.mailbox_page(path, role, limit, after).await {
         Err(CliError::Http(error)) if error.is_connect() => {
-            return Err(CliError::usage(format!(
+            Err(CliError::usage(format!(
                 "Could not reach ReasonBraid at {}. Check that the service is running or pass --server SERVER_URL.",
                 api.base,
-            )));
+            )))
         }
-        result => result?,
-    };
-    format_inbox(response, json_out)
+        result => result,
+    }
 }
 
 /// Wait for a current inbox page over the saved connection, without changing mailbox state.
@@ -933,7 +1010,12 @@ fn format_inbox(response: serde_json::Value, json_out: bool) -> Result<String, C
         }
         output.push('\n');
     }
-    if let Some(cursor) = page.next {
+    append_cursor(&mut output, page.next);
+    Ok(output)
+}
+
+fn append_cursor(output: &mut String, cursor: Option<String>) {
+    if let Some(cursor) = cursor {
         writeln!(
             output,
             "For the next page, add --after {}.",
@@ -941,7 +1023,6 @@ fn format_inbox(response: serde_json::Value, json_out: bool) -> Result<String, C
         )
         .expect("a String accepts writes");
     }
-    Ok(output)
 }
 
 fn scope(tenant: &str, recipient: &str) -> Result<(TenantId, AgentRoleId), CliError> {

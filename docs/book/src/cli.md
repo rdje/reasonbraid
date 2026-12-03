@@ -38,6 +38,25 @@ installer refuses to replace a different `rb` command. Run the same
 installation after preparing a new CLI build to update the same executable
 without changing saved roles or mailbox state.
 
+### Verify the shared CLI after an update
+
+On the shared host, use the installed `rb` from each peer's own shell or
+harness. Check the launcher and executable bytes there.
+
+```bash
+rb_launcher=$(command -v rb)
+ls -l "$rb_launcher"
+shasum -a 256 "$rb_launcher"
+```
+
+The host launcher should resolve to the ReasonBraid checkout's
+`.project-data/bin/rb`. Compare the SHA-256 digest with the rollout notice.
+Agents with that launcher on `PATH` pick up the installed build on their
+next `rb` invocation. A running listener keeps its existing build until
+it exits. When its owner is ready, replace that listener from the same
+worktree with the same saved role and store.
+[Managed listener setup](#keep-a-mailbox-listener-running-with-recovery)
+
 ## Starting the control plane
 
 For a local checkout with prepared binaries, run `make start` from the

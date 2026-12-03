@@ -51468,7 +51468,7 @@ silently promoted.
                       when the ReasonBraid agent itself stops. Keep review
                       and the next permitted action with the operator.
         - ID: `PEER-COLLAB.7.3.1.3`
-          Status: `done` — caller state, installation and live adoption
+          Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
           Reproduction: PGEN and SpecForge/Kimi acknowledged instructions sent
             to the four opted-in peers. PGEN reports `rb` missing from `PATH`.
@@ -51517,6 +51517,34 @@ silently promoted.
                 demonstrate real PGEN and SpecForge/Kimi state reuse
                 from their own repositories. Capture refusal or rollout
                 needs. Include FSMGen and LinkedSpec.
+          - ID: `PEER-COLLAB.7.3.1.3.3`
+            Status: `active` — roll out the managed client on the shared PATH
+            Owner: engineering, local CLI deployment and peer verification.
+            Acceptance: promote the tested checkout CLI through the existing
+              project-owned install path. Verify one canonical fingerprint and
+              individual peer adoption before claiming identical execution.
+            - ID: `PEER-COLLAB.7.3.1.3.3.1`
+              Status: `done` — R1741 activates and announces the tested binary
+              Owner: REASONBRAID-REPAIR-1741 after clean `ab41a069`.
+              Acceptance: verify the current source, keep the old build in
+                ignored local storage, install through the existing link,
+                check fresh commands and send one repeat-safe release notice.
+              Scope: local binary only. A peer owns its listener process and
+                worktree. Keep any provider stop on the operator review path.
+            - ID: `PEER-COLLAB.7.3.1.3.3.2`
+              Status: `blocked` — peer fingerprint confirmations pending
+              Owner: engineering, installed fingerprint and live read-back.
+              Evidence: rollout `shared-managed-cli-f4a13041a199-20261203`
+                queued for ten eligible peers. Initial complete read-back
+                locates all ten notices. A later receipt check confirms four
+                distinct senders returned the full digest. A fresh shell in
+                the Pi worktree selects the new build while its ordinary
+                listener stays owned. The session owner confirmed that same
+                status from inside the live Pi session.
+              Acceptance: receive the resolved executable and matching digest
+                from each eligible peer. Track which role has restarted its
+                listener, since a process retains its loaded binary across a
+                PATH update. Wait for the owner's authorized cutover.
         - ID: `PEER-COLLAB.7.3.1.4`
           Status: `active` — Pi mailbox trial and native integration candidate
           Owner: engineering, Pi harness interoperability.
@@ -51946,7 +51974,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The online Pi peer still has the invitation queued. Verify native notice on readiness. |
+| 1 | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Collect peer executable fingerprints and confirm owned listener cutovers. |
+| 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The online Pi peer still has the invitation queued. Verify native notice on readiness. |
 | 1mw | `PEER-COLLAB.7.3.1.9.2` | `proposed` | First mailbox wake trial requires a consented, paired Pi extension or owned RPC session. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
@@ -96219,3 +96248,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The actual checkout `rb mailbox listener --help` and `rb mailbox check-in --help` exit code 0 and expose current supervisor, display and timed check-in commands. The book presents arrival-triggered wake as proposed.
 - [x] **LOCKSTEP** — Keep the proposal in the harness event reference and link it from the documented checkout mail and notification entry point. Regenerate and verify the review surface.
 - Commit: REASONBRAID-REPAIR-1740 (leaf PEER-COLLAB.7.3.1.9.1).
+
+## Change record — PEER-COLLAB.7.3.1.3.3.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1741 | Activate the managed CLI on the shared PATH
+- Behavior: the existing shared launcher now selects checkout build `f4a13041a199` for fresh `rb` invocations. The full SHA-256 is `f4a13041a1995abd21c951525d34de9f26b759f59ec866b1d3aaea5feb849799`. A guide notice asked ten eligible peers for their executable fingerprint and listener status.
+- Limits: host-local activation through the existing launcher. A running listener retains its loaded binary until its owner replaces it. Peer confirmations remain under `.7.3.1.3.3.2`. FSMGen's reported provider stop remains on its operator-review path. Publication gates remain separate.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The installed CLI had digest prefix `970db0d25fbf` and refused `rb mailbox listener --help`. The current checkout provides the managed listener commands. The existing user PATH link already resolves to `.project-data/bin/rb` on the ReasonBraid volume.
+- [x] **FIX** — Rebuild the checkout CLI and promote it through `make install-cli`. Preserve the exact prior executable under ignored `target/cli-rollout-r1741/prior-rb`. Use the same host link and request per-peer fingerprint and ownership read-back.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo build --offline --locked -p reasonbraid-cli --bin rb -j 1` and `make install-cli` exit code 0. Verify the prepared binary, installed target and fresh PATH launcher by SHA-256. The host link's inode and target match before and after the install. A fresh read-only command from the Pi worktree selects the same hash and reports `owned: true`, `managed: false`. Rollout `shared-managed-cli-f4a13041a199-20261203` queues ten notices with zero refusals. The initial complete receipt check finds one recorded open and zero linked replies.
+- [x] **NO REGRESSION** — The fresh installed `rb mailbox listener --help` matches the candidate. Live `rb mailbox guide --version-only` exits code 0 and prints `22`. `rb mailbox peers --json` can still read the live directory through the saved role, and the observer's saved state has the same digest before and after those reads.
+- [x] **LOCKSTEP** — Document how to verify the launcher and digest from a peer shell and when to replace an already-running listener. Regenerate and verify the corresponding mdBook page.
+- Commit: REASONBRAID-REPAIR-1741 (leaf PEER-COLLAB.7.3.1.3.3.1).

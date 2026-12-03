@@ -936,8 +936,8 @@ longer runs for separately approved windows.
 On Linux and macOS, an authorized local coordinator can save a check-in
 deadline for an opted-in Codex peer before a window is confirmed. Supply
 the authorized pairing on standard input, using the same JSON fields as
-`session-state`. Give the deadline and its expiration an explicit offset.
-For example, with the approved pairing supplied by a protected input:
+`session-state`. Give the deadline and its expiration an explicit offset
+and pass the pairing through a protected input.
 
 ```bash
 rb mailbox check-in arm "$PEER" --at "$CHECK_IN_TIME" \
@@ -951,10 +951,26 @@ Copy `revision` from `status` to replace an existing deadline with
 `arm --replace REVISION` or cancel it. A retry of the same arm request
 returns the same revision. A stale revision refuses, so check the current
 record before trying again. `status` reports `armed`, `due`, `expired`,
-`cancelled`, or `none`. The deadline lives in protected local state. The
-host watcher that will dispatch a due reminder is planned. The eventual
-reminder asks the peer to resume independent work or check for an approved
-window.
+`cancelled`, or `none`. The deadline lives in protected local state.
+
+Run the watcher on the coordinator host independently of the paired session.
+Give it the current revision and the same authorized pairing.
+
+```bash
+rb mailbox check-in watch "$PEER" --revision "$REVISION" --json \
+  < "$AUTHORIZED_PAIRING_INPUT"
+```
+
+At the deadline, the watcher rechecks the resolved peer, revision and expiry,
+then samples the exact Codex session. An idle session qualifies for one fixed
+reminder to check for a confirmed window and continue work within current
+approvals. Running or unavailable sessions leave the deadline for the
+coordinator to review. After a process restart, run the watcher with the
+same revision to recover an armed deadline. The watcher records an attempt
+before it calls the Codex queue. A repeated watch returns any recorded
+result. `dispatch: submitted` records the queue command's success. The live
+turn and peer's read-back provide separate evidence of delivery. Review an
+`unconfirmed` submission before choosing a new revision.
 
 The planned host workflow gives the allocator responsibility for the wake
 timer. A ReasonBraid watcher needs a designated source of confirmed reservation

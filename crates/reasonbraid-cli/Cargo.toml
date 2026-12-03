@@ -39,7 +39,7 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # Descriptor-relative local state, process-lifetime locking and durable publication.
 rustix = { version = "1.1.4", features = ["fs", "process"] }
-tokio = { version = "1", features = ["net"] }
+tokio = { version = "1", features = ["io-util", "net", "process"] }
 
 [dev-dependencies]
 # The end-to-end suite spawns the REAL `rb` binary against an in-process control API

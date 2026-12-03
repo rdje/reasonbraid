@@ -249,6 +249,25 @@ async fn read_codex(pairing: &Pairing) -> Result<RuntimeState, Unavailable> {
     reply.thread.state(pairing)
 }
 
+async fn observe_codex(pairing: &Pairing) -> RuntimeState {
+    match tokio::time::timeout(PROBE_TIMEOUT, read_codex(pairing)).await {
+        Ok(Ok(state)) => state,
+        Ok(Err(reason)) => RuntimeState::Unknown { reason },
+        Err(_) => RuntimeState::Unknown {
+            reason: Unavailable::Timeout,
+        },
+    }
+}
+
+pub(super) async fn require_idle(pairing: &Pairing) -> Result<(), CliError> {
+    match observe_codex(pairing).await {
+        RuntimeState::Idle => Ok(()),
+        state => Err(CliError::usage(format!(
+            "The check-in requires an idle paired Codex session. Observed {state}."
+        ))),
+    }
+}
+
 /// Verify an explicitly paired peer on its mailbox tenant, then read the local daemon.
 pub async fn run_session_state(
     cfg: &Config,
@@ -265,13 +284,7 @@ pub async fn run_session_state(
             "The resolved peer differs from the authorized pairing. Check the peer name and pairing.".into(),
         ));
     }
-    let state = match tokio::time::timeout(PROBE_TIMEOUT, read_codex(&pairing)).await {
-        Ok(Ok(state)) => state,
-        Ok(Err(reason)) => RuntimeState::Unknown { reason },
-        Err(_) => RuntimeState::Unknown {
-            reason: Unavailable::Timeout,
-        },
-    };
+    let state = observe_codex(&pairing).await;
     let observed_at = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
     if json_out {
         return serde_json::to_string_pretty(&Observation {

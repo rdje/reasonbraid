@@ -308,6 +308,13 @@ enum MailboxCheckInCommand {
         #[arg(long)]
         revision: String,
     },
+    /// Wait for one revision, then check the live pairing before submitting its reminder.
+    /// Supply the authorized Codex pairing as JSON on stdin.
+    Watch {
+        peer: String,
+        #[arg(long)]
+        revision: String,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -1512,6 +1519,9 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 MailboxCheckInCommand::Status { peer } => (peer, CheckInAction::Status),
                 MailboxCheckInCommand::Cancel { peer, revision } => {
                     (peer, CheckInAction::Cancel { revision })
+                }
+                MailboxCheckInCommand::Watch { peer, revision } => {
+                    (peer, CheckInAction::Watch { revision })
                 }
             };
             reasonbraid_cli::mailbox::run_check_in(

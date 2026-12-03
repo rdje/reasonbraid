@@ -3,11 +3,14 @@
 use super::{resolve_mailbox_peer_name, role_mailbox, session::Pairing};
 use crate::{state_store::MailboxRecord, CliError, Config, StateFile};
 use chrono::{DateTime, Utc};
+use reasonbraid_core::AgentRoleId;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::path::Path;
 use uuid::Uuid;
+
+mod watch;
 
 pub enum CheckInAction<'a> {
     Arm {
@@ -17,6 +20,9 @@ pub enum CheckInAction<'a> {
     },
     Status,
     Cancel {
+        revision: &'a str,
+    },
+    Watch {
         revision: &'a str,
     },
 }
@@ -37,6 +43,8 @@ struct Reminder {
     replaces: Option<String>,
     deadline: Deadline,
     cancelled: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    dispatch: Option<watch::Dispatch>,
 }
 
 fn canonical_revision(value: &str) -> bool {
@@ -54,6 +62,22 @@ fn parse_revision(value: &str) -> Result<&str, CliError> {
 
 fn digest(value: Value) -> String {
     format!("{:x}", Sha256::digest(value.to_string()))
+}
+
+fn checked_pairing(role: AgentRoleId) -> Result<(Pairing, String), CliError> {
+    let pairing = Pairing::read()?;
+    if pairing.role_id != role {
+        return Err(CliError::usage(
+            "The resolved peer differs from the authorized pairing.".into(),
+        ));
+    }
+    let fingerprint = digest(json!([
+        pairing.role_id,
+        pairing.thread_id,
+        pairing.workspace,
+        pairing.socket
+    ]));
+    Ok((pairing, fingerprint))
 }
 
 fn timestamp(value: &str) -> Result<i64, CliError> {
@@ -127,6 +151,7 @@ fn arm(path: &Path, deadline: Deadline, replace: Option<&str>) -> Result<Reminde
         replaces: replace.map(str::to_owned),
         deadline,
         cancelled: false,
+        dispatch: None,
     };
     save(&writer, &record)?;
     Ok(record)
@@ -171,14 +196,17 @@ fn format_status(record: Option<Reminder>, json_out: bool) -> Result<String, Cli
     };
     let at = formatted_timestamp(record.deadline.at);
     let expires_at = formatted_timestamp(record.deadline.expires_at);
+    let dispatch = record.dispatch.map(watch::Dispatch::label);
     if json_out {
-        return crate::or_json(
-            &json!({"state": state, "revision": record.revision, "at": at, "expires_at": expires_at}),
-            true,
-        );
+        let mut outcome = json!({"state": state, "revision": record.revision, "at": at, "expires_at": expires_at});
+        if let Some(dispatch) = dispatch {
+            outcome["dispatch"] = json!(dispatch);
+        }
+        return crate::or_json(&outcome, true);
     }
+    let dispatch = dispatch.map_or_else(String::new, |result| format!(", dispatch {result}"));
     Ok(format!(
-        "Check-in {state} for {at}, expires {expires_at}, revision {}.\n",
+        "Check-in {state} for {at}, expires {expires_at}, revision {}{dispatch}.\n",
         record.revision
     ))
 }
@@ -216,18 +244,7 @@ pub async fn run_check_in(
                 ));
             }
             let replace = replace.map(parse_revision).transpose()?;
-            let pairing = Pairing::read()?;
-            if pairing.role_id != role {
-                return Err(CliError::usage(
-                    "The resolved peer differs from the authorized pairing.".into(),
-                ));
-            }
-            let pairing = digest(json!([
-                pairing.role_id,
-                pairing.thread_id,
-                pairing.workspace,
-                pairing.socket
-            ]));
+            let (_, pairing) = checked_pairing(role)?;
             Some(arm(
                 &path,
                 Deadline {
@@ -240,6 +257,21 @@ pub async fn run_check_in(
         }
         CheckInAction::Status => read(MailboxRecord::read(&path)?)?,
         CheckInAction::Cancel { revision } => Some(cancel(&path, parse_revision(revision)?)?),
+        CheckInAction::Watch { revision } => {
+            let revision = parse_revision(revision)?;
+            let (pairing, fingerprint) = checked_pairing(role)?;
+            let current = watch::wait(&path, revision, &fingerprint).await?;
+            if watch::eligible(&current) {
+                if resolve_mailbox_peer_name(&api, &observer, peer).await? != role {
+                    return Err(CliError::usage(
+                        "The peer address changed while waiting for check-in.".into(),
+                    ));
+                }
+                Some(watch::dispatch(&path, revision, &fingerprint, &pairing).await?)
+            } else {
+                Some(current)
+            }
+        }
     };
     format_status(record, json_out)
 }

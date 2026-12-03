@@ -294,7 +294,21 @@ type Requests = Arc<Mutex<Vec<(String, Value)>>>;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test]
 async fn waiting_check_in_survives_reopen_and_refuses_a_stale_revision() {
+    use async_tungstenite::{tokio::accept_async, tungstenite::Message};
+    use futures_util::StreamExt;
+    use std::os::unix::fs::PermissionsExt;
+
     let fixture = Fixture::new();
+    let socket_dir = Fixture(
+        fixture
+            .0
+            .ancestors()
+            .nth(2)
+            .unwrap()
+            .join(format!("rc-{}", uuid::Uuid::now_v7().simple())),
+    );
+    std::fs::create_dir(&socket_dir.0).unwrap();
+    let socket_path = socket_dir.0.join("daemon.sock");
     let peer = AgentRoleId::new();
     let observer = AgentRoleId::new().to_string();
     let mut state = StateFile {
@@ -343,7 +357,7 @@ async fn waiting_check_in_survives_reopen_and_refuses_a_stale_revision() {
         "role_id": AgentRoleId::new(),
         "thread_id": uuid::Uuid::now_v7().to_string(),
         "workspace": fixture.0,
-        "socket": fixture.0.join("daemon.sock"),
+        "socket": socket_path,
     });
     let now = chrono::Utc::now();
     let at = (now + chrono::TimeDelta::hours(1)).to_rfc3339();
@@ -454,7 +468,154 @@ async fn waiting_check_in_survives_reopen_and_refuses_a_stale_revision() {
     let arm_now: Vec<_> = arm.into_iter().chain(["--replace", current]).collect();
     let (ok, out, err) = rb_with_input(&fixture, Some(&base), &arm_now, Some(&input)).await;
     assert!(ok, "{err}");
-    assert_eq!(serde_json::from_str::<Value>(&out).unwrap()["state"], "due");
+    let due: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(due["state"], "due");
+    let due_revision = due["revision"].as_str().unwrap();
+
+    let stub = fixture.0.join("codex");
+    let calls = fixture.0.join("wake-calls");
+    std::fs::write(
+        &stub,
+        "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$RB_CHECK_IN_CALLS\"\n",
+    )
+    .unwrap();
+    std::fs::set_permissions(&stub, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let path = std::env::join_paths(std::iter::once(fixture.0.clone()).chain(
+        std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()),
+    ))
+    .unwrap();
+    let watch = |revision: &str| {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        command
+            .args([
+                "mailbox",
+                "check-in",
+                "watch",
+                "waiting-peer",
+                "--revision",
+                revision,
+                "--json",
+            ])
+            .env("REASONBRAID_SERVER", &base)
+            .env("REASONBRAID_CLI_STATE", &store)
+            .env("PATH", &path)
+            .env("RB_CHECK_IN_CALLS", &calls);
+        run_rb(command, &[], Some(&input))
+    };
+    let (ok, out, err) = watch(current).await;
+    assert!(!ok && out.is_empty() && err.contains("revision changed"));
+    let (ok, out, err) = watch(due_revision).await;
+    assert!(!ok && out.is_empty() && err.contains("daemon unavailable"));
+    assert!(!calls.exists());
+
+    let daemon = tokio::net::UnixListener::bind(&socket_path).unwrap();
+    let mut submitted_revision = due_revision.to_owned();
+    for (status, dispatch) in [
+        (json!({"type":"active","activeFlags":[]}), None),
+        (json!({"type":"idle"}), Some("submitted")),
+        (json!({"type":"idle"}), Some("unconfirmed")),
+    ] {
+        if dispatch == Some("unconfirmed") {
+            std::fs::write(&stub, "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$RB_CHECK_IN_CALLS\"\nprintf 'warning: failed to resume\\n' >&2\n").unwrap();
+        }
+        let expected_at = if dispatch.is_some() {
+            let future = chrono::Utc::now() + chrono::TimeDelta::seconds(2);
+            let future_time = future.to_rfc3339();
+            let mut future_arms = arm;
+            future_arms[5] = &future_time;
+            let replace: Vec<_> = future_arms
+                .into_iter()
+                .chain(["--replace", &submitted_revision])
+                .collect();
+            let (ok, out, err) = rb_with_input(&fixture, Some(&base), &replace, Some(&input)).await;
+            assert!(ok, "{err}");
+            let receipt: Value = serde_json::from_str(&out).unwrap();
+            assert_eq!(receipt["state"], "armed");
+            submitted_revision = receipt["revision"].as_str().unwrap().to_owned();
+            Some(future.timestamp_millis())
+        } else {
+            None
+        };
+        let answer_metadata = async {
+            let (stream, _) = daemon.accept().await.unwrap();
+            if let Some(expected_at) = expected_at {
+                assert!(chrono::Utc::now().timestamp_millis() >= expected_at);
+            }
+            let mut socket = accept_async(stream).await.unwrap();
+            let initialize = socket.next().await.unwrap().unwrap();
+            assert_eq!(
+                serde_json::from_str::<Value>(initialize.to_text().unwrap()).unwrap()["method"],
+                "initialize"
+            );
+            socket
+                .send(Message::text(r#"{"id":1,"result":{}}"#))
+                .await
+                .unwrap();
+            let initialized = socket.next().await.unwrap().unwrap();
+            assert_eq!(
+                initialized.to_text().unwrap(),
+                r#"{"method":"initialized"}"#
+            );
+            let read = socket.next().await.unwrap().unwrap();
+            assert_eq!(
+                serde_json::from_str::<Value>(read.to_text().unwrap()).unwrap(),
+                json!({
+                    "id":2,"method":"thread/read","params":{"threadId":pairing["thread_id"],"includeTurns":false}
+                })
+            );
+            let response = json!({"id":2,"result":{"thread":{"id":pairing["thread_id"],"cwd":fixture.0,"status":status}}});
+            socket
+                .send(Message::text(response.to_string()))
+                .await
+                .unwrap();
+        };
+        let ((ok, out, err), ()) = tokio::time::timeout(Duration::from_secs(12), async {
+            tokio::join!(watch(&submitted_revision), answer_metadata)
+        })
+        .await
+        .unwrap();
+        assert_eq!(ok, dispatch.is_some(), "{err}");
+        if let Some(dispatch) = dispatch {
+            assert_eq!(
+                serde_json::from_str::<Value>(&out).unwrap()["dispatch"],
+                dispatch
+            );
+            let before = std::fs::read_to_string(&calls).unwrap();
+            let (ok, out, err) = watch(&submitted_revision).await;
+            assert!(ok, "{err}");
+            assert_eq!(
+                serde_json::from_str::<Value>(&out).unwrap()["dispatch"],
+                dispatch
+            );
+            assert_eq!(std::fs::read_to_string(&calls).unwrap(), before);
+        } else {
+            assert!(err.contains("Observed running"));
+            assert!(!calls.exists());
+        }
+    }
+    drop(daemon);
+    let call = std::fs::read_to_string(&calls).unwrap();
+    let parameters: Vec<_> = call.lines().collect();
+    assert_eq!(parameters.len(), 16);
+    assert_eq!(parameters[..8], parameters[8..]);
+    assert_eq!(
+        &parameters[..4],
+        [
+            "queue",
+            "--thread",
+            pairing["thread_id"].as_str().unwrap(),
+            "--remote"
+        ]
+    );
+    assert_eq!(parameters[4], format!("unix://{}", socket_path.display()));
+    assert_eq!(&parameters[5..7], ["--resume", "--message"]);
+    let (ok, out, err) = watch(&submitted_revision).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap()["dispatch"],
+        "unconfirmed"
+    );
+    assert_eq!(std::fs::read_to_string(&calls).unwrap(), call);
     server.abort();
 }
 

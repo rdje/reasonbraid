@@ -50840,7 +50840,7 @@ silently promoted.
                     readable by existing clients. Verify rollback and
                     stale revision refusal across separate processes.
                 - ID: `PEER-COLLAB.4.6.2.7.5.5.4.2`
-                  Status: `pending`
+                  Status: `active`
                   Owner: engineering, due reminder dispatch and supervision.
                   Acceptance: consume the durable deadline from an independent
                     host watcher. Recheck exact live pairing and expiration
@@ -50848,6 +50848,24 @@ silently promoted.
                     before dispatch, and account for unknown delivery without
                     an automatic duplicate wake. Qualify with explicit peer
                     consent and preserve existing host-window approvals.
+                  - ID: `PEER-COLLAB.4.6.2.7.5.5.4.2.1`
+                    Status: `done` — R1712 verified isolated timed dispatch
+                    Owner: REASONBRAID-REPAIR-1712 after clean `271d318c`.
+                    Acceptance: an independent local CLI watch consumes
+                      one current due revision, revalidates the authorized
+                      pair, claims the attempt durably, and uses the Codex
+                      queue for one fixed notice. Verify the exact dispatch
+                      and safe replay and refusal with isolated fixtures.
+                  - ID: `PEER-COLLAB.4.6.2.7.5.5.4.2.2`
+                    Status: `blocked` — needs a specific opted-in future check-in
+                    Owner: engineering, native scheduled reminder trial.
+                    Current: one consent request is queued to FSMGen, on
+                      the same linked coordination exchange as its manual
+                      wake. Wait for a specific time and one-wake consent.
+                    Acceptance: with a peer's consent for a specific future
+                      check-in, qualify the independent watcher and one
+                      provider turn on the trial host. Verify restart and
+                      final read-back through the current pairing.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -51445,7 +51463,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.5.5.4.2` | `pending` | Dispatch one due reminder under the current opted-in pairing and supervise the watcher. |
+| 1 | `PEER-COLLAB.4.6.2.7.5.5.4.2.2` | `blocked` | Qualify timed dispatch in an explicitly opted-in live peer session at a specific future check-in. |
 | 1k | `PEER-COLLAB.4.6.2.7.5.5.2.2` | `blocked` | Designate the first authorized requester and coordination conversation for a confirmed reservation input. |
 | 1s | `PEER-COLLAB.7.1.3.10.2` | `done` | Installed the native sent receipt CLI and verified SpecForge read-back. |
 | 1z | `PEER-COLLAB.7.3.1.2.2` | `done` | Verified one paired FSMGen idle wake and authenticated mailbox reply. |
@@ -95342,3 +95360,18 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED / FOCUSED CHECK** — A public `thread/turns/list` read for the same thread uses `itemsView: notLoaded` and limit three. It verifies empty items and projects only status, timestamps and typed error. The turns ending 08:56:59 and 08:58:34 UTC both fail with `cyberPolicy`. The preceding sampled turn is completed.
 - [x] **FOLLOW-UP / LOCKSTEP** — Send an authenticated linked follow-up asking Anvil to leave the stopped work with its operator and choose a separate permitted slice when available. Document the typed diagnosis path in the CLI chapter. Book generation and link checks verify the review surface.
 - Commit: REASONBRAID-REPAIR-1711 (leaf PEER-COLLAB.7.3.1.2.6.5.2).
+
+## Change record — PEER-COLLAB.4.6.2.7.5.5.4.2.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1712 | Watch and submit one due peer check-in
+- Behavior: `rb mailbox check-in watch` owns one current armed revision on the coordinating host. It checks the peer, authorized pairing, time and live idle state before claiming one attempt and submitting a fixed Codex notice. It can recover a deadline or an attempt receipt after a process restart.
+- Limits: isolated fixture verifies timing and exact queue invocation. A queue submission and an actual new turn need separate evidence. An explicitly consented live scheduled trial and host supervision remain under `.4.6.2.7.5.5.4.2.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — R1710 exposes arming and due status. `rb mailbox check-in --help` has no watcher in the preceding binary. A saved deadline has no consumer.
+- [x] **ROOT CAUSE** — The local deadline store records revisions and expiration, and `session-state` reads the bound Codex daemon. Neither connects a due revision to the native wake that R1709 verified manually.
+- [x] **FIX** — Wait independently of the peer, check the current revision and time under the writer lock, verify the live idle session and persist the attempt before calling `codex queue --resume`. Bound submission by the remaining lifetime, preserve uncertain outcomes, and recover the same attempt without duplicate dispatch.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands --no-run -j 1` builds the focused binary. `waiting_check_in_survives_reopen_and_refuses_a_stale_revision` verifies no queue on a running or unreachable paired session, waits until the future deadline, and records the exact single invocation per authorized fixture revision. A zero-exit resume warning records unconfirmed, and a fresh watcher repeats neither submitted nor uncertain attempts.
+- [x] **NO REGRESSION** — The same control retains arm, replace, cancel, expiry vocabulary, and rollback. `paired_codex_session_state_uses_only_exact_metadata` passes against the shared read-only probe.
+- [x] **LOCKSTEP** — Update watcher examples, result semantics, scope, and task frontier. Rebuild the generated views and check the book links and staged diff.
+- [x] **LIVE FOLLOW-UP** — Queue one linked consent request to FSMGen for a specific future test while it expects to be idle. Continue the live trial under `.4.6.2.7.5.5.4.2.2` after an authenticated agreement on the time and single wake.
+- Commit: REASONBRAID-REPAIR-1712 (leaf PEER-COLLAB.4.6.2.7.5.5.4.2.1).

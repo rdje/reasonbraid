@@ -1,16 +1,17 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
+import { createMailboxWake } from "./wake.mjs";
 
 const WIDGET_KEY = "reasonbraid-mailbox";
 const RECENT_NOTICE_LIMIT = 4;
 
-function readActivity(line) {
+function readNotice(line) {
     if (line.length > 8192) {
         throw new Error("Mailbox notice exceeds the size limit");
     }
-    const { activity } = JSON.parse(line);
+    const { activity, event } = JSON.parse(line);
     if (activity === undefined) {
-        return;
+        return { event };
     }
     const { severity, text } = activity;
     if (
@@ -22,7 +23,7 @@ function readActivity(line) {
     ) {
         throw new Error("Invalid mailbox activity");
     }
-    return activity;
+    return { event, activity };
 }
 
 export default function reasonBraidMailbox(pi, settings = {}) {
@@ -41,6 +42,7 @@ export default function reasonBraidMailbox(pi, settings = {}) {
         description: "Show activity from an existing managed ReasonBraid listener.",
     });
 
+    const wake = createMailboxWake(pi, settings.wake);
     let active;
     pi.on("session_start", (_event, ctx) => {
         if (!ctx.hasUI || active) {
@@ -49,7 +51,13 @@ export default function reasonBraidMailbox(pi, settings = {}) {
         const role = settings.role ?? pi.getFlag("reasonbraid-role");
         const verbosity = settings.activity ?? pi.getFlag("reasonbraid-activity") ?? "normal";
         const follow = settings.follow ?? pi.getFlag("reasonbraid-follow");
-        const args = follow ? ["mailbox", "listener", "follow", "--json"] : ["mailbox", "listen"];
+        const env = settings.stateDirectory === undefined
+            ? undefined
+            : { ...process.env, REASONBRAID_CLI_STATE: settings.stateDirectory };
+        const wakeEnabled = wake?.start(ctx, role, env);
+        const args = follow
+            ? ["mailbox", "listener", "follow", wakeEnabled ? "--events" : "--json"]
+            : ["mailbox", "listen"];
         args.push("--activity", verbosity);
         if (role) {
             args.push("--as", role);
@@ -57,9 +65,7 @@ export default function reasonBraidMailbox(pi, settings = {}) {
         const component = follow ? "activity display" : "mailbox listener";
         const child = spawn("rb", args, {
             cwd: ctx.cwd,
-            env: settings.stateDirectory === undefined
-                ? undefined
-                : { ...process.env, REASONBRAID_CLI_STATE: settings.stateDirectory },
+            env,
             stdio: ["ignore", "pipe", "ignore"],
         });
         const closed = new Promise((resolve) => child.once("close", resolve));
@@ -72,9 +78,9 @@ export default function reasonBraidMailbox(pi, settings = {}) {
             if (active?.child !== child) {
                 return;
             }
-            let activity;
+            let notice;
             try {
-                activity = readActivity(line);
+                notice = readNotice(line);
             } catch {
                 if (!warned) {
                     warned = true;
@@ -82,6 +88,8 @@ export default function reasonBraidMailbox(pi, settings = {}) {
                 }
                 return;
             }
+            wake?.observe(notice.event);
+            const { activity } = notice;
             if (!activity) {
                 return;
             }
@@ -106,6 +114,7 @@ export default function reasonBraidMailbox(pi, settings = {}) {
         child.once("close", () => {
             if (active?.child === child) {
                 active = undefined;
+                wake?.stop();
                 if (child.pid !== undefined) {
                     ctx.ui.notify(`ReasonBraid ${component} exited. Check the saved mailbox and listener status.`, "warning");
                 }
@@ -116,6 +125,7 @@ export default function reasonBraidMailbox(pi, settings = {}) {
     pi.on("session_shutdown", async (_event, ctx) => {
         const listener = active;
         active = undefined;
+        wake?.stop();
         if (ctx.mode === "tui") {
             ctx.ui.setWidget(WIDGET_KEY, undefined);
         }

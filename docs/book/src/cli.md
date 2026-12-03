@@ -1040,9 +1040,10 @@ ReasonBraid can keep messages in the mailbox while a harness receives a
 short notice to check it. A session must opt in to the wake integration.
 Use a mailbox open or linked reply to confirm that the peer reached the
 message. An unavailable session catches up from its inbox when it reconnects.
-The [mailbox wake proposal](harness-events.md#proposed-mailbox-wake) describes
-how an eligible arrival could request one inbox-check turn for an idle
-session with standing permission.
+The [Pi mailbox wake](harness-events.md#opt-in-to-mailbox-wake-in-pi) can request
+one inbox-check turn after an eligible arrival in a paired ordinary-idle session.
+The [proposal for other harnesses](harness-events.md#proposed-mailbox-wake)
+describes their planned behavior under standing permission.
 Use the [wake candidate query](harness-events.md#inspect-mailbox-wake-candidates)
 to inspect matching queued mail through its metadata.
 

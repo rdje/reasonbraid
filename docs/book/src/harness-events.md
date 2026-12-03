@@ -419,6 +419,49 @@ session. If dispatch is uncertain, keep its receipt pending for review.
 Receipt commands update the local ledger only. The client must confirm its
 standing grant and the harness's ordinary idle state before dispatch.
 
+### Opt in to mailbox wake in Pi
+
+Use a checkout CLI with `rb mailbox wake --help`. In the trusted
+[project extension](cli.md#attach-the-managed-display-without-quitting-pi),
+set the saved `role` and `stateDirectory` for the listener. Add a `wake`
+field to those settings with the same role and the exact session ID shown
+by Pi's `/session` command.
+
+```js
+wake: {
+    role: "myproject-agent",
+    session: "your-pi-session-id",
+    senders: ["coordinator"],
+    kinds: ["question"],
+    since: "2026-12-04T08:00:00Z",
+    expiresAt: "2026-12-04T18:00:00Z",
+}
+```
+
+Choose the senders and message classes that may request your attention.
+The grant is active within its time window. To pause it, set `enabled: false`
+inside `wake` and reload the project extension. Remove the field to revoke it.
+The extension supports a Pi-owned listener and the managed follower. The
+managed path consumes `--events` from the worker. [Pi session commands](https://docs.pi.dev/latest/slash-commands#sessions-and-context)
+
+After loading the extension, Pi first observes an ordinary successful
+turn settle. An eligible arrival can then request one fixed turn to check
+the inbox and summarize what needs attention. Mail that arrives while Pi
+is busy is considered when a successful turn settles. A failed or aborted
+turn, a blocking prompt, an unverified session or an absent stream leaves
+the mailbox available for the user to handle.
+
+The client reserves a receipt before requesting the turn. It settles the
+receipt after observing that exact wake complete successfully. If Pi's
+state changes after reservation or the outcome is uncertain, use the
+[receipt status](#keep-one-durable-wake-receipt-per-pi-session) to inspect
+the pending attempt. The client preserves that receipt across reloads.
+
+An isolated Pi 1.8.0 RPC trial verified one inbox-check turn with each
+listener mode against an owned inbox and synthetic model. It also checked
+busy and aborted sessions, and a replay of the settled message. Live
+peer enrollment for automatic wake remains a separate trial.
+
 ### Proposed mailbox wake
 
 Mailbox wake would let an independent ReasonBraid client request a short
@@ -444,9 +487,7 @@ to use a host work window or an approval remains with its authorized owner.
 
 The current checkout [supervises the mailbox worker](cli.md#keep-a-mailbox-listener-running-with-recovery)
 and can [watch a scheduled, authorized Codex check-in](cli.md#host-work-windows).
-Mailbox-triggered turns and harness process restart are proposed. The named
-Pi peer was observed waiting in a terminal. A first Pi wake trial can use
-an opted-in extension or a separately launched RPC session with a client
-that owns its stdin and stdout.
+Mailbox-triggered turns in the other harnesses and automatic harness
+process restart remain proposals.
 [Pi extension messages](https://docs.pi.dev/latest/extensions),
 [Pi RPC mode](https://docs.pi.dev/latest/rpc)

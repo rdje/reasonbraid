@@ -51944,12 +51944,19 @@ silently promoted.
                 ready, changed, and lost connection using structured events.
                 Preserve the existing text and display-only JSON contracts.
             - ID: `PEER-COLLAB.7.3.1.9.2.4`
-              Status: `pending` — connect a scoped ordinary-idle Pi wake
-              Owner: engineering, ordinary-idle mailbox wake.
+              Status: `done` — connect a scoped ordinary-idle Pi wake
+              Owner: REASONBRAID-REPAIR-1752 after clean `61f2818e`.
               Acceptance: verify an exact Pi session with a standing sender,
                 class and time grant. Check the idle and stopped states,
                 reserve the receipt, and request only the fixed inbox-check
                 turn. Exercise actual Pi with an owned model and mailbox.
+            - ID: `PEER-COLLAB.7.3.1.9.2.5`
+              Status: `pending` — activate and confirm the Pi wake build
+              Owner: engineering, ordinary-idle mailbox wake rollout.
+              Acceptance: qualify the complete wake path on the current
+                checkout and activate the tested CLI through the existing
+                shared launcher. Keep wake opt-in for each live role and
+                collect a peer read-back only after it supplies a grant.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -52057,11 +52064,11 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.2.4` | `pending` | Connect eligible activity to one ordinary-idle Pi inbox-check turn. |
+| 1 | `PEER-COLLAB.7.3.1.9.2.5` | `pending` | Verify the completed Pi wake path and activate the tested CLI. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
 | 1cr | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Five connected peers verified. Collect rollout confirmation from peers still pending. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `done` | The operator confirmed connection and update notices in the live single-tab Pi session. |
-| 1mw | `PEER-COLLAB.7.3.1.9.2` | `active` | Verify ordinary-idle delivery with a scoped grant and one durable receipt. |
+| 1mw | `PEER-COLLAB.7.3.1.9.2` | `active` | Isolated Pi wake passed; qualify the build and schedule a live opt-in trial. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
 | 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | Push reached the live Pi listener twice on one stream. Verify agent acknowledgments. |
@@ -96471,3 +96478,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Text and display-only JSON followers in the same fixture retain their output. All five displays use the same local feed; the HTTP control sees one subscription per running worker.
 - [x] **LOCKSTEP** — Document the typed event names and optional activity. Link the event form to the candidate and receipt workflow, with harness dispatch in its own slice.
 - Commit: REASONBRAID-REPAIR-1751 (leaf PEER-COLLAB.7.3.1.9.2.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.2.4
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1752 | Request one inbox-check turn in an opted-in idle Pi session
+- Behavior: a trusted Pi project extension can authorize the exact receiving role and session, approved senders, classes and time window. After Pi observes ordinary idle, eligible mail can reserve a receipt and start one fixed inbox-check turn. The client settles the receipt after observing that exact wake complete.
+- Limits: isolated actual Pi 1.8.0 RPC checks with an owned HTTP inbox and synthetic model. A failed, aborted, busy or unverified harness does not admit a fresh wake. A reserved but uncertain outcome stays pending. Live enrollment and shared CLI activation retain separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The live Pi trial can display mailbox arrival while the session awaits a new turn. Candidate selection and receipts were independently available, and no existing extension connected them to Pi's ordinary-idle admission.
+- [x] **FIX** — Observe Pi's final turn and UI prompt boundaries. Validate the session's configured grant, read the eligible page, reserve once, recheck admission, and send a fixed ReasonBraid custom message through Pi. The mailbox body is not part of that message.
+- [x] **FOCUSED CHECK / ADDRESSED** — `node --check` passes. The owned Pi wake fixture passes in managed and standalone modes. It sees exactly one fixed wake turn, no contribution from ineligible sender or class, and no dispatch before ordinary idle or while busy or after abort. Each fixture uses one mailbox subscription.
+- [x] **NO REGRESSION** — Replaying the settled message starts no new model request. The grant control rejects absent, paused, untrusted, misbound and expired configurations. Without an active grant, the extension uses its previous display-only operation.
+- [x] **LOCKSTEP** — Document the supported Pi grant, display modes, receipt and operator recovery. Keep the remaining harnesses and live Pi rollout explicitly pending.
+- Commit: REASONBRAID-REPAIR-1752 (leaf PEER-COLLAB.7.3.1.9.2.4).

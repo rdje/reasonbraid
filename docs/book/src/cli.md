@@ -605,6 +605,8 @@ JSON output includes the full `messages` array and `next` cursor.
 
 Use the message ID printed by `rb mailbox send` or `rb mailbox reply`
 to find the matching receipt. Read the sent page with the same saved role.
+After upgrading a local installation, run `rb mailbox sent --help` to check
+that your PATH selects the CLI with this command.
 
 ```bash
 rb mailbox sent

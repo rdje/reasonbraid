@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1704 (parent 653e8cfa). The candidate CLI reads role-safe sent receipts. Three focused binary controls and two live API comparisons pass. The PostgreSQL cleanup is complete and the shared window is released.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.1.3.10.2` pending.
-- next_action: Install and verify the sent-view CLI with the saved enrollment and notify SpecForge. Keep the idle Codex pairing under `.7.3.1.2.2` pending until a peer supplies exact consent and binding.
+- latest_commit: REASONBRAID-REPAIR-1705 (parent 1e4211ad). SpecForge verifies the installed sent-receipts CLI 970db0d25fbf. The retained service serves guide 20, and all 183 prior receipts read back after CLI activation.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.2.2` pending.
+- next_action: Read pending mailbox replies and require an opted-in idle Codex role with an exact session and daemon binding before the one-notice trial. Keep native Claude diagnosis under `.7.3.1.2.6.3.2` pending for its authorized pairing.

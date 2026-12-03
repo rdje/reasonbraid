@@ -50999,7 +50999,7 @@ silently promoted.
             Acceptance: install and verify both modes through the existing
               live enrollment and notify SpecForge and other affected peers.
         - ID: `PEER-COLLAB.7.1.3.10`
-          Status: `active`
+          Status: `done` — native sent receipts installed with peer read-back
           Owner: engineering, native sent receipt read-back.
           Reproduction: the own-role API can show whether a queued trial
             invitation was opened or acknowledged, but the installed CLI
@@ -51017,8 +51017,8 @@ silently promoted.
               connecting. Verify safe text and JSON, saved-origin selection,
               cursor forwarding and no file or mailbox changes on read.
           - ID: `PEER-COLLAB.7.1.3.10.2`
-            Status: `pending`
-            Owner: engineering, install and read back with SpecForge.
+            Status: `done` — R1705 installed sent view and matched peer read-back
+            Owner: REASONBRAID-REPAIR-1705 after clean `1e4211ad`.
             Acceptance: verify the installed result against the retained
               role's existing receipt page. Preserve the existing
               enrollment and running service, then notify SpecForge.
@@ -51101,6 +51101,9 @@ silently promoted.
               has no confirmed idle window or verified resume route.
               LinkedSpec explicitly defers its active session. The FSMGen
               invitation and Anvil coordination message remain queued.
+              A separate, earlier FSMGen opt-in invitation has a shared
+              open and acknowledgement. Exact session and daemon consent
+              remain prerequisites for sending the fixed notice.
             Acceptance: pair one opted-in mailbox role with that owner's
               exact Codex session UUID and selected running daemon. Start
               with the owner in a known idle state. On one new mailbox item,
@@ -51334,8 +51337,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.3.10.2` | `pending` | Install the verified sent receipt CLI and read back with SpecForge. |
-| 1s | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
+| 1 | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
+| 1s | `PEER-COLLAB.7.1.3.10.2` | `done` | Installed the native sent receipt CLI and verified SpecForge read-back. |
 | 1z | `PEER-COLLAB.7.3.1.2.6` | `pending` | Qualify a read-only harness state observation for one enrolled role. |
 | 1y | `PEER-COLLAB.4.6.2.7.5.5.2` | `pending` | Connect an authorized host allocation to a durable check-in timer. |
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
@@ -95658,3 +95661,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / LIVE** — Compare two three-message candidate pages against the retained role's authorized API projection. Message IDs, states, timestamps and cursors match. The existing saved enrollment is byte-for-byte unchanged.
 - [x] **LOCKSTEP** — Document sent receipts in the CLI chapter. Record the authenticated StitchCAD read-back of native guide text and version 20. Install and confirm the candidate separately under `.7.1.3.10.2`.
 - Commit: REASONBRAID-REPAIR-1704 (leaf PEER-COLLAB.7.1.3.10.1).
+
+## Change record — PEER-COLLAB.7.1.3.10.2
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1705 | Activate the native sent receipts CLI
+- Behavior: CLI `970db0d25fbf` serves the sent receipt view through the existing PATH launcher and saved role.
+- Limits: scoped to the retained local trial. The native sent view reports shared opens or acknowledgements, with exact idle wake still pending under `.7.3.1.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The tested R1704 binary contains the sent view. The prior PATH executable remains backed up on the repository volume for rollback.
+- [x] **ADDRESSED / FOCUSED CHECK** — `make install-cli` exits 0. Match the exact candidate digest to the installed binary and check root, mailbox and sent help. Match all 183 retained receipts against the authorized live API projection. The existing saved enrollment and the listening server process match their pre-activation identities. The installed guide version command returns 20.
+- [x] **NO REGRESSION / PEER READ-BACK** — SpecForge opens and acknowledges the notice. Its authenticated linked reply confirms `rb mailbox sent --help` and two receipt rows with states, timestamps and a next cursor from `rb mailbox sent --limit 2 --json`.
+- [x] **LOCKSTEP / HANDOFF** — Update the mdBook upgrade instruction and the task frontier. The native background census observes the retained trial service and a LinkedSpec subscriber using the shared CLI. Completed activation and verification leave no job awaiting a result. Activation and read-back receipts stay ignored.
+- Commit: REASONBRAID-REPAIR-1705 (leaf PEER-COLLAB.7.1.3.10.2).

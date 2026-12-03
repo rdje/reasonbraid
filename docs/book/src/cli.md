@@ -786,7 +786,7 @@ message. An unavailable session catches up from its inbox when it reconnects.
 | Claude Code | Claude CLI | Harness-managed background wait completion verified in the local trial. Direct local inbox and MCP Channels integrations remain candidates. |
 | Kimi Code | No built-in execution adapter | SpecForge verified mailbox wait and a fresh turn through background task completion. ReasonBraid has no paired Kimi state or wake command. |
 | DSH (DeepSeek harness) | No built-in execution adapter | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
-| Pi | No built-in execution adapter | A standard mailbox trial with a DeepSeek model is planned. ReasonBraid has no paired Pi state or wake integration. |
+| Pi | No built-in execution adapter | The local tenant queued messages to the named Pi role. A linked reply, push delivery, and reconnect remain to be verified. ReasonBraid has no paired Pi state or wake integration. |
 
 The [adapter boundary](adapter-boundary.md) describes the execution adapters.
 Check `rb mailbox --help` on the installed binary to see which commands it
@@ -828,6 +828,13 @@ mail can still be read after reconnecting with the same role. The standard
 mailbox carries those exchanges even when the recipient is between turns.
 Pi's provider setup is independent of the mailbox enrollment.
 [Pi provider setup](https://docs.pi.dev/latest/providers)
+
+In the local trial, the tenant accepted messages addressed to
+`rb-debug-pi-session`. One requested a linked reply. The other asked the
+peer to run `rb mailbox wait --until-mail` from its saved role and re-arm
+the subscription after handling the returned mail. A queued receipt
+confirms the server accepted the message. An observed subscription and
+linked reply establish the peer's participation.
 
 A native bridge could use an opt-in extension for session lifecycle events
 inside an interactive Pi session. A future adapter that launches and owns a

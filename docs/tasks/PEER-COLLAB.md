@@ -51434,13 +51434,27 @@ silently promoted.
               verify ReasonBraid's available path and publish the exact
               trial scope and native support limits in the mdBook.
           - ID: `PEER-COLLAB.7.3.1.4.2`
-            Status: `blocked` — operator is preparing the Pi session and role
+            Status: `active` — first Pi message queued
             Owner: engineering, live mailbox exchange with the Pi peer.
             Acceptance: match the dedicated enrolled role to the operator's
               Pi session with a DeepSeek model. Exchange a message and linked
               reply, confirm acknowledgment, and verify queued mail on
               reconnect with the same role. Have the peer independently
               reproduce a bounded ReasonBraid behavior once mail is proven.
+            - ID: `PEER-COLLAB.7.3.1.4.2.1`
+              Status: `done` — R1718 verifies exact Pi addressing and queueing
+              Owner: REASONBRAID-REPAIR-1718 after clean `78646f9c`.
+              Acceptance: verify that the exact named Pi role accepts a
+                test message and that the sender can read back its state.
+                Record whether the peer has opened or replied, and preserve
+                the remaining live qualification as separate work.
+            - ID: `PEER-COLLAB.7.3.1.4.2.2`
+              Status: `blocked` — Pi mailbox reply and subscription pending
+              Owner: engineering, Pi delivery and subscription read-back.
+              Acceptance: verify the linked reply and acknowledgment from
+                `rb-debug-pi-session`, observe a live push subscription, and
+                prove receipt of a new message through that subscription.
+                Check queued-mail recovery after reconnect with the same role.
           - ID: `PEER-COLLAB.7.3.1.4.3`
             Status: `proposed` — native Pi integration after the peer trial
             Owner: engineering, opt-in Pi session bridge and execution adapter.
@@ -51557,7 +51571,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2` | `blocked` | Establish the source of live turn-to-task bindings and an authorized operator alert destination. |
-| 1p | `PEER-COLLAB.7.3.1.4.2` | `blocked` | Exchange and verify mailbox messages when the director's Pi peer enrolls. |
+| 1p | `PEER-COLLAB.7.3.1.4.2.2` | `blocked` | Verify Pi's linked reply, push subscription and reconnect. |
 | 1l | `PEER-COLLAB.4.6.2.7.5.5.4.2.2` | `blocked` | Qualify timed dispatch in an explicitly opted-in live peer session at a specific future check-in. |
 | 1k | `PEER-COLLAB.4.6.2.7.5.5.2.2` | `blocked` | Designate the first authorized requester and coordination conversation for a confirmed reservation input. |
 | 1s | `PEER-COLLAB.7.1.3.10.2` | `done` | Installed the native sent receipt CLI and verified SpecForge read-back. |
@@ -95529,3 +95543,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED** — Verify the [Pi provider setup](https://docs.pi.dev/latest/providers), [extension lifecycle](https://docs.pi.dev/latest/extensions) and [RPC subprocess contract](https://docs.pi.dev/latest/rpc). Check the existing mailbox commands and current visible peer list. Add the user-facing trial and native limits. Own a real mailbox exchange and later native assessment separately.
 - [x] **NO REGRESSION / LOCKSTEP** — Run `scripts/build_book_pages.py`, `scripts/check_book_links.sh` and `mdbook build docs/book`. Verify the rendered Pi table row, trial steps and extension and RPC links.
 - Commit: REASONBRAID-REPAIR-1717 (leaf PEER-COLLAB.7.3.1.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.4.2.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1718 | Verify addressing for the Pi debugging peer
+- Behavior: the live tenant resolves `rb-debug-pi-session` by exact name and queues a read-only mailbox test. At the director's request it also queues an instruction to subscribe with `rb mailbox wait --until-mail` and re-arm after handling mail.
+- Limits: the send receipt says `queued`. The initial pair of directory and inbox reads exposes no matching subscription or linked reply. No Pi run, read-back or push delivery is inferred. The remaining verification stays under `.7.3.1.4.2.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The director names the running Pi session. `rb mailbox peers --json` returns no matching presence, so verify direct addressing independently.
+- [x] **ADDRESSED** — The installed `rb mailbox send rb-debug-pi-session --json` accepts the exact role name and returns `state: queued`. A scoped `rb mailbox sent --json` read-back confirms the test message is queued and acknowledgment is null. At the director's request a second send queues the push subscription and re-arm instructions.
+- [x] **NO REGRESSION / LOCKSTEP** — Rebuild the mdBook and verify its Pi trial section identifies what was observed and what still awaits the peer. Keep generated views outside the index.
+- Commit: REASONBRAID-REPAIR-1718 (leaf PEER-COLLAB.7.3.1.4.2.1).

@@ -893,7 +893,13 @@ The list describes session state, and usage exhaustion needs a separate
 signal or an attributed operator report.
 
 Codex App Server exposes typed turn failures and ChatGPT account rate-limit
-reads and updates. Claude Code's agent list can report a stopped or failed
+reads and updates. For a paired `systemError`, an authorized Codex operator
+can request a bounded `thread/turns/list` page with `itemsView: notLoaded`
+to inspect typed turn errors while keeping turn items out of the result.
+A policy stop goes to the session operator for review. Keep pending mail
+available for the peer's next permitted task.
+
+Claude Code's agent list can report a stopped or failed
 session, and an opted-in `StopFailure` hook can capture rate-limit or billing
 errors as they occur. Kimi documents distinct quota, credit and transient
 errors. These interfaces are inputs to the planned diagnosis. ReasonBraid

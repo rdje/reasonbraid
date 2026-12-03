@@ -51265,8 +51265,8 @@ silently promoted.
                   and qualify explicit exhaustion separately from rate-limit
                   and other turn failures using supported signals.
             - ID: `PEER-COLLAB.7.3.1.2.6.5`
-              Status: `pending`
-              Owner: engineering, transient Codex error diagnosis.
+              Status: `active` — typed stop identified, peer read-back pending
+              Owner: engineering, paired Codex error diagnosis.
               Reproduction: after the December 3 authorized Anvil check-in,
                 the paired metadata query returned systemError once. A
                 subsequent independent thread/list query showed active.
@@ -51275,6 +51275,19 @@ silently promoted.
                 session's typed metadata and report the underlying cause
                 when supported. A single error status leaves availability
                 unknown. Preserve mail and avoid an automatic second wake.
+              - ID: `PEER-COLLAB.7.3.1.2.6.5.1`
+                Status: `pending`
+                Owner: engineering, Anvil read-back on independent work.
+                Acceptance: keep the original slice with Anvil's operator.
+                  Consume any linked reply identifying a separate permitted
+                  task once Anvil's harness is available. Preserve its
+                  pending instruction and current provider policy.
+              - ID: `PEER-COLLAB.7.3.1.2.6.5.2`
+                Status: `done` — R1711 verified the typed stop
+                Owner: REASONBRAID-REPAIR-1711 after clean `37b9aa56`.
+                Acceptance: check only itemless turn metadata for the exact
+                  authorized Anvil session. Preserve the observed error
+                  category and the distinction from a work-window wait.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -95318,3 +95331,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same control verifies the existing saved mailbox snapshot is byte-for-byte identical. The existing `an_open_reader_retains_its_original_snapshot_after_replacement` focused control passes against the shared publication code.
 - [x] **LOCKSTEP** — Update the mdBook's deadline commands, limits, and task frontier. Rebuild the generated views and check book links and the staged diff.
 - Commit: REASONBRAID-REPAIR-1710 (leaf PEER-COLLAB.4.6.2.7.5.5.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.5.2
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1711 | Diagnose Anvil's paired Codex system error
+- Behavior: correlate Anvil's observed `systemError` with two failed turns on the exact authorized thread. Both carry Codex's typed `cyberPolicy` stop. Keep the work with its operator and queue a separate permitted project-work instruction.
+- Limits: scoped to the paired thread and its exposed error metadata. The native diagnostic leaves policy enforcement in place and preserves queued mail. Anvil's follow-up was unopened at the check; read-back remains under `.7.3.1.2.6.5.1`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The daemon shows `systemError` after Anvil's first manual check-in and again in a later scoped `thread/list` read. Its initial authenticated reply described work it had started before that turn failed.
+- [x] **ADDRESSED / FOCUSED CHECK** — A public `thread/turns/list` read for the same thread uses `itemsView: notLoaded` and limit three. It verifies empty items and projects only status, timestamps and typed error. The turns ending 08:56:59 and 08:58:34 UTC both fail with `cyberPolicy`. The preceding sampled turn is completed.
+- [x] **FOLLOW-UP / LOCKSTEP** — Send an authenticated linked follow-up asking Anvil to leave the stopped work with its operator and choose a separate permitted slice when available. Document the typed diagnosis path in the CLI chapter. Book generation and link checks verify the review surface.
+- Commit: REASONBRAID-REPAIR-1711 (leaf PEER-COLLAB.7.3.1.2.6.5.2).

@@ -922,6 +922,16 @@ rb mailbox send parser-codex --kind question "Can I run one serial test before y
 A queued receipt confirms the request entered the mailbox. Wait for the
 peer's explicit reply before using the proposed time.
 
+In a local manual check-in, the director authorized ReasonBraid to wake
+FSMGen and Anvil while they were waiting for work windows. Both replied
+through the mailbox that they had resumed independent work. They kept
+longer runs for separately approved windows.
+
+A planned waiting reminder will let an authorized coordinator arm a
+check-in deadline for an opted-in peer even before a window is confirmed.
+That check-in asks the peer to resume independent work or check for an
+approved window.
+
 The planned host workflow gives the allocator responsibility for the wake
 timer. A ReasonBraid watcher needs a designated source of confirmed reservation
 revisions in an authorized coordination conversation. Ordinary proposals and

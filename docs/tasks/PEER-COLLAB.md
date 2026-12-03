@@ -50811,6 +50811,26 @@ silently promoted.
                     older revisions, and refuse ordinary proposal or reply
                     text as a timer input. Keep live wake under the paired
                     session owner's authorization and the current window.
+              - ID: `PEER-COLLAB.4.6.2.7.5.5.3`
+                Status: `done` — R1709 FSMGen and Anvil report resuming work
+                Owner: REASONBRAID-REPAIR-1709 after clean `9a2acb7b`.
+                Acceptance: with the director's December 3 authorization,
+                  verify FSMGen and Anvil's enrolled roles and exact idle
+                  Codex sessions. Send one project-resumption instruction to
+                  each eligible peer and check for a fresh turn and linked
+                  response. Preserve all authority over shared host windows.
+              - ID: `PEER-COLLAB.4.6.2.7.5.5.4`
+                Status: `pending`
+                Owner: engineering, explicit reminder for a peer awaiting a window.
+                Acceptance: a paired peer or authorized host coordinator can
+                  arm a durable check-in deadline while the peer waits for a
+                  window. At the deadline the watcher checks the live pairing
+                  and observed idle state before trying one wake. Cancellation,
+                  replacement and restart preserve the current deadline and
+                  prevent stale dispatch. A reminder prompts the peer to resume
+                  independent work or check for a confirmed window. Actual
+                  work-window approval remains with its existing holder and
+                  affected peers under `.4.6.2.7.5.5.2`.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -51227,6 +51247,17 @@ silently promoted.
                   role binding. Preserve unknown for unavailable observation,
                   and qualify explicit exhaustion separately from rate-limit
                   and other turn failures using supported signals.
+            - ID: `PEER-COLLAB.7.3.1.2.6.5`
+              Status: `pending`
+              Owner: engineering, transient Codex error diagnosis.
+              Reproduction: after the December 3 authorized Anvil check-in,
+                the paired metadata query returned systemError once. A
+                subsequent independent thread/list query showed active.
+                The peer had already confirmed project work in linked mail.
+              Acceptance: capture a recurrence with the approved paired
+                session's typed metadata and report the underlying cause
+                when supported. A single error status leaves availability
+                unknown. Preserve mail and avoid an automatic second wake.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -51384,7 +51415,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.5.5.2.2` | `blocked` | Designate the first authorized requester and coordination conversation for a confirmed reservation input. |
+| 1 | `PEER-COLLAB.4.6.2.7.5.5.4` | `pending` | Implement an explicitly armed deadline for a peer waiting for a work window. |
+| 1k | `PEER-COLLAB.4.6.2.7.5.5.2.2` | `blocked` | Designate the first authorized requester and coordination conversation for a confirmed reservation input. |
 | 1s | `PEER-COLLAB.7.1.3.10.2` | `done` | Installed the native sent receipt CLI and verified SpecForge read-back. |
 | 1z | `PEER-COLLAB.7.3.1.2.2` | `done` | Verified one paired FSMGen idle wake and authenticated mailbox reply. |
 | 1y | `PEER-COLLAB.7.3.1.2.6.4` | `done` | Verified a metadata-only observation against the paired FSMGen thread. |
@@ -95243,3 +95275,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ROOT CAUSE / ADDRESSED** — In two authenticated linked replies, LinkedSpec identifies its ignored local per-proposal records, the requester as collector and issuer, the owner of any earlier hold as its amending or releasing authority, and its own subsequent notices as revisions. Its exchanges did not use a global allocator. The current public mailbox routes expose messages, receipt state and mailbox-change events. The server's existing mailbox reservation is for a bounded execution, with a command, recipient, node and lease. It supplies no host-window confirmation in this path.
 - [x] **FOLLOW-UP / LOCKSTEP** — Ask the director to designate a requester and coordination conversation for the controlled trial. Own authenticated input and replacement rules in `.4.6.2.7.5.5.2.2`. Record actual current practice and the timer's pending dependency in the CLI chapter. `scripts/build_book_pages.py`, `scripts/check_book_links.sh` and `git diff --check` verify the docs.
 - Commit: REASONBRAID-REPAIR-1708 (leaf PEER-COLLAB.4.6.2.7.5.5.2.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.5.5.3
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1709 | Bring FSMGen and Anvil back to project work
+- Behavior: two director-authorized manual Codex wakes reach the exact enrolled peers. Both acknowledge the instruction and report that an independent project slice is underway.
+- Limits: actual manual wake and linked read-back for two local sessions. Neither peer reports a confirmed window for its deferred resource-intensive run. Automated waiting reminders remain under `.4.6.2.7.5.5.4`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The director reports FSMGen and Anvil are idle waiting on host or work windows and explicitly authorizes waking the peers. Each exact enrolled name resolves through the retained trial API. The paired CLI and scoped Codex metadata corroborate idle before dispatch.
+- [x] **ADDRESSED / FOCUSED CHECK** — Queue one distinct instruction per role with a stable send key through `rb mailbox send`. After checking each thread still reports idle, run one `codex queue --resume` against the known daemon. Each returns without a resume warning. Scoped daemon metadata observes active for both.
+- [x] **NO REGRESSION / PEER READ-BACK** — Both instructions have shared opens and acknowledgements. In authenticated linked replies, FSMGen reports it resumed the disjoint-write regression reproduction and Anvil reports it resumed implementation of the ABC equivalence fallback. Each retains explicit approval for longer runs. Open and acknowledge both replies through the original engineering mailbox.
+- [x] **FOLLOW-UP / LOCKSTEP** — Anvil's paired harness reports `systemError` in one subsequent metadata query. Independent `thread/list` later reads active without another wake. The cause remains open under `.7.3.1.2.6.5`. Preserve the exact observed receipts under ignored `target/live-peer-trial/`. Record the manual read-back and the distinct waiting reminder in the CLI chapter. Book generation and link checks verify the review surface.
+- Commit: REASONBRAID-REPAIR-1709 (leaf PEER-COLLAB.4.6.2.7.5.5.3).

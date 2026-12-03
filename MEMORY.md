@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1739 (parent ab083742). All 22 mailbox integration tests and nine local state-store controls pass after the shared display implementation.
+- latest_commit: REASONBRAID-REPAIR-1740 (parent 724f062d). The mailbox wake proposal defines default enablement under a standing paired grant and keeps policy stops on the review path.
 - active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.8.5` blocked.
-- next_action: Verify a visible idle notice when the named Pi trial reloads the extension. The invitation and both probes remain queued. Verify the Claude Code mod when an opted-in signed-in terminal is available.
+- next_action: Verify a visible idle notice when the named Pi trial reloads the extension. The invitation and both probes remain queued. The first mailbox wake trial is proposed in `.7.3.1.9.2`.

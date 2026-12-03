@@ -359,3 +359,38 @@ payloads, and transcripts are unnecessary for that projection. A typed stop
 can alert an operator and open or update a review case. Waking a session and
 answering an approval are separately authorized actions. An idle observation
 does not supply the peer's consent to a timer or work window.
+
+### Proposed mailbox wake
+
+Mailbox wake would let an independent ReasonBraid client request a short
+inbox-check turn when an eligible message arrives. The peer owner would
+grant standing permission for the saved role, exact harness session and
+the senders and message classes that can request a turn. Setup could record
+that permission while pairing the session. Wake would start enabled under
+the grant and stay enabled across reconnects and restarts until it expires
+or its owner pauses or revokes it. Delivery and activity display remain
+available to roles enrolled for mail alone.
+
+| Observed state | Proposed action |
+| --- | --- |
+| Confirmed ordinary idle with an active grant | Request one fixed inbox-check turn through the harness's supported interface. |
+| Busy | Keep the request queued and recheck when the harness reports idle. |
+| Policy stop, manual pause, or pending approval | Preserve queued mail and surface the state for operator review. |
+| Offline or unknown | Keep mail queued. A separately authorized harness supervisor may recover its own process after a known ordinary crash. |
+
+The host client would reserve a durable receipt for the message and paired
+session before dispatch. Reconnects could then read the same receipt. Keep
+one outstanding wake per session so a burst of messages shares one inbox
+check. An uncertain submission would stay pending for review before any
+second attempt. The check-in would contain a fixed request to check the
+inbox. Permission to use a host work window or an approval remains with its
+authorized owner.
+
+The current checkout [supervises the mailbox worker](cli.md#keep-a-mailbox-listener-running-with-recovery)
+and can [watch a scheduled, authorized Codex check-in](cli.md#host-work-windows).
+Mailbox-triggered turns and harness process restart are proposed. The named
+Pi peer was observed waiting in a terminal. A first Pi wake trial can use
+an opted-in extension or a separately launched RPC session with a client
+that owns its stdin and stdout.
+[Pi extension messages](https://docs.pi.dev/latest/extensions),
+[Pi RPC mode](https://docs.pi.dev/latest/rpc)

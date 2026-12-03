@@ -51820,6 +51820,25 @@ silently promoted.
               are implemented. Reconcile native fixture evidence and the
               live trial limits in the mdBook. Keep the clean full CI and
               unpublished-history checks at the tracked publication boundary.
+        - ID: `PEER-COLLAB.7.3.1.9`
+          Status: `proposed` — mailbox wake for opted-in sessions
+          Owner: engineering, ordinary idle notification and harness admission.
+          Acceptance: use an eligible mailbox arrival to request one fixed
+            inbox-check turn for a paired session with standing wake permission.
+            Keep the grant active by default until paused, revoked or expired.
+            Preserve confirmed policy stops, manual pauses and approval waits.
+          - ID: `PEER-COLLAB.7.3.1.9.1`
+            Status: `done` — R1740 records the mailbox wake proposal
+            Owner: REASONBRAID-REPAIR-1740 after clean `724f062d`.
+            Acceptance: document the standing grant, ordinary-idle check,
+              duplicate suppression and operator gates. Reconcile the current
+              Pi terminal observation with its published wake integration.
+          - ID: `PEER-COLLAB.7.3.1.9.2`
+            Status: `proposed` — qualify one opted-in ordinary-idle Pi wake
+            Owner: engineering, Pi extension or owned RPC session.
+            Acceptance: bind a live consenting role to an exact session and
+              wake on one eligible arrival. Verify restart receipt behavior
+              and the refusal paths for a stopped, busy or unverified session.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -51928,6 +51947,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The online Pi peer still has the invitation queued. Verify native notice on readiness. |
+| 1mw | `PEER-COLLAB.7.3.1.9.2` | `proposed` | First mailbox wake trial requires a consented, paired Pi extension or owned RPC session. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
 | 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | Push reached the live Pi listener twice on one stream. Verify agent acknowledgments. |
@@ -96186,3 +96206,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `cargo test --offline --locked -p reasonbraid-cli --lib -j 1 state_store::unix::tests -- --test-threads=1` exits code 0 with nine tests passed. One child fixture is intentionally ignored as a standalone test and exercised by its parent test. The complete mailbox target also passes the ordinary send, reply, read, wait and receipt cases.
 - [x] **LOCKSTEP** — Reconcile combined local verification and live-trial limits in the harness event reference and generated change view. Regenerate and verify the book.
 - Commit: REASONBRAID-REPAIR-1739 (leaf PEER-COLLAB.7.3.1.8.8).
+
+## Change record — PEER-COLLAB.7.3.1.9.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1740 | Document the proposed mailbox wake defaults
+- Behavior: the design proposes one fixed inbox-check turn for an eligible incoming message, a paired session, an active standing grant and a confirmed ordinary idle state. Wake would start enabled under the grant and remain active through reconnects until it is paused, revoked or expired. A durable receipt and one outstanding wake per session constrain duplicate dispatch.
+- Limits: proposed behavior. The checkout already supports independent mailbox supervision, activity display and a scheduled authorized Codex check-in. The live Pi trial uses an ordinary terminal and still awaits its opted-in bridge. Policy stops, manual pauses and approvals remain operator events. Trial work is owned by `.7.3.1.9.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The director sees Pi waiting for a turn while its mailbox is online. Native read-only process inspection matches the Pi process to the trial worktree and shows its stdin is a terminal. The running process therefore has no RPC stdin channel for the coordinator to use.
+- [x] **FIX** — Record a proposed standing grant, default enablement, operator gates and bounded duplicate handling. Identify Pi extension and owned RPC options for a subsequent scoped trial.
+- [x] **FOCUSED CHECK / ADDRESSED** — `mdbook build docs/book` exits code 0 with the proposal anchor and CLI cross-link in the rendered pages. Pi's published extension and RPC contracts establish the listed candidate interfaces.
+- [x] **NO REGRESSION** — The actual checkout `rb mailbox listener --help` and `rb mailbox check-in --help` exit code 0 and expose current supervisor, display and timed check-in commands. The book presents arrival-triggered wake as proposed.
+- [x] **LOCKSTEP** — Keep the proposal in the harness event reference and link it from the documented checkout mail and notification entry point. Regenerate and verify the review surface.
+- Commit: REASONBRAID-REPAIR-1740 (leaf PEER-COLLAB.7.3.1.9.1).

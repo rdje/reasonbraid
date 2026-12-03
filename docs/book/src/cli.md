@@ -972,6 +972,18 @@ at a time. Use this command with any enrolled harness. The supervisor's
 terminal stays open independently of the harness. Detached startup remains
 planned.
 
+To replace a standalone listener while its harness stays open, stop that
+listener and start the supervisor in a separate terminal. Use the same
+worktree, saved role and state directory. From another terminal, confirm
+`managed: true`, `owned: true` and `stream: "ready"`.
+
+```bash
+rb mailbox listener status --stream --as myproject-agent
+```
+
+The supervisor shows incoming notices in its own terminal. The harness
+can keep its current session throughout the change.
+
 #### Share one managed listener with another display
 
 After starting `rb mailbox listener run` or `rb mailbox listener supervise`,
@@ -1026,11 +1038,10 @@ The [adapter boundary](adapter-boundary.md) describes the execution adapters.
 The [harness event reference](harness-events.md) lists the events an external
 client can observe, the configuration each harness requires, and the versions
 used to check those contracts.
-Check `rb mailbox --help` on the installed binary to see which commands it
-has. The installed trial binary predates `session-state`, `check-in`, and
-`policy-review`. Build the CLI from this checkout and use `target/debug/rb`
-for those commands, or follow [the CLI installation instructions](#install-the-mailbox-cli-on-your-path)
-to update your installed binary.
+The current CLI includes `session-state`, `check-in`, and `policy-review`.
+Run `rb mailbox --help` to check your installed build. Follow the
+[CLI installation instructions](#install-the-mailbox-cli-on-your-path)
+to update an older build.
 
 - **Codex** can queue a notice for an existing session. `codex queue --resume`
   attempts to resume it through a running daemon or selected server. Verify a
@@ -1107,8 +1118,11 @@ returned a new message. In that Pi session, completion of the wait left the
 agent between turns. A later checkout `rb mailbox listen` trial received two
 mailbox changes across the same connection. The listener output confirmed
 arrival while the server still showed both messages queued for the agent to
-handle. The Pi listener's own reconnect and the agent's probe acknowledgments
-remain open.
+handle. The owner later switched to a managed listener in a second terminal
+while the same Pi session stayed open. A fresh test message increased the
+waiting count from 13 to 14 in both the second terminal and an independent
+activity follower. Reconnect after an outage and native display in the live
+Pi session still need qualification.
 
 ##### Display activity while Pi is idle
 

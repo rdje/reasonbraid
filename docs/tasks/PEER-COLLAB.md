@@ -51545,6 +51545,12 @@ silently promoted.
                 from each eligible peer. Track which role has restarted its
                 listener, since a process retains its loaded binary across a
                 PATH update. Wait for the owner's authorized cutover.
+            - ID: `PEER-COLLAB.7.3.1.3.3.3`
+              Status: `done` — live Pi mailbox listener cutover verified
+              Owner: REASONBRAID-REPAIR-1742 after clean `2d83c901`.
+              Acceptance: keep the current Pi process open, replace the
+                standalone listener for the same saved binding, and verify
+                readiness and one fresh arrival in the separate display.
         - ID: `PEER-COLLAB.7.3.1.4`
           Status: `active` — Pi mailbox trial and native integration candidate
           Owner: engineering, Pi harness interoperability.
@@ -51794,8 +51800,9 @@ silently promoted.
               A 2026-12-03 read-back confirms the role is online. The
               invitation and both transport probes remain queued, with
               no open receipt, acknowledgment, or matching linked reply.
-              The director sees Pi waiting for a new turn. The same role's
-              separately owned listener is still running in `rb-debug`.
+              The director sees Pi waiting for a new turn. R1742 verifies
+              the managed listener and its separate terminal for that role.
+              The extension still awaits loading in the live Pi session.
             Acceptance: load the extension in the named Pi trial using the
               same saved binding. Transition only its previous listener.
               Verify a notice while Pi is between turns and a linked report
@@ -51974,7 +51981,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Collect peer executable fingerprints and confirm owned listener cutovers. |
+| 1 | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Pi's listener cutover passed. Collect the remaining peer fingerprints and cutover receipts. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The online Pi peer still has the invitation queued. Verify native notice on readiness. |
 | 1mw | `PEER-COLLAB.7.3.1.9.2` | `proposed` | First mailbox wake trial requires a consented, paired Pi extension or owned RPC session. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
@@ -96261,3 +96268,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The fresh installed `rb mailbox listener --help` matches the candidate. Live `rb mailbox guide --version-only` exits code 0 and prints `22`. `rb mailbox peers --json` can still read the live directory through the saved role, and the observer's saved state has the same digest before and after those reads.
 - [x] **LOCKSTEP** — Document how to verify the launcher and digest from a peer shell and when to replace an already-running listener. Regenerate and verify the corresponding mdBook page.
 - Commit: REASONBRAID-REPAIR-1741 (leaf PEER-COLLAB.7.3.1.3.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.3.3.3
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1742 | Verify the managed listener handoff while Pi stays open
+- Behavior: the owner replaced the standalone listener for `rb-debug-pi-session` with `rb mailbox listener supervise` from the same worktree and saved store. The existing Pi process stayed open. A fresh arrival appeared in the supervisor's terminal and an independent local follower.
+- Limits: the live check covered handoff, connection and delivery while Pi stayed open. Native Pi display remains under `.7.3.1.8.5`. This trial did not interrupt the worker to test crash recovery.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The role initially reported `{"managed":false,"owned":true,"stream":null}` even though the worktree could run the updated shared CLI. The standalone listener had to exit before its managed replacement could own the binding.
+- [x] **FIX** — The role owner replaced just the old listener from a separate terminal and reused the saved role and store.
+- [x] **FOCUSED CHECK / ADDRESSED** — The owner and an independent status check both obtained `{"managed":true,"owned":true,"stream":"ready"}`. The supervisor showed `13 waiting` at connection. One idempotent probe (`pi-managed-listener-cutover-probe-20261203`) queued successfully. An independent follower and the owner both saw `ReasonBraid mailbox updated. 14 waiting.`
+- [x] **NO REGRESSION** — The Pi process identity and worktree remained the same. The managed worker ran independently and a fresh `rb` command in the worktree still matched the shared digest. The installed mailbox help confirms `session-state`, `check-in` and `policy-review` are available.
+- [x] **LOCKSTEP** — Document replacing the listener without restarting its harness and verifying `ready`. Record which live terminal displayed the notice. Regenerate the book.
+- Commit: REASONBRAID-REPAIR-1742 (leaf PEER-COLLAB.7.3.1.3.3.3).

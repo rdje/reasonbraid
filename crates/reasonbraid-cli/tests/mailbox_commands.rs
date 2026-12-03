@@ -992,6 +992,135 @@ async fn role_inbox_reuses_the_saved_role_and_lists_mail_without_writes() {
 }
 
 #[tokio::test]
+async fn mailbox_wake_candidates_filter_new_mail_without_exposing_contents() {
+    let fixture = Fixture::new();
+    let recipient = AgentRoleId::new().to_string();
+    let permitted = AgentRoleId::new().to_string();
+    let also_permitted = AgentRoleId::new().to_string();
+    let other = AgentRoleId::new().to_string();
+    let mut state = StateFile {
+        version: 1,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "worker".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: recipient.clone(),
+            tenant: TenantId::new().to_string(),
+            server: None,
+        },
+    );
+    let directory = fixture.0.join("state");
+    state.save(&directory).unwrap();
+    let before = std::fs::read(directory.join("state.json")).unwrap();
+
+    let message = |id: &str, sender: &str, kind: &str, created_at: &str| {
+        json!({
+            "message_id": id,
+            "sender_id": sender,
+            "kind": kind,
+            "created_at": created_at,
+            "body": "Private message contents",
+        })
+    };
+    let recent = "2026-10-25T00:00:01Z";
+    let first = json!({
+        "messages": [
+            message("msg_old", &permitted, "question", "2026-10-24T23:59:59Z"),
+            message("msg_equal", &permitted, "question", "2026-10-25T00:00:00Z"),
+            message("msg_unapproved_sender", &other, "question", recent),
+            message("msg_unapproved_kind", &permitted, "other", recent)
+        ],
+        "next": "msg_unapproved_kind",
+    });
+    let second = json!({
+        "messages": [
+            message("msg_first_candidate", &permitted, "question", recent),
+            message("msg_second_candidate", &also_permitted, "feature_request", recent)
+        ],
+        "next": null,
+    });
+    let requests: Requests = Arc::default();
+    let router = Router::new()
+        .route(
+            "/v1/messages",
+            get(
+                move |State(requests): State<Requests>,
+                      Query(query): Query<BTreeMap<String, String>>,
+                      headers: HeaderMap| {
+                    let body = if query.contains_key("after") {
+                        assert_eq!(query["after"], "msg_unapproved_kind");
+                        second.clone()
+                    } else {
+                        first.clone()
+                    };
+                    async move {
+                        requests.lock().await.push((
+                            headers[reasonbraid_cli::PRINCIPAL_HEADER]
+                                .to_str()
+                                .unwrap()
+                                .to_owned(),
+                            json!(query),
+                        ));
+                        Json(body)
+                    }
+                },
+            ),
+        )
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let mut args = vec![
+        "mailbox",
+        "wake",
+        "candidates",
+        "--as",
+        "worker",
+        "--sender",
+        &permitted,
+        "--sender",
+        &also_permitted,
+        "--kind",
+        "question",
+        "--kind",
+        "feature_request",
+        "--since",
+        "2026-10-25T01:00:00+01:00",
+        "--limit",
+        "4",
+    ];
+    let (ok, out, err) = rb(&fixture, &base, &args).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({"message_ids": [], "next": "msg_unapproved_kind"})
+    );
+
+    args.extend(["--after", "msg_unapproved_kind"]);
+    let (ok, out, err) = rb(&fixture, &base, &args).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({"message_ids": ["msg_first_candidate", "msg_second_candidate"], "next": null})
+    );
+    assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
+    assert_eq!(
+        *requests.lock().await,
+        [
+            (recipient.clone(), json!({"limit": "4"})),
+            (
+                recipient,
+                json!({"limit": "4", "after": "msg_unapproved_kind"})
+            ),
+        ]
+    );
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
 async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
     let fixture = Fixture::new();
     let human = HumanPrincipalId::new().to_string();

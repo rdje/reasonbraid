@@ -110,6 +110,14 @@ enum MailboxCommand {
     },
     /// Show waiting messages for an enrolled role.
     Inbox(MailboxPageArgs),
+    /// Inspect mail that could qualify for an opted-in mailbox wake.
+    Wake {
+        /// Saved role name. Defaults to the only saved role.
+        #[arg(long, global = true)]
+        as_: Option<String>,
+        #[command(subcommand)]
+        command: MailboxWakeCommand,
+    },
     /// Show sent message states, acknowledgements and shared opens.
     Sent(MailboxPageArgs),
     /// List visible tenant peers and their mailbox subscription status.
@@ -309,6 +317,28 @@ struct MailboxPageArgs {
     /// Print the message page as JSON.
     #[arg(long)]
     json: bool,
+}
+
+#[derive(Debug, Subcommand)]
+enum MailboxWakeCommand {
+    /// Print matching queued message IDs and the next inbox cursor as JSON.
+    Candidates {
+        /// Exact enrolled sender name or known role ID. Repeat to allow several.
+        #[arg(long, required = true)]
+        sender: Vec<String>,
+        /// Eligible message class. Repeat to allow several.
+        #[arg(long, required = true, value_parser = ["question", "bug_report", "feature_request", "reply", "other"])]
+        kind: Vec<String>,
+        /// Include messages created strictly after this RFC 3339 timestamp.
+        #[arg(long)]
+        since: chrono::DateTime<chrono::Utc>,
+        /// Number of inbox messages to consider on this page.
+        #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u16).range(1..=200))]
+        limit: u16,
+        /// Cursor returned by a previous candidate page.
+        #[arg(long)]
+        after: Option<String>,
+    },
 }
 
 #[derive(Args, Debug)]
@@ -1102,6 +1132,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         Command::Mailbox(
             MailboxCommand::Guide { .. }
             | MailboxCommand::Inbox(_)
+            | MailboxCommand::Wake { .. }
             | MailboxCommand::Sent(_)
             | MailboxCommand::Peers { .. }
             | MailboxCommand::Wait { .. }
@@ -1570,6 +1601,32 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 args.limit,
                 args.after.as_deref(),
                 args.json,
+                explicit_server,
+            )
+            .await
+        }
+        Command::Mailbox(MailboxCommand::Wake {
+            as_,
+            command:
+                MailboxWakeCommand::Candidates {
+                    sender,
+                    kind,
+                    since,
+                    limit,
+                    after,
+                },
+        }) => {
+            reasonbraid_cli::mailbox::run_wake_candidates(
+                cfg,
+                &state,
+                as_.as_deref(),
+                reasonbraid_cli::mailbox::WakeCandidateQuery {
+                    senders: &sender,
+                    kinds: &kind,
+                    since,
+                    limit,
+                    after: after.as_deref(),
+                },
                 explicit_server,
             )
             .await

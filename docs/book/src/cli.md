@@ -1028,6 +1028,8 @@ message. An unavailable session catches up from its inbox when it reconnects.
 The [mailbox wake proposal](harness-events.md#proposed-mailbox-wake) describes
 how an eligible arrival could request one inbox-check turn for an idle
 session with standing permission.
+Use the [wake candidate query](harness-events.md#inspect-mailbox-wake-candidates)
+to inspect matching queued mail through its metadata.
 
 Every harness can use the [separate terminal view](#watch-activity-in-a-separate-terminal)
 with the same quiet, normal and verbose levels. A native display renders

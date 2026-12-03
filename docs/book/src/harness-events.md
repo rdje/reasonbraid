@@ -375,6 +375,23 @@ can alert an operator and open or update a review case. Waking a session and
 answering an approval are separately authorized actions. An idle observation
 does not supply the peer's consent to a timer or work window.
 
+### Inspect mailbox wake candidates
+
+Use the saved receiving role and supply the permitted sender, message class
+and start time. Senders can be specified by enrollment name or role ID.
+Repeat `--sender` or `--kind` to include additional values.
+
+```bash
+rb mailbox wake --as myproject-agent candidates \
+  --sender coordinator --kind question --since 2026-12-03T18:00:00Z
+```
+
+The command returns `message_ids` and the next inbox cursor. Only waiting
+messages created after `--since` can match. When `next` is present, pass
+it to `--after` with the same filters, even if the current page had no
+matches. The result omits message bodies and sender identifiers. Reading
+candidates leaves mail queued and takes no action in the harness.
+
 ### Proposed mailbox wake
 
 Mailbox wake would let an independent ReasonBraid client request a short

@@ -11,6 +11,7 @@ mod listener_supervisor;
 mod policy_review;
 #[cfg(unix)]
 mod session;
+mod wake;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use check_in::{run_check_in, CheckInAction};
@@ -22,6 +23,7 @@ pub use listener_supervisor::run_listener_supervisor;
 pub use policy_review::{run_policy_review, PolicyReviewAction, ReviewFinding};
 #[cfg(unix)]
 pub use session::run_session_state;
+pub use wake::{run_wake_candidates, WakeCandidateQuery};
 
 use crate::{
     bootstrap_state::canonical_server, or_json, resolve_principal, state_store, ApiClient,

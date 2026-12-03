@@ -51892,7 +51892,7 @@ silently promoted.
               live trial limits in the mdBook. Keep the clean full CI and
               unpublished-history checks at the tracked publication boundary.
         - ID: `PEER-COLLAB.7.3.1.9`
-          Status: `proposed` — mailbox wake for opted-in sessions
+          Status: `active` — mailbox wake for opted-in sessions
           Owner: engineering, ordinary idle notification and harness admission.
           Acceptance: use an eligible mailbox arrival to request one fixed
             inbox-check turn for a paired session with standing wake permission.
@@ -51905,11 +51905,25 @@ silently promoted.
               duplicate suppression and operator gates. Reconcile the current
               Pi terminal observation with its published wake integration.
           - ID: `PEER-COLLAB.7.3.1.9.2`
-            Status: `proposed` — qualify one opted-in ordinary-idle Pi wake
+            Status: `active` — qualify one opted-in ordinary-idle Pi wake
             Owner: engineering, Pi extension or owned RPC session.
             Acceptance: bind a live consenting role to an exact session and
               wake on one eligible arrival. Verify restart receipt behavior
               and the refusal paths for a stopped, busy or unverified session.
+            - ID: `PEER-COLLAB.7.3.1.9.2.1`
+              Status: `done` — select metadata-only wake candidates
+              Owner: REASONBRAID-REPAIR-1747 after clean `0da1e13b`.
+              Acceptance: list queued message IDs matching explicit sender,
+                class and time filters through the saved mailbox. Honor inbox
+                pagination and omit bodies and sender identifiers. This read
+                must leave the mailbox and harness state untouched.
+            - ID: `PEER-COLLAB.7.3.1.9.2.2`
+              Status: `pending` — reserve one durable wake receipt
+              Owner: engineering, ordinary-idle mailbox wake.
+              Acceptance: record a reservation scoped to the saved role and
+                exact session before any dispatch. A repeated message or a
+                second message while one is outstanding cannot create a new
+                reservation. Recovery keeps an uncertain submission pending.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -52017,10 +52031,11 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
+| 1 | `PEER-COLLAB.7.3.1.9.2.2` | `pending` | Reserve a durable wake receipt before integrating the Pi turn request. |
+| 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
 | 1cr | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Five connected peers verified. Collect rollout confirmation from peers still pending. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The online Pi peer still has the invitation queued. Verify native notice on readiness. |
-| 1mw | `PEER-COLLAB.7.3.1.9.2` | `proposed` | First mailbox wake trial requires a consented, paired Pi extension or owned RPC session. |
+| 1mw | `PEER-COLLAB.7.3.1.9.2` | `active` | Finish the receipt and verify ordinary-idle delivery in an opted-in Pi session. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
 | 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | Push reached the live Pi listener twice on one stream. Verify agent acknowledgments. |
@@ -96367,3 +96382,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK / ADDRESSED** — Match Pi discovery, Claude Code `/reload-plugins`, Kimi plugin and MCP lifecycle, DSH profile-level hot reload, and the Codex CLI new-session requirement to published sources. Verify the table and its CLI cross-link in the rendered book.
 - [x] **NO REGRESSION / LOCKSTEP** — Keep installation support separate from ReasonBraid integration evidence. The Pi hot-load test and the pending live Claude Code test remain visible in their existing sections.
 - Commit: REASONBRAID-REPAIR-1746 (leaf PEER-COLLAB.7.3.1.6.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.2.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1747 | Select eligible mailbox-wake candidate IDs
+- Behavior: `rb mailbox wake candidates` lists the queued message IDs on an inbox page that match explicitly selected senders, message classes and a strict creation cutoff. It returns the existing inbox cursor even when that page has no eligible messages.
+- Limits: read-only selection. A match does not grant consent, reserve a wake or interact with a harness. The next slice owns the durable reservation.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing listener reports mailbox changes and counts. A wake client needs an explicit sender, class and arrival check, including later pages, before it requests any turn.
+- [x] **FIX** — Reuse saved-role authorization, peer name resolution and inbox pagination. Deserialize the fields used for eligibility and project only the matching message IDs and cursor.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands mailbox_wake_candidates_filter_new_mail_without_exposing_contents -j 1` exits code 0 with 1 passed. The owned HTTP control covers older mail, the exact timestamp boundary, disallowed senders and message classes, an empty candidate page with a next cursor, and two matches on the following page.
+- [x] **NO REGRESSION** — The same real CLI check verifies only inbox GET requests for the saved recipient. Results carry neither bodies nor sender IDs, and the saved state stays byte-for-byte identical. Existing inbox and listener entry points keep their interfaces.
+- [x] **LOCKSTEP** — Document the selector, cutoff and continuation in the harness event reference and link it from the CLI guide. Keep mailbox-triggered turns labeled as proposed.
+- Commit: REASONBRAID-REPAIR-1747 (leaf PEER-COLLAB.7.3.1.9.2.1).

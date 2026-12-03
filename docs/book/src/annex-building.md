@@ -1601,6 +1601,7 @@ payload** — and `scripts/census_retained_fixtures.py` applies it:
 python3 -B scripts/census_retained_fixtures.py                    # the census
 python3 -B scripts/census_retained_fixtures.py --retire --confirm # reduce
 python3 -B scripts/census_retained_fixtures.py --population pg    # one population
+python3 -B scripts/census_retained_fixtures.py --population pg --retire --confirm
 ```
 
 A *retired* fixture is still there. Reduction never deletes a fixture and never
@@ -2265,10 +2266,12 @@ Daily review uses the guards in
 `docs/tasks/artifacts/peer-collab/cleanup_2026_11_08/README.md`. The current
 cleanup clock and receipt pointer live in `docs/ARTIFACT_CLEANUP.md`.
 The December 3 review found no eligible legacy compiler files or reducible
-browser and console payload. The PostgreSQL review protects retained test
-receipts and failed-run evidence. Eight stopped main-checkout PostgreSQL
-fixtures qualify for the next scoped payload reduction. File extensions and
-age alone do not establish that a compiler output or diagnostic is disposable.
+browser and console payload. The scoped PostgreSQL reducer removed 12,616
+PGDATA files totaling 411,092,175 logical bytes from eight stopped fixtures
+in the main checkout. All eight directories remain. The logs, runner
+receipts, and configuration were among 99 preserved files verified by SHA-256.
+Each fixture now has a `retired.json` listing its removed payload. The
+follow-up dry run found zero eligible fixtures in the main checkout.
 
 The October 31, 2026 director-requested deps-only compiler
 retirement removed 10,830 single-link compiler files, totaling 14,224,731,881

@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-CLEANUP-0027 (parent e4146b00). The guarded legacy compiler review retains all files. Eight stopped PostgreSQL fixtures in the main checkout qualify for payload reduction. SpecForge verifies CLI 635db81e50ce.
-- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf `GENERATED-ARTIFACTS.5.9` pending.
-- next_action: Reduce the eight qualified main-checkout PostgreSQL payloads using the existing fixture reducer. Verify preserved runner receipts and diagnostics, release the compiler-idle window, then resume PEER-COLLAB idle pairing and the native usage adapter.
+- latest_commit: REASONBRAID-CLEANUP-0028 (parent 2a59427e). Eight PostgreSQL fixtures retain verified diagnostics after 411,092,175 logical bytes of payload reduction. The compiler-idle window is released. SpecForge verifies CLI 635db81e50ce.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.2.2` pending.
+- next_action: Read new mailbox replies and look for an opted-in idle Codex role with an exact session and daemon binding. Keep native Claude diagnosis under `.7.3.1.2.6.3.2` and preserve credible guide read-backs under `.4.6.2.7.5.3.10`.

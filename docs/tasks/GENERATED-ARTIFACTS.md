@@ -1428,8 +1428,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     retirement. Preserve active caches, cited data and repository boundaries.
 
 - ID: `GENERATED-ARTIFACTS.5.9`
-  Status: `pending`
-  Owner: engineering, reduce the newly eligible main-checkout PostgreSQL fixtures.
+  Status: `done` — CLEANUP0028 reduced eight PostgreSQL payloads
+  Owner: REASONBRAID-CLEANUP-0028 after clean `2a59427e`.
   Goal: use the existing payload reducer for the eight stopped fixtures
     discovered on December 3. Preserve their diagnostics and runner receipts.
   Acceptance: prove the selected root stays inside `target/pg-tests`. Read
@@ -1649,9 +1649,9 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.5.9` | `pending` | Reduce eight eligible main-checkout PostgreSQL fixtures while preserving their diagnostics. |
+| 1 | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | The 500-commit threshold has been reached. Resolve the unpublished artifact history prerequisite before safe push. |
 | 1d | `GENERATED-ARTIFACTS.5.8.3` | `pending` | Establish shared legacy compiler link ownership before extending safe retirement. |
-| 1e | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | The 500-commit threshold has been reached. Resolve the unpublished artifact history prerequisite before safe push. |
+| 1e | `GENERATED-ARTIFACTS.5.9` | `done` | Reduced eight PostgreSQL fixtures by 411,092,175 logical bytes and verified their retained evidence. |
 | 1b | `GENERATED-ARTIFACTS.5.7` | `done` | CLEANUP0025 daily review complete. All reviewed files retained. Resume authenticated system CLI tests after the normal clean commit. |
 | 1c | `GENERATED-ARTIFACTS.5.5.2` | `done` | CLEANUP0023 browser pairs qualified; combined target reduction85.339920GiB. Normal commit/clean before PEER resume. |
 | 1a | `GENERATED-ARTIFACTS.5.4` | `done` | CLEANUP0021 guarded daily review complete, zero safe disposal; return PEER9.16 after normal commit/brief0/clean. History/donor work stays deferred under24. |
@@ -3356,3 +3356,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / DAILY REVIEW** — The independent read-back verifies the four daily census receipts and hashes. The browser and console census retains all 40 fixtures. The PostgreSQL guards find eight stopped main-checkout candidates, with 409 clusters kept by the broad census and no strays in its declared depth. The actual compiler namespace contains no retirement intent. Preserve diagnostic names and the UTF-8 recovery body with unknown provenance.
 - [x] **LOCKSTEP** — Update the cleanup clock, task index, and building annex. Schedule main-checkout-only PGDATA reduction under `.5.9` and own the shared-link provenance under `.5.8.3`. Compiler and daily review receipts remain ignored on the repository volume.
 - Commit: REASONBRAID-CLEANUP-0027 (leaf GENERATED-ARTIFACTS.5.8.2).
+
+## Change record — GENERATED-ARTIFACTS.5.9
+
+- Change record: 2026-12-03 | REASONBRAID-CLEANUP-0028 | Reduce stopped PostgreSQL fixture payloads
+- Behavior: reduce reproducible PGDATA storage from eight stopped main-checkout fixtures. Drop 12,616 files and 411,092,175 logical bytes. Keep each fixture and its diagnostics, with a `retired.json` per reduction.
+- Limits: scoped to `target/pg-tests` in the main checkout. Report logical lengths. Shared legacy link ownership remains pending under `.5.8.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The daily census found eight fixtures that had stopped and passed the age and citation guard. The selected root resolves inside the main checkout and resides on the repository volume. The native handle check observes its known open file and finds zero handles inside the eight fixtures.
+- [x] **ADDRESSED / FOCUSED CHECK** — The reducer self-test exercises 11 refusal arms, live and late-live fixture protection, and receipt retention. A fresh dry run with `--population pg --min-age-hours 8` matches the earlier eight and logical byte total. The same selection with `--retire --confirm` reduces exactly those eight.
+- [x] **NO REGRESSION** — Independently match each receipt to the removed `data/*` directories and reported counts. All 99 preserved files match their original SHA-256 values, and fixture-root inventories match in the main and nested checkouts. A fresh focused dry run reports zero eligible fixtures and 152 nonreduced fixtures with payload kept whole.
+- [x] **LOCKSTEP / HOST WINDOW** — Update the cleanup clock, book and task index. Queue the cleanup-out notice to LinkedSpec, SpecForge and StitchCAD. Resume the active mailbox pairing frontier after the normal clean commit. Keep the local receipts ignored.
+- Commit: REASONBRAID-CLEANUP-0028 (leaf GENERATED-ARTIFACTS.5.9).

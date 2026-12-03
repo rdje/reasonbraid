@@ -1,0 +1,106 @@
+import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+
+function readActivity(line) {
+    if (line.length > 8192) {
+        throw new Error("Mailbox notice exceeds the size limit");
+    }
+    const { activity } = JSON.parse(line);
+    if (activity === undefined) {
+        return;
+    }
+    const { severity, text } = activity;
+    if (
+        (severity !== "info" && severity !== "warning") ||
+        typeof text !== "string" ||
+        text.length === 0 ||
+        text.length > 240 ||
+        /\p{Cc}/u.test(text)
+    ) {
+        throw new Error("Invalid mailbox activity");
+    }
+    return activity;
+}
+
+export default function reasonBraidMailbox(pi) {
+    pi.registerFlag("reasonbraid-role", {
+        type: "string",
+        description: "Saved ReasonBraid mailbox role. Defaults to the only saved role.",
+    });
+    pi.registerFlag("reasonbraid-activity", {
+        type: "string",
+        default: "normal",
+        description: "ReasonBraid activity verbosity (quiet, normal, or verbose).",
+    });
+
+    let active;
+    pi.on("session_start", (_event, ctx) => {
+        if (!ctx.hasUI || active) {
+            return;
+        }
+        const role = pi.getFlag("reasonbraid-role");
+        const verbosity = pi.getFlag("reasonbraid-activity") ?? "normal";
+        const args = ["mailbox", "listen", "--activity", verbosity];
+        if (role) {
+            args.push("--as", role);
+        }
+        const child = spawn("rb", args, {
+            cwd: ctx.cwd,
+            stdio: ["ignore", "pipe", "ignore"],
+        });
+        const closed = new Promise((resolve) => child.once("close", resolve));
+        const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
+        active = { child, closed, lines };
+
+        let warned = false;
+        lines.on("line", (line) => {
+            if (active?.child !== child) {
+                return;
+            }
+            let activity;
+            try {
+                activity = readActivity(line);
+            } catch {
+                if (!warned) {
+                    warned = true;
+                    ctx.ui.notify("ReasonBraid returned an invalid activity notice.", "warning");
+                }
+                return;
+            }
+            if (activity) {
+                ctx.ui.notify(activity.text, activity.severity);
+            }
+        });
+        child.once("error", () => {
+            if (active?.child === child) {
+                ctx.ui.notify("Pi could not start the ReasonBraid mailbox listener. Check rb on PATH.", "warning");
+            }
+        });
+        child.once("close", () => {
+            if (active?.child === child) {
+                active = undefined;
+                if (child.pid !== undefined) {
+                    ctx.ui.notify("ReasonBraid mailbox listener exited. Check the saved mailbox and listener status.", "warning");
+                }
+            }
+        });
+    });
+
+    pi.on("session_shutdown", async () => {
+        const listener = active;
+        active = undefined;
+        if (!listener) {
+            return;
+        }
+        listener.lines.close();
+        if (listener.child.pid !== undefined) {
+            listener.child.kill("SIGTERM");
+        }
+        const deadline = setTimeout(() => listener.child.kill("SIGKILL"), 1500);
+        try {
+            await listener.closed;
+        } finally {
+            clearTimeout(deadline);
+        }
+    });
+}

@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1728 (parent 4bc4cf6a). The mailbox listener exposes shared activity text at quiet, normal and verbose levels.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.8.2` pending.
-- next_action: Implement and verify the Pi extension's idle display using shared activity text, then qualify other harness routes. Pi's listener received both probes on one stream. Agent acknowledgments remain open under `.7.3.1.5.3`.
+- latest_commit: REASONBRAID-REPAIR-1729 (parent 56a9e55d). The shared mailbox activity is visible in an idle Pi terminal and emitted as Pi RPC display frames.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.8.3` pending.
+- next_action: Qualify Codex and Claude Code activity display, then Kimi Code and DSH. Coordinate the Pi extension's live trial under `.7.3.1.8.5`. The two live Pi push acknowledgments remain open under `.7.3.1.5.3`.

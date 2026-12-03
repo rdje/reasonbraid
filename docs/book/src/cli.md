@@ -872,7 +872,7 @@ message. An unavailable session catches up from its inbox when it reconnects.
 | Claude Code | Claude CLI | Harness-managed background wait completion verified in the local trial. Direct local inbox and MCP Channels integrations remain candidates. |
 | Kimi Code | No built-in execution adapter | SpecForge verified mailbox wait and a fresh turn through background task completion. ReasonBraid has no paired Kimi state or wake command. |
 | DSH (DeepSeek harness) | No built-in execution adapter | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
-| Pi | No built-in execution adapter | The named Pi role verified linked replies and push delivery through the standard mailbox CLI. Pi's own wait across a reload remains to be verified. ReasonBraid has no paired Pi state or wake integration. |
+| Pi | No built-in execution adapter | The checkout extension displays shared activity in an idle Pi session. The named peer's separate listener received two pushes on one connection. Its own reload and the extension's live peer trial remain open. |
 
 The [adapter boundary](adapter-boundary.md) describes the execution adapters.
 The [harness event reference](harness-events.md) lists the events an external
@@ -928,14 +928,38 @@ arrival while the server still showed both messages queued for the agent to
 handle. The Pi listener's own reconnect and the agent's probe acknowledgments
 remain open.
 
-A native bridge could use an opt-in extension for session lifecycle events
-inside an interactive Pi session. Pi's extension UI can present activity
-without an agent turn. A future adapter that launches and owns a Pi process
-could use RPC over its standard input and output. A prompt
-acceptance records dispatch. The `agent_settled` event is evidence that Pi
-has finished its run and any automatic continuation. The live trial and
-both integration paths are tracked as prospective work.
-[Pi extensions](https://docs.pi.dev/latest/extensions) and [Pi RPC mode](https://docs.pi.dev/latest/rpc).
+##### Display activity while Pi is idle
+
+Load the checkout extension explicitly. For example, from the ReasonBraid
+checkout with a built CLI and a saved mailbox role:
+
+```bash
+PATH="$PWD/target/debug:$PATH" pi \
+  --extension crates/reasonbraid-cli/integrations/pi/mailbox.mjs \
+  --reasonbraid-role reasonbraid-pi \
+  --reasonbraid-activity normal
+```
+
+From a different project worktree, use the `rb` binary that supports
+`--activity` and resolve the checkout's extension path at launch. Pi uses
+the saved mailbox store of its own worktree. Omit `--reasonbraid-role` when
+only one role is saved. `--reasonbraid-activity` accepts `quiet`, `normal`
+and `verbose` and defaults to `normal`.
+
+The extension starts one `rb mailbox listen` process owned by the Pi
+session, turns shared activity text into Pi notifications, and stops its
+own process when that session shuts down. Stop any existing continuous
+listener for the same binding before testing the extension. Displays
+appear without a model turn. Mailbox reads and acknowledgments still
+use the ordinary commands.
+
+In isolated Pi 1.8.0 tests, the terminal rendered connection and arrival
+notices while idle. RPC emitted the same notifications as
+`extension_ui_request` frames for the RPC client to render. Both sessions
+released their listeners on exit. The live peer extension trial, paired
+state and fresh turn integration remain separate work.
+[Pi extensions](https://docs.pi.dev/latest/extensions),
+[Pi RPC notification frames](https://docs.pi.dev/latest/rpc-extension-ui#notify)
 
 ### Read harness session state
 

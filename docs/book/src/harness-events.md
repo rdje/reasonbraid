@@ -26,6 +26,9 @@ The checkout [mailbox listener](cli.md#include-activity-text-for-a-user-facing-d
 can provide shared quiet, normal and verbose activity text independently of
 the harness. Rendering that text while a harness is idle requires a supported
 display route. A display can show activity without requesting a new model turn.
+The checkout [Pi extension](cli.md#display-activity-while-pi-is-idle) renders
+that shared output through Pi's UI API. Other native display routes remain
+separate qualification work.
 
 ## Codex
 

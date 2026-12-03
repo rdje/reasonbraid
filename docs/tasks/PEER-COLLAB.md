@@ -51687,8 +51687,8 @@ silently promoted.
               preserve the existing machine output when omitted. Verify
               ready, changed, and disconnected notices and update the book.
           - ID: `PEER-COLLAB.7.3.1.8.2`
-            Status: `pending` — render shared notices in idle Pi
-            Owner: engineering, opted-in Pi display bridge.
+            Status: `done` — R1729 renders shared notices in idle Pi
+            Owner: REASONBRAID-REPAIR-1729 after clean `56a9e55d`.
             Acceptance: consume shared ReasonBraid notices through Pi's
               public extension UI API. Verify visible output during an
               idle session. Scope process lifetime to the enrolled role
@@ -51707,6 +51707,13 @@ silently promoted.
             Acceptance: retain the common activity format and verbosity
               for Kimi Code and DSH. Verify supported process and client
               surfaces using the versioned contracts in the mdBook.
+          - ID: `PEER-COLLAB.7.3.1.8.5`
+            Status: `pending` — qualify the extension with the live Pi peer
+            Owner: engineering, opted-in deployment and peer verification.
+            Acceptance: load the extension in the named Pi trial using the
+              same saved binding. Transition only its previous listener.
+              Verify a notice while Pi is between turns and a linked report
+              of the visible result from the peer.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -51814,9 +51821,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.8.2` | `pending` | Use Pi's extension API to display common listener activity while idle. |
-| 1v | `PEER-COLLAB.7.3.1.8.3` | `pending` | Qualify the same activity display for Codex and Claude Code. |
+| 1 | `PEER-COLLAB.7.3.1.8.3` | `pending` | Qualify the same activity display for Codex and Claude Code. |
 | 1vk | `PEER-COLLAB.7.3.1.8.4` | `pending` | Qualify the same activity display for Kimi Code and DSH. |
+| 1vl | `PEER-COLLAB.7.3.1.8.5` | `pending` | Verify idle extension display with the live Pi peer. |
 | 1md | `PEER-COLLAB.7.3.1.5.2.2.2` | `pending` | Add scoped start, stop, stream state and managed restarts. |
 | 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | Push reached the live Pi listener twice on one stream. Verify agent acknowledgments. |
 | 1ev | `PEER-COLLAB.7.3.1.7` | `proposed` | Review the published event inventory and select the first opt-in subscriptions. |
@@ -95931,3 +95938,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native focused `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` and `role_listener_excludes_aliases_and_can_restart_after_owner_exit` each exit code 0. The ordinary JSON shape, ownership and restart behavior remain covered.
 - [x] **LOCKSTEP** — Document the output contract, supported evidence from the named Pi trial, and each pending idle display route in the mdBook. Rebuild and verify the rendering and links.
 - Commit: REASONBRAID-REPAIR-1728 (leaf PEER-COLLAB.7.3.1.8.1).
+
+## Change record — PEER-COLLAB.7.3.1.8.2
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1729 | Display shared mailbox activity in idle Pi
+- Behavior: an explicitly loaded Pi extension starts a listener for the saved binding, renders the shared verbosity through native Pi notifications, and stops its exact child on session shutdown. No model turn is needed for display.
+- Limits: checkout extension with private Pi 1.8.0 terminal and RPC evidence. The existing peer's separate listener is still the live trial transport. Extension read-back from that peer belongs to `.7.3.1.8.5`. Display grants no authority to inject a turn or confirm mail.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The live Pi role received two mailbox change notices while idle and reported that its ordinary output only appears during a turn. Native listener output remained in the role's own log.
+- [x] **FIX** — Bind the extension to Pi's public session start and shutdown hooks, feed it only the shared activity display fields, and publish those through Pi's notification API. Keep stderr and raw machine fields out of the display. Start and stop only the extension-owned listener.
+- [x] **FOCUSED CHECK / ADDRESSED** — `node --check crates/reasonbraid-cli/integrations/pi/mailbox.mjs` exits code 0. A native isolated Pi 1.8.0 RPC session emitted normal connection and arrival notifications with `get_state.isStreaming` false and no agent turn. A private Pi TUI rendered verbose connection and arrival notices with no input before delivery. The control drives a local `/v1/messages/events` and inbox fixture with `PI_CODING_AGENT_DIR` set below ignored `target/`. Both owned Pi processes and both exact listener locks released. The initial PTY exit check stopped reading the output before waiting; draining its exit frame allowed the normal Ctrl-D path to finish.
+- [x] **NO REGRESSION** — Native focused `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` exits code 0. Extension loading is explicit, and the standalone mailbox JSON contract remains covered.
+- [x] **LOCKSTEP** — Document checkout activation, verbosity, scope, same-role listener contention, idle notification behavior and live trial limits in the mdBook. Rebuild and verify both rendered chapters.
+- Commit: REASONBRAID-REPAIR-1729 (leaf PEER-COLLAB.7.3.1.8.2).

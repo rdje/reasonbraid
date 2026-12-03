@@ -51732,6 +51732,12 @@ silently promoted.
             list. Distinguish opt-in callbacks from managed process streams
             and live subscriptions. Mark open-ended vocabularies and
             unavailable version evidence. Verify before selecting events.
+          - ID: `PEER-COLLAB.7.3.1.6.1`
+            Status: `done` — document live plugin loading across harnesses
+            Owner: REASONBRAID-REPAIR-1746 after clean `8085e9f4`.
+            Acceptance: publish the director-requested five-harness comparison
+              with official sources. Separate upstream installation and live
+              loading from the verified ReasonBraid integration.
         - ID: `PEER-COLLAB.7.3.1.7`
           Status: `proposed` — select and qualify the first event subscriptions
           Owner: engineering, harness event registration and delivery.
@@ -96349,3 +96355,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Closing Pi leaves the managed worker ready. A scoped fixture stop then releases the worker and supervisor. An isolated argument and environment check covers the unchanged original default and explicit CLI flag paths.
 - [x] **LOCKSTEP** — Document the project file, the saved store and the `/reload` workflow. Regenerate the mdBook.
 - Commit: REASONBRAID-REPAIR-1745 (leaf PEER-COLLAB.7.3.1.8.7.4).
+
+## Change record — PEER-COLLAB.7.3.1.6.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1746 | Document live plugin loading across five harnesses
+- Behavior: the mdBook answers which harnesses support installing or activating extensions in an already-open session. It records the exact controls and component or profile limits.
+- Limits: the table describes the published harness contracts. ReasonBraid has isolated Pi reload evidence and Claude Code mod-runner evidence. The signed-in Claude Code terminal trial remains open.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The director asks for a durable comparison of live plugin activation in Pi, Claude Code, Kimi Code, DSH and Codex CLI. The event reference covered subscriptions and display but did not compare plugin loading.
+- [x] **FIX** — Add the comparison with direct links to the harness maintainers' docs and link it from the CLI chapter.
+- [x] **FOCUSED CHECK / ADDRESSED** — Match Pi discovery, Claude Code `/reload-plugins`, Kimi plugin and MCP lifecycle, DSH profile-level hot reload, and the Codex CLI new-session requirement to published sources. Verify the table and its CLI cross-link in the rendered book.
+- [x] **NO REGRESSION / LOCKSTEP** — Keep installation support separate from ReasonBraid integration evidence. The Pi hot-load test and the pending live Claude Code test remain visible in their existing sections.
+- Commit: REASONBRAID-REPAIR-1746 (leaf PEER-COLLAB.7.3.1.6.1).

@@ -55,6 +55,21 @@ updates. ReasonBraid has no native activity renderer for either harness.
 [Kimi Code ACP](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp),
 [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/packages/acp/acp/README.md#standard-acp-v1-surface)
 
+### Install and load plugins in an open session
+
+| Harness | Loading extensions or plugins while the session stays open |
+| --- | --- |
+| Pi | Add a trusted project extension and run Pi's built-in `/reload`. [Pi extension discovery](https://docs.pi.dev/latest/extensions#extension-locations) |
+| Claude Code | Install or update the mod as a plugin, then run `/reload-plugins` in the open session. [Claude Code mod installation](https://code.claude.com/docs/en/plugins/mods/overview#install-or-update-a-mod) |
+| Kimi Code CLI | `/plugins reload` refreshes plugin skills and requests a prompt rebuild before the next turn. Adding or enabling an MCP server through `/plugins` can connect it to open sessions. Edits to `mcp.json` alone apply to future sessions. [Kimi plugin loading](https://moonshotai.github.io/kimi-code/en/customization/plugins.html) · [Kimi MCP lifecycle](https://moonshotai.github.io/kimi-code/en/customization/mcp.html#configuration) |
+| DeepSeek Harness (DSH) | The upstream Web profile supports live activation through Plugin Manager when hot reload is enabled. Check for `application: applied`. The configuration is shared by sessions using that profile. [DSH live plugin configuration](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/practice/dynamic-cordis.md) |
+| Codex CLI | Install through `/plugins`, then start a new session to use the plugin's bundled skills or tools. [Codex plugin installation](https://learn.chatgpt.com/docs/plugins) |
+
+ReasonBraid verified [live loading in an isolated Pi terminal](cli.md#attach-the-managed-display-without-quitting-pi).
+The [Claude Code mod](cli.md#enable-activity-display-in-claude-code) passed
+the mod runner checks. Live loading of that mod into an already-open,
+signed-in terminal still needs verification.
+
 ## Codex
 
 ### App Server

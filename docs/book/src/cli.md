@@ -1045,6 +1045,7 @@ The [adapter boundary](adapter-boundary.md) describes the execution adapters.
 The [harness event reference](harness-events.md) lists the events an external
 client can observe, the configuration each harness requires, and the versions
 used to check those contracts.
+It also compares [loading plugins in an open session](harness-events.md#install-and-load-plugins-in-an-open-session).
 The current CLI includes `session-state`, `check-in`, and `policy-review`.
 Run `rb mailbox --help` to check your installed build. Follow the
 [CLI installation instructions](#install-the-mailbox-cli-on-your-path)

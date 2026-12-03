@@ -51318,7 +51318,7 @@ silently promoted.
                   authorized Anvil session. Preserve the observed error
                   category and the distinction from a work-window wait.
             - ID: `PEER-COLLAB.7.3.1.2.6.6`
-              Status: `proposed` — automate evidence and review routing
+              Status: `active` — automate evidence and review routing
               Owner: engineering, policy-stop review workflow.
               Scope: for opted-in sessions, propose deduplicated notices,
                 bounded metadata and a review record. Keep the verdict,
@@ -51331,6 +51331,27 @@ silently promoted.
                   automation boundary in the mdBook. Explain how a proposed
                   standing check-in agreement would use observed idle state
                   while preserving explicit deferral and host authority.
+              - ID: `PEER-COLLAB.7.3.1.2.6.6.2`
+                Status: `done` — R1715 records exact Codex stops and prior findings
+                Owner: REASONBRAID-REPAIR-1715 after clean `f93abf40`.
+                Acceptance: verify an exact paired Codex turn with bounded
+                  itemless metadata. Record one review case per turn, link
+                  the latest prior finding for the same project and task,
+                  and keep the new case open for a fresh operator verdict.
+                  Supply local observe, status and verdict commands that run
+                  independently of Codex inference or turn creation. Verify
+                  that a host process can observe the ReasonBraid agent's
+                  own enrolled role from its saved connection.
+              - ID: `PEER-COLLAB.7.3.1.2.6.6.3`
+                Status: `pending`
+                Owner: engineering, independent policy-stop monitoring.
+                Acceptance: supervise a read-only host monitor independently
+                  of the ReasonBraid agent session. Accept a trusted binding
+                  of each observed turn to its actual project and task. Route
+                  one operator alert per new stop and preserve prior findings
+                  context without reissuing stopped work. Detect outages and
+                  reconcile on reconnect, including a stop in the agent
+                  operating ReasonBraid itself.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -51488,7 +51509,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.5.5.4.2.2` | `blocked` | Qualify timed dispatch in an explicitly opted-in live peer session at a specific future check-in. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3` | `pending` | Identify a trusted turn-to-task binding for an independent Codex monitor and operator alerts. |
+| 1l | `PEER-COLLAB.4.6.2.7.5.5.4.2.2` | `blocked` | Qualify timed dispatch in an explicitly opted-in live peer session at a specific future check-in. |
 | 1k | `PEER-COLLAB.4.6.2.7.5.5.2.2` | `blocked` | Designate the first authorized requester and coordination conversation for a confirmed reservation input. |
 | 1s | `PEER-COLLAB.7.1.3.10.2` | `done` | Installed the native sent receipt CLI and verified SpecForge read-back. |
 | 1z | `PEER-COLLAB.7.3.1.2.2` | `done` | Verified one paired FSMGen idle wake and authenticated mailbox reply. |
@@ -95421,3 +95443,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **EXAMPLE** — Anvil reports completing its independent module replay documentation after preserving the original draft. Read-only `git show --stat` in Anvil confirms the named commit `765cf804`. The book uses that example for the fifth step.
 - [x] **FOCUSED CHECK / LOCKSTEP** — Regenerate book pages, verify links, and render the CLI chapter. Check that the rendered review heading contains all five steps and that the watcher text distinguishes current specific consent from proposed standing consent.
 - Commit: REASONBRAID-REPAIR-1714 (leaf PEER-COLLAB.7.3.1.2.6.6.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.2
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1715 | Record recurring Codex policy stops by project task
+- Behavior: `rb mailbox policy-review` verifies a failed Codex turn through its exact paired metadata. It records one private case per turn, accepts the operator's finding, and shows the previous finding when the same project task has another stop. The new case needs its own review.
+- Limits: scoped to Codex and explicitly supplied project, task and turn identifiers. The local process uses read-only metadata and keeps the stopped turn paused. Independent supervision, automatic operator alerts and trusted task-to-turn registration remain under `.7.3.1.2.6.6.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — R1711 identified paired policy stops using itemless metadata. The CLI has no operator-facing project/task review ledger or way to preserve the earlier finding when a later turn stops.
+- [x] **ROOT CAUSE** — The previous product command exposes paired session status. The native Codex turn metadata supplies an exact turn and typed failure but no ReasonBraid project task identity. A coordinator supplies the association for this CLI slice. The observer derives the policy code from the matched Codex response.
+- [x] **FIX** — Reuse the read-only App Server handshake and protected atomic publication. Scope the ledger by coordinator, server and project. Deduplicate the exact turn, retain findings in publication order, and capture the prior finding for the same task as review evidence.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands --no-run -j 1` builds the focused binary. Its `policy_review_uses_prior_task_findings_without_reopening_the_turn` control exercises first case, exact replay, latest prior finding, fresh review on recurrence, unrelated failure refusal, project/task isolation, redacted receipts, and own-role observation of a stopped ReasonBraid session through the mailbox identity route.
+- [x] **NO REGRESSION** — The fixture verifies the metadata request sequence, empty turn items and unchanged saved mailbox snapshot. The existing paired metadata read and mailbox connect controls exercise the shared App Server and identity readers.
+- [x] **LOCKSTEP** — Document the CLI and the independent operating path. Keep future supervision and automatic routing under their named owner. Rebuild the book views and verify the rendered CLI chapter and links.
+- Commit: REASONBRAID-REPAIR-1715 (leaf PEER-COLLAB.7.3.1.2.6.6.2).

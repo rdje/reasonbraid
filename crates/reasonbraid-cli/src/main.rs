@@ -145,6 +145,21 @@ enum MailboxCommand {
         #[command(subcommand)]
         command: MailboxCheckInCommand,
     },
+    /// Record typed Codex stops and operator findings. Prints JSON receipts.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    PolicyReview {
+        /// Stable project identifier assigned by the coordinator.
+        #[arg(long)]
+        project: String,
+        /// Exact project task ID associated with the selected turn.
+        #[arg(long)]
+        task: String,
+        /// Saved coordinator role name. Defaults to the only saved role.
+        #[arg(long, global = true)]
+        as_: Option<String>,
+        #[command(subcommand)]
+        command: MailboxPolicyReviewCommand,
+    },
     /// Wait for a server push, then show waiting messages.
     ///
     /// Checks for already waiting mail when it connects. Run it again after
@@ -314,6 +329,28 @@ enum MailboxCheckInCommand {
         peer: String,
         #[arg(long)]
         revision: String,
+    },
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[derive(Debug, Subcommand)]
+enum MailboxPolicyReviewCommand {
+    /// Read one exact turn through the authorized Codex pairing supplied on stdin.
+    Observe {
+        peer: String,
+        #[arg(long)]
+        turn: String,
+    },
+    /// List this task's cases and findings.
+    Status,
+    /// Append the operator's finding for a case.
+    Record {
+        #[arg(long)]
+        case: String,
+        #[arg(long, value_parser = ["likely-false-positive", "inconclusive", "supports-stop"])]
+        finding: String,
+        #[arg(long)]
+        reason: String,
     },
 }
 
@@ -994,7 +1031,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             reasonbraid_cli::mailbox::load_state(cfg)?
         }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
-        Command::Mailbox(MailboxCommand::CheckIn { .. }) => {
+        Command::Mailbox(MailboxCommand::CheckIn { .. } | MailboxCommand::PolicyReview { .. }) => {
             reasonbraid_cli::mailbox::load_state(cfg)?
         }
         Command::Mailbox(
@@ -1531,6 +1568,48 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 peer,
                 action,
                 json,
+                explicit_server,
+            )
+            .await
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::PolicyReview {
+            as_,
+            project,
+            task,
+            command,
+        }) => {
+            use reasonbraid_cli::mailbox::{PolicyReviewAction, ReviewFinding};
+            let action = match &command {
+                MailboxPolicyReviewCommand::Observe { peer, turn } => {
+                    PolicyReviewAction::Observe { peer, turn }
+                }
+                MailboxPolicyReviewCommand::Status => PolicyReviewAction::Status,
+                MailboxPolicyReviewCommand::Record {
+                    case,
+                    finding,
+                    reason,
+                } => {
+                    let finding = match finding.as_str() {
+                        "likely-false-positive" => ReviewFinding::LikelyFalsePositive,
+                        "inconclusive" => ReviewFinding::Inconclusive,
+                        "supports-stop" => ReviewFinding::SupportsStop,
+                        _ => unreachable!("clap restricts review findings"),
+                    };
+                    PolicyReviewAction::Record {
+                        case,
+                        finding,
+                        reason,
+                    }
+                }
+            };
+            reasonbraid_cli::mailbox::run_policy_review(
+                cfg,
+                &state,
+                as_.as_deref(),
+                &project,
+                &task,
+                action,
                 explicit_server,
             )
             .await

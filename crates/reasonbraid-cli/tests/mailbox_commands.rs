@@ -293,6 +293,236 @@ type Requests = Arc<Mutex<Vec<(String, Value)>>>;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test]
+async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
+    use async_tungstenite::{tokio::accept_async, tungstenite::Message};
+    use futures_util::StreamExt;
+
+    let fixture = Fixture::new();
+    let socket_dir = Fixture(
+        fixture
+            .0
+            .ancestors()
+            .nth(2)
+            .unwrap()
+            .join(format!("pr-{}", uuid::Uuid::now_v7().simple())),
+    );
+    std::fs::create_dir(&socket_dir.0).unwrap();
+    let socket_path = socket_dir.0.join("s");
+    let observer = AgentRoleId::new().to_string();
+    let peer = AgentRoleId::new();
+    let thread = uuid::Uuid::now_v7().to_string();
+    let tenant = TenantId::new().to_string();
+    let mut state = StateFile {
+        version: 1,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "coordinator".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: observer.clone(),
+            tenant: tenant.clone(),
+            server: None,
+        },
+    );
+    let state_dir = fixture.0.join("state");
+    state.save(&state_dir).unwrap();
+    let original = std::fs::read(state_dir.join("state.json")).unwrap();
+    let own_role = observer.clone();
+    let router = Router::new().route(
+        "/v1/directory/mailbox-peers/resolve",
+        get(
+            move |headers: HeaderMap, Query(query): Query<BTreeMap<String, String>>| {
+                let observer = observer.clone();
+                async move {
+                    assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], observer);
+                    assert_eq!(query["name"], "enrolled-peer");
+                    Json(json!({"role_id":peer}))
+                }
+            },
+        ),
+    ).route("/v1/messages/identity", get(move |headers: HeaderMap| {
+        let own_role = own_role.clone();
+        let tenant = tenant.clone();
+        async move {
+            assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], own_role);
+            Json(json!({"principal_id":own_role,"tenant_id":tenant,"name":"reasonbraid-codex"}))
+        }
+    }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let daemon = tokio::net::UnixListener::bind(&socket_path).unwrap();
+    let pairing =
+        json!({"role_id":peer,"thread_id":thread,"workspace":fixture.0,"socket":socket_path})
+            .to_string();
+    let own_pairing = json!({"role_id":state.principals["coordinator"].id,"thread_id":thread,"workspace":fixture.0,"socket":socket_path}).to_string();
+    let prefix = [
+        "mailbox",
+        "policy-review",
+        "--project",
+        "project-a",
+        "--task",
+        "TASK.1",
+    ];
+
+    let first = uuid::Uuid::now_v7().to_string();
+    let second = uuid::Uuid::now_v7().to_string();
+    let unrelated = uuid::Uuid::now_v7().to_string();
+    let own_turn = uuid::Uuid::now_v7().to_string();
+    let mut case_id = String::new();
+    for (turn, error, own_session) in [
+        (&first, "cyberPolicy", false),
+        (&first, "cyberPolicy", false),
+        (&second, "cyberPolicy", false),
+        (&unrelated, "usageLimitExceeded", false),
+        (&own_turn, "cyberPolicy", true),
+    ] {
+        let (peer_name, input) = if own_session {
+            ("reasonbraid-codex", own_pairing.as_str())
+        } else {
+            ("enrolled-peer", pairing.as_str())
+        };
+        let args: Vec<_> = prefix
+            .into_iter()
+            .chain(["observe", peer_name, "--turn", turn])
+            .collect();
+        let metadata = async {
+            let (stream, _) = daemon.accept().await.unwrap();
+            let mut socket = accept_async(stream).await.unwrap();
+            let initialize = socket.next().await.unwrap().unwrap();
+            assert_eq!(
+                serde_json::from_str::<Value>(initialize.to_text().unwrap()).unwrap()["method"],
+                "initialize"
+            );
+            socket
+                .send(Message::text(r#"{"id":1,"result":{}}"#))
+                .await
+                .unwrap();
+            let initialized = socket.next().await.unwrap().unwrap();
+            assert_eq!(
+                initialized.to_text().unwrap(),
+                r#"{"method":"initialized"}"#
+            );
+            let request = socket.next().await.unwrap().unwrap();
+            assert_eq!(
+                serde_json::from_str::<Value>(request.to_text().unwrap()).unwrap(),
+                json!({
+                    "id":2,"method":"thread/read","params":{"threadId":thread,"includeTurns":false}
+                })
+            );
+            socket.send(Message::text(json!({"id":2,"result":{"thread":{"id":thread,"cwd":fixture.0,"status":{"type":"systemError"}}}}).to_string())).await.unwrap();
+            let request = socket.next().await.unwrap().unwrap();
+            assert_eq!(
+                serde_json::from_str::<Value>(request.to_text().unwrap()).unwrap(),
+                json!({
+                    "id":3,"method":"thread/turns/list","params":{"threadId":thread,"itemsView":"notLoaded","limit":20}
+                })
+            );
+            socket
+                .send(Message::text(
+                    json!({"id":3,"result":{"data":[{
+                        "id":turn,"status":"failed","items":[],"completedAt":1700000000,
+                        "error":{"codexErrorInfo":error,"message":"private original diagnostic"}
+                    }]}})
+                    .to_string(),
+                ))
+                .await
+                .unwrap();
+            assert!(!matches!(socket.next().await, Some(Ok(Message::Text(_)))));
+        };
+        let ((ok, out, err), ()) = tokio::time::timeout(Duration::from_secs(12), async {
+            tokio::join!(
+                rb_with_input(&fixture, Some(&base), &args, Some(input)),
+                metadata
+            )
+        })
+        .await
+        .unwrap();
+        if error != "cyberPolicy" {
+            assert!(!ok && out.is_empty() && err.contains("typed cyberPolicy"));
+            continue;
+        }
+        assert!(ok, "{err}");
+        assert!(
+            !out.contains(&thread)
+                && !out.contains(turn)
+                && !out.contains("private original diagnostic")
+        );
+        let receipt: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(receipt["case"]["error"], "cyberPolicy");
+        if case_id.is_empty() {
+            assert_eq!(receipt["created"], true);
+            assert_eq!(receipt["case"]["prior"], Value::Null);
+            case_id = receipt["case"]["case_id"].as_str().unwrap().to_owned();
+            let args: Vec<_> = prefix
+                .into_iter()
+                .chain([
+                    "record",
+                    "--case",
+                    &case_id,
+                    "--finding",
+                    "likely-false-positive",
+                    "--reason",
+                    "Reviewed the intended local test.",
+                ])
+                .collect();
+            let (ok, out, err) = rb(&fixture, &base, &args).await;
+            assert!(ok, "{err}");
+            assert_eq!(
+                serde_json::from_str::<Value>(&out).unwrap()["case"]["finding"],
+                "likely_false_positive"
+            );
+        } else if turn == &first {
+            assert_eq!(receipt["created"], false);
+            assert_eq!(receipt["case"]["case_id"], case_id);
+        } else {
+            assert_eq!(receipt["created"], true);
+            assert_eq!(receipt["case"]["state"], "needs_operator_review");
+            assert_eq!(receipt["case"]["finding"], Value::Null);
+            assert_eq!(
+                receipt["case"]["prior"],
+                json!({"case_id":case_id,"finding":"likely_false_positive"})
+            );
+        }
+    }
+    drop(daemon);
+    let status: Vec<_> = prefix.into_iter().chain(["status"]).collect();
+    let (ok, out, err) = rb(&fixture, &base, &status).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap()["cases"]
+            .as_array()
+            .unwrap()
+            .len(),
+        3
+    );
+    let mut unrelated_project = status;
+    unrelated_project[3] = "project-b";
+    let (ok, out, err) = rb(&fixture, &base, &unrelated_project).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap()["cases"],
+        json!([])
+    );
+    let mut unrelated_task = unrelated_project;
+    unrelated_task[3] = "project-a";
+    unrelated_task[5] = "TASK.2";
+    let (ok, out, err) = rb(&fixture, &base, &unrelated_task).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap()["cases"],
+        json!([])
+    );
+    assert_eq!(
+        std::fs::read(state_dir.join("state.json")).unwrap(),
+        original
+    );
+    server.abort();
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
 async fn waiting_check_in_survives_reopen_and_refuses_a_stale_revision() {
     use async_tungstenite::{tokio::accept_async, tungstenite::Message};
     use futures_util::StreamExt;

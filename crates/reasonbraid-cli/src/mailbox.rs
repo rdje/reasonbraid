@@ -3,11 +3,15 @@
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod check_in;
 mod events;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod policy_review;
 #[cfg(unix)]
 mod session;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use check_in::{run_check_in, CheckInAction};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use policy_review::{run_policy_review, PolicyReviewAction, ReviewFinding};
 #[cfg(unix)]
 pub use session::run_session_state;
 
@@ -70,6 +74,11 @@ struct MailboxIdentity {
     principal_id: String,
     tenant_id: String,
     name: String,
+}
+
+async fn mailbox_identity(api: &ApiClient, role_id: &str) -> Result<MailboxIdentity, CliError> {
+    serde_json::from_value(api.get("/v1/messages/identity", role_id).await?)
+        .map_err(|_| CliError::Malformed("the server returned an invalid mailbox identity".into()))
 }
 
 /// Read the protected mailbox state in the caller's worktree.
@@ -137,10 +146,7 @@ pub async fn run_connect(
         .to_string();
     let mut writer = state_store::Writer::open_mailbox(&cfg.state_dir)?;
     let api = ApiClient::for_base(&server)?;
-    let identity: MailboxIdentity =
-        serde_json::from_value(api.get("/v1/messages/identity", &role).await?).map_err(|_| {
-            CliError::Malformed("the server returned an invalid mailbox identity".into())
-        })?;
+    let identity = mailbox_identity(&api, &role).await?;
     if identity.principal_id != role || identity.tenant_id != tenant.to_string() {
         return Err(CliError::usage(
             "The server did not verify this role in the tenant from the onboarding link.".into(),

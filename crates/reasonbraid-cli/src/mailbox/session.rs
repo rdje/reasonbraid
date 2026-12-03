@@ -162,10 +162,14 @@ struct ReadReply {
 }
 
 impl ThreadMetadata {
-    fn state(self, pairing: &Pairing) -> Result<RuntimeState, Unavailable> {
+    fn check_pairing(&self, pairing: &Pairing) -> Result<(), Unavailable> {
         if self.id != pairing.thread_id || self.cwd != pairing.workspace {
             return Err(Unavailable::PairingMismatch);
         }
+        Ok(())
+    }
+
+    fn state(self) -> Result<RuntimeState, Unavailable> {
         let status =
             serde_json::from_value(self.status).map_err(|_| Unavailable::UnsupportedStatus)?;
         match status {
@@ -215,7 +219,7 @@ async fn request<T: DeserializeOwned>(
     Err(Unavailable::Connection)
 }
 
-async fn read_codex(pairing: &Pairing) -> Result<RuntimeState, Unavailable> {
+async fn connect_codex(pairing: &Pairing) -> Result<Socket, Unavailable> {
     let stream = UnixStream::connect(&pairing.socket)
         .await
         .map_err(|_| Unavailable::Connection)?;
@@ -239,14 +243,103 @@ async fn read_codex(pairing: &Pairing) -> Result<RuntimeState, Unavailable> {
         .send(Message::text(r#"{"method":"initialized"}"#))
         .await
         .map_err(|_| Unavailable::Connection)?;
+    Ok(socket)
+}
+
+async fn read_thread(
+    socket: &mut Socket,
+    pairing: &Pairing,
+) -> Result<ThreadMetadata, Unavailable> {
     let reply: ReadReply = request(
-        &mut socket,
+        socket,
         2,
         "thread/read",
         json!({"threadId": pairing.thread_id, "includeTurns": false}),
     )
     .await?;
-    reply.thread.state(pairing)
+    reply.thread.check_pairing(pairing)?;
+    Ok(reply.thread)
+}
+
+async fn read_codex(pairing: &Pairing) -> Result<RuntimeState, Unavailable> {
+    let mut socket = connect_codex(pairing).await?;
+    read_thread(&mut socket, pairing).await?.state()
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[derive(Deserialize)]
+struct TurnPage {
+    data: Vec<TurnMetadata>,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TurnMetadata {
+    id: String,
+    status: String,
+    items: Vec<serde::de::IgnoredAny>,
+    completed_at: Option<i64>,
+    error: Option<TurnFailure>,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TurnFailure {
+    codex_error_info: Option<Value>,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) async fn read_policy_stop_time(
+    pairing: &Pairing,
+    turn_id: &str,
+) -> Result<Option<i64>, CliError> {
+    let read = async {
+        let mut socket = connect_codex(pairing).await?;
+        read_thread(&mut socket, pairing).await?;
+        request::<TurnPage>(
+            &mut socket,
+            3,
+            "thread/turns/list",
+            json!({"threadId": pairing.thread_id, "itemsView": "notLoaded", "limit": 20}),
+        )
+        .await
+    };
+    let page = match tokio::time::timeout(PROBE_TIMEOUT, read).await {
+        Ok(Ok(page)) => page,
+        Ok(Err(reason)) => {
+            return Err(CliError::usage(format!(
+                "Could not read paired turn metadata ({})",
+                reason.label()
+            )))
+        }
+        Err(_) => {
+            return Err(CliError::usage(
+                "The paired turn metadata read timed out.".into(),
+            ))
+        }
+    };
+    let mut matching = page.data.iter().filter(|turn| turn.id == turn_id);
+    let turn = matching.next().ok_or_else(|| {
+        CliError::usage("Choose a turn from the latest 20 turns on the paired session.".into())
+    })?;
+    if matching.next().is_some() || page.data.iter().any(|entry| !entry.items.is_empty()) {
+        return Err(CliError::Malformed(
+            "Expected unique turn metadata without items.".into(),
+        ));
+    }
+    let error = turn
+        .error
+        .as_ref()
+        .and_then(|error| error.codex_error_info.as_ref())
+        .and_then(Value::as_str);
+    if turn.status != "failed" || error != Some("cyberPolicy") {
+        return Err(CliError::usage(
+            "A review case requires a failed turn with a typed cyberPolicy stop.".into(),
+        ));
+    }
+    Ok(turn.completed_at)
 }
 
 async fn observe_codex(pairing: &Pairing) -> RuntimeState {

@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1714 (parent c154cda0). The mdBook records five steps for policy-stop review and the proposed scoped standing consent for check-ins.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.4.6.2.7.5.5.4.2.2` blocked.
-- next_action: Wait for an opted-in idle time, then qualify the implemented live watcher. Honor FSMGen's deferral and preserve the authoritative-window input and Anvil read-back owners.
+- latest_commit: REASONBRAID-REPAIR-1715 (parent f93abf40). The local policy review CLI records one exact Codex stop and carries the prior finding into a new review for the same project task.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.2.6.6.3` pending.
+- next_action: Connect a trusted turn-to-task binding to an independent Codex monitor and operator alerts. Honor FSMGen's deferral under `.4.6.2.7.5.5.4.2.2`.

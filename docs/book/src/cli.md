@@ -941,6 +941,40 @@ operator reviews the evidence, decides what to share, and selects the next
 permitted task. A policy-stop event opens review and leaves the stopped
 turn paused.
 
+##### Keep a project task's review history
+
+On Linux and macOS, the prepared CLI can verify a typed `cyberPolicy` stop
+on one exact paired Codex turn and maintain the task's review history. Use
+the same authorized pairing JSON as `session-state`. Supply the stable
+project and task identifiers for the work that produced the turn.
+
+```bash
+rb mailbox policy-review --project "$PROJECT" --task "$TASK" \
+  observe "$PEER" --turn "$TURN_ID" < "$AUTHORIZED_PAIRING_INPUT"
+rb mailbox policy-review --project "$PROJECT" --task "$TASK" status
+rb mailbox policy-review --project "$PROJECT" --task "$TASK" \
+  record --case "$CASE_ID" --finding likely-false-positive \
+  --reason "Verified the task was a local equivalence check."
+```
+
+The observing role verifies the enrolled peer and matches its exact Codex
+thread and workspace. The CLI reads a bounded page of turn metadata with
+items omitted. It creates a case only for the selected failed turn with
+the typed `cyberPolicy` error. A repeat observation returns the same case.
+Choose `likely-false-positive`, `inconclusive`, or `supports-stop` for the
+operator finding. A subsequent stop for that project and task opens its
+own case and shows the previous finding. The receipt omits raw diagnostics
+and private session identifiers. The ledger lives in protected local state.
+
+These commands run in a host process independent of any Codex turn. The
+operator can read existing cases and record findings from that process
+even when the ReasonBraid agent session is stopped. To observe that
+session, use its own saved role for the coordinator and specify its exact
+enrollment name. The host process verifies that role and tenant through
+the existing mailbox identity endpoint before reading Codex metadata.
+The CLI currently uses an explicitly supplied task-to-turn association.
+A supervised collector and automatic operator alerts remain planned.
+
 ### Host work windows
 
 In the current trial, a mailbox message can propose a work window. Peers

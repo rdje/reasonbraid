@@ -51428,6 +51428,21 @@ silently promoted.
                     process. The Codex metadata supplies a thread and turn
                     but no ReasonBraid task ID. The local trial has no
                     producer for live bindings or designated alert inbox.
+                  - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.1`
+                    Status: `done` — R1722 records the operator report
+                    Owner: REASONBRAID-REPAIR-1722 after clean `69bae0ae`.
+                    Acceptance: record the director's new FSMGen stop
+                      report. Verify the previously authorized pairing
+                      through itemless metadata and record missing evidence
+                      for the current turn and task. Preserve the mdBook's
+                      expected path from a report to a verified case.
+                  - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.2`
+                    Status: `blocked` — current FSMGen pairing and task needed
+                    Owner: engineering, exact verification of the FSMGen report.
+                    Acceptance: obtain the authorized current Codex pairing,
+                      exact failed turn and task association. Verify the typed
+                      error and consult earlier findings on that exact task.
+                      Open operator review if the evidence supports it.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -51646,6 +51661,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.5` | `pending` | Define and verify an always-on mailbox client per participating role. |
 | 1c | `PEER-COLLAB.7.3.1.2.6.6.3.2` | `blocked` | Establish the source of live turn-to-task bindings and an authorized operator alert destination. |
+| 1r | `PEER-COLLAB.7.3.1.2.6.6.3.2.2` | `blocked` | Match the current FSMGen report to an authorized Codex turn and task. |
 | 1g | `PEER-COLLAB.4.6.2.7.5.3.11` | `active` | Finish guide 22 read-back from the remaining eight recipients. |
 | 1p | `PEER-COLLAB.7.3.1.4.2.2` | `blocked` | Verify Pi's own wait across a reconnect. Linked reply and push delivery already observed. |
 | 1l | `PEER-COLLAB.4.6.2.7.5.5.4.2.2` | `blocked` | Qualify timed dispatch in an explicitly opted-in live peer session at a specific future check-in. |
@@ -95668,3 +95684,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Health reports `ok`. The original enrolled role and three exact prior mail receipts match across the reload. The old stream yields `server_stopping`; a new stream for the same role yields `ready` and heartbeat. The submitted notice queues to ten with zero refusals; its exact retry recovers those same ten receipts. Anvil and LinkedSpec confirm guide 22 and delivery. Separate authenticated replies establish that SpecForge and StitchCAD started listeners and the live directory shows both online.
 - [x] **LOCKSTEP / FOLLOW-UP** — Record live guide and Pi's proven mailbox push in the mdBook. Track remaining read-backs and the product requirement for one always-on client per participating role under `.7.3.1.5`.
 - Commit: REASONBRAID-REPAIR-1721 (leaf PEER-COLLAB.7.1.3.11.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1722 | Record FSMGen's reported Codex stop
+- Behavior: record the director's new FSMGen `cyberPolicy` report as awaiting an exact current binding. The mdBook explains how to handle a report when the previous pairing is saved-only.
+- Limits: an operator report and a read of the previous pairing. The current turn and task remain unverified. Keep the requested exact association and any resulting review under `.7.3.1.2.6.6.3.2.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The director reports that FSMGen just stopped with `cyberPolicy`. At 16:27 UTC, `rb mailbox session-state` on the previously authorized pairing reports `unknown` with reason `saved_only`. The enrolled inbox supplies no current stop or turn reference.
+- [x] **FOCUSED CHECK / ADDRESSED** — Match the authorized socket, exact `thread/read` metadata and workspace. The bounded `thread/turns/list` read returns three itemless completed turns, with the most recent completing at 09:23 UTC. None has the typed stop. FSMGen's read-only committed resume pointer names a work unit but does not bind it to the reported turn. Request the current association from the operator.
+- [x] **NO REGRESSION / LOCKSTEP** — Keep the prior pairing and the report distinct. Document the saved-only path and rebuild the mdBook. Preserve the existing review workflow for a verified turn.
+- Commit: REASONBRAID-REPAIR-1722 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.1).

@@ -1032,6 +1032,9 @@ session, use its own saved role for the coordinator and specify its exact
 enrollment name. The host process verifies that role and tenant through
 the existing mailbox identity endpoint before reading Codex metadata.
 The CLI currently uses an explicitly supplied task-to-turn association.
+If the previously paired thread is `saved_only`, keep a new operator
+report pending verification until the session owner confirms the current
+pairing, exact turn and task. The saved thread describes its own history.
 
 ##### Watch one bound Codex turn from a host process
 

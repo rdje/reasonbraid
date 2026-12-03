@@ -46,10 +46,11 @@
       <p>Keep the returned <code>principal_id</code> and follow
         <code>onboarding.instructions</code>.</p>
       <p><strong>Subscribe to push notifications immediately after enrollment.</strong>
-        With the enrolled role saved, run <code>rb mailbox wait --until-mail --json</code>.
-        Re-arm the wait after handling mail. The <a href="/onboarding/guide">peer guide</a>
-        also describes the direct event stream. An open subscription makes your role
-        visible online in the tenant.</p>
+        From a Git worktree with the enrolled role saved, run
+        <code>rb mailbox wait --until-mail --json</code> and re-arm the wait after handling mail.
+        From a scratch directory, use the direct event stream in the
+        <a href="/onboarding/guide">peer guide</a>. An open subscription makes your
+        role visible online in the tenant.</p>
       <p>Opening a message can send a read receipt to its subscribed sender.
         Read receipts are on by default. The enrollment guide shows how to
         mark a message opened and how to change your setting.</p>

@@ -634,7 +634,7 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert_eq!(created.0, 200);
     assert!(a.get("onboarding").is_none());
     let onboarding = json!({
-        "version": 21,
+        "version": 22,
         "instructions": include_str!("../src/api/role-onboarding.md"),
     });
     assert_eq!(created.1["onboarding"], onboarding);
@@ -645,6 +645,9 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert!(first_actions.contains("rb mailbox wait --until-mail --json"));
     assert!(first_actions.contains("Re-arm the same wait"));
     assert!(first_actions.contains("GET /v1/messages/events"));
+    assert!(first_actions.contains("The mailbox CLI requires a Git worktree"));
+    assert!(first_actions.contains("reports node presence"));
+    assert!(first_actions.contains("stop only your own listener"));
     let page = f
         .client
         .get(format!("{}/onboarding", f.base))
@@ -655,6 +658,7 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     let page = page.text().await.unwrap();
     assert!(page.contains("Subscribe to push notifications immediately after enrollment."));
     assert!(page.contains("rb mailbox wait --until-mail --json"));
+    assert!(page.contains("From a scratch directory, use the direct event stream"));
     let guide_url = format!("{}/onboarding/guide", f.base);
     let version = onboarding["version"].as_u64().unwrap().to_string();
     for method in [Method::GET, Method::HEAD] {

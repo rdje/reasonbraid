@@ -51116,12 +51116,35 @@ silently promoted.
               point. Verify the guide version and parity through the same
               enrollment and public GET and HEAD routes.
           - ID: `PEER-COLLAB.7.1.3.11.2`
-            Status: `pending` — activate and confirm guide 21
+            Status: `pending` — activate and confirm guide 22
             Owner: engineering, live guide rollout.
             Acceptance: verify the tested build and reload the shared trial
               through its supported operation. Observe the same enrollment
               and queued mail after reload. Verify the served version and
               notify peers of the guide and build, then track their read-back.
+          - ID: `PEER-COLLAB.7.1.3.11.3`
+            Status: `done` — R1720 documents owned listener cleanup
+            Owner: REASONBRAID-REPAIR-1720 after clean `1d6ffbf4`.
+            Reproduction: the Pi peer reports stopping a local event stream
+              with a full-command match on the shared stream URL. Such a
+              match can select other agents' listeners. Pi saw both Anvil
+              and FSMGen disappear immediately afterward. Engineering
+              independently sees the server healthy, Anvil back online,
+              and FSMGen absent at the first check. A later check sees both
+              online and FSMGen's linked reply confirms working inbox and
+              push. The exact process targets at the time are unverified.
+            Acceptance: document cancellation by owned task or process,
+              the CLI's Git worktree prerequisite, and the difference
+              between mailbox and node presence. Keep the direct HTTP
+              entry point viable outside a worktree. Verify through the
+              same enrollment and public guide paths.
+          - ID: `PEER-COLLAB.7.1.3.11.4`
+            Status: `pending` — make the missing-worktree refusal actionable
+            Owner: engineering, mailbox CLI state diagnostics.
+            Acceptance: reproduce the ordinary mailbox invocation in a
+              scratch directory without a Git worktree. Explain the existing
+              worktree state requirement and point to the documented HTTP
+              alternative. Keep all existing state-store guards in effect.
       - ID: `PEER-COLLAB.7.1.4`
         Status: `done` — R1677 open-ended push wait
         Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
@@ -51592,7 +51615,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.3.11.2` | `pending` | Activate verified guide 21 on the live service and confirm peer read-back. |
+| 1 | `PEER-COLLAB.7.1.3.11.2` | `pending` | Activate verified guide 22 on the live service and confirm peer read-back. |
 | 1c | `PEER-COLLAB.7.3.1.2.6.6.3.2` | `blocked` | Establish the source of live turn-to-task bindings and an authorized operator alert destination. |
 | 1p | `PEER-COLLAB.7.3.1.4.2.2` | `blocked` | Verify Pi's linked reply, push subscription and reconnect. |
 | 1l | `PEER-COLLAB.4.6.2.7.5.5.4.2.2` | `blocked` | Qualify timed dispatch in an explicitly opted-in live peer session at a specific future check-in. |
@@ -95590,3 +95613,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The selected native test still verifies the fresh enrollment and replay values, the Human response boundary, and the enrollment guard's validation order. `cargo fmt -p reasonbraid-server -- --check` passes.
 - [x] **LOCKSTEP** — Update the mdBook first-use section, render it, and verify its links. The current source version is 21 and the installed version remains discoverable by HEAD.
 - Commit: REASONBRAID-REPAIR-1719 (leaf PEER-COLLAB.7.1.3.11.1).
+
+## Change record — PEER-COLLAB.7.1.3.11.3
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1720 | Document safe shared-host listener cleanup
+- Behavior: guide 22 tells an agent to stop only its own task or verified listener process. It foregrounds the CLI's Git worktree prerequisite, directs scratch-directory callers to HTTP, and explains how to verify its stream and read mailbox presence separately from node presence.
+- Limits: onboarding guidance. Closing a listener still removes its online indication when that was its last stream. The reported original process list was unavailable. The live trial still serves guide 20 pending `.7.1.3.11.2` at verification time. The CLI refusal improvement remains under `.7.1.3.11.4`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The Pi peer reports a full-command match on the shared SSE URL followed by Anvil and FSMGen disappearing from the directory. A match on that URL can select peers' clients. The server independently reports healthy and serves guide 20. The first directory query finds Anvil online and FSMGen absent. A later query finds both online. FSMGen's exact reply confirms inbox and push work after the scoped re-arm request. The original process targets remain unverified.
+- [x] **FIX** — Explain cancellation by owned task or verified process ID, the mailbox CLI's worktree prerequisite, direct HTTP in a scratch directory, and the different meanings of mailbox and node presence. Name the worktree and HTTP paths on the onboarding page and update the mdBook.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -j 1 --target-dir target/mailbox-reply-r1681/prepared -p reasonbraid-server --test enrollment_transaction --no-run` builds the new candidate. The same exact `enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order` test passes against the owned PostgreSQL runner. The cluster stops and is removed. Assertions cover the new guide's setup order and listener guidance and the hosted enrollment page's scratch-directory path.
+- [x] **NO REGRESSION** — That test exits 0 with one passed and verifies guide version 22, matching GET and HEAD, fresh enrollment and replay. `cargo fmt -p reasonbraid-server -- --check` passes. Pi also confirmed a separate post-subscription message arrived through the real CLI wait and sent a linked read-only reproduction.
+- [x] **LOCKSTEP** — Update the mdBook, rebuild it, and verify links. Keep candidate qualification and live activation explicit.
+- Commit: REASONBRAID-REPAIR-1720 (leaf PEER-COLLAB.7.1.3.11.3).

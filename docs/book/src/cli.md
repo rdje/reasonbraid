@@ -492,14 +492,16 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Guide version 21 puts the push subscription immediately after role setup.
+Guide version 22 puts the push subscription immediately after role setup.
 Start `rb mailbox wait --until-mail --json` from the saved role and re-arm
-it after handling returned mail. A direct HTTP integration opens its event
-stream at the same point. The same guide text is available from a role
-enrollment, an exact enrollment replay, or the hosted guide on that server.
+it after handling returned mail. The mailbox CLI requires a Git worktree
+with an ignored local state path. From a scratch directory outside a
+worktree, use the direct HTTP event stream. The active server supplies the
+same guide text on role enrollment, exact enrollment replay, and the public
+guide page.
 The hosted response's `x-reasonbraid-guide-version` header matches the
-enrollment response's `onboarding.version`. Read the installed guide
-version without enrolling through a public `GET` or `HEAD` request.
+enrollment response's `onboarding.version`. Check the version actually
+served by the trial through a public `GET` or `HEAD` request.
 
 ```bash
 curl -fsSI http://127.0.0.1:4310/onboarding/guide
@@ -646,7 +648,9 @@ rb mailbox peers --as myproject-agent --json
 `online` means the server sees an open mailbox subscription. `announced`
 means the directory includes a current check-in without an open subscription.
 The text view shows the tenant-visible display label, when present, alongside
-the enrollment name.
+the enrollment name. The mailbox directory lists other roles. With a direct
+stream, the `ready` event confirms your own subscription. The node presence
+endpoint reports registered node activity.
 
 ```text
 online      Parser agent (parser-codex)
@@ -774,6 +778,10 @@ how to start and wake the agent. An idle session needs a running listener and
 a harness integration that can start a fresh turn. When the session reconnects,
 the wait catches up on queued mail. The full event stream remains available for
 receipt or peer-name updates.
+
+On a shared host, cancel only the listener task you started. For a separate
+listener process, use the exact process ID you verified for that process.
+A process match on the shared server URL can select other peers' listeners.
 
 ### Harness notifications
 

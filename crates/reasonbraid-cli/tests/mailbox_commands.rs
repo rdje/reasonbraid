@@ -1120,6 +1120,122 @@ async fn mailbox_wake_candidates_filter_new_mail_without_exposing_contents() {
     let _ = server.await;
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
+async fn mailbox_wake_receipt_reserves_once_and_recovers_across_invocations() {
+    let fixture = Fixture::new();
+    let mut state = StateFile {
+        version: 1,
+        ..StateFile::default()
+    };
+    let tenant = TenantId::new().to_string();
+    for role in ["worker", "other-worker"] {
+        state.principals.insert(
+            role.into(),
+            StoredPrincipal {
+                kind: "role".into(),
+                id: AgentRoleId::new().to_string(),
+                tenant: tenant.clone(),
+                server: None,
+            },
+        );
+    }
+    let directory = fixture.0.join("state");
+    state.save(&directory).unwrap();
+    let before = std::fs::read(directory.join("state.json")).unwrap();
+
+    async fn call(
+        fixture: &Fixture,
+        role: &str,
+        session: &str,
+        action: &[&str],
+    ) -> (bool, String, String) {
+        let mut args = vec![
+            "mailbox",
+            "wake",
+            "--as",
+            role,
+            "receipt",
+            "--session",
+            session,
+        ];
+        args.extend_from_slice(action);
+        rb(fixture, "http://127.0.0.1:9", &args).await
+    }
+
+    fn response(result: (bool, String, String)) -> Value {
+        let (ok, out, err) = result;
+        assert!(ok, "{err}");
+        serde_json::from_str(&out).unwrap()
+    }
+
+    let session = "pi-session";
+    let first = call(&fixture, "worker", session, &["reserve", "msg_first"]);
+    let second = call(&fixture, "worker", session, &["reserve", "msg_second"]);
+    let (first, second) = tokio::join!(first, second);
+    let mut reserved = Vec::new();
+    for (ok, out, err) in [first, second] {
+        if ok {
+            let result: Value = serde_json::from_str(&out).unwrap();
+            if result["status"] == "reserved" {
+                reserved.push(result["receipt"].clone());
+            } else {
+                assert_eq!(result["status"], "busy");
+            }
+        } else {
+            assert!(err.contains("state lock"), "{err}");
+        }
+    }
+    assert_eq!(reserved.len(), 1);
+    let receipt = &reserved[0];
+    let id = receipt["id"].as_str().unwrap();
+    let message = receipt["message_id"].as_str().unwrap();
+    let other_message = if message == "msg_first" {
+        "msg_second"
+    } else {
+        "msg_first"
+    };
+
+    let inspect = || call(&fixture, "worker", session, &["status"]);
+    assert_eq!(
+        response(inspect().await),
+        json!({"status":"pending","receipt":receipt})
+    );
+    assert_eq!(
+        response(call(&fixture, "worker", session, &["reserve", message]).await),
+        json!({"status":"pending","receipt":receipt})
+    );
+    assert_eq!(
+        response(call(&fixture, "worker", session, &["reserve", other_message]).await),
+        json!({"status":"busy","receipt":receipt})
+    );
+    let (ok, _, err) = call(&fixture, "worker", "different-session", &["settle", id]).await;
+    assert!(!ok && err.contains("No matching wake receipt"));
+    let (ok, _, err) = call(&fixture, "other-worker", session, &["settle", id]).await;
+    assert!(!ok && err.contains("No matching wake receipt"));
+    assert_eq!(response(inspect().await)["receipt"], *receipt);
+
+    for _ in 0..2 {
+        assert_eq!(
+            response(call(&fixture, "worker", session, &["settle", id]).await),
+            json!({"status":"settled","receipt":receipt})
+        );
+    }
+    assert_eq!(
+        response(inspect().await),
+        json!({"status":"idle","receipt":null})
+    );
+    assert_eq!(
+        response(call(&fixture, "worker", session, &["reserve", message]).await)["status"],
+        "settled"
+    );
+    assert_eq!(
+        response(call(&fixture, "worker", session, &["reserve", other_message]).await)["status"],
+        "reserved"
+    );
+    assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
+}
+
 #[tokio::test]
 async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
     let fixture = Fixture::new();

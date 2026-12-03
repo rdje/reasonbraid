@@ -339,6 +339,26 @@ enum MailboxWakeCommand {
         #[arg(long)]
         after: Option<String>,
     },
+    /// Reserve, inspect or settle a local Pi wake receipt.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    Receipt {
+        /// Exact Pi session ID configured by its owner.
+        #[arg(long)]
+        session: String,
+        #[command(subcommand)]
+        command: MailboxWakeReceiptCommand,
+    },
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[derive(Debug, Subcommand)]
+enum MailboxWakeReceiptCommand {
+    /// Reserve an eligible message before trying to start a turn.
+    Reserve { message_id: String },
+    /// Inspect the outstanding reservation for this session.
+    Status,
+    /// Retire the exact receipt after the client confirms the outcome.
+    Settle { receipt_id: uuid::Uuid },
 }
 
 #[derive(Args, Debug)]
@@ -1605,32 +1625,53 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             )
             .await
         }
-        Command::Mailbox(MailboxCommand::Wake {
-            as_,
-            command:
-                MailboxWakeCommand::Candidates {
-                    sender,
-                    kind,
-                    since,
-                    limit,
-                    after,
-                },
-        }) => {
-            reasonbraid_cli::mailbox::run_wake_candidates(
-                cfg,
-                &state,
-                as_.as_deref(),
-                reasonbraid_cli::mailbox::WakeCandidateQuery {
-                    senders: &sender,
-                    kinds: &kind,
-                    since,
-                    limit,
-                    after: after.as_deref(),
-                },
-                explicit_server,
-            )
-            .await
-        }
+        Command::Mailbox(MailboxCommand::Wake { as_, command }) => match command {
+            MailboxWakeCommand::Candidates {
+                sender,
+                kind,
+                since,
+                limit,
+                after,
+            } => {
+                reasonbraid_cli::mailbox::run_wake_candidates(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    reasonbraid_cli::mailbox::WakeCandidateQuery {
+                        senders: &sender,
+                        kinds: &kind,
+                        since,
+                        limit,
+                        after: after.as_deref(),
+                    },
+                    explicit_server,
+                )
+                .await
+            }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            MailboxWakeCommand::Receipt { session, command } => {
+                use reasonbraid_cli::mailbox::WakeReceiptAction;
+                let action = match command {
+                    MailboxWakeReceiptCommand::Reserve { message_id } => {
+                        let message_id = reasonbraid_core::MailboxMessageRef::new(message_id)
+                            .map_err(|error| reasonbraid_cli::CliError::usage(error.to_string()))?;
+                        WakeReceiptAction::Reserve(message_id)
+                    }
+                    MailboxWakeReceiptCommand::Status => WakeReceiptAction::Status,
+                    MailboxWakeReceiptCommand::Settle { receipt_id } => {
+                        WakeReceiptAction::Settle(receipt_id)
+                    }
+                };
+                reasonbraid_cli::mailbox::run_wake_receipt(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    &session,
+                    action,
+                    explicit_server,
+                )
+            }
+        },
         Command::Mailbox(MailboxCommand::Sent(args)) => {
             reasonbraid_cli::mailbox::run_sent(
                 cfg,

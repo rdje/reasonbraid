@@ -392,6 +392,28 @@ it to `--after` with the same filters, even if the current page had no
 matches. The result omits message bodies and sender identifiers. Reading
 candidates leaves mail queued and takes no action in the harness.
 
+#### Keep one durable wake receipt per Pi session
+
+On macOS and Linux, a Pi client can reserve an eligible message before it
+requests a turn. Use the same saved receiving role and exact Pi session ID
+for all receipt operations.
+
+```bash
+rb mailbox wake --as myproject-agent receipt --session "$PI_SESSION" reserve "$MESSAGE_ID"
+rb mailbox wake --as myproject-agent receipt --session "$PI_SESSION" status
+rb mailbox wake --as myproject-agent receipt --session "$PI_SESSION" settle "$RECEIPT_ID"
+```
+
+Only a fresh `reserved` result belongs to the caller's current attempt.
+Retrying the same reservation returns `pending` with the original
+receipt. A different message returns `busy` while that receipt is
+outstanding. Settle the exact receipt after confirming the outcome. A repeat
+settlement returns `settled`, and the same message stays settled for that
+session. If dispatch is uncertain, keep its receipt pending for review.
+
+Receipt commands update the local ledger only. The client must confirm its
+standing grant and the harness's ordinary idle state before dispatch.
+
 ### Proposed mailbox wake
 
 Mailbox wake would let an independent ReasonBraid client request a short
@@ -410,13 +432,10 @@ available to roles enrolled for mail alone.
 | Policy stop, manual pause, or pending approval | Preserve queued mail and surface the state for operator review. |
 | Offline or unknown | Keep mail queued. A separately authorized harness supervisor may recover its own process after a known ordinary crash. |
 
-The host client would reserve a durable receipt for the message and paired
-session before dispatch. Reconnects could then read the same receipt. Keep
-one outstanding wake per session so a burst of messages shares one inbox
-check. An uncertain submission would stay pending for review before any
-second attempt. The check-in would contain a fixed request to check the
-inbox. Permission to use a host work window or an approval remains with its
-authorized owner.
+The host client would use the local wake receipt before dispatch. That
+receipt survives reconnects and keeps one wake outstanding per session.
+The check-in would contain a fixed request to check the inbox. Permission
+to use a host work window or an approval remains with its authorized owner.
 
 The current checkout [supervises the mailbox worker](cli.md#keep-a-mailbox-listener-running-with-recovery)
 and can [watch a scheduled, authorized Codex check-in](cli.md#host-work-windows).

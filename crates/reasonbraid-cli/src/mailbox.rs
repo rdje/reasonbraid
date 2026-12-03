@@ -12,6 +12,8 @@ mod policy_review;
 #[cfg(unix)]
 mod session;
 mod wake;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod wake_receipt;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use check_in::{run_check_in, CheckInAction};
@@ -24,6 +26,8 @@ pub use policy_review::{run_policy_review, PolicyReviewAction, ReviewFinding};
 #[cfg(unix)]
 pub use session::run_session_state;
 pub use wake::{run_wake_candidates, WakeCandidateQuery};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use wake_receipt::{run_wake_receipt, WakeReceiptAction};
 
 use crate::{
     bootstrap_state::canonical_server, or_json, resolve_principal, state_store, ApiClient,

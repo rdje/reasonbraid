@@ -51918,12 +51918,18 @@ silently promoted.
                 pagination and omit bodies and sender identifiers. This read
                 must leave the mailbox and harness state untouched.
             - ID: `PEER-COLLAB.7.3.1.9.2.2`
-              Status: `pending` — reserve one durable wake receipt
-              Owner: engineering, ordinary-idle mailbox wake.
+              Status: `done` — reserve one durable wake receipt
+              Owner: REASONBRAID-REPAIR-1748 after clean `11b67eee`.
               Acceptance: record a reservation scoped to the saved role and
                 exact session before any dispatch. A repeated message or a
                 second message while one is outstanding cannot create a new
                 reservation. Recovery keeps an uncertain submission pending.
+            - ID: `PEER-COLLAB.7.3.1.9.2.3`
+              Status: `pending` — expose typed mailbox activity to a wake client
+              Owner: engineering, ordinary-idle mailbox wake.
+              Acceptance: allow an opted-in local follower to distinguish
+                ready, changed, and lost connection using structured events.
+                Preserve the existing text and display-only JSON contracts.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -52031,11 +52037,11 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.2.2` | `pending` | Reserve a durable wake receipt before integrating the Pi turn request. |
+| 1 | `PEER-COLLAB.7.3.1.9.2.3` | `pending` | Expose typed mailbox activity to the opted-in Pi wake client. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
 | 1cr | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Five connected peers verified. Collect rollout confirmation from peers still pending. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The online Pi peer still has the invitation queued. Verify native notice on readiness. |
-| 1mw | `PEER-COLLAB.7.3.1.9.2` | `active` | Finish the receipt and verify ordinary-idle delivery in an opted-in Pi session. |
+| 1mw | `PEER-COLLAB.7.3.1.9.2` | `active` | Finish typed activity and verify ordinary-idle delivery in an opted-in Pi session. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
 | 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | Push reached the live Pi listener twice on one stream. Verify agent acknowledgments. |
@@ -96395,3 +96401,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same real CLI check verifies only inbox GET requests for the saved recipient. Results carry neither bodies nor sender IDs, and the saved state stays byte-for-byte identical. Existing inbox and listener entry points keep their interfaces.
 - [x] **LOCKSTEP** — Document the selector, cutoff and continuation in the harness event reference and link it from the CLI guide. Keep mailbox-triggered turns labeled as proposed.
 - Commit: REASONBRAID-REPAIR-1747 (leaf PEER-COLLAB.7.3.1.9.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.2.2
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1748 | Persist one outstanding Pi mailbox-wake receipt
+- Behavior: `rb mailbox wake receipt` reserves, reads and settles an exact message receipt for the saved role and Pi session. The reservation survives independent invocations. An outstanding receipt coalesces later requests, and a settled message cannot be reserved again for the same binding.
+- Limits: receipt management on macOS and Linux. It does not certify consent or idle state and it has no harness dispatch path. An uncertain reservation stays pending until the client or operator confirms its outcome.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — A repeated candidate read can return the same queued mail. An in-memory claim would be lost if the client stopped between claiming the message and learning whether a turn began.
+- [x] **FIX** — Reuse the locked, atomic mailbox record. Hash the exact Pi session within the saved server and role binding. Publish a new receipt before returning `reserved`. Settle only the matching receipt, preserving its message in the local ledger.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands mailbox_wake_receipt_reserves_once_and_recovers_across_invocations -j 1` exits code 0 with 1 passed. Two concurrent CLI processes yield one new reservation. Subsequent processes read or retry that receipt without granting a second attempt.
+- [x] **NO REGRESSION** — The same control rejects settlement through another role or session, verifies repeat-safe settlement and message suppression, then reserves a different message. The saved mailbox connection remains byte-for-byte identical.
+- [x] **LOCKSTEP** — Document the receipt’s exact scope and recovery semantics in the mdBook. Keep real harness dispatch under the ordinary-idle Pi trial.
+- Commit: REASONBRAID-REPAIR-1748 (leaf PEER-COLLAB.7.3.1.9.2.2).

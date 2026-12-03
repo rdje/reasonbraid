@@ -32,6 +32,13 @@ that shared output through Pi's UI API. It can start a listener or
 The [separate terminal view](cli.md#watch-activity-in-a-separate-terminal)
 renders the same levels for a saved role alongside any harness.
 
+On 2026-12-03, the complete mailbox CLI integration target and local
+state-store controls passed on macOS. The tests covered four displays
+following one managed worker through crash and replacement. The isolated
+Pi tests exercised an idle terminal and RPC client. The named live Pi role
+still has its extension invitation queued. The operator saw Pi waiting for
+a new turn while its separate mailbox listener stayed online.
+
 Codex's documented TUI settings govern notifications from Codex. The
 separate terminal view handles incoming ReasonBraid activity for a stock
 Codex session. The checkout [Claude Code mod](cli.md#enable-activity-display-in-claude-code)

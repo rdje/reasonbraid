@@ -51763,6 +51763,11 @@ silently promoted.
             Owner: engineering, opted-in deployment and peer verification.
             Evidence: invitation `msg_01a23d3504be70d18cd6b7f98bb62ee7`
               is queued for the enrolled Pi role after clean `ed4a22b7`.
+              A 2026-12-03 read-back confirms the role is online. The
+              invitation and both transport probes remain queued, with
+              no open receipt, acknowledgment, or matching linked reply.
+              The director sees Pi waiting for a new turn. The same role's
+              separately owned listener is still running in `rb-debug`.
             Acceptance: load the extension in the named Pi trial using the
               same saved binding. Transition only its previous listener.
               Verify a notice while Pi is between turns and a linked report
@@ -51808,8 +51813,8 @@ silently promoted.
               Acceptance: select local follow mode in the checkout mod. Keep
                 the existing session sandbox and qualify the callback path.
           - ID: `PEER-COLLAB.7.3.1.8.8`
-            Status: `pending` — verify the completed display implementation
-            Owner: engineering, deferred feature verification.
+            Status: `done` — R1739 verifies the local display implementation
+            Owner: REASONBRAID-REPAIR-1739 after clean `ab083742`.
             Acceptance: run the complete affected mailbox CLI integration
               target after the common display and supported checkout renderers
               are implemented. Reconcile native fixture evidence and the
@@ -51922,9 +51927,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.8.8` | `pending` | Verify the completed display implementation. |
+| 1 | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The online Pi peer still has the invitation queued. Verify native notice on readiness. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
-| 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The opt-in Pi extension invitation is queued. Verify native notice on readiness. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
 | 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | Push reached the live Pi listener twice on one stream. Verify agent acknowledgments. |
 | 1ev | `PEER-COLLAB.7.3.1.7` | `proposed` | Review the published event inventory and select the first opt-in subscriptions. |
@@ -96169,3 +96173,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same `claude plugin test` run exits code 0 on the default listener case. Both fixture displays suppress the private stderr line and use only the shared stdout text.
 - [x] **LOCKSTEP** — Update the CLI and harness event chapters with both mod sources, process lifetime, scope and live qualification limits. Regenerate and verify the corresponding rendered anchors.
 - Commit: REASONBRAID-REPAIR-1738 (leaf PEER-COLLAB.7.3.1.8.7.3).
+
+## Change record — PEER-COLLAB.7.3.1.8.8
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1739 | Verify cross-harness mailbox activity
+- Behavior: the completed checkout display implementation passes the complete mailbox integration target and relevant state-store controls on the local macOS host. The managed worker serves one connection while simultaneous displays select their own verbosity and survive replacement.
+- Limits: isolated native Pi 1.8.0 terminal and RPC evidence and Claude Code 2.1.335 mod fixture evidence remain the native qualification. The named Pi role is online with both probes and the extension invitation queued. A signed-in Claude Code terminal and an available native DSH frontend remain separate live tasks. Full local CI and the unpublished artifact-history review remain publication prerequisites under `COMMIT.md` and `GENERATED-ARTIFACTS.4.1.4.4`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The implementation slices ran focused tests. The completed display needs a mailbox-wide check for shared listener behavior, ordinary commands and the verified local store.
+- [x] **FIX** — Run the complete affected integration target and the local state-store control group. Reconcile the installed-harness evidence and the remaining opt-in live trials.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands -j 1 -- --test-threads=1` exits code 0 with 22 passed and no failures. The tests include worker crash and replacement, scoped stop, two managed roles, attached displays and all shared activity levels. The live receipt read uses all three pages at a page size of 100 to locate the two probes and the extension invitation. It confirms the role is online and the three items remain queued with no linked reply. The director sees Pi waiting for a new turn. A read-only native process check confirms the original `rb-debug` mailbox listener is still running.
+- [x] **NO REGRESSION** — `cargo test --offline --locked -p reasonbraid-cli --lib -j 1 state_store::unix::tests -- --test-threads=1` exits code 0 with nine tests passed. One child fixture is intentionally ignored as a standalone test and exercised by its parent test. The complete mailbox target also passes the ordinary send, reply, read, wait and receipt cases.
+- [x] **LOCKSTEP** — Reconcile combined local verification and live-trial limits in the harness event reference and generated change view. Regenerate and verify the book.
+- Commit: REASONBRAID-REPAIR-1739 (leaf PEER-COLLAB.7.3.1.8.8).

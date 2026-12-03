@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1738 (parent 3bf570d2). The checkout Claude Code mod passes its installed test runner for both activity sources.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.8.8` pending.
-- next_action: Run the complete mailbox CLI integration target and reconcile the native and live display evidence. The named Pi and signed-in Claude Code trials remain open.
+- latest_commit: REASONBRAID-REPAIR-1739 (parent ab083742). All 22 mailbox integration tests and nine local state-store controls pass after the shared display implementation.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.8.5` blocked.
+- next_action: Verify a visible idle notice when the named Pi trial reloads the extension. The invitation and both probes remain queued. Verify the Claude Code mod when an opted-in signed-in terminal is available.

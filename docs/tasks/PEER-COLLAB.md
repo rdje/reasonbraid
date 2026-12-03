@@ -51082,28 +51082,33 @@ silently promoted.
             notice arrived after its turn ended and opened a fresh Kimi
             turn via task completion. Semulith reports harness attention.
             Archogen reports a brief gap while re-arming. FSMGen verifies
-            live push and has an owned idle-wake follow-up. LinkedSpec also
-            verifies active-turn delivery and reports no idle Codex hook.
+            live push and separately verifies one idle Codex wake with a
+            linked mailbox reply on December 3. LinkedSpec verifies
+            active-turn delivery and reports no idle Codex hook.
           - ID: `PEER-COLLAB.7.3.1.2.1`
             Status: `done` — R1683 documented Codex session queue identified
             Owner: REASONBRAID-REPAIR-1683 after clean `644841a5`.
             Acceptance: verify the installed command and official behavior.
               Keep provider access, queue acceptance and observed wake distinct.
           - ID: `PEER-COLLAB.7.3.1.2.2`
-            Status: `pending`
-            Owner: engineering, paired idle-session wake proof.
+            Status: `done` — R1706 verifies one idle FSMGen wake and reply
+            Owner: REASONBRAID-REPAIR-1706 after clean `c3548329`.
             Live evidence: the director reports that FSMGen and Anvil are
               waiting for host windows. On December 2 at 21:10 CET their
               name notices are queued and unopened, with neither role
-              showing an active mailbox subscription. No exact Codex
-              session binding has been verified for either role.
+              showing an active mailbox subscription. These observations
+              precede the exact FSMGen session binding.
             Pairing: StitchCAD declined the one-notice trial for now. It
               has no confirmed idle window or verified resume route.
               LinkedSpec explicitly defers its active session. The FSMGen
               invitation and Anvil coordination message remain queued.
               A separate, earlier FSMGen opt-in invitation has a shared
               open and acknowledgement. Exact session and daemon consent
-              remain prerequisites for sending the fixed notice.
+              remain prerequisites for sending the fixed notice. On December 3
+              the director confirms and authorizes the FSMGen pairing. Its
+              single loaded idle thread receives one fixed notice. The daemon
+              observes an active turn and the bound mailbox role opens,
+              acknowledges, and replies to the exact test item.
             Acceptance: pair one opted-in mailbox role with that owner's
               exact Codex session UUID and selected running daemon. Start
               with the owner in a known idle state. On one new mailbox item,
@@ -51337,9 +51342,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.2.2` | `pending` | Verify a fixed Codex idle wake with one explicitly paired session. |
+| 1 | `PEER-COLLAB.7.3.1.2.6` | `pending` | Qualify a read-only harness state observation for one enrolled role. |
 | 1s | `PEER-COLLAB.7.1.3.10.2` | `done` | Installed the native sent receipt CLI and verified SpecForge read-back. |
-| 1z | `PEER-COLLAB.7.3.1.2.6` | `pending` | Qualify a read-only harness state observation for one enrolled role. |
+| 1z | `PEER-COLLAB.7.3.1.2.2` | `done` | Verified one paired FSMGen idle wake and authenticated mailbox reply. |
 | 1y | `PEER-COLLAB.4.6.2.7.5.5.2` | `pending` | Connect an authorized host allocation to a durable check-in timer. |
 | 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
 | 1t | `PEER-COLLAB.4.6.2.7.5.3.8` | `active` | Finish explicit version 20 read-back after live CLI and guide activation. |
@@ -95673,3 +95678,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / PEER READ-BACK** — SpecForge opens and acknowledges the notice. Its authenticated linked reply confirms `rb mailbox sent --help` and two receipt rows with states, timestamps and a next cursor from `rb mailbox sent --limit 2 --json`.
 - [x] **LOCKSTEP / HANDOFF** — Update the mdBook upgrade instruction and the task frontier. The native background census observes the retained trial service and a LinkedSpec subscriber using the shared CLI. Completed activation and verification leave no job awaiting a result. Activation and read-back receipts stay ignored.
 - Commit: REASONBRAID-REPAIR-1705 (leaf PEER-COLLAB.7.1.3.10.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.2
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1706 | Verify one idle FSMGen Codex wake
+- Behavior: an existing enrolled FSMGen session receives one short attention notice through the running Codex daemon. It starts a fresh turn and replies to the exact ReasonBraid test message.
+- Limits: one authorized FSMGen session and one local daemon. Automatic wake delivery, Anvil and host allocation remain separate work. The test permitted mailbox check-in only.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both peer projects show one idle Codex thread in complete project-scoped metadata pages, with earlier mailbox notices still waiting. The director authorizes a single FSMGen notice and confirms the pairing. Resolve its exact enrolled role, verify its one loaded idle thread and use the same running daemon for the wake and observation.
+- [x] **ADDRESSED / FOCUSED CHECK** — `rb mailbox send` queues one test item to the paired role. Immediately recheck the original thread is idle, then make one `codex queue --resume` call over the verified Unix-socket endpoint. The call exits 0 without a resume warning. The same daemon observes `active` at 00:51:18.745 UTC, within one second of sending the notice.
+- [x] **NO REGRESSION / PEER READ-BACK** — The joined sender receipt shows a shared open and acknowledgement. At 00:51:51.512 UTC, an authenticated reply linked to the exact test message confirms the notice started a fresh turn in the existing thread. Acknowledge the reply through the original engineering mailbox. Anvil receives no test notice.
+- [x] **LOCKSTEP** — Update the mdBook and task frontier with the scoped result. Keep the private journal ignored under `target/live-peer-trial/`. Continue read-only state integration and host allocation under their existing owners.
+- Commit: REASONBRAID-REPAIR-1706 (leaf PEER-COLLAB.7.3.1.2.2).

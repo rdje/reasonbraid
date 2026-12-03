@@ -36,9 +36,9 @@ renders the same levels for a saved role alongside any harness.
 On 2026-12-03, the complete mailbox CLI integration target and local
 state-store controls passed on macOS. The tests covered four displays
 following one managed worker through crash and replacement. The isolated
-Pi tests exercised an idle terminal and RPC client. The named live Pi role
-still has its extension invitation queued. The operator saw Pi waiting for
-a new turn while its separate mailbox listener stayed online.
+Pi tests exercised an idle terminal and RPC client. In the live trial, the
+operator also confirmed that an idle Pi terminal kept the connection notice
+and two update notices visible together while its own listener ran.
 
 Codex's documented TUI settings govern notifications from Codex. The
 separate terminal view handles incoming ReasonBraid activity for a stock

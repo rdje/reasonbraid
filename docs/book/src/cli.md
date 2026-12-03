@@ -1131,8 +1131,9 @@ arrival while the server still showed both messages queued for the agent to
 handle. The owner later switched to a managed listener in a second terminal
 while the same Pi session stayed open. A fresh test message increased the
 waiting count from 13 to 14 in both the second terminal and an independent
-activity follower. Reconnect after an outage and native display in the live
-Pi session still need qualification.
+activity follower. The operator then switched back to a single Pi terminal
+and confirmed the native connection and update lines together. Reconnect
+after an outage and acknowledgment read-back remain open in the live trial.
 
 ##### Display activity while Pi is idle
 
@@ -1164,8 +1165,9 @@ In isolated Pi 1.8.0 tests, the terminal retained both connection and
 arrival notices with a full first inbox page. RPC emitted individual
 notifications as `extension_ui_request` frames for the RPC client to render.
 On exit, Pi releases its own listener or its connection to the managed
-worker's display feed. The live peer extension trial and fresh turn
-integration remain separate work.
+worker's display feed. The live `rb-debug-pi-session` trial confirmed both
+connection and subsequent update lines while Pi was idle. Fresh turn
+integration remains separate work.
 [Attach the managed display without quitting Pi](#attach-the-managed-display-without-quitting-pi)
 describes the project extension setup for live updates. Use a fresh launch
 to pick up source edits to an extension loaded with `--extension` in Pi 1.8.0.

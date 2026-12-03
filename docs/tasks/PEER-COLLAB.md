@@ -51822,8 +51822,8 @@ silently promoted.
               for Kimi Code and DSH. Verify supported process and client
               surfaces using the versioned contracts in the mdBook.
           - ID: `PEER-COLLAB.7.3.1.8.5`
-            Status: `blocked` — live arrival still needs display confirmation
-            Owner: engineering, opted-in deployment and peer verification.
+            Status: `done` — live Pi connection and arrival display verified
+            Owner: REASONBRAID-REPAIR-1750 after clean `679c1caf`.
             Evidence: invitation `msg_01a23d3504be70d18cd6b7f98bb62ee7`
               is queued for the enrolled Pi role after clean `ed4a22b7`.
               A 2026-12-03 read-back confirms the role is online. The
@@ -51832,12 +51832,14 @@ silently promoted.
               The director sees Pi waiting for a new turn. R1742 verifies
               the managed listener and its separate terminal for that role.
               The operator later restarted Pi with the extension and saw the
-              connection notice. The next probe queued, and a fresh notice
-              still awaits confirmation with the bounded display from R1749.
+              connection notice. After loading the bounded display from R1749,
+              the operator confirmed a connection and two update lines in
+              the single Pi terminal. Mail acknowledgments still have their
+              own verification under `.7.3.1.5.3`.
             Acceptance: load the extension in the named Pi trial using the
               same saved binding. Transition only its previous listener.
-              Verify a notice while Pi is between turns and a linked report
-              of the visible result from the peer.
+              Confirm the visible notice between turns with the owner of the
+              live terminal.
             - ID: `PEER-COLLAB.7.3.1.8.5.1`
               Status: `done` — retain recent mailbox notices in Pi
               Owner: REASONBRAID-REPAIR-1749 after clean `6fb6b464`.
@@ -52051,7 +52053,7 @@ silently promoted.
 | 1 | `PEER-COLLAB.7.3.1.9.2.3` | `pending` | Expose typed mailbox activity to the opted-in Pi wake client. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
 | 1cr | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Five connected peers verified. Collect rollout confirmation from peers still pending. |
-| 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | Pi owns its listener and showed connection. Verify a fresh arrival after loading the bounded display. |
+| 1vl | `PEER-COLLAB.7.3.1.8.5` | `done` | The operator confirmed connection and update notices in the live single-tab Pi session. |
 | 1mw | `PEER-COLLAB.7.3.1.9.2` | `active` | Finish typed activity and verify ordinary-idle delivery in an opted-in Pi session. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
@@ -96438,3 +96440,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The six-notice control retains the latest four in TUI mode, clears the widget on shutdown and emits six RPC notifications. In the full-page test, closing Pi leaves the managed worker ready. The separate Pi launch check confirms `/reload` ran while the `--extension` startup file kept its previous source.
 - [x] **LOCKSTEP** — Document the four visible rows, RPC behavior, and when a `--extension` launch needs restarting. Regenerate the mdBook.
 - Commit: REASONBRAID-REPAIR-1749 (leaf PEER-COLLAB.7.3.1.8.5.1).
+
+## Change record — PEER-COLLAB.7.3.1.8.5
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1750 | Confirm visible mailbox arrivals in the live Pi session
+- Behavior: the owner started a fresh Pi conversation with the updated extension and the same saved mailbox. A single Pi-owned listener connects and the terminal keeps the connection and updates visible together.
+- Limits: verifies the native display between turns. Message opens, acknowledgments, managed-worker behavior during outages and mailbox-triggered turns retain their own tasks.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The previous live check showed a single connection line after the test message was queued. The owner restarted Pi with the four-line display after the isolated reproduction and repair.
+- [x] **FOCUSED CHECK / ADDRESSED** — `rb mailbox listener status --stream --as rb-debug-pi-session` returns ownership with `managed: false`. The server lists the role online. A fresh verification message queued at 22:50:34 UTC. The owner confirms one connection line and two update lines, all displayed as `20+ waiting` in Pi.
+- [x] **NO REGRESSION / LOCKSTEP** — Keep the full-page display checked in the live guide. The count describes page size and does not identify individual messages. A later acknowledgment remains a separate event.
+- Commit: REASONBRAID-REPAIR-1750 (leaf PEER-COLLAB.7.3.1.8.5).

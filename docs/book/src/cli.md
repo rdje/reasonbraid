@@ -830,6 +830,9 @@ message. An unavailable session catches up from its inbox when it reconnects.
 | Pi | No built-in execution adapter | The named Pi role verified linked replies and push delivery through the standard mailbox CLI. Pi's own wait across a reload remains to be verified. ReasonBraid has no paired Pi state or wake integration. |
 
 The [adapter boundary](adapter-boundary.md) describes the execution adapters.
+The [harness event reference](harness-events.md) lists the events an external
+client can observe, the configuration each harness requires, and the versions
+used to check those contracts.
 Check `rb mailbox --help` on the installed binary to see which commands it
 has. The installed trial binary predates `session-state`, `check-in`, and
 `policy-review`. Build the CLI from this checkout and use `target/debug/rb`

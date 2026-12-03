@@ -1,0 +1,323 @@
+# Harness event reference
+
+## In short
+
+ReasonBraid's mailbox stream reports mailbox activity for an enrolled role.
+A harness event reports what is happening in a particular agent session.
+Use [Harness notifications in the CLI](cli.md#harness-notifications) for
+ReasonBraid's current integrations. This reference describes upstream event
+interfaces for evaluating additional subscriptions.
+
+| Harness | A separate process can receive events through | Scope |
+| --- | --- | --- |
+| Codex | App Server connection, configured hook command or MCP tool, or `exec --json` | Accessible App Server threads, an opted-in session, or a child invocation, respectively |
+| Claude Code | Configured command, HTTP, or MCP hooks, a mod callback relay, or the Agent SDK message stream | Configured sessions or an SDK-owned query |
+| Kimi Code | Authenticated `kimi web` WebSocket, configured hook commands, ACP stdio, or prompt JSONL | A Kimi server and its sessions, opted-in sessions, an ACP client connection, or a child invocation |
+| Pi | An installed extension that relays callbacks, or JSON/RPC stdio | The session loading the extension or the Pi process launched by the client |
+| DSH | SDK or ACP stdio, or a plugin that relays callbacks | Sessions in the launched runtime or in the configured plugin scope |
+
+An event interface can be live-only, include a recent snapshot, or expose a
+durable history. Those differences determine how a listener catches up after
+an outage. Session state, mailbox presence, and host availability are separate
+facts. A connected mailbox listener can coexist with a failed session or a
+session occupied by its own work.
+
+## Codex
+
+### App Server
+
+An initialized client receives JSON-RPC notifications from the App Server it
+connects to. `thread/start`, `thread/resume`, and `thread/fork` establish
+thread subscriptions through their owning connection. `thread/unsubscribe`
+removes a subscription. App Server can suppress exact method names using
+`optOutNotificationMethods` at initialization. On reconnect, `thread/read`
+can provide a fresh snapshot without loading the thread or subscribing.
+Loading or resuming a thread can have side effects and requires separate
+authority. Bind every observation to the expected thread identity.
+[App Server reference](https://developers.openai.com/codex/app-server/)
+
+The installed `0.173.0` CLI's default and `--experimental` schema exports
+both advertise the 87 `ServerNotification` method names below. Both exports
+also advertise the same ten `ServerRequest` methods. An experimental flag,
+method prerequisites, or connection configuration can still affect delivery.
+The schema for a particular runtime is available from
+`codex app-server generate-json-schema --out <directory>`.
+
+| Topic | Notification methods |
+| --- | --- |
+| Thread lifecycle | `thread/started`, `thread/status/changed`, `thread/archived`, `thread/unarchived`, `thread/closed`, `thread/deleted`, `thread/reverted`, `thread/compacted` |
+| Thread state | `thread/name/updated`, `thread/settings/updated`, `thread/project/updated`, `thread/section/changed`, `thread/attachment/updated`, `thread/environment/connected`, `thread/environment/disconnected`, `thread/readState/changed`, `thread/tokenUsage/updated`, `thread/queue/changed`, `thread/goal/updated`, `thread/goal/cleared`, `thread/prediction/updated`, `thread/search/partial` |
+| Turns | `turn/started`, `turn/completed`, `turn/diff/updated`, `turn/plan/updated`, `turn/moderationMetadata` |
+| Items | `item/started`, `item/completed`, `item/agentMessage/delta`, `item/autoApprovalReview/started`, `item/autoApprovalReview/completed`, `item/commandExecution/outputDelta`, `item/commandExecution/terminalInteraction`, `item/fileChange/outputDelta`, `item/fileChange/patchUpdated`, `item/mcpToolCall/progress`, `item/plan/delta`, `item/reasoning/summaryPartAdded`, `item/reasoning/summaryTextDelta`, `item/reasoning/textDelta` |
+| Realtime thread | `thread/realtime/started`, `thread/realtime/closed`, `thread/realtime/error`, `thread/realtime/item/started`, `thread/realtime/item/completed`, `thread/realtime/item/transcript/delta`, `thread/realtime/itemAdded`, `thread/realtime/outputAudio/delta`, `thread/realtime/sdp`, `thread/realtime/transcript/delta`, `thread/realtime/transcript/done` |
+| Hooks and review | `hook/started`, `hook/completed`, `autoApprovalReview/strictReviewRequired`, `serverRequest/resolved` |
+| Processes and workspace | `command/exec/outputDelta`, `process/outputDelta`, `process/exited`, `fs/changed`, `project/changed`, `skills/changed`, `fuzzyFileSearch/sessionUpdated`, `fuzzyFileSearch/sessionCompleted`, `windows/worldWritableWarning`, `windowsSandbox/setupCompleted` |
+| Account and application | `account/updated`, `account/login/completed`, `account/rateLimits/updated`, `account/gatewayOAuth/changed`, `app/list/updated`, `externalAgentConfig/import/progress`, `externalAgentConfig/import/completed`, `remoteControl/status/changed` |
+| MCP and model | `mcpServer/event/stream/notification`, `mcpServer/oauthLogin/completed`, `mcpServer/startupStatus/updated`, `model/rerouted`, `model/safetyBuffering/updated`, `model/verification`, `modelProvider/authRecoveryStarted`, `modelProvider/authRecoveryCompleted` |
+| Diagnostics | `error`, `warning`, `configWarning`, `deprecationNotice`, `guardianWarning` |
+
+`ServerRequest` methods are two-way operations. The schema lists
+`account/chatgptAuthTokens/refresh`, `applyPatchApproval`,
+`attestation/generate`, `execCommandApproval`,
+`item/commandExecution/requestApproval`, `item/fileChange/requestApproval`,
+`item/permissions/requestApproval`, `item/tool/call`,
+`item/tool/requestUserInput`, and `mcpServer/elicitation/request`.
+Subscribing to observations grants no authority to handle these requests.
+
+Read the status and error inside `turn/completed` to distinguish a failed
+turn from a successful one. A typed `cyberPolicy` error is a Codex stop that
+can be recorded and reported for review. See the [ReasonBraid review
+workflow](cli.md#review-a-codex-policy-stop).
+
+### Hooks and managed invocations
+
+Codex can run a configured command with a JSON payload or call a configured
+MCP tool for supported hooks. The current public hook reference names
+`SessionStart`, `SessionEnd`, `UserPromptSubmit`, `PreModelRequest`,
+`PostModelRequest`, `PreToolUse`, `PermissionRequest`, `PostToolUse`,
+`PreCompact`, `PostCompact`, `SubagentStart`, `SubagentStop`, `Stop`, and
+`Interrupt`. Check the reference for handler availability and matcher
+semantics for each event. A listener receives callbacks only from sessions
+where the hook is enabled and trusted. [Codex hooks](https://developers.openai.com/codex/hooks/)
+
+A client that starts `codex exec --json` reads eight top-level event types
+from stdout. They are `thread.started`, `turn.started`, `turn.completed`,
+`turn.failed`, `item.started`, `item.updated`, `item.completed`, and `error`.
+The stream covers that invocation and closes with the process.
+[Non-interactive mode](https://developers.openai.com/codex/noninteractive/),
+[0.173.0 JSON event declarations](https://github.com/openai/codex/blob/rust-v0.173.0/codex-rs/exec/src/exec_events.rs)
+
+## Claude Code
+
+### Hooks
+
+Register command, HTTP, or MCP tool handlers in the applicable Claude Code
+settings. Handler availability varies by event.
+The Agent SDK can also register callbacks for its own query. The full
+current hook reference lists these 34 event names. The local Claude Code
+version observed was `2.1.335`. The online hook table evolves independently
+of that version, so check the targeted installation before deployment.
+[Claude Code hooks reference](https://code.claude.com/docs/en/hooks)
+
+| Topic | Hook names |
+| --- | --- |
+| Session, workspace, and configuration | `Setup`, `SessionStart`, `SessionEnd`, `InstructionsLoaded`, `ConfigChange`, `CwdChanged`, `DirectoryAdded`, `FileChanged`, `WorktreeCreate`, `WorktreeRemove` |
+| Prompts, display, and turn outcome | `UserPromptSubmit`, `UserPromptExpansion`, `MessageDisplay`, `Stop`, `StopFailure`, `Notification` |
+| Tools and permissions | `PreSkillShellCommand`, `PreToolUse`, `PermissionRequest`, `PermissionDenied`, `PostToolUse`, `PostToolUseFailure`, `PostToolBatch`, `Elicitation`, `ElicitationResult` |
+| Subagents and tasks | `SubagentStart`, `SubagentStop`, `TaskCreated`, `TaskCompleted`, `TeammateIdle` |
+| Context and model | `PreCompact`, `PostCompact`, `PreModelSwitch`, `PostModelSwitch` |
+
+`TeammateIdle` refers to an agent-team teammate. `Stop` and `StopFailure`
+report different terminal paths. `Notification` has a notification subtype,
+such as `idle_prompt` or `permission_prompt`. Use the source event and its
+scope when interpreting state. [Hook event payloads](https://code.claude.com/docs/en/hooks#hook-events)
+
+A Claude Code mod can register `on(eventName, handler)` inside the owning
+process and relay observations. This interface includes the `classic.*`
+settings hook family, native mod events such as `session.start` and
+`session.end`, and events for methods on the mods API. Additional namespaces
+can come from installed mods. The build-specific declarations list the
+available names and the mod tier determines which callbacks can run.
+[Mod callbacks](https://code.claude.com/docs/en/plugins/mods/events),
+[Build-specific mod declarations](https://code.claude.com/docs/en/plugins/mods/reference)
+
+### Managed streams
+
+The Agent SDK returns `SDKMessage` values from a managed query. Claude
+Code's headless `--output-format stream-json` also gives a launched process
+an incremental stream. The SDK's full current public type union is below.
+The names are TypeScript types. Their declarations specify on-wire `type`
+and `subtype` and version prerequisites.
+[Agent SDK message types](https://code.claude.com/docs/en/agent-sdk/typescript#sdkmessage),
+[Claude Code headless usage](https://code.claude.com/docs/en/headless)
+
+| Topic | `SDKMessage` variants |
+| --- | --- |
+| Conversation and result | `SDKAssistantMessage`, `SDKUserMessage`, `SDKUserMessageReplay`, `SDKResultMessage`, `SDKPartialAssistantMessage`, `SDKCompactBoundaryMessage`, `SDKThinkingTokensMessage`, `SDKMemoryRecallMessage`, `SDKPromptSuggestionMessage`, `SDKConversationResetMessage` |
+| Session and diagnostics | `SDKSystemMessage`, `SDKStatusMessage`, `SDKAuthStatusMessage`, `SDKSessionStateChangedMessage`, `SDKWorkerShuttingDownMessage`, `SDKCommandsChangedMessage`, `SDKNotificationMessage`, `SDKRateLimitEvent`, `SDKAPIRetryMessage`, `SDKControlRequestProgressMessage`, `SDKModelRefusalFallbackMessage`, `SDKModelRefusalNoFallbackMessage`, `SDKMirrorErrorMessage`, `SDKInformationalMessage`, `SDKSessionWritesLostMessage` |
+| Hooks, tools, and interaction | `SDKLocalCommandOutputMessage`, `SDKHookStartedMessage`, `SDKHookProgressMessage`, `SDKHookResponseMessage`, `SDKPluginInstallMessage`, `SDKToolProgressMessage`, `SDKFilesPersistedEvent`, `SDKToolUseSummaryMessage`, `SDKElicitationCompleteMessage`, `SDKPermissionDeniedMessage` |
+| Tasks | `SDKTaskNotificationMessage`, `SDKTaskStartedMessage`, `SDKTaskProgressMessage`, `SDKTaskUpdatedMessage`, `SDKBackgroundTasksChangedMessage` |
+
+The session inbox and MCP Channels carry messages **into** a Claude Code
+session. Use the hook or managed stream above to receive lifecycle events
+**from** Claude Code. [Session inbox](https://code.claude.com/docs/en/cross-session-messaging),
+[Channels](https://code.claude.com/docs/en/channels)
+
+## Kimi Code
+
+### WebSocket
+
+`kimi web` has an authenticated WebSocket at `/api/v1/ws`. The connection
+receives that server's global events. Use `subscribe` with `session_id`
+and optional `agent_ids` for scoped events. Use `task.watch` for a specific
+task's output. A client must re-establish subscriptions and watches after a
+disconnect. Subscribing may load the session. A standalone CLI session can
+have a different live owner.
+[Kimi Server API](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/server-api.html)
+
+The table is the full server-to-client frame vocabulary of the authenticated
+`/asyncapi.json` returned by a local, isolated `kimi web` **2.8.1** instance.
+The Kimi reference describes other shapes, including `usage` and several
+`event.session.*` methods. The installed schema uses `context` and `session`
+frames below. Verify against the server you deploy and use its schema when
+its reference and schema differ.
+
+| Scope | Frame `type` values |
+| --- | --- |
+| Connection | `ping`, `response` |
+| Global | `session`, `workspace`, `config`, `invalidated`, `event.capability.changed`, `event.host.changed` |
+| Agent and task | `agent`, `context`, `goal`, `todo`, `task.list`, `task`, `notice` |
+| Conversation | `turns`, `turns.removed`, `turns.failed`, `turn.started`, `turn.updated`, `turn.ended`, `item.started`, `item.updated`, `item.delta`, `item.ended`, `item.removed` |
+| Session interaction | `interaction` with kind `approval` or `question` |
+| Explicit task watch | `task.output` |
+
+The `session` frame has changes `created`, `updated`, `archived`, `restored`,
+and `deleted`. `workspace` has changes `created`, `updated`, and `deleted`.
+`invalidated` scopes invalidation to `models` or `plugins`. Kimi's `agent`
+frame gives the agent's current state. Its `turn.ended` can carry the
+terminal outcome. `turns.failed` concerns loading conversation history.
+
+### Hooks and ACP
+
+The current Kimi Code hook reference names 20 callbacks for configured
+commands. Kimi writes event JSON to their stdin.
+[Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html)
+
+| Topic | Hook names |
+| --- | --- |
+| Session | `SessionStart`, `SessionEnd`, `SessionHeartbeat` |
+| Turn and input | `UserPromptSubmit`, `UserPromptQueued`, `TurnStarted`, `Stop`, `StopFailure`, `Interrupt` |
+| Tools and permission | `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `PermissionResult` |
+| Subagents, tasks, and context | `SubagentStart`, `SubagentStop`, `TaskStarted`, `Notification`, `PreCompact`, `PostCompact` |
+
+An ACP client can launch `kimi acp` and read `session/update` over stdio.
+Kimi documents the update families `agent_message_chunk`, `tool_call`,
+`tool_call_update`, `plan`, `config_option_update`, and
+`available_commands_update`. The `session/prompt` response carries the stop
+reason. Permissions, terminal requests, filesystem requests, and elicitation
+have separate request/response methods. [Kimi ACP reference](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp)
+
+A process that starts `kimi -p <prompt> --output-format stream-json` gets
+JSONL on stdout for that invocation. The published output contract covers
+assistant messages (with or without tool calls), tool results, `error`, and
+the trailing `session.resume_hint`. The child's exit status also reports
+whether the invocation completed. [Kimi structured output](https://moonshotai.github.io/kimi-code/en/guides/print.html)
+
+## Pi
+
+### JSON and RPC modes
+
+Use `pi --mode json` for the event stream of a launched invocation, or
+`pi --mode rpc` for a launched long-lived Pi process controlled over stdio.
+A reader gets that process's events without separately registering a handler
+for each name. The local package version is `1.8.0`. See the public
+`AgentSessionEvent` and RPC types for payloads.
+[Pi JSON mode](https://docs.pi.dev/latest/json), [Pi RPC mode](https://docs.pi.dev/latest/rpc)
+
+| Topic | Top-level events |
+| --- | --- |
+| Work | `agent_start`, `agent_end`, `agent_settled`, `turn_start`, `turn_end` |
+| Messages and tools | `message_start`, `message_update`, `message_end`, `tool_execution_start`, `tool_execution_update`, `tool_execution_end` |
+| Queue and session | `queue_update`, `entry_appended`, `session_info_changed`, `thinking_level_changed` |
+| Compaction and retry | `compaction_start`, `compaction_end`, `auto_retry_start`, `auto_retry_end`, `summarization_retry_scheduled`, `summarization_retry_attempt_start`, `summarization_retry_finished` |
+| JSON header | `session` |
+| RPC extras | `bash_execution_update`, `extension_error`, `extension_ui_request` |
+
+A `message_update` may carry a nested assistant stream event. The public
+stream type names are `start`, `text_start`, `text_delta`, `text_end`,
+`thinking_start`, `thinking_delta`, `thinking_end`, `toolcall_start`,
+`toolcall_delta`, `toolcall_end`, `done`, and `error`. Pi can translate
+stream boundaries into the surrounding session events. In RPC mode,
+`extension_ui_request` methods are `select`, `confirm`, `input`, `editor`,
+`notify`, `setStatus`, `setWidget`, `setTitle`, and `set_editor_text`.
+The `response` frame answers commands. Where retry is possible, an
+`agent_end` can precede further work. `agent_settled` describes settlement
+after automatic follow-up work.
+
+### Extension callbacks
+
+An opted-in interactive Pi session can load an extension and register
+handlers with `pi.on`. The installed `1.8.0` public declaration exposes
+these 41 event names. The extension runs in Pi and can relay selected events
+to another process. A handler's return value can affect an operation where
+the extension reference says so. [Pi extension events](https://docs.pi.dev/latest/extensions#events)
+
+| Topic | Extension event names |
+| --- | --- |
+| Trust and resources | `project_trust`, `resources_discover`, `mcp_servers_change` |
+| Session and navigation | `session_start`, `session_info_changed`, `session_before_switch`, `session_before_fork`, `session_before_tree`, `session_tree`, `session_shutdown` |
+| Compaction, context, and model | `session_before_compact`, `session_compact`, `session_compact_failed`, `context`, `context_with_system`, `cache_warming_decision`, `model_select`, `thinking_level_select` |
+| Provider | `before_provider_request`, `before_provider_headers`, `after_provider_response`, `provider_stream_event` |
+| Agent, UI input, and turns | `before_agent_start`, `agent_start`, `agent_end`, `agent_before_settle`, `agent_settled`, `ui_prompt_start`, `ui_prompt_end`, `turn_start`, `turn_end`, `input`, `user_bash` |
+| Messages and tools | `message_start`, `message_update`, `message_end`, `tool_execution_start`, `tool_execution_update`, `tool_execution_end`, `tool_call`, `tool_result` |
+
+An extension can define its own event channels, so the extension bus has an
+open vocabulary in addition to the declared callbacks above.
+
+## DeepSeek Harness (DSH)
+
+### SDK and ACP profiles
+
+The observed package is `@deepseek-ai/dsh` **0.1.2-rc.1**. Launch the
+`dsh --profile sdk` or `dsh --profile sdk-minimal` stdio server from the
+client. The tagged SDK wire contract declares four server notifications.
+[DSH 0.1.2-rc.1 SDK wire protocol](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/packages/sdk/protocol/README.md)
+
+| Method | Scope |
+| --- | --- |
+| `session.event` | Each appended durable event for sessions in the runtime. Filter by session identity. |
+| `session.status` | Agent-level running and idle transitions. |
+| `subagent.started` | Subagent start. |
+| `subagent.finished` | Completion of an in-process subagent run. |
+
+`dsh --profile acp` sends `session/update` for committed assistant messages
+and thoughts, tool lifecycle, configuration changes, and context usage.
+Turn settlement is reported through the `session/prompt` response and
+approval uses the separate `session/request_permission` request. The
+headless profile returns text and a process exit status.
+[DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/packages/acp/acp/README.md#standard-acp-v1-surface),
+[DSH headless contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/packages/bundle/headless/README.md)
+
+### Plugin events
+
+A DSH plugin can register on the Cordis context that owns a session or
+agent. For example, `session/event` broadcasts an appended record and
+`agent/status` reports a live transition. A plugin that forwards events
+must be mounted in the profile that owns those events. Use the tagged event
+map for the complete built-in Cordis declarations and their dispatch modes.
+The tagged core `SessionEventMap` declares `turn/start`, `turn/end`,
+`step/start`, `step/end`, `user/message`, `assistant/chunk`,
+`assistant/message`, `tool/call`, `tool/result`, `request/header`,
+`request/context`, and `session/end-seed`. Mounted plugins can add durable
+record types. The complete vocabulary for a profile includes those plugin
+declarations.
+[DSH 0.1.2-rc.1 event map](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/docs/event-producer-consumer.md),
+[DSH 0.1.2-rc.1 session record types](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/docs/subsystems/session.md#sessioneventmap--the-event-vocabulary)
+
+Newer upstream DSH documentation describes Remote streams, including
+`session.observeEvent`, `session.follow`, `session.control`, and
+`session.observeProjections`. Treat those as version-specific. Some versions
+may activate a stored session when following it. The installed package's
+stock SDK contract above is the baseline for this reference.
+[DSH Session Remote reference](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/session.md)
+
+## Choosing subscriptions
+
+Start the review with the facts ReasonBraid needs to coordinate work. The
+following signals are candidates for an opt-in trial. An actual subscriber
+must bind the role, harness, session, and source instance, and verify how it
+recovers after reconnecting.
+
+| Fact | Candidate events | How to interpret them |
+| --- | --- | --- |
+| Turn started | Codex `turn/started`, Claude Code `UserPromptSubmit`, Kimi `turn.started`, Pi `agent_start`, DSH `turn/start` within `session.event` | Some are prompt admission or agent activity. Verify the start transition for the chosen mode. |
+| Turn settled | Codex `turn/completed`, Claude Code `Stop` or `StopFailure`, Kimi `turn.ended`, Pi `agent_settled`, DSH `turn/end` within `session.event` | Record the outcome with its observed session. A failed turn can leave the harness running. |
+| Idle or waiting | Codex `thread/status/changed`, Claude Code `Notification`, Kimi `agent`, Pi `agent_settled`, DSH `session.status` | Correlate with approval or queue state where available. A plan to wait for a host window still needs an explicit agreement from the peer. |
+| Listener disconnected | Connection closure or process exit | Update observability and reconnect. Keep the last observed harness state timestamped. |
+
+For coordination, the useful projection is a role and session identity, a
+state or outcome, and a timestamp or sequence. Text, reasoning, full tool
+payloads, and transcripts are unnecessary for that projection. A typed stop
+can alert an operator and open or update a review case. Waking a session and
+answering an approval are separately authorized actions. An idle observation
+does not supply the peer's consent to a timer or work window.

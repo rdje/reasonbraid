@@ -22,6 +22,7 @@
 - [The CLI](cli.md)
   - [CLI local state and recovery](cli-state.md)
     - [Bootstrap recovery records](cli-bootstrap-state.md)
+  - [Harness event reference](harness-events.md)
 - [The web console](web-ui.md)
 
 # Governing a site

@@ -51600,6 +51600,27 @@ silently promoted.
               checkout build. Send two distinct probes and verify that Pi
               receives both while the same listener stays connected. Check
               explicit acknowledgments and document the live result.
+        - ID: `PEER-COLLAB.7.3.1.6`
+          Status: `done` — R1725 inventories public harness event interfaces
+          Owner: REASONBRAID-REPAIR-1725 after clean `70ba175b`.
+          Acceptance: document the public event names and registration
+            scopes for Codex, Claude Code, Kimi Code, Pi, and DSH in the
+            mdBook. Identify the version or upstream contract for each
+            list. Distinguish opt-in callbacks from managed process streams
+            and live subscriptions. Mark open-ended vocabularies and
+            unavailable version evidence. Verify before selecting events.
+        - ID: `PEER-COLLAB.7.3.1.7`
+          Status: `proposed` — select and qualify the first event subscriptions
+          Owner: engineering, harness event registration and delivery.
+          Acceptance: select events from the mdBook inventory for one
+            opted-in session. Confirm the source version, event scope,
+            role association, and reconnect behavior. Kimi 2.8.1 advertises
+            `context` and `session` where the published Server API reference
+            describes `usage` and `event.session.*`. Reproduce through
+            the authenticated `/asyncapi.json` of an isolated `kimi web`
+            instance and use the live schema to qualify compatible names
+            before adopting its subscription. Treat observation and session
+            control as separately authorized operations.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -51708,6 +51729,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.5.3` | `active` | Verify two deliveries across one Pi foreground subscription. |
+| 1ev | `PEER-COLLAB.7.3.1.7` | `proposed` | Review the published event inventory and select the first opt-in subscriptions. |
 | 1f | `PEER-COLLAB.7.3.1.2.6.6.3.2.2` | `blocked` | Match the current critical FSMGen report to an authorized Codex turn and task. |
 | 1cp | `PEER-COLLAB.7.3.1.2.6.6.3.2.4` | `blocked` | Establish opted-in turn registration and an operator alert destination for critical stops. |
 | 1m | `PEER-COLLAB.7.3.1.5.2` | `pending` | Add scoped start, status, stop, and client-exit recovery. |
@@ -95769,3 +95791,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The existing exact `role_wait_reconnects_and_reads_only_on_ready_and_new_mail` test exits 0. The expected one-shot wait, heartbeat handling, and bounded read sequence are preserved.
 - [x] **LOCKSTEP** — Document notice fields, pagination, explicit receipt handling, and scoped foreground cancellation in the mdBook. Keep the supervised lifecycle and live peer acceptance separate from focused verification.
 - Commit: REASONBRAID-REPAIR-1724 (leaf PEER-COLLAB.7.3.1.5.1).
+
+## Change record — PEER-COLLAB.7.3.1.6
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1725 | Catalog the public harness event interfaces
+- Behavior: the mdBook records public observation interfaces for Codex, Claude Code, Kimi Code, Pi, and DSH, including registration scopes, published event names, and the difference between session activity, peer presence, and host availability. The CLI chapter links to the catalogue.
+- Limits: reference and local schema evidence. No live event subscription was activated by this slice. Claude Code and Kimi hook tables follow the upstream public references. Dynamic mod and plugin event names depend on the deployed composition. Subscription selection and live qualification belong to `.7.3.1.7`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The CLI chapter describes how a harness can receive a mailbox wake. It lacks a reference for observing events emitted by each harness. The published Kimi Server API frame names differ from the installed 2.8.1 server's authenticated `/asyncapi.json`.
+- [x] **FIX** — Record the external-process, managed-process, and opt-in extension interfaces with version and authority boundaries. Use Kimi's installed schema for its exact WebSocket frame table. Track deployed-schema qualification under `.7.3.1.7` before choosing Kimi subscriptions. Keep typed stops available for operator review and record why an idle event alone is insufficient to schedule a wake.
+- [x] **FOCUSED CHECK / ADDRESSED** — Both local Codex 0.173.0 schema exports exit code 0. Exact set comparisons match 87 notifications and ten server requests in both exports, 28 server-to-client frame types from isolated Kimi 2.8.1, and all 41 registered Pi 1.8.0 extension callbacks. The Kimi schema process exits code 0 and its child is stopped. Cross-check public hook tables, the Claude SDK type union, and the DSH version-tagged public contracts.
+- [x] **LOCKSTEP** — Add the reference to the mdBook CLI navigation and link to it from the shipped-versus-candidate harness support table. Regenerate and check the rendered chapter and local links.
+- Commit: REASONBRAID-REPAIR-1725 (leaf PEER-COLLAB.7.3.1.6).

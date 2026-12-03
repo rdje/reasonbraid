@@ -984,6 +984,13 @@ rb mailbox listener status --stream --as myproject-agent
 The supervisor shows incoming notices in its own terminal. The harness
 can keep its current session throughout the change.
 
+`rb mailbox peers` shows which visible roles have an open subscription.
+For each connected peer, verify readiness from its saved role and store.
+Both `listener run` on its own and a supervised worker report
+`managed: true`. To confirm supervision, verify that the role's worker
+is a child of the running `rb mailbox listener supervise` process on its
+host, or ask the peer to confirm that relationship.
+
 #### Share one managed listener with another display
 
 After starting `rb mailbox listener run` or `rb mailbox listener supervise`,

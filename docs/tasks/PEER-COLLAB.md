@@ -51551,6 +51551,12 @@ silently promoted.
               Acceptance: keep the current Pi process open, replace the
                 standalone listener for the same saved binding, and verify
                 readiness and one fresh arrival in the separate display.
+            - ID: `PEER-COLLAB.7.3.1.3.3.4`
+              Status: `done` — all five visible connected peers verified
+              Owner: REASONBRAID-REPAIR-1743 after clean `2fc0390a`.
+              Acceptance: verify live role identity, ready status, supervisor
+                parentage and the shared build for each connected peer in the
+                observed tenant. Exclude FSMGen as directed.
         - ID: `PEER-COLLAB.7.3.1.4`
           Status: `active` — Pi mailbox trial and native integration candidate
           Owner: engineering, Pi harness interoperability.
@@ -51981,7 +51987,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Pi's listener cutover passed. Collect the remaining peer fingerprints and cutover receipts. |
+| 1 | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Five connected peers verified. Collect rollout confirmation from peers still pending. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The online Pi peer still has the invitation queued. Verify native notice on readiness. |
 | 1mw | `PEER-COLLAB.7.3.1.9.2` | `proposed` | First mailbox wake trial requires a consented, paired Pi extension or owned RPC session. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
@@ -96281,3 +96287,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The Pi process identity and worktree remained the same. The managed worker ran independently and a fresh `rb` command in the worktree still matched the shared digest. The installed mailbox help confirms `session-state`, `check-in` and `policy-review` are available.
 - [x] **LOCKSTEP** — Document replacing the listener without restarting its harness and verifying `ready`. Record which live terminal displayed the notice. Regenerate the book.
 - Commit: REASONBRAID-REPAIR-1742 (leaf PEER-COLLAB.7.3.1.3.3.3).
+
+## Change record — PEER-COLLAB.7.3.1.3.3.4
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1743 | Verify supervision for the five connected peers
+- Behavior: ANVIL, LinkedSpec, `rb-debug`, SpecForge and StitchCAD were the complete connected set visible to the shared tenant observer. Each had a ready managed worker under its own supervisor and both processes ran the installed build `f4a13041a199`.
+- Limits: host-local observation at the time of the check. FSMGen was excluded by request. Offline or invisible peers and outstanding rollout replies remain under `.7.3.1.3.3.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The live directory shows an open mailbox subscription. Both a supervised worker and a standalone managed worker report `managed: true`, so those two results alone cannot establish supervision.
+- [x] **FIX** — Join the live directory to the local ready workers by saved role. Check that each worker's parent is `rb mailbox listener supervise` and both processes map the installed executable.
+- [x] **FOCUSED CHECK / ADDRESSED** — Each saved binding returned `{"managed":true,"owned":true,"stream":"ready"}`. Queries from each peer omitted its own role and included the other four. This also matched LinkedSpec's shorter local alias to its server enrollment name. Each supervisor and worker mapped the current installed executable's path and inode.
+- [x] **NO REGRESSION** — All observations were read-only. No workers or harnesses were stopped or restarted for this check.
+- [x] **LOCKSTEP** — Document how to distinguish presence, managed readiness and verified supervision in the CLI guide. Regenerate the book.
+- Commit: REASONBRAID-REPAIR-1743 (leaf PEER-COLLAB.7.3.1.3.3.4).

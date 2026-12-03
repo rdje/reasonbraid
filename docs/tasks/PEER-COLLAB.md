@@ -51733,8 +51733,8 @@ silently promoted.
                   Code session with its installed mod and permitted mailbox
                   connection. Verify exact listener cleanup on session exit.
           - ID: `PEER-COLLAB.7.3.1.8.4`
-            Status: `pending` — qualify Kimi Code and DSH display routes
-            Owner: engineering, supported host and native display surfaces.
+            Status: `done` — R1732 verifies the shared portable display
+            Owner: REASONBRAID-REPAIR-1732 after clean `91ecfd28`.
             Acceptance: retain the common activity format and verbosity
               for Kimi Code and DSH. Verify supported process and client
               surfaces using the versioned contracts in the mdBook.
@@ -51747,6 +51747,21 @@ silently promoted.
               same saved binding. Transition only its previous listener.
               Verify a notice while Pi is between turns and a linked report
               of the visible result from the peer.
+          - ID: `PEER-COLLAB.7.3.1.8.6`
+            Status: `blocked` — DSH's installed package has no stock TUI
+            Owner: engineering, native frontend compatibility. DSH owns
+              documentation and bundle changes to its stock profile list.
+            Reproduction: `dsh --version` prints `0.1.2-rc.1`. Launcher help
+              gives examples for `tui`. In an isolated `DSH_HOME`, use
+              `dsh --profile tui --help` and `dsh --profile tui --dump-default-config`.
+              Both exit 1 because the profile does not exist. The stock ACP
+              profile help exits 0 under the same conditions.
+            Impact: the launcher example does not identify a usable stock
+              terminal for native ReasonBraid notices. The mdBook shows
+              the verified standalone path and the exact discrepancy.
+            Schedule: revisit when the target DSH release ships a public
+              frontend or the operator names an installed compatible one.
+              Qualify its idle display API before adopting it.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -51854,10 +51869,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.8.4` | `pending` | Qualify the same activity display for Kimi Code and DSH. |
+| 1 | `PEER-COLLAB.7.3.1.5.2.2.2` | `pending` | Add scoped start, stop, stream state and managed restarts. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The opt-in Pi extension invitation is queued. Verify native notice on readiness. |
-| 1md | `PEER-COLLAB.7.3.1.5.2.2.2` | `pending` | Add scoped start, stop, stream state and managed restarts. |
+| 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
 | 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | Push reached the live Pi listener twice on one stream. Verify agent acknowledgments. |
 | 1ev | `PEER-COLLAB.7.3.1.7` | `proposed` | Review the published event inventory and select the first opt-in subscriptions. |
 | 1f | `PEER-COLLAB.7.3.1.2.6.6.3.2.2` | `blocked` | Match the current critical FSMGen report to an authorized Codex turn and task. |
@@ -96010,3 +96025,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native focused `role_listener_streams_only_activity_text` exits code 0 on the actual CLI. Invoke the local fixture with loopback permission. The initial sandboxed invocation could not bind its local test socket.
 - [x] **LOCKSTEP** — Document checkout activation, common verbosity, background process sandbox, verified mod behavior and the remaining live qualification in the CLI and harness event chapters. Regenerate and verify the rendered chapters.
 - Commit: REASONBRAID-REPAIR-1731 (leaf PEER-COLLAB.7.3.1.8.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.8.4
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1732 | Qualify the portable activity view across harnesses
+- Behavior: the companion terminal supplies the same quiet, normal and verbose mailbox activity to a saved role alongside any harness. The CLI chapter gives one capability matrix for standalone and native displays.
+- Limits: Kimi Code 2.8.1 and stock DSH 0.1.2-rc.1 use the companion terminal today. Their ACP processes give their controlling client typed harness updates. The verified companion view is independent of those updates and uses no model turns. DSH's `tui` launcher example refers to a profile absent in the installed stock package. Its native qualification is owned under `.7.3.1.8.6`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The documented Kimi and DSH ACP streams expose owning-client events. They provide no ReasonBraid activity display in the installed stock session. Kimi and DSH ACP help exit 0. In an isolated stock `DSH_HOME`, DSH's documented launcher example fails before boot because the named `tui` profile is absent. Both `--help` and `--dump-default-config` on that profile exit 1.
+- [x] **FIX** — Record supported display routes per harness in the CLI and event chapters. Cover explicit verbose text, including pagination and reconnect warnings, in the existing real CLI test.
+- [x] **FOCUSED CHECK / ADDRESSED** — `role_listener_streams_only_activity_text` exits code 0 on the actual binary with default normal, explicit quiet and explicit verbose. It covers arrival and reconnect output, including verbose page counts. `cargo fmt -p reasonbraid-cli -- --check` exits code 0.
+- [x] **NO REGRESSION** — Native focused `role_listener_formats_shared_activity_levels` exits code 0. Structured activity retains the same three projections.
+- [x] **LOCKSTEP** — Regenerate the book and verify the CLI capability table, Kimi and DSH guidance and internal links against the renders.
+- Commit: REASONBRAID-REPAIR-1732 (leaf PEER-COLLAB.7.3.1.8.4).

@@ -1328,6 +1328,16 @@ async fn role_listener_streams_only_activity_text() {
     ]
     .map(str::to_owned);
     assert_listener_notices(&["--text", "--activity", "quiet"], &expected).await;
+
+    let expected = [
+        "ReasonBraid mailbox connected. 0 waiting on the first page. No more pages.",
+        "ReasonBraid mailbox updated. 1 waiting on the first page. No more pages.",
+        "ReasonBraid mailbox updated. 2 waiting on the first page. More pages available.",
+        reconnecting,
+        "ReasonBraid mailbox connected. 1 waiting on the first page. No more pages.",
+    ]
+    .map(str::to_owned);
+    assert_listener_notices(&["--text", "--activity", "verbose"], &expected).await;
 }
 
 async fn assert_listener_notices(options: &[&str], expected: &[String]) {

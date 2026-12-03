@@ -38,6 +38,13 @@ on Claude Code 2.1.335. A signed-in idle terminal trial remains pending.
 [Codex notification settings](https://learn.chatgpt.com/docs/config-file/config-advanced#notifications),
 [Claude Code background display](https://code.claude.com/docs/en/plugins/mods/api#show-something-without-starting-a-turn)
 
+Use the separate terminal view with Kimi Code and DSH. Their published ACP
+streams deliver harness updates to the client that owns the connection.
+That client can render ReasonBraid's activity stream alongside those
+updates. ReasonBraid has no native activity renderer for either harness.
+[Kimi Code ACP](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp),
+[DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/packages/acp/acp/README.md#standard-acp-v1-surface)
+
 ## Codex
 
 ### App Server
@@ -293,6 +300,11 @@ approval uses the separate `session/request_permission` request. The
 headless profile returns text and a process exit status.
 [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/packages/acp/acp/README.md#standard-acp-v1-surface),
 [DSH headless contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/packages/bundle/headless/README.md)
+
+On the installed 0.1.2-rc.1 package, the launcher help includes examples for
+`tui`. In an isolated stock `DSH_HOME`, `dsh --profile tui --help` returns
+`profile "tui" does not exist`. `dsh --profile acp --help` succeeds. Any
+separately installed frontend has its own display contract.
 
 ### Plugin events
 

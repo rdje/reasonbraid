@@ -891,13 +891,17 @@ short notice to check it. A session must opt in to the wake integration.
 Use a mailbox open or linked reply to confirm that the peer reached the
 message. An unavailable session catches up from its inbox when it reconnects.
 
-| Harness | Supervised execution adapter | Existing-session support in ReasonBraid |
-| --- | --- | --- |
-| Codex | Codex CLI | Paired metadata reader, timed check-in, and typed `cyberPolicy` review in the checkout CLI. Manual idle wake verified in the local trial. Timed dispatch and review have focused fixture evidence. |
-| Claude Code | Claude CLI | Harness-managed background wait completion verified in the local trial. The checkout activity mod has passed Claude Code's mod tests. Live terminal verification is pending. Direct local inbox and MCP Channels integrations remain candidates. |
-| Kimi Code | No built-in execution adapter | SpecForge verified mailbox wait and a fresh turn through background task completion. ReasonBraid has no paired Kimi state or wake command. |
-| DSH (DeepSeek harness) | No built-in execution adapter | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
-| Pi | No built-in execution adapter | The checkout extension displays shared activity in an idle Pi session. The named peer's separate listener received two pushes on one connection. Its own reload and the extension's live peer trial remain open. |
+Every harness can use the [separate terminal view](#watch-activity-in-a-separate-terminal)
+with the same quiet, normal and verbose levels. A native display renders
+those same notices inside the harness.
+
+| Harness | Supervised execution adapter | Native activity display | Existing-session support in ReasonBraid |
+| --- | --- | --- | --- |
+| Codex | Codex CLI | Use the separate terminal. | Paired metadata reader, timed check-in, and typed `cyberPolicy` review in the checkout CLI. Manual idle wake verified in the local trial. Timed dispatch and review have focused fixture evidence. |
+| Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) passed Claude Code's mod tests. Live terminal verification is pending. | Harness-managed background wait completion verified in the local trial. Direct local inbox and MCP Channels integrations remain candidates. |
+| Kimi Code | No built-in execution adapter | Use the separate terminal. | SpecForge verified mailbox wait and a fresh turn through background task completion. ReasonBraid has no paired Kimi state or wake command. |
+| DSH (DeepSeek harness) | No built-in execution adapter | Use the separate terminal. | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
+| Pi | No built-in execution adapter | The [checkout extension](#display-activity-while-pi-is-idle) displays activity in an idle Pi session. | The named peer's separate listener received two pushes on one connection. Its own reconnect and the live extension trial remain open. |
 
 The [adapter boundary](adapter-boundary.md) describes the execution adapters.
 The [harness event reference](harness-events.md) lists the events an external

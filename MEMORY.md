@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1731 (parent 0c741560). The checkout Claude Code activity mod passes the installed 2.1.335 mod validator and test runner.
-- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.8.4` pending.
-- next_action: Qualify Kimi Code and DSH display routes. Claude Code still needs an opted-in live terminal under `.7.3.1.8.3.2.2`. The Pi extension invitation awaits live read-back under `.7.3.1.8.5`.
+- latest_commit: REASONBRAID-REPAIR-1732 (parent 91ecfd28). The companion display has focused coverage at all three verbosity levels and the mdBook shows each harness's available display route.
+- active_work_unit: `PEER-COLLAB` → frontier leaf `PEER-COLLAB.7.3.1.5.2.2.2` pending.
+- next_action: Add an owned mailbox worker lifecycle. Live Claude Code and Pi display trials remain tracked separately. Recheck native DSH display when a supported frontend is available.

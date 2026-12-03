@@ -51317,6 +51317,20 @@ silently promoted.
                 Acceptance: check only itemless turn metadata for the exact
                   authorized Anvil session. Preserve the observed error
                   category and the distinction from a work-window wait.
+            - ID: `PEER-COLLAB.7.3.1.2.6.6`
+              Status: `proposed` — automate evidence and review routing
+              Owner: engineering, policy-stop review workflow.
+              Scope: for opted-in sessions, propose deduplicated notices,
+                bounded metadata and a review record. Keep the verdict,
+                external evidence disclosure and selection of permitted work
+                with the operator. Codex retains policy enforcement.
+              - ID: `PEER-COLLAB.7.3.1.2.6.6.1`
+                Status: `done` — R1714 records review and standing-consent design
+                Owner: REASONBRAID-REPAIR-1714 after clean `c154cda0`.
+                Acceptance: document the five-step manual review and its
+                  automation boundary in the mdBook. Explain how a proposed
+                  standing check-in agreement would use observed idle state
+                  while preserving explicit deferral and host authority.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `done` — caller state, installation and live adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -95396,3 +95410,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ISSUE / ADDRESSED** — The exact sent receipts show both follow-ups opened and acknowledged. Each reply matches its parent message and previously paired sending role. FSMGen cannot name an idle time yet. Anvil will document verified report fields and replay outcomes while preserving its prior local changes.
 - [x] **FOCUSED CHECK / LOCKSTEP** — `rb mailbox open` and `rb mailbox ack` succeed for both matched replies. No live timer is armed during the explicit deferral. Record the opt-in rule in the mdBook and retain the parent trial and Anvil read-back owners. Book generation and link checks verify the review surface.
 - Commit: REASONBRAID-REPAIR-1713 (leaf PEER-COLLAB.4.6.2.7.5.5.4.2.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1714 | Document policy-stop review and standing check-in consent
+- Behavior: the mdBook gives the five-step manual review. It describes how ReasonBraid could automate bounded evidence collection, deduplicated review notices, report drafts, and follow-up. The operator owns the finding, evidence disclosure and next task.
+- Limits: documentation and design only. A standing agreement would authorize a scoped check-in before the peer goes idle. FSMGen's current deferral and the live timer qualification dependency remain under `.4.6.2.7.5.5.4.2.2`.
+- Documentation: current
+- [x] **ISSUE / ADDRESSED** — The existing paired Codex chapter identifies typed stops and routes them to the operator. Add the repeatable review sequence, the confirmed `/feedback` path, and the standing-agreement design without changing runtime behavior.
+- [x] **EXAMPLE** — Anvil reports completing its independent module replay documentation after preserving the original draft. Read-only `git show --stat` in Anvil confirms the named commit `765cf804`. The book uses that example for the fifth step.
+- [x] **FOCUSED CHECK / LOCKSTEP** — Regenerate book pages, verify links, and render the CLI chapter. Check that the rendered review heading contains all five steps and that the watcher text distinguishes current specific consent from proposed standing consent.
+- Commit: REASONBRAID-REPAIR-1714 (leaf PEER-COLLAB.7.3.1.2.6.6.1).

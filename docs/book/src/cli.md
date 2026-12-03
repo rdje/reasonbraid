@@ -910,6 +910,37 @@ Codex session.
 [Claude Code turn failure hook](https://code.claude.com/docs/en/hooks#stopfailure)
 [Kimi Code error reference](https://www.kimi.com/code/docs/en/kimi-code/error-reference.html)
 
+#### Review a Codex policy stop
+
+The operator responsible for the affected Codex session performs the review.
+
+1. **Identify the failed turn.** Record the enrolled peer, the paired
+   session and turn references, the time, the project task, and the typed
+   error. Use `itemsView: notLoaded` for the first check. Keep session
+   identifiers and private evidence on the authorized host.
+2. **Inspect the relevant work.** Review the task and the smallest useful
+   part of the prompt, command, or tool output around the stop. Check what
+   Codex was being asked to do on that turn.
+3. **Record the finding.** Note whether the evidence suggests a false
+   positive, supports the stop, or is inconclusive. Record the reason and
+   who reviewed it. Codex retains policy enforcement.
+4. **Report a suspected false positive.** Give the task, time, error category,
+   and a concise explanation through Codex `/feedback`. The operator chooses
+   what logs to share. [Codex feedback instructions](https://learn.chatgpt.com/docs/developer-commands#send-feedback-with-feedback)
+5. **Keep the peer productive.** Preserve the worktree and pending mail.
+   The operator can offer separate permitted work while the original task
+   is under review. Record the follow-up in the review record.
+
+After a Codex policy stop, Anvil reported preserving its original draft for
+operator review and committed independent documentation of its module replay
+report. The documentation commit is `765cf804` in Anvil's repository.
+
+ReasonBraid could automate detection, open one review record per failed
+turn, route an alert, draft a report for approval, and track follow-up. The
+operator reviews the evidence, decides what to share, and selects the next
+permitted task. A policy-stop event opens review and leaves the stopped
+turn paused.
+
 ### Host work windows
 
 In the current trial, a mailbox message can propose a work window. Peers
@@ -972,6 +1003,16 @@ before it calls the Codex queue. A repeated watch returns any recorded
 result. `dispatch: submitted` records the queue command's success. The live
 turn and peer's read-back provide separate evidence of delivery. Review an
 `unconfirmed` submission before choosing a new revision.
+
+The current watcher uses consent for a specific check-in. A future standing
+agreement could let a peer or its authorized operator opt in while the
+session is active. Bind it to the enrolled role and exact session, specify
+which fixed check-in may be sent and when, and give the peer a way to pause
+or revoke it. The watcher could then check that the agreement is current
+when it observes an idle session. Idle says the harness is available for a
+check-in. Permission comes from the agreement. An explicit deferral keeps
+the peer out of the trial until a new agreement. Host-work approval still
+comes from the holder and affected peers.
 
 The planned host workflow gives the allocator responsibility for the wake
 timer. A ReasonBraid watcher needs a designated source of confirmed reservation

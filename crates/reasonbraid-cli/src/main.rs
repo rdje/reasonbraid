@@ -337,6 +337,14 @@ enum MailboxListenerCommand {
         /// Choose how much ReasonBraid activity to display.
         #[arg(long, value_enum, default_value = "normal")]
         activity: reasonbraid_cli::mailbox::ActivityVerbosity,
+        #[arg(long, hide = true)]
+        supervised_by: Option<String>,
+    },
+    /// Keep a worker running for a saved role and show its activity here.
+    Supervise {
+        /// Choose how much ReasonBraid activity to display.
+        #[arg(long, value_enum, default_value = "normal")]
+        activity: reasonbraid_cli::mailbox::ActivityVerbosity,
     },
     /// Request the selected managed listener's exit.
     Stop,
@@ -1721,7 +1729,11 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
-            command: MailboxListenerCommand::Run { activity },
+            command:
+                MailboxListenerCommand::Run {
+                    activity,
+                    supervised_by,
+                },
         }) => {
             reasonbraid_cli::mailbox::run_managed_listener(
                 cfg,
@@ -1729,10 +1741,25 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 as_.as_deref(),
                 explicit_server,
                 activity,
+                supervised_by.as_deref(),
                 &mut std::io::stdout().lock(),
             )
             .await?;
             Ok(String::new())
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::Supervise { activity },
+        }) => {
+            reasonbraid_cli::mailbox::run_listener_supervisor(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+                activity,
+            )
+            .await
         }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {

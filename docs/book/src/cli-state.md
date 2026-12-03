@@ -80,6 +80,13 @@ its managed registration, then publishes state changes atomically. The
 status command consults the live locks before reporting that record. A
 retained stream record alone gives no ready status after exit.
 
+`rb mailbox listener supervise` holds a per-binding supervisor lease during
+worker replacement. A generation stored with that lease binds the child to
+its owning supervisor and prevents a saved name from switching a replacement
+to a different binding. The worker checks that lease through an open local
+directory. A stop request shares the same role-scoped control record, so it
+also applies between workers.
+
 ## Valid snapshots
 
 Version two adds the implemented [bootstrap recovery record schema](cli-bootstrap-state.md).

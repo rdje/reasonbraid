@@ -802,25 +802,9 @@ mod unix {
         pub(crate) fn read(&self) -> Result<Option<Vec<u8>>, CliError> {
             self.0.read_bytes()
         }
-    }
 
-    impl MailboxRecord {
-        pub(crate) fn read(path: &Path) -> Result<Option<Vec<u8>>, CliError> {
-            match Directory::open(path, false, Workspace::MailboxCaller)? {
-                Some(directory) => directory.read_bytes(),
-                None => Ok(None),
-            }
-        }
-
-        pub(crate) fn open(path: &Path) -> Result<Self, CliError> {
-            Publication::open(path, Workspace::MailboxCaller).map(Self)
-        }
-
-        pub(crate) fn is_owned(path: &Path) -> Result<bool, CliError> {
-            let Some(directory) = Directory::open(path, false, Workspace::MailboxCaller)? else {
-                return Ok(false);
-            };
-            let Some(file) = directory.open_file(LOCK)? else {
+        pub(crate) fn is_owned(&self) -> Result<bool, CliError> {
+            let Some(file) = self.0.open_file(LOCK)? else {
                 return Ok(false);
             };
             let owned = match rustix::io::retry_on_intr(|| {
@@ -830,8 +814,26 @@ mod unix {
                 Err(Errno::WOULDBLOCK) => true,
                 Err(error) => return Err(failure("lock observation failed", error)),
             };
-            directory.check_lock(&file)?;
+            self.0.check_lock(&file)?;
             Ok(owned)
+        }
+    }
+
+    impl MailboxRecord {
+        pub(crate) fn read(path: &Path) -> Result<Option<Vec<u8>>, CliError> {
+            Self::reader(path)?.map_or(Ok(None), |record| record.read())
+        }
+
+        pub(crate) fn open(path: &Path) -> Result<Self, CliError> {
+            Publication::open(path, Workspace::MailboxCaller).map(Self)
+        }
+
+        pub(crate) fn reader(path: &Path) -> Result<Option<MailboxRecordReader>, CliError> {
+            Ok(Directory::open(path, false, Workspace::MailboxCaller)?.map(MailboxRecordReader))
+        }
+
+        pub(crate) fn is_owned(path: &Path) -> Result<bool, CliError> {
+            Self::reader(path)?.map_or(Ok(false), |record| record.is_owned())
         }
 
         pub(crate) fn load(&self) -> Result<Option<Vec<u8>>, CliError> {

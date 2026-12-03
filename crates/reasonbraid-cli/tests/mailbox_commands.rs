@@ -1719,6 +1719,155 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
 }
 
 #[tokio::test]
+async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
+    use axum::body::Body;
+    use futures_util::{stream, StreamExt};
+    use rustix::process::{kill_process, Pid, Signal};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use tokio::io::{AsyncBufReadExt, BufReader};
+
+    let fixture = Fixture::new();
+    let directory = fixture.0.join("state");
+    let role = AgentRoleId::new().to_string();
+    let requests = Arc::new(AtomicUsize::new(0));
+    let events = {
+        let role = role.clone();
+        move |State(requests): State<Arc<AtomicUsize>>, headers: HeaderMap| {
+            assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.as_str());
+            async move {
+                requests.fetch_add(1, Ordering::SeqCst);
+                let ready =
+                    Ok::<_, std::io::Error>(Bytes::from_static(b"event: ready\ndata: {}\n\n"));
+                let body = Body::from_stream(stream::iter([ready]).chain(stream::pending()));
+                ([(header::CONTENT_TYPE, "text/event-stream")], body)
+            }
+        }
+    };
+    let router = Router::new()
+        .route("/v1/messages/events", get(events))
+        .route(
+            "/v1/messages",
+            get(|| async { Json(json!({"messages": [], "next": null})) }),
+        )
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "trial".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role,
+            tenant: TenantId::new().to_string(),
+            server: Some(format!("http://{}", listener.local_addr().unwrap())),
+        },
+    );
+    state.save(&directory).unwrap();
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+
+    let launch = || {
+        tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
+            .args(["mailbox", "listener", "supervise", "--as", "trial"])
+            .env("REASONBRAID_CLI_STATE", &directory)
+            .env_remove("REASONBRAID_SERVER")
+            .env("NO_PROXY", "127.0.0.1,localhost")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .kill_on_drop(true)
+            .spawn()
+            .unwrap()
+    };
+    let next_notice =
+        async |lines: &mut tokio::io::Lines<BufReader<tokio::process::ChildStdout>>| {
+            tokio::time::timeout(Duration::from_secs(8), lines.next_line())
+                .await
+                .expect("supervisor did not report activity")
+                .unwrap()
+                .expect("supervisor closed its output")
+        };
+    let worker_pid = |supervisor: u32| {
+        let child = std::process::Command::new("pgrep")
+            .args(["-P", &supervisor.to_string()])
+            .output()
+            .unwrap();
+        assert!(child.status.success());
+        let pid = String::from_utf8(child.stdout)
+            .unwrap()
+            .trim()
+            .parse()
+            .unwrap();
+        Pid::from_raw(pid).unwrap()
+    };
+    let ready_notice = "ReasonBraid mailbox connected. 0 waiting.";
+    let mut supervisor = launch();
+    let supervisor_id = supervisor.id().unwrap();
+    let mut notices = BufReader::new(supervisor.stdout.take().unwrap()).lines();
+    assert_eq!(next_notice(&mut notices).await, ready_notice);
+    let first = worker_pid(supervisor_id);
+    let (ok, _, err) = tokio::time::timeout(
+        Duration::from_secs(5),
+        rb_with_input(
+            &fixture,
+            None,
+            &["mailbox", "listener", "supervise", "--as", "trial"],
+            None,
+        ),
+    )
+    .await
+    .expect("a duplicate supervisor must return without streaming");
+    assert!(!ok && err.contains("mailbox supervisor ownership"), "{err}");
+
+    kill_process(first, Signal::KILL).unwrap();
+    assert_eq!(
+        next_notice(&mut notices).await,
+        "ReasonBraid mailbox worker exited unexpectedly. Restarting."
+    );
+    assert_eq!(next_notice(&mut notices).await, ready_notice);
+    let replacement = worker_pid(supervisor_id);
+    assert_ne!(replacement, first);
+
+    // Hold our supervisor so stop lands after worker loss and before recovery.
+    let supervisor_pid = Pid::from_raw(i32::try_from(supervisor_id).unwrap()).unwrap();
+    kill_process(supervisor_pid, Signal::STOP).unwrap();
+    kill_process(replacement, Signal::KILL).unwrap();
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "listener", "stop", "--as", "trial"],
+        None,
+    )
+    .await;
+    kill_process(supervisor_pid, Signal::CONT).unwrap();
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({"stop_requested": true})
+    );
+    let exit = tokio::time::timeout(Duration::from_secs(5), supervisor.wait())
+        .await
+        .expect("supervisor did not stop")
+        .unwrap();
+    assert!(exit.success());
+    assert_eq!(requests.load(Ordering::SeqCst), 2);
+
+    let mut supervisor = launch();
+    let mut notices = BufReader::new(supervisor.stdout.take().unwrap()).lines();
+    assert_eq!(next_notice(&mut notices).await, ready_notice);
+    supervisor.kill().await.unwrap();
+    // Only the child can close this pipe now that its supervisor is gone.
+    let remaining = tokio::time::timeout(Duration::from_secs(5), notices.next_line())
+        .await
+        .expect("worker outlived its supervisor lease")
+        .unwrap();
+    assert_eq!(remaining, None);
+    assert_eq!(requests.load(Ordering::SeqCst), 3);
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
 async fn mailbox_cli_uses_the_callers_ignored_worktree_storage() {
     let fixture = Fixture::new();
     let worktree = fixture.0.join("caller");

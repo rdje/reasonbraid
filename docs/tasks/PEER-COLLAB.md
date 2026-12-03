@@ -51603,7 +51603,7 @@ silently promoted.
                 process exit releases the lease and a replacement can
                 subscribe. Keep the saved snapshot and one-shot wait intact.
             - ID: `PEER-COLLAB.7.3.1.5.2.2`
-              Status: `active` — expose local ownership and scoped lifecycle
+              Status: `done` — local ownership and scoped worker lifecycle
               Owner: engineering, per-role client lifecycle.
               Acceptance: provide a local status and scoped control for an
                 explicitly owned client. Qualify managed restart, reporting
@@ -51618,7 +51618,7 @@ silently promoted.
                   lock without treating a retained file as a live listener.
                   Explain scope and limits in the mdBook.
               - ID: `PEER-COLLAB.7.3.1.5.2.2.2`
-                Status: `active` — manage an owned client process
+                Status: `done` — scoped foreground and supervised workers
                 Owner: engineering, scoped mailbox client control.
                 Acceptance: launch and stop exactly the registered local
                   worker, report its stream state, and resume with the same
@@ -51638,12 +51638,12 @@ silently promoted.
                     ready and reconnecting states from the local worker.
                     Reject stale status after worker exit and replacement.
                 - ID: `PEER-COLLAB.7.3.1.5.2.2.2.3`
-                  Status: `pending` — supervise one managed worker
-                  Owner: engineering, scoped worker startup and recovery.
-                  Acceptance: start a background worker from the saved
-                    binding, attach to its activity, and recover the same
-                    role after worker failure. Prevent duplicate start and
-                    respect an explicit stop during recovery.
+                  Status: `done` — R1735 supervises and recovers one worker
+                  Owner: REASONBRAID-REPAIR-1735 after clean `b36b9665`.
+                  Acceptance: run a supervised child for the saved binding
+                    and display its activity in the supervisor's terminal.
+                    Recover the same role after a crash. Prevent duplicate
+                    start and respect an explicit stop during recovery.
           - ID: `PEER-COLLAB.7.3.1.5.3`
             Status: `blocked` — push verified, waiting for Pi probe acknowledgments
             Owner: engineering, live Pi mailbox qualification.
@@ -51782,6 +51782,14 @@ silently promoted.
             Schedule: revisit when the target DSH release ships a public
               frontend or the operator names an installed compatible one.
               Qualify its idle display API before adopting it.
+          - ID: `PEER-COLLAB.7.3.1.8.7`
+            Status: `pending` — display activity from an existing managed worker
+            Owner: engineering, common activity subscription and native rendering.
+            Acceptance: attach an authorized display to one role's managed
+              listener without opening a second mailbox subscription. Carry
+              only bounded display information. Verify recovery across a
+              worker replacement and all shared verbosity levels. Connect
+              opted-in native renderers through their existing display APIs.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -51889,7 +51897,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.2.2.2.3` | `pending` | Supervise and recover the managed background worker. |
+| 1 | `PEER-COLLAB.7.3.1.8.7` | `pending` | Allow a display to attach to a role's running worker. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The opt-in Pi extension invitation is queued. Verify native notice on readiness. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
@@ -96084,3 +96092,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native focused `role_listener_streams_only_activity_text` and `role_listener_formats_shared_activity_levels` each exit code 0. The lifecycle test also confirms the exact original ownership-only status receipt.
 - [x] **LOCKSTEP** — Update the CLI and local state chapters with the detailed receipt, the phase meanings and the local snapshot boundary. Regenerate and verify the book.
 - Commit: REASONBRAID-REPAIR-1734 (leaf PEER-COLLAB.7.3.1.5.2.2.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.5.2.2.2.3
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1735 | Supervise the managed mailbox worker
+- Behavior: `rb mailbox listener supervise` displays shared activity in its own terminal and restarts its exact saved-role worker after a crash. `rb mailbox listener stop` applies during replacement. The worker exits when its supervising lease is released.
+- Limits: the supervisor stays in the launching terminal. A command error ends supervision for operator correction. The optional stream status describes the worker and can report no owner while the supervisor is recovering. Attaching native or additional displays to a running worker is tracked in `.7.3.1.8.7`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The managed worker reconnects after an endpoint outage. Killing that foreground process releases its role lock and leaves all later mail queued until someone starts another worker.
+- [x] **FIX** — Hold a supervisor lease across worker runs. Start the selected saved binding under one generation and inherit its activity output. Check the generation from the worker and share the role-scoped stop record. A fixed delay bounds repeated crash recovery.
+- [x] **FOCUSED CHECK / ADDRESSED** — Native focused `role_listener_supervisor_recovers_its_worker_and_honors_stop` exits code 0 on the actual binary. The control confirms duplicate refusal, kills only the supervised test child, observes the replacement with the same role, records stop while the owned supervisor is paused between children, and confirms no third subscription in that run. It also kills a new owned test supervisor and confirms its child closes the pipe. `cargo fmt -p reasonbraid-cli -- --check` exits code 0.
+- [x] **NO REGRESSION** — Native focused `role_listener_excludes_aliases_and_can_restart_after_owner_exit` and `role_listener_streams_only_activity_text` each exit code 0. Scoped ownership, stream status and ordinary output behavior remain covered. The first commit attempt found ambiguous existing `supervisor.rs` references. Naming the new module `listener_supervisor.rs` resolves the collision at its source.
+- [x] **LOCKSTEP** — Document the supervisor's invocation, shared activity profile, stop during recovery, scope and current foreground lifetime in the CLI and local state chapters. Regenerate and verify the book and its links.
+- Commit: REASONBRAID-REPAIR-1735 (leaf PEER-COLLAB.7.3.1.5.2.2.2.3).

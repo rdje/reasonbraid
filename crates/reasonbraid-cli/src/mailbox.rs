@@ -4,12 +4,16 @@
 mod check_in;
 mod events;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod listener_supervisor;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod policy_review;
 #[cfg(unix)]
 mod session;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use check_in::{run_check_in, CheckInAction};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use listener_supervisor::run_listener_supervisor;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use policy_review::{run_policy_review, PolicyReviewAction, ReviewFinding};
 #[cfg(unix)]
@@ -202,13 +206,11 @@ pub async fn run_connect(
     ))
 }
 
-fn role_mailbox(
-    cfg: &Config,
-    state: &StateFile,
-    selected_role: Option<&str>,
-    explicit_server: bool,
-) -> Result<(ApiClient, PrincipalRef), CliError> {
-    let name = match selected_role {
+fn mailbox_role_name<'a>(
+    state: &'a StateFile,
+    selected_role: Option<&'a str>,
+) -> Result<&'a str, CliError> {
+    Ok(match selected_role {
         Some(name) => name,
         None => {
             let mut roles = state
@@ -225,7 +227,16 @@ fn role_mailbox(
             }
             name
         }
-    };
+    })
+}
+
+fn role_mailbox(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<(ApiClient, PrincipalRef), CliError> {
+    let name = mailbox_role_name(state, selected_role)?;
     let role = resolve_principal(state, name)?;
     if role.kind != "role" {
         return Err(CliError::usage(
@@ -474,12 +485,32 @@ pub fn run_listener_status(
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-fn claim_listener(path: &std::path::Path) -> Result<state_store::MailboxRecord, CliError> {
-    state_store::MailboxRecord::open(path).map_err(|error| {
+fn claim_listener(
+    path: &std::path::Path,
+    supervised: bool,
+) -> Result<state_store::MailboxRecord, CliError> {
+    let ownership = state_store::MailboxRecord::open(path).map_err(|error| {
         CliError::state(format!(
             "Could not acquire mailbox listener ownership: {error}"
         ))
-    })
+    })?;
+    if !supervised && state_store::MailboxRecord::is_owned(&path.join("supervisor"))? {
+        return Err(CliError::state(
+            "Could not acquire mailbox listener ownership: a supervisor owns this binding.".into(),
+        ));
+    }
+    Ok(ownership)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn listener_should_run(control: Option<Vec<u8>>) -> Result<bool, CliError> {
+    match control.as_deref() {
+        Some(b"running") => Ok(true),
+        Some(b"stop") => Ok(false),
+        _ => Err(CliError::state(
+            "Managed mailbox listener control record is invalid.".into(),
+        )),
+    }
 }
 
 /// Observe a saved role in the foreground with a local, role-scoped stop request.
@@ -490,37 +521,53 @@ pub async fn run_managed_listener(
     selected_role: Option<&str>,
     explicit_server: bool,
     activity: ActivityVerbosity,
+    supervised_by: Option<&str>,
     output: &mut impl io::Write,
 ) -> Result<(), CliError> {
     use state_store::MailboxRecord;
 
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let path = listener_path(cfg, &api, &role);
-    let _ownership = claim_listener(&path)?;
+    let _ownership = claim_listener(&path, supervised_by.is_some())?;
     let managed = path.join("managed");
+    let supervisor = if let Some(generation) = supervised_by {
+        let changed = || CliError::state("The mailbox worker's supervisor lease changed.".into());
+        let lease = MailboxRecord::reader(&path.join("supervisor"))?.ok_or_else(changed)?;
+        if !lease.is_owned()? || lease.read()?.as_deref() != Some(generation.as_bytes()) {
+            return Err(changed());
+        }
+        Some((lease, generation))
+    } else {
+        None
+    };
     let (_registration, control, stream) = {
         // A stop and a new registration observe the same serialization lock.
         let record = MailboxRecord::open(&managed.join("control"))?;
+        if supervisor.is_some() && !listener_should_run(record.load()?)? {
+            return Ok(());
+        }
         let stream = MailboxRecord::open(&managed.join("stream"))?;
         // Initialize this run's stream before publishing managed ownership.
         let initial_state = json!(ListenerStreamState::Connecting).to_string();
         stream.publish(initial_state.as_bytes())?;
         let registration = MailboxRecord::open(&managed)?;
-        record.publish(b"running")?;
+        if supervisor.is_none() {
+            record.publish(b"running")?;
+        }
         (registration, record.into_reader(), stream)
     };
 
     let stop = async {
         loop {
             tokio::time::sleep(Duration::from_millis(250)).await;
-            match control.read()?.as_deref() {
-                Some(b"running") => continue,
-                Some(b"stop") => return Ok(()),
-                _ => {
-                    return Err(CliError::state(
-                        "Managed mailbox listener control record is invalid.".into(),
-                    ))
+            let supervisor_alive = match &supervisor {
+                Some((lease, generation)) => {
+                    lease.is_owned()? && lease.read()?.as_deref() == Some(generation.as_bytes())
                 }
+                None => true,
+            };
+            if !supervisor_alive || !listener_should_run(control.read()?)? {
+                return Ok(());
             }
         }
     };
@@ -533,7 +580,7 @@ pub async fn run_managed_listener(
     }
 }
 
-/// Request the current managed listener's exit without signaling a process ID.
+/// Request the current managed listener or supervisor's exit without a process signal.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub fn run_listener_stop(
     cfg: &Config,
@@ -544,10 +591,15 @@ pub fn run_listener_stop(
     use state_store::MailboxRecord;
 
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
-    let managed = listener_path(cfg, &api, &role).join("managed");
-    let stop_requested = if MailboxRecord::is_owned(&managed)? {
+    let path = listener_path(cfg, &api, &role);
+    let managed = path.join("managed");
+    let supervisor = path.join("supervisor");
+    let has_owner = || -> Result<bool, CliError> {
+        Ok(MailboxRecord::is_owned(&supervisor)? || MailboxRecord::is_owned(&managed)?)
+    };
+    let stop_requested = if has_owner()? {
         let control = MailboxRecord::open(&managed.join("control"))?;
-        let active = MailboxRecord::is_owned(&managed)?;
+        let active = has_owner()?;
         if active && control.load()?.as_deref() != Some(b"stop") {
             control.publish(b"stop")?;
         }
@@ -622,7 +674,7 @@ pub async fn run_listen(
 ) -> Result<(), CliError> {
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     #[cfg(any(target_os = "linux", target_os = "macos"))]
-    let _ownership = claim_listener(&listener_path(cfg, &api, &role))?;
+    let _ownership = claim_listener(&listener_path(cfg, &api, &role), false)?;
     listen_notices(&api, &role.id, activity, text_only, output, |_| Ok(())).await
 }
 

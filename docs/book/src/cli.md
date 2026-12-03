@@ -926,7 +926,32 @@ A free role or one using ordinary `rb mailbox listen` returns
 `{"stop_requested":false}`. A second role's listener keeps its own
 connection. The stop request also works while a managed listener is
 reconnecting. Run the foreground command again to resume receiving
-activity. Detached startup and crash supervision remain planned.
+activity.
+
+#### Keep a mailbox listener running with recovery
+
+On macOS and Linux, leave a supervisor running in a separate terminal for
+the saved role. Its child displays the same shared activity. Choose `quiet`,
+`normal` or `verbose`, with `normal` as the default.
+
+```bash
+rb mailbox listener supervise --as myproject-agent --activity verbose
+```
+
+The worker reconnects after an endpoint outage. When it crashes, the
+supervisor announces recovery, waits one second and starts a replacement
+for the same saved binding. A command error, such as a changed binding,
+ends supervision so the operator can correct it. During replacement,
+`status --stream` can show the binding has no live worker. The supervisor
+still holds its right to start one while that terminal is running.
+
+Use the same `rb mailbox listener stop --as myproject-agent` from another
+task to stop the worker and supervisor, including during recovery. `Ctrl-C`
+in the supervisor's terminal also ends the session. A child exits when its
+supervisor disappears. One supervisor or listener can use the saved binding
+at a time. Use this command with any enrolled harness. The supervisor's
+terminal stays open independently of the harness. Detached startup and
+attaching a second display to the same worker remain planned.
 
 ### Harness notifications
 

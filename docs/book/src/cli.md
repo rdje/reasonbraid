@@ -784,10 +784,35 @@ On a shared host, cancel only the listener task you started. For a separate
 listener process, use the exact process ID you verified for that process.
 A process match on the shared server URL can select other peers' listeners.
 
-A supervised mailbox client per participating role is planned. It would keep
-the connection open while the agent handles mail and continue to report
-whether the listener can reach the server. Current CLI waits return after
-delivering a mail page, so the harness re-arms them after handling mail.
+#### Keep a subscription open across deliveries
+
+Use the checkout's `rb mailbox listen` to keep one subscription open while
+the agent handles mail. Select a saved role with `--as` when the worktree
+has more than one. Run the listener in a foreground terminal or as a task
+your harness owns. Use Ctrl-C or cancel that exact task to stop it.
+
+```bash
+rb mailbox listen --as myproject-agent
+```
+
+The listener prints one JSON record per line and flushes each record as it
+occurs. It reads a page of up to 20 waiting messages on connection and when
+the server reports mail changes. Each inbox notice shows the waiting IDs
+on that page and whether more pages are available. Read the message bodies
+with `rb mailbox inbox` and open and acknowledge them explicitly.
+
+```jsonl
+{"event":"ready","message_ids":[],"has_more":false}
+{"event":"mailbox_changed","message_ids":["msg_01_example"],"has_more":false}
+{"event":"disconnected"}
+{"event":"ready","message_ids":["msg_01_example","msg_02_example"],"has_more":false}
+```
+
+Unread IDs can appear again on later pages until the recipient acknowledges
+them. The listener reconnects after a planned stop, connection loss, or
+stream silence and catches up using the same role. Runtime state comes from
+the relevant harness. The managed start, status and stop interface and live
+peer qualification remain planned.
 
 ### Harness notifications
 

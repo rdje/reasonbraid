@@ -178,6 +178,15 @@ enum MailboxCommand {
         #[arg(long)]
         json: bool,
     },
+    /// Keep a mailbox subscription open and stream JSON notices.
+    ///
+    /// Use the regular inbox and acknowledgement commands to handle mail.
+    /// Stop this listener with Ctrl-C or cancel its owning task.
+    Listen {
+        /// Saved role name. Defaults to the only saved role.
+        #[arg(long)]
+        as_: Option<String>,
+    },
     /// Record that you opened a message, using your read-receipt setting.
     Open(MailboxMessageArgs),
     /// Mark a processed message acknowledged and remove it from the inbox.
@@ -1043,6 +1052,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             | MailboxCommand::Sent(_)
             | MailboxCommand::Peers { .. }
             | MailboxCommand::Wait { .. }
+            | MailboxCommand::Listen { .. }
             | MailboxCommand::Open(_)
             | MailboxCommand::Ack(_)
             | MailboxCommand::Send { .. }
@@ -1643,6 +1653,17 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 explicit_server,
             )
             .await
+        }
+        Command::Mailbox(MailboxCommand::Listen { as_ }) => {
+            reasonbraid_cli::mailbox::run_listen(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+                &mut std::io::stdout().lock(),
+            )
+            .await?;
+            Ok(String::new())
         }
         Command::Mailbox(MailboxCommand::Open(args)) => {
             run_message_action(

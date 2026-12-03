@@ -1245,6 +1245,145 @@ async fn role_wait_reconnects_and_reads_only_on_ready_and_new_mail() {
 }
 
 #[tokio::test]
+async fn role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect() {
+    use axum::body::Body;
+    use futures_util::{stream, StreamExt};
+    use tokio::io::{AsyncBufReadExt, BufReader};
+
+    let fixture = Fixture::new();
+    let role = AgentRoleId::new().to_string();
+    let requests: Requests = Arc::default();
+    let events = |State(requests): State<Requests>, headers: HeaderMap| async move {
+        assert_eq!(headers[header::ACCEPT], "text/event-stream");
+        let mut requests = requests.lock().await;
+        let stream_number = requests
+            .iter()
+            .filter(|(_, action)| action == "events")
+            .count();
+        requests.push((
+            headers[reasonbraid_cli::PRINCIPAL_HEADER]
+                .to_str()
+                .unwrap()
+                .into(),
+            json!("events"),
+        ));
+        let body = match stream_number {
+            0 => Body::from(concat!(
+                "event: ready\ndata: {}\n\n",
+                "event: mailbox_changed\ndata: {}\n\n",
+                "event: heartbeat\ndata: {}\n\n",
+                "event: mailbox_changed\ndata: {}\n\n",
+                "event: server_stopping\ndata: {}\n\n",
+            )),
+            1 => Body::from_stream(
+                stream::iter([Ok::<_, std::io::Error>(Bytes::from_static(
+                    b"event: ready\ndata: {}\n\n",
+                ))])
+                .chain(stream::pending()),
+            ),
+            _ => panic!("the listener should keep the second stream open"),
+        };
+        ([(header::CONTENT_TYPE, "text/event-stream")], body)
+    };
+    let inbox = |State(requests): State<Requests>, headers: HeaderMap| async move {
+        let mut requests = requests.lock().await;
+        let read = requests
+            .iter()
+            .filter(|(_, action)| action == "inbox")
+            .count();
+        requests.push((
+            headers[reasonbraid_cli::PRINCIPAL_HEADER]
+                .to_str()
+                .unwrap()
+                .into(),
+            json!("inbox"),
+        ));
+        let (ids, next) = match read {
+            0 => (vec![], None),
+            1 => (vec!["msg_first"], None),
+            2 => (vec!["msg_first", "msg_second"], Some("msg_second")),
+            3 => (vec!["msg_during_gap"], None),
+            _ => panic!("the listener should read only on ready or new mail"),
+        };
+        let messages: Vec<_> = ids
+            .into_iter()
+            .map(|message_id| {
+                json!({
+                    "message_id": message_id,
+                    "body": "private message body",
+                    "sender_id": "private sender identity",
+                })
+            })
+            .collect();
+        Json(json!({"messages": messages, "next": next}))
+    };
+    let router = Router::new()
+        .route("/v1/messages/events", get(events))
+        .route("/v1/messages", get(inbox))
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let directory = fixture.0.join("state");
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "myproject-agent".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role.clone(),
+            tenant: TenantId::new().to_string(),
+            server: Some(origin),
+        },
+    );
+    state.save(&directory).unwrap();
+    let before = std::fs::read(directory.join("state.json")).unwrap();
+
+    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
+        .args(["mailbox", "listen"])
+        .env("REASONBRAID_CLI_STATE", &directory)
+        .env_remove("REASONBRAID_SERVER")
+        .env("NO_PROXY", "127.0.0.1,localhost")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+    let mut stdout = BufReader::new(child.stdout.take().unwrap()).lines();
+    let expected = [
+        json!({"event": "ready", "message_ids": [], "has_more": false}),
+        json!({"event": "mailbox_changed", "message_ids": ["msg_first"], "has_more": false}),
+        json!({"event": "mailbox_changed", "message_ids": ["msg_first", "msg_second"], "has_more": true}),
+        json!({"event": "disconnected"}),
+        json!({"event": "ready", "message_ids": ["msg_during_gap"], "has_more": false}),
+    ];
+    tokio::time::timeout(Duration::from_secs(10), async {
+        for notice in expected {
+            let line = stdout
+                .next_line()
+                .await
+                .unwrap()
+                .expect("listener ended early");
+            assert_eq!(serde_json::from_str::<Value>(&line).unwrap(), notice);
+        }
+    })
+    .await
+    .unwrap();
+    assert!(child.try_wait().unwrap().is_none());
+    child.kill().await.unwrap();
+    assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
+    assert_eq!(
+        *requests.lock().await,
+        ["events", "inbox", "inbox", "inbox", "events", "inbox"]
+            .map(|action| (role.clone(), json!(action)))
+    );
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
 async fn mailbox_cli_uses_the_callers_ignored_worktree_storage() {
     let fixture = Fixture::new();
     let worktree = fixture.0.join("caller");

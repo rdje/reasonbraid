@@ -16,6 +16,15 @@ enum MailEvent {
     Stopping,
 }
 
+pub(super) enum SubscriptionEvent<'a> {
+    Inbox {
+        ready: bool,
+        messages: &'a [Value],
+        has_more: bool,
+    },
+    Disconnected,
+}
+
 #[derive(Default)]
 struct EventFrame {
     size: usize,
@@ -81,6 +90,20 @@ pub(super) async fn wait_for_mail(
     role: &str,
     wait: Option<Duration>,
 ) -> Result<Option<Value>, CliError> {
+    receive_mail(api, role, wait, |event| match event {
+        SubscriptionEvent::Inbox { messages, .. } => Ok(!messages.is_empty()),
+        SubscriptionEvent::Disconnected => Ok(false),
+    })
+    .await
+}
+
+/// Observe one saved role's stream. Returning true for an inbox event ends the command.
+pub(super) async fn receive_mail(
+    api: &ApiClient,
+    role: &str,
+    wait: Option<Duration>,
+    mut observe: impl FnMut(SubscriptionEvent<'_>) -> Result<bool, CliError>,
+) -> Result<Option<Value>, CliError> {
     // Keep an individual request bounded. In an open-ended wait, ending that
     // request simply reconnects. A bounded command decides its deadline first.
     let request_limit = wait
@@ -89,13 +112,14 @@ pub(super) async fn wait_for_mail(
     let mut caught_up = false;
     let receive = async {
         loop {
-            match listen(api, role, request_limit, &mut caught_up).await {
+            match listen(api, role, request_limit, &mut caught_up, &mut observe).await {
                 Ok(Some(page)) => return Ok(Some(page)),
                 Ok(None) => (),
                 Err(error) if can_reconnect(&error) => (),
                 Err(error) => return Err(error),
             }
             caught_up = false;
+            observe(SubscriptionEvent::Disconnected)?;
             sleep(RECONNECT_DELAY).await;
         }
     };
@@ -117,6 +141,7 @@ async fn listen(
     role: &str,
     request_limit: Duration,
     caught_up: &mut bool,
+    observe: &mut impl FnMut(SubscriptionEvent<'_>) -> Result<bool, CliError>,
 ) -> Result<Option<Value>, CliError> {
     let request = api
         .http
@@ -153,13 +178,17 @@ async fn listen(
         for part in chunk.split_inclusive(|&byte| byte == b'\n') {
             match frame.accept(part)? {
                 Some(MailEvent::Ready) if *caught_up => (),
-                Some(MailEvent::Ready | MailEvent::Changed) => {
+                Some(event @ (MailEvent::Ready | MailEvent::Changed)) => {
                     *caught_up = false;
                     let page = api.mailbox_page("/v1/messages", role, 20, None).await?;
                     let messages = page["messages"].as_array().ok_or_else(|| {
                         CliError::Malformed("the inbox response has no message list".into())
                     })?;
-                    if !messages.is_empty() {
+                    if observe(SubscriptionEvent::Inbox {
+                        ready: matches!(event, MailEvent::Ready),
+                        messages,
+                        has_more: !page["next"].is_null(),
+                    })? {
                         return Ok(Some(page));
                     }
                     *caught_up = true;

@@ -423,6 +423,56 @@ pub async fn run_wait(
     }
 }
 
+/// Observe mailbox availability and waiting message IDs on a continuing stream.
+pub async fn run_listen(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    output: &mut impl io::Write,
+) -> Result<(), CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let mut disconnected = false;
+    events::receive_mail(&api, &role.id, None, |event| {
+        use events::SubscriptionEvent;
+        let notice = match event {
+            SubscriptionEvent::Inbox {
+                ready,
+                messages,
+                has_more,
+            } => {
+                disconnected = false;
+                let message_ids = messages
+                    .iter()
+                    .map(|message| {
+                        message["message_id"].as_str().ok_or_else(|| {
+                            CliError::Malformed("an inbox message has no message ID".into())
+                        })
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                json!({
+                    "event": if ready { "ready" } else { "mailbox_changed" },
+                    "message_ids": message_ids,
+                    "has_more": has_more,
+                })
+            }
+            SubscriptionEvent::Disconnected if disconnected => return Ok(false),
+            SubscriptionEvent::Disconnected => {
+                disconnected = true;
+                json!({"event": "disconnected"})
+            }
+        };
+        writeln!(output, "{notice}")
+            .and_then(|_| output.flush())
+            .map_err(|error| {
+                CliError::state(format!("Could not write mailbox notices: {error}"))
+            })?;
+        Ok(false)
+    })
+    .await?;
+    Ok(())
+}
+
 /// An explicit recipient action on a waiting message.
 pub enum MessageAction {
     Open,

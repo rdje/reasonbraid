@@ -882,7 +882,33 @@ harness is idle. Use the ordinary mailbox commands to handle the mail.
 Unread IDs can appear again on later pages until the recipient acknowledges
 them. The listener reconnects after a planned stop, connection loss, or
 stream silence and catches up using the same role. Runtime state comes from
-the relevant harness. Managed start and stop remain planned.
+the relevant harness.
+
+#### Run a stoppable foreground listener
+
+On macOS and Linux, use the managed foreground command when another task
+needs to be able to stop this listener. It displays the same activity text
+and defaults to `normal`.
+
+```bash
+rb mailbox listener run --as myproject-agent --activity verbose
+```
+
+From a second terminal or task using the same worktree and saved mailbox
+store, request an exit and check ownership.
+
+```bash
+rb mailbox listener stop --as myproject-agent
+rb mailbox listener status --as myproject-agent
+```
+
+`stop` prints `{"stop_requested":true}` when it records a request for the
+managed listener. Use `status` to confirm `{"owned":false}` after exit.
+A free role or one using ordinary `rb mailbox listen` returns
+`{"stop_requested":false}`. A second role's listener keeps its own
+connection. The stop request also works while a managed listener is
+reconnecting. Run the foreground command again to resume receiving
+activity. Detached startup and crash supervision remain planned.
 
 ### Harness notifications
 

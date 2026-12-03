@@ -1540,9 +1540,29 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
             json!({"owned": owned})
         );
     };
-    let start = async |alias: &str| {
-        let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
-            .args(["mailbox", "listen", "--as", alias])
+    let assert_stop = async |alias: &str, requested: bool| {
+        let (ok, out, err) = rb_with_input(
+            &fixture,
+            None,
+            &["mailbox", "listener", "stop", "--as", alias],
+            None,
+        )
+        .await;
+        assert!(ok, "{err}");
+        assert_eq!(
+            serde_json::from_str::<Value>(&out).unwrap(),
+            json!({"stop_requested": requested})
+        );
+    };
+    let launch = |alias: &str, managed: bool| {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        if managed {
+            command.args(["mailbox", "listener", "run", "--activity", "verbose"]);
+        } else {
+            command.args(["mailbox", "listen"]);
+        }
+        let mut child = command
+            .args(["--as", alias])
             .env("REASONBRAID_CLI_STATE", &directory)
             .env_remove("REASONBRAID_SERVER")
             .env("NO_PROXY", "127.0.0.1,localhost")
@@ -1551,25 +1571,38 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
             .kill_on_drop(true)
             .spawn()
             .unwrap();
-        let mut notices = BufReader::new(child.stdout.take().unwrap()).lines();
+        let notices = BufReader::new(child.stdout.take().unwrap()).lines();
+        (child, notices)
+    };
+    let start = async |alias: &str, managed: bool| {
+        let (child, mut notices) = launch(alias, managed);
         let ready = tokio::time::timeout(Duration::from_secs(5), notices.next_line())
             .await
             .expect("listener timed out")
             .unwrap()
             .expect("listener ended before subscribing");
-        assert_eq!(
-            serde_json::from_str::<Value>(&ready).unwrap()["event"],
-            "ready"
-        );
+        if managed {
+            assert_eq!(
+                ready,
+                "ReasonBraid mailbox connected. 0 waiting on the first page. No more pages."
+            );
+        } else {
+            assert_eq!(
+                serde_json::from_str::<Value>(&ready).unwrap()["event"],
+                "ready"
+            );
+        }
         (child, notices)
     };
 
     tokio::time::timeout(Duration::from_secs(5), assert_ownership("primary", false))
         .await
         .expect("local status should work before the server starts");
+    assert_stop("primary", false).await;
     assert!(!directory.join("listeners").exists());
     let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
-    let (mut owner, _owner_notices) = start("primary").await;
+    let (mut owner, _owner_notices) = start("primary", false).await;
+    assert_stop("same-role", false).await;
     assert_ownership("same-role", true).await;
     assert_ownership("other", false).await;
     let (ok, out, err) = tokio::time::timeout(
@@ -1577,7 +1610,7 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         rb_with_input(
             &fixture,
             None,
-            &["mailbox", "listen", "--as", "same-role"],
+            &["mailbox", "listener", "run", "--as", "same-role"],
             None,
         ),
     )
@@ -1591,18 +1624,50 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
     // The listener's lock is independent of the mailbox writer lock.
     state.save(&directory).unwrap();
 
-    let (mut independent, _independent_notices) = start("other").await;
+    let (mut independent, _independent_notices) = start("other", true).await;
     owner.kill().await.unwrap();
     assert_ownership("primary", false).await;
     assert_ownership("other", true).await;
-    let (mut replacement, _replacement_notices) = start("same-role").await;
+    let (mut replacement, _replacement_notices) = start("same-role", true).await;
+    assert_stop("primary", true).await;
+    let stopped = tokio::time::timeout(Duration::from_secs(5), replacement.wait())
+        .await
+        .expect("managed listener did not exit after stop")
+        .unwrap();
+    assert!(stopped.success());
+    assert_stop("same-role", false).await;
+    assert_ownership("primary", false).await;
+    assert_ownership("other", true).await;
     assert!(independent.try_wait().unwrap().is_none());
-    replacement.kill().await.unwrap();
+    let (mut restarted, _restarted_notices) = start("primary", true).await;
+    restarted.kill().await.unwrap();
+    assert_stop("primary", false).await;
     independent.kill().await.unwrap();
-    assert_eq!(*requests.lock().await, [role.clone(), other, role]);
+    assert_eq!(
+        *requests.lock().await,
+        [role.clone(), other, role.clone(), role]
+    );
     assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
     server.abort();
     let _ = server.await;
+
+    let (mut offline, mut notices) = launch("primary", true);
+    let reconnecting = tokio::time::timeout(Duration::from_secs(5), notices.next_line())
+        .await
+        .expect("offline listener should report reconnecting")
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        reconnecting,
+        "ReasonBraid mailbox disconnected. Reconnecting."
+    );
+    assert_stop("same-role", true).await;
+    let stopped = tokio::time::timeout(Duration::from_secs(5), offline.wait())
+        .await
+        .expect("offline listener did not exit after stop")
+        .unwrap();
+    assert!(stopped.success());
+    assert_ownership("primary", false).await;
 }
 
 #[tokio::test]

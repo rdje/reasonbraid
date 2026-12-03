@@ -66,6 +66,14 @@ can report a free binding before any listener starts and after a previous
 owner exits. It leaves local state untouched and works without a connection
 to the server.
 
+`rb mailbox listener run` takes the same binding lock and holds a managed
+registration for its lifetime. `rb mailbox listener stop` records a stop
+request through verified local storage for that binding. The worker
+reads the request from its open control directory and exits normally.
+An ordinary listener has no managed registration. Retained control records
+are initialized on a fresh managed run, and the operating system releases
+both ownership locks when the worker process exits.
+
 ## Valid snapshots
 
 Version two adds the implemented [bootstrap recovery record schema](cli-bootstrap-state.md).

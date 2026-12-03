@@ -796,6 +796,14 @@ mod unix {
 
     pub(crate) struct MailboxRecord(Publication);
 
+    pub(crate) struct MailboxRecordReader(Directory);
+
+    impl MailboxRecordReader {
+        pub(crate) fn read(&self) -> Result<Option<Vec<u8>>, CliError> {
+            self.0.read_bytes()
+        }
+    }
+
     impl MailboxRecord {
         pub(crate) fn read(path: &Path) -> Result<Option<Vec<u8>>, CliError> {
             match Directory::open(path, false, Workspace::MailboxCaller)? {
@@ -829,6 +837,13 @@ mod unix {
         pub(crate) fn load(&self) -> Result<Option<Vec<u8>>, CliError> {
             self.0.directory.check_lock(&self.0.lock.file)?;
             self.0.directory.read_bytes()
+        }
+
+        /// Release the writer lock and keep the verified directory for subsequent reads.
+        pub(crate) fn into_reader(self) -> MailboxRecordReader {
+            let Publication { directory, lock } = self.0;
+            drop(lock);
+            MailboxRecordReader(directory)
         }
 
         pub(crate) fn publish(&self, bytes: &[u8]) -> Result<(), CliError> {

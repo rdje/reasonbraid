@@ -328,6 +328,14 @@ struct MailboxMessageArgs {
 enum MailboxListenerCommand {
     /// Print local listener ownership as JSON.
     Status,
+    /// Run one stoppable local listener in the foreground with activity text.
+    Run {
+        /// Choose how much ReasonBraid activity to display.
+        #[arg(long, value_enum, default_value = "normal")]
+        activity: reasonbraid_cli::mailbox::ActivityVerbosity,
+    },
+    /// Request the selected managed listener's exit.
+    Stop,
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1700,6 +1708,32 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             as_,
             command: MailboxListenerCommand::Status,
         }) => reasonbraid_cli::mailbox::run_listener_status(
+            cfg,
+            &state,
+            as_.as_deref(),
+            explicit_server,
+        ),
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::Run { activity },
+        }) => {
+            reasonbraid_cli::mailbox::run_managed_listener(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+                activity,
+                &mut std::io::stdout().lock(),
+            )
+            .await?;
+            Ok(String::new())
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::Stop,
+        }) => reasonbraid_cli::mailbox::run_listener_stop(
             cfg,
             &state,
             as_.as_deref(),

@@ -445,6 +445,84 @@ pub fn run_listener_status(
     Ok(format!("{}\n", json!({"owned": owned})))
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn claim_listener(path: &std::path::Path) -> Result<state_store::MailboxRecord, CliError> {
+    state_store::MailboxRecord::open(path).map_err(|error| {
+        CliError::state(format!(
+            "Could not acquire mailbox listener ownership: {error}"
+        ))
+    })
+}
+
+/// Observe a saved role in the foreground with a local, role-scoped stop request.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub async fn run_managed_listener(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    activity: ActivityVerbosity,
+    output: &mut impl io::Write,
+) -> Result<(), CliError> {
+    use state_store::MailboxRecord;
+
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let path = listener_path(cfg, &api, &role);
+    let _ownership = claim_listener(&path)?;
+    let managed = path.join("managed");
+    let (_registration, control) = {
+        // A stop and a new registration observe the same serialization lock.
+        let record = MailboxRecord::open(&managed.join("control"))?;
+        let registration = MailboxRecord::open(&managed)?;
+        record.publish(b"running")?;
+        (registration, record.into_reader())
+    };
+
+    let stop = async {
+        loop {
+            tokio::time::sleep(Duration::from_millis(250)).await;
+            match control.read()?.as_deref() {
+                Some(b"running") => continue,
+                Some(b"stop") => return Ok(()),
+                _ => {
+                    return Err(CliError::state(
+                        "Managed mailbox listener control record is invalid.".into(),
+                    ))
+                }
+            }
+        }
+    };
+    tokio::select! {
+        result = stop => result,
+        result = listen_notices(&api, &role.id, Some(activity), true, output) => result,
+    }
+}
+
+/// Request the current managed listener's exit without signaling a process ID.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub fn run_listener_stop(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    use state_store::MailboxRecord;
+
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let managed = listener_path(cfg, &api, &role).join("managed");
+    let stop_requested = if MailboxRecord::is_owned(&managed)? {
+        let control = MailboxRecord::open(&managed.join("control"))?;
+        let active = MailboxRecord::is_owned(&managed)?;
+        if active && control.load()?.as_deref() != Some(b"stop") {
+            control.publish(b"stop")?;
+        }
+        active
+    } else {
+        false
+    };
+    Ok(format!("{}\n", json!({"stop_requested": stop_requested})))
+}
+
 /// Shared human-facing activity levels for mailbox listener consumers.
 #[derive(Clone, Copy, Debug, clap::ValueEnum)]
 pub enum ActivityVerbosity {
@@ -501,18 +579,20 @@ pub async fn run_listen(
 ) -> Result<(), CliError> {
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     #[cfg(any(target_os = "linux", target_os = "macos"))]
-    let _ownership = {
-        // The saved binding owns the stream even while it reconnects. An
-        // alternate alias for the same role must contend on the same lock.
-        state_store::MailboxRecord::open(&listener_path(cfg, &api, &role)).map_err(|error| {
-            CliError::state(format!(
-                "Could not acquire mailbox listener ownership: {error}"
-            ))
-        })?
-    };
+    let _ownership = claim_listener(&listener_path(cfg, &api, &role))?;
+    listen_notices(&api, &role.id, activity, text_only, output).await
+}
+
+async fn listen_notices(
+    api: &ApiClient,
+    role: &str,
+    activity: Option<ActivityVerbosity>,
+    text_only: bool,
+    output: &mut impl io::Write,
+) -> Result<(), CliError> {
     let mut disconnected = false;
     let activity = activity.or(text_only.then_some(ActivityVerbosity::Normal));
-    events::receive_mail(&api, &role.id, None, |event| {
+    events::receive_mail(api, role, None, |event| {
         use events::SubscriptionEvent;
         let (mut notice, presentation) = match event {
             SubscriptionEvent::Inbox {

@@ -51618,12 +51618,32 @@ silently promoted.
                   lock without treating a retained file as a live listener.
                   Explain scope and limits in the mdBook.
               - ID: `PEER-COLLAB.7.3.1.5.2.2.2`
-                Status: `pending` — manage an owned client process
+                Status: `active` — manage an owned client process
                 Owner: engineering, scoped mailbox client control.
                 Acceptance: launch and stop exactly the registered local
                   worker, report its stream state, and resume with the same
                   binding after a crash or endpoint outage. Verify that a
                   second role stays connected through the scoped lifecycle.
+                - ID: `PEER-COLLAB.7.3.1.5.2.2.2.1`
+                  Status: `done` — R1733 adds managed foreground run and stop
+                  Owner: REASONBRAID-REPAIR-1733 after clean `4fd1548f`.
+                  Acceptance: start a role-owned foreground worker with
+                    the common activity levels. Record and consume a scoped
+                    stop request through the verified local store. Preserve
+                    ordinary listen and ensure other roles stay connected.
+                - ID: `PEER-COLLAB.7.3.1.5.2.2.2.2`
+                  Status: `pending` — report managed stream state
+                  Owner: engineering, role-owned worker observability.
+                  Acceptance: report managed ownership and connecting,
+                    ready and reconnecting states from the local worker.
+                    Reject stale status after worker exit and replacement.
+                - ID: `PEER-COLLAB.7.3.1.5.2.2.2.3`
+                  Status: `pending` — supervise one managed worker
+                  Owner: engineering, scoped worker startup and recovery.
+                  Acceptance: start a background worker from the saved
+                    binding, attach to its activity, and recover the same
+                    role after worker failure. Prevent duplicate start and
+                    respect an explicit stop during recovery.
           - ID: `PEER-COLLAB.7.3.1.5.3`
             Status: `blocked` — push verified, waiting for Pi probe acknowledgments
             Owner: engineering, live Pi mailbox qualification.
@@ -51869,7 +51889,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.2.2.2` | `pending` | Add scoped start, stop, stream state and managed restarts. |
+| 1 | `PEER-COLLAB.7.3.1.5.2.2.2.2` | `pending` | Publish managed stream state. |
+| 1mr | `PEER-COLLAB.7.3.1.5.2.2.2.3` | `pending` | Supervise and recover the managed background worker. |
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `blocked` | The opt-in Pi extension invitation is queued. Verify native notice on readiness. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
@@ -96038,3 +96059,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native focused `role_listener_formats_shared_activity_levels` exits code 0. Structured activity retains the same three projections.
 - [x] **LOCKSTEP** — Regenerate the book and verify the CLI capability table, Kimi and DSH guidance and internal links against the renders.
 - Commit: REASONBRAID-REPAIR-1732 (leaf PEER-COLLAB.7.3.1.8.4).
+
+## Change record — PEER-COLLAB.7.3.1.5.2.2.2.1
+
+- Change record: 2026-12-03 | REASONBRAID-REPAIR-1733 | Add foreground listener management
+- Behavior: `rb mailbox listener run` displays the shared mailbox activity from a stoppable foreground worker on macOS and Linux. A second task can request exit with `rb mailbox listener stop` for the same saved binding. The worker consumes the request even while reconnecting. Ordinary `rb mailbox listen` retains its existing interfaces.
+- Limits: scoped stop records a request. The caller confirms exit with the local ownership check. Background supervision and a local stream-state snapshot remain tracked in adjacent managed-client leaves.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The continuous listener holds an exclusive local binding, but stopping it required control of the owning task. The preceding CLI only offered a read-only ownership check to a second task.
+- [x] **FIX** — Reuse binding ownership and activity rendering. Keep a second lifetime registration for managed workers. Serialize startup and stop through an independent verified local control record. Release the control writer and read through the validated directory descriptor while the foreground loop runs. A stop targets that binding through the control record without signaling a PID.
+- [x] **FOCUSED CHECK / ADDRESSED** — Native focused `role_listener_excludes_aliases_and_can_restart_after_owner_exit` exits code 0 on the actual binary. It verifies the refusal of duplicate managed startup, a no-op stop for an ordinary listener, two managed roles with one scoped stop through an alias, a cleared stop on restart, release on process loss, and normal scoped exit while reconnecting. `cargo fmt -p reasonbraid-cli -- --check` exits code 0.
+- [x] **NO REGRESSION** — Native focused `role_listener_streams_only_activity_text` and `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` each exit code 0. Existing structured and plain-text streaming remains covered.
+- [x] **LOCKSTEP** — Document foreground run and stop, the status receipt, reconnect behavior and the managed registration in the CLI and local state chapters. Regenerate and verify the rendered links.
+- Commit: REASONBRAID-REPAIR-1733 (leaf PEER-COLLAB.7.3.1.5.2.2.2.1).

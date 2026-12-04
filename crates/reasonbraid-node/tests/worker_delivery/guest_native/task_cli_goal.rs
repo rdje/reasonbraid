@@ -139,7 +139,8 @@ async fn task_cli_original_goal_is_durable_before_subsequent_local_refusal() {
     assert_eq!(requests.len(), 1);
     let request = std::fs::read(requests[0].path().join("request.json")).unwrap();
     let expected =
-        GuestTaskRun::from_work(&work, Utc::now() + chrono::Duration::seconds(25)).unwrap();
+        GuestTaskRun::from_work(&work, (Utc::now() + chrono::Duration::seconds(25)).into())
+            .unwrap();
     assert!(expected.matches_source_request(&request));
     assert!(outer::host_goal(
         &finished["state"],
@@ -304,7 +305,8 @@ async fn task_cli_two_original_tasks_have_distinct_correlated_answers() {
     .enumerate()
     {
         let task =
-            GuestTaskRun::from_work(work, Utc::now() + chrono::Duration::seconds(25)).unwrap();
+            GuestTaskRun::from_work(work, (Utc::now() + chrono::Duration::seconds(25)).into())
+                .unwrap();
         let matched: Vec<_> = sources
             .iter()
             .filter(|body| task.matches_source_request(body))

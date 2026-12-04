@@ -10,6 +10,7 @@ use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Wake, Waker};
 use std::thread;
 
+use reasonbraid_core::UtcTimestamp;
 use tokio::sync::Mutex as AsyncMutex;
 use tokio::task::{JoinError, JoinHandle};
 
@@ -261,7 +262,7 @@ impl TaskRuntime {
         &self,
         node: &Node,
         operation: &str,
-        deadline: chrono::DateTime<chrono::Utc>,
+        deadline: UtcTimestamp,
         local: Arc<LocalBudget>,
     ) -> Result<(), WorkerError> {
         // Private mode consistency, never original Node/context permission.

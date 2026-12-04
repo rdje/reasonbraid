@@ -115,24 +115,24 @@ def braced(src, start):
 # Exact reviewed system Task/context Worker implementation and registry.
 SYSTEM_WORKER_MARKER = "impl Worker<crate::GuestSystemTaskAdapter>"
 PINNED_SYSTEM_WORKER_IMPL = "d8344df6c3e6c779811a21db7a211f35fa86340b62bd95310eadbda9f4f0a478"
-PINNED_SYSTEM_TASK_REGISTRY = "5c44947c6ce06931b8d07f6b6545906576866721693cbaadabffe820d7773322"
+PINNED_SYSTEM_TASK_REGISTRY = "b020b759ad7b119246c7ce4004b530a10f86d046621a31df95caf63b7f6dc4ca"
 
 # R1610 original context Work stays exact; R1615 admits its pinned registry only.
-PINNED_SYSTEM_CONTEXT_WORK = "6bec0828425b6aa2e21584e42853e912771b357fdfae6a77e02fefb6bd354b9b"
+PINNED_SYSTEM_CONTEXT_WORK = "7b901abc76819f005e7872cc31f060621c7908b9efeea889b6ced4e0baaeba6d"
 PINNED_SYSTEM_CONTEXT_HANDOFF = "e95f2f3278a88c05fa4a6166d538f12dd6d7a0fda70f9edd8bf090a560c067bd"
 SYSTEM_CONTEXT_CALLER_FILES = {SYSTEM_CONTEXT_WORK, SYSTEM_TASK_WORK, TASK_WORK, GUEST_DATA, "crates/reasonbraid-node/src/lib.rs", SYSTEM_TASK_REGISTRY}
 
 # Exact reviewed request-parser bytes, including literal values. Scope moves
 # require explicit review; this fingerprint is not a confinement proof.
 # R1785 reviews the exact SDK 2 conversions at the existing clock boundaries.
-PINNED_GUEST_REQUEST = "a0fcff0d7b9265fea9f552c5eacd299ebe7c7e7a787a9c4ecbbe0873436e2872"
+PINNED_GUEST_REQUEST = "44204fad4cd972831df615a482c6db98a63c9000b6fa2ac4d826ef06382a81cf"
 PINNED_GUEST_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399883a270a7e7d"
 PINNED_GUEST_INVOKE = "3f69dccd15f1bf2574c2a2fe840174c83096e2d13801909650d7836c5aa1d127"
 
 # R1554: reviewed v2 DATA only; legacy runtime still rejects it. The exact
 # module may reference the fixed task label, never an adapter/factory/owner.
-PINNED_TASK_CONTEXT_DATA = "146d119a5188d333abf108e3ec75682fdf44b53be8200eb44c104482aa43d326"
-PINNED_TASK_REQUEST = "ee8ec0103280c44dff531d9c52334b3943363373fb3b3a4c61af6da33a76f9c1"
+PINNED_TASK_CONTEXT_DATA = "f6f8520820b076d00ff5f32f021720ac7101d6851b009257a48f5fa6555a44aa"
+PINNED_TASK_REQUEST = "0590f321927d2abc7c3bff55258292193deeef42baf72b0cf7f9e5d5ebf6798c"
 PINNED_TASK_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399883a270a7e7d"
 PINNED_TASK_INVOKE = "faf422fe16aa421ad17343eedac84979cbbbfa354e381d61607e76874b35f04a"
 # R1606: reviewed seventh Adapter, original system owners and joined proof.
@@ -145,13 +145,13 @@ PINNED_SYSTEM_CONTEXT_FACTORY = "e726da4d876a6fb3bedee3f190103ecc8972f510fe56b6d
 PINNED_SYSTEM_TASK_COMPLETION = "596b26713cea2aac3e5851d78c8b0c57215515433dfec269b1418634f21e3c67"
 
 # R1607: original settings3 Work owner only; Worker/CLI remain unselected.
-PINNED_SYSTEM_WORK_SPAWN = "13c71cab28f3b7e63542ef31c46dd40204b58fb257c68eb4b49fd49689283007"
-PINNED_SYSTEM_WORK_ADMISSION = "0ebbd261ab261f33c5c00ada5e0e34cce94eed60cb8cd101cf5e358567ab3cd7"
+PINNED_SYSTEM_WORK_SPAWN = "ea0a6f734f47d81525a40078ec978fd59ef4ad1576dcf633d2732afd003b3543"
+PINNED_SYSTEM_WORK_ADMISSION = "e5e6ac7ceec7da07ebf144555f750ddde4ef805c0f63832d2f9341408d0016c1"
 PINNED_SYSTEM_WORK_BOUND = "ffaa409a2affea5d3ceb3d28291d507bf00a67c941896205bc9a583231e9f73b"
 
 # R1558: only an actual active context owner enters the fixed SDK. DATA
 # comparison is consistency only; parser1/ack/join/Worker/CLI guards remain.
-PINNED_TASK_CONTEXT_REQUEST_DATA = "bee79e922643f750297c95d07242f56e044d0054099ff7fbdca1ada816acf68f"
+PINNED_TASK_CONTEXT_REQUEST_DATA = "3c3b72ca7a39ccf8fe486684bb84e9788cbdc437277c8ea0ec2e1f6aec12bafd"
 PINNED_TASK_CONTEXT_VERSION = "8bacc0e0982d947a0ec95e184f6bb25e706ee9acafba8e9710d19845a464cf77"
 PINNED_TASK_CONTEXT_ATTACHMENT = "244ac46efd6d67e4e5053d7b4867c652dd56c9ca04d701f0b0073e7049ad0500"
 PINNED_TASK_CONTEXT_FACTORY = "c7ae7e6fea09ae39fa70965dfdc225cce1a9646ac771eb86138cec4492a6dd22"
@@ -160,9 +160,9 @@ PINNED_TASK_CONTEXT_FACTORY = "c7ae7e6fea09ae39fa70965dfdc225cce1a9646ac771eb861
 # SDK/join/private finishing tail is byte-identical and pinned separately. The
 # one additive fixed context owner is reviewed whole, before admission/capture;
 # copied DATA cannot enter it. Worker/CLI selection remains separately pending.
-PINNED_TASK_WORK_FLOW = "8c5b19b02478e8fedfcc7585a08cc7975f96b6452b509c12c12a4a4570243bcf"
+PINNED_TASK_WORK_FLOW = "f191dc0c3067afa00b1e5c491e13ada570e945004c2938f647fd673972c1fb76"
 PINNED_TASK_WORK_BOUND = "677b2b3b2193ac2947ddffd1b72fac84c8cc2a5323486712d4fc1eb04fe69fb8"
-PINNED_TASK_CONTEXT_WORK = "8dc8e692e63ccd8352e012b35205e58e08e43ef5576b06b231a8beffe70c3f81"
+PINNED_TASK_CONTEXT_WORK = "3f8574c8d73f1f2900d0fc9e816fcc112e49a8080a94168ef931571651fd7279"
 # Explicit typed Worker/registry scope; actual native success and Drop controls.
 # R1517: mailbox-disabled task ctor and optional tick prefix reviewed; selected
 # original Native frozen-terminal tick passes. All other task premises unchanged.
@@ -170,7 +170,7 @@ PINNED_TASK_WORKER_CTOR = "ca8d1b0b3376d1a339f408ad99bde0f70f5f261e607c172f63dc9
 # R1790 compares cached policy in the shared UTC type and preserves diagnostics.
 # R1794 uses the shared UTC clock for the same empty reservation fallback.
 # R1818 uses the same measured correction through shared UTC and preserves the refusal diagnostic.
-PINNED_TASK_WORKER_PROCESS = "189d31051ab2790b60e4f6f59f88170e9b78d81600c10d189bfa7732d90d6fbf"
+PINNED_TASK_WORKER_PROCESS = "d2530bbdd3dba497959043444e167be3168752538d0cc26769de7a758cb9d4e3"
 # R1787 uses the shared UTC formatter for the command's admission timestamp.
 # R1807 samples and formats the same poll and replay instants in shared UTC.
 PINNED_TASK_WORKER_TICK = "351b15f44f0fc5a74b010682da4ef85a4a54e73f64d779c7ba898d6b2705d1e7"
@@ -183,7 +183,7 @@ PINNED_TASK_REGISTRY_JOIN = "75627aa2ba7fd572d59ba9652162f3e205a0d0b9113a5773a3e
 # actual settled original finishers. CLI remains exact version1/pinned unchanged.
 # New metadata selects fixed routing, never original context/producer authority.
 PINNED_TASK_WORKER_CONTEXT_CTOR = "3ae2bacd4e32a4b890a4d1a9576aa7c241b55ac96e3a9aaa2af2c621688aad40"
-PINNED_TASK_REGISTRY_WHOLE = "acc0394a6f3ec71a68d2be17f9695a6432d1f7633af538c7e97712508c7090ed"
+PINNED_TASK_REGISTRY_WHOLE = "e7239d68517607b55f9a755f1554adc9c3471f70165f8c401e429328e12e1093"
 PINNED_TASK_CONFIG_LEGACY = "90213a29401c167a14a24ab9cda3d3b954a9c20641ca636724a845ab51e30606"
 PINNED_TASK_CONFIG_BOUNDS = "cecb6ed634bb0b909fac335f53a81668a19a9ae8177bd8fc8d3f382c924e4df9"
 PINNED_TASK_CONFIG_CONTEXT = "9aa3483858d1fcbf1917e011f8262078c1400857cec76abbd10e4ce5a8b08831"
@@ -687,7 +687,7 @@ if SELF_TEST:
     for label, path, old, new in (
         ("system context cut widened", SYSTEM_CONTEXT_WORK, "value > config.lifetime()", "false"),
         ("system context issuer replaced", SYSTEM_CONTEXT_WORK, ".prepare_host_work(", ".prepare_host_turn("),
-        ("system context original deadline replaced", SYSTEM_CONTEXT_WORK, "input.deadline", "chrono::Utc::now()"),
+        ("system context original deadline replaced", SYSTEM_CONTEXT_WORK, "input.deadline.into(),", "chrono::Utc::now(),"),
         ("system context actual preparation lost", SYSTEM_CONTEXT_WORK, "prepared.prepare_context_task()", "copied_context_data()"),
         ("system context capture lost", SYSTEM_CONTEXT_WORK, "context.capture_context().await", "other_context.capture_context().await"),
         ("system context original start lost", SYSTEM_CONTEXT_WORK, "attached.begin().await", "other_attachment.begin().await"),
@@ -708,7 +708,7 @@ if SELF_TEST:
         ("system registry loses exact slot", SYSTEM_TASK_REGISTRY, "Arc::ptr_eq(held, &slot)", "true"),
         ("system work cut widened", SYSTEM_TASK_WORK, "remaining > config.lifetime()", "false"),
         ("system work issuer replaced", SYSTEM_TASK_WORK, ".prepare_host_work(", ".prepare_host_turn("),
-        ("system work original deadline replaced", SYSTEM_TASK_WORK, "input.run.deadline()", "chrono::Utc::now()"),
+        ("system work original deadline replaced", SYSTEM_TASK_WORK, "input.run.deadline().into(),", "chrono::Utc::now(),"),
         ("system work actual join skipped", SYSTEM_TASK_WORK, "spawn_blocking(move || execution.into_result())", "spawn_blocking(move || execution.joined_result())"),
         ("system work private finish skipped", SYSTEM_TASK_WORK, "result.prepare_finish()", "result.into_parts()"),
         ("system work terminal write bypassed", SYSTEM_TASK_WORK, "finisher.finish().await", "other_finisher.finish().await"),
@@ -731,7 +731,7 @@ if SELF_TEST:
         ("task request binding widens", TASK_SDK, "Some(&self.run)", "None"),
         ("context data binding bypassed", TASK_SDK, "self.run.matches_context_request_data(request)", "true"),
         ("context DATA selector widens", TASK_DATA, 'self.payload["version"] == 2', "true"),
-        ("context deadline widens", TASK_DATA, "request.deadline == Some(self.deadline.into())", "true"),
+        ("context deadline widens", TASK_DATA, "request.deadline == Some(self.deadline)", "true"),
         ("context budget hint accepted", TASK_DATA, "request.budget_hint.is_none()", "true"),
         ("context input comparison lost", TASK_DATA, "request.payload == self.payload", "true"),
         ("context DATA version lost", TASK_DATA, "self.is_context_data()\n            && request.deadline", "true\n            && request.deadline"),
@@ -740,11 +740,11 @@ if SELF_TEST:
         ("context factory loses actual owner", TASK_SUPERVISOR, "crate::GuestTaskAttachment::from_context(active)", "copied_context_data"),
         ("task acknowledgement moves to Ready", TASK_SDK, "GuestTaskSerialObservation::SourceReady { count: 1 }", "GuestTaskSerialObservation::Ready"),
         ("owning work replaces atomic issuer", TASK_WORK, ".prepare_host_work(", ".prepare_host_turn("),
-        ("owning work replaces original cut", TASK_WORK, "input.run.deadline()", "chrono::Utc::now()"),
+        ("owning work replaces original cut", TASK_WORK, "input.run.deadline().into(),", "chrono::Utc::now(),"),
         ("owning work loses actual join", TASK_WORK, "spawn_blocking(move || execution.into_result())", "spawn_blocking(move || execution.joined_result())"),
         ("owning work bypasses private host proof", TASK_WORK, "result.prepare_finish()", "result.into_parts()"),
         ("context owner admission replaced", TASK_CONTEXT_WORK, ".prepare_host_work(", ".prepare_host_turn("),
-        ("context owner cut renewed", TASK_CONTEXT_WORK, "input.deadline,", "chrono::Utc::now(),"),
+        ("context owner cut renewed", TASK_CONTEXT_WORK, "input.deadline.into(),", "chrono::Utc::now(),"),
         ("context capture bypassed", TASK_CONTEXT_WORK, "context.capture_context().await", "other_context().await"),
         ("context original start bypassed", TASK_CONTEXT_WORK, "attached.begin().await", "other_attachment.begin().await"),
         ("context SDK actual owner replaced", TASK_CONTEXT_WORK, "prepare_guest_context_task_sdk(active,", "prepare_guest_context_task_sdk(copied_data,"),

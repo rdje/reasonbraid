@@ -1,6 +1,7 @@
 //! Same original root and fixed guest preparation/execution gates.
 use super::sources::{run_sources, SourceSignals};
 use super::*;
+use reasonbraid_core::UtcTimestamp;
 
 pub(super) fn run_original(input: Input, stop: Stop) -> GuestFixtureSerialResult {
     let Input {
@@ -14,8 +15,10 @@ pub(super) fn run_original(input: Input, stop: Stop) -> GuestFixtureSerialResult
         return attachment_result(attachment, None);
     }
     let now = Instant::now();
-    let remaining = (attachment.run().deadline() - chrono::Utc::now())
-        .to_std()
+    let remaining = attachment
+        .run()
+        .deadline()
+        .checked_duration_since(UtcTimestamp::now())
         .unwrap_or_default();
     let Some(cut) = now.checked_add(remaining) else {
         return attachment_result(attachment, Some(interrupted()));

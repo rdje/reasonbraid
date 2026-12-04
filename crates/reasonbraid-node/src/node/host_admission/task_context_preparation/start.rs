@@ -4,7 +4,7 @@ use crate::{
     ActiveHostTurn, GuestTaskContextRun, GuestTaskPhase, HostBudgetError, HostBudgetScope,
     NodeState,
 };
-use chrono::Utc;
+use reasonbraid_core::UtcTimestamp;
 use std::time::Duration;
 use tokio::time::Instant;
 
@@ -199,7 +199,7 @@ impl GuestContextTaskAttachment {
 
 impl Captured {
     fn check(&self, cutoff: Instant) -> Result<(), Error> {
-        if Instant::now() >= cutoff || Utc::now() >= self.run.deadline() {
+        if Instant::now() >= cutoff || UtcTimestamp::now() >= self.run.deadline() {
             return Err(Error::Deadline);
         }
         self.session.check_current().map_err(Error::Context)

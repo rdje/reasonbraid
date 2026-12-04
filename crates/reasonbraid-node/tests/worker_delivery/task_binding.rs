@@ -163,7 +163,7 @@ async fn task_preparation_keeps_original_work_custody_and_refuses_fabricated_int
     let scope = original.scope().clone();
     let parent = original.parent().clone();
     let operation = scope.binding["operation_id"].as_str().unwrap();
-    let request = GuestTaskRun::from_work(&work, scope.deadline)
+    let request = GuestTaskRun::from_work(&work, scope.deadline.into())
         .unwrap()
         .request();
     for case in ["text", "deadline", "operation", "fixture"] {
@@ -225,7 +225,7 @@ async fn later_journal_edit_cannot_replace_original_task_or_authorize_current_in
     let (_fixture, node, local, original, work, raw) = prepared(&stub, "task-edit", None).await;
     let scope = original.scope().clone();
     let operation = scope.binding["operation_id"].as_str().unwrap();
-    let request = GuestTaskRun::from_work(&work, scope.deadline)
+    let request = GuestTaskRun::from_work(&work, scope.deadline.into())
         .unwrap()
         .request();
     let task = prepare_guest_task(original, &request, operation).unwrap();
@@ -248,7 +248,7 @@ async fn later_journal_edit_cannot_replace_original_task_or_authorize_current_in
         .to_string()
         .contains("original task command payload changed"));
     let (original, _) = task.into_parts();
-    let replacement = GuestTaskRun::from_work(&changed, scope.deadline)
+    let replacement = GuestTaskRun::from_work(&changed, scope.deadline.into())
         .unwrap()
         .request();
     let (_, original) = prepare_guest_task(original, &replacement, operation)
@@ -290,7 +290,7 @@ async fn canceled_task_inspection_retains_same_owner_and_prepared_full_hold() {
     let stub = StubControlPlane::start().await;
     let (_fixture, node, local, original, work, _) = prepared(&stub, "task-cancel", None).await;
     let scope = original.scope().clone();
-    let request = GuestTaskRun::from_work(&work, scope.deadline)
+    let request = GuestTaskRun::from_work(&work, scope.deadline.into())
         .unwrap()
         .request();
     let task = prepare_guest_task(
@@ -323,7 +323,7 @@ async fn canceled_task_inspection_retains_same_owner_and_prepared_full_hold() {
         .is_empty());
     let (returned, run) = task.into_parts();
     assert_eq!(returned.scope().binding, scope.binding);
-    assert_eq!(run.deadline(), scope.deadline);
+    assert_eq!(run.deadline(), UtcTimestamp::from(scope.deadline));
     assert!(stub.events().is_empty());
 }
 
@@ -334,7 +334,7 @@ async fn bounded_original_payload_capture_does_not_restrict_generic_host_start()
         let (_fixture, node, local, original, work, _) =
             prepared(&stub, "task-extent", Some(bytes)).await;
         let scope = original.scope().clone();
-        let request = GuestTaskRun::from_work(&work, scope.deadline)
+        let request = GuestTaskRun::from_work(&work, scope.deadline.into())
             .unwrap()
             .request();
         let original = match prepare_guest_task(

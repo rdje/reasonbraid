@@ -308,7 +308,7 @@ canonical decision `docs/decisions/2026-10-29_original-host-owned-sdk-integratio
 for the implementation split and qualification limits.
 
 `reasonbraid_node::GuestFixtureRun::try_from(&request)` accepts this fixed SDK
-request shape with a caller-supplied deadline:
+request shape with a caller-supplied `UtcTimestamp` deadline:
 
 ```json
 {
@@ -2137,7 +2137,7 @@ joins; unresolved cleanup can keep it pending. The Worker retains this owner in
 its per-operation registry; the existing version-1 CLI route uses that Worker.
 
 `GuestContextTaskWorkExecution` is the additive owning library flow for original
-context tasks. `spawn` takes the actual Node, operation ID, bounded deadline,
+context tasks. `spawn` takes the actual Node, operation ID, bounded `UtcTimestamp`,
 `GuestTaskWorkerConfig` and local ledger. It accepts no work/context DTO, scope
 selector or callback. It queues before the first asynchronous admission; retain
 this owner outside any cancelable observation. Its schedule-only control claims
@@ -2246,8 +2246,9 @@ authority paths. Restart and broader operator qualification remain separate.
 
 R1015 implements `reasonbraid_node::GuestTaskRun` as data validation only.
 `GuestTaskRun::from_work(&work, deadline)` takes a
-`reasonbraid_core::WorkItem`, preserves contribution text and produces a
-request with `request()`. `GuestTaskRun::try_from(&request)` validates
+`reasonbraid_core::WorkItem` and `UtcTimestamp` deadline. It preserves
+contribution text and produces a request with `request()`.
+`GuestTaskRun::try_from(&request)` validates
 the same envelope. A deadline is required; even a historical deadline is only
 data until original admission checks it. Budget hints are unsupported.
 
@@ -2297,13 +2298,13 @@ remain separate.
 `GuestTaskContextRun::from_work(&work, &context, deadline)` constructs a separate
 version-2 **data** envelope from core work and the typed Node
 [visible context](node-channel.md#reading-context-from-the-rust-node-client).
+The deadline is a `UtcTimestamp`.
 It opens no file or runtime and supplies no original work, context-origin,
 inspection, admission or provider permission. The existing `GuestTaskRun` request parser and
 version-1 Worker path continue to reject version 2. Python validates its closed
 DATA shape without creating an execution owner. Original capture and
-start and SDK custody are described below. Selected Native input delivery is
-documented below. The explicit context library Worker is described above;
-context CLI selection remains pending.
+start and SDK custody are described below. The original context Worker is
+available through the [explicit context CLI](#explicit-context-task-cli).
 
 ```rust
 let context = channel.read_thread_context(tenant_id, thread_id, role_id).await?;
@@ -2331,14 +2332,15 @@ oversized input is refused whole. There is no context truncation. Fixed error
 and Debug output omit participant text.
 
 `request()` returns SDK data with the exact caller deadline and no
-budget hint. That data cannot construct an execution owner; only the actual
-context SDK binding described below accepts its original version-2 input.
+budget hint. For example, `2030-01-01T00:00:00.123456789Z` keeps all nine
+fractional digits through the SDK request. Only the actual context SDK binding
+described below accepts the original version-2 input for execution.
 `matches_work_data()` compares the five work fields only. A true result for
 caller-created work or changed reservation/retry metadata proves no assignment,
 context provenance or original journal custody. `context()` retains the same
 as-of typed data. Its epoch and event cursor grant no continuing authorization.
-The original owner must independently bind Node/context origin, scope and the
-captured command before any future version-2 execution route is enabled.
+The original owner independently binds Node/context origin, scope and the
+captured command before executing a version-2 request.
 
 The selected real-service data control passes. A non-author receives the actual
 blind stub; a challenge cannot substitute for its withheld contribution. After
@@ -2353,9 +2355,9 @@ its fixed task-profile label reference there. It grants no general task caller
 permission. Changed, missing or copied source and adapter/factory/owner
 references are refused; seven controls check execution-reference refusal even
 under a deliberately matched hash. The original request, invocation, Worker,
-CLI, ownership and capability guards remain. This is a reviewed data-only source
-premise; context CLI selection remains pending. The explicit library Worker and
-original owning scope above accept no caller-created context DATA.
+CLI, ownership and capability guards remain. Both the library Worker and CLI
+use the original owning scope for capture and start and derive context from the
+admitted Node role. See [Explicit context task CLI](#explicit-context-task-cli).
 
 ### Capturing context with the original prepared turn
 
@@ -2447,8 +2449,10 @@ continues to refuse a turn retaining an original task command.
 
 The control/source and SDK conversions below retain this actual origin. The
 legacy `GuestTaskRun` parser and legacy SDK factory still reject version 2.
-Selected Native VM/provider input delivery is described below. The explicit
-context library Worker is described above; context CLI selection remains pending.
+Selected Native VM/provider input delivery is described below. The context
+Worker and CLI retain the same original cutoff. At start, they derive the
+remaining duration from the UTC deadline and wait on the runtime's monotonic
+clock. See [Explicit context task CLI](#explicit-context-task-cli).
 
 The selected real-service start control passes missing-capture owner return,
 fresh once-only Dispatch, changed command and retained first failure after repair,
@@ -11228,7 +11232,7 @@ The earlier system Task Work/Worker checks remain separate results. See the
 [system CLI startup contract](#explicit-system-task-cli) and the system
 context Worker controls below.
 
-The constructor takes the actual Node, operation, original bounded deadline,
+The constructor takes the actual Node, operation, original bounded `UtcTimestamp`,
 typed settings4 and finite local ledger. It accepts no work/context DTO, source
 selector, descriptor or caller callback:
 

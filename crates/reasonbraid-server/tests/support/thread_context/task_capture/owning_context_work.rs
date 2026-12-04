@@ -124,7 +124,7 @@ async fn original_context_work_keeps_queued_admission_capture_and_joined_refusal
     let execution = Execution::spawn(
         node.clone(),
         &operation,
-        Utc::now() + chrono::Duration::seconds(25),
+        (Utc::now() + chrono::Duration::seconds(25)).into(),
         config(&fixture),
         local.clone(),
     )
@@ -152,7 +152,7 @@ async fn original_context_work_keeps_queued_admission_capture_and_joined_refusal
     let execution = Execution::spawn(
         node.clone(),
         &operation,
-        deadline,
+        deadline.into(),
         config(&fixture),
         local.clone(),
     )
@@ -205,7 +205,7 @@ async fn original_context_work_keeps_queued_admission_capture_and_joined_refusal
         let execution = Execution::spawn(
             node.clone(),
             &operation,
-            Utc::now() + chrono::Duration::seconds(25),
+            (Utc::now() + chrono::Duration::seconds(25)).into(),
             config(&fixture),
             local.clone(),
         )
@@ -266,7 +266,10 @@ async fn original_context_work_keeps_queued_admission_capture_and_joined_refusal
                 run.encoded_payload(),
                 context.run().unwrap().encoded_payload()
             );
-            assert_eq!(run.deadline(), context.scope().deadline);
+            assert_eq!(
+                run.deadline(),
+                reasonbraid_core::UtcTimestamp::from(context.scope().deadline)
+            );
             assert!(GuestTaskRun::try_from(&run.request()).is_err());
         }
         no_terminal(&node, &operation, &local).await;
@@ -282,7 +285,7 @@ async fn original_context_work_keeps_queued_admission_capture_and_joined_refusal
     let execution = Execution::spawn(
         node.clone(),
         &operation,
-        Utc::now() + chrono::Duration::seconds(25),
+        (Utc::now() + chrono::Duration::seconds(25)).into(),
         config(&fixture),
         local.clone(),
     )

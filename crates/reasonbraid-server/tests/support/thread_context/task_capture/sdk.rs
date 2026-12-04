@@ -252,7 +252,7 @@ async fn original_context_sdk_keeps_actual_owner_through_data_refusal_stop_and_f
         .find(|i| i.thread_id == thread)
         .unwrap();
     let work = serde_json::from_str(&work.payload).unwrap();
-    let request = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline)
+    let request = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline.into())
         .unwrap()
         .request();
     let (adapter, execution) = reasonbraid_node::prepare_guest_task_sdk(

@@ -56,7 +56,7 @@ async fn sdk_case(case: &str) {
     )
     .await;
     let scope = prepared.scope().clone();
-    let run = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline).unwrap();
+    let run = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline.into()).unwrap();
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);
     for path in [

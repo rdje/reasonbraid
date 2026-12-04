@@ -4,9 +4,10 @@ use super::{
     MAX_TASK_SUBJECT_BYTES,
 };
 use crate::{ThreadContext, ThreadContextEvent};
-use chrono::{DateTime, Utc};
 use reasonbraid_adapter::RunRequest;
-use reasonbraid_core::{AgentRoleId, EventId, TenantId, ThreadId, WorkItem, WorkKind};
+use reasonbraid_core::{
+    AgentRoleId, EventId, TenantId, ThreadId, UtcTimestamp, WorkItem, WorkKind,
+};
 use serde::Serialize;
 use serde_json::Value;
 use std::io::{self, Write};
@@ -64,7 +65,7 @@ impl Write for Bytes {
 pub struct GuestTaskContextRun {
     payload: Value,
     encoded: Vec<u8>,
-    deadline: DateTime<Utc>,
+    deadline: UtcTimestamp,
     context: ThreadContext,
 }
 impl std::fmt::Debug for GuestTaskContextRun {
@@ -76,7 +77,7 @@ impl GuestTaskContextRun {
     pub fn from_work(
         work: &WorkItem,
         context: &ThreadContext,
-        deadline: DateTime<Utc>,
+        deadline: UtcTimestamp,
     ) -> io::Result<Self> {
         if work.agent_role.len() > MAX_TASK_ROLE_BYTES
             || work.subject.len() > MAX_TASK_SUBJECT_BYTES
@@ -164,7 +165,7 @@ impl GuestTaskContextRun {
     pub fn encoded_payload(&self) -> &[u8] {
         &self.encoded
     }
-    pub fn deadline(&self) -> DateTime<Utc> {
+    pub fn deadline(&self) -> UtcTimestamp {
         self.deadline
     }
     pub fn context(&self) -> &ThreadContext {
@@ -173,7 +174,7 @@ impl GuestTaskContextRun {
     pub fn request(&self) -> RunRequest {
         RunRequest {
             payload: self.payload.clone(),
-            deadline: Some(self.deadline.into()),
+            deadline: Some(self.deadline),
             budget_hint: None,
         }
     }

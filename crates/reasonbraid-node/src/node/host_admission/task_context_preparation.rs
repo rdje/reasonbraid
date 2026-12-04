@@ -235,9 +235,12 @@ impl PreparedGuestContextTask {
                     ThreadContextError::SessionChanged,
                 ));
             }
-            let run =
-                GuestTaskContextRun::from_work(&self.work, &context, self.prepared.scope.deadline)
-                    .map_err(GuestTaskContextError::Encoding)?;
+            let run = GuestTaskContextRun::from_work(
+                &self.work,
+                &context,
+                self.prepared.scope.deadline.into(),
+            )
+            .map_err(GuestTaskContextError::Encoding)?;
             self.check_bound().await?;
             session
                 .check_current()

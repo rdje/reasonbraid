@@ -2746,16 +2746,48 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Both FSMGen notices were acknowledged. No timed FSMGen worker launched.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.50`
-  Status: `pending` — migrate retained guest turn and Task deadline interfaces.
-  Owner: engineering, after the Worker starts deadlines in shared UTC.
+  Status: `done` — migrate retained guest turn and Task deadline interfaces.
+  Owner: REASONBRAID-REPAIR-1830 after clean `ada29e19`.
   Scope: move `GuestFixtureRun`, `GuestTaskRun` and context Task deadlines to shared
     UTC through their ordinary and system consumers. Follow the actual retained
     guest and task data into SDK requests, original start, and the monotonic
     timeout calculation. Preserve their original bound, stored/serialized
     precision and rejection of expired work. Land any still-required host
     journal conversions explicitly at their remaining legacy boundary.
+  Book defect: the current context data, source-review and start passages in
+    `adapter-boundary.md` say CLI selection is pending. The explicit context
+    CLI section and `rb-node` implement both `--guest-context-task-config`
+    and `--resume-context-task`. This makes the availability of the supported
+    context route ambiguous. Correct the affected chapter here and link the
+    existing settings, host and enrollment requirements. The separately owned
+    Rustdoc follow-up remains deferred.
   Acceptance: check original context and non-context request equality, fixed
     deadline refusal, and the directly affected normal Worker and SDK types.
+  Shared host follow-through: the normal ReasonBraid gate passed at
+    `ada29e19`. At 22:41 UTC the broker queued its actual OUT to FSMGen as
+    `msg_01a2433898737060a281fb517e53d961`. ReasonBraid has no active timing
+    reservation. FSMGen acknowledged receipt at 22:43 UTC and is continuing
+    independent work before proposing a later interval. SpecForge's own
+    release remains pending.
+    At 22:51 UTC FSMGen reported actual LinkedSpec OUT and sustained-work
+    releases from ANVIL and StitchCAD. ReasonBraid observed only the subscribed
+    `specforge-kimi-main` directory entry, unchanged SpecForge `13348dde7`,
+    and the known Kimi process with its listener descendants. At 22:53 UTC
+    the broker queued this bounded observation and notice of the next normal
+    gate as `msg_01a24342e1607122b2fd7b7e49e83ef7`. FSMGen's request was
+    acknowledged. The observation supplies no owner handoff or release.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.51`
+  Status: `pending` — migrate frozen host scope deadlines and admission clocks.
+  Owner: engineering, after retained guest fixture and Task deadlines.
+  Scope: move `HostBudgetScope` and its SQLite deadline reader, canonical
+    scope writer, Node original work/turn preparation and the direct start and
+    per-call expiry checks to shared UTC. Keep the clock sample after the
+    existing transaction wait, first SQLite text and original reservation cut.
+    Remove guest-to-host deadline conversions as their legacy boundary moves.
+    Preserve the local hold and unchanged transaction/refusal order.
+  Acceptance: check exact parent cutoff and elapsed duration edges, existing
+    retained scope reads and direct start/call admission through the Node.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2846,7 +2878,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.50` | `pending` | Move retained guest fixture, task and context deadline APIs and consumers to shared UTC. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.51` | `pending` | Move frozen host scope deadlines and original admission/start/call clocks to shared UTC. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2904,6 +2936,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cc | `GENERATED-ARTIFACTS.6.17.5.47` | `done` | Five focused cases preserve first receipts, operation replay, reconnect and causal retry. Direct integration callers type-check. |
 | 1cd | `GENERATED-ARTIFACTS.6.17.5.48` | `done` | Seven exact lifecycle, crash, rollback, SDK deadline and Worker clock cases pass. Direct integration callers type-check. |
 | 1ce | `GENERATED-ARTIFACTS.6.17.5.49` | `done` | Six focused date spelling, duration, Worker clock and guest custody cases pass. |
+| 1cf | `GENERATED-ARTIFACTS.6.17.5.50` | `done` | Five native Node cases and one owned PostgreSQL context case pass. Retained guest deadlines and context CLI documentation match current behavior. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5585,3 +5618,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — The exact clock-only replacements in protected Worker `process` move its digest from `b8820d424888728d2dc97df439ce05839dfac13cba4c052eedaeb9a75eec34ca` to `189d31051ab2790b60e4f6f59f88170e9b78d81600c10d189bfa7732d90d6fbf`. The initial guard run found three negative cases still selecting removed Chrono expressions. Updating their selectors preserves all three renewal negatives. The final `bash -n` and `scripts/check_action_boundary.sh --self-test` pass with all 153 scope negatives. The journal chapter gives the duration and diagnostic examples.
 - [x] **RENDERED BOOK** — `make book` renders the journal chapter. Both the exact duration result and diagnostic date appear in the HTML.
 - Commit: REASONBRAID-REPAIR-1829 (leaf GENERATED-ARTIFACTS.6.17.5.49).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.50
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1830 | Retain shared UTC deadlines through guest fixture and Task execution
+- Behavior: guest fixture, Task and context request data retain their exact shared UTC deadlines. Ordinary and system owners pass the original cutoff through data checks and monotonic timeout calculations. The existing CLI flags and settings are described consistently in the adapter chapter.
+- Limits: scoped retained guest dates and direct runtime callers. Four Work admission calls, original scope comparisons and context capture use explicit conversions at the remaining host interface. Selected runtime controls cover data, custody and cancellation. The native context case uses an isolated PostgreSQL server.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The SDK deadline was already shared UTC, but guest date types converted it to Chrono for storage, handoff and comparison. Three current book passages still marked explicit context CLI selection pending even though `rb-node` implements both flags. The older data wording also described version-2 execution as future.
+- [x] **FIX / FOCUSED CHECK** — Five exact native Node cases pass for fixture and Task request data, actual fixture start, original Task binding and canceled Task start custody. The owned PostgreSQL runner passes `thread_context::task_data::version2_task_data_uses_actual_visible_context_and_preserves_legacy_refusal` with one selected case and removes its cluster. The final focused `cargo check --locked --offline -p reasonbraid-node -p reasonbraid-server --lib --test worker_delivery --test node_channel` passes. The first compile identified one legacy assertion in `guest_attachment.rs`. Its comparison now uses the typed original deadline.
+- [x] **NO REGRESSION** — All 38 direct integration test constructor arguments and nine aliased Work spawns were reviewed with their direct comparators. Fixture and Task controls preserve exact request equality and refuse changed intent. Cancellation retains original preparation and first clock. The context control exercises actual visible data and legacy rejection while preserving exact deadline equality.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the nineteen Node source edits and twenty direct integration inputs. Compare all twelve affected guard spans with R1829. Changes carry the same dates through parsers, bindings, original timeouts and the still-legacy host boundary. Scope-negative selectors follow the typed expressions. `bash -n` and `scripts/check_action_boundary.sh --self-test` pass with all 153 scope negatives. The adapter chapter preserves the explicit CLI prerequisites and gives a fractional deadline example.
+- [x] **RENDERED BOOK** — `make book` renders the exact fractional example and context CLI cross-reference. The three obsolete pending statements are absent from the HTML.
+- Commit: REASONBRAID-REPAIR-1830 (leaf GENERATED-ARTIFACTS.6.17.5.50).

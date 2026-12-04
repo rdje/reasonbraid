@@ -31,7 +31,7 @@ async fn fixed_task_start_thread_returns_original_stop_success_and_revocation_cu
         let (_fixture, node, local, original, work, _) =
             task_binding::prepared(&stub, case, None).await;
         let scope = original.scope().clone();
-        let request = GuestTaskRun::from_work(&work, scope.deadline)
+        let request = GuestTaskRun::from_work(&work, scope.deadline.into())
             .unwrap()
             .request();
         let prepared = prepare_guest_task(
@@ -105,7 +105,7 @@ async fn canceled_task_thread_observation_does_not_detach_original_start_or_resu
     let (_fixture, node, local, original, work, _) =
         task_binding::prepared(&stub, "task-thread-observer", None).await;
     let scope = original.scope().clone();
-    let request = GuestTaskRun::from_work(&work, scope.deadline)
+    let request = GuestTaskRun::from_work(&work, scope.deadline.into())
         .unwrap()
         .request();
     let prepared = prepare_guest_task(
@@ -158,7 +158,7 @@ async fn task_start_thread_does_not_renew_a_cut_spent_while_queued() {
     )
     .await;
     let scope = original.scope().clone();
-    let request = GuestTaskRun::from_work(&work, scope.deadline)
+    let request = GuestTaskRun::from_work(&work, scope.deadline.into())
         .unwrap()
         .request();
     let prepared = prepare_guest_task(

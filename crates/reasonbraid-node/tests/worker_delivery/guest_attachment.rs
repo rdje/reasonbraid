@@ -227,7 +227,10 @@ async fn bound_guest_fixture_attachment_keeps_original_root_and_once_only_start(
     let mut attached = prepare_guest_fixture(owner, &original_request, operation).unwrap();
     original_request.deadline = None;
     original_request.payload = json!({"prompt":"changed after binding"});
-    assert_eq!(attached.run().deadline(), scope.deadline);
+    assert_eq!(
+        attached.run().deadline(),
+        UtcTimestamp::from(scope.deadline)
+    );
     assert_eq!(attached.phase(), GuestFixturePhase::Prepared);
     assert!(attached.prepared_turn().is_some());
     assert!(attached.active_turn().is_none());

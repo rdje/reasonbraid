@@ -7,6 +7,7 @@ use std::thread;
 use std::time::Duration;
 
 use reasonbraid_adapter::{Adapter, InvokeOutcome};
+use reasonbraid_core::UtcTimestamp;
 
 use super::execution::{Control, Execution, Returned, Stop};
 use crate::{
@@ -195,7 +196,7 @@ impl GuestTaskWorkExecution {
                 "guest task requires Darwin arm64",
             ));
         }
-        let remaining = (run.deadline() - chrono::Utc::now()).to_std().ok();
+        let remaining = run.deadline().checked_duration_since(UtcTimestamp::now());
         if remaining.is_none_or(|remaining| remaining.is_zero() || remaining > config.lifetime()) {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
@@ -303,7 +304,7 @@ async fn run_admitted(input: &Input, stop: &Stop) -> GuestTaskWorkResult {
         .prepare_host_work(
             &input.operation,
             input.config.limits(),
-            input.run.deadline(),
+            input.run.deadline().into(),
             input.local.clone(),
         )
         .await

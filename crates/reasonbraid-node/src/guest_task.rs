@@ -1,12 +1,11 @@
 //! Bounded task intent data, separate from original journal/admission ownership.
 use std::io;
 
-use chrono::{DateTime, Utc};
 use reasonbraid_adapter::{
     AdapterCapabilities, CancellationStrength, NormalizedUsage, PolicyInjectionMode, RunRequest,
     UsageConfidence,
 };
-use reasonbraid_core::{WorkItem, WorkKind};
+use reasonbraid_core::{UtcTimestamp, WorkItem, WorkKind};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -63,7 +62,7 @@ struct TaskEnvelope<'a> {
 pub struct GuestTaskRun {
     payload: Value,
     encoded: Vec<u8>,
-    deadline: DateTime<Utc>,
+    deadline: UtcTimestamp,
 }
 impl std::fmt::Debug for GuestTaskRun {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -91,16 +90,11 @@ impl GuestTaskRun {
     #[cfg(unix)]
     pub(crate) fn matches_context_request_data(&self, request: &RunRequest) -> bool {
         self.is_context_data()
-            && request.deadline == Some(self.deadline.into())
+            && request.deadline == Some(self.deadline)
             && request.budget_hint.is_none()
             && request.payload == self.payload
     }
-    fn new(
-        role: &str,
-        subject: &str,
-        objective: &str,
-        deadline: DateTime<Utc>,
-    ) -> io::Result<Self> {
+    fn new(role: &str, subject: &str, objective: &str, deadline: UtcTimestamp) -> io::Result<Self> {
         if role.len() > MAX_TASK_ROLE_BYTES
             || subject.len() > MAX_TASK_SUBJECT_BYTES
             || objective.len() > MAX_TASK_OBJECTIVE_BYTES
@@ -136,7 +130,7 @@ impl GuestTaskRun {
     /// Revision/target data is unsupported until its context is implemented.
     /// Reservation, retry and authorization metadata remain with original host
     /// admission; this function neither checks nor transfers their authority.
-    pub fn from_work(work: &WorkItem, deadline: DateTime<Utc>) -> io::Result<Self> {
+    pub fn from_work(work: &WorkItem, deadline: UtcTimestamp) -> io::Result<Self> {
         if work.kind != WorkKind::Contribute || work.target_event_id.is_some() {
             return Err(refused());
         }
@@ -185,7 +179,7 @@ impl GuestTaskRun {
             && data["objective"].as_str() == Some(work.objective.as_str())
     }
 
-    pub fn deadline(&self) -> DateTime<Utc> {
+    pub fn deadline(&self) -> UtcTimestamp {
         self.deadline
     }
 
@@ -198,7 +192,7 @@ impl GuestTaskRun {
     pub fn request(&self) -> RunRequest {
         RunRequest {
             payload: self.payload.clone(),
-            deadline: Some(self.deadline.into()),
+            deadline: Some(self.deadline),
             budget_hint: None,
         }
     }
@@ -223,7 +217,7 @@ impl TryFrom<&RunRequest> for GuestTaskRun {
             text(work, "agent_role", MAX_TASK_ROLE_BYTES)?,
             text(work, "subject", MAX_TASK_SUBJECT_BYTES)?,
             text(work, "objective", MAX_TASK_OBJECTIVE_BYTES)?,
-            request.deadline.ok_or_else(refused)?.into(),
+            request.deadline.ok_or_else(refused)?,
         )
     }
 }
@@ -233,7 +227,7 @@ mod tests {
     use super::*;
     use serde_json::json;
 
-    fn deadline() -> DateTime<Utc> {
+    fn deadline() -> UtcTimestamp {
         "2026-10-01T00:00:00Z".parse().unwrap()
     }
     fn work() -> WorkItem {
@@ -256,7 +250,7 @@ mod tests {
         let request = run.request();
         assert_eq!(request.payload["work"]["subject"], work.subject);
         assert_eq!(request.payload["work"]["objective"], work.objective);
-        assert_eq!(request.deadline, Some(deadline().into())); // Parsing does not renew an old cut.
+        assert_eq!(request.deadline, Some(deadline())); // Parsing does not renew an old cut.
         assert!(request.budget_hint.is_none());
         assert_eq!(GuestTaskRun::try_from(&request).unwrap(), run);
         assert_eq!(

@@ -57,7 +57,7 @@ fn original_simple_opaque_and_exact_maximum_task_match_with_history() {
             .push(json!({"role":"assistant","content":[{"type":"output_text","text":"progress"}]}));
         assert!(matches(&run, &value));
         // An old deadline is deliberately irrelevant to this pure data check.
-        assert!(run.deadline() < chrono::Utc::now());
+        assert!(run.deadline() < reasonbraid_core::UtcTimestamp::now());
     }
 }
 

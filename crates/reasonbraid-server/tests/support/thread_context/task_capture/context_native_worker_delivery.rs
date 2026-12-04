@@ -124,7 +124,7 @@ async fn context_worker_native_contribution_and_revision_deliver_one_original_te
         let expected = GuestTaskContextRun::from_work(
             &work,
             &context,
-            Utc::now() + chrono::Duration::seconds(25),
+            (Utc::now() + chrono::Duration::seconds(25)).into(),
         )
         .unwrap();
         assert_eq!(

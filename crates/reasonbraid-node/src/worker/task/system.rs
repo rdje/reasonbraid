@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
 use std::thread;
 
+use reasonbraid_core::UtcTimestamp;
 use tokio::sync::Mutex as AsyncMutex;
 use tokio::task::{JoinError, JoinHandle};
 
@@ -243,7 +244,7 @@ impl SystemTaskRuntime {
         &self,
         node: &Node,
         operation: &str,
-        deadline: chrono::DateTime<chrono::Utc>,
+        deadline: UtcTimestamp,
         local: Arc<LocalBudget>,
     ) -> Result<(), WorkerError> {
         let SystemConfig::Context(config) = &self.config else {

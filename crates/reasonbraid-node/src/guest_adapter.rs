@@ -4,11 +4,11 @@
 //! Parsing this request neither checks the current host nor authorizes work.
 use std::io;
 
-use chrono::{DateTime, Utc};
 use reasonbraid_adapter::{
     AdapterCapabilities, CancellationStrength, NormalizedUsage, PolicyInjectionMode, RunRequest,
     UsageConfidence,
 };
+use reasonbraid_core::UtcTimestamp;
 use serde_json::Value;
 
 mod execution;
@@ -102,7 +102,7 @@ pub const GUEST_FIXTURE_PROFILE: &str = "darwin_arm64_serial_fixture";
 /// Runtime paths, credentials and commands cannot enter through this request.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GuestFixtureRun {
-    deadline: DateTime<Utc>,
+    deadline: UtcTimestamp,
 }
 
 impl TryFrom<&RunRequest> for GuestFixtureRun {
@@ -128,7 +128,7 @@ impl TryFrom<&RunRequest> for GuestFixtureRun {
             return Err(refused());
         }
         Ok(Self {
-            deadline: request.deadline.ok_or_else(refused)?.into(),
+            deadline: request.deadline.ok_or_else(refused)?,
         })
     }
 }
@@ -136,7 +136,7 @@ impl TryFrom<&RunRequest> for GuestFixtureRun {
 impl GuestFixtureRun {
     /// Caller data only. Binding must preserve the original host deadline and
     /// perform fresh admission; parsing does not start or renew this clock.
-    pub fn deadline(&self) -> DateTime<Utc> {
+    pub fn deadline(&self) -> UtcTimestamp {
         self.deadline
     }
 
@@ -186,7 +186,7 @@ mod tests {
     fn fixture_request_keeps_exact_deadline_and_refuses_other_run_intents() {
         let original = request();
         let run = GuestFixtureRun::try_from(&original).unwrap();
-        assert_eq!(Some(run.deadline().into()), original.deadline);
+        assert_eq!(Some(run.deadline()), original.deadline);
         let mut missing_cut = original.clone();
         missing_cut.deadline = None;
         assert!(GuestFixtureRun::try_from(&missing_cut).is_err());

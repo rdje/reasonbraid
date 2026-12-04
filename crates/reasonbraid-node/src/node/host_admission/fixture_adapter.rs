@@ -2,6 +2,7 @@
 use std::io;
 
 use reasonbraid_adapter::RunRequest;
+use reasonbraid_core::UtcTimestamp;
 
 use super::{ActiveHostTurn, PreparedHostTurn};
 use crate::{GuestFixtureRun, HostBudgetError, HostBudgetScope};
@@ -67,7 +68,7 @@ impl GuestFixtureAttachment {
     ) -> Result<Self, GuestFixtureAttachError> {
         let validated = (|| {
             let run = GuestFixtureRun::try_from(request)?;
-            if run.deadline() != prepared.scope.deadline
+            if run.deadline() != UtcTimestamp::from(prepared.scope.deadline)
                 || prepared
                     .scope
                     .binding

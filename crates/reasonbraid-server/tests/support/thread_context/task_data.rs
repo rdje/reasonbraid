@@ -1,7 +1,8 @@
 //! Real visibility drives DATA-only construction; no task admission or provider.
 use super::*;
-use reasonbraid_core::{AgentRoleId, EventId, TenantId, ThreadId, WorkKind};
+use reasonbraid_core::{AgentRoleId, EventId, TenantId, ThreadId, UtcTimestamp, WorkKind};
 use reasonbraid_node::{GuestTaskContextRun, GuestTaskRun, MAX_TASK_PAYLOAD_BYTES};
+use std::time::Duration;
 
 fn intent(role: AgentRoleId) -> reasonbraid_core::WorkItem {
     reasonbraid_core::WorkItem {
@@ -57,7 +58,9 @@ async fn version2_task_data_uses_actual_visible_context_and_preserves_legacy_ref
         .await
         .unwrap();
     let work = intent(role);
-    let deadline = Utc::now() + chrono::Duration::seconds(10);
+    let deadline = UtcTimestamp::now()
+        .checked_add_duration(Duration::from_secs(10))
+        .unwrap();
     let blind = GuestTaskContextRun::from_work(&work, &hidden, deadline).unwrap();
     assert!(!std::str::from_utf8(blind.encoded_payload())
         .unwrap()
@@ -119,7 +122,7 @@ async fn version2_task_data_uses_actual_visible_context_and_preserves_legacy_ref
         .find(|e| e["event_id"] == contributed["event_id"])
         .unwrap();
     assert_eq!(event["body"]["content"], words);
-    assert_eq!(request.deadline, Some(deadline.into()));
+    assert_eq!(request.deadline, Some(deadline));
     assert!(request.budget_hint.is_none());
     assert_eq!(run.deadline(), deadline);
     assert_eq!(run.context().thread_id(), thread);

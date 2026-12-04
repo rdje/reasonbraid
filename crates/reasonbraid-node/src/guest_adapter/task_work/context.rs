@@ -9,7 +9,7 @@ use crate::{
     GuestTaskRun, GuestTaskSdkPrepareError, GuestTaskWorkerConfig, LocalBudget, Node,
     PreparedGuestContextTask, PreparedHostTurn,
 };
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use std::io;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{mpsc, Arc};
@@ -58,7 +58,7 @@ impl GuestContextTaskWorkResult {
 struct Input {
     node: Node,
     operation: String,
-    deadline: DateTime<Utc>,
+    deadline: UtcTimestamp,
     config: GuestTaskWorkerConfig,
     local: Arc<LocalBudget>,
     retry: mpsc::Receiver<()>,
@@ -117,7 +117,7 @@ impl GuestContextTaskWorkExecution {
     pub fn spawn(
         node: Node,
         operation: &str,
-        deadline: DateTime<Utc>,
+        deadline: UtcTimestamp,
         config: GuestTaskWorkerConfig,
         local: Arc<LocalBudget>,
     ) -> io::Result<Self> {
@@ -127,7 +127,7 @@ impl GuestContextTaskWorkExecution {
                 "guest context task requires Darwin arm64",
             ));
         }
-        let remaining = (deadline - Utc::now()).to_std().ok();
+        let remaining = deadline.checked_duration_since(UtcTimestamp::now());
         if remaining.is_none_or(|value| value.is_zero() || value > config.lifetime()) {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
@@ -236,7 +236,7 @@ async fn run_admitted(input: Input, stop: &Stop) -> GuestContextTaskWorkResult {
         .prepare_host_work(
             &input.operation,
             input.config.limits(),
-            input.deadline,
+            input.deadline.into(),
             input.local.clone(),
         )
         .await

@@ -111,7 +111,7 @@ impl GuestSystemTaskWorkExecution {
                 "guest task requires Darwin arm64",
             ));
         }
-        let remaining = (run.deadline() - chrono::Utc::now()).to_std().ok();
+        let remaining = run.deadline().checked_duration_since(UtcTimestamp::now());
         if remaining.is_none_or(|remaining| remaining.is_zero() || remaining > config.lifetime()) {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
@@ -219,7 +219,7 @@ async fn run_admitted(input: &Input, stop: &Stop) -> GuestSystemTaskWorkResult {
         .prepare_host_work(
             &input.operation,
             input.config.limits(),
-            input.run.deadline(),
+            input.run.deadline().into(),
             input.local.clone(),
         )
         .await

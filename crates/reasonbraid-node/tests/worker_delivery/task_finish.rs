@@ -118,7 +118,7 @@ async fn canceled_task_terminal_keeps_frozen_intent_and_finishes_after_original_
     )
     .await;
     let scope = prepared.scope().clone();
-    let run = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline).unwrap();
+    let run = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline.into()).unwrap();
     let mut attachment = reasonbraid_node::prepare_guest_task(
         prepared,
         &run.request(),

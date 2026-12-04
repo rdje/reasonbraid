@@ -76,7 +76,8 @@ async fn bound_native_task_work_owns_original_admission_execution_and_host_finis
         native_config(&fixture, listener.local_addr().unwrap().port(), 18000),
         u16::try_from(ready["port"].as_u64().unwrap()).unwrap(),
     );
-    let run = GuestTaskRun::from_work(&work, Utc::now() + chrono::Duration::seconds(25)).unwrap();
+    let run = GuestTaskRun::from_work(&work, (Utc::now() + chrono::Duration::seconds(25)).into())
+        .unwrap();
     let execution =
         GuestTaskWorkExecution::spawn(node.clone(), &operation, run.clone(), config, local.clone())
             .unwrap();
@@ -182,7 +183,8 @@ async fn bound_native_task_work_stop_during_admission_retains_original_prepared_
         .unwrap(),
         4313,
     );
-    let run = GuestTaskRun::from_work(&work, Utc::now() + chrono::Duration::seconds(25)).unwrap();
+    let run = GuestTaskRun::from_work(&work, (Utc::now() + chrono::Duration::seconds(25)).into())
+        .unwrap();
     let pool = sqlx::SqlitePool::connect_with(
         sqlx::sqlite::SqliteConnectOptions::new().filename(node.journal().path()),
     )
@@ -223,7 +225,10 @@ async fn bound_native_task_work_stop_during_admission_retains_original_prepared_
         panic!("actual stopped admission owner retained: {result:?}")
     };
     assert_eq!(prepared.scope().binding["operation_id"], operation);
-    assert_eq!(prepared.scope().deadline, run.deadline());
+    assert_eq!(
+        UtcTimestamp::from(prepared.scope().deadline),
+        run.deadline()
+    );
     assert_eq!(local.consumed().await, parent());
     let attempts = node
         .journal()
@@ -324,7 +329,8 @@ async fn recovery_case(terminal: bool) {
         "CREATE TRIGGER refuse_owner_recovery BEFORE INSERT ON host_call_facts WHEN NEW.kind='completed' BEGIN SELECT RAISE(FAIL,'original owner source storage failure'); END"
     };
     sqlx::query(trigger).execute(&pool).await.unwrap();
-    let run = GuestTaskRun::from_work(&work, Utc::now() + chrono::Duration::seconds(25)).unwrap();
+    let run = GuestTaskRun::from_work(&work, (Utc::now() + chrono::Duration::seconds(25)).into())
+        .unwrap();
     let execution =
         GuestTaskWorkExecution::spawn(node.clone(), &operation, run.clone(), config, local.clone())
             .unwrap();
@@ -464,7 +470,8 @@ async fn work_owner_queued_stop_and_preack_unknown_retain_custody() {
             4313,
         );
         let run =
-            GuestTaskRun::from_work(&work, Utc::now() + chrono::Duration::seconds(25)).unwrap();
+            GuestTaskRun::from_work(&work, (Utc::now() + chrono::Duration::seconds(25)).into())
+                .unwrap();
         let execution = GuestTaskWorkExecution::spawn(
             node.clone(),
             &operation,
@@ -587,7 +594,8 @@ async fn task_worker_original_goal_has_one_attempt_terminal_and_delivery() {
     assert_eq!(requests.len(), 1);
     let request = std::fs::read(requests[0].path().join("request.json")).unwrap();
     let expected =
-        GuestTaskRun::from_work(&work, Utc::now() + chrono::Duration::seconds(25)).unwrap();
+        GuestTaskRun::from_work(&work, (Utc::now() + chrono::Duration::seconds(25)).into())
+            .unwrap();
     assert!(expected.matches_source_request(&request));
     assert!(outer::host_goal(
         &finished["state"],

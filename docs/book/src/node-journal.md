@@ -1681,7 +1681,7 @@ The only ways out of `outcome_unknown` are:
 
 ## Inspecting the journal
 
-Schema16 adds retry admission observations and pre-dispatch refusal
+Schema 16 introduced retry admission observations and pre-dispatch refusal
 retirements. Command receipt, cached authorization refresh, observation and any
 retirement commit together in an IMMEDIATE transaction. Original attempt rows,
 transition histories and dates stay intact. A newer ordered admission cursor
@@ -1689,6 +1689,13 @@ can retire only already-completed `failed_before_dispatch` attempts; prepared,
 dispatched, unknown and known terminal attempts continue to count. Same-cursor
 retransmission grants no additional credit, stale cursors cannot roll back the
 cache, and conflicting facts at one actual cursor refuse atomically.
+
+The receipt, retry observations and refusal retirements use local shared UTC.
+For example, an initial receipt at `2026-12-04T21:15:12.123456789Z` stores
+`2026-12-04T21:15:12.123456789+00:00` on both the command and its first
+observation. A replay keeps those first values. The recorded server
+authorization date keeps its original spelling, and retry attribution uses
+the delivery and floor cursors.
 
 For example, after three refused attempts under cursor7, replay at cursor9 can
 retire those three refusal facts. A fourth refusal then counts as one in the

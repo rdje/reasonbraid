@@ -2659,8 +2659,12 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     acknowledged `msg_01a242ed421e7e83bf6ff69c6a030780` at 21:20:42 UTC.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.45`
-  Status: `pending` — carry shared UTC through command admission observation writes.
-  Owner: engineering, after the canonical ordinary journal transition writes.
+  Status: `done` — carry shared UTC through command admission observation writes.
+  Owner: REASONBRAID-REPAIR-1825 after clean `cabed544`.
+  Reproduction: the private command admission and legacy-floor writers
+    format Chrono wall-clock values for local observations. The same
+    transaction keeps the original server authorization string and causal
+    cursor facts independently.
   Scope: move internal initial admission, observed delivery, renewal,
     refusal retirement and legacy floor date handling to shared UTC.
     Preserve the local receipt spelling, exact authorization snapshot
@@ -2668,6 +2672,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check matching initial observation and receipt dates, exact
     replay and original/renewal/legacy floor classification with no timer
     reset from later clock samples.
+  Publication check on 2026-12-04: the current
+    [RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2026-0543.html)
+    classifies Chrono as unmaintained and lists no fixed version.
+    `cargo deny --frozen check advisories` returned exit 1 for Chrono
+    0.4.45 under the unchanged policy. The remaining graph paths include
+    Core, Node, Server and the SQLx drivers.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.46`
+  Status: `pending` — migrate ordinary event delivery timestamps end to end.
+  Owner: engineering, after the command receipt date migration.
+  Scope: move ordinary outbox emission, recovered receipt and live or
+    reconnect acknowledgement timestamp interfaces and their callers
+    to shared UTC. Keep SQLite columns, exact first dates and channel
+    metadata, recovery lookups, conflict behavior and pending-event order.
+  Acceptance: check original emission and acknowledgement date bytes,
+    exact replay, reconnect and recovery, and consistent public entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2745,7 +2765,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.45` | `pending` | Move command receipt and retry observation writes to shared UTC. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.46` | `pending` | Move ordinary outbox dates, their public inputs and delivery callers to shared UTC. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2798,6 +2818,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bx | `GENERATED-ARTIFACTS.6.17.5.42` | `done` | Three focused cases preserve the exact mailbox request, historical payloads and server deadline. |
 | 1by | `GENERATED-ARTIFACTS.6.17.5.43` | `done` | Exact UTC duration comparison and retained attachment preserve the first monotonic cutoff. |
 | 1bz | `GENERATED-ARTIFACTS.6.17.5.44` | `done` | Three focused cases preserve ordinary journal date bytes, rollback, SDK dispatch and host accounting. |
+| 1ca | `GENERATED-ARTIFACTS.6.17.5.45` | `done` | Three focused cases preserve exact original receipt and floor dates, replay and causal retry count. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5413,3 +5434,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the nine changed Node inputs and retain the R1788 mailbox source decisions. The journal chapter gives the matched date example and describes the implemented host finalization transaction. Continue with command admission observation dates.
 - [x] **RENDERED BOOK** — `make book` renders the current terminal transaction and matching date example.
 - Commit: REASONBRAID-REPAIR-1824 (leaf GENERATED-ARTIFACTS.6.17.5.44).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.45
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1825 | Carry shared UTC through command admission observation writes
+- Behavior: local command receipt, retry observation, refusal retirement and legacy floor writes use shared UTC internally. They preserve the original authorization dates, causal cursors and replay.
+- Limits: scoped command and retry observation writes. The ordinary outbox public interfaces and their delivery callers follow as a complete group.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The command admission and legacy-floor writers accept Chrono timestamps while retaining the original authorization date and cursor facts independently.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib` passes the exact idempotent command receipt, ordered cursor retirement and authenticated legacy floor cases using one worker. Command receipt, first observation and legacy floor dates match the previous formatter at nanosecond precision.
+- [x] **NO REGRESSION** — Later date samples and repeated floors preserve first receipt bytes. A later causal admission retires only completed refusals. An authenticated legacy floor grants no initial retry credit.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the three changed Node inputs and retain the R1788 mailbox source decisions. The journal chapter gives the matching command and observation dates and explains the independent server date and causal cursors. Continue with the complete ordinary outbox date interfaces and callers.
+- [x] **RENDERED BOOK** — `make book` renders the current command receipt and retry observation example.
+- Commit: REASONBRAID-REPAIR-1825 (leaf GENERATED-ARTIFACTS.6.17.5.45).

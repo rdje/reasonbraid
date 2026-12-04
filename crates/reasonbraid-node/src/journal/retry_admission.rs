@@ -1,5 +1,5 @@
 //! Causal admission observations, independent of cross-clock retry estimates.
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use serde_json::Value;
 use sqlx::{Row, SqliteConnection};
 
@@ -99,7 +99,7 @@ async fn refresh(
 pub(super) async fn record(
     conn: &mut SqliteConnection,
     cmd: &CommandInput<'_>,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<CommandRecorded, JournalError> {
     let input = Snapshot::input(cmd);
     // Plain journal traffic has historically allowed opaque inspection labels.
@@ -276,7 +276,7 @@ pub(super) async fn record(
 pub(super) async fn establish_legacy_floor(
     conn: &mut SqliteConnection,
     high_water: i64,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<u64, JournalError> {
     if high_water < 0 {
         return Err(corrupt(

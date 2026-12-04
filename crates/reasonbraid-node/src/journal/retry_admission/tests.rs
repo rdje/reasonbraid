@@ -1,5 +1,6 @@
 use super::*;
 use crate::journal::Journal;
+use chrono::{DateTime, Utc};
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_core::UtcTimestamp;
 use serde_json::json;
@@ -251,14 +252,25 @@ async fn legacy_floor_covers_ack_and_server_history_without_initial_credit() {
         .operation_id;
     refusal(&journal, &operation, "legacy").await;
     journal.set_last_acked_cursor(3).await.unwrap();
+    let floor_at = at() + chrono::TimeDelta::nanoseconds(451);
     assert_eq!(
-        journal.establish_legacy_retry_floor(2, at()).await.unwrap(),
+        journal
+            .establish_legacy_retry_floor(2, floor_at)
+            .await
+            .unwrap(),
         1
     );
     assert_eq!(
         journal.establish_legacy_retry_floor(9, at()).await.unwrap(),
         0
     );
+    let recorded_at: String = sqlx::query_scalar(
+        "SELECT recorded_at FROM retry_admission_observations WHERE kind='legacy_floor'",
+    )
+    .fetch_one(&journal.pool)
+    .await
+    .unwrap();
+    assert_eq!(recorded_at, floor_at.to_rfc3339());
     journal
         .record_command(&command("3", &json!({})), at())
         .await

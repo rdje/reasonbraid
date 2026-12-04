@@ -620,7 +620,7 @@ impl Journal {
         at: DateTime<Utc>,
     ) -> Result<CommandRecorded, JournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
-        let recorded = retry_admission::record(&mut tx, cmd, at).await?;
+        let recorded = retry_admission::record(&mut tx, cmd, at.into()).await?;
         tx.commit().await?;
         Ok(recorded)
     }
@@ -634,7 +634,7 @@ impl Journal {
     ) -> Result<u64, JournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let recorded =
-            retry_admission::establish_legacy_floor(&mut tx, server_high_water, at).await?;
+            retry_admission::establish_legacy_floor(&mut tx, server_high_water, at.into()).await?;
         tx.commit().await?;
         Ok(recorded)
     }
@@ -2015,12 +2015,28 @@ mod tests {
         let journal = Journal::open(fixture.join("node.db")).await.unwrap();
         let payload = serde_json::json!({ "operation": "contribute" });
         let cmd = command("cmd_x", "c7", &payload);
-        let first = journal.record_command(&cmd, now()).await.unwrap();
+        let first_at = DateTime::<Utc>::from_timestamp(now().timestamp(), 123_456_789).unwrap();
+        let first = journal.record_command(&cmd, first_at).await.unwrap();
         assert!(!first.already_known);
-        let replay = journal.record_command(&cmd, now()).await.unwrap();
+        let replay = journal
+            .record_command(&cmd, first_at + chrono::TimeDelta::seconds(1))
+            .await
+            .unwrap();
         assert!(replay.already_known, "redelivery must be reported as known");
         let counts = journal.counts().await.unwrap();
         assert_eq!(counts.commands, 1, "one command row despite redelivery");
+        let (received_at, recorded_at): (String, String) = sqlx::query_as(
+            "SELECT c.received_at,r.recorded_at FROM commands c \
+             JOIN retry_admission_observations r USING(command_id) \
+             WHERE c.command_id=? AND r.observation_key='initial'",
+        )
+        .bind(cmd.command_id)
+        .fetch_one(&journal.pool)
+        .await
+        .unwrap();
+        let previous_encoding = first_at.to_rfc3339();
+        assert_eq!(received_at, previous_encoding);
+        assert_eq!(recorded_at, previous_encoding);
     }
 
     /// A duplicated command never creates a second local operation: the operation is

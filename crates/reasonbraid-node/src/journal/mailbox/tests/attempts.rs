@@ -32,10 +32,8 @@ async fn mailbox_attempt_boundary_and_recovery_are_atomic_sticky_data() {
     let journal = Journal::open(&path).await.unwrap();
     assert_eq!(journal.health().await.unwrap().user_version, 20);
     let baseline = journal.counts().await.unwrap();
-    let previous_created = DateTime::from_timestamp(1_800_000_000, 123_456_789).unwrap();
-    let previous_dispatch = previous_created + chrono::TimeDelta::seconds(1);
-    let at = UtcTimestamp::from(previous_created);
-    let later = UtcTimestamp::from(previous_dispatch);
+    let at = UtcTimestamp::from_unix_parts(1_800_000_000, 123_456_789).unwrap();
+    let later = at.checked_add_millis(1_000).unwrap();
     let attempt = ProviderAttemptId::new();
     let missing = MailboxCommandId::new();
     assert!(journal.mailbox_attempt(missing).await.unwrap().is_none());
@@ -158,7 +156,7 @@ async fn mailbox_attempt_boundary_and_recovery_are_atomic_sticky_data() {
     // Recovery works after reopen, including for an expired original command.
     journal.pool.close().await;
     let journal = Journal::open(&path).await.unwrap();
-    let recovery_at = UtcTimestamp::from(DateTime::<Utc>::MAX_UTC);
+    let recovery_at = latest_ordinary_date();
     sqlx::query("CREATE TRIGGER owned_mailbox_recovery_fault BEFORE INSERT ON mailbox_attempt_transitions WHEN NEW.seq=3 BEGIN SELECT RAISE(ABORT,'owned recovery history fault'); END")
         .execute(&journal.pool).await.unwrap();
     assert!(matches!(
@@ -197,8 +195,8 @@ async fn mailbox_attempt_boundary_and_recovery_are_atomic_sticky_data() {
     .fetch_one(&journal.pool)
     .await
     .unwrap();
-    let previous_recovery = DateTime::<Utc>::MAX_UTC.to_rfc3339();
-    let previous_creation = previous_created.to_rfc3339();
+    let previous_recovery = LATEST_SQLITE_DATE.to_owned();
+    let previous_creation = "2027-01-15T08:00:00.123456789+00:00".to_owned();
     assert_eq!(
         dates,
         (
@@ -218,7 +216,7 @@ async fn mailbox_attempt_boundary_and_recovery_are_atomic_sticky_data() {
         history,
         [
             previous_creation,
-            previous_dispatch.to_rfc3339(),
+            "2027-01-15T08:00:01.123456789+00:00".to_owned(),
             previous_recovery
         ]
     );
@@ -256,26 +254,26 @@ async fn mailbox_attempt_boundary_and_recovery_are_atomic_sticky_data() {
         unknown
     );
     let other_attempt = ProviderAttemptId::new();
-    let legacy_date = previous_created.to_rfc3339();
+    let legacy_date = "2027-01-15T08:00:00.123456789+00:00";
     let mut tx = journal.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
     sqlx::query("INSERT INTO mailbox_operations(command_id,attempt_id,created_at) VALUES(?,?,?)")
         .bind(other.to_string())
         .bind(other_attempt.to_string())
-        .bind(&legacy_date)
+        .bind(legacy_date)
         .execute(&mut *tx)
         .await
         .unwrap();
     sqlx::query("INSERT INTO mailbox_attempts(attempt_id,command_id,status,created_at,updated_at) VALUES(?,?,'prepared',?,?)")
         .bind(other_attempt.to_string())
         .bind(other.to_string())
-        .bind(&legacy_date)
-        .bind(&legacy_date)
+        .bind(legacy_date)
+        .bind(legacy_date)
         .execute(&mut *tx)
         .await
         .unwrap();
     sqlx::query("INSERT INTO mailbox_attempt_transitions(attempt_id,seq,from_status,event,to_status,at) VALUES(?,1,NULL,NULL,'prepared',?)")
         .bind(other_attempt.to_string())
-        .bind(&legacy_date)
+        .bind(legacy_date)
         .execute(&mut *tx)
         .await
         .unwrap();

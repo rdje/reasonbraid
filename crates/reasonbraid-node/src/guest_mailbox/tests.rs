@@ -1,22 +1,33 @@
 use super::*;
-use chrono::{DateTime, TimeDelta, Utc};
+use crate::test_time::{
+    earliest_date, latest_ordinary_date, EARLIEST_SQLITE_DATE, LATEST_SQLITE_DATE,
+};
 use serde_json::{json, Value};
 
 pub(super) fn maximum_command() -> MailboxCommandData {
-    let last = DateTime::<Utc>::MAX_UTC;
+    let last = latest_ordinary_date();
+    let message_issue = last
+        .checked_sub_duration(std::time::Duration::from_nanos(3))
+        .unwrap();
+    let reservation_issue = last
+        .checked_sub_duration(std::time::Duration::from_nanos(2))
+        .unwrap();
+    let reservation_expiry = last
+        .checked_sub_duration(std::time::Duration::from_nanos(1))
+        .unwrap();
     serde_json::from_value(json!({
         "command_id":"mbc_ffffffff-ffff-7fff-8fff-ffffffffffff",
         "input":{"tenant_id":"ten_ffffffff-ffff-7fff-8fff-ffffffffffff","message_id":"\u{1}".repeat(1024),
             "sender_role":"rol_ffffffff-ffff-7fff-8fff-fffffffffffe","recipient_role":"rol_ffffffff-ffff-7fff-8fff-ffffffffffff",
             "kind":"reply","body":"\u{1}".repeat(65536),"reply_to":"\u{3}".repeat(1024),
-            "created_at":last-TimeDelta::nanoseconds(3),"expires_at":last},
+            "created_at":message_issue,"expires_at":last},
         "root":{"root_message_id":"\u{2}".repeat(1024),"input_depth":u32::MAX-1,
             "limits":{"per_attempt":{"calls":u64::MAX,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":u64::MAX},
                 "per_root":{"calls":u64::MAX,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":u64::MAX},
-                "max_reply_depth":u32::MAX,"max_concurrent":u32::MAX,"issued_at":last-TimeDelta::nanoseconds(3),"expires_at":last}},
+                "max_reply_depth":u32::MAX,"max_concurrent":u32::MAX,"issued_at":message_issue,"expires_at":last}},
         "reservation":{"reservation_id":"mrv_ffffffff-ffff-7fff-8fff-ffffffffffff",
             "held":{"calls":u64::MAX,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":u64::MAX},
-            "issued_at":last-TimeDelta::nanoseconds(2),"expires_at":last-TimeDelta::nanoseconds(1)},
+            "issued_at":reservation_issue,"expires_at":reservation_expiry},
         "policy_version":u64::MAX,"authorization_id":"authz_ffffffff-ffff-7fff-8fff-ffffffffffff","lease_epoch":i64::MAX
     })).unwrap()
 }
@@ -65,7 +76,7 @@ fn full_mailbox_run_and_answer_bounds_preserve_data_and_refuse_selectors_without
     assert!(run.matches_command_data(&command));
     for deadline in [
         command.as_parts().reservation.issued_at,
-        DateTime::<Utc>::MAX_UTC.into(),
+        latest_ordinary_date(),
     ] {
         assert_eq!(
             GuestMailboxRun::from_command(&command, deadline),
@@ -222,27 +233,32 @@ fn full_mailbox_run_and_answer_bounds_preserve_data_and_refuse_selectors_without
 #[cfg(test)]
 #[test]
 fn original_rust_mailbox_bytes_cross_independent_python_reader_and_private_file() {
-    use chrono::Datelike;
     use std::process::{Command, Stdio};
     let root = reasonbraid_core::repository_root().unwrap();
     let fixture =
         reasonbraid_core::fixture::Fixture::create("mailbox-guest-input", "rust-to-python")
             .unwrap();
-    assert_eq!(DateTime::<Utc>::MIN_UTC.year(), -262143);
-    assert_eq!(DateTime::<Utc>::MAX_UTC.year(), 262142);
+    assert_eq!(earliest_date().to_rfc3339(), EARLIEST_SQLITE_DATE);
+    assert_eq!(latest_ordinary_date().to_rfc3339(), LATEST_SQLITE_DATE);
     for minimum in [false, true] {
         let mut command = maximum_command();
         if minimum {
-            let first = DateTime::<Utc>::MIN_UTC;
+            let first = earliest_date();
             let mut value = serde_json::to_value(&command).unwrap();
             for pointer in ["/input/created_at", "/root/limits/issued_at"] {
                 *value.pointer_mut(pointer).unwrap() = json!(first);
             }
             for pointer in ["/input/expires_at", "/root/limits/expires_at"] {
-                *value.pointer_mut(pointer).unwrap() = json!(first + TimeDelta::nanoseconds(3));
+                *value.pointer_mut(pointer).unwrap() = json!(first
+                    .checked_add_duration(std::time::Duration::from_nanos(3))
+                    .unwrap());
             }
-            value["reservation"]["issued_at"] = json!(first + TimeDelta::nanoseconds(1));
-            value["reservation"]["expires_at"] = json!(first + TimeDelta::nanoseconds(2));
+            value["reservation"]["issued_at"] = json!(first
+                .checked_add_duration(std::time::Duration::from_nanos(1))
+                .unwrap());
+            value["reservation"]["expires_at"] = json!(first
+                .checked_add_duration(std::time::Duration::from_nanos(2))
+                .unwrap());
             command = serde_json::from_value(value).unwrap();
         }
         let run =

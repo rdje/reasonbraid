@@ -5,7 +5,6 @@ use crate::{
     MailboxLiveStage, MailboxWireRequest, NodeState,
 };
 use axum::{body::to_bytes, extract::Request, routing::post, Json, Router};
-use chrono::{DateTime, TimeDelta, Utc};
 use reasonbraid_core::{
     AgentRoleId, AuthorizationRecordId, MailboxCommandId, NodeId, RequestId, TenantId,
 };
@@ -21,8 +20,8 @@ const OFFSET_MS: i64 = 5000;
 #[cfg(unix)]
 mod start_controller;
 mod terminal_cycle_custody;
-fn server_now() -> DateTime<Utc> {
-    Utc::now() + TimeDelta::milliseconds(OFFSET_MS)
+fn server_now() -> UtcTimestamp {
+    UtcTimestamp::now().checked_add_millis(OFFSET_MS).unwrap()
 }
 fn resources() -> Value {
     json!({"calls":1,"input_tokens":10,"output_tokens":10,"wall_clock_seconds":60})
@@ -32,7 +31,7 @@ fn policy(tenant: TenantId, role: AgentRoleId, sender: AgentRoleId) -> Value {
         "allowed_senders":[sender],"allowed_kinds":["question"],"runtime_profile":"target/unopened-preparation/runtime.json",
         "provider_profile":"target/unopened-preparation/provider.json","max_input_bytes":65536,"max_answer_bytes":65536,
         "limits":{"per_attempt":resources(),"per_root":resources(),"max_reply_depth":1,"max_concurrent":1,
-            "issued_at":Utc::now()-TimeDelta::minutes(1),"expires_at":Utc::now()+TimeDelta::minutes(20)}})
+            "issued_at":UtcTimestamp::now().checked_add_millis(-60_000).unwrap(),"expires_at":UtcTimestamp::now().checked_add_millis(1_200_000).unwrap()}})
 }
 async fn open(path: &std::path::Path, url: &str, id: NodeId) -> Node {
     let node = Node::open(
@@ -47,13 +46,9 @@ async fn open(path: &std::path::Path, url: &str, id: NodeId) -> Node {
     node.channel()
         .install_mailbox_lease_for_test(TOKEN.into(), 7);
     *node.state.write().await = NodeState::Schedulable;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     node.journal()
-        .record_server_time(
-            (now + TimeDelta::milliseconds(OFFSET_MS)).into(),
-            now.into(),
-            now.into(),
-        )
+        .record_server_time(now.checked_add_millis(OFFSET_MS).unwrap(), now, now)
         .await
         .unwrap();
     node
@@ -94,13 +89,13 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
     assert!(!fixture.join("unopened-runtime.json").exists());
     assert!(!fixture.join("unopened-provider.json").exists());
     std::fs::write(&policy_path, serde_json::to_vec(&data).unwrap()).unwrap();
-    let issued = server_now() - TimeDelta::milliseconds(500);
-    let expiry = server_now() + TimeDelta::minutes(10);
+    let issued = server_now().checked_add_millis(-500).unwrap();
+    let expiry = server_now().checked_add_millis(600_000).unwrap();
     let frame = json!({"channel_version":9,"result":{"kind":"original","request_id":key,"command":{
         "command_id":command,"input":{"tenant_id":tenant,"message_id":"input","sender_role":sender,"recipient_role":role,
-            "kind":"question","body":"preparation exact\r\nbody","created_at":issued-TimeDelta::seconds(1),"expires_at":expiry},
+            "kind":"question","body":"preparation exact\r\nbody","created_at":issued.checked_add_millis(-1_000).unwrap(),"expires_at":expiry},
         "root":{"root_message_id":"input","input_depth":0,"limits":{"per_attempt":resources(),"per_root":resources(),
-            "max_reply_depth":1,"max_concurrent":1,"issued_at":issued-TimeDelta::seconds(1),"expires_at":expiry}},
+            "max_reply_depth":1,"max_concurrent":1,"issued_at":issued.checked_add_millis(-1_000).unwrap(),"expires_at":expiry}},
         "reservation":{"reservation_id":reasonbraid_core::MailboxReservationId::new(),"held":resources(),"issued_at":issued,"expires_at":expiry},
         "policy_version":1,"authorization_id":AuthorizationRecordId::new(),"lease_epoch":7}}});
     let (key2, command2) = (RequestId::new(), MailboxCommandId::new());
@@ -173,7 +168,9 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
     let reader = Journal::open_readonly(&path).await.unwrap();
     let mode = Arc::new(AtomicUsize::new(1));
     let checks = Arc::new(AtomicUsize::new(0));
-    let check_at = server_now() + TimeDelta::nanoseconds(789);
+    let check_at = server_now()
+        .checked_add_duration(std::time::Duration::from_nanos(789))
+        .unwrap();
     let started = Arc::new(tokio::sync::Notify::new());
     let release = Arc::new(tokio::sync::Notify::new());
     let (select, count, signal, resume, controller, config_path, config) = (
@@ -328,14 +325,14 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
             .await
             .unwrap();
         assert_eq!(prepared.local_hold(), &hold);
-        assert_eq!(prepared.server_checked_at(), UtcTimestamp::from(check_at));
+        assert_eq!(prepared.server_checked_at(), check_at);
         assert!(prepared.original().is_retained_by(&node));
         let repeated = node
             .prepare_mailbox_original(&original, &policy_name)
             .await
             .unwrap();
         assert_eq!(repeated.local_hold(), &hold);
-        assert_eq!(repeated.server_checked_at(), UtcTimestamp::from(check_at));
+        assert_eq!(repeated.server_checked_at(), check_at);
         let root = reader
             .mailbox_local_root(
                 tenant,
@@ -422,9 +419,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
         assert_eq!(host.local_deadline(), hold.deadline);
         assert_eq!(
             host.run().deadline(),
-            UtcTimestamp::from(
-                DateTime::<Utc>::from(hold.deadline) + TimeDelta::milliseconds(OFFSET_MS)
-            )
+            hold.deadline.checked_add_millis(OFFSET_MS).unwrap()
         );
         assert!(std::ptr::eq(host.original_data(), original.data()));
         let alias = node.pending_mailbox_host(command).await.unwrap();

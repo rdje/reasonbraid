@@ -71,7 +71,7 @@ async fn worker_controller_retains_observers_retires_and_reenters_durable_poll_g
                     match control.mode.load(Ordering::SeqCst) {
                         0=>{control.claim_started.notify_one();control.claim_release.notified().await;return StatusCode::SERVICE_UNAVAILABLE.into_response();},
                         1=>return Json(frame(*request_id,command,tenant,role,sender,auth)).into_response(),
-                        2=>json!({"kind":"empty","request_id":request_id,"authorization_id":auth,"decided_at":Utc::now(),"replayed":false}),
+                        2=>json!({"kind":"empty","request_id":request_id,"authorization_id":auth,"decided_at":UtcTimestamp::now(),"replayed":false}),
                         3=>json!({"kind":"not_admitted","scanned":0}),
                         _=>unreachable!(),
                     }
@@ -92,7 +92,7 @@ async fn worker_controller_retains_observers_retires_and_reenters_durable_poll_g
                     assert_eq!(report.usage.as_ref().unwrap().calls,Some(0));
                     control.reports.lock().unwrap().push(serde_json::to_value(&request.as_parts().operation).unwrap());
                     let accepted=json!({"kind":"report_accepted","event_id":event_id,"command_id":command,
-                        "channel_version":9,"accepted_lease_epoch":7,"state":"closed_no_reply","accepted_at":Utc::now(),"replayed":false});
+                        "channel_version":9,"accepted_lease_epoch":7,"state":"closed_no_reply","accepted_at":UtcTimestamp::now(),"replayed":false});
                     if control.pause_report.load(Ordering::SeqCst) {control.report_started.notify_one();control.report_release.notified().await;}
                     accepted
                 }

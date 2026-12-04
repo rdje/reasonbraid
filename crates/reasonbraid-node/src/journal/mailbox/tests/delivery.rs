@@ -7,20 +7,15 @@ async fn mailbox_report_receipt_preserves_conservative_unknown_without_rewriting
         reasonbraid_core::fixture::Fixture::create("mailbox-node-delivery", "known-unknown-replay")
             .unwrap();
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();
-    let at = Utc::now();
-    let report = reports::prepared(&journal, at.into()).await;
+    let at = UtcTimestamp::now();
+    let report = reports::prepared(&journal, at).await;
     journal
-        .record_mailbox_dispatch(report.command_id, report.attempt_id, at.into())
+        .record_mailbox_dispatch(report.command_id, report.attempt_id, at)
         .await
         .unwrap();
     let event = EventId::new();
     journal
-        .record_mailbox_report(
-            event,
-            &report,
-            MailboxReportDisposition::Ordinary,
-            at.into(),
-        )
+        .record_mailbox_report(event, &report, MailboxReportDisposition::Ordinary, at)
         .await
         .unwrap();
     let saved = journal
@@ -39,18 +34,18 @@ async fn mailbox_report_receipt_preserves_conservative_unknown_without_rewriting
         channel_version: 9,
         accepted_lease_epoch: 7,
         state: MailboxReportAcceptanceState::OutcomeUnknown,
-        accepted_at: at.into(),
+        accepted_at: at,
     };
     assert_eq!(
         journal
-            .record_mailbox_report_acceptance(&receipt, at.into())
+            .record_mailbox_report_acceptance(&receipt, at)
             .await
             .unwrap(),
         MailboxRecorded::New
     );
     assert_eq!(
         journal
-            .record_mailbox_report_acceptance(&receipt, at.into())
+            .record_mailbox_report_acceptance(&receipt, at)
             .await
             .unwrap(),
         MailboxRecorded::Existing
@@ -88,11 +83,11 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     let journal = Journal::open(&path).await.unwrap();
     assert_eq!(journal.health().await.unwrap().user_version, 20);
     let baseline = journal.counts().await.unwrap();
-    let at = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
-    let later = at + chrono::TimeDelta::seconds(1);
+    let at = UtcTimestamp::from_unix_parts(1_800_000_000, 0).unwrap();
+    let later = at.checked_add_millis(1_000).unwrap();
     let mut saved = Vec::new();
     for n in 1..=3 {
-        let mut report = reports::prepared(&journal, at.into()).await;
+        let mut report = reports::prepared(&journal, at).await;
         let event: EventId = format!("evt_00000000-0000-7000-8000-{n:012}")
             .parse()
             .unwrap();
@@ -108,11 +103,11 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
             report.usage = None;
         }
         journal
-            .record_mailbox_dispatch(report.command_id, report.attempt_id, at.into())
+            .record_mailbox_dispatch(report.command_id, report.attempt_id, at)
             .await
             .unwrap();
         journal
-            .record_mailbox_report(event, &report, mode, at.into())
+            .record_mailbox_report(event, &report, mode, at)
             .await
             .unwrap();
         saved.push(
@@ -138,7 +133,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         channel_version: 9,
         accepted_lease_epoch: 7,
         state: MailboxReportAcceptanceState::Answered,
-        accepted_at: DateTime::<Utc>::MAX_UTC.into(),
+        accepted_at: latest_ordinary_date(),
     };
     for altered in 0..3 {
         let mut invalid = acceptance.clone();
@@ -148,9 +143,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
             _ => invalid.event_id = EventId::new(),
         }
         assert!(matches!(
-            journal
-                .record_mailbox_report_acceptance(&invalid, at.into())
-                .await,
+            journal.record_mailbox_report_acceptance(&invalid, at).await,
             Err(MailboxJournalError::InvalidContext)
         ));
         assert_eq!(
@@ -162,7 +155,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     wrong_command.command_id = saved[1].report.command_id;
     assert!(matches!(
         journal
-            .record_mailbox_report_acceptance(&wrong_command, at.into())
+            .record_mailbox_report_acceptance(&wrong_command, at)
             .await,
         Err(MailboxJournalError::InvalidContext)
     ));
@@ -175,7 +168,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         .execute(&journal.pool).await.unwrap();
     assert!(matches!(
         journal
-            .record_mailbox_report_acceptance(&acceptance, at.into())
+            .record_mailbox_report_acceptance(&acceptance, at)
             .await,
         Err(MailboxJournalError::Storage(_))
     ));
@@ -190,13 +183,13 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     let reader = Journal::open_readonly(&path).await.unwrap();
     assert!(matches!(
         reader
-            .record_mailbox_report_acceptance(&acceptance, at.into())
+            .record_mailbox_report_acceptance(&acceptance, at)
             .await,
         Err(MailboxJournalError::Storage(_))
     ));
     assert_eq!(
         journal
-            .record_mailbox_report_acceptance(&acceptance, at.into())
+            .record_mailbox_report_acceptance(&acceptance, at)
             .await
             .unwrap(),
         MailboxRecorded::New
@@ -207,7 +200,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         .unwrap()
         .unwrap();
     assert_eq!(receipt.acceptance, acceptance);
-    assert_eq!(receipt.recorded_at, UtcTimestamp::from(at));
+    assert_eq!(receipt.recorded_at, at);
     let stored_encoding: (String, String) = sqlx::query_as(
         "SELECT accepted_at,recorded_at FROM mailbox_report_acceptances WHERE event_id=?",
     )
@@ -217,7 +210,10 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     .unwrap();
     assert_eq!(
         stored_encoding,
-        (DateTime::<Utc>::MAX_UTC.to_rfc3339(), at.to_rfc3339())
+        (
+            LATEST_SQLITE_DATE.to_owned(),
+            "2027-01-15T08:00:00+00:00".to_owned()
+        )
     );
     assert_eq!(
         reader
@@ -230,7 +226,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     reader.pool.close().await;
     assert_eq!(
         journal
-            .record_mailbox_report_acceptance(&acceptance, later.into())
+            .record_mailbox_report_acceptance(&acceptance, later)
             .await
             .unwrap(),
         MailboxRecorded::Existing
@@ -247,12 +243,12 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         let mut conflict = acceptance.clone();
         match altered {
             0 => conflict.accepted_lease_epoch = 8,
-            1 => conflict.accepted_at = at.into(),
+            1 => conflict.accepted_at = at,
             _ => conflict.state = MailboxReportAcceptanceState::ClosedNoReply,
         }
         assert!(matches!(
             journal
-                .record_mailbox_report_acceptance(&conflict, later.into())
+                .record_mailbox_report_acceptance(&conflict, later)
                 .await,
             Err(MailboxJournalError::Conflict)
         ));
@@ -273,7 +269,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     unknown_acceptance.command_id = saved[2].report.command_id;
     assert!(matches!(
         journal
-            .record_mailbox_report_acceptance(&unknown_acceptance, at.into())
+            .record_mailbox_report_acceptance(&unknown_acceptance, at)
             .await,
         Err(MailboxJournalError::InvalidContext)
     ));
@@ -284,14 +280,14 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         .bind(unknown_acceptance.channel_version)
         .bind(unknown_acceptance.accepted_lease_epoch)
         .bind("outcome_unknown")
-        .bind(DateTime::<Utc>::MAX_UTC.to_rfc3339())
-        .bind(at.to_rfc3339())
+        .bind(LATEST_SQLITE_DATE)
+        .bind("2027-01-15T08:00:00+00:00")
         .execute(&journal.pool)
         .await
         .unwrap();
     assert_eq!(
         journal
-            .record_mailbox_report_acceptance(&unknown_acceptance, later.into())
+            .record_mailbox_report_acceptance(&unknown_acceptance, later)
             .await
             .unwrap(),
         MailboxRecorded::Existing
@@ -308,7 +304,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     uncertain_acceptance.state = MailboxReportAcceptanceState::Answered;
     assert!(matches!(
         journal
-            .record_mailbox_report_acceptance(&uncertain_acceptance, at.into())
+            .record_mailbox_report_acceptance(&uncertain_acceptance, at)
             .await,
         Err(MailboxJournalError::InvalidContext)
     ));
@@ -329,7 +325,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         .unwrap()
         .unwrap();
     assert_eq!(legacy_receipt.acceptance, unknown_acceptance);
-    assert_eq!(legacy_receipt.recorded_at, UtcTimestamp::from(at));
+    assert_eq!(legacy_receipt.recorded_at, at);
     assert_eq!(
         journal
             .mailbox_report_acceptance(acceptance.command_id)
@@ -361,7 +357,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         .await
         .unwrap();
     sqlx::query("INSERT INTO mailbox_report_acceptances(event_id,command_id,channel_version,accepted_lease_epoch,state,accepted_at,recorded_at) VALUES(?,?,9,7,'answered','not-a-date',?)")
-        .bind(acceptance.event_id.to_string()).bind(acceptance.command_id.to_string()).bind(at.to_rfc3339()).execute(&mut *tx).await.unwrap();
+        .bind(acceptance.event_id.to_string()).bind(acceptance.command_id.to_string()).bind("2027-01-15T08:00:00+00:00").execute(&mut *tx).await.unwrap();
     assert!(matches!(
         super::super::delivery::pending_in_connection(&mut tx, None, 1).await,
         Err(MailboxJournalError::Incomplete)

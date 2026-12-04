@@ -74,6 +74,12 @@ impl UtcTimestamp {
         self.checked_add_nanoseconds(duration.whole_nanoseconds())
     }
 
+    /// Subtract a duration without rounding its fractional seconds.
+    pub fn checked_sub_duration(self, duration: Duration) -> Option<Self> {
+        let duration = time::Duration::try_from(duration).ok()?;
+        self.checked_add_nanoseconds(-duration.whole_nanoseconds())
+    }
+
     /// Find the midpoint with another endpoint, rounding down to a nanosecond.
     pub fn checked_midpoint(self, other: Self) -> Option<Self> {
         self.checked_add_nanoseconds(other.signed_nanoseconds_since(self).div_euclid(2))
@@ -297,7 +303,7 @@ mod tests {
     }
 
     #[test]
-    fn utc_timestamp_checked_duration_addition_matches_the_previous_clock() {
+    fn utc_timestamp_checked_duration_shifts_match_the_previous_clock() {
         let leap_second = utc_datetime!(2016-12-31 23:59:59).unix_timestamp();
         let instants = [
             (FIRST_SECOND, 0),
@@ -320,14 +326,22 @@ mod tests {
             let previous = DateTime::<Utc>::from_timestamp(seconds, nanos).unwrap();
             let current = UtcTimestamp::from_unix_parts(seconds, nanos).unwrap();
             for duration in durations {
-                let expected = chrono::Duration::from_std(duration)
-                    .ok()
-                    .and_then(|offset| previous.checked_add_signed(offset))
+                let offset = chrono::Duration::from_std(duration).ok();
+                let expected_addition = offset
+                    .and_then(|duration| previous.checked_add_signed(duration))
+                    .map(UtcTimestamp::from);
+                let expected_subtraction = offset
+                    .and_then(|duration| previous.checked_sub_signed(duration))
                     .map(UtcTimestamp::from);
                 assert_eq!(
                     current.checked_add_duration(duration),
-                    expected,
-                    "{seconds}s {nanos}ns shifted by {duration:?}"
+                    expected_addition,
+                    "{seconds}s {nanos}ns plus {duration:?}"
+                );
+                assert_eq!(
+                    current.checked_sub_duration(duration),
+                    expected_subtraction,
+                    "{seconds}s {nanos}ns minus {duration:?}"
                 );
             }
         }

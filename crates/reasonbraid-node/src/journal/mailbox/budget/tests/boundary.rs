@@ -38,7 +38,7 @@ async fn local_budget_boundary_rechecks_after_waits_and_records_only_one_first_i
         &central,
         0,
         10,
-        Utc::now() + chrono::TimeDelta::minutes(1),
+        UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
     )
     .await;
     let id = first.as_parts().command_id;
@@ -54,7 +54,7 @@ async fn local_budget_boundary_rechecks_after_waits_and_records_only_one_first_i
         &central,
         1,
         10,
-        Utc::now() + chrono::TimeDelta::minutes(1),
+        UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
     )
     .await;
     journal
@@ -187,7 +187,7 @@ async fn local_budget_boundary_rechecks_after_waits_and_records_only_one_first_i
     ));
     write(&policy_path, &config);
     journal
-        .recover_mailbox_attempt(id, Utc::now().into())
+        .recover_mailbox_attempt(id, UtcTimestamp::now())
         .await
         .unwrap();
     let unknown = journal.mailbox_attempt(id).await.unwrap().unwrap();
@@ -222,7 +222,7 @@ async fn local_budget_boundary_rechecks_after_waits_and_records_only_one_first_i
         &revoked_limits,
         0,
         10,
-        Utc::now() + chrono::TimeDelta::minutes(1),
+        UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
     )
     .await;
     let revoked_hold = journal
@@ -273,11 +273,11 @@ async fn local_budget_boundary_rechecks_after_waits_and_records_only_one_first_i
         &cut_limits,
         0,
         10,
-        Utc::now() + chrono::TimeDelta::minutes(1),
+        UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
     )
     .await;
     let mut short = config.clone();
-    short["limits"]["expires_at"] = json!(Utc::now() + chrono::TimeDelta::seconds(2));
+    short["limits"]["expires_at"] = json!(UtcTimestamp::now().checked_add_millis(2_000).unwrap());
     write(&policy_path, &short);
     let cut_hold = journal
         .reserve_mailbox_local_budget(cut_command.as_parts().command_id, name)
@@ -299,8 +299,9 @@ async fn local_budget_boundary_rechecks_after_waits_and_records_only_one_first_i
     assert!(!job.is_finished());
     write(&policy_path, &config);
     tokio::time::sleep(
-        (DateTime::<Utc>::from(cut_hold.deadline) - Utc::now())
-            .to_std()
+        cut_hold
+            .deadline
+            .checked_duration_since(UtcTimestamp::now())
             .unwrap_or_default()
             + std::time::Duration::from_millis(20),
     )

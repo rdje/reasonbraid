@@ -56,6 +56,8 @@ mod node;
 mod report_text;
 mod request_input;
 mod supervisor;
+#[cfg(test)]
+mod test_time;
 mod worker;
 
 pub use guest_mailbox::{

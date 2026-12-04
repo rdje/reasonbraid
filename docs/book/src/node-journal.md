@@ -579,6 +579,13 @@ precision. For example, a three-second wall envelope starting at
 becomes the stored deadline. An envelope outside the supported UTC range
 refuses before the hold is recorded.
 
+The original reservation opens at issue and closes at expiry. For an expiry
+of `2026-12-04T18:35:15.123456789Z`, the immediately preceding UTC instant is
+`2026-12-04T18:35:15.123456788Z`. In Rust, use
+`expiry.checked_sub_duration(std::time::Duration::from_nanos(1))` to compute
+that boundary in the same clock domain. The method returns `None` if the
+result would fall outside the supported calendar.
+
 A root counter, original attempt markers, full hold set and founding command
 must agree. Each hold is checked against its complete original command/attempt,
 source scope/root, full amount, captured policy bytes/digest, clock/window and

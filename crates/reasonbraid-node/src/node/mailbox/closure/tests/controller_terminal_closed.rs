@@ -25,12 +25,12 @@ async fn run_closed_cycle(reserve: bool) {
         NodeId::new(),
         MailboxCommandId::new(),
     );
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     let policy = json!({"version":1,"enabled":true,"disclose_full_input":true,"tenant_id":tenant,"recipient_role":role,
         "allowed_senders":[sender],"allowed_kinds":["question"],"runtime_profile":"target/unopened-closed-cycle/runtime.json",
         "provider_profile":"target/unopened-closed-cycle/provider.json","max_input_bytes":65536,"max_answer_bytes":65536,
         "limits":{"per_attempt":resources(),"per_root":resources(),"max_reply_depth":1,"max_concurrent":1,
-            "issued_at":now-TimeDelta::minutes(1),"expires_at":now+TimeDelta::minutes(20)}});
+            "issued_at":now.checked_add_millis(-60_000).unwrap(),"expires_at":now.checked_add_millis(1_200_000).unwrap()}});
     std::fs::write(&policy_path, serde_json::to_vec(&policy).unwrap()).unwrap();
     use std::os::unix::fs::PermissionsExt;
     std::fs::set_permissions(&policy_path, std::fs::Permissions::from_mode(0o600)).unwrap();
@@ -49,7 +49,7 @@ async fn run_closed_cycle(reserve: bool) {
         .install_mailbox_lease_for_test(TOKEN.into(), 7);
     *node.state.write().await = NodeState::Schedulable;
     node.journal()
-        .record_server_time(now.into(), now.into(), now.into())
+        .record_server_time(now, now, now)
         .await
         .unwrap();
     let journal = Journal::open_readonly(&path).await.unwrap();
@@ -66,18 +66,18 @@ async fn run_closed_cycle(reserve: bool) {
             let result = match decoded.as_parts().operation {
                 MailboxWireOperation::Claim {request_id} => {
                     assert_eq!(journal.mailbox_controller_claim().await.unwrap().unwrap().request_id, request_id);
-                    return Json(frame(request_id, command, tenant, role, sender, now-TimeDelta::milliseconds(500), now+TimeDelta::minutes(10)));
+                    return Json(frame(request_id, command, tenant, role, sender, now.checked_add_millis(-500).unwrap(), now.checked_add_millis(600_000).unwrap()));
                 },
                 MailboxWireOperation::Receipt {command_id} => {
                     assert_eq!(command_id, command);
                     assert!(journal.mailbox_command(command).await.unwrap().is_some());
-                    json!({"kind":"received","command_id":command,"exposed_at":now-TimeDelta::milliseconds(500),"received_at":Utc::now(),"replayed":false})
+                    json!({"kind":"received","command_id":command,"exposed_at":now.checked_add_millis(-500).unwrap(),"received_at":UtcTimestamp::now(),"replayed":false})
                 },
                 MailboxWireOperation::CheckStart {command_id} => {
                     assert!(reserve); assert_eq!(command_id, command);
                     check_count.fetch_add(1, Ordering::SeqCst);
                     json!({"kind":"start_checked","command_id":command,"tenant_id":tenant,"recipient_role":role,"node_id":id,"lease_epoch":7,
-                        "checked_at":Utc::now(),"handle_authorization_id":AuthorizationRecordId::new(),"send_authorization_id":AuthorizationRecordId::new()})
+                        "checked_at":UtcTimestamp::now(),"handle_authorization_id":AuthorizationRecordId::new(),"send_authorization_id":AuthorizationRecordId::new()})
                 },
                 _ => panic!("no report/provider request in this controlled acceptance test"),
             };
@@ -189,9 +189,9 @@ async fn run_closed_cycle(reserve: bool) {
                 channel_version: 9,
                 accepted_lease_epoch: 7,
                 state: crate::MailboxReportAcceptanceState::ClosedNoReply,
-                accepted_at: Utc::now().into(),
+                accepted_at: UtcTimestamp::now(),
             },
-            Utc::now().into(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();
@@ -303,7 +303,7 @@ async fn run_closed_cycle(reserve: bool) {
     .await
     .unwrap();
     assert_eq!(first.0, saved.event_id.to_string());
-    let legacy_date = first.1.parse::<DateTime<Utc>>().unwrap().to_rfc3339();
+    let legacy_date = first.1.parse::<UtcTimestamp>().unwrap().to_rfc3339();
     assert_eq!(first.1, legacy_date);
     assert!(
         sqlx::query("DELETE FROM mailbox_controller_retirements WHERE request_id=?")
@@ -393,7 +393,7 @@ async fn run_closed_cycle(reserve: bool) {
         .context;
     let next = node
         .journal()
-        .prepare_mailbox_controller_claim(RequestId::new(), &context, Utc::now().into())
+        .prepare_mailbox_controller_claim(RequestId::new(), &context, UtcTimestamp::now())
         .await
         .unwrap();
     assert_ne!(next.request_id, request);

@@ -116,18 +116,18 @@ async fn run_normal_case(unknown: bool) {
             },
         }),
     );
-    let issued = server_now() - TimeDelta::milliseconds(500);
-    let expires = server_now() + TimeDelta::minutes(10);
+    let issued = server_now().checked_add_millis(-500).unwrap();
+    let expires = server_now().checked_add_millis(600_000).unwrap();
     let input = json!({
         "command_id": command,
         "input": {
             "tenant_id": tenant, "message_id": "native-normal-worker", "sender_role": sender,
             "recipient_role": role, "kind": "question", "body": if unknown { "Actual normal Worker unknown Native cycle" } else { "Actual normal Worker known Native cycle" },
-            "created_at": issued - TimeDelta::seconds(1), "expires_at": expires,
+            "created_at": issued.checked_add_millis(-1_000).unwrap(), "expires_at": expires,
         },
         "root": {"root_message_id": "native-normal-worker", "input_depth": 0, "limits": {
             "per_attempt": maximum, "per_root": maximum, "max_reply_depth": 1, "max_concurrent": 1,
-            "issued_at": issued - TimeDelta::seconds(1), "expires_at": expires,
+            "issued_at": issued.checked_add_millis(-1_000).unwrap(), "expires_at": expires,
         }},
         "reservation": {"reservation_id": reasonbraid_core::MailboxReservationId::new(),
             "held": maximum, "issued_at": issued, "expires_at": expires},

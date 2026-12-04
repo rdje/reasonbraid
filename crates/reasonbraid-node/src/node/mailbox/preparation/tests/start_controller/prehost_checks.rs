@@ -181,9 +181,9 @@ pub(super) async fn assert_setup(
                     channel_version: 9,
                     accepted_lease_epoch: 7,
                     state: crate::MailboxReportAcceptanceState::OutcomeUnknown,
-                    accepted_at: server_now().into(),
+                    accepted_at: server_now(),
                 },
-                server_now().into(),
+                server_now(),
             )
             .await
             .unwrap();

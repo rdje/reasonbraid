@@ -975,8 +975,8 @@ async fn run_case_with_profile(
     data["provider_profile"] = json!(format!("{base}/provider.json"));
     let policy_name = format!("{base}/policy.json");
     private_json(&fixture.join("policy.json"), &data);
-    let issued = server_now() - TimeDelta::milliseconds(500);
-    let expiry = server_now() + TimeDelta::minutes(10);
+    let issued = server_now().checked_add_millis(-500).unwrap();
+    let expiry = server_now().checked_add_millis(600_000).unwrap();
     let receiving = execution.is_some_and(ExecutionCase::receives_call);
     let body = if execution == Some(ExecutionCase::KnownReportOrderedUnknownController) {
         "actual retained ordered unknown controller".into()
@@ -1004,9 +1004,9 @@ async fn run_case_with_profile(
     };
     let frame = json!({"channel_version":9,"result":{"kind":"original","request_id":key,"command":{
         "command_id":command,"input":{"tenant_id":tenant,"message_id":"native-ready","sender_role":sender,"recipient_role":role,
-            "kind":"question","body":body,"created_at":issued-TimeDelta::seconds(1),"expires_at":expiry},
+            "kind":"question","body":body,"created_at":issued.checked_add_millis(-1_000).unwrap(),"expires_at":expiry},
         "root":{"root_message_id":"native-ready","input_depth":0,"limits":{"per_attempt":held_resources,"per_root":held_resources,
-            "max_reply_depth":1,"max_concurrent":1,"issued_at":issued-TimeDelta::seconds(1),"expires_at":expiry}},
+            "max_reply_depth":1,"max_concurrent":1,"issued_at":issued.checked_add_millis(-1_000).unwrap(),"expires_at":expiry}},
         "reservation":{"reservation_id":reasonbraid_core::MailboxReservationId::new(),"held":held_resources,"issued_at":issued,"expires_at":expiry},
         "policy_version":1,"authorization_id":AuthorizationRecordId::new(),"lease_epoch":7}}});
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -1022,7 +1022,7 @@ async fn run_case_with_profile(
                     node_id: id.to_string(),
                     lease_epoch: 7,
                 },
-                server_now().into(),
+                server_now(),
             )
             .await
             .unwrap();

@@ -3,7 +3,6 @@
 use super::*;
 use crate::{MailboxLocalRoot, NodeState};
 use axum::{body::to_bytes, extract::Request, Json, Router};
-use chrono::Utc;
 use reasonbraid_core::{
     AgentRoleId, AuthorizationRecordId, EventId, MailboxBody, MailboxCommandData, MailboxOutcome,
     MailboxReport, MailboxReservationId, MailboxUnknownReason, MailboxUsage, NodeId,
@@ -50,8 +49,8 @@ async fn server() -> (String, Arc<Server>, tokio::task::JoinHandle<()>) {
                 let epoch = 8 + state.handshakes.fetch_add(1, Ordering::SeqCst);
                 return Json(json!({"channel_version":9,"current_cursor":0,"replay":[],
                     "directives":[],"known_events":[],"fencing_token":TOKEN,
-                    "lease_epoch":epoch,"lease_expires_at":Utc::now()+chrono::TimeDelta::minutes(10),
-                    "revocation_epochs":{},"server_time":Utc::now(),"offers_pending":0,
+                    "lease_epoch":epoch,"lease_expires_at":UtcTimestamp::now().checked_add_millis(600_000).unwrap(),
+                    "revocation_epochs":{},"server_time":UtcTimestamp::now(),"offers_pending":0,
                     "serves":{"min":8,"max":9}}));
             }
             if path == "/v1/nodes/ack" {
@@ -73,7 +72,7 @@ async fn server() -> (String, Arc<Server>, tokio::task::JoinHandle<()>) {
                     let receipt = json!({"kind":"report_accepted","event_id":key,
                         "command_id":operation["report"]["command_id"],"channel_version":9,
                         "state":if unknown {"outcome_unknown"} else {"answered"},
-                        "accepted_lease_epoch":value["lease_epoch"],"accepted_at":Utc::now(),"replayed":false});
+                        "accepted_lease_epoch":value["lease_epoch"],"accepted_at":UtcTimestamp::now(),"replayed":false});
                     receipts.insert(key.clone(), receipt.clone()); receipt
                 }
             };
@@ -149,11 +148,11 @@ async fn seed(
         RequestId::new(),
         ProviderAttemptId::new(),
     );
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     let resources =
         json!({"calls":1,"input_tokens":10,"output_tokens":10,"wall_clock_seconds":120});
     let limits = json!({"per_attempt":resources,"per_root":resources,"max_reply_depth":1,"max_concurrent":1,
-        "issued_at":now-chrono::TimeDelta::minutes(1),"expires_at":now+chrono::TimeDelta::minutes(10)});
+        "issued_at":now.checked_add_millis(-60_000).unwrap(),"expires_at":now.checked_add_millis(600_000).unwrap()});
     let captured = node
         .channel()
         .prepare_mailbox_exchange(
@@ -168,21 +167,21 @@ async fn seed(
     let root = format!("msg_{command}");
     let data: MailboxCommandData = serde_json::from_value(json!({"command_id":command,"input":{
         "tenant_id":tenant,"message_id":root,"sender_role":sender,"recipient_role":role,"kind":"question","body":"original input",
-        "created_at":now-chrono::TimeDelta::seconds(1),"expires_at":now+chrono::TimeDelta::minutes(5)},
+        "created_at":now.checked_add_millis(-1_000).unwrap(),"expires_at":now.checked_add_millis(300_000).unwrap()},
         "root":{"root_message_id":root,"input_depth":0,"limits":limits},
         "reservation":{"reservation_id":MailboxReservationId::new(),"held":resources,
-            "issued_at":now-chrono::TimeDelta::seconds(1),"expires_at":now+chrono::TimeDelta::minutes(5)},
+            "issued_at":now.checked_add_millis(-1_000).unwrap(),"expires_at":now.checked_add_millis(300_000).unwrap()},
         "policy_version":1,"authorization_id":AuthorizationRecordId::new(),"lease_epoch":context.lease_epoch})).unwrap();
     node.journal()
-        .prepare_mailbox_claim(request, &context, now.into())
+        .prepare_mailbox_claim(request, &context, now)
         .await
         .unwrap();
     node.journal()
-        .record_mailbox_original(request, &data, now.into())
+        .record_mailbox_original(request, &data, now)
         .await
         .unwrap();
     node.journal()
-        .prepare_mailbox_attempt(command, attempt, now.into())
+        .prepare_mailbox_attempt(command, attempt, now)
         .await
         .unwrap();
     let policy = directory.join(format!("policy-{command}.json"));
@@ -237,7 +236,7 @@ async fn seed(
             } else {
                 MailboxReportDisposition::Ordinary
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
@@ -305,7 +304,7 @@ async fn mailbox_report_outbox_preserves_frozen_intent_and_first_acceptance_afte
     assert!(state.requests.lock().unwrap().is_empty());
     // An earlier conservative archive is valid ordinary replay. Keep its first
     // epoch/time even when this client's acceptance is not recorded yet.
-    let accepted_at = Utc::now();
+    let accepted_at = UtcTimestamp::now();
     state.receipts.lock().unwrap().insert(seeded.saved.event_id.to_string(), json!({"kind":"report_accepted",
         "event_id":seeded.saved.event_id,"command_id":command,"channel_version":9,"state":"outcome_unknown",
         "accepted_lease_epoch":7,"accepted_at":accepted_at,"replayed":true}));
@@ -336,10 +335,7 @@ async fn mailbox_report_outbox_preserves_frozen_intent_and_first_acceptance_afte
         panic!("first acceptance required")
     };
     assert_eq!(first.acceptance.accepted_lease_epoch, 7);
-    assert_eq!(
-        first.acceptance.accepted_at,
-        UtcTimestamp::from(accepted_at)
-    );
+    assert_eq!(first.acceptance.accepted_at, accepted_at);
     assert_eq!(
         first.acceptance.state,
         MailboxReportAcceptanceState::OutcomeUnknown

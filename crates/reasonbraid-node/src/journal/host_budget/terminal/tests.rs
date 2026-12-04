@@ -1,7 +1,6 @@
 //! Isolated terminal SQLite association/replay, not Node or task execution proof.
 use super::*;
 use crate::CommandInput;
-use chrono::DateTime;
 use reasonbraid_core::fixture::Fixture;
 use std::time::Duration;
 
@@ -9,7 +8,7 @@ use std::time::Duration;
 async fn task_terminal_checks_original_command_inside_actual_terminal_transaction() {
     let fixture = Fixture::create("task-terminal-storage-tests", "writer-wait").unwrap();
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();
-    let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
+    let now = UtcTimestamp::from_unix_parts(1_800_000_000, 0).unwrap();
     let dimensions = BudgetDimensions {
         calls: Some(2),
         input_tokens: Some(20),
@@ -19,7 +18,7 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
     let payload = json!({"kind":"contribute","objective":"original task",
         "reservation":ReservationReference {
             reservation_id:"res_terminal_task".into(),dimensions,
-            issued_at: now.into(), expires_at: (now + chrono::Duration::seconds(30)).into(),
+            issued_at: now, expires_at: now.checked_add_millis(30_000).unwrap(),
         }
     });
     let decided = now.to_rfc3339();
@@ -36,16 +35,16 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
                 revocation_epoch: Some(1),
                 server_cursor: "1",
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
     let operation = journal
-        .ensure_operation("cmd_terminal_task", now.into())
+        .ensure_operation("cmd_terminal_task", now)
         .await
         .unwrap();
     journal
-        .prepare_attempt("att_terminal_task", &operation.operation_id, now.into())
+        .prepare_attempt("att_terminal_task", &operation.operation_id, now)
         .await
         .unwrap();
     let limits = super::super::HostBudgetLimits::new(dimensions, 64, 64).unwrap();
@@ -53,18 +52,18 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
         .record_host_budget_scope(
             "att_terminal_task",
             limits,
-            (now + chrono::Duration::seconds(5)).into(),
-            now.into(),
+            now.checked_add_millis(5_000).unwrap(),
+            now,
         )
         .await
         .unwrap();
     journal
-        .record_dispatch(&scope.attempt_id, None, now.into())
+        .record_dispatch(&scope.attempt_id, None, now)
         .await
         .unwrap();
-    let frozen_at = DateTime::from_timestamp(now.timestamp() + 6, 123_456_789).unwrap();
+    let frozen_at = UtcTimestamp::from_unix_parts(1_800_000_006, 123_456_789).unwrap();
     journal
-        .close_host_budget_scope(&scope.scope_id, frozen_at.into())
+        .close_host_budget_scope(&scope.scope_id, frozen_at)
         .await
         .unwrap();
     let original: String =
@@ -91,7 +90,7 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
         "evt_terminal_task",
         7,
         &outcome,
-        frozen_at.into(),
+        frozen_at,
     ));
     assert!(
         tokio::time::timeout(Duration::from_millis(30), &mut terminal)
@@ -122,12 +121,12 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
             "evt_terminal_task",
             7,
             &outcome,
-            frozen_at.into(),
+            frozen_at,
         )
         .await
         .unwrap();
     assert!(!first.already_known());
-    assert_eq!(first.recorded_at(), UtcTimestamp::from(frozen_at));
+    assert_eq!(first.recorded_at(), frozen_at);
     assert_eq!(first.whole_turn_seconds(), 7);
     assert_eq!(first.measured().calls, Some(0));
     assert!(first.recorded_at() > scope.deadline);
@@ -139,8 +138,11 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
     .fetch_one(&journal.pool)
     .await
     .unwrap();
-    let expected_date = frozen_at.to_rfc3339();
-    assert_eq!(stored_dates, (expected_date.clone(), expected_date.clone()));
+    let expected_date = "2027-01-15T08:00:06.123456789+00:00";
+    assert_eq!(
+        stored_dates,
+        (expected_date.to_owned(), expected_date.to_owned())
+    );
     let transitions = journal.attempt_history(&scope.attempt_id).await.unwrap();
     assert_eq!(transitions.last().unwrap().at, expected_date);
     // A committed first association is immutable. Recovery of that receipt is
@@ -157,7 +159,7 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
             "evt_terminal_task",
             7,
             &outcome,
-            (now + chrono::Duration::seconds(60)).into(),
+            now.checked_add_millis(60_000).unwrap(),
         )
         .await
         .unwrap();
@@ -173,7 +175,7 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
             "evt_different",
             7,
             &outcome,
-            frozen_at.into()
+            frozen_at
         )
         .await
         .is_err());

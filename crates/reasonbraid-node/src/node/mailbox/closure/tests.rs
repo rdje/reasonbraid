@@ -5,7 +5,6 @@ use crate::{
     MailboxWireOperation, MailboxWireRequest, NodeState,
 };
 use axum::{body::to_bytes, extract::Request, routing::post, Json, Router};
-use chrono::{DateTime, TimeDelta, Utc};
 use reasonbraid_core::{
     AgentRoleId, AuthorizationRecordId, MailboxCommandId, NodeId, RequestId, TenantId,
 };
@@ -27,15 +26,15 @@ fn frame(
     tenant: TenantId,
     role: AgentRoleId,
     sender: AgentRoleId,
-    issued: DateTime<Utc>,
-    expiry: DateTime<Utc>,
+    issued: UtcTimestamp,
+    expiry: UtcTimestamp,
 ) -> Value {
     let root = format!("input-{command}");
     json!({"channel_version":9,"result":{"kind":"original","request_id":key,"command":{
         "command_id":command,"input":{"tenant_id":tenant,"message_id":root,"sender_role":sender,"recipient_role":role,
-            "kind":"question","body":"closure exact\r\nbody","created_at":issued-TimeDelta::seconds(1),"expires_at":expiry},
+            "kind":"question","body":"closure exact\r\nbody","created_at":issued.checked_add_millis(-1_000).unwrap(),"expires_at":expiry},
         "root":{"root_message_id":root,"input_depth":0,"limits":{"per_attempt":resources(),"per_root":resources(),
-            "max_reply_depth":1,"max_concurrent":1,"issued_at":issued-TimeDelta::seconds(1),"expires_at":expiry}},
+            "max_reply_depth":1,"max_concurrent":1,"issued_at":issued.checked_add_millis(-1_000).unwrap(),"expires_at":expiry}},
         "reservation":{"reservation_id":reasonbraid_core::MailboxReservationId::new(),"held":resources(),"issued_at":issued,"expires_at":expiry},
         "policy_version":1,"authorization_id":AuthorizationRecordId::new(),"lease_epoch":7}}})
 }
@@ -75,10 +74,10 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
         "allowed_senders":[sender],"allowed_kinds":["question"],"runtime_profile":"target/unopened-closure/runtime.json",
         "provider_profile":"target/unopened-closure/provider.json","max_input_bytes":65536,"max_answer_bytes":65536,
         "limits":{"per_attempt":resources(),"per_root":resources(),"max_reply_depth":1,"max_concurrent":1,
-            "issued_at":Utc::now()-TimeDelta::minutes(1),"expires_at":Utc::now()+TimeDelta::minutes(20)}});
+            "issued_at":UtcTimestamp::now().checked_add_millis(-60_000).unwrap(),"expires_at":UtcTimestamp::now().checked_add_millis(1_200_000).unwrap()}});
     std::fs::write(&policy_path, serde_json::to_vec(&policy).unwrap()).unwrap();
-    let issued = Utc::now() - TimeDelta::milliseconds(500);
-    let expiry = Utc::now() + TimeDelta::minutes(10);
+    let issued = UtcTimestamp::now().checked_add_millis(-500).unwrap();
+    let expiry = UtcTimestamp::now().checked_add_millis(600_000).unwrap();
     let keys = [RequestId::new(), RequestId::new(), RequestId::new()];
     let commands = [
         MailboxCommandId::new(),
@@ -109,9 +108,9 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
     node.channel()
         .install_mailbox_lease_for_test(TOKEN.into(), 7);
     *node.state.write().await = NodeState::Schedulable;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     node.journal()
-        .record_server_time(now.into(), now.into(), now.into())
+        .record_server_time(now, now, now)
         .await
         .unwrap();
     let reader = Journal::open_readonly(&path).await.unwrap();
@@ -133,12 +132,12 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
                 }
                 MailboxWireOperation::Receipt {command_id}=>{
                     assert!(controller.mailbox_command(command_id).await.unwrap().is_some());
-                    json!({"channel_version":9,"result":{"kind":"received","command_id":command_id,"exposed_at":issued,"received_at":Utc::now(),"replayed":false}})
+                    json!({"channel_version":9,"result":{"kind":"received","command_id":command_id,"exposed_at":issued,"received_at":UtcTimestamp::now(),"replayed":false}})
                 }
                 MailboxWireOperation::CheckStart {command_id}=>{
                     check_count.fetch_add(1,Ordering::SeqCst);
                     json!({"channel_version":9,"result":{"kind":"start_checked","command_id":command_id,"tenant_id":tenant,"recipient_role":role,"node_id":id,"lease_epoch":7,
-                        "checked_at":Utc::now(),"handle_authorization_id":AuthorizationRecordId::new(),"send_authorization_id":AuthorizationRecordId::new()}})
+                        "checked_at":UtcTimestamp::now(),"handle_authorization_id":AuthorizationRecordId::new(),"send_authorization_id":AuthorizationRecordId::new()}})
                 }
                 _=>panic!("closure must send no report or provider request"),
             };Json(response)
@@ -396,7 +395,7 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
         let precheck = reader.mailbox_attempt(commands[1]).await.unwrap().unwrap();
         assert_eq!(precheck.status, ProviderAttemptState::Prepared);
         node.journal()
-            .record_mailbox_dispatch(commands[1], second_hold.attempt_id, Utc::now().into())
+            .record_mailbox_dispatch(commands[1], second_hold.attempt_id, UtcTimestamp::now())
             .await
             .unwrap();
         let dispatched = node.inspect_mailbox_original(commands[1]).await.unwrap();
@@ -440,7 +439,7 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
         ));
         let unknown = node
             .journal()
-            .recover_mailbox_attempt(commands[1], Utc::now().into())
+            .recover_mailbox_attempt(commands[1], UtcTimestamp::now())
             .await
             .unwrap()
             .unwrap();

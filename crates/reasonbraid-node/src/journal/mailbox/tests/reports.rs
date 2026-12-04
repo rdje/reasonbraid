@@ -41,10 +41,8 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
             .unwrap();
     assert!(schema.contains(&format!("<= {MAX_MAILBOX_REPORT_JSON_BYTES}")));
     let baseline = journal.counts().await.unwrap();
-    let legacy_start = DateTime::from_timestamp(1_800_000_000, 123_456_789).unwrap();
-    let legacy_report = legacy_start + chrono::TimeDelta::seconds(1);
-    let at = UtcTimestamp::from(legacy_start);
-    let later = UtcTimestamp::from(legacy_report);
+    let at = UtcTimestamp::from_unix_parts(1_800_000_000, 123_456_789).unwrap();
+    let later = at.checked_add_millis(1_000).unwrap();
     let report = prepared(&journal, at).await;
     let command = report.command_id;
     let event = EventId::new();
@@ -96,7 +94,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
             .fetch_one(&journal.pool)
             .await
             .unwrap();
-    let legacy_text = legacy_report.to_rfc3339();
+    let legacy_text = "2027-01-15T08:00:01.123456789+00:00";
     assert_eq!(saved_date, legacy_text);
     assert_eq!(terminal.status, ProviderAttemptState::Completed);
     assert_eq!(terminal.report_event_id, Some(event));
@@ -118,7 +116,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
                 event,
                 &report,
                 MailboxReportDisposition::Ordinary,
-                DateTime::<Utc>::MAX_UTC.into()
+                latest_ordinary_date()
             )
             .await
             .unwrap(),
@@ -253,7 +251,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
     ));
     assert_eq!(
         journal
-            .recover_mailbox_attempt(uncertain_command, DateTime::<Utc>::MAX_UTC.into())
+            .recover_mailbox_attempt(uncertain_command, latest_ordinary_date())
             .await
             .unwrap()
             .unwrap(),
@@ -358,7 +356,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
         .bind(report.attempt_id.to_string())
         .bind(&wire)
         .bind(Sha256::digest(wire.as_bytes()).to_vec())
-        .bind(&legacy_text)
+        .bind(legacy_text)
         .execute(&mut *tx)
         .await
         .unwrap();

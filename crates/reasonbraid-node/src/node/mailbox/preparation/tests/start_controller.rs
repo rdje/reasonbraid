@@ -153,13 +153,13 @@ async fn run(stop: bool, case: ControllerCase) {
         std::fs::Permissions::from_mode(0o600),
     )
     .unwrap();
-    let issued = server_now() - TimeDelta::milliseconds(500);
-    let expiry = server_now() + TimeDelta::minutes(10);
+    let issued = server_now().checked_add_millis(-500).unwrap();
+    let expiry = server_now().checked_add_millis(600_000).unwrap();
     let frame = json!({"channel_version":9,"result":{"kind":"original","request_id":key,"command":{
         "command_id":command,"input":{"tenant_id":tenant,"message_id":"input","sender_role":sender,"recipient_role":role,
-        "kind":"question","body":"original startup input","created_at":issued-TimeDelta::seconds(1),"expires_at":expiry},
+        "kind":"question","body":"original startup input","created_at":issued.checked_add_millis(-1_000).unwrap(),"expires_at":expiry},
         "root":{"root_message_id":"input","input_depth":0,"limits":{"per_attempt":resources(),"per_root":resources(),
-        "max_reply_depth":1,"max_concurrent":1,"issued_at":issued-TimeDelta::seconds(1),"expires_at":expiry}},
+        "max_reply_depth":1,"max_concurrent":1,"issued_at":issued.checked_add_millis(-1_000).unwrap(),"expires_at":expiry}},
         "reservation":{"reservation_id":reasonbraid_core::MailboxReservationId::new(),"held":resources(),"issued_at":issued,"expires_at":expiry},
         "policy_version":1,"authorization_id":AuthorizationRecordId::new(),"lease_epoch":7}}});
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -211,7 +211,7 @@ async fn run(stop: bool, case: ControllerCase) {
                     node_id: id.to_string(),
                     lease_epoch: 7,
                 },
-                server_now().into(),
+                server_now(),
             )
             .await
             .unwrap();

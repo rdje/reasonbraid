@@ -1,6 +1,6 @@
 use super::*;
 use crate::GuestMailboxRun;
-use chrono::{DateTime, TimeDelta, Utc};
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_core::{fixture::Fixture, MailboxCommandData};
 use serde_json::json;
 use sha2::{Digest, Sha256};
@@ -9,8 +9,8 @@ use std::os::unix::fs::{symlink, PermissionsExt};
 
 const MODEL: &str = "reasonbraid-probe-model";
 fn run(body: &str) -> GuestMailboxRun {
-    let now: DateTime<Utc> = "2030-01-01T00:00:00Z".parse().unwrap();
-    let end = now + TimeDelta::seconds(60);
+    let now: UtcTimestamp = "2030-01-01T00:00:00Z".parse().unwrap();
+    let end = now.checked_add_millis(60_000).unwrap();
     let limits = json!({"calls":1,"input_tokens":10,"output_tokens":10,"wall_clock_seconds":60});
     let command:MailboxCommandData=serde_json::from_value(json!({"command_id":"mbc_ffffffff-ffff-7fff-8fff-ffffffffffff",
         "input":{"tenant_id":"ten_ffffffff-ffff-7fff-8fff-ffffffffffff","message_id":"original","sender_role":"rol_ffffffff-ffff-7fff-8fff-fffffffffffe","recipient_role":"rol_ffffffff-ffff-7fff-8fff-ffffffffffff",
@@ -18,7 +18,7 @@ fn run(body: &str) -> GuestMailboxRun {
         "root":{"root_message_id":"original","input_depth":0,"limits":{"per_attempt":limits,"per_root":limits,"max_reply_depth":1,"max_concurrent":1,"issued_at":now,"expires_at":end}},
         "reservation":{"reservation_id":"mrv_ffffffff-ffff-7fff-8fff-ffffffffffff","held":limits,"issued_at":now,"expires_at":end},
         "policy_version":1,"authorization_id":"authz_ffffffff-ffff-7fff-8fff-ffffffffffff","lease_epoch":7})).unwrap();
-    GuestMailboxRun::from_command(&command, end.into()).unwrap()
+    GuestMailboxRun::from_command(&command, end).unwrap()
 }
 pub(super) fn write(path: &std::path::Path, bytes: &[u8]) {
     fs::write(path, bytes).unwrap();

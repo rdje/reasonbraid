@@ -93,7 +93,7 @@ async fn normal_tick_retains_mailbox_serializes_cancellation_and_preserves_defau
                             "kind": "empty",
                             "request_id": request_id,
                             "authorization_id": auth,
-                            "decided_at": Utc::now(),
+                            "decided_at": UtcTimestamp::now(),
                             "replayed": false,
                         }),
                         _ => unreachable!(),
@@ -131,7 +131,7 @@ async fn normal_tick_retains_mailbox_serializes_cancellation_and_preserves_defau
                         "kind": "report_accepted",
                         "event_id": event_id, "command_id": command,
                         "channel_version": 9, "accepted_lease_epoch": 7,
-                        "state": "closed_no_reply", "accepted_at": Utc::now(), "replayed": false,
+                        "state": "closed_no_reply", "accepted_at": UtcTimestamp::now(), "replayed": false,
                     })
                 }
                 _ => panic!("current Offline preparation must start no CheckStart or producer"),
@@ -156,7 +156,7 @@ async fn normal_tick_retains_mailbox_serializes_cancellation_and_preserves_defau
                     return StatusCode::SERVICE_UNAVAILABLE.into_response();
                 }
                 Json(json!({"channel_version":9,"current_cursor":0,"commands":[],
-                "revocation_epochs":{},"server_time":Utc::now()}))
+                "revocation_epochs":{},"server_time":UtcTimestamp::now()}))
                 .into_response()
             }
         }),

@@ -37,7 +37,7 @@ async fn mailbox_calls_bind_original_and_serialize_full_maxima_without_another_r
         &central,
         0,
         10,
-        Utc::now() + chrono::TimeDelta::minutes(1),
+        UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
     )
     .await;
     let hold = journal
@@ -145,11 +145,8 @@ async fn mailbox_calls_bind_original_and_serialize_full_maxima_without_another_r
     .unwrap();
     assert!(call.recorded_at() >= hold.admitted_at);
     assert!(intent >= call.recorded_at() && intent < hold.deadline);
-    assert_eq!(
-        held_at,
-        DateTime::<Utc>::from(call.recorded_at()).to_rfc3339()
-    );
-    assert_eq!(dispatched_at, DateTime::<Utc>::from(intent).to_rfc3339());
+    assert_eq!(held_at, call.recorded_at().to_rfc3339());
+    assert_eq!(dispatched_at, intent.to_rfc3339());
     assert!(
         journal
             .record_mailbox_host_call_dispatch(&hold, name, &call)

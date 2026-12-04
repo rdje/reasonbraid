@@ -2818,8 +2818,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the other owners' releases remain pending.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.53`
-  Status: `pending` — migrate Node library clock fixtures to shared UTC.
-  Owner: engineering, after the remaining production host receipt dates.
+  Status: `done` — migrate Node library clock fixtures to shared UTC.
+  Owner: REASONBRAID-REPAIR-1833, after clean `4379e29e`.
   Scope: replace Chrono in the Node's library test modules and shared test
     support. Preserve exact historical clock inputs, legacy SQLite text,
     fractional and overflow bounds, and the original tests' refusal controls.
@@ -2827,6 +2827,26 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: select representative journal, mailbox and Node controls with
     unchanged stored evidence and exact cutoff outcomes. Inventory any remaining
     Node integration fixture edges before removing the crate dependency.
+  Host coordination: R1832 passed on clean `4379e29e`. FSMGen acknowledged
+    the actual OUT at 23:36 UTC and reported that LinkedSpec had released
+    its second gate. A scoped broker check showed SpecForge's Kimi role
+    subscribed while the owner's earlier request remained queued without
+    acknowledgement. At 23:37 UTC, ReasonBraid sent these results to FSMGen.
+    FSMGen confirmed receipt at 23:38 UTC and continued independent work
+    with no reserved interval. The check confirms subscription and queue
+    state. Harness delivery and an owner release remain unverified.
+    Harness attention work remains owned under `PEER-COLLAB.7.3.1.2`.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.54`
+  Status: `pending` — retire the Node crate's direct Chrono dependency.
+  Owner: engineering, after the Node library clock fixtures.
+  Scope: move Node integration fixture clocks to shared UTC and drop the
+    direct Node Chrono declaration. Retain the expected sample instants,
+    checked arithmetic and historical wire and SQLite precision.
+  Acceptance: confirm the direct Node edge is gone from the locked graph.
+    Run representative tests through the changed integration entry points.
+    Inventory which workspace paths still need Chrono for the ongoing
+    advisory repair before choosing the next Server or Core slice.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2917,7 +2937,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.53` | `pending` | Move Node library clock fixtures to shared UTC and retain the original date and cutoff controls. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.54` | `pending` | Move the remaining Node integration fixtures and remove the direct Node Chrono edge. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2978,6 +2998,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cf | `GENERATED-ARTIFACTS.6.17.5.50` | `done` | Five native Node cases and one owned PostgreSQL context case pass. Retained guest deadlines and context CLI documentation match current behavior. |
 | 1cg | `GENERATED-ARTIFACTS.6.17.5.51` | `done` | Six focused cases preserve exact scope date text, fractional cutoff, original start, call limits and settlement custody. |
 | 1ch | `GENERATED-ARTIFACTS.6.17.5.52` | `done` | Six focused cases preserve first receipt bytes, closure, late evidence, uncertainty and durable settlement. |
+| 1ci | `GENERATED-ARTIFACTS.6.17.5.53` | `done` | Eleven exact cases verify shared UTC library fixtures, both calendar ends and the one-nanosecond cutoff. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5698,3 +5719,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the nine host receipt and producer files and removal of the admission bridge. Trace 156 direct calls in 25 candidates, including 146 test arguments in 16 caller files. Preserve post-cleanup sampling and guarded storage order. The journal book shows the three Rust receipt dates and links to the existing terminal integration.
 - [x] **RENDERED BOOK** — `make book` renders the exact closure date, terminal cross-reference and first-date replay guidance. The obsolete future-integration sentence is absent.
 - Commit: REASONBRAID-REPAIR-1832 (leaf GENERATED-ARTIFACTS.6.17.5.52).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.53
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1833 | Move Node library clock fixtures to shared UTC
+- Behavior: Node library fixtures create native UTC dates and retain the existing SQLite, wire, clock-window and original-custody controls. Shared UTC subtracts a standard duration at nanosecond precision and refuses out-of-range results.
+- Limits: scoped Node library fixtures and Core arithmetic. Node integration fixtures still import Chrono in 38 Rust files, so the direct Node dependency remains in this commit. Workspace advisory qualification follows the remaining dependency migration.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Node library fixtures still import Chrono and use it to create date samples, corrected-window controls and prior storage bytes. The one-nanosecond control needs an exact subtraction operation.
+- [x] **FIX / FOCUSED CHECK** — Eleven exact native `cargo test --locked --offline` cases pass across Core and Node. The Core case compares addition and subtraction with the old clock for 42 instant-duration pairs each. Node cases prove command and outbox idempotency, terminal precision, legacy retry floor, mailbox attempt and delivery history, first controller date, reservation cutoff and native preparation custody.
+- [x] **NO REGRESSION** — Authored expected SQLite dates preserve the nine-digit fractions and the old signed upper calendar endpoint. The original Rust payloads at both calendar bounds pass the independent Python reader and private file control. Initial issuance and the instant one nanosecond before expiry remain valid. One nanosecond before issue, the exact expiry and out-of-range wall envelopes still refuse.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the test-only replacements, their inherited fixture callers and shared subtraction against the previous calendar and diagnostics. The journal and mailbox payload chapters describe exact subtraction, calendar bounds and current storage precision. Integration edge removal stays owned by the next leaf.
+- [x] **RENDERED BOOK** — `make book` renders the one-nanosecond boundary example and both signed calendar endpoints. The existing search payload follow-up remains under `.7`.
+- Commit: REASONBRAID-REPAIR-1833 (leaf GENERATED-ARTIFACTS.6.17.5.53).

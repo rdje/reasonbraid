@@ -1756,7 +1756,6 @@ impl Journal {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{DateTime, Utc};
     use reasonbraid_core::fixture::Fixture;
 
     /// A fixture directory for one test, on the repository's own volume, created
@@ -1769,8 +1768,8 @@ mod tests {
         Fixture::create("journal-tests", name).expect("the fixture directory is new")
     }
 
-    fn now() -> DateTime<Utc> {
-        Utc::now()
+    fn now() -> UtcTimestamp {
+        UtcTimestamp::now()
     }
 
     fn command<'a>(command_id: &'a str, cursor: &'a str, payload: &'a Value) -> CommandInput<'a> {
@@ -1792,17 +1791,17 @@ mod tests {
         let cmd_id = format!("cmd_{tag}");
         let payload = serde_json::json!({ "operation": "contribute" });
         journal
-            .record_command(&command(&cmd_id, "c1", &payload), now().into())
+            .record_command(&command(&cmd_id, "c1", &payload), now())
             .await
             .expect("record command");
         let op = journal
-            .ensure_operation(&cmd_id, now().into())
+            .ensure_operation(&cmd_id, now())
             .await
             .expect("ensure operation");
         assert!(op.created);
         let attempt_id = format!("patt_{tag}");
         journal
-            .prepare_attempt(&attempt_id, &op.operation_id, now().into())
+            .prepare_attempt(&attempt_id, &op.operation_id, now())
             .await
             .expect("prepare attempt");
         (attempt_id, op.operation_id)
@@ -1814,7 +1813,7 @@ mod tests {
         let journal = Journal::open(fixture.join("node.db")).await.unwrap();
         let (attempt, operation) = seed_attempt(&journal, "terminal-outer-transaction").await;
         journal
-            .record_dispatch(&attempt, Some("original-handle"), now().into())
+            .record_dispatch(&attempt, Some("original-handle"), now())
             .await
             .unwrap();
         let before = journal.attempt_summary(&attempt).await.unwrap();
@@ -1824,7 +1823,9 @@ mod tests {
             event_id: "outer-transaction-event".into(),
             payload: serde_json::json!({"kind":"work_failed","command_id":"cmd_terminal-outer-transaction","attempt_id":attempt,"reason":"definitive failure"}),
         };
-        let at = DateTime::<Utc>::from_timestamp(now().timestamp() + 1, 123_456_789).unwrap();
+        let at =
+            UtcTimestamp::from_unix_parts(now().unix_millis().div_euclid(1_000) + 1, 123_456_789)
+                .unwrap();
         let mut tx = journal.pool.begin().await.unwrap();
         let state = transition::write(
             &mut tx,
@@ -1834,7 +1835,7 @@ mod tests {
                 provider_request_id: None,
                 evidence: Some(&evidence),
                 event: Some((&event, 8)),
-                at: at.into(),
+                at,
             },
         )
         .await
@@ -1880,7 +1881,7 @@ mod tests {
         ));
         assert!(journal.pending_events().await.unwrap().is_empty());
         journal
-            .record_failed_known_with_event(&attempt, Some(&evidence), &event, now().into())
+            .record_failed_known_with_event(&attempt, Some(&evidence), &event, now())
             .await
             .unwrap();
         let recorded = journal.outgoing_event(&event.event_id).await.unwrap();
@@ -1910,12 +1911,12 @@ mod tests {
             let journal = Journal::open(fixture.join("node.db")).await.unwrap();
             let (attempt, operation) = seed_attempt(&journal, "atomic-known-failure").await;
             journal
-                .record_dispatch(&attempt, Some("provider-handle"), now().into())
+                .record_dispatch(&attempt, Some("provider-handle"), now())
                 .await
                 .unwrap();
             if unknown {
                 journal
-                    .record_outcome_unknown(&attempt, Some("lost response"), now().into())
+                    .record_outcome_unknown(&attempt, Some("lost response"), now())
                     .await
                     .unwrap();
             }
@@ -1929,7 +1930,7 @@ mod tests {
             let history = journal.attempt_history(&attempt).await.unwrap().len();
             let original = serde_json::json!({"kind":"existing-event"});
             journal
-                .record_outgoing_event("evt_collision", &operation, &original, now().into())
+                .record_outgoing_event("evt_collision", &operation, &original, now())
                 .await
                 .unwrap();
             let failure = serde_json::json!({"reason":"definitive failure"});
@@ -1938,7 +1939,7 @@ mod tests {
                 payload: serde_json::json!({"kind":"work_failed", "attempt_id":attempt}),
             };
             assert!(journal
-                .record_failed_known_with_event(&attempt, Some(&failure), &event, now().into())
+                .record_failed_known_with_event(&attempt, Some(&failure), &event, now())
                 .await
                 .is_err());
             let unchanged: (String, Option<String>, Option<String>) = sqlx::query_as(
@@ -1964,7 +1965,7 @@ mod tests {
             );
             event.event_id = "evt_failure".into();
             journal
-                .record_failed_known_with_event(&attempt, Some(&failure), &event, now().into())
+                .record_failed_known_with_event(&attempt, Some(&failure), &event, now())
                 .await
                 .unwrap();
             let after = journal.attempt_summary(&attempt).await.unwrap();
@@ -2013,11 +2014,11 @@ mod tests {
         let journal = Journal::open(fixture.join("node.db")).await.unwrap();
         let payload = serde_json::json!({ "operation": "contribute" });
         let cmd = command("cmd_x", "c7", &payload);
-        let first_at = DateTime::<Utc>::from_timestamp(now().timestamp(), 123_456_789).unwrap();
-        let first = journal.record_command(&cmd, first_at.into()).await.unwrap();
+        let first_at = UtcTimestamp::from_unix_parts(1_800_000_000, 123_456_789).unwrap();
+        let first = journal.record_command(&cmd, first_at).await.unwrap();
         assert!(!first.already_known);
         let replay = journal
-            .record_command(&cmd, (first_at + chrono::TimeDelta::seconds(1)).into())
+            .record_command(&cmd, first_at.checked_add_millis(1_000).unwrap())
             .await
             .unwrap();
         assert!(replay.already_known, "redelivery must be reported as known");
@@ -2032,7 +2033,7 @@ mod tests {
         .fetch_one(&journal.pool)
         .await
         .unwrap();
-        let previous_encoding = first_at.to_rfc3339();
+        let previous_encoding = "2027-01-15T08:00:00.123456789+00:00";
         assert_eq!(received_at, previous_encoding);
         assert_eq!(recorded_at, previous_encoding);
     }
@@ -2045,17 +2046,14 @@ mod tests {
         let journal = Journal::open(fixture.join("node.db")).await.unwrap();
         let payload = serde_json::json!({ "operation": "contribute" });
         journal
-            .record_command(&command("cmd_y", "c9", &payload), now().into())
+            .record_command(&command("cmd_y", "c9", &payload), now())
             .await
             .unwrap();
-        let created_at = DateTime::<Utc>::from_timestamp(now().timestamp(), 123_456_789).unwrap();
-        let first = journal
-            .ensure_operation("cmd_y", created_at.into())
-            .await
-            .unwrap();
+        let created_at = UtcTimestamp::from_unix_parts(1_800_000_000, 123_456_789).unwrap();
+        let first = journal.ensure_operation("cmd_y", created_at).await.unwrap();
         assert!(first.created);
         let replay = journal
-            .ensure_operation("cmd_y", (created_at + chrono::TimeDelta::seconds(1)).into())
+            .ensure_operation("cmd_y", created_at.checked_add_millis(1_000).unwrap())
             .await
             .unwrap();
         assert!(
@@ -2070,9 +2068,9 @@ mod tests {
                 .fetch_one(&journal.pool)
                 .await
                 .unwrap();
-        assert_eq!(saved_at, created_at.to_rfc3339());
+        assert_eq!(saved_at, "2027-01-15T08:00:00.123456789+00:00");
 
-        let missing = journal.ensure_operation("cmd_absent", now().into()).await;
+        let missing = journal.ensure_operation("cmd_absent", now()).await;
         assert!(matches!(
             missing,
             Err(JournalError::NotFound {
@@ -2125,9 +2123,7 @@ mod tests {
         );
 
         // A second completion is invalid: the machine rejects, nothing is written.
-        let again = journal
-            .record_completed(&attempt_id, None, now().into())
-            .await;
+        let again = journal.record_completed(&attempt_id, None, now()).await;
         assert!(matches!(again, Err(JournalError::InvalidTransition(_))));
         assert_eq!(
             journal.attempt_history(&attempt_id).await.unwrap().len(),
@@ -2136,9 +2132,7 @@ mod tests {
         );
 
         // Unknown attempt ids are NotFound, never a silent no-op.
-        let missing = journal
-            .record_dispatch("patt_nope", None, now().into())
-            .await;
+        let missing = journal.record_dispatch("patt_nope", None, now()).await;
         assert!(matches!(
             missing,
             Err(JournalError::NotFound {
@@ -2158,14 +2152,14 @@ mod tests {
             let journal = Journal::open(&path).await.unwrap();
             let ids = seed_attempt(&journal, "kpd").await;
             journal
-                .record_dispatch(&ids.0, Some("prv_kpd"), now().into())
+                .record_dispatch(&ids.0, Some("prv_kpd"), now())
                 .await
                 .unwrap();
             ids
         }; // "crash": the handle is dropped with the dispatch committed, no result.
 
         let journal = Journal::open(&path).await.unwrap();
-        let report = journal.recover(now().into()).await.unwrap();
+        let report = journal.recover(now()).await.unwrap();
         assert!(report.safe_to_redeliver.is_empty());
         assert_eq!(report.now_ambiguous.len(), 1);
         let ambiguous = &report.now_ambiguous[0];
@@ -2180,7 +2174,7 @@ mod tests {
         assert_eq!(history.last().unwrap().to_status, "outcome_unknown");
 
         // Recovery is idempotent: a second run finds nothing left to reclassify.
-        let again = journal.recover(now().into()).await.unwrap();
+        let again = journal.recover(now()).await.unwrap();
         assert_eq!(again.now_ambiguous.len(), 1);
         assert_eq!(journal.attempt_history(&attempt_id).await.unwrap().len(), 2);
     }
@@ -2197,7 +2191,7 @@ mod tests {
         }; // "crash" right after prepare, before any dispatch.
 
         let journal = Journal::open(&path).await.unwrap();
-        let report = journal.recover(now().into()).await.unwrap();
+        let report = journal.recover(now()).await.unwrap();
         assert!(report.now_ambiguous.is_empty());
         assert_eq!(report.safe_to_redeliver.len(), 1);
         assert_eq!(report.safe_to_redeliver[0].attempt_id, attempt_id);
@@ -2216,23 +2210,16 @@ mod tests {
         let (attempt_id, _op) = {
             let journal = Journal::open(&path).await.unwrap();
             let ids = seed_attempt(&journal, "kpc").await;
+            journal.record_dispatch(&ids.0, None, now()).await.unwrap();
             journal
-                .record_dispatch(&ids.0, None, now().into())
-                .await
-                .unwrap();
-            journal
-                .record_completed(
-                    &ids.0,
-                    Some(&serde_json::json!({ "ok": true })),
-                    now().into(),
-                )
+                .record_completed(&ids.0, Some(&serde_json::json!({ "ok": true })), now())
                 .await
                 .unwrap();
             ids
         }; // "crash" after the completed record.
 
         let journal = Journal::open(&path).await.unwrap();
-        let report = journal.recover(now().into()).await.unwrap();
+        let report = journal.recover(now()).await.unwrap();
         assert!(report.safe_to_redeliver.is_empty());
         assert!(report.now_ambiguous.is_empty(), "completed is terminal");
         assert_eq!(
@@ -2258,11 +2245,11 @@ mod tests {
         // Proved success.
         let (a1, _) = seed_attempt(&journal, "prv1").await;
         journal
-            .record_dispatch(&a1, Some("prv_1"), now().into())
+            .record_dispatch(&a1, Some("prv_1"), now())
             .await
             .unwrap();
         journal
-            .record_outcome_unknown(&a1, Some("timeout"), now().into())
+            .record_outcome_unknown(&a1, Some("timeout"), now())
             .await
             .unwrap();
         journal
@@ -2271,7 +2258,7 @@ mod tests {
                 ProvenStatus::Completed,
                 None,
                 Some(&serde_json::json!({ "status_lookup": "completed" })),
-                now().into(),
+                now(),
             )
             .await
             .unwrap();
@@ -2280,12 +2267,9 @@ mod tests {
 
         // Proved failure.
         let (a2, _) = seed_attempt(&journal, "prv2").await;
+        journal.record_dispatch(&a2, None, now()).await.unwrap();
         journal
-            .record_dispatch(&a2, None, now().into())
-            .await
-            .unwrap();
-        journal
-            .record_outcome_unknown(&a2, None, now().into())
+            .record_outcome_unknown(&a2, None, now())
             .await
             .unwrap();
         journal
@@ -2294,7 +2278,7 @@ mod tests {
                 ProvenStatus::FailedKnown,
                 Some("prv_2"),
                 Some(&serde_json::json!({ "status_lookup": "failed" })),
-                now().into(),
+                now(),
             )
             .await
             .unwrap();
@@ -2309,7 +2293,7 @@ mod tests {
         // Proving on a non-ambiguous attempt is refused by the core machine.
         let (a3, _) = seed_attempt(&journal, "prv3").await;
         let refused = journal
-            .prove_result(&a3, ProvenStatus::Completed, None, None, now().into())
+            .prove_result(&a3, ProvenStatus::Completed, None, None, now())
             .await;
         assert!(matches!(refused, Err(JournalError::InvalidTransition(_))));
     }
@@ -2321,14 +2305,14 @@ mod tests {
         let journal = Journal::open(fixture.join("node.db")).await.unwrap();
         let (attempt_id, _) = seed_attempt(&journal, "rec").await;
         journal
-            .record_dispatch(&attempt_id, None, now().into())
+            .record_dispatch(&attempt_id, None, now())
             .await
             .unwrap();
         journal
-            .record_outcome_unknown(&attempt_id, None, now().into())
+            .record_outcome_unknown(&attempt_id, None, now())
             .await
             .unwrap();
-        journal.reconcile(&attempt_id, now().into()).await.unwrap();
+        journal.reconcile(&attempt_id, now()).await.unwrap();
         assert!(journal.ambiguous_attempts().await.unwrap().is_empty());
         assert_eq!(
             journal
@@ -2342,7 +2326,7 @@ mod tests {
         );
         // Reconciling something that was never ambiguous is refused.
         let (a2, _) = seed_attempt(&journal, "rec2").await;
-        let refused = journal.reconcile(&a2, now().into()).await;
+        let refused = journal.reconcile(&a2, now()).await;
         assert!(matches!(refused, Err(JournalError::InvalidTransition(_))));
     }
 
@@ -2357,7 +2341,7 @@ mod tests {
         let (attempt_id, _op) = seed_attempt(&journal, "bnd").await;
 
         journal
-            .record_dispatch(&attempt_id, Some("prv_bnd"), now().into())
+            .record_dispatch(&attempt_id, Some("prv_bnd"), now())
             .await
             .unwrap();
 
@@ -2380,15 +2364,15 @@ mod tests {
         let (_attempt_id, op) = seed_attempt(&journal, "evt").await;
 
         let payload = serde_json::json!({ "event_type": "contribution.ready" });
-        let emitted_at = DateTime::<Utc>::from_timestamp(now().timestamp(), 123_456_789).unwrap();
-        let acked_at = emitted_at + chrono::TimeDelta::seconds(1);
+        let emitted_at = UtcTimestamp::from_unix_parts(1_800_000_000, 123_456_789).unwrap();
+        let acked_at = emitted_at.checked_add_millis(1_000).unwrap();
         let first = journal
-            .record_outgoing_event("evt_1", &op, &payload, emitted_at.into())
+            .record_outgoing_event("evt_1", &op, &payload, emitted_at)
             .await
             .unwrap();
         assert!(!first.already_known);
         let replay = journal
-            .record_outgoing_event("evt_1", &op, &payload, acked_at.into())
+            .record_outgoing_event("evt_1", &op, &payload, acked_at)
             .await
             .unwrap();
         assert!(replay.already_known);
@@ -2398,7 +2382,7 @@ mod tests {
         assert_eq!(pending[0].event_id, "evt_1");
 
         assert!(journal
-            .acknowledge_event("evt_1", "c42", acked_at.into())
+            .acknowledge_event("evt_1", "c42", acked_at)
             .await
             .unwrap());
         assert!(journal.pending_events().await.unwrap().is_empty());
@@ -2407,11 +2391,7 @@ mod tests {
         assert_eq!(counts.events_acked, 1);
         // Redelivered ack: idempotent, not an error.
         assert!(!journal
-            .acknowledge_event(
-                "evt_1",
-                "c43",
-                (acked_at + chrono::TimeDelta::seconds(1)).into(),
-            )
+            .acknowledge_event("evt_1", "c43", acked_at.checked_add_millis(1_000).unwrap(),)
             .await
             .unwrap());
         let (emission, acknowledgement, cursor): (String, String, String) = sqlx::query_as(
@@ -2420,13 +2400,11 @@ mod tests {
         .fetch_one(&journal.pool)
         .await
         .unwrap();
-        assert_eq!(emission, emitted_at.to_rfc3339());
-        assert_eq!(acknowledgement, acked_at.to_rfc3339());
+        assert_eq!(emission, "2027-01-15T08:00:00.123456789+00:00");
+        assert_eq!(acknowledgement, "2027-01-15T08:00:01.123456789+00:00");
         assert_eq!(cursor, "c42");
         // Acking an unknown event is NotFound.
-        let missing = journal
-            .acknowledge_event("evt_nope", "c42", now().into())
-            .await;
+        let missing = journal.acknowledge_event("evt_nope", "c42", now()).await;
         assert!(matches!(
             missing,
             Err(JournalError::NotFound { what: "event", .. })
@@ -2443,7 +2421,7 @@ mod tests {
 
         let (a1, _) = seed_attempt(&journal, "fbd").await;
         journal
-            .record_failed_before_dispatch(&a1, Some("adapter spawn refused"), now().into())
+            .record_failed_before_dispatch(&a1, Some("adapter spawn refused"), now())
             .await
             .unwrap();
         let summary = journal.pending_attempts().await.unwrap();
@@ -2453,16 +2431,9 @@ mod tests {
         );
 
         let (a2, _) = seed_attempt(&journal, "fk").await;
+        journal.record_dispatch(&a2, None, now()).await.unwrap();
         journal
-            .record_dispatch(&a2, None, now().into())
-            .await
-            .unwrap();
-        journal
-            .record_failed_known(
-                &a2,
-                Some(&serde_json::json!({ "http_status": 429 })),
-                now().into(),
-            )
+            .record_failed_known(&a2, Some(&serde_json::json!({ "http_status": 429 })), now())
             .await
             .unwrap();
         assert_eq!(
@@ -2528,11 +2499,11 @@ mod tests {
         let (_a2, _op2) = {
             let (attempt_id, op) = seed_attempt(&journal, "p2").await;
             journal
-                .record_dispatch(&attempt_id, None, now().into())
+                .record_dispatch(&attempt_id, None, now())
                 .await
                 .unwrap();
             journal
-                .record_completed(&attempt_id, None, now().into())
+                .record_completed(&attempt_id, None, now())
                 .await
                 .unwrap();
             (attempt_id, op)
@@ -2541,11 +2512,11 @@ mod tests {
         let (_a3, _op3) = {
             let (attempt_id, op) = seed_attempt(&journal, "p3").await;
             journal
-                .record_dispatch(&attempt_id, None, now().into())
+                .record_dispatch(&attempt_id, None, now())
                 .await
                 .unwrap();
             journal
-                .record_outcome_unknown(&attempt_id, None, now().into())
+                .record_outcome_unknown(&attempt_id, None, now())
                 .await
                 .unwrap();
             (attempt_id, op)
@@ -2567,13 +2538,13 @@ mod tests {
         let (_attempt_id, op) = seed_attempt(&journal, "ke").await;
         let payload = json_for_test();
         journal
-            .record_outgoing_event("evt_ke", &op, &payload, now().into())
+            .record_outgoing_event("evt_ke", &op, &payload, now())
             .await
             .unwrap();
 
         // A known event with a WRONG event id is a no-op (never overwrites).
         let wrong = journal
-            .acknowledge_known_event(&op, "evt_other", 5, now().into())
+            .acknowledge_known_event(&op, "evt_other", 5, now())
             .await
             .unwrap();
         assert!(!wrong);
@@ -2581,7 +2552,7 @@ mod tests {
 
         // The matching pair marks it acknowledged with the cursor.
         let ok = journal
-            .acknowledge_known_event(&op, "evt_ke", 5, now().into())
+            .acknowledge_known_event(&op, "evt_ke", 5, now())
             .await
             .unwrap();
         assert!(ok);
@@ -2589,7 +2560,7 @@ mod tests {
 
         // Re-applying is a no-op, not an error.
         let again = journal
-            .acknowledge_known_event(&op, "evt_ke", 5, now().into())
+            .acknowledge_known_event(&op, "evt_ke", 5, now())
             .await
             .unwrap();
         assert!(!again);
@@ -2604,7 +2575,7 @@ mod tests {
         let (_attempt_id, op) = seed_attempt(&journal, "ep").await;
         let payload = json_for_test();
         journal
-            .record_outgoing_event("evt_ep", &op, &payload, now().into())
+            .record_outgoing_event("evt_ep", &op, &payload, now())
             .await
             .unwrap();
         let pending = journal.pending_events().await.unwrap();

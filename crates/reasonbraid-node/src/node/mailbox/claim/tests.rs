@@ -1,7 +1,6 @@
 use super::*;
 use crate::{Journal, MailboxWireMetadataResult, MailboxWireRequest, NodeState};
 use axum::{body::to_bytes, extract::Request, routing::post, Json, Router};
-use chrono::{TimeDelta, Utc};
 use reasonbraid_core::{AgentRoleId, AuthorizationRecordId, MailboxCommandId, NodeId, TenantId};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
@@ -47,7 +46,7 @@ fn policy(tenant: TenantId, role: AgentRoleId, sender: AgentRoleId) -> Value {
         "allowed_senders":[sender],"allowed_kinds":["question"],"runtime_profile":"target/unopened-claim/runtime.json",
         "provider_profile":"target/unopened-claim/provider.json","max_input_bytes":65536,"max_answer_bytes":65536,
         "limits":{"per_attempt":resources(),"per_root":resources(),"max_reply_depth":1,"max_concurrent":1,
-            "issued_at":Utc::now()-TimeDelta::minutes(1),"expires_at":Utc::now()+TimeDelta::minutes(10)}})
+            "issued_at":UtcTimestamp::now().checked_add_millis(-60_000).unwrap(),"expires_at":UtcTimestamp::now().checked_add_millis(600_000).unwrap()}})
 }
 async fn open(path: &std::path::Path, url: &str, id: NodeId) -> Node {
     let node = Node::open(

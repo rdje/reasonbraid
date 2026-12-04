@@ -42,9 +42,9 @@ pub(super) async fn assert_retirement(
                 channel_version: 9,
                 accepted_lease_epoch: 7,
                 state: crate::MailboxReportAcceptanceState::OutcomeUnknown,
-                accepted_at: server_now().into(),
+                accepted_at: server_now(),
             },
-            server_now().into(),
+            server_now(),
         )
         .await
         .unwrap();
@@ -167,11 +167,7 @@ pub(super) async fn assert_retirement(
     .await
     .unwrap();
     assert_eq!(first.0, saved.event_id.to_string());
-    let legacy_date = first
-        .1
-        .parse::<chrono::DateTime<chrono::Utc>>()
-        .unwrap()
-        .to_rfc3339();
+    let legacy_date = first.1.parse::<UtcTimestamp>().unwrap().to_rfc3339();
     assert_eq!(first.1, legacy_date);
     assert_eq!(
         node.retire_mailbox_controller(host).await.unwrap(),
@@ -263,7 +259,7 @@ pub(super) async fn assert_retirement(
         .context;
     let next = node
         .journal()
-        .prepare_mailbox_controller_claim(RequestId::new(), &context, server_now().into())
+        .prepare_mailbox_controller_claim(RequestId::new(), &context, server_now())
         .await
         .unwrap();
     assert_ne!(next.request_id, request);

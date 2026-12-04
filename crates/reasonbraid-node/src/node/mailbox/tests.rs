@@ -2,7 +2,7 @@
 use super::*;
 use crate::{MailboxClaimContext, MailboxRecorded, NodeState, PreparedMailboxExchange};
 use axum::{body::to_bytes, extract::Request, routing::post, Json, Router};
-use chrono::Utc;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_core::{AgentRoleId, AuthorizationRecordId, NodeId, TenantId};
 use serde_json::{json, Value};
 
@@ -207,14 +207,14 @@ async fn live_retention_survives_canceled_consumers_and_is_never_restored_from_j
         };
         assert_eq!(
             node.journal()
-                .prepare_mailbox_claim(f.request, &context, Utc::now().into())
+                .prepare_mailbox_claim(f.request, &context, UtcTimestamp::now())
                 .await
                 .unwrap(),
             MailboxRecorded::New
         );
         assert_eq!(
             node.journal()
-                .record_mailbox_original(f.request, resumed.data().command(), Utc::now().into())
+                .record_mailbox_original(f.request, resumed.data().command(), UtcTimestamp::now())
                 .await
                 .unwrap(),
             MailboxRecorded::New

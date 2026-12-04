@@ -11,7 +11,7 @@ mod calls;
 mod settlement;
 
 fn policy(tenant: TenantId, role: AgentRoleId, sender: AgentRoleId) -> serde_json::Value {
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     json!({"version":1,"enabled":true,"disclose_full_input":true,
         "tenant_id":tenant,"recipient_role":role,"allowed_senders":[sender],
         "allowed_kinds":["question","reply"],
@@ -20,17 +20,17 @@ fn policy(tenant: TenantId, role: AgentRoleId, sender: AgentRoleId) -> serde_jso
         "limits":{"per_attempt":{"calls":1,"input_tokens":10,"output_tokens":10,"wall_clock_seconds":3},
             "per_root":{"calls":2,"input_tokens":20,"output_tokens":20,"wall_clock_seconds":6},
             "max_reply_depth":10,"max_concurrent":2,
-            "issued_at":now-chrono::TimeDelta::minutes(1),"expires_at":now+chrono::TimeDelta::hours(1)}})
+            "issued_at":now.checked_add_millis(-60_000).unwrap(),"expires_at":now.checked_add_millis(3_600_000).unwrap()}})
 }
 fn write(path: &std::path::Path, policy: &serde_json::Value) {
     fs::write(path, serde_json::to_vec(policy).unwrap()).unwrap();
     fs::set_permissions(path, fs::Permissions::from_mode(0o644)).unwrap();
 }
 fn limits(input: u64) -> MailboxLimits {
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     serde_json::from_value(json!({"per_attempt":{"calls":1,"input_tokens":input,"output_tokens":10,"wall_clock_seconds":3},
         "per_root":{"calls":10,"input_tokens":if input==u64::MAX {u64::MAX}else{100},"output_tokens":100,"wall_clock_seconds":30},
-        "max_reply_depth":10,"max_concurrent":10,"issued_at":now-chrono::TimeDelta::minutes(1),"expires_at":now+chrono::TimeDelta::hours(1)})).unwrap()
+        "max_reply_depth":10,"max_concurrent":10,"issued_at":now.checked_add_millis(-60_000).unwrap(),"expires_at":now.checked_add_millis(3_600_000).unwrap()})).unwrap()
 }
 #[derive(Clone, Copy)]
 struct Scope {
@@ -46,14 +46,14 @@ async fn command(
     limits: &MailboxLimits,
     depth: u32,
     input_tokens: u64,
-    expires: DateTime<Utc>,
+    expires: UtcTimestamp,
 ) -> MailboxCommandData {
     let Scope {
         tenant,
         role,
         sender,
     } = *scope;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     let input = MailboxInputMessage::try_from(MailboxMessageParts {
         tenant_id: tenant,
         message_id: if depth == 0 {
@@ -70,8 +70,8 @@ async fn command(
         },
         body: reasonbraid_core::MailboxBody::new("full original input").unwrap(),
         reply_to: if depth == 0 { None } else { Some(root.clone()) },
-        created_at: (now - chrono::TimeDelta::seconds(1)).into(),
-        expires_at: expires.into(),
+        created_at: now.checked_add_millis(-1_000).unwrap(),
+        expires_at: expires,
     })
     .unwrap();
     let data:MailboxCommandData=serde_json::from_value(json!({
@@ -79,7 +79,7 @@ async fn command(
         "root":{"root_message_id":root,"input_depth":depth,"limits":limits},
         "reservation":{"reservation_id":MailboxReservationId::new(),
             "held":{"calls":1,"input_tokens":input_tokens,"output_tokens":10,"wall_clock_seconds":limits.as_parts().per_attempt.wall_clock_seconds},
-            "issued_at":now-chrono::TimeDelta::milliseconds(500),"expires_at":expires},
+            "issued_at":now.checked_add_millis(-500).unwrap(),"expires_at":expires},
         "policy_version":1,"authorization_id":reasonbraid_core::AuthorizationRecordId::new(),"lease_epoch":1
     })).unwrap();
     let context = MailboxClaimContext {
@@ -90,19 +90,15 @@ async fn command(
     };
     let request = RequestId::new();
     journal
-        .prepare_mailbox_claim(request, &context, now.into())
+        .prepare_mailbox_claim(request, &context, now)
         .await
         .unwrap();
     journal
-        .record_mailbox_original(request, &data, now.into())
+        .record_mailbox_original(request, &data, now)
         .await
         .unwrap();
     journal
-        .prepare_mailbox_attempt(
-            data.as_parts().command_id,
-            ProviderAttemptId::new(),
-            now.into(),
-        )
+        .prepare_mailbox_attempt(data.as_parts().command_id, ProviderAttemptId::new(), now)
         .await
         .unwrap();
     data
@@ -128,7 +124,7 @@ async fn local_mailbox_window_cut_preserves_precision_and_rejects_range() {
         &limits,
         0,
         10,
-        Utc::now() + chrono::TimeDelta::seconds(30),
+        UtcTimestamp::now().checked_add_millis(30_000).unwrap(),
     )
     .await;
     let policy = MailboxPolicy::parse(
@@ -139,10 +135,12 @@ async fn local_mailbox_window_cut_preserves_precision_and_rejects_range() {
     let reservation = &data.as_parts().reservation;
     let issue = correction.local_time_at(reservation.issued_at).unwrap();
     let expiry = correction.local_time_at(reservation.expires_at).unwrap();
-    let before_issue =
-        UtcTimestamp::from(DateTime::<Utc>::from(issue) - chrono::TimeDelta::nanoseconds(1));
-    let before_expiry =
-        UtcTimestamp::from(DateTime::<Utc>::from(expiry) - chrono::TimeDelta::nanoseconds(1));
+    let before_issue = issue
+        .checked_sub_duration(std::time::Duration::from_nanos(1))
+        .unwrap();
+    let before_expiry = expiry
+        .checked_sub_duration(std::time::Duration::from_nanos(1))
+        .unwrap();
     for outside in [before_issue, expiry] {
         assert!(matches!(
             window(&data, &policy, outside, correction),
@@ -165,13 +163,18 @@ async fn local_mailbox_window_cut_preserves_precision_and_rejects_range() {
         slots: 0,
         admissions: 0,
     };
-    let admitted = DateTime::<Utc>::from(issue) + chrono::TimeDelta::nanoseconds(789);
-    let legacy_cut = admitted
-        .checked_add_signed(chrono::TimeDelta::seconds(3))
+    let admitted = issue
+        .checked_add_duration(std::time::Duration::from_nanos(789))
         .unwrap();
-    let cut = deadline(&root, &data, &policy, admitted.into(), correction).unwrap();
-    assert_eq!(cut, UtcTimestamp::from(legacy_cut));
-    assert_eq!(cut.to_rfc3339(), legacy_cut.to_rfc3339());
+    let expected_cut = admitted
+        .checked_add_duration(std::time::Duration::from_secs(3))
+        .unwrap();
+    let cut = deadline(&root, &data, &policy, admitted, correction).unwrap();
+    assert_eq!(cut, expected_cut);
+    assert_eq!(
+        cut.checked_duration_since(admitted),
+        Some(std::time::Duration::from_secs(3))
+    );
     assert_eq!(
         deadline(&root, &data, &policy, before_expiry, correction).unwrap(),
         expiry
@@ -188,7 +191,7 @@ async fn local_mailbox_window_cut_preserves_precision_and_rejects_range() {
         let candidate = candidate.try_into().unwrap();
         assert!(
             matches!(
-                deadline(&root, &candidate, &policy, admitted.into(), correction),
+                deadline(&root, &candidate, &policy, admitted, correction),
                 Err(MailboxBudgetError::Refused(
                     MailboxBudgetRefusal::WindowClosed
                 ))
@@ -231,7 +234,7 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         &central,
         0,
         10,
-        Utc::now() + chrono::TimeDelta::milliseconds(1500),
+        UtcTimestamp::now().checked_add_millis(1_500).unwrap(),
     )
     .await;
     let first_id = first.as_parts().command_id;
@@ -311,15 +314,9 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
     .await
     .unwrap();
     assert_eq!(root_before.created_at, hold.admitted_at);
-    assert_eq!(
-        created,
-        DateTime::<Utc>::from(root_before.created_at).to_rfc3339()
-    );
-    assert_eq!(
-        admitted,
-        DateTime::<Utc>::from(hold.admitted_at).to_rfc3339()
-    );
-    assert_eq!(deadline, DateTime::<Utc>::from(hold.deadline).to_rfc3339());
+    assert_eq!(created, root_before.created_at.to_rfc3339());
+    assert_eq!(admitted, hold.admitted_at.to_rfc3339());
+    assert_eq!(deadline, hold.deadline.to_rfc3339());
     let second = command(
         &journal,
         &scope,
@@ -327,7 +324,7 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         &central,
         1,
         10,
-        Utc::now() + chrono::TimeDelta::minutes(1),
+        UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
     )
     .await;
     let third = command(
@@ -337,7 +334,7 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         &central,
         1,
         10,
-        Utc::now() + chrono::TimeDelta::minutes(1),
+        UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
     )
     .await;
     let other = Journal::open(&path).await.unwrap();
@@ -390,11 +387,11 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         .unwrap()
         .attempt_id;
     journal
-        .record_mailbox_dispatch(first_id, attempt, Utc::now().into())
+        .record_mailbox_dispatch(first_id, attempt, UtcTimestamp::now())
         .await
         .unwrap();
     journal
-        .recover_mailbox_attempt(first_id, Utc::now().into())
+        .recover_mailbox_attempt(first_id, UtcTimestamp::now())
         .await
         .unwrap();
     journal
@@ -418,8 +415,9 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         )
         .await
         .unwrap();
-    let wait = (DateTime::<Utc>::from(hold.deadline) - Utc::now())
-        .to_std()
+    let wait = hold
+        .deadline
+        .checked_duration_since(UtcTimestamp::now())
         .unwrap_or_default()
         + std::time::Duration::from_millis(20);
     tokio::time::sleep(wait).await;
@@ -454,7 +452,7 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         &large_limits,
         0,
         u64::MAX,
-        Utc::now() + chrono::TimeDelta::minutes(1),
+        UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
     )
     .await;
     let large_hold = journal
@@ -470,7 +468,7 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         &large_limits,
         1,
         1,
-        Utc::now() + chrono::TimeDelta::minutes(1),
+        UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
     )
     .await;
     assert!(matches!(
@@ -490,7 +488,7 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
     // Actual SQLite write wait crosses a short original dispatch window.
     let waited_root = MailboxMessageRef::new("msg_waited_root").unwrap();
     let waited_limits = limits(10);
-    let expires = Utc::now() + chrono::TimeDelta::seconds(2);
+    let expires = UtcTimestamp::now().checked_add_millis(2_000).unwrap();
     let waited = command(
         &journal,
         &scope,
@@ -501,7 +499,7 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         expires,
     )
     .await;
-    assert!(Utc::now() < expires);
+    assert!(UtcTimestamp::now() < expires);
     let writer = Journal::open(&path).await.unwrap();
     let tx = writer.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
     let pending = journal.clone();
@@ -511,7 +509,10 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
     tokio::time::sleep(std::time::Duration::from_millis(50)).await;
     assert!(!job.is_finished());
     tokio::time::sleep(
-        (expires - Utc::now()).to_std().unwrap_or_default() + std::time::Duration::from_millis(20),
+        expires
+            .checked_duration_since(UtcTimestamp::now())
+            .unwrap_or_default()
+            + std::time::Duration::from_millis(20),
     )
     .await;
     tx.rollback().await.unwrap();

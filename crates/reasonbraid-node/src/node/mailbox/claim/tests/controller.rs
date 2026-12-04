@@ -40,7 +40,7 @@ async fn controller_claim_reuses_key_after_cancel_reopen_and_refuses_unknown_his
         release.clone(),
         reader.clone(),
     );
-    let decided = Utc::now();
+    let decided = UtcTimestamp::now();
     let app = Router::new().route("/v1/nodes/mailbox", post(move |request: Request| {
         let (control, requests, signal, resume, journal) = (control.clone(), requests.clone(), signal.clone(), resume.clone(), journal.clone());
         async move {
@@ -170,7 +170,7 @@ async fn controller_claim_reuses_key_after_cancel_reopen_and_refuses_unknown_his
             .record_mailbox_controller_empty(
                 next.request_id,
                 auth,
-                decided.into(),
+                decided,
                 false,
                 UtcTimestamp::now(),
             )

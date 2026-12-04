@@ -1,7 +1,6 @@
 //! Isolated SQLite evidence selection, not producer or Node authority.
 use super::*;
 use crate::CommandInput;
-use chrono::{DateTime, Duration, Utc};
 use reasonbraid_core::{fixture::Fixture, BudgetDimensions, ReservationReference};
 use serde_json::json;
 
@@ -25,15 +24,15 @@ async fn setup(
     Journal,
     HostBudgetScope,
     HostCallHold,
-    DateTime<Utc>,
+    UtcTimestamp,
 ) {
     let fixture = Fixture::create("host-resolution-tests", tag).unwrap();
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();
-    let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
+    let now = UtcTimestamp::from_unix_parts(1_800_000_000, 0).unwrap();
     let payload = json!({"kind":"contribute","reservation":ReservationReference {
         reservation_id:format!("res_{}",uuid::Uuid::now_v7()),
         dimensions: BudgetDimensions { calls:Some(100),input_tokens:Some(100),output_tokens:Some(100),wall_clock_seconds:Some(300) },
-        issued_at: now.into(), expires_at: (now + Duration::seconds(300)).into(),
+        issued_at: now, expires_at: now.checked_add_millis(300_000).unwrap(),
     }});
     let decided = now.to_rfc3339();
     journal
@@ -49,34 +48,28 @@ async fn setup(
                 revocation_epoch: Some(7),
                 server_cursor: "1",
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
     let operation = journal
-        .ensure_operation(tag, now.into())
+        .ensure_operation(tag, now)
         .await
         .unwrap()
         .operation_id;
-    journal
-        .prepare_attempt(tag, &operation, now.into())
-        .await
-        .unwrap();
+    journal.prepare_attempt(tag, &operation, now).await.unwrap();
     let scope = journal
         .record_host_budget_scope(
             tag,
             limits(3, 30),
-            (now + Duration::seconds(5)).into(),
-            now.into(),
+            now.checked_add_millis(5_000).unwrap(),
+            now,
         )
         .await
         .unwrap();
-    journal
-        .record_dispatch(tag, None, now.into())
-        .await
-        .unwrap();
+    journal.record_dispatch(tag, None, now).await.unwrap();
     let call = journal
-        .reserve_host_call(&scope.scope_id, limits(1, 10), now.into())
+        .reserve_host_call(&scope.scope_id, limits(1, 10), now)
         .await
         .unwrap();
     (fixture, journal, scope, call, now)
@@ -86,7 +79,7 @@ async fn setup(
 async fn bound_host_fixture_resolution_storage_unused_unknown_late_counts_and_replay() {
     let (_fixture, journal, scope, call, now) = setup("resolution-unused").await;
     assert!(journal
-        .resolve_bound_host_call(&scope, &call, None, false, now.into())
+        .resolve_bound_host_call(&scope, &call, None, false, now)
         .await
         .is_err());
     assert!(journal
@@ -95,7 +88,7 @@ async fn bound_host_fixture_resolution_storage_unused_unknown_late_counts_and_re
         .unwrap()
         .is_empty());
     journal
-        .close_host_budget_scope(&scope.scope_id, (now + Duration::seconds(6)).into())
+        .close_host_budget_scope(&scope.scope_id, now.checked_add_millis(6_000).unwrap())
         .await
         .unwrap();
     let unused = journal
@@ -104,7 +97,7 @@ async fn bound_host_fixture_resolution_storage_unused_unknown_late_counts_and_re
             &call,
             None,
             true,
-            (now + Duration::seconds(7)).into(),
+            now.checked_add_millis(7_000).unwrap(),
         )
         .await
         .unwrap();
@@ -115,7 +108,7 @@ async fn bound_host_fixture_resolution_storage_unused_unknown_late_counts_and_re
             &call,
             None,
             true,
-            (now + Duration::seconds(20)).into(),
+            now.checked_add_millis(20_000).unwrap(),
         )
         .await
         .unwrap();
@@ -142,15 +135,15 @@ async fn bound_host_fixture_resolution_storage_unused_unknown_late_counts_and_re
         ..HostCallUsage::default()
     };
     assert!(journal
-        .resolve_bound_host_call(&scope, &call, Some(&usage), false, now.into())
+        .resolve_bound_host_call(&scope, &call, Some(&usage), false, now)
         .await
         .is_err());
     journal
-        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     journal
-        .close_host_budget_scope(&scope.scope_id, (now + Duration::seconds(6)).into())
+        .close_host_budget_scope(&scope.scope_id, now.checked_add_millis(6_000).unwrap())
         .await
         .unwrap();
     let unknown = journal
@@ -159,7 +152,7 @@ async fn bound_host_fixture_resolution_storage_unused_unknown_late_counts_and_re
             &call,
             None,
             true,
-            (now + Duration::seconds(7)).into(),
+            now.checked_add_millis(7_000).unwrap(),
         )
         .await
         .unwrap();
@@ -177,7 +170,7 @@ async fn bound_host_fixture_resolution_storage_unused_unknown_late_counts_and_re
             &call,
             Some(&usage),
             false,
-            (now + Duration::seconds(8)).into(),
+            now.checked_add_millis(8_000).unwrap(),
         )
         .await
         .unwrap();
@@ -193,7 +186,7 @@ async fn bound_host_fixture_resolution_storage_unused_unknown_late_counts_and_re
             &call,
             Some(&usage),
             false,
-            (now + Duration::seconds(30)).into(),
+            now.checked_add_millis(30_000).unwrap(),
         )
         .await
         .unwrap();
@@ -218,19 +211,19 @@ async fn bound_host_fixture_resolution_storage_refuses_changed_origin_and_keeps_
     let mut changed = scope.clone();
     changed.binding["policy_digest"] = json!("foreign");
     assert!(journal
-        .resolve_bound_host_call(&changed, &call, None, true, now.into())
+        .resolve_bound_host_call(&changed, &call, None, true, now)
         .await
         .is_err());
     let mut changed = call.clone();
     changed.maximum = limits(1, 9);
     assert!(journal
-        .resolve_bound_host_call(&scope, &changed, None, true, now.into())
+        .resolve_bound_host_call(&scope, &changed, None, true, now)
         .await
         .is_err());
     let mut changed = call.clone();
     changed.scope_id = "foreign".into();
     assert!(journal
-        .resolve_bound_host_call(&scope, &changed, None, true, now.into())
+        .resolve_bound_host_call(&scope, &changed, None, true, now)
         .await
         .is_err());
     sqlx::query("UPDATE host_call_holds SET boundary_tracked=0 WHERE call_id=?")
@@ -239,7 +232,7 @@ async fn bound_host_fixture_resolution_storage_refuses_changed_origin_and_keeps_
         .await
         .unwrap();
     assert!(journal
-        .resolve_bound_host_call(&scope, &call, None, true, now.into())
+        .resolve_bound_host_call(&scope, &call, None, true, now)
         .await
         .is_err());
     assert!(journal
@@ -250,7 +243,7 @@ async fn bound_host_fixture_resolution_storage_refuses_changed_origin_and_keeps_
 
     let (_fixture, journal, scope, call, now) = setup("resolution-overrun").await;
     journal
-        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     let usage = HostCallUsage {
@@ -259,7 +252,7 @@ async fn bound_host_fixture_resolution_storage_refuses_changed_origin_and_keeps_
         ..HostCallUsage::default()
     };
     journal
-        .resolve_bound_host_call(&scope, &call, Some(&usage), false, now.into())
+        .resolve_bound_host_call(&scope, &call, Some(&usage), false, now)
         .await
         .unwrap();
     assert_eq!(
@@ -287,8 +280,8 @@ async fn bound_host_fixture_resolution_storage_serializes_dispatch_race() {
     let (_fixture, journal, scope, call, now) = setup("resolution-race").await;
     let other = Journal::open(journal.path()).await.unwrap();
     let (dispatch, resolution) = tokio::join!(
-        other.record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now.into()),
-        journal.resolve_bound_host_call(&scope, &call, None, true, now.into())
+        other.record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now),
+        journal.resolve_bound_host_call(&scope, &call, None, true, now)
     );
     let resolved = resolution.unwrap();
     let facts = journal.host_call_facts(&call.call_id).await.unwrap();

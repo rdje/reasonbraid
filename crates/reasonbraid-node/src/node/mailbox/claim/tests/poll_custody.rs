@@ -84,7 +84,7 @@ async fn exercise(empty: bool, replace: bool) {
                     assert_eq!(active.request_id,request_id);assert_eq!(active.context.node_id,request.as_parts().node_id);
                     assert!(active.command_id.is_none());requests.lock().unwrap().push(request_id);
                     if wait.load(Ordering::SeqCst) {signal.notify_one();resume.notified().await;}
-                    if empty {json!({"channel_version":9,"result":{"kind":"empty","request_id":request_id,"authorization_id":auth,"decided_at":Utc::now(),"replayed":false}})}
+                    if empty {json!({"channel_version":9,"result":{"kind":"empty","request_id":request_id,"authorization_id":auth,"decided_at":UtcTimestamp::now(),"replayed":false}})}
                     else {frame(request_id,command,tenant,role,sender,auth)}
                 }
                 MailboxWireOperation::Receipt {command_id}=>{

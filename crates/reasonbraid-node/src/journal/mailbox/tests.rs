@@ -1,8 +1,18 @@
 use super::*;
+use crate::test_time::{latest_ordinary_date, LATEST_SQLITE_DATE};
 use serde_json::json;
 
 fn maximum_command() -> MailboxCommandData {
-    let last = DateTime::<Utc>::MAX_UTC;
+    let last = latest_ordinary_date();
+    let message_issue = last
+        .checked_sub_duration(std::time::Duration::from_nanos(3))
+        .unwrap();
+    let reservation_issue = last
+        .checked_sub_duration(std::time::Duration::from_nanos(2))
+        .unwrap();
+    let reservation_expiry = last
+        .checked_sub_duration(std::time::Duration::from_nanos(1))
+        .unwrap();
     let value = json!({
         "command_id":"mbc_ffffffff-ffff-7fff-8fff-ffffffffffff",
         "input":{
@@ -11,7 +21,7 @@ fn maximum_command() -> MailboxCommandData {
             "sender_role":"rol_ffffffff-ffff-7fff-8fff-fffffffffffe",
             "recipient_role":"rol_ffffffff-ffff-7fff-8fff-ffffffffffff",
             "kind":"reply","body":"\u{1}".repeat(65536),"reply_to":"\u{3}".repeat(1024),
-            "created_at":last-chrono::TimeDelta::nanoseconds(3),"expires_at":last
+            "created_at":message_issue,"expires_at":last
         },
         "root":{
             "root_message_id":"\u{2}".repeat(1024),"input_depth":u32::MAX-1,
@@ -19,13 +29,13 @@ fn maximum_command() -> MailboxCommandData {
                 "per_attempt":{"calls":u64::MAX,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":u64::MAX},
                 "per_root":{"calls":u64::MAX,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":u64::MAX},
                 "max_reply_depth":u32::MAX,"max_concurrent":u32::MAX,
-                "issued_at":last-chrono::TimeDelta::nanoseconds(3),"expires_at":last
+                "issued_at":message_issue,"expires_at":last
             }
         },
         "reservation":{
             "reservation_id":"mrv_ffffffff-ffff-7fff-8fff-ffffffffffff",
             "held":{"calls":u64::MAX,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":u64::MAX},
-            "issued_at":last-chrono::TimeDelta::nanoseconds(2),"expires_at":last-chrono::TimeDelta::nanoseconds(1)
+            "issued_at":reservation_issue,"expires_at":reservation_expiry
         },
         "policy_version":u64::MAX,
         "authorization_id":"authz_ffffffff-ffff-7fff-8fff-ffffffffffff",
@@ -60,7 +70,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
         lease_epoch: p.lease_epoch,
     };
     let key = RequestId::new();
-    let at = Utc::now();
+    let at = UtcTimestamp::now();
     assert!(sqlx::query("INSERT INTO mailbox_claims(request_id,tenant_id,recipient_role,node_id,lease_epoch,channel_version,created_at) VALUES(NULL,?,?,?,?,9,?)")
         .bind(context.tenant_id.to_string()).bind(context.recipient_role.to_string()).bind(&context.node_id)
         .bind(context.lease_epoch).bind(at.to_rfc3339()).execute(&journal.pool).await.is_err(),
@@ -71,13 +81,13 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     assert!(journal.mailbox_claim(key).await.unwrap().is_none());
     assert!(matches!(
         journal
-            .record_mailbox_transport_receipt(p.command_id, at.into(), at.into(), at.into())
+            .record_mailbox_transport_receipt(p.command_id, at, at, at)
             .await,
         Err(MailboxJournalError::Incomplete)
     ));
     assert_eq!(
         journal
-            .prepare_mailbox_claim(key, &context, at.into())
+            .prepare_mailbox_claim(key, &context, at)
             .await
             .unwrap(),
         MailboxRecorded::New
@@ -86,7 +96,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     assert!(pending.command_id.is_none());
     assert_eq!(
         journal
-            .prepare_mailbox_claim(key, &context, (at + chrono::Duration::days(1)).into())
+            .prepare_mailbox_claim(key, &context, at.checked_add_millis(86_400_000).unwrap())
             .await
             .unwrap(),
         MailboxRecorded::Existing
@@ -95,13 +105,13 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     let mut wrong = context.clone();
     wrong.lease_epoch -= 1;
     assert!(matches!(
-        journal.prepare_mailbox_claim(key, &wrong, at.into()).await,
+        journal.prepare_mailbox_claim(key, &wrong, at).await,
         Err(MailboxJournalError::Conflict)
     ));
     wrong.lease_epoch = 0;
     assert!(matches!(
         journal
-            .prepare_mailbox_claim(RequestId::new(), &wrong, at.into())
+            .prepare_mailbox_claim(RequestId::new(), &wrong, at)
             .await,
         Err(MailboxJournalError::InvalidContext)
     ));
@@ -109,9 +119,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     sqlx::query("CREATE TRIGGER owned_mailbox_data_fault BEFORE INSERT ON mailbox_commands BEGIN SELECT RAISE(ABORT,'owned mailbox data storage fault'); END")
         .execute(&journal.pool).await.unwrap();
     assert!(matches!(
-        journal
-            .record_mailbox_original(key, &command, at.into())
-            .await,
+        journal.record_mailbox_original(key, &command, at).await,
         Err(MailboxJournalError::Storage(_))
     ));
     assert_eq!(
@@ -128,10 +136,10 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
         .execute(&journal.pool)
         .await
         .unwrap();
-    let recorded_at = at + chrono::TimeDelta::milliseconds(1_234);
+    let recorded_at = at.checked_add_millis(1_234).unwrap();
     assert_eq!(
         journal
-            .record_mailbox_original(key, &command, recorded_at.into())
+            .record_mailbox_original(key, &command, recorded_at)
             .await
             .unwrap(),
         MailboxRecorded::New
@@ -142,9 +150,9 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
         .unwrap()
         .unwrap();
     assert_eq!(stored.command, command);
-    let instant = UtcTimestamp::from(at);
+    let instant = at;
     assert_eq!(stored.claim.created_at, instant);
-    assert_eq!(stored.recorded_at, UtcTimestamp::from(recorded_at));
+    assert_eq!(stored.recorded_at, recorded_at);
     let dates: (String, String) = sqlx::query_as(
         "SELECT c.created_at,b.recorded_at FROM mailbox_claims c JOIN mailbox_commands b ON c.request_id=b.request_id WHERE b.command_id=?",
     )
@@ -170,7 +178,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     );
     assert_eq!(
         journal
-            .record_mailbox_original(key, &command, (at + chrono::Duration::days(2)).into())
+            .record_mailbox_original(key, &command, at.checked_add_millis(172_800_000).unwrap())
             .await
             .unwrap(),
         MailboxRecorded::Existing
@@ -189,9 +197,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     changed.input = input.try_into().unwrap();
     let changed: MailboxCommandData = changed.try_into().unwrap();
     assert!(matches!(
-        journal
-            .record_mailbox_original(key, &changed, at.into())
-            .await,
+        journal.record_mailbox_original(key, &changed, at).await,
         Err(MailboxJournalError::Conflict)
     ));
     let another = RequestId::new();
@@ -207,37 +213,27 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
         .await
         .unwrap();
     assert!(matches!(
-        journal
-            .record_mailbox_original(another, &command, at.into())
-            .await,
+        journal.record_mailbox_original(another, &command, at).await,
         Err(MailboxJournalError::Conflict)
     ));
     let legacy_claim = journal.mailbox_claim(another).await.unwrap().unwrap();
     assert_eq!(legacy_claim.created_at, instant);
     assert!(legacy_claim.command_id.is_none());
-    let (exposed, received) = (
-        p.reservation.issued_at,
-        UtcTimestamp::from(DateTime::<Utc>::MAX_UTC),
-    );
+    let (exposed, received) = (p.reservation.issued_at, latest_ordinary_date());
     for (bad_exposure, bad_receipt) in [
         (p.reservation.expires_at, received),
         (exposed, exposed.checked_add_millis(-1).unwrap()),
     ] {
         assert!(matches!(
             journal
-                .record_mailbox_transport_receipt(
-                    p.command_id,
-                    bad_exposure,
-                    bad_receipt,
-                    at.into()
-                )
+                .record_mailbox_transport_receipt(p.command_id, bad_exposure, bad_receipt, at)
                 .await,
             Err(MailboxJournalError::Conflict)
         ));
     }
     assert_eq!(
         journal
-            .record_mailbox_transport_receipt(p.command_id, exposed, received, at.into())
+            .record_mailbox_transport_receipt(p.command_id, exposed, received, at)
             .await
             .unwrap(),
         MailboxRecorded::New
@@ -252,8 +248,8 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
         "late receipt is not a new dispatch window"
     );
     let previous_encoding = (
-        DateTime::<Utc>::from(exposed).to_rfc3339(),
-        DateTime::<Utc>::from(received).to_rfc3339(),
+        "+262142-12-31T23:59:59.999999997+00:00".to_owned(),
+        LATEST_SQLITE_DATE.to_owned(),
         at.to_rfc3339(),
     );
     let stored_encoding: (String, String, String) = sqlx::query_as(
@@ -270,7 +266,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
                 p.command_id,
                 exposed,
                 received,
-                (at + chrono::Duration::days(3)).into()
+                at.checked_add_millis(259_200_000).unwrap()
             )
             .await
             .unwrap(),
@@ -286,19 +282,14 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     );
     assert!(matches!(
         journal
-            .record_mailbox_transport_receipt(
-                p.command_id,
-                exposed,
-                p.reservation.expires_at,
-                at.into()
-            )
+            .record_mailbox_transport_receipt(p.command_id, exposed, p.reservation.expires_at, at)
             .await,
         Err(MailboxJournalError::Conflict)
     ));
     let readonly_key = RequestId::new();
     assert!(matches!(
         reader
-            .prepare_mailbox_claim(readonly_key, &context, at.into())
+            .prepare_mailbox_claim(readonly_key, &context, at)
             .await,
         Err(MailboxJournalError::Storage(_))
     ));
@@ -371,22 +362,18 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     ));
     assert!(
         matches!(
-            journal
-                .record_mailbox_original(key, &command, at.into())
-                .await,
+            journal.record_mailbox_original(key, &command, at).await,
             Err(MailboxJournalError::Incomplete)
         ),
         "missing required body is never repaired"
     );
     assert!(matches!(
-        journal
-            .prepare_mailbox_claim(key, &context, at.into())
-            .await,
+        journal.prepare_mailbox_claim(key, &context, at).await,
         Err(MailboxJournalError::Incomplete)
     ));
     assert!(matches!(
         journal
-            .record_mailbox_transport_receipt(p.command_id, exposed, received, at.into())
+            .record_mailbox_transport_receipt(p.command_id, exposed, received, at)
             .await,
         Err(MailboxJournalError::Incomplete)
     ));
@@ -403,9 +390,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
         Err(MailboxJournalError::Incomplete)
     ));
     assert!(matches!(
-        journal
-            .record_mailbox_original(key, &command, at.into())
-            .await,
+        journal.record_mailbox_original(key, &command, at).await,
         Err(MailboxJournalError::Incomplete)
     ));
     println!("mailbox journal DATA witness: file SQLite schema20/WAL/FULL/FK, exact full64KiB body/root/reservation and u64max policy/counts, first times/reopen/readonly/second connection before ACK; atomic marker/body rollback, context/body/key/receipt conflicts, no exposure-time guess or renewal, missing/bad-digest rows refuse without repair; generic thread counts unchanged, no provider, owner, current authority or channel activation");

@@ -8,10 +8,10 @@ async fn settle(
     hold: &MailboxLocalHold,
     event: EventId,
     report: &MailboxReport,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<MailboxRecorded, MailboxJournalError> {
     let mut tx = journal.pool.begin_with("BEGIN IMMEDIATE").await?;
-    let result = report::write_completed(&mut tx, event, report, at.into(), hold).await;
+    let result = report::write_completed(&mut tx, event, report, at, hold).await;
     match result {
         Ok(result) => {
             tx.commit().await?;
@@ -38,7 +38,7 @@ async fn dispatched(
         central,
         0,
         10,
-        Utc::now() + chrono::TimeDelta::minutes(5),
+        UtcTimestamp::now().checked_add_millis(300_000).unwrap(),
     )
     .await;
     let (_, hold) = journal
@@ -152,7 +152,7 @@ async fn local_settlement_preserves_independent_unknown_zero_and_overhold_dimens
         let hold = dispatched(&journal, &scope, &root, &central, relative).await;
         let event = EventId::new();
         let report = answer(&hold, usage);
-        let at = Utc::now();
+        let at = UtcTimestamp::now();
         assert_eq!(
             settle(&journal, &hold, event, &report, at).await.unwrap(),
             MailboxRecorded::New
@@ -199,7 +199,7 @@ async fn local_settlement_preserves_independent_unknown_zero_and_overhold_dimens
             &hold,
             event,
             &report,
-            at + chrono::TimeDelta::milliseconds(1)
+            at.checked_add_millis(1).unwrap()
         )
         .await
         .is_err());
@@ -293,7 +293,7 @@ async fn local_settlement_rolls_back_report_and_marker_and_never_promotes_saved_
         }),
     );
     let event = EventId::new();
-    let at = Utc::now();
+    let at = UtcTimestamp::now();
     sqlx::query("CREATE TRIGGER fail_settlement BEFORE INSERT ON mailbox_local_settlements BEGIN SELECT RAISE(ABORT, 'controlled settlement write failure'); END").execute(&journal.pool).await.unwrap();
     assert!(settle(&journal, &hold, event, &report, at).await.is_err());
     assert!(journal
@@ -327,7 +327,7 @@ async fn local_settlement_rolls_back_report_and_marker_and_never_promotes_saved_
             event,
             &report,
             crate::MailboxReportDisposition::Ordinary,
-            at.into(),
+            at,
         )
         .await
         .unwrap();
@@ -351,7 +351,7 @@ async fn local_settlement_rolls_back_report_and_marker_and_never_promotes_saved_
             EventId::new(),
             &unknown,
             crate::MailboxReportDisposition::Ordinary,
-            at.into(),
+            at,
         )
         .await
         .unwrap();
@@ -382,7 +382,7 @@ async fn local_settlement_rolls_back_report_and_marker_and_never_promotes_saved_
         &missing,
         EventId::new(),
         &answer(&missing, None),
-        Utc::now(),
+        UtcTimestamp::now(),
     )
     .await
     .unwrap();
@@ -441,10 +441,16 @@ async fn local_settlement_charges_and_unknown_holds_both_constrain_new_admission
             wall_clock_seconds: None,
         }),
     );
-    settle(&journal, &hold, EventId::new(), &report, Utc::now())
-        .await
-        .unwrap();
-    let expires = Utc::now() + chrono::TimeDelta::minutes(5);
+    settle(
+        &journal,
+        &hold,
+        EventId::new(),
+        &report,
+        UtcTimestamp::now(),
+    )
+    .await
+    .unwrap();
+    let expires = UtcTimestamp::now().checked_add_millis(300_000).unwrap();
     let too_large = command(&journal, &scope, &root, &central, 1, 10, expires).await;
     assert!(matches!(
         journal
@@ -538,7 +544,7 @@ async fn local_settlement_unused_requires_fresh_atomic_intent_and_never_promotes
             &central,
             0,
             10,
-            Utc::now() + chrono::TimeDelta::minutes(5),
+            UtcTimestamp::now().checked_add_millis(300_000).unwrap(),
         )
         .await;
         let (_, hold) = journal
@@ -555,7 +561,7 @@ async fn local_settlement_unused_requires_fresh_atomic_intent_and_never_promotes
                 &central,
                 1,
                 10,
-                Utc::now() + chrono::TimeDelta::minutes(5),
+                UtcTimestamp::now().checked_add_millis(300_000).unwrap(),
             )
             .await;
             assert!(journal
@@ -577,19 +583,19 @@ async fn local_settlement_unused_requires_fresh_atomic_intent_and_never_promotes
             reason: reasonbraid_core::MailboxFailureReason::RuntimeUnavailable,
         };
         let event = EventId::new();
-        let at = Utc::now();
+        let at = UtcTimestamp::now();
         if data_only {
             journal
-                .record_mailbox_before_dispatch_report(event, &report, at.into())
+                .record_mailbox_before_dispatch_report(event, &report, at)
                 .await
                 .unwrap();
         }
         let mut tx = journal.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
-        let result = report::write_unused(&mut tx, event, &report, at.into(), Some(&hold)).await;
+        let result = report::write_unused(&mut tx, event, &report, at, Some(&hold)).await;
         if data_only {
             assert!(matches!(result, Err(MailboxJournalError::Incomplete)));
             assert!(matches!(
-                report::write_unused(&mut tx, event, &report, at.into(), None).await,
+                report::write_unused(&mut tx, event, &report, at, None).await,
                 Err(MailboxJournalError::Incomplete)
             ));
             tx.rollback().await.unwrap();
@@ -618,7 +624,7 @@ async fn local_settlement_unused_requires_fresh_atomic_intent_and_never_promotes
         assert_eq!(snapshot.transitions.len(), 2);
         let mut tx = journal.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
         assert_eq!(
-            report::write_unused(&mut tx, event, &report, at.into(), Some(&hold))
+            report::write_unused(&mut tx, event, &report, at, Some(&hold))
                 .await
                 .unwrap(),
             MailboxRecorded::Existing
@@ -658,7 +664,7 @@ async fn local_settlement_unused_requires_fresh_atomic_intent_and_never_promotes
         report.usage.as_mut().unwrap().input_tokens = None;
         let mut tx = journal.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
         assert!(matches!(
-            report::write_unused(&mut tx, event, &report, at.into(), Some(&hold)).await,
+            report::write_unused(&mut tx, event, &report, at, Some(&hold)).await,
             Err(MailboxJournalError::InvalidContext)
         ));
         tx.rollback().await.unwrap();

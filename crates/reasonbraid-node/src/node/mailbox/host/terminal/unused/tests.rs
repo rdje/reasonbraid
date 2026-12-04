@@ -5,7 +5,6 @@ use crate::{
     NodeState,
 };
 use axum::{body::to_bytes, extract::Request, Json, Router};
-use chrono::Utc;
 use reasonbraid_core::{
     AgentRoleId, AuthorizationRecordId, MailboxCommandId, NodeId, RequestId, TenantId,
 };
@@ -30,9 +29,9 @@ async fn open(path: &std::path::Path, url: &str, id: NodeId) -> Node {
     .unwrap();
     node.channel()
         .install_mailbox_lease_for_test(TOKEN.into(), 7);
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     node.journal()
-        .record_server_time(now.into(), now.into(), now.into())
+        .record_server_time(now, now, now)
         .await
         .unwrap();
     *node.state.write().await = NodeState::Schedulable;
@@ -120,10 +119,10 @@ async fn mailbox_host_unused_preserves_first_actual_choice_and_refuses_possible_
     let path = fixture.join("node.db");
     let id = NodeId::new();
     let (tenant, role, sender) = (TenantId::new(), AgentRoleId::new(), AgentRoleId::new());
-    let now = Utc::now();
-    let expiry = now + chrono::TimeDelta::minutes(10);
+    let now = UtcTimestamp::now();
+    let expiry = now.checked_add_millis(600_000).unwrap();
     let limits = json!({"per_attempt":resources(),"per_root":resources(),"max_reply_depth":1,"max_concurrent":1,
-        "issued_at":now-chrono::TimeDelta::minutes(1),"expires_at":expiry});
+        "issued_at":now.checked_add_millis(-60_000).unwrap(),"expires_at":expiry});
     let policy = fixture.join("policy.json");
     std::fs::write(&policy,serde_json::to_vec(&json!({"version":1,"enabled":true,"disclose_full_input":true,
         "tenant_id":tenant,"recipient_role":role,"allowed_senders":[sender],"allowed_kinds":["question"],
@@ -152,7 +151,7 @@ async fn mailbox_host_unused_preserves_first_actual_choice_and_refuses_possible_
         let message=format!("unused-{command}");
         (key,json!({"channel_version":9,"result":{"kind":"original","request_id":key,"command":{
             "command_id":command,"input":{"tenant_id":tenant,"message_id":message,"sender_role":sender,"recipient_role":role,
-                "kind":"question","body":"exact unused original\r\nbody","created_at":now-chrono::TimeDelta::seconds(1),"expires_at":expiry},
+                "kind":"question","body":"exact unused original\r\nbody","created_at":now.checked_add_millis(-1_000).unwrap(),"expires_at":expiry},
             "root":{"root_message_id":message,"input_depth":0,"limits":limits},
             "reservation":{"reservation_id":reasonbraid_core::MailboxReservationId::new(),"held":resources(),"issued_at":now,"expires_at":expiry},
             "policy_version":1,"authorization_id":AuthorizationRecordId::new(),"lease_epoch":7}}}))
@@ -178,9 +177,9 @@ async fn mailbox_host_unused_preserves_first_actual_choice_and_refuses_possible_
                     assert!(reader.mailbox_claim(request_id).await.unwrap().is_some());frames[&request_id].clone()
                 },
                 MailboxWireOperation::Receipt {command_id} => json!({"channel_version":9,"result":{"kind":"received",
-                    "command_id":command_id,"exposed_at":now,"received_at":Utc::now(),"replayed":false}}),
+                    "command_id":command_id,"exposed_at":now,"received_at":UtcTimestamp::now(),"replayed":false}}),
                 MailboxWireOperation::CheckStart {command_id} => json!({"channel_version":9,"result":{"kind":"start_checked",
-                    "command_id":command_id,"tenant_id":tenant,"recipient_role":role,"node_id":id,"lease_epoch":7,"checked_at":Utc::now(),
+                    "command_id":command_id,"tenant_id":tenant,"recipient_role":role,"node_id":id,"lease_epoch":7,"checked_at":UtcTimestamp::now(),
                     "handle_authorization_id":AuthorizationRecordId::new(),"send_authorization_id":AuthorizationRecordId::new()}}),
                 _ => panic!("unused reporting must send no report or source request"),
             })

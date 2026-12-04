@@ -23,10 +23,8 @@ async fn controller_claim_is_atomic_and_first_empty_is_immutable_across_reopen()
         node_id: NodeId::new().to_string(),
         lease_epoch: 7,
     };
-    let local_clock = DateTime::from_timestamp(1_800_000_000, 123_456_789).unwrap();
-    let server_clock = local_clock - chrono::TimeDelta::milliseconds(1_234);
-    let now = UtcTimestamp::from(local_clock);
-    let decided = UtcTimestamp::from(server_clock);
+    let now = UtcTimestamp::from_unix_parts(1_800_000_000, 123_456_789).unwrap();
+    let decided = now.checked_add_millis(-1_234).unwrap();
     let later = now.checked_add_millis(1_000).unwrap();
     let (a, b) = tokio::join!(
         journal.prepare_mailbox_controller_claim(RequestId::new(), &context, now),
@@ -42,7 +40,7 @@ async fn controller_claim_is_atomic_and_first_empty_is_immutable_across_reopen()
             .fetch_one(&writer)
             .await
             .unwrap();
-    assert_eq!(claim_date, local_clock.to_rfc3339());
+    assert_eq!(claim_date, "2027-01-15T08:00:00.123456789+00:00");
     let spare = RequestId::new();
     journal
         .prepare_mailbox_claim(spare, &context, now)
@@ -88,9 +86,9 @@ async fn controller_claim_is_atomic_and_first_empty_is_immutable_across_reopen()
         stored,
         (
             auth.to_string(),
-            server_clock.to_rfc3339(),
+            "2027-01-15T07:59:58.889456789+00:00".to_owned(),
             0,
-            local_clock.to_rfc3339()
+            "2027-01-15T08:00:00.123456789+00:00".to_owned()
         )
     );
     assert!(sqlx::query(

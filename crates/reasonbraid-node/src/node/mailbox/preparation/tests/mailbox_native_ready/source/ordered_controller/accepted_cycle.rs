@@ -126,7 +126,7 @@ pub(super) async fn run(
         .context;
     let next = node
         .journal()
-        .prepare_mailbox_controller_claim(RequestId::new(), &context, server_now().into())
+        .prepare_mailbox_controller_claim(RequestId::new(), &context, server_now())
         .await
         .unwrap();
     assert_ne!(next.request_id, request);

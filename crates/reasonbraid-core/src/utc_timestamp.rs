@@ -225,25 +225,6 @@ impl JsonSchema for UtcTimestamp {
     }
 }
 
-/// Use the new wire codec at fields that still expose the previous Rust type.
-pub(crate) mod chrono_fields {
-    use super::*;
-    use chrono::{DateTime, Utc};
-
-    pub(crate) fn serialize<S: Serializer>(
-        date: &DateTime<Utc>,
-        serializer: S,
-    ) -> Result<S::Ok, S::Error> {
-        UtcTimestamp::from(*date).serialize(serializer)
-    }
-
-    pub(crate) fn deserialize<'de, D: Deserializer<'de>>(
-        deserializer: D,
-    ) -> Result<DateTime<Utc>, D::Error> {
-        UtcTimestamp::deserialize(deserializer).map(Into::into)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

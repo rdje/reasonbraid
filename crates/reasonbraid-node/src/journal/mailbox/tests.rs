@@ -196,8 +196,8 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
         .command_id
         .is_none());
     let (exposed, received) = (
-        p.reservation.issued_at,
-        p.reservation.expires_at + chrono::Duration::nanoseconds(1),
+        p.reservation.issued_at.into(),
+        DateTime::<Utc>::from(p.reservation.expires_at) + chrono::Duration::nanoseconds(1),
     );
     assert_eq!(
         journal

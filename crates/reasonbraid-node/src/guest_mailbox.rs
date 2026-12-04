@@ -2,7 +2,7 @@
 use chrono::{DateTime, Utc};
 use reasonbraid_adapter::RunRequest;
 use reasonbraid_core::{
-    MailboxBody, MailboxCommandData, MailboxNonpublishableReason, MailboxOutcome,
+    MailboxBody, MailboxCommandData, MailboxNonpublishableReason, MailboxOutcome, UtcTimestamp,
     MAX_MAILBOX_BODY_BYTES, MAX_MAILBOX_COMMAND_JSON_BYTES,
 };
 use serde::{Deserialize, Serialize};
@@ -111,7 +111,8 @@ impl GuestMailboxRun {
     ) -> Result<Self, GuestMailboxDataError> {
         let window = &command.as_parts().reservation;
         // Structural data cut only: do not sample now or renew expired history.
-        if deadline <= window.issued_at || deadline > window.expires_at {
+        let cut = UtcTimestamp::from(deadline);
+        if cut <= window.issued_at || cut > window.expires_at {
             return Err(GuestMailboxDataError::InvalidDeadline);
         }
         let envelope = Envelope {

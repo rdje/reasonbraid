@@ -3,11 +3,10 @@
 use std::borrow::Cow;
 use std::num::NonZeroU64;
 
-use chrono::{DateTime, Utc};
 use schemars::{JsonSchema, Schema, SchemaGenerator};
 use serde::{Deserialize, Deserializer, Serialize};
 
-use crate::{AuthorizationRecordId, MailboxCommandId, MailboxReservationId};
+use crate::{AuthorizationRecordId, MailboxCommandId, MailboxReservationId, UtcTimestamp};
 
 use super::{
     MailboxInputMessage, MailboxLimitError, MailboxLimits, MailboxMessageKind, MailboxMessageRef,
@@ -32,12 +31,8 @@ pub struct MailboxRootParts {
 pub struct MailboxReservationParts {
     pub reservation_id: MailboxReservationId,
     pub held: MailboxResources,
-    #[serde(with = "crate::utc_timestamp::chrono_fields")]
-    #[schemars(with = "crate::UtcTimestamp")]
-    pub issued_at: DateTime<Utc>,
-    #[serde(with = "crate::utc_timestamp::chrono_fields")]
-    #[schemars(with = "crate::UtcTimestamp")]
-    pub expires_at: DateTime<Utc>,
+    pub issued_at: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
 }
 
 /// Named construction fields, not yet cross-part-validated command data.
@@ -103,10 +98,14 @@ impl TryFrom<MailboxCommandParts> for MailboxCommandData {
         if reservation.expires_at <= reservation.issued_at {
             return Err(MailboxCommandError::InvalidReservationWindow);
         }
-        if reservation.issued_at < input.created_at || reservation.expires_at > input.expires_at {
+        if reservation.issued_at < UtcTimestamp::from(input.created_at)
+            || reservation.expires_at > UtcTimestamp::from(input.expires_at)
+        {
             return Err(MailboxCommandError::OutsideInputWindow);
         }
-        if reservation.issued_at < limits.issued_at || reservation.expires_at > limits.expires_at {
+        if reservation.issued_at < UtcTimestamp::from(limits.issued_at)
+            || reservation.expires_at > UtcTimestamp::from(limits.expires_at)
+        {
             return Err(MailboxCommandError::OutsideLimitsWindow);
         }
         Ok(Self(parts))

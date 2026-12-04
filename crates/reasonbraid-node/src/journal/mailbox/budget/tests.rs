@@ -192,7 +192,7 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         .unwrap();
     assert_eq!(kind, MailboxRecorded::New);
     assert_eq!(hold.held, first.as_parts().reservation.held);
-    assert!(hold.deadline <= first.as_parts().reservation.expires_at);
+    assert!(UtcTimestamp::from(hold.deadline) <= first.as_parts().reservation.expires_at);
     assert_eq!(
         journal
             .reserve_mailbox_local_budget(first_id, relative)

@@ -1257,10 +1257,12 @@ policy or provider execution is enabled by this slice.
 
 `MailboxCommandData` combines the original source, inherited root limits and
 captured recipient attempt ceiling, central reservation and claim metadata. `MailboxCommandParts`,
-`MailboxRootParts` and `MailboxReservationParts` are named construction data;
-conversion to the immutable command checks their relationships. Deserialization
-performs those same checks. This example is prepared core data, not a request
-accepted by the current channel:
+`MailboxRootParts` and `MailboxReservationParts` are named construction data.
+Conversion to the immutable command and deserialization both check their
+relationships. The channel 9 original response carries this value at
+`result.command`. The reservation's `issued_at` and `expires_at` use
+`UtcTimestamp` in Rust and `date-time` strings in JSON.
+[Original response schema](protocol.md#prepared-channel9-mailbox-responses)
 
 ```json
 {

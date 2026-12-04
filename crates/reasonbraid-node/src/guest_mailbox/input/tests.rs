@@ -27,7 +27,7 @@ fn full_mailbox_input_records_preserve_bytes_and_cross_independent_readers_witho
         *value.pointer_mut(pointer).unwrap() = json!("2000-01-01T00:00:00.003002001Z");
     }
     let command: reasonbraid_core::MailboxCommandData = serde_json::from_value(value).unwrap();
-    let deadline = command.as_parts().reservation.expires_at;
+    let deadline = command.as_parts().reservation.expires_at.into();
     let run = GuestMailboxRun::from_command(&command, deadline).unwrap();
     let mut original = run.encoded_payload().to_vec();
     original.resize(MAX_MAILBOX_RUN_JSON_BYTES, b' ');

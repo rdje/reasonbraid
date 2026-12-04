@@ -2157,14 +2157,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     through the relevant focused controls.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.11`
-  Status: `pending` — preserve prepared mailbox reservation timestamps.
-  Owner: engineering, after the cached authorization slice.
+  Status: `done` — preserve prepared mailbox reservation timestamps.
+  Owner: REASONBRAID-REPAIR-1791 after clean `75a079d7`.
   Scope: move `MailboxReservationParts` to the shared UTC type. Preserve the
     prepared JSON and schemas, exact original ownership and validity window,
     and the independent reader's supported timestamp range and precision.
   Acceptance: check historic prepared values, unchanged named schemas, and
     real Node/SQLite and scoped server operations through the original
     reservation and cutoff boundaries.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.12`
+  Status: `pending` — preserve mailbox policy and root limit windows.
+  Owner: engineering, after the prepared reservation slice.
+  Scope: move `MailboxLimitsParts` date fields and applicability checks to
+    shared UTC. Keep the policy and inherited root limits, local SQLite
+    ceiling, original policy and cutoff comparisons, and channel JSON.
+  Acceptance: check the exact inclusive issuance and exclusive expiry boundaries,
+    historical date representation, named schemas and original Node and server
+    budget ownership through the focused controls.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2196,7 +2206,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.11` | `pending` | Preserve prepared mailbox reservation timestamps and their original cutoff. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.12` | `pending` | Preserve the mailbox policy and root limit date windows. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2215,6 +2225,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ap | `GENERATED-ARTIFACTS.6.17.5.8` | `done` | UTC shifts agree in 135 cases and all six Worker and Supervisor clock controls pass. |
 | 1aq | `GENERATED-ARTIFACTS.6.17.5.9` | `done` | Midpoints and differences agree across 100 ordered pairs, and seven native clock controls pass. |
 | 1ar | `GENERATED-ARTIFACTS.6.17.5.10` | `done` | Direct expiry overflow refuses and all 20 focused policy, journal, Worker and host controls pass. |
+| 1as | `GENERATED-ARTIFACTS.6.17.5.11` | `done` | Prepared reservations retain their UTC schema, cutoff and recorded origin across 19 focused controls. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4387,3 +4398,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test -p reasonbraid-node --lib --locked --offline journal::retry_admission::tests` passes all seven cases. Five selected `worker_cached_decision` cases pass for fresh, expired, epoch-invalidated, replayed and malformed decisions. `cargo test -p reasonbraid-node --test worker_delivery --locked --offline prepared_host_admission_binds_one_parent_or_refuses_without_partial_writes` passes, including stale and future-dated refusal in the original host transaction.
 - [x] **SOURCE REVIEW / LOCKSTEP** — After verifying the three exact time conversions in Worker processing, renew its source pin. Guest-action review passes for 662 inputs and the mailbox sources retain preparation111 and consumer59. Document the checked constructor and preserved policy and JSON behavior. Advance to prepared mailbox reservation dates.
 - Commit: REASONBRAID-REPAIR-1790 (leaf GENERATED-ARTIFACTS.6.17.5.10).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.11
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1791 | Preserve prepared mailbox reservation timestamps through shared UTC
+- Behavior: the Rust prepared reservation stores the two instants in `UtcTimestamp`. The original channel 9 delivery, bounded guest command, and Node deadline checks carry the same stored UTC instants.
+- Limits: scoped prepared reservation data and existing cutoff behavior. Other mailbox and server clocks and broader live qualification have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — `MailboxReservationParts` still exposes Chrono fields through serializer adapters. Server original delivery supplies the two stored timestamps and the Node reuses them for budget and guest cuts. ROADMAP §9.5 and the original binding require retained date-time schemas, exact JSON and the existing cutoff.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-core --lib --locked --offline -- mailbox::command::tests mailbox::codec::tests utc_timestamp::tests::utc_timestamp_input_and_schema_match_the_previous_wire` passes ten cases. The reservation keeps both original date-time properties and the exact encoded byte boundary. Two selected server response schema controls pass, including the named definitions and independently read original body. Six native Node cases pass for exact envelope and original cut, independent Python input at both date endpoints, immutable SQLite receipt, and local budget admission.
+- [x] **BUILD REPAIR** — The first Node test build found four mismatched comparisons in the receipt writer and reader, both using the original window through a local name. Convert the exposure instant at each comparison while retaining the stored receipt text and the existing start-inclusive, expiry-exclusive check.
+- [x] **NO REGRESSION** — Run the exact `node_channel::mailbox_caller::guarded::tests::original_delivery::only_original_delivery_projects_exact_command_and_rechecks_after_callback_wait` case using `cargo test --locked --offline -p reasonbraid-server --lib` with exact filter selection through the existing `scripts/run_pg_tests.py` owned cluster lifecycle. One native case passes. The dates read from PostgreSQL equal the original delivery dates, JSON round-trips, both expiry-during-wait arms roll back and replay preserves original custody. The owned cluster is removed. Provider, host and live channel qualification retain their separate owners.
+- [x] **SOURCE REVIEW / LOCKSTEP** — The guest-action guard passes all 662 inputs at the owning review. Both mailbox guards retain their current data source counts. Record the shared Rust field types and the original channel 9 response nesting in the book. Advance to mailbox policy and root-limit dates.
+- Commit: REASONBRAID-REPAIR-1791 (leaf GENERATED-ARTIFACTS.6.17.5.11).

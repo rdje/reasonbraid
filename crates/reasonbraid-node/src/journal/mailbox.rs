@@ -2,7 +2,7 @@
 use super::Journal;
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
-    AgentRoleId, MailboxCommandData, MailboxCommandId, RequestId, TenantId,
+    AgentRoleId, MailboxCommandData, MailboxCommandId, RequestId, TenantId, UtcTimestamp,
     MAX_MAILBOX_COMMAND_JSON_BYTES,
 };
 use sha2::{Digest, Sha256};
@@ -235,9 +235,8 @@ impl Journal {
             .await?
             .ok_or(MailboxJournalError::Incomplete)?;
         let window = &original.command.as_parts().reservation;
-        if exposed_at < window.issued_at
-            || exposed_at >= window.expires_at
-            || received_at < exposed_at
+        let exposure = UtcTimestamp::from(exposed_at);
+        if exposure < window.issued_at || exposure >= window.expires_at || received_at < exposed_at
         {
             return Err(MailboxJournalError::Conflict);
         }
@@ -297,8 +296,9 @@ impl Journal {
             .ok_or(MailboxJournalError::Incomplete)?;
         let receipt = row.snapshot()?;
         let window = &command_data.command.as_parts().reservation;
-        if receipt.exposed_at < window.issued_at
-            || receipt.exposed_at >= window.expires_at
+        let exposure = UtcTimestamp::from(receipt.exposed_at);
+        if exposure < window.issued_at
+            || exposure >= window.expires_at
             || receipt.received_at < receipt.exposed_at
         {
             return Err(MailboxJournalError::Incomplete);

@@ -3,7 +3,7 @@ use super::*;
 use crate::{journal::ClockCorrection, MailboxPolicy};
 use reasonbraid_core::{
     MailboxLimits, MailboxLimitsParts, MailboxMessageRef, MailboxResources, ProviderAttemptId,
-    ProviderAttemptState,
+    ProviderAttemptState, UtcTimestamp,
 };
 
 mod admission;
@@ -212,10 +212,11 @@ fn window(
 ) -> Result<(), MailboxBudgetError> {
     let p = command.as_parts();
     let server = correction.server_time_at(local)?;
+    let server_timestamp = UtcTimestamp::from(server);
     if policy.limits().applicable_at(local).is_err()
         || p.root.limits.applicable_at(server).is_err()
-        || server < p.reservation.issued_at
-        || server >= p.reservation.expires_at
+        || server_timestamp < p.reservation.issued_at
+        || server_timestamp >= p.reservation.expires_at
     {
         return Err(refused(MailboxBudgetRefusal::WindowClosed));
     }
@@ -241,7 +242,7 @@ fn deadline(
         .as_parts()
         .expires_at
         .min(policy.limits().as_parts().expires_at)
-        .min(correction.local_time_at(p.reservation.expires_at)?)
+        .min(correction.local_time_at(p.reservation.expires_at.into())?)
         .min(wall))
 }
 

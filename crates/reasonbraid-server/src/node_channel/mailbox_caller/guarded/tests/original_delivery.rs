@@ -9,7 +9,7 @@ use crate::mailbox::{
 };
 use reasonbraid_core::{
     AuthorityGrant, GrantAction, GrantStatus, GrantSubject, MailboxCommandData, RequestId,
-    RiskClass, TargetSelector, MAX_MAILBOX_BODY_BYTES,
+    RiskClass, TargetSelector, UtcTimestamp, MAX_MAILBOX_BODY_BYTES,
 };
 
 async fn policy(
@@ -174,7 +174,7 @@ async fn only_original_delivery_projects_exact_command_and_rechecks_after_callba
     assert_eq!((stored.1.as_str(), stored.2), (role, epoch));
     assert_eq!(
         (parts.reservation.issued_at, parts.reservation.expires_at),
-        (stored.3, stored.4)
+        (UtcTimestamp::from(stored.3), UtcTimestamp::from(stored.4))
     );
     assert_eq!(stored.5, offer.decided_at);
     assert!(

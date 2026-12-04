@@ -1,6 +1,5 @@
 //! Decode durable admission metadata on the caller's existing connection.
-use chrono::{DateTime, Utc};
-use reasonbraid_core::CachedDecision;
+use reasonbraid_core::{CachedDecision, UtcTimestamp};
 use sqlx::SqliteConnection;
 
 use super::JournalError;
@@ -22,9 +21,8 @@ pub(super) async fn read(
     let Some((Some(policy_digest), Some(decided_at), Some(revocation_epoch))) = row else {
         return Ok(None);
     };
-    let decided_at = DateTime::parse_from_rfc3339(&decided_at)
-        .map(|date| date.with_timezone(&Utc))
-        .map_err(|_| JournalError::CorruptState {
+    let decided_at =
+        UtcTimestamp::parse_rfc3339(&decided_at).map_err(|_| JournalError::CorruptState {
             key: "commands.decided_at",
             value: decided_at,
         })?;
@@ -34,7 +32,7 @@ pub(super) async fn read(
             value: revocation_epoch.to_string(),
         })?;
     Ok(Some(CachedDecision::allow(
-        decided_at,
+        decided_at.into(),
         revocation_epoch,
         policy_digest,
     )))

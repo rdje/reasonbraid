@@ -1,5 +1,5 @@
 //! Compare the delivered descriptor without treating an annotation as a clock proof.
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use serde_json::{Map, Value};
 use sqlx::{sqlite::SqliteRow, Row};
 
@@ -73,11 +73,9 @@ impl Snapshot {
         })
     }
 
-    pub fn identity(&self) -> Option<(DateTime<Utc>, u64, &str)> {
+    pub fn identity(&self) -> Option<(UtcTimestamp, u64, &str)> {
         Some((
-            DateTime::parse_from_rfc3339(self.decided_at.as_deref()?)
-                .ok()?
-                .with_timezone(&Utc),
+            UtcTimestamp::parse_rfc3339(self.decided_at.as_deref()?).ok()?,
             u64::try_from(self.revocation_epoch?).ok()?,
             self.policy_digest.as_deref()?,
         ))

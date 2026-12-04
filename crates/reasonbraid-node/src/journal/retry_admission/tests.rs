@@ -192,6 +192,51 @@ async fn duplicate_stale_conflicting_and_incomplete_deliveries_grant_no_credit()
 }
 
 #[tokio::test]
+async fn replay_compares_equivalent_instants_without_rewriting_history() {
+    let (_fixture, journal, operation) = setup("equivalent-instants").await;
+    refusal(&journal, &operation, "original").await;
+    let payload = json!({"kind":"work"});
+    let mut redelivery = command("1", &payload);
+    redelivery.decided_at = Some("2026-11-05T17:26:09.191673-05:00");
+    assert!(
+        journal
+            .record_command(&redelivery, at())
+            .await
+            .unwrap()
+            .already_known
+    );
+
+    let mut conflict = redelivery;
+    conflict.decided_at = Some("2026-11-05T17:26:09.191673001-05:00");
+    assert!(matches!(
+        journal.record_command(&conflict, at()).await,
+        Err(JournalError::CorruptState {
+            key: "retry admission observation",
+            ..
+        })
+    ));
+
+    let saved: String = sqlx::query_scalar(
+        "SELECT decided_at FROM retry_admission_observations WHERE command_id = 'cmd_retry'",
+    )
+    .fetch_one(&journal.pool)
+    .await
+    .unwrap();
+    assert_eq!(saved, DECIDED);
+    assert_eq!(observations(&journal).await, 1);
+    assert_eq!(count(&journal, &operation).await, 1);
+    assert_eq!(
+        journal
+            .cached_decision("cmd_retry")
+            .await
+            .unwrap()
+            .unwrap()
+            .decided_at,
+        at()
+    );
+}
+
+#[tokio::test]
 async fn legacy_floor_covers_ack_and_server_history_without_initial_credit() {
     let fixture = Fixture::create("retry-admission", "legacy").unwrap();
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();

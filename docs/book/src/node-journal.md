@@ -825,6 +825,14 @@ verification owners. Schema15 and ordinary8 are unchanged.
 
 ## Checked cached-admission metadata
 
+Handshake replay and Worker polling write the server's decision timestamp as
+UTC text with a `+00:00` suffix. The journal's shared UTC reader accepts stored
+RFC3339 offsets and preserves nanosecond precision. For example,
+`2026-11-05T17:26:09.191673-05:00` and `2026-11-05T22:26:09.191673+00:00`
+describe the same decision instant. Retry observations retain the original
+text, and the same delivery cursor still rejects a decision changed by one
+nanosecond.
+
 The journal's `cached_decision(command_id)` decodes the original durable
 admission columns. Missing command/decision metadata yields `None`; it never
 creates an implied allow. A malformed or unsupported RFC3339 timestamp returns
@@ -1642,7 +1650,7 @@ floor (including durable ACK/known cursors). Older binaries' cache writes,
 including equal-value updates, create a new unobserved generation that needs
 its own floor. Until attribution is coherent, counting is conservative.
 
-The storage API has six focused journal controls. Worker now consumes the
+The storage API has seven focused journal controls. Worker consumes the
 coherent retry context; handshake and poll establish legacy floors before
 journaling their batches. Six focused Worker controls pass, including both
 independent clock-estimation regressions and both legacy ingress paths.

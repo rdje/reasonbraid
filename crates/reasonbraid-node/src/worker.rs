@@ -33,7 +33,9 @@ use std::time::Duration;
 
 use chrono::{Duration as ChronoDuration, Utc};
 use reasonbraid_adapter::{Adapter, RunRequest};
-use reasonbraid_core::{BudgetDimensions, EventId, ProviderAttemptId, ReservationReference};
+use reasonbraid_core::{
+    BudgetDimensions, EventId, ProviderAttemptId, ReservationReference, UtcTimestamp,
+};
 use serde_json::{json, Value};
 
 use crate::channel::ChannelError;
@@ -464,7 +466,9 @@ impl<A: Adapter> Worker<A> {
             .establish_legacy_retry_floor(poll.current_cursor, received)
             .await?;
         for cmd in &poll.commands {
-            let decided_at = cmd.decided_at.as_ref().map(|d| d.to_rfc3339());
+            let decided_at = cmd
+                .decided_at
+                .map(|instant| UtcTimestamp::from(instant).to_rfc3339());
             self.node
                 .journal()
                 .record_command(

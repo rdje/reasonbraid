@@ -2114,13 +2114,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     under the parent for subsequent slices.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.7`
-  Status: `pending` — preserve cached-admission timestamps in SQLite.
-  Owner: engineering, after the PostgreSQL scope write slice.
+  Status: `done` — preserve cached-admission timestamps in SQLite.
+  Owner: REASONBRAID-REPAIR-1787 after clean `1cb585b5`.
   Scope: move a bounded journal reader and writer boundary to the shared
     UTC codec. Compare existing `commands.decided_at` text and newly written
     values, including the strict admission grammar and saved retry context.
   Acceptance: prove typed refusal of corrupt data, retained exact stored
     precision and normal prepare/retry operations through the owned journal.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.8`
+  Status: `pending` — preserve checked clock-correction arithmetic.
+  Owner: engineering, after the cached-admission timestamp slice.
+  Scope: establish a shared checked millisecond shift over the existing UTC
+    range. Move the journal's stored server-minus-local offset application to
+    that operation, retaining the existing signed offset and error contract.
+    Keep midpoint estimation under its own later slice.
+  Acceptance: compare the original clock arithmetic at both signs, limits
+    and leap-second edges. Run the signed offset and corrupted-state controls
+    through the real journal and Worker.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2152,7 +2163,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.7` | `pending` | Establish the SQLite cached-admission timestamp boundary and verify saved rows. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.8` | `pending` | Establish checked UTC shifts and preserve the stored clock-correction behavior. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2167,6 +2178,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1al | `GENERATED-ARTIFACTS.6.17.5.5.1` | `done` | The scripted benchmark uses the current checkout corpus, preserves report names and honors explicit overrides. |
 | 1am | `GENERATED-ARTIFACTS.6.17.5.5.2` | `done` | SDK 2 deadline, compatibility and Node ownership controls pass. |
 | 1an | `GENERATED-ARTIFACTS.6.17.5.6` | `done` | All 13 site authority cases pass, including PostgreSQL scope codec parity. |
+| 1ao | `GENERATED-ARTIFACTS.6.17.5.7` | `done` | SQLite retry history, exact timestamp identity and the three selected Worker cases pass. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4290,3 +4302,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **COMMIT GUARD / REPAIR** — The first normal commit stops at `BOUND-INSTANTS`. Destructuring the encoded window into separate locals hid their provenance and the linkage to the returned scope. Bind each timestamp through the checked scope so the existing census follows the scope used in the audit and receipt. `python3 -B scripts/census_bound_instants.py --check` passes with the same four `normalized` judgments across 80 sites and 78 keys. All 13 PostgreSQL cases pass again on these final bind sites and the runner removes its cluster.
 - [x] **SOURCE REVIEW / LOCKSTEP** — The locked inverse feature trees show Time on PostgreSQL and the existing SQLite feature set. Only three dependency edges are added and no package version changes. The guest-action guard passes for 660 inputs. Document the clock and normalization behavior and advance to the SQLite cache boundary.
 - Commit: REASONBRAID-REPAIR-1786 (leaf GENERATED-ARTIFACTS.6.17.5.6).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.7
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1787 | Preserve cached admission timestamps through the shared UTC codec
+- Behavior: the two Node command ingress paths write cached admission time in the existing UTC spelling. The SQLite readers share the strict parser and compare retry decisions by their exact instants.
+- Limits: scoped SQLite admission metadata. The wire channel, policy clock and other journal timestamps have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Handshake and Worker poll each format the server's decision time. The admission reader and retry observation compare the stored RFC3339 text with separate Chrono call sites. Preserve ROADMAP §9.5 data compatibility and the `commands.decided_at` corruption result while centralizing the clock representation at this boundary.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-node --lib --locked --offline journal::retry_admission::tests` passes all seven journal controls. The new case confirms equal instants with different offsets preserve history and retry count, and a one-nanosecond change at the same cursor gives a typed refusal. `cargo test -p reasonbraid-core --lib --locked --offline utc_timestamp` passes all three differential controls, including the writer's existing UTC text and reader input range.
+- [x] **NO REGRESSION** — The selected `cargo test -p reasonbraid-node --test worker_cached_decision --locked --offline` run passes `a_fresh_epoch_current_cached_allow_dispatches`, `a_replayed_decision_dispatches_however_old_the_first_delivery_was`, and `cached_admission_range_refuses_corrupt_rows_without_unwinding_worker`. The corrupt date and negative epoch preserve their field-specific failures, and the valid upper RFC3339 endpoint retains its nanoseconds and TTL.
+- [x] **SOURCE REVIEW / LOCKSTEP** — The exact action-boundary review reports just the Worker tick formatting expression changed. Renew that scoped pin and preserve the remaining production bindings and controls. The guest-action guard passes all 660 inputs, and the mailbox worker source sets are unchanged. Document the stored spelling, comparison and retry history in the book. Move next to checked clock correction.
+- Commit: REASONBRAID-REPAIR-1787 (leaf GENERATED-ARTIFACTS.6.17.5.7).

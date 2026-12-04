@@ -51,6 +51,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use chrono::Utc;
+use reasonbraid_core::UtcTimestamp;
 use serde_json::Value;
 use tokio::sync::RwLock;
 
@@ -387,7 +388,9 @@ impl Node {
         //    the row (`.1.5.2`): the cached decision the dispatch boundary evaluates.
         let mut max_cursor = last_acked_cursor;
         for cmd in &response.replay {
-            let decided_at = cmd.decided_at.as_ref().map(|d| d.to_rfc3339());
+            let decided_at = cmd
+                .decided_at
+                .map(|instant| UtcTimestamp::from(instant).to_rfc3339());
             self.journal
                 .record_command(
                     &CommandInput {

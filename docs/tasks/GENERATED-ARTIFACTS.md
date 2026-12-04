@@ -1900,10 +1900,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     text and named refusal controls under the published R2 contract.
 
 - ID: `GENERATED-ARTIFACTS.6.17.2`
-  Status: `pending` — remove the structured Atom parser's Chrono path.
+  Status: `active` — remove the structured Atom parser's Chrono path.
   Owner: engineering, after `.6.17.1`.
   Acceptance: use a maintained parser path that preserves the R2 feed output,
     sanitization, limits and named refusals through the actual extractor.
+
+- ID: `GENERATED-ARTIFACTS.6.17.2.1`
+  Status: `done` — pin existing Atom compatibility at the worker boundary.
+  Owner: REASONBRAID-REPAIR-1774 after clean `4deeb185`.
+  Reproduction: the stdio tests cover plain text and a malformed feed. The
+    installed path also returns ordered rich-content chunks, decodes legacy
+    XML encodings, accepts common legacy dates, and refuses unreadable dates
+    and unsupported Atom text types.
+  Acceptance: add focused controls through the actual worker binary for the
+    observed inputs and outputs, retaining the existing success and refusal
+    controls. Own changes to the integration test harness and book guidance.
+
+- ID: `GENERATED-ARTIFACTS.6.17.2.2`
+  Status: `pending` — select and verify the replacement Atom parser path.
+  Owner: engineering, after the worker compatibility controls.
+  Acceptance: remove both Atom dependency edges to Chrono and preserve the
+    recorded text, XHTML, character encoding, date and refusal behavior. Keep
+    Quick XML's shared encoding feature enabled for the existing RSS route.
 
 - ID: `GENERATED-ARTIFACTS.6.17.3`
   Status: `pending` — remove the MCP SDK's Chrono requirement.
@@ -1942,8 +1960,9 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.2` | `pending` | Remove the Atom parser's Chrono path within the current R2 feed contract. |
+| 1 | `GENERATED-ARTIFACTS.6.17.2.2` | `pending` | Select the Atom parser path and preserve the worker's measured compatibility. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
+| 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -3904,3 +3923,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Under the project launcher, `cargo test --offline --locked -p reasonbraid-extract --bin reasonbraid-extract the_pdf -- --test-threads=1` passes two cases for text, parent digest, `pdf_javascript` and unsupported media. `cargo test --offline --locked -p reasonbraid-extract --test worker_roundtrip -- --test-threads=1` passes the existing successful and refused stdio requests.
 - [x] **SOURCE REVIEW / LOCKSTEP** — The guest-action guard identifies `Cargo.lock` alone. Review its two dropped edges and update the static source decision. Document the PDF build features and test invocation in the mdBook. Advance to the Atom slice.
 - Commit: REASONBRAID-REPAIR-1773 (leaf GENERATED-ARTIFACTS.6.17.1).
+
+## Change record — GENERATED-ARTIFACTS.6.17.2.1
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1774 | Pin the Atom worker's compatibility before replacing its parser
+- Behavior: the standard stdio tests now exercise ordered HTML, XHTML and CDATA text, legacy date forms and Latin-1 input. They also observe the named refusals for invalid dates and text types.
+- Limits: compatibility controls only. The existing parser and dependency selection remain in service until `.6.17.2.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The two earlier stdio tests cover plain text and malformed input. Through `target/debug/reasonbraid-extract` on clean `4deeb185`, four controlled requests return exact rich-content chunks, Latin-1 text and the two named refusals. The current Atom and date parser manifests require Chrono. Alternative parser documentation shows either a Chrono dependency, Atom generation only, or narrower content support.
+- [x] **FIX / FOCUSED CHECK** — Share the worker spawn and JSON exchange across the integration cases. `cargo test --offline --locked -p reasonbraid-extract --test worker_roundtrip -- --test-threads=1` passes the three new controls through the native binary. They assert the measured results and distinguish invalid-date and invalid-type refusals.
+- [x] **NO REGRESSION** — The same `worker_roundtrip` run reports `test result: ok. 5 passed; 0 failed`. The two existing cases still verify the plain feed's derived chunks and the malformed feed's named refusal and successful process exit.
+- [x] **LOCKSTEP** — Document the extraction behavior and the baseline checks in the acquisition chapter. The next slice must preserve inherited Quick XML encoding support when it removes the Atom package edges.
+- Commit: REASONBRAID-REPAIR-1774 (leaf GENERATED-ARTIFACTS.6.17.2.1).

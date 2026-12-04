@@ -520,6 +520,13 @@ written. Each is now defined from what the code does:
   RSS 2.0 (the channel's title and description, then each item's) through a
   reader of its own. Until `.11.54` every RSS feed went to the Atom parser and
   was refused `feed_unreadable`, although RSS was advertised.
+
+  Atom emits the feed title and subtitle, then each entry's title, summary and
+  inline content in feed order. A `content` element with only a `src` produces
+  the entry's other fields. The stdio controls check exact HTML, XHTML and
+  CDATA output, Latin-1 text decoding, and legacy dates such as `2016-02-12` and
+  `Fri, 12 Feb 2016 14:08:24 +0000`. An unreadable date or unsupported Atom text
+  type produces `feed_unreadable`.
 - **`egress_class: "listed"`** — the list is the §12.4 destination **classes**,
   not a list of hosts. The pack classifies every dial (public only; loopback,
   private, link-local and reserved refused) rather than consulting an allowlist.

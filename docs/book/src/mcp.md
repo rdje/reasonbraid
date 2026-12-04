@@ -178,6 +178,8 @@ On connect the server answers `initialize` as `reasonbraid` and advertises the
 initialization fallback. A client asking for `2026-07-28` with that method
 receives `2025-11-25`. The stdio build uses `rmcp 3.12.1` and selects Jiff
 for SDK dates. The six tools above are what `tools/list` returns.
+The MCP crate uses the shared server handlers and their PostgreSQL timestamp
+codec. Its own live round-trip test creates UTC deadlines with Time.
 
 ⛔ **It opens no socket, and that is the point.** A stdio server accepts no
 inbound connection: the client owns the process and its lifetime, so serving the

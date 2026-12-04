@@ -962,8 +962,14 @@ mod tests {
         .await
         .expect("restore the writer's quota");
 
-        let deadline = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
-        let expiry = (chrono::Utc::now() + chrono::Duration::hours(2)).to_rfc3339();
+        let now = time::UtcDateTime::now();
+        let rfc3339 = time::format_description::well_known::Rfc3339;
+        let deadline = (now + time::Duration::hours(1))
+            .format(&rfc3339)
+            .expect("the join deadline formats as RFC 3339");
+        let expiry = (now + time::Duration::hours(2))
+            .format(&rfc3339)
+            .expect("the call expiry formats as RFC 3339");
         let (status, opened) = post(
             &client,
             &base,

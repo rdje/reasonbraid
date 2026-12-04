@@ -2039,13 +2039,27 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     first-party DTO before replacing the remaining fields.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.3`
-  Status: `pending` — retire the MCP crate's direct Chrono edges.
-  Owner: engineering, after the UTC input and schema slice.
+  Status: `done` — retire the MCP crate's direct Chrono edges.
+  Owner: REASONBRAID-REPAIR-1782 after clean `792087e4`.
   Scope: move the MCP round-trip test's clock to Time and remove the
-    direct SQLx Chrono feature if the MCP crate uses no date codec. The
-    server owns its separate SQLx contract under the parent.
+    direct SQLx Chrono feature. The normal MCP process constructs a pool
+    and forwards tool operations to the existing server handlers. Its
+    SQLx queries bind IDs or handle integer counts, so it requires no
+    timestamp codec. The server's SQLx contract stays under the parent.
+    The live suite includes the shared site-authority fixture by path.
+    Use `SystemTime` for that fixture's validity window and convert at
+    the existing Scope constructor in both callers.
   Acceptance: check the dependency declarations and run the actual
     MCP stdio and PostgreSQL scope, including the write and read refusal.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.4`
+  Status: `pending` — migrate CLI mailbox clocks and persisted check-ins.
+  Owner: engineering, after the MCP dependency slice.
+  Scope: replace the standalone CLI's direct date dependency. Preserve
+    stored millisecond deadlines, the accepted input grammar of each
+    command, the `Z` timestamp output and wake-candidate cutoffs.
+  Acceptance: check the normal CLI timer, stale-session and mail-candidate
+    code paths with current and existing local records at their boundaries.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2077,7 +2091,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.3` | `pending` | Retire the MCP crate's two direct Chrono dependency edges. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.4` | `pending` | Migrate the CLI's mailbox UTC clocks and saved check-ins. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2087,6 +2101,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ag | `GENERATED-ARTIFACTS.6.17.4` | `done` | The A2A core patch removes the SDK Chrono edge and passes all six facade tests. |
 | 1ah | `GENERATED-ARTIFACTS.6.17.5.1` | `done` | The UTC formatter matches the original in 15 cases and the release manifest suite passes. |
 | 1ai | `GENERATED-ARTIFACTS.6.17.5.2` | `done` | The timestamp reader matches the original on 25 JSON inputs and retains the reservation schema. |
+| 1aj | `GENERATED-ARTIFACTS.6.17.5.3` | `done` | MCP drops direct Chrono dependencies and all eight scoped tests pass. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4148,3 +4163,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **A2A TIMESTAMP DELIMITER** — The SDK smoke test first accepts `2026-12-04X00:00:00Z` because Time's RFC 3339 reader skips the separator byte. Validate the existing delimiter before the Time parse. `cargo test -p reasonbraid-a2a --offline --locked` passes all six cases, including the refusal.
 - [x] **LOCKSTEP** — Document the existing date representation in the prepared response section. Move the frontier to the MCP crate's direct dependencies.
 - Commit: REASONBRAID-REPAIR-1781 (leaf GENERATED-ARTIFACTS.6.17.5.2).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.3
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1782 | Retire the MCP crate's direct Chrono edges
+- Behavior: the MCP process uses the shared server handlers with no direct SQLx Chrono feature. Test deadlines use Time. The site-authority fixture converts the standard wall clock to the type of the existing site validity window.
+- Limits: scoped MCP dependencies and live controls. The server still provides its existing SQLx Chrono codec.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The MCP crate requests SQLx's Chrono feature and its live deadline test directly depends on Chrono. The first run after removing the declaration reaches the by-path server fixture, which also imports Chrono. The runner stops its cluster and retains failure evidence in ignored `target/pg-tests/run-2zzzrtk5/`.
+- [x] **FIX / FOCUSED CHECK** — `cargo tree -p reasonbraid-mcp --offline --depth 1` shows Time in place of Chrono in the direct test graph. The crate no longer requests the SQLx Chrono feature. Use `SystemTime` for the shared fixture and convert at the existing `Scope` field boundary. No package versions change.
+- [x] **NO REGRESSION** — Under the project launcher, `python3 -B scripts/run_pg_tests.py mcp` with a single Cargo worker and `RB_DEMO=0` passes all six library and two stdio tests. Coverage includes the qualified live write path with the shared site fixture, the live read refusal and the pinned fallback. The successful run stops and removes its owned cluster.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Record the locked test edge and supported database scope in the review and book. Advance to the CLI clock and saved-check-in migration.
+- Commit: REASONBRAID-REPAIR-1782 (leaf GENERATED-ARTIFACTS.6.17.5.3).

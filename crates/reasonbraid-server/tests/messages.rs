@@ -1373,8 +1373,12 @@ struct MailboxEvents {
 
 impl MailboxEvents {
     async fn connect(client: &reqwest::Client, base: &str, role: &str) -> Self {
+        Self::connect_to(client, &format!("{base}/v1/messages/events"), role).await
+    }
+
+    async fn connect_to(client: &reqwest::Client, url: &str, role: &str) -> Self {
         let response = client
-            .get(format!("{base}/v1/messages/events"))
+            .get(url)
             .header(PRINCIPAL_HEADER, role)
             .header("Accept", "text/event-stream")
             .send()
@@ -1410,6 +1414,85 @@ impl MailboxEvents {
         .await
         .expect("mailbox event")
     }
+}
+
+#[tokio::test]
+async fn subscription_checks_require_an_answer_from_the_opted_in_role() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (_, _, other, recipient) =
+        tenant_with_two_roles(&client, &base, "subscription-check").await;
+    let (_, _, foreign, _) =
+        tenant_with_two_roles(&client, &base, "subscription-check-foreign").await;
+    let url = format!("{base}/v1/messages/events/subscription-checks");
+    let start = || async {
+        client
+            .post(&url)
+            .header(PRINCIPAL_HEADER, &recipient)
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json::<Value>()
+            .await
+            .unwrap()
+    };
+    let answer = |role: &str, check_id: &str| {
+        client
+            .post(format!("{url}/{check_id}"))
+            .header(PRINCIPAL_HEADER, role)
+            .send()
+    };
+
+    let mut ordinary = MailboxEvents::connect(&client, &base, &recipient).await;
+    assert_eq!(start().await, json!({"status": "unavailable"}));
+    let mut opted_in = MailboxEvents::connect_to(
+        &client,
+        &format!("{base}/v1/messages/events?subscription_checks=true"),
+        &recipient,
+    )
+    .await;
+    let (result, ()) = tokio::join!(start(), async {
+        let (event, data) = opted_in.next().await;
+        assert_eq!(event, "subscription_check");
+        let check_id = data["check_id"].as_str().unwrap();
+        assert_eq!(start().await, json!({"status": "busy"}));
+        assert_eq!(answer(&other, check_id).await.unwrap().status(), 404);
+        assert_eq!(answer(&foreign, check_id).await.unwrap().status(), 404);
+        assert_eq!(answer(&recipient, check_id).await.unwrap().status(), 204);
+        assert_eq!(answer(&recipient, check_id).await.unwrap().status(), 404);
+    });
+    assert_eq!(result, json!({"status": "responsive"}));
+    assert!(
+        tokio::time::timeout(std::time::Duration::from_millis(150), ordinary.next())
+            .await
+            .is_err()
+    );
+
+    let (result, expired) = tokio::join!(start(), async {
+        let (event, data) = opted_in.next().await;
+        assert_eq!(event, "subscription_check");
+        data["check_id"].as_str().unwrap().to_owned()
+    });
+    assert_eq!(result, json!({"status": "timed_out"}));
+    assert_eq!(answer(&recipient, &expired).await.unwrap().status(), 404);
+
+    let (result, disconnected) = tokio::join!(start(), async move {
+        let (event, data) = opted_in.next().await;
+        assert_eq!(event, "subscription_check");
+        drop(opted_in);
+        data["check_id"].as_str().unwrap().to_owned()
+    });
+    assert_eq!(result, json!({"status": "unavailable"}));
+    assert_eq!(
+        answer(&recipient, &disconnected).await.unwrap().status(),
+        404
+    );
+    assert_eq!(start().await, json!({"status": "unavailable"}));
 }
 
 #[tokio::test]

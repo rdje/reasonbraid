@@ -1023,6 +1023,14 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         .route("/v1/messages/identity", get(mailbox_identity))
         .route("/v1/messages/events", get(mailbox_events::subscribe))
         .route(
+            "/v1/messages/events/subscription-checks",
+            post(mailbox_events::start_subscription_check),
+        )
+        .route(
+            "/v1/messages/events/subscription-checks/{check_id}",
+            post(mailbox_events::answer_subscription_check),
+        )
+        .route(
             "/v1/messages/events/preferences",
             get(mailbox_receipts::event_preferences).put(mailbox_receipts::set_event_preferences),
         )

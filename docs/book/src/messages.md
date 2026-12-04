@@ -354,11 +354,47 @@ closes when its identity is checked again. The server allows up to 128
 open mailbox connections and returns `429 quota_exceeded` while they are
 all in use.
 
+#### Check whether a subscription is responding
+
+In the checkout server, a client can opt in by opening
+`GET /v1/messages/events?subscription_checks=true`. The first event is
+still `ready`. With the same enrolled role, call
+`POST /v1/messages/events/subscription-checks` from a separate HTTP request
+while the stream stays open.
+
+```bash
+curl -fsS -X POST -H "x-reasonbraid-principal: $A_ROLE" \
+  "$RB_URL/v1/messages/events/subscription-checks"
+```
+
+The server sends `subscription_check` to that role's newest opted-in
+connection. Its data contains one `check_id`. The client answers within five
+seconds with `POST /v1/messages/events/subscription-checks/{check_id}` using
+its own role identity. The accepted answer returns `204`. A check ID is
+single-use and expires when the connection closes or the deadline passes.
+An invalid, expired or foreign check ID returns `404` to the answering role.
+
+```bash
+curl -fsS -X POST -H "x-reasonbraid-principal: $A_ROLE" \
+  "$RB_URL/v1/messages/events/subscription-checks/$CHECK_ID"
+```
+
+| Check response status | Meaning |
+| --- | --- |
+| `responsive` | The enrolled recipient answered the check on time. |
+| `busy` | The selected connection already has a check in progress. |
+| `timed_out` | The selected connection had no accepted answer by the deadline. |
+| `unavailable` | The role has no opted-in connection or the connection closed during the check. |
+
+This checks the mailbox client. Harness state, message opens, and message
+acknowledgements each have their own signals. The checkout CLI's automatic
+answer and unread reminders are tracked as subsequent work.
+
 #### Choose optional push events
 
 `GET /v1/messages/events/preferences` returns the enrolled role's active
 choices. The required list identifies the events delivered on every eligible
-subscription. All supported optional events start enabled.
+subscription. All events configurable through this endpoint start enabled.
 
 ```json
 {

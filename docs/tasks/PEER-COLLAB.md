@@ -50450,8 +50450,8 @@ silently promoted.
                 up even if transport bytes continue to arrive. Preserve
                 ordinary heartbeat and mailbox-change behavior.
             - ID: `PEER-COLLAB.4.6.2.6.8.2`
-              Status: `pending` — confirm the receiving subscription responds
-              Owner: engineering, server-side recipient liveness evidence.
+              Status: `done` — confirm the receiving subscription responds
+              Owner: REASONBRAID-REPAIR-1756 after clean `cf056994`.
               Acceptance: verify a current on-demand check answered by the
                 same tenant and recipient on an opted-in mailbox connection.
                 Expire checks and release them when the connection closes.
@@ -52111,7 +52111,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.8.2` | `pending` | Verify a recipient-owned answer to an on-demand subscription check. |
+| 1 | `PEER-COLLAB.4.6.2.6.8.3` | `pending` | Answer subscription checks for the native listener's saved role and current connection. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
@@ -96577,3 +96577,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The existing reconnect control confirms only ready and changed events read the inbox, planned stops reopen the stream, and the saved store is preserved. The parser still handles split frames and its size bound.
 - [x] **LOCKSTEP** — Document the checkout client's mailbox event deadline, same-role catch-up and observed reconnect state in the CLI chapter. Regenerate the mdBook.
 - Commit: REASONBRAID-REPAIR-1755 (leaf PEER-COLLAB.4.6.2.6.8.1).
+
+## Change record — PEER-COLLAB.4.6.2.6.8.2
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1756 | Confirm whether an opted-in mailbox subscription responds
+- Behavior: an enrolled role can ask the checkout server to check its newest opted-in mailbox subscription. The server delivers one ID on the selected stream and reports `responsive` after the role answers that ID within five seconds. `busy`, `timed_out` and `unavailable` describe the other outcomes.
+- Limits: scoped to the role's own active subscription on the same server. The result describes mailbox client responsiveness. Native CLI answers and long-unread reminders have separate owners. The shared service still runs its prior build.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing mailbox directory lists a role with an open connection. The stream can hold that connection while its consumer stops processing events. The server needs a recipient answer to establish client responsiveness before reminding the role.
+- [x] **FIX** — Hold each opted-in connection's pending check in the bounded server subscription population. Send its ID only on that connection. Require the exact tenant, role and still-current ID to answer it. Drop pending state on close, cancellation and timeout.
+- [x] **FOCUSED CHECK / ADDRESSED** — In the owned PostgreSQL runner, `cargo test --locked -p reasonbraid-server --test messages --offline -j 1 subscription_checks_require_an_answer_from_the_opted_in_role -- --nocapture --test-threads=1 --exact` exits code 0 with 1 passed. The test verifies an ordinary stream supplies no answer path, the opted-in connection receives a check, overlapping start reports busy, other roles and a foreign tenant receive 404, and the intended recipient gets 204 once. The server reports timeout with an expired ID and unavailable on disconnection. The owned cluster is stopped and removed.
+- [x] **NO REGRESSION** — Both stream types yield the original `ready` event. An ordinary parallel subscription receives no check ID. Existing mailbox events and directory presence use their established paths.
+- [x] **LOCKSTEP** — Document the opt-in, timed request and answer, scoped event, and all four statuses in the mailbox mdBook chapter.
+- Commit: REASONBRAID-REPAIR-1756 (leaf PEER-COLLAB.4.6.2.6.8.2).

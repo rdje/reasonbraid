@@ -1,11 +1,14 @@
 //! Lightweight notices for the caller's durable mailbox.
 
+mod checks;
+
 use std::{convert::Infallible, sync::Arc, time::Duration};
 
 use axum::{
-    extract::{Extension, State},
-    http::{header, HeaderMap},
+    extract::{Extension, Path, Query, State},
+    http::{header, HeaderMap, StatusCode},
     response::{sse::Event, IntoResponse, Sse},
+    Json,
 };
 use chrono::{DateTime, Utc};
 use futures_util::{stream, StreamExt};
@@ -19,6 +22,7 @@ use tokio::{
     sync::{broadcast, watch, OnceCell, OwnedSemaphorePermit, Semaphore},
     task::JoinHandle,
 };
+use uuid::Uuid;
 
 use super::{
     mailbox_owner, mailbox_peers::OnlinePeer, mailbox_receipts::receives_read_receipts,
@@ -36,6 +40,7 @@ enum Notice {
     MailFor(String),
     ReadReceipt(ReadReceiptNotice),
     PeerNameChanged(PeerNameNotice),
+    SubscriptionCheck { connection_id: Uuid, check_id: Uuid },
     Resync,
 }
 
@@ -81,6 +86,7 @@ pub(super) struct Hub {
     notices: broadcast::Sender<Notice>,
     relay: OnceCell<JoinHandle<()>>,
     subscriptions: Arc<Semaphore>,
+    checks: checks::Registry,
 }
 
 impl Default for Hub {
@@ -89,6 +95,7 @@ impl Default for Hub {
             notices: broadcast::channel(256).0,
             relay: OnceCell::new(),
             subscriptions: Arc::new(Semaphore::new(MAX_SUBSCRIPTIONS)),
+            checks: checks::Registry::default(),
         }
     }
 }
@@ -180,6 +187,7 @@ struct Subscription {
     notices: broadcast::Receiver<Notice>,
     stopping: Option<watch::Receiver<bool>>,
     heartbeat: tokio::time::Interval,
+    checks: Option<checks::Subscription>,
     _online: OnlinePeer,
     _permit: OwnedSemaphorePermit,
 }
@@ -209,7 +217,14 @@ async fn next_event(mut subscription: Subscription) -> Option<(Event, Option<Sub
                     Ok(Notice::PeerNameChanged(peer)) if peer.tenant_id == subscription.tenant => {
                         (peer.event(), false)
                     }
-                    Ok(Notice::MailFor(_) | Notice::ReadReceipt(_) | Notice::PeerNameChanged(_)) => continue,
+                    Ok(Notice::SubscriptionCheck { connection_id, check_id })
+                        if subscription.checks.as_ref().is_some_and(|check| {
+                            check.id == connection_id && check.has_pending(check_id)
+                        }) => {
+                            let data = json!({"check_id": check_id.to_string()});
+                            (Event::default().event("subscription_check").data(data.to_string()), false)
+                        }
+                    Ok(Notice::MailFor(_) | Notice::ReadReceipt(_) | Notice::PeerNameChanged(_) | Notice::SubscriptionCheck { .. }) => continue,
                     Ok(Notice::Resync) | Err(broadcast::error::RecvError::Lagged(_)) => {
                         // Keep the event name used by older inbox clients.
                         (Event::default().event("mailbox_changed").data(r#"{"resync":true}"#), false)
@@ -241,8 +256,15 @@ fn event(name: &str) -> Event {
     Event::default().event(name).data("{}")
 }
 
+#[derive(Deserialize)]
+pub(super) struct SubscriptionOptions {
+    #[serde(default)]
+    subscription_checks: bool,
+}
+
 pub(super) async fn subscribe(
     State(state): State<Arc<ApiState>>,
+    Query(options): Query<SubscriptionOptions>,
     headers: HeaderMap,
     status: Option<Extension<watch::Receiver<bool>>>,
 ) -> Result<impl IntoResponse, ControlApiError> {
@@ -261,6 +283,10 @@ pub(super) async fn subscribe(
     let notices = state.mailbox_events.subscribe(&state.pool).await?;
     let role = principal.id_string();
     let online = state.mailbox_peers.connect(tenant.clone(), &role)?;
+    let checks = options
+        .subscription_checks
+        .then(|| state.mailbox_events.checks.subscribe(&tenant, &role))
+        .transpose()?;
     let now = tokio::time::Instant::now();
     let mut heartbeat = tokio::time::interval_at(now + HEARTBEAT, HEARTBEAT);
     heartbeat.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
@@ -271,6 +297,7 @@ pub(super) async fn subscribe(
         notices,
         stopping: status.map(|Extension(status)| status),
         heartbeat,
+        checks,
         _online: online,
         _permit: permit,
     };
@@ -280,4 +307,49 @@ pub(super) async fn subscribe(
         }))
         .map(Ok::<_, Infallible>);
     Ok(([(header::CACHE_CONTROL, "no-store")], Sse::new(events)))
+}
+
+pub(super) async fn start_subscription_check(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+) -> Result<Json<serde_json::Value>, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let hub = &state.mailbox_events;
+    let status = match hub.checks.start(&tenant, &principal.id_string())? {
+        checks::Start::Unavailable => "unavailable",
+        checks::Start::Busy => "busy",
+        checks::Start::Pending(check) => {
+            let notice = Notice::SubscriptionCheck {
+                connection_id: check.connection,
+                check_id: check.id,
+            };
+            if hub.notices.send(notice).is_err() {
+                "unavailable"
+            } else {
+                check.wait().await
+            }
+        }
+    };
+    Ok(Json(json!({"status": status})))
+}
+
+pub(super) async fn answer_subscription_check(
+    State(state): State<Arc<ApiState>>,
+    Path(check_id): Path<String>,
+    headers: HeaderMap,
+) -> Result<StatusCode, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let missing = || ControlApiError::not_found("No current subscription check for this role.");
+    let check_id = Uuid::parse_str(&check_id).map_err(|_| missing())?;
+    if state
+        .mailbox_events
+        .checks
+        .answer(&tenant, &principal.id_string(), check_id)?
+    {
+        Ok(StatusCode::NO_CONTENT)
+    } else {
+        Err(missing())
+    }
 }

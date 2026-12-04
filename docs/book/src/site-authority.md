@@ -653,8 +653,11 @@ binding is missing is incomplete and cannot replay successfully. A correction
 whose Applied effect is missing is likewise incomplete. Neither refusal repairs
 the missing child or grants execution permission from portable metadata.
 
-The extended composed control now passes with all twelve mailbox table families
-nonempty, including scan-position metadata. It exports through the audited
+The composed control populates twelve private custody table families, including
+scan-position metadata. The broadcast receipts table is present and empty in
+that fixture. A separate transfer case stores a peer broadcast, transfers the
+receipt and participation, and verifies a repeated request returns the
+original result. The private custody control exports through the audited
 operator act, imports into a fresh migrated destination and checks the import
 receipt's original digest. Re-export preserves every carried row and the table
 manifest exactly while naming the destination's own exporter key. Original

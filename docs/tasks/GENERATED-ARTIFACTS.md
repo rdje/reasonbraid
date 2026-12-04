@@ -1780,11 +1780,25 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     previous channel, and keep the retired version refusal and all original
     accounting assertions. Record the current window in the book.
 
+- ID: `GENERATED-ARTIFACTS.6.12`
+  Status: `done` — the private custody and broadcast transfer controls pass.
+  Owner: REASONBRAID-REPAIR-1768 after clean `73942c78`.
+  Reproduction: the complete checkpoint passes Rust and Python and reaches
+    the composed mailbox transaction control in `04-pg-demo`. The control
+    counts twelve tables by the `mailbox_` prefix but the portable bundle
+    now also contains `mailbox_broadcast_receipts`.
+  Priority: P1 pre-push blocker.
+  Acceptance: prove twelve populated private custody tables and an empty
+    broadcast receipt table in this fixture. Preserve exact round-trip and
+    local ownership assertions. Verify populated broadcast receipt transfer
+    through its existing independent case.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `GENERATED-ARTIFACTS.6` | `pending` | Restart the complete local checkpoint and schema export on the clean repair commit. |
+| 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
 | 1q | `GENERATED-ARTIFACTS.6.11` | `done` | Both work-report cases pass through the current previous channel. |
 | 1o | `GENERATED-ARTIFACTS.6.10` | `done` | The archival comparison and source-only preflight pass with both historical inputs. |
 | 1m | `GENERATED-ARTIFACTS.6.9` | `done` | All four cases skip without PostgreSQL and pass with an owned cluster. |
@@ -3659,3 +3673,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The live assertions cover the untouched foreign hold, absent-field and forged-field refusals, unproved binding, one settlement, replay, contradictory result and no contribution for a failure. The runner stops and removes its owned database cluster.
 - [x] **LOCKSTEP** — Correct the known-failure history and served-channel text in the book. Restart the full clean pre-push run before publication.
 - Commit: REASONBRAID-REPAIR-1767 (leaf GENERATED-ARTIFACTS.6.11).
+
+## Change record — GENERATED-ARTIFACTS.6.12
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1768 | Check private mailbox custody alongside the broadcast table
+- Behavior: the private transfer fixture checks twelve populated custody tables and explicitly requires the empty broadcast receipt table. Full bundle and manifest equality still cover the empty table. The existing populated broadcast test exercises participation and repeat delivery.
+- Limits: selected owned PostgreSQL controls and book correction. Complete checkpoint, schema export and remote validation remain due.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Clean `73942c78` passes the build, Rust and Python stages, including all 29 node-work cases in live PostgreSQL. `04-pg-demo` stops with rc=101 when the composed mailbox test compares 13 prefix-matched transfer tables to 12 expected private tables. `2b6a1732` added portable broadcast receipts. The stopped log is `target/checkpoint/20261204T052045Z-73942c78-haob19ld/04-pg-demo.log`.
+- [x] **FIX / FOCUSED CHECK** — Run the owned `tenant_import` and `message_transactions` suites in the remaining-gate preview recorded in `target/publication-audit-20261204/remaining-pg-r1768.log`. Tenant import reports 8 passed, 0 failed and 0 ignored. The composed send control records native exit 0 and `qualified=True` with its exact private-history round trip.
+- [x] **NO REGRESSION** — All twelve private tables still require rows. The export, import and exact re-export compare the same manifest and row set. Host, node and local bindings are excluded. The populated broadcast test verifies transferred participation and delivery idempotency. `cargo fmt --all -- --check` passes.
+- [x] **LOCKSTEP** — Document both transfer fixtures and their scope in the messages and site authority chapters. Resume the clean pre-push qualification.
+- Commit: REASONBRAID-REPAIR-1768 (leaf GENERATED-ARTIFACTS.6.12).

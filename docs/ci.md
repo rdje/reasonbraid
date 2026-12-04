@@ -79,9 +79,12 @@ with one failure and three errors from the same collector comparison.
 `GENERATED-ARTIFACTS.6.10` records the focused repair and updated source check.
 `f68530ce` passes all Rust targets and all 2,155 Python cases. Its live
 PostgreSQL stage exposes two node-work controls still sending retired channel 7.
-`GENERATED-ARTIFACTS.6.11` repairs the controls and passes all 29 live node-work
-cases through the owned runner. The complete checkpoint and schema export
-remain due on the next clean run.
+`GENERATED-ARTIFACTS.6.11` repairs the controls. Clean `73942c78` passes Rust,
+Python and all 29 live node-work cases, then stops at the composed mailbox
+transaction control's stale tenant transfer table count.
+`GENERATED-ARTIFACTS.6.12` verifies the private custody bundle with the new
+broadcast receipt table and the separate populated receipt transfer. The
+complete checkpoint and schema export remain due on the next clean run.
 
 ## External dependency revalidation
 

@@ -12121,9 +12121,10 @@ selection/order and scoped cleanup. It also checks invalid typed data through
 the shared validator without disabling database guards.
 
 Historical SQL fixtures establish no past/current issuer, lease, dispatch or
-host custody. The selected composed control now verifies all twelve carried
-mailbox families through [tenant import and exact re-export](site-authority.md#prepared-mailbox-history-during-a-tenant-transfer),
-including conservative accounting and missing-history refusal. This storage
+host custody. The composed control verifies twelve private custody table
+families through [tenant import and exact re-export](site-authority.md#prepared-mailbox-history-during-a-tenant-transfer),
+including conservative accounting and missing-history refusal. A separate
+transfer case verifies populated peer broadcast receipts. This storage
 control itself grants no execution authority; protected local policy, provider
 execution and authenticated replay have their separate integration controls.
 Current thread accounting and ordinary8 behavior are unchanged.

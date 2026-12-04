@@ -234,14 +234,20 @@ pub(crate) async fn transfer_history(
     .await
     .unwrap();
     let bundle: Value = serde_json::from_slice(&bytes).unwrap();
-    let mailbox: Vec<_> = bundle["rows"]
-        .as_object()
-        .unwrap()
+    let rows = bundle["rows"].as_object().unwrap();
+    assert_eq!(
+        rows.get("mailbox_broadcast_receipts"),
+        Some(&Value::Array(Vec::new())),
+        "this private command fixture carries the broadcast table without broadcast history"
+    );
+    let custody: Vec<_> = rows
         .iter()
-        .filter(|(name, _)| name.starts_with("mailbox_"))
+        .filter(|(name, _)| {
+            name.starts_with("mailbox_") && name.as_str() != "mailbox_broadcast_receipts"
+        })
         .collect();
-    assert_eq!(mailbox.len(), 12);
-    for (name, rows) in mailbox {
+    assert_eq!(custody.len(), 12);
+    for (name, rows) in custody {
         assert!(
             !rows.as_array().unwrap().is_empty(),
             "focused carried fixture must exercise {name}"
@@ -321,5 +327,5 @@ pub(crate) async fn transfer_history(
         .execute(pool)
         .await
         .unwrap();
-    println!("mailbox custody witness: twelve nonempty carried tables exact; scan ordering DATA carried; local binding/node/host excluded; no imported Pending; missing answer/effect refused without repair or unknown credit; owned destination closed and removed");
+    println!("mailbox custody witness: twelve nonempty private custody tables and empty broadcast receipt table exact; scan ordering DATA carried; local binding/node/host excluded; no imported Pending; missing answer/effect refused without repair or unknown credit; owned destination closed and removed");
 }

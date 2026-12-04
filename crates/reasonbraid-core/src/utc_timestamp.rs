@@ -9,6 +9,7 @@ mod parse;
 const FIRST_SECOND: i64 = utc_datetime!(-262143-01-01 0:00).unix_timestamp();
 const LAST_SECOND: i64 = utc_datetime!(+262142-12-31 23:59:59).unix_timestamp();
 const NANOS_PER_SECOND: u32 = 1_000_000_000;
+const NANOS_PER_MILLISECOND: i128 = 1_000_000;
 
 /// A UTC instant in the range of the existing ReasonBraid wire timestamps.
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -63,8 +64,40 @@ impl UtcTimestamp {
     /// precision and calendar range. A leap second participates only when it
     /// is present in the starting instant.
     pub fn checked_add_millis(self, milliseconds: i64) -> Option<Self> {
+        self.checked_add_nanoseconds(i128::from(milliseconds) * NANOS_PER_MILLISECOND)
+    }
+
+    /// Find the midpoint with another endpoint, rounding down to a nanosecond.
+    pub fn checked_midpoint(self, other: Self) -> Option<Self> {
+        self.checked_add_nanoseconds(other.signed_nanoseconds_since(self).div_euclid(2))
+    }
+
+    /// Return the signed whole milliseconds since another instant. A partial
+    /// millisecond truncates toward zero.
+    pub fn signed_millis_since(self, other: Self) -> i64 {
+        // Even the full supported calendar span fits in i64 milliseconds.
+        (self.signed_nanoseconds_since(other) / NANOS_PER_MILLISECOND) as i64
+    }
+
+    fn signed_nanoseconds_since(self, other: Self) -> i128 {
+        const SECONDS_PER_DAY: i64 = 86_400;
+        let mut seconds = i128::from(self.unix_second) - i128::from(other.unix_second);
+        let time_of_day = self.unix_second.rem_euclid(SECONDS_PER_DAY);
+        let other_time_of_day = other.unix_second.rem_euclid(SECONDS_PER_DAY);
+        // The established subtraction accounts for an encoded leap second in
+        // the time-of-day difference, then adds the difference between dates.
+        if time_of_day > other_time_of_day && other.nanosecond >= NANOS_PER_SECOND {
+            seconds += 1;
+        } else if time_of_day < other_time_of_day && self.nanosecond >= NANOS_PER_SECOND {
+            seconds -= 1;
+        }
+        seconds * i128::from(NANOS_PER_SECOND) + i128::from(self.nanosecond)
+            - i128::from(other.nanosecond)
+    }
+
+    fn checked_add_nanoseconds(self, nanoseconds: i128) -> Option<Self> {
         let second = i128::from(NANOS_PER_SECOND);
-        let mut fraction = i128::from(self.nanosecond) + i128::from(milliseconds) * 1_000_000;
+        let mut fraction = i128::from(self.nanosecond).checked_add(nanoseconds)?;
         if self.nanosecond >= NANOS_PER_SECOND {
             if fraction >= 2 * second {
                 // The leap second has elapsed. Remove its extra second before
@@ -292,6 +325,44 @@ mod tests {
                     current.checked_add_millis(milliseconds),
                     expected,
                     "{seconds}s {nanos}ns shifted by {milliseconds}ms"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn utc_timestamp_midpoints_and_signed_milliseconds_match_the_previous_clock() {
+        let leap_second = utc_datetime!(2016-12-31 23:59:59).unix_timestamp();
+        let instants = [
+            (FIRST_SECOND, 0),
+            (-1, 998_999_999),
+            (0, 0),
+            (0, 1),
+            (0, 1_000_000),
+            (leap_second - 60, 1_000_000_000),
+            (leap_second - 59, 0),
+            (leap_second, 1_234_567_890),
+            (leap_second + 1, 0),
+            (LAST_SECOND, 1_999_999_999),
+        ];
+        for (start_secs, start_nanos) in instants {
+            let original_start = DateTime::<Utc>::from_timestamp(start_secs, start_nanos).unwrap();
+            let start = UtcTimestamp::from_unix_parts(start_secs, start_nanos).unwrap();
+            for (end_secs, end_nanos) in instants {
+                let original_end = DateTime::<Utc>::from_timestamp(end_secs, end_nanos).unwrap();
+                let end = UtcTimestamp::from_unix_parts(end_secs, end_nanos).unwrap();
+                let elapsed = original_end - original_start;
+                assert_eq!(
+                    end.signed_millis_since(start),
+                    elapsed.num_milliseconds(),
+                    "elapsed milliseconds for {original_start} to {original_end}"
+                );
+                assert_eq!(
+                    start.checked_midpoint(end),
+                    original_start
+                        .checked_add_signed(elapsed / 2)
+                        .map(UtcTimestamp::from),
+                    "midpoint for {original_start} to {original_end}"
                 );
             }
         }

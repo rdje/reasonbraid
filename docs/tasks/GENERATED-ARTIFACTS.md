@@ -2135,8 +2135,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     through the real journal and Worker.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.9`
-  Status: `pending` — preserve the measured server clock estimate.
-  Owner: engineering, after the checked correction slice.
+  Status: `done` — preserve the measured server clock estimate.
+  Owner: REASONBRAID-REPAIR-1789 after clean `2df68fd7`.
   Scope: move `record_server_time` to the shared UTC midpoint and difference
     operations. Preserve half-nanosecond rounding of the old midpoint, the
     signed millisecond offset and its SQLite text, and the 5,000 ms diagnostic
@@ -2144,6 +2144,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: compare the previous estimate and stored result across both
     offset signs, equal endpoints, fractional and leap-second cases, and run
     the existing Worker clock and reservation applicability controls.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.10`
+  Status: `pending` — preserve cached authorization decisions on shared UTC.
+  Owner: engineering, after the measured server clock slice.
+  Scope: move `CachedDecision` timestamps and their expiry calculation onto
+    the shared UTC type. Preserve the existing JSON, freshness, epoch,
+    deny and future-dated behavior through the Node journal and Worker. Test
+    direct construction at the outer timestamp range and own any overflow.
+  Acceptance: prove exact TTL bounds and serialized compatibility, typed
+    invalid-date handling, and ordinary cached dispatch and host admission
+    through the relevant focused controls.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2175,7 +2186,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.9` | `pending` | Preserve the measured server clock midpoint and signed SQLite offset. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.10` | `pending` | Preserve cached authorization and its expiry using the shared UTC type. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2192,6 +2203,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1an | `GENERATED-ARTIFACTS.6.17.5.6` | `done` | All 13 site authority cases pass, including PostgreSQL scope codec parity. |
 | 1ao | `GENERATED-ARTIFACTS.6.17.5.7` | `done` | SQLite retry history, exact timestamp identity and the three selected Worker cases pass. |
 | 1ap | `GENERATED-ARTIFACTS.6.17.5.8` | `done` | UTC shifts agree in 135 cases and all six Worker and Supervisor clock controls pass. |
+| 1aq | `GENERATED-ARTIFACTS.6.17.5.9` | `done` | Midpoints and differences agree across 100 ordered pairs, and seven native clock controls pass. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4340,3 +4352,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test -p reasonbraid-node --test worker_cached_decision --test supervisor_budget --locked --offline clock` passes five Worker cases and one Supervisor case. Both skew signs, signed offset extremes, date overflow and the measured reservation applicability boundary retain their results. The actual contract generator emits byte-for-byte identical preparation and consumer encodings under the new reviews.
 - [x] **SOURCE REVIEW / LOCKSTEP** — The guest-action guard passes now with 662 inputs and its change/refusal self-test passes. Both mailbox guards confirm 111 and 59 source files. Update the book's clock correction section and advance to midpoint estimation.
 - Commit: REASONBRAID-REPAIR-1788 (leaf GENERATED-ARTIFACTS.6.17.5.8).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.9
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1789 | Preserve the measured server clock estimate through the shared UTC type
+- Behavior: the journal computes the same nanosecond midpoint and signed whole-millisecond estimate through the shared UTC implementation. The SQLite offset text and the diagnostic threshold retain their established behavior.
+- Limits: scoped handshake and poll clock measurement. Public channel date types, other Node time fields, and full runtime qualification have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The previous `record_server_time` uses Chrono subtraction and half-duration rounding for the send/receive midpoint. For endpoints separated by an odd number of nanoseconds, truncating a negative half duration toward zero shifts the estimate and can change the stored integer by one millisecond. Preserve the old rounding and midnight leap-second behavior under the existing clock and storage contracts.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-core --lib --locked --offline utc_timestamp` passes all five cases. One compares signed milliseconds and nanosecond midpoints for 100 ordered pairs, including reversed half-nanosecond, calendar bounds, and encoded leap seconds around midnight. The new native `measured_clock_offset_preserves_midpoint_rounding_and_sqlite_spelling` test confirms the journal stores `1`, `-1`, and `0` with the original text spelling.
+- [x] **NO REGRESSION** — `cargo test -p reasonbraid-node --test worker_cached_decision --test supervisor_budget --locked --offline clock` passes six Worker tests and one Supervisor test. The existing controls retain both clock-skew directions, the exact window, the corrected date overflow and corrupt offset refusals, and the reservation clock domain. The 5,000 ms threshold and original warning display use the existing conditions and UTC rendering.
+- [x] **SOURCE REVIEW / LOCKSTEP** — The guest-action guard passes all 662 inputs at the new owning review. Both mailbox guards retain their R1788 review and their 111 and 59 input files. Update the book's clock estimator section, then resume cached authorization timestamps.
+- Commit: REASONBRAID-REPAIR-1789 (leaf GENERATED-ARTIFACTS.6.17.5.9).

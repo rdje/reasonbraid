@@ -1411,9 +1411,15 @@ impl Journal {
         sent_at: chrono::DateTime<chrono::Utc>,
         received_at: chrono::DateTime<chrono::Utc>,
     ) -> Result<(), JournalError> {
-        let midpoint = sent_at + (received_at - sent_at) / 2;
-        let offset_ms = (server_time - midpoint).num_milliseconds();
+        let midpoint = UtcTimestamp::from(sent_at)
+            .checked_midpoint(UtcTimestamp::from(received_at))
+            .ok_or_else(|| JournalError::CorruptState {
+                key: "clock_offset_ms",
+                value: "measurement midpoint outside the supported UTC range".to_owned(),
+            })?;
+        let offset_ms = UtcTimestamp::from(server_time).signed_millis_since(midpoint);
         if offset_ms.abs() >= CLOCK_DISAGREEMENT_REPORT_MS {
+            let midpoint: DateTime<Utc> = midpoint.into();
             eprintln!(
                 "node: this clock disagrees with the server's by {offset_ms} ms \
                  (server {server_time}, local {midpoint}); server instants are \

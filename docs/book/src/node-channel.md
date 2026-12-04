@@ -1665,9 +1665,10 @@ the cached decision against the declared rules:
   clock is what it would otherwise compare against. Every handshake and poll
   response therefore carries `server_time`, the server's clock at the moment it
   answered. The node measures `offset = server_time − (the midpoint of its send
-  and receive instants)`, stores it beside the revocation epoch, and evaluates
-  `decided_at` through it. The freshness comparison is then same-clock, and a
-  node whose clock is wrong keeps working correctly.
+  and receive instants)` with the shared UTC clock. When the exact midpoint falls
+  between nanoseconds the estimate uses the earlier nanosecond. The node stores
+  the signed difference as whole milliseconds, truncating toward zero, beside
+  the revocation epoch. It evaluates `decided_at` in the server's clock domain.
 
   Without that correction the difference between two clocks read as *age*, in
   both directions and both wrong:

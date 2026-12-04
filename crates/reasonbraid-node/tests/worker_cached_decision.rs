@@ -639,6 +639,47 @@ async fn a_node_clock_behind_the_server_still_dispatches_a_fresh_decision() {
     delivered_result_for(&stub, node.journal(), &command_id).await;
 }
 
+#[tokio::test]
+async fn measured_clock_offset_preserves_midpoint_rounding_and_sqlite_spelling() {
+    let (_fixture, node) = dummy_node("measured-clock-offset").await;
+    let journal = node.journal();
+    let epoch = chrono::DateTime::<Utc>::from_timestamp(0, 0).unwrap();
+    let one_nanosecond = epoch + ChronoDuration::nanoseconds(1);
+    let pool = sqlx::SqlitePool::connect_with(
+        sqlx::sqlite::SqliteConnectOptions::new().filename(journal.path()),
+    )
+    .await
+    .unwrap();
+    for (server, sent, received, expected) in [
+        (
+            epoch + ChronoDuration::milliseconds(1),
+            one_nanosecond,
+            epoch,
+            1,
+        ),
+        (
+            epoch - ChronoDuration::milliseconds(1),
+            epoch,
+            one_nanosecond,
+            -1,
+        ),
+        (one_nanosecond, epoch, epoch, 0),
+    ] {
+        journal
+            .record_server_time(server, sent, received)
+            .await
+            .unwrap();
+        assert_eq!(journal.clock_offset_ms().await.unwrap(), Some(expected));
+        let stored: String =
+            sqlx::query_scalar("SELECT value FROM channel_state WHERE key = 'clock_offset_ms'")
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        assert_eq!(stored, expected.to_string());
+    }
+    pool.close().await;
+}
+
 /// The same snapshot converts both clock domains and refuses date overflow.
 #[tokio::test]
 async fn checked_clock_snapshot_round_trips_and_refuses_date_overflow() {

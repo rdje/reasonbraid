@@ -2309,7 +2309,10 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
     .await
     .unwrap();
     assert_eq!(first_expiry, UtcTimestamp::from(stored_expiry));
-    assert!(before_handshake <= handshake.server_time && handshake.server_time <= after_handshake);
+    assert!(
+        UtcTimestamp::from(before_handshake) <= handshake.server_time
+            && handshake.server_time <= UtcTimestamp::from(after_handshake)
+    );
 
     let poll = channel
         .poll(handshake.current_cursor)
@@ -2319,7 +2322,10 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
         .fetch_one(&pool)
         .await
         .unwrap();
-    assert!(after_handshake <= poll.server_time && poll.server_time <= after_poll);
+    assert!(
+        UtcTimestamp::from(after_handshake) <= poll.server_time
+            && poll.server_time <= UtcTimestamp::from(after_poll)
+    );
 
     let presence = async || -> Value {
         client

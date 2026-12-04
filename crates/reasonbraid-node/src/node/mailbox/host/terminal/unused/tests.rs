@@ -31,7 +31,7 @@ async fn open(path: &std::path::Path, url: &str, id: NodeId) -> Node {
         .install_mailbox_lease_for_test(TOKEN.into(), 7);
     let now = Utc::now();
     node.journal()
-        .record_server_time(now, now, now)
+        .record_server_time(now.into(), now.into(), now.into())
         .await
         .unwrap();
     *node.state.write().await = NodeState::Schedulable;

@@ -477,6 +477,10 @@ the channel identity is the certificate.
    It carries the signed workload certificate's own `not_after` value, which is
    also stored with the certificate.
 
+   The channel keeps an in-memory server clock offset from each successful
+   handshake. It applies that offset at whole-second precision when checking
+   the certificate before the next handshake.
+
    **A rotation attempts persistence before using the identity** (`.4.2.9`):
    the node writes the fresh certificate and key beside its journal, in the
    same two files it loads at start. A successful write survives a restart;
@@ -1683,7 +1687,8 @@ the cached decision against the declared rules:
   than guessing.** `decided_at` is the server's database clock; the node's own
   clock is what it would otherwise compare against. Every handshake and poll
   response therefore carries `server_time`, a UTC date-time string from the
-  database statement that reads the epoch map. The node measures
+  database statement that reads the epoch map. The Rust Node decodes the sample
+  and records the local request and response instants in shared UTC. It measures
   `offset = server_time − (the midpoint of its send
   and receive instants)` with the shared UTC clock. When the exact midpoint falls
   between nanoseconds the estimate uses the earlier nanosecond. The node stores

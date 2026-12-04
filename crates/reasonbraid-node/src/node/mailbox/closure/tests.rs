@@ -111,7 +111,7 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
     *node.state.write().await = NodeState::Schedulable;
     let now = Utc::now();
     node.journal()
-        .record_server_time(now, now, now)
+        .record_server_time(now.into(), now.into(), now.into())
         .await
         .unwrap();
     let reader = Journal::open_readonly(&path).await.unwrap();

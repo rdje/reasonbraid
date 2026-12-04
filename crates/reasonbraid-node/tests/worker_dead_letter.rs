@@ -206,9 +206,9 @@ async fn a_replayed_delivery_refreshes_the_decision_and_redispatches() {
     let local_now = Utc::now();
     node.journal()
         .record_server_time(
-            local_now + chrono::Duration::seconds(30),
-            local_now,
-            local_now,
+            (local_now + chrono::Duration::seconds(30)).into(),
+            local_now.into(),
+            local_now.into(),
         )
         .await
         .expect("record the controlled server clock");
@@ -368,7 +368,11 @@ async fn a_fresh_replay_rearms_refusals_inside_clock_estimation_error() {
     let sent = base + chrono::Duration::seconds(2);
     let received = sent + chrono::Duration::milliseconds(10);
     node.journal()
-        .record_server_time(sent + chrono::Duration::milliseconds(9), sent, received)
+        .record_server_time(
+            (sent + chrono::Duration::milliseconds(9)).into(),
+            sent.into(),
+            received.into(),
+        )
         .await
         .unwrap();
     assert_eq!(node.journal().clock_offset_ms().await.unwrap(), Some(4));
@@ -437,7 +441,7 @@ async fn a_later_clock_estimate_cannot_renew_the_same_admissions_retry_bound() {
     payload["reservation"]["expires_at"] =
         json!((base + chrono::Duration::minutes(10)).to_rfc3339());
     node.journal()
-        .record_server_time(base, base, base)
+        .record_server_time(base.into(), base.into(), base.into())
         .await
         .unwrap();
     record_independent_at(
@@ -475,9 +479,9 @@ async fn a_later_clock_estimate_cannot_renew_the_same_admissions_retry_bound() {
     let sent = base + chrono::Duration::seconds(2);
     node.journal()
         .record_server_time(
-            sent + chrono::Duration::milliseconds(1),
-            sent,
-            sent + chrono::Duration::milliseconds(10),
+            (sent + chrono::Duration::milliseconds(1)).into(),
+            sent.into(),
+            (sent + chrono::Duration::milliseconds(10)).into(),
         )
         .await
         .unwrap();
@@ -638,7 +642,7 @@ async fn the_retry_bound_still_trips_when_this_clock_runs_behind_the_server() {
     let node_now = Utc::now();
     let server_time = node_now + chrono::Duration::seconds(600);
     node.journal()
-        .record_server_time(server_time, node_now, node_now)
+        .record_server_time(server_time.into(), node_now.into(), node_now.into())
         .await
         .expect("record the server's clock");
 

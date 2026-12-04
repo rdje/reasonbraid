@@ -331,7 +331,7 @@ impl Node {
         //    installed leaf, so the proof always covers what is sent.
         // `sent`/`received` bracket the exchange so the clock offset at 3.6 is
         // measured against their midpoint (`SIGNOFF-REPAIR.3.4.3.1.2`).
-        let sent = Utc::now();
+        let sent = UtcTimestamp::now();
         let response = self
             .channel
             .handshake(&HandshakeRequest {
@@ -348,7 +348,7 @@ impl Node {
                 extensions: None,
             })
             .await?;
-        let received = Utc::now();
+        let received = UtcTimestamp::now();
 
         // 3.5 Every held tenant's current revocation epoch (`.1.5.2`, ADR-008;
         //     per tenant since `SIGNOFF-REPAIR.5.3.5.3.2`) — stored before the
@@ -380,7 +380,7 @@ impl Node {
         // Bootstrap legacy/rollback retry attribution before replay journaling.
         // A later new admission must cross this authenticated high-water floor.
         self.journal
-            .establish_legacy_retry_floor(response.current_cursor, received)
+            .establish_legacy_retry_floor(response.current_cursor, received.into())
             .await?;
 
         // 4. Journal the replay, deduplicated by command id (a duplicated command never
@@ -388,9 +388,7 @@ impl Node {
         //    the row (`.1.5.2`): the cached decision the dispatch boundary evaluates.
         let mut max_cursor = last_acked_cursor;
         for cmd in &response.replay {
-            let decided_at = cmd
-                .decided_at
-                .map(|instant| UtcTimestamp::from(instant).to_rfc3339());
+            let decided_at = cmd.decided_at.map(UtcTimestamp::to_rfc3339);
             self.journal
                 .record_command(
                     &CommandInput {

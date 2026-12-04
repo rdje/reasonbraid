@@ -523,7 +523,7 @@ async fn a_node_clock_ahead_of_the_server_still_dispatches() {
     let local = Utc::now();
     let server_time = local - ChronoDuration::seconds(600);
     node.journal()
-        .record_server_time(server_time, local, local)
+        .record_server_time(server_time.into(), local.into(), local.into())
         .await
         .expect("record the server's clock");
 
@@ -569,7 +569,7 @@ async fn a_node_clock_behind_the_server_gets_exactly_one_window() {
     let local = Utc::now();
     let server_time = local + ChronoDuration::seconds(600);
     node.journal()
-        .record_server_time(server_time, local, local)
+        .record_server_time(server_time.into(), local.into(), local.into())
         .await
         .expect("record the server's clock");
 
@@ -612,7 +612,7 @@ async fn a_node_clock_behind_the_server_still_dispatches_a_fresh_decision() {
     let local = Utc::now();
     let server_time = local + ChronoDuration::seconds(600);
     node.journal()
-        .record_server_time(server_time, local, local)
+        .record_server_time(server_time.into(), local.into(), local.into())
         .await
         .expect("record the server's clock");
 
@@ -666,7 +666,7 @@ async fn measured_clock_offset_preserves_midpoint_rounding_and_sqlite_spelling()
         (one_nanosecond, epoch, epoch, 0),
     ] {
         journal
-            .record_server_time(server, sent, received)
+            .record_server_time(server.into(), sent.into(), received.into())
             .await
             .unwrap();
         assert_eq!(journal.clock_offset_ms().await.unwrap(), Some(expected));

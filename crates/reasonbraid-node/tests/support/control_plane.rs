@@ -323,7 +323,7 @@ async fn handshake(State(recorded): State<Arc<Mutex<Recorded>>>) -> Json<Handsha
         lease_expires_at: (now + chrono::Duration::hours(1)).into(),
         lease_epoch: 1,
         revocation_epochs,
-        server_time: now,
+        server_time: now.into(),
         offers_pending: 0,
         serves,
         extensions: None,
@@ -423,7 +423,7 @@ async fn poll(
         current_cursor: 0,
         commands: Vec::new(),
         revocation_epochs,
-        server_time: chrono::Utc::now(),
+        server_time: chrono::Utc::now().into(),
         extensions: None,
     }))
 }

@@ -239,7 +239,7 @@ pub struct ReplayCommand {
     /// The policy digest the record bound.
     pub policy_digest: Option<String>,
     /// The decision time — the freshness TTL runs from it.
-    pub decided_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub decided_at: Option<UtcTimestamp>,
     /// The tenant's revocation epoch AT DECISION TIME.
     pub revocation_epoch: Option<i64>,
 }
@@ -286,7 +286,7 @@ pub struct HandshakeResponse {
     /// (`.1.5.2`, ADR-008; per tenant since `SIGNOFF-REPAIR.5.3.5.3.2`).
     pub revocation_epochs: BTreeMap<String, i64>,
     /// The server's own clock when it answered (`SIGNOFF-REPAIR.3.4.3.1.2`).
-    pub server_time: chrono::DateTime<chrono::Utc>,
+    pub server_time: UtcTimestamp,
     /// Open recruitment offers awaiting this node's role, unanswered
     /// (`SIGNOFF-REPAIR.5.3.5.1.1`): a notification, never work. `default`, so
     /// a newer node reads an older server's answer as zero; the reverse — an
@@ -360,7 +360,7 @@ pub struct PollResponse {
     /// at the dispatch boundary.
     pub revocation_epochs: BTreeMap<String, i64>,
     /// The server's own clock when it answered (`SIGNOFF-REPAIR.3.4.3.1.2`).
-    pub server_time: chrono::DateTime<chrono::Utc>,
+    pub server_time: UtcTimestamp,
     /// ADR-036's slot (`PHASE-8.6.4.4`): a reader may ignore any key.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub extensions: Option<Extensions>,
@@ -914,7 +914,8 @@ impl NodeChannel {
                 .lock()
                 .expect("the clock-offset lock is not poisoned");
             let midpoint = sent + (chrono::Utc::now() - sent) / 2;
-            *offset = (parsed.server_time - midpoint).num_milliseconds();
+            let server_time: chrono::DateTime<chrono::Utc> = parsed.server_time.into();
+            *offset = (server_time - midpoint).num_milliseconds();
         }
         Ok(parsed)
     }

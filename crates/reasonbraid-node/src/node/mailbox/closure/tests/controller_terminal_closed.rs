@@ -49,7 +49,7 @@ async fn run_closed_cycle(reserve: bool) {
         .install_mailbox_lease_for_test(TOKEN.into(), 7);
     *node.state.write().await = NodeState::Schedulable;
     node.journal()
-        .record_server_time(now, now, now)
+        .record_server_time(now.into(), now.into(), now.into())
         .await
         .unwrap();
     let journal = Journal::open_readonly(&path).await.unwrap();

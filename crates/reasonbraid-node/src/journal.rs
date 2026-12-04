@@ -1407,18 +1407,20 @@ impl Journal {
     /// receipt instant understates it by the response leg.
     pub async fn record_server_time(
         &self,
-        server_time: chrono::DateTime<chrono::Utc>,
-        sent_at: chrono::DateTime<chrono::Utc>,
-        received_at: chrono::DateTime<chrono::Utc>,
+        server_time: UtcTimestamp,
+        sent_at: UtcTimestamp,
+        received_at: UtcTimestamp,
     ) -> Result<(), JournalError> {
-        let midpoint = UtcTimestamp::from(sent_at)
-            .checked_midpoint(UtcTimestamp::from(received_at))
-            .ok_or_else(|| JournalError::CorruptState {
-                key: "clock_offset_ms",
-                value: "measurement midpoint outside the supported UTC range".to_owned(),
-            })?;
-        let offset_ms = UtcTimestamp::from(server_time).signed_millis_since(midpoint);
+        let midpoint =
+            sent_at
+                .checked_midpoint(received_at)
+                .ok_or_else(|| JournalError::CorruptState {
+                    key: "clock_offset_ms",
+                    value: "measurement midpoint outside the supported UTC range".to_owned(),
+                })?;
+        let offset_ms = server_time.signed_millis_since(midpoint);
         if offset_ms.abs() >= CLOCK_DISAGREEMENT_REPORT_MS {
+            let server_time: DateTime<Utc> = server_time.into();
             let midpoint: DateTime<Utc> = midpoint.into();
             eprintln!(
                 "node: this clock disagrees with the server's by {offset_ms} ms \

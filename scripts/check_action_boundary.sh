@@ -171,7 +171,8 @@ PINNED_TASK_WORKER_CTOR = "ca8d1b0b3376d1a339f408ad99bde0f70f5f261e607c172f63dc9
 # R1794 uses the shared UTC clock for the same empty reservation fallback.
 PINNED_TASK_WORKER_PROCESS = "7cc00a98913ff6c6c620f8fa1721a2f5f947f1e4228f70f47100c9e26c8d6794"
 # R1787 uses the shared UTC formatter for the command's admission timestamp.
-PINNED_TASK_WORKER_TICK = "fc22f4ecd6cff09127f969faffc1bc15ba88d127c05a6e245c1f3d8118fedd4c"
+# R1807 samples and formats the same poll and replay instants in shared UTC.
+PINNED_TASK_WORKER_TICK = "e78b424cbb57458c8afc9a36b93b61c7b547c7d2d514dcf7076c14728f0e710f"
 PINNED_TASK_REGISTRY_START = "b144b8919168566ba8339611b45ab3845eefafadd00022843a4f78365bfca5bc"
 PINNED_TASK_REGISTRY_POLL = "24729ae3029a2baf19a67d7aea264ace65a8900611862a3d59ba6a7185aa6a88"
 PINNED_TASK_REGISTRY_DROP = "cd3ae4f0a4064cd048c87aff7efa084100f5db443c1c918e18e3214424f29dda"

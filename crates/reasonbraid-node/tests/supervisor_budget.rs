@@ -301,7 +301,11 @@ async fn reservation_clock_domain_follows_measured_server_time_without_rebasing_
         let anchor = Utc::now();
         if let Some(offset) = offset_seconds {
             journal
-                .record_server_time(anchor + chrono::Duration::seconds(offset), anchor, anchor)
+                .record_server_time(
+                    (anchor + chrono::Duration::seconds(offset)).into(),
+                    anchor.into(),
+                    anchor.into(),
+                )
                 .await
                 .unwrap();
         }

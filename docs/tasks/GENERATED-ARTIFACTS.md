@@ -2354,14 +2354,30 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     dates, and strict reader/refusal behavior.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.27`
-  Status: `pending` — use shared UTC in Node channel clock and replay readers.
-  Owner: engineering, after the Node certificate and lease readers.
+  Status: `done` — use shared UTC in Node channel clock and replay readers.
+  Owner: REASONBRAID-REPAIR-1807 after clean `0a70ef45`.
   Scope: carry handshake and poll clock samples and original replay decision
     dates through the shared UTC reader. Keep bracketed clock measurement,
     midpoint and millisecond behavior, original journal text, old optional
-    rows and freshness and epoch checks.
+    rows and freshness and epoch checks. Review the exact Worker tick
+    clock and replay substitutions under the existing source guard. Bridge
+    the shared handshake clock at the certificate rotation estimator's
+    existing arithmetic boundary.
+  Reproduction: after the wire field changes, the first compile finds that
+    `NodeChannel::handshake` also samples a local offset for certificate
+    rotation and still subtracts a Chrono midpoint directly.
   Acceptance: check both live receipt paths, positive and negative clock
     offsets, old replay rows, and actual cached admission through dispatch.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.28`
+  Status: `pending` — use shared UTC in the Node certificate rotation clock.
+  Owner: engineering, after the Node clock and replay readers.
+  Scope: move the channel's separate pre-handshake certificate rotation
+    clock to shared UTC. Keep its send-anchored midpoint, signed whole
+    milliseconds and whole-second rotation threshold.
+  Acceptance: compare the previous estimator on forward and reversed
+    submillisecond samples, run both clock-skew controls and verify a real
+    rotation and handshake.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2424,7 +2440,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.27` | `pending` | Use shared UTC in Node channel clock and replay readers. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.28` | `pending` | Use shared UTC in the Node certificate rotation clock. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2459,6 +2475,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bf | `GENERATED-ARTIFACTS.6.17.5.24` | `done` | Both thread reads preserve stored dates, and the regenerated published schema is byte-identical. |
 | 1bg | `GENERATED-ARTIFACTS.6.17.5.25` | `done` | The schema feature is removed and 81 actual current and historical exports match exactly. |
 | 1bh | `GENERATED-ARTIFACTS.6.17.5.26` | `done` | Eleven Node and signed service cases preserve strict expiry readers, stored dates and lease fencing. |
+| 1bi | `GENERATED-ARTIFACTS.6.17.5.27` | `done` | Thirteen Node and signed service cases preserve original replay, measured offsets and freshness. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4837,3 +4854,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the five exact Node source and fixture inputs against R1805. Only these five are reported by the guest-action premise comparison. The scoped R1806 review binds them, and both mailbox guards retain their R1788 inputs. The protocol and Node channel chapters describe strict original JSON and the typed lease read. Continue with the Node's channel clock and replay readers.
 - [x] **RENDERED BOOK** — `make book` writes 1,071 change records and renders. Certificate validation and typed lease expiry appear in the rendered protocol and Node channel chapters.
 - Commit: REASONBRAID-REPAIR-1806 (leaf GENERATED-ARTIFACTS.6.17.5.26).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.27
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1807 | Use shared UTC in Node channel clock and replay readers
+- Behavior: the Node reads the original server and replay dates into shared UTC, measures the two local endpoints around the request and stores offset and replay timestamp strings through the existing SQLite paths.
+- Limits: scoped handshake/poll and admission readback. The certificate rotation estimator consumes the original server instant through its temporary Chrono boundary and has the next slice.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The remaining ordinary Node channel dates feed cached admission, journal calibration and a separate in-memory estimator for certificate rotation. The first compile catches that last estimator subtracting a Chrono midpoint directly from the converted wire field. Preserve its original calculation by projecting the same instant at that boundary. ROADMAP §9.5 and §17.4 require the original dates, optional rows and compatible reader behavior.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib --test worker_cached_decision --test worker_dead_letter --test supervisor_budget` with exact selectors passes eight cases. The controls verify positive, negative and submillisecond SQLite offsets, original admission freshness, retry-bound immutability, corrected reservations and original mailbox preparation and attach.
+- [x] **NO REGRESSION** — `scripts/run_pg_tests.py` runs five exact signed service checks. Handshake and poll times fall inside their database observations, poll and reconnect preserve old optional decisions and order, and rotation and both handshakes pass. The original decision matches the actual stored admission and dispatches through the Node until the tenant epoch changes. The owned cluster is removed.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Verify the Worker source against R1806 with exactly four substitutions for send, receive, the legacy floor conversion and replay formatting. The tick pin follows that reviewed body. `scripts/check_action_boundary.sh` and its 153 scope negatives pass along with the other instrument controls. The exact R1807 guest-action review owns the twelve Node inputs. Both mailbox source reviews retain R1788. The Node channel chapter distinguishes journal calibration from the separate pre-handshake certificate rotation estimate.
+- [x] **RENDERED BOOK** — `make book` writes 1,072 change records and renders both the shared journal measurement and the separate certificate rotation estimate.
+- Commit: REASONBRAID-REPAIR-1807 (leaf GENERATED-ARTIFACTS.6.17.5.27).

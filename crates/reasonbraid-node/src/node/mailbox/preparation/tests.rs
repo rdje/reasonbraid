@@ -49,7 +49,11 @@ async fn open(path: &std::path::Path, url: &str, id: NodeId) -> Node {
     *node.state.write().await = NodeState::Schedulable;
     let now = Utc::now();
     node.journal()
-        .record_server_time(now + TimeDelta::milliseconds(OFFSET_MS), now, now)
+        .record_server_time(
+            (now + TimeDelta::milliseconds(OFFSET_MS)).into(),
+            now.into(),
+            now.into(),
+        )
         .await
         .unwrap();
     node

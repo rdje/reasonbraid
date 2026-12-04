@@ -441,9 +441,9 @@ impl<A: Adapter> Worker<A> {
         // `sent`/`received` bracket the request so the clock offset below is
         // measured against their midpoint rather than an instant a whole
         // request leg away (`SIGNOFF-REPAIR.3.4.3.1.2`).
-        let sent = Utc::now();
+        let sent = UtcTimestamp::now();
         let poll = self.node.channel().poll(cursor).await?;
-        let received = Utc::now();
+        let received = UtcTimestamp::now();
         // Every held tenant's current epoch (`.1.5.2`, ADR-008; per tenant since
         // `SIGNOFF-REPAIR.5.3.5.3.2`) — the freshness references each cached
         // admission decision is evaluated against, by its command's tenant.
@@ -463,12 +463,10 @@ impl<A: Adapter> Worker<A> {
         // This authenticated high-water point is a floor, never a retry grant.
         self.node
             .journal()
-            .establish_legacy_retry_floor(poll.current_cursor, received)
+            .establish_legacy_retry_floor(poll.current_cursor, received.into())
             .await?;
         for cmd in &poll.commands {
-            let decided_at = cmd
-                .decided_at
-                .map(|instant| UtcTimestamp::from(instant).to_rfc3339());
+            let decided_at = cmd.decided_at.map(UtcTimestamp::to_rfc3339);
             self.node
                 .journal()
                 .record_command(

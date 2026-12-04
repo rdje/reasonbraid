@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1821` — carry shared UTC through mailbox call hold and dispatch dates.
-- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17.5.42` (`pending`).
-- next_action: Carry the corrected server deadline through the closed mailbox run and SDK request. Continue dependency migration, schema inventory, private receipt guidance, clean checkpoint and authorized publication. Relay the pending SpecForge release and next-window reply to FSMGen when it arrives.
+- latest_commit: `REASONBRAID-REPAIR-1822` — carry the mailbox run's corrected server deadline through shared UTC.
+- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17.5.43` (`pending`).
+- next_action: Derive the first mailbox attachment's monotonic cutoff from the remaining shared UTC duration. Continue dependency migration, schema inventory, private receipt guidance, clean checkpoint and authorized publication. Relay the pending SpecForge release and next-window reply to FSMGen when it arrives.

@@ -422,7 +422,9 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
         assert_eq!(host.local_deadline(), hold.deadline);
         assert_eq!(
             host.run().deadline(),
-            DateTime::<Utc>::from(hold.deadline) + TimeDelta::milliseconds(OFFSET_MS)
+            UtcTimestamp::from(
+                DateTime::<Utc>::from(hold.deadline) + TimeDelta::milliseconds(OFFSET_MS)
+            )
         );
         assert!(std::ptr::eq(host.original_data(), original.data()));
         let alias = node.pending_mailbox_host(command).await.unwrap();

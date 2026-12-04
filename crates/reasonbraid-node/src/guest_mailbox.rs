@@ -1,5 +1,4 @@
 //! Full-bound mailbox DATA and operator file custody; no runtime or host owner.
-use chrono::{DateTime, Utc};
 use reasonbraid_adapter::RunRequest;
 use reasonbraid_core::{
     MailboxBody, MailboxCommandData, MailboxNonpublishableReason, MailboxOutcome, UtcTimestamp,
@@ -97,7 +96,7 @@ impl std::error::Error for GuestMailboxDataError {}
 pub struct GuestMailboxRun {
     command: MailboxCommandData,
     encoded: Vec<u8>,
-    deadline: DateTime<Utc>,
+    deadline: UtcTimestamp,
 }
 impl std::fmt::Debug for GuestMailboxRun {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -107,12 +106,11 @@ impl std::fmt::Debug for GuestMailboxRun {
 impl GuestMailboxRun {
     pub fn from_command(
         command: &MailboxCommandData,
-        deadline: DateTime<Utc>,
+        deadline: UtcTimestamp,
     ) -> Result<Self, GuestMailboxDataError> {
         let window = &command.as_parts().reservation;
         // Structural data cut only: do not sample now or renew expired history.
-        let cut = UtcTimestamp::from(deadline);
-        if cut <= window.issued_at || cut > window.expires_at {
+        if deadline <= window.issued_at || deadline > window.expires_at {
             return Err(GuestMailboxDataError::InvalidDeadline);
         }
         let envelope = Envelope {
@@ -140,7 +138,7 @@ impl GuestMailboxRun {
     /// preserves the exact decoded participant strings without normalization.
     pub fn from_json_slice(
         bytes: &[u8],
-        deadline: DateTime<Utc>,
+        deadline: UtcTimestamp,
     ) -> Result<Self, GuestMailboxDataError> {
         let envelope = decode_envelope(bytes)?;
         Self::from_command(&envelope.command, deadline)
@@ -149,7 +147,7 @@ impl GuestMailboxRun {
     pub fn command(&self) -> &MailboxCommandData {
         &self.command
     }
-    pub fn deadline(&self) -> DateTime<Utc> {
+    pub fn deadline(&self) -> UtcTimestamp {
         self.deadline
     }
     pub fn encoded_payload(&self) -> &[u8] {
@@ -162,7 +160,7 @@ impl GuestMailboxRun {
         RunRequest {
             payload: serde_json::from_slice(&self.encoded)
                 .expect("validated canonical mailbox envelope"),
-            deadline: Some(self.deadline.into()),
+            deadline: Some(self.deadline),
             budget_hint: None,
         }
     }
@@ -268,7 +266,7 @@ impl TryFrom<&RunRequest> for GuestMailboxRun {
         if envelope.version != 1 {
             return Err(GuestMailboxDataError::InvalidData);
         }
-        Self::from_command(&envelope.command, deadline.into())
+        Self::from_command(&envelope.command, deadline)
     }
 }
 

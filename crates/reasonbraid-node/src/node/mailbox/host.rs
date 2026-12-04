@@ -636,7 +636,7 @@ impl Node {
         // Stored hold deadline is local journal UTC. Run/SDK DATA cut is in the
         // command's server clock domain; neither may renew the original window.
         let server_cut = correction.server_time_at(hold.deadline)?;
-        let run = GuestMailboxRun::from_command(original.data().command(), server_cut.into())?;
+        let run = GuestMailboxRun::from_command(original.data().command(), server_cut)?;
         let started = Instant::now();
         let local = Utc::now();
         let remaining = DateTime::<Utc>::from(hold.deadline)

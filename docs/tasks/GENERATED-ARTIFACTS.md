@@ -2603,14 +2603,32 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     no active reservation. Acknowledged its follow-up at 20:44:26 UTC.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.42`
-  Status: `pending` — carry the mailbox run's corrected server deadline through shared UTC.
-  Owner: engineering, after the per-call timestamp migration.
+  Status: `done` — carry the mailbox run's corrected server deadline through shared UTC.
+  Owner: REASONBRAID-REPAIR-1822 after clean `2dbaf46f`.
+  Reproduction: the retained host converts the corrected shared deadline to
+    Chrono for the mailbox run, then the run converts the deadline back for
+    the SDK request or fresh validation.
+  Documentation defect: P2, owned in this slice. The host clock section in
+    the messages chapter repeats historical per-call gaps as current even
+    though the product retains the original slot, holds and first intent.
+    Refer to the implemented lifecycle and completed journal checks.
   Scope: move `GuestMailboxRun` constructors, the stored deadline and
     SDK request projection to shared UTC. Keep the reservation window,
     exact command payload and encoded boundary. The local monotonic cut
     still belongs to the original host.
   Acceptance: check the closed mailbox run and retained host, including
     the existing inclusive expiry, invalid cutoff and exact request data.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.43`
+  Status: `pending` — derive the mailbox attachment's first monotonic deadline from shared UTC.
+  Owner: engineering, after the corrected run date migration.
+  Scope: expose precise nonnegative UTC duration through the existing
+    shared elapsed-time arithmetic and use it to translate the original
+    local deadline onto the monotonic clock. Preserve the sampling order
+    and the expired, zero-remaining and overflowing cut refusals.
+  Acceptance: compare the duration with the previous clock including
+    nanosecond, calendar, leap-second and reverse-order cases, and run
+    the actual retained host attachment.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2688,7 +2706,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.42` | `pending` | Carry the corrected server deadline into the mailbox run and SDK request. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.43` | `pending` | Derive the first monotonic attachment cut from the original shared UTC deadline. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2738,6 +2756,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bu | `GENERATED-ARTIFACTS.6.17.5.39` | `done` | Three focused cases preserve mailbox budget precision, bounds and serialized admission. |
 | 1bv | `GENERATED-ARTIFACTS.6.17.5.40` | `done` | Four focused cases preserve original stored dates, budget window rechecks, call and host behavior. |
 | 1bw | `GENERATED-ARTIFACTS.6.17.5.41` | `done` | Two focused cases preserve per-call timestamp bytes and the original retained intent. |
+| 1bx | `GENERATED-ARTIFACTS.6.17.5.42` | `done` | Three focused cases preserve the exact mailbox request, historical payloads and server deadline. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5314,3 +5333,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the five changed Node inputs and retain the R1788 mailbox source decisions. The journal chapter distinguishes schema 17 historical evidence, including the completed R1300 checks, from schema 20 and the retained call that exists today. The direct-send receipt guidance is separately owned in `.6.20` before publication.
 - [x] **RENDERED BOOK** — `make book` renders the current per-call date contract and corrected schema and retained-call descriptions.
 - Commit: REASONBRAID-REPAIR-1821 (leaf GENERATED-ARTIFACTS.6.17.5.41).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.42
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1822 | Carry the mailbox run's corrected server deadline through shared UTC
+- Behavior: the measured server deadline stays in shared UTC through the mailbox run, its window validation and the SDK request. Existing wire fields, exact request bytes and independent local and monotonic clock domains remain compatible.
+- Limits: scoped mailbox run date and codec. The first monotonic cutoff derivation follows in its own slice.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The original host converts the corrected shared deadline to Chrono for the mailbox run. The run converts it back to validate the original window and build the SDK request. The host clock section describes the subsequent per-call lifecycle and older-journal checks as pending.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib` passes the exact closed-run, independent Rust/Python reader and retained host preparation cases with one worker and native loopback. The independent reader accepts exact 413126- and 413106-byte original payloads at the legacy calendar boundaries.
+- [x] **NO REGRESSION** — The request accepts the exact reservation expiry as a structural cut and refuses issuance, later deadlines and the missing deadline. The run preserves its historical cut, exact participant bytes, finite payload allowance and existing refusal classes. The original host preserves the corrected five-second skew, original hold and first local monotonic cutoff.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the eight changed Node inputs and retain the R1788 mailbox source decisions. The messages chapter gives a cutoff example, links to the implemented retained call lifecycle and keeps the local, server and monotonic clock meanings. Continue with the first monotonic cutoff.
+- [x] **RENDERED BOOK** — `make book` renders the corrected server deadline and current retained-call link.
+- Commit: REASONBRAID-REPAIR-1822 (leaf GENERATED-ARTIFACTS.6.17.5.42).

@@ -11,7 +11,7 @@ fn run(text: &str) -> GuestMailboxRun {
         "input":{"tenant_id":"ten_ffffffff-ffff-7fff-8fff-ffffffffffff","message_id":"original","sender_role":"rol_ffffffff-ffff-7fff-8fff-fffffffffffe","recipient_role":"rol_ffffffff-ffff-7fff-8fff-ffffffffffff","kind":"question","body":text,"reply_to":null,"created_at":now,"expires_at":end},
         "root":{"root_message_id":"original","input_depth":0,"limits":{"per_attempt":limits,"per_root":limits,"max_reply_depth":1,"max_concurrent":1,"issued_at":now,"expires_at":end}},
         "reservation":{"reservation_id":"mrv_ffffffff-ffff-7fff-8fff-ffffffffffff","held":limits,"issued_at":now,"expires_at":end},"policy_version":1,"authorization_id":"authz_ffffffff-ffff-7fff-8fff-ffffffffffff","lease_epoch":7})).unwrap();
-    GuestMailboxRun::from_command(&command, end).unwrap()
+    GuestMailboxRun::from_command(&command, end.into()).unwrap()
 }
 fn body(run: &GuestMailboxRun) -> Value {
     json!({"model":MODEL,"stream":true,"store":false,"max_output_tokens":1,

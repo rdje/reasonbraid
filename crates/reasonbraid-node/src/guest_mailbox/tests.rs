@@ -1,5 +1,5 @@
 use super::*;
-use chrono::TimeDelta;
+use chrono::{DateTime, TimeDelta, Utc};
 use serde_json::{json, Value};
 
 pub(super) fn maximum_command() -> MailboxCommandData {
@@ -25,7 +25,7 @@ pub(super) fn maximum_command() -> MailboxCommandData {
 fn full_mailbox_run_and_answer_bounds_preserve_data_and_refuse_selectors_without_authority() {
     assert_eq!(reasonbraid_adapter::SDK_VERSION, "2");
     let command = maximum_command();
-    let deadline = command.as_parts().reservation.expires_at.into();
+    let deadline = command.as_parts().reservation.expires_at;
     let run = GuestMailboxRun::from_command(&command, deadline).unwrap();
     let command_len = serde_json::to_vec(&command).unwrap().len();
     assert_eq!(command_len + 10, MAX_MAILBOX_COMMAND_JSON_BYTES);
@@ -52,7 +52,7 @@ fn full_mailbox_run_and_answer_bounds_preserve_data_and_refuse_selectors_without
     );
     let request = run.request();
     assert!(request.budget_hint.is_none());
-    assert_eq!(request.deadline, Some(deadline.into()));
+    assert_eq!(request.deadline, Some(deadline));
     assert_eq!(GuestMailboxRun::try_from(&request).unwrap(), run);
     assert_eq!(
         request.payload["command"]["input"]["body"]
@@ -64,8 +64,8 @@ fn full_mailbox_run_and_answer_bounds_preserve_data_and_refuse_selectors_without
     assert_eq!(request.payload["profile"], GUEST_MAILBOX_PROFILE);
     assert!(run.matches_command_data(&command));
     for deadline in [
-        command.as_parts().reservation.issued_at.into(),
-        DateTime::<Utc>::MAX_UTC,
+        command.as_parts().reservation.issued_at,
+        DateTime::<Utc>::MAX_UTC.into(),
     ] {
         assert_eq!(
             GuestMailboxRun::from_command(&command, deadline),
@@ -245,11 +245,9 @@ fn original_rust_mailbox_bytes_cross_independent_python_reader_and_private_file(
             value["reservation"]["expires_at"] = json!(first + TimeDelta::nanoseconds(2));
             command = serde_json::from_value(value).unwrap();
         }
-        let run = GuestMailboxRun::from_command(
-            &command,
-            command.as_parts().reservation.expires_at.into(),
-        )
-        .unwrap();
+        let run =
+            GuestMailboxRun::from_command(&command, command.as_parts().reservation.expires_at)
+                .unwrap();
         let path = fixture.join(if minimum {
             "minimum.json"
         } else {

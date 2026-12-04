@@ -18,7 +18,7 @@ fn matches(run: &GuestMailboxRun, value: &Value) -> bool {
 #[test]
 fn full_original_mailbox_source_is_exact_bounded_unique_final_user_data_without_authority() {
     let command = maximum_command();
-    let cut = command.as_parts().reservation.expires_at.into();
+    let cut = command.as_parts().reservation.expires_at;
     let run = GuestMailboxRun::from_command(&command, cut).unwrap();
     let mut source = request(&run);
     let encoded = serde_json::to_vec(&source).unwrap();

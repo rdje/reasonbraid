@@ -18,7 +18,7 @@ fn run(body: &str) -> GuestMailboxRun {
         "root":{"root_message_id":"original","input_depth":0,"limits":{"per_attempt":limits,"per_root":limits,"max_reply_depth":1,"max_concurrent":1,"issued_at":now,"expires_at":end}},
         "reservation":{"reservation_id":"mrv_ffffffff-ffff-7fff-8fff-ffffffffffff","held":limits,"issued_at":now,"expires_at":end},
         "policy_version":1,"authorization_id":"authz_ffffffff-ffff-7fff-8fff-ffffffffffff","lease_epoch":7})).unwrap();
-    GuestMailboxRun::from_command(&command, end).unwrap()
+    GuestMailboxRun::from_command(&command, end.into()).unwrap()
 }
 pub(super) fn write(path: &std::path::Path, bytes: &[u8]) {
     fs::write(path, bytes).unwrap();

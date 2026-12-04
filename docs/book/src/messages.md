@@ -2736,7 +2736,7 @@ The clocks stay explicit:
 | Host observation | Clock meaning |
 | --- | --- |
 | local_deadline / held deadline | Original immutable local-journal UTC cut. |
-| run().deadline() | That cut expressed in the original command's server clock domain using the frozen measured offset. |
+| run().deadline() | Same cut as a shared UTC instant in the original command's server clock domain, using the frozen measured offset. |
 | monotonic_deadline | First attachment's fixed Instant cut, derived from remaining local deadline. |
 
 The run cut cannot renew the original reservation. Lookup, policy-check retry or
@@ -2754,22 +2754,12 @@ Policy revocation refuses without credit; reopened rows produce no host and the
 weak registry releases while a host handle remains. The directly affected closure
 control also refuses host attachment after actual local closure. No current
 server/issuer/VM/source/host execution or full feature qualification follows.
-Live per-call ownership, producer/source/Child/join, actual known-unused/completion
-proof and accounting remain separate before opt-in; all current root holds stay
-full. The separate [per-call ledger DATA API](node-journal.md) now has a passing
-focused Rust control and current Node schema17/durability check. Core ID unit,
-CLI/older-writer and actual older-binary checks remain pending.
-
-The next mailbox implementation keeps the original root reservation and separates
-its durable per-call maxima from the sealed live start/call owner. The generic
-thread host scope is tied to ordinary thread attempts and cannot stand in for a
-mailbox attempt. Preparation, dispatch intent, actual source start and joined
-completion remain distinct facts. A canceled wait or an uncertain commit keeps
-the original owner and unresolved maximum; a lookup or journal reopen cannot
-create a replacement execution owner. This is the plan under
-PEER-COLLAB.4.4.6.3.2.1, with durable call data, live lifecycle and source binding
-owned by its following children. None of those next interfaces is implemented by
-this planning step. Actual known-unused/completion proof remains sibling3.3.
+The [per-call ledger](node-journal.md) records durable call maxima under
+the same mailbox root. The [retained call lifecycle](#retain-an-original-call-before-its-data-write)
+claims the original live slot before it waits and keeps its first cutoff.
+Preparation, dispatch intent, actual source start and joined completion
+remain distinct facts. A canceled wait or uncertain commit keeps the
+original owner and unresolved maximum.
 
 ### Record one local host intent
 
@@ -10076,10 +10066,12 @@ transport/source/profile wrappers must budget their own framing separately.
 
 `from_json_slice(bytes, cut)` checks the entire encoded size before decoding,
 then strict fields, kinds/version and core command relationships. Extra selectors,
-duplicate fields and incompatible shapes refuse with fixed diagnostics. The cut
-must be after original reservation issuance and no later than its expiry. The
-reader does not sample current time: a structurally valid old cut stays old,
-without renewing its dispatch window or implying current eligibility.
+duplicate fields and incompatible shapes refuse with fixed diagnostics.
+The cutoff is a `UtcTimestamp` in the original server clock domain. For a
+reservation issued at `2026-12-04T20:51:00Z` and expiring at
+`2026-12-04T20:52:00Z`, the expiry itself is an admissible cutoff.
+The issuance instant is outside that interval. Reading historical run data
+preserves its original cutoff.
 
 The SDK conversion supplies only this payload, the same deadline and no budget
 hint. It accepts no runtime/provider/path/credential/usage selector. The SDK exposes

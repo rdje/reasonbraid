@@ -1537,7 +1537,7 @@ mod unix {
             let root = repository(&f.0).unwrap();
             let path = f.dir();
             state("original").save(&path).unwrap();
-            let relative = path.strip_prefix(&root).unwrap();
+            let relative = path.strip_prefix(root).unwrap();
             let cwd = f.0.join("cwd");
             std::fs::create_dir(&cwd).unwrap();
             let selected = Directory::from_cwd(relative, false, &cwd, Workspace::ReasonBraid)

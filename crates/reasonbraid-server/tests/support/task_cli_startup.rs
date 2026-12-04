@@ -81,11 +81,12 @@ async fn cli(
     } else {
         "no-token"
     };
+    let log_path = fixture.join(format!("{name}.log"));
     let output = fs::OpenOptions::new()
         .create_new(true)
         .write(true)
         .mode(0o600)
-        .open(fixture.join(&format!("{name}.log")))
+        .open(&log_path)
         .unwrap();
     let mut command = tokio::process::Command::new(root.join("target/release/rb-node"));
     command
@@ -123,7 +124,7 @@ async fn cli(
             panic!("Task CLI failed to return normally; reaped {status}");
         }
     };
-    let log = fs::read_to_string(fixture.join(&format!("{name}.log"))).unwrap();
+    let log = fs::read_to_string(log_path).unwrap();
     println!("Task CLI {name} exit={status}:\n{log}");
     assert!(!log.contains("panicked at"), "{log}");
     (status.code().unwrap(), log)

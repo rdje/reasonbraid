@@ -287,10 +287,11 @@ pub(super) async fn assert_retired(
     .await
     .unwrap();
     assert_eq!(again, marker);
-    let observed = outbox.observed.lock().unwrap();
-    assert_eq!(observed.len(), 2);
-    assert_eq!(observed[0], observed[1]);
-    drop(observed);
+    {
+        let observed = outbox.observed.lock().unwrap();
+        assert_eq!(observed.len(), 2);
+        assert_eq!(observed[0], observed[1]);
+    }
     assert_eq!(
         node.journal()
             .mailbox_local_root(

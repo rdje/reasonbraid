@@ -64,7 +64,10 @@ boundary and the ordinary fast-forward requirements.
 
 The December 4 checkpoint on `eb91c5cd` passed the workspace build and stopped
 in strict Clippy at `02-check`. `GENERATED-ARTIFACTS.6.3` repairs the boolean
-custody match. The later stages and schema export require a new clean run.
+custody match. The next checkpoint on `9f3ab05b` stopped at strict lint for a
+mailbox listener test. `GENERATED-ARTIFACTS.6.4` follows the remaining test-target
+warnings through `cargo clippy --all-targets --all-features -- -D warnings`,
+which passes. The later stages and schema export require a new clean run.
 
 ## External dependency revalidation
 

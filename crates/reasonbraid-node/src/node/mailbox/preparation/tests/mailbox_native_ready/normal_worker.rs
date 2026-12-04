@@ -531,10 +531,11 @@ async fn run_normal_case(unknown: bool) {
         worker.mailbox_progress().await,
         Some(crate::MailboxWorkerProgress::Metadata)
     );
-    let keys = flow.keys.lock().unwrap();
-    assert_eq!(keys.len(), 2);
-    assert_ne!(keys[0], keys[1]);
-    drop(keys);
+    {
+        let keys = flow.keys.lock().unwrap();
+        assert_eq!(keys.len(), 2);
+        assert_ne!(keys[0], keys[1]);
+    }
     assert!(reader.mailbox_controller_claim().await.unwrap().is_none());
     assert_eq!(flow.reports.lock().unwrap().len(), 1);
     assert_eq!(flow.polls.load(Ordering::SeqCst), 2);

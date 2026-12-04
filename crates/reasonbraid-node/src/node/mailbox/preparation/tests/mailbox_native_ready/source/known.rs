@@ -75,7 +75,7 @@ pub(super) async fn run(
         Some(
             context
                 .node
-                .record_mailbox_host_unknown(&host)
+                .record_mailbox_host_unknown(host)
                 .await
                 .unwrap(),
         )
@@ -86,7 +86,7 @@ pub(super) async fn run(
         crate::node::mailbox::host::assert_known_write_retry(
             context.node,
             &[consumer],
-            &host,
+            host,
             context.writer,
         )
         .await
@@ -161,7 +161,7 @@ pub(super) async fn run(
     assert_eq!(
         context
             .node
-            .record_mailbox_host_unknown(&host)
+            .record_mailbox_host_unknown(host)
             .await
             .unwrap(),
         saved

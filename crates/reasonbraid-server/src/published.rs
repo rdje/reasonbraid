@@ -48,83 +48,6 @@ fn is_internal(description: &str) -> bool {
         || description.contains("[`")
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn schema_writer_refuses_parent_root_and_file_path_escapes() {
-        for directory in ["", "/", "..", "node-channel/../reads"] {
-            assert!(std::panic::catch_unwind(|| {
-                write_schema(directory, "schema.json", &Value::Null);
-            })
-            .is_err());
-        }
-        for name in ["", "/schema.json", "../schema.json", "nested/schema.json"] {
-            assert!(std::panic::catch_unwind(|| {
-                write_schema("node-channel/7", name, &Value::Null);
-            })
-            .is_err());
-        }
-    }
-
-    #[test]
-    fn object_contract_refuses_wrong_fields_requiredness_type_and_strictness() {
-        let valid = json!({
-            "type": "object", "additionalProperties": false,
-            "properties": {"tenant_id": {"type": "string"}},
-            "required": ["tenant_id"],
-        });
-        assert_object_contract(&valid, &["tenant_id"], &["tenant_id"]);
-        let mut extra = valid.clone();
-        extra["properties"]["unexpected"] = json!({"type": "string"});
-        let mut missing = valid.clone();
-        missing["properties"] = json!({});
-        let mut optional = valid.clone();
-        optional["required"] = json!([]);
-        let mut lax = valid.clone();
-        lax["additionalProperties"] = json!(true);
-        let mut array = valid.clone();
-        array["type"] = json!("array");
-        for invalid in [extra, missing, optional, lax, array] {
-            assert!(std::panic::catch_unwind(|| {
-                assert_object_contract(&invalid, &["tenant_id"], &["tenant_id"]);
-            })
-            .is_err());
-        }
-    }
-
-    #[test]
-    fn the_rule_refuses_codebase_references_and_admits_protocol_prose() {
-        for internal in [
-            "the `.1.2.2` handshake",
-            "see [`ProofCoverage`]",
-            "`SIGNOFF-REPAIR.4.2.2`: fresh per request",
-            "the lease renewal (`backlog 13`)",
-            "(`PHASE-1.1.3`)",
-        ] {
-            assert_eq!(
-                internal_references(&json!({ "description": internal })).len(),
-                1,
-                "{internal}"
-            );
-        }
-        for prose in [
-            "A fresh value the node chooses for this request.",
-            "The version, e.g. `5`; see docs/book/src/protocol.md.",
-            "One of `general` or `confidential`.",
-            "An array like `[1, 2]`.",
-        ] {
-            assert!(
-                internal_references(&json!({ "properties": { "x": { "description": prose } } }))
-                    .is_empty(),
-                "{prose}"
-            );
-        }
-    }
-}
-
 /// Check an authored object contract against a freshly derived schema.
 /// These field lists are protocol requirements, not saved generator output.
 pub(crate) fn assert_object_contract(schema: &Value, fields: &[&str], required: &[&str]) {
@@ -220,4 +143,81 @@ pub(crate) fn write_schema(directory: &str, name: &str, value: &impl serde::Seri
         Err(error) => panic!("inspect schema output: {error}"),
     }
     std::fs::write(path, serde_json::to_string_pretty(value).unwrap() + "\n").unwrap();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn schema_writer_refuses_parent_root_and_file_path_escapes() {
+        for directory in ["", "/", "..", "node-channel/../reads"] {
+            assert!(std::panic::catch_unwind(|| {
+                write_schema(directory, "schema.json", &Value::Null);
+            })
+            .is_err());
+        }
+        for name in ["", "/schema.json", "../schema.json", "nested/schema.json"] {
+            assert!(std::panic::catch_unwind(|| {
+                write_schema("node-channel/7", name, &Value::Null);
+            })
+            .is_err());
+        }
+    }
+
+    #[test]
+    fn object_contract_refuses_wrong_fields_requiredness_type_and_strictness() {
+        let valid = json!({
+            "type": "object", "additionalProperties": false,
+            "properties": {"tenant_id": {"type": "string"}},
+            "required": ["tenant_id"],
+        });
+        assert_object_contract(&valid, &["tenant_id"], &["tenant_id"]);
+        let mut extra = valid.clone();
+        extra["properties"]["unexpected"] = json!({"type": "string"});
+        let mut missing = valid.clone();
+        missing["properties"] = json!({});
+        let mut optional = valid.clone();
+        optional["required"] = json!([]);
+        let mut lax = valid.clone();
+        lax["additionalProperties"] = json!(true);
+        let mut array = valid.clone();
+        array["type"] = json!("array");
+        for invalid in [extra, missing, optional, lax, array] {
+            assert!(std::panic::catch_unwind(|| {
+                assert_object_contract(&invalid, &["tenant_id"], &["tenant_id"]);
+            })
+            .is_err());
+        }
+    }
+
+    #[test]
+    fn the_rule_refuses_codebase_references_and_admits_protocol_prose() {
+        for internal in [
+            "the `.1.2.2` handshake",
+            "see [`ProofCoverage`]",
+            "`SIGNOFF-REPAIR.4.2.2`: fresh per request",
+            "the lease renewal (`backlog 13`)",
+            "(`PHASE-1.1.3`)",
+        ] {
+            assert_eq!(
+                internal_references(&json!({ "description": internal })).len(),
+                1,
+                "{internal}"
+            );
+        }
+        for prose in [
+            "A fresh value the node chooses for this request.",
+            "The version, e.g. `5`; see docs/book/src/protocol.md.",
+            "One of `general` or `confidential`.",
+            "An array like `[1, 2]`.",
+        ] {
+            assert!(
+                internal_references(&json!({ "properties": { "x": { "description": prose } } }))
+                    .is_empty(),
+                "{prose}"
+            );
+        }
+    }
 }

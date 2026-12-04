@@ -118,26 +118,6 @@ impl MailboxWorkerTerminalRead {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn mailbox_worker_terminal_custody_missing_call_spends_physical_claim_without_new_reader() {
-        let channel = MailboxChannel::create(1, Instant::now() + Duration::from_secs(5)).unwrap();
-        assert_eq!(
-            channel.prepare_terminal_read().unwrap_err().kind(),
-            io::ErrorKind::WouldBlock
-        );
-        let first = channel.state.lock().unwrap().first_error.clone().unwrap();
-        assert_eq!(
-            channel.prepare_terminal_read().unwrap_err().kind(),
-            io::ErrorKind::AlreadyExists
-        );
-        let state = channel.state.lock().unwrap();
-        assert!(state.terminal_attempted && state.terminal.is_none() && state.child.is_none());
-        assert!(Arc::ptr_eq(&first, state.first_error.as_ref().unwrap()));
-    }
-}
 impl MailboxChannel {
     /// Fixed native tail only: read original EOF first, then consume the same
     /// direct Child. This cleanup join may outlive the cut; no new work starts.
@@ -259,5 +239,26 @@ impl MailboxChannel {
             }
             Err(error) => Err(state.retain_error(error)),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn mailbox_worker_terminal_custody_missing_call_spends_physical_claim_without_new_reader() {
+        let channel = MailboxChannel::create(1, Instant::now() + Duration::from_secs(5)).unwrap();
+        assert_eq!(
+            channel.prepare_terminal_read().unwrap_err().kind(),
+            io::ErrorKind::WouldBlock
+        );
+        let first = channel.state.lock().unwrap().first_error.clone().unwrap();
+        assert_eq!(
+            channel.prepare_terminal_read().unwrap_err().kind(),
+            io::ErrorKind::AlreadyExists
+        );
+        let state = channel.state.lock().unwrap();
+        assert!(state.terminal_attempted && state.terminal.is_none() && state.child.is_none());
+        assert!(Arc::ptr_eq(&first, state.first_error.as_ref().unwrap()));
     }
 }

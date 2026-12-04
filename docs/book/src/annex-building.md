@@ -2035,8 +2035,11 @@ removed before the tip. The complete local checkpoint remains required. See
 
 The December 4 checkpoint on `eb91c5cd` built the workspace and stopped at strict
 Clippy on the node's source cleanup predicate. The repair preserves the same
-custody decisions and uses a `matches!` expression. The complete checkpoint and
-schema export must run on the clean repair commit before publication.
+custody decisions and uses a `matches!` expression. The next checkpoint on
+`9f3ab05b` reached test targets and surfaced further strict lint failures.
+The test repairs preserve the assertions and the publisher fixture's wait.
+The full workspace lint command passes after these repairs. The complete
+checkpoint and schema export still need to run on the clean repair commit.
 
 The visibility question is resolved. The earlier checkpoint's format/dependency
 passes, two redacted history-scan findings and deliberately interrupted Clippy

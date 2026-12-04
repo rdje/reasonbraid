@@ -1942,7 +1942,10 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         !ok && out.is_empty() && err.contains("mailbox listener ownership"),
         "{err}"
     );
-    assert_eq!(*requests.lock().await, [role.clone()]);
+    assert_eq!(
+        requests.lock().await.as_slice(),
+        std::slice::from_ref(&role)
+    );
     // The listener's lock is independent of the mailbox writer lock.
     state.save(&directory).unwrap();
 

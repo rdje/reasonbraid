@@ -1685,11 +1685,30 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: the same custody variants match, focused strict lint passes,
     and the clean checkpoint restarts after the repair commit.
 
+- ID: `GENERATED-ARTIFACTS.6.4`
+  Status: `done` — strict workspace lint passes after the test repairs.
+  Owner: REASONBRAID-REPAIR-1760 after clean `9f3ab05b`.
+  Reproduction: the checkpoint reaches the CLI mailbox integration test in
+    `02-check`. Clippy rejects an unnecessary cloned role in a slice assertion.
+    The next strict pass reaches the CLI library tests and rejects an extra
+    borrow of the test repository root in `strip_prefix`.
+    The server's `node_channel` test compilation then reports redundant
+    borrows in the accounting assertion and the Task startup log path.
+    The server library test target also rejects the placement of unit tests
+    before the published schema helpers.
+    The node library test target reports module ordering, guards with explicit
+    `drop` before `await`, redundant references, and a publisher test fixture
+    whose already-waited child is moved out afterward.
+  Priority: P1 pre-push blocker.
+  Acceptance: preserve the assertions and pass the exact all-target strict
+    lint command before restarting the clean checkpoint.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `GENERATED-ARTIFACTS.6` | `pending` | Restart the complete local checkpoint and schema export on the clean repair commit. |
+| 1t | `GENERATED-ARTIFACTS.6.4` | `done` | All-target strict workspace lint and nine focused tests pass. |
 | 1r | `GENERATED-ARTIFACTS.6.3` | `done` | The cleanup predicate passes focused strict lint with the same custody variants. |
 | 1p | `GENERATED-ARTIFACTS.4.2` | `active` | Exact one-time exception authorized. Complete the required local verification before publishing. |
 | 1g | `GENERATED-ARTIFACTS.4.3` | `done` | Outgoing history check passes the exact authorized prefix and guards future commits. |
@@ -3460,3 +3479,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Compare all nine accepted patterns with the prior predicate. The macro returns false for every other variant, and the same iterator still treats an empty source set as ready. `python3 -B scripts/project_env.py cargo fmt --all -- --check` returns rc=0. The premise checker cites exactly this one changed Rust path before a scoped authored review. Runtime qualification retains its existing scope.
 - [x] **LOCKSTEP** — Record the stopped run and focused repair in CI and the building annex. Restart the full clean checkpoint before the authorized push.
 - Commit: REASONBRAID-REPAIR-1759 (leaf GENERATED-ARTIFACTS.6.3).
+
+## Change record — GENERATED-ARTIFACTS.6.4
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1760 | Clear strict lint in workspace tests
+- Behavior: remove unnecessary borrows and a clone from existing test assertions, put unit tests after their helpers, use lexical scopes for fixture locks, and wait on the same owned publisher child before reading its output. Retain the child and lost-wait state on a hard wait error.
+- Limits: scoped source review, strict workspace lint and nine focused tests. The native publisher Ready trials still require their separately admitted fixture. The complete checkpoint, serial schema export and remote validation remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The clean checkpoint on `9f3ab05b` reports `01-build: rc=0` and `02-check: rc=2`. Clippy first reports `clippy::cloned_ref_to_slice_refs` in the mailbox listener test. The next lint passes surface the remaining test-target failures recorded in this leaf. Original log `target/checkpoint/20261204T014637Z-9f3ab05b-r_v3nur3/02-check.log`.
+- [x] **FIX / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo clippy --all-targets --all-features -- -D warnings` finishes in 1m 06s with rc=0. `cargo fmt --all -- --check` returns rc=0. Two direct byte comparisons confirm the terminal and schema test modules moved intact and their helpers retain the same source.
+- [x] **NO REGRESSION** — Under `scripts/project_env.py`, locked CLI `cargo test` with `--test mailbox_commands role_listener_excludes_aliases_and_can_restart_after_owner_exit -- --exact --test-threads=1` passes 1. Locked CLI `--lib root_relative_paths_refuse_traversal_links_and_ambiguous_legacy_locations` passes 1, locked server `--lib published::tests` passes 3, and locked node `--lib` with the terminal custody, retained poll, worker poll flow and missing source Ready filters passes 4. Every command has rc=0 and zero failures. The static premise gate identifies only the eight changed node test inputs before the scoped review.
+- [x] **LOCKSTEP** — Update CI and the building annex. Restart the full clean checkpoint on this repair commit before the authorized push.
+- Commit: REASONBRAID-REPAIR-1760 (leaf GENERATED-ARTIFACTS.6.4).

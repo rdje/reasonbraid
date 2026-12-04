@@ -247,10 +247,11 @@ async fn worker_controller_retains_observers_retires_and_reenters_durable_poll_g
         journal.mailbox_controller_claim().await.unwrap().unwrap(),
         not_admitted
     );
-    let keys = flow.keys.lock().unwrap();
-    assert_eq!(keys.len(), 5);
-    assert_eq!(keys[3], keys[4]);
-    drop(keys);
+    {
+        let keys = flow.keys.lock().unwrap();
+        assert_eq!(keys.len(), 5);
+        assert_eq!(keys[3], keys[4]);
+    }
     assert_eq!(worker.last_retired_report(), Some(&saved));
     assert_eq!(worker.failure().unwrap() as *const _ as usize, first_error);
     assert_eq!(flow.receipts.load(Ordering::SeqCst), 1);

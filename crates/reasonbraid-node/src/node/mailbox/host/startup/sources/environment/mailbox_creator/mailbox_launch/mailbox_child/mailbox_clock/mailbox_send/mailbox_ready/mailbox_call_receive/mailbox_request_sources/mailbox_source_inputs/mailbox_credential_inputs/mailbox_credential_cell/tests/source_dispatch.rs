@@ -71,13 +71,17 @@ impl Publisher {
         }
     }
     fn consume(&mut self) -> io::Result<Option<std::process::Output>> {
-        if self.wait_lost || self.child.is_none() {
+        if self.wait_lost {
             return Ok(None);
         }
+        let Some(mut child) = self.child.take() else {
+            return Ok(None);
+        };
         let status = loop {
-            match self.child.as_mut().unwrap().wait() {
+            match child.wait() {
                 Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
                 Err(error) => {
+                    self.child = Some(child);
                     self.wait_lost = true;
                     return Err(error);
                 }
@@ -85,7 +89,6 @@ impl Publisher {
             }
         };
         // Consume this exact native status before any output/verification error.
-        let mut child = self.child.take().unwrap();
         let mut stdout = Vec::new();
         let mut stderr = Vec::new();
         child

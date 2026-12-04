@@ -176,7 +176,7 @@ async fn two_signed_peers_reply_once_and_stop_at_depth_before_third_native_attem
             total.add(&usage).unwrap()
         });
     assert_eq!(
-        serde_json::to_value(&charged).unwrap(),
+        serde_json::to_value(charged).unwrap(),
         json!({"calls":2,"input_tokens":2,"output_tokens":2,"wall_clock_seconds":160})
     );
     let root: BudgetDimensions = serde_json::from_value(root_limits()).unwrap();

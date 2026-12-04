@@ -139,10 +139,11 @@ async fn exercise(empty: bool, replace: bool) {
         let mut next =
             node.mailbox_poll_controller(MailboxWorkerConfig::hold_file(&settings_name).unwrap());
         assert_eq!(next.poll().await.unwrap(), MailboxPollProgress::Metadata);
-        let keys = seen.lock().unwrap();
-        assert_eq!(keys.len(), 2);
-        assert_ne!(keys[0], keys[1]);
-        drop(keys);
+        {
+            let keys = seen.lock().unwrap();
+            assert_eq!(keys.len(), 2);
+            assert_ne!(keys[0], keys[1]);
+        }
         assert_eq!(poll.poll().await.unwrap(), progress);
         assert_eq!(poll.metadata().unwrap() as *const _ as usize, first);
     } else {

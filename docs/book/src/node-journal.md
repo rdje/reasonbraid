@@ -1705,6 +1705,16 @@ observation. A replay keeps those first values. The recorded server
 authorization date keeps its original spelling, and retry attribution uses
 the delivery and floor cursors.
 
+The command receipt, legacy high-water observation and ordinary operation
+creation APIs accept `UtcTimestamp`. An operation keeps its first creation
+date when the same command is delivered again.
+
+```rust
+let observed_at = reasonbraid_core::UtcTimestamp::now();
+journal.record_command(&input, observed_at).await?;
+let operation = journal.ensure_operation(input.command_id, observed_at).await?;
+```
+
 For example, after three refused attempts under cursor7, replay at cursor9 can
 retire those three refusal facts. A fourth refusal then counts as one in the
 new window. Receiving cursor9 again leaves that count at one. An offset update

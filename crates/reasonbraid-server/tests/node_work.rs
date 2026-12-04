@@ -26,6 +26,7 @@ use std::sync::{Arc, OnceLock};
 
 use chrono::{DateTime, Utc};
 use reasonbraid_core::fixture::Fixture;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_core::{CommandEnvelope, RequestId, PROTOCOL_VERSION};
 use reasonbraid_server::{
     api_router, ca::ensure_server_ca, node_router, CHANNEL_VERSION, PREVIOUS_CHANNEL_VERSION,
@@ -3153,7 +3154,7 @@ async fn retry_results_keep_their_own_holds(old_result_first: bool) {
     let old_result = work_result(&command_id, "delayed original answer", "old-attempt");
     let old_operation = node
         .journal()
-        .ensure_operation(&command_id, Utc::now())
+        .ensure_operation(&command_id, UtcTimestamp::now())
         .await
         .unwrap()
         .operation_id;

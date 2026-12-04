@@ -22,7 +22,7 @@ pub(super) async fn prepared(
     let now = Utc::now();
     let operation = node
         .journal()
-        .ensure_operation(&command, now)
+        .ensure_operation(&command, now.into())
         .await
         .unwrap()
         .operation_id;

@@ -10,6 +10,7 @@ use std::path::PathBuf;
 use chrono::Utc;
 use reasonbraid_adapter::{Adapter, CodexCliAdapter, RunRequest, StatusLookupOutcome};
 use reasonbraid_core::fixture::Fixture;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_core::{BudgetDimensions, ReservationReference};
 use reasonbraid_node::{execute_attempt, CommandInput, Journal, LocalBudget, SupervisorError};
 use serde_json::json;
@@ -108,12 +109,12 @@ async fn seed_operation(journal: &Journal, tag: &str) -> String {
                 revocation_epoch: None,
                 server_cursor: "1",
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .expect("record command");
     journal
-        .ensure_operation(&command_id, Utc::now())
+        .ensure_operation(&command_id, UtcTimestamp::now())
         .await
         .expect("ensure operation")
         .operation_id

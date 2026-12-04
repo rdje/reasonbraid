@@ -148,7 +148,7 @@ pub(super) async fn seeded_with_spec(
     let now = Utc::now();
     let operation = node
         .journal()
-        .ensure_operation(&command, now)
+        .ensure_operation(&command, now.into())
         .await
         .unwrap()
         .operation_id;

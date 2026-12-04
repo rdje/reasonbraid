@@ -697,12 +697,12 @@ async fn ambiguous_attempt_without_server_receipt_stays_outcome_unknown() {
                     revocation_epoch: None,
                     server_cursor: "1",
                 },
-                Utc::now(),
+                UtcTimestamp::now(),
             )
             .await
             .unwrap();
         let op = journal
-            .ensure_operation("cmd_amb_1", Utc::now())
+            .ensure_operation("cmd_amb_1", UtcTimestamp::now())
             .await
             .unwrap()
             .operation_id;
@@ -771,12 +771,12 @@ async fn an_operator_adjudicates_an_ambiguous_attempt_and_the_node_applies_it() 
                     revocation_epoch: None,
                     server_cursor: "1",
                 },
-                Utc::now(),
+                UtcTimestamp::now(),
             )
             .await
             .unwrap();
         let op = journal
-            .ensure_operation("cmd_adj_1", Utc::now())
+            .ensure_operation("cmd_adj_1", UtcTimestamp::now())
             .await
             .unwrap()
             .operation_id;
@@ -974,12 +974,12 @@ async fn ambiguous_attempt_with_server_receipt_is_adjudicated_and_events_dedupe(
                     revocation_epoch: None,
                     server_cursor: "1",
                 },
-                Utc::now(),
+                UtcTimestamp::now(),
             )
             .await
             .unwrap();
         let op = journal
-            .ensure_operation("cmd_amb_2", Utc::now())
+            .ensure_operation("cmd_amb_2", UtcTimestamp::now())
             .await
             .unwrap()
             .operation_id;
@@ -1072,12 +1072,12 @@ async fn journal_dispatched_attempt(
                 revocation_epoch: None,
                 server_cursor: "1",
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();
     let op = journal
-        .ensure_operation(command_id, Utc::now())
+        .ensure_operation(command_id, UtcTimestamp::now())
         .await
         .unwrap()
         .operation_id;
@@ -1329,12 +1329,12 @@ async fn pending_events_are_reemitted_with_their_original_ids() {
                     revocation_epoch: None,
                     server_cursor: "1",
                 },
-                Utc::now(),
+                UtcTimestamp::now(),
             )
             .await
             .unwrap();
         journal
-            .ensure_operation("cmd_reemit", Utc::now())
+            .ensure_operation("cmd_reemit", UtcTimestamp::now())
             .await
             .unwrap()
             .operation_id
@@ -1982,12 +1982,12 @@ async fn server_known_events_skip_reemission_of_already_delivered_results() {
                     revocation_epoch: None,
                     server_cursor: "1",
                 },
-                Utc::now(),
+                UtcTimestamp::now(),
             )
             .await
             .unwrap();
         let op_known = journal
-            .ensure_operation("cmd_known", Utc::now())
+            .ensure_operation("cmd_known", UtcTimestamp::now())
             .await
             .unwrap()
             .operation_id;
@@ -2004,12 +2004,12 @@ async fn server_known_events_skip_reemission_of_already_delivered_results() {
                     revocation_epoch: None,
                     server_cursor: "1",
                 },
-                Utc::now(),
+                UtcTimestamp::now(),
             )
             .await
             .unwrap();
         let op_new = journal
-            .ensure_operation("cmd_new", Utc::now())
+            .ensure_operation("cmd_new", UtcTimestamp::now())
             .await
             .unwrap()
             .operation_id;

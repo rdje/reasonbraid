@@ -59,12 +59,12 @@ async fn command_at_cursor(
                 revocation_epoch: Some(7),
                 server_cursor,
             },
-            now,
+            now.into(),
         )
         .await
         .unwrap();
     journal
-        .ensure_operation(tag, now)
+        .ensure_operation(tag, now.into())
         .await
         .unwrap()
         .operation_id

@@ -2693,14 +2693,29 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     exact replay, reconnect and recovery, and consistent public entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.47`
-  Status: `pending` — migrate ordinary command intake and operation timestamps end to end.
-  Owner: engineering, after the ordinary outbox date interfaces.
+  Status: `done` — migrate ordinary command intake and operation timestamps end to end.
+  Owner: REASONBRAID-REPAIR-1827 after clean `3bd7f1ee`.
+  Reproduction: the command receipt and legacy floor writers already format
+    shared UTC, but the public Journal entry points still require Chrono.
+    Operation creation also formats a Chrono timestamp. The 120 direct calls
+    share dates with other ordinary journal operations.
   Scope: move command receipt, legacy high-water observation and ordinary
     operation creation APIs and their Node, Worker and fixture callers to
     shared UTC. Keep the existing sample points, exact SQLite date values,
     authorization data, idempotency and concurrent operation selection.
   Acceptance: check original receipt, operation replay and caller-owned
     application ingress including the reconnect and retry observation paths.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.48`
+  Status: `pending` — migrate ordinary attempt lifecycle and recovery timestamps end to end.
+  Owner: engineering, after the complete ordinary intake date migration.
+  Scope: move prepare, dispatch, failure, completion, proven outcome,
+    reconciliation and recovery date interfaces through shared UTC.
+    Follow the existing Node, Supervisor, Worker and test callers.
+    Preserve the local sample points, exact persisted date bytes,
+    terminal evidence, dispatch boundary and transactional rollback.
+  Acceptance: check shared first dates and transition history, the normal
+    SDK and recovery paths, and type-check other direct callers.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2778,7 +2793,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.47` | `pending` | Move command intake and operation date interfaces and callers to shared UTC. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.48` | `pending` | Move ordinary attempt lifecycle and recovery date interfaces and callers to shared UTC. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2833,6 +2848,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bz | `GENERATED-ARTIFACTS.6.17.5.44` | `done` | Three focused cases preserve ordinary journal date bytes, rollback, SDK dispatch and host accounting. |
 | 1ca | `GENERATED-ARTIFACTS.6.17.5.45` | `done` | Three focused cases preserve exact original receipt and floor dates, replay and causal retry count. |
 | 1cb | `GENERATED-ARTIFACTS.6.17.5.46` | `done` | Four focused cases preserve event receipt bytes, replay and reconnect. Remaining direct integration targets type-check. |
+| 1cc | `GENERATED-ARTIFACTS.6.17.5.47` | `done` | Five focused cases preserve first receipts, operation replay, reconnect and causal retry. Direct integration callers type-check. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5474,3 +5490,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the nine changed Node inputs and the direct Server integration fixture. Keep the two R1788 mailbox source decisions. The journal chapter gives the updated shared UTC input and first persisted event date example. Continue with the command intake and operation date interfaces as one group.
 - [x] **RENDERED BOOK** — `make book` renders the current ordinary event date interface and replay example.
 - Commit: REASONBRAID-REPAIR-1826 (leaf GENERATED-ARTIFACTS.6.17.5.46).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.47
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1827 | Migrate ordinary command intake and operation timestamps end to end
+- Behavior: command receipt, legacy high-water observation and ordinary operation creation now accept shared UTC through their public journal interfaces and live Node and Worker callers. First stored dates, original server authorization bytes and causal retry order remain compatible.
+- Limits: scoped command and operation admission APIs and their direct callers. Other ordinary attempt and recovery dates have a separate next slice.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The private command admission and legacy-floor writes already use shared UTC. The public journal intake and operation methods still require Chrono, including Node and Worker ordinary calls. The journal clock comment describes the old generic signature.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib --test worker_retry_policy --test worker_delivery` passes the five exact receipt, operation, legacy floor, reconnect and authorized retry cases with one worker and native loopback. `cargo check --locked --offline -p reasonbraid-node -p reasonbraid-server` with the sixteen remaining affected integration test targets accepts their callers.
+- [x] **NO REGRESSION** — Native results retain the prior command receipt, operation creation and legacy floor date strings across changed replay samples. Operation identity remains stable. Reconciliation and the authorized reask reach their original normal outcomes.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the 29 changed Node inputs and two Server test call sites. Compare the exact protected Worker tick and process bodies against R1826. The tick changes its clock sample and floor argument only. The process changes the operation creation clock sample only. The tick digest moves from e78b424cbb57458c8afc9a36b93b61c7b547c7d2d514dcf7076c14728f0e710f to 351b15f44f0fc5a74b010682da4ef85a4a54e73f64d779c7ba898d6b2705d1e7. The process digest moves from d80d49718e6aabac69afd6c21be1d12beaa7ec2e9a93131898ead62002e2cd84 to 0011405af3b7e7a34d5924dec4a911b2c0e3291e1f37632dcd0d8910a210406f. `scripts/check_action_boundary.sh --self-test` passes including 153 scope negatives. Keep the two R1788 mailbox source decisions. The journal chapter gives the updated intake calls and the stable first operation timestamp.
+- [x] **RENDERED BOOK** — `make book` renders the current command intake and operation sample.
+- Commit: REASONBRAID-REPAIR-1827 (leaf GENERATED-ARTIFACTS.6.17.5.47).

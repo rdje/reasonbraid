@@ -56,11 +56,11 @@ async fn seed_command(journal: &Journal, tag: &str) -> String {
     let cmd_id = format!("cmd_{tag}");
     let payload = json!({ "operation": "contribute" });
     journal
-        .record_command(&command(&cmd_id, "c1", &payload), now())
+        .record_command(&command(&cmd_id, "c1", &payload), now().into())
         .await
         .expect("record command");
     let op = journal
-        .ensure_operation(&cmd_id, now())
+        .ensure_operation(&cmd_id, now().into())
         .await
         .expect("ensure operation");
     assert!(op.created);
@@ -101,7 +101,7 @@ async fn kp2_crash_between_command_and_operation() {
         let cmd_id = "cmd_kp2".to_string();
         let payload = json!({ "operation": "contribute" });
         journal
-            .record_command(&command(&cmd_id, "c1", &payload), now())
+            .record_command(&command(&cmd_id, "c1", &payload), now().into())
             .await
             .unwrap();
         (cmd_id, journal)
@@ -109,9 +109,15 @@ async fn kp2_crash_between_command_and_operation() {
 
     let journal = Journal::open(&path).await.unwrap();
     assert_eq!(journal.counts().await.unwrap().commands, 1);
-    let op = journal.ensure_operation(&cmd_id, now()).await.unwrap();
+    let op = journal
+        .ensure_operation(&cmd_id, now().into())
+        .await
+        .unwrap();
     assert!(op.created);
-    let replay = journal.ensure_operation(&cmd_id, now()).await.unwrap();
+    let replay = journal
+        .ensure_operation(&cmd_id, now().into())
+        .await
+        .unwrap();
     assert!(
         !replay.created,
         "the restarted node must not double the operation"

@@ -17,6 +17,7 @@ use chrono::Utc;
 use reasonbraid_adapter::{AdapterCapabilities, FakeAdapter, ScriptStep, StatusLookupSpec};
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_core::BudgetDimensions;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{CommandInput, Journal, LocalBudget, Node, ResultEvent, Worker};
 use serde_json::json;
 use support::control_plane::{reconciled_node, StubControlPlane};
@@ -57,7 +58,7 @@ async fn seed(journal: &Journal, tag: &str) -> String {
                 revocation_epoch: Some(7),
                 server_cursor: "1",
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .expect("record command");
@@ -154,7 +155,7 @@ async fn a_reconcile_that_meets_a_permanent_refusal_completes() {
     let command_id = seed(node.journal(), "pending").await;
     let operation_id = node
         .journal()
-        .ensure_operation(&command_id, Utc::now())
+        .ensure_operation(&command_id, UtcTimestamp::now())
         .await
         .expect("operation")
         .operation_id;

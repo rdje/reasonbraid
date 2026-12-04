@@ -204,7 +204,7 @@ async fn seed_with_reservation(journal: &Journal, tag: &str, dimensions: Value) 
                 revocation_epoch: Some(7),
                 server_cursor: "1",
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .expect("record command");
@@ -244,7 +244,7 @@ async fn counted_worker_v9_saved_context_delivery_keeps_original_data_and_unknow
     let command = seed_allowed_work(node.journal(), "saved-context").await;
     let operation = node
         .journal()
-        .ensure_operation(&command, Utc::now())
+        .ensure_operation(&command, UtcTimestamp::now())
         .await
         .unwrap()
         .operation_id;
@@ -623,7 +623,7 @@ async fn counted_worker_v8_terminal_reports_preserve_measurements_and_historical
     let past = Utc::now() - chrono::Duration::days(3);
     let operation = node
         .journal()
-        .ensure_operation(&command, past)
+        .ensure_operation(&command, past.into())
         .await
         .unwrap()
         .operation_id;
@@ -761,7 +761,7 @@ async fn a_deferred_result_is_delivered_by_the_next_reconcile_under_its_id() {
     let command_id = seed_allowed_work(node.journal(), "deferred").await;
     let operation_id = node
         .journal()
-        .ensure_operation(&command_id, Utc::now())
+        .ensure_operation(&command_id, UtcTimestamp::now())
         .await
         .expect("operation")
         .operation_id;

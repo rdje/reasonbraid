@@ -32,10 +32,13 @@ async fn setup(name: &str) -> (Fixture, Journal, String) {
     let fixture = Fixture::create("retry-admission", name).unwrap();
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();
     journal
-        .record_command(&command("1", &json!({"kind":"work"})), at())
+        .record_command(&command("1", &json!({"kind":"work"})), at().into())
         .await
         .unwrap();
-    let operation = journal.ensure_operation("cmd_retry", at()).await.unwrap();
+    let operation = journal
+        .ensure_operation("cmd_retry", at().into())
+        .await
+        .unwrap();
     (fixture, journal, operation.operation_id)
 }
 
@@ -102,7 +105,10 @@ async fn new_cursor_retires_only_completed_refusals_without_rewriting_history() 
     // Administrative replay has a new ordered cursor even when decision dates
     // happen to be equal. Its transaction, not a date comparison, renews work.
     journal
-        .record_command(&command("2", &json!({"kind":"different-work"})), at())
+        .record_command(
+            &command("2", &json!({"kind":"different-work"})),
+            at().into(),
+        )
         .await
         .unwrap();
     assert_eq!(count(&journal, &operation).await, 3);
@@ -146,18 +152,18 @@ async fn duplicate_stale_conflicting_and_incomplete_deliveries_grant_no_credit()
     let (_fixture, journal, operation) = setup("ordering").await;
     refusal(&journal, &operation, "old").await;
     journal
-        .record_command(&command("2", &json!({})), at())
+        .record_command(&command("2", &json!({})), at().into())
         .await
         .unwrap();
     refusal(&journal, &operation, "new").await;
     journal
-        .record_command(&command("2", &json!({})), at())
+        .record_command(&command("2", &json!({})), at().into())
         .await
         .unwrap();
     let payload = json!({"reservation":{"id":"new"}, "kind":"work"});
     let mut stale = command("1", &payload);
     stale.policy_digest = Some("stale");
-    journal.record_command(&stale, at()).await.unwrap();
+    journal.record_command(&stale, at().into()).await.unwrap();
     assert_eq!(
         journal
             .cached_decision("cmd_retry")
@@ -169,15 +175,21 @@ async fn duplicate_stale_conflicting_and_incomplete_deliveries_grant_no_credit()
     );
     let mut conflict = command("2", &payload);
     conflict.authz_ref = Some("conflict");
-    assert!(journal.record_command(&conflict, at()).await.is_err());
+    assert!(journal
+        .record_command(&conflict, at().into())
+        .await
+        .is_err());
     let mut wrong_binding = command("3", &payload);
     wrong_binding.tenant_id = "ten_other";
-    assert!(journal.record_command(&wrong_binding, at()).await.is_err());
+    assert!(journal
+        .record_command(&wrong_binding, at().into())
+        .await
+        .is_err());
     assert_eq!(observations(&journal).await, 2);
     assert_eq!(count(&journal, &operation).await, 1);
     let mut partial = command("3", &payload);
     partial.policy_digest = None;
-    journal.record_command(&partial, at()).await.unwrap();
+    journal.record_command(&partial, at().into()).await.unwrap();
     assert!(journal
         .retry_context("cmd_retry", Some(&operation))
         .await
@@ -202,7 +214,7 @@ async fn replay_compares_equivalent_instants_without_rewriting_history() {
     redelivery.decided_at = Some("2026-11-05T17:26:09.191673-05:00");
     assert!(
         journal
-            .record_command(&redelivery, at())
+            .record_command(&redelivery, at().into())
             .await
             .unwrap()
             .already_known
@@ -211,7 +223,7 @@ async fn replay_compares_equivalent_instants_without_rewriting_history() {
     let mut conflict = redelivery;
     conflict.decided_at = Some("2026-11-05T17:26:09.191673001-05:00");
     assert!(matches!(
-        journal.record_command(&conflict, at()).await,
+        journal.record_command(&conflict, at().into()).await,
         Err(JournalError::CorruptState {
             key: "retry admission observation",
             ..
@@ -246,7 +258,7 @@ async fn legacy_floor_covers_ack_and_server_history_without_initial_credit() {
     sqlx::query("INSERT INTO commands(command_id,tenant_id,thread_id,payload,authz_ref,policy_digest,decided_at,revocation_epoch,server_cursor,received_at) VALUES('cmd_retry','ten_retry','thr_retry','{}','admission','policy',?,1,'1',?)")
         .bind(DECIDED).bind(DECIDED).execute(&journal.pool).await.unwrap();
     let operation = journal
-        .ensure_operation("cmd_retry", at())
+        .ensure_operation("cmd_retry", at().into())
         .await
         .unwrap()
         .operation_id;
@@ -255,13 +267,16 @@ async fn legacy_floor_covers_ack_and_server_history_without_initial_credit() {
     let floor_at = at() + chrono::TimeDelta::nanoseconds(451);
     assert_eq!(
         journal
-            .establish_legacy_retry_floor(2, floor_at)
+            .establish_legacy_retry_floor(2, floor_at.into())
             .await
             .unwrap(),
         1
     );
     assert_eq!(
-        journal.establish_legacy_retry_floor(9, at()).await.unwrap(),
+        journal
+            .establish_legacy_retry_floor(9, at().into())
+            .await
+            .unwrap(),
         0
     );
     let recorded_at: String = sqlx::query_scalar(
@@ -272,12 +287,12 @@ async fn legacy_floor_covers_ack_and_server_history_without_initial_credit() {
     .unwrap();
     assert_eq!(recorded_at, floor_at.to_rfc3339());
     journal
-        .record_command(&command("3", &json!({})), at())
+        .record_command(&command("3", &json!({})), at().into())
         .await
         .unwrap();
     assert_eq!(count(&journal, &operation).await, 1);
     journal
-        .record_command(&command("4", &json!({})), at())
+        .record_command(&command("4", &json!({})), at().into())
         .await
         .unwrap();
     assert_eq!(count(&journal, &operation).await, 0);
@@ -291,7 +306,7 @@ async fn identical_old_writer_updates_require_a_new_generation_floor() {
     let (_fixture, journal, operation) = setup("old-writer").await;
     refusal(&journal, &operation, "old").await;
     journal
-        .record_command(&command("2", &json!({})), at())
+        .record_command(&command("2", &json!({})), at().into())
         .await
         .unwrap();
     assert_eq!(count(&journal, &operation).await, 0);
@@ -303,7 +318,7 @@ async fn identical_old_writer_updates_require_a_new_generation_floor() {
     assert_eq!(count(&journal, &operation).await, 1);
     refusal(&journal, &operation, "unknown-era").await;
     journal
-        .record_command(&command("3", &json!({})), at())
+        .record_command(&command("3", &json!({})), at().into())
         .await
         .unwrap();
     assert_eq!(
@@ -312,16 +327,19 @@ async fn identical_old_writer_updates_require_a_new_generation_floor() {
         "no unobserved refusal was retired"
     );
     assert_eq!(
-        journal.establish_legacy_retry_floor(3, at()).await.unwrap(),
+        journal
+            .establish_legacy_retry_floor(3, at().into())
+            .await
+            .unwrap(),
         1
     );
     journal
-        .record_command(&command("3", &json!({})), at())
+        .record_command(&command("3", &json!({})), at().into())
         .await
         .unwrap();
     assert_eq!(count(&journal, &operation).await, 1);
     journal
-        .record_command(&command("4", &json!({})), at())
+        .record_command(&command("4", &json!({})), at().into())
         .await
         .unwrap();
     assert_eq!(count(&journal, &operation).await, 0);
@@ -331,11 +349,17 @@ async fn identical_old_writer_updates_require_a_new_generation_floor() {
         .await
         .unwrap();
     assert_eq!(
-        journal.establish_legacy_retry_floor(4, at()).await.unwrap(),
+        journal
+            .establish_legacy_retry_floor(4, at().into())
+            .await
+            .unwrap(),
         1
     );
     assert_eq!(
-        journal.establish_legacy_retry_floor(4, at()).await.unwrap(),
+        journal
+            .establish_legacy_retry_floor(4, at().into())
+            .await
+            .unwrap(),
         0
     );
     assert_eq!(count(&journal, &operation).await, 2);
@@ -350,7 +374,10 @@ async fn retirement_fault_rolls_back_cache_and_observation_and_audit_is_immutabl
     let payload = json!({});
     let mut incoming = command("2", &payload);
     incoming.policy_digest = Some("new");
-    assert!(journal.record_command(&incoming, at()).await.is_err());
+    assert!(journal
+        .record_command(&incoming, at().into())
+        .await
+        .is_err());
     assert_eq!(observations(&journal).await, 1);
     assert_eq!(
         journal
@@ -366,7 +393,10 @@ async fn retirement_fault_rolls_back_cache_and_observation_and_audit_is_immutabl
         .execute(&journal.pool)
         .await
         .unwrap();
-    journal.record_command(&incoming, at()).await.unwrap();
+    journal
+        .record_command(&incoming, at().into())
+        .await
+        .unwrap();
     assert_eq!(count(&journal, &operation).await, 0);
     for statement in [
         "UPDATE retry_admission_observations SET kind=kind",
@@ -385,11 +415,11 @@ async fn retirement_fault_rolls_back_cache_and_observation_and_audit_is_immutabl
 async fn invalid_active_cursor_and_foreign_operation_refuse() {
     let (_fixture, journal, operation) = setup("invalid").await;
     assert!(journal
-        .record_command(&command("opaque", &json!({})), at())
+        .record_command(&command("opaque", &json!({})), at().into())
         .await
         .is_err());
     assert!(journal
-        .record_command(&command("-1", &json!({})), at())
+        .record_command(&command("-1", &json!({})), at().into())
         .await
         .is_err());
     assert_eq!(observations(&journal).await, 1);
@@ -398,7 +428,7 @@ async fn invalid_active_cursor_and_foreign_operation_refuse() {
         .await
         .is_err());
     assert!(journal
-        .establish_legacy_retry_floor(-1, at())
+        .establish_legacy_retry_floor(-1, at().into())
         .await
         .is_err());
     assert!(journal

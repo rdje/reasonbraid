@@ -39,7 +39,7 @@ async fn work_operation(node: &Node, tag: &str) -> String {
     let command =
         seed_with_reservation(node.journal(), tag, serde_json::to_value(parent()).unwrap()).await;
     node.journal()
-        .ensure_operation(&command, Utc::now())
+        .ensure_operation(&command, reasonbraid_core::UtcTimestamp::now())
         .await
         .unwrap()
         .operation_id
@@ -240,7 +240,7 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
     let now = Utc::now();
     let operation = node
         .journal()
-        .ensure_operation(&command, now)
+        .ensure_operation(&command, now.into())
         .await
         .unwrap()
         .operation_id;
@@ -328,7 +328,7 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
         let now = Utc::now();
         let operation = node
             .journal()
-            .ensure_operation(&command, now)
+            .ensure_operation(&command, now.into())
             .await
             .unwrap()
             .operation_id;

@@ -1,6 +1,7 @@
 //! Original event identity and channel context, without a network/provider.
 use chrono::{Duration, Utc};
 use reasonbraid_core::fixture::Fixture;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{CommandInput, Journal, JournalError, ResultEvent};
 use serde_json::{json, Value};
 
@@ -18,12 +19,12 @@ async fn operation(journal: &Journal, tag: &str) -> String {
                 revocation_epoch: None,
                 server_cursor: "1",
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();
     journal
-        .ensure_operation(tag, Utc::now())
+        .ensure_operation(tag, UtcTimestamp::now())
         .await
         .unwrap()
         .operation_id

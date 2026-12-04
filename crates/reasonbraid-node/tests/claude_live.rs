@@ -19,6 +19,7 @@
 use chrono::Utc;
 use reasonbraid_adapter::{Adapter, ClaudeCliAdapter, RunRequest, StatusLookupOutcome};
 use reasonbraid_core::fixture::Fixture;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_core::{BudgetDimensions, ReservationReference};
 use reasonbraid_node::{execute_attempt, CommandInput, Journal, LocalBudget};
 use serde_json::json;
@@ -79,12 +80,12 @@ async fn live_claude_dispatch_completes_with_usage_cost_and_an_honest_unsupporte
                 revocation_epoch: None,
                 server_cursor: "1",
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .expect("record command");
     let op = journal
-        .ensure_operation(command_id, Utc::now())
+        .ensure_operation(command_id, UtcTimestamp::now())
         .await
         .expect("ensure operation")
         .operation_id;

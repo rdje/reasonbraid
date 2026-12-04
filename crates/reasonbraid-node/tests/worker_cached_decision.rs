@@ -134,7 +134,7 @@ async fn seed_command_at(
                 revocation_epoch,
                 server_cursor,
             },
-            received_at,
+            received_at.into(),
         )
         .await
         .expect("record command");
@@ -385,7 +385,7 @@ async fn the_budget_gate_still_runs_after_the_cached_decision_allows() {
                 revocation_epoch: Some(7),
                 server_cursor: "1",
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .expect("record command");
@@ -901,7 +901,7 @@ async fn seed_tenant_command(
                 revocation_epoch: Some(revocation_epoch),
                 server_cursor: "1",
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .expect("record command");

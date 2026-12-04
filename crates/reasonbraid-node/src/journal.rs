@@ -40,8 +40,8 @@
 //!
 //! # Clock
 //!
-//! Generic writers take the caller's `now` (`chrono::DateTime<Utc>`), stored as
-//! RFC 3339 TEXT, so their tests advance time deterministically. The private
+//! Generic writers store the caller's clock sample as RFC 3339 text, so tests
+//! advance time deterministically. The private
 //! node admission/start/call composition samples local time after acquiring its write
 //! transaction; its public Node entrypoint accepts no caller-selected instant.
 
@@ -617,10 +617,10 @@ impl Journal {
     pub async fn record_command(
         &self,
         cmd: &CommandInput<'_>,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<CommandRecorded, JournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
-        let recorded = retry_admission::record(&mut tx, cmd, at.into()).await?;
+        let recorded = retry_admission::record(&mut tx, cmd, at).await?;
         tx.commit().await?;
         Ok(recorded)
     }
@@ -630,11 +630,11 @@ impl Journal {
     pub async fn establish_legacy_retry_floor(
         &self,
         server_high_water: i64,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<u64, JournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let recorded =
-            retry_admission::establish_legacy_floor(&mut tx, server_high_water, at.into()).await?;
+            retry_admission::establish_legacy_floor(&mut tx, server_high_water, at).await?;
         tx.commit().await?;
         Ok(recorded)
     }
@@ -663,7 +663,7 @@ impl Journal {
     pub async fn ensure_operation(
         &self,
         command_id: &str,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<OperationRecorded, JournalError> {
         let exists: Option<String> =
             sqlx::query_scalar("SELECT command_id FROM commands WHERE command_id = ?")
@@ -1794,11 +1794,11 @@ mod tests {
         let cmd_id = format!("cmd_{tag}");
         let payload = serde_json::json!({ "operation": "contribute" });
         journal
-            .record_command(&command(&cmd_id, "c1", &payload), now())
+            .record_command(&command(&cmd_id, "c1", &payload), now().into())
             .await
             .expect("record command");
         let op = journal
-            .ensure_operation(&cmd_id, now())
+            .ensure_operation(&cmd_id, now().into())
             .await
             .expect("ensure operation");
         assert!(op.created);
@@ -2016,10 +2016,10 @@ mod tests {
         let payload = serde_json::json!({ "operation": "contribute" });
         let cmd = command("cmd_x", "c7", &payload);
         let first_at = DateTime::<Utc>::from_timestamp(now().timestamp(), 123_456_789).unwrap();
-        let first = journal.record_command(&cmd, first_at).await.unwrap();
+        let first = journal.record_command(&cmd, first_at.into()).await.unwrap();
         assert!(!first.already_known);
         let replay = journal
-            .record_command(&cmd, first_at + chrono::TimeDelta::seconds(1))
+            .record_command(&cmd, (first_at + chrono::TimeDelta::seconds(1)).into())
             .await
             .unwrap();
         assert!(replay.already_known, "redelivery must be reported as known");
@@ -2047,20 +2047,34 @@ mod tests {
         let journal = Journal::open(fixture.join("node.db")).await.unwrap();
         let payload = serde_json::json!({ "operation": "contribute" });
         journal
-            .record_command(&command("cmd_y", "c9", &payload), now())
+            .record_command(&command("cmd_y", "c9", &payload), now().into())
             .await
             .unwrap();
-        let first = journal.ensure_operation("cmd_y", now()).await.unwrap();
+        let created_at = DateTime::<Utc>::from_timestamp(now().timestamp(), 123_456_789).unwrap();
+        let first = journal
+            .ensure_operation("cmd_y", created_at.into())
+            .await
+            .unwrap();
         assert!(first.created);
-        let replay = journal.ensure_operation("cmd_y", now()).await.unwrap();
+        let replay = journal
+            .ensure_operation("cmd_y", (created_at + chrono::TimeDelta::seconds(1)).into())
+            .await
+            .unwrap();
         assert!(
             !replay.created,
             "duplicate command must not create a second operation"
         );
         assert_eq!(first.operation_id, replay.operation_id);
         assert_eq!(journal.counts().await.unwrap().operations, 1);
+        let saved_at: String =
+            sqlx::query_scalar("SELECT created_at FROM operations WHERE operation_id=?")
+                .bind(&first.operation_id)
+                .fetch_one(&journal.pool)
+                .await
+                .unwrap();
+        assert_eq!(saved_at, created_at.to_rfc3339());
 
-        let missing = journal.ensure_operation("cmd_absent", now()).await;
+        let missing = journal.ensure_operation("cmd_absent", now().into()).await;
         assert!(matches!(
             missing,
             Err(JournalError::NotFound {

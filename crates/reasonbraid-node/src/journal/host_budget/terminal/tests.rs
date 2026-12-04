@@ -35,12 +35,12 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
                 revocation_epoch: Some(1),
                 server_cursor: "1",
             },
-            now,
+            now.into(),
         )
         .await
         .unwrap();
     let operation = journal
-        .ensure_operation("cmd_terminal_task", now)
+        .ensure_operation("cmd_terminal_task", now.into())
         .await
         .unwrap();
     journal

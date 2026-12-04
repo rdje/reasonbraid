@@ -16,6 +16,7 @@ use reasonbraid_adapter::{
 };
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_core::BudgetDimensions;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{CommandInput, Journal, LocalBudget, Node, Worker};
 use serde_json::{json, Value};
 use support::control_plane::{reconciled_node, StubControlPlane};
@@ -110,7 +111,7 @@ async fn seed_command(
                 revocation_epoch: Some(epoch),
                 server_cursor: "1",
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .expect("record command");
@@ -119,7 +120,7 @@ async fn seed_command(
         .await
         .expect("epoch");
     let operation_id = journal
-        .ensure_operation(&command_id, Utc::now())
+        .ensure_operation(&command_id, UtcTimestamp::now())
         .await
         .expect("operation")
         .operation_id;
@@ -264,7 +265,7 @@ async fn a_replayed_delivery_refreshes_the_decision_and_redispatches() {
                 revocation_epoch: Some(7),
                 server_cursor: "2",
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .expect("the replayed delivery");
@@ -308,7 +309,7 @@ async fn record_independent_at(
                 revocation_epoch: Some(7),
                 server_cursor: cursor,
             },
-            received,
+            received.into(),
         )
         .await
         .expect("record the independently dated delivery");
@@ -342,7 +343,7 @@ async fn a_fresh_replay_rearms_refusals_inside_clock_estimation_error() {
         .unwrap();
     let operation = node
         .journal()
-        .ensure_operation("cmd_estimate", received)
+        .ensure_operation("cmd_estimate", received.into())
         .await
         .unwrap()
         .operation_id;
@@ -460,7 +461,7 @@ async fn a_later_clock_estimate_cannot_renew_the_same_admissions_retry_bound() {
         .unwrap();
     let operation = node
         .journal()
-        .ensure_operation("cmd_estimate_bound", received)
+        .ensure_operation("cmd_estimate_bound", received.into())
         .await
         .unwrap()
         .operation_id;
@@ -543,7 +544,7 @@ async fn handshake_and_poll_establish_legacy_floors_before_a_later_replay() {
         .unwrap();
         let operation = node
             .journal()
-            .ensure_operation("cmd_legacy", before)
+            .ensure_operation("cmd_legacy", before.into())
             .await
             .unwrap()
             .operation_id;

@@ -18,6 +18,7 @@ use reasonbraid_adapter::{
 };
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_core::BudgetDimensions;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{CommandInput, Journal, LocalBudget, Node, Worker};
 use serde_json::{json, Value};
 use support::control_plane::{reconciled_node, StubControlPlane};
@@ -120,7 +121,7 @@ async fn seed_command(journal: &Journal, tag: &str, payload: &Value) -> (String,
                 revocation_epoch: Some(7),
                 server_cursor: "1",
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .expect("record command");
@@ -129,7 +130,7 @@ async fn seed_command(journal: &Journal, tag: &str, payload: &Value) -> (String,
         .await
         .expect("set epoch");
     let operation_id = journal
-        .ensure_operation(&command_id, Utc::now())
+        .ensure_operation(&command_id, UtcTimestamp::now())
         .await
         .expect("ensure operation")
         .operation_id;
@@ -380,7 +381,7 @@ async fn redeliver(journal: &Journal, command_id: &str, payload: &Value) {
                 revocation_epoch: Some(7),
                 server_cursor: "2",
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .expect("the re-delivery");

@@ -379,7 +379,7 @@ impl Node {
         // Bootstrap legacy/rollback retry attribution before replay journaling.
         // A later new admission must cross this authenticated high-water floor.
         self.journal
-            .establish_legacy_retry_floor(response.current_cursor, received.into())
+            .establish_legacy_retry_floor(response.current_cursor, received)
             .await?;
 
         // 4. Journal the replay, deduplicated by command id (a duplicated command never
@@ -401,12 +401,10 @@ impl Node {
                         revocation_epoch: cmd.revocation_epoch,
                         server_cursor: &cmd.cursor.to_string(),
                     },
-                    now.into(),
+                    now,
                 )
                 .await?;
-            self.journal
-                .ensure_operation(&cmd.command_id, now.into())
-                .await?;
+            self.journal.ensure_operation(&cmd.command_id, now).await?;
             max_cursor = max_cursor.max(cmd.cursor);
         }
 

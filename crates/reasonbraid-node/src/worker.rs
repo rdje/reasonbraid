@@ -435,7 +435,7 @@ impl<A: Adapter> Worker<A> {
         if let ExecutionMode::GuestSystemTask(task) = &self.mode {
             task.progress(&self.node).await?;
         }
-        let now = Utc::now();
+        let now = UtcTimestamp::now();
         let cursor = self.node.journal().last_acked_cursor().await?;
 
         // `sent`/`received` bracket the request so the clock offset below is
@@ -463,7 +463,7 @@ impl<A: Adapter> Worker<A> {
         // This authenticated high-water point is a floor, never a retry grant.
         self.node
             .journal()
-            .establish_legacy_retry_floor(poll.current_cursor, received.into())
+            .establish_legacy_retry_floor(poll.current_cursor, received)
             .await?;
         for cmd in &poll.commands {
             let decided_at = cmd.decided_at.map(UtcTimestamp::to_rfc3339);
@@ -708,7 +708,7 @@ impl<A: Adapter> Worker<A> {
             None => {
                 self.node
                     .journal()
-                    .ensure_operation(&item.command_id, Utc::now())
+                    .ensure_operation(&item.command_id, UtcTimestamp::now())
                     .await?
                     .operation_id
             }
@@ -1005,7 +1005,7 @@ impl<A: Adapter> Worker<A> {
             None => {
                 self.node
                     .journal()
-                    .ensure_operation(&item.command_id, at)
+                    .ensure_operation(&item.command_id, at.into())
                     .await?
                     .operation_id
             }
@@ -1039,7 +1039,7 @@ impl<A: Adapter> Worker<A> {
             None => {
                 self.node
                     .journal()
-                    .ensure_operation(&item.command_id, Utc::now())
+                    .ensure_operation(&item.command_id, UtcTimestamp::now())
                     .await?
                     .operation_id
             }

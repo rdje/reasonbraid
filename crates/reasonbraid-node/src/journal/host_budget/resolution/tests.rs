@@ -49,12 +49,12 @@ async fn setup(
                 revocation_epoch: Some(7),
                 server_cursor: "1",
             },
-            now,
+            now.into(),
         )
         .await
         .unwrap();
     let operation = journal
-        .ensure_operation(tag, now)
+        .ensure_operation(tag, now.into())
         .await
         .unwrap()
         .operation_id;

@@ -63,13 +63,13 @@ pub(super) async fn record_work(
                 revocation_epoch: Some(7),
                 server_cursor: cursor,
             },
-            now,
+            now.into(),
         )
         .await
         .unwrap();
     let operation = node
         .journal()
-        .ensure_operation(command, now)
+        .ensure_operation(command, now.into())
         .await
         .unwrap()
         .operation_id;

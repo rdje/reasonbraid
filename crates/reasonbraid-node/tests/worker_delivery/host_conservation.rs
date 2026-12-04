@@ -28,7 +28,7 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
         let now = Utc::now();
         let operation = node
             .journal()
-            .ensure_operation(&command, now)
+            .ensure_operation(&command, now.into())
             .await
             .unwrap()
             .operation_id;

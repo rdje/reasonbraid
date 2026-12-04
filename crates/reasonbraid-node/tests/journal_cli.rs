@@ -48,11 +48,11 @@ async fn seed_operation(journal: &Journal, tag: &str) -> String {
     let cmd_id = format!("cmd_{tag}");
     let payload = json!({ "operation": "contribute" });
     journal
-        .record_command(&command(&cmd_id, "c1", &payload), now())
+        .record_command(&command(&cmd_id, "c1", &payload), now().into())
         .await
         .expect("record command");
     journal
-        .ensure_operation(&cmd_id, now())
+        .ensure_operation(&cmd_id, now().into())
         .await
         .expect("ensure operation")
         .operation_id

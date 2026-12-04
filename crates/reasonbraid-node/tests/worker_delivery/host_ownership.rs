@@ -39,7 +39,7 @@ async fn mixed_host_sdk_ownership_keeps_prepared_host_work_out_of_adapter() {
     let now = Utc::now();
     let operation = node
         .journal()
-        .ensure_operation(&command, now)
+        .ensure_operation(&command, now.into())
         .await
         .unwrap()
         .operation_id;
@@ -173,7 +173,7 @@ async fn mixed_host_sdk_ownership_keeps_prepared_host_work_out_of_adapter() {
         let now = Utc::now();
         let operation = node
             .journal()
-            .ensure_operation(&command, now)
+            .ensure_operation(&command, now.into())
             .await
             .unwrap()
             .operation_id;

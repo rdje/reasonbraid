@@ -13,6 +13,7 @@ use reasonbraid_adapter::{
     StatusLookupOutcome, StatusLookupSpec,
 };
 use reasonbraid_core::fixture::Fixture;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_core::{BudgetDimensions, ProviderAttemptState, ReservationReference};
 use reasonbraid_node::{execute_attempt, CommandInput, Journal, LocalBudget, SupervisorError};
 use serde_json::json;
@@ -91,12 +92,12 @@ async fn operation(journal: &Journal, tag: &str) -> String {
                 revocation_epoch: None,
                 server_cursor: "1",
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .expect("record command");
     journal
-        .ensure_operation(&command_id, Utc::now())
+        .ensure_operation(&command_id, UtcTimestamp::now())
         .await
         .expect("ensure operation")
         .operation_id

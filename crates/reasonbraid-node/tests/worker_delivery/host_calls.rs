@@ -108,7 +108,7 @@ pub(super) async fn prepared_with_cut(
     let now = Utc::now();
     let operation = node
         .journal()
-        .ensure_operation(&command, now)
+        .ensure_operation(&command, now.into())
         .await
         .unwrap()
         .operation_id;
@@ -314,7 +314,7 @@ async fn bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch() {
                 let now = Utc::now();
                 let operation = node
                     .journal()
-                    .ensure_operation(&command, now)
+                    .ensure_operation(&command, now.into())
                     .await
                     .unwrap()
                     .operation_id;

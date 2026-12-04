@@ -2381,13 +2381,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     rotation and handshake.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.29`
-  Status: `pending` — use shared UTC in the Node bounded context event read.
-  Owner: engineering, after the certificate rotation clock.
+  Status: `done` — use shared UTC in the Node bounded context event read.
+  Owner: REASONBRAID-REPAIR-1809 after clean `9cd8037b`.
   Scope: move the typed `ThreadContextEvent.committed_at` field and its
     reader to shared UTC. Preserve the original stored event instant,
     strict response checks, original session binding and captured DATA.
   Acceptance: check a real context response against its stored event,
     refusal of invalid timestamps and original task context capture.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.30`
+  Status: `pending` — use shared UTC in historical mailbox inspection.
+  Owner: engineering, after the Node bounded context event read.
+  Scope: move historical command and Empty inspection dates through shared
+    UTC on the server and Node. Preserve exact stored dates, required null
+    slots, closed response shapes and history consistency checks. Live
+    claim, receipt and correction response variants keep separate owners.
+  Acceptance: check real historical inspection and both sides of decoding,
+    nullable date rules, exact stored values and the published mailbox
+    metadata schema.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2450,7 +2461,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.29` | `pending` | Use shared UTC in the Node bounded context event read. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.30` | `pending` | Use shared UTC in historical mailbox inspection. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2487,6 +2498,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bh | `GENERATED-ARTIFACTS.6.17.5.26` | `done` | Eleven Node and signed service cases preserve strict expiry readers, stored dates and lease fencing. |
 | 1bi | `GENERATED-ARTIFACTS.6.17.5.27` | `done` | Thirteen Node and signed service cases preserve original replay, measured offsets and freshness. |
 | 1bj | `GENERATED-ARTIFACTS.6.17.5.28` | `done` | Seven focused controls preserve the rotation estimator and signed channel behavior. |
+| 1bk | `GENERATED-ARTIFACTS.6.17.5.29` | `done` | Four signed cases preserve the bounded context event date, strict validation and original task capture. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4891,3 +4903,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the one exact Node source change against R1807. Use the existing shared midpoint and difference operations. Keep local epoch rounding and whole-second offset truncation. No Chrono references remain in the ordinary channel module. The exact R1808 guest-action review owns that file. Both mailbox source reviews retain R1788. The Node channel chapter describes the in-memory estimate and its whole-second use. Continue with the bounded context event date.
 - [x] **RENDERED BOOK** — `make book` writes 1,073 change records and renders the shared UTC midpoint and certificate rotation explanation.
 - Commit: REASONBRAID-REPAIR-1808 (leaf GENERATED-ARTIFACTS.6.17.5.28).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.29
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1809 | Use shared UTC in the Node bounded context event read
+- Behavior: the typed bounded context event returns the original commit time through `committed_at()` and serializes it in the same event shape for task context DATA.
+- Limits: scoped client event timestamp. The original signed session, visibility and context acquisition contracts continue to govern the reader.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The bounded context client still carries Chrono in the event read after the server's timeline and bounded response moved to shared UTC. ROADMAP §9.5 requires compatible readers and the original stored event.
+- [x] **FIX / FOCUSED CHECK** — `scripts/run_pg_tests.py` runs the exact `thread_context::client::bounded_client_checks_actual_scope_response_and_original_session_after_waits` case. The typed date and its serialized value both equal the PostgreSQL event row. The real client rejects a date with invalid offset and the other seventeen labeled corruptions. The existing scope, timeout and session change cases pass.
+- [x] **NO REGRESSION** — The same runner passes the bounded signed context, version 2 actual visible context and original session/admission capture cases. The original blind view, limits and captured DATA rules hold. Four focused cases pass and the owned cluster is removed.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the one exact Node event source reported by the premise comparison against R1808. The R1809 review binds that source, and the two mailbox source reviews retain R1788. The Node channel chapter names the shared type and the eighteen controls. Continue with historical mailbox inspection dates.
+- [x] **RENDERED BOOK** — `make book` writes 1,074 change records and renders the shared event timestamp and eighteen response corruption checks.
+- Commit: REASONBRAID-REPAIR-1809 (leaf GENERATED-ARTIFACTS.6.17.5.29).

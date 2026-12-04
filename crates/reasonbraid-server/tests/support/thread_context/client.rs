@@ -6,7 +6,7 @@ use axum::{
     middleware::{self, Next},
     response::Response,
 };
-use reasonbraid_core::{AgentRoleId, TenantId, ThreadId};
+use reasonbraid_core::{AgentRoleId, TenantId, ThreadId, UtcTimestamp};
 use reasonbraid_node::{ChannelTimeouts, ThreadContextError as Error};
 use std::{
     sync::atomic::{AtomicUsize, Ordering},
@@ -74,6 +74,7 @@ async fn observe(
         }
         17 => value["page"]["events"][0]["event_type"] = json!("thread.challenge"),
         18 => value["page"]["events"][0]["body"] = json!("not an event object"),
+        19 => value["page"]["events"][0]["committed_at"] = json!("2030-01-01T01:00:00+24:00"),
         _ => panic!("unknown controlled response fault"),
     }
     Response::from_parts(parts, Body::from(value.to_string()))
@@ -192,7 +193,18 @@ async fn bounded_client_checks_actual_scope_response_and_original_session_after_
     assert_eq!(event.body()["content"], words);
     assert_eq!(event.event_type(), "thread.contribution_submitted");
     assert_eq!(event.aggregate_version(), context.last_version());
-    assert!(event.committed_at() <= Utc::now());
+    let stored_commit: DateTime<Utc> = sqlx::query_scalar(
+        "SELECT committed_at FROM event_log
+          WHERE tenant_id = $1 AND aggregate_id = $2 AND event_id = $3",
+    )
+    .bind(tenant.to_string())
+    .bind(thread.to_string())
+    .bind(event.event_id().to_string())
+    .fetch_one(&pool)
+    .await
+    .expect("stored context event date");
+    assert_eq!(event.committed_at(), UtcTimestamp::from(stored_commit));
+    assert_eq!(json!(event)["committed_at"], json!(stored_commit));
     assert!(!format!("{context:?} {event:?}").contains(words));
     assert_eq!(
         channel
@@ -225,7 +237,7 @@ async fn bounded_client_checks_actual_scope_response_and_original_session_after_
             .unwrap_err(),
         Error::Http { status: 403 }
     );
-    for mode in 2..=18 {
+    for mode in 2..=19 {
         gate.mode.store(mode, Ordering::SeqCst);
         assert_eq!(
             channel

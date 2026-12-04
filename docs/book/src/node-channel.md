@@ -1992,7 +1992,8 @@ for event in context.events() {
 
 The immutable result exposes tenant/thread/reader ids, the captured lease epoch,
 `events()` and `last_version()`. Each event exposes its typed id, type, aggregate
-version, commit time and untrusted JSON body. The result is cloneable as-of data;
+version, commit time and untrusted JSON body. `committed_at()` returns the
+stored instant as a shared UTC value. The result is cloneable as-of data;
 it is not a retained lease, admission, budget or execution owner. Debug output
 omits participant content, and errors omit raw endpoints, credentials and bodies.
 
@@ -2025,9 +2026,9 @@ adapter payloads are unchanged. See the separate
 for selection, retained custody and qualification limits.
 
 The selected real-service client control and the original bounded API control
-pass together. The client control checks actual participant text, expected scope,
-unauthenticated/invalid-origin and real 403/404 refusals, seventeen labeled
-corruptions of genuine successful responses, a newer actual signed handshake
+pass together. The client control checks actual participant text, stored commit time,
+expected scope, unauthenticated/invalid-origin and real 403/404 refusals, eighteen
+labeled corruptions of genuine successful responses, a newer actual signed handshake
 while an unchanged valid response is held, a configured timeout while another
 valid response is held, and signed 8 refusal followed by a fresh 9 read. Test-only
 response corruptions demonstrate client refusal; they are not service permission

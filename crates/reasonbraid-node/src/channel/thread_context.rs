@@ -1,7 +1,6 @@
 //! Bounded as-of participant DATA, never a continuing session or execution permit.
 use super::{Lease, NodeChannel};
-use chrono::{DateTime, Utc};
-use reasonbraid_core::{AgentRoleId, EventId, TenantId, ThreadId};
+use reasonbraid_core::{AgentRoleId, EventId, TenantId, ThreadId, UtcTimestamp};
 use reqwest::{header, Url};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -79,7 +78,7 @@ pub struct ThreadContextEvent {
     event_id: EventId,
     event_type: String,
     aggregate_version: i64,
-    committed_at: DateTime<Utc>,
+    committed_at: UtcTimestamp,
     body: Value,
 }
 impl std::fmt::Debug for ThreadContextEvent {
@@ -97,7 +96,7 @@ impl ThreadContextEvent {
     pub fn aggregate_version(&self) -> i64 {
         self.aggregate_version
     }
-    pub fn committed_at(&self) -> DateTime<Utc> {
+    pub fn committed_at(&self) -> UtcTimestamp {
         self.committed_at
     }
     pub fn body(&self) -> &Value {

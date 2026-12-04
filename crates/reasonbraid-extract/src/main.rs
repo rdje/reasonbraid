@@ -7,6 +7,8 @@
 
 use serde::{Deserialize, Serialize};
 
+mod atom;
+
 /// The worker's wire request (the `.4.1` contract's shape): a temp path to
 /// the acquired bytes + the declared media type + the ceilings.
 #[derive(Debug, Deserialize)]
@@ -515,27 +517,9 @@ fn extract_feed(
     if root_element(bytes)?.as_deref() == Some(b"rss".as_slice()) {
         return extract_rss(bytes, request);
     }
-    let feed = atom_syndication::Feed::read_from(bytes)
-        .map_err(|e| Refusal::new("feed_unreadable", format!("the feed failed to parse: {e}")))?;
+    let (title, entries) = atom::read_feed(bytes)?;
     let mut chunks = Vec::new();
-    let mut title = feed.title().value.clone();
-    if let Some(subtitle) = feed.subtitle() {
-        title.push('\n');
-        title.push_str(&subtitle.value);
-    }
-    push_chunk(&mut chunks, title, request)?;
-    for entry in feed.entries() {
-        let mut text = entry.title().value.clone();
-        if let Some(summary) = entry.summary() {
-            text.push('\n');
-            text.push_str(&summary.value);
-        }
-        if let Some(content) = entry.content() {
-            if let Some(value) = &content.value {
-                text.push('\n');
-                text.push_str(value);
-            }
-        }
+    for text in std::iter::once(title).chain(entries) {
         push_chunk(&mut chunks, text, request)?;
     }
     Ok((chunks, Vec::new()))

@@ -121,9 +121,12 @@ fn the_atom_worker_decodes_latin_1_text() {
 fn the_atom_worker_refuses_invalid_dates_and_text_types() {
     let bad_date = br#"<feed><title>Catalog</title><entry><title>One</title>
         <published>Yesterday</published></entry></feed>"#;
+    let bad_weekday = br#"<feed><title>Catalog</title>
+        <updated>Sat, 12 Feb 2016 14:08:24 +0000</updated></feed>"#;
     let bad_text = br#"<feed><title type="application/json">Catalog</title></feed>"#;
     for (feed, detail) in [
         (bad_date.as_slice(), "Yesterday"),
+        (bad_weekday.as_slice(), "Sat, 12 Feb 2016"),
         (bad_text.as_slice(), "application/json"),
     ] {
         let response = run_atom_worker(feed);

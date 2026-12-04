@@ -1419,7 +1419,9 @@ its Heapless notices. The licence gate checks the workspace's dual grant and
 the tracked licences of each source patch. The SQLite driver patch selects
 the fixed bundled SQLite release. The unmaintained Chrono dependency is the
 remaining advisory. The PDF extractor builds `lopdf` with its Rayon and Time
-features explicitly, removing the PDF dependency edges to Chrono and Jiff.
+features explicitly. The extractor uses Quick XML with encoding support and
+Time for Atom feeds. Its dependency graph has no Chrono package. The workspace
+gate also reports the yanked `pin-project-lite 0.2.17` dependency.
 The one-time history authorization applies solely to the audited generated
 blob versions.
 Build the worker binaries first and inspect test output: a missing browser or

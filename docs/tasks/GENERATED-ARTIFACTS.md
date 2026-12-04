@@ -1900,7 +1900,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     text and named refusal controls under the published R2 contract.
 
 - ID: `GENERATED-ARTIFACTS.6.17.2`
-  Status: `active` — remove the structured Atom parser's Chrono path.
+  Status: `done` — remove the structured Atom parser's Chrono path.
   Owner: engineering, after `.6.17.1`.
   Acceptance: use a maintained parser path that preserves the R2 feed output,
     sanitization, limits and named refusals through the actual extractor.
@@ -1917,8 +1917,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     controls. Own changes to the integration test harness and book guidance.
 
 - ID: `GENERATED-ARTIFACTS.6.17.2.2`
-  Status: `pending` — select and verify the replacement Atom parser path.
-  Owner: engineering, after the worker compatibility controls.
+  Status: `done` — replace the Atom parser's Chrono path in the R2 worker.
+  Owner: REASONBRAID-REPAIR-1775 after clean `c7a30567`.
+  Scope: reuse the existing Quick XML reader and Time date types. Preserve
+    the worker's Atom text projection, XML encoding and type/date refusals.
+    Own a source comparison against the retained baseline worker and its
+    existing compatibility controls. Remove the three duplicate skips made
+    stale by removal of the Atom parser's builder dependencies.
   Acceptance: remove both Atom dependency edges to Chrono and preserve the
     recorded text, XHTML, character encoding, date and refusal behavior. Keep
     Quick XML's shared encoding feature enabled for the existing RSS route.
@@ -1956,13 +1961,25 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     retain the historical count with its date, and compare the actual remote
     artifact with the current source writers.
 
+- ID: `GENERATED-ARTIFACTS.6.19`
+  Status: `pending` — replace the yanked `pin-project-lite 0.2.17` release.
+  Owner: engineering, after `.6.17.2.2` and before the next SDK slice.
+  Reproduction: the December 4 `make deny` run reports `warning[yanked]`
+    for `pin-project-lite 0.2.17`, used by the async runtime dependency graph.
+  Priority: P1 pre-publication dependency hygiene.
+  Acceptance: select a published non-yanked compatible release, verify one
+    version remains in the graph and confirm the warning clears under the
+    unchanged advisory policy. Verify a focused async entry point.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.2.2` | `pending` | Select the Atom parser path and preserve the worker's measured compatibility. |
+| 1 | `GENERATED-ARTIFACTS.6.19` | `pending` | Resolve the newly yanked `pin-project-lite` version before the next SDK slice. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
+| 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
+| 1ad | `GENERATED-ARTIFACTS.6.17.3` | `pending` | Remove the MCP SDK's Chrono edge within its supported stdio profile. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -3935,3 +3952,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The same `worker_roundtrip` run reports `test result: ok. 5 passed; 0 failed`. The two existing cases still verify the plain feed's derived chunks and the malformed feed's named refusal and successful process exit.
 - [x] **LOCKSTEP** — Document the extraction behavior and the baseline checks in the acquisition chapter. The next slice must preserve inherited Quick XML encoding support when it removes the Atom package edges.
 - Commit: REASONBRAID-REPAIR-1774 (leaf GENERATED-ARTIFACTS.6.17.2.1).
+
+## Change record — GENERATED-ARTIFACTS.6.17.2.2
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1775 | Remove Chrono from the extraction worker dependency graph
+- Behavior: the R2 worker projects Atom text through Quick XML and validates supported date forms with Time. The extractor retains XML encoding support for Atom and RSS and retires the Atom package and its builder and date dependencies.
+- Limits: extractor compatibility checks and the named replay corpus. Chrono still blocks the workspace advisory gate through other dependency paths. The `pin-project-lite` yank warning has its own next slice.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The locked `atom_syndication 0.12.10` and `diligent-date-parser 0.1.5` both require Chrono. The old worker returns text, HTML and XHTML and accepts legacy feed dates in the cases recorded by `.6.17.2.1`. The previously selected Quick XML encoding feature came through the Atom crate.
+- [x] **FIX / FOCUSED CHECK** — Project the Atom fields directly with the existing XML reader and Time. Retain the reader's encoding feature explicitly. The locked extraction dependency tree contains Quick XML and Time and contains no Chrono, Atom SDK or diligent date parser packages. Both feed unit cases and all five stdio controls pass. `cargo clippy --offline --locked -p reasonbraid-extract --bin reasonbraid-extract -- -D warnings` passes.
+- [x] **NO REGRESSION** — Compare the retained original binary and current worker through stdin with 62 same-volume inputs covering past date cases, chunk order, encoding, malformed values and RSS routing. The first comparison finds one weekday/date mismatch accepted by Time. Restore the weekday check and retain a regression case. The final comparison returns 62 of 62 byte-identical responses, including named refusals. The replay files remain ignored in `target/r1775-atom-comparison-poqpv1xi/`.
+- [x] **SOURCE REVIEW / DEPENDENCY GATE** — The guest-action guard identifies `Cargo.lock` alone. Seven now-unreachable packages leave with the Atom crate. The existing Time package becomes a direct dependency with zero new package versions. Remove the three stale Darling duplicate skips. Final `make deny` passes bans, licences and sources and still reports the Chrono advisory and newly yanked `pin-project-lite 0.2.17`. Schedule `.6.19` before the next SDK slice.
+- [x] **LOCKSTEP** — Update the mdBook's feed and build guidance with the current parser and focused evidence. Advance to `.6.19` with the MCP and other remaining Chrono consumers still owned.
+- Commit: REASONBRAID-REPAIR-1775 (leaf GENERATED-ARTIFACTS.6.17.2.2).

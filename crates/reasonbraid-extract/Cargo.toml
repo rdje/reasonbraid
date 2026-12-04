@@ -13,9 +13,9 @@ publish = false
 # and exits — the fresh process IS the quarantine boundary, and nothing
 # persists between extractions.
 #
-# The parser crates are the `.4.1` census's measured set, all pure Rust:
-# lopdf (the PDF text layer), zip + tar (one level deep), atom_syndication
-# (the Atom/RSS feeds). No rendering, no fonts, no images — R4's media lane
+# The parser crates are pure Rust: lopdf for the PDF text layer, zip and tar
+# for one archive level, and Quick XML for Atom and RSS feeds.
+# No rendering, no fonts, no images — R4's media lane
 # owns those.
 
 [lints]
@@ -30,11 +30,9 @@ lopdf = { version = "0.44", default-features = false, features = ["rayon", "time
 # the initial set — named unsupported).
 zip = { version = "9.3", default-features = false, features = ["deflate"] }
 tar = "0.4"
-# The structured feeds. Atom through its own crate; RSS 2.0 read directly with
-# quick-xml, which atom_syndication already brings in, so no new crate enters
-# the build (`SIGNOFF-REPAIR.11.54`).
-atom_syndication = "0.12"
-quick-xml = "0.41"
+# Both structured feeds use Quick XML, including their declared encodings.
+quick-xml = { version = "0.41", features = ["encoding"] }
+time = { version = "0.3", default-features = false, features = ["macros", "parsing"] }
 # The wire protocol + the Derivation digests (the ADR-011 sha256:<hex>
 # scheme the receipts share).
 serde = { version = "1", features = ["derive"] }

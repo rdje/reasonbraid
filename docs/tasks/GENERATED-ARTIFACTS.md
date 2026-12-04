@@ -1200,20 +1200,38 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     rewrite. Close parent3 only after source audit and metadata repair commit.
 
 - ID: `GENERATED-ARTIFACTS.4.1.4.4`
-  Status: `pending`
-  Deferral: director product-priority rule24,2026-11-20. Remains owned and
-    pending until concrete publication/history work requires it; do not
-    reactivate from proximity or rediscovery. Product implementation resumes
-    PEER-COLLAB.4.4.6.5 after clean POLICY0112 and focused confirmation.
-    Source-only index enforcement and the publication hold remain binding.
+  Status: `done` — audit the pending push and preserve Git history
+  Owner: REASONBRAID-POLICY-0113 after clean `9d54c955`.
+  Activation: the director explicitly requested push preparation on December 4.
+    The completed unread-mail selection commit is clean. The next product leaf
+    `PEER-COLLAB.4.6.2.6.8.4.2` remains pending. Source-only index enforcement and
+    the publication hold remain binding.
   Priority: P1 reviewable plan before history mutation/publication.
-  Goal: assemble concrete source/unique-data/history preservation and candidate
-    verification plan from prior source/identity/chain outcomes. Classify fixed
-    native guards and unavailable full historical replay, inspect publication
-    boundary, and state the exact authority needed for already-published
-    rewriting. No generated maps in Git, ref mutation or push in this leaf.
-  Acceptance: a fresh session can execute the bounded unpublished audit/candidate
-    steps, preserve authored work and coordinate a published rewrite explicitly.
+  Goal: establish the published boundary, identify generated objects in the
+    unpublished range and preserve authored history. The director declined Git
+    history rewriting. Prepare ordinary fast-forward verification under `.6`.
+  Acceptance: verify the exact range and explain its source-only disposition.
+    Record the preparation and authorization boundary in the book and runbook.
+
+- ID: `GENERATED-ARTIFACTS.4.2`
+  Status: `active` — one ordinary push authorized with existing generated history
+  Owner: engineering, ordinary fast-forward preparation.
+  Authority: on December 4 the director preserved history, greenlighted this
+    push after hearing the exact blockers, and required later pushes to need
+    no exception. The scope is the 515 audited path/blob pairs from published
+    base `521c9c30` through `9d54c955`, with no new generated history after it.
+  Acceptance: keep the exact local history, qualify the revision under `.6`,
+    and perform the ordinary fast-forward and post-push monitoring. A
+    confirmed publication consumes the exception.
+
+- ID: `GENERATED-ARTIFACTS.4.3`
+  Status: `pending` — check generated artifacts across outgoing history
+  Owner: engineering, pre-push source-only enforcement.
+  Goal: apply the existing artifact classification to each outgoing commit's
+    new path/blob pairs, including paths removed before the current tip.
+  Acceptance: refuse unapproved generated entries, accept the exact authorized
+    prefix only against its audited origin base, and keep later commits
+    in the same push and later pushes on the normal source-only path.
 
 - ID: `GENERATED-ARTIFACTS.5`
   Status: `active`
@@ -1616,13 +1634,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 - ID: `GENERATED-ARTIFACTS.6`
   Status: `pending`
-  Goal: after source-only implementation and history-candidate preparation,
-    run the full clean regeneration/checkpoint/gates plus make schemas on the
+  Goal: after the read-only publication boundary audit, run the full clean
+    regeneration/checkpoint/gates plus make schemas on the
     same revision before any authorized publication, then consume actual remote
     CI/schema artifact download. Request a quiet host if needed.
   Acceptance: actual complete logs/native receipts and clean source-only index;
     distinguish unavailable historical replay and every unqualified feature.
-  Priority: deferred verification; activate only after2/3 and history preparation4.
+  Priority: requested push preparation. Complete local verification on the
+    original clean history. The publication decision under `.4.2` is separate.
 
 - ID: `GENERATED-ARTIFACTS.6.1`
   Status: `pending`
@@ -1659,7 +1678,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | The 500-commit threshold has been reached. Resolve the unpublished artifact history prerequisite before safe push. |
+| 1 | `GENERATED-ARTIFACTS.4.3` | `pending` | Guard intermediate artifacts in outgoing ranges before the authorized ordinary push. |
+| 1p | `GENERATED-ARTIFACTS.4.2` | `active` | Exact one-time exception authorized. Complete the required local verification before publishing. |
 | 1f | `GENERATED-ARTIFACTS.5.10` | `done` | Verified and removed two synthetic fixture state files with zero residue. |
 | 1d | `GENERATED-ARTIFACTS.5.8.3` | `pending` | Establish shared legacy compiler link ownership before extending safe retirement. |
 | 1e | `GENERATED-ARTIFACTS.5.9` | `done` | Reduced eight PostgreSQL fixtures by 411,092,175 logical bytes and verified their retained evidence. |
@@ -1672,7 +1692,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 5 | `GENERATED-ARTIFACTS.2.4.4` | `done` | All fourteen historical5 exports reproduce exactly from source. |
 | 6 | `GENERATED-ARTIFACTS.2.5` | `done` | Cold complete export recipe passes; actual remote upload remains .6. |
 | 7 | `GENERATED-ARTIFACTS.4` | `pending` | Inspect unpublished history and coordinate published rewrites. |
-| 8 | `GENERATED-ARTIFACTS.6` | `pending` | Full verification after implementation, before publication. |
+| 8 | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete local checkpoint and schema export on the same clean revision. |
 | 10 | `GENERATED-ARTIFACTS.1.1` | `done` | Portable gate/scaffold and hook-helper control reach repaired. |
 | 11 | `GENERATED-ARTIFACTS.1` | `done` | Local views untracked/regenerated; declared index safety enforced. |
 
@@ -3391,3 +3411,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Re-read the retained recipe and match its pre-cleanup bytes. Keep the Rust census read-only and preserve the executable and live stores.
 - [x] **LOCKSTEP** — Update the daily record, building annex and task index. Resume the next owned mailbox implementation leaf.
 - Commit: REASONBRAID-CLEANUP-0029 (leaf GENERATED-ARTIFACTS.5.10).
+
+## Change record — GENERATED-ARTIFACTS.4.1.4.4
+
+- Change record: 2026-12-04 | REASONBRAID-POLICY-0113 | Audit the pending push and preserve Git history
+- Behavior: establish the exact published base and generated-artifact reach of the 607-commit unpublished range. Capture the ordinary fast-forward preparation and retain the original commit chain at the director's instruction.
+- Limits: read-only publication audit. The director authorized one ordinary push with the exact existing generated scope. Local full verification, outgoing enforcement and actual publication remain separate. The observed remote advertises only the published `main`. Counts describe logical blob sizes and paths.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The current tip's index passes the source-only check. The observed origin ref and local merge base are both `521c9c304361e6f41244dfff5d8ac851a9cfba0b`. Inspect all 607 commits through `9d54c9553db410a01204a5bff715e9ebea01153f`, including files changed and later removed.
+- [x] **FOCUSED CHECK / ADDRESSED** — The Git path/blob walk verifies 8,967 path/blob pairs and 6,465 blobs new to published main. It finds 515 generated blob versions over six paths, totaling 51,004,324 logical bytes, and 123 generated paths in the published tip tree. All 125 reviewed generated paths are absent at the current tip. The generated marker check inspects 3,046 other changed Markdown blobs. The alias census finds no other path for the 515 audited blob IDs.
+- [x] **NO REGRESSION** — Three temporary index projections show only the exact reviewed artifact removals, with the original index, `HEAD` and refs stable. All four existing secret-scan fixture fingerprints belong to the published ancestry. The tracked ledger reader controls pass all nine cases. The earlier chronology and native replay limits are preserved.
+- [x] **LOCKSTEP** — Record the preserved-history decision, exact one-time authorization and remaining requirements in the push preparation runbook, CI guide and building annex. Advance the frontier to the outgoing history check.
+- Commit: REASONBRAID-POLICY-0113 (leaf GENERATED-ARTIFACTS.4.1.4.4).

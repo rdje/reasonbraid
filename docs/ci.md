@@ -59,6 +59,8 @@ recreates all 79 exports exactly; Linux generation/upload remains pending the
 next coordinated publication. Earlier remote runs did not include this step.
 Before pushing, run `make schemas` on the same clean revision as the complete
 checkpoint, then consume the actual remote export and download as well.
+See `docs/runbooks/git-push-preparation.md` for the audited source-only history
+boundary and the ordinary fast-forward requirements.
 
 ## External dependency revalidation
 
@@ -109,9 +111,10 @@ qualify the later code.
   as an installed read-only tool. This command scans Git history; it does not establish
   a scan of uncommitted working-tree files. `--redact` redacts secret values from output;
   findings and their metadata can still be reported.
-  `.gitleaksignore` contains two exact immutable fixture fingerprints, qualified
-  under SIGNOFF-REPAIR.11.4.3.1.2.2. Both are metadata-only test literals, not issued
-  credentials. The exceptions bind commit/file/rule/line; the file and rule remain
+  `.gitleaksignore` contains four exact immutable fixture fingerprints. The
+  initial two cover PostgreSQL metadata fixtures, and the later two cover
+  historical idempotency key fixtures. The exceptions bind commit/file/rule/line.
+  The file and rule remain
   scanned, including the same content in a new commit. Removal controls recover
   each finding. The pinned scanner also loads the source-root ignore file when
   another ignore path is supplied; use an isolated history without that file for

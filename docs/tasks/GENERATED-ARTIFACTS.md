@@ -2563,13 +2563,39 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     no paired ReasonBraid wake route. The next quiet slot remains unreserved.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.40`
-  Status: `pending` — carry shared UTC through local mailbox root and hold dates.
-  Owner: engineering, after the window arithmetic migration.
+  Status: `done` — carry shared UTC through local mailbox root and hold dates.
+  Owner: REASONBRAID-REPAIR-1820 after clean `8268e3c8`.
+  Reproduction: the window functions use shared UTC, but storage decodes
+    the root creation and hold dates into Chrono and converts them for
+    window checks. The host still exposes the stored local cut in Chrono.
   Scope: move stored local root creation, hold admission and hold deadline
     fields and their checks to shared UTC. Keep the existing SQLite encoding,
     historic readback, policy and offset checks, and retained host cut.
   Acceptance: reopen original hold data and check a retained host, including
     the local UTC and corrected server deadline.
+  Host coordination: FSMGen confirmed at 20:27:49 UTC on 2026-12-04 that
+    it has no active reservation and continues independent project work.
+    ReasonBraid acknowledged `msg_01a242bddeb57872b1d72d282a95c8f0` at
+    20:31:50 UTC. The two SpecForge inquiries remain outstanding.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.41`
+  Status: `pending` — carry mailbox call hold and dispatch dates through shared UTC.
+  Owner: engineering, after the original local hold date migration.
+  Scope: move recorded call dates from journal history and dispatch through
+    the retained host intent. Preserve canonical SQLite timestamp spelling,
+    historical checks, write-lock sampling and the first intent identity.
+  Acceptance: check original call hold bytes, matching dispatch intent and
+    the retained host's existing replay and refusal behavior.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.42`
+  Status: `pending` — carry the mailbox run's corrected server deadline through shared UTC.
+  Owner: engineering, after the per-call timestamp migration.
+  Scope: move `GuestMailboxRun` constructors, the stored deadline and
+    SDK request projection to shared UTC. Keep the reservation window,
+    exact command payload and encoded boundary. The local monotonic cut
+    still belongs to the original host.
+  Acceptance: check the closed mailbox run and retained host, including
+    the existing inclusive expiry, invalid cutoff and exact request data.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2632,7 +2658,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.40` | `pending` | Carry local root and hold dates through the shared UTC interface. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.41` | `pending` | Carry per-call hold and first intent dates through shared UTC. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2680,6 +2706,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bs | `GENERATED-ARTIFACTS.6.17.5.37` | `done` | The targeted preparation case preserves the server's exact CheckStart date and original hold. |
 | 1bt | `GENERATED-ARTIFACTS.6.17.5.38` | `done` | Eight focused cases preserve clock projections, refusals, retry bounds and local journal dates. |
 | 1bu | `GENERATED-ARTIFACTS.6.17.5.39` | `done` | Three focused cases preserve mailbox budget precision, bounds and serialized admission. |
+| 1bv | `GENERATED-ARTIFACTS.6.17.5.40` | `done` | Four focused cases preserve original stored dates, budget window rechecks, call and host behavior. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5229,3 +5256,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the five changed Node inputs and retain the R1788 mailbox source decisions. The journal chapter gives an exact held-seconds example and records the range refusal. Continue with local root and hold dates.
 - [x] **RENDERED BOOK** — `make book` renders the exact cutoff example in the journal chapter.
 - Commit: REASONBRAID-REPAIR-1819 (leaf GENERATED-ARTIFACTS.6.17.5.39).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.40
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1820 | Carry shared UTC through stored mailbox root and hold dates
+- Behavior: root creation and hold admission and deadline remain shared UTC through historic readback, policy checks and the retained local host deadline. Date storage and the established server and monotonic deadline projections remain compatible.
+- Limits: scoped root and hold dates. Per-call journal and intent timestamps and the GuestMailboxRun deadline have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The journal still parses the original stored root and hold dates into Chrono and converts them for the protected window checks. The host still exposes the stored local cut in Chrono.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib` passes four exact original admission, delayed budget boundary, per-call ledger and retained host cases with one worker and native loopback. The first compilation exposes two fixture expressions on the stored cutoff still using Chrono; update them and include the actual delayed-boundary case in the successful run.
+- [x] **NO REGRESSION** — Admission compares the three persisted date strings byte for byte with the former formatter and reads the same first dates after reopening. The original boundary preserves its cutoff across a write wait. Calls retain the first intent and exact original hold. The retained host uses the same local date, independent corrected server instant and initial monotonic deadline.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the nine changed Node inputs and retain the R1788 mailbox source decisions. The journal chapter gives the persisted spelling and describes the local and server cuts. Continue with per-call hold and first intent dates.
+- [x] **RENDERED BOOK** — `make book` renders the stored date and host projection explanation.
+- Commit: REASONBRAID-REPAIR-1820 (leaf GENERATED-ARTIFACTS.6.17.5.40).

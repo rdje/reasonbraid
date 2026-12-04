@@ -52,7 +52,7 @@ pub(super) async fn reserve(
                 recipient_role: key.role,
                 root_message_id: key.root.clone(),
                 limits: root_limits(&p.root.limits, &policy, now, cut)?,
-                created_at: now.into(),
+                created_at: now,
                 held: zero(),
                 charged: zero(),
                 slots: 0,
@@ -64,9 +64,7 @@ pub(super) async fn reserve(
     };
     let frozen = state.root.limits.as_parts();
     let current = policy.limits().as_parts();
-    if now < UtcTimestamp::from(state.root.created_at)
-        || state.root.limits.applicable_at(now).is_err()
-    {
+    if now < state.root.created_at || state.root.limits.applicable_at(now).is_err() {
         return Err(refused(MailboxBudgetRefusal::WindowClosed));
     }
     if !frozen.per_attempt.covers(&p.reservation.held)

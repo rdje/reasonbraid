@@ -42,9 +42,9 @@ pub(super) async fn checked(
     let correction = recorded_correction(conn).await?;
     // No caller-selected/pre-wait instant. This follows every lock/history and
     // protected file read; later actual producer startup must recheck again.
-    let now = Utc::now();
-    window(&full.command, &policy, now.into(), correction)?;
-    if now >= original.deadline || state.root.limits.applicable_at(now.into()).is_err() {
+    let now = UtcTimestamp::now();
+    window(&full.command, &policy, now, correction)?;
+    if now >= original.deadline || state.root.limits.applicable_at(now).is_err() {
         return Err(refused(MailboxBudgetRefusal::WindowClosed));
     }
     let current = policy.limits().as_parts();
@@ -72,7 +72,7 @@ pub(super) async fn checked(
     {
         return Err(refused(MailboxBudgetRefusal::Headroom));
     }
-    Ok((attempt, now))
+    Ok((attempt, now.into()))
 }
 
 impl Journal {

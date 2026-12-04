@@ -159,7 +159,7 @@ async fn local_mailbox_window_cut_preserves_precision_and_rejects_range() {
         recipient_role: scope.role,
         root_message_id: root_id,
         limits,
-        created_at: issue.into(),
+        created_at: issue,
         held: zero(),
         charged: zero(),
         slots: 0,
@@ -287,7 +287,7 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         .unwrap();
     assert_eq!(kind, MailboxRecorded::New);
     assert_eq!(hold.held, first.as_parts().reservation.held);
-    assert!(UtcTimestamp::from(hold.deadline) <= first.as_parts().reservation.expires_at);
+    assert!(hold.deadline <= first.as_parts().reservation.expires_at);
     assert_eq!(
         journal
             .reserve_mailbox_local_budget(first_id, relative)
@@ -303,6 +303,23 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
     assert_eq!(root_before.admissions, 1);
     assert_eq!(root_before.held, hold.held);
     assert_eq!(root_before.limits.as_parts().per_root.calls, 2);
+    let (created, admitted, deadline): (String, String, String) = sqlx::query_as(
+        "SELECT r.created_at,h.admitted_at,h.deadline FROM mailbox_local_roots r JOIN mailbox_local_holds h ON h.command_id=r.first_command_id WHERE h.command_id=?",
+    )
+    .bind(first_id.to_string())
+    .fetch_one(&journal.pool)
+    .await
+    .unwrap();
+    assert_eq!(root_before.created_at, hold.admitted_at);
+    assert_eq!(
+        created,
+        DateTime::<Utc>::from(root_before.created_at).to_rfc3339()
+    );
+    assert_eq!(
+        admitted,
+        DateTime::<Utc>::from(hold.admitted_at).to_rfc3339()
+    );
+    assert_eq!(deadline, DateTime::<Utc>::from(hold.deadline).to_rfc3339());
     let second = command(
         &journal,
         &scope,
@@ -401,10 +418,12 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         )
         .await
         .unwrap();
-    let wait = (hold.deadline - Utc::now()).to_std().unwrap_or_default()
+    let wait = (DateTime::<Utc>::from(hold.deadline) - Utc::now())
+        .to_std()
+        .unwrap_or_default()
         + std::time::Duration::from_millis(20);
     tokio::time::sleep(wait).await;
-    assert!(Utc::now() >= hold.deadline);
+    assert!(UtcTimestamp::now() >= hold.deadline);
     assert_eq!(
         journal
             .mailbox_local_root(tenant, role, &root)

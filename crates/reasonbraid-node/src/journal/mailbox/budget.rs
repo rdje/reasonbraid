@@ -130,7 +130,7 @@ pub struct MailboxLocalRoot {
     pub recipient_role: AgentRoleId,
     pub root_message_id: MailboxMessageRef,
     pub limits: MailboxLimits,
-    pub created_at: DateTime<Utc>,
+    pub created_at: UtcTimestamp,
     pub held: MailboxResources,
     pub charged: MailboxResources,
     pub slots: u64,
@@ -149,8 +149,8 @@ pub struct MailboxLocalHold {
     pub attempt_id: ProviderAttemptId,
     pub held: MailboxResources,
     pub policy: MailboxPolicy,
-    pub admitted_at: DateTime<Utc>,
-    pub deadline: DateTime<Utc>,
+    pub admitted_at: UtcTimestamp,
+    pub deadline: UtcTimestamp,
     pub clock_offset_ms: i64,
 }
 impl std::fmt::Debug for MailboxLocalHold {

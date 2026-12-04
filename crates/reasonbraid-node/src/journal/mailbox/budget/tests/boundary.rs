@@ -284,7 +284,7 @@ async fn local_budget_boundary_rechecks_after_waits_and_records_only_one_first_i
         .await
         .unwrap()
         .1;
-    assert!(Utc::now() < cut_hold.deadline);
+    assert!(UtcTimestamp::now() < cut_hold.deadline);
     let writer = Journal::open(&path).await.unwrap();
     let tx = writer.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
     let pending = journal.clone();
@@ -299,7 +299,7 @@ async fn local_budget_boundary_rechecks_after_waits_and_records_only_one_first_i
     assert!(!job.is_finished());
     write(&policy_path, &config);
     tokio::time::sleep(
-        (cut_hold.deadline - Utc::now())
+        (DateTime::<Utc>::from(cut_hold.deadline) - Utc::now())
             .to_std()
             .unwrap_or_default()
             + std::time::Duration::from_millis(20),

@@ -590,6 +590,12 @@ Marker/root/hold writes commit together; an insertion failure rolls back the new
 marker and provisional root/counter change.
 
 `mailbox_local_hold` and `mailbox_local_root` inspect checked historical data.
+Root creation, hold admission and the stored deadline are shared UTC
+timestamps. The journal keeps their existing storage spelling, such as
+`2026-12-04T18:35:12.123456789+00:00`, and reports the same instants after
+reopening a database written by older Nodes. The retained host exposes
+that local deadline and uses the captured offset to map it to the server
+deadline for the run.
 An exact existing reservation returns its original hold and times, including
 after expiry or policy-file removal. Its stored policy is a bounded snapshot of
 that original read, never a continuing claim about the present file. A new call

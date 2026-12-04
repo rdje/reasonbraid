@@ -123,8 +123,8 @@ fn read(
         || values[4] > MAX_MAILBOX_SOURCE_REQUEST_BYTES as u64
         || values[5] > MAX_RESPONSE_BYTES
         || recorded_at.to_rfc3339() != stamp
-        || recorded_at < hold.admitted_at
-        || recorded_at >= hold.deadline
+        || UtcTimestamp::from(recorded_at) < hold.admitted_at
+        || UtcTimestamp::from(recorded_at) >= hold.deadline
     {
         return Err(incomplete());
     }
@@ -201,7 +201,7 @@ impl Journal {
         // it, before writing intent; this remains an as-of DATA check.
         let (_, now) =
             boundary::checked(&mut tx, hold, policy_file, ProviderAttemptState::Dispatched).await?;
-        if now < hold.admitted_at {
+        if UtcTimestamp::from(now) < hold.admitted_at {
             return Err(incomplete());
         }
         let call = MailboxHostCallHold {

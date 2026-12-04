@@ -27,6 +27,13 @@ RB_LIVE_CODEX=1 target/debug/rb-bench --agent codex \  # real calls, deliberatel
 
 The report lands under `target/bench/<run>/`: `report.json` (machine-readable,
 with the corpus and prompt digests) and `report.md` (the review surface).
+The runner derives its default corpus and report directory from the checkout
+containing the current working directory. A previously built binary run from
+a moved checkout uses `crates/reasonbraid-adapter/bench/v1` in that checkout.
+Use `--corpus` and `--out` to supply explicit locations. Default report
+directories use a UTC stamp such as `20261204-115301`, with a numeric suffix
+if that name is taken.
+
 The scripted agent plays the corpus's own scripted answers through the real
 adapter contract — the harness's self-test proves the scoring pipeline before
 any tokens are spent; the Codex agent produces the actual numbers.

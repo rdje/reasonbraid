@@ -17,6 +17,7 @@ use reasonbraid_adapter::bench::{
     BenchError,
 };
 use reasonbraid_adapter::CodexCliAdapter;
+use time::{macros::format_description, UtcDateTime};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -53,8 +54,16 @@ struct Args {
     max_calls: u64,
 }
 
-fn default_corpus_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("bench/v1")
+fn default_corpus_dir() -> std::io::Result<PathBuf> {
+    Ok(reasonbraid_core::repository_root()?.join("crates/reasonbraid-adapter/bench/v1"))
+}
+
+fn utc_run_stamp() -> std::io::Result<String> {
+    UtcDateTime::now()
+        .format(format_description!(
+            "[year][month][day]-[hour][minute][second]"
+        ))
+        .map_err(std::io::Error::other)
 }
 
 /// A report directory this run OWNS, under the repository's own `target/`
@@ -70,7 +79,7 @@ fn default_corpus_dir() -> PathBuf {
 fn default_out_dir() -> std::io::Result<PathBuf> {
     let parent = reasonbraid_core::repository_root()?.join("target/bench");
     std::fs::create_dir_all(&parent)?;
-    let stamp = chrono::Utc::now().format("%Y%m%d-%H%M%S").to_string();
+    let stamp = utc_run_stamp()?;
     for attempt in 0..64 {
         let candidate = parent.join(match attempt {
             0 => stamp.clone(),
@@ -100,7 +109,7 @@ fn git_rev() -> String {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
-    let corpus_dir = args.corpus.unwrap_or_else(default_corpus_dir);
+    let corpus_dir = args.corpus.map_or_else(default_corpus_dir, Ok)?;
     let corpus = Corpus::load(&corpus_dir)?;
     let prompts = Prompts::load(&corpus_dir)?;
     let corpus_digest = Corpus::digest(&corpus_dir)?;
@@ -138,7 +147,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .into());
     }
 
-    let run_id = chrono::Utc::now().format("%Y%m%d-%H%M%S").to_string();
+    let run_id = utc_run_stamp()?;
     let mut results = Vec::new();
     match args.agent.as_str() {
         "scripted" => {

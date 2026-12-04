@@ -29,6 +29,8 @@ ring = "0.17"
 regex = "1"
 # The rb-bench binary's argument surface (the WP7 runner).
 clap = { version = "4", features = ["derive"] }
+# UTC report timestamps for the benchmark binary.
+time = { version = "0.3.55", features = ["formatting", "macros"] }
 # The fake adapter's per-operation state + cancellation Notify, and the Codex
 # adapter's child-process supervision (io-util for line reading, process for the
 # child, rt for the stderr-drain task). The contract itself is runtime-free;

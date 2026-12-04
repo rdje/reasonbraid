@@ -2064,7 +2064,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     code paths with current and existing local records at their boundaries.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.5`
-  Status: `pending` — migrate the adapter deadline type and benchmark clock.
+  Status: `active` — migrate the adapter deadline type and benchmark clock.
   Owner: engineering, after the CLI clock slice.
   Scope: replace the adapter crate's remaining date consumers. The
     `RunRequest` Rust field is part of the versioned SDK. Preserve its
@@ -2073,6 +2073,29 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check the adapter and affected Node callers, distinguish
     current SDK evidence from historical attestations, and verify the
     new clock through the normal benchmark output path.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.5.1`
+  Status: `done` — migrate the benchmark clock and portable corpus lookup.
+  Owner: REASONBRAID-REPAIR-1784 after clean `122468a0`.
+  Reproduction: run the existing built `rb-bench` inside a same-volume
+    checkout fixture whose own corpus has a distinct case. The default
+    lookup uses the compiled original `CARGO_MANIFEST_DIR` path. Earlier
+    `SIGNOFF-REPAIR.11.2.1.2.2.1` classifies this as tracked source, while
+    repository relocation still leaves the executable pointing at the
+    original path. Under §12 the default follows the current checkout.
+  Scope: move the two benchmark clock reads to Time. Preserve the UTC
+    run stamp, exclusive output directories, and explicit corpus override.
+  Acceptance: prove the default uses the current checkout's corpus and
+    emits a real scripted report to the current checkout's output location.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.5.2`
+  Status: `pending` — migrate the adapter deadline and advance the SDK.
+  Owner: engineering, after the benchmark clock change.
+  Scope: preserve `RunRequest` wire data while replacing its Rust deadline
+    type. Follow the adapter contract's SDK token rule and record the
+    status of existing signed reports and affected Node and resolver tests.
+  Acceptance: exercise the adapter and affected Node callers, and preserve
+    which matrix claims belong to the previous SDK and the current SDK.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2104,7 +2127,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.5` | `pending` | Move the adapter deadline and benchmark clock under its SDK versioning rules. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.5.2` | `pending` | Move the adapter deadline under its SDK versioning and evidence rules. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2116,6 +2139,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ai | `GENERATED-ARTIFACTS.6.17.5.2` | `done` | The timestamp reader matches the original on 25 JSON inputs and retains the reservation schema. |
 | 1aj | `GENERATED-ARTIFACTS.6.17.5.3` | `done` | MCP drops direct Chrono dependencies and all eight scoped tests pass. |
 | 1ak | `GENERATED-ARTIFACTS.6.17.5.4` | `done` | The CLI clock migration preserves saved deadlines and passes all four native mailbox controls. |
+| 1al | `GENERATED-ARTIFACTS.6.17.5.5.1` | `done` | The scripted benchmark uses the current checkout corpus, preserves report names and honors explicit overrides. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4201,3 +4225,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Under the project launcher, `cargo test -p reasonbraid-cli --test mailbox_commands --locked --offline -- paired_codex_session_state_uses_only_exact_metadata waiting_check_in_survives_reopen_and_refuses_a_stale_revision policy_review_uses_prior_task_findings_without_reopening_the_turn mailbox_wake_candidates_filter_new_mail_without_exposing_contents` passes all four actual CLI scenarios on isolated loopback and Unix-socket fixtures. The scenarios cover metadata-only observations, reopen and stale revision, fixed check-in submission behavior, the existing review evidence path and a strictly later wake cutoff.
 - [x] **SOURCE REVIEW / LOCKSTEP** — The CLI's lock record replaces its direct Chrono edge with Time for test clocks. No package versions change. Document saved format and cutoff behavior and advance to the adapter date migration.
 - Commit: REASONBRAID-REPAIR-1783 (leaf GENERATED-ARTIFACTS.6.17.5.4).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.5.1
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1784 | Preserve benchmark UTC stamps and derive corpus location at runtime
+- Behavior: `rb-bench` samples Time for its UTC stamps and resolves default corpus and report paths from the current checkout. Explicit corpus and output options remain available. Existing default names remain protected by exclusive creation.
+- Limits: scoped scripted benchmark and a same-volume relocation control. Real-provider runs and the SDK deadline type are separate.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Build the original `rb-bench` and run it inside `target/r1784-bench-relocation-nb_rp35u/`, a checkout-shaped fixture with a distinct `fact-relocated` case. The default binary returns `no cases selected` and writes no report because it reads the build checkout's corpus. The former tracked-source classification does not establish portable binary behavior.
+- [x] **FIX / FOCUSED CHECK** — `cargo build -p reasonbraid-adapter --bin rb-bench --offline` passes. Run the new binary from the relocated fixture's nested `migrations/` directory with `--agent scripted --workflow single --case fact-relocated --max-calls 1`. It selects the fixture case and writes the expected report and digest under the fixture's `target/bench/`. The report's UTC run stamp fits the observed start/end interval.
+- [x] **NO REGRESSION** — Pre-create the candidate output names for the test window. The actual run uses a `-1` suffix and leaves every existing marker byte-identical. An independent scripted run with `--corpus override-corpus --out target/manual` verifies the explicit input digest and original case. Both arms generate the JSON and Markdown reports only in ignored local storage.
+- [x] **SOURCE REVIEW / LOCKSTEP** — The lock adds the existing Time package to the adapter dependency record. Keep the UTC names and current-checkout behavior in the mdBook. Advance to the separately owned SDK deadline migration.
+- Commit: REASONBRAID-REPAIR-1784 (leaf GENERATED-ARTIFACTS.6.17.5.5.1).

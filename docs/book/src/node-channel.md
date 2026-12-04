@@ -478,8 +478,9 @@ the channel identity is the certificate.
    also stored with the certificate.
 
    The channel keeps an in-memory server clock offset from each successful
-   handshake. It applies that offset at whole-second precision when checking
-   the certificate before the next handshake.
+   handshake. It measures the offset in shared UTC against the midpoint of
+   the handshake request and response. It applies the offset at whole-second
+   precision when checking the certificate before the next handshake.
 
    **A rotation attempts persistence before using the identity** (`.4.2.9`):
    the node writes the fresh certificate and key beside its journal, in the

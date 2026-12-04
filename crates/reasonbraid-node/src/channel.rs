@@ -724,7 +724,8 @@ impl NodeChannel {
             .lock()
             .expect("the clock-offset lock is not poisoned");
         // In the SERVER's terms — `not_after` is the server's instant, not ours.
-        let server_now = chrono::Utc::now().timestamp() + offset_ms / 1_000;
+        let local_now = UtcTimestamp::now().unix_millis().div_euclid(1_000);
+        let server_now = local_now + offset_ms / 1_000;
         rotation_due(x509.validity().not_after.timestamp(), server_now)
     }
 
@@ -883,7 +884,7 @@ impl NodeChannel {
         with_proof.cert_der = cert_hex;
         with_proof.proof_signature = proof;
         with_proof.nonce = nonce;
-        let sent = chrono::Utc::now();
+        let sent = UtcTimestamp::now();
         let response = self
             .client
             .post(format!("{}/v1/nodes/handshake", self.base_url))
@@ -913,9 +914,10 @@ impl NodeChannel {
                 .clock_offset_ms
                 .lock()
                 .expect("the clock-offset lock is not poisoned");
-            let midpoint = sent + (chrono::Utc::now() - sent) / 2;
-            let server_time: chrono::DateTime<chrono::Utc> = parsed.server_time.into();
-            *offset = (server_time - midpoint).num_milliseconds();
+            let midpoint = sent
+                .checked_midpoint(UtcTimestamp::now())
+                .expect("the midpoint of sampled system times is representable");
+            *offset = parsed.server_time.signed_millis_since(midpoint);
         }
         Ok(parsed)
     }
@@ -1202,7 +1204,7 @@ mod permanent_refusals {
 
 #[cfg(test)]
 mod rotation_clock {
-    use super::{rotation_due, ROTATE_REMAINING_SECS};
+    use super::{rotation_due, UtcTimestamp, ROTATE_REMAINING_SECS};
 
     /// The workload leaf's life (ADR-007), so the arithmetic below reads
     /// against a real certificate rather than invented numbers.
@@ -1291,8 +1293,8 @@ mod rotation_clock {
         // rotation window, so an uncorrected node says "not yet".
         let key = KeyPair::generate().expect("key");
         let mut params = CertificateParams::new(vec!["host-a".to_string()]).expect("params");
-        let now = time::OffsetDateTime::from_unix_timestamp(chrono::Utc::now().timestamp())
-            .expect("representable");
+        let seconds = UtcTimestamp::now().unix_millis().div_euclid(1_000);
+        let now = time::OffsetDateTime::from_unix_timestamp(seconds).expect("representable");
         params.not_before = now - time::Duration::seconds(200);
         params.not_after = now + time::Duration::seconds(400);
         let cert = params.self_signed(&key).expect("self-sign");

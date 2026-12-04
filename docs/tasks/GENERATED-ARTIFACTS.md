@@ -2370,14 +2370,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     offsets, old replay rows, and actual cached admission through dispatch.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.28`
-  Status: `pending` — use shared UTC in the Node certificate rotation clock.
-  Owner: engineering, after the Node clock and replay readers.
+  Status: `done` — use shared UTC in the Node certificate rotation clock.
+  Owner: REASONBRAID-REPAIR-1808 after clean `dd69312f`.
   Scope: move the channel's separate pre-handshake certificate rotation
-    clock to shared UTC. Keep its send-anchored midpoint, signed whole
-    milliseconds and whole-second rotation threshold.
+    clock to shared UTC. Reuse the earlier-nanosecond midpoint already
+    evaluated against Chrono for both request endpoint orders. Keep the
+    signed whole milliseconds and whole-second rotation threshold.
   Acceptance: compare the previous estimator on forward and reversed
     submillisecond samples, run both clock-skew controls and verify a real
     rotation and handshake.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.29`
+  Status: `pending` — use shared UTC in the Node bounded context event read.
+  Owner: engineering, after the certificate rotation clock.
+  Scope: move the typed `ThreadContextEvent.committed_at` field and its
+    reader to shared UTC. Preserve the original stored event instant,
+    strict response checks, original session binding and captured DATA.
+  Acceptance: check a real context response against its stored event,
+    refusal of invalid timestamps and original task context capture.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2440,7 +2450,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.28` | `pending` | Use shared UTC in the Node certificate rotation clock. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.29` | `pending` | Use shared UTC in the Node bounded context event read. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2476,6 +2486,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bg | `GENERATED-ARTIFACTS.6.17.5.25` | `done` | The schema feature is removed and 81 actual current and historical exports match exactly. |
 | 1bh | `GENERATED-ARTIFACTS.6.17.5.26` | `done` | Eleven Node and signed service cases preserve strict expiry readers, stored dates and lease fencing. |
 | 1bi | `GENERATED-ARTIFACTS.6.17.5.27` | `done` | Thirteen Node and signed service cases preserve original replay, measured offsets and freshness. |
+| 1bj | `GENERATED-ARTIFACTS.6.17.5.28` | `done` | Seven focused controls preserve the rotation estimator and signed channel behavior. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4867,3 +4878,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Verify the Worker source against R1806 with exactly four substitutions for send, receive, the legacy floor conversion and replay formatting. The tick pin follows that reviewed body. `scripts/check_action_boundary.sh` and its 153 scope negatives pass along with the other instrument controls. The exact R1807 guest-action review owns the twelve Node inputs. Both mailbox source reviews retain R1788. The Node channel chapter distinguishes journal calibration from the separate pre-handshake certificate rotation estimate.
 - [x] **RENDERED BOOK** — `make book` writes 1,072 change records and renders both the shared journal measurement and the separate certificate rotation estimate.
 - Commit: REASONBRAID-REPAIR-1807 (leaf GENERATED-ARTIFACTS.6.17.5.27).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.28
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1808 | Use shared UTC in the Node certificate rotation clock
+- Behavior: the pre-handshake certificate rotation check uses the previous successful handshake's in-memory UTC offset and the original whole-second threshold. The channel measures signed milliseconds from the request midpoint.
+- Limits: scoped certificate rotation clock and its exact consumers. Other Node and server clocks and driver codecs have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — `NodeChannel::handshake` and `cert_expires_soon` still use Chrono for the independent certificate clock after the ordinary journal calibration changed. Preserve signed offsets, both sample orders and the original rotation window.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-core --lib -- utc_timestamp::tests::utc_timestamp_midpoints_and_signed_milliseconds_match_the_previous_clock --exact` confirms midpoint and signed millisecond agreement with Chrono for 100 ordered pairs, including reversed submillisecond samples. `cargo test --locked --offline -p reasonbraid-node --lib -- channel::rotation_clock --test-threads=1` passes four checks for both skew directions, actual use of the stored offset and the original rotation threshold.
+- [x] **NO REGRESSION** — `scripts/run_pg_tests.py` runs the two selected real channel cases. Both certificate identities handshake after rotation. Handshake and poll times remain within database observations, and renewal returns the stored lease expiry. The cluster is removed.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the one exact Node source change against R1807. Use the existing shared midpoint and difference operations. Keep local epoch rounding and whole-second offset truncation. No Chrono references remain in the ordinary channel module. The exact R1808 guest-action review owns that file. Both mailbox source reviews retain R1788. The Node channel chapter describes the in-memory estimate and its whole-second use. Continue with the bounded context event date.
+- [x] **RENDERED BOOK** — `make book` writes 1,073 change records and renders the shared UTC midpoint and certificate rotation explanation.
+- Commit: REASONBRAID-REPAIR-1808 (leaf GENERATED-ARTIFACTS.6.17.5.28).

@@ -42,7 +42,7 @@ async fn command_at_cursor(
                 calls: Some(100), input_tokens: Some(100),
                 output_tokens: Some(100), wall_clock_seconds: Some(300),
             },
-            issued_at: now, expires_at: now + Duration::seconds(300),
+            issued_at: now.into(), expires_at: (now + Duration::seconds(300)).into(),
         },
     });
     let decided_at = now.to_rfc3339();

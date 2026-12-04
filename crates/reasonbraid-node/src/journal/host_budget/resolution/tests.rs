@@ -33,7 +33,7 @@ async fn setup(
     let payload = json!({"kind":"contribute","reservation":ReservationReference {
         reservation_id:format!("res_{}",uuid::Uuid::now_v7()),
         dimensions: BudgetDimensions { calls:Some(100),input_tokens:Some(100),output_tokens:Some(100),wall_clock_seconds:Some(300) },
-        issued_at:now,expires_at:now+Duration::seconds(300),
+        issued_at: now.into(), expires_at: (now + Duration::seconds(300)).into(),
     }});
     let decided = now.to_rfc3339();
     journal

@@ -168,7 +168,8 @@ PINNED_TASK_CONTEXT_WORK = "8dc8e692e63ccd8352e012b35205e58e08e43ef5576b06b231a8
 # original Native frozen-terminal tick passes. All other task premises unchanged.
 PINNED_TASK_WORKER_CTOR = "ca8d1b0b3376d1a339f408ad99bde0f70f5f261e607c172f63dc9fdfae4204dc"
 # R1790 compares cached policy in the shared UTC type and preserves diagnostics.
-PINNED_TASK_WORKER_PROCESS = "1f0e3d1c151e9680ddfc8106a992c32d3179b5724d1c17de0132a39acc95b08e"
+# R1794 uses the shared UTC clock for the same empty reservation fallback.
+PINNED_TASK_WORKER_PROCESS = "7cc00a98913ff6c6c620f8fa1721a2f5f947f1e4228f70f47100c9e26c8d6794"
 # R1787 uses the shared UTC formatter for the command's admission timestamp.
 PINNED_TASK_WORKER_TICK = "fc22f4ecd6cff09127f969faffc1bc15ba88d127c05a6e245c1f3d8118fedd4c"
 PINNED_TASK_REGISTRY_START = "b144b8919168566ba8339611b45ab3845eefafadd00022843a4f78365bfca5bc"

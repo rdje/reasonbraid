@@ -60,8 +60,8 @@ fn held_for(
             output_tokens: tokens,
             wall_clock_seconds: Some(3600),
         },
-        issued_at,
-        expires_at: issued_at + window,
+        issued_at: issued_at.into(),
+        expires_at: (issued_at + window).into(),
     }
 }
 
@@ -306,8 +306,9 @@ async fn reservation_clock_domain_follows_measured_server_time_without_rebasing_
                 .unwrap();
         }
         let mut reference = reservation(tag, Some(1), Some(20));
-        reference.issued_at = anchor - chrono::Duration::minutes(10);
-        reference.expires_at = anchor + chrono::Duration::seconds(expires_after_local_seconds);
+        reference.issued_at = (anchor - chrono::Duration::minutes(10)).into();
+        reference.expires_at =
+            (anchor + chrono::Duration::seconds(expires_after_local_seconds)).into();
         let (adapter, invocations) = CountingAdapter::new();
         let budget = local(10, 1000);
         let report = execute_attempt(

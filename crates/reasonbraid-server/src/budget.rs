@@ -270,11 +270,11 @@ where
             // The ledger's own `created_at`, for the same reason as the window
             // below: a proof that dates itself from a second clock is a second
             // derivation of a value the row already holds.
-            issued_at,
+            issued_at: issued_at.into(),
             // The stored server-clock dispatch boundary, not a second
             // derivation. Offered/unknown potentially consumed allowance may
             // remain counted beyond it; window closure is not release proof.
-            expires_at,
+            expires_at: expires_at.into(),
         },
         ceiling_id: ceiling_id.to_string(),
         tenant_id: tenant_id.to_string(),

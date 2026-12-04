@@ -793,8 +793,8 @@ impl<A: Adapter> Worker<A> {
             _ => ReservationReference {
                 reservation_id: String::new(),
                 dimensions: BudgetDimensions::default(),
-                issued_at: Utc::now(),
-                expires_at: Utc::now(),
+                issued_at: UtcTimestamp::now(),
+                expires_at: UtcTimestamp::now(),
             },
         };
 
@@ -1195,7 +1195,7 @@ mod tests {
     /// budget denial is visible, never a silent skip.
     #[test]
     fn missing_reservation_becomes_an_empty_reference() {
-        let now = Utc::now();
+        let now = UtcTimestamp::now();
         let ref_ = ReservationReference {
             reservation_id: String::new(),
             dimensions: BudgetDimensions::default(),

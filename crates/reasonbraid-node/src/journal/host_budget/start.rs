@@ -159,7 +159,7 @@ pub(super) async fn checked_scope(
     let tenant_id: String = row.try_get("tenant_id")?;
     let server_now = admission::fresh_server_time(&mut *conn, &command_id, &tenant_id, now).await?;
     parent
-        .applicable_at(server_now)
+        .applicable_at(server_now.into())
         .map_err(|_| HostBudgetError::Refused("host parent dispatch window is closed"))?;
     Ok(scope)
 }

@@ -10,7 +10,7 @@ mod pg_test_support;
 use std::sync::OnceLock;
 
 use chrono::{Duration, Utc};
-use reasonbraid_core::{BudgetDimensions, BudgetError};
+use reasonbraid_core::{BudgetDimensions, BudgetError, UtcTimestamp};
 use reasonbraid_server::{
     create_ceiling, create_reservation, release_reservation, settle_reservation,
 };
@@ -554,11 +554,13 @@ async fn the_reference_carries_the_stored_instants_not_the_ones_bound_to_the_ins
         .expect("the issued reservation row");
 
     assert_eq!(
-        reservation.reference.expires_at, row_expires_at,
+        reservation.reference.expires_at,
+        UtcTimestamp::from(row_expires_at),
         "the reference's window is the ledger's own, not the instant bound to the insert"
     );
     assert_eq!(
-        reservation.reference.issued_at, row_created_at,
+        reservation.reference.issued_at,
+        UtcTimestamp::from(row_created_at),
         "the reference's issue instant is the ledger's own too"
     );
     assert_eq!(

@@ -70,8 +70,8 @@ fn reservation(tag: &str) -> ReservationReference {
             output_tokens: Some(1_000_000),
             wall_clock_seconds: Some(3600),
         },
-        issued_at: Utc::now(),
-        expires_at: Utc::now() + chrono::Duration::minutes(10),
+        issued_at: Utc::now().into(),
+        expires_at: (Utc::now() + chrono::Duration::minutes(10)).into(),
     }
 }
 

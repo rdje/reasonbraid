@@ -2186,13 +2186,32 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and the original projection and local read behavior on real storage.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.14`
-  Status: `pending` — preserve ordinary work reservation timestamps.
-  Owner: engineering, after the prepared mailbox input slice.
+  Status: `done` — preserve ordinary work reservation timestamps.
+  Owner: REASONBRAID-REPAIR-1794 after clean `8e70b395`.
   Scope: move `ReservationReference` issuance and expiry to the shared UTC
     type. Keep the ledger's timestamp provenance, exact diagnostic format,
     stored and transmitted JSON, applicability and original local host cuts.
   Acceptance: check the expiry edge and persisted values through the
     existing ordinary Node and server cutoff and settlement controls.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.15`
+  Status: `pending` — preserve the stored authorization decision instant.
+  Owner: engineering, after the ordinary reservation slice.
+  Scope: move `AuthorizationDecisionRecord.decided_at` to shared UTC.
+    Preserve the instant read from PostgreSQL, the tenant-admin audit JSON
+    and the exact clock comparison that binds a mailbox receipt to its
+    original authorization. Keep the existing effect and grant clock
+    inputs at their current boundaries.
+  Documentation defect: the adjacent authority annex still describes three
+    effect-producing families and sixteen operation kinds. The October 2
+    text at `d85d9fb35` and `e97fef9a1` predates the role and mailbox additions.
+    Compare that passage with `AdministrativeOperation::KINDS` and the
+    current profile, federation, role and mailbox producer paths. Readers
+    can miss available effect records. Correct this P2 visibility defect
+    in the same annex update while retaining the historical evidence.
+  Acceptance: check legacy JSON, ordinary and inspection record readback,
+    and original mailbox authorization replay through the stored decisions.
+    Verify the current effect coverage against its declared kinds and producers.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2224,7 +2243,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.14` | `pending` | Preserve ordinary work reservation issuance and expiry. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.15` | `pending` | Preserve the stored authorization decision instant. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2246,6 +2265,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1as | `GENERATED-ARTIFACTS.6.17.5.11` | `done` | Prepared reservations retain their UTC schema, cutoff and recorded origin across 19 focused controls. |
 | 1at | `GENERATED-ARTIFACTS.6.17.5.12` | `done` | Installed policy, stored root windows and cutoff assertions pass across 16 focused controls. |
 | 1au | `GENERATED-ARTIFACTS.6.17.5.13` | `done` | Prepared input dates match the original row and 23 focused tests pass. |
+| 1av | `GENERATED-ARTIFACTS.6.17.5.14` | `done` | Ordinary reservation dates match the stored ledger and 18 focused tests pass. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4456,3 +4476,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The existing `scripts/run_pg_tests.py` owned cluster lifecycle executes the exact original-delivery projection test. One native PostgreSQL case passes, now directly comparing both projected input dates against the original `role_messages` row. Full body and original binding are preserved, and both expired callback paths roll back. The temporary cluster is removed. `cargo test -p reasonbraid-server --lib --locked --offline prepared_response_schema_actual_original_preserves_full_body_and_refuses_forgery` also passes.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Guest-action source review passes all 662 inputs and both mailbox guards retain preparation111 and consumer59. Update the book's prepared input types and schema and move next to ordinary work reservation dates.
 - Commit: REASONBRAID-REPAIR-1793 (leaf GENERATED-ARTIFACTS.6.17.5.13).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.14
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1794 | Preserve ordinary work reservation timestamps through shared UTC
+- Behavior: `ReservationReference` carries both ledger dates as `UtcTimestamp`. The current Node checks the same server-clock cutoff and projects the original expiry to the local host deadline. The server still reads both instants back from the stored row.
+- Limits: scoped ordinary work reservation references and their exact consumers. Remaining stored ledger and authority clock migrations have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The work reference's two Chrono fields reach the channel, the Supervisor's corrected server-time check and the original local host deadline. ROADMAP §9.5 and §14.3 require the existing wire and reservation semantics. The compile check also reproduced a fixture defect present in `8e70b395`: `cargo check -p reasonbraid-node --locked --offline --test supervisor_bounds` returns E0308 because the request helper still carries an optional Chrono deadline. That prevents the deadline controls from compiling.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-core --lib --locked --offline -- budget::tests` passes seven tests. The reservation dispatches one nanosecond before expiry and refuses at expiry with the exact existing diagnostic. Both dates retain their JSON and schema. Five selected Node controls pass for missing reservations, corrected server time in both directions, expired dispatch refusal, a frozen host scope and original parent accounting.
+- [x] **NO REGRESSION** — `scripts/run_pg_tests.py` runs the three selected `budget` cases for exact stored microseconds, expiry and settlement, and `node_work::invite_dispatches_work_with_a_reservation` through the public channel. All four pass and the cluster is removed. `node_channel::schema_history::v8_tests::channel_9_preserves_ordinary_channel_8_schemas_except_revision_descriptions` passes. Convert the stale fixture deadline at its existing request boundary. All five affected integration targets compile, and `supervisor_bounds::a_provider_that_never_answers_is_abandoned_at_the_deadline` passes with the local fake adapter.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the Worker's exact two clock substitutions for the empty fallback. `ACTION-BOUNDARY` and its negative controls pass, and the reviewed 662-source guest-action closure matches R1794. The Node builds validated the mailbox guard inputs from R1788. The budget chapter describes current timestamps and the original local cutoff. Continue with the stored authorization decision instant.
+- Commit: REASONBRAID-REPAIR-1794 (leaf GENERATED-ARTIFACTS.6.17.5.14).

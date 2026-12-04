@@ -101,6 +101,14 @@ same shape a budget denial at dispatch already takes. That is §14.4's rule:
 *surface partial result and missing work instead of consuming an unauthorized
 overrun.*
 
+Both `issued_at` and `expires_at` use the shared UTC representation and appear
+as `date-time` strings in the work payload. For example, a ledger row created
+at `2026-09-20T08:55:40.449715Z` with expiry `2026-09-20T09:05:40.449715Z`
+yields those exact values in the reference.
+Issuance records when the ledger created the hold. A new dispatch needs a
+reservation ID, a covered call and a corrected server instant strictly
+earlier than expiry.
+
 The supervisor now evaluates that server-clock expiry through the node's stored
 server-time correction, just as the worker evaluates cached admission freshness.
 Both use the same checked `Journal::clock_correction()` snapshot (R0781).
@@ -120,6 +128,10 @@ still open at the issuer and can dispatch if the other gates allow it. The
 expiry diagnostic says the **dispatch window lapsed**; it does not claim that
 a potentially consumed hold was released or re-lent.
 
+A host scope uses that same reservation. It converts the original server
+expiry back into local time and requires its frozen deadline to fit both the
+converted cutoff and the scope's wall-clock allowance.
+
 This uses the same measured offset estimate as the channel, not a secure time
 source. The focused fake-adapter/SQLite control drives both skew directions;
 current native result and limits are recorded in
@@ -130,9 +142,10 @@ fresh hold on a poll would make the delivery path a budget authority, creating
 an allowance outside the transaction that admitted the dispatch and evaluated
 the caller's grant.
 
-> **Wire change.** `reservation.expires_at` is a required field of the work
-> payload's reservation object, which is decoded with `deny_unknown_fields`. A
-> node and a server across this change do not interoperate: upgrade both.
+> **Compatibility.** `reservation.expires_at` became required when
+> `SIGNOFF-REPAIR.11.24.1.1.2.2` first added the field. The reservation object
+> has a closed schema. Current stored and transmitted references keep the
+> existing fields and their timestamp format.
 
 > **Why `RETURNING` and not arithmetic** (`SIGNOFF-REPAIR.11.30`). The first
 > version of this computed `at + held_for` in the server and put that value in

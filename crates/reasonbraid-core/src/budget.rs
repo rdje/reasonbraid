@@ -16,9 +16,10 @@
 //! cross both boundaries). Underflow and non-coverage are typed errors, never
 //! saturating arithmetic.
 
-use chrono::{DateTime, Utc};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
+
+use crate::UtcTimestamp;
 
 /// The dev-profile budget dimensions (§14.1's subset): calls, tokens in/out, and
 /// wall-clock. `None` = not tracked (no constraint from THIS side).
@@ -255,10 +256,10 @@ pub struct ReservationReference {
     /// What it holds.
     pub dimensions: BudgetDimensions,
     /// When the server issued it.
-    pub issued_at: DateTime<Utc>,
+    pub issued_at: UtcTimestamp,
     /// The dispatch window's end. The issuing ledger may retain potentially
     /// consumed or unknown-outcome allowance beyond it until settlement or release.
-    pub expires_at: DateTime<Utc>,
+    pub expires_at: UtcTimestamp,
 }
 
 impl ReservationReference {
@@ -269,7 +270,7 @@ impl ReservationReference {
     /// ⛔ It takes the instant rather than reading a clock, because the caller
     /// already has one and a check that samples its own time cannot be driven to
     /// the boundary by a control.
-    pub fn applicable_at(&self, now: DateTime<Utc>) -> Result<(), BudgetError> {
+    pub fn applicable_at(&self, now: UtcTimestamp) -> Result<(), BudgetError> {
         if self.reservation_id.is_empty() {
             return Err(BudgetError::NotApplicable {
                 detail: "the reservation has no id".to_string(),
@@ -296,8 +297,6 @@ impl ReservationReference {
 
 #[cfg(test)]
 mod tests {
-    use chrono::Duration;
-
     use super::*;
 
     fn dims(calls: Option<u64>, input: Option<u64>, output: Option<u64>) -> BudgetDimensions {
@@ -468,8 +467,8 @@ mod tests {
     /// The applicability check: a dispatch needs a reservation that covers a call.
     #[test]
     fn a_reservation_must_cover_a_dispatch() {
-        let now = chrono::Utc::now();
-        let held_until = now + Duration::minutes(10);
+        let now = UtcTimestamp::now();
+        let held_until = now.checked_add_millis(600_000).unwrap();
         let good = ReservationReference {
             reservation_id: "res_1".to_string(),
             dimensions: dims(Some(1), Some(100), None),
@@ -477,6 +476,9 @@ mod tests {
             expires_at: held_until,
         };
         assert!(good.applicable_at(now).is_ok());
+        assert!(good
+            .applicable_at(now.checked_add_millis(-1).unwrap())
+            .is_ok());
 
         let no_calls = ReservationReference {
             reservation_id: "res_2".to_string(),
@@ -505,25 +507,40 @@ mod tests {
     /// must agree with `expires_at > $2` at the boundary itself, not near it.
     #[test]
     fn a_reservation_is_not_applicable_once_its_dispatch_window_has_lapsed() {
-        let issued = chrono::Utc::now();
-        let expires_at = issued + Duration::minutes(10);
+        let issued_at = "2026-09-20T08:55:40.449715310Z".parse().unwrap();
+        let expires_at = "2026-09-20T09:05:40.449715310Z".parse().unwrap();
         let reference = ReservationReference {
             reservation_id: "res_window".to_string(),
             dimensions: dims(Some(1), Some(100), None),
-            issued_at: issued,
+            issued_at,
             expires_at,
         };
+        let json = serde_json::to_value(&reference).unwrap();
+        assert_eq!(json["issued_at"], "2026-09-20T08:55:40.449715310Z");
+        assert_eq!(json["expires_at"], "2026-09-20T09:05:40.449715310Z");
+        assert_eq!(
+            serde_json::from_value::<ReservationReference>(json).unwrap(),
+            reference
+        );
+        let schema = serde_json::to_value(schemars::schema_for!(ReservationReference)).unwrap();
+        for field in ["issued_at", "expires_at"] {
+            assert_eq!(schema["properties"][field]["type"], "string");
+            assert_eq!(schema["properties"][field]["format"], "date-time");
+        }
         assert!(
             reference
-                .applicable_at(expires_at - Duration::milliseconds(1))
+                .applicable_at("2026-09-20T09:05:40.449715309Z".parse().unwrap())
                 .is_ok(),
-            "a reservation one millisecond inside its window is applicable"
+            "a reservation one nanosecond inside its window is applicable"
         );
         // New dispatch requires expires_at > now; equality is outside even
         // when the issuing ledger still retains a potentially consumed hold.
         for (label, at) in [
             ("at the boundary", expires_at),
-            ("past the boundary", expires_at + Duration::minutes(1)),
+            (
+                "past the boundary",
+                expires_at.checked_add_millis(1).unwrap(),
+            ),
         ] {
             let refusal = reference.applicable_at(at);
             assert!(
@@ -533,9 +550,10 @@ mod tests {
             let BudgetError::NotApplicable { detail } = refusal.unwrap_err() else {
                 unreachable!("matched above")
             };
-            assert!(
-                detail.contains("lapsed"),
-                "{label}: the refusal must say the dispatch window lapsed, got {detail}"
+            assert_eq!(
+                detail,
+                "the reservation's dispatch window lapsed at 2026-09-20T09:05:40.449715310+00:00",
+                "{label}"
             );
         }
     }

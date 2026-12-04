@@ -18,7 +18,7 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
     let payload = json!({"kind":"contribute","objective":"original task",
         "reservation":ReservationReference {
             reservation_id:"res_terminal_task".into(),dimensions,
-            issued_at:now,expires_at:now+chrono::Duration::seconds(30),
+            issued_at: now.into(), expires_at: (now + chrono::Duration::seconds(30)).into(),
         }
     });
     let decided = now.to_rfc3339();

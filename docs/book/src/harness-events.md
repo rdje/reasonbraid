@@ -392,7 +392,9 @@ rb mailbox wake --as myproject-agent candidates \
 ```
 
 The command returns `message_ids` and the next inbox cursor. Only waiting
-messages created after `--since` can match. When `next` is present, pass
+messages created after `--since` can match. The comparison uses UTC instants,
+so `2026-12-03T19:00:00+01:00` and `2026-12-03T18:00:00Z` set the same
+cutoff. When `next` is present, pass
 it to `--after` with the same filters, even if the current page had no
 matches. The result omits message bodies and sender identifiers. Reading
 candidates leaves mail queued and takes no action in the harness.

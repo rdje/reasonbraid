@@ -2053,13 +2053,26 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     MCP stdio and PostgreSQL scope, including the write and read refusal.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.4`
-  Status: `pending` — migrate CLI mailbox clocks and persisted check-ins.
-  Owner: engineering, after the MCP dependency slice.
+  Status: `done` — migrate CLI mailbox clocks and persisted check-ins.
+  Owner: REASONBRAID-REPAIR-1783 after clean `5bd33284`.
   Scope: replace the standalone CLI's direct date dependency. Preserve
     stored millisecond deadlines, the accepted input grammar of each
     command, the `Z` timestamp output and wake-candidate cutoffs.
+    Check-ins use the strict RFC 3339 reader. Wake-candidate JSON and
+    `--since` use the existing UTC wire reader with offset aliases.
   Acceptance: check the normal CLI timer, stale-session and mail-candidate
     code paths with current and existing local records at their boundaries.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.5`
+  Status: `pending` — migrate the adapter deadline type and benchmark clock.
+  Owner: engineering, after the CLI clock slice.
+  Scope: replace the adapter crate's remaining date consumers. The
+    `RunRequest` Rust field is part of the versioned SDK. Preserve its
+    JSON deadline shape and follow the SDK token and qualification contract
+    for the Rust type change. Keep the existing benchmark run-ID shape.
+  Acceptance: check the adapter and affected Node callers, distinguish
+    current SDK evidence from historical attestations, and verify the
+    new clock through the normal benchmark output path.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2091,7 +2104,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.4` | `pending` | Migrate the CLI's mailbox UTC clocks and saved check-ins. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.5` | `pending` | Move the adapter deadline and benchmark clock under its SDK versioning rules. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2102,6 +2115,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ah | `GENERATED-ARTIFACTS.6.17.5.1` | `done` | The UTC formatter matches the original in 15 cases and the release manifest suite passes. |
 | 1ai | `GENERATED-ARTIFACTS.6.17.5.2` | `done` | The timestamp reader matches the original on 25 JSON inputs and retains the reservation schema. |
 | 1aj | `GENERATED-ARTIFACTS.6.17.5.3` | `done` | MCP drops direct Chrono dependencies and all eight scoped tests pass. |
+| 1ak | `GENERATED-ARTIFACTS.6.17.5.4` | `done` | The CLI clock migration preserves saved deadlines and passes all four native mailbox controls. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4175,3 +4189,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Under the project launcher, `python3 -B scripts/run_pg_tests.py mcp` with a single Cargo worker and `RB_DEMO=0` passes all six library and two stdio tests. Coverage includes the qualified live write path with the shared site fixture, the live read refusal and the pinned fallback. The successful run stops and removes its owned cluster.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Record the locked test edge and supported database scope in the review and book. Advance to the CLI clock and saved-check-in migration.
 - Commit: REASONBRAID-REPAIR-1782 (leaf GENERATED-ARTIFACTS.6.17.5.3).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.4
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1783 | Preserve CLI mailbox clocks and saved check-ins
+- Behavior: the CLI uses the shared UTC clock and codec for check-ins, paired observations, recorded review times and wake-candidate cutoffs. The check-in stores the existing Unix millisecond fields and emits the same three-digit UTC strings. Wake uses the existing offset-aware comparison.
+- Limits: scoped CLI timing and mailbox behavior. This slice leaves the adapter and storage codec migrations to their own leaves. The CLI has no direct Chrono declaration, and core still includes Chrono during the transition.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The CLI uses Chrono for the check-in strict parser, persisted epoch conversions and paired timestamps. The wake candidate query uses the relaxed UTC parser for its cutoff and message dates. Changing both to a single input grammar would change supported commands.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-core --lib utc_timestamp --offline` passes three tests. The new control compares 12 strict inputs and nine persisted millisecond cases with Chrono, including leap seconds, negative epochs, explicit offsets and range endpoints.
+- [x] **NO REGRESSION** — Under the project launcher, `cargo test -p reasonbraid-cli --test mailbox_commands --locked --offline -- paired_codex_session_state_uses_only_exact_metadata waiting_check_in_survives_reopen_and_refuses_a_stale_revision policy_review_uses_prior_task_findings_without_reopening_the_turn mailbox_wake_candidates_filter_new_mail_without_exposing_contents` passes all four actual CLI scenarios on isolated loopback and Unix-socket fixtures. The scenarios cover metadata-only observations, reopen and stale revision, fixed check-in submission behavior, the existing review evidence path and a strictly later wake cutoff.
+- [x] **SOURCE REVIEW / LOCKSTEP** — The CLI's lock record replaces its direct Chrono edge with Time for test clocks. No package versions change. Document saved format and cutoff behavior and advance to the adapter date migration.
+- Commit: REASONBRAID-REPAIR-1783 (leaf GENERATED-ARTIFACTS.6.17.5.4).

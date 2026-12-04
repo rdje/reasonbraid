@@ -5,8 +5,7 @@ use super::{
     session::{read_review_turn, Pairing, ReviewTurn},
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, PrincipalRef, StateFile};
-use chrono::Utc;
-use reasonbraid_core::AgentRoleId;
+use reasonbraid_core::{AgentRoleId, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -194,7 +193,7 @@ fn observe(
             task: task.into(),
             peer: pairing.role_id,
             thread_id: pairing.thread_id.clone(),
-            observed_at_ms: Utc::now().timestamp_millis(),
+            observed_at_ms: UtcTimestamp::now().unix_millis(),
             completed_at_unix_s,
             prior,
             findings: Vec::new(),
@@ -240,7 +239,7 @@ fn record(
         sequence,
         finding,
         reason: reason.into(),
-        recorded_at_ms: Utc::now().timestamp_millis(),
+        recorded_at_ms: UtcTimestamp::now().unix_millis(),
     });
     ledger.sequence = sequence;
     ledger.publish(&writer)?;

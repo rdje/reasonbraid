@@ -35,7 +35,6 @@ uuid = { version = "1", features = ["v7"] }
 [target.'cfg(unix)'.dependencies]
 # Read-only Codex App Server observations over a selected Unix socket.
 async-tungstenite = { version = "0.32.1", default-features = false, features = ["tokio-runtime"] }
-chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # Descriptor-relative local state, process-lifetime locking and durable publication.
 rustix = { version = "1.1.4", features = ["fs", "process"] }
@@ -48,4 +47,5 @@ reasonbraid-server = { path = "../reasonbraid-server", version = "0.1.0" }
 axum = "0.8"
 serde_json = "1"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "tls-none", "migrate", "macros", "json"] }
+time = { version = "0.3.55", features = ["formatting", "parsing"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "process", "io-util"] }

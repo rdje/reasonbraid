@@ -6,7 +6,7 @@ use crate::{
     state_store::MailboxRecord,
     CliError,
 };
-use chrono::Utc;
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use std::{io, path::Path, process::Stdio, time::Duration};
 use tokio::{io::AsyncReadExt, process::Command};
@@ -57,7 +57,7 @@ fn pending(record: &Reminder) -> bool {
 }
 
 pub(super) fn eligible(record: &Reminder) -> bool {
-    let now = Utc::now().timestamp_millis();
+    let now = UtcTimestamp::now().unix_millis();
     pending(record) && record.deadline.at <= now && now < record.deadline.expires_at
 }
 
@@ -71,7 +71,7 @@ pub(super) async fn wait(
         let remaining = record
             .deadline
             .at
-            .saturating_sub(Utc::now().timestamp_millis());
+            .saturating_sub(UtcTimestamp::now().unix_millis());
         if !pending(&record) || remaining <= 0 {
             return Ok(record);
         }
@@ -99,7 +99,7 @@ pub(super) async fn dispatch(
     // receipt or an uncertain attempt, and neither permits a second dispatch.
     record.dispatch = Some(Dispatch::Started);
     save(&writer, &record)?;
-    let now = Utc::now().timestamp_millis();
+    let now = UtcTimestamp::now().unix_millis();
     record.dispatch = Some(
         if record.deadline.at <= now && now < record.deadline.expires_at {
             let remaining = record.deadline.expires_at.saturating_sub(now) as u64;

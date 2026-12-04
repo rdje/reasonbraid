@@ -266,10 +266,13 @@ async fn paired_codex_session_state_uses_only_exact_metadata() {
         assert!(ok, "{err}");
         let observation: Value = serde_json::from_str(&out).unwrap();
         assert_eq!(observation["harness"], "codex");
-        assert!(
-            chrono::DateTime::parse_from_rfc3339(observation["observed_at"].as_str().unwrap())
-                .is_ok()
-        );
+        let observed_at = observation["observed_at"].as_str().unwrap();
+        assert!(time::UtcDateTime::parse(
+            observed_at,
+            &time::format_description::well_known::Rfc3339
+        )
+        .is_ok());
+        assert!(observed_at.len() == 24 && observed_at.ends_with('Z'));
         assert_eq!(observation["state"], expected);
         assert_eq!(
             observation[if expected == "waiting" {
@@ -627,10 +630,11 @@ async fn waiting_check_in_survives_reopen_and_refuses_a_stale_revision() {
         "workspace": fixture.0,
         "socket": socket_path,
     });
-    let now = chrono::Utc::now();
-    let at = (now + chrono::TimeDelta::hours(1)).to_rfc3339();
-    let later = (now + chrono::TimeDelta::hours(2)).to_rfc3339();
-    let expires = (now + chrono::TimeDelta::hours(3)).to_rfc3339();
+    let now = time::UtcDateTime::now();
+    let rfc3339 = time::format_description::well_known::Rfc3339;
+    let at = (now + time::Duration::hours(1)).format(&rfc3339).unwrap();
+    let later = (now + time::Duration::hours(2)).format(&rfc3339).unwrap();
+    let expires = (now + time::Duration::hours(3)).format(&rfc3339).unwrap();
     let mut arm = [
         "mailbox",
         "check-in",
@@ -731,7 +735,7 @@ async fn waiting_check_in_survives_reopen_and_refuses_a_stale_revision() {
     assert_eq!(out, cancelled);
     assert_eq!(std::fs::read(store.join("state.json")).unwrap(), original);
 
-    let due = (now - chrono::TimeDelta::minutes(1)).to_rfc3339();
+    let due = (now - time::Duration::minutes(1)).format(&rfc3339).unwrap();
     arm[5] = &due;
     let arm_now: Vec<_> = arm.into_iter().chain(["--replace", current]).collect();
     let (ok, out, err) = rb_with_input(&fixture, Some(&base), &arm_now, Some(&input)).await;
@@ -787,8 +791,8 @@ async fn waiting_check_in_survives_reopen_and_refuses_a_stale_revision() {
             std::fs::write(&stub, "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$RB_CHECK_IN_CALLS\"\nprintf 'warning: failed to resume\\n' >&2\n").unwrap();
         }
         let expected_at = if dispatch.is_some() {
-            let future = chrono::Utc::now() + chrono::TimeDelta::seconds(2);
-            let future_time = future.to_rfc3339();
+            let future = time::UtcDateTime::now() + time::Duration::seconds(2);
+            let future_time = future.format(&rfc3339).unwrap();
             let mut future_arms = arm;
             future_arms[5] = &future_time;
             let replace: Vec<_> = future_arms
@@ -800,14 +804,19 @@ async fn waiting_check_in_survives_reopen_and_refuses_a_stale_revision() {
             let receipt: Value = serde_json::from_str(&out).unwrap();
             assert_eq!(receipt["state"], "armed");
             submitted_revision = receipt["revision"].as_str().unwrap().to_owned();
-            Some(future.timestamp_millis())
+            Some(future.unix_timestamp_nanos().div_euclid(1_000_000))
         } else {
             None
         };
         let answer_metadata = async {
             let (stream, _) = daemon.accept().await.unwrap();
             if let Some(expected_at) = expected_at {
-                assert!(chrono::Utc::now().timestamp_millis() >= expected_at);
+                assert!(
+                    time::UtcDateTime::now()
+                        .unix_timestamp_nanos()
+                        .div_euclid(1_000_000)
+                        >= expected_at
+                );
             }
             let mut socket = accept_async(stream).await.unwrap();
             let initialize = socket.next().await.unwrap().unwrap();

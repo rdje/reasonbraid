@@ -331,7 +331,7 @@ enum MailboxWakeCommand {
         kind: Vec<String>,
         /// Include messages created strictly after this RFC 3339 timestamp.
         #[arg(long)]
-        since: chrono::DateTime<chrono::Utc>,
+        since: reasonbraid_core::UtcTimestamp,
         /// Number of inbox messages to consider on this page.
         #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u16).range(1..=200))]
         limit: u16,

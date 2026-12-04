@@ -17,6 +17,11 @@ pub struct UtcTimestamp {
     nanosecond: u32,
 }
 
+enum FractionPrecision {
+    Automatic,
+    Milliseconds,
+}
+
 impl UtcTimestamp {
     /// Sample the system's UTC wall clock.
     pub fn now() -> Self {
@@ -41,13 +46,36 @@ impl UtcTimestamp {
         })
     }
 
+    /// Decode milliseconds since the Unix epoch, including instants before it.
+    pub fn from_unix_millis(millis: i64) -> Option<Self> {
+        Self::from_unix_parts(
+            millis.div_euclid(1_000),
+            millis.rem_euclid(1_000) as u32 * 1_000_000,
+        )
+    }
+
+    /// Return milliseconds since the Unix epoch, rounded toward the past.
+    pub fn unix_millis(self) -> i64 {
+        self.unix_second * 1_000 + i64::from(self.nanosecond / 1_000_000)
+    }
+
+    /// Parse an RFC 3339 timestamp using the existing strict CLI grammar.
+    pub fn parse_rfc3339(wire: &str) -> Result<Self, InvalidUtcTimestamp> {
+        parse::rfc3339(wire).ok_or(InvalidUtcTimestamp)
+    }
+
     /// Format UTC with a `+00:00` suffix and the existing 0, 3, 6, or 9
     /// fractional digits. Extended years retain their explicit sign.
     pub fn to_rfc3339(self) -> String {
-        self.format_utc("+00:00")
+        self.format_utc("+00:00", FractionPrecision::Automatic)
     }
 
-    fn format_utc(self, suffix: &str) -> String {
+    /// Render UTC with exactly three fractional digits and a `Z` suffix.
+    pub fn to_rfc3339_millis_utc(self) -> String {
+        self.format_utc("Z", FractionPrecision::Milliseconds)
+    }
+
+    fn format_utc(self, suffix: &str, precision: FractionPrecision) -> String {
         let utc = UtcDateTime::from_unix_timestamp(self.unix_second)
             .expect("UtcTimestamp constructor checks the calendar range");
         let leap = u8::from(self.nanosecond >= NANOS_PER_SECOND);
@@ -59,14 +87,18 @@ impl UtcTimestamp {
             utc.hour(),
             utc.minute()
         );
-        if nanosecond != 0 {
-            let (fraction, width) = if nanosecond.is_multiple_of(1_000_000) {
-                (nanosecond / 1_000_000, 3)
-            } else if nanosecond.is_multiple_of(1_000) {
-                (nanosecond / 1_000, 6)
-            } else {
-                (nanosecond, 9)
-            };
+        let fraction = match precision {
+            FractionPrecision::Milliseconds => Some((nanosecond / 1_000_000, 3)),
+            FractionPrecision::Automatic if nanosecond == 0 => None,
+            FractionPrecision::Automatic if nanosecond.is_multiple_of(1_000_000) => {
+                Some((nanosecond / 1_000_000, 3))
+            }
+            FractionPrecision::Automatic if nanosecond.is_multiple_of(1_000) => {
+                Some((nanosecond / 1_000, 6))
+            }
+            FractionPrecision::Automatic => Some((nanosecond, 9)),
+        };
+        if let Some((fraction, width)) = fraction {
             write!(wire, ".{fraction:0width$}").expect("writing to String is infallible");
         }
         wire.push_str(suffix);
@@ -96,7 +128,7 @@ impl FromStr for UtcTimestamp {
 
 impl Serialize for UtcTimestamp {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_str(&self.format_utc("Z"))
+        serializer.serialize_str(&self.format_utc("Z", FractionPrecision::Automatic))
     }
 }
 
@@ -236,6 +268,47 @@ mod tests {
                 reservation["properties"][field],
                 json!({"type": "string", "format": "date-time"})
             );
+        }
+    }
+
+    #[test]
+    fn utc_timestamp_preserves_strict_input_and_stored_milliseconds() {
+        use chrono::SecondsFormat;
+
+        let wire_values = [
+            "2026-12-04T10:30:00.123456789987Z",
+            "2026-12-04t10:30:00z",
+            "2026-12-04 10:30:00+01:00",
+            "2026-12-04T10:30:00−01:30",
+            "2026-12-04T10:30:00+0100",
+            "2026-12-04T10:30:00 UTC",
+            "2026-12-04T10:30:00+24:00",
+            "2026-12-04X10:30:00Z",
+            "1969-12-31T23:59:59.999000001Z",
+            "1969-12-31T23:59:60.999999Z",
+            "2026-12-04T10:30:00Z ",
+            "+262142-12-31T23:59:59.999999999Z",
+        ];
+        for wire in wire_values {
+            let original = DateTime::parse_from_rfc3339(wire)
+                .ok()
+                .map(|instant| instant.timestamp_millis());
+            let current = UtcTimestamp::parse_rfc3339(wire)
+                .ok()
+                .map(UtcTimestamp::unix_millis);
+            assert_eq!(current, original, "{wire}");
+        }
+
+        let first = FIRST_SECOND * 1_000;
+        let last = LAST_SECOND * 1_000 + 999;
+        for millis in [first - 1, first, -1001, -1, 0, 1, 1001, last, last + 1] {
+            let original = DateTime::from_timestamp_millis(millis)
+                .map(|instant| instant.to_rfc3339_opts(SecondsFormat::Millis, true));
+            let current = UtcTimestamp::from_unix_millis(millis).map(|instant| {
+                assert_eq!(instant.unix_millis(), millis);
+                instant.to_rfc3339_millis_utc()
+            });
+            assert_eq!(current, original, "{millis}");
         }
     }
 }

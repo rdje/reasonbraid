@@ -2,6 +2,37 @@ use time::{Date, Month, Time, UtcDateTime, UtcOffset};
 
 use super::{UtcTimestamp, FIRST_SECOND, LAST_SECOND, NANOS_PER_SECOND};
 
+/// Require the CLI spelling before applying the shared calendar checks.
+pub(super) fn rfc3339(wire: &str) -> Option<UtcTimestamp> {
+    let prefix = wire.as_bytes().get(..19)?;
+    let valid_prefix = prefix
+        .iter()
+        .zip(b"0000-00-00T00:00:00")
+        .all(|(byte, expected)| match expected {
+            b'0' => byte.is_ascii_digit(),
+            b'T' => matches!(byte, b'T' | b't' | b' '),
+            _ => byte == expected,
+        });
+    if !valid_prefix {
+        return None;
+    }
+    let mut suffix = &wire[19..];
+    if let Some(fraction) = suffix.strip_prefix('.') {
+        suffix = fraction;
+        digits(&mut suffix, usize::MAX)?;
+    }
+    if !matches!(suffix, "Z" | "z") {
+        let offset = suffix.strip_prefix(['+', '-', '−'])?;
+        if !matches!(
+            offset.as_bytes(),
+            [b'0'..=b'9', b'0'..=b'9', b':', b'0'..=b'9', b'0'..=b'9']
+        ) {
+            return None;
+        }
+    }
+    utc_timestamp(wire)
+}
+
 /// Read the historic JSON timestamp syntax and normalize its offset to UTC.
 pub(super) fn utc_timestamp(wire: &str) -> Option<UtcTimestamp> {
     let wire = wire.trim_start();

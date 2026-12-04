@@ -2,8 +2,7 @@
 
 use super::{read_mailbox_page, resolve_mailbox_recipient, role_mailbox};
 use crate::{CliError, Config, StateFile};
-use chrono::{DateTime, Utc};
-use reasonbraid_core::MailboxMessageRef;
+use reasonbraid_core::{MailboxMessageRef, UtcTimestamp};
 use serde::Deserialize;
 use serde_json::json;
 use std::collections::HashSet;
@@ -11,7 +10,7 @@ use std::collections::HashSet;
 pub struct WakeCandidateQuery<'a> {
     pub senders: &'a [String],
     pub kinds: &'a [String],
-    pub since: DateTime<Utc>,
+    pub since: UtcTimestamp,
     pub limit: u16,
     pub after: Option<&'a str>,
 }
@@ -27,7 +26,7 @@ struct PendingMessage {
     message_id: MailboxMessageRef,
     sender_id: String,
     kind: String,
-    created_at: DateTime<Utc>,
+    created_at: UtcTimestamp,
 }
 
 /// Project the queued message IDs matching one explicit candidate filter.

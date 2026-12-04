@@ -2,8 +2,7 @@
 
 use super::{resolve_mailbox_peer_name, role_mailbox, session::Pairing};
 use crate::{state_store::MailboxRecord, CliError, Config, StateFile};
-use chrono::{DateTime, Utc};
-use reasonbraid_core::AgentRoleId;
+use reasonbraid_core::{AgentRoleId, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -81,8 +80,8 @@ fn checked_pairing(role: AgentRoleId) -> Result<(Pairing, String), CliError> {
 }
 
 fn timestamp(value: &str) -> Result<i64, CliError> {
-    DateTime::parse_from_rfc3339(value)
-        .map(|instant| instant.timestamp_millis())
+    UtcTimestamp::parse_rfc3339(value)
+        .map(UtcTimestamp::unix_millis)
         .map_err(|_| {
             CliError::usage("Supply each check-in time in RFC 3339 format with an offset.".into())
         })
@@ -102,8 +101,8 @@ fn read(raw: Option<Vec<u8>>) -> Result<Option<Reminder>, CliError> {
             .as_deref()
             .is_some_and(|id| id == record.revision || !canonical_revision(id))
         || deadline.at >= deadline.expires_at
-        || DateTime::from_timestamp_millis(deadline.at).is_none()
-        || DateTime::from_timestamp_millis(deadline.expires_at).is_none()
+        || UtcTimestamp::from_unix_millis(deadline.at).is_none()
+        || UtcTimestamp::from_unix_millis(deadline.expires_at).is_none()
         || deadline.pairing.len() != 64
         || !deadline
             .pairing
@@ -140,7 +139,7 @@ fn arm(path: &Path, deadline: Deadline, replace: Option<&str>) -> Result<Reminde
     } else if replace.is_some() {
         return Err(stale_revision());
     }
-    if deadline.expires_at <= Utc::now().timestamp_millis() {
+    if deadline.expires_at <= UtcTimestamp::now().unix_millis() {
         return Err(CliError::usage(
             "The check-in must have a future expiration time.".into(),
         ));
@@ -171,9 +170,9 @@ fn cancel(path: &Path, revision: &str) -> Result<Reminder, CliError> {
 }
 
 fn formatted_timestamp(value: i64) -> String {
-    DateTime::from_timestamp_millis(value)
+    UtcTimestamp::from_unix_millis(value)
         .expect("validated timestamp")
-        .to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
+        .to_rfc3339_millis_utc()
 }
 
 fn format_status(record: Option<Reminder>, json_out: bool) -> Result<String, CliError> {
@@ -184,7 +183,7 @@ fn format_status(record: Option<Reminder>, json_out: bool) -> Result<String, Cli
             Ok("No check-in deadline is recorded.\n".into())
         };
     };
-    let now = Utc::now().timestamp_millis();
+    let now = UtcTimestamp::now().unix_millis();
     let state = if record.cancelled {
         "cancelled"
     } else if now >= record.deadline.expires_at {

@@ -8,7 +8,7 @@ use async_tungstenite::{
     WebSocketStream,
 };
 use futures_util::StreamExt;
-use reasonbraid_core::AgentRoleId;
+use reasonbraid_core::{AgentRoleId, UtcTimestamp};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -387,7 +387,7 @@ pub async fn run_session_state(
         ));
     }
     let state = observe_codex(&pairing).await;
-    let observed_at = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let observed_at = UtcTimestamp::now().to_rfc3339_millis_utc();
     if json_out {
         return serde_json::to_string_pretty(&Observation {
             harness: "codex",

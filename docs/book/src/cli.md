@@ -1526,6 +1526,10 @@ Copy `revision` from `status` to replace an existing deadline with
 returns the same revision. A stale revision refuses, so check the current
 record before trying again. `status` reports `armed`, `due`, `expired`,
 `cancelled`, or `none`. The deadline lives in protected local state.
+Check-ins retain their saved Unix millisecond deadlines across CLI updates.
+The command reports UTC timestamps with three fractional digits and a `Z`
+suffix. An input such as `2026-12-04T13:20:00.1+01:00` appears as
+`2026-12-04T12:20:00.100Z`.
 
 Run the watcher on the coordinator host independently of the paired session.
 Arrange a specific idle time with the opted-in peer and honor any deferral.

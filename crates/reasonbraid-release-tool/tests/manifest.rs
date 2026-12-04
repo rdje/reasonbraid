@@ -230,6 +230,12 @@ fn the_manifest_re_signs_under_a_new_identity_and_the_old_one_stops_verifying() 
     };
     generate(&manifest);
     let original = std::fs::read(&manifest).expect("the manifest bytes");
+    let json: serde_json::Value = serde_json::from_slice(&original).unwrap();
+    let created_at = json["created_at"].as_str().unwrap();
+    let utc = created_at.strip_suffix("+00:00").unwrap();
+    if let Some((_, fraction)) = utc.split_once('.') {
+        assert!([3, 6, 9].contains(&fraction.len()));
+    }
 
     // LEG 0 — `generate` is NOT a re-signature, even over an unchanged binary.
     let second = dir.join("second-manifest.json");

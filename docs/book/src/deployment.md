@@ -75,6 +75,11 @@ binary produce different bytes and different signatures. What `verify`
 re-derives is each **binary's** digest against the stored one; the manifest
 itself is a durable artefact to be kept, not one to be rebuilt.
 
+New manifests write `created_at` in UTC with `+00:00` and up to nine
+fractional digits, for example `2026-12-04T10:30:00.100+00:00`. Verification
+and re-signing preserve the original timestamp text as part of the signed
+manifest bytes.
+
 ### Publishing the identity so others can verify
 
 ```bash

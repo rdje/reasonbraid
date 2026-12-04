@@ -24,8 +24,8 @@ ring = "0.17"
 # The canonical manifest bytes.
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-# The manifest's created_at (the RFC3339 timestamp).
-chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+# The manifest's created_at UTC timestamp.
+reasonbraid-core = { path = "../reasonbraid-core", version = "0.1.0" }
 # The certification record shape (the `.4.3` certify verb).
 reasonbraid-adapter = { path = "../reasonbraid-adapter", version = "0.1.0" }
 

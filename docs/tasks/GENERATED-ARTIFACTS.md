@@ -2001,11 +2001,38 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and qualify any new transport under `SIGNOFF-REPAIR.6.3.2`.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5`
-  Status: `pending` — migrate workspace timestamps, schema and SQLx codecs.
-  Owner: engineering, after isolating third-party requirements.
+  Status: `active` — migrate workspace timestamps, schema and SQLx codecs.
+  Owner: engineering, after the completed A2A patch at `3d66f640`.
   Acceptance: split workspace consumers by clock and persistence boundary,
     verify historical and new data before switching each consumer, then
     remove the final Chrono edge and pass the normal advisory gate.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.1`
+  Status: `done` — establish the UTC output boundary and migrate release signing.
+  Owner: REASONBRAID-REPAIR-1780 after clean `3d66f640`.
+  Reproduction: release generation uses `Utc::now().to_rfc3339()` inside
+    the signed JSON. The mailbox controls exercise the extended years
+    `-262143` and `+262142`. The independent Python input reader accepts
+    calendar seconds of 60 and preserves ordering at nanosecond precision.
+  Scope: add a Time-backed UTC representation for the existing instant
+    range and fraction widths. Migrate the normal release-manifest generator
+    first. Keep its saved `created_at` field as a string so verification and
+    re-signing preserve the original bytes.
+  Acceptance: compare UTC output with the original Chrono formatter on
+    ordinary, extended, epoch and leap-second instants, then exercise the
+    manifest generation, verification and re-sign entry points. Keep parser,
+    schema and SQLx work under the parent for later slices.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.2`
+  Status: `pending` — preserve JSON timestamp parsing and schema representation.
+  Owner: engineering, after the release-manifest slice.
+  Scope: establish the UTC timestamp input codec for older and current wire
+    forms. Keep chronology and distinguish an invalid timestamp from an
+    absent field. Preserve existing `date-time` schema projections.
+  Acceptance: check canonical `Z`, offsets, fractional precision, leap
+    seconds, both extended-year endpoints and invalid values against the
+    previous representations. Verify the supported schema with an affected
+    first-party DTO before replacing the remaining fields.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2037,7 +2064,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5` | `pending` | Establish the UTC timestamp compatibility boundary before switching storage codecs and consumers. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.2` | `pending` | Verify compatible JSON timestamp input and schema projection before moving durable consumers. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2045,6 +2072,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ae | `GENERATED-ARTIFACTS.6.17.3.1` | `done` | One Jiff 1.1.0 resolution with Git date, commit and tag controls passing. |
 | 1af | `GENERATED-ARTIFACTS.6.17.3.2` | `done` | MCP 3.12.1 removes the SDK Chrono edge and passes eight scoped tests. |
 | 1ag | `GENERATED-ARTIFACTS.6.17.4` | `done` | The A2A core patch removes the SDK Chrono edge and passes all six facade tests. |
+| 1ah | `GENERATED-ARTIFACTS.6.17.5.1` | `done` | The UTC formatter matches the original in 15 cases and the release manifest suite passes. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4081,3 +4109,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **COMMIT INTEGRATION** — The initial hook identifies the upstream README as an unrouted tracked document. Give the pinned 782-byte copy a route with its measured ceiling in the documentation registry.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Verify the archive's authored bytes and retain `LICENSE.md` from the exact published SDK commit under `vendor/a2a-lf/LICENSE-APACHE`. Record the patch and its retirement trigger in the external ledger and mdBook. Advance to the workspace timestamp boundary.
 - Commit: REASONBRAID-REPAIR-1779 (leaf GENERATED-ARTIFACTS.6.17.4).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.1
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1780 | Preserve UTC timestamp output and migrate release signing
+- Behavior: `rb-release-manifest generate` uses the shared Time-backed UTC clock and formatter. The signed `created_at` string keeps the original suffix and fractional precision. Existing manifest verification and re-signing continue to use the stored timestamp text.
+- Limits: matched output and exercised release signing. The workspace's timestamp readers, schema and SQLx codecs remain on their existing paths under `.6.17.5`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The release binary declares Chrono for one clock sample. Other existing wire contracts require signed extended years as far as `-262143` and `+262142`, and the independent reader preserves leap-second ordering.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-core --lib utc_timestamp_output_matches_the_previous_clock --locked --offline` passes. It compares 15 valid and invalid inputs with the original Chrono formatter, including the extended endpoints, the Unix epoch, leap seconds, each fractional width and overflow. The three-instants ordering control passes.
+- [x] **NO REGRESSION** — `cargo test -p reasonbraid-release-tool --test manifest --locked --offline` passes all three real binary scenarios, including original timestamp shape, re-signing with identical manifest bytes, public-key verification and tamper refusals.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Record the added core Time edge with signed extended years and the removed release-tool Chrono edge in the scoped source review. The dependency package versions stay fixed. Update the mdBook release chapter and advance to the timestamp reader and schema.
+- Commit: REASONBRAID-REPAIR-1780 (leaf GENERATED-ARTIFACTS.6.17.5.1).

@@ -72,10 +72,13 @@ mod paths;
 mod retry;
 pub mod schema_window;
 mod state;
+mod utc_timestamp;
 mod work;
 mod work_v7;
 mod work_v8;
 mod workload;
+
+pub use utc_timestamp::UtcTimestamp;
 
 pub use authority::{
     action_covered, actor_handle_for_subject, boundary_active_at, delegation_scope_is_subset,

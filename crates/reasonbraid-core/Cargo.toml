@@ -26,6 +26,8 @@ schemars = { version = "1", features = ["derive", "chrono04"] }
 # the exact policy inputs + decision it was evaluated against. Permissive-licensed
 # (MIT/Apache-2.0, RustCrypto).
 sha2 = "0.10"
+# UTC timestamps, including the signed extended years in the mailbox wire format.
+time = { version = "0.3.55", features = ["large-dates", "macros"] }
 # v7 = sortable identifiers; v5 = the deterministic dev-profile actor handle
 # (PHASE-0.6.1: UUIDv5 namespacing over the presented principal, not a security
 # boundary — the dev profile trusts the presented principal anyway).

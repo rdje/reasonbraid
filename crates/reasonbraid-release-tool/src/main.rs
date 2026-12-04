@@ -12,7 +12,7 @@
 //! used to read as though it were** (`SIGNOFF-REPAIR.11.24.1.4`). It said *the
 //! byte-identical regeneration is the re-derivation contract*, which invites
 //! the conclusion that re-running `generate` over unchanged binaries
-//! reproduces the manifest. It does not: `created_at` is `Utc::now()`, so two
+//! reproduces the manifest. It does not: `created_at` samples the UTC clock, so two
 //! runs over one unchanged binary produce different bytes and different
 //! signatures — measured, and the reason `re-sign` exists. What IS re-derived
 //! by `verify` is each BINARY's digest against the stored one; the manifest
@@ -27,6 +27,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
+use reasonbraid_core::UtcTimestamp;
 
 #[derive(Debug, Parser)]
 #[command(
@@ -320,7 +321,7 @@ fn main() -> Result<(), String> {
             }
             let manifest = Manifest {
                 release: release_name,
-                created_at: chrono::Utc::now().to_rfc3339(),
+                created_at: UtcTimestamp::now().to_rfc3339(),
                 binaries,
             };
             let bytes = canonical_bytes(&manifest)?;

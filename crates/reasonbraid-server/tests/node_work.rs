@@ -3492,7 +3492,7 @@ async fn a_node_cannot_settle_a_foreign_reservation_by_naming_it() {
         "evt_00000000-0000-7000-8000-000000000455",
         "op_00000000-0000-7000-8000-000000000455",
         &result,
-        7,
+        PREVIOUS_CHANNEL_VERSION,
     )
     .await;
     assert_eq!(status, 200, "the corrected result is received: {receipt}");
@@ -4363,15 +4363,14 @@ async fn replay_refuses_misbound_authority_records_and_grants_before_offering_wo
     );
 }
 
-// R0772 authored HTTP controls; native execution belongs to the later batch.
 #[tokio::test]
-async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answer() {
+async fn previous_channel_known_failure_settles_only_its_physical_work_without_an_answer() {
     let _g = guard().await;
     let Some(pool) = pool().await else { return };
     let server = TestServer::start(&pool).await;
     let client = reqwest::Client::new();
     let (tenant, human, role, thread, cert, key) =
-        dispatch_one_work_item(&client, &server.base(), "failure-receipt-v7").await;
+        dispatch_one_work_item(&client, &server.base(), "previous-channel-failure").await;
     let (view, token, epoch) = handshake(&client, &server.base(), &role, &cert, &key).await;
     let command = view["replay"][0]["command_id"].as_str().unwrap();
     let reservation = view["replay"][0]["payload"]["reservation"]["reservation_id"]
@@ -4388,7 +4387,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         .unwrap()
     };
     let mut failed = json!({"kind":"work_failed","command_id":command,"reason":"definitive failure after output","usage":{"wall_clock_seconds":3}});
-    let (_, missing) = submit_event_at_version(
+    let (status, missing) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4397,14 +4396,16 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_missing",
         "op_failed",
         &failed,
-        7,
+        PREVIOUS_CHANNEL_VERSION,
     )
     .await;
+    assert_eq!(status, 200, "{missing}");
     assert_eq!(missing["refused"]["code"], "invalid_command");
     assert_eq!(ledger().await, ("active".into(), None));
+    failed["attempt_id"] = json!("patt_failed");
     let mut no_command = failed.clone();
     no_command.as_object_mut().unwrap().remove("command_id");
-    let (_, no_target) = submit_event_at_version(
+    let (status, no_target) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4413,30 +4414,30 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_no_command",
         "op_failed",
         &no_command,
-        7,
+        PREVIOUS_CHANNEL_VERSION,
     )
     .await;
+    assert_eq!(status, 200, "{no_target}");
     assert_eq!(no_target["refused"]["code"], "invalid_command");
     assert_eq!(ledger().await, ("active".into(), None));
-    failed["attempt_id"] = json!("patt_failed");
-    // The live server refuses retired6 before it can interpret a failure body.
+    // The channel window rejects the retired version before interpreting the body.
     let (status, old) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
         &token,
         epoch,
-        "evt_failed_v6",
+        "evt_failed_retired",
         "op_failed",
         &failed,
-        6,
+        PREVIOUS_CHANNEL_VERSION - 1,
     )
     .await;
     assert_eq!(status, 400, "{old}");
     assert_eq!(old["code"], "protocol_incompatible");
     assert_eq!(ledger().await, ("active".into(), None));
     failed["reservation_id"] = json!("a-client-cannot-choose-this");
-    let (_, forged) = submit_event_at_version(
+    let (status, forged) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4445,9 +4446,10 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_forged",
         "op_failed",
         &failed,
-        7,
+        PREVIOUS_CHANNEL_VERSION,
     )
     .await;
+    assert_eq!(status, 200, "{forged}");
     assert_eq!(forged["refused"]["code"], "invalid_command");
     assert_eq!(ledger().await, ("active".into(), None));
     failed.as_object_mut().unwrap().remove("reservation_id");
@@ -4473,7 +4475,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
     .execute(&pool)
     .await
     .unwrap();
-    let (_, unproved) = submit_event_at_version(
+    let (status, unproved) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4482,9 +4484,10 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_legacy_unproved",
         "op_failed",
         &failed,
-        7,
+        PREVIOUS_CHANNEL_VERSION,
     )
     .await;
+    assert_eq!(status, 200, "{unproved}");
     assert_eq!(unproved["refused"]["code"], "invalid_transition");
     assert_eq!(ledger().await, ("active".into(), None));
     let untouched: (bool, bool) = sqlx::query_as(
@@ -4523,7 +4526,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_valid",
         "op_failed",
         &failed,
-        7,
+        PREVIOUS_CHANNEL_VERSION,
     )
     .await;
     assert_eq!(status, 200, "{receipt}");
@@ -4557,7 +4560,7 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
     .execute(&pool)
     .await
     .unwrap();
-    let (_, again) = submit_event_at_version(
+    let (status, again) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4566,16 +4569,17 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_again",
         "op_failed",
         &failed,
-        7,
+        PREVIOUS_CHANNEL_VERSION,
     )
     .await;
+    assert_eq!(status, 200, "{again}");
     assert!(again["refused"].is_null());
     assert_eq!(
         ledger().await,
         settled,
         "physical redelivery cannot change the charge"
     );
-    let (_, contradiction) = submit_event_at_version(
+    let (status, contradiction) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -4584,9 +4588,10 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
         "evt_failed_contradiction",
         "op_failed",
         &work_result(command, "a contradictory success", "patt_failed"),
-        7,
+        PREVIOUS_CHANNEL_VERSION,
     )
     .await;
+    assert_eq!(status, 200, "{contradiction}");
     assert_eq!(contradiction["refused"]["code"], "idempotency_mismatch");
     assert_eq!(ledger().await, settled);
     let events = thread_events(&client, &server.base(), &thread, &tenant, &human).await;

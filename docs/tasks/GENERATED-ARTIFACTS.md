@@ -1769,11 +1769,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     continue to prove the repair collector against DOC0305. Reject mutations on
     both sides and run the actual source-only preflight with the archive absent.
 
+- ID: `GENERATED-ARTIFACTS.6.11`
+  Status: `done` — all 29 live node-work cases pass.
+  Owner: REASONBRAID-REPAIR-1767 after clean `f68530ce`.
+  Reproduction: the clean checkpoint passes Rust and all 2,155 Python tests,
+    then the owned PostgreSQL `node_work` target fails two of 29 tests. The
+    corrected work result and known-failure cases still send channel 7.
+  Priority: P1 pre-push blocker.
+  Acceptance: prove the work report and failure receipts through the current
+    previous channel, and keep the retired version refusal and all original
+    accounting assertions. Record the current window in the book.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `GENERATED-ARTIFACTS.6` | `pending` | Restart the complete local checkpoint and schema export on the clean repair commit. |
+| 1q | `GENERATED-ARTIFACTS.6.11` | `done` | Both work-report cases pass through the current previous channel. |
 | 1o | `GENERATED-ARTIFACTS.6.10` | `done` | The archival comparison and source-only preflight pass with both historical inputs. |
 | 1m | `GENERATED-ARTIFACTS.6.9` | `done` | All four cases skip without PostgreSQL and pass with an owned cluster. |
 | 1l | `GENERATED-ARTIFACTS.6.8` | `done` | The documented permissions and 17 live tenant transfer cases pass. |
@@ -3635,3 +3647,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Actual `adjudication_repair_pg.py --source-only target/adjudication-prepush.j2Zjyz9l/source.json` through `scripts/project_env.py` returns rc=0. It records both source revisions, regenerates 25,267 bytes and verifies 94 registry entries. The old tracked archive path remains absent. Native qualification remains false. The preflight modifies only ignored target outputs.
 - [x] **LOCKSTEP** — Update the mdBook's collector and checkpoint guidance. Restart the full clean pre-push run before the authorized publication.
 - Commit: REASONBRAID-REPAIR-1766 (leaf GENERATED-ARTIFACTS.6.10).
+
+## Change record — GENERATED-ARTIFACTS.6.11
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1767 | Exercise work receipts through the previous served channel
+- Behavior: the live node-work tests use the server's previous-version constant for corrected work results and known-failure receipts. Missing attempt and command IDs are tested independently. The immediately retired version and the legacy foreign-hold field remain refused.
+- Limits: PostgreSQL integration test and book correction. Complete checkpoint, schema export and remote validation remain due.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Clean `f68530ce` passes build, all 132 Rust targets and all 2,155 Python tests. `04-pg-demo` stops with rc=101 when two `node_work` cases post version 7 where their accounting assertions require a served version. The stopped log is `target/checkpoint/20261204T041710Z-f68530ce-vovyk1n1/04-pg-demo.log`.
+- [x] **FIX / FOCUSED CHECK** — `python3 -B scripts/project_env.py bash scripts/run_pg_tests.sh node_work` exits 0 with 29 passed, 0 failed and 0 ignored. The missing-attempt and missing-command fixtures reach their respective decoder errors. The retired version receives HTTP 400; valid version 8 events reach the accounting assertions.
+- [x] **NO REGRESSION** — The live assertions cover the untouched foreign hold, absent-field and forged-field refusals, unproved binding, one settlement, replay, contradictory result and no contribution for a failure. The runner stops and removes its owned database cluster.
+- [x] **LOCKSTEP** — Correct the known-failure history and served-channel text in the book. Restart the full clean pre-push run before publication.
+- Commit: REASONBRAID-REPAIR-1767 (leaf GENERATED-ARTIFACTS.6.11).

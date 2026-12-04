@@ -884,12 +884,10 @@ before replacing an older writer.
 
 ### Channel-7 known-failure receipts
 
-Channel7 reads the separate `WorkReportV7` vocabulary during the window.
-Current8 uses `WorkReportV8` and its independent calls dimension above; the
-Version7 nodes, including the retained previous independent Python writer, retain this compatible
-receipt shape. The server accepts
-`work_failed` as an accounting receipt for a known failure after dispatch, not
-as a contribution. The Rust worker now uses the atomic journal/supervisor
+Channel 7 introduced `work_failed`. The current channel 9 and the still-served
+channel 8 use `WorkReportV8`, including the independent calls dimension above.
+The server accepts `work_failed` to account for a known failure after dispatch.
+The failure adds zero contributions. The Rust worker uses the atomic journal/supervisor
 callbacks for both direct failure and failure proven by status lookup. SDK1's
 failure remains reason-only. The receipt shape is:
 
@@ -949,16 +947,16 @@ already-authorized attempt's answer. Physical redelivery does not settle twice;
 a contradictory success for the same physical command conflicts.
 
 In the frozen historical channel 6 vocabulary this kind had no failure-settlement
-effect. The current server serves 8–9 and refuses7 (and6) with HTTP 400 and
+effect. The current server serves 8–9 and refuses 7 and 6 with HTTP 400 and
 `protocol_incompatible` before accepting an event. Versions8 and9 both reject
 all four legacy fields. A rejected report preserves its hold and in-flight
 capacity; a valid correction can then complete the same physical command.
-R1214's focused native node-work target passes all 29 tests, including explicit
-channel 7 failure accounting and the actual version 8 worker's failure receipt and
-conservative charge across expiry. A delayed original answer and authorized
-retry retain their separate holds in both arrival orders. The complete clean
-checkpoint and remote CI remain separate requirements. No provider bill or
-operational release is inferred. See
+The live node-work suite exercises settlement through the previous served
+version and checks that a retired version cannot settle a hold. It also checks
+the current Rust worker's failure receipt and conservative charge across expiry.
+A delayed original answer and authorized retry retain their separate holds in
+both arrival orders. The complete clean checkpoint and remote CI remain separate
+requirements. See
 `docs/decisions/2026-10-26_channel-7-work-report-types.md` and the server record
 linked above.
 

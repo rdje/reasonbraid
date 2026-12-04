@@ -77,7 +77,11 @@ with the database unset and pass against an owned PostgreSQL fixture.
 `38256606` passes all 132 Rust targets. The Python stage completes 2,155 tests
 with one failure and three errors from the same collector comparison.
 `GENERATED-ARTIFACTS.6.10` records the focused repair and updated source check.
-The complete checkpoint and schema export remain due on the next clean run.
+`f68530ce` passes all Rust targets and all 2,155 Python cases. Its live
+PostgreSQL stage exposes two node-work controls still sending retired channel 7.
+`GENERATED-ARTIFACTS.6.11` repairs the controls and passes all 29 live node-work
+cases through the owned runner. The complete checkpoint and schema export
+remain due on the next clean run.
 
 ## External dependency revalidation
 

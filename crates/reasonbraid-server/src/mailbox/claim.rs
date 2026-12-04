@@ -238,7 +238,7 @@ fn original_authorization_valid(
         )
         && record.boundary_id.is_some()
         && record.grant_id.is_some()
-        && record.decided_at == decided_at
+        && record.decided_at == decided_at.into()
 }
 
 /// Current H evaluation only; `at` must be a fresh actual caller SQL clock.

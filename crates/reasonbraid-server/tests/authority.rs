@@ -20,11 +20,11 @@ mod pg_cleanup;
 
 use std::sync::OnceLock;
 
-use chrono::{Duration, Utc};
+use chrono::{DateTime, Duration, Timelike, Utc};
 use reasonbraid_core::{
     boundary_active_at, policy_digest, AgentRoleId, AuthorityGrant, AuthorizationDecisionRecord,
     BoundaryStatus, Decision, EnrollmentAuthorityBoundary, GrantAction, GrantStatus, GrantSubject,
-    ResourceTarget, RiskClass, TargetSelector,
+    ResourceTarget, RiskClass, TargetSelector, UtcTimestamp,
 };
 use reasonbraid_server::{
     apply_authorized_command, authorize, create_boundary, create_grant, load_authorization_record,
@@ -1252,8 +1252,8 @@ async fn record_readback_round_trips_through_the_core_type() {
         GrantAction::ThreadContribute,
         thread_target(tenant, "thr_00000000-0000-7000-8000-000000000109"),
     );
-    let AuthorizationOutcome::Allowed { record_id, .. } =
-        authorize(&pool, &ctx, Utc::now()).await.unwrap()
+    let at = Utc::now().with_nanosecond(123_456_789).unwrap();
+    let AuthorizationOutcome::Allowed { record_id, .. } = authorize(&pool, &ctx, at).await.unwrap()
     else {
         panic!("expected allowed");
     };
@@ -1267,8 +1267,18 @@ async fn record_readback_round_trips_through_the_core_type() {
         thread_target(tenant, "thr_00000000-0000-7000-8000-000000000109")
     );
     assert_eq!(record.record_id.to_string(), record_id);
+    let stored: DateTime<Utc> =
+        sqlx::query_scalar("SELECT decided_at FROM authorization_records WHERE record_id = $1")
+            .bind(&record_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(stored.timestamp_subsec_nanos(), 123_456_000);
+    assert_eq!(record.decided_at, UtcTimestamp::from(stored));
+    let wire = serde_json::to_value(&record).unwrap();
+    assert_eq!(wire["decided_at"], json!(stored));
     assert_eq!(
-        serde_json::to_value(&record).unwrap()["evaluation"],
+        wire["evaluation"],
         json!({"kind":"boundary_checked"}),
         "the record identifies its evaluation path explicitly"
     );

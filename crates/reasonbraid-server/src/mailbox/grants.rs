@@ -219,6 +219,7 @@ async fn complete_history(
     effect: &AdministrativeEffectRecord,
     admission: &AuthorizationDecisionRecord,
 ) -> Result<bool, Error> {
+    let decided_at = DateTime::<Utc>::from(admission.decided_at);
     if effect.tenant_id != request.tenant
         || effect.operation != operation(request)
         || effect.submitted_reason.as_ref() != Some(&request.reason)
@@ -234,8 +235,8 @@ async fn complete_history(
             })
         || admission.decision != Decision::Allowed
         || admission.boundary_id.as_deref() != Some(grant.boundary_id.as_str())
-        || effect.effected_at != admission.decided_at
-        || grant.valid_from != admission.decided_at
+        || effect.effected_at != decided_at
+        || grant.valid_from != decided_at
     {
         return Ok(false);
     }
@@ -254,18 +255,13 @@ async fn complete_history(
     let Some(expires) = canonical(request.requested_expires_at) else {
         return Ok(false);
     };
-    Ok(grant
-        == &template(
-            request,
-            &parent,
-            admission.decided_at,
-            expires,
-            grant.status,
-        )
-        && action_covered(&parent.permitted_actions, GrantAction::MessageHandle)
-        && parent.valid_from <= grant.valid_from
-        && grant.expires_at <= parent.expires_at
-        && grant.expires_at > grant.valid_from)
+    Ok(
+        grant == &template(request, &parent, decided_at, expires, grant.status)
+            && action_covered(&parent.permitted_actions, GrantAction::MessageHandle)
+            && parent.valid_from <= grant.valid_from
+            && grant.expires_at <= parent.expires_at
+            && grant.expires_at > grant.valid_from,
+    )
 }
 
 async fn admitted(

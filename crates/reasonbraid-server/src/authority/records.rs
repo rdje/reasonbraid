@@ -81,7 +81,7 @@ impl TryFrom<RecordRow> for AuthorizationDecisionRecord {
             evaluation: serde_json::from_value(row.evaluation).map_err(|_| malformed())?,
             policy_digest: row.policy_digest,
             policy_version: row.policy_version,
-            decided_at: row.decided_at,
+            decided_at: row.decided_at.into(),
         };
         if let AuthorizationEvaluation::TenantAdminInspection {
             principal,

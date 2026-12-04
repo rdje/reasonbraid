@@ -3499,7 +3499,7 @@ async fn administrative_inspections_commit_named_human_role_and_denial_receipts(
                     .fetch_one(&pool)
                     .await
                     .unwrap();
-            assert!(before <= record.decided_at && record.decided_at <= after);
+            assert!(record.decided_at >= before.into() && record.decided_at <= after.into());
             assert_eq!(record.tenant_id.to_string(), tenant);
             assert_eq!(
                 record.decision == reasonbraid_core::Decision::Allowed,

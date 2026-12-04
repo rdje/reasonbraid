@@ -68,6 +68,13 @@ schema. Duplicate and unknown metadata members are errors.
 The existing thread-audit view uses the same decoder. Its inventory remains the
 existing unpaginated thread view; this change adds no general audit list.
 
+`decided_at` carries the decision instant read back from PostgreSQL, for
+example `2026-09-09T00:00:00.123456Z`. The core record uses the shared UTC
+representation, and the audit JSON carries an RFC 3339 string. Original mailbox
+receipt readback checks exact equality with that stored instant along with the
+receipt's record, tenant and role. A current mailbox claim evaluates its own
+authority using a fresh database clock.
+
 Evaluation provenance describes admission. It does not prove an effect or that
 the entire response reached the caller. The existing policy digest does not bind
 this additional field or every source fact. The eight named HTTP reads return
@@ -80,25 +87,39 @@ An admission record says a caller **was allowed to ask**. It says nothing about
 what the local mutation then did. Collapsing the two would let an operator read
 `allowed` as `applied`, so the final effect is a separate, additive record.
 
-**Three families write one today.** `SIGNOFF-REPAIR.3.3.4.7.1` defines the
-representation, `.7.2` gives it durable storage, `.8` makes grant and boundary
-revocation its first producer — described under [one transaction, from the
-admission to the evidence](authority.md#one-transaction-from-the-admission-to-the-evidence) —
-`.9` adds [spend-breaker administration](authority.md#arming-and-resetting-a-spend-breaker),
-and `.10` adds the five node administrative operations — [token
-issuance](authority.md#issuing-a-node-enrollment-token), [certificate
-revocation](authority.md#revoking-a-nodes-certificates) and [inbox
-administration](authority.md#administering-a-nodes-inbox). `.11` and `.12` follow; until each
-does, its operations have no effect record, which reads as an absence and never
-as a success.
+`SIGNOFF-REPAIR.3.3.4.7.1` defined the representation and `.7.2` added
+durable storage. Grant and boundary revocations became its first producers in
+`.8`, followed by spend breaker arm and reset in `.9`.
+[Revocation transactions](authority.md#one-transaction-from-the-admission-to-the-evidence)
+and [spend breakers](authority.md#arming-and-resetting-a-spend-breaker).
+
+Node effects cover token issuance, certificate revocation, inbox replay,
+authorized possible-duplicate replay, quarantine, prune and attempt
+adjudication.
+[Token issuance](authority.md#issuing-a-node-enrollment-token),
+[certificate revocation](authority.md#revoking-a-nodes-certificates) and
+[inbox administration](authority.md#administering-a-nodes-inbox).
+
+Profile-card import, capability attestation, federation direction proposal,
+acceptance and revocation, and role retirement also record final effects.
+[Card import](authority.md#importing-a-portable-agent-card),
+[capability attestation](authority.md#attesting-a-capability-claim),
+[federation directions](authority.md#administering-a-federation-direction) and
+[role retirement](authority.md#retiring-a-role).
+
+Mailbox effects cover policy provisioning, additional Handle-grant issuance
+and saved-answer adjudication through their documented operator and prepared
+paths. [Mailbox policy](authority.md#private-finite-mailbox-policy-configuration),
+[additional Handle grants](authority.md#additional-handle-grants-and-request-receipts)
+and [prepared saved-answer adjudication](messages.md#prepared-saved-answer-administrative-effect).
 
 An effect record names four things:
 
 | Part | Meaning |
 | --- | --- |
 | The admission | The `authz_…` record that permitted this request. It IS the effect's own identifier, so an effect with no admission cannot be represented and there is no second key to keep in step with the first. |
-| The operation | One of a closed set of sixteen administrative mutations, each carrying its own tenant-bound target. |
-| The submitted reason | What the caller wrote, when the operation takes a reason. Six of the sixteen do today; the rest record `null`, and adding a reason requirement to any of them is a wire change that has to be documented and tested as one. |
+| The operation | One of the administrative mutation kinds above, each carrying its own tenant-bound target. |
+| The submitted reason | The caller's reason for an operation that takes one. Operations without a submitted reason carry `null`. |
 | The outcome | `applied`, `no_op`, or `refused`. |
 
 The outcome is the fact an admission cannot carry:

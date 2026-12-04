@@ -1,5 +1,4 @@
 //! Evaluation provenance is distinct from action and preserves missing history.
-use chrono::{TimeZone, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AuthorizationDecisionRecord, AuthorizationEvaluation,
     AuthorizationRecordId, BoundaryStatus, CachedDecisionKind, Decision, GrantAction, GrantSubject,
@@ -24,13 +23,14 @@ fn record() -> AuthorizationDecisionRecord {
         evaluation: AuthorizationEvaluation::BoundaryChecked {},
         policy_digest: "fixture-digest".into(),
         policy_version: "fixture-v1".into(),
-        decided_at: Utc.with_ymd_and_hms(2026, 9, 9, 0, 0, 0).unwrap(),
+        decided_at: "2026-09-09T00:00:00.123456789Z".parse().unwrap(),
     }
 }
 
 #[test]
 fn historical_json_keeps_unknown_evaluation_instead_of_inferred_authority() {
     let mut wire = serde_json::to_value(record()).unwrap();
+    assert_eq!(wire["decided_at"], "2026-09-09T00:00:00.123456789Z");
     wire.as_object_mut().unwrap().remove("evaluation");
     let decoded: AuthorizationDecisionRecord = serde_json::from_value(wire.clone()).unwrap();
     assert_eq!(

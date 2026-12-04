@@ -120,7 +120,7 @@ async fn load_in_tx(
         || admission.target != (ResourceTarget::Tenant { tenant_id })
         || admission.subject.is_some()
         || admission.evaluation != (AuthorizationEvaluation::BoundaryChecked {})
-        || admission.decided_at != retired_at
+        || admission.decided_at != retired_at.into()
         || effect.operation != (AdministrativeOperation::RoleRetire { role_id })
         || effect.outcome != (AdministrativeOutcome::Applied {})
         || effect.effected_at != retired_at

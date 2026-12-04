@@ -850,7 +850,7 @@ pub struct AuthorizationDecisionRecord {
     pub evaluation: AuthorizationEvaluation,
     pub policy_digest: String,
     pub policy_version: String,
-    pub decided_at: DateTime<Utc>,
+    pub decided_at: UtcTimestamp,
 }
 
 /// SHA-256 over the documented field-order input, hex-encoded. The digest names the

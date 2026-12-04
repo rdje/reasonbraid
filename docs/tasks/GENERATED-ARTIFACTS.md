@@ -2195,8 +2195,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     existing ordinary Node and server cutoff and settlement controls.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.15`
-  Status: `pending` — preserve the stored authorization decision instant.
-  Owner: engineering, after the ordinary reservation slice.
+  Status: `done` — preserve the stored authorization decision instant.
+  Owner: REASONBRAID-REPAIR-1795 after clean `73f82c1b`.
   Scope: move `AuthorizationDecisionRecord.decided_at` to shared UTC.
     Preserve the instant read from PostgreSQL, the tenant-admin audit JSON
     and the exact clock comparison that binds a mailbox receipt to its
@@ -2212,6 +2212,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check legacy JSON, ordinary and inspection record readback,
     and original mailbox authorization replay through the stored decisions.
     Verify the current effect coverage against its declared kinds and producers.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.16`
+  Status: `pending` — preserve the stored administrative effect instant.
+  Owner: engineering, after the authorization decision record slice.
+  Scope: move `AdministrativeEffectRecord.effected_at` and its strict wire
+    reader to shared UTC. Keep the transaction-sampled instant, current
+    JSON, SQL precision and equality with the associated retirement and
+    mailbox effect facts. The separate administrative result types retain
+    their current clock inputs at this boundary.
+  Acceptance: check the adjacent effect encoder, strict reader and native
+    database record and HTTP controls through original effect writers.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2239,11 +2250,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     version remains in the graph and confirm the warning clears under the
     unchanged advisory policy. Verify a focused async entry point.
 
+- ID: `GENERATED-ARTIFACTS.7`
+  Status: `pending` — measure the mdBook search payload and reduce its cost.
+  Owner: engineering, after publication and the queued peer reminders.
+  Reproduction: R1795's `make book` succeeds and mdBook warns about a
+    16,159,864-byte search index. The generated JavaScript is 16,199,012 bytes
+    and indexes 1,158 sections across 47 pages, including 244 adapter-boundary
+    sections and 141 messages sections.
+  Impact: the book ships this search asset to its readers. Browser cost has
+    not been measured. Priority P3.
+  Acceptance: measure search asset download and initialization in a local
+    book build, identify the largest encoded contributions, and verify any
+    reduction preserves relevant searches in the product chapters and annexes.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.15` | `pending` | Preserve the stored authorization decision instant. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.16` | `pending` | Preserve the stored administrative effect instant. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2266,6 +2290,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1at | `GENERATED-ARTIFACTS.6.17.5.12` | `done` | Installed policy, stored root windows and cutoff assertions pass across 16 focused controls. |
 | 1au | `GENERATED-ARTIFACTS.6.17.5.13` | `done` | Prepared input dates match the original row and 23 focused tests pass. |
 | 1av | `GENERATED-ARTIFACTS.6.17.5.14` | `done` | Ordinary reservation dates match the stored ledger and 18 focused tests pass. |
+| 1aw | `GENERATED-ARTIFACTS.6.17.5.15` | `done` | Decision readback matches PostgreSQL and audit JSON across 29 focused tests. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4488,3 +4513,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `scripts/run_pg_tests.py` runs the three selected `budget` cases for exact stored microseconds, expiry and settlement, and `node_work::invite_dispatches_work_with_a_reservation` through the public channel. All four pass and the cluster is removed. `node_channel::schema_history::v8_tests::channel_9_preserves_ordinary_channel_8_schemas_except_revision_descriptions` passes. Convert the stale fixture deadline at its existing request boundary. All five affected integration targets compile, and `supervisor_bounds::a_provider_that_never_answers_is_abandoned_at_the_deadline` passes with the local fake adapter.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the Worker's exact two clock substitutions for the empty fallback. `ACTION-BOUNDARY` and its negative controls pass, and the reviewed 662-source guest-action closure matches R1794. The Node builds validated the mailbox guard inputs from R1788. The budget chapter describes current timestamps and the original local cutoff. Continue with the stored authorization decision instant.
 - Commit: REASONBRAID-REPAIR-1794 (leaf GENERATED-ARTIFACTS.6.17.5.14).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.15
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1795 | Preserve the stored authorization decision instant through shared UTC
+- Behavior: `AuthorizationDecisionRecord.decided_at` uses the shared UTC representation of the exact PostgreSQL row value. Original claim replay, Handle-grant history and role retirement still compare the actual original timestamp.
+- Limits: scoped authorization decision readback and exact consumers. Remaining stored authority and effect clocks have separate slice owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The audit DTO still carries Chrono while the stored clock must survive microsecond precision, tenant-scoped audit readback, and equality against original receipt and effect metadata. The book's October 2 annex also described three writer families and sixteen operation kinds. The declaration now has twenty, with actual added profile/federation, role and mailbox producers. Keep the current provenance and correct the stale overview.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-core --locked --offline --test authorization_evaluation --test administrative_effect --test subject_json` passes 22 controls. The historical JSON preserves a fractional decision instant and missing evaluation semantics. Existing operation-kind, exact subject and original effect serialization tests pass.
+- [x] **NO REGRESSION** — Seven selected native cases from `scripts/run_pg_tests.py` run against an owned PostgreSQL cluster and pass. The authority readback compares a physically stored microsecond timestamp against the shared value and old JSON. Stored inspection contradictions, real HTTP receipt eligibility and malformed evidence, original role retirement cleanup, original mailbox factory replay and additional Handle-grant history still follow their existing contracts. The cluster is removed.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact boundary conversions and the twenty operation kinds against the production writers. Update Annex C's decision clock, current writer coverage and links. Continue with the stored administrative effect instant.
+- [x] **RENDERED BOOK** — `make book` writes 1,060 change records and renders. All twelve producer links resolve to headings and the decision instant example appears in Annex C. The search payload warning has the scheduled P3 owner `GENERATED-ARTIFACTS.7`.
+- Commit: REASONBRAID-REPAIR-1795 (leaf GENERATED-ARTIFACTS.6.17.5.15).

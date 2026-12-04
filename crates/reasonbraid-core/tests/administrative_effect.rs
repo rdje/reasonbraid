@@ -476,7 +476,7 @@ fn the_effect_record_does_not_relabel_the_authorization_record() {
         evaluation: AuthorizationEvaluation::BoundaryChecked {},
         policy_digest: "fixture-digest".into(),
         policy_version: "fixture-v1".into(),
-        decided_at: Utc.with_ymd_and_hms(2026, 9, 12, 10, 30, 0).unwrap(),
+        decided_at: "2026-09-12T10:30:00Z".parse().unwrap(),
     };
     let wire = serde_json::to_value(&admission).unwrap();
     let mut keys: Vec<&str> = wire
@@ -518,7 +518,7 @@ fn the_effect_record_does_not_relabel_the_authorization_record() {
         outcome: AdministrativeOutcome::NoOp {
             detail: reason("the grant was already revoked"),
         },
-        effected_at: admission.decided_at,
+        effected_at: admission.decided_at.into(),
     };
     assert_eq!(effect.record_id, admission.record_id);
     assert!(!effect.outcome.changed_protected_state());

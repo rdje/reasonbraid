@@ -90,7 +90,7 @@ fn enclosing_grants_audits_and_delegation_constraints_round_trip_real_subjects()
             evaluation: reasonbraid_core::AuthorizationEvaluation::BoundaryChecked {},
             policy_digest: "fixture-digest".into(),
             policy_version: "fixture-v1".into(),
-            decided_at: at,
+            decided_at: at.into(),
         };
         assert_eq!(round_trip(&audit)["subject"], expected);
         let delegation = DelegationConstraints {

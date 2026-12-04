@@ -362,16 +362,16 @@ async fn historical_known_failure_receipt_recovers_original_id_without_provider_
             .operation_id;
         let attempt_id = "patt_historical_failure";
         node.journal()
-            .prepare_attempt(attempt_id, &operation, past)
+            .prepare_attempt(attempt_id, &operation, past.into())
             .await
             .unwrap();
         node.journal()
-            .record_dispatch(attempt_id, Some("retained-provider-handle"), past)
+            .record_dispatch(attempt_id, Some("retained-provider-handle"), past.into())
             .await
             .unwrap();
         let evidence = retained_reason.then(|| json!({"reason":"old provider rejection"}));
         node.journal()
-            .record_failed_known(attempt_id, evidence.as_ref(), past)
+            .record_failed_known(attempt_id, evidence.as_ref(), past.into())
             .await
             .unwrap();
         let original = node.journal().attempt_summary(attempt_id).await.unwrap();

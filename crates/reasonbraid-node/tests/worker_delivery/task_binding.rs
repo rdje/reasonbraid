@@ -83,7 +83,7 @@ pub(super) async fn prepared_with_spec(
         seeded_with_spec(stub, tag, padded, spec).await;
     let now = Utc::now();
     node.journal()
-        .prepare_attempt("patt_task_binding", &operation, now)
+        .prepare_attempt("patt_task_binding", &operation, now.into())
         .await
         .unwrap();
     let owner = node

@@ -133,20 +133,23 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
         ("atomic-failed-context", false),
     ] {
         let op = operation(&journal, tag).await;
-        journal.prepare_attempt(tag, &op, now).await.unwrap();
-        journal.record_dispatch(tag, None, now).await.unwrap();
+        journal.prepare_attempt(tag, &op, now.into()).await.unwrap();
+        journal
+            .record_dispatch(tag, None, now.into())
+            .await
+            .unwrap();
         let event = ResultEvent {
             event_id: tag.into(),
             payload: json!({"kind":if completed {"work_result"} else {"work_failed"},"attempt_id":tag}),
         };
         if completed {
             journal
-                .record_completed_with_event(tag, None, &event, now)
+                .record_completed_with_event(tag, None, &event, now.into())
                 .await
                 .unwrap();
         } else {
             journal
-                .record_failed_known_with_event(tag, None, &event, now)
+                .record_failed_known_with_event(tag, None, &event, now.into())
                 .await
                 .unwrap();
         }

@@ -351,11 +351,15 @@ async fn a_fresh_replay_rearms_refusals_inside_clock_estimation_error() {
         let attempt = reasonbraid_core::ProviderAttemptId::new().to_string();
         let at = fresh - chrono::Duration::milliseconds(milliseconds);
         node.journal()
-            .prepare_attempt(&attempt, &operation, at)
+            .prepare_attempt(&attempt, &operation, at.into())
             .await
             .unwrap();
         node.journal()
-            .record_failed_before_dispatch(&attempt, Some("cached admission decision is stale"), at)
+            .record_failed_before_dispatch(
+                &attempt,
+                Some("cached admission decision is stale"),
+                at.into(),
+            )
             .await
             .unwrap();
     }
@@ -469,11 +473,11 @@ async fn a_later_clock_estimate_cannot_renew_the_same_admissions_retry_bound() {
         let attempt = reasonbraid_core::ProviderAttemptId::new().to_string();
         let at = decision + chrono::Duration::milliseconds(milliseconds);
         node.journal()
-            .prepare_attempt(&attempt, &operation, at)
+            .prepare_attempt(&attempt, &operation, at.into())
             .await
             .unwrap();
         node.journal()
-            .record_failed_before_dispatch(&attempt, Some("provider unavailable"), at)
+            .record_failed_before_dispatch(&attempt, Some("provider unavailable"), at.into())
             .await
             .unwrap();
     }
@@ -551,11 +555,11 @@ async fn handshake_and_poll_establish_legacy_floors_before_a_later_replay() {
         for _ in 0..3 {
             let attempt = reasonbraid_core::ProviderAttemptId::new().to_string();
             node.journal()
-                .prepare_attempt(&attempt, &operation, before)
+                .prepare_attempt(&attempt, &operation, before.into())
                 .await
                 .unwrap();
             node.journal()
-                .record_failed_before_dispatch(&attempt, Some("legacy refusal"), before)
+                .record_failed_before_dispatch(&attempt, Some("legacy refusal"), before.into())
                 .await
                 .unwrap();
         }

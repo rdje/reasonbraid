@@ -1055,6 +1055,28 @@ rollback qualification remain in the post-feature batch.
 
 ## Terminal reports in one transaction
 
+The ordinary Rust journal uses `UtcTimestamp` for attempt preparation, dispatch,
+terminal transitions, proven outcomes, reconciliation and recovery. Each write
+keeps the existing SQLite UTC text and subsecond precision. The Supervisor
+records local time in the journal and uses the corrected server time to compare
+the reservation window. It measures the remaining request deadline against the
+local wall clock and waits using the runtime's monotonic clock.
+
+For example, after creating an operation, the SDK can prepare an attempt and
+commit its dispatch record using the same sample. The dispatch record must be
+durable before the adapter starts.
+
+```rust,ignore
+let at = reasonbraid_core::UtcTimestamp::now();
+journal.prepare_attempt(&attempt_id, &operation_id, at).await?;
+journal.record_dispatch(&attempt_id, None, at).await?;
+```
+
+If the process exits after that record and before it records a result,
+`journal.recover(UtcTimestamp::now()).await?` records `outcome_unknown` with the
+recovery observation time and retains the original dispatch history. A proven
+result or an authorized adjudication can later resolve the attempt.
+
 The journal can now commit a known failure and its outgoing receipt together,
 using `record_failed_known_with_event`, just as completion already does. Both
 `dispatched → failed_known` and a proven `outcome_unknown → failed_known` use

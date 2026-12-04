@@ -1,5 +1,6 @@
 //! Real SQLite/local custody controls; proof input is explicitly synthetic.
 use super::*;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{HostCallEvent, HostCallUsage, HostTurnOutcome};
 
 async fn pool(node: &Node) -> sqlx::SqlitePool {
@@ -172,7 +173,7 @@ async fn bound_host_turn_uncertainty_reopen_preserves_first_unknown_without_refu
         .unwrap();
     // Actual existing crash classifier may get there first. Preserve that fact.
     let reopened = Journal::open(node.journal().path()).await.unwrap();
-    let report = reopened.recover(Utc::now()).await.unwrap();
+    let report = reopened.recover(UtcTimestamp::now()).await.unwrap();
     assert!(report.safe_to_redeliver.is_empty());
     assert_eq!(report.now_ambiguous.len(), 1);
     let first = reopened.attempt_summary(&attempt).await.unwrap();
@@ -188,7 +189,7 @@ async fn bound_host_turn_uncertainty_reopen_preserves_first_unknown_without_refu
         history.len()
     );
     drop(uncertain);
-    let again = reopened.recover(Utc::now()).await.unwrap();
+    let again = reopened.recover(UtcTimestamp::now()).await.unwrap();
     assert!(again.safe_to_redeliver.is_empty());
     assert_eq!(again.now_ambiguous.len(), 1);
     assert!(reopened
@@ -254,7 +255,7 @@ async fn bound_host_turn_uncertainty_invalid_input_and_changed_snapshot_retain_r
             reasonbraid_node::ProvenStatus::FailedKnown,
             None,
             Some(&json!({"synthetic":"independent known failure"})),
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();

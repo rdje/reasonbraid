@@ -43,9 +43,12 @@ async fn setup(name: &str) -> (Fixture, Journal, String) {
 }
 
 async fn refusal(journal: &Journal, operation: &str, id: &str) {
-    journal.prepare_attempt(id, operation, at()).await.unwrap();
     journal
-        .record_failed_before_dispatch(id, Some("owned refusal"), at())
+        .prepare_attempt(id, operation, at().into())
+        .await
+        .unwrap();
+    journal
+        .record_failed_before_dispatch(id, Some("owned refusal"), at().into())
         .await
         .unwrap();
 }
@@ -70,28 +73,28 @@ async fn new_cursor_retires_only_completed_refusals_without_rewriting_history() 
     let (fixture, journal, operation) = setup("durable").await;
     refusal(&journal, &operation, "refused").await;
     journal
-        .prepare_attempt("prepared", &operation, at())
+        .prepare_attempt("prepared", &operation, at().into())
         .await
         .unwrap();
     journal
-        .prepare_attempt("unknown", &operation, at())
+        .prepare_attempt("unknown", &operation, at().into())
         .await
         .unwrap();
     journal
-        .record_dispatch("unknown", None, at())
+        .record_dispatch("unknown", None, at().into())
         .await
         .unwrap();
-    journal.recover(at()).await.unwrap();
+    journal.recover(at().into()).await.unwrap();
     journal
-        .prepare_attempt("completed", &operation, at())
-        .await
-        .unwrap();
-    journal
-        .record_dispatch("completed", None, at())
+        .prepare_attempt("completed", &operation, at().into())
         .await
         .unwrap();
     journal
-        .record_completed("completed", None, at())
+        .record_dispatch("completed", None, at().into())
+        .await
+        .unwrap();
+    journal
+        .record_completed("completed", None, at().into())
         .await
         .unwrap();
     assert_eq!(count(&journal, &operation).await, 4);

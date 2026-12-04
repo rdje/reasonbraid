@@ -44,7 +44,7 @@ async fn mixed_host_sdk_ownership_keeps_prepared_host_work_out_of_adapter() {
         .unwrap()
         .operation_id;
     node.journal()
-        .prepare_attempt("patt_host_owner", &operation, now)
+        .prepare_attempt("patt_host_owner", &operation, now.into())
         .await
         .unwrap();
     let local = Arc::new(LocalBudget::new(parent()));
@@ -178,7 +178,7 @@ async fn mixed_host_sdk_ownership_keeps_prepared_host_work_out_of_adapter() {
             .unwrap()
             .operation_id;
         node.journal()
-            .prepare_attempt("patt_host_candidate", &operation, now)
+            .prepare_attempt("patt_host_candidate", &operation, now.into())
             .await
             .unwrap();
         let payload: Value =

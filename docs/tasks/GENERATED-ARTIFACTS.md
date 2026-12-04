@@ -2707,8 +2707,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     application ingress including the reconnect and retry observation paths.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.48`
-  Status: `pending` — migrate ordinary attempt lifecycle and recovery timestamps end to end.
-  Owner: engineering, after the complete ordinary intake date migration.
+  Status: `done` — migrate ordinary attempt lifecycle and recovery timestamps end to end.
+  Owner: REASONBRAID-REPAIR-1828 after clean `efd4cdcc`.
   Scope: move prepare, dispatch, failure, completion, proven outcome,
     reconciliation and recovery date interfaces through shared UTC.
     Follow the existing Node, Supervisor, Worker and test callers.
@@ -2716,6 +2716,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     terminal evidence, dispatch boundary and transactional rollback.
   Acceptance: check shared first dates and transition history, the normal
     SDK and recovery paths, and type-check other direct callers.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.49`
+  Status: `pending` — migrate Worker deadline selection and local clock diagnostics.
+  Owner: engineering, after the ordinary attempt lifecycle migration.
+  Scope: construct SDK and configured guest task deadlines from shared UTC at
+    their existing sample points. Preserve the configured duration and the
+    ordinary reservation default and cap. Render clock disagreement and stale
+    cached admission diagnostics using shared UTC with their existing date text.
+    Keep the conversion at any legacy guest consumer boundary until its API
+    moves. Compare the protected Worker body with the exact clock-only edits.
+  Acceptance: check exact elapsed and added fractions, the existing deadline
+    and refusal paths, and the original diagnostic date spelling.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2793,7 +2805,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.48` | `pending` | Move ordinary attempt lifecycle and recovery date interfaces and callers to shared UTC. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.49` | `pending` | Move Worker deadline selection and local clock diagnostics to shared UTC. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2849,6 +2861,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ca | `GENERATED-ARTIFACTS.6.17.5.45` | `done` | Three focused cases preserve exact original receipt and floor dates, replay and causal retry count. |
 | 1cb | `GENERATED-ARTIFACTS.6.17.5.46` | `done` | Four focused cases preserve event receipt bytes, replay and reconnect. Remaining direct integration targets type-check. |
 | 1cc | `GENERATED-ARTIFACTS.6.17.5.47` | `done` | Five focused cases preserve first receipts, operation replay, reconnect and causal retry. Direct integration callers type-check. |
+| 1cd | `GENERATED-ARTIFACTS.6.17.5.48` | `done` | Seven exact lifecycle, crash, rollback, SDK deadline and Worker clock cases pass. Direct integration callers type-check. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5503,3 +5516,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the 29 changed Node inputs and two Server test call sites. Compare the exact protected Worker tick and process bodies against R1826. The tick changes its clock sample and floor argument only. The process changes the operation creation clock sample only. The tick digest moves from e78b424cbb57458c8afc9a36b93b61c7b547c7d2d514dcf7076c14728f0e710f to 351b15f44f0fc5a74b010682da4ef85a4a54e73f64d779c7ba898d6b2705d1e7. The process digest moves from d80d49718e6aabac69afd6c21be1d12beaa7ec2e9a93131898ead62002e2cd84 to 0011405af3b7e7a34d5924dec4a911b2c0e3291e1f37632dcd0d8910a210406f. `scripts/check_action_boundary.sh --self-test` passes including 153 scope negatives. Keep the two R1788 mailbox source decisions. The journal chapter gives the updated intake calls and the stable first operation timestamp.
 - [x] **RENDERED BOOK** — `make book` renders the current command intake and operation sample.
 - Commit: REASONBRAID-REPAIR-1827 (leaf GENERATED-ARTIFACTS.6.17.5.47).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.48
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1828 | Migrate ordinary attempt lifecycle and recovery timestamps end to end
+- Behavior: the ordinary journal's public lifecycle, proof, adjudication and recovery dates now use shared UTC. Native Supervisor and Worker callers use the shared clock, and the Supervisor maps the requested deadline onto the runtime's monotonic clock with exact remaining duration.
+- Limits: scoped ordinary journal and direct callers. Legacy host task dates and Worker deadline creation and diagnostic text still have follow-up work. PostgreSQL integration callers were type-checked.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The canonical attempt and transition writers accepted shared UTC internally, but fourteen ordinary journal methods still required Chrono at the public or private boundary. The SDK Supervisor used Chrono for the local record and remaining duration. Inventory 189 call arguments in 28 affected Rust files.
+- [x] **FIX / FOCUSED CHECK** — Seven exact `cargo test --locked --offline -p reasonbraid-node` cases pass for lifecycle text, KP-5 recovery and proof, completion collision rollback, direct and proven known failure, pre-acknowledgement deadline, expired authorization and a clock-ahead Worker. `cargo check --locked --offline -p reasonbraid-node -p reasonbraid-server --lib` with all thirteen directly affected integration targets passes. The Worker cases used native loopback with one Cargo worker.
+- [x] **NO REGRESSION** — Native results preserve date text and dispatch history. Recovery still reports `outcome_unknown` and proof still lands its own terminal state. Terminal event collision rolls back the state change. Timeout, local refusal and corrected authorization exercise the normal routes.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact twenty-eight Rust inputs. The protected Worker `process` body changes only the local sample and removes its conversion before the clock correction. Its digest moves from `0011405af3b7e7a34d5924dec4a911b2c0e3291e1f37632dcd0d8910a210406f` to `b8820d424888728d2dc97df439ce05839dfac13cba4c052eedaeb9a75eec34ca`. `scripts/check_action_boundary.sh --self-test` passes all audit and mutation controls. Preserve the existing R1788 mailbox source decisions. The journal chapter gives the ordinary dispatch and recovery example.
+- [x] **RENDERED BOOK** — `make book` renders the lifecycle and recovery example. The local HTML contains both the precise date and crash history guidance.
+- Commit: REASONBRAID-REPAIR-1828 (leaf GENERATED-ARTIFACTS.6.17.5.48).

@@ -1,5 +1,6 @@
 //! Retain the original nested refusal without manufacturing completion evidence.
 use super::*;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{GuestTaskAdapter, GuestTaskWorkerConfig};
 
 #[tokio::test]
@@ -79,7 +80,7 @@ async fn task_worker_preserves_nested_preparation_cause_and_original_custody() {
     assert!(!fixture.join("runtime-attempts").exists());
     // Reopening recovery keeps the original uncertainty, never a new attempt,
     // refund, terminal or result report merely because the cause is readable.
-    node.journal().recover(Utc::now()).await.unwrap();
+    node.journal().recover(UtcTimestamp::now()).await.unwrap();
     let attempts = node
         .journal()
         .attempts_for_operation(&operation)

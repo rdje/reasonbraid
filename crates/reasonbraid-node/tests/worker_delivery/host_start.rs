@@ -1,5 +1,6 @@
 //! Start the original owned outer turn; no producer/model is launched.
 use super::*;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{HostBudgetLimits, PreparedHostTurn};
 use std::sync::Arc;
 
@@ -27,7 +28,7 @@ pub(super) async fn prepared(
         .unwrap()
         .operation_id;
     node.journal()
-        .prepare_attempt("patt_host_start", &operation, now)
+        .prepare_attempt("patt_host_start", &operation, now.into())
         .await
         .unwrap();
     let local = Arc::new(LocalBudget::new(parent()));
@@ -86,7 +87,7 @@ async fn bound_host_start_commits_original_marker_or_retains_refused_custody() {
     assert_eq!(history[0].to_status, "dispatched");
     assert!(node.journal().pending_events().await.unwrap().is_empty());
     assert!(stub.events().is_empty());
-    let recovery = node.journal().recover(Utc::now()).await.unwrap();
+    let recovery = node.journal().recover(UtcTimestamp::now()).await.unwrap();
     assert!(recovery
         .now_ambiguous
         .iter()
@@ -182,7 +183,7 @@ async fn bound_host_start_commits_original_marker_or_retains_refused_custody() {
             }
             "already-dispatched" => {
                 node.journal()
-                    .record_dispatch("patt_host_start", None, Utc::now())
+                    .record_dispatch("patt_host_start", None, UtcTimestamp::now())
                     .await
                     .unwrap();
             }

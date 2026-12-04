@@ -707,12 +707,12 @@ async fn ambiguous_attempt_without_server_receipt_stays_outcome_unknown() {
             .unwrap()
             .operation_id;
         journal
-            .prepare_attempt("patt_amb_1", &op, Utc::now())
+            .prepare_attempt("patt_amb_1", &op, UtcTimestamp::now())
             .await
             .unwrap();
         // Crash after a possible dispatch, before any result reached the server.
         journal
-            .record_dispatch("patt_amb_1", None, Utc::now())
+            .record_dispatch("patt_amb_1", None, UtcTimestamp::now())
             .await
             .unwrap();
     }
@@ -781,11 +781,11 @@ async fn an_operator_adjudicates_an_ambiguous_attempt_and_the_node_applies_it() 
             .unwrap()
             .operation_id;
         journal
-            .prepare_attempt("patt_adj_1", &op, Utc::now())
+            .prepare_attempt("patt_adj_1", &op, UtcTimestamp::now())
             .await
             .unwrap();
         journal
-            .record_dispatch("patt_adj_1", None, Utc::now())
+            .record_dispatch("patt_adj_1", None, UtcTimestamp::now())
             .await
             .unwrap();
         op
@@ -984,11 +984,11 @@ async fn ambiguous_attempt_with_server_receipt_is_adjudicated_and_events_dedupe(
             .unwrap()
             .operation_id;
         journal
-            .prepare_attempt("patt_amb_2", &op, Utc::now())
+            .prepare_attempt("patt_amb_2", &op, UtcTimestamp::now())
             .await
             .unwrap();
         journal
-            .record_dispatch("patt_amb_2", None, Utc::now())
+            .record_dispatch("patt_amb_2", None, UtcTimestamp::now())
             .await
             .unwrap();
         // The event WAS emitted and the server accepted it (receipt below) — but the
@@ -1082,11 +1082,11 @@ async fn journal_dispatched_attempt(
         .unwrap()
         .operation_id;
     journal
-        .prepare_attempt(attempt_id, &op, Utc::now())
+        .prepare_attempt(attempt_id, &op, UtcTimestamp::now())
         .await
         .unwrap();
     journal
-        .record_dispatch(attempt_id, None, Utc::now())
+        .record_dispatch(attempt_id, None, UtcTimestamp::now())
         .await
         .unwrap();
     op
@@ -1268,7 +1268,7 @@ async fn the_operator_lists_open_ambiguous_attempts_and_each_closure_ends_one() 
             reasonbraid_node::ProvenStatus::FailedKnown,
             None,
             None,
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();

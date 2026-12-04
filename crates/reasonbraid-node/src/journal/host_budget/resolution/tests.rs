@@ -58,12 +58,18 @@ async fn setup(
         .await
         .unwrap()
         .operation_id;
-    journal.prepare_attempt(tag, &operation, now).await.unwrap();
+    journal
+        .prepare_attempt(tag, &operation, now.into())
+        .await
+        .unwrap();
     let scope = journal
         .record_host_budget_scope(tag, limits(3, 30), now + Duration::seconds(5), now)
         .await
         .unwrap();
-    journal.record_dispatch(tag, None, now).await.unwrap();
+    journal
+        .record_dispatch(tag, None, now.into())
+        .await
+        .unwrap();
     let call = journal
         .reserve_host_call(&scope.scope_id, limits(1, 10), now)
         .await

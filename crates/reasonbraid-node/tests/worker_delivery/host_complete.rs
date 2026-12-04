@@ -1,5 +1,6 @@
 //! One native original producer/cleanup/accounting chain, synthetic TLS only.
 use super::*;
+use reasonbraid_core::UtcTimestamp;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::time::Instant;
@@ -372,7 +373,7 @@ async fn bound_host_turn_actual_post_grant_cancel_retains_unknown_root() {
         .is_none());
     assert_eq!(local.consumed().await, host_calls::parent());
     assert!(node.journal().pending_events().await.unwrap().is_empty());
-    let recovery = node.journal().recover(Utc::now()).await.unwrap();
+    let recovery = node.journal().recover(UtcTimestamp::now()).await.unwrap();
     assert!(recovery.safe_to_redeliver.is_empty());
     assert_eq!(recovery.now_ambiguous.len(), 1);
     drop(uncertain);

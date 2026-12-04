@@ -11,8 +11,8 @@
 //! `safe_to_redeliver`; and operators can see all of it without opening SQLite by hand
 //! (that last leg is `tests/journal_cli.rs`).
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::fixture::Fixture;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{CommandInput, Journal, ProvenStatus, ResultEvent};
 use serde_json::{json, Value};
 
@@ -33,8 +33,8 @@ fn journal_fixture(name: &str) -> Fixture {
     Fixture::create("journal-tests", name).expect("the fixture directory is new")
 }
 
-fn now() -> DateTime<Utc> {
-    Utc::now()
+fn now() -> UtcTimestamp {
+    UtcTimestamp::now()
 }
 
 fn command<'a>(command_id: &'a str, cursor: &'a str, payload: &'a Value) -> CommandInput<'a> {
@@ -56,11 +56,11 @@ async fn seed_command(journal: &Journal, tag: &str) -> String {
     let cmd_id = format!("cmd_{tag}");
     let payload = json!({ "operation": "contribute" });
     journal
-        .record_command(&command(&cmd_id, "c1", &payload), now().into())
+        .record_command(&command(&cmd_id, "c1", &payload), now())
         .await
         .expect("record command");
     let op = journal
-        .ensure_operation(&cmd_id, now().into())
+        .ensure_operation(&cmd_id, now())
         .await
         .expect("ensure operation");
     assert!(op.created);
@@ -101,7 +101,7 @@ async fn kp2_crash_between_command_and_operation() {
         let cmd_id = "cmd_kp2".to_string();
         let payload = json!({ "operation": "contribute" });
         journal
-            .record_command(&command(&cmd_id, "c1", &payload), now().into())
+            .record_command(&command(&cmd_id, "c1", &payload), now())
             .await
             .unwrap();
         (cmd_id, journal)
@@ -109,15 +109,9 @@ async fn kp2_crash_between_command_and_operation() {
 
     let journal = Journal::open(&path).await.unwrap();
     assert_eq!(journal.counts().await.unwrap().commands, 1);
-    let op = journal
-        .ensure_operation(&cmd_id, now().into())
-        .await
-        .unwrap();
+    let op = journal.ensure_operation(&cmd_id, now()).await.unwrap();
     assert!(op.created);
-    let replay = journal
-        .ensure_operation(&cmd_id, now().into())
-        .await
-        .unwrap();
+    let replay = journal.ensure_operation(&cmd_id, now()).await.unwrap();
     assert!(
         !replay.created,
         "the restarted node must not double the operation"
@@ -354,7 +348,7 @@ async fn a_completion_whose_result_cannot_be_written_does_not_happen() {
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();
     let op = seed_command(&journal, "kp6a-atomic").await;
     journal
-        .record_outgoing_event("evt_taken", &op, &json!({ "kind": "ready" }), now().into())
+        .record_outgoing_event("evt_taken", &op, &json!({ "kind": "ready" }), now())
         .await
         .unwrap();
     journal
@@ -436,12 +430,7 @@ async fn kp8_crash_between_event_emission_and_ack() {
         let op = seed_command(&journal, "kp8").await;
         let event_id = "evt_kp8".to_string();
         journal
-            .record_outgoing_event(
-                &event_id,
-                &op,
-                &json!({ "event_type": "ready" }),
-                now().into(),
-            )
+            .record_outgoing_event(&event_id, &op, &json!({ "event_type": "ready" }), now())
             .await
             .unwrap();
         (event_id, journal)
@@ -454,7 +443,7 @@ async fn kp8_crash_between_event_emission_and_ack() {
 
     // The restarted node re-sends the pending event and records the ack + cursor.
     assert!(journal
-        .acknowledge_event(&event_id, "c42", now().into())
+        .acknowledge_event(&event_id, "c42", now())
         .await
         .unwrap());
     assert!(journal.pending_events().await.unwrap().is_empty());
@@ -474,16 +463,11 @@ async fn kp9_crash_after_ack_is_terminal() {
         let op = seed_command(&journal, "kp9").await;
         let event_id = "evt_kp9".to_string();
         journal
-            .record_outgoing_event(
-                &event_id,
-                &op,
-                &json!({ "event_type": "ready" }),
-                now().into(),
-            )
+            .record_outgoing_event(&event_id, &op, &json!({ "event_type": "ready" }), now())
             .await
             .unwrap();
         assert!(journal
-            .acknowledge_event(&event_id, "c9", now().into())
+            .acknowledge_event(&event_id, "c9", now())
             .await
             .unwrap());
         event_id
@@ -493,7 +477,7 @@ async fn kp9_crash_after_ack_is_terminal() {
     assert!(journal.pending_events().await.unwrap().is_empty());
     assert!(
         !journal
-            .acknowledge_event(&event_id, "c9", now().into())
+            .acknowledge_event(&event_id, "c9", now())
             .await
             .unwrap(),
         "redelivered ack is idempotent, not a new acknowledgement"

@@ -33,13 +33,13 @@
 
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
 use reasonbraid_adapter::{
     Adapter, AttemptEvent, AttemptResult, InvokeOutcome, NormalizedUsage, RunRequest,
     StatusLookupOutcome,
 };
 use reasonbraid_core::{
     BudgetDimensions, BudgetError, ProviderAttemptId, ProviderAttemptState, ReservationReference,
+    UtcTimestamp,
 };
 use serde_json::json;
 use tokio::sync::Mutex;
@@ -546,7 +546,7 @@ async fn land_completed(
     report: &mut ExecutionReport,
     evidence: Option<&serde_json::Value>,
     result_event: Option<ResultEventBuilder<'_>>,
-    now: chrono::DateTime<Utc>,
+    now: UtcTimestamp,
 ) -> Result<(), JournalError> {
     let attempt_id = report.attempt_id.clone();
     match result_event {
@@ -567,7 +567,7 @@ async fn land_failed_known(
     report: &mut ExecutionReport,
     reason: &str,
     failure_event: Option<FailureEventBuilder<'_>>,
-    now: chrono::DateTime<Utc>,
+    now: UtcTimestamp,
 ) -> Result<(), JournalError> {
     let evidence = json!({ "reason": reason });
     match failure_event {
@@ -596,7 +596,7 @@ async fn supervise(
     local: &LocalBudget,
     events: TerminalEventBuilders<'_>,
 ) -> Result<ExecutionReport, SupervisorError> {
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     let attempt_id = ProviderAttemptId::new().to_string();
 
     // 0. THE budget gate: no dispatch without an applicable reservation (§14.3 step 4,
@@ -630,10 +630,7 @@ async fn supervise(
     };
     // The issuing ledger dates the dispatch window in SERVER time. Journal
     // timestamps remain local; only this applicability comparison is corrected.
-    let reservation_now = journal
-        .clock_correction()
-        .await?
-        .server_time_at(now.into())?;
+    let reservation_now = journal.clock_correction().await?.server_time_at(now)?;
     if let Err(e) = reservation.applicable_at(reservation_now) {
         journal
             .prepare_attempt(&attempt_id, operation_id, now)
@@ -650,7 +647,7 @@ async fn supervise(
     // 1 + 2. The attempt exists, and the dispatch boundary record is DURABLE before
     // the adapter is ever invoked (§17.4; the .3.1 boundary rule).
     if !journal
-        .prepare_adapter_dispatch(&attempt_id, operation_id, now.into())
+        .prepare_adapter_dispatch(&attempt_id, operation_id, now)
         .await?
     {
         // This explicit refusal committed no attempt or paid marker. Only this
@@ -666,8 +663,9 @@ async fn supervise(
     // The deadline, as an instant on the runtime's clock (a deadline already
     // past waits for nothing), and as the text the evidence names.
     let deadline = request.deadline.map(|at| {
-        let at: DateTime<Utc> = at.into();
-        tokio::time::Instant::now() + (at - Utc::now()).to_std().unwrap_or(Duration::ZERO)
+        tokio::time::Instant::now()
+            + at.checked_duration_since(UtcTimestamp::now())
+                .unwrap_or(Duration::ZERO)
     });
     let deadline_label = request
         .deadline
@@ -855,7 +853,7 @@ struct UnknownOutcome<'a, A: Adapter> {
     reservation: &'a ReservationReference,
     local: &'a LocalBudget,
     events: TerminalEventBuilders<'a>,
-    now: chrono::DateTime<Utc>,
+    now: UtcTimestamp,
     dispatched_at: tokio::time::Instant,
 }
 

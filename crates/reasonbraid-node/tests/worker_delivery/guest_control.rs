@@ -1,5 +1,6 @@
 //! Actual original Node/local/journal custody and fixed-child refusal; no VM.
 use super::*;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{HostBudgetLimits, HostGuestCallPolicy, HostGuestConfig};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 
@@ -965,7 +966,7 @@ async fn bound_guest_process_actual_fixed_refusal_reaps_and_returns_original_tur
     assert!(environment.is_dir()); // retained, never deleted/rebound by cleanup
     super::host_process::assert_private_empty_cache(&environment);
     assert_eq!(local.consumed().await, host_calls::parent());
-    let recovery = node.journal().recover(Utc::now()).await.unwrap();
+    let recovery = node.journal().recover(UtcTimestamp::now()).await.unwrap();
     assert!(recovery.safe_to_redeliver.is_empty());
     assert_eq!(recovery.now_ambiguous.len(), 1);
 }
@@ -1232,7 +1233,7 @@ async fn bound_guest_preparation_retains_original_turn_sources_and_fixed_program
         .await
         .unwrap()
         .is_none());
-    let recovery = node.journal().recover(Utc::now()).await.unwrap();
+    let recovery = node.journal().recover(UtcTimestamp::now()).await.unwrap();
     assert!(recovery.safe_to_redeliver.is_empty());
     assert_eq!(recovery.now_ambiguous.len(), 1);
     assert_eq!(recovery.now_ambiguous[0].attempt_id, original.attempt_id);
@@ -1661,7 +1662,7 @@ async fn bound_guest_turn_control_retains_original_root_and_fresh_call_binding()
         .await
         .unwrap()
         .is_none());
-    let recovery = node.journal().recover(Utc::now()).await.unwrap();
+    let recovery = node.journal().recover(UtcTimestamp::now()).await.unwrap();
     assert!(recovery.safe_to_redeliver.is_empty());
     assert_eq!(recovery.now_ambiguous.len(), 1);
     assert_eq!(recovery.now_ambiguous[0].attempt_id, original.attempt_id);

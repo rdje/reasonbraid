@@ -309,7 +309,7 @@ impl Node {
         let now = UtcTimestamp::now();
 
         // 1. Classify crashed attempts BEFORE reporting (dispatched → outcome_unknown).
-        self.journal.recover(now.into()).await?;
+        self.journal.recover(now).await?;
 
         // 2. The node's authoritative resume facts (§17.4 step 2).
         let last_acked_cursor = self.journal.last_acked_cursor().await?;
@@ -424,7 +424,7 @@ impl Node {
                     match terminal.as_str() {
                         "reconciled" => {
                             self.journal
-                                .reconcile_with_evidence(attempt_id, Some(&evidence), now.into())
+                                .reconcile_with_evidence(attempt_id, Some(&evidence), now)
                                 .await?;
                         }
                         "completed" => {
@@ -434,7 +434,7 @@ impl Node {
                                     ProvenStatus::Completed,
                                     None,
                                     Some(&evidence),
-                                    now.into(),
+                                    now,
                                 )
                                 .await?;
                         }
@@ -445,7 +445,7 @@ impl Node {
                                     ProvenStatus::FailedKnown,
                                     None,
                                     Some(&evidence),
-                                    now.into(),
+                                    now,
                                 )
                                 .await?;
                         }

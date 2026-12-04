@@ -566,7 +566,7 @@ impl Journal {
         transition: ProviderAttemptTransition,
         provider_request_id: Option<&str>,
         evidence: Option<&Value>,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<ProviderAttemptState, JournalError> {
         self.apply_transition_emitting(
             attempt_id,
@@ -591,7 +591,7 @@ impl Journal {
         provider_request_id: Option<&str>,
         evidence: Option<&Value>,
         event: Option<&ResultEvent>,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<ProviderAttemptState, JournalError> {
         let mut tx = self.pool.begin().await?;
 
@@ -603,7 +603,7 @@ impl Journal {
                 provider_request_id,
                 evidence,
                 event: event.map(|event| (event, crate::channel::CHANNEL_VERSION)),
-                at: at.into(),
+                at,
             },
         )
         .await?;
@@ -723,10 +723,10 @@ impl Journal {
         &self,
         attempt_id: &str,
         operation_id: &str,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<(), JournalError> {
         let mut conn = self.pool.acquire().await?;
-        attempt_prepare::write(&mut conn, attempt_id, operation_id, at.into()).await
+        attempt_prepare::write(&mut conn, attempt_id, operation_id, at).await
     }
 
     /// THE dispatch boundary record: `prepared → dispatched`, committed BEFORE the
@@ -737,7 +737,7 @@ impl Journal {
         &self,
         attempt_id: &str,
         provider_request_id: Option<&str>,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<(), JournalError> {
         self.apply_transition(
             attempt_id,
@@ -755,7 +755,7 @@ impl Journal {
         &self,
         attempt_id: &str,
         reason: Option<&str>,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<(), JournalError> {
         let evidence = reason.map(|r| serde_json::json!({ "failure_reason": r }));
         self.apply_transition(
@@ -774,7 +774,7 @@ impl Journal {
         &self,
         attempt_id: &str,
         result: Option<&Value>,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<(), JournalError> {
         self.apply_transition(
             attempt_id,
@@ -799,7 +799,7 @@ impl Journal {
         attempt_id: &str,
         result: Option<&Value>,
         event: &ResultEvent,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<(), JournalError> {
         self.apply_transition_emitting(
             attempt_id,
@@ -818,7 +818,7 @@ impl Journal {
         &self,
         attempt_id: &str,
         failure: Option<&Value>,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<(), JournalError> {
         self.apply_transition(
             attempt_id,
@@ -840,7 +840,7 @@ impl Journal {
         attempt_id: &str,
         failure: Option<&Value>,
         event: &ResultEvent,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<(), JournalError> {
         self.apply_transition_emitting(
             attempt_id,
@@ -860,7 +860,7 @@ impl Journal {
         &self,
         attempt_id: &str,
         reason: Option<&str>,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<(), JournalError> {
         let evidence = reason.map(|r| serde_json::json!({ "reason": r }));
         self.apply_transition(
@@ -911,7 +911,7 @@ impl Journal {
         status: ProvenStatus,
         provider_request_id: Option<&str>,
         evidence: Option<&Value>,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<(), JournalError> {
         let transition = match status {
             ProvenStatus::Completed => ProviderAttemptTransition::Complete,
@@ -924,7 +924,7 @@ impl Journal {
 
     /// An authorized adjudication of an ambiguous attempt: `outcome_unknown →
     /// reconciled` (terminal). The machine refuses to reconcile anything else.
-    pub async fn reconcile(&self, attempt_id: &str, at: DateTime<Utc>) -> Result<(), JournalError> {
+    pub async fn reconcile(&self, attempt_id: &str, at: UtcTimestamp) -> Result<(), JournalError> {
         self.reconcile_with_evidence(attempt_id, None, at).await
     }
 
@@ -934,7 +934,7 @@ impl Journal {
         &self,
         attempt_id: &str,
         evidence: Option<&Value>,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<(), JournalError> {
         self.apply_transition(
             attempt_id,
@@ -951,7 +951,7 @@ impl Journal {
     /// durably crossed with no recorded result) as `outcome_unknown`, and report every
     /// `prepared` attempt as `safe_to_redeliver` (unchanged — the boundary was never
     /// crossed). Idempotent: a second run has nothing left to reclassify.
-    pub async fn recover(&self, at: DateTime<Utc>) -> Result<RecoveryReport, JournalError> {
+    pub async fn recover(&self, at: UtcTimestamp) -> Result<RecoveryReport, JournalError> {
         let safe_to_redeliver = self
             .attempts_where("status = 'prepared'", "created_at")
             .await?;
@@ -1804,7 +1804,7 @@ mod tests {
         assert!(op.created);
         let attempt_id = format!("patt_{tag}");
         journal
-            .prepare_attempt(&attempt_id, &op.operation_id, now())
+            .prepare_attempt(&attempt_id, &op.operation_id, now().into())
             .await
             .expect("prepare attempt");
         (attempt_id, op.operation_id)
@@ -1816,7 +1816,7 @@ mod tests {
         let journal = Journal::open(fixture.join("node.db")).await.unwrap();
         let (attempt, operation) = seed_attempt(&journal, "terminal-outer-transaction").await;
         journal
-            .record_dispatch(&attempt, Some("original-handle"), now())
+            .record_dispatch(&attempt, Some("original-handle"), now().into())
             .await
             .unwrap();
         let before = journal.attempt_summary(&attempt).await.unwrap();
@@ -1882,7 +1882,7 @@ mod tests {
         ));
         assert!(journal.pending_events().await.unwrap().is_empty());
         journal
-            .record_failed_known_with_event(&attempt, Some(&evidence), &event, now())
+            .record_failed_known_with_event(&attempt, Some(&evidence), &event, now().into())
             .await
             .unwrap();
         let recorded = journal.outgoing_event(&event.event_id).await.unwrap();
@@ -1912,12 +1912,12 @@ mod tests {
             let journal = Journal::open(fixture.join("node.db")).await.unwrap();
             let (attempt, operation) = seed_attempt(&journal, "atomic-known-failure").await;
             journal
-                .record_dispatch(&attempt, Some("provider-handle"), now())
+                .record_dispatch(&attempt, Some("provider-handle"), now().into())
                 .await
                 .unwrap();
             if unknown {
                 journal
-                    .record_outcome_unknown(&attempt, Some("lost response"), now())
+                    .record_outcome_unknown(&attempt, Some("lost response"), now().into())
                     .await
                     .unwrap();
             }
@@ -1940,7 +1940,7 @@ mod tests {
                 payload: serde_json::json!({"kind":"work_failed", "attempt_id":attempt}),
             };
             assert!(journal
-                .record_failed_known_with_event(&attempt, Some(&failure), &event, now())
+                .record_failed_known_with_event(&attempt, Some(&failure), &event, now().into())
                 .await
                 .is_err());
             let unchanged: (String, Option<String>, Option<String>) = sqlx::query_as(
@@ -1966,7 +1966,7 @@ mod tests {
             );
             event.event_id = "evt_failure".into();
             journal
-                .record_failed_known_with_event(&attempt, Some(&failure), &event, now())
+                .record_failed_known_with_event(&attempt, Some(&failure), &event, now().into())
                 .await
                 .unwrap();
             let after = journal.attempt_summary(&attempt).await.unwrap();
@@ -2095,11 +2095,15 @@ mod tests {
         let t0 = now();
 
         journal
-            .record_dispatch(&attempt_id, Some("prv_abc"), t0)
+            .record_dispatch(&attempt_id, Some("prv_abc"), t0.into())
             .await
             .unwrap();
         journal
-            .record_completed(&attempt_id, Some(&serde_json::json!({ "ok": true })), t0)
+            .record_completed(
+                &attempt_id,
+                Some(&serde_json::json!({ "ok": true })),
+                t0.into(),
+            )
             .await
             .unwrap();
 
@@ -2110,9 +2114,22 @@ mod tests {
         assert_eq!(history[1].from_status, "dispatched");
         assert_eq!(history[1].to_status, "completed");
         assert_eq!(history[0].seq + 1, history[1].seq);
+        let saved_at = t0.to_rfc3339();
+        assert_eq!(history[0].at, saved_at);
+        assert_eq!(history[1].at, saved_at);
+        assert_eq!(
+            journal
+                .attempt_summary(&attempt_id)
+                .await
+                .unwrap()
+                .updated_at,
+            saved_at
+        );
 
         // A second completion is invalid: the machine rejects, nothing is written.
-        let again = journal.record_completed(&attempt_id, None, now()).await;
+        let again = journal
+            .record_completed(&attempt_id, None, now().into())
+            .await;
         assert!(matches!(again, Err(JournalError::InvalidTransition(_))));
         assert_eq!(
             journal.attempt_history(&attempt_id).await.unwrap().len(),
@@ -2121,7 +2138,9 @@ mod tests {
         );
 
         // Unknown attempt ids are NotFound, never a silent no-op.
-        let missing = journal.record_dispatch("patt_nope", None, now()).await;
+        let missing = journal
+            .record_dispatch("patt_nope", None, now().into())
+            .await;
         assert!(matches!(
             missing,
             Err(JournalError::NotFound {
@@ -2141,14 +2160,14 @@ mod tests {
             let journal = Journal::open(&path).await.unwrap();
             let ids = seed_attempt(&journal, "kpd").await;
             journal
-                .record_dispatch(&ids.0, Some("prv_kpd"), now())
+                .record_dispatch(&ids.0, Some("prv_kpd"), now().into())
                 .await
                 .unwrap();
             ids
         }; // "crash": the handle is dropped with the dispatch committed, no result.
 
         let journal = Journal::open(&path).await.unwrap();
-        let report = journal.recover(now()).await.unwrap();
+        let report = journal.recover(now().into()).await.unwrap();
         assert!(report.safe_to_redeliver.is_empty());
         assert_eq!(report.now_ambiguous.len(), 1);
         let ambiguous = &report.now_ambiguous[0];
@@ -2163,7 +2182,7 @@ mod tests {
         assert_eq!(history.last().unwrap().to_status, "outcome_unknown");
 
         // Recovery is idempotent: a second run finds nothing left to reclassify.
-        let again = journal.recover(now()).await.unwrap();
+        let again = journal.recover(now().into()).await.unwrap();
         assert_eq!(again.now_ambiguous.len(), 1);
         assert_eq!(journal.attempt_history(&attempt_id).await.unwrap().len(), 2);
     }
@@ -2180,7 +2199,7 @@ mod tests {
         }; // "crash" right after prepare, before any dispatch.
 
         let journal = Journal::open(&path).await.unwrap();
-        let report = journal.recover(now()).await.unwrap();
+        let report = journal.recover(now().into()).await.unwrap();
         assert!(report.now_ambiguous.is_empty());
         assert_eq!(report.safe_to_redeliver.len(), 1);
         assert_eq!(report.safe_to_redeliver[0].attempt_id, attempt_id);
@@ -2199,16 +2218,23 @@ mod tests {
         let (attempt_id, _op) = {
             let journal = Journal::open(&path).await.unwrap();
             let ids = seed_attempt(&journal, "kpc").await;
-            journal.record_dispatch(&ids.0, None, now()).await.unwrap();
             journal
-                .record_completed(&ids.0, Some(&serde_json::json!({ "ok": true })), now())
+                .record_dispatch(&ids.0, None, now().into())
+                .await
+                .unwrap();
+            journal
+                .record_completed(
+                    &ids.0,
+                    Some(&serde_json::json!({ "ok": true })),
+                    now().into(),
+                )
                 .await
                 .unwrap();
             ids
         }; // "crash" after the completed record.
 
         let journal = Journal::open(&path).await.unwrap();
-        let report = journal.recover(now()).await.unwrap();
+        let report = journal.recover(now().into()).await.unwrap();
         assert!(report.safe_to_redeliver.is_empty());
         assert!(report.now_ambiguous.is_empty(), "completed is terminal");
         assert_eq!(
@@ -2234,11 +2260,11 @@ mod tests {
         // Proved success.
         let (a1, _) = seed_attempt(&journal, "prv1").await;
         journal
-            .record_dispatch(&a1, Some("prv_1"), now())
+            .record_dispatch(&a1, Some("prv_1"), now().into())
             .await
             .unwrap();
         journal
-            .record_outcome_unknown(&a1, Some("timeout"), now())
+            .record_outcome_unknown(&a1, Some("timeout"), now().into())
             .await
             .unwrap();
         journal
@@ -2247,7 +2273,7 @@ mod tests {
                 ProvenStatus::Completed,
                 None,
                 Some(&serde_json::json!({ "status_lookup": "completed" })),
-                now(),
+                now().into(),
             )
             .await
             .unwrap();
@@ -2256,9 +2282,12 @@ mod tests {
 
         // Proved failure.
         let (a2, _) = seed_attempt(&journal, "prv2").await;
-        journal.record_dispatch(&a2, None, now()).await.unwrap();
         journal
-            .record_outcome_unknown(&a2, None, now())
+            .record_dispatch(&a2, None, now().into())
+            .await
+            .unwrap();
+        journal
+            .record_outcome_unknown(&a2, None, now().into())
             .await
             .unwrap();
         journal
@@ -2267,7 +2296,7 @@ mod tests {
                 ProvenStatus::FailedKnown,
                 Some("prv_2"),
                 Some(&serde_json::json!({ "status_lookup": "failed" })),
-                now(),
+                now().into(),
             )
             .await
             .unwrap();
@@ -2282,7 +2311,7 @@ mod tests {
         // Proving on a non-ambiguous attempt is refused by the core machine.
         let (a3, _) = seed_attempt(&journal, "prv3").await;
         let refused = journal
-            .prove_result(&a3, ProvenStatus::Completed, None, None, now())
+            .prove_result(&a3, ProvenStatus::Completed, None, None, now().into())
             .await;
         assert!(matches!(refused, Err(JournalError::InvalidTransition(_))));
     }
@@ -2294,14 +2323,14 @@ mod tests {
         let journal = Journal::open(fixture.join("node.db")).await.unwrap();
         let (attempt_id, _) = seed_attempt(&journal, "rec").await;
         journal
-            .record_dispatch(&attempt_id, None, now())
+            .record_dispatch(&attempt_id, None, now().into())
             .await
             .unwrap();
         journal
-            .record_outcome_unknown(&attempt_id, None, now())
+            .record_outcome_unknown(&attempt_id, None, now().into())
             .await
             .unwrap();
-        journal.reconcile(&attempt_id, now()).await.unwrap();
+        journal.reconcile(&attempt_id, now().into()).await.unwrap();
         assert!(journal.ambiguous_attempts().await.unwrap().is_empty());
         assert_eq!(
             journal
@@ -2315,7 +2344,7 @@ mod tests {
         );
         // Reconciling something that was never ambiguous is refused.
         let (a2, _) = seed_attempt(&journal, "rec2").await;
-        let refused = journal.reconcile(&a2, now()).await;
+        let refused = journal.reconcile(&a2, now().into()).await;
         assert!(matches!(refused, Err(JournalError::InvalidTransition(_))));
     }
 
@@ -2330,7 +2359,7 @@ mod tests {
         let (attempt_id, _op) = seed_attempt(&journal, "bnd").await;
 
         journal
-            .record_dispatch(&attempt_id, Some("prv_bnd"), now())
+            .record_dispatch(&attempt_id, Some("prv_bnd"), now().into())
             .await
             .unwrap();
 
@@ -2416,7 +2445,7 @@ mod tests {
 
         let (a1, _) = seed_attempt(&journal, "fbd").await;
         journal
-            .record_failed_before_dispatch(&a1, Some("adapter spawn refused"), now())
+            .record_failed_before_dispatch(&a1, Some("adapter spawn refused"), now().into())
             .await
             .unwrap();
         let summary = journal.pending_attempts().await.unwrap();
@@ -2426,9 +2455,16 @@ mod tests {
         );
 
         let (a2, _) = seed_attempt(&journal, "fk").await;
-        journal.record_dispatch(&a2, None, now()).await.unwrap();
         journal
-            .record_failed_known(&a2, Some(&serde_json::json!({ "http_status": 429 })), now())
+            .record_dispatch(&a2, None, now().into())
+            .await
+            .unwrap();
+        journal
+            .record_failed_known(
+                &a2,
+                Some(&serde_json::json!({ "http_status": 429 })),
+                now().into(),
+            )
             .await
             .unwrap();
         assert_eq!(
@@ -2494,11 +2530,11 @@ mod tests {
         let (_a2, _op2) = {
             let (attempt_id, op) = seed_attempt(&journal, "p2").await;
             journal
-                .record_dispatch(&attempt_id, None, now())
+                .record_dispatch(&attempt_id, None, now().into())
                 .await
                 .unwrap();
             journal
-                .record_completed(&attempt_id, None, now())
+                .record_completed(&attempt_id, None, now().into())
                 .await
                 .unwrap();
             (attempt_id, op)
@@ -2507,11 +2543,11 @@ mod tests {
         let (_a3, _op3) = {
             let (attempt_id, op) = seed_attempt(&journal, "p3").await;
             journal
-                .record_dispatch(&attempt_id, None, now())
+                .record_dispatch(&attempt_id, None, now().into())
                 .await
                 .unwrap();
             journal
-                .record_outcome_unknown(&attempt_id, None, now())
+                .record_outcome_unknown(&attempt_id, None, now().into())
                 .await
                 .unwrap();
             (attempt_id, op)

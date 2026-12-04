@@ -245,7 +245,7 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
         .unwrap()
         .operation_id;
     node.journal()
-        .prepare_attempt("patt_admitted", &operation, now)
+        .prepare_attempt("patt_admitted", &operation, now.into())
         .await
         .unwrap();
     let original = node
@@ -281,7 +281,7 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
         original
     );
     node.journal()
-        .prepare_attempt("patt_second_prepared", &operation, now)
+        .prepare_attempt("patt_second_prepared", &operation, now.into())
         .await
         .unwrap();
     assert!(
@@ -333,7 +333,7 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
             .unwrap()
             .operation_id;
         node.journal()
-            .prepare_attempt("patt_refused", &operation, now)
+            .prepare_attempt("patt_refused", &operation, now.into())
             .await
             .unwrap();
         let original = node
@@ -399,11 +399,11 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
             }
             "prior-dispatch" => {
                 node.journal()
-                    .prepare_attempt("patt_prior", &operation, now)
+                    .prepare_attempt("patt_prior", &operation, now.into())
                     .await
                     .unwrap();
                 node.journal()
-                    .record_dispatch("patt_prior", None, now)
+                    .record_dispatch("patt_prior", None, now.into())
                     .await
                     .unwrap();
             }

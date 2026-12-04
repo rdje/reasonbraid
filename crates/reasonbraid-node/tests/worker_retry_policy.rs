@@ -193,11 +193,11 @@ async fn a_reserved_pre_dispatch_refusal_redispatches() {
     // VALID reservation): the retry gate must re-dispatch.
     let attempt_id = reasonbraid_core::ProviderAttemptId::new().to_string();
     node.journal()
-        .prepare_attempt(&attempt_id, &operation_id, Utc::now())
+        .prepare_attempt(&attempt_id, &operation_id, UtcTimestamp::now())
         .await
         .expect("prepare");
     node.journal()
-        .record_failed_before_dispatch(&attempt_id, Some("transient"), Utc::now())
+        .record_failed_before_dispatch(&attempt_id, Some("transient"), UtcTimestamp::now())
         .await
         .expect("refuse");
     assert_eq!(attempt_count(node.journal(), &operation_id).await, 1);
@@ -238,11 +238,11 @@ async fn a_budget_denied_item_is_never_redispatched() {
 
     let attempt_id = reasonbraid_core::ProviderAttemptId::new().to_string();
     node.journal()
-        .prepare_attempt(&attempt_id, &operation_id, Utc::now())
+        .prepare_attempt(&attempt_id, &operation_id, UtcTimestamp::now())
         .await
         .expect("prepare");
     node.journal()
-        .record_failed_before_dispatch(&attempt_id, Some("budget denied"), Utc::now())
+        .record_failed_before_dispatch(&attempt_id, Some("budget denied"), UtcTimestamp::now())
         .await
         .expect("refuse");
 
@@ -280,15 +280,15 @@ async fn an_ambiguous_outcome_refuses_without_the_authorization() {
 
     let attempt_id = reasonbraid_core::ProviderAttemptId::new().to_string();
     node.journal()
-        .prepare_attempt(&attempt_id, &operation_id, Utc::now())
+        .prepare_attempt(&attempt_id, &operation_id, UtcTimestamp::now())
         .await
         .expect("prepare");
     node.journal()
-        .record_dispatch(&attempt_id, Some("req_1"), Utc::now())
+        .record_dispatch(&attempt_id, Some("req_1"), UtcTimestamp::now())
         .await
         .expect("dispatch");
     node.journal()
-        .record_outcome_unknown(&attempt_id, Some("req_1"), Utc::now())
+        .record_outcome_unknown(&attempt_id, Some("req_1"), UtcTimestamp::now())
         .await
         .expect("outcome unknown");
 
@@ -326,15 +326,15 @@ async fn an_authorized_ambiguous_outcome_redispatches() {
 
     let attempt_id = reasonbraid_core::ProviderAttemptId::new().to_string();
     node.journal()
-        .prepare_attempt(&attempt_id, &operation_id, Utc::now())
+        .prepare_attempt(&attempt_id, &operation_id, UtcTimestamp::now())
         .await
         .expect("prepare");
     node.journal()
-        .record_dispatch(&attempt_id, Some("req_1"), Utc::now())
+        .record_dispatch(&attempt_id, Some("req_1"), UtcTimestamp::now())
         .await
         .expect("dispatch");
     node.journal()
-        .record_outcome_unknown(&attempt_id, Some("req_1"), Utc::now())
+        .record_outcome_unknown(&attempt_id, Some("req_1"), UtcTimestamp::now())
         .await
         .expect("outcome unknown");
 
@@ -401,15 +401,15 @@ async fn a_reask_redelivery_authorizes_the_possible_duplicate_retry() {
     let (command_id, operation_id) = seed_command(node.journal(), "reask", &original).await;
     let attempt_id = reasonbraid_core::ProviderAttemptId::new().to_string();
     node.journal()
-        .prepare_attempt(&attempt_id, &operation_id, Utc::now())
+        .prepare_attempt(&attempt_id, &operation_id, UtcTimestamp::now())
         .await
         .expect("prepare");
     node.journal()
-        .record_dispatch(&attempt_id, None, Utc::now())
+        .record_dispatch(&attempt_id, None, UtcTimestamp::now())
         .await
         .expect("dispatch");
     node.journal()
-        .record_outcome_unknown(&attempt_id, Some("lost"), Utc::now())
+        .record_outcome_unknown(&attempt_id, Some("lost"), UtcTimestamp::now())
         .await
         .expect("outcome unknown");
 

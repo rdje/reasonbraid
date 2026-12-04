@@ -34,7 +34,7 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
             .operation_id;
         let attempt = "patt_host_conservation";
         node.journal()
-            .prepare_attempt(attempt, &operation, now)
+            .prepare_attempt(attempt, &operation, now.into())
             .await
             .unwrap();
         // This test owns one legitimate local hold. A recovered data object is
@@ -52,7 +52,7 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
             .await
             .unwrap();
         node.journal()
-            .record_dispatch(attempt, None, now)
+            .record_dispatch(attempt, None, now.into())
             .await
             .unwrap();
         let one = HostBudgetLimits::new(dimensions(1, 10, 10, 10), 32, 32).unwrap();

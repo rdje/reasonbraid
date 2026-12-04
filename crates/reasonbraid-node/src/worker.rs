@@ -623,8 +623,8 @@ impl<A: Adapter> Worker<A> {
         // against the local clock made the difference between two clocks read as
         // age, which past `CACHED_ALLOW_TTL_SECONDS` of skew refused EVERY
         // dispatch — the outage this leaf closes.
-        let now = Utc::now();
-        let server_now = correction.server_time_at(now.into())?;
+        let now = UtcTimestamp::now();
+        let server_now = correction.server_time_at(now)?;
         match cached {
             None => {
                 self.refuse_dispatch(
@@ -998,14 +998,14 @@ impl<A: Adapter> Worker<A> {
         &self,
         item: &WorkItem,
         reason: &str,
-        at: chrono::DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<(), WorkerError> {
         let operation_id = match &item.operation_id {
             Some(op) => op.clone(),
             None => {
                 self.node
                     .journal()
-                    .ensure_operation(&item.command_id, at.into())
+                    .ensure_operation(&item.command_id, at)
                     .await?
                     .operation_id
             }

@@ -160,11 +160,11 @@ async fn a_reconcile_that_meets_a_permanent_refusal_completes() {
         .expect("operation")
         .operation_id;
     node.journal()
-        .prepare_attempt("patt_refused", &operation_id, Utc::now())
+        .prepare_attempt("patt_refused", &operation_id, UtcTimestamp::now())
         .await
         .expect("prepare");
     node.journal()
-        .record_dispatch("patt_refused", None, Utc::now())
+        .record_dispatch("patt_refused", None, UtcTimestamp::now())
         .await
         .expect("dispatch");
     node.journal()
@@ -180,7 +180,7 @@ async fn a_reconcile_that_meets_a_permanent_refusal_completes() {
                     "content": format!("pending, and unstorable: {MARKER}"),
                 }),
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .expect("a result pending for the reconcile");

@@ -44,7 +44,7 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
         .await
         .unwrap();
     journal
-        .prepare_attempt("att_terminal_task", &operation.operation_id, now)
+        .prepare_attempt("att_terminal_task", &operation.operation_id, now.into())
         .await
         .unwrap();
     let limits = super::super::HostBudgetLimits::new(dimensions, 64, 64).unwrap();
@@ -58,7 +58,7 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
         .await
         .unwrap();
     journal
-        .record_dispatch(&scope.attempt_id, None, now)
+        .record_dispatch(&scope.attempt_id, None, now.into())
         .await
         .unwrap();
     let frozen_at = now + chrono::Duration::seconds(6);

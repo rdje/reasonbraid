@@ -1,5 +1,6 @@
 //! Fresh typed call custody composes existing conservative journal facts.
 use super::*;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{ActiveHostTurn, HostBudgetLimits, HostCallEvent, HostCallUsage};
 use std::sync::Arc;
 
@@ -113,7 +114,7 @@ pub(super) async fn prepared_with_cut(
         .unwrap()
         .operation_id;
     node.journal()
-        .prepare_attempt("patt_bound_calls", &operation, now)
+        .prepare_attempt("patt_bound_calls", &operation, now.into())
         .await
         .unwrap();
     let local = Arc::new(LocalBudget::new(reservation));
@@ -284,7 +285,7 @@ async fn bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch() {
             }
             "outer-unknown" => {
                 node.journal()
-                    .record_outcome_unknown("patt_bound_calls", None, Utc::now())
+                    .record_outcome_unknown("patt_bound_calls", None, UtcTimestamp::now())
                     .await
                     .unwrap();
             }
@@ -319,7 +320,7 @@ async fn bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch() {
                     .unwrap()
                     .operation_id;
                 node.journal()
-                    .prepare_attempt("patt_other_scope", &operation, now)
+                    .prepare_attempt("patt_other_scope", &operation, now.into())
                     .await
                     .unwrap();
                 let other = node

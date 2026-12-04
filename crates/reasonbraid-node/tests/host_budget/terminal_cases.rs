@@ -256,7 +256,11 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
         .await
         .unwrap();
     journal
-        .record_outcome_unknown(&unknown_scope.attempt_id, Some("unresolved child"), now)
+        .record_outcome_unknown(
+            &unknown_scope.attempt_id,
+            Some("unresolved child"),
+            now.into(),
+        )
         .await
         .unwrap();
     let held = journal

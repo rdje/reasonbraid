@@ -8,8 +8,8 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::fixture::Fixture;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{CommandInput, Journal};
 use serde_json::{json, Value};
 
@@ -26,8 +26,8 @@ fn journal_fixture(name: &str) -> Fixture {
     Fixture::create("journal-tests", name).expect("the fixture directory is new")
 }
 
-fn now() -> DateTime<Utc> {
-    Utc::now()
+fn now() -> UtcTimestamp {
+    UtcTimestamp::now()
 }
 
 fn command<'a>(command_id: &'a str, cursor: &'a str, payload: &'a Value) -> CommandInput<'a> {
@@ -48,11 +48,11 @@ async fn seed_operation(journal: &Journal, tag: &str) -> String {
     let cmd_id = format!("cmd_{tag}");
     let payload = json!({ "operation": "contribute" });
     journal
-        .record_command(&command(&cmd_id, "c1", &payload), now().into())
+        .record_command(&command(&cmd_id, "c1", &payload), now())
         .await
         .expect("record command");
     journal
-        .ensure_operation(&cmd_id, now().into())
+        .ensure_operation(&cmd_id, now())
         .await
         .expect("ensure operation")
         .operation_id
@@ -92,7 +92,7 @@ async fn seed_rich_journal(path: &PathBuf) {
             "evt_pending",
             &op_a,
             &json!({ "event_type": "contribution.ready" }),
-            now().into(),
+            now(),
         )
         .await
         .unwrap();

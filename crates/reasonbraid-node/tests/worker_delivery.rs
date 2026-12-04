@@ -628,18 +628,18 @@ async fn counted_worker_v8_terminal_reports_preserve_measurements_and_historical
         .unwrap()
         .operation_id;
     node.journal()
-        .prepare_attempt("patt_historical8", &operation, past)
+        .prepare_attempt("patt_historical8", &operation, past.into())
         .await
         .unwrap();
     node.journal()
-        .record_dispatch("patt_historical8", None, past)
+        .record_dispatch("patt_historical8", None, past.into())
         .await
         .unwrap();
     node.journal()
         .record_failed_known(
             "patt_historical8",
             Some(&json!({"reason":"old known failure"})),
-            past,
+            past.into(),
         )
         .await
         .unwrap();
@@ -766,11 +766,11 @@ async fn a_deferred_result_is_delivered_by_the_next_reconcile_under_its_id() {
         .expect("operation")
         .operation_id;
     node.journal()
-        .prepare_attempt("patt_deferred", &operation_id, Utc::now())
+        .prepare_attempt("patt_deferred", &operation_id, UtcTimestamp::now())
         .await
         .expect("prepare");
     node.journal()
-        .record_dispatch("patt_deferred", None, Utc::now())
+        .record_dispatch("patt_deferred", None, UtcTimestamp::now())
         .await
         .expect("dispatch");
     let event = ResultEvent {
@@ -782,7 +782,7 @@ async fn a_deferred_result_is_delivered_by_the_next_reconcile_under_its_id() {
         }),
     };
     node.journal()
-        .record_completed_with_event("patt_deferred", None, &event, Utc::now())
+        .record_completed_with_event("patt_deferred", None, &event, UtcTimestamp::now())
         .await
         .expect("the completion and its result, together");
 

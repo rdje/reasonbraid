@@ -72,7 +72,10 @@ async fn command_at_cursor(
 
 async fn prepared(journal: &Journal, tag: &str, now: DateTime<Utc>) {
     let operation = command(journal, tag, now).await;
-    journal.prepare_attempt(tag, &operation, now).await.unwrap();
+    journal
+        .prepare_attempt(tag, &operation, now.into())
+        .await
+        .unwrap();
 }
 
 async fn spending_scope(journal: &Journal, tag: &str, now: DateTime<Utc>) -> HostBudgetScope {
@@ -86,7 +89,10 @@ async fn spending_scope(journal: &Journal, tag: &str, now: DateTime<Utc>) -> Hos
         )
         .await
         .unwrap();
-    journal.record_dispatch(tag, None, now).await.unwrap();
+    journal
+        .record_dispatch(tag, None, now.into())
+        .await
+        .unwrap();
     scope
 }
 
@@ -1241,7 +1247,10 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
     drop(journal);
 
     let reopened = Journal::open(&path).await.unwrap();
-    reopened.recover(now + Duration::seconds(4)).await.unwrap();
+    reopened
+        .recover((now + Duration::seconds(4)).into())
+        .await
+        .unwrap();
     assert_eq!(
         reopened.host_budget_charged(&scope.scope_id).await.unwrap(),
         partial
@@ -1356,7 +1365,7 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
         .await
         .unwrap();
     journal
-        .record_dispatch("integer-bound", None, now)
+        .record_dispatch("integer-bound", None, now.into())
         .await
         .unwrap();
     let largest = limits([1, 1, 1, 1, i64::MAX as u64, 1]);
@@ -1391,7 +1400,10 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
             journal.host_budget_held(&scope.scope_id).await.unwrap(),
             limits([0; 6])
         );
-        journal.record_dispatch(&tag, None, now).await.unwrap();
+        journal
+            .record_dispatch(&tag, None, now.into())
+            .await
+            .unwrap();
         let hold = journal
             .reserve_host_call(&scope.scope_id, one, now)
             .await
@@ -1435,7 +1447,10 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
     assert_eq!(frozen.binding, original_binding);
     assert_eq!(frozen.deadline, original_deadline);
     assert_eq!(frozen.limits, scope.limits);
-    journal.record_dispatch("frozen", None, now).await.unwrap();
+    journal
+        .record_dispatch("frozen", None, now.into())
+        .await
+        .unwrap();
     journal
         .reserve_host_call(&scope.scope_id, one, now)
         .await
@@ -1457,7 +1472,10 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
         )
         .await
         .unwrap();
-    journal.record_dispatch("race", None, now).await.unwrap();
+    journal
+        .record_dispatch("race", None, now.into())
+        .await
+        .unwrap();
     let other = Journal::open(&path).await.unwrap();
     let (left, right) = tokio::join!(
         journal.reserve_host_call(&race.scope_id, one, now),
@@ -1478,7 +1496,10 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
         reopened.host_budget_held(&scope.scope_id).await.unwrap(),
         one
     );
-    reopened.recover(now + Duration::seconds(1)).await.unwrap();
+    reopened
+        .recover((now + Duration::seconds(1)).into())
+        .await
+        .unwrap();
     assert!(
         reopened
             .reserve_host_call(&scope.scope_id, one, now + Duration::seconds(1))

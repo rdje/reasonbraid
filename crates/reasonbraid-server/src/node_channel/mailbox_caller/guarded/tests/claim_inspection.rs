@@ -13,6 +13,7 @@ use crate::mailbox::{
 };
 use reasonbraid_core::{
     AuthorityGrant, GrantAction, GrantStatus, GrantSubject, RequestId, RiskClass, TargetSelector,
+    UtcTimestamp,
 };
 
 async fn read(session: &Session, key: RequestId) -> Result<Outcome, claim::Error> {
@@ -152,7 +153,7 @@ async fn historical_claim_selector_preserves_empty_and_original_epoch_without_ad
     assert_eq!(metadata.issuing_lease_epoch, epoch);
     assert_eq!(metadata.channel_version, 9);
     assert_eq!(metadata.authz_ref, original.authz_ref);
-    assert_eq!(metadata.decided_at, original.decided_at);
+    assert_eq!(metadata.decided_at, UtcTimestamp::from(original.decided_at));
     let audit_key = RequestId::new();
     assert!(matches!(
         claim::empty(

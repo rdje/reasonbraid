@@ -4,7 +4,7 @@ use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     AgentRoleId, AuthorizationRecordId, EventId, MailboxCommandId, MailboxHandlingState,
     MailboxMessageRef, MailboxNoReplyReason, MailboxReservationId, MailboxResources, MailboxUsage,
-    NodeId, ProviderAttemptId, RequestId, TenantId, MAX_MAILBOX_REFERENCE_BYTES,
+    NodeId, ProviderAttemptId, RequestId, TenantId, UtcTimestamp, MAX_MAILBOX_REFERENCE_BYTES,
 };
 use serde::{Deserialize, Deserializer, Serialize};
 
@@ -23,7 +23,7 @@ pub struct MailboxWireReportReceiptData {
     pub event_id: EventId,
     pub accepted_lease_epoch: i64,
     pub channel_version: i64,
-    pub accepted_at: DateTime<Utc>,
+    pub accepted_at: UtcTimestamp,
     #[serde(deserialize_with = "nullable")]
     pub reply_message_id: Option<MailboxMessageRef>,
 }
@@ -33,7 +33,7 @@ pub struct MailboxWireReportReceiptData {
 pub struct MailboxWireCorrectionReceiptData {
     pub correction_id: EventId,
     pub reply_message_id: MailboxMessageRef,
-    pub recorded_at: DateTime<Utc>,
+    pub recorded_at: UtcTimestamp,
 }
 /// Body-free historical command projection. This proves no stored history.
 #[derive(Clone, Serialize, Deserialize)]
@@ -44,15 +44,15 @@ pub struct MailboxWireInspectionData {
     pub input_message_id: MailboxMessageRef,
     pub reservation_id: MailboxReservationId,
     pub issuing_lease_epoch: i64,
-    pub issued_at: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
+    pub issued_at: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
     pub held: MailboxResources,
     pub state: MailboxHandlingState,
-    pub exposed_at: DateTime<Utc>,
+    pub exposed_at: UtcTimestamp,
     #[serde(deserialize_with = "nullable")]
-    pub received_at: Option<DateTime<Utc>>,
+    pub received_at: Option<UtcTimestamp>,
     #[serde(deserialize_with = "nullable")]
-    pub closed_at: Option<DateTime<Utc>>,
+    pub closed_at: Option<UtcTimestamp>,
     #[serde(deserialize_with = "nullable")]
     pub attempt_id: Option<ProviderAttemptId>,
     #[serde(deserialize_with = "nullable")]
@@ -60,7 +60,7 @@ pub struct MailboxWireInspectionData {
     #[serde(deserialize_with = "nullable")]
     pub charged_dimensions: Option<MailboxResources>,
     #[serde(deserialize_with = "nullable")]
-    pub input_acknowledged_at: Option<DateTime<Utc>>,
+    pub input_acknowledged_at: Option<UtcTimestamp>,
     #[serde(deserialize_with = "nullable")]
     pub report_receipt: Option<MailboxWireReportReceiptData>,
     #[serde(deserialize_with = "nullable")]
@@ -144,7 +144,7 @@ pub struct MailboxWireHistoricalEmptyData {
     pub issuing_lease_epoch: i64,
     pub channel_version: i64,
     pub authz_ref: AuthorizationRecordId,
-    pub decided_at: DateTime<Utc>,
+    pub decided_at: UtcTimestamp,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

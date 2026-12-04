@@ -2390,15 +2390,30 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     refusal of invalid timestamps and original task context capture.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.30`
-  Status: `pending` — use shared UTC in historical mailbox inspection.
-  Owner: engineering, after the Node bounded context event read.
+  Status: `done` — use shared UTC in historical mailbox inspection.
+  Owner: REASONBRAID-REPAIR-1810 after clean `53abae9b`.
   Scope: move historical command and Empty inspection dates through shared
     UTC on the server and Node. Preserve exact stored dates, required null
     slots, closed response shapes and history consistency checks. Live
     claim, receipt and correction response variants keep separate owners.
+    Correct the historical inspector's reference to pending channel 9 mounting.
+  Reproduction: the book still describes claim-key inspection as private
+    prepared behavior awaiting channel 9 mounting. The current signed
+    transport already dispatches the `inspect_claim` and `inspect_command`
+    intents to their scoped inspectors.
   Acceptance: check real historical inspection and both sides of decoding,
     nullable date rules, exact stored values and the published mailbox
     metadata schema.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.31`
+  Status: `pending` — use shared UTC in live mailbox metadata.
+  Owner: engineering, after the historical mailbox inspection dates.
+  Scope: move live claim, receipt, report, start and correction metadata dates
+    through shared UTC on the server and Node. Preserve the actual stored
+    dates and the existing SQLite receipt and preparation boundaries.
+  Acceptance: check live metadata serialization and strict decoding,
+    original receipt and start observations, and exact published schema
+    identity.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2461,7 +2476,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.30` | `pending` | Use shared UTC in historical mailbox inspection. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.31` | `pending` | Use shared UTC in live mailbox metadata. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2499,6 +2514,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bi | `GENERATED-ARTIFACTS.6.17.5.27` | `done` | Thirteen Node and signed service cases preserve original replay, measured offsets and freshness. |
 | 1bj | `GENERATED-ARTIFACTS.6.17.5.28` | `done` | Seven focused controls preserve the rotation estimator and signed channel behavior. |
 | 1bk | `GENERATED-ARTIFACTS.6.17.5.29` | `done` | Four signed cases preserve the bounded context event date, strict validation and original task capture. |
+| 1bl | `GENERATED-ARTIFACTS.6.17.5.30` | `done` | Six focused cases preserve historical dates and nulls, and both signed HTTP inspection intents decode. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4916,3 +4932,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the one exact Node event source reported by the premise comparison against R1808. The R1809 review binds that source, and the two mailbox source reviews retain R1788. The Node channel chapter names the shared type and the eighteen controls. Continue with historical mailbox inspection dates.
 - [x] **RENDERED BOOK** — `make book` writes 1,074 change records and renders the shared event timestamp and eighteen response corruption checks.
 - Commit: REASONBRAID-REPAIR-1809 (leaf GENERATED-ARTIFACTS.6.17.5.29).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.30
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1810 | Use shared UTC in historical mailbox inspection
+- Behavior: server and Node historical inspection carry the original stored command, receipt, correction, acknowledgement and Empty dates through shared UTC. Required nullable slots retain their chronology and closed contract.
+- Limits: scoped historical inspection dates and the corresponding signed HTTP operations. Live metadata dates and underlying PostgreSQL/SQLite storage have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The historical response's nine dates keep Chrono in the server and Node after the schema generator drops its Chrono feature. The book still calls the claim-key inspection private prepared behavior awaiting mounting. The current `node_router` mounts the transport and both inspection intents have guarded dispatch branches.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib -- mailbox_wire::metadata::tests::metadata_data_reader_is_closed_bounded_and_conservative_about_history --exact` passes with the new invalid-offset control. `scripts/run_pg_tests.py` runs five exact server cases covering the original Empty decision, actual stored command window and exposure, both signed HTTP inspection responses, strict independent decoding and required null slots.
+- [x] **NO REGRESSION** — Both actual channel 9 HTTP operations decode through the Node reader to the same body-free metadata as direct guarded dispatch. The report acceptance and Empty dates equal their original values. The test's legacy diagnostic still claimed no HTTP evidence, so correct it and rerun that exact case in a fresh cluster. Both clusters are removed. `node_channel::published_schemas::write_node_channel_schemas` regenerates the same metadata schema SHA256 2b4165c6b20e1f90def812a10a787013753f629a4f1018b7bbea7541090f0c32 as the R1805 baseline, with the relevant producer sources identical at the pre-change revision. The export remains ignored.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact projection, Node reader and malformed-offset control. The scoped R1810 guest-action review owns the two Node inputs. Both mailbox source reviews retain R1788. The book now documents the original UTC dates, required nulls and both signed HTTP operations. Continue with the live mailbox metadata dates.
+- [x] **RENDERED BOOK** — `make book` writes 1,075 change records and renders the stored dates and the current signed HTTP endpoint.
+- Commit: REASONBRAID-REPAIR-1810 (leaf GENERATED-ARTIFACTS.6.17.5.30).

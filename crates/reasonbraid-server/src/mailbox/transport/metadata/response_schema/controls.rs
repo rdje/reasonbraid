@@ -254,17 +254,17 @@ fn snapshot(answered: bool) -> inspection::Snapshot {
         input_message_id: MailboxMessageRef::new("msg_original").unwrap(),
         reservation_id: MailboxReservationId::new(),
         issuing_lease_epoch: 1,
-        issued_at: at,
-        expires_at: at + chrono::TimeDelta::seconds(10),
+        issued_at: at.into(),
+        expires_at: (at + chrono::TimeDelta::seconds(10)).into(),
         held,
         state: if answered {
             MailboxHandlingState::Answered {}
         } else {
             MailboxHandlingState::Offered {}
         },
-        exposed_at: at,
-        received_at: answered.then_some(at),
-        closed_at: answered.then_some(at),
+        exposed_at: at.into(),
+        received_at: answered.then_some(at.into()),
+        closed_at: answered.then_some(at.into()),
         attempt_id: answered.then(ProviderAttemptId::new),
         reported_usage: answered.then_some(MailboxUsage {
             calls: Some(7),
@@ -276,12 +276,12 @@ fn snapshot(answered: bool) -> inspection::Snapshot {
             input_tokens: 0,
             ..held
         }),
-        input_acknowledged_at: answered.then_some(at),
+        input_acknowledged_at: answered.then_some(at.into()),
         report_receipt: answered.then(|| inspection::ReportReceipt {
             event_id: EventId::new(),
             accepted_lease_epoch: 2,
             channel_version: 9,
-            accepted_at: at,
+            accepted_at: at.into(),
             reply_message_id: Some(MailboxMessageRef::new("msg_reply").unwrap()),
         }),
         correction_receipt: None,
@@ -368,7 +368,7 @@ fn prepared_response_schema_actual_metadata_encodes_for_independent_strict_reade
                 issuing_lease_epoch: 1,
                 channel_version: 9,
                 authz_ref: authz,
-                decided_at: at,
+                decided_at: at.into(),
             },
         },
         ResultData::StartChecked {

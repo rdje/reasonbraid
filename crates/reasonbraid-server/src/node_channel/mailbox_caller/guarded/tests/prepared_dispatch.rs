@@ -1,5 +1,5 @@
-//! Prepared9 adapter on actual supported signed sessions; no HTTP9 negotiation,
-//! legitimate H issuer or host/provider proof follows from these fixtures.
+//! Prepared9 dispatch and historical HTTP reads on actual signed sessions.
+//! The fixtures use synthetic Handle issuance and observations of host activity.
 use super::factory_replay::unchanged;
 use super::offer_reader::Session;
 use super::saved_correction::{grant_admin, saved};
@@ -14,6 +14,7 @@ use reasonbraid_core::{
     MailboxFailureReason, MailboxOutcome, MailboxReport, MailboxUsage, ProviderAttemptId,
     RequestId, RiskClass, TargetSelector,
 };
+use reasonbraid_node::MailboxWireMetadata;
 
 fn request(session: &Session, operation: Value) -> codec::Request {
     codec::Request::from_json_slice(
@@ -222,6 +223,10 @@ async fn prepared_dispatch_preserves_original_only_body_receipts_and_actual_call
     .await
     .unwrap();
     assert_eq!(snapshot["result"]["kind"], "inspection");
+    assert_eq!(
+        snapshot["result"]["snapshot"]["report_receipt"]["accepted_at"],
+        closed["result"]["accepted_at"]
+    );
     no_body(&snapshot);
     let historical = run(&session, json!({"kind":"inspect_claim","request_id":key}))
         .await
@@ -234,7 +239,38 @@ async fn prepared_dispatch_preserves_original_only_body_receipts_and_actual_call
     .await
     .unwrap();
     assert_eq!(historical_empty["result"]["kind"], "historical_empty");
+    assert_eq!(
+        historical_empty["result"]["receipt"]["decided_at"],
+        empty["result"]["decided_at"]
+    );
     no_body(&historical_empty);
+    for (operation, expected) in [
+        (
+            json!({"kind":"inspect_command","command_id":command}),
+            &snapshot,
+        ),
+        (
+            json!({"kind":"inspect_claim","request_id":empty_key}),
+            &historical_empty,
+        ),
+    ] {
+        let response = client
+            .post(format!("{base}{}", transport::http::PATH))
+            .json(&json!({
+                "channel_version":9,
+                "node_id":session.node,
+                "fencing_token":session.token,
+                "lease_epoch":session.epoch,
+                "operation":operation
+            }))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), reqwest::StatusCode::OK);
+        let bytes = response.bytes().await.unwrap();
+        let parsed = MailboxWireMetadata::from_json_slice(&bytes).unwrap();
+        assert_eq!(&serde_json::to_value(parsed).unwrap(), expected);
+    }
     assert_eq!(
         run(
             &session,
@@ -356,7 +392,15 @@ async fn prepared_dispatch_preserves_original_only_body_receipts_and_actual_call
         uncertain.to_string(),
         "prepared mailbox service did not complete"
     );
-    println!("prepared dispatch witness: actual supported signed session into strict prepared9 adapter; original full64KiB BODY only on actual creating branch, replay/Empty/receipt/report/inspection/correction metadata bounded and body-free, fixed receipts and unknown hold retained; correction needs explicit Admin+Send without current H; new-lease claim conflict; real unchanged accounting wait {holder_pid}->{waiter} crosses actual lease expiry, returns original typed failure without response/paid change; CommitDeadline typed conversion only, not native commit-fault qualification; no HTTP9/host/provider/production activation");
+    println!(
+        "The signed channel 9 inspection responses decode as original metadata in the Node reader. \
+         Original creation carries the full 64 KiB body. Replay, Empty, receipt, report, inspection \
+         and correction metadata are bounded and body-free. Fixed receipts and the unknown hold \
+         survive. Correction requires explicit Admin and Send authority. A new lease conflicts \
+         with the original claim. An unchanged accounting wait {holder_pid}->{waiter} crosses lease \
+         expiry and produces a typed refusal with the original accounting intact. The commit deadline \
+         check covers typed conversion. Native commit faults, host and provider behavior have separate checks."
+    );
     drop(channel);
     server.abort();
     assert!(server.await.unwrap_err().is_cancelled());

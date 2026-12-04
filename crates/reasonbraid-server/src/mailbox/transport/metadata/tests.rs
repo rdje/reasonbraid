@@ -7,6 +7,7 @@ use serde_json::Value;
 
 pub(crate) fn check_bound() {
     let at = DateTime::<Utc>::MAX_UTC;
+    let historical_at = UtcTimestamp::from(at);
     let resources = MailboxResources {
         calls: u64::MAX,
         input_tokens: u64::MAX,
@@ -20,15 +21,15 @@ pub(crate) fn check_bound() {
         input_message_id: reference(),
         reservation_id: MailboxReservationId::new(),
         issuing_lease_epoch: i64::MAX,
-        issued_at: at,
-        expires_at: at,
+        issued_at: historical_at,
+        expires_at: historical_at,
         held: resources,
         state: MailboxHandlingState::ClosedNoReply {
             reason: MailboxNoReplyReason::ReplyQuotaUnavailable,
         },
-        exposed_at: at,
-        received_at: Some(at),
-        closed_at: Some(at),
+        exposed_at: historical_at,
+        received_at: Some(historical_at),
+        closed_at: Some(historical_at),
         attempt_id: Some(ProviderAttemptId::new()),
         reported_usage: Some(MailboxUsage {
             calls: Some(u64::MAX),
@@ -37,18 +38,18 @@ pub(crate) fn check_bound() {
             wall_clock_seconds: Some(u64::MAX),
         }),
         charged_dimensions: Some(resources),
-        input_acknowledged_at: Some(at),
+        input_acknowledged_at: Some(historical_at),
         report_receipt: Some(inspection::ReportReceipt {
             event_id: EventId::new(),
             accepted_lease_epoch: i64::MAX,
             channel_version: 9,
-            accepted_at: at,
+            accepted_at: historical_at,
             reply_message_id: Some(reference()),
         }),
         correction_receipt: Some(inspection::CorrectionReceipt {
             correction_id: EventId::new(),
             reply_message_id: reference(),
-            recorded_at: at,
+            recorded_at: historical_at,
         }),
     };
     let bytes = encode(ResultData::Inspection {

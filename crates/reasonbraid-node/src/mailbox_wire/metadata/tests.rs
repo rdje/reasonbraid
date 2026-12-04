@@ -196,6 +196,7 @@ fn metadata_data_reader_is_closed_bounded_and_conservative_about_history() {
     let mutations = [
         ("issuing_lease_epoch", json!(0)),
         ("exposed_at", json!(T1)),
+        ("exposed_at", json!("2000-01-01T00:00:00+24:00")),
         ("received_at", json!("1999-01-01T00:00:00Z")),
         ("closed_at", json!(T0)),
         ("closed_at", json!(null)),

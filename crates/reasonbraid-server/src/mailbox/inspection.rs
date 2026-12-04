@@ -3,11 +3,9 @@
 use super::claim::{self, Error};
 use crate::{authority::AuthorizationOutcome, node_channel::MailboxCaller, NodeChannelState};
 use chrono::{DateTime, Utc};
-#[cfg(test)]
-use reasonbraid_core::UtcTimestamp;
 use reasonbraid_core::{
     EventId, MailboxCommandId, MailboxHandlingState, MailboxMessageRef, MailboxReservationId,
-    MailboxResources, MailboxUsage, ProviderAttemptId, RequestId,
+    MailboxResources, MailboxUsage, ProviderAttemptId, RequestId, UtcTimestamp,
 };
 use serde::Serialize;
 use sqlx::types::Json;
@@ -21,8 +19,7 @@ pub(crate) struct ReportReceipt {
     pub event_id: EventId,
     pub accepted_lease_epoch: i64,
     pub channel_version: i64,
-    #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
-    pub accepted_at: DateTime<Utc>,
+    pub accepted_at: UtcTimestamp,
     pub reply_message_id: Option<MailboxMessageRef>,
 }
 #[derive(Debug, PartialEq, Eq, Serialize)]
@@ -34,8 +31,7 @@ pub(crate) struct ReportReceipt {
 pub(crate) struct CorrectionReceipt {
     pub correction_id: EventId,
     pub reply_message_id: MailboxMessageRef,
-    #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
-    pub recorded_at: DateTime<Utc>,
+    pub recorded_at: UtcTimestamp,
 }
 #[derive(Debug, PartialEq, Eq, Serialize)]
 #[cfg_attr(test, derive(schemars::JsonSchema))]
@@ -46,23 +42,17 @@ pub(crate) struct Snapshot {
     pub input_message_id: MailboxMessageRef,
     pub reservation_id: MailboxReservationId,
     pub issuing_lease_epoch: i64,
-    #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
-    pub issued_at: DateTime<Utc>,
-    #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
-    pub expires_at: DateTime<Utc>,
+    pub issued_at: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
     pub held: MailboxResources,
     pub state: MailboxHandlingState,
-    #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
-    pub exposed_at: DateTime<Utc>,
-    #[cfg_attr(test, schemars(with = "Option<UtcTimestamp>"))]
-    pub received_at: Option<DateTime<Utc>>,
-    #[cfg_attr(test, schemars(with = "Option<UtcTimestamp>"))]
-    pub closed_at: Option<DateTime<Utc>>,
+    pub exposed_at: UtcTimestamp,
+    pub received_at: Option<UtcTimestamp>,
+    pub closed_at: Option<UtcTimestamp>,
     pub attempt_id: Option<ProviderAttemptId>,
     pub reported_usage: Option<MailboxUsage>,
     pub charged_dimensions: Option<MailboxResources>,
-    #[cfg_attr(test, schemars(with = "Option<UtcTimestamp>"))]
-    pub input_acknowledged_at: Option<DateTime<Utc>>,
+    pub input_acknowledged_at: Option<UtcTimestamp>,
     pub report_receipt: Option<ReportReceipt>,
     pub correction_receipt: Option<CorrectionReceipt>,
 }
@@ -124,7 +114,7 @@ impl Projection {
                     event_id: parsed(&event)?,
                     accepted_lease_epoch: epoch,
                     channel_version: version,
-                    accepted_at: self.accepted_at.ok_or(Error::Incomplete)?,
+                    accepted_at: self.accepted_at.ok_or(Error::Incomplete)?.into(),
                     reply_message_id: self
                         .report_reply
                         .map(MailboxMessageRef::new)
@@ -154,7 +144,7 @@ impl Projection {
                         self.correction_reply.ok_or(Error::Incomplete)?,
                     )
                     .map_err(|_| Error::Incomplete)?,
-                    recorded_at: self.corrected_at.ok_or(Error::Incomplete)?,
+                    recorded_at: self.corrected_at.ok_or(Error::Incomplete)?.into(),
                 })
             }
             None => {
@@ -171,17 +161,17 @@ impl Projection {
                 .map_err(|_| Error::Incomplete)?,
             reservation_id: parsed(&self.reservation_id)?,
             issuing_lease_epoch: self.lease_epoch,
-            issued_at: self.issued_at,
-            expires_at: self.expires_at,
+            issued_at: self.issued_at.into(),
+            expires_at: self.expires_at.into(),
             held: self.held.0,
             state,
-            exposed_at: self.exposed_at.ok_or(Error::Incomplete)?,
-            received_at: self.received_at,
-            closed_at: self.closed_at,
+            exposed_at: self.exposed_at.ok_or(Error::Incomplete)?.into(),
+            received_at: self.received_at.map(Into::into),
+            closed_at: self.closed_at.map(Into::into),
             attempt_id: self.attempt_id.as_deref().map(parsed).transpose()?,
             reported_usage: self.observed_usage.map(|value| value.0),
             charged_dimensions: self.charged_dimensions.map(|value| value.0),
-            input_acknowledged_at: self.acknowledged_at,
+            input_acknowledged_at: self.acknowledged_at.map(Into::into),
             report_receipt,
             correction_receipt,
         })

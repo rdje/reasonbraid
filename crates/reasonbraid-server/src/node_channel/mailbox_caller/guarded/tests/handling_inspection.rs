@@ -14,7 +14,7 @@ use crate::mailbox::{
 use reasonbraid_core::{
     AuthorityGrant, EventId, GrantAction, GrantStatus, GrantSubject, MailboxCommandId,
     MailboxFailureReason, MailboxHandlingState, MailboxNoReplyReason, MailboxOutcome,
-    MailboxReport, MailboxUsage, ProviderAttemptId, RiskClass, TargetSelector,
+    MailboxReport, MailboxUsage, ProviderAttemptId, RiskClass, TargetSelector, UtcTimestamp,
 };
 
 async fn read(session: &Session, command: MailboxCommandId) -> Result<Outcome, claim::Error> {
@@ -142,7 +142,18 @@ async fn own_historical_handling_inspection_is_body_free_and_rechecks_handle_aft
     assert_eq!(offered.request_id, first.request_id);
     assert_eq!(offered.issuing_lease_epoch, epoch);
     assert_eq!(offered.state, MailboxHandlingState::Offered {});
-    assert_eq!(offered.exposed_at, first.decided_at);
+    assert_eq!(offered.exposed_at, UtcTimestamp::from(first.decided_at));
+    let (issued_at, expires_at): (DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
+        "SELECT issued_at, expires_at FROM mailbox_commands
+          WHERE tenant_id = $1 AND command_id = $2",
+    )
+    .bind(tenant)
+    .bind(first.command_id.to_string())
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(offered.issued_at, UtcTimestamp::from(issued_at));
+    assert_eq!(offered.expires_at, UtcTimestamp::from(expires_at));
     assert!(
         offered.received_at.is_none()
             && offered.closed_at.is_none()
@@ -355,7 +366,7 @@ async fn own_historical_handling_inspection_is_body_free_and_rechecks_handle_aft
     expired(&pool, late_until).await;
     let expired_snapshot = found(read(&session, late.command_id).await.unwrap());
     assert_eq!(expired_snapshot.state, MailboxHandlingState::Offered {});
-    assert!(expired_snapshot.expires_at <= late_until);
+    assert!(expired_snapshot.expires_at <= UtcTimestamp::from(late_until));
     assert_eq!(expired_snapshot.held.calls, 1);
     let late_input = expired_snapshot.input_message_id.as_str();
     let ack = client

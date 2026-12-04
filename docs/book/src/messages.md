@@ -13029,8 +13029,8 @@ remain separate.
 
 ## Prepared handling inspection by command
 
-A private command-only lookup now returns historical metadata for the actual
-node/Role's original command. It uses the existing reader's current Handle
+The signed channel 9 `inspect_command` operation returns historical metadata
+for the actual node/Role's original command. It uses the reader's current Handle
 permission and actual caller checks before and after history/accounting waits.
 A missing or foreign target has the same not-found result; an own scoped
 original with missing required history returns explicit incomplete data.
@@ -13050,6 +13050,10 @@ that data never enters the outward snapshot.
 | Report and correction receipts | Original event/epoch/version/times and reply identifiers, without body redisclosure. |
 | Input acknowledgement time | Message delivery bookkeeping, separate from the handling state and budget. |
 
+The inspection returns the original stored timestamps as UTC `date-time`
+strings. Receipt, closure and input acknowledgement fields are required
+and carry `null` when their corresponding history is absent.
+
 For example, a known no-reply snapshot may show an original one-call hold,
 reported zero and charged zero. An unknown snapshot retains its original hold
 with no known charge. If an explicit correction published its saved answer,
@@ -13068,13 +13072,13 @@ any metadata is returned. An obsolete actual session is ineligible. Successful
 reads retain current Handle audits, but change no claim/cursor/command/ledger,
 input ACK or publication. Metadata grants no retry, cancellation, dispatch or
 new execution owner. Claim-key lookup is described below.
-This inspection is available through the signed9 endpoint, with no host
-qualification or full feature verification. Focused evidence belongs to
+The focused checks cover the signed reader, its guard waits and the original
+metadata. Host qualification has separate evidence. See
 `PEER-COLLAB.4.4.4.5.1`.
 
 ## Prepared historical inspection by claim key
 
-A separate private inspection selector accepts only the strict original
+A separate signed channel 9 `inspect_claim` selector accepts the strict original
 `request_id`. The actual current caller supplies tenant, node and Role. Unlike
 claim or admission replay, this historical read can run under a newer current
 lease. It preserves the original issuing epoch; it creates no new claim result.
@@ -13082,7 +13086,7 @@ Both current caller and current Handle are checked before and after waits.
 
 | Original history | Inspection result |
 | --- | --- |
-| Valid original Empty | Original request, issuing epoch/version, allowed audit reference and decision time. |
+| Valid original Empty | Original request, issuing epoch/version, allowed audit reference and stored UTC decision time. |
 | Valid original offer | The same body-free command snapshot as command inspection, after complete original site/history checks. |
 | Missing or another node/Role's key | The same not-found result. |
 | Own corrupt checksum/audit or missing required command history | Explicit incomplete data; no repair. |
@@ -13103,12 +13107,12 @@ hold. Successful reads record only current Handle audits. A real receipt-row
 wait crossing Handle expiry returns a fresh denial; actual lease expiry rolls
 back the provisional read audits.
 
-This selector leaves admission rules unchanged: sending the original key through
-an actual claim/factory under a different issuing epoch still conflicts and
-cannot enter an original exposure callback. Use inspection to read historical
-DATA, and a fresh claim key for a genuinely new claim. This is private prepared
-behavior; channel9 mounting and full feature verification remain separately
-owned. Focused evidence belongs to `PEER-COLLAB.4.4.4.5.2`.
+Sending the original key through an actual claim/factory under a different
+issuing epoch still conflicts before the original exposure callback. Use
+`inspect_claim` to read historical data and a fresh claim key for a new claim.
+Both inspection operations use `POST /v1/nodes/mailbox` under the current
+signed channel 9 session. Focused evidence belongs to
+`PEER-COLLAB.4.4.4.5.2`.
 
 ## Prepared durable scan position
 

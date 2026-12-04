@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1809"
+guest_action = "REASONBRAID-REPAIR-1810"
 mailbox_worker = "REASONBRAID-REPAIR-1788"
 mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 
@@ -8,6 +8,6 @@ mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 leaf = "GENERATED-ARTIFACTS.6.17.5.8"
 reason = "Review the journal clock snapshot and its shared core UTC sources against R1787. The cutoff conversion uses the same signed millisecond value, calendar range, leap-second representation and typed refusal. The shared instrument adds the two core UTC inputs now used by the guarded deadline path. Compare the entire mailbox preparation and consumer contract records with the R1636 and R1634 reviewed trees: all source bytes, namespace, limits and profile data match, at 111 and 59 source files. Renew the two mailbox reviews for the shared instrument input only. Runtime qualification keeps its original scope."
 
-[reviews.REASONBRAID-REPAIR-1809]
-leaf = "GENERATED-ARTIFACTS.6.17.5.29"
-reason = "Review the sole changed Node source against R1808. The bounded context event reads and serializes the original commit time through shared UTC. The actual typed event and its encoded date equal PostgreSQL, malformed dates are refused and original context capture retains its session and admission. Four signed service cases pass. Both mailbox source reviews keep their R1788 inputs."
+[reviews.REASONBRAID-REPAIR-1810]
+leaf = "GENERATED-ARTIFACTS.6.17.5.30"
+reason = "Review the two exact Node metadata inputs against R1809. Historical dates use shared UTC and the strict reader retains required nulls and chronology. The Node and five selected server cases pass, both signed HTTP inspection operations retain their original responses, and the published metadata schema is byte-identical. Both mailbox source reviews keep their R1788 inputs."

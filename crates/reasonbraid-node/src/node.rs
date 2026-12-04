@@ -50,7 +50,6 @@ use std::fmt;
 use std::path::Path;
 use std::sync::Arc;
 
-use chrono::Utc;
 use reasonbraid_core::UtcTimestamp;
 use serde_json::Value;
 use tokio::sync::RwLock;
@@ -307,10 +306,10 @@ impl Node {
 
     async fn reconcile_inner(&self) -> Result<(), NodeError> {
         *self.state.write().await = NodeState::Reconciling;
-        let now = Utc::now();
+        let now = UtcTimestamp::now();
 
         // 1. Classify crashed attempts BEFORE reporting (dispatched → outcome_unknown).
-        self.journal.recover(now).await?;
+        self.journal.recover(now.into()).await?;
 
         // 2. The node's authoritative resume facts (§17.4 step 2).
         let last_acked_cursor = self.journal.last_acked_cursor().await?;
@@ -402,10 +401,12 @@ impl Node {
                         revocation_epoch: cmd.revocation_epoch,
                         server_cursor: &cmd.cursor.to_string(),
                     },
-                    now,
+                    now.into(),
                 )
                 .await?;
-            self.journal.ensure_operation(&cmd.command_id, now).await?;
+            self.journal
+                .ensure_operation(&cmd.command_id, now.into())
+                .await?;
             max_cursor = max_cursor.max(cmd.cursor);
         }
 
@@ -425,7 +426,7 @@ impl Node {
                     match terminal.as_str() {
                         "reconciled" => {
                             self.journal
-                                .reconcile_with_evidence(attempt_id, Some(&evidence), now)
+                                .reconcile_with_evidence(attempt_id, Some(&evidence), now.into())
                                 .await?;
                         }
                         "completed" => {
@@ -435,7 +436,7 @@ impl Node {
                                     ProvenStatus::Completed,
                                     None,
                                     Some(&evidence),
-                                    now,
+                                    now.into(),
                                 )
                                 .await?;
                         }
@@ -446,7 +447,7 @@ impl Node {
                                     ProvenStatus::FailedKnown,
                                     None,
                                     Some(&evidence),
-                                    now,
+                                    now.into(),
                                 )
                                 .await?;
                         }
@@ -518,7 +519,7 @@ impl Node {
             return Err(NodeError::NotSchedulable);
         }
         self.journal
-            .record_outgoing_event(event_id, operation_id, payload, Utc::now())
+            .record_outgoing_event(event_id, operation_id, payload, UtcTimestamp::now())
             .await?;
         let cursor = self.journal.last_acked_cursor().await?;
         self.deliver_at(operation_id, event_id, payload, cursor)
@@ -628,7 +629,7 @@ impl Node {
             }
         };
         self.journal
-            .acknowledge_event(event_id, &cursor.to_string(), Utc::now())
+            .acknowledge_event(event_id, &cursor.to_string(), UtcTimestamp::now())
             .await?;
         Ok(delivery)
     }

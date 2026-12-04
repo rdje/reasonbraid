@@ -16,7 +16,7 @@ use reasonbraid_adapter::{
     UsageConfidence,
 };
 use reasonbraid_core::fixture::Fixture;
-use reasonbraid_core::{BudgetDimensions, ReservationReference};
+use reasonbraid_core::{BudgetDimensions, ReservationReference, UtcTimestamp};
 use reasonbraid_node::{execute_attempt, CommandInput, Journal, LocalBudget};
 use serde_json::{json, Value};
 
@@ -111,7 +111,7 @@ async fn metered_terminal_report_keeps_local_hold_when_journal_commit_fails() {
     let operation = seed_operation(&journal, "metered-terminal-collision").await;
     let original = json!({"original":"retain this event"});
     journal
-        .record_outgoing_event("collision", &operation, &original, Utc::now())
+        .record_outgoing_event("collision", &operation, &original, UtcTimestamp::now())
         .await
         .unwrap();
     let reference = reservation("metered-terminal-collision", Some(3), Some(20));

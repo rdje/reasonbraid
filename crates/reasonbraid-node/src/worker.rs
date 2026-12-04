@@ -980,7 +980,7 @@ impl<A: Adapter> Worker<A> {
         if self
             .node
             .journal()
-            .record_recovered_failure_event(attempt_id, operation_id, &event, Utc::now())
+            .record_recovered_failure_event(attempt_id, operation_id, &event, UtcTimestamp::now())
             .await?
         {
             self.node
@@ -1062,7 +1062,7 @@ impl<A: Adapter> Worker<A> {
         let event_id = EventId::new().to_string();
         self.node
             .journal()
-            .record_outgoing_event(&event_id, &operation_id, &payload, Utc::now())
+            .record_outgoing_event(&event_id, &operation_id, &payload, UtcTimestamp::now())
             .await?;
         if let Err(e) = self
             .node

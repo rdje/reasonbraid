@@ -96,7 +96,7 @@ use std::time::Duration;
 use chrono::Utc;
 use reasonbraid_adapter::{AdapterCapabilities, FakeAdapter, ScriptStep, StatusLookupSpec};
 use reasonbraid_core::fixture::Fixture;
-use reasonbraid_core::BudgetDimensions;
+use reasonbraid_core::{BudgetDimensions, UtcTimestamp};
 use reasonbraid_node::{
     CommandInput, EventDelivery, Journal, LocalBudget, Node, NodeError, ResultEvent, Worker,
     WorkerError,
@@ -250,7 +250,7 @@ async fn counted_worker_v9_saved_context_delivery_keeps_original_data_and_unknow
         .operation_id;
     let original = json!({"kind":"work_result","command_id":command,"content":"original"});
     node.journal()
-        .record_outgoing_event("saved-context", &operation, &original, Utc::now())
+        .record_outgoing_event("saved-context", &operation, &original, UtcTimestamp::now())
         .await
         .unwrap();
     let changed = json!({"kind":"note","content":"changed"});

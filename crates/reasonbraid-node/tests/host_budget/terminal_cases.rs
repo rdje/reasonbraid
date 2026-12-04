@@ -81,7 +81,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
     let operation = scope.binding["operation_id"].as_str().unwrap().to_owned();
     let original = json!({"kind":"note","content":"original"});
     journal
-        .record_outgoing_event("collision", &operation, &original, now)
+        .record_outgoing_event("collision", &operation, &original, now.into())
         .await
         .unwrap();
     let original_event = journal.outgoing_event("collision").await.unwrap();

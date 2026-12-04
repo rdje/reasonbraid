@@ -40,7 +40,7 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
     let original = json!({"kind":"work_result","command_id":"context","content":"original"});
     assert!(
         !journal
-            .record_outgoing_event("event-context", &op, &original, now)
+            .record_outgoing_event("event-context", &op, &original, now.into())
             .await
             .unwrap()
             .already_known
@@ -51,7 +51,7 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
                 "event-context",
                 &op,
                 &json!({"kind":"work_result","command_id":"context","content":"changed"}),
-                now + Duration::seconds(1)
+                (now + Duration::seconds(1)).into()
             )
             .await
             .is_err(),
@@ -60,7 +60,7 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
     let other_op = operation(&journal, "other-context").await;
     assert!(matches!(
         journal
-            .record_outgoing_event("event-context", &other_op, &original, now)
+            .record_outgoing_event("event-context", &other_op, &original, now.into())
             .await,
         Err(JournalError::EventConflict { .. })
     ));
@@ -76,7 +76,12 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
     );
     assert!(
         journal
-            .record_outgoing_event("event-context", &op, &original, now + Duration::days(1))
+            .record_outgoing_event(
+                "event-context",
+                &op,
+                &original,
+                (now + Duration::days(1)).into()
+            )
             .await
             .unwrap()
             .already_known
@@ -95,8 +100,8 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
     let left_body = json!({"note":"left"});
     let right_body = json!({"note":"right"});
     let (left, right) = tokio::join!(
-        journal.record_outgoing_event("raced-context", &op, &left_body, now),
-        other.record_outgoing_event("raced-context", &op, &right_body, now),
+        journal.record_outgoing_event("raced-context", &op, &left_body, now.into()),
+        other.record_outgoing_event("raced-context", &op, &right_body, now.into()),
     );
     let winner = match (left, right) {
         (Ok(record), Err(JournalError::EventConflict { .. })) => {
@@ -168,7 +173,7 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
     assert_eq!(unversioned.channel_version, None);
     assert!(
         journal
-            .record_outgoing_event("unversioned-context", &op, &original, now)
+            .record_outgoing_event("unversioned-context", &op, &original, now.into())
             .await
             .unwrap()
             .already_known
@@ -179,7 +184,7 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
         "replay cannot manufacture missing original channel context"
     );
     journal
-        .acknowledge_event("event-context", "c1", now)
+        .acknowledge_event("event-context", "c1", now.into())
         .await
         .unwrap();
     assert!(!journal
@@ -212,7 +217,7 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
         unversioned
     );
     assert!(reopened
-        .record_outgoing_event("event-context", &other_op, &original, now)
+        .record_outgoing_event("event-context", &other_op, &original, now.into())
         .await
         .is_err());
 }

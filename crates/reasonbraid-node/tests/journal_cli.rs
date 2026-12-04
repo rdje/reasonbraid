@@ -92,7 +92,7 @@ async fn seed_rich_journal(path: &PathBuf) {
             "evt_pending",
             &op_a,
             &json!({ "event_type": "contribution.ready" }),
-            now(),
+            now().into(),
         )
         .await
         .unwrap();

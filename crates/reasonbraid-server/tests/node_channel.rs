@@ -999,7 +999,7 @@ async fn ambiguous_attempt_with_server_receipt_is_adjudicated_and_events_dedupe(
         let result = json!({ "kind": "work_result", "command_id": "cmd_amb_2",
                              "attempt_id": "patt_amb_2", "content": "the answer" });
         journal
-            .record_outgoing_event(&event_id, &op, &result, Utc::now())
+            .record_outgoing_event(&event_id, &op, &result, UtcTimestamp::now())
             .await
             .unwrap();
         (op, event_id)
@@ -1347,7 +1347,7 @@ async fn pending_events_are_reemitted_with_their_original_ids() {
                 "evt_reemit",
                 &op,
                 &json!({ "event_type": "contribution.ready", "original": true }),
-                Utc::now(),
+                UtcTimestamp::now(),
             )
             .await
             .unwrap();
@@ -2018,7 +2018,7 @@ async fn server_known_events_skip_reemission_of_already_delivered_results() {
                 "evt_known",
                 &op_known,
                 &json!({ "event_type": "ready" }),
-                Utc::now(),
+                UtcTimestamp::now(),
             )
             .await
             .unwrap();
@@ -2027,7 +2027,7 @@ async fn server_known_events_skip_reemission_of_already_delivered_results() {
                 "evt_new",
                 &op_new,
                 &json!({ "event_type": "ready" }),
-                Utc::now(),
+                UtcTimestamp::now(),
             )
             .await
             .unwrap();

@@ -988,7 +988,7 @@ impl Journal {
         event_id: &str,
         operation_id: &str,
         payload: &Value,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<CommandRecorded, JournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let exists: Option<String> =
@@ -1045,7 +1045,7 @@ impl Journal {
         attempt_id: &str,
         operation_id: &str,
         event: &ResultEvent,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<bool, JournalError> {
         let mut tx = self.pool.begin().await?;
         let status: Option<String> = sqlx::query_scalar(
@@ -1140,7 +1140,7 @@ impl Journal {
         &self,
         event_id: &str,
         ack_cursor: &str,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<bool, JournalError> {
         let res = sqlx::query(
             "UPDATE outgoing_events SET acked_at = ?, ack_cursor = ? \
@@ -1551,7 +1551,7 @@ impl Journal {
         operation_id: &str,
         event_id: &str,
         ack_cursor: i64,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<bool, JournalError> {
         let res = sqlx::query(
             "UPDATE outgoing_events SET acked_at = ?, ack_cursor = ? \
@@ -1931,7 +1931,7 @@ mod tests {
             let history = journal.attempt_history(&attempt).await.unwrap().len();
             let original = serde_json::json!({"kind":"existing-event"});
             journal
-                .record_outgoing_event("evt_collision", &operation, &original, now())
+                .record_outgoing_event("evt_collision", &operation, &original, now().into())
                 .await
                 .unwrap();
             let failure = serde_json::json!({"reason":"definitive failure"});
@@ -2339,13 +2339,15 @@ mod tests {
         let (_attempt_id, op) = seed_attempt(&journal, "evt").await;
 
         let payload = serde_json::json!({ "event_type": "contribution.ready" });
+        let emitted_at = DateTime::<Utc>::from_timestamp(now().timestamp(), 123_456_789).unwrap();
+        let acked_at = emitted_at + chrono::TimeDelta::seconds(1);
         let first = journal
-            .record_outgoing_event("evt_1", &op, &payload, now())
+            .record_outgoing_event("evt_1", &op, &payload, emitted_at.into())
             .await
             .unwrap();
         assert!(!first.already_known);
         let replay = journal
-            .record_outgoing_event("evt_1", &op, &payload, now())
+            .record_outgoing_event("evt_1", &op, &payload, acked_at.into())
             .await
             .unwrap();
         assert!(replay.already_known);
@@ -2355,7 +2357,7 @@ mod tests {
         assert_eq!(pending[0].event_id, "evt_1");
 
         assert!(journal
-            .acknowledge_event("evt_1", "c42", now())
+            .acknowledge_event("evt_1", "c42", acked_at.into())
             .await
             .unwrap());
         assert!(journal.pending_events().await.unwrap().is_empty());
@@ -2364,11 +2366,26 @@ mod tests {
         assert_eq!(counts.events_acked, 1);
         // Redelivered ack: idempotent, not an error.
         assert!(!journal
-            .acknowledge_event("evt_1", "c42", now())
+            .acknowledge_event(
+                "evt_1",
+                "c43",
+                (acked_at + chrono::TimeDelta::seconds(1)).into(),
+            )
             .await
             .unwrap());
+        let (emission, acknowledgement, cursor): (String, String, String) = sqlx::query_as(
+            "SELECT emitted_at,acked_at,ack_cursor FROM outgoing_events WHERE event_id='evt_1'",
+        )
+        .fetch_one(&journal.pool)
+        .await
+        .unwrap();
+        assert_eq!(emission, emitted_at.to_rfc3339());
+        assert_eq!(acknowledgement, acked_at.to_rfc3339());
+        assert_eq!(cursor, "c42");
         // Acking an unknown event is NotFound.
-        let missing = journal.acknowledge_event("evt_nope", "c42", now()).await;
+        let missing = journal
+            .acknowledge_event("evt_nope", "c42", now().into())
+            .await;
         assert!(matches!(
             missing,
             Err(JournalError::NotFound { what: "event", .. })
@@ -2502,13 +2519,13 @@ mod tests {
         let (_attempt_id, op) = seed_attempt(&journal, "ke").await;
         let payload = json_for_test();
         journal
-            .record_outgoing_event("evt_ke", &op, &payload, now())
+            .record_outgoing_event("evt_ke", &op, &payload, now().into())
             .await
             .unwrap();
 
         // A known event with a WRONG event id is a no-op (never overwrites).
         let wrong = journal
-            .acknowledge_known_event(&op, "evt_other", 5, now())
+            .acknowledge_known_event(&op, "evt_other", 5, now().into())
             .await
             .unwrap();
         assert!(!wrong);
@@ -2516,7 +2533,7 @@ mod tests {
 
         // The matching pair marks it acknowledged with the cursor.
         let ok = journal
-            .acknowledge_known_event(&op, "evt_ke", 5, now())
+            .acknowledge_known_event(&op, "evt_ke", 5, now().into())
             .await
             .unwrap();
         assert!(ok);
@@ -2524,7 +2541,7 @@ mod tests {
 
         // Re-applying is a no-op, not an error.
         let again = journal
-            .acknowledge_known_event(&op, "evt_ke", 5, now())
+            .acknowledge_known_event(&op, "evt_ke", 5, now().into())
             .await
             .unwrap();
         assert!(!again);
@@ -2539,7 +2556,7 @@ mod tests {
         let (_attempt_id, op) = seed_attempt(&journal, "ep").await;
         let payload = json_for_test();
         journal
-            .record_outgoing_event("evt_ep", &op, &payload, now())
+            .record_outgoing_event("evt_ep", &op, &payload, now().into())
             .await
             .unwrap();
         let pending = journal.pending_events().await.unwrap();

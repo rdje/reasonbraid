@@ -2680,14 +2680,27 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Core, Node, Server and the SQLx drivers.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.46`
-  Status: `pending` — migrate ordinary event delivery timestamps end to end.
-  Owner: engineering, after the command receipt date migration.
+  Status: `done` — migrate ordinary event delivery timestamps end to end.
+  Owner: REASONBRAID-REPAIR-1826 after clean `0c6557bc`.
+  Reproduction: after the canonical transition date migration, ordinary
+    emission and live or recovered acknowledgement still accept Chrono
+    dates and the Node reconciliation loop supplies a Chrono clock sample.
   Scope: move ordinary outbox emission, recovered receipt and live or
     reconnect acknowledgement timestamp interfaces and their callers
     to shared UTC. Keep SQLite columns, exact first dates and channel
     metadata, recovery lookups, conflict behavior and pending-event order.
   Acceptance: check original emission and acknowledgement date bytes,
     exact replay, reconnect and recovery, and consistent public entry points.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.47`
+  Status: `pending` — migrate ordinary command intake and operation timestamps end to end.
+  Owner: engineering, after the ordinary outbox date interfaces.
+  Scope: move command receipt, legacy high-water observation and ordinary
+    operation creation APIs and their Node, Worker and fixture callers to
+    shared UTC. Keep the existing sample points, exact SQLite date values,
+    authorization data, idempotency and concurrent operation selection.
+  Acceptance: check original receipt, operation replay and caller-owned
+    application ingress including the reconnect and retry observation paths.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2765,7 +2778,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.46` | `pending` | Move ordinary outbox dates, their public inputs and delivery callers to shared UTC. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.47` | `pending` | Move command intake and operation date interfaces and callers to shared UTC. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2819,6 +2832,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1by | `GENERATED-ARTIFACTS.6.17.5.43` | `done` | Exact UTC duration comparison and retained attachment preserve the first monotonic cutoff. |
 | 1bz | `GENERATED-ARTIFACTS.6.17.5.44` | `done` | Three focused cases preserve ordinary journal date bytes, rollback, SDK dispatch and host accounting. |
 | 1ca | `GENERATED-ARTIFACTS.6.17.5.45` | `done` | Three focused cases preserve exact original receipt and floor dates, replay and causal retry count. |
+| 1cb | `GENERATED-ARTIFACTS.6.17.5.46` | `done` | Four focused cases preserve event receipt bytes, replay and reconnect. Remaining direct integration targets type-check. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5447,3 +5461,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the three changed Node inputs and retain the R1788 mailbox source decisions. The journal chapter gives the matching command and observation dates and explains the independent server date and causal cursors. Continue with the complete ordinary outbox date interfaces and callers.
 - [x] **RENDERED BOOK** — `make book` renders the current command receipt and retry observation example.
 - Commit: REASONBRAID-REPAIR-1825 (leaf GENERATED-ARTIFACTS.6.17.5.45).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.46
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1826 | Migrate ordinary event delivery timestamps end to end
+- Behavior: ordinary outbox emission, recovered terminal receipt, live acknowledgement and reconnect acknowledgement accept shared UTC. Node and Worker pass the same originally sampled dates. Stored first dates, replay and channel context remain compatible.
+- Limits: scoped ordinary event timestamps and their direct public callers. Ordinary command intake, operations and other attempt APIs have their own migration work.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The canonical transition writer uses shared UTC, but direct emission and acknowledgement still accept Chrono. Node reconciliation takes a Chrono sample for its recovered event acknowledgement.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib --test event_context --test worker_delivery` passes four exact receipt, known-event, conflict and reconnect cases using one worker and native loopback. `cargo check --locked --offline -p reasonbraid-node -p reasonbraid-server --test journal_cli --test journal_kill_points --test supervisor_budget --test host_budget --test node_channel` accepts the remaining changed integration callers.
+- [x] **NO REGRESSION** — Native results retain the previous nanosecond date bytes and first acknowledgement cursor across redelivery. A conflicting event keeps the original context and the reconnect delivers the same pending result under its original ID. The actual action-boundary source check passes with the existing pins.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the nine changed Node inputs and the direct Server integration fixture. Keep the two R1788 mailbox source decisions. The journal chapter gives the updated shared UTC input and first persisted event date example. Continue with the command intake and operation date interfaces as one group.
+- [x] **RENDERED BOOK** — `make book` renders the current ordinary event date interface and replay example.
+- Commit: REASONBRAID-REPAIR-1826 (leaf GENERATED-ARTIFACTS.6.17.5.46).

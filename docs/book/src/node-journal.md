@@ -925,10 +925,18 @@ earlier silent acceptance of a changed emission; `Node::emit_event` propagates
 this error before its send. Simultaneous conflicting writers serialize so only
 one original emission succeeds.
 
+Ordinary outbox emission and acknowledgement accept `UtcTimestamp`. They
+keep the existing SQLite UTC spelling and record the first successful date
+for each boundary. For example, an event emitted at
+`2026-12-04T21:15:12.123456789Z` retains
+`2026-12-04T21:15:12.123456789+00:00` after replay.
+
 ```rust
+let now = reasonbraid_core::UtcTimestamp::now();
 journal.record_outgoing_event(event_id, operation_id, &payload, now).await?;
 let saved = journal.outgoing_event(event_id).await?;
 assert_eq!(saved.channel_version, Some(9)); // current Rust writer
+let later = reasonbraid_core::UtcTimestamp::now();
 let replay = journal.record_outgoing_event(event_id, operation_id, &payload, later).await?;
 assert!(replay.already_known);
 assert_eq!(journal.outgoing_event(event_id).await?, saved);

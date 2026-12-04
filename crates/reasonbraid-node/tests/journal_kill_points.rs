@@ -348,7 +348,7 @@ async fn a_completion_whose_result_cannot_be_written_does_not_happen() {
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();
     let op = seed_command(&journal, "kp6a-atomic").await;
     journal
-        .record_outgoing_event("evt_taken", &op, &json!({ "kind": "ready" }), now())
+        .record_outgoing_event("evt_taken", &op, &json!({ "kind": "ready" }), now().into())
         .await
         .unwrap();
     journal
@@ -430,7 +430,12 @@ async fn kp8_crash_between_event_emission_and_ack() {
         let op = seed_command(&journal, "kp8").await;
         let event_id = "evt_kp8".to_string();
         journal
-            .record_outgoing_event(&event_id, &op, &json!({ "event_type": "ready" }), now())
+            .record_outgoing_event(
+                &event_id,
+                &op,
+                &json!({ "event_type": "ready" }),
+                now().into(),
+            )
             .await
             .unwrap();
         (event_id, journal)
@@ -443,7 +448,7 @@ async fn kp8_crash_between_event_emission_and_ack() {
 
     // The restarted node re-sends the pending event and records the ack + cursor.
     assert!(journal
-        .acknowledge_event(&event_id, "c42", now())
+        .acknowledge_event(&event_id, "c42", now().into())
         .await
         .unwrap());
     assert!(journal.pending_events().await.unwrap().is_empty());
@@ -463,11 +468,16 @@ async fn kp9_crash_after_ack_is_terminal() {
         let op = seed_command(&journal, "kp9").await;
         let event_id = "evt_kp9".to_string();
         journal
-            .record_outgoing_event(&event_id, &op, &json!({ "event_type": "ready" }), now())
+            .record_outgoing_event(
+                &event_id,
+                &op,
+                &json!({ "event_type": "ready" }),
+                now().into(),
+            )
             .await
             .unwrap();
         assert!(journal
-            .acknowledge_event(&event_id, "c9", now())
+            .acknowledge_event(&event_id, "c9", now().into())
             .await
             .unwrap());
         event_id
@@ -477,7 +487,7 @@ async fn kp9_crash_after_ack_is_terminal() {
     assert!(journal.pending_events().await.unwrap().is_empty());
     assert!(
         !journal
-            .acknowledge_event(&event_id, "c9", now())
+            .acknowledge_event(&event_id, "c9", now().into())
             .await
             .unwrap(),
         "redelivered ack is idempotent, not a new acknowledgement"

@@ -84,7 +84,7 @@ pub(crate) async fn dispatch(state: &NodeChannelState, request: Request) -> Resu
                 claim::select::Outcome::Empty { receipt, replayed } => ResultData::Empty {
                     request_id: receipt.request_id,
                     authorization_id: receipt.authz_ref,
-                    decided_at: receipt.decided_at,
+                    decided_at: receipt.decided_at.into(),
                     replayed,
                 },
                 claim::select::Outcome::NotAdmitted { scanned } => {
@@ -250,8 +250,8 @@ pub(crate) async fn dispatch(state: &NodeChannelState, request: Request) -> Resu
 fn received(value: receipt::Receipt, replayed: bool) -> Result<ResultData, Error> {
     Ok(ResultData::Received {
         command_id: metadata::parsed(&value.command_id)?,
-        exposed_at: value.exposed_at,
-        received_at: value.received_at,
+        exposed_at: value.exposed_at.into(),
+        received_at: value.received_at.into(),
         replayed,
     })
 }

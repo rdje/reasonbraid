@@ -1,12 +1,9 @@
 //! Closed metadata only. Bodies and credentials have no field in this frame.
 use super::codec::{MAX_NODE_BYTES, VERSION};
 use crate::mailbox::{claim, inspection, receipt, settlement};
-use chrono::{DateTime, Utc};
-#[cfg(test)]
-use reasonbraid_core::UtcTimestamp;
 use reasonbraid_core::{
     AgentRoleId, AuthorizationRecordId, EventId, MailboxCommandId, MailboxMessageRef,
-    MailboxNoReplyReason, RequestId, TenantId, MAX_MAILBOX_REFERENCE_BYTES,
+    MailboxNoReplyReason, RequestId, TenantId, UtcTimestamp, MAX_MAILBOX_REFERENCE_BYTES,
 };
 use serde::Serialize;
 
@@ -37,14 +34,12 @@ pub(crate) enum ResultData {
         request_id: RequestId,
         command_id: MailboxCommandId,
         authorization_id: AuthorizationRecordId,
-        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
-        decided_at: DateTime<Utc>,
+        decided_at: UtcTimestamp,
     },
     Empty {
         request_id: RequestId,
         authorization_id: AuthorizationRecordId,
-        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
-        decided_at: DateTime<Utc>,
+        decided_at: UtcTimestamp,
         replayed: bool,
     },
     NotAdmitted {
@@ -52,10 +47,8 @@ pub(crate) enum ResultData {
     },
     Received {
         command_id: MailboxCommandId,
-        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
-        exposed_at: DateTime<Utc>,
-        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
-        received_at: DateTime<Utc>,
+        exposed_at: UtcTimestamp,
+        received_at: UtcTimestamp,
         replayed: bool,
     },
     ReportAccepted {
@@ -64,8 +57,7 @@ pub(crate) enum ResultData {
         state: ReportState,
         accepted_lease_epoch: i64,
         channel_version: i64,
-        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
-        accepted_at: DateTime<Utc>,
+        accepted_at: UtcTimestamp,
         replayed: bool,
     },
     Inspection {
@@ -80,8 +72,7 @@ pub(crate) enum ResultData {
         recipient_role: AgentRoleId,
         node_id: String,
         lease_epoch: i64,
-        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
-        checked_at: DateTime<Utc>,
+        checked_at: UtcTimestamp,
         handle_authorization_id: AuthorizationRecordId,
         send_authorization_id: AuthorizationRecordId,
     },
@@ -89,8 +80,7 @@ pub(crate) enum ResultData {
         correction_id: EventId,
         report_event_id: EventId,
         reply_message_id: MailboxMessageRef,
-        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
-        recorded_at: DateTime<Utc>,
+        recorded_at: UtcTimestamp,
         replayed: bool,
     },
     NotFound,
@@ -195,7 +185,7 @@ pub(super) fn known(receipt: claim::first::Offer) -> ResultData {
         request_id: receipt.request_id,
         command_id: receipt.command_id,
         authorization_id: receipt.authz_ref,
-        decided_at: receipt.decided_at,
+        decided_at: receipt.decided_at.into(),
     }
 }
 pub(super) fn start(value: settlement::preproducer::Checked) -> Result<ResultData, super::Error> {
@@ -211,7 +201,7 @@ pub(super) fn start(value: settlement::preproducer::Checked) -> Result<ResultDat
         recipient_role: value.recipient_role,
         node_id: value.node_id,
         lease_epoch: value.lease_epoch,
-        checked_at: value.checked_at,
+        checked_at: value.checked_at.into(),
         handle_authorization_id: value.handle_authz_ref,
         send_authorization_id: value.send_authz_ref,
     })
@@ -232,7 +222,7 @@ pub(super) fn report(
         state,
         accepted_lease_epoch: receipt.accepted_lease_epoch,
         channel_version: receipt.channel_version,
-        accepted_at: receipt.accepted_at,
+        accepted_at: receipt.accepted_at.into(),
         replayed,
     })
 }
@@ -245,7 +235,7 @@ pub(super) fn correction(
         report_event_id: parsed(&receipt.report_event_id)?,
         reply_message_id: MailboxMessageRef::new(receipt.reply_message_id)
             .map_err(|_| super::Error::IncompleteMetadata)?,
-        recorded_at: receipt.recorded_at,
+        recorded_at: receipt.recorded_at.into(),
         replayed,
     })
 }

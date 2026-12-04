@@ -206,6 +206,10 @@ Their encoded allowances are413166 and22528 bytes respectively. Standard schema
 constraints do not replace the bounded readers, UUID parsing, UTF-8 byte checks,
 chronology or cross-field state checks described in [the mailbox contract](messages.md#prepared-closed-transport-envelopes).
 
+The Rust Node reads live metadata timestamps in shared UTC. Claim and Empty
+decisions, exposure and receipt, start checks, report acceptance and correction
+publication carry their original server instants as `date-time` strings.
+
 The original response's reservation window uses `date-time` strings for
 `issued_at` and `expires_at`. The shared UTC type supplies the same
 `date-time` schema directly. The reader accepts the existing offset forms

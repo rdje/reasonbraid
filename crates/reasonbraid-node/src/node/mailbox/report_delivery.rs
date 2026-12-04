@@ -245,7 +245,7 @@ impl Node {
                     channel_version: *channel_version,
                     accepted_lease_epoch: *accepted_lease_epoch,
                     state,
-                    accepted_at: *accepted_at,
+                    accepted_at: (*accepted_at).into(),
                 },
                 Utc::now(),
             )

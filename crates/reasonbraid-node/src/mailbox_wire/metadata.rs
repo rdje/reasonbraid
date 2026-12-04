@@ -1,6 +1,5 @@
 //! Closed metadata DATA and represented structure, never actual history proof.
 use super::{invalid_json, MailboxWireError, PREPARED_MAILBOX_WIRE_VERSION};
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     AgentRoleId, AuthorizationRecordId, EventId, MailboxCommandId, MailboxHandlingState,
     MailboxMessageRef, MailboxNoReplyReason, MailboxReservationId, MailboxResources, MailboxUsage,
@@ -181,12 +180,12 @@ pub enum MailboxWireMetadataResult {
         request_id: RequestId,
         command_id: MailboxCommandId,
         authorization_id: AuthorizationRecordId,
-        decided_at: DateTime<Utc>,
+        decided_at: UtcTimestamp,
     },
     Empty {
         request_id: RequestId,
         authorization_id: AuthorizationRecordId,
-        decided_at: DateTime<Utc>,
+        decided_at: UtcTimestamp,
         replayed: bool,
     },
     NotAdmitted {
@@ -194,8 +193,8 @@ pub enum MailboxWireMetadataResult {
     },
     Received {
         command_id: MailboxCommandId,
-        exposed_at: DateTime<Utc>,
-        received_at: DateTime<Utc>,
+        exposed_at: UtcTimestamp,
+        received_at: UtcTimestamp,
         replayed: bool,
     },
     ReportAccepted {
@@ -204,7 +203,7 @@ pub enum MailboxWireMetadataResult {
         state: MailboxWireReportState,
         accepted_lease_epoch: i64,
         channel_version: i64,
-        accepted_at: DateTime<Utc>,
+        accepted_at: UtcTimestamp,
         replayed: bool,
     },
     Inspection {
@@ -219,7 +218,7 @@ pub enum MailboxWireMetadataResult {
         recipient_role: AgentRoleId,
         node_id: String,
         lease_epoch: i64,
-        checked_at: DateTime<Utc>,
+        checked_at: UtcTimestamp,
         handle_authorization_id: AuthorizationRecordId,
         send_authorization_id: AuthorizationRecordId,
     },
@@ -227,7 +226,7 @@ pub enum MailboxWireMetadataResult {
         correction_id: EventId,
         report_event_id: EventId,
         reply_message_id: MailboxMessageRef,
-        recorded_at: DateTime<Utc>,
+        recorded_at: UtcTimestamp,
         replayed: bool,
     },
     NotFound {},

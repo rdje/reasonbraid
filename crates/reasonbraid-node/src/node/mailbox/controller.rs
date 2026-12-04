@@ -69,7 +69,7 @@ impl Node {
                     .record_mailbox_controller_empty(
                         *request_id,
                         *authorization_id,
-                        *decided_at,
+                        (*decided_at).into(),
                         *replayed,
                         Utc::now(),
                     )

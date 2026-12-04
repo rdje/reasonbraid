@@ -242,7 +242,7 @@ impl Node {
                 original: original.original.clone(),
             },
             hold,
-            checked_at: *checked_at,
+            checked_at: (*checked_at).into(),
         })
     }
 }

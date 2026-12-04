@@ -107,7 +107,12 @@ impl Node {
             return Err(MailboxDeliveryError::Refused(metadata));
         };
         self.journal
-            .record_mailbox_transport_receipt(*command_id, *exposed_at, *received_at, Utc::now())
+            .record_mailbox_transport_receipt(
+                *command_id,
+                (*exposed_at).into(),
+                (*received_at).into(),
+                Utc::now(),
+            )
             .await?;
         let receipt = self
             .journal

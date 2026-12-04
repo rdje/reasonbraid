@@ -1,6 +1,6 @@
 //! Canonical scope insertion on a caller-owned SQLite connection.
 use chrono::{DateTime, Utc};
-use reasonbraid_core::ReservationReference;
+use reasonbraid_core::{ReservationReference, UtcTimestamp};
 use serde_json::{json, Value};
 use sqlx::{sqlite::SqliteRow, Row, SqliteConnection};
 use uuid::Uuid;
@@ -35,7 +35,7 @@ pub(super) async fn write(
         serde_json::from_value(payload["reservation"].clone()).map_err(corrupt)?;
     let clock = correction(conn).await?;
     reservation
-        .applicable_at(clock.server_time_at(now)?.into())
+        .applicable_at(clock.server_time_at(now.into())?)
         .map_err(|_| HostBudgetError::Refused("parent dispatch window is not applicable"))?;
     if !reservation.dimensions.covers(&limits.dimensions()) {
         return Err(HostBudgetError::Refused(
@@ -47,7 +47,7 @@ pub(super) async fn write(
     let exceeds_time = seconds > limits.amounts[3]
         || (seconds == limits.amounts[3] && lifetime.subsec_nanos() > 0);
     if deadline <= now
-        || deadline > clock.local_time_at(reservation.expires_at.into())?
+        || UtcTimestamp::from(deadline) > clock.local_time_at(reservation.expires_at)?
         || exceeds_time
     {
         return Err(HostBudgetError::Refused(

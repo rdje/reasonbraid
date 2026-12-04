@@ -2525,8 +2525,12 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the same original hold and custody through repeats and refusal.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.38`
-  Status: `pending` — carry shared UTC through Node clock correction.
-  Owner: engineering, after the prepared CheckStart date.
+  Status: `done` — carry shared UTC through Node clock correction.
+  Owner: REASONBRAID-REPAIR-1818 after clean `b41a2483`.
+  Reproduction: the shared shift already preserves signed milliseconds, but
+    the public clock correction methods convert Chrono inputs and outputs at
+    both ends. Worker freshness, Supervisor reservation and local journal
+    budget paths carry those redundant conversions.
   Scope: move measured server/local correction inputs and outputs through
     shared UTC. Keep evaluation and stored clock domains, signed offset
     range/refusals and existing caller cutoffs. Other journal and budget
@@ -2534,6 +2538,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check exact inverse, extreme offsets and typed failures, then
     the directly affected Worker, Supervisor, and original mailbox budget
     or host boundary.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.39`
+  Status: `pending` — use shared UTC in mailbox budget window and cutoff arithmetic.
+  Owner: engineering, after the clock correction interface.
+  Scope: move the protected local policy, original server window and hold
+    wall-clock projection through shared UTC operations. Preserve the signed
+    offset, remaining fraction, earliest cutoff and overflow refusal.
+    Preserve the local root and hold storage interfaces.
+  Acceptance: check finite, exact-boundary and overflowing held seconds,
+    original recorded cutoff, and normal admission and boundary rechecks.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2596,7 +2610,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.38` | `pending` | Carry shared UTC through Node clock correction. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.39` | `pending` | Use shared UTC in mailbox budget window and cutoff arithmetic. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2642,6 +2656,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bq | `GENERATED-ARTIFACTS.6.17.5.35` | `done` | Six focused cases preserve first report dates, atomic settlement and outbox replay. |
 | 1br | `GENERATED-ARTIFACTS.6.17.5.36` | `done` | Three focused cases preserve first retirement markers, prior-format text and retry. |
 | 1bs | `GENERATED-ARTIFACTS.6.17.5.37` | `done` | The targeted preparation case preserves the server's exact CheckStart date and original hold. |
+| 1bt | `GENERATED-ARTIFACTS.6.17.5.38` | `done` | Eight focused cases preserve clock projections, refusals, retry bounds and local journal dates. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5165,3 +5180,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the two changed Node inputs and retain the two R1788 mailbox source reviews. The message chapter documents the shared accessor, original precision and separate local clock. Continue with the clock correction interface.
 - [x] **RENDERED BOOK** — `make book` writes 1,082 change records and renders the exact CheckStart example.
 - Commit: REASONBRAID-REPAIR-1817 (leaf GENERATED-ARTIFACTS.6.17.5.37).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.38
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1818 | Carry shared UTC through Node clock correction
+- Behavior: the measured correction takes and returns shared UTC dates. Worker, Supervisor and the ordinary and mailbox host budget paths apply the same clock projection. Existing persistent and diagnostic boundaries retain their values.
+- Limits: scoped clock correction interfaces. Wall-clock budget arithmetic, holds, remaining journal clocks and SQL drivers have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The measured correction still converts Chrono into the shared checked millisecond shift, then converts the result back. Cached admission, reservation windows and mailbox hosts use the returned values through their existing checks.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node` passes six exact integration cases in `worker_cached_decision`, `worker_dead_letter` and `supervisor_budget`. Two exact Node library cases pass for the original mailbox budget dispatch and retained host preparation. Each run uses one build worker and native loopback.
+- [x] **NO REGRESSION** — Native results retain the signed inverse at nanosecond precision and typed range and corrupt-offset refusals. Positive and negative skew admit the same fresh work, the retry limit remains tied to the first recorded observation, and original reservation evaluation preserves local journal dates. Budget and retained host cases preserve their original local/server/monotonic cuts and refuse revoked or expired boundaries.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the thirteen changed Node inputs and retain the two R1788 mailbox source reviews. Recalculate only the Worker process pin after comparing its three exact changed lines against R1817. The Worker tick and all other source bytes match. The old process digest is 7cc00a98913ff6c6c620f8fa1721a2f5f947f1e4228f70f47100c9e26c8d6794 and the new digest is d80d49718e6aabac69afd6c21be1d12beaa7ec2e9a93131898ead62002e2cd84. `scripts/check_action_boundary.sh --self-test` passes, including 153 scope negatives. The journal chapter gives an exact inverse example. Continue with mailbox budget window and cutoff arithmetic.
+- [x] **RENDERED BOOK** — `make book` writes 1,083 change records and renders the shared correction methods and inverse example.
+- Commit: REASONBRAID-REPAIR-1818 (leaf GENERATED-ARTIFACTS.6.17.5.38).

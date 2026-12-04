@@ -635,8 +635,8 @@ impl Node {
         let correction = crate::journal::ClockCorrection::from_offset_ms(hold.clock_offset_ms)?;
         // Stored hold deadline is local journal UTC. Run/SDK DATA cut is in the
         // command's server clock domain; neither may renew the original window.
-        let server_cut = correction.server_time_at(hold.deadline)?;
-        let run = GuestMailboxRun::from_command(original.data().command(), server_cut)?;
+        let server_cut = correction.server_time_at(hold.deadline.into())?;
+        let run = GuestMailboxRun::from_command(original.data().command(), server_cut.into())?;
         let started = Instant::now();
         let local = Utc::now();
         let remaining = hold

@@ -64,14 +64,14 @@ pub(super) async fn read(
     let correction = ClockCorrection::from_offset_ms(row.clock_offset_ms)?;
     if policy.limits().applicable_at(created.into()).is_err()
         || original
-            .applicable_at(correction.server_time_at(created)?.into())
+            .applicable_at(correction.server_time_at(created.into())?)
             .is_err()
         || cut
-            != policy.limits().as_parts().expires_at.min(
-                correction
-                    .local_time_at(original.as_parts().expires_at.into())?
-                    .into(),
-            )
+            != policy
+                .limits()
+                .as_parts()
+                .expires_at
+                .min(correction.local_time_at(original.as_parts().expires_at)?)
     {
         return Err(incomplete());
     }

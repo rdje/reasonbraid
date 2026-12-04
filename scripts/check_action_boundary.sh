@@ -169,7 +169,8 @@ PINNED_TASK_CONTEXT_WORK = "8dc8e692e63ccd8352e012b35205e58e08e43ef5576b06b231a8
 PINNED_TASK_WORKER_CTOR = "ca8d1b0b3376d1a339f408ad99bde0f70f5f261e607c172f63dc9fdfae4204dc"
 # R1790 compares cached policy in the shared UTC type and preserves diagnostics.
 # R1794 uses the shared UTC clock for the same empty reservation fallback.
-PINNED_TASK_WORKER_PROCESS = "7cc00a98913ff6c6c620f8fa1721a2f5f947f1e4228f70f47100c9e26c8d6794"
+# R1818 uses the same measured correction through shared UTC and preserves the refusal diagnostic.
+PINNED_TASK_WORKER_PROCESS = "d80d49718e6aabac69afd6c21be1d12beaa7ec2e9a93131898ead62002e2cd84"
 # R1787 uses the shared UTC formatter for the command's admission timestamp.
 # R1807 samples and formats the same poll and replay instants in shared UTC.
 PINNED_TASK_WORKER_TICK = "e78b424cbb57458c8afc9a36b93b61c7b547c7d2d514dcf7076c14728f0e710f"

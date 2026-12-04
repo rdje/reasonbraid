@@ -104,12 +104,13 @@ async fn seed_command_at(
     server_cursor: &str,
 ) -> String {
     let command_id = format!("cmd_{tag}");
-    let server_now = journal
+    let server_now: chrono::DateTime<Utc> = journal
         .clock_correction()
         .await
         .unwrap()
-        .server_time_at(Utc::now())
-        .unwrap();
+        .server_time_at(UtcTimestamp::now())
+        .unwrap()
+        .into();
     let payload = json!({
         "kind": "contribute",
         "reservation": {
@@ -685,7 +686,8 @@ async fn measured_clock_offset_preserves_midpoint_rounding_and_sqlite_spelling()
 async fn checked_clock_snapshot_round_trips_and_refuses_date_overflow() {
     let (_fixture, node) = dummy_node("checked-clock-snapshot").await;
     let journal = node.journal();
-    let local = Utc::now();
+    let original_local = Utc::now() + ChronoDuration::nanoseconds(789);
+    let local = UtcTimestamp::from(original_local);
     let default = journal.clock_correction().await.unwrap();
     assert_eq!(default.milliseconds(), 0);
     assert_eq!(default.server_time_at(local).unwrap(), local);
@@ -706,7 +708,10 @@ async fn checked_clock_snapshot_round_trips_and_refuses_date_overflow() {
         let correction = journal.clock_correction().await.unwrap();
         assert_eq!(correction.milliseconds(), offset);
         let server = correction.server_time_at(local).unwrap();
-        assert_eq!(server, local + ChronoDuration::milliseconds(offset));
+        assert_eq!(
+            server,
+            UtcTimestamp::from(original_local + ChronoDuration::milliseconds(offset))
+        );
         assert_eq!(correction.local_time_at(server).unwrap(), local);
         assert_eq!(default.milliseconds(), 0, "a snapshot is immutable");
         if offset != 0 {
@@ -722,8 +727,8 @@ async fn checked_clock_snapshot_round_trips_and_refuses_date_overflow() {
                 )
             };
             for result in [
-                correction.server_time_at(server_bound),
-                correction.local_time_at(local_bound),
+                correction.server_time_at(server_bound.into()),
+                correction.local_time_at(local_bound.into()),
             ] {
                 assert!(matches!(
                     result,

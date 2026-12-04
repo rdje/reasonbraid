@@ -41,11 +41,11 @@ pub(super) async fn reserve(
         }
         state
     } else {
-        let cut = policy.limits().as_parts().expires_at.min(
-            correction
-                .local_time_at(p.root.limits.as_parts().expires_at.into())?
-                .into(),
-        );
+        let cut = policy
+            .limits()
+            .as_parts()
+            .expires_at
+            .min(correction.local_time_at(p.root.limits.as_parts().expires_at)?);
         State {
             root: MailboxLocalRoot {
                 tenant_id: key.tenant,

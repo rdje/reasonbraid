@@ -211,8 +211,7 @@ fn window(
     correction: ClockCorrection,
 ) -> Result<(), MailboxBudgetError> {
     let p = command.as_parts();
-    let server = correction.server_time_at(local)?;
-    let server_timestamp = UtcTimestamp::from(server);
+    let server_timestamp = correction.server_time_at(local.into())?;
     if policy.limits().applicable_at(local.into()).is_err()
         || p.root.limits.applicable_at(server_timestamp).is_err()
         || server_timestamp < p.reservation.issued_at
@@ -242,11 +241,7 @@ fn deadline(
         .as_parts()
         .expires_at
         .min(policy.limits().as_parts().expires_at)
-        .min(
-            correction
-                .local_time_at(p.reservation.expires_at.into())?
-                .into(),
-        )
+        .min(correction.local_time_at(p.reservation.expires_at)?)
         .min(wall.into());
     Ok(cut.into())
 }

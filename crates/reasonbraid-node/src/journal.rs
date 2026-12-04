@@ -115,23 +115,22 @@ impl ClockCorrection {
     }
 
     /// Express a local evaluation instant in the server's clock domain.
-    pub fn server_time_at(self, local: DateTime<Utc>) -> Result<DateTime<Utc>, JournalError> {
+    pub fn server_time_at(self, local: UtcTimestamp) -> Result<UtcTimestamp, JournalError> {
         self.shift(local, self.offset_ms)
     }
 
     /// Express a server instant in the local journal's clock domain.
-    pub fn local_time_at(self, server: DateTime<Utc>) -> Result<DateTime<Utc>, JournalError> {
+    pub fn local_time_at(self, server: UtcTimestamp) -> Result<UtcTimestamp, JournalError> {
         self.shift(server, -self.offset_ms)
     }
 
     fn shift(
         self,
-        timestamp: DateTime<Utc>,
+        timestamp: UtcTimestamp,
         milliseconds: i64,
-    ) -> Result<DateTime<Utc>, JournalError> {
-        UtcTimestamp::from(timestamp)
+    ) -> Result<UtcTimestamp, JournalError> {
+        timestamp
             .checked_add_millis(milliseconds)
-            .map(Into::into)
             .ok_or_else(|| self.range_error())
     }
 

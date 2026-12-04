@@ -133,7 +133,7 @@ pub(super) async fn fresh_server_time(
     command_id: &str,
     tenant_id: &str,
     now: DateTime<Utc>,
-) -> Result<DateTime<Utc>, HostBudgetError> {
+) -> Result<UtcTimestamp, HostBudgetError> {
     let decision = cached_admission::read(&mut *conn, command_id)
         .await?
         .ok_or(HostBudgetError::Refused(
@@ -148,13 +148,9 @@ pub(super) async fn fresh_server_time(
         "host tenant has no epoch reference",
     ))?;
     let epoch = u64::try_from(epoch).map_err(|_| corrupt("host tenant epoch is negative"))?;
-    let server_now = correction(&mut *conn).await?.server_time_at(now)?;
-    let evaluation_time = UtcTimestamp::from(server_now);
-    if decision.decided_at > evaluation_time
-        || !matches!(
-            decision.evaluate(evaluation_time, epoch),
-            CacheVerdict::Allow
-        )
+    let server_now = correction(&mut *conn).await?.server_time_at(now.into())?;
+    if decision.decided_at > server_now
+        || !matches!(decision.evaluate(server_now, epoch), CacheVerdict::Allow)
     {
         return Err(HostBudgetError::Refused(
             "host cached allow is stale, future-dated or refused",

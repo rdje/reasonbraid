@@ -536,6 +536,14 @@ admission. Input consent, tenant/recipient, sender/kind and whole-body capacity
 must match. The clock correction is a measured estimate, not a secure clock or
 credential; actual Node/session checks remain independent.
 
+Rust's `ClockCorrection::server_time_at` and `local_time_at` accept and
+return shared `UtcTimestamp` values. A measured offset of `+5000` ms maps
+`2026-12-04T18:35:12.123456789Z` in the local clock to
+`2026-12-04T18:35:17.123456789Z` in the server clock. The reverse projection
+returns the original local instant. Out-of-range projections return a typed
+journal error. Journal writes record the sampled local instant, and server
+applicability checks use its corrected evaluation time.
+
 ```rust,ignore
 let (recorded, hold) = journal.reserve_mailbox_local_budget(
     command_id, "target/mailbox-operator/policy.json",

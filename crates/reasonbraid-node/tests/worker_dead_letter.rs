@@ -82,8 +82,9 @@ async fn fixture_server_now(journal: &Journal) -> chrono::DateTime<Utc> {
         .clock_correction()
         .await
         .expect("the fixture's server clock")
-        .server_time_at(Utc::now())
+        .server_time_at(Utc::now().into())
         .expect("the fixture instant fits the server clock")
+        .into()
 }
 
 /// `decided_at` is expressed in the server's clock domain.

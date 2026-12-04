@@ -624,7 +624,7 @@ impl<A: Adapter> Worker<A> {
         // age, which past `CACHED_ALLOW_TTL_SECONDS` of skew refused EVERY
         // dispatch — the outage this leaf closes.
         let now = Utc::now();
-        let server_now = correction.server_time_at(now)?;
+        let server_now = correction.server_time_at(now.into())?;
         match cached {
             None => {
                 self.refuse_dispatch(
@@ -658,7 +658,7 @@ impl<A: Adapter> Worker<A> {
                     .await?;
                     return Ok(());
                 };
-                match decision.evaluate(server_now.into(), current_epoch as u64) {
+                match decision.evaluate(server_now, current_epoch as u64) {
                     reasonbraid_core::CacheVerdict::Allow => {}
                     reasonbraid_core::CacheVerdict::Deny { reason } => {
                         self.refuse_dispatch(item, &reason, now).await?;
@@ -671,7 +671,7 @@ impl<A: Adapter> Worker<A> {
                              current epoch {})",
                             chrono::DateTime::<Utc>::from(decision.decided_at),
                             chrono::DateTime::<Utc>::from(decision.expires_at),
-                            server_now,
+                            chrono::DateTime::<Utc>::from(server_now),
                             correction.milliseconds(),
                             decision.revocation_epoch,
                             current_epoch

@@ -630,8 +630,11 @@ async fn supervise(
     };
     // The issuing ledger dates the dispatch window in SERVER time. Journal
     // timestamps remain local; only this applicability comparison is corrected.
-    let reservation_now = journal.clock_correction().await?.server_time_at(now)?;
-    if let Err(e) = reservation.applicable_at(reservation_now.into()) {
+    let reservation_now = journal
+        .clock_correction()
+        .await?
+        .server_time_at(now.into())?;
+    if let Err(e) = reservation.applicable_at(reservation_now) {
         journal
             .prepare_attempt(&attempt_id, operation_id, now)
             .await?;

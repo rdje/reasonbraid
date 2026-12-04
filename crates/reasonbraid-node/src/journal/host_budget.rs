@@ -257,7 +257,7 @@ async fn open_scope(
     let reservation: ReservationReference =
         serde_json::from_value(scope.binding["reservation"].clone()).map_err(corrupt)?;
     reservation
-        .applicable_at(correction(conn).await?.server_time_at(now)?.into())
+        .applicable_at(correction(conn).await?.server_time_at(now.into())?)
         .map_err(|_| HostBudgetError::Refused("parent dispatch window is closed"))?;
     Ok(scope)
 }

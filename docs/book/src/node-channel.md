@@ -728,7 +728,8 @@ A work item, as a poll returns it inside a command:
 The node acts as `agent_role`. It contacts no provider without a reservation that
 covers a call and is still held. `reservation` is `null` when the server refused
 to reserve, and `reservation_reason` then says why. A `revise` also carries
-`target_event_id`, the contribution to revise. `allow_possible_duplicate` is
+`target_event_id`, the challenge event's ID. The challenge itself names the
+contribution to revise. `allow_possible_duplicate` is
 `false`: a node that does not know whether an attempt reached the provider does
 not run it again, and gives the work up instead, with the reason
 `retry_requires_authorization`.

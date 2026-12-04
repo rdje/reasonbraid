@@ -3863,9 +3863,13 @@ mod published_schemas {
             }
             assert_eq!(current, previous, "{name}: envelope vocabulary unchanged");
         }
+        let (_, version_8_item) = schema_history::v8::schemas()
+            .into_iter()
+            .find(|(name, _)| *name == "work-item")
+            .expect("preserved channel 8 work item");
         assert_eq!(
             serde_json::to_value(schema_history::v7::work_item_schema()).unwrap(),
-            serde_json::to_value(schema_for!(reasonbraid_core::WorkItem)).unwrap()
+            serde_json::to_value(version_8_item).unwrap()
         );
     }
 

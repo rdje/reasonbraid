@@ -106,12 +106,14 @@ bytes reproduce the old publication; this is no replay of the old server binary.
 Channel `8` now also has a preserved authored recipe at
 `crates/reasonbraid-server/src/node_channel/schema_history/v8.rs`. It reuses
 the immutable7 envelopes/work item, preserves8's strict enrollment/rotation
-response schemas and uses the separate counted `WorkReportV8`. All sixteen
-serialized schemas match the ordinary9 declarations byte for byte;
-current9 adds exactly three mailbox contracts. The historical exporter generates
-sixteen ignored files under `node-channel/8/`, while the current exporter writes
-all nineteen in the root directory. Source/schema comparison does not qualify an
-actual old binary, rollout or rollback.
+response schemas and uses the separate counted `WorkReportV8`. Fifteen
+serialized schemas match the ordinary9 declarations byte for byte. The current
+work-item schema corrects two descriptions. A revision names the challenge
+event, whose target is the contribution. Both channel versions carry that same
+challenge ID. Current9 adds exactly three mailbox contracts. The historical
+exporter generates sixteen ignored files under `node-channel/8/`. The current
+exporter writes all nineteen in the root directory. Source/schema comparison
+does not qualify an actual old binary, rollout or rollback.
 Channel `7` is also generated from preserved authored declarations in
 `crates/reasonbraid-server/src/node_channel/schema_history/v7.rs`, shared with
 its unit and integration-test consumers. The sixteen exports reproduce the old

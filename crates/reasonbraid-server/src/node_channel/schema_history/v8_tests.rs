@@ -2,7 +2,7 @@ use super::v8;
 use serde_json::json;
 
 #[test]
-fn channel_9_preserves_every_ordinary_channel_8_schema_byte() {
+fn channel_9_preserves_ordinary_channel_8_schemas_except_revision_descriptions() {
     let current: Vec<_> = super::super::published_schemas::ordinary_messages()
         .into_iter()
         .chain(super::super::published_schemas::payloads())
@@ -13,11 +13,33 @@ fn channel_9_preserves_every_ordinary_channel_8_schema_byte() {
         current.iter().map(|(name, _)| *name).collect::<Vec<_>>(),
         preserved.iter().map(|(name, _)| *name).collect::<Vec<_>>()
     );
-    for ((name, current), (_, preserved)) in current.into_iter().zip(preserved) {
+    for ((name, current), (_, mut preserved)) in current.into_iter().zip(preserved) {
+        if name == "work-item" {
+            // Both versions dispatch the challenge ID. The current schema
+            // corrects two descriptions of that existing field meaning.
+            let target =
+                &mut preserved.get_mut("properties").unwrap()["target_event_id"]["description"];
+            assert_eq!(
+                *target,
+                json!("For `revise`, the event id of the contribution to revise. Absent for\n`contribute`."),
+            );
+            *target = json!("For `revise`, the challenge event id; that challenge identifies the\ncontribution to revise. Absent for `contribute`.");
+            let revise = preserved.get_mut("$defs").unwrap()["WorkKind"]["oneOf"]
+                .as_array_mut()
+                .unwrap()
+                .iter_mut()
+                .find(|kind| kind["const"] == "revise")
+                .expect("preserved revision kind");
+            assert_eq!(
+                revise["description"],
+                json!("Revise the role's contribution that a participant challenged, named by\n`target_event_id`: the result becomes the revision."),
+            );
+            revise["description"] = json!("Revise the role's challenged contribution. `target_event_id` names the\nchallenge, whose own target names that contribution; the result is a revision.");
+        }
         assert_eq!(
             serde_json::to_string_pretty(&current).unwrap(),
             serde_json::to_string_pretty(&preserved).unwrap(),
-            "{name}: preserve serialized schema ordering, descriptions and vocabulary"
+            "{name}: preserve every serialized schema byte outside the two description corrections"
         );
     }
 }

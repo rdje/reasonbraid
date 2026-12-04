@@ -1726,11 +1726,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Exercise current 8 and 9 enrollment along with refusal outside the window.
 
 - ID: `GENERATED-ARTIFACTS.6.7`
-  Status: `pending` — resolve historical node-channel schema description drift.
-  Owner: engineering, exact published contract and source-derived schema replay.
+  Status: `done` — historical schema bytes and current wording are verified.
+  Owner: REASONBRAID-REPAIR-1763 after clean `6b8e74ae`.
   Reproduction: two server library preservation checks reject differing
     `WorkKind` and `target_event_id` descriptions between historical and
-    current schema exports.
+    current schema exports. The producer at the preserved channel-8 source
+    `7afc8140` already sends a challenge event ID, and the same dispatch code
+    does so today. `c8efd724` corrected the current descriptions only.
   Priority: P1 pre-push blocker.
   Acceptance: identify the actual historical and current behavior, preserve
     the frozen schemas and test the legitimate compatibility boundary exactly.
@@ -1758,10 +1760,10 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.7` | `pending` | Resolve historical channel schema preservation failures. |
-| 1l | `GENERATED-ARTIFACTS.6.8` | `pending` | Include broadcast receipts in the documented tenant transfer grants. |
+| 1 | `GENERATED-ARTIFACTS.6.8` | `pending` | Include broadcast receipts in the documented tenant transfer grants. |
 | 1m | `GENERATED-ARTIFACTS.6.9` | `pending` | Restore ordinary skips and execute the PostgreSQL-only cases in their lane. |
 | 1q | `GENERATED-ARTIFACTS.6` | `pending` | Restart the complete local checkpoint and schema export on the clean repair commit. |
+| 1k | `GENERATED-ARTIFACTS.6.7` | `done` | Historical work-item bytes match and current wording differences are exact. |
 | 1n | `GENERATED-ARTIFACTS.6.6` | `done` | The current book examples decode and enrollment checks enforce the 8–9 window. |
 | 1j | `GENERATED-ARTIFACTS.6.5` | `done` | Four journal tests pass through the behavioral checks with schema 20. |
 | 1t | `GENERATED-ARTIFACTS.6.4` | `done` | All-target strict workspace lint and nine focused tests pass. |
@@ -3571,3 +3573,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — All versioned JSON examples still have to match the current version and an existing strict decoder. Refusal includes missing version, retired 5, 6 and 7, future 10, and `key_secret` on either served version. Both extension controls pass. `cargo fmt --all -- --check` returns rc=0.
 - [x] **LOCKSTEP** — Make the node-channel example copyable with an actual thread ID and advance to historical schema preservation.
 - Commit: REASONBRAID-REPAIR-1762 (leaf GENERATED-ARTIFACTS.6.6).
+
+## Change record — GENERATED-ARTIFACTS.6.7
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1763 | Preserve historical schemas with exact revision wording checks
+- Behavior: compare the archived 7 and 8 work-item exports directly. For the ordinary 8 to 9 comparison, require exact serialized bytes after applying only the two known description corrections. Document that a revision carries the challenge ID and the challenge identifies the original contribution.
+- Limits: selected local schema tests and generated files. The code at the archived channel-8 source and current checkout already sends the challenge ID. No current or historical writer, wire shape or runtime decoder changes in this slice. Remote artifact and checkout qualification remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — `02-check: rc=2` on clean `b2f8f237` includes two schema comparison failures. `git show 7afc8140:crates/reasonbraid-server/src/api.rs` and the current dispatcher both hand revision work the challenge event ID. `git show c8efd724 -- crates/reasonbraid-core/src/work.rs` identifies exactly two corrected `WorkItem` descriptions. The older 7–8 preservation assertion accidentally read today's shared type.
+- [x] **FIX / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-server --lib -- node_channel::published_schemas node_channel::schema_history::v8_tests write_historical_channel_7_schemas --include-ignored --test-threads=1` returns rc=0, `test result: ok. 10 passed; 0 failed; 0 ignored`. The test pins the old and corrected description values and compares all remaining serialized bytes.
+- [x] **NO REGRESSION** — Read back 16 channel-7, 16 channel-8 and 19 channel-9 ignored files. The 7 and 8 work-item bytes match. Fifteen ordinary 8 and 9 exports match byte for byte. The work item differs only at `target_event_id` and the `revise` variant descriptions, with every other field equal. `git ls-files` reports no output at the export root. `cargo fmt --all -- --check` returns rc=0.
+- [x] **LOCKSTEP** — Correct the node-channel revision guidance and describe the exact historical/current schema comparison in the protocol chapter. Advance to tenant transfer grants.
+- Commit: REASONBRAID-REPAIR-1763 (leaf GENERATED-ARTIFACTS.6.7).

@@ -1,0 +1,24 @@
+# ReasonBraid adapts this manifest for the local Jiff 1 build.
+[package]
+name = "gix-date"
+version = "0.16.0"
+edition = "2024"
+rust-version = "1.85"
+description = "A crate of the gitoxide project parsing dates the way git does"
+repository = "https://github.com/GitoxideLabs/gitoxide"
+license = "Apache-2.0"
+publish = false
+
+[features]
+serde = ["dep:serde", "bstr/serde"]
+
+[dependencies]
+bstr = { version = "1.12.0", default-features = false, features = ["std"] }
+document-features = { version = "0.2.0", optional = true }
+gix-error = "0.3.0"
+itoa = "1.0.17"
+jiff = "1.0.0"
+serde = { version = "1.0.114", default-features = false, features = ["derive"], optional = true }
+
+[dev-dependencies]
+pretty_assertions = "1.4.1"

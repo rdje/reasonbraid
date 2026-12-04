@@ -726,6 +726,11 @@ acquisition and classified redirect controls exercise that dependency
 selection through the normal evidence entry points.
 [Published Faster Hex 0.10.1](https://crates.io/crates/faster-hex/0.10.1).
 
+Gitoxide's `gix-date 0.16.0` uses the repository-local `vendor/gix-date/`
+patch with Jiff 1.1.0. It preserves the date API used by the current Gitoxide
+release. `vendor/gix-date/NOTICE` records the Apache-2.0 distribution option
+and the original upstream notices.
+
 ## The Git LFS policy, and what a pointer file is
 
 An acquisition **refuses** a Git LFS pointer, by name, and never treats it as

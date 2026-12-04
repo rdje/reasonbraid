@@ -1,0 +1,12 @@
+Gitoxide gix-date 0.16.0
+https://github.com/GitoxideLabs/gitoxide
+
+The published package lists Sebastian Thiel as its author.
+
+ReasonBraid distributes this source patch under the Apache-2.0 option offered
+by Gitoxide. UPSTREAM-LICENSE-APACHE and UPSTREAM-LICENSE-MIT preserve the
+published licence texts. LICENSE-APACHE carries the full canonical Apache
+License, Version 2.0.
+
+ReasonBraid adapts the date driver to Jiff 1 and gives the private Git date
+parser a distinct filename. The modified Rust files identify those changes.

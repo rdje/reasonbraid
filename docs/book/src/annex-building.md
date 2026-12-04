@@ -1415,7 +1415,9 @@ The dependency check runs again in the normal pre-push hook. The December 4
 preview detects fresh notices even though the workspace had passed earlier
 builds and tests. The Rustix, URL and MCP SDK upgrades clear their notices.
 The Gitoxide dependency path uses the source-only Faster Hex patch to clear
-its Heapless notices. The licence gate checks the workspace's dual grant and
+its Heapless notices. The Gix date source patch selects Jiff 1.1.0 for the
+workspace and uses Gitoxide's Apache-2.0 distribution option.
+The licence gate checks the workspace's dual grant and
 the tracked licences of each source patch. The SQLite driver patch selects
 the fixed bundled SQLite release. The unmaintained Chrono dependency is the
 remaining advisory. The PDF extractor builds `lopdf` with its Rayon and Time

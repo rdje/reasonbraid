@@ -1929,10 +1929,45 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Quick XML's shared encoding feature enabled for the existing RSS route.
 
 - ID: `GENERATED-ARTIFACTS.6.17.3`
-  Status: `pending` — remove the MCP SDK's Chrono requirement.
+  Status: `active` — remove the MCP SDK's Chrono requirement.
   Owner: engineering, after the extractor dependency slices.
   Acceptance: verify the normal six-tool stdio profile and existing
     initialization and result contracts with a single accepted dependency graph.
+
+- ID: `GENERATED-ARTIFACTS.6.17.3.1`
+  Status: `done` — converge the existing Git date dependency on Jiff 1.
+    Removing this compatibility patch is deferred under `.6.17.3.1.1`.
+  Owner: REASONBRAID-REPAIR-1777 after clean `9bffae38`.
+  Reproduction: after the PDF feature change, `cargo tree -i jiff` identifies
+    `gix-date 0.16.0` as the sole direct consumer of Jiff 0.2. The latest
+    official MCP SDK has optional Chrono and requires Jiff 1. Recent
+    `gix-date 0.19.0` uses Jiff 1, while the existing Gitoxide graph requires
+    the 0.16 driver API.
+  Acceptance: select Jiff 1 using the verified 0.16 driver source and the
+    existing local patch discipline. Preserve the supported Git date and
+    acquisition paths under the existing duplicate and licence checks.
+  Scope: adapt renamed Jiff APIs while preserving `gix_date::Zoned` and
+    `Time::to_zoned` for the current Gitoxide callers. Disambiguate the
+    driver's private `git.rs` filename from the production server's file.
+    Use the offered Apache-2.0 option for the local patch, carry the canonical
+    distribution text, mark the modified files and retain both published notices.
+
+- ID: `GENERATED-ARTIFACTS.6.17.3.1.1`
+  Status: `deferred` — retire the local Gix date compatibility patch.
+  Owner: engineering, paired with the dedicated Gitoxide upgrade.
+  Trigger: a published driver compatible with the supported Gitoxide
+    family selects Jiff 1, or a separately qualified Gitoxide update fits
+    the dependency policy and the classified HTTP API.
+  Priority: P2 dependency maintenance after publication.
+  Acceptance: remove the local patch and preserve the Git date and source
+    acquisition controls with the same single Jiff dependency family.
+
+- ID: `GENERATED-ARTIFACTS.6.17.3.2`
+  Status: `pending` — select the MCP SDK release with Chrono disabled.
+  Owner: engineering, after `.6.17.3.1`.
+  Acceptance: select the verified `rmcp` release and matching macros,
+    retain the stdio transport and exact initialization profile, and verify
+    the focused tool and stdio tests. Confirm no duplicate date dependency.
 
 - ID: `GENERATED-ARTIFACTS.6.17.4`
   Status: `pending` — remove the A2A SDK's Chrono requirement.
@@ -1977,11 +2012,12 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.3` | `pending` | Remove the MCP SDK's Chrono edge within its supported stdio profile. |
+| 1 | `GENERATED-ARTIFACTS.6.17.3.2` | `pending` | Remove the MCP SDK's Chrono edge within its supported stdio profile. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
 | 1ad | `GENERATED-ARTIFACTS.6.19` | `done` | Published `pin-project-lite 0.2.19` clears the yank warning and the native mailbox wait reconnects. |
+| 1ae | `GENERATED-ARTIFACTS.6.17.3.1` | `done` | One Jiff 1.1.0 resolution with Git date, commit and tag controls passing. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -3979,3 +4015,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Under the project launcher one worker builds the production binary with `cargo build --locked -p reasonbraid-cli --bin rb -j1`. The rebuilt `rb mailbox wait --until-mail --json` runs against an owned loopback fixture and exits zero. It receives the queued message after a `server_stopping` event, two subscriptions and two inbox reads with the same role. The version-3 saved role bytes match before and after the wait.
 - [x] **SOURCE REVIEW / LOCKSTEP** — The guest-action guard identifies `Cargo.lock` alone. Update the scoped decision for the verified single-version update. Update the mdBook's gate evidence and advance to the MCP dependency slice.
 - Commit: REASONBRAID-REPAIR-1776 (leaf GENERATED-ARTIFACTS.6.19).
+
+## Change record — GENERATED-ARTIFACTS.6.17.3.1
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1777 | Converge Gitoxide's date dependency on Jiff 1
+- Behavior: the workspace builds Gitoxide's 0.16 date API using Jiff 1.1.0 with a repository-relative Gix date source patch. The package uses the Apache-2.0 option offered upstream and carries both published notices.
+- Limits: scoped Git date and acquisition checks. The upstream patch retirement is owned by `.6.17.3.1.1`. The MCP and remaining workspace Chrono consumers retain separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The locked inverse graph shows `gix-date 0.16.0` as the sole direct user of Jiff 0.2. The current MCP 3.12.1 release requires Jiff 1 even when its optional Chrono feature is off. The attempted manifest-only change fails on Jiff's renamed zoned type and conversion methods. The cached registry index shows Jiff 1 begins at `gix-date 0.19.0`, outside the current Gitoxide family's 0.16 requirement.
+- [x] **FIX / FOCUSED CHECK** — Verify the `gix-date 0.16.0` archive SHA-256 against the old Cargo lock. Adapt the Jiff API calls and retain `gix_date::Zoned` and `Time::to_zoned`. `cargo update --offline -p gix-date --precise 0.16.0` selects the local source and one Jiff 1.1.0 family. The final `make deny` passes bans, licences and sources and still reports the Chrono advisory.
+- [x] **NO REGRESSION** — Under the project launcher `cargo test --offline --locked --manifest-path vendor/gix-date/Cargo.toml --lib -j1 -- --test-threads=1` passes two raw-date cases. The owned comparison under `target/r1777-git-date-comparison-wlo442xl/` matches the registry driver on ten valid timestamps and one invalid value, including relative dates, offsets and formatted output. The final `cargo test --offline --locked -p reasonbraid-server --lib -j1 -- the_acquisition_resolves_the_commit_and_measures an_annotated_tag_resolves_to_its_commit --test-threads=1` passes both cases.
+- [x] **COMMIT INTEGRATION** — `POSITIONAL-REF` reports 20 ambiguous `git.rs` citations when the vendor file has its original basename. Select a distinct filename for the private parser. The upstream MIT file has no copyright header and the Apache file stops after the numbered terms. The upstream project explicitly offers Apache-2.0. Use the complete canonical Apache distribution text whose numbered terms match, mark the seven modified Rust sources and retain both published notices verbatim. `POSITIONAL-REF`, `FILE-TERMINATION` and `LICENCE-GRANT` pass. See [the upstream licence options](https://github.com/GitoxideLabs/gitoxide#license) and [the Apache-2.0 text](https://www.apache.org/licenses/LICENSE-2.0).
+- [x] **SOURCE REVIEW / LOCKSTEP** — The guest-action guard identifies `Cargo.toml` and `Cargo.lock`. The lock delta changes the date crate's source and its five Jiff family pins. Document the patch, distribution terms and retirement trigger in the mdBook. Advance to the MCP SDK migration.
+- Commit: REASONBRAID-REPAIR-1777 (leaf GENERATED-ARTIFACTS.6.17.3.1).

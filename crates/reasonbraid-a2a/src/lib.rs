@@ -288,7 +288,12 @@ mod tests {
             let filter: a2a::ListTasksRequest = serde_json::from_value(absent).unwrap();
             assert_eq!(serde_json::to_value(filter).unwrap(), json!({}));
         }
-        for invalid in [json!(123), json!("2026-02-30T00:00:00Z"), json!("tomorrow")] {
+        for invalid in [
+            json!(123),
+            json!("2026-02-30T00:00:00Z"),
+            json!("2026-12-04X00:00:00Z"),
+            json!("tomorrow"),
+        ] {
             let status = json!({"state": "TASK_STATE_WORKING", "timestamp": invalid});
             assert!(serde_json::from_value::<a2a::TaskStatus>(status).is_err());
         }

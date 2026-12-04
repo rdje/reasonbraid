@@ -2024,15 +2024,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     schema and SQLx work under the parent for later slices.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.2`
-  Status: `pending` — preserve JSON timestamp parsing and schema representation.
-  Owner: engineering, after the release-manifest slice.
+  Status: `done` — preserve JSON timestamp parsing and schema representation.
+  Owner: REASONBRAID-REPAIR-1781 after clean `eca3a72a`.
   Scope: establish the UTC timestamp input codec for older and current wire
     forms. Keep chronology and distinguish an invalid timestamp from an
-    absent field. Preserve existing `date-time` schema projections.
+    absent field. Use the codec and existing `date-time` schema projection
+    at the prepared mailbox reservation boundary. Retain the current Rust
+    field types during this slice so other consumers can move independently.
+    Check the A2A adapter's Time parser for the same calendar delimiter
+    rule. The pinned parser skips the separator byte without checking it.
   Acceptance: check canonical `Z`, offsets, fractional precision, leap
     seconds, both extended-year endpoints and invalid values against the
     previous representations. Verify the supported schema with an affected
     first-party DTO before replacing the remaining fields.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.3`
+  Status: `pending` — retire the MCP crate's direct Chrono edges.
+  Owner: engineering, after the UTC input and schema slice.
+  Scope: move the MCP round-trip test's clock to Time and remove the
+    direct SQLx Chrono feature if the MCP crate uses no date codec. The
+    server owns its separate SQLx contract under the parent.
+  Acceptance: check the dependency declarations and run the actual
+    MCP stdio and PostgreSQL scope, including the write and read refusal.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2064,7 +2077,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.2` | `pending` | Verify compatible JSON timestamp input and schema projection before moving durable consumers. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.3` | `pending` | Retire the MCP crate's two direct Chrono dependency edges. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2073,6 +2086,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1af | `GENERATED-ARTIFACTS.6.17.3.2` | `done` | MCP 3.12.1 removes the SDK Chrono edge and passes eight scoped tests. |
 | 1ag | `GENERATED-ARTIFACTS.6.17.4` | `done` | The A2A core patch removes the SDK Chrono edge and passes all six facade tests. |
 | 1ah | `GENERATED-ARTIFACTS.6.17.5.1` | `done` | The UTC formatter matches the original in 15 cases and the release manifest suite passes. |
+| 1ai | `GENERATED-ARTIFACTS.6.17.5.2` | `done` | The timestamp reader matches the original on 25 JSON inputs and retains the reservation schema. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4121,3 +4135,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test -p reasonbraid-release-tool --test manifest --locked --offline` passes all three real binary scenarios, including original timestamp shape, re-signing with identical manifest bytes, public-key verification and tamper refusals.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Record the added core Time edge with signed extended years and the removed release-tool Chrono edge in the scoped source review. The dependency package versions stay fixed. Update the mdBook release chapter and advance to the timestamp reader and schema.
 - Commit: REASONBRAID-REPAIR-1780 (leaf GENERATED-ARTIFACTS.6.17.5.1).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.2
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1781 | Preserve mailbox UTC timestamp input and schema
+- Behavior: the Time-backed input and output codec handles the prepared reservation's `issued_at` and `expires_at` JSON. It preserves canonical UTC, fractional precision, extended years, leap-second ordering and the existing `date-time` schema.
+- Limits: scoped prepared reservation wire fields. Their Rust type and the remaining timestamp fields and SQLx codecs are still owned by the parent.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The previous JSON reader accepts offset variants, additional spaces, signed extended years and leap seconds. The initial focused comparison identifies Time's generic offset acceptance of `+24:00`, which the previous reader rejects.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-core --lib --locked --offline -- utc_timestamp mailbox::codec::tests` passes all six cases after bounding the offsets to hours 00–23 and minutes 00–59. Compare 25 JSON inputs with Chrono and compare the two generated timestamp schema projections.
+- [x] **NO REGRESSION** — The same run preserves the real prepared command's exact maximum encoded byte count and ordered reservation window. Both actual reservation schema properties remain strings with `date-time` format. Invalid values still receive the bounded codec's existing refusal.
+- [x] **A2A TIMESTAMP DELIMITER** — The SDK smoke test first accepts `2026-12-04X00:00:00Z` because Time's RFC 3339 reader skips the separator byte. Validate the existing delimiter before the Time parse. `cargo test -p reasonbraid-a2a --offline --locked` passes all six cases, including the refusal.
+- [x] **LOCKSTEP** — Document the existing date representation in the prepared response section. Move the frontier to the MCP crate's direct dependencies.
+- Commit: REASONBRAID-REPAIR-1781 (leaf GENERATED-ARTIFACTS.6.17.5.2).

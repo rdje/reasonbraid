@@ -40,6 +40,10 @@ pub(crate) fn deserialize<'de, D: Deserializer<'de>>(
 ) -> Result<Option<UtcDateTime>, D::Error> {
     Option::<String>::deserialize(deserializer)?
         .map(|wire| {
+            // Time's RFC 3339 reader consumes one arbitrary separator byte.
+            if !matches!(wire.as_bytes().get(10), Some(b'T' | b't' | b' ')) {
+                return Err(D::Error::custom("invalid date and time separator"));
+            }
             let date = OffsetDateTime::parse(&wire, &Rfc3339).map_err(D::Error::custom)?;
             date.checked_to_utc()
                 .ok_or_else(|| D::Error::custom("timestamp is outside the UTC range"))

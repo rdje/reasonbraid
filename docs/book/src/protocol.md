@@ -203,6 +203,13 @@ Their encoded allowances are413166 and22528 bytes respectively. Standard schema
 constraints do not replace the bounded readers, UUID parsing, UTF-8 byte checks,
 chronology or cross-field state checks described in [the mailbox contract](messages.md#prepared-closed-transport-envelopes).
 
+The original response's reservation window uses `date-time` strings for
+`issued_at` and `expires_at`. The reader accepts the existing offset forms
+and compares the instants in UTC. For example, `2026-12-04T11:30:00.1+01:00`
+is written as `2026-12-04T10:30:00.100Z`. The reader preserves the existing
+extended-year range and leap-second ordering. Offsets such as `+24:00`
+are invalid.
+
 Regenerate both prepared responses with:
 
 ```bash

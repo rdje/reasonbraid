@@ -32,7 +32,11 @@ pub struct MailboxRootParts {
 pub struct MailboxReservationParts {
     pub reservation_id: MailboxReservationId,
     pub held: MailboxResources,
+    #[serde(with = "crate::utc_timestamp::chrono_fields")]
+    #[schemars(with = "crate::UtcTimestamp")]
     pub issued_at: DateTime<Utc>,
+    #[serde(with = "crate::utc_timestamp::chrono_fields")]
+    #[schemars(with = "crate::UtcTimestamp")]
     pub expires_at: DateTime<Utc>,
 }
 

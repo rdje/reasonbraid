@@ -28,7 +28,8 @@ async fn bound_native_sdk_before_start_refusals_keep_original_owner() {
                 changed.payload["profile"] = json!("unsupported");
             }
             if bad == "deadline" {
-                changed.deadline = Some(scope.deadline + chrono::Duration::milliseconds(1));
+                changed.deadline =
+                    Some((scope.deadline + chrono::Duration::milliseconds(1)).into());
             }
             let error = prepare_guest_fixture_sdk(
                 prepared,

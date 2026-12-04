@@ -155,13 +155,13 @@ impl GuestMailboxRun {
         &self.encoded
     }
 
-    /// SDK1 data only. No paths/credentials/runtime/provider selectors or budget
+    /// Adapter SDK data only. No paths/credentials/runtime/provider selectors or budget
     /// hint are inserted; command authority references remain correlation DATA.
     pub fn request(&self) -> RunRequest {
         RunRequest {
             payload: serde_json::from_slice(&self.encoded)
                 .expect("validated canonical mailbox envelope"),
-            deadline: Some(self.deadline),
+            deadline: Some(self.deadline.into()),
             budget_hint: None,
         }
     }
@@ -172,7 +172,7 @@ impl GuestMailboxRun {
     }
 }
 
-// SDK1 exposes an already allocated Value. Count its serialization into a bounded
+// The SDK exposes an already allocated Value. Count its serialization into a bounded
 // sink BEFORE cloning/decoding it, avoiding another unbounded encoded buffer or
 // copy of an arbitrarily large caller value. No file or external I/O is involved.
 enum Children<'a> {
@@ -267,7 +267,7 @@ impl TryFrom<&RunRequest> for GuestMailboxRun {
         if envelope.version != 1 {
             return Err(GuestMailboxDataError::InvalidData);
         }
-        Self::from_command(&envelope.command, deadline)
+        Self::from_command(&envelope.command, deadline.into())
     }
 }
 

@@ -850,10 +850,10 @@ See `docs/decisions/2026-10-26_checked-cached-admission-decoding.md`.
 
 Schema9 adds optional `outgoing_events.channel_version`. New generic emissions,
 atomic terminal receipts and recovered failure receipts record this writer's
-intended channel version with their original payload. It is delivery context,
-not proof the server received or consumed anything. Current Rust writers record8;
-SDK1 is unchanged. Existing7 rows stay7. Older rows and older-writer INSERTs leave it
-unknown. No timestamp, payload subset or current binary is used to backfill it.
+intended channel version with their original payload. Delivery confirmation
+comes from the server acknowledgement. Current Rust writers record9 and
+preserve the recorded version for replay. Older rows and older-writer INSERTs
+without an explicit version retain their unknown state.
 
 `record_outgoing_event` is idempotent for the same event id, operation and JSON
 value. Replaying that value returns `already_known` without changing the first
@@ -942,7 +942,7 @@ receipts must drain before the server advances its compatibility window; a
 newer server cannot be assumed to serve them. Actual old-binary/rollback
 qualification remains required before live rollout. The current Rust node speaks9 and replays saved8 receipts unchanged. Pending7
 receipts must drain with their original compatible writer during8/7 before the
-server moves to9/8; they cannot be upgraded by editing their context. SDK1 is unchanged.
+server moves to9/8. Keep the saved delivery context intact.
 
 ### Upgrade the independent Python writer
 
@@ -1105,7 +1105,7 @@ exact local ledger. Its read-only snapshots can be copied as data; a modified
 copy cannot create another owner.
 
 A physical operation with an existing host scope or any non-prepared attempt
-cannot obtain another prepared allowance. The ordinary SDK1 worker also defers
+cannot obtain another prepared allowance. The ordinary SDK worker also defers
 host-bound operations without an adapter invocation, new attempt or fallback
 report. Its precheck is backed by the actual SDK paid boundary: one IMMEDIATE
 transaction checks scope ownership, prepares the SDK attempt and commits its

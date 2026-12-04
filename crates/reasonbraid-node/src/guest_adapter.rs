@@ -128,7 +128,7 @@ impl TryFrom<&RunRequest> for GuestFixtureRun {
             return Err(refused());
         }
         Ok(Self {
-            deadline: request.deadline.ok_or_else(refused)?,
+            deadline: request.deadline.ok_or_else(refused)?.into(),
         })
     }
 }
@@ -186,7 +186,7 @@ mod tests {
     fn fixture_request_keeps_exact_deadline_and_refuses_other_run_intents() {
         let original = request();
         let run = GuestFixtureRun::try_from(&original).unwrap();
-        assert_eq!(Some(run.deadline()), original.deadline);
+        assert_eq!(Some(run.deadline().into()), original.deadline);
         let mut missing_cut = original.clone();
         missing_cut.deadline = None;
         assert!(GuestFixtureRun::try_from(&missing_cut).is_err());
@@ -231,7 +231,7 @@ mod tests {
 
     #[test]
     fn fixture_metadata_never_promotes_claimed_usage_or_unimplemented_capabilities() {
-        assert_eq!(reasonbraid_adapter::SDK_VERSION, "1");
+        assert_eq!(reasonbraid_adapter::SDK_VERSION, "2");
         let capabilities = GuestFixtureRun::capabilities();
         assert!(!capabilities.streaming);
         assert_eq!(capabilities.cancellation, CancellationStrength::None);

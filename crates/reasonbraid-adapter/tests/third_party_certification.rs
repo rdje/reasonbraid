@@ -548,10 +548,10 @@ async fn a_set_that_leaves_an_invariant_unexercised_is_refused() {
 /// is refused, though every check passed.
 #[tokio::test]
 async fn scenarios_reporting_different_contract_versions_are_refused() {
-    let report = certify(vendor_suite("2"), dev_six_box_evidence()).await;
+    let report = certify(vendor_suite("1"), dev_six_box_evidence()).await;
     assert_eq!(
         first_refusal(&report),
-        format!("contract_version: the scenarios report contract versions {SDK_VERSION}, 2")
+        format!("contract_version: the scenarios report contract versions {SDK_VERSION}, 1")
     );
 }
 

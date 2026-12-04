@@ -170,7 +170,9 @@ async fn task_preparation_keeps_original_work_custody_and_refuses_fabricated_int
         let mut changed = request.clone();
         match case {
             "text" => changed.payload["work"]["objective"] = json!("replacement goal"),
-            "deadline" => changed.deadline = Some(scope.deadline + chrono::Duration::seconds(1)),
+            "deadline" => {
+                changed.deadline = Some((scope.deadline + chrono::Duration::seconds(1)).into())
+            }
             "fixture" => {
                 changed.payload = json!({"kind":"guest_fixture","profile":"darwin_arm64_serial_fixture","version":1})
             }

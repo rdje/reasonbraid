@@ -91,7 +91,7 @@ impl GuestTaskRun {
     #[cfg(unix)]
     pub(crate) fn matches_context_request_data(&self, request: &RunRequest) -> bool {
         self.is_context_data()
-            && request.deadline == Some(self.deadline)
+            && request.deadline == Some(self.deadline.into())
             && request.budget_hint.is_none()
             && request.payload == self.payload
     }
@@ -143,7 +143,7 @@ impl GuestTaskRun {
         Self::new(&work.agent_role, &work.subject, &work.objective, deadline)
     }
 
-    /// Conservative SDK1 declarations; answer delivery is buffered until join.
+    /// Conservative SDK declarations with answer delivery buffered until join.
     /// No SDK stop confirmation, lookup, tool or policy support is promised.
     pub fn capabilities() -> AdapterCapabilities {
         AdapterCapabilities {
@@ -194,11 +194,11 @@ impl GuestTaskRun {
         &self.encoded
     }
 
-    /// Existing SDK1 data only; no path, credential, capability or budget hint.
+    /// Adapter SDK data without a path, credential, capability or budget hint.
     pub fn request(&self) -> RunRequest {
         RunRequest {
             payload: self.payload.clone(),
-            deadline: Some(self.deadline),
+            deadline: Some(self.deadline.into()),
             budget_hint: None,
         }
     }
@@ -223,7 +223,7 @@ impl TryFrom<&RunRequest> for GuestTaskRun {
             text(work, "agent_role", MAX_TASK_ROLE_BYTES)?,
             text(work, "subject", MAX_TASK_SUBJECT_BYTES)?,
             text(work, "objective", MAX_TASK_OBJECTIVE_BYTES)?,
-            request.deadline.ok_or_else(refused)?,
+            request.deadline.ok_or_else(refused)?.into(),
         )
     }
 }
@@ -256,7 +256,7 @@ mod tests {
         let request = run.request();
         assert_eq!(request.payload["work"]["subject"], work.subject);
         assert_eq!(request.payload["work"]["objective"], work.objective);
-        assert_eq!(request.deadline, Some(deadline())); // Parsing does not renew an old cut.
+        assert_eq!(request.deadline, Some(deadline().into())); // Parsing does not renew an old cut.
         assert!(request.budget_hint.is_none());
         assert_eq!(GuestTaskRun::try_from(&request).unwrap(), run);
         assert_eq!(

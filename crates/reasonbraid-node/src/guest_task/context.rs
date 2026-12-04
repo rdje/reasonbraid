@@ -173,7 +173,7 @@ impl GuestTaskContextRun {
     pub fn request(&self) -> RunRequest {
         RunRequest {
             payload: self.payload.clone(),
-            deadline: Some(self.deadline),
+            deadline: Some(self.deadline.into()),
             budget_hint: None,
         }
     }

@@ -77,7 +77,7 @@ async fn bound_native_original_serial_thread_and_metadata_recovery() {
         .unwrap();
         let request = RunRequest {
             payload: json!({"kind":"guest_fixture","profile":GUEST_FIXTURE_PROFILE,"version":1}),
-            deadline: Some(scope.deadline),
+            deadline: Some(scope.deadline.into()),
             budget_hint: None,
         };
         let operation = scope.binding["operation_id"].as_str().unwrap();

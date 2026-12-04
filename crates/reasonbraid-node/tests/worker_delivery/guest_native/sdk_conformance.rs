@@ -109,7 +109,7 @@ async fn bound_native_original_guest_passes_shared_sdk_conformance() {
     let report = report.unwrap();
     assert_eq!(report.verdict, Verdict::Passed, "{report:?}");
     assert!(report.digest_verifies() && report.sdk_version_matches());
-    assert_eq!(report.sdk_version, "1");
+    assert_eq!(report.sdk_version, "2");
     assert_eq!(report.scenarios.len(), 4);
     assert_eq!(
         report.six_box.conformance,

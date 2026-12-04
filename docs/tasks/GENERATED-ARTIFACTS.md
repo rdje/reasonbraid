@@ -2064,7 +2064,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     code paths with current and existing local records at their boundaries.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.5`
-  Status: `active` — migrate the adapter deadline type and benchmark clock.
+  Status: `done` — migrate the adapter deadline type and benchmark clock.
   Owner: engineering, after the CLI clock slice.
   Scope: replace the adapter crate's remaining date consumers. The
     `RunRequest` Rust field is part of the versioned SDK. Preserve its
@@ -2089,13 +2089,29 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     emits a real scripted report to the current checkout's output location.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.5.2`
-  Status: `pending` — migrate the adapter deadline and advance the SDK.
-  Owner: engineering, after the benchmark clock change.
+  Status: `done` — migrate the adapter deadline and advance the SDK.
+  Owner: REASONBRAID-REPAIR-1785 after clean `5a5730f3`.
   Scope: preserve `RunRequest` wire data while replacing its Rust deadline
     type. Follow the adapter contract's SDK token rule and record the
     status of existing signed reports and affected Node and resolver tests.
+    Bridge exact UTC values at the Node's still-existing Chrono clock
+    boundaries until the corresponding Node storage migration. Preserve
+    guest payload and channel versions. Historical SDK 1 reports retain
+    their original signatures and qualification scope.
   Acceptance: exercise the adapter and affected Node callers, and preserve
     which matrix claims belong to the previous SDK and the current SDK.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.6`
+  Status: `pending` — establish the PostgreSQL timestamp codec boundary.
+  Owner: engineering, after the adapter SDK migration.
+  Scope: compare the maintained Time and existing Chrono SQLx timestamp
+    adapters using actual `TIMESTAMPTZ` values, including historical data
+    and the existing microsecond normalization. Route a bounded server
+    consumer through the verified codec before broader field replacement.
+  Acceptance: prove stored value, precision, ordering and refusal behavior
+    through an owned PostgreSQL fixture and the affected server operation.
+    Keep SQLite text, remaining public fields and retired dependencies
+    under the parent for subsequent slices.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2127,7 +2143,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.5.2` | `pending` | Move the adapter deadline under its SDK versioning and evidence rules. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.6` | `pending` | Establish the PostgreSQL timestamp boundary and verify persisted values. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2140,6 +2156,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1aj | `GENERATED-ARTIFACTS.6.17.5.3` | `done` | MCP drops direct Chrono dependencies and all eight scoped tests pass. |
 | 1ak | `GENERATED-ARTIFACTS.6.17.5.4` | `done` | The CLI clock migration preserves saved deadlines and passes all four native mailbox controls. |
 | 1al | `GENERATED-ARTIFACTS.6.17.5.5.1` | `done` | The scripted benchmark uses the current checkout corpus, preserves report names and honors explicit overrides. |
+| 1am | `GENERATED-ARTIFACTS.6.17.5.5.2` | `done` | SDK 2 deadline, compatibility and Node ownership controls pass. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4237,3 +4254,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Pre-create the candidate output names for the test window. The actual run uses a `-1` suffix and leaves every existing marker byte-identical. An independent scripted run with `--corpus override-corpus --out target/manual` verifies the explicit input digest and original case. Both arms generate the JSON and Markdown reports only in ignored local storage.
 - [x] **SOURCE REVIEW / LOCKSTEP** — The lock adds the existing Time package to the adapter dependency record. Keep the UTC names and current-checkout behavior in the mdBook. Advance to the separately owned SDK deadline migration.
 - Commit: REASONBRAID-REPAIR-1784 (leaf GENERATED-ARTIFACTS.6.17.5.5.1).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.5.2
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1785 | Move adapter deadlines to the versioned UTC timestamp
+- Behavior: SDK 2 uses `UtcTimestamp` for `RunRequest.deadline` and preserves the JSON window, Node deadline comparisons and scoped guest payload versions. The existing allowlist SDK check refuses a signed SDK 1 report for SDK 2.
+- Limits: scoped adapter and affected Node boundaries. Real-provider qualification remains pending. Earlier report signatures and evidence retain their original scope.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The remaining adapter Chrono edge serves the public deadline field. Its type changes require an SDK token increment, even when the JSON shape is preserved.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-adapter --offline --lib -- contract::tests allowlist::tests` passes five cases. `cargo test -p reasonbraid-adapter --offline --locked --test adapter_conformance` passes all six offline cases, including all three adapter implementations and exact original operation ownership. `cargo test -p reasonbraid-adapter --test third_party_certification --locked --offline` passes nine cases, including the book example and historical-version refusal. The compatibility matrix gate passes.
+- [x] **NO REGRESSION** — `cargo test -p reasonbraid-node --lib --locked --offline -- guest_adapter::tests guest_task::tests guest_mailbox::tests` passes eight cases, including exact deadline and independent reader controls. The first Worker build identifies five fixture assignments still using the old Rust type. Convert them and the matching server fixture at their request boundaries. The native `worker_delivery` run passes both `task_preparation_keeps_original_work_custody_and_refuses_fabricated_intent` and `bound_guest_fixture_attachment_keeps_original_root_and_once_only_start`; the `reasonbraid-server --test node_channel --no-run` target compiles. Unexecuted provider and native integration claims remain in their separate qualification scope.
+- [x] **COMMIT GUARD / REPAIR** — The first normal commit stops at `ACTION-BOUNDARY`: eight reviewed source regions have moved and the deadline-widening mutation still names the old expression. Compare the eight staged regions to their exact committed review pins. The differences are exact UTC conversions and SDK comment updates. Renew only those bindings and update the mutation to remove the same equality check. `scripts/check_action_boundary.sh --self-test` passes its 153 scope negatives, including the deadline case, and the production census reports seven adapters and seven false tool declarations. The production guard retains its original scope and no test cases are removed.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Verify the scoped registry and guest-action review with the owning change record staged. The mailbox source review reports preparation111 and consumer59 unchanged local input files. Carry the current SDK token and recomputed example digest in the book and preserve earlier report evidence in its prior scope. Advance to the PostgreSQL timestamp boundary.
+- Commit: REASONBRAID-REPAIR-1785 (leaf GENERATED-ARTIFACTS.6.17.5.5.2).

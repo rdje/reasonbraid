@@ -3338,7 +3338,6 @@ dependencies = [
 name = "reasonbraid-adapter"
 version = "0.1.0"
 dependencies = [
- "chrono",
  "clap",
  "reasonbraid-core",
  "regex",

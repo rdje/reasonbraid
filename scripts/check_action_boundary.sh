@@ -124,19 +124,20 @@ SYSTEM_CONTEXT_CALLER_FILES = {SYSTEM_CONTEXT_WORK, SYSTEM_TASK_WORK, TASK_WORK,
 
 # Exact reviewed request-parser bytes, including literal values. Scope moves
 # require explicit review; this fingerprint is not a confinement proof.
-PINNED_GUEST_REQUEST = "44204fad4cd972831df615a482c6db98a63c9000b6fa2ac4d826ef06382a81cf"
+# R1785 reviews the exact SDK 2 conversions at the existing clock boundaries.
+PINNED_GUEST_REQUEST = "a0fcff0d7b9265fea9f552c5eacd299ebe7c7e7a787a9c4ecbbe0873436e2872"
 PINNED_GUEST_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399883a270a7e7d"
-PINNED_GUEST_INVOKE = "1a5d41c93dcfaf79fad17fff453f4d143b3104247a073125d4483da22a19e735"
+PINNED_GUEST_INVOKE = "3f69dccd15f1bf2574c2a2fe840174c83096e2d13801909650d7836c5aa1d127"
 
 # R1554: reviewed v2 DATA only; legacy runtime still rejects it. The exact
 # module may reference the fixed task label, never an adapter/factory/owner.
-PINNED_TASK_CONTEXT_DATA = "ea9b21f76ecf480c059bc16ed6c451cd1a4990152fc862405ca45583b37c9ee1"
-PINNED_TASK_REQUEST = "0590f321927d2abc7c3bff55258292193deeef42baf72b0cf7f9e5d5ebf6798c"
+PINNED_TASK_CONTEXT_DATA = "146d119a5188d333abf108e3ec75682fdf44b53be8200eb44c104482aa43d326"
+PINNED_TASK_REQUEST = "ee8ec0103280c44dff531d9c52334b3943363373fb3b3a4c61af6da33a76f9c1"
 PINNED_TASK_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399883a270a7e7d"
-PINNED_TASK_INVOKE = "76165eafbb1bb92d15b4feb8f06c7080c6168dd60e37f28e8a27892342a749f3"
+PINNED_TASK_INVOKE = "faf422fe16aa421ad17343eedac84979cbbbfa354e381d61607e76874b35f04a"
 # R1606: reviewed seventh Adapter, original system owners and joined proof.
 # Authored source-review expectations; no runtime/provider qualification.
-PINNED_SYSTEM_TASK_INVOKE = "fa9585f30ffe0278b8107641b994685ff5167f071151f6ca5b6d37fb0d5b1b73"
+PINNED_SYSTEM_TASK_INVOKE = "e8679ebeea7ace742699eec5660be64ce4b2307c211254fe85ded5d2dff22fce"
 PINNED_SYSTEM_TASK_JOIN = "b42e6a8c0cac1fb011376f22f8960d11381499b51d88b9f5347f1b8bd8a9f677"
 PINNED_SYSTEM_TASK_BIND = "22ea9f66785e4bead8875976b50c73394174d4c228ef5603673638b411e0ee45"
 PINNED_SYSTEM_TASK_FACTORY = "36a785196227ced08f9ed32d26ac8da832ef91d3586a6059cca27c982b6ae8e3"
@@ -150,7 +151,7 @@ PINNED_SYSTEM_WORK_BOUND = "ffaa409a2affea5d3ceb3d28291d507bf00a67c941896205bc9a
 
 # R1558: only an actual active context owner enters the fixed SDK. DATA
 # comparison is consistency only; parser1/ack/join/Worker/CLI guards remain.
-PINNED_TASK_CONTEXT_REQUEST_DATA = "3c3b72ca7a39ccf8fe486684bb84e9788cbdc437277c8ea0ec2e1f6aec12bafd"
+PINNED_TASK_CONTEXT_REQUEST_DATA = "bee79e922643f750297c95d07242f56e044d0054099ff7fbdca1ada816acf68f"
 PINNED_TASK_CONTEXT_VERSION = "8bacc0e0982d947a0ec95e184f6bb25e706ee9acafba8e9710d19845a464cf77"
 PINNED_TASK_CONTEXT_ATTACHMENT = "244ac46efd6d67e4e5053d7b4867c652dd56c9ca04d701f0b0073e7049ad0500"
 PINNED_TASK_CONTEXT_FACTORY = "c7ae7e6fea09ae39fa70965dfdc225cce1a9646ac771eb86138cec4492a6dd22"
@@ -166,7 +167,7 @@ PINNED_TASK_CONTEXT_WORK = "8dc8e692e63ccd8352e012b35205e58e08e43ef5576b06b231a8
 # R1517: mailbox-disabled task ctor and optional tick prefix reviewed; selected
 # original Native frozen-terminal tick passes. All other task premises unchanged.
 PINNED_TASK_WORKER_CTOR = "ca8d1b0b3376d1a339f408ad99bde0f70f5f261e607c172f63dc9fdfae4204dc"
-PINNED_TASK_WORKER_PROCESS = "4fa52ddc36c96a2bd03793878b40b23a6f948b61a05d6bac26eb5e9992350a40"
+PINNED_TASK_WORKER_PROCESS = "a2aace4224bc61f7f374893e70d9212fca90bb1f02940bdb9bee75c4e911f79d"
 PINNED_TASK_WORKER_TICK = "b09774fe2173b4a57ac6c02b319e7c781e664092664829b0aad05cfa3731b0d6"
 PINNED_TASK_REGISTRY_START = "b144b8919168566ba8339611b45ab3845eefafadd00022843a4f78365bfca5bc"
 PINNED_TASK_REGISTRY_POLL = "24729ae3029a2baf19a67d7aea264ace65a8900611862a3d59ba6a7185aa6a88"
@@ -725,7 +726,7 @@ if SELF_TEST:
         ("task request binding widens", TASK_SDK, "Some(&self.run)", "None"),
         ("context data binding bypassed", TASK_SDK, "self.run.matches_context_request_data(request)", "true"),
         ("context DATA selector widens", TASK_DATA, 'self.payload["version"] == 2', "true"),
-        ("context deadline widens", TASK_DATA, "request.deadline == Some(self.deadline)", "true"),
+        ("context deadline widens", TASK_DATA, "request.deadline == Some(self.deadline.into())", "true"),
         ("context budget hint accepted", TASK_DATA, "request.budget_hint.is_none()", "true"),
         ("context input comparison lost", TASK_DATA, "request.payload == self.payload", "true"),
         ("context DATA version lost", TASK_DATA, "self.is_context_data()\n            && request.deadline", "true\n            && request.deadline"),

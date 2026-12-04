@@ -38,14 +38,14 @@ use std::fmt;
 use std::future::Future;
 use std::pin::Pin;
 
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 /// The adapter-contract SDK version token (`.4.1`): the matrix's first
 /// axis. Bump on ANY type/semantics change to the contract — the bump
 /// invalidates the previous qualifications (the matrix re-derives).
-pub const SDK_VERSION: &str = "1";
+pub const SDK_VERSION: &str = "2";
 
 /// One supervised run request: the run spec is opaque to the adapter (untouched
 /// content), plus the caller's deadline and a budget hint the WP5 reservation system
@@ -55,7 +55,7 @@ pub const SDK_VERSION: &str = "1";
 pub struct RunRequest {
     pub payload: Value,
     #[serde(default)]
-    pub deadline: Option<DateTime<Utc>>,
+    pub deadline: Option<UtcTimestamp>,
     #[serde(default)]
     pub budget_hint: Option<Value>,
 }
@@ -267,7 +267,7 @@ mod tests {
     /// + every shipped adapter reports it (the harness refuses a mismatch).
     #[test]
     fn the_sdk_version_token_pins_the_contract() {
-        assert_eq!(SDK_VERSION, "1", "the token is the pinned contract version");
+        assert_eq!(SDK_VERSION, "2", "the token is the pinned contract version");
         let fake = crate::fake::FakeAdapter::new(
             vec![],
             crate::fake::StatusLookupSpec::Unsupported,
@@ -284,6 +284,26 @@ mod tests {
             fake.sdk_version(),
             SDK_VERSION,
             "the shipped adapter reports the contract's token"
+        );
+    }
+
+    #[test]
+    fn version_two_reads_and_preserves_a_version_one_deadline() {
+        use serde_json::json;
+
+        let legacy = json!({
+            "payload": {"prompt": "test input"},
+            "deadline": "2026-12-04T13:00:00.1+01:00",
+            "budget_hint": null,
+        });
+        let request: RunRequest = serde_json::from_value(legacy).unwrap();
+        assert_eq!(
+            serde_json::to_value(request).unwrap(),
+            json!({
+                "payload": {"prompt": "test input"},
+                "deadline": "2026-12-04T12:00:00.100Z",
+                "budget_hint": null,
+            })
         );
     }
 }

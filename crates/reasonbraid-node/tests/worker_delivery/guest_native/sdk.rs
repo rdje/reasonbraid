@@ -20,7 +20,7 @@ async fn bound_native_original_sdk_fixture_keeps_host_goal_separate() {
     let (adapter, execution) =
         prepare_guest_fixture_sdk(prepared, &request, operation, config).unwrap();
 
-    assert_eq!(adapter.sdk_version(), "1");
+    assert_eq!(adapter.sdk_version(), "2");
     assert_eq!(
         adapter.capabilities().cancellation,
         reasonbraid_adapter::CancellationStrength::None
@@ -258,7 +258,7 @@ pub(super) async fn fixture_run_with_mode(
     .unwrap();
     let request = RunRequest {
         payload: json!({"kind":"guest_fixture","profile":GUEST_FIXTURE_PROFILE,"version":1}),
-        deadline: Some(scope.deadline),
+        deadline: Some(scope.deadline.into()),
         budget_hint: None,
     };
     (fixture, node, local, prepared, config, request, tls, canary)

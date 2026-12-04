@@ -118,6 +118,22 @@ impl fmt::Display for InvalidUtcTimestamp {
 
 impl std::error::Error for InvalidUtcTimestamp {}
 
+// Compatibility conversions for the remaining Chrono consumers during the
+// workspace migration. Both types use the same second and fractional range.
+impl From<chrono::DateTime<chrono::Utc>> for UtcTimestamp {
+    fn from(date: chrono::DateTime<chrono::Utc>) -> Self {
+        Self::from_unix_parts(date.timestamp(), date.timestamp_subsec_nanos())
+            .expect("a Chrono UTC instant fits the existing wire range")
+    }
+}
+
+impl From<UtcTimestamp> for chrono::DateTime<chrono::Utc> {
+    fn from(timestamp: UtcTimestamp) -> Self {
+        Self::from_timestamp(timestamp.unix_second, timestamp.nanosecond)
+            .expect("a validated UTC timestamp fits the existing Chrono range")
+    }
+}
+
 impl FromStr for UtcTimestamp {
     type Err = InvalidUtcTimestamp;
 
@@ -158,23 +174,18 @@ impl JsonSchema for UtcTimestamp {
 pub(crate) mod chrono_fields {
     use super::*;
     use chrono::{DateTime, Utc};
-    use serde::ser::Error as _;
 
     pub(crate) fn serialize<S: Serializer>(
         date: &DateTime<Utc>,
         serializer: S,
     ) -> Result<S::Ok, S::Error> {
-        UtcTimestamp::from_unix_parts(date.timestamp(), date.timestamp_subsec_nanos())
-            .ok_or_else(|| S::Error::custom(InvalidUtcTimestamp))?
-            .serialize(serializer)
+        UtcTimestamp::from(*date).serialize(serializer)
     }
 
     pub(crate) fn deserialize<'de, D: Deserializer<'de>>(
         deserializer: D,
     ) -> Result<DateTime<Utc>, D::Error> {
-        let timestamp = UtcTimestamp::deserialize(deserializer)?;
-        DateTime::from_timestamp(timestamp.unix_second, timestamp.nanosecond)
-            .ok_or_else(|| D::Error::custom(InvalidUtcTimestamp))
+        UtcTimestamp::deserialize(deserializer).map(Into::into)
     }
 }
 

@@ -108,7 +108,7 @@ async fn sdk_case(case: &str) {
     assert_eq!(prepared.scope().binding, scope.binding);
     let (adapter, execution) =
         reasonbraid_node::prepare_guest_task_sdk(prepared, &request, &operation, config).unwrap();
-    assert_eq!(adapter.sdk_version(), "1");
+    assert_eq!(adapter.sdk_version(), "2");
     assert_eq!(
         adapter.capabilities(),
         reasonbraid_node::GuestTaskRun::capabilities()
@@ -133,7 +133,9 @@ async fn sdk_case(case: &str) {
         match change {
             "operation" => op.push('x'),
             "objective" => changed.payload["work"]["objective"] = json!("different task"),
-            "deadline" => changed.deadline = Some(scope.deadline + chrono::Duration::seconds(1)),
+            "deadline" => {
+                changed.deadline = Some((scope.deadline + chrono::Duration::seconds(1)).into())
+            }
             "budget" => changed.budget_hint = Some(json!({"calls":0})),
             _ => changed.payload["command"] = json!("unsupported"),
         }

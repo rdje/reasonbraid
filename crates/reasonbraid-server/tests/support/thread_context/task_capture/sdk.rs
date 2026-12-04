@@ -90,7 +90,9 @@ async fn original_context_sdk_keeps_actual_owner_through_data_refusal_stop_and_f
         let mut wrong = request.clone();
         match case {
             "input" => wrong.payload["work"]["objective"] = json!("replace original goal"),
-            "deadline" => wrong.deadline = Some(scope.deadline + chrono::Duration::seconds(1)),
+            "deadline" => {
+                wrong.deadline = Some((scope.deadline + chrono::Duration::seconds(1)).into())
+            }
             "budget" => wrong.budget_hint = Some(json!({})),
             "foreign" => {
                 wrong.payload["context"]["thread_id"] = json!(reasonbraid_core::ThreadId::new())

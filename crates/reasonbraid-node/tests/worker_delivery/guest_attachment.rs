@@ -177,7 +177,7 @@ async fn interrupted_host_start_observer_retains_thread_and_original_result() {
 fn request(owner: &PreparedHostTurn) -> RunRequest {
     RunRequest {
         payload: json!({"kind":"guest_fixture","profile":GUEST_FIXTURE_PROFILE,"version":1}),
-        deadline: Some(owner.scope().deadline),
+        deadline: Some(owner.scope().deadline.into()),
         budget_hint: None,
     }
 }
@@ -202,7 +202,7 @@ async fn bound_guest_fixture_attachment_keeps_original_root_and_once_only_start(
             operation
         };
         if case == "deadline" {
-            changed.deadline = Some(scope.deadline + chrono::Duration::milliseconds(1));
+            changed.deadline = Some((scope.deadline + chrono::Duration::milliseconds(1)).into());
         }
         if case == "intent" {
             changed.payload = json!({"prompt":"arbitrary goal"});

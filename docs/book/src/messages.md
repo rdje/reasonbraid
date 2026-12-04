@@ -10063,8 +10063,8 @@ must be after original reservation issuance and no later than its expiry. The
 reader does not sample current time: a structurally valid old cut stays old,
 without renewing its dispatch window or implying current eligibility.
 
-The SDK1 conversion supplies only this payload, the same deadline and no budget
-hint. It accepts no runtime/provider/path/credential/usage selector. SDK1 exposes
+The SDK conversion supplies only this payload, the same deadline and no budget
+hint. It accepts no runtime/provider/path/credential/usage selector. The SDK exposes
 an already allocated Value: conversion first uses an iterative borrowed traversal
 with at most eight container layers and a finite node count, then an exact
 byte-counting sink, before cloning/decoding it. The valid closed shape uses at

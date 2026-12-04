@@ -1,4 +1,4 @@
-//! System Task SDK1 data bridge; original execution and recovery stay outside.
+//! System Task SDK data bridge with original execution and recovery held outside it.
 use std::future::{pending, Future};
 use std::io;
 use std::pin::Pin;
@@ -223,7 +223,7 @@ impl Adapter for GuestSystemTaskAdapter {
                 );
             }
         }
-        // SDK1 cannot represent uncertainty before acknowledgement. Possible
+        // The SDK cannot represent uncertainty before acknowledgement. Possible
         // contact must never become a safe pre-dispatch refusal. The original
         // supervisor consumes its independent actual result and cancels this
         // observation if no known-source proof arrives; no custody lives here.

@@ -96,7 +96,7 @@ async fn bound_native_system_task_sdk_retains_exact_binding_and_pre_ack_uncertai
             prepared, &request, &operation, guest, policy,
         )
         .unwrap();
-        assert_eq!(adapter.sdk_version(), "1");
+        assert_eq!(adapter.sdk_version(), "2");
         assert_eq!(
             adapter.capabilities(),
             reasonbraid_node::GuestTaskRun::capabilities()
@@ -123,7 +123,7 @@ async fn bound_native_system_task_sdk_retains_exact_binding_and_pre_ack_uncertai
                     changed.payload["work"]["objective"] = json!("changed original Task")
                 }
                 "deadline" => {
-                    changed.deadline = Some(scope.deadline + chrono::Duration::seconds(1))
+                    changed.deadline = Some((scope.deadline + chrono::Duration::seconds(1)).into())
                 }
                 "budget" => changed.budget_hint = Some(json!({"calls":0})),
                 _ => changed.payload["command"] = json!("untrusted selector"),

@@ -119,7 +119,7 @@ async fn version2_task_data_uses_actual_visible_context_and_preserves_legacy_ref
         .find(|e| e["event_id"] == contributed["event_id"])
         .unwrap();
     assert_eq!(event["body"]["content"], words);
-    assert_eq!(request.deadline, Some(deadline));
+    assert_eq!(request.deadline, Some(deadline.into()));
     assert!(request.budget_hint.is_none());
     assert_eq!(run.deadline(), deadline);
     assert_eq!(run.context().thread_id(), thread);

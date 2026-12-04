@@ -10,14 +10,19 @@
 > Scope: the adapter surfaces (the contract's implementers) and the resolver
 > surfaces (the §12.2 packs). The A2A/MCP facades carry their own
 > demonstrations in the `.2`/`.3` lanes.
+>
+> SDK 2 changes the Rust deadline type and retains the deadline's JSON shape.
+> The adapter fixture rows below were exercised with SDK 2. The corpus and
+> resolver rows retain their prior evidence version. Real-provider runs for
+> SDK 2 are untested.
 
 | sdk_version | surface_id | protocol_profile | platform | qualification | evidence |
 | --- | --- | --- | --- | --- | --- |
-| `1` | `fake` | the adapter contract (the §11.2 dispatch shape) | the dev profile | `conformance-suite` | `crates/reasonbraid-adapter/tests/adapter_conformance.rs` — `fake_adapter_passes_the_conformance_suite` |
-| `1` | `codex` | the adapter contract over the codex CLI (the offline shape probes) | the dev profile | `conformance-suite` | `crates/reasonbraid-adapter/tests/adapter_conformance.rs` — `codex_adapter_passes_the_conformance_suite` |
-| `1` | `codex` | the real-provider live run | — | `untested` | the env-gated `RB_LIVE_CODEX=1` run — no CI measurement |
-| `1` | `claude` | the adapter contract over the claude CLI (the offline shape probes) | the dev profile | `conformance-suite` | `crates/reasonbraid-adapter/tests/adapter_conformance.rs` — `claude_adapter_passes_the_conformance_suite` |
-| `1` | `claude` | the real-provider live run | — | `untested` | the env-gated `RB_LIVE_CLAUDE=1` run — no CI measurement |
+| `2` | `fake` | the adapter contract (the §11.2 dispatch shape) | the dev profile | `conformance-suite` | `crates/reasonbraid-adapter/tests/adapter_conformance.rs` — `fake_adapter_passes_the_conformance_suite` |
+| `2` | `codex` | the adapter contract over the codex CLI (the offline shape probes) | the dev profile | `conformance-suite` | `crates/reasonbraid-adapter/tests/adapter_conformance.rs` — `codex_adapter_passes_the_conformance_suite` |
+| `2` | `codex` | the real-provider live run | — | `untested` | the env-gated `RB_LIVE_CODEX=1` run — no CI measurement |
+| `2` | `claude` | the adapter contract over the claude CLI (the offline shape probes) | the dev profile | `conformance-suite` | `crates/reasonbraid-adapter/tests/adapter_conformance.rs` — `claude_adapter_passes_the_conformance_suite` |
+| `2` | `claude` | the real-provider live run | — | `untested` | the env-gated `RB_LIVE_CLAUDE=1` run — no CI measurement |
 | `1` | the corpus | the §19.4 failure-fixture replay oracle | the dev profile | `fixture-corpus` | `crates/reasonbraid-adapter/fixtures/MANIFEST.json` (version 1 — the additive-only manifest) |
 | `1` | `r0-https-fetcher` | the `https` scheme (the §12.2 acquire) | the dev profile | `live-roundtrip` | the guard's `profiles` suite (the R0 acquisition legs) |
 | `1` | `r1-git-fetcher` | the `git` scheme (the R1 acquire) | the dev profile | `live-roundtrip` | the guard's `profiles` suite (the R1 acquisition legs) |

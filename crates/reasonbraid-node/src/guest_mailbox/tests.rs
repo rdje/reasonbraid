@@ -23,7 +23,7 @@ pub(super) fn maximum_command() -> MailboxCommandData {
 
 #[test]
 fn full_mailbox_run_and_answer_bounds_preserve_data_and_refuse_selectors_without_authority() {
-    assert_eq!(reasonbraid_adapter::SDK_VERSION, "1");
+    assert_eq!(reasonbraid_adapter::SDK_VERSION, "2");
     let command = maximum_command();
     let deadline = command.as_parts().reservation.expires_at;
     let run = GuestMailboxRun::from_command(&command, deadline).unwrap();
@@ -52,7 +52,7 @@ fn full_mailbox_run_and_answer_bounds_preserve_data_and_refuse_selectors_without
     );
     let request = run.request();
     assert!(request.budget_hint.is_none());
-    assert_eq!(request.deadline, Some(deadline));
+    assert_eq!(request.deadline, Some(deadline.into()));
     assert_eq!(GuestMailboxRun::try_from(&request).unwrap(), run);
     assert_eq!(
         request.payload["command"]["input"]["body"]

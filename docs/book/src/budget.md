@@ -39,9 +39,9 @@ applicable reservation** — enforced at BOTH boundaries:
 
 The supervisor's `ExecutionReport.measured_usage` now carries independent
 calls, input/output tokens and whole-turn elapsed seconds before conservative
-charging. Ordinary SDK1 adapters retain the existing one-dispatch call rule;
-missing or negative normalized token counts remain unknown, and a measured zero
-stays zero. The original SDK1 `usage` is also retained. Before dispatch all
+charging. Ordinary adapter invocations count one dispatch as one call.
+Missing or negative normalized token counts remain unknown, and a measured zero
+stays zero. The original adapter `usage` is also retained. Before dispatch all
 measured fields remain absent. Local settlement fills each unknown dimension
 from that attempt's own hold, using these same report dimensions.
 
@@ -53,8 +53,8 @@ write. The selected SQLite/fake-adapter control also checks direct and proven
 success/failure. This does not qualify a real provider or the central fold.
 
 The current Rust worker emits measured channel9 usage with the counted8 payload,
-including ordinary SDK1 calls1; SDK1 is unchanged. Aggregate host conservation and the real trusted
-issuer remain separate work. See
+including one call for each ordinary adapter dispatch. Aggregate host
+conservation and the real trusted issuer remain separate work. See
 `docs/decisions/2026-10-26_metered-terminal-reports-and-durable-settlement.md`.
 
 Every dimension of a ceiling is cumulative: the server holds it against active
@@ -275,7 +275,7 @@ explicit adjudication. The
 [node-channel chapter](node-channel.md#rust-worker8-and-saved-receipts) explains
 current9, saved8 replay and upgrade limits; its
 [known-failure section](node-channel.md#channel-7-known-failure-receipts) shows the
-compatible7 shape. SDK1 and explicit zero-charge adjudication remain distinct.
+compatible7 shape. Explicit zero-charge adjudication has its own contract.
 Selected worker/HTTP-stub controls do not qualify the actual server/PG/accounting
 fold, rollout or billing; that broader verification remains in the later batch.
 
@@ -346,7 +346,7 @@ Receipt examples and the mapping's scope limits are described in
 
 ### Failed results and unmeasured usage
 
-A dispatched call can produce output and then fail. SDK1's `FailedKnown` event
+A dispatched call can produce output and then fail. The SDK's `FailedKnown` event
 and failed status-lookup result contain a reason, with no usage counts. The node
 therefore charges each unmeasured token dimension at its reservation, while
 preserving the failed result and recording no invented usage receipt. The same
@@ -497,9 +497,9 @@ retaining the version's accounting semantics. R0786 moves the server window to
 8/7 and publishes counted8 with frozen7;7 retains its original one-call behavior,
 while8 preserves unknown calls at the own parent hold. The focused publication
 check passes; server type/runtime/native accounting stays in the later batch.
-SDK1 is unchanged. The current Rust worker speaks8; independent Python7 stays
-supported. The [channel chapter](node-channel.md#rust-worker8-and-saved-receipts)
-explains current reporting, saved7 replay and remaining conservation/issuer work.
+At that checkpoint Rust emitted8 and the independent writer emitted7. The
+[channel chapter](node-channel.md#rust-worker8-and-saved-receipts) explains the
+current reporting window, saved receipt replay and remaining qualification.
 
 ### Host-to-wire conservation
 
@@ -545,7 +545,7 @@ or local debit; dropping its owner does not infer a refund. This prepares no
 actual provider dispatch. The [journal chapter](node-journal.md#prepared-node-admission-and-local-ownership)
 explains the API, lifecycle limits and later producer/cleanup qualification.
 
-The SDK1 paid dispatch gate now shares the physical operation's ownership with
+The SDK paid dispatch gate shares the physical operation's ownership with
 host preparation. The worker quietly defers host-scoped operations; an atomic
 journal check also covers the direct supervisor and a late preparation race.
 An explicit host-ownership refusal creates no SDK attempt/event and releases

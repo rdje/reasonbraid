@@ -414,7 +414,7 @@ mod tests {
 
         // Rung 4: the API compatibility (the record's OWN digest stays
         // valid — only the version drifts).
-        let wrong = record("2");
+        let wrong = record("1");
         let (wrong_public, wrong_signature) = key_and_signature(&wrong);
         let refusal = verify_ladder(
             "vendor:test",

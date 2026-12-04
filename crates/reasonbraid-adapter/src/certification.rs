@@ -409,7 +409,7 @@ pub async fn certify_with_limits<A: Adapter>(
 /// nonempty operation. Invalid mappings return before calling an adapter.
 /// These strings convey no execution/admission authority: the adapter must
 /// still validate its actual original binding. Keep the mapping with the run's
-/// evidence; the existing certification report/SDK1 shapes remain unchanged.
+/// evidence through the existing certification report schema and adapter SDK.
 /// Other callers retain the generated identifiers used by [`certify_with_limits`].
 pub async fn certify_with_bound_operations<A: Adapter>(
     suite: ConformanceSuite<A>,
@@ -692,9 +692,8 @@ fn check_name(check: &CheckResult) -> &str {
 }
 
 impl CertificationReport {
-    /// The record's digest anchor: `sha256:<hex>` over the canonical JSON
-    /// WITHOUT the digest field (the ADR-027 re-derivation — a record's
-    /// digest is re-computable from the record alone).
+    /// The record's digest anchor is `sha256:<hex>` over canonical JSON
+    /// with the digest set to the empty string (ADR-027).
     pub fn digest_hex(&self) -> String {
         let mut canonical = self.clone();
         canonical.digest = String::new();

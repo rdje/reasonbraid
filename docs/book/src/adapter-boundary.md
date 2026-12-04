@@ -19,6 +19,16 @@ indeterminate attempt stays honest.
 
 ## The contract
 
+The current source SDK token is `2`. Rust callers construct
+`RunRequest.deadline` as `Option<reasonbraid_core::UtcTimestamp>`. The JSON
+deadline still uses the same UTC date-time string. For example,
+`2026-12-04T13:00:00.1+01:00` is written as `2026-12-04T12:00:00.100Z`.
+The guest payload, node channel and certification report schemas keep their
+own versions. The allowlist checks the current SDK token after validating the
+record's digest and signature. SDK 1 attestations remain evidence of their
+original version. The measured SDK 2 profiles are in
+`docs/compatibility-matrix.md`.
+
 Every adapter implements one trait (`crates/reasonbraid-adapter/src/contract.rs`):
 
 ```text
@@ -51,10 +61,10 @@ Four properties make the boundary safe:
 The node supervisor can pair a definitive failure with an outgoing receipt in
 one journal transaction through `execute_attempt_reporting`. A separate failure
 callback receives the original reason and measured elapsed time while unmeasured
-tokens stay unknown. The old completion-only API remains. This adds no SDK1
-fields and authorizes no retry of an unknown outcome. The ordinary Rust worker
-uses this path for current counted version8 success and known-failure reports;
-SDK1 remains unchanged. The [node journal](node-journal.md#terminal-reports-in-one-transaction)
+tokens stay unknown. The completion-only API and the SDK request fields remain
+available. Retrying an unknown outcome requires its own authorization. The
+ordinary Rust worker uses this path for counted version8 success and known-failure
+reports. The [node journal](node-journal.md#terminal-reports-in-one-transaction)
 explains the atomic boundary. Original host-turn fixture integration and its
 remaining native qualification limits are described later in this chapter.
 
@@ -97,7 +107,7 @@ certification actually produces, digest included:
 ```json
 {
   "adapter": "vendor:honest",
-  "sdk_version": "1",
+  "sdk_version": "2",
   "scenarios": [
     {"scenario": "vendor:refuse", "trigger": "refuse",
      "capabilities": {"streaming": false, "cancellation": "best_effort", "provider_idempotency": false, "status_lookup": false, "tool_support": false, "policy_injection": "none"},
@@ -138,7 +148,7 @@ certification actually produces, digest included:
     "manifest_entry": {"status": "untested", "reason": "the release manifests generate at `make release`"},
     "dependency_ledger": {"status": "qualified", "evidence": "the deny gate + the committed Cargo.lock"}
   },
-  "digest": "sha256:8d37046a0f50a0422462996d973eaaf6f7d023a303805848748afb145dabd35b"
+  "digest": "sha256:59d2680269cf67f9253ef1c01a2535d2509dc127ee9b0e4252a88c0f13b7f97a"
 }
 ```
 
@@ -185,9 +195,9 @@ Missing, foreign, empty or ambiguous mappings return `InvalidInput` before
 invocation. These are call arguments, never turn owners or admission permits;
 the adapter must still check its actual original binding. Keep original
 executions and native joins outside a cancelable certification future. Existing
-`certify`/`certify_with_limits` callers keep their generated IDs, and SDK1/report
-shapes stay unchanged. Save the operation map with the run's evidence because
-the existing report records scenario checks, not operation IDs.
+`certify`/`certify_with_limits` callers keep their generated IDs. Save the
+operation map with the run's evidence. The report records scenario checks and
+the SDK version. The operation IDs belong to the separate map.
 
 The fixed guest profile passes this same seven-invariant kit with actual
 original Node/VM/source/synthetic TLS scenarios for refusal, accepted ambiguity,
@@ -290,15 +300,15 @@ attachment. The fixed owning root/guest/source driver is implemented; its SDK
 bridge, selected native lifecycle and shared seven-invariant conformance are
 implemented. ACTION-BOUNDARY reconciliation, operator selection and broader
 qualification remain under their separate owners.
-It does not yet accept ordinary goal prompts or expose a node option. The adapter preserves SDK1 and
-keeps original source/guest cleanup and host settlement custody outside the
+The adapter accepts its fixed fixture request shape and keeps original
+source/guest cleanup and host settlement custody outside the
 cancelable event stream. Readiness and VM exit cannot acknowledge provider
 acceptance or prove the requested goal. See the
 canonical decision `docs/decisions/2026-10-29_original-host-owned-sdk-integration.md`
 for the implementation split and qualification limits.
 
-`reasonbraid_node::GuestFixtureRun::try_from(&request)` accepts only this
-SDK1 request shape (the date below is illustrative):
+`reasonbraid_node::GuestFixtureRun::try_from(&request)` accepts this fixed SDK
+request shape with a caller-supplied deadline:
 
 ```json
 {
@@ -477,8 +487,8 @@ normalized token/cost values stay unknown. Abandoning an invoke wait or stream
 requests stop intent; actual cleanup/root custody remains with the supervisor.
 Dropping an unused adapter also stops its otherwise queued execution.
 
-SDK1 has no unknown-before-acknowledgement outcome. If the original observation
-ends without known-source proof, `invoke` remains pending; it must never report
+If the original observation ends without known-source proof, `invoke` remains
+pending. The adapter must never report
 `FailedBeforeDispatch` after possible contact. The supervisor consumes its
 independent actual result and cancels that observation. Even a conservative
 pre-ack failure may therefore need this supervisor path. `request_stop()`,
@@ -938,12 +948,14 @@ python3 -B scripts/project_env.py bash scripts/check_action_boundary.sh --self-t
 python3 -B scripts/project_env.py bash scripts/check_action_boundary.sh
 ```
 
-A green result reports the five current source declarations and six false
-capability declarations. It points to the selected synthetic action evidence in
-`PEER-COLLAB.4.3.2.3`; it neither replays those controls nor grants host authority.
-The scoped action cases and required source/image premises below pass. Operator,
-live-provider and full gates remain separate, and the fixed profile is still
-absent from ordinary node selection. SDK conformance alone does not qualify it.
+A green result reports seven adapter declarations and seven declarations with
+`tool_support: false`. The SDK 2 source review covers the exact UTC conversions
+for the fixture and task request parsers, context comparison and Worker request.
+The self-test removes the deadline comparison from a copied input and checks
+that the guard detects the change. Operator, live-provider and full B3
+qualification use their own gates. The explicit task mode has its own selection
+path. The selected synthetic action evidence is recorded in
+`PEER-COLLAB.4.3.2.3`.
 
 ### Model-directed fixed guest filesystem and process actions
 
@@ -1262,8 +1274,8 @@ request has no subject/objective and its guest program asks for a startup marker
 Selecting it for an ordinary goal would discard that goal. Its synthetic action
 qualification does not change this contract.
 
-The planned task profile uses the existing SDK1 data envelope and existing
-contribute work, preserving the original role, subject and objective. It rejects
+The original task plan used the SDK 1 data envelope and contribute work,
+preserving the original role, subject and objective. The profile rejects
 revise until its challenged-contribution context is supported. Runtime paths,
 credentials, commands, provider/model selection and policy remain outside work
 text. The profile has explicit field/encoded-byte limits and must bind its data
@@ -2234,8 +2246,8 @@ authority paths. Restart and broader operator qualification remain separate.
 
 R1015 implements `reasonbraid_node::GuestTaskRun` as data validation only.
 `GuestTaskRun::from_work(&work, deadline)` takes a
-`reasonbraid_core::WorkItem`, preserves contribution text and produces an
-existing SDK1 request with `request()`. `GuestTaskRun::try_from(&request)` validates
+`reasonbraid_core::WorkItem`, preserves contribution text and produces a
+request with `request()`. `GuestTaskRun::try_from(&request)` validates
 the same envelope. A deadline is required; even a historical deadline is only
 data until original admission checks it. Budget hints are unsupported.
 
@@ -2318,7 +2330,7 @@ context and JSON escaping, is limited to 32768 bytes before buffer growth; an
 oversized input is refused whole. There is no context truncation. Fixed error
 and Debug output omit participant text.
 
-`request()` returns existing SDK1 data with the exact caller deadline and no
+`request()` returns SDK data with the exact caller deadline and no
 budget hint. That data cannot construct an execution owner; only the actual
 context SDK binding described below accepts its original version-2 input.
 `matches_work_data()` compares the five work fields only. A true result for
@@ -2503,6 +2515,9 @@ compatible. The control launches no broker, VM or provider; actual Native input
 and cleanup qualification remain pending.
 
 ### Binding an actual context task to SDK1
+
+The original binding was verified against SDK 1. SDK 2 uses the same invocation
+contract with the shared UTC deadline type described above.
 
 `prepare_guest_context_task_sdk(active, config)` takes an actual
 `ActiveGuestContextTask` and trusted out-of-band configuration. It accepts no
@@ -2925,7 +2940,7 @@ selection remains pending.
 ### Exact task SDK bridge
 
 `prepare_guest_task_sdk(original_prepared, &request, operation_id, config)` binds
-SDK1 task data to the actual admission-captured command and original operation.
+the task request to the actual admission-captured command and original operation.
 The request must preserve the original contribution fields and deadline, with no
 budget hint or selector. The configuration is trusted out-of-band data. Binding
 refusal returns the same original preparation and configuration; no root is
@@ -2943,9 +2958,8 @@ let (adapter, original_execution) = reasonbraid_node::prepare_guest_task_sdk(
 The returned `GuestTaskAdapter` holds only data and control. An exact valid
 invocation can start once. Changed work, operation, deadline, budget hint or extra
 payload key refuses before starting; a refusal does not consume the valid claim.
-Acknowledgement follows actual original SourceReady count1, rather than guest
-Ready. If that proof never arrives, SDK1 observation stays pending because it
-cannot represent pre-acknowledgement uncertainty. Canceling observation requests
+Acknowledgement requires the original SourceReady count1 proof. If that proof
+never arrives, SDK observation stays pending. Canceling observation requests
 stop while the separate supervisor retains actual root/source/cleanup/result
 custody. Dropping an unused adapter requests stop so its inert thread can join.
 
@@ -10973,7 +10987,7 @@ cases and broader verification retain their later owners.
 
 ### Exact original system Task SDK bridge
 
-`prepare_guest_system_task_sdk()` binds SDK1 request DATA to the command captured
+`prepare_guest_system_task_sdk()` binds SDK request DATA to the command captured
 by the original prepared host turn. The operation, contribution fields and
 original deadline must match, with no budget hint or extra selector. Trusted
 guest configuration and system policy stay out of band. Refusal retains the same
@@ -11003,10 +11017,9 @@ original binding. A matching invocation starts that original inert execution
 once. Acknowledgement waits for actual original known-source `SourceReady`
 count1, before the separate source-consumed publication step; guest Ready alone
 cannot acknowledge a provider call. If the observer closes before that proof,
-SDK1 cannot express pre-acknowledgement uncertainty, so invocation remains
-pending. Canceling this observation requests stop while the independent original
-execution/result/root remains held. Dropping an unused adapter also stops its
-inert thread so the actual owner can join.
+the SDK keeps invocation pending. Canceling this observation requests stop
+while the independent original execution/result/root remains held. Dropping an
+unused adapter also stops its inert thread so the actual owner can join.
 
 `GuestSystemTaskSdkExecution` exposes stop intent, same-owner metadata recovery,
 pending/body hints and actual join/result. Only its consumed native join can

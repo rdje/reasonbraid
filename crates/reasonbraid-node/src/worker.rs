@@ -806,7 +806,7 @@ impl<A: Adapter> Worker<A> {
             );
         let request = RunRequest {
             payload: payload.clone(),
-            deadline: Some(deadline),
+            deadline: Some(deadline.into()),
             budget_hint: None,
         };
 

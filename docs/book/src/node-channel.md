@@ -118,8 +118,8 @@ A version-aware decoder carries all four dimensions through success, domain
 refusal and known-failure settlement. Domain projection does not discard the
 accounting count. Version7 retains its original one-call semantics and refuses
 the added field. Failure idempotency hashes retain the full typed body,
-including8 calls; own physical reservation selection and ordinary answer hashes
-remain unchanged. SDK1 is unchanged.
+including8 calls. Ordinary answers and failures bind their own physical
+reservation.
 
 The channel9 ordinary-report decoder selects the same strict
 `WorkReportV8` payload as8. Known-failure routing and targetless validation use
@@ -802,8 +802,8 @@ The current Rust Node channel is 9; the counted success/known-failure payload
 still uses `WorkReportV8`, with the supervisor's independently measured
 calls/tokens/whole-turn seconds. Original host-terminal receipts explicitly keep
 their version 8 writer context and are delivered at that saved version when both
-windows permit it. Ordinary SDK1 execution still measures one adapter dispatch;
-SDK1 itself is unchanged. For example:
+windows permit it. Ordinary adapter execution measures one call per dispatch.
+For example:
 
 ```json
 { "kind": "work_result", "command_id": "work_A", "content": "answer",
@@ -844,9 +844,8 @@ producer cleanup and conservation remain separate gates. See
 
 `scripts/independent_node/node.py` now enrolls, handshakes, polls and creates new
 reports at8. It still answers with fixed text and calls no provider. Its success
-report omits `usage`, preserving unknown measured dimensions rather than
-inventing calls or tokens. SDK1 is unchanged. This writer remains8 during the server's9/8 window and has
-no mailbox handling.
+report omits `usage`, preserving unknown measured dimensions. This writer
+remains8 during the server's9/8 window and supports ordinary work delivery.
 
 Before each report's first HTTP send, its `state.json` operation stores the
 original event id, payload and `channel_version`. Both an answer and a give-up
@@ -888,8 +887,8 @@ Channel 7 introduced `work_failed`. The current channel 9 and the still-served
 channel 8 use `WorkReportV8`, including the independent calls dimension above.
 The server accepts `work_failed` to account for a known failure after dispatch.
 The failure adds zero contributions. The Rust worker uses the atomic journal/supervisor
-callbacks for both direct failure and failure proven by status lookup. SDK1's
-failure remains reason-only. The receipt shape is:
+callbacks for both direct failure and failure proven by status lookup. The SDK
+failure carries only its reason. The receipt shape is:
 
 ```json
 { "kind": "work_failed", "command_id": "work_retry_B",

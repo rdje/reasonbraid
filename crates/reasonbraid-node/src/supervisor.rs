@@ -33,7 +33,7 @@
 
 use std::time::Duration;
 
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 use reasonbraid_adapter::{
     Adapter, AttemptEvent, AttemptResult, InvokeOutcome, NormalizedUsage, RunRequest,
     StatusLookupOutcome,
@@ -275,7 +275,7 @@ impl LocalBudget {
     }
 
     /// The prepared host issuer requires finite node headroom independently of
-    /// its finite parent hold. Ordinary SDK1 callers retain their existing policy.
+    /// its finite parent hold. Ordinary adapter callers retain their existing policy.
     pub(crate) fn has_finite_ceiling(&self) -> bool {
         [
             self.ceiling.calls,
@@ -336,11 +336,11 @@ impl LocalBudget {
     }
 }
 
-/// Independently measured dimensions for an ordinary SDK1 adapter dispatch.
+/// Independently measured dimensions for an ordinary adapter dispatch.
 /// The receipt's missing counts remain unknown until the accounting boundary
 /// substitutes its own hold. A count cast `as u64` used to
 /// wrap a negative one to about 1.8 × 10¹⁹, and a missing one charged nothing.
-/// SDK1's known failure carries no receipt: failure does not prove zero usage.
+/// The SDK's known failure carries no receipt, so usage remains unknown.
 fn ordinary_measured_usage(
     usage: Option<&NormalizedUsage>,
     wall_clock_seconds: u64,
@@ -365,7 +365,7 @@ pub struct ExecutionReport {
     /// The normalized usage, when the adapter reported a receipt.
     pub usage: Option<NormalizedUsage>,
     /// Independent measured calls/tokens/whole-turn elapsed, before conservative
-    /// charging. Ordinary SDK1 dispatch measures one call; missing/invalid token
+    /// charging. Ordinary adapter dispatch measures one call. Missing or invalid token
     /// dimensions stay unknown. All fields are None before dispatch. This data
     /// carries neither provider-receipt authentication nor host issuer authority.
     pub measured_usage: BudgetDimensions,
@@ -663,6 +663,7 @@ async fn supervise(
     // The deadline, as an instant on the runtime's clock (a deadline already
     // past waits for nothing), and as the text the evidence names.
     let deadline = request.deadline.map(|at| {
+        let at: DateTime<Utc> = at.into();
         tokio::time::Instant::now() + (at - Utc::now()).to_std().unwrap_or(Duration::ZERO)
     });
     let deadline_label = request

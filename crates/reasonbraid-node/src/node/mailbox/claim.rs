@@ -142,7 +142,7 @@ impl Node {
         };
         if !policy.enabled()
             || !policy.discloses_full_input()
-            || policy.limits().applicable_at(Utc::now()).is_err()
+            || policy.limits().applicable_at(Utc::now().into()).is_err()
         {
             return Ok(MailboxClaimProgress::Disabled);
         }

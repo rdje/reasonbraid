@@ -1134,7 +1134,10 @@ checked addition, subtraction and fail-closed coverage; converting back rejects
 any unmetered dimension.
 
 `MailboxLimitsParts` supplies named fields for the immutable validated
-`MailboxLimits`. For example:
+`MailboxLimits`. In Rust, `issued_at` and `expires_at` are `UtcTimestamp`
+values, and JSON carries both as `date-time` strings. The window includes
+issuance and excludes expiry. The Node evaluates installed policy on its
+local clock and the original root window on the corrected server clock.
 
 ```json
 {

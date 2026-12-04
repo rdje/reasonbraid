@@ -44,7 +44,7 @@ pub(super) async fn checked(
     // protected file read; later actual producer startup must recheck again.
     let now = Utc::now();
     window(&full.command, &policy, now, correction)?;
-    if now >= original.deadline || state.root.limits.applicable_at(now).is_err() {
+    if now >= original.deadline || state.root.limits.applicable_at(now.into()).is_err() {
         return Err(refused(MailboxBudgetRefusal::WindowClosed));
     }
     let current = policy.limits().as_parts();

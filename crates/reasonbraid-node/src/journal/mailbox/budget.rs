@@ -189,8 +189,8 @@ struct State {
 fn root_limits(
     original: &MailboxLimits,
     policy: &MailboxPolicy,
-    at: DateTime<Utc>,
-    cut: DateTime<Utc>,
+    at: UtcTimestamp,
+    cut: UtcTimestamp,
 ) -> Result<MailboxLimits, MailboxBudgetError> {
     let a = original.as_parts();
     let b = policy.limits().as_parts();
@@ -213,8 +213,8 @@ fn window(
     let p = command.as_parts();
     let server = correction.server_time_at(local)?;
     let server_timestamp = UtcTimestamp::from(server);
-    if policy.limits().applicable_at(local).is_err()
-        || p.root.limits.applicable_at(server).is_err()
+    if policy.limits().applicable_at(local.into()).is_err()
+        || p.root.limits.applicable_at(server_timestamp).is_err()
         || server_timestamp < p.reservation.issued_at
         || server_timestamp >= p.reservation.expires_at
     {
@@ -237,13 +237,18 @@ fn deadline(
     let wall = at
         .checked_add_signed(duration)
         .ok_or_else(|| refused(MailboxBudgetRefusal::WindowClosed))?;
-    Ok(root
+    let cut = root
         .limits
         .as_parts()
         .expires_at
         .min(policy.limits().as_parts().expires_at)
-        .min(correction.local_time_at(p.reservation.expires_at.into())?)
-        .min(wall))
+        .min(
+            correction
+                .local_time_at(p.reservation.expires_at.into())?
+                .into(),
+        )
+        .min(wall.into());
+    Ok(cut.into())
 }
 
 impl Journal {

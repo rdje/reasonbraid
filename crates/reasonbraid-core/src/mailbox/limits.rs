@@ -3,11 +3,10 @@
 use std::borrow::Cow;
 use std::num::NonZeroU32;
 
-use chrono::{DateTime, Utc};
 use schemars::{JsonSchema, Schema, SchemaGenerator};
 use serde::{Deserialize, Deserializer, Serialize};
 
-use crate::BudgetDimensions;
+use crate::{BudgetDimensions, UtcTimestamp};
 
 /// Explicit finite ceilings in every metered mailbox resource dimension.
 /// All fields are required. Zero is a hard ceiling, never unknown or unlimited.
@@ -67,8 +66,8 @@ pub struct MailboxLimitsParts {
     pub max_reply_depth: u32,
     pub max_concurrent: NonZeroU32,
     /// Window instants are in the issuing authority's clock domain.
-    pub issued_at: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
+    pub issued_at: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
 }
 
 /// Immutable, structurally valid prepared mailbox limits.
@@ -111,7 +110,7 @@ impl MailboxLimits {
 
     /// Check only the window against an instant in the issuing clock domain.
     /// This neither reserves headroom nor refunds a potentially consumed hold.
-    pub fn applicable_at(&self, now: DateTime<Utc>) -> Result<(), MailboxLimitError> {
+    pub fn applicable_at(&self, now: UtcTimestamp) -> Result<(), MailboxLimitError> {
         if now < self.0.issued_at {
             return Err(MailboxLimitError::NotYetIssued);
         }

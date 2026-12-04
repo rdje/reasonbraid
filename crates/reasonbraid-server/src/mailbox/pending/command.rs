@@ -90,8 +90,8 @@ impl OriginalExposure<'_, '_> {
                 source.max_concurrent.try_into().map_err(|_| malformed())?,
             )
             .ok_or_else(malformed)?,
-            issued_at: source.root_issued_at,
-            expires_at: source.root_expires_at,
+            issued_at: source.root_issued_at.into(),
+            expires_at: source.root_expires_at.into(),
         })
         .map_err(|_| malformed())?;
         MailboxCommandData::try_from(MailboxCommandParts {

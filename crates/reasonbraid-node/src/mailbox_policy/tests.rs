@@ -1,5 +1,5 @@
 use super::*;
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use serde_json::{json, Value};
 
 fn configuration() -> Value {
@@ -65,7 +65,7 @@ fn local_policy_is_bounded_closed_restriction_data_without_file_or_authority() {
     assert_eq!(limits.max_concurrent.get(), u32::MAX);
     assert_eq!(
         limits.expires_at,
-        "2026-11-02T00:00:00Z".parse::<DateTime<Utc>>().unwrap()
+        "2026-11-02T00:00:00Z".parse::<UtcTimestamp>().unwrap()
     );
     // Membership can match while depth, wall/budget and current time independently
     // prevent any actual execution. It is deliberately not admission.

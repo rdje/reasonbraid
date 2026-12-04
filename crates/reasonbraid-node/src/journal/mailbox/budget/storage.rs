@@ -59,19 +59,19 @@ pub(super) async fn read(
     {
         return Err(incomplete());
     }
-    let created = parsed(&row.created_at)?;
-    let cut = parsed(&row.local_cut)?;
+    let created: DateTime<Utc> = parsed(&row.created_at)?;
+    let cut = UtcTimestamp::from(parsed::<DateTime<Utc>>(&row.local_cut)?);
     let correction = ClockCorrection::from_offset_ms(row.clock_offset_ms)?;
-    if policy.limits().applicable_at(created).is_err()
+    if policy.limits().applicable_at(created.into()).is_err()
         || original
-            .applicable_at(correction.server_time_at(created)?)
+            .applicable_at(correction.server_time_at(created)?.into())
             .is_err()
         || cut
-            != policy
-                .limits()
-                .as_parts()
-                .expires_at
-                .min(correction.local_time_at(original.as_parts().expires_at)?)
+            != policy.limits().as_parts().expires_at.min(
+                correction
+                    .local_time_at(original.as_parts().expires_at.into())?
+                    .into(),
+            )
     {
         return Err(incomplete());
     }
@@ -80,7 +80,7 @@ pub(super) async fn read(
             tenant_id: key.tenant,
             recipient_role: key.role,
             root_message_id: key.root.clone(),
-            limits: root_limits(&original, &policy, created, cut)?,
+            limits: root_limits(&original, &policy, created.into(), cut)?,
             created_at: created,
             held: zero(),
             charged: zero(),

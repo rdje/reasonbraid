@@ -371,8 +371,8 @@ pub(crate) async fn configure_in_tx(
             per_root: config.per_root,
             max_reply_depth: config.max_reply_depth,
             max_concurrent: config.max_concurrent,
-            issued_at: at,
-            expires_at: config.expires_at,
+            issued_at: at.into(),
+            expires_at: config.expires_at.into(),
         })
         .is_err()
     {

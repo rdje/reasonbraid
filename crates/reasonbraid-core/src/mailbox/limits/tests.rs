@@ -1,10 +1,9 @@
-use chrono::TimeDelta;
 use serde_json::{json, Value};
 
 use super::*;
 
 fn parts() -> MailboxLimitsParts {
-    let issued_at = "2000-01-01T00:00:00Z".parse::<DateTime<Utc>>().unwrap();
+    let issued_at: UtcTimestamp = "2000-01-01T00:00:00Z".parse().unwrap();
     MailboxLimitsParts {
         per_attempt: MailboxResources {
             calls: 1,
@@ -21,7 +20,7 @@ fn parts() -> MailboxLimitsParts {
         max_reply_depth: 2,
         max_concurrent: NonZeroU32::new(2).unwrap(),
         issued_at,
-        expires_at: issued_at + TimeDelta::seconds(60),
+        expires_at: issued_at.checked_add_millis(60_000).unwrap(),
     }
 }
 
@@ -104,9 +103,9 @@ fn immutable_limits_validate_root_attempt_and_window_through_serde() {
         assert_eq!(MailboxLimits::try_from(raw), Err(expected));
         assert!(serde_json::from_value::<MailboxLimits>(invalid).is_err());
     }
-    for delta in [TimeDelta::zero(), TimeDelta::seconds(-1)] {
+    for delta in [0, -1_000] {
         let mut raw = parts();
-        raw.expires_at = raw.issued_at + delta;
+        raw.expires_at = raw.issued_at.checked_add_millis(delta).unwrap();
         let invalid = serde_json::to_value(&raw).unwrap();
         assert_eq!(
             MailboxLimits::try_from(raw),
@@ -130,19 +129,19 @@ fn issuing_clock_window_is_start_inclusive_and_expiry_exclusive() {
     let value = limits();
     let raw = value.as_parts();
     assert_eq!(
-        value.applicable_at(raw.issued_at - TimeDelta::nanoseconds(1)),
+        value.applicable_at("1999-12-31T23:59:59.999999999Z".parse().unwrap()),
         Err(MailboxLimitError::NotYetIssued)
     );
     assert!(value.applicable_at(raw.issued_at).is_ok());
     assert!(value
-        .applicable_at(raw.expires_at - TimeDelta::nanoseconds(1))
+        .applicable_at("2000-01-01T00:00:59.999999999Z".parse().unwrap())
         .is_ok());
     assert_eq!(
         value.applicable_at(raw.expires_at),
         Err(MailboxLimitError::WindowClosed)
     );
     assert_eq!(
-        value.applicable_at(raw.expires_at + TimeDelta::seconds(1)),
+        value.applicable_at(raw.expires_at.checked_add_millis(1_000).unwrap()),
         Err(MailboxLimitError::WindowClosed)
     );
     // No Utc::now sampling: even historical metadata can be inspected/replayed.
@@ -213,5 +212,10 @@ fn finite_ceiling_projection_keeps_shared_checked_arithmetic_and_closed_schema()
     ] {
         assert_eq!(schema["properties"][field]["type"], "integer");
         assert_eq!(schema["properties"][field]["minimum"], 0);
+    }
+    let schema = serde_json::to_value(schemars::schema_for!(MailboxLimitsParts)).unwrap();
+    for field in ["issued_at", "expires_at"] {
+        assert_eq!(schema["properties"][field]["type"], "string");
+        assert_eq!(schema["properties"][field]["format"], "date-time");
     }
 }

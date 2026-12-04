@@ -41,17 +41,17 @@ pub(super) async fn reserve(
         }
         state
     } else {
-        let cut = policy
-            .limits()
-            .as_parts()
-            .expires_at
-            .min(correction.local_time_at(p.root.limits.as_parts().expires_at)?);
+        let cut = policy.limits().as_parts().expires_at.min(
+            correction
+                .local_time_at(p.root.limits.as_parts().expires_at.into())?
+                .into(),
+        );
         State {
             root: MailboxLocalRoot {
                 tenant_id: key.tenant,
                 recipient_role: key.role,
                 root_message_id: key.root.clone(),
-                limits: root_limits(&p.root.limits, &policy, now, cut)?,
+                limits: root_limits(&p.root.limits, &policy, now.into(), cut)?,
                 created_at: now,
                 held: zero(),
                 charged: zero(),
@@ -64,7 +64,7 @@ pub(super) async fn reserve(
     };
     let frozen = state.root.limits.as_parts();
     let current = policy.limits().as_parts();
-    if now < state.root.created_at || state.root.limits.applicable_at(now).is_err() {
+    if now < state.root.created_at || state.root.limits.applicable_at(now.into()).is_err() {
         return Err(refused(MailboxBudgetRefusal::WindowClosed));
     }
     if !frozen.per_attempt.covers(&p.reservation.held)

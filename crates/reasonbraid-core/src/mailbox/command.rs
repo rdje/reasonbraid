@@ -103,9 +103,7 @@ impl TryFrom<MailboxCommandParts> for MailboxCommandData {
         {
             return Err(MailboxCommandError::OutsideInputWindow);
         }
-        if reservation.issued_at < UtcTimestamp::from(limits.issued_at)
-            || reservation.expires_at > UtcTimestamp::from(limits.expires_at)
-        {
+        if reservation.issued_at < limits.issued_at || reservation.expires_at > limits.expires_at {
             return Err(MailboxCommandError::OutsideLimitsWindow);
         }
         Ok(Self(parts))

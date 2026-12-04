@@ -1962,11 +1962,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     artifact with the current source writers.
 
 - ID: `GENERATED-ARTIFACTS.6.19`
-  Status: `pending` — replace the yanked `pin-project-lite 0.2.17` release.
-  Owner: engineering, after `.6.17.2.2` and before the next SDK slice.
+  Status: `done` — replace the yanked `pin-project-lite 0.2.17` release.
+  Owner: REASONBRAID-REPAIR-1776 after clean `16bc651c`.
   Reproduction: the December 4 `make deny` run reports `warning[yanked]`
     for `pin-project-lite 0.2.17`, used by the async runtime dependency graph.
   Priority: P1 pre-publication dependency hygiene.
+  Scope: select published `0.2.19`, whose upstream release fixes macro
+    parsing and drop checks, and exercise the real mailbox wait/reconnect path.
   Acceptance: select a published non-yanked compatible release, verify one
     version remains in the graph and confirm the warning clears under the
     unchanged advisory policy. Verify a focused async entry point.
@@ -1975,11 +1977,11 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.19` | `pending` | Resolve the newly yanked `pin-project-lite` version before the next SDK slice. |
+| 1 | `GENERATED-ARTIFACTS.6.17.3` | `pending` | Remove the MCP SDK's Chrono edge within its supported stdio profile. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
-| 1ad | `GENERATED-ARTIFACTS.6.17.3` | `pending` | Remove the MCP SDK's Chrono edge within its supported stdio profile. |
+| 1ad | `GENERATED-ARTIFACTS.6.19` | `done` | Published `pin-project-lite 0.2.19` clears the yank warning and the native mailbox wait reconnects. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -3965,3 +3967,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / DEPENDENCY GATE** — The guest-action guard identifies `Cargo.lock` alone. Seven now-unreachable packages leave with the Atom crate. The existing Time package becomes a direct dependency with zero new package versions. Remove the three stale Darling duplicate skips. Final `make deny` passes bans, licences and sources and still reports the Chrono advisory and newly yanked `pin-project-lite 0.2.17`. Schedule `.6.19` before the next SDK slice.
 - [x] **LOCKSTEP** — Update the mdBook's feed and build guidance with the current parser and focused evidence. Advance to `.6.19` with the MCP and other remaining Chrono consumers still owned.
 - Commit: REASONBRAID-REPAIR-1775 (leaf GENERATED-ARTIFACTS.6.17.2.2).
+
+## Change record — GENERATED-ARTIFACTS.6.19
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1776 | Select the non-yanked pin-project-lite patch
+- Behavior: the workspace resolves `pin-project-lite` to the published `0.2.19` release. The lock changes only that package's version and checksum.
+- Limits: scoped dependency and native mailbox reconnect checks. Chrono still blocks the workspace advisory gate pending the remaining consumers.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The normal `make deny` in `.6.17.2.2` reports `warning[yanked]` for the locked `pin-project-lite 0.2.17`. The Dec 2 `0.2.19` release fixes parser checks around pinned drops. See [the upstream release](https://github.com/taiki-e/pin-project-lite/releases/tag/v0.2.19).
+- [x] **FIX / FOCUSED CHECK** — `cargo update -p pin-project-lite --precise 0.2.19` reports the single patch update. A parsed lock comparison verifies that only version and checksum change. `cargo tree --locked --offline -i pin-project-lite --depth 0` shows the single resolved version. The normal `make deny` removes the yank warning and reports only the Chrono advisory, with bans, licences and sources passing.
+- [x] **NO REGRESSION** — Under the project launcher one worker builds the production binary with `cargo build --locked -p reasonbraid-cli --bin rb -j1`. The rebuilt `rb mailbox wait --until-mail --json` runs against an owned loopback fixture and exits zero. It receives the queued message after a `server_stopping` event, two subscriptions and two inbox reads with the same role. The version-3 saved role bytes match before and after the wait.
+- [x] **SOURCE REVIEW / LOCKSTEP** — The guest-action guard identifies `Cargo.lock` alone. Update the scoped decision for the verified single-version update. Update the mdBook's gate evidence and advance to the MCP dependency slice.
+- Commit: REASONBRAID-REPAIR-1776 (leaf GENERATED-ARTIFACTS.6.19).

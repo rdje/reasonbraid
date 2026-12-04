@@ -1421,7 +1421,8 @@ the fixed bundled SQLite release. The unmaintained Chrono dependency is the
 remaining advisory. The PDF extractor builds `lopdf` with its Rayon and Time
 features explicitly. The extractor uses Quick XML with encoding support and
 Time for Atom feeds. Its dependency graph has no Chrono package. The workspace
-gate also reports the yanked `pin-project-lite 0.2.17` dependency.
+uses `pin-project-lite 0.2.19`, which clears the yank warning. A focused native
+mailbox wait test verifies that the rebuilt CLI reconnects and reads queued mail.
 The one-time history authorization applies solely to the audited generated
 blob versions.
 Build the worker binaries first and inspect test output: a missing browser or

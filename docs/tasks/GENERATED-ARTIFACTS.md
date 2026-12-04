@@ -2468,14 +2468,31 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     (`msg_01a2427df14e7580ac4588a39be01923`). A reply is pending.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.34`
-  Status: `pending` — use shared UTC in the Node mailbox attempt journal.
-  Owner: engineering, after the claim, original and Empty dates.
+  Status: `done` — use shared UTC in the Node mailbox attempt journal.
+  Owner: REASONBRAID-REPAIR-1814 after clean `940d49fb`.
+  Reproduction: the attempt journal still uses Chrono for the immutable
+    SQLite date projections and transitions. The journal chapter refers to
+    a future producer using the data-only method. The actual host calls
+    `record_mailbox_budget_dispatch` from `node/mailbox/host.rs` before
+    startup, so the existing text gives an incomplete picture of the gate.
+    Correct this P2 documentation defect with the timestamp change.
   Scope: move attempt creation, update and transition instants through shared
     UTC while retaining the canonical SQLite text and original identities.
     Keep the paired report, budget and host clock boundaries precise.
+    Preserve the ROADMAP §11.4 and §17.4 durability/recovery behavior.
   Acceptance: check exact previous SQLite text, original attempt and
     transition chronology on reopen, dispatch and recovery idempotency, and
     report and guarded host wiring through the directly affected cases.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.35`
+  Status: `pending` — use shared UTC in the Node fixed mailbox report journal.
+  Owner: engineering, after the attempt journal dates.
+  Scope: move the frozen report's local date and report writer through shared
+    UTC while preserving actual host completion or unused-work proof,
+    the first report instant, atomic local settlement and SQLite text.
+  Acceptance: check previous- and current-format SQLite report dates,
+    duplicate/conflict behavior, interrupted settlement and exact outbox
+    replay through the affected Node paths.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2538,7 +2555,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.34` | `pending` | Use shared UTC in the Node mailbox attempt journal. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.35` | `pending` | Use shared UTC in the Node fixed mailbox report journal. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2580,6 +2597,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bm | `GENERATED-ARTIFACTS.6.17.5.31` | `done` | Eleven focused cases preserve live metadata dates, SQLite receipt boundaries and the published schema. |
 | 1bn | `GENERATED-ARTIFACTS.6.17.5.32` | `done` | Six focused cases preserve exact SQLite receipt dates, legacy reopen and first receipt identity. |
 | 1bo | `GENERATED-ARTIFACTS.6.17.5.33` | `done` | Six focused cases preserve claim and original intake, exact Empty dates, and reopen. |
+| 1bp | `GENERATED-ARTIFACTS.6.17.5.34` | `done` | Five focused cases preserve exact attempt history, legacy replay and guarded dispatch. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5051,3 +5069,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the twenty-one changed Node inputs and retain the two R1788 mailbox source reviews. The journal and message chapters document first-date retention and the separate server and local Empty times. Continue with the attempt journal dates.
 - [x] **RENDERED BOOK** — `make book` writes 1,078 change records and renders the journal date types and historical Empty example.
 - Commit: REASONBRAID-REPAIR-1813 (leaf GENERATED-ARTIFACTS.6.17.5.33).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.34
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1814 | Use shared UTC in the Node mailbox attempt journal
+- Behavior: the attempt journal uses shared UTC for creation, update and transition instants. The report and budget callers project the same original values at their current interfaces.
+- Limits: scoped attempt and transition dates. Report, budget and original-host clocks have separate slice owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The immutable operation, attempt and transition projections use Chrono for their SQLite text. The book calls the dispatch path future work even though the original host already calls the guarded budget dispatch writer before startup.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib` passes five exact native cases covering attempt history and recovery, fixed reports, the guarded local dispatch boundary, retained preparation and never-hosted closure/inspection.
+- [x] **NO REGRESSION** — Native SQLite rows match the previous formatter for precise creation, dispatch and extended-year recovery dates. Older-format attempt history reads and replays unchanged. Actual dispatch and recovery retain the first instants, failed history writes roll back, and reopen converts possible dispatch to the same sticky uncertainty without a replacement attempt.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the twelve changed Node inputs and retain the two R1788 mailbox source reviews. The journal chapter documents the persistent dates and names the actual guarded host dispatch writer. Continue with the fixed report journal.
+- [x] **RENDERED BOOK** — `make book` writes 1,079 change records and renders the timestamp example and guarded dispatch path.
+- Commit: REASONBRAID-REPAIR-1814 (leaf GENERATED-ARTIFACTS.6.17.5.34).

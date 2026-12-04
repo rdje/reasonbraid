@@ -187,7 +187,7 @@ async fn local_budget_boundary_rechecks_after_waits_and_records_only_one_first_i
     ));
     write(&policy_path, &config);
     journal
-        .recover_mailbox_attempt(id, Utc::now())
+        .recover_mailbox_attempt(id, Utc::now().into())
         .await
         .unwrap();
     let unknown = journal.mailbox_attempt(id).await.unwrap().unwrap();

@@ -10,7 +10,7 @@ async fn mailbox_report_receipt_preserves_conservative_unknown_without_rewriting
     let at = Utc::now();
     let report = reports::prepared(&journal, at).await;
     journal
-        .record_mailbox_dispatch(report.command_id, report.attempt_id, at)
+        .record_mailbox_dispatch(report.command_id, report.attempt_id, at.into())
         .await
         .unwrap();
     let event = EventId::new();
@@ -103,7 +103,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
             report.usage = None;
         }
         journal
-            .record_mailbox_dispatch(report.command_id, report.attempt_id, at)
+            .record_mailbox_dispatch(report.command_id, report.attempt_id, at.into())
             .await
             .unwrap();
         journal

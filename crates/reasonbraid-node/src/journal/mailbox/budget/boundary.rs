@@ -117,7 +117,7 @@ impl Journal {
             &mut tx,
             &attempt,
             reasonbraid_core::ProviderAttemptTransition::Dispatch,
-            now,
+            now.into(),
         )
         .await?;
         tx.commit().await?;

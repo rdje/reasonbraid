@@ -210,7 +210,7 @@ impl Node {
             .await?;
         if !matches!(state.binding, Binding::Recorded(_)) {
             self.journal
-                .prepare_mailbox_attempt(original.command_id(), attempt, intent.at)
+                .prepare_mailbox_attempt(original.command_id(), attempt, intent.at.into())
                 .await?;
             state.binding = Binding::Recorded(attempt);
         }

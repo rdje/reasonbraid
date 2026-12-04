@@ -11,7 +11,7 @@ pub struct MailboxAttemptTransition {
     pub from: Option<ProviderAttemptState>,
     pub event: Option<ProviderAttemptTransition>,
     pub to: ProviderAttemptState,
-    pub at: DateTime<Utc>,
+    pub at: UtcTimestamp,
 }
 /// Historical boundary classification only. Cloning/reading this snapshot does
 /// not create original custody, current admission or permission to retry.
@@ -20,8 +20,8 @@ pub struct MailboxAttemptSnapshot {
     pub command_id: MailboxCommandId,
     pub attempt_id: ProviderAttemptId,
     pub status: ProviderAttemptState,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: UtcTimestamp,
+    pub updated_at: UtcTimestamp,
     pub report_event_id: Option<EventId>,
     pub local_budget_recorded: bool,
     pub transitions: Vec<MailboxAttemptTransition>,
@@ -171,7 +171,7 @@ pub(super) async fn write(
     tx: &mut Transaction<'_, Sqlite>,
     original: &MailboxAttemptSnapshot,
     event: ProviderAttemptTransition,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<(), MailboxJournalError> {
     let next = original
         .status
@@ -198,7 +198,7 @@ impl Journal {
         &self,
         command: MailboxCommandId,
         attempt: ProviderAttemptId,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         storage::complete_command(&mut tx, command)
@@ -240,7 +240,7 @@ impl Journal {
         &self,
         command: MailboxCommandId,
         attempt: ProviderAttemptId,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let original = read(&mut tx, command)
@@ -263,7 +263,7 @@ impl Journal {
         &self,
         command: MailboxCommandId,
         attempt: ProviderAttemptId,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let original = read(&mut tx, command)
@@ -305,7 +305,7 @@ impl Journal {
     pub async fn recover_mailbox_attempt(
         &self,
         command: MailboxCommandId,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<Option<MailboxAttemptSnapshot>, MailboxJournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let Some(mut original) = read(&mut tx, command).await? else {

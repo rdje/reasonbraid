@@ -6,7 +6,7 @@ use crate::{
     MailboxWireOperation, PreparedMailboxExchange,
 };
 use chrono::{DateTime, Utc};
-use reasonbraid_core::{ProviderAttemptId, ProviderAttemptState};
+use reasonbraid_core::{ProviderAttemptId, ProviderAttemptState, UtcTimestamp};
 
 #[derive(Clone, Copy, Default)]
 pub(super) enum Binding {
@@ -172,7 +172,7 @@ impl Node {
         };
         if !matches!(state.binding, Binding::Recorded(_)) {
             self.journal
-                .prepare_mailbox_attempt(command.command_id, attempt, Utc::now())
+                .prepare_mailbox_attempt(command.command_id, attempt, UtcTimestamp::now())
                 .await?;
             state.binding = Binding::Recorded(attempt);
         }

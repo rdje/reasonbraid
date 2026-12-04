@@ -9,7 +9,7 @@ pub(super) async fn prepared(journal: &Journal, at: DateTime<Utc>) -> MailboxRep
     let command_id = attempts::original(journal).await;
     let attempt_id = ProviderAttemptId::new();
     journal
-        .prepare_mailbox_attempt(command_id, attempt_id, at)
+        .prepare_mailbox_attempt(command_id, attempt_id, at.into())
         .await
         .unwrap();
     MailboxReport {
@@ -54,7 +54,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
         Err(MailboxJournalError::InvalidTransition(_))
     ));
     journal
-        .record_mailbox_dispatch(command, report.attempt_id, at)
+        .record_mailbox_dispatch(command, report.attempt_id, at.into())
         .await
         .unwrap();
     let before = journal.mailbox_attempt(command).await.unwrap().unwrap();
@@ -174,7 +174,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
     let uncertain_report = prepared(&journal, at).await;
     let uncertain_command = uncertain_report.command_id;
     journal
-        .record_mailbox_dispatch(uncertain_command, uncertain_report.attempt_id, at)
+        .record_mailbox_dispatch(uncertain_command, uncertain_report.attempt_id, at.into())
         .await
         .unwrap();
     let uncertain_before = journal
@@ -243,7 +243,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
     ));
     assert_eq!(
         journal
-            .recover_mailbox_attempt(uncertain_command, DateTime::<Utc>::MAX_UTC)
+            .recover_mailbox_attempt(uncertain_command, DateTime::<Utc>::MAX_UTC.into())
             .await
             .unwrap()
             .unwrap(),
@@ -273,7 +273,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
         refused.usage = None;
         if already_closed {
             journal
-                .close_mailbox_before_dispatch(refused.command_id, refused.attempt_id, at)
+                .close_mailbox_before_dispatch(refused.command_id, refused.attempt_id, at.into())
                 .await
                 .unwrap();
         }
@@ -292,7 +292,8 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
             .unwrap()
             .unwrap();
         assert_eq!(snapshot.status, ProviderAttemptState::FailedBeforeDispatch);
-        assert_eq!(snapshot.updated_at, if already_closed { at } else { later });
+        let expected = if already_closed { at } else { later };
+        assert_eq!(snapshot.updated_at, UtcTimestamp::from(expected));
         assert!(journal
             .mailbox_report(refused.command_id)
             .await
@@ -308,11 +309,15 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
     };
     unknown_report.usage = None;
     journal
-        .record_mailbox_dispatch(unknown_report.command_id, unknown_report.attempt_id, at)
+        .record_mailbox_dispatch(
+            unknown_report.command_id,
+            unknown_report.attempt_id,
+            at.into(),
+        )
         .await
         .unwrap();
     let classified = journal
-        .recover_mailbox_attempt(unknown_report.command_id, at)
+        .recover_mailbox_attempt(unknown_report.command_id, at.into())
         .await
         .unwrap()
         .unwrap();
@@ -415,7 +420,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
     ));
     assert!(matches!(
         journal
-            .recover_mailbox_attempt(uncertain_command, later)
+            .recover_mailbox_attempt(uncertain_command, later.into())
             .await,
         Err(MailboxJournalError::Incomplete)
     ));

@@ -98,7 +98,11 @@ async fn command(
         .await
         .unwrap();
     journal
-        .prepare_mailbox_attempt(data.as_parts().command_id, ProviderAttemptId::new(), now)
+        .prepare_mailbox_attempt(
+            data.as_parts().command_id,
+            ProviderAttemptId::new(),
+            now.into(),
+        )
         .await
         .unwrap();
     data
@@ -278,11 +282,11 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         .unwrap()
         .attempt_id;
     journal
-        .record_mailbox_dispatch(first_id, attempt, Utc::now())
+        .record_mailbox_dispatch(first_id, attempt, Utc::now().into())
         .await
         .unwrap();
     journal
-        .recover_mailbox_attempt(first_id, Utc::now())
+        .recover_mailbox_attempt(first_id, Utc::now().into())
         .await
         .unwrap();
     journal

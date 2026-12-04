@@ -149,11 +149,17 @@ An immutable operation marker preserves the attempt identity even if a child
 row is missing. Exact duplicate preparation or dispatch keeps the first times;
 a changed attempt identity conflicts.
 
-A future original producer must commit `record_mailbox_dispatch` before crossing
-its external boundary. A successful commit means the provider **may** have been
-contacted. It does not prove contact, output or usage. The transition and its
-status projection commit together, and another read-only connection can observe
-the committed boundary before any external work begins.
+Rust exposes the original creation, last update and transition instants as
+`UtcTimestamp` values. SQLite keeps the existing UTC text and precision. For
+example, a dispatch recorded at `2026-12-04T18:35:12.123456789+00:00` keeps
+that time on replay and after reopen.
+
+The original host uses `record_mailbox_budget_dispatch` to commit the guarded
+possible-dispatch boundary before it starts a producer. A committed marker
+classifies the provider as **possibly contacted**. The host can supply further
+evidence of contact, output or usage. The transition and its status projection
+commit together. Another read-only connection can observe the committed boundary
+before external work begins.
 
 ```rust
 // Storage illustration only. Current admission and actual producer custody

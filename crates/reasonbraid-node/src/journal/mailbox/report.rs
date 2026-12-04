@@ -341,7 +341,7 @@ pub(super) async fn write(
         return Err(MailboxJournalError::Conflict);
     }
     if let Some(change) = transition(&original, report, disposition)? {
-        attempt::write(conn, &original, change, at).await?;
+        attempt::write(conn, &original, change, at.into()).await?;
     }
     sqlx::query(
         "INSERT INTO mailbox_report_bindings(command_id,attempt_id,event_id) VALUES(?,?,?)",

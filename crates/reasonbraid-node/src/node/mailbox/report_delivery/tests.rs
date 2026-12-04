@@ -182,7 +182,7 @@ async fn seed(
         .await
         .unwrap();
     node.journal()
-        .prepare_mailbox_attempt(command, attempt, now)
+        .prepare_mailbox_attempt(command, attempt, now.into())
         .await
         .unwrap();
     let policy = directory.join(format!("policy-{command}.json"));

@@ -3,6 +3,8 @@
 use super::claim::{self, Error};
 use crate::{authority::AuthorizationOutcome, node_channel::MailboxCaller, NodeChannelState};
 use chrono::{DateTime, Utc};
+#[cfg(test)]
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_core::{
     EventId, MailboxCommandId, MailboxHandlingState, MailboxMessageRef, MailboxReservationId,
     MailboxResources, MailboxUsage, ProviderAttemptId, RequestId,
@@ -19,6 +21,7 @@ pub(crate) struct ReportReceipt {
     pub event_id: EventId,
     pub accepted_lease_epoch: i64,
     pub channel_version: i64,
+    #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
     pub accepted_at: DateTime<Utc>,
     pub reply_message_id: Option<MailboxMessageRef>,
 }
@@ -31,6 +34,7 @@ pub(crate) struct ReportReceipt {
 pub(crate) struct CorrectionReceipt {
     pub correction_id: EventId,
     pub reply_message_id: MailboxMessageRef,
+    #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
     pub recorded_at: DateTime<Utc>,
 }
 #[derive(Debug, PartialEq, Eq, Serialize)]
@@ -42,16 +46,22 @@ pub(crate) struct Snapshot {
     pub input_message_id: MailboxMessageRef,
     pub reservation_id: MailboxReservationId,
     pub issuing_lease_epoch: i64,
+    #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
     pub issued_at: DateTime<Utc>,
+    #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
     pub expires_at: DateTime<Utc>,
     pub held: MailboxResources,
     pub state: MailboxHandlingState,
+    #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
     pub exposed_at: DateTime<Utc>,
+    #[cfg_attr(test, schemars(with = "Option<UtcTimestamp>"))]
     pub received_at: Option<DateTime<Utc>>,
+    #[cfg_attr(test, schemars(with = "Option<UtcTimestamp>"))]
     pub closed_at: Option<DateTime<Utc>>,
     pub attempt_id: Option<ProviderAttemptId>,
     pub reported_usage: Option<MailboxUsage>,
     pub charged_dimensions: Option<MailboxResources>,
+    #[cfg_attr(test, schemars(with = "Option<UtcTimestamp>"))]
     pub input_acknowledged_at: Option<DateTime<Utc>>,
     pub report_receipt: Option<ReportReceipt>,
     pub correction_receipt: Option<CorrectionReceipt>,

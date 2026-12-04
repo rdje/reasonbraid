@@ -79,11 +79,13 @@ remains pending; these focused checks add no live rollout claim.
 
 Each message is published as a JSON Schema (draft 2020-12), generated from the
 types the server reads and writes. The book's examples are checked against the
-same types. Current core envelopes, command bodies, the operation catalogue and
-events-read and current channel schemas are ignored local exports. Generate
-them before using their paths below. `make schemas` exports the complete current
-and historical set serially with the locked dependencies, without a database or
-browser. To export just one contract family, use its individual recipe:
+same types. The preserved channel recipes define their original `date-time`
+schema in the historical declarations. Current core envelopes, command bodies,
+the operation catalogue, events-read and current channel schemas are ignored
+local exports. Generate them before using their paths below. `make schemas`
+exports the complete current and historical set serially with the locked
+dependencies, without a database or browser. To export just one contract family,
+use its individual recipe:
 
 ```bash
 python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_schema_goldens -- --ignored

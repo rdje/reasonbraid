@@ -2327,14 +2327,31 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     an actual thread read and exercise the shared context reader.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.25`
-  Status: `pending` — retire Chrono from the server's schema generator.
-  Owner: engineering, after the thread event commit date slice.
+  Status: `done` — retire Chrono from the server's schema generator.
+  Owner: REASONBRAID-REPAIR-1805 after clean `2dce60e8`.
   Scope: give the preserved channel recipe its own authored date-time schema
     and remove the server's Schemars Chrono feature. Keep the historical
     schema independent of live DTOs and preserve the ordinary wire window.
+    Point the mailbox response's test-only metadata schema fields at shared
+    UTC while retaining their existing runtime serialization and stored
+    dates.
+  Reproduction: removing the feature exposes E0277 on sixteen mailbox
+    inspection and metadata fields. Their schema derives are enabled with
+    `cfg_attr(test, derive(schemars::JsonSchema))`, outside the prior direct
+    derive scan.
   Acceptance: regenerate and compare every channel 5 through 9 contract
     before and after the change, run the focused schema compatibility
     controls, and check the isolated production and test feature graphs.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.26`
+  Status: `pending` — use shared UTC in Node certificate and lease readers.
+  Owner: engineering, after the historical schema slice.
+  Scope: move Node enrollment, rotation, handshake and heartbeat expiry
+    fields to shared UTC. Keep strict original-response validation, JSON
+    return behavior, lease fencing and date precision. Server clock and
+    cached replay readers keep their own follow-on slice.
+  Acceptance: check actual enrollment or rotation, original lease and renewal
+    dates, and strict reader/refusal behavior.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2397,7 +2414,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.25` | `pending` | Retire Chrono from the server's schema generator. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.26` | `pending` | Use shared UTC in Node certificate and lease readers. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2430,6 +2447,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bd | `GENERATED-ARTIFACTS.6.17.5.22` | `done` | Five focused cases preserve certificate expiry, stored presence dates and ordinary channel schemas. |
 | 1be | `GENERATED-ARTIFACTS.6.17.5.23` | `done` | Five focused cases preserve original replay dates, ordering, cached admission and ordinary schemas. |
 | 1bf | `GENERATED-ARTIFACTS.6.17.5.24` | `done` | Both thread reads preserve stored dates, and the regenerated published schema is byte-identical. |
+| 1bg | `GENERATED-ARTIFACTS.6.17.5.25` | `done` | The schema feature is removed and 81 actual current and historical exports match exactly. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4782,3 +4800,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact timeline projection and both native readers. The bound-instant census passes 80 sites and 78 keys. Update the book to describe both sources of the shared event shape and the existing explicit Worker path. Continue with the historical server schema recipe.
 - [x] **RENDERED BOOK** — `make book` writes 1,069 change records and renders. Both date descriptions appear, and the explicit context Worker link resolves to its rendered section.
 - Commit: REASONBRAID-REPAIR-1804 (leaf GENERATED-ARTIFACTS.6.17.5.24).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.25
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1805 | Retire Chrono from the server's schema generator
+- Behavior: the historical Node channel recipe declares its original date-time schema locally. Live mailbox metadata fields use the matching shared UTC schema in the exporter.
+- Limits: scoped schema feature retirement. The remaining Node, server and SQLx Chrono clock and storage edges have subsequent slice owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The remaining server `schemars/chrono04` feature serves the historical channel declarations and test-only mailbox metadata schemas. The first compile after removing it finds sixteen E0277 errors in three `cfg_attr(test)` modules missed by the direct derive scan. No application timestamp changes are needed for their matching schema.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-server --lib -- node_channel::schema_history node_channel::published_schemas::version_7_preserves_version_6_envelopes_and_frozen_payloads node_channel::published_schemas::version_8_preserves_version_7_envelopes_and_frozen_payloads api::published_read_schemas::the_events_page_schema_keeps_the_published_vocabulary_strict --test-threads=1` passes ten checks after the fix. The historical shape uses the original inline date-time schema. The mailbox annotations preserve both definite and nullable fields.
+- [x] **NO REGRESSION** — Run the five exact entries from the channel portion of `make schemas` before and after against the same locked package versions. The current and preserved 5, 6, 7 and 8 sets contain 19, 14, 16, 16 and 16 schema objects. Every individual SHA256 matches. The 81-entry manifest SHA256 is cbd294d18f9b5269a2c957a55b3673ef3be5503c69e5f612841a4cb25898b5bb. Generated schemas and comparison output stay ignored.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Both locked isolated server feature graphs omit the Schemars Chrono edge. The lockfile deletes that sole line. The scoped R1805 guest-action review owns that exact lockfile edit. Both mailbox source reviews retain R1788 with 111 preparation and 59 consumer inputs. The protocol chapter explains the authored historical timestamp shape. Continue with the Node's certificate and lease expiry readers.
+- [x] **RENDERED BOOK** — `make book` writes 1,070 change records and renders the authored historical date-time explanation in the protocol chapter.
+- Commit: REASONBRAID-REPAIR-1805 (leaf GENERATED-ARTIFACTS.6.17.5.25).

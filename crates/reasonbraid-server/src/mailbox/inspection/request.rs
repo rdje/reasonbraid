@@ -2,6 +2,8 @@
 use super::{claim, Error, Outcome as CommandOutcome, Snapshot};
 use crate::{authority::AuthorizationOutcome, node_channel::MailboxCaller, NodeChannelState};
 use chrono::{DateTime, Utc};
+#[cfg(test)]
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_core::{AuthorizationRecordId, MailboxCommandId, RequestId};
 use serde::Serialize;
 
@@ -13,6 +15,7 @@ pub(crate) struct HistoricalEmpty {
     pub issuing_lease_epoch: i64,
     pub channel_version: i64,
     pub authz_ref: AuthorizationRecordId,
+    #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
     pub decided_at: DateTime<Utc>,
 }
 #[derive(Debug, PartialEq, Eq, Serialize)]

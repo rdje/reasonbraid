@@ -2,6 +2,8 @@
 use super::codec::{MAX_NODE_BYTES, VERSION};
 use crate::mailbox::{claim, inspection, receipt, settlement};
 use chrono::{DateTime, Utc};
+#[cfg(test)]
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_core::{
     AgentRoleId, AuthorizationRecordId, EventId, MailboxCommandId, MailboxMessageRef,
     MailboxNoReplyReason, RequestId, TenantId, MAX_MAILBOX_REFERENCE_BYTES,
@@ -35,11 +37,13 @@ pub(crate) enum ResultData {
         request_id: RequestId,
         command_id: MailboxCommandId,
         authorization_id: AuthorizationRecordId,
+        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
         decided_at: DateTime<Utc>,
     },
     Empty {
         request_id: RequestId,
         authorization_id: AuthorizationRecordId,
+        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
         decided_at: DateTime<Utc>,
         replayed: bool,
     },
@@ -48,7 +52,9 @@ pub(crate) enum ResultData {
     },
     Received {
         command_id: MailboxCommandId,
+        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
         exposed_at: DateTime<Utc>,
+        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
         received_at: DateTime<Utc>,
         replayed: bool,
     },
@@ -58,6 +64,7 @@ pub(crate) enum ResultData {
         state: ReportState,
         accepted_lease_epoch: i64,
         channel_version: i64,
+        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
         accepted_at: DateTime<Utc>,
         replayed: bool,
     },
@@ -73,6 +80,7 @@ pub(crate) enum ResultData {
         recipient_role: AgentRoleId,
         node_id: String,
         lease_epoch: i64,
+        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
         checked_at: DateTime<Utc>,
         handle_authorization_id: AuthorizationRecordId,
         send_authorization_id: AuthorizationRecordId,
@@ -81,6 +89,7 @@ pub(crate) enum ResultData {
         correction_id: EventId,
         report_event_id: EventId,
         reply_message_id: MailboxMessageRef,
+        #[cfg_attr(test, schemars(with = "UtcTimestamp"))]
         recorded_at: DateTime<Utc>,
         replayed: bool,
     },

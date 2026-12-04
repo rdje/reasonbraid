@@ -53,9 +53,9 @@ clap = { version = "4", features = ["derive", "env"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
 # JSON Schema derived from wire types for the node channel and command/read
-# contracts (ADR-036). The version and both features are the ones the lockfile
-# already resolves; export recipes live in the protocol documentation.
-schemars = { version = "1", features = ["derive", "chrono04"] }
+# contracts (ADR-036). Live and preserved timestamp types define their own
+# date-time schemas; export recipes live in the protocol documentation.
+schemars = { version = "1", features = ["derive"] }
 # Opaque v7 identifiers for the separately issued site authority and its audit.
 uuid = { version = "1", features = ["v7"] }
 # The control API's idempotency request hash (.6.1): SHA-256 over operation +

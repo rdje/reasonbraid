@@ -4,17 +4,37 @@
 //! freezes these publications for channel 8. Node-channel source blob:
 //! 8f034e1ac653acc73839245daa4471439604b6f6; work source blob:
 //! 77f85107fd11a65693880bfc563af431a0a50e86. Application methods are omitted;
-//! the selected declaration/transform bodies retain their authored text. Auxiliary
-//! Serialize derives on enrollment/poll requests support test-only reuse.
+//! the preserved declarations reproduce the original schema. The original
+//! Chrono fields use a local date-time schema; auxiliary Serialize derives on
+//! enrollment/poll requests support test-only reuse.
 //! Shared Extensions, reservation and versioned WorkReportV7 contracts remain
 //! core sources. These test-only declarations are not a production decoder.
 
-use chrono::{DateTime, Utc};
-use reasonbraid_core::{Extensions, ReservationReference};
-use schemars::{schema_for, JsonSchema, Schema};
+use reasonbraid_core::{Extensions, ReservationReference, UtcTimestamp};
+use schemars::{json_schema, schema_for, JsonSchema, Schema, SchemaGenerator};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::borrow::Cow;
 use std::collections::BTreeMap;
+
+/// Date-time shape published by the original schema recipe.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(transparent)]
+pub struct HistoricalDateTime(UtcTimestamp);
+
+impl JsonSchema for HistoricalDateTime {
+    fn inline_schema() -> bool {
+        true
+    }
+
+    fn schema_name() -> Cow<'static, str> {
+        "DateTime".into()
+    }
+
+    fn json_schema(_: &mut SchemaGenerator) -> Schema {
+        json_schema!({ "type": "string", "format": "date-time" })
+    }
+}
 
 // Leaves: .1.2.2.
 /// The reconnect exchange (`§17.4` steps 2–3): the node reports its durable resume
@@ -85,7 +105,7 @@ pub struct RotateResponse {
     pub cert_der: String,
     pub key_der: String,
     pub cert_fingerprint: String,
-    pub cert_expires_at: DateTime<Utc>,
+    pub cert_expires_at: HistoricalDateTime,
     // Leaves: PHASE-8.6.4.4.
     /// Optional data for readers that know it (ADR-036), new in channel version
     /// 6: never sent in an answer to version 5, and a reader may ignore any key.
@@ -119,7 +139,7 @@ pub struct ReplayCommand {
     /// The policy digest the record bound.
     pub policy_digest: Option<String>,
     /// The decision time — the node-side freshness TTL runs from it.
-    pub decided_at: Option<DateTime<Utc>>,
+    pub decided_at: Option<HistoricalDateTime>,
     /// The tenant's revocation epoch AT DECISION TIME (a later bump invalidates).
     pub revocation_epoch: Option<i64>,
 }
@@ -164,7 +184,7 @@ pub struct HandshakeResponse {
     /// The lease this handshake issued: the fresh fencing token (the only token
     /// that renews the lease or guards `events`/`ack`/`poll`) and its expiry.
     pub fencing_token: String,
-    pub lease_expires_at: DateTime<Utc>,
+    pub lease_expires_at: HistoricalDateTime,
     // Leaves: .2.2.
     /// The lease EPOCH this handshake's token was issued under: every fenced write
     /// carries it, so a stale session's writes and renewals are refused even when
@@ -183,7 +203,7 @@ pub struct HandshakeResponse {
     /// The server's own clock at the moment it answered. The node measures its
     /// offset against this and evaluates the server instants it was sent in the
     /// server's terms.
-    pub server_time: DateTime<Utc>,
+    pub server_time: HistoricalDateTime,
     // Leaves: SIGNOFF-REPAIR.5.3.5.1.1.
     /// How many OPEN recruitment calls, inside their join window, are offered to
     /// this node's role and unanswered by it — the prompt half of §10.5's
@@ -336,7 +356,7 @@ pub struct PollResponse {
     /// offset against this and evaluates the server instants it was sent in the
     /// server's terms, instead of comparing them to its own clock and calling the
     /// difference staleness.
-    pub server_time: DateTime<Utc>,
+    pub server_time: HistoricalDateTime,
     // Leaves: PHASE-8.6.4.4.
     /// Optional data for readers that know it (ADR-036), new in channel version
     /// 6: never sent in an answer to version 5, and a reader may ignore any key.
@@ -374,7 +394,7 @@ pub struct HeartbeatResponse {
     /// Echoed: the fencing token the renewal was granted to (unchanged — the
     /// handshake is the only rotation point).
     pub fencing_token: String,
-    pub lease_expires_at: DateTime<Utc>,
+    pub lease_expires_at: HistoricalDateTime,
     // Leaves: PHASE-8.6.4.4.
     /// Optional data for readers that know it (ADR-036), new in channel version
     /// 6: never sent in an answer to version 5, and a reader may ignore any key.
@@ -448,7 +468,7 @@ pub struct NodeEnrollResponse {
     /// sha256 over the cert DER — the node-id → current-fingerprint binding the
     /// handshake gates on.
     pub cert_fingerprint: String,
-    pub cert_expires_at: DateTime<Utc>,
+    pub cert_expires_at: HistoricalDateTime,
     // Leaves: .1.6.1.
     /// The incarnation row this enrollment wrote — present when the node id is the
     /// role wire id it serves (a plain `nod_…` node serves no role and records no

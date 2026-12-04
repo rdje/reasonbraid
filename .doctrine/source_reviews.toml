@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1800"
+guest_action = "REASONBRAID-REPAIR-1805"
 mailbox_worker = "REASONBRAID-REPAIR-1788"
 mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 
@@ -8,6 +8,6 @@ mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 leaf = "GENERATED-ARTIFACTS.6.17.5.8"
 reason = "Review the journal clock snapshot and its shared core UTC sources against R1787. The cutoff conversion uses the same signed millisecond value, calendar range, leap-second representation and typed refusal. The shared instrument adds the two core UTC inputs now used by the guarded deadline path. Compare the entire mailbox preparation and consumer contract records with the R1636 and R1634 reviewed trees: all source bytes, namespace, limits and profile data match, at 111 and 59 source files. Renew the two mailbox reviews for the shared instrument input only. Runtime qualification keeps its original scope."
 
-[reviews.REASONBRAID-REPAIR-1800]
-leaf = "GENERATED-ARTIFACTS.6.17.5.20"
-reason = "Review the isolated core and Node dependency features and UTC schema assertion against R1794. Shared UTC production code and the typed conversion bridge retain their original bytes. Core drops the schema integration and unused Chrono clock and Serde features, while test-only Serde keeps the historical JSON comparison. Node explicitly declares the Serde feature its existing wire types previously received through core. A focused baseline confirmed the authored expectation against the previous Chrono schema and the shared type. The independent mailbox source reviews keep their R1788 inputs."
+[reviews.REASONBRAID-REPAIR-1805]
+leaf = "GENERATED-ARTIFACTS.6.17.5.25"
+reason = "Review the sole changed guest-action premise against R1800. Cargo.lock removes the Chrono edge from Schemars 1.2.2 while preserving every package version and all other edges. Ten focused compatibility checks pass and all 81 regenerated channel schemas match the pre-change baseline. The independent mailbox source reviews keep their R1788 inputs."

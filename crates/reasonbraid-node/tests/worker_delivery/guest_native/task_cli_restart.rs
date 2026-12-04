@@ -209,8 +209,11 @@ async fn task_cli_restart_delivers_original_known_event_without_new_work() {
         .map(|entry| std::fs::read(entry.path().join("request.json")).unwrap())
         .collect();
     assert_eq!(requests.len(), 1);
-    let task = GuestTaskRun::from_work(&work, (Utc::now() + chrono::Duration::seconds(25)).into())
-        .unwrap();
+    let task = GuestTaskRun::from_work(
+        &work,
+        UtcTimestamp::now().checked_add_millis(25_000).unwrap(),
+    )
+    .unwrap();
     assert!(task.matches_source_request(&requests[0]));
     assert!(outer::host_goal(
         &finished["state"],

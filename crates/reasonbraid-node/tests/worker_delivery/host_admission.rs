@@ -52,17 +52,17 @@ async fn work_host_issuance_atomically_chooses_one_original_owner() {
     node.reconcile().await.unwrap();
     let operation = work_operation(&node, "atomic-host-work").await;
     let local = Arc::new(LocalBudget::new(parent()));
-    let deadline = Utc::now() + chrono::Duration::seconds(20);
+    let deadline = UtcTimestamp::now().checked_add_millis(20_000).unwrap();
     let (left, right) = tokio::join!(
-        node.prepare_host_work(&operation, limits(), deadline.into(), local.clone()),
-        node.prepare_host_work(&operation, limits(), deadline.into(), local.clone())
+        node.prepare_host_work(&operation, limits(), deadline, local.clone()),
+        node.prepare_host_work(&operation, limits(), deadline, local.clone())
     );
     assert_eq!(usize::from(left.is_ok()) + usize::from(right.is_ok()), 1);
     let owner = left.or(right).unwrap();
     assert_eq!(owner.node_id(), node.node_id());
     assert_eq!(owner.scope().binding["operation_id"], operation);
     assert_eq!(owner.scope().limits, limits());
-    assert_eq!(owner.scope().deadline, UtcTimestamp::from(deadline));
+    assert_eq!(owner.scope().deadline, deadline);
     assert_eq!(owner.parent().dimensions, parent());
     let attempts = node
         .journal()
@@ -128,7 +128,7 @@ async fn work_host_issuance_budget_refusal_rolls_back_candidate_and_scope() {
             .prepare_host_work(
                 &operation,
                 maximum,
-                (Utc::now() + chrono::Duration::seconds(20)).into(),
+                UtcTimestamp::now().checked_add_millis(20_000).unwrap(),
                 local.clone(),
             )
             .await;
@@ -175,9 +175,8 @@ async fn work_host_issuance_races_sdk_without_leaving_candidate_attempt() {
         let calls = adapter.invocation_counter();
         let host_local = Arc::new(LocalBudget::new(parent()));
         let sdk_local = LocalBudget::new(parent());
-        let deadline = Utc::now() + chrono::Duration::seconds(20);
-        let host =
-            node.prepare_host_work(&operation, limits(), deadline.into(), host_local.clone());
+        let deadline = UtcTimestamp::now().checked_add_millis(20_000).unwrap();
+        let host = node.prepare_host_work(&operation, limits(), deadline, host_local.clone());
         let sdk = reasonbraid_node::execute_attempt(
             node.journal(),
             &adapter,
@@ -238,15 +237,15 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
         serde_json::to_value(parent()).unwrap(),
     )
     .await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     let operation = node
         .journal()
-        .ensure_operation(&command, now.into())
+        .ensure_operation(&command, now)
         .await
         .unwrap()
         .operation_id;
     node.journal()
-        .prepare_attempt("patt_admitted", &operation, now.into())
+        .prepare_attempt("patt_admitted", &operation, now)
         .await
         .unwrap();
     let original = node
@@ -255,10 +254,10 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
         .await
         .unwrap();
     let local = Arc::new(LocalBudget::new(parent()));
-    let deadline = now + chrono::Duration::seconds(20);
+    let deadline = now.checked_add_millis(20_000).unwrap();
     let (left, right) = tokio::join!(
-        node.prepare_host_turn("patt_admitted", limits(), deadline.into(), local.clone()),
-        node.prepare_host_turn("patt_admitted", limits(), deadline.into(), local.clone())
+        node.prepare_host_turn("patt_admitted", limits(), deadline, local.clone()),
+        node.prepare_host_turn("patt_admitted", limits(), deadline, local.clone())
     );
     assert_eq!(usize::from(left.is_ok()) + usize::from(right.is_ok()), 1);
     let owner = left.or(right).unwrap();
@@ -282,18 +281,13 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
         original
     );
     node.journal()
-        .prepare_attempt("patt_second_prepared", &operation, now.into())
+        .prepare_attempt("patt_second_prepared", &operation, now)
         .await
         .unwrap();
     assert!(
-        node.prepare_host_turn(
-            "patt_second_prepared",
-            limits(),
-            deadline.into(),
-            local.clone()
-        )
-        .await
-        .is_err(),
+        node.prepare_host_turn("patt_second_prepared", limits(), deadline, local.clone())
+            .await
+            .is_err(),
         "another prepared attempt cannot renew the physical operation allowance"
     );
     assert!(node.journal().pending_events().await.unwrap().is_empty());
@@ -331,15 +325,15 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
             dimensions.as_object_mut().unwrap().remove("output_tokens");
         }
         let command = seed_with_reservation(node.journal(), case, dimensions).await;
-        let now = Utc::now();
+        let now = UtcTimestamp::now();
         let operation = node
             .journal()
-            .ensure_operation(&command, now.into())
+            .ensure_operation(&command, now)
             .await
             .unwrap()
             .operation_id;
         node.journal()
-            .prepare_attempt("patt_refused", &operation, now.into())
+            .prepare_attempt("patt_refused", &operation, now)
             .await
             .unwrap();
         let original = node
@@ -363,9 +357,12 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
             }
             "stale" | "future" => {
                 let date = if case == "stale" {
-                    now - chrono::Duration::seconds(reasonbraid_core::CACHED_ALLOW_TTL_SECONDS + 1)
+                    now.checked_add_millis(
+                        -(reasonbraid_core::CACHED_ALLOW_TTL_SECONDS + 1) * 1_000,
+                    )
+                    .unwrap()
                 } else {
-                    now + chrono::Duration::hours(1)
+                    now.checked_add_millis(3_600_000).unwrap()
                 };
                 sqlx::query("UPDATE commands SET decided_at=? WHERE command_id=?")
                     .bind(date.to_rfc3339())
@@ -397,19 +394,19 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
                     .record_host_budget_scope(
                         "patt_refused",
                         limits(),
-                        (now + chrono::Duration::seconds(20)).into(),
-                        now.into(),
+                        now.checked_add_millis(20_000).unwrap(),
+                        now,
                     )
                     .await
                     .unwrap();
             }
             "prior-dispatch" => {
                 node.journal()
-                    .prepare_attempt("patt_prior", &operation, now.into())
+                    .prepare_attempt("patt_prior", &operation, now)
                     .await
                     .unwrap();
                 node.journal()
-                    .record_dispatch("patt_prior", None, now.into())
+                    .record_dispatch("patt_prior", None, now)
                     .await
                     .unwrap();
             }
@@ -427,9 +424,9 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
             _ => parent(),
         }));
         let deadline = if case == "past-deadline" {
-            now - chrono::Duration::seconds(1)
+            now.checked_add_millis(-1_000).unwrap()
         } else {
-            now + chrono::Duration::seconds(20)
+            now.checked_add_millis(20_000).unwrap()
         };
         let requested = if case == "too-large" {
             HostBudgetLimits::new(
@@ -445,7 +442,7 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
             limits()
         };
         let result = node
-            .prepare_host_turn("patt_refused", requested, deadline.into(), local.clone())
+            .prepare_host_turn("patt_refused", requested, deadline, local.clone())
             .await;
         assert!(result.is_err(), "{case} must refuse, got {result:?}");
         assert_eq!(

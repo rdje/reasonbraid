@@ -16,6 +16,7 @@
 //! delivery carries: an event or an acknowledgement under a fencing token the
 //! stub never issued is refused, so a node cannot reach it without a handshake.
 
+use reasonbraid_core::UtcTimestamp;
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
@@ -312,7 +313,7 @@ async fn handshake(State(recorded): State<Arc<Mutex<Recorded>>>) -> Json<Handsha
             recorded.known_events.clone(),
         )
     };
-    let now = chrono::Utc::now();
+    let now = UtcTimestamp::now();
     Json(HandshakeResponse {
         channel_version: CHANNEL_VERSION,
         current_cursor: 0,
@@ -320,10 +321,10 @@ async fn handshake(State(recorded): State<Arc<Mutex<Recorded>>>) -> Json<Handsha
         directives: Vec::new(),
         known_events,
         fencing_token: STUB_TOKEN.to_string(),
-        lease_expires_at: (now + chrono::Duration::hours(1)).into(),
+        lease_expires_at: now.checked_add_millis(3_600_000).unwrap(),
         lease_epoch: 1,
         revocation_epochs,
-        server_time: now.into(),
+        server_time: now,
         offers_pending: 0,
         serves,
         extensions: None,
@@ -368,7 +369,7 @@ async fn enroll(
         cert_der: field("cert_der")?,
         key_der: field("key_der")?,
         cert_fingerprint: field("cert_fingerprint")?,
-        cert_expires_at: (chrono::Utc::now() + chrono::Duration::hours(1)).into(),
+        cert_expires_at: UtcTimestamp::now().checked_add_millis(3_600_000).unwrap(),
         incarnation_id: None,
         extensions: None,
     };
@@ -388,7 +389,7 @@ async fn heartbeat(
     Ok(Json(HeartbeatResponse {
         channel_version: CHANNEL_VERSION,
         fencing_token: STUB_TOKEN.into(),
-        lease_expires_at: (chrono::Utc::now() + chrono::Duration::hours(1)).into(),
+        lease_expires_at: UtcTimestamp::now().checked_add_millis(3_600_000).unwrap(),
         extensions: None,
     }))
 }
@@ -423,7 +424,7 @@ async fn poll(
         current_cursor: 0,
         commands: Vec::new(),
         revocation_epochs,
-        server_time: chrono::Utc::now().into(),
+        server_time: UtcTimestamp::now(),
         extensions: None,
     }))
 }

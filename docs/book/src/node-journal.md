@@ -1203,9 +1203,10 @@ let limits = HostBudgetLimits::new(BudgetDimensions {
     calls: Some(2), input_tokens: Some(20), output_tokens: Some(20),
     wall_clock_seconds: Some(30),
 }, 64, 64)?;
-let prepared = node.prepare_host_turn(
-    attempt_id, limits, Utc::now() + chrono::Duration::seconds(20), local.clone(),
-).await?;
+let deadline = reasonbraid_core::UtcTimestamp::now()
+    .checked_add_millis(20_000)
+    .expect("deadline within the supported UTC range");
+let prepared = node.prepare_host_turn(attempt_id, limits, deadline, local.clone()).await?;
 assert_eq!(prepared.node_id(), node.node_id());
 let original_parent = prepared.parent();
 let frozen_scope = prepared.scope();

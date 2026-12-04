@@ -36,15 +36,15 @@ async fn mixed_host_sdk_ownership_keeps_prepared_host_work_out_of_adapter() {
         serde_json::to_value(parent()).unwrap(),
     )
     .await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     let operation = node
         .journal()
-        .ensure_operation(&command, now.into())
+        .ensure_operation(&command, now)
         .await
         .unwrap()
         .operation_id;
     node.journal()
-        .prepare_attempt("patt_host_owner", &operation, now.into())
+        .prepare_attempt("patt_host_owner", &operation, now)
         .await
         .unwrap();
     let local = Arc::new(LocalBudget::new(parent()));
@@ -52,7 +52,7 @@ async fn mixed_host_sdk_ownership_keeps_prepared_host_work_out_of_adapter() {
         .prepare_host_turn(
             "patt_host_owner",
             limits(),
-            (now + chrono::Duration::seconds(20)).into(),
+            now.checked_add_millis(20_000).unwrap(),
             local.clone(),
         )
         .await
@@ -170,15 +170,15 @@ async fn mixed_host_sdk_ownership_keeps_prepared_host_work_out_of_adapter() {
             serde_json::to_value(parent()).unwrap(),
         )
         .await;
-        let now = Utc::now();
+        let now = UtcTimestamp::now();
         let operation = node
             .journal()
-            .ensure_operation(&command, now.into())
+            .ensure_operation(&command, now)
             .await
             .unwrap()
             .operation_id;
         node.journal()
-            .prepare_attempt("patt_host_candidate", &operation, now.into())
+            .prepare_attempt("patt_host_candidate", &operation, now)
             .await
             .unwrap();
         let payload: Value =
@@ -189,13 +189,13 @@ async fn mixed_host_sdk_ownership_keeps_prepared_host_work_out_of_adapter() {
         let sdk_local = LocalBudget::new(parent());
         let adapter = completing_adapter();
         let sdk_calls = adapter.invocation_counter();
-        let deadline = now + chrono::Duration::seconds(20);
+        let deadline = now.checked_add_millis(20_000).unwrap();
         let (host, sdk) = if case == "concurrent" {
             tokio::join!(
                 node.prepare_host_turn(
                     "patt_host_candidate",
                     limits(),
-                    deadline.into(),
+                    deadline,
                     host_local.clone()
                 ),
                 reasonbraid_node::execute_attempt(
@@ -221,7 +221,7 @@ async fn mixed_host_sdk_ownership_keeps_prepared_host_work_out_of_adapter() {
                 .prepare_host_turn(
                     "patt_host_candidate",
                     limits(),
-                    deadline.into(),
+                    deadline,
                     host_local.clone(),
                 )
                 .await;

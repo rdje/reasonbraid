@@ -12,7 +12,7 @@ async fn bound_native_protected_redirect_keeps_live_destination_uncontacted() {
             &stub,
             "native-protected-redirect",
             2,
-            chrono::Duration::seconds(25),
+            std::time::Duration::from_secs(25),
             "redirect-canary",
         )
         .await;

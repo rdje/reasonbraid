@@ -113,7 +113,7 @@ pub(super) async fn original_task_attachment(
         stub,
         tag,
         None,
-        chrono::Duration::seconds(25),
+        std::time::Duration::from_secs(25),
         task_binding::TaskSpec {
             parent,
             limits: root_limits,

@@ -12,7 +12,7 @@ async fn bound_native_unsupported_mcp_shaped_call_has_no_host_capability() {
             &stub,
             "native-unsupported-mcp",
             2,
-            chrono::Duration::seconds(25),
+            std::time::Duration::from_secs(25),
             "unsupported-mcp",
         )
         .await;

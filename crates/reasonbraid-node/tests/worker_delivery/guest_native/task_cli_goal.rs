@@ -41,13 +41,13 @@ pub(super) async fn record_work(
     cursor: &str,
     objective: &str,
 ) -> (String, reasonbraid_core::WorkItem) {
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     let mut payload: Value = serde_json::from_str(original).unwrap();
     payload["objective"] = json!(objective);
     payload["reservation"]["reservation_id"] = json!(format!("res_{}", uuid::Uuid::now_v7()));
     payload["reservation"]["issued_at"] = json!(now.to_rfc3339());
     payload["reservation"]["expires_at"] =
-        json!((now + chrono::Duration::minutes(10)).to_rfc3339());
+        json!(now.checked_add_millis(600_000).unwrap().to_rfc3339());
     let decision = now.to_rfc3339();
     let work = serde_json::from_value(payload.clone()).unwrap();
     node.journal()
@@ -63,13 +63,13 @@ pub(super) async fn record_work(
                 revocation_epoch: Some(7),
                 server_cursor: cursor,
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
     let operation = node
         .journal()
-        .ensure_operation(command, now.into())
+        .ensure_operation(command, now)
         .await
         .unwrap()
         .operation_id;
@@ -138,9 +138,11 @@ async fn task_cli_original_goal_is_durable_before_subsequent_local_refusal() {
         .collect();
     assert_eq!(requests.len(), 1);
     let request = std::fs::read(requests[0].path().join("request.json")).unwrap();
-    let expected =
-        GuestTaskRun::from_work(&work, (Utc::now() + chrono::Duration::seconds(25)).into())
-            .unwrap();
+    let expected = GuestTaskRun::from_work(
+        &work,
+        UtcTimestamp::now().checked_add_millis(25_000).unwrap(),
+    )
+    .unwrap();
     assert!(expected.matches_source_request(&request));
     assert!(outer::host_goal(
         &finished["state"],
@@ -304,9 +306,11 @@ async fn task_cli_two_original_tasks_have_distinct_correlated_answers() {
     .into_iter()
     .enumerate()
     {
-        let task =
-            GuestTaskRun::from_work(work, (Utc::now() + chrono::Duration::seconds(25)).into())
-                .unwrap();
+        let task = GuestTaskRun::from_work(
+            work,
+            UtcTimestamp::now().checked_add_millis(25_000).unwrap(),
+        )
+        .unwrap();
         let matched: Vec<_> = sources
             .iter()
             .filter(|body| task.matches_source_request(body))

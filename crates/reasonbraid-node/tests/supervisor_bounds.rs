@@ -6,7 +6,6 @@
 
 use std::time::Duration;
 
-use chrono::Utc;
 use reasonbraid_adapter::{
     Adapter, AdapterCapabilities, CancellationOutcome, CancellationStrength, FakeAdapter,
     InvokeOutcome, NormalizedUsage, PolicyInjectionMode, RunRequest, ScriptStep,
@@ -40,8 +39,8 @@ fn reservation() -> ReservationReference {
             output_tokens: Some(1_000_000),
             wall_clock_seconds: Some(3600),
         },
-        issued_at: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(10)).into(),
+        issued_at: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(600_000).unwrap(),
     }
 }
 
@@ -69,10 +68,10 @@ fn adapter(script: Vec<ScriptStep>) -> FakeAdapter {
     )
 }
 
-fn request(deadline: Option<chrono::DateTime<Utc>>) -> RunRequest {
+fn request(deadline: Option<UtcTimestamp>) -> RunRequest {
     RunRequest {
         payload: json!({ "operation": "contribute" }),
-        deadline: deadline.map(Into::into),
+        deadline,
         budget_hint: None,
     }
 }
@@ -112,7 +111,7 @@ async fn a_provider_that_never_answers_is_abandoned_at_the_deadline() {
     let fixture = fixture("deadline");
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();
     let op = operation(&journal, "deadline").await;
-    let deadline = Utc::now() + chrono::Duration::milliseconds(200);
+    let deadline = UtcTimestamp::now().checked_add_millis(200).unwrap();
 
     let outcome = tokio::time::timeout(
         Duration::from_secs(10),
@@ -185,7 +184,7 @@ async fn a_cancellation_that_takes_a_moment_is_waited_for() {
     let fixture = fixture("slow-cancel");
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();
     let op = operation(&journal, "slow-cancel").await;
-    let deadline = Utc::now() + chrono::Duration::milliseconds(100);
+    let deadline = UtcTimestamp::now().checked_add_millis(100).unwrap();
 
     let outcome = tokio::time::timeout(
         Duration::from_secs(10),
@@ -324,7 +323,7 @@ async fn a_provider_that_never_acknowledges_is_abandoned_at_the_deadline() {
     let fixture = fixture("silent-invoke");
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();
     let op = operation(&journal, "silent-invoke").await;
-    let deadline = Utc::now() + chrono::Duration::milliseconds(100);
+    let deadline = UtcTimestamp::now().checked_add_millis(100).unwrap();
 
     let outcome = tokio::time::timeout(
         Duration::from_secs(10),

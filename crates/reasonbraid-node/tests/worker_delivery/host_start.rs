@@ -20,15 +20,15 @@ pub(super) async fn prepared(
     node.reconcile().await.unwrap();
     let command =
         seed_with_reservation(node.journal(), tag, serde_json::to_value(parent()).unwrap()).await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     let operation = node
         .journal()
-        .ensure_operation(&command, now.into())
+        .ensure_operation(&command, now)
         .await
         .unwrap()
         .operation_id;
     node.journal()
-        .prepare_attempt("patt_host_start", &operation, now.into())
+        .prepare_attempt("patt_host_start", &operation, now)
         .await
         .unwrap();
     let local = Arc::new(LocalBudget::new(parent()));
@@ -47,7 +47,7 @@ pub(super) async fn prepared(
         .prepare_host_turn(
             "patt_host_start",
             limits,
-            (now + chrono::Duration::seconds(20)).into(),
+            now.checked_add_millis(20_000).unwrap(),
             local.clone(),
         )
         .await

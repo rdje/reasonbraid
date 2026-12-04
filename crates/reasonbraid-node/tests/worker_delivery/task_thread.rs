@@ -154,7 +154,7 @@ async fn task_start_thread_does_not_renew_a_cut_spent_while_queued() {
         &stub,
         "task-thread-cut",
         None,
-        chrono::Duration::seconds(2),
+        std::time::Duration::from_secs(2),
     )
     .await;
     let scope = original.scope().clone();

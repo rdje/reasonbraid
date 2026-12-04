@@ -25,16 +25,16 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
             serde_json::to_value(parent).unwrap(),
         )
         .await;
-        let now = Utc::now();
+        let now = UtcTimestamp::now();
         let operation = node
             .journal()
-            .ensure_operation(&command, now.into())
+            .ensure_operation(&command, now)
             .await
             .unwrap()
             .operation_id;
         let attempt = "patt_host_conservation";
         node.journal()
-            .prepare_attempt(attempt, &operation, now.into())
+            .prepare_attempt(attempt, &operation, now)
             .await
             .unwrap();
         // This test owns one legitimate local hold. A recovered data object is
@@ -46,13 +46,13 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
             .record_host_budget_scope(
                 attempt,
                 HostBudgetLimits::new(dimensions(3, 30, 30, 30), 96, 96).unwrap(),
-                (now + chrono::Duration::seconds(30)).into(),
-                now.into(),
+                now.checked_add_millis(30_000).unwrap(),
+                now,
             )
             .await
             .unwrap();
         node.journal()
-            .record_dispatch(attempt, None, now.into())
+            .record_dispatch(attempt, None, now)
             .await
             .unwrap();
         let one = HostBudgetLimits::new(dimensions(1, 10, 10, 10), 32, 32).unwrap();
@@ -60,21 +60,21 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
         for _ in 0..3 {
             calls.push(
                 node.journal()
-                    .reserve_host_call(&scope.scope_id, one, now.into())
+                    .reserve_host_call(&scope.scope_id, one, now)
                     .await
                     .unwrap(),
             );
         }
         assert!(
             node.journal()
-                .reserve_host_call(&scope.scope_id, one, now.into())
+                .reserve_host_call(&scope.scope_id, one, now)
                 .await
                 .is_err(),
             "aggregate finite cap refuses another hold"
         );
         for (index, call) in calls.iter().take(2).enumerate() {
             node.journal()
-                .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now.into())
+                .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
                 .await
                 .unwrap();
             let fact = if index == 0 {
@@ -95,12 +95,12 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
                 }
             };
             node.journal()
-                .record_host_call_event(&call.call_id, &fact, now.into())
+                .record_host_call_event(&call.call_id, &fact, now)
                 .await
                 .unwrap();
         }
         node.journal()
-            .close_host_budget_scope(&scope.scope_id, now.into())
+            .close_host_budget_scope(&scope.scope_id, now)
             .await
             .unwrap();
         let outcome = if failed {
@@ -114,13 +114,7 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
         };
         assert!(
             node.journal()
-                .record_host_terminal_v8(
-                    &scope.scope_id,
-                    "evt_host_conservation",
-                    5,
-                    &outcome,
-                    now.into()
-                )
+                .record_host_terminal_v8(&scope.scope_id, "evt_host_conservation", 5, &outcome, now)
                 .await
                 .is_err(),
             "a pending third call has no proven terminal count"
@@ -130,7 +124,7 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
         assert!(stub.events().is_empty());
         assert!(
             node.journal()
-                .reserve_host_call(&scope.scope_id, one, now.into())
+                .reserve_host_call(&scope.scope_id, one, now)
                 .await
                 .is_err(),
             "closure never reopens admission"
@@ -143,19 +137,13 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
                 &HostCallEvent::Unused {
                     reason: "never dispatched".into(),
                 },
-                now.into(),
+                now,
             )
             .await
             .unwrap();
         let receipt = node
             .journal()
-            .record_host_terminal_v8(
-                &scope.scope_id,
-                "evt_host_conservation",
-                5,
-                &outcome,
-                now.into(),
-            )
+            .record_host_terminal_v8(&scope.scope_id, "evt_host_conservation", 5, &outcome, now)
             .await
             .unwrap();
         assert!(!receipt.already_known());
@@ -224,7 +212,7 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
                 "evt_host_conservation",
                 5,
                 &outcome,
-                (now + chrono::Duration::seconds(1)).into(),
+                now.checked_add_millis(1_000).unwrap(),
             )
             .await
             .unwrap();

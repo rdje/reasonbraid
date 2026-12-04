@@ -12,7 +12,6 @@ mod support;
 
 use std::time::Duration;
 
-use chrono::{Duration as ChronoDuration, Utc};
 use reasonbraid_adapter::{AdapterCapabilities, FakeAdapter, ScriptStep, StatusLookupSpec};
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_core::{BudgetDimensions, UtcTimestamp, CACHED_ALLOW_TTL_SECONDS};
@@ -80,16 +79,32 @@ fn completing_adapter() -> FakeAdapter {
     )
 }
 
+fn earliest_date() -> UtcTimestamp {
+    "-262143-01-01T00:00:00Z".parse().unwrap()
+}
+
+fn latest_ordinary_date() -> UtcTimestamp {
+    "+262142-12-31T23:59:59.999999999Z".parse().unwrap()
+}
+
 /// Journal one command with the given decision metadata; return its WorkItem id.
 /// The receipt is NOW — the ordinary case, where the node takes the decision in
 /// after the server made it.
 async fn seed_command(
     journal: &Journal,
     tag: &str,
-    decided_at: Option<chrono::DateTime<Utc>>,
+    decided_at: Option<UtcTimestamp>,
     revocation_epoch: Option<i64>,
 ) -> String {
-    seed_command_at(journal, tag, decided_at, revocation_epoch, Utc::now(), "1").await
+    seed_command_at(
+        journal,
+        tag,
+        decided_at,
+        revocation_epoch,
+        UtcTimestamp::now(),
+        "1",
+    )
+    .await
 }
 
 /// Journal one command with an explicit RECEIPT instant (`.3.4.3`). The receipt
@@ -98,29 +113,28 @@ async fn seed_command(
 async fn seed_command_at(
     journal: &Journal,
     tag: &str,
-    decided_at: Option<chrono::DateTime<Utc>>,
+    decided_at: Option<UtcTimestamp>,
     revocation_epoch: Option<i64>,
-    received_at: chrono::DateTime<Utc>,
+    received_at: UtcTimestamp,
     server_cursor: &str,
 ) -> String {
     let command_id = format!("cmd_{tag}");
-    let server_now: chrono::DateTime<Utc> = journal
+    let server_now: UtcTimestamp = journal
         .clock_correction()
         .await
         .unwrap()
         .server_time_at(UtcTimestamp::now())
-        .unwrap()
-        .into();
+        .unwrap();
     let payload = json!({
         "kind": "contribute",
         "reservation": {
             "reservation_id": "res_00000000-0000-7000-8000-000000000001",
             "dimensions": { "calls": 1, "wall_clock_seconds": 60 },
             "issued_at": server_now.to_rfc3339(),
-            "expires_at": (server_now + chrono::Duration::minutes(10)).to_rfc3339(),
+            "expires_at": server_now.checked_add_millis(600_000).unwrap().to_rfc3339(),
         },
     });
-    let decided_at_s = decided_at.map(|d| d.to_rfc3339());
+    let decided_at_s = decided_at.map(UtcTimestamp::to_rfc3339);
     journal
         .record_command(
             &reasonbraid_node::CommandInput {
@@ -134,7 +148,7 @@ async fn seed_command_at(
                 revocation_epoch,
                 server_cursor,
             },
-            received_at.into(),
+            received_at,
         )
         .await
         .expect("record command");
@@ -217,7 +231,9 @@ async fn an_expired_cached_allow_refuses_the_dispatch() {
         .set_revocation_epoch_for("ten_00000000-0000-7000-8000-000000000000", 7)
         .await
         .expect("set epoch");
-    let decided_at = Utc::now() - ChronoDuration::seconds(CACHED_ALLOW_TTL_SECONDS + 10);
+    let decided_at = UtcTimestamp::now()
+        .checked_add_millis(-(CACHED_ALLOW_TTL_SECONDS + 10) * 1_000)
+        .unwrap();
     let command_id = seed_command(node.journal(), "expired", Some(decided_at), Some(7)).await;
     let worker = Worker::new(
         node.clone(),
@@ -255,7 +271,8 @@ async fn an_epoch_bump_invalidates_a_fresh_cached_allow() {
         .set_revocation_epoch_for("ten_00000000-0000-7000-8000-000000000000", 8)
         .await
         .expect("set epoch");
-    let command_id = seed_command(node.journal(), "bumped", Some(Utc::now()), Some(7)).await;
+    let command_id =
+        seed_command(node.journal(), "bumped", Some(UtcTimestamp::now()), Some(7)).await;
     let worker = Worker::new(
         node.clone(),
         completing_adapter(),
@@ -322,7 +339,8 @@ async fn a_fresh_epoch_current_cached_allow_dispatches() {
         .set_revocation_epoch_for("ten_00000000-0000-7000-8000-000000000000", 7)
         .await
         .expect("set epoch");
-    let command_id = seed_command(node.journal(), "fresh", Some(Utc::now()), Some(7)).await;
+    let command_id =
+        seed_command(node.journal(), "fresh", Some(UtcTimestamp::now()), Some(7)).await;
     let worker = Worker::new(
         node.clone(),
         completing_adapter(),
@@ -367,11 +385,11 @@ async fn the_budget_gate_still_runs_after_the_cached_decision_allows() {
         "reservation": {
             "reservation_id": "",
             "dimensions": {},
-            "issued_at": Utc::now().to_rfc3339(),
-            "expires_at": (Utc::now() + chrono::Duration::minutes(10)).to_rfc3339(),
+            "issued_at": UtcTimestamp::now().to_rfc3339(),
+            "expires_at": UtcTimestamp::now().checked_add_millis(600_000).unwrap().to_rfc3339(),
         },
     });
-    let decided_at = Utc::now().to_rfc3339();
+    let decided_at = UtcTimestamp::now().to_rfc3339();
     node.journal()
         .record_command(
             &reasonbraid_node::CommandInput {
@@ -457,7 +475,9 @@ async fn a_replayed_decision_dispatches_however_old_the_first_delivery_was() {
         .await
         .expect("set epoch");
     // The original delivery: two days old, long expired on both clocks.
-    let long_ago = Utc::now() - ChronoDuration::days(2);
+    let long_ago = UtcTimestamp::now()
+        .checked_add_millis(-172_800_000)
+        .unwrap();
     let command_id = seed_command_at(
         node.journal(),
         "replay-anchor",
@@ -470,7 +490,7 @@ async fn a_replayed_decision_dispatches_however_old_the_first_delivery_was() {
 
     // THE replay (`.2.4`): the same command id, a FRESH admission decision and
     // the higher cursor assigned by the server's administrative replay.
-    let fresh = Utc::now();
+    let fresh = UtcTimestamp::now();
     seed_command_at(
         node.journal(),
         "replay-anchor",
@@ -521,10 +541,10 @@ async fn a_node_clock_ahead_of_the_server_still_dispatches() {
         .expect("set epoch");
 
     // This node is 600 s ahead: the server's clock reads 600 s BEFORE ours.
-    let local = Utc::now();
-    let server_time = local - ChronoDuration::seconds(600);
+    let local = UtcTimestamp::now();
+    let server_time = local.checked_add_millis(-600_000).unwrap();
     node.journal()
-        .record_server_time(server_time.into(), local.into(), local.into())
+        .record_server_time(server_time, local, local)
         .await
         .expect("record the server's clock");
 
@@ -567,10 +587,10 @@ async fn a_node_clock_behind_the_server_gets_exactly_one_window() {
         .await
         .expect("set epoch");
 
-    let local = Utc::now();
-    let server_time = local + ChronoDuration::seconds(600);
+    let local = UtcTimestamp::now();
+    let server_time = local.checked_add_millis(600_000).unwrap();
     node.journal()
-        .record_server_time(server_time.into(), local.into(), local.into())
+        .record_server_time(server_time, local, local)
         .await
         .expect("record the server's clock");
 
@@ -578,7 +598,11 @@ async fn a_node_clock_behind_the_server_gets_exactly_one_window() {
     let command_id = seed_command_at(
         node.journal(),
         "clock-behind",
-        Some(server_time - ChronoDuration::seconds(CACHED_ALLOW_TTL_SECONDS + 10)),
+        Some(
+            server_time
+                .checked_add_millis(-(CACHED_ALLOW_TTL_SECONDS + 10) * 1_000)
+                .unwrap(),
+        ),
         Some(7),
         local,
         "1",
@@ -610,10 +634,10 @@ async fn a_node_clock_behind_the_server_still_dispatches_a_fresh_decision() {
         .await
         .expect("set epoch");
 
-    let local = Utc::now();
-    let server_time = local + ChronoDuration::seconds(600);
+    let local = UtcTimestamp::now();
+    let server_time = local.checked_add_millis(600_000).unwrap();
     node.journal()
-        .record_server_time(server_time.into(), local.into(), local.into())
+        .record_server_time(server_time, local, local)
         .await
         .expect("record the server's clock");
 
@@ -644,8 +668,10 @@ async fn a_node_clock_behind_the_server_still_dispatches_a_fresh_decision() {
 async fn measured_clock_offset_preserves_midpoint_rounding_and_sqlite_spelling() {
     let (_fixture, node) = dummy_node("measured-clock-offset").await;
     let journal = node.journal();
-    let epoch = chrono::DateTime::<Utc>::from_timestamp(0, 0).unwrap();
-    let one_nanosecond = epoch + ChronoDuration::nanoseconds(1);
+    let epoch = UtcTimestamp::from_unix_parts(0, 0).unwrap();
+    let one_nanosecond = epoch
+        .checked_add_duration(std::time::Duration::from_nanos(1))
+        .unwrap();
     let pool = sqlx::SqlitePool::connect_with(
         sqlx::sqlite::SqliteConnectOptions::new().filename(journal.path()),
     )
@@ -653,13 +679,13 @@ async fn measured_clock_offset_preserves_midpoint_rounding_and_sqlite_spelling()
     .unwrap();
     for (server, sent, received, expected) in [
         (
-            epoch + ChronoDuration::milliseconds(1),
+            epoch.checked_add_millis(1).unwrap(),
             one_nanosecond,
             epoch,
             1,
         ),
         (
-            epoch - ChronoDuration::milliseconds(1),
+            epoch.checked_add_millis(-1).unwrap(),
             epoch,
             one_nanosecond,
             -1,
@@ -667,7 +693,7 @@ async fn measured_clock_offset_preserves_midpoint_rounding_and_sqlite_spelling()
         (one_nanosecond, epoch, epoch, 0),
     ] {
         journal
-            .record_server_time(server.into(), sent.into(), received.into())
+            .record_server_time(server, sent, received)
             .await
             .unwrap();
         assert_eq!(journal.clock_offset_ms().await.unwrap(), Some(expected));
@@ -686,8 +712,7 @@ async fn measured_clock_offset_preserves_midpoint_rounding_and_sqlite_spelling()
 async fn checked_clock_snapshot_round_trips_and_refuses_date_overflow() {
     let (_fixture, node) = dummy_node("checked-clock-snapshot").await;
     let journal = node.journal();
-    let original_local = Utc::now() + ChronoDuration::nanoseconds(789);
-    let local = UtcTimestamp::from(original_local);
+    let local = UtcTimestamp::from_unix_parts(1_800_000_000, 789).unwrap();
     let default = journal.clock_correction().await.unwrap();
     assert_eq!(default.milliseconds(), 0);
     assert_eq!(default.server_time_at(local).unwrap(), local);
@@ -710,25 +735,19 @@ async fn checked_clock_snapshot_round_trips_and_refuses_date_overflow() {
         let server = correction.server_time_at(local).unwrap();
         assert_eq!(
             server,
-            UtcTimestamp::from(original_local + ChronoDuration::milliseconds(offset))
+            UtcTimestamp::from_unix_parts(1_800_000_000 + offset / 1_000, 789).unwrap()
         );
         assert_eq!(correction.local_time_at(server).unwrap(), local);
         assert_eq!(default.milliseconds(), 0, "a snapshot is immutable");
         if offset != 0 {
             let (server_bound, local_bound) = if offset > 0 {
-                (
-                    chrono::DateTime::<Utc>::MAX_UTC,
-                    chrono::DateTime::<Utc>::MIN_UTC,
-                )
+                (latest_ordinary_date(), earliest_date())
             } else {
-                (
-                    chrono::DateTime::<Utc>::MIN_UTC,
-                    chrono::DateTime::<Utc>::MAX_UTC,
-                )
+                (earliest_date(), latest_ordinary_date())
             };
             for result in [
-                correction.server_time_at(server_bound.into()),
-                correction.local_time_at(local_bound.into()),
+                correction.server_time_at(server_bound),
+                correction.local_time_at(local_bound),
             ] {
                 assert!(matches!(
                     result,
@@ -749,7 +768,13 @@ async fn checked_clock_snapshot_round_trips_and_refuses_date_overflow() {
 async fn worker_clock_correction_refuses_corrupt_offsets_without_unwinding() {
     for offset in [i64::MIN, i64::MAX] {
         let (_fixture, node) = dummy_node("corrupt-clock-offset").await;
-        seed_command(node.journal(), "corrupt-clock", Some(Utc::now()), Some(7)).await;
+        seed_command(
+            node.journal(),
+            "corrupt-clock",
+            Some(UtcTimestamp::now()),
+            Some(7),
+        )
+        .await;
         let item = node.journal().work_items().await.unwrap().remove(0);
         let pool = sqlx::SqlitePool::connect_with(
             sqlx::sqlite::SqliteConnectOptions::new().filename(node.journal().path()),
@@ -796,9 +821,7 @@ async fn worker_clock_correction_refuses_corrupt_offsets_without_unwinding() {
 #[tokio::test]
 async fn cached_admission_range_refuses_corrupt_rows_without_unwinding_worker() {
     let (_fixture, node) = dummy_node("cached-admission-valid-boundary").await;
-    let late = chrono::DateTime::parse_from_rfc3339("9999-12-31T23:59:59.999999999Z")
-        .unwrap()
-        .with_timezone(&Utc);
+    let late = UtcTimestamp::parse_rfc3339("9999-12-31T23:59:59.999999999Z").unwrap();
     let command = seed_command(node.journal(), "late-cache", Some(late), Some(i64::MAX)).await;
     let decision = node
         .journal()
@@ -806,10 +829,11 @@ async fn cached_admission_range_refuses_corrupt_rows_without_unwinding_worker() 
         .await
         .unwrap()
         .unwrap();
-    assert_eq!(decision.decided_at, UtcTimestamp::from(late));
+    assert_eq!(decision.decided_at, late);
     assert_eq!(
         decision.expires_at,
-        UtcTimestamp::from(late + chrono::Duration::seconds(CACHED_ALLOW_TTL_SECONDS))
+        late.checked_add_millis(CACHED_ALLOW_TTL_SECONDS * 1_000)
+            .unwrap()
     );
     assert_eq!(decision.revocation_epoch, i64::MAX as u64);
     assert!(node
@@ -827,8 +851,8 @@ async fn cached_admission_range_refuses_corrupt_rows_without_unwinding_worker() 
         .is_none());
 
     for (decided, epoch, key) in [
-        (chrono::DateTime::<Utc>::MAX_UTC, 7, "commands.decided_at"),
-        (Utc::now(), -1, "commands.revocation_epoch"),
+        (latest_ordinary_date(), 7, "commands.decided_at"),
+        (UtcTimestamp::now(), -1, "commands.revocation_epoch"),
     ] {
         let (_fixture, node) = dummy_node("cached-admission-corrupt").await;
         seed_command(
@@ -883,11 +907,11 @@ async fn seed_tenant_command(
         "reservation": {
             "reservation_id": "res_00000000-0000-7000-8000-000000000001",
             "dimensions": { "calls": 1, "wall_clock_seconds": 60 },
-            "issued_at": Utc::now().to_rfc3339(),
-            "expires_at": (Utc::now() + chrono::Duration::minutes(10)).to_rfc3339(),
+            "issued_at": UtcTimestamp::now().to_rfc3339(),
+            "expires_at": UtcTimestamp::now().checked_add_millis(600_000).unwrap().to_rfc3339(),
         },
     });
-    let decided_at = Utc::now().to_rfc3339();
+    let decided_at = UtcTimestamp::now().to_rfc3339();
     journal
         .record_command(
             &reasonbraid_node::CommandInput {

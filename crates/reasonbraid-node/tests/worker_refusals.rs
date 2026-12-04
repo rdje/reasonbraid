@@ -13,7 +13,6 @@ mod support;
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use chrono::Utc;
 use reasonbraid_adapter::{AdapterCapabilities, FakeAdapter, ScriptStep, StatusLookupSpec};
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_core::BudgetDimensions;
@@ -40,11 +39,11 @@ async fn seed(journal: &Journal, tag: &str) -> String {
         "reservation": {
             "reservation_id": "res_00000000-0000-7000-8000-000000000001",
             "dimensions": { "calls": 1, "wall_clock_seconds": 60 },
-            "issued_at": Utc::now().to_rfc3339(),
-            "expires_at": (Utc::now() + chrono::Duration::minutes(10)).to_rfc3339(),
+            "issued_at": UtcTimestamp::now().to_rfc3339(),
+            "expires_at": UtcTimestamp::now().checked_add_millis(600_000).unwrap().to_rfc3339(),
         },
     });
-    let decided_at = Utc::now().to_rfc3339();
+    let decided_at = UtcTimestamp::now().to_rfc3339();
     journal
         .record_command(
             &CommandInput {

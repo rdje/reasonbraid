@@ -1,5 +1,4 @@
 //! Isolated SQLite accounting controls; no provider/channel/issuer is invoked.
-use chrono::{DateTime, Duration, Utc};
 use reasonbraid_core::{
     fixture::Fixture, BudgetDimensions, ReservationReference, UtcTimestamp, WorkUsageV8,
 };
@@ -26,14 +25,14 @@ fn limits(amounts: [u64; 6]) -> HostBudgetLimits {
     .unwrap()
 }
 
-async fn command(journal: &Journal, tag: &str, now: DateTime<Utc>) -> String {
+async fn command(journal: &Journal, tag: &str, now: UtcTimestamp) -> String {
     command_at_cursor(journal, tag, now, "1").await
 }
 
 async fn command_at_cursor(
     journal: &Journal,
     tag: &str,
-    now: DateTime<Utc>,
+    now: UtcTimestamp,
     server_cursor: &str,
 ) -> String {
     let payload = json!({
@@ -44,7 +43,7 @@ async fn command_at_cursor(
                 calls: Some(100), input_tokens: Some(100),
                 output_tokens: Some(100), wall_clock_seconds: Some(300),
             },
-            issued_at: now.into(), expires_at: (now + Duration::seconds(300)).into(),
+            issued_at: now, expires_at: now.checked_add_millis(300_000).unwrap(),
         },
     });
     let decided_at = now.to_rfc3339();
@@ -61,40 +60,34 @@ async fn command_at_cursor(
                 revocation_epoch: Some(7),
                 server_cursor,
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
     journal
-        .ensure_operation(tag, now.into())
+        .ensure_operation(tag, now)
         .await
         .unwrap()
         .operation_id
 }
 
-async fn prepared(journal: &Journal, tag: &str, now: DateTime<Utc>) {
+async fn prepared(journal: &Journal, tag: &str, now: UtcTimestamp) {
     let operation = command(journal, tag, now).await;
-    journal
-        .prepare_attempt(tag, &operation, now.into())
-        .await
-        .unwrap();
+    journal.prepare_attempt(tag, &operation, now).await.unwrap();
 }
 
-async fn spending_scope(journal: &Journal, tag: &str, now: DateTime<Utc>) -> HostBudgetScope {
+async fn spending_scope(journal: &Journal, tag: &str, now: UtcTimestamp) -> HostBudgetScope {
     prepared(journal, tag, now).await;
     let scope = journal
         .record_host_budget_scope(
             tag,
             limits([3, 30, 30, 30, 30, 30]),
-            (now + Duration::seconds(5)).into(),
-            now.into(),
+            now.checked_add_millis(5_000).unwrap(),
+            now,
         )
         .await
         .unwrap();
-    journal
-        .record_dispatch(tag, None, now.into())
-        .await
-        .unwrap();
+    journal.record_dispatch(tag, None, now).await.unwrap();
     scope
 }
 
@@ -103,7 +96,7 @@ async fn host_turn_accounting_binds_original_parent_without_reporting_held_estim
     let fixture = Fixture::create("host-budget-tests", "turn-accounting").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
+    let now = UtcTimestamp::from_unix_parts(1_800_000_000, 0).unwrap();
     let maximum = limits([1, 10, 10, 10, 10, 10]);
     assert!(journal.host_turn_accounting("missing", 5).await.is_err());
     let scope = spending_scope(&journal, "turn-partial", now).await;
@@ -117,14 +110,14 @@ async fn host_turn_accounting_binds_original_parent_without_reporting_held_estim
     for _ in 0..3 {
         calls.push(
             journal
-                .reserve_host_call(&scope.scope_id, maximum, now.into())
+                .reserve_host_call(&scope.scope_id, maximum, now)
                 .await
                 .unwrap(),
         );
     }
     for call in &calls[..2] {
         journal
-            .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now.into())
+            .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
             .await
             .unwrap();
     }
@@ -138,7 +131,7 @@ async fn host_turn_accounting_binds_original_parent_without_reporting_held_estim
                     ..HostCallUsage::default()
                 },
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
@@ -154,7 +147,7 @@ async fn host_turn_accounting_binds_original_parent_without_reporting_held_estim
                 },
                 reason: "known failure".into(),
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
@@ -164,12 +157,12 @@ async fn host_turn_accounting_binds_original_parent_without_reporting_held_estim
             &HostCallEvent::Unused {
                 reason: "never started".into(),
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
     let closure = journal
-        .close_host_budget_scope(&scope.scope_id, (now + Duration::seconds(3)).into())
+        .close_host_budget_scope(&scope.scope_id, now.checked_add_millis(3_000).unwrap())
         .await
         .unwrap();
     let held = journal.host_budget_held(&scope.scope_id).await.unwrap();
@@ -239,11 +232,11 @@ async fn host_turn_accounting_binds_original_parent_without_reporting_held_estim
 
     let unknown_scope = spending_scope(&journal, "turn-unknown", now).await;
     let unknown_call = journal
-        .reserve_host_call(&unknown_scope.scope_id, maximum, now.into())
+        .reserve_host_call(&unknown_scope.scope_id, maximum, now)
         .await
         .unwrap();
     journal
-        .record_host_call_event(&unknown_call.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&unknown_call.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     journal
@@ -252,12 +245,12 @@ async fn host_turn_accounting_binds_original_parent_without_reporting_held_estim
             &HostCallEvent::OutcomeUnknown {
                 reason: "lost result".into(),
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
     journal
-        .close_host_budget_scope(&unknown_scope.scope_id, now.into())
+        .close_host_budget_scope(&unknown_scope.scope_id, now)
         .await
         .unwrap();
     let unknown = journal
@@ -305,7 +298,7 @@ async fn host_turn_accounting_binds_original_parent_without_reporting_held_estim
                     ..HostCallUsage::default()
                 },
             },
-            (now + Duration::seconds(1)).into(),
+            now.checked_add_millis(1_000).unwrap(),
         )
         .await
         .unwrap();
@@ -327,11 +320,11 @@ async fn host_turn_accounting_binds_original_parent_without_reporting_held_estim
 
     let overrun = spending_scope(&journal, "turn-overrun", now).await;
     let used = journal
-        .reserve_host_call(&overrun.scope_id, maximum, now.into())
+        .reserve_host_call(&overrun.scope_id, maximum, now)
         .await
         .unwrap();
     journal
-        .record_host_call_event(&used.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&used.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     journal
@@ -344,12 +337,12 @@ async fn host_turn_accounting_binds_original_parent_without_reporting_held_estim
                     ..HostCallUsage::default()
                 },
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
     journal
-        .close_host_budget_scope(&overrun.scope_id, now.into())
+        .close_host_budget_scope(&overrun.scope_id, now)
         .await
         .unwrap();
     let overrun = journal
@@ -377,11 +370,11 @@ async fn host_turn_accounting_binds_original_parent_without_reporting_held_estim
     let mut oversized = Vec::new();
     for _ in 0..2 {
         let call = journal
-            .reserve_host_call(&overflow.scope_id, maximum, now.into())
+            .reserve_host_call(&overflow.scope_id, maximum, now)
             .await
             .unwrap();
         journal
-            .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now.into())
+            .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
             .await
             .unwrap();
         oversized.push(call);
@@ -396,13 +389,13 @@ async fn host_turn_accounting_binds_original_parent_without_reporting_held_estim
                         ..HostCallUsage::default()
                     },
                 },
-                now.into(),
+                now,
             )
             .await
             .unwrap();
     }
     journal
-        .close_host_budget_scope(&overflow.scope_id, now.into())
+        .close_host_budget_scope(&overflow.scope_id, now)
         .await
         .unwrap();
     assert!(journal
@@ -430,11 +423,11 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
     let fixture = Fixture::create("host-budget-tests", "scope-closure").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
+    let now = UtcTimestamp::from_unix_parts(1_800_000_000, 0).unwrap();
     let maximum = limits([1, 10, 10, 10, 10, 10]);
     assert_eq!(journal.health().await.unwrap().user_version, 20);
     assert!(journal
-        .close_host_budget_scope("missing", now.into())
+        .close_host_budget_scope("missing", now)
         .await
         .is_err());
     assert!(journal.host_budget_closure("missing").await.is_err());
@@ -444,26 +437,26 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
         None
     );
     let pending = journal
-        .reserve_host_call(&scope.scope_id, maximum, now.into())
+        .reserve_host_call(&scope.scope_id, maximum, now)
         .await
         .unwrap();
     let active = journal
-        .reserve_host_call(&scope.scope_id, maximum, now.into())
+        .reserve_host_call(&scope.scope_id, maximum, now)
         .await
         .unwrap();
     journal
-        .record_host_call_event(&active.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&active.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     let charged = journal.host_budget_charged(&scope.scope_id).await.unwrap();
     let original = journal
-        .close_host_budget_scope(&scope.scope_id, now.into())
+        .close_host_budget_scope(&scope.scope_id, now)
         .await
         .unwrap();
-    assert_eq!(original.closed_at, UtcTimestamp::from(now));
+    assert_eq!(original.closed_at, now);
     assert_eq!(
         journal
-            .close_host_budget_scope(&scope.scope_id, (now + Duration::days(1)).into())
+            .close_host_budget_scope(&scope.scope_id, now.checked_add_millis(86_400_000).unwrap())
             .await
             .unwrap(),
         original
@@ -482,13 +475,13 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
     );
     assert!(matches!(
         journal
-            .reserve_host_call(&scope.scope_id, maximum, now.into())
+            .reserve_host_call(&scope.scope_id, maximum, now)
             .await,
         Err(HostBudgetError::Refused("host budget scope is closed"))
     ));
     assert!(matches!(
         journal
-            .record_host_call_event(&pending.call_id, &HostCallEvent::Dispatch, now.into())
+            .record_host_call_event(&pending.call_id, &HostCallEvent::Dispatch, now)
             .await,
         Err(HostBudgetError::Refused("host budget scope is closed"))
     ));
@@ -496,11 +489,11 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
     // Emulate pre-closure INSERTs without the new Rust checks, on expanded schema.
     let template_scope = spending_scope(&journal, "closure-old-writer-template", now).await;
     let template = journal
-        .reserve_host_call(&template_scope.scope_id, maximum, now.into())
+        .reserve_host_call(&template_scope.scope_id, maximum, now)
         .await
         .unwrap();
     journal
-        .record_host_call_event(&template.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&template.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     let pool =
@@ -531,7 +524,7 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
             &HostCallEvent::OutcomeUnknown {
                 reason: "still collecting the producer".into(),
             },
-            (now + Duration::seconds(1)).into(),
+            now.checked_add_millis(1_000).unwrap(),
         )
         .await
         .unwrap();
@@ -541,7 +534,7 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
             &HostCallEvent::Unused {
                 reason: "never started".into(),
             },
-            (now + Duration::seconds(1)).into(),
+            now.checked_add_millis(1_000).unwrap(),
         )
         .await
         .unwrap();
@@ -554,7 +547,7 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
                     ..HostCallUsage::default()
                 },
             },
-            (now + Duration::seconds(2)).into(),
+            now.checked_add_millis(2_000).unwrap(),
         )
         .await
         .unwrap();
@@ -586,14 +579,14 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
     let race = spending_scope(&journal, "close-reserve-race", now).await;
     let other = Journal::open(&path).await.unwrap();
     let (closed, reserved) = tokio::join!(
-        journal.close_host_budget_scope(&race.scope_id, now.into()),
-        other.reserve_host_call(&race.scope_id, maximum, now.into()),
+        journal.close_host_budget_scope(&race.scope_id, now),
+        other.reserve_host_call(&race.scope_id, maximum, now),
     );
     assert!(closed.is_ok());
     match reserved {
         Ok(hold) => {
             assert!(other
-                .record_host_call_event(&hold.call_id, &HostCallEvent::Dispatch, now.into())
+                .record_host_call_event(&hold.call_id, &HostCallEvent::Dispatch, now)
                 .await
                 .is_err());
             assert_eq!(
@@ -610,7 +603,7 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
         Err(error) => panic!("unexpected reserve/closure race result: {error}"),
     }
     assert!(other
-        .reserve_host_call(&race.scope_id, maximum, now.into())
+        .reserve_host_call(&race.scope_id, maximum, now)
         .await
         .is_err());
     drop(other);
@@ -619,11 +612,11 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
     let mut calls = Vec::new();
     for _ in 0..2 {
         let call = journal
-            .reserve_host_call(&overflow.scope_id, maximum, now.into())
+            .reserve_host_call(&overflow.scope_id, maximum, now)
             .await
             .unwrap();
         journal
-            .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now.into())
+            .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
             .await
             .unwrap();
         calls.push(call);
@@ -638,7 +631,7 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
                         ..HostCallUsage::default()
                     },
                 },
-                now.into(),
+                now,
             )
             .await
             .unwrap();
@@ -652,12 +645,12 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
         .await
         .is_err());
     // Expiry and uncountable usage cannot roll back the stop gate.
-    let late = now + Duration::days(1);
+    let late = now.checked_add_millis(86_400_000).unwrap();
     let closed_error = journal
-        .close_host_budget_scope(&overflow.scope_id, late.into())
+        .close_host_budget_scope(&overflow.scope_id, late)
         .await
         .unwrap();
-    assert_eq!(closed_error.closed_at, UtcTimestamp::from(late));
+    assert_eq!(closed_error.closed_at, late);
     assert!(journal
         .host_budget_measured(&overflow.scope_id)
         .await
@@ -683,7 +676,7 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
         Some(closed_error)
     );
     assert!(reopened
-        .reserve_host_call(&scope.scope_id, maximum, now.into())
+        .reserve_host_call(&scope.scope_id, maximum, now)
         .await
         .is_err());
     assert!(reopened
@@ -697,7 +690,7 @@ async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separat
     let fixture = Fixture::create("host-budget-tests", "measured-usage").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
+    let now = UtcTimestamp::from_unix_parts(1_800_000_000, 0).unwrap();
     let maximum = limits([1, 10, 10, 10, 10, 10]);
     let scope = spending_scope(&journal, "measured", now).await;
     let zero = HostMeasuredUsage {
@@ -722,7 +715,7 @@ async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separat
     );
     assert!(journal.host_budget_measured("missing").await.is_err());
     let a = journal
-        .reserve_host_call(&scope.scope_id, maximum, now.into())
+        .reserve_host_call(&scope.scope_id, maximum, now)
         .await
         .unwrap();
     assert_eq!(
@@ -730,7 +723,7 @@ async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separat
         unknown
     );
     journal
-        .record_host_call_event(&a.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&a.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     assert_eq!(
@@ -747,15 +740,15 @@ async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separat
         },
     };
     journal
-        .record_host_call_event(&a.call_id, &completed, now.into())
+        .record_host_call_event(&a.call_id, &completed, now)
         .await
         .unwrap();
     let b = journal
-        .reserve_host_call(&scope.scope_id, maximum, now.into())
+        .reserve_host_call(&scope.scope_id, maximum, now)
         .await
         .unwrap();
     journal
-        .record_host_call_event(&b.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&b.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     journal
@@ -771,12 +764,12 @@ async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separat
                 },
                 reason: "known failure after consumption".into(),
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
     let unused = journal
-        .reserve_host_call(&scope.scope_id, maximum, now.into())
+        .reserve_host_call(&scope.scope_id, maximum, now)
         .await
         .unwrap();
     journal
@@ -785,7 +778,7 @@ async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separat
             &HostCallEvent::Unused {
                 reason: "producer never started".into(),
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
@@ -816,11 +809,11 @@ async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separat
 
     let ambiguous = spending_scope(&journal, "measured-unknown", now).await;
     let call = journal
-        .reserve_host_call(&ambiguous.scope_id, maximum, now.into())
+        .reserve_host_call(&ambiguous.scope_id, maximum, now)
         .await
         .unwrap();
     journal
-        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     journal
@@ -829,14 +822,14 @@ async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separat
             &HostCallEvent::OutcomeUnknown {
                 reason: "lost completion".into(),
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
 
     let legacy = spending_scope(&journal, "measured-legacy", now).await;
     let template = journal
-        .reserve_host_call(&legacy.scope_id, maximum, now.into())
+        .reserve_host_call(&legacy.scope_id, maximum, now)
         .await
         .unwrap();
     journal
@@ -845,7 +838,7 @@ async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separat
             &HostCallEvent::Unused {
                 reason: "tracked call unused".into(),
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
@@ -868,11 +861,11 @@ async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separat
     let mut calls = Vec::new();
     for _ in 0..3 {
         let call = journal
-            .reserve_host_call(&huge.scope_id, maximum, now.into())
+            .reserve_host_call(&huge.scope_id, maximum, now)
             .await
             .unwrap();
         journal
-            .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now.into())
+            .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
             .await
             .unwrap();
         calls.push(call);
@@ -884,7 +877,7 @@ async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separat
         },
     };
     journal
-        .record_host_call_event(&calls[0].call_id, &oversized, now.into())
+        .record_host_call_event(&calls[0].call_id, &oversized, now)
         .await
         .unwrap();
     // Unknown calls do not hide a known subtotal's overflow.
@@ -897,7 +890,7 @@ async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separat
                     ..HostCallUsage::default()
                 },
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
@@ -914,15 +907,15 @@ async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separat
 
     let full = spending_scope(&journal, "measured-full-u64", now).await;
     let call = journal
-        .reserve_host_call(&full.scope_id, maximum, now.into())
+        .reserve_host_call(&full.scope_id, maximum, now)
         .await
         .unwrap();
     journal
-        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     journal
-        .record_host_call_event(&call.call_id, &oversized, now.into())
+        .record_host_call_event(&call.call_id, &oversized, now)
         .await
         .unwrap();
     assert_eq!(
@@ -972,25 +965,25 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
     let fixture = Fixture::create("host-budget-tests", "call-facts").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
+    let now = UtcTimestamp::from_unix_parts(1_800_000_000, 0).unwrap();
     let maximum = limits([1, 10, 10, 10, 10, 10]);
     let scope = spending_scope(&journal, "facts", now).await;
     let unused = journal
-        .reserve_host_call(&scope.scope_id, maximum, now.into())
+        .reserve_host_call(&scope.scope_id, maximum, now)
         .await
         .unwrap();
     let empty = HostCallEvent::Completed {
         usage: HostCallUsage::default(),
     };
     assert!(journal
-        .record_host_call_event(&unused.call_id, &empty, now.into())
+        .record_host_call_event(&unused.call_id, &empty, now)
         .await
         .is_err());
     let release = HostCallEvent::Unused {
         reason: "producer never started".into(),
     };
     let original = journal
-        .record_host_call_event(&unused.call_id, &release, now.into())
+        .record_host_call_event(&unused.call_id, &release, now)
         .await
         .unwrap();
     assert_eq!(
@@ -1002,14 +995,14 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
             .record_host_call_event(
                 &unused.call_id,
                 &release,
-                (now + Duration::seconds(1)).into()
+                now.checked_add_millis(1_000).unwrap()
             )
             .await
             .unwrap(),
         original
     );
     assert!(journal
-        .record_host_call_event(&unused.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&unused.call_id, &HostCallEvent::Dispatch, now)
         .await
         .is_err());
     assert!(journal
@@ -1018,22 +1011,22 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
             &HostCallEvent::Unused {
                 reason: "different".into()
             },
-            now.into()
+            now
         )
         .await
         .is_err());
 
     let used = journal
-        .reserve_host_call(&scope.scope_id, maximum, now.into())
+        .reserve_host_call(&scope.scope_id, maximum, now)
         .await
         .unwrap();
     journal
-        .record_host_call_event(&used.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&used.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     assert!(
         journal
-            .record_host_call_event(&used.call_id, &HostCallEvent::Dispatch, now.into())
+            .record_host_call_event(&used.call_id, &HostCallEvent::Dispatch, now)
             .await
             .is_err(),
         "a replay cannot authorize another start"
@@ -1042,11 +1035,15 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
         reason: "cancelled after boundary".into(),
     };
     let unknown_fact = journal
-        .record_host_call_event(&used.call_id, &unknown, (now + Duration::seconds(1)).into())
+        .record_host_call_event(
+            &used.call_id,
+            &unknown,
+            now.checked_add_millis(1_000).unwrap(),
+        )
         .await
         .unwrap();
     assert!(journal
-        .record_host_call_event(&used.call_id, &release, now.into())
+        .record_host_call_event(&used.call_id, &release, now)
         .await
         .is_err());
     assert_eq!(
@@ -1066,12 +1063,12 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
         journal.record_host_call_event(
             &used.call_id,
             &completed,
-            (now + Duration::seconds(2)).into()
+            now.checked_add_millis(2_000).unwrap()
         ),
         other.record_host_call_event(
             &used.call_id,
             &completed,
-            (now + Duration::seconds(3)).into()
+            now.checked_add_millis(3_000).unwrap()
         ),
     );
     assert_eq!(
@@ -1087,7 +1084,11 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
     );
     assert_eq!(
         journal
-            .record_host_call_event(&used.call_id, &unknown, (now + Duration::seconds(3)).into())
+            .record_host_call_event(
+                &used.call_id,
+                &unknown,
+                now.checked_add_millis(3_000).unwrap()
+            )
             .await
             .unwrap(),
         unknown_fact
@@ -1099,7 +1100,7 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
     );
     assert!(
         journal
-            .record_host_call_event(&used.call_id, &empty, now.into())
+            .record_host_call_event(&used.call_id, &empty, now)
             .await
             .is_err(),
         "contradictory completion cannot overwrite"
@@ -1112,7 +1113,7 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
         .reserve_host_call(
             &scope.scope_id,
             maximum,
-            (now + Duration::seconds(3)).into(),
+            now.checked_add_millis(3_000).unwrap(),
         )
         .await
         .unwrap();
@@ -1136,15 +1137,15 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
 
     let overrun = spending_scope(&journal, "overrun", now).await;
     let a = journal
-        .reserve_host_call(&overrun.scope_id, maximum, now.into())
+        .reserve_host_call(&overrun.scope_id, maximum, now)
         .await
         .unwrap();
     let b = journal
-        .reserve_host_call(&overrun.scope_id, maximum, now.into())
+        .reserve_host_call(&overrun.scope_id, maximum, now)
         .await
         .unwrap();
     journal
-        .record_host_call_event(&a.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&a.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     journal
@@ -1159,7 +1160,7 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
                     response_bytes: Some(0),
                 },
             },
-            now.into(),
+            now,
         )
         .await
         .unwrap();
@@ -1172,17 +1173,17 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
     );
     assert!(
         journal
-            .record_host_call_event(&b.call_id, &HostCallEvent::Dispatch, now.into())
+            .record_host_call_event(&b.call_id, &HostCallEvent::Dispatch, now)
             .await
             .is_err(),
         "already-held work must stop after a measured overrun"
     );
     assert!(journal
-        .reserve_host_call(&overrun.scope_id, maximum, now.into())
+        .reserve_host_call(&overrun.scope_id, maximum, now)
         .await
         .is_err());
     journal
-        .record_host_call_event(&b.call_id, &release, now.into())
+        .record_host_call_event(&b.call_id, &release, now)
         .await
         .unwrap();
     assert_eq!(
@@ -1197,11 +1198,11 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
 
     let huge = spending_scope(&journal, "uncountable", now).await;
     let huge_call = journal
-        .reserve_host_call(&huge.scope_id, maximum, now.into())
+        .reserve_host_call(&huge.scope_id, maximum, now)
         .await
         .unwrap();
     journal
-        .record_host_call_event(&huge_call.call_id, &HostCallEvent::Dispatch, now.into())
+        .record_host_call_event(&huge_call.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     let huge_fact = HostCallEvent::FailedKnown {
@@ -1212,12 +1213,12 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
         reason: "measured beyond exact accounting range".into(),
     };
     journal
-        .record_host_call_event(&huge_call.call_id, &huge_fact, now.into())
+        .record_host_call_event(&huge_call.call_id, &huge_fact, now)
         .await
         .unwrap();
     assert!(journal.host_budget_charged(&huge.scope_id).await.is_err());
     assert!(journal
-        .reserve_host_call(&huge.scope_id, maximum, now.into())
+        .reserve_host_call(&huge.scope_id, maximum, now)
         .await
         .is_err());
     assert_eq!(
@@ -1227,26 +1228,22 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
 
     let ambiguous = spending_scope(&journal, "restart-unknown", now).await;
     let ambiguous_call = journal
-        .reserve_host_call(&ambiguous.scope_id, maximum, now.into())
+        .reserve_host_call(&ambiguous.scope_id, maximum, now)
         .await
         .unwrap();
     journal
-        .record_host_call_event(
-            &ambiguous_call.call_id,
-            &HostCallEvent::Dispatch,
-            now.into(),
-        )
+        .record_host_call_event(&ambiguous_call.call_id, &HostCallEvent::Dispatch, now)
         .await
         .unwrap();
     journal
-        .record_host_call_event(&ambiguous_call.call_id, &unknown, now.into())
+        .record_host_call_event(&ambiguous_call.call_id, &unknown, now)
         .await
         .unwrap();
 
     // The old INSERT omits the new marker, exactly as a migration6 writer does.
     let legacy = spending_scope(&journal, "legacy", now).await;
     let new_hold = journal
-        .reserve_host_call(&legacy.scope_id, maximum, now.into())
+        .reserve_host_call(&legacy.scope_id, maximum, now)
         .await
         .unwrap();
     let pool =
@@ -1258,7 +1255,7 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
     pool.close().await;
     for event in [&HostCallEvent::Dispatch, &release] {
         assert!(journal
-            .record_host_call_event("old-untracked", event, now.into())
+            .record_host_call_event("old-untracked", event, now)
             .await
             .is_err());
     }
@@ -1270,7 +1267,7 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
 
     let reopened = Journal::open(&path).await.unwrap();
     reopened
-        .recover((now + Duration::seconds(4)).into())
+        .recover(now.checked_add_millis(4_000).unwrap())
         .await
         .unwrap();
     assert_eq!(
@@ -1288,7 +1285,7 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
         .reserve_host_call(
             &ambiguous.scope_id,
             maximum,
-            (now + Duration::seconds(4)).into()
+            now.checked_add_millis(4_000).unwrap()
         )
         .await
         .is_err());
@@ -1296,7 +1293,7 @@ async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest()
         .record_host_call_event(
             &ambiguous_call.call_id,
             &HostCallEvent::Dispatch,
-            (now + Duration::seconds(4)).into()
+            now.checked_add_millis(4_000).unwrap()
         )
         .await
         .is_err());
@@ -1312,7 +1309,7 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
     let fixture = Fixture::create("host-budget-tests", "aggregate-holds").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
+    let now = UtcTimestamp::from_unix_parts(1_800_000_000, 0).unwrap();
     assert!(HostBudgetLimits::new(BudgetDimensions::default(), 1, 1).is_err());
     assert!(HostBudgetLimits::new(
         BudgetDimensions {
@@ -1328,22 +1325,24 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
     let one = limits([1; 6]);
 
     prepared(&journal, "deadline-precision", now).await;
-    let sampled = DateTime::from_timestamp(now.timestamp(), 123_456_789).unwrap();
-    let cutoff = sampled + Duration::seconds(1);
+    let sampled = UtcTimestamp::from_unix_parts(1_800_000_000, 123_456_789).unwrap();
+    let cutoff = sampled.checked_add_millis(1_000).unwrap();
     assert!(
         journal
             .record_host_budget_scope(
                 "deadline-precision",
                 one,
-                (cutoff + Duration::nanoseconds(1)).into(),
-                sampled.into(),
+                cutoff
+                    .checked_add_duration(std::time::Duration::from_nanos(1))
+                    .unwrap(),
+                sampled,
             )
             .await
             .is_err(),
         "the finite seconds limit must not round down a later deadline"
     );
     let precise_scope = journal
-        .record_host_budget_scope("deadline-precision", one, cutoff.into(), sampled.into())
+        .record_host_budget_scope("deadline-precision", one, cutoff, sampled)
         .await
         .unwrap();
     let reader = sqlx::SqlitePool::connect_with(
@@ -1359,7 +1358,13 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
             .fetch_one(&reader)
             .await
             .unwrap();
-    assert_eq!(stored_dates, (sampled.to_rfc3339(), cutoff.to_rfc3339()));
+    assert_eq!(
+        stored_dates,
+        (
+            "2027-01-15T08:00:00.123456789+00:00".to_owned(),
+            "2027-01-15T08:00:01.123456789+00:00".to_owned()
+        )
+    );
     reader.close().await;
 
     prepared(&journal, "parent-bound", now).await;
@@ -1367,8 +1372,8 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
         .record_host_budget_scope(
             "parent-bound",
             limits([101, 10, 10, 10, 10, 10]),
-            (now + Duration::seconds(1)).into(),
-            now.into(),
+            now.checked_add_millis(1_000).unwrap(),
+            now,
         )
         .await
         .is_err());
@@ -1376,8 +1381,8 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
         .record_host_budget_scope(
             "parent-bound",
             limits([10; 6]),
-            (now + Duration::seconds(301)).into(),
-            now.into(),
+            now.checked_add_millis(301_000).unwrap(),
+            now,
         )
         .await
         .is_err());
@@ -1385,8 +1390,8 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
         .record_host_budget_scope(
             "parent-bound",
             limits([10; 6]),
-            (now + Duration::seconds(1)).into(),
-            now.into(),
+            now.checked_add_millis(1_000).unwrap(),
+            now,
         )
         .await
         .unwrap();
@@ -1402,22 +1407,22 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
         .record_host_budget_scope(
             "integer-bound",
             limits([2, 10, 10, 10, i64::MAX as u64, 10]),
-            (now + Duration::seconds(1)).into(),
-            now.into(),
+            now.checked_add_millis(1_000).unwrap(),
+            now,
         )
         .await
         .unwrap();
     journal
-        .record_dispatch("integer-bound", None, now.into())
+        .record_dispatch("integer-bound", None, now)
         .await
         .unwrap();
     let largest = limits([1, 1, 1, 1, i64::MAX as u64, 1]);
     journal
-        .reserve_host_call(&integer.scope_id, largest, now.into())
+        .reserve_host_call(&integer.scope_id, largest, now)
         .await
         .unwrap();
     assert!(journal
-        .reserve_host_call(&integer.scope_id, one, now.into())
+        .reserve_host_call(&integer.scope_id, one, now)
         .await
         .is_err());
     assert_eq!(
@@ -1435,32 +1440,29 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
             .record_host_budget_scope(
                 &tag,
                 limits(caps),
-                (now + Duration::milliseconds(500)).into(),
-                now.into(),
+                now.checked_add_millis(500).unwrap(),
+                now,
             )
             .await
             .unwrap();
         assert!(journal
-            .reserve_host_call(&scope.scope_id, one, now.into())
+            .reserve_host_call(&scope.scope_id, one, now)
             .await
             .is_err());
         assert_eq!(
             journal.host_budget_held(&scope.scope_id).await.unwrap(),
             limits([0; 6])
         );
-        journal
-            .record_dispatch(&tag, None, now.into())
-            .await
-            .unwrap();
+        journal.record_dispatch(&tag, None, now).await.unwrap();
         let hold = journal
-            .reserve_host_call(&scope.scope_id, one, now.into())
+            .reserve_host_call(&scope.scope_id, one, now)
             .await
             .unwrap();
         assert_eq!(hold.maximum, one);
         assert!(!hold.call_id.is_empty());
         assert_eq!(hold.scope_id, scope.scope_id);
         assert!(journal
-            .reserve_host_call(&scope.scope_id, one, now.into())
+            .reserve_host_call(&scope.scope_id, one, now)
             .await
             .is_err());
         assert_eq!(
@@ -1474,8 +1476,8 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
         .record_host_budget_scope(
             "frozen",
             limits([3, 3, 3, 10, 3, 3]),
-            (now + Duration::seconds(5)).into(),
-            now.into(),
+            now.checked_add_millis(5_000).unwrap(),
+            now,
         )
         .await
         .unwrap();
@@ -1483,14 +1485,20 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
     let original_deadline = scope.deadline;
     // A refreshed admission has a new delivery cursor. The existing host scope
     // must retain its original binding and limits despite the new parent data.
-    command_at_cursor(&journal, "frozen", now + Duration::seconds(1), "2").await;
+    command_at_cursor(
+        &journal,
+        "frozen",
+        now.checked_add_millis(1_000).unwrap(),
+        "2",
+    )
+    .await;
     assert!(
         journal
             .record_host_budget_scope(
                 "frozen",
                 limits([10; 6]),
-                (now + Duration::seconds(6)).into(),
-                now.into(),
+                now.checked_add_millis(6_000).unwrap(),
+                now,
             )
             .await
             .is_err(),
@@ -1500,12 +1508,9 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
     assert_eq!(frozen.binding, original_binding);
     assert_eq!(frozen.deadline, original_deadline);
     assert_eq!(frozen.limits, scope.limits);
+    journal.record_dispatch("frozen", None, now).await.unwrap();
     journal
-        .record_dispatch("frozen", None, now.into())
-        .await
-        .unwrap();
-    journal
-        .reserve_host_call(&scope.scope_id, one, now.into())
+        .reserve_host_call(&scope.scope_id, one, now)
         .await
         .unwrap();
     assert!(journal
@@ -1520,19 +1525,16 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
         .record_host_budget_scope(
             "race",
             limits([1, 10, 10, 10, 10, 10]),
-            (now + Duration::seconds(5)).into(),
-            now.into(),
+            now.checked_add_millis(5_000).unwrap(),
+            now,
         )
         .await
         .unwrap();
-    journal
-        .record_dispatch("race", None, now.into())
-        .await
-        .unwrap();
+    journal.record_dispatch("race", None, now).await.unwrap();
     let other = Journal::open(&path).await.unwrap();
     let (left, right) = tokio::join!(
-        journal.reserve_host_call(&race.scope_id, one, now.into()),
-        other.reserve_host_call(&race.scope_id, one, now.into()),
+        journal.reserve_host_call(&race.scope_id, one, now),
+        other.reserve_host_call(&race.scope_id, one, now),
     );
     assert_eq!(usize::from(left.is_ok()) + usize::from(right.is_ok()), 1);
     let refused = if left.is_err() { left } else { right };
@@ -1550,12 +1552,12 @@ async fn host_budget_holds_are_finite_atomic_frozen_and_restart_conservative() {
         one
     );
     reopened
-        .recover((now + Duration::seconds(1)).into())
+        .recover(now.checked_add_millis(1_000).unwrap())
         .await
         .unwrap();
     assert!(
         reopened
-            .reserve_host_call(&scope.scope_id, one, (now + Duration::seconds(1)).into())
+            .reserve_host_call(&scope.scope_id, one, now.checked_add_millis(1_000).unwrap())
             .await
             .is_err(),
         "outcome_unknown cannot spend otherwise available scope room"

@@ -38,8 +38,14 @@ async fn run_actions(mode: ActionMode) {
     };
     let stub = StubControlPlane::start().await;
     let (_fixture, node, local, prepared, config, request, mut tls, canary) =
-        sdk::fixture_run_with_mode(&stub, tag, 2, chrono::Duration::seconds(25), fixture_mode)
-            .await;
+        sdk::fixture_run_with_mode(
+            &stub,
+            tag,
+            2,
+            std::time::Duration::from_secs(25),
+            fixture_mode,
+        )
+        .await;
     if network {
         canary.set_nonblocking(true).unwrap();
         canary_pulse(&canary);
@@ -254,7 +260,7 @@ async fn bound_native_action_selection_rejects_older_artifacts_before_ready() {
             &stub,
             "native-actions-selection",
             2,
-            chrono::Duration::seconds(25),
+            std::time::Duration::from_secs(25),
             "actions",
         )
         .await;

@@ -15,7 +15,7 @@ async fn bound_native_action_reservation_failure_retains_original_diagnostic() {
             &stub,
             "native-action-failure",
             2,
-            chrono::Duration::seconds(25),
+            std::time::Duration::from_secs(25),
             "actions",
         )
         .await;

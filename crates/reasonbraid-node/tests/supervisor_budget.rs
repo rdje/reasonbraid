@@ -8,7 +8,6 @@
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 
-use chrono::Utc;
 use reasonbraid_adapter::{
     Adapter, AdapterCapabilities, AttemptEvent, AttemptHandle, AttemptStream, CancellationOutcome,
     CancellationStrength, DispatchAck, FakeAdapter, InvokeOutcome, NormalizedUsage,
@@ -40,7 +39,7 @@ fn run_request() -> RunRequest {
 }
 
 fn reservation(tag: &str, calls: Option<u64>, tokens: Option<u64>) -> ReservationReference {
-    held_for(tag, calls, tokens, chrono::Duration::minutes(10))
+    held_for(tag, calls, tokens, 600_000)
 }
 
 /// The same reservation with an explicit dispatch window. A negative duration
@@ -49,9 +48,9 @@ fn held_for(
     tag: &str,
     calls: Option<u64>,
     tokens: Option<u64>,
-    window: chrono::Duration,
+    window_ms: i64,
 ) -> ReservationReference {
-    let issued_at = Utc::now();
+    let issued_at = UtcTimestamp::now();
     ReservationReference {
         reservation_id: format!("res_{tag}"),
         dimensions: BudgetDimensions {
@@ -60,8 +59,8 @@ fn held_for(
             output_tokens: tokens,
             wall_clock_seconds: Some(3600),
         },
-        issued_at: issued_at.into(),
-        expires_at: (issued_at + window).into(),
+        issued_at,
+        expires_at: issued_at.checked_add_millis(window_ms).unwrap(),
     }
 }
 
@@ -298,21 +297,22 @@ async fn reservation_clock_domain_follows_measured_server_time_without_rebasing_
         let fixture = journal_fixture(tag);
         let journal = Journal::open(fixture.join("node.db")).await.unwrap();
         let operation = seed_operation(&journal, tag).await;
-        let anchor = Utc::now();
+        let anchor = UtcTimestamp::now();
         if let Some(offset) = offset_seconds {
             journal
                 .record_server_time(
-                    (anchor + chrono::Duration::seconds(offset)).into(),
-                    anchor.into(),
-                    anchor.into(),
+                    anchor.checked_add_millis(offset * 1_000).unwrap(),
+                    anchor,
+                    anchor,
                 )
                 .await
                 .unwrap();
         }
         let mut reference = reservation(tag, Some(1), Some(20));
-        reference.issued_at = (anchor - chrono::Duration::minutes(10)).into();
-        reference.expires_at =
-            (anchor + chrono::Duration::seconds(expires_after_local_seconds)).into();
+        reference.issued_at = anchor.checked_add_millis(-600_000).unwrap();
+        reference.expires_at = anchor
+            .checked_add_millis(expires_after_local_seconds * 1_000)
+            .unwrap();
         let (adapter, invocations) = CountingAdapter::new();
         let budget = local(10, 1000);
         let report = execute_attempt(
@@ -345,11 +345,9 @@ async fn reservation_clock_domain_follows_measured_server_time_without_rebasing_
             "{tag}"
         );
         let stored = journal.attempt_summary(&report.attempt_id).await.unwrap();
-        let timestamp = chrono::DateTime::parse_from_rfc3339(&stored.updated_at)
-            .unwrap()
-            .with_timezone(&Utc);
+        let timestamp = UtcTimestamp::parse_rfc3339(&stored.updated_at).unwrap();
         assert!(
-            (timestamp - anchor).num_seconds().abs() < 5,
+            timestamp.signed_millis_since(anchor).unsigned_abs() < 5_000,
             "local journal time stays local: {tag}"
         );
     }
@@ -518,7 +516,7 @@ async fn a_reservation_whose_dispatch_window_has_lapsed_is_refused_before_the_bo
         &lapsed,
         &run_request(),
         // Its dispatch window closed a minute before this delivery.
-        &held_for("lapsed", Some(1), Some(100), chrono::Duration::minutes(-1)),
+        &held_for("lapsed", Some(1), Some(100), -60_000),
         &local(10, 10_000),
     )
     .await
@@ -547,7 +545,7 @@ async fn a_reservation_whose_dispatch_window_has_lapsed_is_refused_before_the_bo
         &adapter,
         &live,
         &run_request(),
-        &held_for("within", Some(1), Some(100), chrono::Duration::minutes(1)),
+        &held_for("within", Some(1), Some(100), 60_000),
         &local(10, 10_000),
     )
     .await

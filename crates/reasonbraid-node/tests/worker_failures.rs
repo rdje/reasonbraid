@@ -10,7 +10,6 @@ mod support;
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use chrono::Utc;
 use reasonbraid_adapter::{AdapterCapabilities, FakeAdapter, ScriptStep, StatusLookupSpec};
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_core::BudgetDimensions;
@@ -67,8 +66,8 @@ fn reservation() -> Value {
     json!({
         "reservation_id": "res_00000000-0000-7000-8000-000000000001",
         "dimensions": { "calls": 1, "wall_clock_seconds": 60 },
-        "issued_at": Utc::now().to_rfc3339(),
-        "expires_at": (Utc::now() + chrono::Duration::minutes(10)).to_rfc3339(),
+        "issued_at": UtcTimestamp::now().to_rfc3339(),
+        "expires_at": UtcTimestamp::now().checked_add_millis(600_000).unwrap().to_rfc3339(),
     })
 }
 
@@ -77,7 +76,7 @@ fn reservation() -> Value {
 async fn seed(journal: &Journal, tag: &str, reservation: Value) -> String {
     let command_id = format!("cmd_{tag}");
     let payload = json!({ "kind": "contribute", "reservation": reservation });
-    let decided_at = Utc::now().to_rfc3339();
+    let decided_at = UtcTimestamp::now().to_rfc3339();
     journal
         .record_command(
             &CommandInput {
@@ -353,25 +352,27 @@ async fn historical_known_failure_receipt_recovers_original_id_without_provider_
         let journal_path = fixture.join("node.db");
         let node = reconciled_node(&stub, &journal_path).await;
         let command_id = seed(node.journal(), "historical-failure", reservation()).await;
-        let past = Utc::now() - chrono::Duration::days(3);
+        let past = UtcTimestamp::now()
+            .checked_add_millis(-259_200_000)
+            .unwrap();
         let operation = node
             .journal()
-            .ensure_operation(&command_id, past.into())
+            .ensure_operation(&command_id, past)
             .await
             .unwrap()
             .operation_id;
         let attempt_id = "patt_historical_failure";
         node.journal()
-            .prepare_attempt(attempt_id, &operation, past.into())
+            .prepare_attempt(attempt_id, &operation, past)
             .await
             .unwrap();
         node.journal()
-            .record_dispatch(attempt_id, Some("retained-provider-handle"), past.into())
+            .record_dispatch(attempt_id, Some("retained-provider-handle"), past)
             .await
             .unwrap();
         let evidence = retained_reason.then(|| json!({"reason":"old provider rejection"}));
         node.journal()
-            .record_failed_known(attempt_id, evidence.as_ref(), past.into())
+            .record_failed_known(attempt_id, evidence.as_ref(), past)
             .await
             .unwrap();
         let original = node.journal().attempt_summary(attempt_id).await.unwrap();

@@ -15,7 +15,6 @@
 //! (`--skip-git-repo-check --ephemeral --sandbox read-only`). A generous reservation +
 //! local budget gate the dispatch (`.5.2`).
 
-use chrono::Utc;
 use reasonbraid_adapter::{Adapter, CodexCliAdapter, RunRequest, StatusLookupOutcome};
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_core::UtcTimestamp;
@@ -32,8 +31,8 @@ fn reservation(tag: &str) -> ReservationReference {
             output_tokens: Some(1_000_000),
             wall_clock_seconds: Some(3600),
         },
-        issued_at: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(10)).into(),
+        issued_at: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(600_000).unwrap(),
     }
 }
 

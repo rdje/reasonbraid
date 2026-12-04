@@ -16,14 +16,10 @@ name = "rb-journal"
 path = "src/bin/rb-journal.rs"
 
 [dependencies]
-# Caller-supplied clock for journal timestamps (same pattern as the server's outbox
-# worker): every write records the caller's `now` as RFC 3339 TEXT, so tests advance
-# time deterministically and the journal never depends on host/DB clock agreement.
-# The Node's channel and mailbox wire records derive Serde for their dates.
-chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
 # The inspection CLI's argument surface. default-features=false trims color/suggestions
 # (a node-local operator tool, not an interactive surface).
 clap = { version = "4", default-features = false, features = ["derive", "std", "help", "usage", "error-context"] }
+# Shared UTC for caller-supplied journal timestamps and channel and mailbox dates.
 reasonbraid-core = { path = "../reasonbraid-core", version = "0.1.0" }
 # The adapter contract the execution supervisor drives (PHASE-0.4.1); the fake adapter
 # in the same crate is the conformance oracle the supervisor tests replay.

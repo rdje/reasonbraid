@@ -12,8 +12,13 @@ use reasonbraid_node::{
 #[ignore = "actual SDK1/original Node/VM/source/TLS and independent host-goal finisher; qualified serial-completion artifacts"]
 async fn bound_native_original_sdk_fixture_keeps_host_goal_separate() {
     let stub = StubControlPlane::start().await;
-    let (_fixture, node, local, prepared, config, request, mut tls, _canary) =
-        fixture_run(&stub, "native-sdk-serial", 2, chrono::Duration::seconds(20)).await;
+    let (_fixture, node, local, prepared, config, request, mut tls, _canary) = fixture_run(
+        &stub,
+        "native-sdk-serial",
+        2,
+        std::time::Duration::from_secs(20),
+    )
+    .await;
     let reservation = prepared.parent().dimensions;
     let scope = prepared.scope().clone();
     let operation = scope.binding["operation_id"].as_str().unwrap();
@@ -160,7 +165,7 @@ pub(super) async fn fixture_run(
     stub: &StubControlPlane,
     tag: &str,
     calls: u64,
-    lifetime: chrono::Duration,
+    lifetime: std::time::Duration,
 ) -> (
     Fixture,
     Node,
@@ -178,7 +183,7 @@ pub(super) async fn fixture_run_with_mode(
     stub: &StubControlPlane,
     tag: &str,
     calls: u64,
-    lifetime: chrono::Duration,
+    lifetime: std::time::Duration,
     mode: &str,
 ) -> (
     Fixture,

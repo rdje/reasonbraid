@@ -47,7 +47,7 @@ async fn sdk_case(case: &str) {
         &stub,
         case,
         None,
-        chrono::Duration::seconds(25),
+        std::time::Duration::from_secs(25),
         task_binding::TaskSpec {
             parent,
             limits: root_limits,

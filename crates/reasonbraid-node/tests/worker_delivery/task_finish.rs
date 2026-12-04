@@ -114,7 +114,7 @@ async fn canceled_task_terminal_keeps_frozen_intent_and_finishes_after_original_
         &stub,
         "task-terminal-cancel",
         None,
-        chrono::Duration::milliseconds(250),
+        std::time::Duration::from_millis(250),
     )
     .await;
     let scope = prepared.scope().clone();

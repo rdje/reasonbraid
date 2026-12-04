@@ -39,7 +39,7 @@ async fn bound_native_original_guest_passes_shared_sdk_conformance() {
         ("guest-complete", Trigger::Complete, 2),
     ] {
         let (fixture, node, local, prepared, config, mut request, tls, canary) =
-            sdk::fixture_run(&stub, name, calls, chrono::Duration::seconds(25)).await;
+            sdk::fixture_run(&stub, name, calls, std::time::Duration::from_secs(25)).await;
         let scope = prepared.scope().clone();
         let parent = prepared.parent().dimensions;
         let operation = scope.binding["operation_id"].as_str().unwrap().to_owned();

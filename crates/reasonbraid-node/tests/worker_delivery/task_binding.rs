@@ -17,14 +17,14 @@ pub(super) async fn prepared(
     reasonbraid_core::WorkItem,
     String,
 ) {
-    prepared_with_lifetime(stub, tag, padded, chrono::Duration::seconds(20)).await
+    prepared_with_lifetime(stub, tag, padded, std::time::Duration::from_secs(20)).await
 }
 
 pub(super) async fn prepared_with_lifetime(
     stub: &StubControlPlane,
     tag: &str,
     padded: Option<usize>,
-    lifetime: chrono::Duration,
+    lifetime: std::time::Duration,
 ) -> (
     Fixture,
     Node,
@@ -68,7 +68,7 @@ pub(super) async fn prepared_with_spec(
     stub: &StubControlPlane,
     tag: &str,
     padded: Option<usize>,
-    lifetime: chrono::Duration,
+    lifetime: std::time::Duration,
     spec: TaskSpec,
 ) -> (
     Fixture,
@@ -81,16 +81,16 @@ pub(super) async fn prepared_with_spec(
     let limits = spec.limits;
     let (fixture, node, local, operation, work, raw) =
         seeded_with_spec(stub, tag, padded, spec).await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     node.journal()
-        .prepare_attempt("patt_task_binding", &operation, now.into())
+        .prepare_attempt("patt_task_binding", &operation, now)
         .await
         .unwrap();
     let owner = node
         .prepare_host_turn(
             "patt_task_binding",
             limits,
-            (now + lifetime).into(),
+            now.checked_add_duration(lifetime).unwrap(),
             local.clone(),
         )
         .await
@@ -150,10 +150,10 @@ pub(super) async fn seeded_with_spec(
         .await
         .unwrap();
     db.close().await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     let operation = node
         .journal()
-        .ensure_operation(&command, now.into())
+        .ensure_operation(&command, now)
         .await
         .unwrap()
         .operation_id;

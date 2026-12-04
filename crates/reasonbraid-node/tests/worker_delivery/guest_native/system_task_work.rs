@@ -74,9 +74,11 @@ async fn bound_native_system_task_work_retains_admission_refusals_and_original_r
             assert!(relative(&root, &profile).starts_with("target/"));
         }
         let settings = config(&fixture, &guest);
-        let run =
-            GuestTaskRun::from_work(&work, (Utc::now() + chrono::Duration::seconds(25)).into())
-                .unwrap();
+        let run = GuestTaskRun::from_work(
+            &work,
+            UtcTimestamp::now().checked_add_millis(25_000).unwrap(),
+        )
+        .unwrap();
         let db = sqlx::SqlitePool::connect_with(
             sqlx::sqlite::SqliteConnectOptions::new().filename(node.journal().path()),
         )

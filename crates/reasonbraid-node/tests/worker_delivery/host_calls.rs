@@ -81,7 +81,7 @@ pub(super) async fn prepared_with_budgets(
         tag,
         reservation,
         limits,
-        chrono::Duration::seconds(20),
+        std::time::Duration::from_secs(20),
     )
     .await
 }
@@ -91,7 +91,7 @@ pub(super) async fn prepared_with_cut(
     tag: &str,
     reservation: BudgetDimensions,
     limits: HostBudgetLimits,
-    lifetime: chrono::Duration,
+    lifetime: std::time::Duration,
 ) -> (
     Fixture,
     Node,
@@ -106,15 +106,15 @@ pub(super) async fn prepared_with_cut(
         serde_json::to_value(reservation).unwrap(),
     )
     .await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     let operation = node
         .journal()
-        .ensure_operation(&command, now.into())
+        .ensure_operation(&command, now)
         .await
         .unwrap()
         .operation_id;
     node.journal()
-        .prepare_attempt("patt_bound_calls", &operation, now.into())
+        .prepare_attempt("patt_bound_calls", &operation, now)
         .await
         .unwrap();
     let local = Arc::new(LocalBudget::new(reservation));
@@ -122,7 +122,7 @@ pub(super) async fn prepared_with_cut(
         .prepare_host_turn(
             "patt_bound_calls",
             limits,
-            (now + lifetime).into(),
+            now.checked_add_duration(lifetime).unwrap(),
             local.clone(),
         )
         .await
@@ -317,15 +317,15 @@ async fn bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch() {
                     serde_json::to_value(parent()).unwrap(),
                 )
                 .await;
-                let now = Utc::now();
+                let now = UtcTimestamp::now();
                 let operation = node
                     .journal()
-                    .ensure_operation(&command, now.into())
+                    .ensure_operation(&command, now)
                     .await
                     .unwrap()
                     .operation_id;
                 node.journal()
-                    .prepare_attempt("patt_other_scope", &operation, now.into())
+                    .prepare_attempt("patt_other_scope", &operation, now)
                     .await
                     .unwrap();
                 let other = node
@@ -333,8 +333,8 @@ async fn bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch() {
                     .record_host_budget_scope(
                         "patt_other_scope",
                         scope_limits(),
-                        (now + chrono::Duration::seconds(20)).into(),
-                        now.into(),
+                        now.checked_add_millis(20_000).unwrap(),
+                        now,
                     )
                     .await
                     .unwrap();

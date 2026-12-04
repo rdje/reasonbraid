@@ -16,7 +16,7 @@ async fn bound_native_sdk_before_start_refusals_keep_original_owner() {
                 &stub,
                 case,
                 2,
-                chrono::Duration::seconds(if case == "expired" { 1 } else { 20 }),
+                std::time::Duration::from_secs(if case == "expired" { 1 } else { 20 }),
             )
             .await;
         let scope = prepared.scope().clone();
@@ -175,7 +175,7 @@ async fn bound_native_sdk_abandonment_and_preack_metadata_recovery() {
     for case in ["invoke-drop", "stream-drop", "metadata"] {
         let stub = StubControlPlane::start().await;
         let (_fixture, node, local, prepared, config, request, mut tls, _canary) =
-            sdk::fixture_run(&stub, case, 2, chrono::Duration::seconds(20)).await;
+            sdk::fixture_run(&stub, case, 2, std::time::Duration::from_secs(20)).await;
         let scope = prepared.scope().clone();
         let parent = prepared.parent().clone();
         let operation = scope.binding["operation_id"].as_str().unwrap();
@@ -293,8 +293,13 @@ async fn bound_native_sdk_abandonment_and_preack_metadata_recovery() {
 #[ignore = "actual SDK typed serial refusal; qualified default composite artifacts"]
 async fn bound_native_sdk_typed_serial_refusal_stays_unknown() {
     let stub = StubControlPlane::start().await;
-    let (_fixture, node, local, prepared, config, request, mut tls, _canary) =
-        sdk::fixture_run(&stub, "sdk-typed-refusal", 4, chrono::Duration::seconds(20)).await;
+    let (_fixture, node, local, prepared, config, request, mut tls, _canary) = sdk::fixture_run(
+        &stub,
+        "sdk-typed-refusal",
+        4,
+        std::time::Duration::from_secs(20),
+    )
+    .await;
     let scope = prepared.scope().clone();
     let parent = prepared.parent().clone();
     let operation = scope.binding["operation_id"].as_str().unwrap();

@@ -11,7 +11,6 @@ mod support;
 
 use std::time::Duration;
 
-use chrono::Utc;
 use reasonbraid_adapter::{
     AdapterCapabilities, CancellationStrength, FakeAdapter, PolicyInjectionMode, ScriptStep,
     StatusLookupSpec,
@@ -93,8 +92,8 @@ fn work_payload(reservation_present: bool, duplicate_authorized: bool) -> Value 
             json!({
                 "reservation_id": "res_00000000-0000-7000-8000-000000000001",
                 "dimensions": { "calls": 1, "wall_clock_seconds": 60 },
-                "issued_at": Utc::now().to_rfc3339(),
-                "expires_at": (Utc::now() + chrono::Duration::minutes(10)).to_rfc3339(),
+                "issued_at": UtcTimestamp::now().to_rfc3339(),
+                "expires_at": UtcTimestamp::now().checked_add_millis(600_000).unwrap().to_rfc3339(),
             })
         } else {
             Value::Null
@@ -107,7 +106,7 @@ fn work_payload(reservation_present: bool, duplicate_authorized: bool) -> Value 
 /// operation; return the command id + operation id.
 async fn seed_command(journal: &Journal, tag: &str, payload: &Value) -> (String, String) {
     let command_id = format!("cmd_{tag}");
-    let decided_at = Utc::now().to_rfc3339();
+    let decided_at = UtcTimestamp::now().to_rfc3339();
     journal
         .record_command(
             &CommandInput {
@@ -367,7 +366,10 @@ async fn an_authorized_ambiguous_outcome_redispatches() {
 /// Re-deliver `command_id` the way a re-ask does: the same command, a FRESH
 /// admission decision, and `payload` (`SIGNOFF-REPAIR.4.4.7.2.1`).
 async fn redeliver(journal: &Journal, command_id: &str, payload: &Value) {
-    let decided_at = (Utc::now() + chrono::Duration::seconds(1)).to_rfc3339();
+    let decided_at = UtcTimestamp::now()
+        .checked_add_millis(1_000)
+        .unwrap()
+        .to_rfc3339();
     journal
         .record_command(
             &CommandInput {

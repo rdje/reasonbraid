@@ -170,11 +170,11 @@ async fn native_fact_retry(transfer_uncertainty: bool) {
     let original_intent = if transfer_uncertainty {
         sqlx::query("CREATE TRIGGER refuse_original_guest_unknown BEFORE UPDATE OF status ON attempts WHEN NEW.status='outcome_unknown' BEGIN SELECT RAISE(FAIL,'labeled original guest uncertainty failure'); END")
             .execute(&pool).await.unwrap();
-        let before = Utc::now();
+        let before = UtcTimestamp::now();
         let uncertain = worker
             .prepare_uncertainty("original guest frozen intent before cleanup".into())
             .unwrap();
-        let after = Utc::now();
+        let after = UtcTimestamp::now();
         let first = uncertain.record().await.unwrap_err();
         assert!(!uncertain.recorded());
         assert!(first
@@ -228,9 +228,7 @@ async fn native_fact_retry(transfer_uncertainty: bool) {
         let history = node.journal().attempt_history(&attempt).await.unwrap();
         assert_eq!(history.len(), 2);
         assert_eq!(history[1].to_status, "outcome_unknown");
-        let frozen = chrono::DateTime::parse_from_rfc3339(&history[1].at)
-            .unwrap()
-            .with_timezone(&Utc);
+        let frozen = UtcTimestamp::parse_rfc3339(&history[1].at).unwrap();
         assert!(
             frozen >= before && frozen <= after,
             "same original uncertainty time, not cleanup/retry time"

@@ -9,7 +9,6 @@ mod support;
 
 use std::time::Duration;
 
-use chrono::Utc;
 use reasonbraid_adapter::{
     AdapterCapabilities, CancellationStrength, FakeAdapter, PolicyInjectionMode, ScriptStep,
     StatusLookupSpec,
@@ -69,8 +68,8 @@ fn reserved_payload() -> Value {
         "reservation": {
             "reservation_id": "res_00000000-0000-7000-8000-000000000001",
             "dimensions": { "calls": 1, "wall_clock_seconds": 60 },
-            "issued_at": Utc::now().to_rfc3339(),
-            "expires_at": (Utc::now() + chrono::Duration::minutes(10)).to_rfc3339(),
+            "issued_at": UtcTimestamp::now().to_rfc3339(),
+            "expires_at": UtcTimestamp::now().checked_add_millis(600_000).unwrap().to_rfc3339(),
         },
         "allow_possible_duplicate": false,
     })
@@ -78,21 +77,20 @@ fn reserved_payload() -> Value {
 
 /// Synthetic decision time consistent with this fixture's configured clock;
 /// not an independent oracle for clock-estimation error.
-async fn fixture_server_now(journal: &Journal) -> chrono::DateTime<Utc> {
+async fn fixture_server_now(journal: &Journal) -> UtcTimestamp {
     journal
         .clock_correction()
         .await
         .expect("the fixture's server clock")
-        .server_time_at(Utc::now().into())
+        .server_time_at(UtcTimestamp::now())
         .expect("the fixture instant fits the server clock")
-        .into()
 }
 
 /// `decided_at` is expressed in the server's clock domain.
 async fn seed_command(
     journal: &Journal,
     tag: &str,
-    decided_at: chrono::DateTime<Utc>,
+    decided_at: UtcTimestamp,
     epoch: i64,
 ) -> (String, String) {
     let command_id = format!("cmd_{tag}");
@@ -205,16 +203,19 @@ async fn a_replayed_delivery_refreshes_the_decision_and_redispatches() {
     let (_stub, _fixture, node) = schedulable_node("dead-letter-replay").await;
     // Use an explicit positive simulated offset for this clock-domain control.
     // Estimation error against an independent server clock needs its own case.
-    let local_now = Utc::now();
+    let local_now = UtcTimestamp::now();
     node.journal()
         .record_server_time(
-            (local_now + chrono::Duration::seconds(30)).into(),
-            local_now.into(),
-            local_now.into(),
+            local_now.checked_add_millis(30_000).unwrap(),
+            local_now,
+            local_now,
         )
         .await
         .expect("record the controlled server clock");
-    let decided_at = fixture_server_now(node.journal()).await - chrono::Duration::seconds(600);
+    let decided_at = fixture_server_now(node.journal())
+        .await
+        .checked_add_millis(-600_000)
+        .unwrap();
     let (command_id, operation_id) = seed_command(node.journal(), "y", decided_at, 7).await;
 
     let worker = Worker::new(
@@ -291,8 +292,8 @@ async fn record_independent_at(
     journal: &Journal,
     payload: &Value,
     command_id: &str,
-    decision: chrono::DateTime<Utc>,
-    received: chrono::DateTime<Utc>,
+    decision: UtcTimestamp,
+    received: UtcTimestamp,
     cursor: &str,
 ) {
     let decision = decision.to_rfc3339();
@@ -309,7 +310,7 @@ async fn record_independent_at(
                 revocation_epoch: Some(7),
                 server_cursor: cursor,
             },
-            received.into(),
+            received,
         )
         .await
         .expect("record the independently dated delivery");
@@ -320,19 +321,20 @@ async fn record_independent_at(
 #[tokio::test]
 async fn a_fresh_replay_rearms_refusals_inside_clock_estimation_error() {
     let (_stub, _fixture, node) = schedulable_node("retry-estimate-error").await;
-    let base = Utc::now() - chrono::Duration::seconds(5);
-    let fresh = base + chrono::Duration::seconds(1);
-    let received = base + chrono::Duration::milliseconds(20);
+    let base = UtcTimestamp::now().checked_add_millis(-5_000).unwrap();
+    let fresh = base.checked_add_millis(1_000).unwrap();
+    let received = base.checked_add_millis(20).unwrap();
     let mut payload = reserved_payload();
-    payload["reservation"]["issued_at"] = json!((base - chrono::Duration::seconds(1)).to_rfc3339());
+    payload["reservation"]["issued_at"] =
+        json!(base.checked_add_millis(-1_000).unwrap().to_rfc3339());
     payload["reservation"]["expires_at"] =
-        json!((base + chrono::Duration::minutes(10)).to_rfc3339());
+        json!(base.checked_add_millis(600_000).unwrap().to_rfc3339());
 
     record_independent_at(
         node.journal(),
         &payload,
         "cmd_estimate",
-        fresh - chrono::Duration::seconds(600),
+        fresh.checked_add_millis(-600_000).unwrap(),
         received,
         "1",
     )
@@ -343,23 +345,19 @@ async fn a_fresh_replay_rearms_refusals_inside_clock_estimation_error() {
         .unwrap();
     let operation = node
         .journal()
-        .ensure_operation("cmd_estimate", received.into())
+        .ensure_operation("cmd_estimate", received)
         .await
         .unwrap()
         .operation_id;
     for milliseconds in [3, 2, 1] {
         let attempt = reasonbraid_core::ProviderAttemptId::new().to_string();
-        let at = fresh - chrono::Duration::milliseconds(milliseconds);
+        let at = fresh.checked_add_millis(-milliseconds).unwrap();
         node.journal()
-            .prepare_attempt(&attempt, &operation, at.into())
+            .prepare_attempt(&attempt, &operation, at)
             .await
             .unwrap();
         node.journal()
-            .record_failed_before_dispatch(
-                &attempt,
-                Some("cached admission decision is stale"),
-                at.into(),
-            )
+            .record_failed_before_dispatch(&attempt, Some("cached admission decision is stale"), at)
             .await
             .unwrap();
     }
@@ -371,14 +369,10 @@ async fn a_fresh_replay_rearms_refusals_inside_clock_estimation_error() {
 
     // Same-clock server time lies inside the ten-millisecond request bracket.
     // Nine milliseconds outbound, one inbound: the midpoint estimate is +4 ms.
-    let sent = base + chrono::Duration::seconds(2);
-    let received = sent + chrono::Duration::milliseconds(10);
+    let sent = base.checked_add_millis(2_000).unwrap();
+    let received = sent.checked_add_millis(10).unwrap();
     node.journal()
-        .record_server_time(
-            (sent + chrono::Duration::milliseconds(9)).into(),
-            sent.into(),
-            received.into(),
-        )
+        .record_server_time(sent.checked_add_millis(9).unwrap(), sent, received)
         .await
         .unwrap();
     assert_eq!(node.journal().clock_offset_ms().await.unwrap(), Some(4));
@@ -439,15 +433,18 @@ async fn a_fresh_replay_rearms_refusals_inside_clock_estimation_error() {
 #[tokio::test]
 async fn a_later_clock_estimate_cannot_renew_the_same_admissions_retry_bound() {
     let (_stub, _fixture, node) = schedulable_node("retry-estimate-bound").await;
-    let base = Utc::now() - chrono::Duration::seconds(5);
-    let decision = base + chrono::Duration::seconds(1);
-    let received = decision + chrono::Duration::microseconds(100);
+    let base = UtcTimestamp::now().checked_add_millis(-5_000).unwrap();
+    let decision = base.checked_add_millis(1_000).unwrap();
+    let received = decision
+        .checked_add_duration(std::time::Duration::from_micros(100))
+        .unwrap();
     let mut payload = reserved_payload();
-    payload["reservation"]["issued_at"] = json!((base - chrono::Duration::seconds(1)).to_rfc3339());
+    payload["reservation"]["issued_at"] =
+        json!(base.checked_add_millis(-1_000).unwrap().to_rfc3339());
     payload["reservation"]["expires_at"] =
-        json!((base + chrono::Duration::minutes(10)).to_rfc3339());
+        json!(base.checked_add_millis(600_000).unwrap().to_rfc3339());
     node.journal()
-        .record_server_time(base.into(), base.into(), base.into())
+        .record_server_time(base, base, base)
         .await
         .unwrap();
     record_independent_at(
@@ -465,29 +462,29 @@ async fn a_later_clock_estimate_cannot_renew_the_same_admissions_retry_bound() {
         .unwrap();
     let operation = node
         .journal()
-        .ensure_operation("cmd_estimate_bound", received.into())
+        .ensure_operation("cmd_estimate_bound", received)
         .await
         .unwrap()
         .operation_id;
     for milliseconds in [1, 2, 3] {
         let attempt = reasonbraid_core::ProviderAttemptId::new().to_string();
-        let at = decision + chrono::Duration::milliseconds(milliseconds);
+        let at = decision.checked_add_millis(milliseconds).unwrap();
         node.journal()
-            .prepare_attempt(&attempt, &operation, at.into())
+            .prepare_attempt(&attempt, &operation, at)
             .await
             .unwrap();
         node.journal()
-            .record_failed_before_dispatch(&attempt, Some("provider unavailable"), at.into())
+            .record_failed_before_dispatch(&attempt, Some("provider unavailable"), at)
             .await
             .unwrap();
     }
     // Another valid same-clock sample, now one millisecond outbound/nine inbound.
-    let sent = base + chrono::Duration::seconds(2);
+    let sent = base.checked_add_millis(2_000).unwrap();
     node.journal()
         .record_server_time(
-            (sent + chrono::Duration::milliseconds(1)).into(),
-            sent.into(),
-            (sent + chrono::Duration::milliseconds(10)).into(),
+            sent.checked_add_millis(1).unwrap(),
+            sent,
+            sent.checked_add_millis(10).unwrap(),
         )
         .await
         .unwrap();
@@ -527,7 +524,7 @@ async fn handshake_and_poll_establish_legacy_floors_before_a_later_replay() {
     for ingress in ["handshake", "poll"] {
         let (_stub, fixture, node) = schedulable_node(ingress).await;
         let payload = reserved_payload();
-        let before = Utc::now() - chrono::Duration::minutes(10);
+        let before = UtcTimestamp::now().checked_add_millis(-600_000).unwrap();
         let options = sqlx::sqlite::SqliteConnectOptions::new()
             .filename(fixture.join("node.db"))
             .foreign_keys(true);
@@ -548,18 +545,18 @@ async fn handshake_and_poll_establish_legacy_floors_before_a_later_replay() {
         .unwrap();
         let operation = node
             .journal()
-            .ensure_operation("cmd_legacy", before.into())
+            .ensure_operation("cmd_legacy", before)
             .await
             .unwrap()
             .operation_id;
         for _ in 0..3 {
             let attempt = reasonbraid_core::ProviderAttemptId::new().to_string();
             node.journal()
-                .prepare_attempt(&attempt, &operation, before.into())
+                .prepare_attempt(&attempt, &operation, before)
                 .await
                 .unwrap();
             node.journal()
-                .record_failed_before_dispatch(&attempt, Some("legacy refusal"), before.into())
+                .record_failed_before_dispatch(&attempt, Some("legacy refusal"), before)
                 .await
                 .unwrap();
         }
@@ -604,8 +601,8 @@ async fn handshake_and_poll_establish_legacy_floors_before_a_later_replay() {
             node.journal(),
             &payload,
             "cmd_legacy",
-            Utc::now(),
-            Utc::now(),
+            UtcTimestamp::now(),
+            UtcTimestamp::now(),
             "2",
         )
         .await;
@@ -645,10 +642,10 @@ async fn the_retry_bound_still_trips_when_this_clock_runs_behind_the_server() {
     let (_stub, _fixture, node) = schedulable_node("retry-clock-behind").await;
 
     // This node is 600 s behind: the server's clock reads 600 s AFTER ours.
-    let node_now = Utc::now();
-    let server_time = node_now + chrono::Duration::seconds(600);
+    let node_now = UtcTimestamp::now();
+    let server_time = node_now.checked_add_millis(600_000).unwrap();
     node.journal()
-        .record_server_time(server_time.into(), node_now.into(), node_now.into())
+        .record_server_time(server_time, node_now, node_now)
         .await
         .expect("record the server's clock");
 

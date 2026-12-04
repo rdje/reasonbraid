@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1833"
+guest_action = "REASONBRAID-REPAIR-1834"
 mailbox_worker = "REASONBRAID-REPAIR-1788"
 mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 
@@ -8,6 +8,6 @@ mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 leaf = "GENERATED-ARTIFACTS.6.17.5.8"
 reason = "Review the journal clock snapshot and its shared core UTC sources against R1787. The cutoff conversion uses the same signed millisecond value, calendar range, leap-second representation and typed refusal. The shared instrument adds the two core UTC inputs now used by the guarded deadline path. Compare the entire mailbox preparation and consumer contract records with the R1636 and R1634 reviewed trees: all source bytes, namespace, limits and profile data match, at 111 and 59 source files. Renew the two mailbox reviews for the shared instrument input only. Runtime qualification keeps its original scope."
 
-[reviews.REASONBRAID-REPAIR-1833]
-leaf = "GENERATED-ARTIFACTS.6.17.5.53"
-reason = "Review exact duration subtraction and the Node library fixture changes against R1832. Calendar bounds, nine-digit first-date bytes, native mailbox custody controls and the existing signed shifts remain covered by eleven exact checks. The action-boundary instrument and both R1788 mailbox reviews remain current."
+[reviews.REASONBRAID-REPAIR-1834]
+leaf = "GENERATED-ARTIFACTS.6.17.5.54"
+reason = "Review the removal of Node's direct Chrono declaration and lock edge against R1833. The 39 integration fixture files preserve the original dates, short and signed deadlines, SQLite precision and host custody. All Node test targets type-check and nine exact cases pass. The action-boundary instrument and both R1788 mailbox reviews remain current."

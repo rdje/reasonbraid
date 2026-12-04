@@ -1,5 +1,4 @@
 //! Original event identity and channel context, without a network/provider.
-use chrono::{Duration, Utc};
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{CommandInput, Journal, JournalError, ResultEvent};
@@ -37,11 +36,11 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
     let journal = Journal::open(&path).await.unwrap();
     assert_eq!(journal.health().await.unwrap().user_version, 20);
     let op = operation(&journal, "context").await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     let original = json!({"kind":"work_result","command_id":"context","content":"original"});
     assert!(
         !journal
-            .record_outgoing_event("event-context", &op, &original, now.into())
+            .record_outgoing_event("event-context", &op, &original, now)
             .await
             .unwrap()
             .already_known
@@ -52,7 +51,7 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
                 "event-context",
                 &op,
                 &json!({"kind":"work_result","command_id":"context","content":"changed"}),
-                (now + Duration::seconds(1)).into()
+                now.checked_add_millis(1_000).unwrap()
             )
             .await
             .is_err(),
@@ -61,7 +60,7 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
     let other_op = operation(&journal, "other-context").await;
     assert!(matches!(
         journal
-            .record_outgoing_event("event-context", &other_op, &original, now.into())
+            .record_outgoing_event("event-context", &other_op, &original, now)
             .await,
         Err(JournalError::EventConflict { .. })
     ));
@@ -81,7 +80,7 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
                 "event-context",
                 &op,
                 &original,
-                (now + Duration::days(1)).into()
+                now.checked_add_millis(86_400_000).unwrap()
             )
             .await
             .unwrap()
@@ -101,8 +100,8 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
     let left_body = json!({"note":"left"});
     let right_body = json!({"note":"right"});
     let (left, right) = tokio::join!(
-        journal.record_outgoing_event("raced-context", &op, &left_body, now.into()),
-        other.record_outgoing_event("raced-context", &op, &right_body, now.into()),
+        journal.record_outgoing_event("raced-context", &op, &left_body, now),
+        other.record_outgoing_event("raced-context", &op, &right_body, now),
     );
     let winner = match (left, right) {
         (Ok(record), Err(JournalError::EventConflict { .. })) => {
@@ -133,23 +132,20 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
         ("atomic-failed-context", false),
     ] {
         let op = operation(&journal, tag).await;
-        journal.prepare_attempt(tag, &op, now.into()).await.unwrap();
-        journal
-            .record_dispatch(tag, None, now.into())
-            .await
-            .unwrap();
+        journal.prepare_attempt(tag, &op, now).await.unwrap();
+        journal.record_dispatch(tag, None, now).await.unwrap();
         let event = ResultEvent {
             event_id: tag.into(),
             payload: json!({"kind":if completed {"work_result"} else {"work_failed"},"attempt_id":tag}),
         };
         if completed {
             journal
-                .record_completed_with_event(tag, None, &event, now.into())
+                .record_completed_with_event(tag, None, &event, now)
                 .await
                 .unwrap();
         } else {
             journal
-                .record_failed_known_with_event(tag, None, &event, now.into())
+                .record_failed_known_with_event(tag, None, &event, now)
                 .await
                 .unwrap();
         }
@@ -177,7 +173,7 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
     assert_eq!(unversioned.channel_version, None);
     assert!(
         journal
-            .record_outgoing_event("unversioned-context", &op, &original, now.into())
+            .record_outgoing_event("unversioned-context", &op, &original, now)
             .await
             .unwrap()
             .already_known
@@ -188,7 +184,7 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
         "replay cannot manufacture missing original channel context"
     );
     journal
-        .acknowledge_event("event-context", "c1", now.into())
+        .acknowledge_event("event-context", "c1", now)
         .await
         .unwrap();
     assert!(!journal
@@ -221,7 +217,7 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
         unversioned
     );
     assert!(reopened
-        .record_outgoing_event("event-context", &other_op, &original, now.into())
+        .record_outgoing_event("event-context", &other_op, &original, now)
         .await
         .is_err());
 }

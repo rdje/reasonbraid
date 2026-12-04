@@ -93,7 +93,6 @@ mod guest_native;
 
 use std::time::Duration;
 
-use chrono::Utc;
 use reasonbraid_adapter::{AdapterCapabilities, FakeAdapter, ScriptStep, StatusLookupSpec};
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_core::{BudgetDimensions, UtcTimestamp};
@@ -186,11 +185,11 @@ async fn seed_with_reservation(journal: &Journal, tag: &str, dimensions: Value) 
         "reservation": {
             "reservation_id": "res_00000000-0000-7000-8000-000000000001",
             "dimensions": dimensions,
-            "issued_at": Utc::now().to_rfc3339(),
-            "expires_at": (Utc::now() + chrono::Duration::minutes(10)).to_rfc3339(),
+            "issued_at": UtcTimestamp::now().to_rfc3339(),
+            "expires_at": UtcTimestamp::now().checked_add_millis(600_000).unwrap().to_rfc3339(),
         },
     });
-    let decided_at = Utc::now().to_rfc3339();
+    let decided_at = UtcTimestamp::now().to_rfc3339();
     journal
         .record_command(
             &CommandInput {
@@ -620,26 +619,28 @@ async fn counted_worker_v8_terminal_reports_preserve_measurements_and_historical
     let (_fixture, node) = node_at(&stub, "counted-historical").await;
     node.reconcile().await.unwrap();
     let command = seed_allowed_work(node.journal(), "counted-historical").await;
-    let past = Utc::now() - chrono::Duration::days(3);
+    let past = UtcTimestamp::now()
+        .checked_add_millis(-259_200_000)
+        .unwrap();
     let operation = node
         .journal()
-        .ensure_operation(&command, past.into())
+        .ensure_operation(&command, past)
         .await
         .unwrap()
         .operation_id;
     node.journal()
-        .prepare_attempt("patt_historical8", &operation, past.into())
+        .prepare_attempt("patt_historical8", &operation, past)
         .await
         .unwrap();
     node.journal()
-        .record_dispatch("patt_historical8", None, past.into())
+        .record_dispatch("patt_historical8", None, past)
         .await
         .unwrap();
     node.journal()
         .record_failed_known(
             "patt_historical8",
             Some(&json!({"reason":"old known failure"})),
-            past.into(),
+            past,
         )
         .await
         .unwrap();

@@ -2838,15 +2838,32 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Harness attention work remains owned under `PEER-COLLAB.7.3.1.2`.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.54`
-  Status: `pending` — retire the Node crate's direct Chrono dependency.
-  Owner: engineering, after the Node library clock fixtures.
+  Status: `done` — retire the Node crate's direct Chrono dependency.
+  Owner: REASONBRAID-REPAIR-1834, after clean `4e8797b5`.
   Scope: move Node integration fixture clocks to shared UTC and drop the
     direct Node Chrono declaration. Retain the expected sample instants,
     checked arithmetic and historical wire and SQLite precision.
+  Book defect: the prepared host admission example still passes a Chrono
+    deadline to `Node::prepare_host_turn`. Use the shared UTC deadline already
+    required by the actual API and verify the rendered example.
   Acceptance: confirm the direct Node edge is gone from the locked graph.
     Run representative tests through the changed integration entry points.
     Inventory which workspace paths still need Chrono for the ongoing
     advisory repair before choosing the next Server or Core slice.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.55`
+  Status: `pending` — migrate PostgreSQL outbox lease timestamps.
+  Owner: engineering, after removal of the direct Node Chrono edge.
+  Scope: move the Server's original outbox claim and completion clocks and
+    test callers to shared UTC and the existing SQLx Time driver. Retain the
+    signed lease interval, exact expiry comparisons and fencing.
+  Source finding: the locked SQLx 0.8.6 Chrono and Time encoders both reduce
+    the signed distance from the PostgreSQL epoch, 2000-01-01, to whole
+    microseconds. A bridge that rounds first at a different epoch can move a
+    date before 2000 by a microsecond. Exercise sub-microsecond timestamps on
+    both sides of that epoch before retiring the old comparison. Verify
+    the caller-supplied time and the existing expiry and ownership controls
+    through the actual PostgreSQL entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2937,7 +2954,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.54` | `pending` | Move the remaining Node integration fixtures and remove the direct Node Chrono edge. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.55` | `pending` | Migrate the PostgreSQL outbox lease clock and verify signed binary timestamp precision. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2999,6 +3016,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cg | `GENERATED-ARTIFACTS.6.17.5.51` | `done` | Six focused cases preserve exact scope date text, fractional cutoff, original start, call limits and settlement custody. |
 | 1ch | `GENERATED-ARTIFACTS.6.17.5.52` | `done` | Six focused cases preserve first receipt bytes, closure, late evidence, uncertainty and durable settlement. |
 | 1ci | `GENERATED-ARTIFACTS.6.17.5.53` | `done` | Eleven exact cases verify shared UTC library fixtures, both calendar ends and the one-nanosecond cutoff. |
+| 1cj | `GENERATED-ARTIFACTS.6.17.5.54` | `done` | Direct Node Chrono edge removed. All Node test targets type-check and nine exact integration cases pass. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5732,3 +5750,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the test-only replacements, their inherited fixture callers and shared subtraction against the previous calendar and diagnostics. The journal and mailbox payload chapters describe exact subtraction, calendar bounds and current storage precision. Integration edge removal stays owned by the next leaf.
 - [x] **RENDERED BOOK** — `make book` renders the one-nanosecond boundary example and both signed calendar endpoints. The existing search payload follow-up remains under `.7`.
 - Commit: REASONBRAID-REPAIR-1833 (leaf GENERATED-ARTIFACTS.6.17.5.53).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.54
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1834 | Remove the Node crate's direct Chrono dependency
+- Behavior: the Node crate and its integration fixtures use shared UTC directly. The package declaration and locked graph drop the direct Chrono edge. The mdBook shows the current shared UTC deadline for prepared host admission.
+- Limits: Chrono remains reachable through Core, Server and the SQLx Core, Postgres and SQLite drivers. SQLx MySQL remains in lockfile dependency metadata and is absent from the active inverse tree. The workspace advisory remains pending until all active paths are removed.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The remaining integration fixtures import Chrono or inherit its dates and durations. Node still declares the dependency. The prepared host admission example passes the earlier Chrono deadline type to a Rust API that now requires shared UTC.
+- [x] **FIX / FOCUSED CHECK** — `cargo check --locked --offline -p reasonbraid-node --tests` passes. Nine distinct exact native integration cases cover host holds, clock midpoint and range, cached admission, bounded retry, supervisor clock and expired leases, call custody and atomic host issuance. The two directly touched cases pass after simplifying their timestamp expressions.
+- [x] **NO REGRESSION** — Scripted tests preserve the one-nanosecond SQLite cutoff and both nine-digit stored dates, the 100-microsecond retry receipt and the negative reservation window. The measured clock retains midpoint rounding and both signed directions of a two-minute offset.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the 39 affected integration files, including inherited fixture callers. The lockfile changes only by deleting Node's Chrono edge. The locked direct graph and complete workspace inverse graph confirm the remaining paths. Correct the prepared-host deadline example and keep the PostgreSQL precision control owned by the next leaf.
+- [x] **RENDERED BOOK** — `make book` renders the 20-second shared UTC deadline and its use by `Node::prepare_host_turn`. The previous Chrono expression is absent.
+- Commit: REASONBRAID-REPAIR-1834 (leaf GENERATED-ARTIFACTS.6.17.5.54).

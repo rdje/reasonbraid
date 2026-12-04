@@ -712,6 +712,13 @@ real fixture under the same setting and its `HEAD` must read
 un-isolated, and its source says so: a control whose every open refuses the
 setting cannot tell a refusal from a setting that never arrived.
 
+Source builds use Gitoxide 0.87.1 and the classified transport above. The
+workspace supplies Faster Hex 0.10.1 from `vendor/faster-hex/`, with its
+original Rust source and a manifest selecting Heapless 0.9.4. The local Git
+acquisition and classified redirect controls exercise that dependency
+selection through the normal evidence entry points.
+[Published Faster Hex 0.10.1](https://crates.io/crates/faster-hex/0.10.1).
+
 ## The Git LFS policy, and what a pointer file is
 
 An acquisition **refuses** a Git LFS pointer, by name, and never treats it as

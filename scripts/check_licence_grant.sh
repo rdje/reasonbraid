@@ -10,14 +10,15 @@
 # This gate makes the declaration and the texts unable to drift apart again, in
 # BOTH directions:
 #
-#   1. every SPDX identifier any manifest declares has its text at the root;
+#   1. every SPDX identifier a first-party manifest declares has its text at the root;
 #   2. every LICENSE-* file at the root is named by the declared expression — so
 #      a file cannot linger after the expression changes and keep offering a
 #      grant the project no longer makes;
-#   3. every literal expression in the tree is the SAME expression — one crate
-#      quietly declaring something narrower is a relicensing, not a typo;
+#   3. every first-party literal expression agrees with the workspace grant;
 #   4. each text is the licence it claims to be, by sentinel phrases rather than
 #      by filename, and the MIT copyright line names a real holder.
+# An excluded Cargo patch under vendor/ carries a separately declared and
+# checked grant. Its own tracked texts supply that grant.
 #
 # (2) and (4) are the halves that matter and the halves a hand-check skips. A
 # check that only walked the manifests would pass a tree whose LICENSE-MIT had
@@ -55,7 +56,7 @@ set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 
 python3 -B - "${1:-}" <<'PY'
-import subprocess, sys, pathlib, re
+import subprocess, sys, pathlib, re, tomllib
 
 SELF_TEST = (sys.argv[1] if len(sys.argv) > 1 else "") == "--self-test"
 
@@ -173,6 +174,37 @@ def audit(expressions, files):
     return breaches
 
 
+def vendored_patches(project):
+    excluded = set(project.get("workspace", {}).get("exclude", []))
+    result = {}
+    for package, source in project.get("patch", {}).get("crates-io", {}).items():
+        if not isinstance(source, dict):
+            continue
+        path = source.get("path")
+        if (isinstance(path, str) and path in excluded
+                and re.fullmatch(r"vendor/[A-Za-z0-9][A-Za-z0-9_.-]*", path)):
+            result[f"{path}/Cargo.toml"] = source.get("package", package)
+    return result
+
+
+def audit_vendored(manifest, expected_package, package, texts):
+    if package.get("name") != expected_package:
+        return [f"{manifest} does not declare the configured patch package {expected_package!r}"]
+    expression = package.get("license")
+    if not isinstance(expression, str) or not expression.strip():
+        return [f"{manifest} must declare the patched package's own licence"]
+    files = dict(texts)
+    declared = set(identifiers(expression))
+    if "LICENSE" in files and len(declared) == 1:
+        ident, = declared
+        if ident in SPDX:
+            name, _, _ = SPDX[ident]
+            if name in files:
+                return [f"{manifest} carries both LICENSE and {name}"]
+            files[name] = files.pop("LICENSE")
+    return [f"{manifest}: {breach}" for breach in audit({manifest: expression}, files)]
+
+
 if SELF_TEST:
     # Fixtures are the REAL files, so the self-test cannot drift into testing a
     # tidier document than the one shipped. Every mutation below is applied to
@@ -245,6 +277,34 @@ if SELF_TEST:
             print(f"SELF-TEST: {label!r} -> breach={got}, expected {want_breach}",
                   file=sys.stderr)
             fails += 1
+    patch_path = "vendor/example/Cargo.toml"
+    patch_fixture = {
+        "workspace": {"exclude": ["vendor/example"]},
+        "patch": {"crates-io": {
+            "example": {"path": "vendor/example"},
+            "first-party": {"path": "crates/first-party"},
+        }},
+    }
+    if vendored_patches(patch_fixture) != {patch_path: "example"}:
+        print("SELF-TEST: only the excluded vendor patch has a local grant",
+              file=sys.stderr)
+        fails += 1
+    patch_cases = [
+        ("the patch declares and carries its own MIT licence",
+         {"name": "example", "license": "MIT"}, {"LICENSE": MIT_OK}, False),
+        ("the configured patch name differs from the manifest",
+         {"name": "different", "license": "MIT"}, {"LICENSE": MIT_OK}, True),
+        ("the project licence files cannot replace the local grant",
+         {"name": "example", "license": "MIT"}, {}, True),
+        ("the patch licence is truncated",
+         {"name": "example", "license": "MIT"}, {"LICENSE": head_lines(MIT_OK, 3)}, True),
+    ]
+    for label, package, texts, want_breach in patch_cases:
+        got = bool(audit_vendored(patch_path, "example", package, texts))
+        if got != want_breach:
+            print(f"SELF-TEST: {label!r} -> breach={got}, expected {want_breach}",
+                  file=sys.stderr)
+            fails += 1
     # The identifier splitter must survive the legacy slash form and grouping.
     for expr, want in [("MIT OR Apache-2.0", ["MIT", "Apache-2.0"]),
                        ("MIT/Apache-2.0", ["MIT", "Apache-2.0"]),
@@ -258,18 +318,22 @@ if SELF_TEST:
     if fails:
         print(f"LICENCE-GRANT: --self-test FAILED ({fails})", file=sys.stderr)
         sys.exit(1)
-    print(f"LICENCE-GRANT: --self-test ok ({len(cases)} audit cases, "
+    print(f"LICENCE-GRANT: --self-test ok ({len(cases)} workspace audits, "
+          f"{len(patch_cases)} local patch audits, "
           f"5 expression forms)")
     sys.exit(0)
 
 # --- the real run ---
-manifests = subprocess.run(
-    ["git", "ls-files", "-z", "*Cargo.toml"],
-    capture_output=True, text=True, check=True).stdout.split("\0")
-manifests = [m for m in manifests if m]
+tracked = set(subprocess.run(
+    ["git", "ls-files", "-z"],
+    capture_output=True, text=True, check=True).stdout.split("\0"))
+manifests = sorted(p for p in tracked if pathlib.PurePosixPath(p).name == "Cargo.toml")
+project = tomllib.loads(pathlib.Path("Cargo.toml").read_text(encoding="utf-8"))
+vendor = vendored_patches(project)
 
 expressions, inherited, undeclared = {}, [], []
-for m in manifests:
+first_party = [m for m in manifests if m not in vendor]
+for m in first_party:
     text = pathlib.Path(m).read_text(encoding="utf-8", errors="replace")
     lit = re.search(r'^license\s*=\s*"([^"]+)"', text, re.M)
     if lit:
@@ -285,6 +349,16 @@ files = {p.name: p.read_text(encoding="utf-8", errors="replace")
 breaches = audit(expressions, files)
 for m in undeclared:
     breaches.append(f"{m} has a [package] section and declares no licence at all")
+for manifest, package in sorted(vendor.items()):
+    if manifest not in tracked:
+        breaches.append(f"{manifest} must be tracked for the configured patch")
+        continue
+    path = pathlib.Path(manifest)
+    record = tomllib.loads(path.read_text(encoding="utf-8")).get("package", {})
+    texts = {p.name: p.read_text(encoding="utf-8")
+             for p in path.parent.glob("LICENSE*")
+             if p.as_posix() in tracked and p.is_file() and not p.is_symlink()}
+    breaches.extend(audit_vendored(manifest, package, record, texts))
 
 if breaches:
     print("LICENCE-GRANT: the declaration and the granted texts disagree", file=sys.stderr)
@@ -292,8 +366,9 @@ if breaches:
         print(f"  - {b}", file=sys.stderr)
     sys.exit(1)
 
-print(f"LICENCE-GRANT: OK — {len(manifests)} manifests "
+print(f"LICENCE-GRANT: OK — {len(first_party)} workspace manifests "
       f"({len(expressions)} literal, {len(inherited)} inherited) declare "
       f"{sorted(set(expressions.values()))[0]!r}; "
-      f"{len(files)} licence text(s) present and matching: {', '.join(sorted(files))}")
+      f"{len(files)} licence text(s) present and matching: {', '.join(sorted(files))}; "
+      f"{len(vendor)} local patch grant(s) checked")
 PY

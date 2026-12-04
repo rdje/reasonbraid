@@ -3,6 +3,10 @@
 [workspace]
 resolver = "2"
 members = ["crates/*"]
+exclude = ["vendor/faster-hex"]
+
+[patch.crates-io]
+faster-hex = { path = "vendor/faster-hex" }
 
 [workspace.package]
 edition = "2021"

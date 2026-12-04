@@ -1816,14 +1816,35 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     STDIO, and update the dependency ledger and book.
 
 - ID: `GENERATED-ARTIFACTS.6.15`
-  Status: `pending` — replace the affected Heapless dependency path.
-  Owner: engineering, after the MCP SDK slice.
+  Status: `done` — source-only Faster Hex uses Heapless 0.9.4 and clears all nine notices.
+    Upstream retirement `.6.15.1` is deferred until a compatible release.
+  Owner: REASONBRAID-REPAIR-1771 after clean `fa84511e`.
   Reproduction: nine RustSec notices RUSTSEC-2026-0574 through
     RUSTSEC-2026-0582 attach to Heapless 0.8 via faster-hex 0.10.1 and Gitoxide.
-    Gitoxide 0.91 resolves gix-hash 0.29 and supports faster-hex 2.
+    Gitoxide 0.91 removes Heapless 0.8 but introduces four denied duplicate
+    package versions and an incompatible classified-transport interface.
+    The existing Gitoxide consumers both select the standard-library Faster
+    Hex API. The affected Heapless dependency belongs to its allocator-free
+    implementation. Keep the existing transport profile and own one
+    source-only Faster Hex compatibility patch with the fixed Heapless version.
   Priority: P1 before publication.
   Acceptance: remove affected Heapless from the resolved Gitoxide path.
     Verify local Git evidence and classified network transport contracts.
+    The normal commit hook also exposes a licence-audit assumption that all
+    tracked manifests carry the top-level grant. Verify excluded local
+    Cargo patches against their own tracked licence texts and preserve the
+    uniform grant for the first-party manifests. Keep dependency provenance
+    in the existing book and task record.
+
+- ID: `GENERATED-ARTIFACTS.6.15.1`
+  Status: `deferred` — retire the local Faster Hex compatibility patch.
+  Owner: engineering, deferred to a compatible upstream package graph.
+  Trigger: a published Gitoxide and transport pair admits the fixed Faster
+    Hex path and the workspace's base64 and parking_lot families, or the
+    published Faster Hex 0.10 line adopts the fixed Heapless dependency.
+  Priority: P2 dependency maintenance after the pre-push repairs.
+  Acceptance: remove the workspace patch and vendored source only after the
+    unmodified dependency gates and focused evidence controls pass again.
 
 - ID: `GENERATED-ARTIFACTS.6.16`
   Status: `pending` — update SQLx and the bundled SQLite selection.
@@ -1867,12 +1888,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.15` | `pending` | Update the affected Gitoxide path and verify evidence transport. |
+| 1 | `GENERATED-ARTIFACTS.6.16` | `pending` | Upgrade SQLx to use a patched bundled SQLite. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
-| 1w | `GENERATED-ARTIFACTS.6.16`–`.6.17` | `pending` | Repair the remaining SQLite and Chrono dependency paths. |
+| 1w | `GENERATED-ARTIFACTS.6.17` | `pending` | Plan and implement the maintained timestamp migration. |
 | 1x | `GENERATED-ARTIFACTS.6.18` | `pending` | Reconcile the schema inventory and alias guidance before artifact review. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
+| 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
 | 1q | `GENERATED-ARTIFACTS.6.11` | `done` | Both work-report cases pass through the current previous channel. |
 | 1o | `GENERATED-ARTIFACTS.6.10` | `done` | The archival comparison and source-only preflight pass with both historical inputs. |
@@ -3786,3 +3808,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW** — The guest-action guard reports only `Cargo.lock` drift. The parsed delta replaces both SDK package records, adds unicode-general-category and resolves existing dependency edges in gix-imara-diff, tempfile and winapi-util. Advance the authored review for that exact graph.
 - [x] **LOCKSTEP** — Update the mdBook's stdio description and external ledger. `census_external_ledger.py --check` returns 0, and `--triggers` reports current direct base64 lines 0.22 and 0.23 without enabling HTTP. Advance to Gitoxide.
 - Commit: REASONBRAID-REPAIR-1770 (leaf GENERATED-ARTIFACTS.6.14).
+
+## Change record — GENERATED-ARTIFACTS.6.15
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1771 | Resolve the Gitoxide Heapless path with a source-only patch
+- Behavior: use the published Faster Hex 0.10.1 source in a workspace patch with Heapless 0.9.4. The Gitoxide and classified HTTP versions continue to build against their existing API.
+- Limits: scoped source workspace and evidence controls. The normal dependency check retains the SQLite and Chrono findings. The upstream patch retirement is owned by `.6.15.1`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The locked Faster Hex 0.10.1 supports Gitoxide's hash and packet-line packages and resolves Heapless 0.8. The 0.91 Gitoxide preview drops affected Heapless but introduces duplicate base64, lock_api, parking_lot and parking_lot_core versions. Its classified HTTP interface also fails the existing server compile. Original results remain in the publication audit directory.
+- [x] **FIX / FOCUSED CHECK** — Verify the published Faster Hex archive against the old lock checksum. All nine retained implementation and license files match the archive bytes. A new authored manifest chooses patched Heapless, and `make deny` reports only the two remaining advisories with bans, licenses and sources passing.
+- [x] **NO REGRESSION** — Under the project launcher, `cargo test --locked -p reasonbraid-server --lib the_acquisition_resolves_the_commit_and_measures` and the same target filtered to `an_allowed_redirect_hop_is_still_followed` each pass. `bash scripts/run_pg_tests.sh evidence_git_snapshot` passes all five cases and removes the owned cluster. An ignored isolated copy passes `cargo check --offline --lib --no-default-features` and all 23 retained tests with `cargo test --lib`. The latter reports three upstream test-only dead-code warnings. Workspace formatting and locked metadata pass.
+- [x] **SOURCE REVIEW** — The guest-action guard identifies `Cargo.toml` and `Cargo.lock`. The workspace root selects the repository-relative source patch. The lock delta changes the Faster Hex custody from the verified registry archive to that authored source and advances Heapless to the patched release. Advance only the authored guest-action review.
+- [x] **COMMIT INTEGRATION** — The normal hook initially refuses the MIT patch because the licence audit compares every tracked manifest with the workspace grant. Limit root grant comparison to first-party manifests and audit each configured excluded vendor patch against its own tracked texts. `scripts/check_licence_grant.sh --self-test` passes 16 workspace and 4 local patch cases. The native audit verifies all 14 workspace manifests and the MIT patch. Package provenance goes in the existing book chapter and task record.
+- [x] **LOCKSTEP** — Document the source dependency in the building and acquisition chapters. Keep the upstream-compatible replacement scheduled and advance to the SQLite fix.
+- Commit: REASONBRAID-REPAIR-1771 (leaf GENERATED-ARTIFACTS.6.15).

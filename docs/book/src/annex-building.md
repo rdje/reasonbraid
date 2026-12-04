@@ -1307,6 +1307,9 @@ cleanup. They also check the server's data directory, database and owner marker
 on each new pooled connection, including replacement connections. The `pg_guard`
 suite exercises these refusals. With DATABASE_URL unset, the existing offline
 skips remain available; clear an inherited DATABASE_URL before an offline run.
+The macOS arm64 Task and System Task context-capture checks follow this same
+split. The ordinary suite reports the skip, and the owned `node_channel`
+suite runs the live cases on that platform.
 
 The runner supplies a private matching synthetic passfile under its owned cluster
 and explicit loopback defaults. SQLx can fall back to the home passfile after a

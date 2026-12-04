@@ -71,8 +71,10 @@ which passes. The next clean run on `b2f8f237` passes the build, format and
 strict lint. Its Rust test command finishes with 2,245 passed, 15 failed and
 223 ignored. The repair owners for journal expectations, channel examples and
 version windows, schema preservation, tenant transfer grants and PostgreSQL
-fixture selection are `GENERATED-ARTIFACTS.6.5`–`.6.9`. A new clean run follows
-those focused repairs.
+fixture selection are `GENERATED-ARTIFACTS.6.5`–`.6.9`. The focused repairs now
+cover all 15 failures. Four macOS arm64 context-capture cases explicitly skip
+with the database unset and pass against an owned PostgreSQL fixture. The
+complete checkpoint and schema export remain due on the next clean run.
 
 ## External dependency revalidation
 

@@ -91,7 +91,7 @@ async fn no_terminal(node: &Node, operation: &str, local: &LocalBudget) {
 #[tokio::test]
 async fn original_context_work_keeps_queued_admission_capture_and_joined_refusal_custody() {
     let _guard = channel_guard().await;
-    let pool = pool().await.expect("owned PostgreSQL fixture required");
+    let Some(pool) = pool().await else { return };
     let gate = Arc::new(Gate::default());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();

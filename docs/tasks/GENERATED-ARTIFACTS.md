@@ -1748,8 +1748,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     verify transfer through the owned PostgreSQL runner.
 
 - ID: `GENERATED-ARTIFACTS.6.9`
-  Status: `pending` — restore ordinary test handling of database-only cases.
-  Owner: engineering, context capture tests and PostgreSQL CI.
+  Status: `done` — ordinary skips and four live context captures are verified.
+  Owner: REASONBRAID-REPAIR-1765 after clean `5cc8ae73`.
   Reproduction: four `node_channel` integration tests panic when the regular
     Rust gate deliberately clears `DATABASE_URL`. Each fails at fixture setup.
   Priority: P1 pre-push blocker.
@@ -1760,8 +1760,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.9` | `pending` | Restore ordinary skips and execute the PostgreSQL-only cases in their lane. |
-| 1q | `GENERATED-ARTIFACTS.6` | `pending` | Restart the complete local checkpoint and schema export on the clean repair commit. |
+| 1 | `GENERATED-ARTIFACTS.6` | `pending` | Restart the complete local checkpoint and schema export on the clean repair commit. |
+| 1m | `GENERATED-ARTIFACTS.6.9` | `done` | All four cases skip without PostgreSQL and pass with an owned cluster. |
 | 1l | `GENERATED-ARTIFACTS.6.8` | `done` | The documented permissions and 17 live tenant transfer cases pass. |
 | 1k | `GENERATED-ARTIFACTS.6.7` | `done` | Historical work-item bytes match and current wording differences are exact. |
 | 1n | `GENERATED-ARTIFACTS.6.6` | `done` | The current book examples decode and enrollment checks enforce the 8–9 window. |
@@ -3597,3 +3597,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `RB_DEMO=0 python3 -B scripts/project_env.py bash scripts/run_pg_tests.sh site_operator_cli tenant_export tenant_import` returns rc=0. The three suites pass 6, 3 and 8 cases with no failures or ignores. The documented restricted role exports a tenant, and a restored broadcast preserves its receipt, delivery and participation on replay. The runner stops and removes `target/pg-tests/run-wpz2atby`.
 - [x] **LOCKSTEP** — Update the mdBook deployment permissions and advance to the four PostgreSQL-only cases.
 - Commit: REASONBRAID-REPAIR-1764 (leaf GENERATED-ARTIFACTS.6.8).
+
+## Change record — GENERATED-ARTIFACTS.6.9
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1765 | Use the common database fixture for context checks
+- Behavior: follow the existing `node_channel` fixture convention in the four Task and System Task context tests. Missing `DATABASE_URL` takes the logged offline skip; the live runner still checks fixture ownership and executes the original test bodies.
+- Limits: scoped macOS arm64 test setup and selected live PostgreSQL controls. Native context preparation, capture, refusal and cleanup are covered in the existing tests. No VM, provider, complete local checkpoint or remote qualification is claimed.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Clean `b2f8f237` reports `02-check: rc=2`. Four context test bodies call `expect` after the shared fixture returns `None` and reports `SKIP: DATABASE_URL unset`.
+- [x] **FIX / FOCUSED CHECK** — `env -u DATABASE_URL -u RB_TEST_DATABASE python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-server --test node_channel` with the four exact case filters and `--exact --nocapture --test-threads=1` returns rc=0 and prints the database skip for all four. `cargo fmt --all -- --check` returns rc=0.
+- [x] **NO REGRESSION** — Run the same locked four cases through `scripts/run_pg_tests.py`'s owned `Cluster` lifecycle. Actual `test result: ok. 4 passed; 0 failed; 0 ignored` in 9.46s with no `SKIP:` line, rc=0. The expected capture, inspection and budget refusals reach the original custody checks. The runner stops and removes `target/pg-tests/run-a60iaivn`.
+- [x] **LOCKSTEP** — Document the ordinary and live test split in the building annex and CI guide. The known failures now have focused checks. Restart the full clean checkpoint before publication.
+- Commit: REASONBRAID-REPAIR-1765 (leaf GENERATED-ARTIFACTS.6.9).

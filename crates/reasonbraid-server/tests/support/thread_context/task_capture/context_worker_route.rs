@@ -34,7 +34,7 @@ async fn hold_poll(
 #[tokio::test]
 async fn explicit_context_worker_retains_original_capture_across_canceled_tick_and_refusal() {
     let _guard = channel_guard().await;
-    let pool = pool().await.expect("owned PostgreSQL fixture required");
+    let Some(pool) = pool().await else { return };
     let capture = Arc::new(Gate::default());
     let poll = Arc::new(Gate::default());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

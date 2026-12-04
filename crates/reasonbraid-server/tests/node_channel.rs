@@ -2340,8 +2340,8 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
 
     let renewal = channel.heartbeat().await.expect("heartbeat");
     assert_eq!(renewal.fencing_token, handshake.fencing_token);
-    let stored_renewal: DateTime<Utc> =
-        sqlx::query_scalar("SELECT lease_expires_at FROM node_leases WHERE node_id = $1")
+    let (stored_seen, stored_renewal): (DateTime<Utc>, DateTime<Utc>) =
+        sqlx::query_as("SELECT last_seen_at, lease_expires_at FROM node_leases WHERE node_id = $1")
             .bind(&node_id)
             .fetch_one(&pool)
             .await
@@ -2353,6 +2353,8 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
     );
     let p = presence().await;
     assert_eq!(p["online"], json!(true), "presence stays online");
+    assert_eq!(p["last_seen_at"], json!(stored_seen));
+    assert_eq!(p["lease_expires_at"], json!(stored_renewal));
     assert_eq!(p["state"], json!("available"), "the derived state: {p}");
 
     // A second heartbeat renews again — and the lease is visible through the API.

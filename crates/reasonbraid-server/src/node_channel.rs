@@ -294,7 +294,7 @@ pub struct RotateResponse {
     pub cert_der: String,
     pub key_der: String,
     pub cert_fingerprint: String,
-    pub cert_expires_at: DateTime<Utc>,
+    pub cert_expires_at: UtcTimestamp,
     // Leaves: PHASE-8.6.4.4.
     /// Optional data for readers that know it (ADR-036), new in channel version
     /// 6: never sent in an answer to version 5, and a reader may ignore any key.
@@ -619,8 +619,8 @@ pub struct PresenceResponse {
     /// verdict by name: `manual_only`, `off_hours`, `unreadable`, `draining`.
     /// Absent when nothing holds it.
     pub hold: Option<String>,
-    pub last_seen_at: Option<DateTime<Utc>>,
-    pub lease_expires_at: Option<DateTime<Utc>>,
+    pub last_seen_at: Option<UtcTimestamp>,
+    pub lease_expires_at: Option<UtcTimestamp>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -2211,8 +2211,8 @@ impl NodeChannelState {
                 node_id: node_id.to_string(),
                 online: r.online,
                 suspended: r.suspended,
-                last_seen_at: r.last_seen_at,
-                lease_expires_at: r.lease_expires_at,
+                last_seen_at: r.last_seen_at.map(Into::into),
+                lease_expires_at: r.lease_expires_at.map(Into::into),
                 state: crate::presence::presence_state(
                     true,
                     r.retired,
@@ -2739,7 +2739,7 @@ async fn rotate(
         cert_der: crate::ca::to_hex(&cert_der),
         key_der: crate::ca::to_hex(&key_der),
         cert_fingerprint,
-        cert_expires_at,
+        cert_expires_at: cert_expires_at.into(),
         extensions: None,
     }))
 }
@@ -3102,7 +3102,7 @@ pub struct NodeEnrollResponse {
     /// sha256 over the cert DER — the node-id → current-fingerprint binding the
     /// handshake gates on.
     pub cert_fingerprint: String,
-    pub cert_expires_at: DateTime<Utc>,
+    pub cert_expires_at: UtcTimestamp,
     // Leaves: .1.6.1.
     /// The incarnation row this enrollment wrote — present when the node id is the
     /// role wire id it serves (a plain `nod_…` node serves no role and records no
@@ -3568,7 +3568,7 @@ async fn enroll(
         cert_der: crate::ca::to_hex(&cert_der),
         key_der: crate::ca::to_hex(&key_der),
         cert_fingerprint,
-        cert_expires_at,
+        cert_expires_at: cert_expires_at.into(),
         incarnation_id,
         extensions: None,
     }))

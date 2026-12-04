@@ -2296,13 +2296,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     lease values and the existing published schema and compatibility controls.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.22`
-  Status: `pending` — preserve Node certificate and presence response dates.
-  Owner: engineering, after the live response clock slice.
+  Status: `done` — preserve Node certificate and presence response dates.
+  Owner: REASONBRAID-REPAIR-1802 after clean `a9a0b138`.
   Scope: move server enrollment and rotation certificate expiry and the
     optional presence dates to shared UTC. Keep the actual certificate and
     lease row instants, no-lease null fields, and existing names and schemas.
   Acceptance: check actual enrollment or rotation, online and no-lease
     presence, and the ordinary channel schema comparison.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.23`
+  Status: `pending` — preserve original replay decision dates.
+  Owner: engineering, after the certificate and presence response slice.
+  Scope: move the live server `ReplayCommand.decided_at` field to shared UTC.
+    Preserve the instant from the original stored admission, optional field
+    behavior for earlier rows, Node decoding, replay order and schema.
+  Acceptance: check actual replay delivery, original admission readback and
+    the current ordinary channel schema against its preserved predecessor.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2361,7 +2370,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.22` | `pending` | Preserve Node certificate and presence response dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.23` | `pending` | Preserve the original replay decision date. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2391,6 +2400,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ba | `GENERATED-ARTIFACTS.6.17.5.19` | `done` | Stored grant precision and ordered selection pass across 24 focused tests and six target compile checks. |
 | 1bb | `GENERATED-ARTIFACTS.6.17.5.20` | `done` | Core production keeps the typed bridge only. Exact schemas and nine focused controls pass. |
 | 1bc | `GENERATED-ARTIFACTS.6.17.5.21` | `done` | Five focused cases preserve live response dates, fencing and ordinary channel schemas. |
+| 1bd | `GENERATED-ARTIFACTS.6.17.5.22` | `done` | Five focused cases preserve certificate expiry, stored presence dates and ordinary channel schemas. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4704,3 +4714,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact public response conversions and the corresponding test stub. The bound-instant census passes 80 sites and 78 keys. Update the Node channel chapter with the actual epoch-statement clock source and returned lease example. Continue with certificate expiry and optional presence timestamps.
 - [x] **RENDERED BOOK** — `make book` writes 1,066 change records and renders. The stored lease example and the database clock source appear in the rendered Node channel chapter.
 - Commit: REASONBRAID-REPAIR-1801 (leaf GENERATED-ARTIFACTS.6.17.5.21).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.22
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1802 | Preserve Node certificate and presence response dates through shared UTC
+- Behavior: enrollment and rotation return the signed leaf's expiry. Presence returns the stored lease's two dates or null for a node without a lease.
+- Limits: scoped response representation. Certificate issuance, lease storage and historical schema recipes retain their existing sources.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The four live response dates still carry Chrono. ROADMAP §9.5 and §17.4 require the original expiry, stored optional lease dates and compatible channel contracts.
+- [x] **FIX / FOCUSED CHECK** — `scripts/run_pg_tests.py` runs the exact enrollment test `a_token_enrolls_exactly_once_and_lands_identity_rows` and three selected `node_channel` cases in an owned cluster. Enrollment expiry agrees with the signed certificate and stored row. Rotation decodes and both identities handshake. Presence matches both dates from the renewed lease, preserves expired dates and returns null for a never-leased node.
+- [x] **NO REGRESSION** — `node_channel::schema_history::v8_tests::channel_9_preserves_ordinary_channel_8_schemas_except_revision_descriptions` passes in the same runner. Five cases pass and the cluster is removed. `scripts/census_bound_instants.py --check` passes all 80 sites and 78 keys.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the response-only conversions and the exact database date assertions. The Node channel chapter explains both timestamp sources and the no-lease response. Continue with the original replay decision instant.
+- [x] **RENDERED BOOK** — `make book` writes 1,067 change records and renders. The signed certificate expiry and null presence dates appear in the rendered Node channel chapter.
+- Commit: REASONBRAID-REPAIR-1802 (leaf GENERATED-ARTIFACTS.6.17.5.22).

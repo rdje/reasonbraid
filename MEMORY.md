@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1801` — preserve live Node channel response clocks through shared UTC.
-- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17.5.22` (`pending`).
-- next_action: Move the server's certificate expiry and optional presence dates to shared UTC while preserving the original certificates, stored dates and published schemas. Then continue the remaining UTC fields and schema inventory, complete the clean checkpoint and consume remote CI from the one-time authorized publication before product reminders.
+- latest_commit: `REASONBRAID-REPAIR-1802` — preserve Node certificate and presence dates through shared UTC.
+- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17.5.23` (`pending`).
+- next_action: Preserve the original replay decision instant through shared UTC and verify older rows and the ordinary channel schema. Then finish the remaining Chrono dependency retirement and schema inventory, complete the clean checkpoint and consume remote CI from the authorized publication before product reminders.

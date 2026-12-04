@@ -473,6 +473,10 @@ the channel identity is the certificate.
    others adopts it on its next probe. If renewal is due and fails, the
    dependency reads `down`.
 
+   Enrollment and rotation report `cert_expires_at` as a UTC `date-time` string.
+   It carries the signed workload certificate's own `not_after` value, which is
+   also stored with the certificate.
+
    **A rotation attempts persistence before using the identity** (`.4.2.9`):
    the node writes the fresh certificate and key beside its journal, in the
    same two files it loads at start. A successful write survives a restart;
@@ -624,6 +628,10 @@ caller in that node's own tenant**:
 ```json
 { "node_id": "rol_…", "online": true, "last_seen_at": "…", "lease_expires_at": "…" }
 ```
+
+Presence returns the stored lease's `last_seen_at` and `lease_expires_at` as UTC
+`date-time` strings when a lease exists. An enrolled node without a lease
+returns `null` for both dates.
 
 **Who may call it.** The request carries the dev-profile
 `x-reasonbraid-principal` header, and the tenant is derived from that principal —

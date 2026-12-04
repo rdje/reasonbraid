@@ -94,8 +94,9 @@ writers pass. The dependency check reports 16 advisories affecting six packages.
 extraction and URL checks passing. `.6.14` clears three MCP notices with stdio
 and live PostgreSQL checks passing. `.6.15` clears the nine Heapless notices
 through the source-only Faster Hex patch and passes all dependency bans.
-SQLite and Chrono remain owned by `.6.16` and `.6.17`. The complete checkpoint
-and exact schema export follow the dependency repairs.
+`.6.16` clears the SQLite notice with bundled SQLite 3.54.1 and 31 focused
+database tests passing. The Chrono retirement notice remains owned by
+`.6.17`. The complete checkpoint and exact schema export follow that repair.
 
 ## External dependency revalidation
 

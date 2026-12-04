@@ -46,6 +46,12 @@ which durability the writer actually enforces (connection pragmas are otherwise
 invisible to other readers). `PRAGMA quick_check` is surfaced by the inspection
 CLI for integrity checks.
 
+Source builds use bundled SQLite 3.54.1 from `libsqlite3-sys 0.39.1`. The
+workspace supplies the SQLx 0.8.6 SQLite driver from `vendor/sqlx-sqlite/`
+with a source patch for the bundled bindings and explicit migration timing
+conversion. The journal's reported schema version tracks ReasonBraid's
+applied migrations.
+
 ## Prepared mailbox journal data
 
 Schema11 adds a separate typed mailbox store. It keeps the ordinary thread

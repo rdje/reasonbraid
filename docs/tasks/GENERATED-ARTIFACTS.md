@@ -1847,15 +1847,34 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     unmodified dependency gates and focused evidence controls pass again.
 
 - ID: `GENERATED-ARTIFACTS.6.16`
-  Status: `pending` — update SQLx and the bundled SQLite selection.
-  Owner: engineering, after the Gitoxide slice.
+  Status: `done` — fixed bundled SQLite passes the journal and PostgreSQL controls.
+    The broader SQLx upgrade `.6.16.1` is deferred to its own review.
+  Owner: REASONBRAID-REPAIR-1772 after clean `a514bdc1`.
   Reproduction: RUSTSEC-2026-0459 rejects libsqlite3-sys 0.30.1. The current
     SQLx 0.8 constraint excludes the fixed range. The official SQLx 0.9.1
-    publication admits libsqlite3-sys 0.39 and 0.40.
+    publication admits libsqlite3-sys 0.39 and 0.40, but changes the dynamic
+    SQL API across the product's PostgreSQL and journal callers. This
+    publication repair retains the 0.8 driver API with a source-only SQLite
+    patch. This leaf also owns explicit duration typing for the published
+    migration measurement that the storage-locality hook misclassifies, the
+    mandatory final newline in the Apache notice, and disambiguation of the
+    private SQLite worker source filename from the node worker's filename.
   Priority: P1 before publication.
-  Acceptance: move all workspace SQLx consumers to one supported graph, use
-    a patched bundled SQLite, and verify existing node journals and PostgreSQL
-    entry points, migrations and transactions.
+  Acceptance: retain one SQLx graph, use a patched bundled SQLite, and verify
+    existing node journals and PostgreSQL entry points, migrations and
+    transactions. Schedule the upstream 0.9 migration with a separate audited
+    dynamic query review.
+
+- ID: `GENERATED-ARTIFACTS.6.16.1`
+  Status: `deferred` — upgrade the SQLx family and retire the SQLite driver patch.
+  Owner: engineering, deferred to a dedicated query migration.
+  Trigger: an upstream patch admits the fixed SQLite release on the 0.8
+    driver line, or a separately scheduled SQLx 0.9 migration reviews dynamic
+    queries and PostgreSQL connection options.
+  Priority: P2 dependency maintenance after publication.
+  Acceptance: preserve the typed bindings and identifier selection, verify
+    both database drivers, and remove the source patch when the patched
+    bundled SQLite and normal dependency gate continue to pass.
 
 - ID: `GENERATED-ARTIFACTS.6.17`
   Status: `pending` — remove the unmaintained Chrono dependency.
@@ -1888,10 +1907,10 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.16` | `pending` | Upgrade SQLx to use a patched bundled SQLite. |
+| 1 | `GENERATED-ARTIFACTS.6.17` | `pending` | Plan and implement the maintained timestamp migration. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
-| 1w | `GENERATED-ARTIFACTS.6.17` | `pending` | Plan and implement the maintained timestamp migration. |
+| 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
 | 1x | `GENERATED-ARTIFACTS.6.18` | `pending` | Reconcile the schema inventory and alias guidance before artifact review. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
@@ -3822,3 +3841,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **COMMIT INTEGRATION** — The normal hook initially refuses the MIT patch because the licence audit compares every tracked manifest with the workspace grant. Limit root grant comparison to first-party manifests and audit each configured excluded vendor patch against its own tracked texts. `scripts/check_licence_grant.sh --self-test` passes 16 workspace and 4 local patch cases. The native audit verifies all 14 workspace manifests and the MIT patch. Package provenance goes in the existing book chapter and task record.
 - [x] **LOCKSTEP** — Document the source dependency in the building and acquisition chapters. Keep the upstream-compatible replacement scheduled and advance to the SQLite fix.
 - Commit: REASONBRAID-REPAIR-1771 (leaf GENERATED-ARTIFACTS.6.15).
+
+## Change record — GENERATED-ARTIFACTS.6.16
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1772 | Select patched bundled SQLite within SQLx 0.8
+- Behavior: the SQLx SQLite source patch selects libsqlite3-sys 0.39.1 and bundled SQLite 3.54.1. The workspace uses the same SQLx 0.8 driver APIs and journal migrations.
+- Limits: scoped source and native database checks. The Chrono finding remains open. The separately owned SQLx 0.9 migration and publication rollback rehearsal retain their full boundaries.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The advisory gate flags the locked libsqlite3-sys 0.30.1 as RUSTSEC-2026-0459. SQLx 0.8 requires that line. SQLx 0.9 accepts the fixed bindings and introduces `SqlSafeStr` for query entry points. The existing tree has dynamic SQL callers requiring review across both databases.
+- [x] **FIX / FOCUSED CHECK** — Verify the published SQLx SQLite 0.8.6 archive against the old Cargo lock checksum. Retain 50 Rust and licence files byte for byte, including the private worker under a distinct filename. Add the final LF to the original Apache licence text and make the migration duration conversion explicit. Parsed feature and dependency declarations keep the original contract apart from the new binding requirement. `cargo update -p sqlx-sqlite --precise 0.8.6` selects the local driver and libsqlite3-sys 0.39.1. `make deny` leaves only RUSTSEC-2026-0543 and passes bans, licences and sources. The node feature graph enables bundled SQLite, and the published C source declares SQLite 3.54.1.
+- [x] **NO REGRESSION** — Under the project launcher `cargo test --locked -p reasonbraid-node --lib journal::tests` passes 19 cases, `cargo test --locked -p reasonbraid-node --test journal_cli` passes 6, and `bash scripts/run_pg_tests.sh atomic_transaction` passes 6 with owned database cleanup. `cargo fmt --all -- --check` passes.
+- [x] **COMMIT INTEGRATION** — `FILE-TERMINATION` catches the published Apache notice's missing LF. `STORAGE-LOCALITY` mistakes an elapsed duration bound to `_sqlx_migrations.execution_time` for a clock used as a path. Make the `Duration::as_nanos` call explicit while keeping the same integer binding. `POSITIONAL-REF` also finds 12 existing node `worker.rs` references that become ambiguous upon vendoring. Give the private SQLite worker a distinct filename while preserving its module name and bytes. The native termination, locality and positional gates pass, and the 19 journal and six CLI tests pass again on the final driver through the ordinary build review.
+- [x] **SOURCE REVIEW** — The guest-action guard identifies only `Cargo.toml` and `Cargo.lock`. The workspace adds one excluded, repository-relative SQLite driver path with the original dual licence. Beside the two source/version changes, the parsed lock delta has five dependency edges selecting existing package versions.
+- [x] **STAGED REVIEW** — The original driver has three Markdown hard breaks in doc comments. Preserve those bytes and compare every retained Rust and licence blob with the verified archive. The expected deltas are the final Apache licence LF, the migration duration conversion and the private connection module's source path. The SQLite worker source has identical upstream bytes. The authored changes pass the staged whitespace check.
+- [x] **LOCKSTEP** — Update the mdBook's journal and build guidance. Document the SQLx upgrade trigger in the qualification review. Advance to removing unmaintained Chrono under `.6.17`.
+- Commit: REASONBRAID-REPAIR-1772 (leaf GENERATED-ARTIFACTS.6.16).

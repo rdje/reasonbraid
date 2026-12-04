@@ -1416,9 +1416,10 @@ preview detects fresh notices even though the workspace had passed earlier
 builds and tests. The Rustix, URL and MCP SDK upgrades clear their notices.
 The Gitoxide dependency path uses the source-only Faster Hex patch to clear
 its Heapless notices. The licence gate checks the workspace's dual grant and
-the vendored patch's own tracked MIT licence. Bundled SQLite and the
-unmaintained Chrono dependency have separate repair owners. The one-time
-history authorization applies solely to the audited generated blob versions.
+the tracked licences of each source patch. The SQLite driver patch selects
+the fixed bundled SQLite release. The unmaintained Chrono dependency is the
+remaining advisory owner. The one-time history authorization applies solely
+to the audited generated blob versions.
 Build the worker binaries first and inspect test output: a missing browser or
 extraction worker can cause an early return, and offline database skips do not
 qualify live database behavior. Ignored Codex/Claude provider runs require separate

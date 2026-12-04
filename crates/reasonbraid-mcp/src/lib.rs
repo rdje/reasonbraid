@@ -323,8 +323,6 @@ fn render(
     }
 }
 
-/// Parse the dev-profile principal (the same shapes the HTTP header
-/// resolves).
 /// The server's own identity and negotiated protocol version
 /// (`SIGNOFF-REPAIR.6.8`).
 ///
@@ -337,24 +335,14 @@ fn render(
 /// plus this explicit `#[tool_handler]` impl for exactly this reason, which the
 /// macro's own documentation names as the case for doing so.
 ///
-/// ⛔ **The protocol version is the SDK's `LATEST` and is NOT forced to
-/// `2026-07-28`, although this crate's manifest comment used to say that was
-/// the baseline.** Measured: `rmcp 3.2.0` defines `LATEST = V_2025_11_25` and
-/// knows `V_2026_07_28` as a later member of `KNOWN_VERSIONS`. The one
-/// behaviour the SDK branches on for `>= 2026-07-28` is SEP-2243's standard
-/// HTTP headers — a rule about a transport that carries headers, and this one
-/// carries none. Advertising a version whose distinguishing requirement cannot
-/// apply here would be a claim the surface does not back, which is the defect
-/// class this tree keeps repairing. The manifest comment is corrected instead.
+/// The legacy initialization fallback is pinned to 2025-11-25. The SDK
+/// negotiates a client's recognized legacy revision from its request.
 #[tool_handler]
 impl ServerHandler for McpTools {
-    fn get_info(&self) -> rmcp::model::ServerInfo {
-        // ⛔ `ServerInfo` is `#[non_exhaustive]`, so it is built from the
-        // SDK's own default and then corrected field by field. That is the
-        // right shape anyway: a field the SDK adds later arrives with its
-        // default rather than failing to compile here.
-        let mut info = rmcp::model::ServerInfo::default();
-        info.protocol_version = rmcp::model::ProtocolVersion::LATEST;
+    fn get_info(&self) -> rmcp::model::ServerConfig {
+        // Start from the SDK default for the non-exhaustive config.
+        let mut info = rmcp::model::ServerConfig::default();
+        info.protocol_version = rmcp::model::ProtocolVersion::V_2025_11_25;
         info.capabilities = rmcp::model::ServerCapabilities::builder()
             .enable_tools()
             .build();
@@ -370,6 +358,7 @@ impl ServerHandler for McpTools {
     }
 }
 
+/// Parse the dev-profile principal using the same shapes as the HTTP header.
 pub fn principal(id: &str) -> Result<reasonbraid_core::GrantSubject, String> {
     if id.starts_with("hpr_") {
         id.parse::<reasonbraid_core::HumanPrincipalId>()

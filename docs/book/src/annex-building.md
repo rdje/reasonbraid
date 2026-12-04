@@ -1413,8 +1413,8 @@ checks, fresh dependency checks, redacted Git-history scanning and the complete
 linked book/API reference.
 The dependency check runs again in the normal pre-push hook. The December 4
 preview detects fresh notices even though the workspace had passed earlier
-builds and tests. The Rustix and URL patch updates clear their two notices.
-MCP, the Gitoxide dependency path, bundled SQLite and the unmaintained Chrono
+builds and tests. The Rustix, URL and MCP SDK upgrades clear their notices.
+The Gitoxide dependency path, bundled SQLite and the unmaintained Chrono
 dependency have separate repair owners. The one-time history authorization
 applies solely to the audited generated blob versions.
 Build the worker binaries first and inspect test output: a missing browser or

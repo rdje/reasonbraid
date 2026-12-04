@@ -140,12 +140,11 @@ fn the_mcp_tools_are_reachable_over_the_stdio_transport() {
         init["result"]["capabilities"]["tools"].is_object(),
         "the tools capability is advertised: {raw_init}"
     );
-    // The negotiated version is the SDK's LATEST, not a version this transport
-    // cannot back. Asserted as an exact string so a silent SDK bump is visible.
+    // Keep the deployed protocol visible independently of the SDK release.
     assert_eq!(
         init["result"]["protocolVersion"],
         serde_json::json!("2025-11-25"),
-        "the advertised protocol version is the one the SDK actually offers"
+        "the server accepts the client's legacy protocol version"
     );
 
     server.send(&serde_json::json!({
@@ -257,4 +256,22 @@ fn the_mcp_tools_are_reachable_over_the_stdio_transport() {
         status.success(),
         "closing stdin ends the session cleanly: {status:?}"
     );
+}
+
+#[test]
+fn legacy_initialize_falls_back_to_the_pinned_version() {
+    let mut server = Server::start();
+    server.send(&serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2026-07-28",
+            "capabilities": {},
+            "clientInfo": { "name": "reasonbraid-control", "version": "0" }
+        }
+    }));
+    let (raw, reply) = server.recv();
+    assert_eq!(reply["id"], 1, "{raw}");
+    assert_eq!(reply["result"]["protocolVersion"], "2025-11-25", "{raw}");
 }

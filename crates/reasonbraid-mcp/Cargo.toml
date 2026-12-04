@@ -1,16 +1,8 @@
 # reasonbraid-mcp — the MCP read-half (`PHASE-8.3.3`, ADR-024, §9.6's
 # "behind reasonbraid-mcp"). The READ tools over the inspection verbs:
-# the same queries + the same authorization as the HTTP handlers, exposed
-# as MCP tools. The rmcp 3.2.0 exact pin (the `.3.2` census): the official
-# SDK's active line.
-#
-# ⛔ This comment used to say "the MCP 2026-07-28 baseline", and the served
-# surface does not advertise that (`SIGNOFF-REPAIR.6.8`). Measured in the pinned
-# source: `rmcp 3.2.0` defines `ProtocolVersion::LATEST = V_2025_11_25` and
-# knows `V_2026_07_28` as a later member of `KNOWN_VERSIONS`. 2026-07-28 is
-# therefore a version the SDK SUPPORTS, not the one it offers — and the single
-# behaviour it branches on for it is SEP-2243's standard HTTP headers, which a
-# stdio transport has no header to carry. `get_info` advertises `LATEST`.
+# the same queries + the same authorization as the HTTP handlers, exposed as MCP
+# tools. The SDK pin and the stdio initialization fallback are independent.
+# `McpTools::get_info` keeps the legacy 2025-11-25 fallback.
 [package]
 name = "reasonbraid-mcp"
 version = "0.1.0"
@@ -23,21 +15,9 @@ workspace = true
 [dependencies]
 reasonbraid-core = { path = "../reasonbraid-core", version = "0.1.0" }
 reasonbraid-server = { path = "../reasonbraid-server", version = "0.1.0" }
-# The official SDK's active line — the exact pin, no default features
-# (the `.3.2` decision: the explicit list only; the reqwest transports
-# stay off until the transport profile is needed — the workspace
-# single-provider rule).
-#
-# `transport-io` is the stdio SERVER transport (`SIGNOFF-REPAIR.6.8`,
-# `docs/decisions/2026-09-20_the-mcp-server-transport-is-stdio-first.md`).
-# ⭐ It costs NOTHING new: `transport-io` = `transport-async-rw` (already on)
-# + `tokio/io-std`, measured with `cargo metadata` at **+0 packages**.
-# ⛔ `transport-streamable-http-server` was measured at +3 — `async-trait`,
-# `base64 0.23.1`, `sse-stream` — and `base64 0.23.1` is a SECOND major of a
-# crate `deny.toml` forbids duplicating (`multiple-versions = "deny"`, and
-# `base64` is not in the reviewed skip list). That profile is a later leaf's,
-# and its first job is that split.
-rmcp = { version = "=3.2.0", default-features = false, features = ["macros", "server", "transport-async-rw", "transport-io"] }
+# The explicit SDK features select the stdio server from the transport decision
+# in docs/decisions/2026-09-20_the-mcp-server-transport-is-stdio-first.md.
+rmcp = { version = "=3.11.0", default-features = false, features = ["macros", "server", "transport-async-rw", "transport-io"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "tls-none", "chrono"] }

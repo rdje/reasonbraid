@@ -173,9 +173,11 @@ Most MCP clients take that as a command plus an environment, for example:
 }
 ```
 
-On connect the server answers `initialize` as `reasonbraid`, advertises the
-`tools` capability, and negotiates protocol version **`2025-11-25`** — the
-latest `rmcp 3.2.0` offers. The six tools above are what `tools/list` returns.
+On connect the server answers `initialize` as `reasonbraid` and advertises the
+`tools` capability. The stdio profile pins **`2025-11-25`** as its legacy
+initialization fallback. A client asking for `2026-07-28` with that method
+receives `2025-11-25`. The current Rust SDK is `rmcp 3.11.0`. The six tools
+above are what `tools/list` returns.
 
 ⛔ **It opens no socket, and that is the point.** A stdio server accepts no
 inbound connection: the client owns the process and its lifetime, so serving the
@@ -204,11 +206,9 @@ can use it are local ones: desktop apps and agent CLIs that spawn an MCP server
 ship). The remote, authenticated connector is `PARTICIPATION.5`, and a publicly
 reachable one waits on the Internet-exposure gate ([Blockers](blockers.md)).
 
-⛔ **There is no HTTP transport.** The Streamable-HTTP server profile was priced
-and deferred: it adds three crates, one of which is a second major of `base64`,
-and this workspace's supply-chain policy denies duplicate versions outright.
-Waving the duplicate through was refused, so the transport waits for upstream to
-converge on one `base64`:
+The Streamable HTTP profile remains deferred. The selected SDK's optional
+`base64` requirement is on the 0.23 line, and the server depends on the 0.22
+line. The workspace's dependency policy rejects that split.
 `docs/decisions/2026-09-20_the-mcp-server-transport-is-stdio-first.md` records
 the measurement, and
 `docs/decisions/2026-09-20_the-mcp-http-transports-are-blocked-by-one-upstream-split.md`

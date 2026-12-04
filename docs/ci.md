@@ -91,8 +91,9 @@ demonstration checks after the transfer fixture repair. On clean `83ff0e01`,
 the full doctrine gate, secret scan, linked documentation and nine schema
 writers pass. The dependency check reports 16 advisories affecting six packages.
 `GENERATED-ARTIFACTS.6.13` clears the Rustix and URL notices with focused
-extraction and URL checks passing. The other fourteen advisories remain owned
-by `.6.14`–`.6.17`. The complete checkpoint and exact schema export follow
+extraction and URL checks passing. `.6.14` clears three MCP notices with stdio
+and live PostgreSQL checks passing. The other eleven advisories remain owned
+by `.6.15`–`.6.17`. The complete checkpoint and exact schema export follow
 the dependency repairs.
 
 ## External dependency revalidation

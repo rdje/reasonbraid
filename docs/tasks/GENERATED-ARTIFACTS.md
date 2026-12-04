@@ -1804,11 +1804,12 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and check the filesystem inspection and input URL entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.14`
-  Status: `pending` — update the pinned MCP SDK.
-  Owner: engineering, next dependency repair after `.6.13`.
+  Status: `done` — MCP 3.11.0 clears all three notices and passes stdio controls.
+  Owner: REASONBRAID-REPAIR-1770 after clean `93bf6713`.
   Reproduction: the preview refuses RMCP 3.2.0 for RUSTSEC-2026-0457,
-    RUSTSEC-2026-0461 and RUSTSEC-2026-0462. RMCP 3.12.1 has a maintained
-    non-Chrono path. The current published MCP profile pins its served version.
+    RUSTSEC-2026-0461 and RUSTSEC-2026-0462. RMCP 3.12.1 introduces Jiff 1
+    alongside the existing Jiff 0.2. The duplicate gate refuses that candidate.
+    Select a patched release compatible with the complete dependency graph.
   Priority: P1 before publication.
   Acceptance: update the SDK and its macro dependency with the supported
     features, preserve the served protocol and six tools through initialized
@@ -1866,11 +1867,12 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.14` | `pending` | Update MCP's SDK while preserving the served protocol and tool surface. |
+| 1 | `GENERATED-ARTIFACTS.6.15` | `pending` | Update the affected Gitoxide path and verify evidence transport. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
-| 1w | `GENERATED-ARTIFACTS.6.15`–`.6.17` | `pending` | Repair the remaining Gitoxide, SQLite and Chrono dependency paths. |
+| 1w | `GENERATED-ARTIFACTS.6.16`–`.6.17` | `pending` | Repair the remaining SQLite and Chrono dependency paths. |
 | 1x | `GENERATED-ARTIFACTS.6.18` | `pending` | Reconcile the schema inventory and alias guidance before artifact review. |
+| 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
 | 1q | `GENERATED-ARTIFACTS.6.11` | `done` | Both work-report cases pass through the current previous channel. |
 | 1o | `GENERATED-ARTIFACTS.6.10` | `done` | The archival comparison and source-only preflight pass with both historical inputs. |
@@ -3771,3 +3773,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW** — The guest-action guard reports only `Cargo.lock` drift. A parsed before/after comparison identifies exactly three package replacements and Windows selections in errno and tempfile. The new Rustix record also uses the existing windows-sys 0.61.2. Advance only the authored guest-action review. The evidence covers static source drift and the focused product cases.
 - [x] **LOCKSTEP** — Record the dependency stage and current limits in CI and the building annex. Advance to the MCP SDK slice. Track the observed schema inventory and alias documentation drift under `.6.18`.
 - Commit: REASONBRAID-REPAIR-1769 (leaf GENERATED-ARTIFACTS.6.13).
+
+## Change record — GENERATED-ARTIFACTS.6.14
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1770 | Upgrade MCP within the stdio profile
+- Behavior: pin rmcp and rmcp-macros to 3.11.0. Use the supported server configuration type and fix the legacy initialization fallback at `2025-11-25`. Clients retain the same server identity and six tools.
+- Limits: selected stdio and owned PostgreSQL controls. Upstream Streamable HTTP remains outside the active profile. The Gitoxide, SQLite and Chrono dependency lanes remain open.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The advisory preview flags rmcp 3.2.0 for RUSTSEC-2026-0457, RUSTSEC-2026-0461 and RUSTSEC-2026-0462. Candidate 3.12.1 passes the stdio regression, then `make deny` rejects the two Jiff and Jiff-core versions in its resolved graph. Actual candidate logs are under `target/publication-audit-20261204/`.
+- [x] **FIX / FOCUSED CHECK** — `cargo update -p rmcp --precise 3.11.0` and `cargo update -p rmcp-macros --precise 3.11.0` resolve from the last committed lockfile. `make deny` clears the three MCP notices, reports the remaining eleven notices and passes bans, licenses and sources.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py bash scripts/run_pg_tests.sh mcp` returns 0 with six library and two stdio cases passing and the database cluster removed. Both a normal legacy initialization and a newer request falling back to `2025-11-25` pass. The six-tool list, typed schemas, live write authorization and read refusal remain covered. `cargo fmt --all -- --check` passes.
+- [x] **SOURCE REVIEW** — The guest-action guard reports only `Cargo.lock` drift. The parsed delta replaces both SDK package records, adds unicode-general-category and resolves existing dependency edges in gix-imara-diff, tempfile and winapi-util. Advance the authored review for that exact graph.
+- [x] **LOCKSTEP** — Update the mdBook's stdio description and external ledger. `census_external_ledger.py --check` returns 0, and `--triggers` reports current direct base64 lines 0.22 and 0.23 without enabling HTTP. Advance to Gitoxide.
+- Commit: REASONBRAID-REPAIR-1770 (leaf GENERATED-ARTIFACTS.6.14).

@@ -2044,8 +2044,11 @@ The test repairs preserve the assertions and the publisher fixture's wait.
 The full workspace lint command passes after these repairs. The clean checkpoint
 on `b2f8f237` then reached the full Rust test suite. Its 15 failures have focused
 repair tasks, beginning with fresh journal tests that still expect schema 19.
-The current journal applies schema 20. Complete the remaining focused repairs
-before rerunning the checkpoint and schema export.
+The current journal applies schema 20. After these repairs, `38256606` passed
+all 132 Rust targets and stopped at the Python collector comparison. The
+focused repair checks the source-only baseline and original repair guards
+against their reviewed revisions. A new complete checkpoint and schema export
+must run before publication.
 
 The visibility question is resolved. The earlier checkpoint's format/dependency
 passes, two redacted history-scan findings and deliberately interrupted Clippy

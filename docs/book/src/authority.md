@@ -2621,11 +2621,13 @@ overwritten. Check the current repair worker separately:
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_pg.py --source-only target/FRESH-adjudication-worker/source.json
 ```
 
-This regenerates the archive and94-name source registry, verifies both target
-identities and checks the four copied collector functions. Their source must
-match DOC0305 exactly except for one explicit guard replacement: checked archive
-custody for the baseline collector, combined archive/registry custody for the
-repair. No other collector text may change. The worker, seal, qualification and
+This regenerates the archive and 94-name source registry, verifies both target
+identities and checks the four copied repair collector functions against
+DOC0305 with the exact archive and registry guard substitution. It also checks
+the baseline collector against the reviewed R0093 source, including its
+predecessor, bank and archive guards. The baseline's original collection loop,
+hash and save functions still match DOC0305 apart from the archive guard. The
+source receipt records both reviewed revisions. The worker, seal, qualification and
 closure check the bank's target archive, complete registry source receipt and
 exact expected suite. Seal also joins fixture generation and qualified default
 controls with the current fixture, retained report and unchanged producers;

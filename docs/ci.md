@@ -73,8 +73,11 @@ strict lint. Its Rust test command finishes with 2,245 passed, 15 failed and
 version windows, schema preservation, tenant transfer grants and PostgreSQL
 fixture selection are `GENERATED-ARTIFACTS.6.5`–`.6.9`. The focused repairs now
 cover all 15 failures. Four macOS arm64 context-capture cases explicitly skip
-with the database unset and pass against an owned PostgreSQL fixture. The
-complete checkpoint and schema export remain due on the next clean run.
+with the database unset and pass against an owned PostgreSQL fixture.
+`38256606` passes all 132 Rust targets. The Python stage completes 2,155 tests
+with one failure and three errors from the same collector comparison.
+`GENERATED-ARTIFACTS.6.10` records the focused repair and updated source check.
+The complete checkpoint and schema export remain due on the next clean run.
 
 ## External dependency revalidation
 

@@ -29,6 +29,9 @@ COLLECTOR = 'docs/tasks/artifacts/peer-collab/adjudication_baseline.py'
 WORKER = 'docs/tasks/artifacts/peer-collab/adjudication_repair_pg.py'
 COLLECTOR_UNIT = 'REASONBRAID-DOC-0305'
 COLLECTOR_NAMES = {'pin', 'save', 'verify', 'run'}
+BASELINE_REVIEW_UNIT = 'REASONBRAID-POLICY-0093'
+BASELINE_REVIEW_REVISION = '39de57233f8a5f7599f6787633a52003b52cc6e0'
+BASELINE_COLLECTOR_NAMES = COLLECTOR_NAMES | {'archive_path', 'verify_inputs'}
 LEGACY_ARCHIVE_GUARD = "    assert pin((ROOT / ARCHIVE).read_bytes()) == {k: bank['archive'][k] for k in ('bytes', 'sha256')}"
 REGISTRY = fixture_source.registry
 
@@ -135,29 +138,39 @@ def read(name):
     return json.loads((OUT / name).read_text())
 
 
-def collector_contract(original, current, worker):
-    def functions(source):
+def collector_contract(original, reviewed_baseline, current, worker):
+    def functions(source, names):
         return {node.name: ast.get_source_segment(source, node) for node in ast.parse(source).body
-                if isinstance(node, ast.FunctionDef) and node.name in COLLECTOR_NAMES}
-    expected = functions(original)
+                if isinstance(node, ast.FunctionDef) and node.name in names}
+    expected = functions(original, COLLECTOR_NAMES)
     if set(expected) != COLLECTOR_NAMES or expected['run'].count(LEGACY_ARCHIVE_GUARD) != 1:
         raise ValueError('exact original four-function collector and one archive guard required')
-    baseline = dict(expected, run=expected['run'].replace(LEGACY_ARCHIVE_GUARD, '    archive_path(bank)'))
+    baseline = functions(reviewed_baseline, BASELINE_COLLECTOR_NAMES)
+    baseline_run = expected['run'].replace(LEGACY_ARCHIVE_GUARD, '    archive_path(bank)')
+    if (set(baseline) != BASELINE_COLLECTOR_NAMES or baseline['run'] != baseline_run
+            or any(baseline[name] != expected[name] for name in ('pin', 'save'))):
+        raise ValueError('reviewed baseline collector does not preserve the original operations')
     repair = dict(expected, run=expected['run'].replace(LEGACY_ARCHIVE_GUARD, '    check_custody(bank)'))
-    if functions(current) != baseline:
-        raise ValueError('baseline collector changed beyond the declared archive guard')
-    if functions(worker) != repair:
+    if functions(current, BASELINE_COLLECTOR_NAMES) != baseline:
+        raise ValueError('baseline collector changed beyond the reviewed archive and predecessor guards')
+    if functions(worker, COLLECTOR_NAMES) != repair:
         raise ValueError('repair collector changed beyond the declared input-custody guard')
     return {'functions': sorted(COLLECTOR_NAMES), 'archive_guard_replacements': 1,
             'repair_guard': 'archive and source-derived expected-registry custody',
-            'scope': 'Exact copied collector source with one checked input-custody guard; no native execution.'}
+            'scope': 'Exact copied repair collector and reviewed baseline guards. Source check only.'}
 
 
 def verify_collectors(root):
-    revision = archive_source.recipe.driver.resolve(root, COLLECTOR_UNIT)
-    original = archive_source.recipe.driver.GitSources(root, revision).read(COLLECTOR)
-    result = collector_contract(original.decode(), (root / COLLECTOR).read_text(), (root / WORKER).read_text())
+    driver = archive_source.recipe.driver
+    revision = driver.resolve(root, COLLECTOR_UNIT)
+    original = driver.GitSources(root, revision).read(COLLECTOR)
+    baseline_revision = driver.resolve(root, BASELINE_REVIEW_UNIT, history=BASELINE_REVIEW_REVISION)
+    baseline = driver.GitSources(root, baseline_revision).read(COLLECTOR)
+    result = collector_contract(original.decode(), baseline.decode(), (root / COLLECTOR).read_text(),
+                                (root / WORKER).read_text())
     result['original'] = {'unit': COLLECTOR_UNIT, 'revision': revision, 'path': COLLECTOR, **pin(original)}
+    result['reviewed_baseline'] = {'unit': BASELINE_REVIEW_UNIT, 'revision': baseline_revision,
+                                   'path': COLLECTOR, **pin(baseline)}
     return result
 
 

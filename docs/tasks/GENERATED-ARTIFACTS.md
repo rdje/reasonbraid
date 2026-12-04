@@ -1756,11 +1756,25 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: honor the regular test's database-absent convention and verify
     all four cases run through the live owned PostgreSQL suite.
 
+- ID: `GENERATED-ARTIFACTS.6.10`
+  Status: `done` — focused controls pass against both reviewed collector sources.
+  Owner: REASONBRAID-REPAIR-1766 after clean `38256606`.
+  Reproduction: the complete checkpoint passes build and Rust, then its Python
+    stage reports three errors and one failure among 2,155 tests. All four
+    failures reach the same stale comparison in `collector_contract`. R0093
+    preserved native `run`, `pin` and `save` while adding baseline predecessor
+    and bank checks. The current collector still equals that reviewed source.
+  Priority: P1 pre-push blocker.
+  Acceptance: prove the baseline guards against exact R0093 authored source and
+    continue to prove the repair collector against DOC0305. Reject mutations on
+    both sides and run the actual source-only preflight with the archive absent.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `GENERATED-ARTIFACTS.6` | `pending` | Restart the complete local checkpoint and schema export on the clean repair commit. |
+| 1o | `GENERATED-ARTIFACTS.6.10` | `done` | The archival comparison and source-only preflight pass with both historical inputs. |
 | 1m | `GENERATED-ARTIFACTS.6.9` | `done` | All four cases skip without PostgreSQL and pass with an owned cluster. |
 | 1l | `GENERATED-ARTIFACTS.6.8` | `done` | The documented permissions and 17 live tenant transfer cases pass. |
 | 1k | `GENERATED-ARTIFACTS.6.7` | `done` | Historical work-item bytes match and current wording differences are exact. |
@@ -3609,3 +3623,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Run the same locked four cases through `scripts/run_pg_tests.py`'s owned `Cluster` lifecycle. Actual `test result: ok. 4 passed; 0 failed; 0 ignored` in 9.46s with no `SKIP:` line, rc=0. The expected capture, inspection and budget refusals reach the original custody checks. The runner stops and removes `target/pg-tests/run-a60iaivn`.
 - [x] **LOCKSTEP** — Document the ordinary and live test split in the building annex and CI guide. The known failures now have focused checks. Restart the full clean checkpoint before publication.
 - Commit: REASONBRAID-REPAIR-1765 (leaf GENERATED-ARTIFACTS.6.9).
+
+## Change record — GENERATED-ARTIFACTS.6.10
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1766 | Bind archival adjudication to the reviewed collector guards
+- Behavior: compare the baseline's six collector and guard functions against the exact R0093 authored source. Independently check that its loop, hash and save operations preserve DOC0305 apart from the archive guard. Keep the four repair functions bound to DOC0305 and their exact custody substitution. The source receipt records both immutable inputs.
+- Limits: scoped source-only comparison, archive regeneration and registry controls. Historical native banks and their qualification retain their recorded scope. The complete checkout verification remains pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Clean `38256606` finishes Rust `02-check: rc=0` and stops on `03-python: rc=1` after 2,155 cases with one failure and three errors. All four reach the baseline collector comparison. `git show 39de5723 -- docs/tasks/artifacts/peer-collab/adjudication_baseline.py` shows the split between source predecessor and complete bank custody. The current six routines match R0093 exactly.
+- [x] **FIX / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_adjudication_worker_sources.py` returns rc=0, `Ran 9 tests` and `OK`. The added fault cases reject removal of the baseline predecessor guard and matching native-loop drift on both baseline inputs.
+- [x] **NO REGRESSION** — Actual `adjudication_repair_pg.py --source-only target/adjudication-prepush.j2Zjyz9l/source.json` through `scripts/project_env.py` returns rc=0. It records both source revisions, regenerates 25,267 bytes and verifies 94 registry entries. The old tracked archive path remains absent. Native qualification remains false. The preflight modifies only ignored target outputs.
+- [x] **LOCKSTEP** — Update the mdBook's collector and checkpoint guidance. Restart the full clean pre-push run before the authorized publication.
+- Commit: REASONBRAID-REPAIR-1766 (leaf GENERATED-ARTIFACTS.6.10).

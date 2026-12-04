@@ -17,28 +17,38 @@ import adjudication_repair_controls as controls
 
 class AdjudicationWorkerControls(unittest.TestCase):
     def collector_sources(self):
-        revision = worker.archive_source.recipe.driver.resolve(ROOT, worker.COLLECTOR_UNIT)
-        original = worker.archive_source.recipe.driver.GitSources(ROOT, revision).read(worker.COLLECTOR).decode()
-        return original, (ROOT / worker.COLLECTOR).read_text(), (ROOT / worker.WORKER).read_text()
+        driver = worker.archive_source.recipe.driver
+        revision = driver.resolve(ROOT, worker.COLLECTOR_UNIT)
+        original = driver.GitSources(ROOT, revision).read(worker.COLLECTOR).decode()
+        baseline = driver.GitSources(ROOT, worker.BASELINE_REVIEW_REVISION).read(worker.COLLECTOR).decode()
+        return original, baseline, (ROOT / worker.COLLECTOR).read_text(), (ROOT / worker.WORKER).read_text()
 
     def test_actual_collectors_preserve_exact_four_functions_with_one_input_guard(self):
         result = worker.collector_contract(*self.collector_sources())
         self.assertEqual(result['functions'], ['pin', 'run', 'save', 'verify'])
         self.assertEqual(result['archive_guard_replacements'], 1)
         self.assertEqual(result['repair_guard'], 'archive and source-derived expected-registry custody')
-        self.assertEqual(worker.verify_collectors(ROOT)['original']['unit'], 'REASONBRAID-DOC-0305')
+        verified = worker.verify_collectors(ROOT)
+        self.assertEqual(verified['original']['unit'], 'REASONBRAID-DOC-0305')
+        self.assertEqual(verified['reviewed_baseline']['unit'], 'REASONBRAID-POLICY-0093')
+        self.assertEqual(verified['reviewed_baseline']['revision'], worker.BASELINE_REVIEW_REVISION)
 
     def test_any_other_collector_change_or_missing_legacy_guard_refuses(self):
-        original, current, repair = self.collector_sources()
+        original, baseline, current, repair = self.collector_sources()
+        changed_baseline = baseline.replace('time.sleep(0.05)', 'time.sleep(0.1)')
+        changed_current = current.replace('time.sleep(0.05)', 'time.sleep(0.1)')
+        missing_predecessor = current.replace('    baseline_outputs.verify_predecessor(ROOT, bank)\n', '')
         faults = [
-            (original, current.replace('time.sleep(0.05)', 'time.sleep(0.1)'), repair),
-            (original, current, repair.replace("'historical_producers', 'producers'", "'historical_producers'")),
-            (original.replace(worker.LEGACY_ARCHIVE_GUARD, '    archive_path(bank)'), current, repair),
-            (original, current, repair.replace('    check_custody(bank)\n', '    archive_path(bank)\n', 1)),
-            (original, current, repair.replace('    check_custody(bank)\n', '    check_custody(bank)\n    registry_custody(bank)\n', 1)),
+            (original, baseline, changed_current, repair),
+            (original, changed_baseline, changed_current, repair),
+            (original, baseline, missing_predecessor, repair),
+            (original, baseline, current, repair.replace("'historical_producers', 'producers'", "'historical_producers'")),
+            (original.replace(worker.LEGACY_ARCHIVE_GUARD, '    archive_path(bank)'), baseline, current, repair),
+            (original, baseline, current, repair.replace('    check_custody(bank)\n', '    archive_path(bank)\n', 1)),
+            (original, baseline, current, repair.replace('    check_custody(bank)\n', '    check_custody(bank)\n    registry_custody(bank)\n', 1)),
         ]
-        for fault in faults:
-            with self.subTest(fault=fault[0] == original), self.assertRaises(ValueError):
+        for index, fault in enumerate(faults):
+            with self.subTest(fault=index), self.assertRaises(ValueError):
                 worker.collector_contract(*fault)
 
     def test_usage_refuses_cleanly_and_source_mode_cannot_launch_pg(self):

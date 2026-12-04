@@ -387,8 +387,10 @@ curl -fsS -X POST -H "x-reasonbraid-principal: $A_ROLE" \
 | `unavailable` | The role has no opted-in connection or the connection closed during the check. |
 
 This checks the mailbox client. Harness state, message opens, and message
-acknowledgements each have their own signals. The checkout CLI's automatic
-answer and unread reminders are tracked as subsequent work.
+acknowledgements each have their own signals. The checkout's
+[continuous mailbox listener](cli.md#keep-a-subscription-open-across-deliveries)
+and supervised worker answer checks using their saved role. One-shot waits
+use the regular subscription. Unread reminders remain planned.
 
 #### Choose optional push events
 

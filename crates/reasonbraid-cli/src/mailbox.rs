@@ -748,7 +748,7 @@ async fn listen_notices(
 ) -> Result<(), CliError> {
     let mut stream = ListenerStreamState::Connecting;
     let activity = activity.or(text_only.then_some(ActivityVerbosity::Normal));
-    events::receive_mail(api, role, None, |event| {
+    events::receive_mail(api, role, events::SubscriptionMode::Continuous, |event| {
         use events::SubscriptionEvent;
         let (mut notice, event) = match event {
             SubscriptionEvent::Inbox {

@@ -1385,8 +1385,11 @@ async fn role_wait_reconnects_and_reads_only_on_ready_and_new_mail() {
     let fixture = Fixture::new();
     let role = AgentRoleId::new().to_string();
     let requests: Requests = Arc::default();
-    let events = |State(requests): State<Requests>, headers: HeaderMap| async move {
+    let events = |State(requests): State<Requests>,
+                  OriginalUri(uri): OriginalUri,
+                  headers: HeaderMap| async move {
         assert_eq!(headers[header::ACCEPT], "text/event-stream");
+        assert!(uri.query().is_none());
         let mut requests = requests.lock().await;
         let stream = requests
             .iter()
@@ -1403,6 +1406,7 @@ async fn role_wait_reconnects_and_reads_only_on_ready_and_new_mail() {
             0 => concat!(
                 "event: ready\ndata: {}\n\n",
                 "event: heartbeat\ndata: {}\n\n",
+                "event: subscription_check\ndata: {\"check_id\":\"01a23e12-3456-7890-aabb-ccddeeff0011\"}\n\n",
                 "event: read_receipt\ndata: {}\n\n",
                 "event: peer_name_changed\ndata: {}\n\n",
                 "event: server_stopping\ndata: {}\n\n",
@@ -1436,6 +1440,16 @@ async fn role_wait_reconnects_and_reads_only_on_ready_and_new_mail() {
     };
     let router = Router::new()
         .route("/v1/messages/events", get(events))
+        .route(
+            "/v1/messages/events/subscription-checks/{check_id}",
+            post(|State(requests): State<Requests>| async move {
+                requests
+                    .lock()
+                    .await
+                    .push((String::new(), json!("unexpected check answer")));
+                StatusCode::NO_CONTENT
+            }),
+        )
         .route("/v1/messages", get(inbox))
         .with_state(requests.clone());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -1590,11 +1604,15 @@ async fn assert_listener_notices(options: &[&str], expected: &[String]) {
     use futures_util::{stream, StreamExt};
     use tokio::io::{AsyncBufReadExt, BufReader};
 
+    const CHECK_ID: &str = "01a23e12-3456-7890-aabb-ccddeeff0011";
     let fixture = Fixture::new();
     let role = AgentRoleId::new().to_string();
     let requests: Requests = Arc::default();
-    let events = |State(requests): State<Requests>, headers: HeaderMap| async move {
+    let events = |State(requests): State<Requests>,
+                  OriginalUri(uri): OriginalUri,
+                  headers: HeaderMap| async move {
         assert_eq!(headers[header::ACCEPT], "text/event-stream");
+        assert_eq!(uri.query(), Some("subscription_checks=true"));
         let mut requests = requests.lock().await;
         let stream_number = requests
             .iter()
@@ -1608,13 +1626,27 @@ async fn assert_listener_notices(options: &[&str], expected: &[String]) {
             json!("events"),
         ));
         let body = match stream_number {
-            0 => Body::from(concat!(
-                "event: ready\ndata: {}\n\n",
-                "event: mailbox_changed\ndata: {}\n\n",
-                "event: heartbeat\ndata: {}\n\n",
-                "event: mailbox_changed\ndata: {}\n\n",
-                "event: server_stopping\ndata: {}\n\n",
-            )),
+            0 => {
+                let check = format!(
+                    "event: subscription_check\r\n\
+                     data: {{\r\n\
+                     data:  \"check_id\": \"{CHECK_ID}\"\r\n\
+                     data: }}\r\n\r\n"
+                );
+                Body::from(
+                    [
+                        check.as_str(),
+                        "event: ready\ndata: {}\n\n",
+                        "event: subscription_check\ndata: {\"check_id\":\"invalid\"}\n\n",
+                        check.as_str(),
+                        "event: mailbox_changed\ndata: {}\n\n",
+                        "event: heartbeat\ndata: {}\n\n",
+                        "event: mailbox_changed\ndata: {}\n\n",
+                        "event: server_stopping\ndata: {}\n\n",
+                    ]
+                    .concat(),
+                )
+            }
             1 => Body::from_stream(
                 stream::iter([Ok::<_, std::io::Error>(Bytes::from_static(
                     b"event: ready\ndata: {}\n\n",
@@ -1657,8 +1689,25 @@ async fn assert_listener_notices(options: &[&str], expected: &[String]) {
             .collect();
         Json(json!({"messages": messages, "next": next}))
     };
+    let answer = |State(requests): State<Requests>,
+                  Path(check_id): Path<String>,
+                  headers: HeaderMap| async move {
+        assert_eq!(check_id, CHECK_ID);
+        requests.lock().await.push((
+            headers[reasonbraid_cli::PRINCIPAL_HEADER]
+                .to_str()
+                .unwrap()
+                .into(),
+            json!("check"),
+        ));
+        StatusCode::NO_CONTENT
+    };
     let router = Router::new()
         .route("/v1/messages/events", get(events))
+        .route(
+            "/v1/messages/events/subscription-checks/{check_id}",
+            post(answer),
+        )
         .route("/v1/messages", get(inbox))
         .with_state(requests.clone());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -1710,7 +1759,7 @@ async fn assert_listener_notices(options: &[&str], expected: &[String]) {
     assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
     assert_eq!(
         *requests.lock().await,
-        ["events", "inbox", "inbox", "inbox", "events", "inbox"]
+        ["events", "inbox", "check", "inbox", "inbox", "events", "inbox"]
             .map(|action| (role.clone(), json!(action)))
     );
     server.abort();

@@ -50457,17 +50457,36 @@ silently promoted.
                 Expire checks and release them when the connection closes.
                 Keep current directory presence compatible.
             - ID: `PEER-COLLAB.4.6.2.6.8.3`
-              Status: `pending` — answer liveness checks in the mailbox client
-              Owner: engineering, opted-in native listener response.
+              Status: `done` — answer liveness checks in the mailbox client
+              Owner: REASONBRAID-REPAIR-1757 after clean `0fb7e763`.
               Acceptance: verify the continuous listener answers the server's
                 check for its current saved role and stream. Preserve inbox
                 catch-up and ordinary listener operation against older servers.
             - ID: `PEER-COLLAB.4.6.2.6.8.4`
-              Status: `pending` — coalesce reminders for long-unread mail
+              Status: `active` — coalesce reminders for long-unread mail
               Owner: engineering, unread reminder checks and delivery.
               Acceptance: use the configured unread interval and a fresh
                 confirmed subscription result. Coalesce reminders for the
                 same role and keep durable inbox delivery independent.
+              - ID: `PEER-COLLAB.4.6.2.6.8.4.1`
+                Status: `pending` — select each recipient's aged unread mail
+                Owner: engineering, reminder candidate selection.
+                Acceptance: use the owning tenant and role, configured age,
+                  and unexpired messages that are still unopened and
+                  unacknowledged. Bound the candidate set and preserve the
+                  stored inbox while reading.
+              - ID: `PEER-COLLAB.4.6.2.6.8.4.2`
+                Status: `pending` — send coalesced reminders after a response
+                Owner: engineering, server-side reminder scheduling and delivery.
+                Acceptance: check the selected subscription before sending a
+                  reminder. Coalesce waiting mail into one scoped notice,
+                  with repeat-safe behavior across successive scans.
+              - ID: `PEER-COLLAB.4.6.2.6.8.4.3`
+                Status: `pending` — show reminders in shared mailbox activity
+                Owner: engineering, native listener and follower display.
+                Acceptance: display the scoped reminder through the listener's
+                  existing verbosity. Keep normal delivery, receipts and
+                  session wake admission independent.
         - ID: `PEER-COLLAB.4.6.2.7`
           Status: `pending`
           Owner: engineering, local service continuity.
@@ -52111,7 +52130,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.8.3` | `pending` | Answer subscription checks for the native listener's saved role and current connection. |
+| 1 | `PEER-COLLAB.4.6.2.6.8.4.1` | `pending` | Select aged unread mail for the recipient before checking the subscription. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
@@ -96590,3 +96609,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Both stream types yield the original `ready` event. An ordinary parallel subscription receives no check ID. Existing mailbox events and directory presence use their established paths.
 - [x] **LOCKSTEP** — Document the opt-in, timed request and answer, scoped event, and all four statuses in the mailbox mdBook chapter.
 - Commit: REASONBRAID-REPAIR-1756 (leaf PEER-COLLAB.4.6.2.6.8.2).
+
+## Change record — PEER-COLLAB.4.6.2.6.8.3
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1757 | Answer subscription checks in the continuous listener
+- Behavior: the checkout's standalone continuous listener and supervised worker opt in and answer valid subscription checks through the saved server and role after their initial inbox check. The one-shot wait uses the regular stream.
+- Limits: scoped to mailbox client responsiveness. The acknowledgement of a subscription check carries only the server-issued ID. It establishes neither an open receipt nor a harness state. The live service and shared launcher still run their previous builds.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The checkout server exposes a role-bound round trip through its opt-in event stream. The existing native stream recognizes ready, changed, heartbeat and stop frames. Its continuous listener has no answer path for the check.
+- [x] **FIX** — Select continuous or one-shot behavior at the shared event entry point. Carry bounded SSE data, parse the check ID, and answer through the same saved connection. Keep check replies out of inbox activity and retain the deadline on ordinary mailbox progress.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --lib mailbox::events::tests -j 1` exits code 0 with 2 passed. `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect -j 1` exits code 0 with 1 passed. The real listener requests the opt-in, skips a pre-ready check and an invalid ID, answers the valid split-data check once with the saved role, and resumes ordinary mail reads.
+- [x] **NO REGRESSION** — The focused one-shot wait and managed worker recovery tests each pass. The one-shot command uses the plain stream and leaves a check unanswered. The ready and update notices, managed redelivery, worker replacement and exact saved store still satisfy the focused controls.
+- [x] **LOCKSTEP** — Update the supported CLI and mailbox protocol sections. Advance the frontier to aged unread candidate selection and keep reminders in their own implementation slices.
+- Commit: REASONBRAID-REPAIR-1757 (leaf PEER-COLLAB.4.6.2.6.8.3).

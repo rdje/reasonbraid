@@ -1,20 +1,30 @@
 use crate::{ApiClient, CliError, PRINCIPAL_HEADER};
 use reqwest::header::{ACCEPT, CONTENT_TYPE};
 use reqwest::StatusCode;
+use serde::Deserialize;
 use serde_json::Value;
 use std::time::Duration;
 use tokio::time::{sleep, timeout, timeout_at, Instant};
+use uuid::Uuid;
 
 const STREAM_IDLE_LIMIT: Duration = Duration::from_secs(30);
 const RECONNECT_DELAY: Duration = Duration::from_secs(1);
 const STREAM_REQUEST_LIMIT: Duration = Duration::from_secs(24 * 60 * 60);
 const MAX_EVENT_BYTES: usize = 8192;
+const CHECK_RESPONSE_LIMIT: Duration = Duration::from_secs(2);
 
 enum MailEvent {
     Ready,
     Changed,
     Heartbeat,
+    Check,
     Stopping,
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum SubscriptionMode {
+    Wait(Option<Duration>),
+    Continuous,
 }
 
 pub(super) enum SubscriptionEvent<'a> {
@@ -31,13 +41,13 @@ struct EventFrame {
     size: usize,
     line: Vec<u8>,
     event: Option<MailEvent>,
-    has_data: bool,
+    data: Option<Vec<u8>>,
 }
 
 impl EventFrame {
     // The caller splits each network chunk at LF, including the delimiter.
     // Retain a partial line across chunks, even when CR and LF arrive apart.
-    fn accept(&mut self, part: &[u8]) -> Result<Option<MailEvent>, CliError> {
+    fn accept(&mut self, part: &[u8]) -> Result<Option<(MailEvent, Vec<u8>)>, CliError> {
         self.size += part.len();
         if self.size > MAX_EVENT_BYTES {
             return Err(CliError::Malformed(
@@ -51,19 +61,23 @@ impl EventFrame {
         let line = line.strip_suffix(b"\r").unwrap_or(line);
         let mut complete = None;
         if line.is_empty() {
-            let event = self.event.take();
-            if self.has_data {
-                complete = event;
-            }
+            complete = self.event.take().zip(self.data.take());
             self.size = 0;
-            self.has_data = false;
         } else if line == b"data" || line.starts_with(b"data:") {
-            self.has_data = true;
+            let value = line.strip_prefix(b"data:").unwrap_or_default();
+            let value = value.strip_prefix(b" ").unwrap_or(value);
+            if let Some(data) = &mut self.data {
+                data.push(b'\n');
+                data.extend_from_slice(value);
+            } else {
+                self.data = Some(value.to_vec());
+            }
         } else if let Some(name) = line.strip_prefix(b"event:") {
             self.event = match name.strip_prefix(b" ").unwrap_or(name) {
                 b"ready" => Some(MailEvent::Ready),
                 b"mailbox_changed" => Some(MailEvent::Changed),
                 b"heartbeat" => Some(MailEvent::Heartbeat),
+                b"subscription_check" => Some(MailEvent::Check),
                 b"server_stopping" => Some(MailEvent::Stopping),
                 _ => None,
             };
@@ -92,10 +106,15 @@ pub(super) async fn wait_for_mail(
     role: &str,
     wait: Option<Duration>,
 ) -> Result<Option<Value>, CliError> {
-    receive_mail(api, role, wait, |event| match event {
-        SubscriptionEvent::Inbox { messages, .. } => Ok(!messages.is_empty()),
-        SubscriptionEvent::Disconnected => Ok(false),
-    })
+    receive_mail(
+        api,
+        role,
+        SubscriptionMode::Wait(wait),
+        |event| match event {
+            SubscriptionEvent::Inbox { messages, .. } => Ok(!messages.is_empty()),
+            SubscriptionEvent::Disconnected => Ok(false),
+        },
+    )
     .await
 }
 
@@ -103,11 +122,15 @@ pub(super) async fn wait_for_mail(
 pub(super) async fn receive_mail(
     api: &ApiClient,
     role: &str,
-    wait: Option<Duration>,
+    mode: SubscriptionMode,
     mut observe: impl FnMut(SubscriptionEvent<'_>) -> Result<bool, CliError>,
 ) -> Result<Option<Value>, CliError> {
     // Keep an individual request bounded. In an open-ended wait, ending that
     // request simply reconnects. A bounded command decides its deadline first.
+    let wait = match mode {
+        SubscriptionMode::Wait(wait) => wait,
+        SubscriptionMode::Continuous => None,
+    };
     let request_limit = wait
         .map(|deadline| deadline.saturating_add(STREAM_IDLE_LIMIT))
         .unwrap_or(STREAM_REQUEST_LIMIT);
@@ -117,6 +140,7 @@ pub(super) async fn receive_mail(
             match listen(
                 api,
                 role,
+                mode,
                 request_limit,
                 STREAM_IDLE_LIMIT,
                 &mut caught_up,
@@ -150,6 +174,7 @@ pub(super) async fn receive_mail(
 async fn listen(
     api: &ApiClient,
     role: &str,
+    mode: SubscriptionMode,
     request_limit: Duration,
     idle_limit: Duration,
     caught_up: &mut bool,
@@ -160,9 +185,14 @@ async fn listen(
         .get(format!("{}/v1/messages/events", api.base))
         .header(PRINCIPAL_HEADER, role)
         .header(ACCEPT, "text/event-stream")
-        .timeout(request_limit)
-        .send();
-    let Ok(response) = timeout(idle_limit, request).await else {
+        .timeout(request_limit);
+    let continuous = matches!(mode, SubscriptionMode::Continuous);
+    let request = if continuous {
+        request.query(&[("subscription_checks", true)])
+    } else {
+        request
+    };
+    let Ok(response) = timeout(idle_limit, request.send()).await else {
         return Ok(None);
     };
     let mut response = response?;
@@ -193,11 +223,15 @@ async fn listen(
         };
         let Some(chunk) = next? else { break };
         for part in chunk.split_inclusive(|&byte| byte == b'\n') {
-            let Some(event) = frame.accept(part)? else {
+            let Some((event, data)) = frame.accept(part)? else {
                 continue;
             };
             match event {
                 MailEvent::Stopping => return Ok(None),
+                MailEvent::Check if continuous && *caught_up => {
+                    answer_check(api, role, &data).await;
+                    continue;
+                }
                 MailEvent::Ready if !*caught_up => (),
                 MailEvent::Changed | MailEvent::Heartbeat if *caught_up => (),
                 _ => continue,
@@ -223,6 +257,31 @@ async fn listen(
         }
     }
     Ok(None)
+}
+
+async fn answer_check(api: &ApiClient, role: &str, data: &[u8]) {
+    #[derive(Deserialize)]
+    struct Check {
+        check_id: String,
+    }
+
+    let Ok(check) = serde_json::from_slice::<Check>(data) else {
+        return;
+    };
+    let Ok(id) = Uuid::parse_str(&check.check_id) else {
+        return;
+    };
+    // The requester observes expiry or disconnection separately from mailbox delivery.
+    let _ = api
+        .http
+        .post(format!(
+            "{}/v1/messages/events/subscription-checks/{id}",
+            api.base
+        ))
+        .header(PRINCIPAL_HEADER, role)
+        .timeout(CHECK_RESPONSE_LIMIT)
+        .send()
+        .await;
 }
 
 #[cfg(test)]
@@ -276,6 +335,7 @@ mod tests {
             listen(
                 &api,
                 "fixture-role",
+                SubscriptionMode::Continuous,
                 Duration::from_secs(10),
                 Duration::from_secs(1),
                 &mut caught_up,
@@ -312,7 +372,7 @@ mod tests {
         }
         assert!(matches!(
             frame.accept(b"\r\n").unwrap(),
-            Some(MailEvent::Changed)
+            Some((MailEvent::Changed, _))
         ));
         assert!(frame.accept(b"event: mailbox_changed\n").unwrap().is_none());
         assert!(frame.accept(b"\n").unwrap().is_none());

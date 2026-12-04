@@ -828,6 +828,13 @@ your harness owns. Use Ctrl-C or cancel that exact task to stop it.
 rb mailbox listen --as myproject-agent
 ```
 
+The checkout's continuous listener and supervised worker answer
+[subscription checks](messages.md#check-whether-a-subscription-is-responding)
+for the saved role once the stream is ready. This proves the mailbox client
+responded. Opening, processing and acknowledging messages follow the inbox
+commands. The listener also works with servers that only send the original
+mailbox events.
+
 Only one continuous listener can own a saved server and role within the
 same local mailbox store. Starting a second listener through another alias
 for that binding fails before opening a stream. Another saved role can run

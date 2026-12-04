@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1756` — confirm whether an opted-in mailbox subscription responds.
+- latest_commit: `REASONBRAID-CLEANUP-0029` — retire the completed mailbox test's synthetic state.
 - active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.6.8.3` (`pending`).
-- next_action: Own and perform the safe on-volume artifact cleanup. Then resume `PEER-COLLAB.4.6.2.6.8.3` to answer server subscription checks in the native listener.
+- next_action: Answer server subscription checks in the native listener. Keep the existing behavior for older servers and one-shot waits.

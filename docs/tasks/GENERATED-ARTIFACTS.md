@@ -1437,6 +1437,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     authorized and verify exact surviving evidence and residue. Update the
     cleanup clock and book with the scope and actual result.
 
+- ID: `GENERATED-ARTIFACTS.5.10`
+  Status: `done` — remove the completed mailbox test's synthetic state
+  Owner: REASONBRAID-CLEANUP-0029 after clean `ba09c718`.
+  Goal: census the local Rust artifact roots and retire the finished
+    R1755 loopback reproduction's synthetic state when its exact ownership
+    is verified. Preserve authored reproduction and cited evidence.
+  Acceptance: check both compiler layouts and the fixture residue, remove
+    only verified disposable files and save the current cleanup date.
+    Resume `PEER-COLLAB.4.6.2.6.8.3` after the normal clean commit.
+
 - ID: `GENERATED-ARTIFACTS.4.1.1`
   Status: `done`
   Priority: P1 ledger retrieval foundation before notice/history migration.
@@ -1650,6 +1660,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | The 500-commit threshold has been reached. Resolve the unpublished artifact history prerequisite before safe push. |
+| 1f | `GENERATED-ARTIFACTS.5.10` | `done` | Verified and removed two synthetic fixture state files with zero residue. |
 | 1d | `GENERATED-ARTIFACTS.5.8.3` | `pending` | Establish shared legacy compiler link ownership before extending safe retirement. |
 | 1e | `GENERATED-ARTIFACTS.5.9` | `done` | Reduced eight PostgreSQL fixtures by 411,092,175 logical bytes and verified their retained evidence. |
 | 1b | `GENERATED-ARTIFACTS.5.7` | `done` | CLEANUP0025 daily review complete. All reviewed files retained. Resume authenticated system CLI tests after the normal clean commit. |
@@ -3368,3 +3379,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Independently match each receipt to the removed `data/*` directories and reported counts. All 99 preserved files match their original SHA-256 values, and fixture-root inventories match in the main and nested checkouts. A fresh focused dry run reports zero eligible fixtures and 152 nonreduced fixtures with payload kept whole.
 - [x] **LOCKSTEP / HOST WINDOW** — Update the cleanup clock, book and task index. Queue the cleanup-out notice to LinkedSpec, SpecForge and StitchCAD. Resume the active mailbox pairing frontier after the normal clean commit. Keep the local receipts ignored.
 - Commit: REASONBRAID-CLEANUP-0028 (leaf GENERATED-ARTIFACTS.5.9).
+
+## Change record — GENERATED-ARTIFACTS.5.10
+
+- Change record: 2026-12-04 | REASONBRAID-CLEANUP-0029 | Retire the completed mailbox test's synthetic state
+- Behavior: remove the two synthetic saved-state files and their empty directories from the completed R1755 loopback reproduction. Recover 428 logical bytes and retain its authored local recipe.
+- Limits: scoped to the ReasonBraid volume. The six-root Rust review counts 30 legacy and 400 current-layout `.bin` files under the two incremental roots, and zero `.log` files in the six roots. Compiler, live service, and cited evidence are retained.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The reproduction creates distinct `baseline` and `fixed` stores. Both runs ended and each store contained only its verified synthetic `state.json`. Confirm each exact file is ignored and untracked, regular, owned, single-link and on the repository volume. The native `lsof` query for those two paths confirms no open handles.
+- [x] **ADDRESSED / FOCUSED CHECK** — Verify both JSON states match the recipe's synthetic principal and loopback origin. Remove those exact files and their empty parents. The focused cleanup reports two files, 428 logical bytes and zero fixture residue.
+- [x] **NO REGRESSION** — Re-read the retained recipe and match its pre-cleanup bytes. Keep the Rust census read-only and preserve the executable and live stores.
+- [x] **LOCKSTEP** — Update the daily record, building annex and task index. Resume the next owned mailbox implementation leaf.
+- Commit: REASONBRAID-CLEANUP-0029 (leaf GENERATED-ARTIFACTS.5.10).

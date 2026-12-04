@@ -17,4 +17,4 @@ Future censuses include the launcher-declared intermediate root `target/cargo-bu
 as well as preserved legacy paths; the dated procedure remains a frozen historical
 operation, not authority to delete a new population.
 
-Last cleanup: 2026-12-02T23:54:51Z — eight stopped main-checkout PostgreSQL fixtures reduced by 411,092,175 logical bytes with 99 preserved files verified. The daily review retained all compiler and browser/console files. Owner `GENERATED-ARTIFACTS.5.9`. Local receipts are under `target/cleanup_2026-12-03/pg-reduction-proof/`.
+Last cleanup: 2026-12-04T00:23:04Z — removed two closed synthetic mailbox fixture state files totaling 428 logical bytes. Verified the retained reproduction and censused both Rust build layouts. Owner `GENERATED-ARTIFACTS.5.10`.

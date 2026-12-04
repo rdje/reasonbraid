@@ -2214,7 +2214,9 @@ Failed preparations and original unknown outer exits remain separately preserved
 Commands, exact custody and limits are in
 `docs/tasks/artifacts/peer-collab/disk_review_2026_10_25/README.md`.
 
-Review generated artifacts about once per day. The latest sweep and its retained
+Review generated artifacts about once per day. Check `release`,
+`debug/incremental`, and `debug/deps` in both the current `target/cargo-build`
+layout and the legacy `target` layout. The latest sweep and its retained
 evidence are recorded in `docs/ARTIFACT_CLEANUP.md`.
 
 The November 24, 2026 director-requested compiler cleanup covers six declared

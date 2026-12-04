@@ -1417,6 +1417,13 @@ builds and tests. The Rustix, URL and MCP SDK upgrades clear their notices.
 The Gitoxide dependency path uses the source-only Faster Hex patch to clear
 its Heapless notices. The Gix date source patch selects Jiff 1.1.0 for the
 workspace and uses Gitoxide's Apache-2.0 distribution option.
+The A2A facade builds the verified `a2a-lf 0.3.0` source with a local Time
+patch. The JSON task status and list filter still write UTC `Z` with 0, 3,
+6, or 9 fractional digits. For example, `2026-12-04T11:30:00.1+01:00`
+serializes as `2026-12-04T10:30:00.100Z`. Generated JSON-RPC error metadata
+keeps its `+00:00` suffix. The focused facade suite verifies local messages,
+IDs, errors and both ends of the A2A timestamp range. No A2A transport route
+is currently exposed.
 The licence gate checks the workspace's dual grant and
 the tracked licences of each source patch. The SQLite driver patch selects
 the fixed bundled SQLite release. The unmaintained Chrono dependency is the

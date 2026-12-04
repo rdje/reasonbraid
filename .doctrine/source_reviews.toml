@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1778"
+guest_action = "REASONBRAID-REPAIR-1779"
 mailbox_worker = "REASONBRAID-REPAIR-1636"
 mailbox_source_worker = "REASONBRAID-REPAIR-1634"
 
@@ -12,6 +12,6 @@ reason = "Review the original source wire/channel/startup and fixed consumer aga
 leaf = "PEER-COLLAB.4.3.4.3.3.3.4.2"
 reason = "Review the original system request, Call, source export and reply guards against R1635. The fixed guest model is validated before binding the held protected profile's selected model. The same original slot transfers seven system sources, and the actual source peer matches all pins and returns the raw reply through the guest FIFO. Fixture reply and eight-source export controls remain intact. Preparation adds the existing system wire and changes four producer modules at 111/1047377. The guest action and fixed consumer maps, namespaces, limits and loader stay exact. Rust publication remains pending."
 
-[reviews.REASONBRAID-REPAIR-1778]
-leaf = "GENERATED-ARTIFACTS.6.17.3.2"
-reason = "Review the changed lock. The pinned rmcp SDK and macros select published 3.12.1. The declared stdio features leave the SDK's Chrono option off and use the existing Jiff 1.1.0. Cargo resolves five existing dependency edges to versions already present in the workspace. This static review carries the existing runtime qualification limits."
+[reviews.REASONBRAID-REPAIR-1779]
+leaf = "GENERATED-ARTIFACTS.6.17.4"
+reason = "Review the workspace manifest and lock. The repository-relative A2A patch uses the verified a2a-lf 0.3.0 source and the Time 0.3.55 package already resolved in the workspace. Its two JSON task fields and the generated error metadata retain their checked UTC serialization. The remaining Chrono graph drops two wasm feature edges. The local Apache grant is verified from the published SDK revision. This static review carries the existing runtime qualification limits."

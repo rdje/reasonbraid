@@ -1975,10 +1975,30 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the focused tool and stdio tests. Confirm no duplicate date dependency.
 
 - ID: `GENERATED-ARTIFACTS.6.17.4`
-  Status: `pending` — remove the A2A SDK's Chrono requirement.
-  Owner: engineering, after the MCP dependency slice.
-  Acceptance: retain the §9.7 supported profile and timestamp wire formats
-    and verify them through the normal A2A boundary.
+  Status: `done` — remove the A2A SDK's Chrono requirement.
+  Owner: REASONBRAID-REPAIR-1779 after clean `118caaeb`.
+  Reproduction: the crates.io index lists mandatory Chrono in all seven
+    `a2a-lf` releases through `0.4.3`. The locked `0.3.0` core has two
+    timestamp fields and generates one error metadata timestamp.
+  Scope: patch the locked SDK core from the published archive, retain the
+    original Apache grant, and replace the timestamp dependency. Check the
+    legacy JSON representations and the facade's message and ID mapping.
+    The transport qualification remains owned by `SIGNOFF-REPAIR.6.3.2`.
+  Acceptance: retain the §9.7 supported serialization profile, check the
+    timestamp fields and error envelope, and remove the SDK's Chrono edge.
+  Result: the verified `0.3.0` core now uses Time `0.3.55`. Jiff rejected the
+    protocol's maximum UTC instant because it reserves room for applying any
+    offset. Both protocol endpoints are covered by the final focused check.
+    The workspace date migration remains active under `.6.17.5`.
+
+- ID: `GENERATED-ARTIFACTS.6.17.4.1`
+  Status: `deferred` — retire the local A2A timestamp patch.
+  Owner: engineering, paired with the dedicated A2A qualification.
+  Trigger: an official SDK release provides the required core types without
+    Chrono, or the first product surface takes the dedicated A2A upgrade.
+  Priority: P2 dependency maintenance after publication.
+  Acceptance: select a published pin, retain the checked wire and ID controls,
+    and qualify any new transport under `SIGNOFF-REPAIR.6.3.2`.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5`
   Status: `pending` — migrate workspace timestamps, schema and SQLx codecs.
@@ -2017,13 +2037,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.4` | `pending` | Remove the A2A SDK's Chrono requirement within its supported profile. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5` | `pending` | Establish the UTC timestamp compatibility boundary before switching storage codecs and consumers. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
 | 1ad | `GENERATED-ARTIFACTS.6.19` | `done` | Published `pin-project-lite 0.2.19` clears the yank warning and the native mailbox wait reconnects. |
 | 1ae | `GENERATED-ARTIFACTS.6.17.3.1` | `done` | One Jiff 1.1.0 resolution with Git date, commit and tag controls passing. |
 | 1af | `GENERATED-ARTIFACTS.6.17.3.2` | `done` | MCP 3.12.1 removes the SDK Chrono edge and passes eight scoped tests. |
+| 1ag | `GENERATED-ARTIFACTS.6.17.4` | `done` | The A2A core patch removes the SDK Chrono edge and passes all six facade tests. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4047,3 +4068,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **COMMIT INTEGRATION** — The first hook flags the ledger's previous `rmcp 3.11.0` pin. Update the external ledger with both verified 3.12.1 package pins. `census_external_ledger.py --check` passes, and its self-test rises from 34 of 35 to 35 of 35 passing checks. `--triggers` reports the existing `base64 0.22` and `0.23` declarations still differ, so the HTTP trigger stays inactive.
 - [x] **SOURCE REVIEW / LOCKSTEP** — The guest-action guard identifies `Cargo.lock` alone. Besides the two SDK version changes, Cargo selects existing versions for four Windows dependency edges and one Hashbrown edge. Record the SDK and fallback in the mdBook and advance to the A2A dependency slice.
 - Commit: REASONBRAID-REPAIR-1778 (leaf GENERATED-ARTIFACTS.6.17.3.2).
+
+## Change record — GENERATED-ARTIFACTS.6.17.4
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1779 | Remove the A2A SDK's Chrono dependency edge
+- Behavior: the A2A facade builds the verified `a2a-lf 0.3.0` core with Time `0.3.55`. Task fields retain their UTC `Z` suffix and grouped fractional precision. Generated error metadata keeps its UTC `+00:00` suffix.
+- Limits: scoped JSON-RPC serialization. The patch changes the SDK's Rust field type for the two timestamps. A2A transport and external conformance remain under `SIGNOFF-REPAIR.6.3.2`. Other workspace Chrono consumers remain under `.6.17.5`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The live Cargo index shows a mandatory Chrono edge in every `a2a-lf` release through `0.4.3`. The retained `0.3.0` archive matches the old lock's SHA-256. Its three timestamp sites are the two task fields and the generated JSON-RPC error metadata.
+- [x] **FIX / FOCUSED CHECK** — Apply the local source patch. The scoped locked dependency tree selects Time `0.3.55` and omits Chrono. `cargo test -p reasonbraid-a2a --offline` passes all six tests. The timestamp control catches Jiff's refusal of the year-9999 endpoint and verifies both endpoints with Time.
+- [x] **NO REGRESSION** — Run the compatibility control first against the registry SDK (1 passed). The final run checks suffixes, fractional precision, offset conversion, invalid values and optional fields, plus the same message, error and task ID controls. `cargo deny check bans licenses sources` passes on the final selection.
+- [x] **COMMIT INTEGRATION** — The initial hook identifies the upstream README as an unrouted tracked document. Give the pinned 782-byte copy a route with its measured ceiling in the documentation registry.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Verify the archive's authored bytes and retain `LICENSE.md` from the exact published SDK commit under `vendor/a2a-lf/LICENSE-APACHE`. Record the patch and its retirement trigger in the external ledger and mdBook. Advance to the workspace timestamp boundary.
+- Commit: REASONBRAID-REPAIR-1779 (leaf GENERATED-ARTIFACTS.6.17.4).

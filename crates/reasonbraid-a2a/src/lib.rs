@@ -243,4 +243,75 @@ mod tests {
             serde_json::from_slice(&wire).expect("the error deserializes");
         assert_eq!(decoded.error.as_ref().map(|e| e.code), Some(-32601));
     }
+
+    #[test]
+    fn task_timestamps_keep_the_v1_json_shape() {
+        use serde_json::{json, Value};
+
+        let cases = [
+            ("0001-01-01T00:00:00Z", "0001-01-01T00:00:00Z"),
+            (
+                "9999-12-31T23:59:59.999999999Z",
+                "9999-12-31T23:59:59.999999999Z",
+            ),
+            ("2026-12-04T10:30:00Z", "2026-12-04T10:30:00Z"),
+            ("2026-12-04T11:30:00.1+01:00", "2026-12-04T10:30:00.100Z"),
+            ("2026-12-04T10:30:00.01002Z", "2026-12-04T10:30:00.010020Z"),
+            (
+                "1960-06-03T11:30:00.00456789-01:30",
+                "1960-06-03T13:00:00.004567890Z",
+            ),
+        ];
+        for (incoming, utc) in cases {
+            let status: a2a::TaskStatus = serde_json::from_value(json!({
+                "state": "TASK_STATE_WORKING",
+                "timestamp": incoming,
+            }))
+            .unwrap();
+            assert_eq!(
+                serde_json::to_value(status).unwrap(),
+                json!({"state": "TASK_STATE_WORKING", "timestamp": utc}),
+            );
+
+            let filter: a2a::ListTasksRequest = serde_json::from_value(json!({
+                "contextId": "external-context",
+                "statusTimestampAfter": incoming,
+            }))
+            .unwrap();
+            assert_eq!(
+                serde_json::to_value(filter).unwrap(),
+                json!({"contextId": "external-context", "statusTimestampAfter": utc}),
+            );
+        }
+
+        for absent in [json!({}), json!({"statusTimestampAfter": null})] {
+            let filter: a2a::ListTasksRequest = serde_json::from_value(absent).unwrap();
+            assert_eq!(serde_json::to_value(filter).unwrap(), json!({}));
+        }
+        for invalid in [json!(123), json!("2026-02-30T00:00:00Z"), json!("tomorrow")] {
+            let status = json!({"state": "TASK_STATE_WORKING", "timestamp": invalid});
+            assert!(serde_json::from_value::<a2a::TaskStatus>(status).is_err());
+        }
+
+        let error = a2a::A2AError::invalid_request("a failed request").to_jsonrpc_error();
+        let data = error.data.unwrap();
+        let timestamp = data
+            .as_array()
+            .unwrap()
+            .last()
+            .unwrap()
+            .pointer("/metadata/timestamp")
+            .and_then(Value::as_str)
+            .unwrap();
+        let utc = timestamp.strip_suffix("+00:00").unwrap();
+        if let Some((_, fraction)) = utc.split_once('.') {
+            assert!([3, 6, 9].contains(&fraction.len()));
+        }
+        let status: a2a::TaskStatus = serde_json::from_value(json!({
+            "state": "TASK_STATE_FAILED",
+            "timestamp": timestamp,
+        }))
+        .unwrap();
+        assert!(status.timestamp.is_some());
+    }
 }

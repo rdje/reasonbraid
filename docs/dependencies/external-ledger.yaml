@@ -92,10 +92,10 @@ entries:
     source_url: "https://github.com/a2aproject/a2a-rs"
     checked_at: "2026-09-04"   # NOT bumped: the row as a whole is un-revalidated (SIGNOFF-REPAIR.6.8.2.1)
     tested_versions:
-      - "a2a-lf 0.3.0"         # SIGNOFF-REPAIR.6.8.2.1 — from Cargo.lock
+      - "a2a-lf 0.3.0 (Cargo.lock)"  # R1779 — verified local Time patch, serialization profile
     protocol_versions:
       - "v1"
-    license: "Apache-2.0"      # SIGNOFF-REPAIR.6.8.2.1 — read from the vendored a2a-lf-0.3.0 manifest
+    license: "Apache-2.0"      # R1779 — upstream grant retained in vendor/a2a-lf
     supported_features: []     # agent cards / tasks / messages / artifacts — fill at spike
     transports:                # transports the SDK describes (ROADMAP.md §28.1)
       - "json-rpc"

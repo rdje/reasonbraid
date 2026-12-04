@@ -1,0 +1,20 @@
+# Modified by ReasonBraid to use Time timestamps in the published 0.3.0 source.
+[package]
+name = "a2a-lf"
+version = "0.3.0"
+description = "A2A v1 protocol types and core definitions"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/a2aproject/a2a-rs"
+rust-version = "1.88"
+
+[lib]
+name = "a2a"
+
+[dependencies]
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+time = { version = "0.3.55", features = ["parsing"] }
+uuid = { version = "1", features = ["v7"] }

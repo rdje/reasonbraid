@@ -3,9 +3,10 @@
 [workspace]
 resolver = "2"
 members = ["crates/*"]
-exclude = ["vendor/faster-hex", "vendor/gix-date", "vendor/sqlx-sqlite"]
+exclude = ["vendor/a2a-lf", "vendor/faster-hex", "vendor/gix-date", "vendor/sqlx-sqlite"]
 
 [patch.crates-io]
+a2a-lf = { path = "vendor/a2a-lf" }
 faster-hex = { path = "vendor/faster-hex" }
 gix-date = { path = "vendor/gix-date" }
 sqlx-sqlite = { path = "vendor/sqlx-sqlite" }

@@ -1,0 +1,13 @@
+A2A Rust SDK core a2a-lf 0.3.0
+Copyright AGNTCY Contributors (https://github.com/agntcy)
+https://github.com/a2aproject/a2a-rs
+
+Source from the crates.io publication at SDK commit
+73c72eeed997fddf5a00be44068575437e7f3f82.
+SHA-256 of a2a-lf-0.3.0.crate
+7fb24275cca126dc3301d272eef07bd4cefd87f9a7dd5d6f27200fe87e8a83d0
+
+LICENSE-APACHE is the LICENSE.md from that upstream commit. ReasonBraid
+changes the SDK's timestamp backing to Time and retains the legacy UTC
+precision of the task fields and generated error metadata. Modified files
+identify these changes. The other Rust source is identical to the archive.

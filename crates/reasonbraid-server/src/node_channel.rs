@@ -65,7 +65,7 @@ use axum::{
     Json, Router,
 };
 use chrono::{DateTime, Duration as ChronoDuration, Utc};
-use reasonbraid_core::Extensions;
+use reasonbraid_core::{Extensions, UtcTimestamp};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -373,7 +373,7 @@ pub struct HandshakeResponse {
     /// The lease this handshake issued: the fresh fencing token (the only token
     /// that renews the lease or guards `events`/`ack`/`poll`) and its expiry.
     pub fencing_token: String,
-    pub lease_expires_at: DateTime<Utc>,
+    pub lease_expires_at: UtcTimestamp,
     // Leaves: .2.2.
     /// The lease EPOCH this handshake's token was issued under: every fenced write
     /// carries it, so a stale session's writes and renewals are refused even when
@@ -392,7 +392,7 @@ pub struct HandshakeResponse {
     /// The server's own clock at the moment it answered. The node measures its
     /// offset against this and evaluates the server instants it was sent in the
     /// server's terms.
-    pub server_time: DateTime<Utc>,
+    pub server_time: UtcTimestamp,
     // Leaves: SIGNOFF-REPAIR.5.3.5.1.1.
     /// How many OPEN recruitment calls, inside their join window, are offered to
     /// this node's role and unanswered by it — the prompt half of §10.5's
@@ -553,7 +553,7 @@ pub struct PollResponse {
     /// offset against this and evaluates the server instants it was sent in the
     /// server's terms, instead of comparing them to its own clock and calling the
     /// difference staleness.
-    pub server_time: DateTime<Utc>,
+    pub server_time: UtcTimestamp,
     // Leaves: PHASE-8.6.4.4.
     /// Optional data for readers that know it (ADR-036), new in channel version
     /// 6: never sent in an answer to version 5, and a reader may ignore any key.
@@ -591,7 +591,7 @@ pub struct HeartbeatResponse {
     /// Echoed: the fencing token the renewal was granted to (unchanged — the
     /// handshake is the only rotation point).
     pub fencing_token: String,
-    pub lease_expires_at: DateTime<Utc>,
+    pub lease_expires_at: UtcTimestamp,
     // Leaves: PHASE-8.6.4.4.
     /// Optional data for readers that know it (ADR-036), new in channel version
     /// 6: never sent in an answer to version 5, and a reader may ignore any key.
@@ -2647,10 +2647,10 @@ async fn handshake(
         directives,
         known_events,
         fencing_token,
-        lease_expires_at,
+        lease_expires_at: lease_expires_at.into(),
         revocation_epochs,
         lease_epoch,
-        server_time,
+        server_time: server_time.into(),
         offers_pending,
         serves: Some(ChannelVersionRange::SERVED),
         extensions: None,
@@ -2916,7 +2916,7 @@ async fn poll(
         current_cursor: current,
         commands,
         revocation_epochs,
-        server_time,
+        server_time: server_time.into(),
         extensions: None,
     }))
 }
@@ -2956,7 +2956,7 @@ async fn heartbeat(
     Ok(Json(HeartbeatResponse {
         channel_version: req.channel_version,
         fencing_token: req.fencing_token,
-        lease_expires_at,
+        lease_expires_at: lease_expires_at.into(),
         extensions: None,
     }))
 }

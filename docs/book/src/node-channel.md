@@ -522,6 +522,10 @@ the channel identity is the certificate.
    `offline`, and the renewal's single `now()` both checks the old expiry and
    grants the new one, so the check and the grant share one reading of one clock.
 
+   The handshake and heartbeat return the exact stored lease expiry as a UTC
+   `date-time` string. For example, a stored expiry of
+   `2026-12-04T10:31:00.123456Z` yields that timestamp in the response.
+
    Transactional fencing first locks the matching node/token/epoch row and reads
    its stored expiry, then samples `clock_timestamp()` in a separate statement
    while retaining that lock. Merely putting the clock comparison in a locking
@@ -1663,8 +1667,9 @@ the cached decision against the declared rules:
   ⚠️ **Two clocks meet here, and the node corrects for the difference rather
   than guessing.** `decided_at` is the server's database clock; the node's own
   clock is what it would otherwise compare against. Every handshake and poll
-  response therefore carries `server_time`, the server's clock at the moment it
-  answered. The node measures `offset = server_time − (the midpoint of its send
+  response therefore carries `server_time`, a UTC date-time string from the
+  database statement that reads the epoch map. The node measures
+  `offset = server_time − (the midpoint of its send
   and receive instants)` with the shared UTC clock. When the exact midpoint falls
   between nanoseconds the estimate uses the earlier nanosecond. The node stores
   the signed difference as whole milliseconds, truncating toward zero, beside

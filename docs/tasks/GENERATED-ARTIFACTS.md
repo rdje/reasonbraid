@@ -2286,14 +2286,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the guarded build inputs affected by the manifest.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.21`
-  Status: `pending` — preserve live Node channel response clocks.
-  Owner: engineering, after the core feature slice.
+  Status: `done` — preserve live Node channel response clocks.
+  Owner: REASONBRAID-REPAIR-1801 after clean `2126d285`.
   Scope: move the server's published handshake, poll and heartbeat clock
     and lease expiry fields to shared UTC. Keep their original source
     instants, wire names, Node decoding, fencing and named schemas. Stored
     lease, enrollment and historical response types have separate owners.
   Acceptance: check a real handshake, poll and heartbeat against stored
     lease values and the existing published schema and compatibility controls.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.22`
+  Status: `pending` — preserve Node certificate and presence response dates.
+  Owner: engineering, after the live response clock slice.
+  Scope: move server enrollment and rotation certificate expiry and the
+    optional presence dates to shared UTC. Keep the actual certificate and
+    lease row instants, no-lease null fields, and existing names and schemas.
+  Acceptance: check actual enrollment or rotation, online and no-lease
+    presence, and the ordinary channel schema comparison.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2352,7 +2361,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.21` | `pending` | Preserve live Node channel response clocks. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.22` | `pending` | Preserve Node certificate and presence response dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2381,6 +2390,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1az | `GENERATED-ARTIFACTS.6.17.5.18` | `done` | Stored boundary precision, exact liveness and post-wait checks pass across 24 selected controls. |
 | 1ba | `GENERATED-ARTIFACTS.6.17.5.19` | `done` | Stored grant precision and ordered selection pass across 24 focused tests and six target compile checks. |
 | 1bb | `GENERATED-ARTIFACTS.6.17.5.20` | `done` | Core production keeps the typed bridge only. Exact schemas and nine focused controls pass. |
+| 1bc | `GENERATED-ARTIFACTS.6.17.5.21` | `done` | Five focused cases preserve live response dates, fencing and ordinary channel schemas. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4681,3 +4691,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — The exact R1800 guest-action review matches 662 sources. Both independent mailbox reviews retain the R1788 inputs through the Node builds. The protocol chapter names the shared UTC source of the same date-time schema. Continue with the live server response clocks.
 - [x] **RENDERED BOOK** — `make book` writes 1,065 change records and renders. The shared UTC date-time schema description appears with the original offset example in the rendered protocol chapter.
 - Commit: REASONBRAID-REPAIR-1800 (leaf GENERATED-ARTIFACTS.6.17.5.20).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.21
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1801 | Preserve live Node channel response clocks through shared UTC
+- Behavior: server handshake and poll responses carry the original database clock sample through shared UTC. The handshake and heartbeat return the exact lease expiry written by PostgreSQL. The existing JSON strings and ordinary channel schemas retain their format.
+- Limits: scoped live response fields. Stored clocks, Node-side clock correction, other response dates and historical Rust types have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The live response clock and two lease expiry fields still use Chrono for the current channel JSON and schema. Preserve the clock sample from the epoch statement and the stored lease instants across the response boundary. ROADMAP §9.5 and §17.4 require the existing wire and session behavior.
+- [x] **FIX / FOCUSED CHECK** — `scripts/run_pg_tests.py` runs four selected `node_channel` cases in a fresh owned cluster. A signed real Node handshake and poll return timestamps within their respective database-clock observations. Handshake and heartbeat expiry values equal the separate read of the actual lease row. The cases preserve the multi-tenant epoch map and the guard that refuses renewal after an in-request lapse.
+- [x] **NO REGRESSION** — `node_channel::schema_history::v8_tests::channel_9_preserves_ordinary_channel_8_schemas_except_revision_descriptions` runs in the same runner and passes. The signed lease protocol case exercises channels 8 and 9 with the current Node client and server, keeping token and epoch fencing. The disposable cluster is removed.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact public response conversions and the corresponding test stub. The bound-instant census passes 80 sites and 78 keys. Update the Node channel chapter with the actual epoch-statement clock source and returned lease example. Continue with certificate expiry and optional presence timestamps.
+- [x] **RENDERED BOOK** — `make book` writes 1,066 change records and renders. The stored lease example and the database clock source appear in the rendered Node channel chapter.
+- Commit: REASONBRAID-REPAIR-1801 (leaf GENERATED-ARTIFACTS.6.17.5.21).

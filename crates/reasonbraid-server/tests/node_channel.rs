@@ -55,7 +55,7 @@ mod task_cli_startup;
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_node::{Journal, Node, NodeState};
 use reasonbraid_server::{
@@ -2270,6 +2270,10 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
     let client = reqwest::Client::new();
     let node_id = "nod_00000000-0000-7000-8000-000000000102".to_string();
     let (cert_der, key_der) = seed_node(&pool, &node_id).await;
+    let before_handshake: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
 
     let channel = reasonbraid_node::NodeChannel::new(
         server.base_url(),
@@ -2292,6 +2296,25 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
         .await
         .expect("handshake");
     let first_expiry = handshake.lease_expires_at;
+    let (stored_expiry, after_handshake): (DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
+        "SELECT lease_expires_at, clock_timestamp() FROM node_leases WHERE node_id = $1",
+    )
+    .bind(&node_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(first_expiry, stored_expiry);
+    assert!(before_handshake <= handshake.server_time && handshake.server_time <= after_handshake);
+
+    let poll = channel
+        .poll(handshake.current_cursor)
+        .await
+        .expect("poll with the current lease");
+    let after_poll: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert!(after_handshake <= poll.server_time && poll.server_time <= after_poll);
 
     let presence = async || -> Value {
         client
@@ -2317,6 +2340,13 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
 
     let renewal = channel.heartbeat().await.expect("heartbeat");
     assert_eq!(renewal.fencing_token, handshake.fencing_token);
+    let stored_renewal: DateTime<Utc> =
+        sqlx::query_scalar("SELECT lease_expires_at FROM node_leases WHERE node_id = $1")
+            .bind(&node_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(renewal.lease_expires_at, stored_renewal);
     assert!(
         renewal.lease_expires_at >= first_expiry,
         "a heartbeat pushes the expiry forward"

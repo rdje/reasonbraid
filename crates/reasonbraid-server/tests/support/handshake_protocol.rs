@@ -36,10 +36,10 @@ async fn wrong_handshake_protocol_reply_preserves_original_node_session() {
                         "fnc_wrong_version"
                     }
                     .into(),
-                    lease_expires_at: at + chrono::TimeDelta::seconds(30),
+                    lease_expires_at: (at + chrono::TimeDelta::seconds(30)).into(),
                     lease_epoch: if first { 1 } else { 2 },
                     revocation_epochs: BTreeMap::new(),
-                    server_time: at,
+                    server_time: at.into(),
                     offers_pending: 0,
                     serves: Some(ChannelVersionRange { min: 8, max: 9 }),
                     extensions: None,

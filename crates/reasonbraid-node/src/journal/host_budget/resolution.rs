@@ -1,5 +1,5 @@
 //! Atomic resolution from evidence validated by the original stopped owner.
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use sqlx::Row;
 
 use super::{
@@ -16,7 +16,7 @@ impl Journal {
         original: &HostCallHold,
         usage: Option<&HostCallUsage>,
         never_granted: bool,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<HostCallFact, HostBudgetError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let actual = read_scope(&mut tx, &expected.scope_id).await?;

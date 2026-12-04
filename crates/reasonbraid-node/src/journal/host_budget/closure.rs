@@ -1,5 +1,5 @@
 //! Durable admission closure, separate from measurements and producer custody.
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use sqlx::SqliteConnection;
 
 use super::{corrupt, HostBudgetError, Journal};
@@ -9,7 +9,7 @@ use super::{corrupt, HostBudgetError, Journal};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HostBudgetClosure {
     pub scope_id: String,
-    pub closed_at: DateTime<Utc>,
+    pub closed_at: UtcTimestamp,
 }
 
 async fn require_scope(conn: &mut SqliteConnection, scope_id: &str) -> Result<(), HostBudgetError> {
@@ -37,9 +37,7 @@ pub(super) async fn read_closure(
         .map(|value| {
             Ok(HostBudgetClosure {
                 scope_id: scope_id.to_owned(),
-                closed_at: DateTime::parse_from_rfc3339(&value)
-                    .map_err(corrupt)?
-                    .with_timezone(&Utc),
+                closed_at: UtcTimestamp::parse_rfc3339(&value).map_err(corrupt)?,
             })
         })
         .transpose()
@@ -54,7 +52,7 @@ impl Journal {
     pub async fn close_host_budget_scope(
         &self,
         scope_id: &str,
-        now: DateTime<Utc>,
+        now: UtcTimestamp,
     ) -> Result<HostBudgetClosure, HostBudgetError> {
         self.close_scope(scope_id, now, None).await
     }
@@ -62,7 +60,7 @@ impl Journal {
     pub(crate) async fn close_bound_host_budget_scope(
         &self,
         expected: &super::HostBudgetScope,
-        now: DateTime<Utc>,
+        now: UtcTimestamp,
     ) -> Result<HostBudgetClosure, HostBudgetError> {
         self.close_scope(&expected.scope_id, now, Some(expected))
             .await
@@ -71,7 +69,7 @@ impl Journal {
     async fn close_scope(
         &self,
         scope_id: &str,
-        now: DateTime<Utc>,
+        now: UtcTimestamp,
         expected: Option<&super::HostBudgetScope>,
     ) -> Result<HostBudgetClosure, HostBudgetError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;

@@ -1,8 +1,7 @@
 //! Explicit counted terminal storage; never a producer or settlement permit.
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
-    BudgetDimensions, ProviderAttemptTransition, ReservationReference, WorkFailureV8, WorkReportV8,
-    WorkResultV8, WorkUsageV8,
+    BudgetDimensions, ProviderAttemptTransition, ReservationReference, UtcTimestamp, WorkFailureV8,
+    WorkReportV8, WorkResultV8, WorkUsageV8,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -37,7 +36,7 @@ pub struct HostTurnFinalization {
     charge: BudgetDimensions,
     outcome: HostTurnOutcome,
     whole_turn_seconds: u64,
-    recorded_at: DateTime<Utc>,
+    recorded_at: UtcTimestamp,
     already_known: bool,
 }
 
@@ -66,7 +65,7 @@ impl HostTurnFinalization {
     pub fn whole_turn_seconds(&self) -> u64 {
         self.whole_turn_seconds
     }
-    pub fn recorded_at(&self) -> DateTime<Utc> {
+    pub fn recorded_at(&self) -> UtcTimestamp {
         self.recorded_at
     }
     /// Whether this call read an existing receipt. This fact is not a permit
@@ -215,9 +214,7 @@ async fn recorded(
         charge: charged,
         outcome,
         whole_turn_seconds: seconds,
-        recorded_at: DateTime::parse_from_rfc3339(row.try_get("recorded_at")?)
-            .map_err(corrupt)?
-            .with_timezone(&Utc),
+        recorded_at: UtcTimestamp::parse_rfc3339(row.try_get("recorded_at")?).map_err(corrupt)?,
         already_known: true,
     }))
 }
@@ -249,7 +246,7 @@ impl Journal {
         event_id: &str,
         whole_turn_seconds: u64,
         outcome: &HostTurnOutcome,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<HostTurnFinalization, HostBudgetError> {
         self.record_terminal(scope_id, event_id, whole_turn_seconds, outcome, at, None)
             .await
@@ -262,7 +259,7 @@ impl Journal {
         event_id: &str,
         whole_turn_seconds: u64,
         outcome: &HostTurnOutcome,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<HostTurnFinalization, HostBudgetError> {
         self.record_terminal(
             &expected.scope_id,
@@ -281,7 +278,7 @@ impl Journal {
         event_id: &str,
         whole_turn_seconds: u64,
         outcome: &HostTurnOutcome,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
         expected: Option<(&HostBudgetScope, Option<&str>)>,
     ) -> Result<HostTurnFinalization, HostBudgetError> {
         if event_id.is_empty() || whole_turn_seconds == 0 {
@@ -346,7 +343,7 @@ impl Journal {
                 provider_request_id: None,
                 evidence: Some(&evidence),
                 event: Some((&event, REPORT_VERSION)),
-                at: at.into(),
+                at,
             },
         )
         .await?;

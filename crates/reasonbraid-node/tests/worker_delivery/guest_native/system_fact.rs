@@ -95,12 +95,12 @@ async fn bound_native_system_facts_keep_original_unused_unknown_and_frozen_retry
             .unwrap();
             sqlx::query("CREATE TRIGGER refuse_system_fact BEFORE INSERT ON host_call_facts WHEN NEW.kind='outcome_unknown' BEGIN SELECT RAISE(FAIL,'original system frozen metadata failure'); END")
                 .execute(&db).await.unwrap();
-            let before = Utc::now();
+            let before = UtcTimestamp::now();
             assert_eq!(
                 call.record_fact().await,
                 GuestSystemSourceCallPhase::FactRecordFailed
             );
-            let after = Utc::now();
+            let after = UtcTimestamp::now();
             assert_eq!(
                 call.record_fact().await,
                 GuestSystemSourceCallPhase::FactRecordFailed

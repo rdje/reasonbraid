@@ -112,12 +112,12 @@ async fn native_fact_retry(transfer_uncertainty: bool) {
     .unwrap();
     sqlx::query("CREATE TRIGGER refuse_original_frozen_fact BEFORE INSERT ON host_call_facts WHEN NEW.kind='completed' BEGIN SELECT RAISE(FAIL,'labeled original fact retry failure'); END")
         .execute(&pool).await.unwrap();
-    let before = Utc::now();
+    let before = UtcTimestamp::now();
     assert_eq!(
         source.record_fact().await,
         GuestSourceCallPhase::FactRecordFailed
     );
-    let after = Utc::now();
+    let after = UtcTimestamp::now();
     let first = source
         .prepare_fact_retry()
         .expect("original storage error transferred before retry await");

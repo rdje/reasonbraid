@@ -28,7 +28,7 @@ async fn original_task_terminal_refuses_edit_during_sql_wait_and_retries_same_ow
     let db = database(&node).await;
     let closure = node
         .journal()
-        .close_host_budget_scope(&scope.scope_id, Utc::now())
+        .close_host_budget_scope(&scope.scope_id, UtcTimestamp::now())
         .await
         .unwrap();
     let command = scope.binding["command_id"].as_str().unwrap();
@@ -140,7 +140,7 @@ async fn canceled_task_terminal_keeps_frozen_intent_and_finishes_after_original_
         .unwrap();
     let seconds = finishing.whole_turn_seconds();
     node.journal()
-        .close_host_budget_scope(&scope.scope_id, Utc::now())
+        .close_host_budget_scope(&scope.scope_id, UtcTimestamp::now())
         .await
         .unwrap();
     let db = database(&node).await;

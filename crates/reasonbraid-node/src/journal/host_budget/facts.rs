@@ -1,5 +1,5 @@
 //! Trusted-host facts and logical compensation; original holds are never edited.
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use sqlx::{sqlite::SqliteRow, Row, SqliteConnection};
 
@@ -99,16 +99,14 @@ impl HostCallEvent {
 pub struct HostCallFact {
     pub sequence: i64,
     pub event: HostCallEvent,
-    pub recorded_at: DateTime<Utc>,
+    pub recorded_at: UtcTimestamp,
 }
 
 pub(super) fn fact(row: &SqliteRow) -> Result<HostCallFact, HostBudgetError> {
     Ok(HostCallFact {
         sequence: row.try_get("seq")?,
         event: serde_json::from_str(row.try_get("event_json")?).map_err(corrupt)?,
-        recorded_at: DateTime::parse_from_rfc3339(row.try_get("recorded_at")?)
-            .map_err(corrupt)?
-            .with_timezone(&Utc),
+        recorded_at: UtcTimestamp::parse_rfc3339(row.try_get("recorded_at")?).map_err(corrupt)?,
     })
 }
 
@@ -185,7 +183,7 @@ impl Journal {
         &self,
         call_id: &str,
         event: &HostCallEvent,
-        now: DateTime<Utc>,
+        now: UtcTimestamp,
     ) -> Result<HostCallFact, HostBudgetError> {
         event.validate()?;
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
@@ -201,7 +199,7 @@ pub(super) async fn write(
     conn: &mut SqliteConnection,
     call_id: &str,
     event: &HostCallEvent,
-    now: DateTime<Utc>,
+    now: UtcTimestamp,
 ) -> Result<HostCallFact, HostBudgetError> {
     event.validate()?;
     let hold = sqlx::query("SELECT * FROM host_call_holds WHERE call_id=?")
@@ -265,7 +263,7 @@ pub(super) async fn write(
     }
     if matches!(event, HostCallEvent::Dispatch) {
         let scope_id: &str = hold.try_get("scope_id")?;
-        let scope = open_scope(&mut *conn, scope_id, now.into()).await?;
+        let scope = open_scope(&mut *conn, scope_id, now).await?;
         let charge = charged(&mut *conn, scope_id).await?;
         if (0..6).any(|index| charge.amounts[index] > scope.limits.amounts[index]) {
             return Err(HostBudgetError::Refused(

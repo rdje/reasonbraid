@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1831"
+guest_action = "REASONBRAID-REPAIR-1832"
 mailbox_worker = "REASONBRAID-REPAIR-1788"
 mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 
@@ -8,6 +8,6 @@ mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 leaf = "GENERATED-ARTIFACTS.6.17.5.8"
 reason = "Review the journal clock snapshot and its shared core UTC sources against R1787. The cutoff conversion uses the same signed millisecond value, calendar range, leap-second representation and typed refusal. The shared instrument adds the two core UTC inputs now used by the guarded deadline path. Compare the entire mailbox preparation and consumer contract records with the R1636 and R1634 reviewed trees: all source bytes, namespace, limits and profile data match, at 111 and 59 source files. Renew the two mailbox reviews for the shared instrument input only. Runtime qualification keeps its original scope."
 
-[reviews.REASONBRAID-REPAIR-1831]
-leaf = "GENERATED-ARTIFACTS.6.17.5.51"
-reason = "Review the frozen host scope reader, writer and direct admission clock changes against R1830. Preserve original deadline bytes, post-lock sampling, exact duration limits, custody and reservation checks. Four guarded Work admission spans remove only the deadline conversion. Six exact native cases and direct type checks pass. Keep both mailbox R1788 reviews."
+[reviews.REASONBRAID-REPAIR-1832]
+leaf = "GENERATED-ARTIFACTS.6.17.5.52"
+reason = "Review the retained host receipt and frozen producer clock edits against R1831. Preserve exact first-date bytes, evidence ordering, original custody and durable-before-local settlement. Six native cases pass for closure, late evidence, uncertainty and terminal replay. The action-boundary instrument and both R1788 mailbox reviews remain current."

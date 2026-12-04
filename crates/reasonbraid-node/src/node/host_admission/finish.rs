@@ -1,5 +1,5 @@
 //! Frozen original known-terminal intent and durable-before-local settlement.
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 
 use super::ActiveHostTurn;
 use crate::{HostBudgetError, HostTurnFinalization, HostTurnOutcome};
@@ -13,7 +13,7 @@ pub struct FinishingHostTurn {
     outcome: HostTurnOutcome,
     event_id: String,
     seconds: u64,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     receipt: Option<HostTurnFinalization>,
     settled: bool,
 }
@@ -75,7 +75,7 @@ impl ActiveHostTurn {
                 outcome,
                 event_id: format!("evt_{}", uuid::Uuid::now_v7()),
                 seconds,
-                at: Utc::now(),
+                at: UtcTimestamp::now(),
                 receipt: None,
                 settled: false,
             }),

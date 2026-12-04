@@ -170,7 +170,7 @@ async fn bound_host_start_commits_original_marker_or_retains_refused_custody() {
             }
             "closed" => {
                 node.journal()
-                    .close_host_budget_scope(&scope_id, Utc::now())
+                    .close_host_budget_scope(&scope_id, UtcTimestamp::now())
                     .await
                     .unwrap();
             }

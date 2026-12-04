@@ -163,7 +163,7 @@ async fn bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch() {
     // Low-level marker data is not a source of new typed dispatch custody.
     let second_id = second.hold().call_id.clone();
     node.journal()
-        .record_host_call_event(&second_id, &HostCallEvent::Dispatch, Utc::now())
+        .record_host_call_event(&second_id, &HostCallEvent::Dispatch, UtcTimestamp::now())
         .await
         .unwrap();
     let (_error, second) = second.record_dispatch().await.unwrap_err().into_parts();
@@ -179,7 +179,7 @@ async fn bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch() {
     );
     drop(second);
     node.journal()
-        .close_host_budget_scope(&turn.scope().scope_id, Utc::now())
+        .close_host_budget_scope(&turn.scope().scope_id, UtcTimestamp::now())
         .await
         .unwrap();
     node.journal()
@@ -196,7 +196,7 @@ async fn bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch() {
             &HostCallEvent::OutcomeUnknown {
                 reason: "waiting for proof".into(),
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();
@@ -209,7 +209,7 @@ async fn bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch() {
                     ..HostCallUsage::default()
                 },
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();
@@ -223,7 +223,7 @@ async fn bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch() {
             &HostCallEvent::Unused {
                 reason: "not an unused call".into()
             },
-            Utc::now()
+            UtcTimestamp::now()
         )
         .await
         .is_err());
@@ -284,7 +284,7 @@ async fn bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch() {
             }
             "closed" => {
                 node.journal()
-                    .close_host_budget_scope(&turn.scope().scope_id, Utc::now())
+                    .close_host_budget_scope(&turn.scope().scope_id, UtcTimestamp::now())
                     .await
                     .unwrap();
             }

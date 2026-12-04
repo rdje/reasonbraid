@@ -133,7 +133,7 @@ async fn bound_host_turn_uncertainty_rollback_retry_and_late_original_resolution
                     ..HostCallUsage::default()
                 },
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();

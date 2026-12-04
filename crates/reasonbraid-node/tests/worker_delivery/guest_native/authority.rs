@@ -67,7 +67,7 @@ pub(super) async fn refuse_provider(
         .is_empty());
     if mode == "provider-authority-closed" {
         node.journal()
-            .close_host_budget_scope(&scope, Utc::now())
+            .close_host_budget_scope(&scope, UtcTimestamp::now())
             .await
             .unwrap();
     } else {
@@ -280,7 +280,7 @@ pub(super) async fn execution_case(mode: &str, route: GuestBrokerRoute) {
     let paused = input_custody.then(|| PausedChild::stop_pid(pid));
     if mode == "execution-authority-closed" {
         node.journal()
-            .close_host_budget_scope(&original.scope_id, Utc::now())
+            .close_host_budget_scope(&original.scope_id, UtcTimestamp::now())
             .await
             .unwrap();
     } else if mode == "execution-authority-revoked" {

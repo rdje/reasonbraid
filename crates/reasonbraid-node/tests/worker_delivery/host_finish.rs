@@ -121,7 +121,7 @@ async fn bound_host_turn_finish_unresolved_refusal_then_late_unused_proof() {
             &HostCallEvent::Unused {
                 reason: "synthetic independent unused proof".into(),
             },
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();

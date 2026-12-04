@@ -1,6 +1,5 @@
 //! Original-bound uncertainty, without a terminal report or released charge.
-use chrono::{DateTime, Utc};
-use reasonbraid_core::ProviderAttemptTransition;
+use reasonbraid_core::{ProviderAttemptTransition, UtcTimestamp};
 use serde_json::json;
 
 use super::{closure, read_scope, same_scope, HostBudgetError, HostBudgetScope, Journal};
@@ -11,7 +10,7 @@ impl Journal {
         &self,
         expected: &HostBudgetScope,
         reason: &str,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<(), HostBudgetError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let actual = read_scope(&mut tx, &expected.scope_id).await?;
@@ -43,7 +42,7 @@ impl Journal {
                         provider_request_id: None,
                         evidence: Some(&evidence),
                         event: None,
-                        at: at.into(),
+                        at,
                     },
                 )
                 .await?;

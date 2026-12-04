@@ -285,7 +285,7 @@ async fn bound_host_fixture_process_grant_marker_once_and_fresh_refusal() {
             .is_empty());
         if case == "grant-closed" {
             node.journal()
-                .close_host_budget_scope(&turn.scope().scope_id, Utc::now())
+                .close_host_budget_scope(&turn.scope().scope_id, UtcTimestamp::now())
                 .await
                 .unwrap();
         }
@@ -368,7 +368,7 @@ async fn bound_host_fixture_resolution_original_stopped_unused_unknown_and_repla
             "cleanup alone never resolves accounting"
         );
         node.journal()
-            .close_host_budget_scope(&turn.scope().scope_id, Utc::now())
+            .close_host_budget_scope(&turn.scope().scope_id, UtcTimestamp::now())
             .await
             .unwrap();
         let first = stopped.resolve().await.unwrap().clone();

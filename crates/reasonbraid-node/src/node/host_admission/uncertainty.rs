@@ -1,5 +1,5 @@
 //! Original unresolved custody; no guessed terminal, usage or refund.
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use super::{ActiveHostTurn, FinishingHostTurn};
@@ -18,7 +18,7 @@ pub struct UncertainHostTurn {
 // routes. The flag records a consumed durable result, never settlement authority.
 pub(super) struct UncertaintyIntent {
     reason: String,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     recorded: AtomicBool,
 }
 impl UncertaintyIntent {
@@ -30,7 +30,7 @@ impl UncertaintyIntent {
         }
         Ok(Self {
             reason,
-            at: Utc::now(),
+            at: UtcTimestamp::now(),
             recorded: AtomicBool::new(false),
         })
     }

@@ -1617,7 +1617,13 @@ original `HostBudgetClosure`, including its first timestamp; no reopen API is
 provided. `host_budget_closure` inspects that record. Its absence means no
 explicit closure was saved; deadline, parent window and other gates still apply.
 
+The closure writer takes a `UtcTimestamp` and reads the first value through
+`HostBudgetClosure.closed_at`. A closure sampled at
+`2026-12-04T23:21:30.123456789Z` keeps the SQLite text
+`2026-12-04T23:21:30.123456789+00:00` on later reads and exact replay.
+
 ```rust
+let now = reasonbraid_core::UtcTimestamp::now();
 let closed = journal.close_host_budget_scope(scope_id, now).await?;
 assert_eq!(closed.scope_id, scope_id);
 let measured = journal.host_budget_measured(scope_id).await?;
@@ -1632,10 +1638,12 @@ of process cleanup, receipt origin or fresh issuer authority.
 
 Late unknown, completed, known-failed and proven-unused facts remain appendable
 under their existing lifecycle rules. They can refine measured usage and charges
-after closure without deleting history or opening new spending. The measured
-getter remains an as-of view; closure freezes admission, not a final report's
-payload. Persisting the final outgoing report once remains separate integration
-work. An untracked old hold still cannot gain an inferred unused fact.
+after closure without deleting history or opening new spending. Rust exposes
+the first date of each retained fact as `HostCallFact.recorded_at`, a
+`UtcTimestamp`. The measured getter reflects the facts available when read.
+The original finisher freezes the report once when the call lifecycles permit
+it. See [Prepared counted terminal receipts](#prepared-counted-terminal-receipts).
+An untracked old hold still cannot gain an inferred unused fact.
 
 Closure does not inspect charges, measured totals or the admission deadline.
 Even expired scopes and unrepresentable usage can be closed. Later accounting
@@ -1660,7 +1668,12 @@ checks the call lifecycles, writes terminal state/history and the version8 event
 then links the first receipt to that closed scope. A collision or later failure
 rolls the whole transaction back.
 
+The terminal API takes a `UtcTimestamp`. The terminal receipt, its attempt
+history entry and its outgoing event use the same local sample and precision.
+`HostTurnFinalization::recorded_at()` returns the original sample on replay.
+
 ```rust
+let now = reasonbraid_core::UtcTimestamp::now();
 let first = journal.record_host_terminal_v8(
     scope_id, event_id, 5,
     &HostTurnOutcome::Completed { content: "answer".into() }, now,

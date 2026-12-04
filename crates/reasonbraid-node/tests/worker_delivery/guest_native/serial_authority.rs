@@ -205,7 +205,7 @@ async fn later_authority(revoked: bool, boundary: Boundary) {
                 .unwrap();
         } else {
             node.journal()
-                .close_host_budget_scope(&scope, Utc::now())
+                .close_host_budget_scope(&scope, UtcTimestamp::now())
                 .await
                 .unwrap();
         }

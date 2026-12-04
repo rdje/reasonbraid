@@ -74,7 +74,7 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
         );
         for (index, call) in calls.iter().take(2).enumerate() {
             node.journal()
-                .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
+                .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now.into())
                 .await
                 .unwrap();
             let fact = if index == 0 {
@@ -95,12 +95,12 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
                 }
             };
             node.journal()
-                .record_host_call_event(&call.call_id, &fact, now)
+                .record_host_call_event(&call.call_id, &fact, now.into())
                 .await
                 .unwrap();
         }
         node.journal()
-            .close_host_budget_scope(&scope.scope_id, now)
+            .close_host_budget_scope(&scope.scope_id, now.into())
             .await
             .unwrap();
         let outcome = if failed {
@@ -114,7 +114,13 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
         };
         assert!(
             node.journal()
-                .record_host_terminal_v8(&scope.scope_id, "evt_host_conservation", 5, &outcome, now)
+                .record_host_terminal_v8(
+                    &scope.scope_id,
+                    "evt_host_conservation",
+                    5,
+                    &outcome,
+                    now.into()
+                )
                 .await
                 .is_err(),
             "a pending third call has no proven terminal count"
@@ -137,13 +143,19 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
                 &HostCallEvent::Unused {
                     reason: "never dispatched".into(),
                 },
-                now,
+                now.into(),
             )
             .await
             .unwrap();
         let receipt = node
             .journal()
-            .record_host_terminal_v8(&scope.scope_id, "evt_host_conservation", 5, &outcome, now)
+            .record_host_terminal_v8(
+                &scope.scope_id,
+                "evt_host_conservation",
+                5,
+                &outcome,
+                now.into(),
+            )
             .await
             .unwrap();
         assert!(!receipt.already_known());
@@ -212,7 +224,7 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
                 "evt_host_conservation",
                 5,
                 &outcome,
-                now + chrono::Duration::seconds(1),
+                (now + chrono::Duration::seconds(1)).into(),
             )
             .await
             .unwrap();

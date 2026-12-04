@@ -2796,15 +2796,37 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     reported a new LinkedSpec gate. The SpecForge owner release remained pending.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.52`
-  Status: `pending` — migrate host fact, closure and terminal receipt timestamps.
-  Owner: engineering, after the frozen host scope and admission clock migration.
+  Status: `done` — migrate host fact, closure and terminal receipt timestamps.
+  Owner: REASONBRAID-REPAIR-1832 after clean `1f98f554`.
   Scope: move recorded host call facts, original resolution and uncertainty,
     scope closure and frozen terminal recording dates to shared UTC through
     their journal readers, writers and direct Node producers. Keep first-write
     SQLite text, exact replay, retained attempt identity and charge custody.
     Remove the temporary date bridges at the existing call fact boundary.
+  Book defect: the admission-closure section still describes durable final
+    reporting as future integration even though the bound finisher already
+    persists the terminal event before local settlement. Link the actual
+    separate terminal API and describe its current requirements in this slice.
   Acceptance: check late evidence, closure and terminal replay under retained
     host state, exact date bytes and the original settlement outcome.
+  Shared host follow-through: ReasonBraid IN for R1831 was queued at 23:11 UTC
+    as `msg_01a243540efa75e1814eb53616e74ca0`. FSMGen confirmed no reserved
+    interval while LinkedSpec and the SpecForge owner release remained pending.
+    The normal gate passed at `1f98f554`. The broker queued ReasonBraid's actual
+    OUT at 23:18 UTC as `msg_01a2435a74ad781096a383bbc82017fc`. FSMGen
+    confirmed receipt at 23:19 UTC and is continuing independent work while
+    the other owners' releases remain pending.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.53`
+  Status: `pending` — migrate Node library clock fixtures to shared UTC.
+  Owner: engineering, after the remaining production host receipt dates.
+  Scope: replace Chrono in the Node's library test modules and shared test
+    support. Preserve exact historical clock inputs, legacy SQLite text,
+    fractional and overflow bounds, and the original tests' refusal controls.
+    Cover any shared signed-duration helper used to keep a nanosecond edge.
+  Acceptance: select representative journal, mailbox and Node controls with
+    unchanged stored evidence and exact cutoff outcomes. Inventory any remaining
+    Node integration fixture edges before removing the crate dependency.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2895,7 +2917,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.52` | `pending` | Move host call fact, resolution, closure and terminal receipt timestamps to shared UTC. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.53` | `pending` | Move Node library clock fixtures to shared UTC and retain the original date and cutoff controls. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2955,6 +2977,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ce | `GENERATED-ARTIFACTS.6.17.5.49` | `done` | Six focused date spelling, duration, Worker clock and guest custody cases pass. |
 | 1cf | `GENERATED-ARTIFACTS.6.17.5.50` | `done` | Five native Node cases and one owned PostgreSQL context case pass. Retained guest deadlines and context CLI documentation match current behavior. |
 | 1cg | `GENERATED-ARTIFACTS.6.17.5.51` | `done` | Six focused cases preserve exact scope date text, fractional cutoff, original start, call limits and settlement custody. |
+| 1ch | `GENERATED-ARTIFACTS.6.17.5.52` | `done` | Six focused cases preserve first receipt bytes, closure, late evidence, uncertainty and durable settlement. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5662,3 +5685,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the scope and caller edits and the 80 direct test calls inventoried across the public methods. The ordinary and system Work admission bodies and their context Work modules change only by dropping one obsolete deadline conversion per call. Recompute the four exact hashes after comparing their prior bodies, and keep each renewal mutation on the typed input. `bash -n` and `scripts/check_action_boundary.sh --self-test` pass with all 153 scope negatives. The journal chapter gives the typed local deadline, exact SQLite spelling and clock sample behavior.
 - [x] **RENDERED BOOK** — `make book` renders the exact UTC storage example and bound Node sampling guidance in the journal chapter.
 - Commit: REASONBRAID-REPAIR-1831 (leaf GENERATED-ARTIFACTS.6.17.5.51).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.52
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1832 | Preserve original host receipt timestamps in shared UTC
+- Behavior: host call facts, original resolution and uncertainty, admission closure and terminal recording use shared UTC through their native Node producers and durable SQLite APIs. Reads and replay retain the first date. The book explains the current original finisher and its separate closure and terminal-write steps.
+- Limits: scoped host receipt and first-recording dates. Node's remaining explicit Chrono source uses are test code. The Node dependency and workspace advisory remain pending until the rest of the migration qualifies.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Host facts, closures, terminal records and frozen native observations still use Chrono, including two round-trip conversions at the live call admission boundary. The closure chapter still describes final receipt persistence as future work even though the original finisher integrates it.
+- [x] **FIX / FOCUSED CHECK** — Six exact native `cargo test --locked --offline -p reasonbraid-node` cases pass for terminal input freeze, scope closure, late call facts, counted terminal replay, original uncertainty and durable-before-local settlement. The focused run builds the library and both affected integration targets. The action-boundary and storage instruments pass with their existing controls.
+- [x] **NO REGRESSION** — Native results retain the first recorded date and original evidence across replay. The terminal control compares the nine-digit SQLite receipt, outgoing event and transition date with the previous format. Closure and resolution preserve the same unpaid or retained charges, retry decisions and original local settlement.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the nine host receipt and producer files and removal of the admission bridge. Trace 156 direct calls in 25 candidates, including 146 test arguments in 16 caller files. Preserve post-cleanup sampling and guarded storage order. The journal book shows the three Rust receipt dates and links to the existing terminal integration.
+- [x] **RENDERED BOOK** — `make book` renders the exact closure date, terminal cross-reference and first-date replay guidance. The obsolete future-integration sentence is absent.
+- Commit: REASONBRAID-REPAIR-1832 (leaf GENERATED-ARTIFACTS.6.17.5.52).

@@ -55,7 +55,7 @@ async fn original_dispatched_current_boundary_checks_task_marker_and_root_budget
                     &HostCallEvent::OutcomeUnknown {
                         reason: "controlled current-boundary unknown".into(),
                     },
-                    Utc::now(),
+                    UtcTimestamp::now(),
                 )
                 .await
                 .unwrap();
@@ -77,7 +77,7 @@ async fn original_dispatched_current_boundary_checks_task_marker_and_root_budget
                             ..HostCallUsage::default()
                         },
                     },
-                    Utc::now(),
+                    UtcTimestamp::now(),
                 )
                 .await
                 .unwrap();

@@ -1,6 +1,7 @@
 //! Isolated terminal SQLite association/replay, not Node or task execution proof.
 use super::*;
 use crate::CommandInput;
+use chrono::DateTime;
 use reasonbraid_core::fixture::Fixture;
 use std::time::Duration;
 
@@ -61,9 +62,9 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
         .record_dispatch(&scope.attempt_id, None, now.into())
         .await
         .unwrap();
-    let frozen_at = now + chrono::Duration::seconds(6);
+    let frozen_at = DateTime::from_timestamp(now.timestamp() + 6, 123_456_789).unwrap();
     journal
-        .close_host_budget_scope(&scope.scope_id, frozen_at)
+        .close_host_budget_scope(&scope.scope_id, frozen_at.into())
         .await
         .unwrap();
     let original: String =
@@ -90,7 +91,7 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
         "evt_terminal_task",
         7,
         &outcome,
-        frozen_at,
+        frozen_at.into(),
     ));
     assert!(
         tokio::time::timeout(Duration::from_millis(30), &mut terminal)
@@ -121,15 +122,27 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
             "evt_terminal_task",
             7,
             &outcome,
-            frozen_at,
+            frozen_at.into(),
         )
         .await
         .unwrap();
     assert!(!first.already_known());
-    assert_eq!(first.recorded_at(), frozen_at);
+    assert_eq!(first.recorded_at(), UtcTimestamp::from(frozen_at));
     assert_eq!(first.whole_turn_seconds(), 7);
     assert_eq!(first.measured().calls, Some(0));
-    assert!(reasonbraid_core::UtcTimestamp::from(frozen_at) > scope.deadline);
+    assert!(first.recorded_at() > scope.deadline);
+    let stored_dates: (String, String) = sqlx::query_as(
+        "SELECT f.recorded_at, e.emitted_at FROM host_turn_finalizations f \
+         JOIN outgoing_events e ON e.event_id = f.event_id WHERE f.scope_id = ?",
+    )
+    .bind(&scope.scope_id)
+    .fetch_one(&journal.pool)
+    .await
+    .unwrap();
+    let expected_date = frozen_at.to_rfc3339();
+    assert_eq!(stored_dates, (expected_date.clone(), expected_date.clone()));
+    let transitions = journal.attempt_history(&scope.attempt_id).await.unwrap();
+    assert_eq!(transitions.last().unwrap().at, expected_date);
     // A committed first association is immutable. Recovery of that receipt is
     // not a new association or fresh-spend gate after later command edits.
     sqlx::query("UPDATE commands SET payload=? WHERE command_id='cmd_terminal_task'")
@@ -144,7 +157,7 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
             "evt_terminal_task",
             7,
             &outcome,
-            now + chrono::Duration::seconds(60),
+            (now + chrono::Duration::seconds(60)).into(),
         )
         .await
         .unwrap();
@@ -160,7 +173,7 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
             "evt_different",
             7,
             &outcome,
-            frozen_at
+            frozen_at.into()
         )
         .await
         .is_err());

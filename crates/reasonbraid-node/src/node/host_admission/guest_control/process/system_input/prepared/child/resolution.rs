@@ -1,12 +1,12 @@
 //! Freeze original joined system-source evidence before metadata storage waits.
 use super::*;
 use crate::{HostBudgetError, HostCallUsage};
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 
 pub(super) struct FrozenResolution {
     usage: Option<HostCallUsage>,
     never_granted: bool,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 }
 
 impl StoppedGuestSystemSource<'_> {
@@ -54,7 +54,7 @@ impl StoppedGuestSystemSource<'_> {
                 self.resolution = Some(Box::new(FrozenResolution {
                     usage,
                     never_granted,
-                    at: Utc::now(),
+                    at: UtcTimestamp::now(),
                 }));
             }
             let frozen = self.resolution.as_ref().ok_or(HostBudgetError::Refused(

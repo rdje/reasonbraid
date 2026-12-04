@@ -830,7 +830,7 @@ async fn bound_guest_broker_startup_retains_original_custody_and_refuses_foreign
         }
         if case == "closed" {
             node.journal()
-                .close_host_budget_scope(&original.scope_id, Utc::now())
+                .close_host_budget_scope(&original.scope_id, UtcTimestamp::now())
                 .await
                 .unwrap();
         }
@@ -985,7 +985,7 @@ async fn bound_guest_process_prestart_refusal_keeps_original_without_child_or_re
             .unwrap();
         if case == "closed" {
             node.journal()
-                .close_host_budget_scope(&original.scope_id, Utc::now())
+                .close_host_budget_scope(&original.scope_id, UtcTimestamp::now())
                 .await
                 .unwrap();
         }
@@ -1053,7 +1053,7 @@ async fn bound_guest_startup_admission_rechecks_original_closure_and_revocation_
             .is_none());
         if case == "closed" {
             node.journal()
-                .close_host_budget_scope(&original.scope_id, Utc::now())
+                .close_host_budget_scope(&original.scope_id, UtcTimestamp::now())
                 .await
                 .unwrap();
         } else {
@@ -1277,7 +1277,7 @@ async fn original_serial_preparation_launch_retains_root_and_refuses_unqualified
         prepared.check_startup_admission().await.unwrap();
         if case == "closed" {
             node.journal()
-                .close_host_budget_scope(&original.scope_id, Utc::now())
+                .close_host_budget_scope(&original.scope_id, UtcTimestamp::now())
                 .await
                 .unwrap();
             prepared.check().unwrap(); // Fresh admission, not source churn, refuses.

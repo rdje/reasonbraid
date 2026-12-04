@@ -1,5 +1,5 @@
 //! Explicit original evidence resolution after direct-child cleanup.
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 
 use super::StoppedHostFixture;
 use crate::{HostBudgetError, HostCallFact, HostCallUsage};
@@ -7,7 +7,7 @@ use crate::{HostBudgetError, HostCallFact, HostCallUsage};
 pub(super) struct FrozenResolution {
     usage: Option<HostCallUsage>,
     never_granted: bool,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 }
 impl StoppedHostFixture<'_> {
     /// The original committed resolution record, not new spend permission or
@@ -59,7 +59,7 @@ impl StoppedHostFixture<'_> {
                 self.resolution = Some(Box::new(FrozenResolution {
                     usage,
                     never_granted,
-                    at: Utc::now(),
+                    at: UtcTimestamp::now(),
                 }));
             }
             let frozen = self

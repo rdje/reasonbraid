@@ -192,7 +192,7 @@ async fn bound_native_system_task_fresh_execution_grant_and_refusals() {
             }
             "closed-root" => {
                 node.journal()
-                    .close_host_budget_scope(&scope.scope_id, Utc::now())
+                    .close_host_budget_scope(&scope.scope_id, UtcTimestamp::now())
                     .await
                     .unwrap();
             }

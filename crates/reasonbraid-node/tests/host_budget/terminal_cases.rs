@@ -8,7 +8,7 @@ async fn known_call(journal: &Journal, scope: &HostBudgetScope, input: u64, now:
         .await
         .unwrap();
     journal
-        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
+        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now.into())
         .await
         .unwrap();
     journal
@@ -20,7 +20,7 @@ async fn known_call(journal: &Journal, scope: &HostBudgetScope, input: u64, now:
                     ..HostCallUsage::default()
                 },
             },
-            now,
+            now.into(),
         )
         .await
         .unwrap();
@@ -45,7 +45,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
     assert!(journal.host_turn_finalization("missing").await.is_err());
     assert!(
         journal
-            .record_host_terminal_v8(&scope.scope_id, "host-event", 5, &outcome, now)
+            .record_host_terminal_v8(&scope.scope_id, "host-event", 5, &outcome, now.into())
             .await
             .is_err(),
         "admission must close first"
@@ -56,7 +56,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
         .await
         .unwrap();
     journal
-        .record_host_call_event(&failed.call_id, &HostCallEvent::Dispatch, now)
+        .record_host_call_event(&failed.call_id, &HostCallEvent::Dispatch, now.into())
         .await
         .unwrap();
     journal
@@ -70,12 +70,12 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
                 },
                 reason: "one child failed".into(),
             },
-            now,
+            now.into(),
         )
         .await
         .unwrap();
     journal
-        .close_host_budget_scope(&scope.scope_id, now)
+        .close_host_budget_scope(&scope.scope_id, now.into())
         .await
         .unwrap();
     let operation = scope.binding["operation_id"].as_str().unwrap().to_owned();
@@ -92,7 +92,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
     let before = journal.attempt_summary(&scope.attempt_id).await.unwrap();
     let history = journal.attempt_history(&scope.attempt_id).await.unwrap();
     assert!(journal
-        .record_host_terminal_v8(&scope.scope_id, "collision", 5, &outcome, now)
+        .record_host_terminal_v8(&scope.scope_id, "collision", 5, &outcome, now.into())
         .await
         .is_err());
     assert_eq!(
@@ -115,13 +115,13 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
 
     let other = Journal::open(&path).await.unwrap();
     let (left, right) = tokio::join!(
-        journal.record_host_terminal_v8(&scope.scope_id, "host-event", 5, &outcome, now),
+        journal.record_host_terminal_v8(&scope.scope_id, "host-event", 5, &outcome, now.into()),
         other.record_host_terminal_v8(
             &scope.scope_id,
             "host-event",
             5,
             &outcome,
-            now + Duration::seconds(1)
+            (now + Duration::seconds(1)).into()
         ),
     );
     let (left, right) = (left.unwrap(), right.unwrap());
@@ -190,7 +190,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
             "host-event",
             5,
             &outcome,
-            now + Duration::days(1),
+            (now + Duration::days(1)).into(),
         )
         .await
         .unwrap();
@@ -209,7 +209,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
         ),
     ] {
         assert!(journal
-            .record_host_terminal_v8(&scope.scope_id, id, seconds, &different, now)
+            .record_host_terminal_v8(&scope.scope_id, id, seconds, &different, now.into())
             .await
             .is_err());
     }
@@ -223,7 +223,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
             &HostCallEvent::OutcomeUnknown {
                 reason: "cannot reopen".into()
             },
-            now
+            now.into()
         )
         .await
         .is_err());
@@ -238,7 +238,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
         .await
         .unwrap();
     journal
-        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
+        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now.into())
         .await
         .unwrap();
     journal
@@ -247,12 +247,12 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
             &HostCallEvent::OutcomeUnknown {
                 reason: "lost response".into(),
             },
-            now,
+            now.into(),
         )
         .await
         .unwrap();
     journal
-        .close_host_budget_scope(&unknown_scope.scope_id, now)
+        .close_host_budget_scope(&unknown_scope.scope_id, now.into())
         .await
         .unwrap();
     journal
@@ -268,7 +268,13 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
         .await
         .unwrap();
     assert!(journal
-        .record_host_terminal_v8(&unknown_scope.scope_id, "late-event", 5, &outcome, now)
+        .record_host_terminal_v8(
+            &unknown_scope.scope_id,
+            "late-event",
+            5,
+            &outcome,
+            now.into()
+        )
         .await
         .is_err());
     assert!(journal
@@ -301,7 +307,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
                     ..HostCallUsage::default()
                 },
             },
-            now + Duration::seconds(1),
+            (now + Duration::seconds(1)).into(),
         )
         .await
         .unwrap();
@@ -311,7 +317,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
             "late-event",
             5,
             &outcome,
-            now + Duration::seconds(2),
+            (now + Duration::seconds(2)).into(),
         )
         .await
         .unwrap();
@@ -332,7 +338,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
     let failure_scope = spending_scope(&journal, "host-failed", now).await;
     known_call(&journal, &failure_scope, 0, now).await;
     journal
-        .close_host_budget_scope(&failure_scope.scope_id, now)
+        .close_host_budget_scope(&failure_scope.scope_id, now.into())
         .await
         .unwrap();
     let raw_reason = "€\0".repeat(8000);
@@ -345,7 +351,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
             "failed-event",
             3,
             &failure_outcome,
-            now,
+            now.into(),
         )
         .await
         .unwrap();
@@ -376,12 +382,12 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
 
     let invalid = spending_scope(&journal, "host-invalid", now).await;
     journal
-        .close_host_budget_scope(&invalid.scope_id, now)
+        .close_host_budget_scope(&invalid.scope_id, now.into())
         .await
         .unwrap();
     for seconds in [0, u64::MAX] {
         assert!(journal
-            .record_host_terminal_v8(&invalid.scope_id, "invalid", seconds, &outcome, now)
+            .record_host_terminal_v8(&invalid.scope_id, "invalid", seconds, &outcome, now.into())
             .await
             .is_err());
     }
@@ -393,7 +399,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
             &HostTurnOutcome::Completed {
                 content: "x".repeat(MAX_OUTPUT_BYTES + 1)
             },
-            now
+            now.into()
         )
         .await
         .is_err());
@@ -405,7 +411,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
             &HostTurnOutcome::FailedKnown {
                 reason: String::new()
             },
-            now
+            now.into()
         )
         .await
         .is_err());
@@ -417,11 +423,17 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
     let uncountable = spending_scope(&journal, "host-range", now).await;
     known_call(&journal, &uncountable, u64::MAX, now).await;
     journal
-        .close_host_budget_scope(&uncountable.scope_id, now)
+        .close_host_budget_scope(&uncountable.scope_id, now.into())
         .await
         .unwrap();
     assert!(journal
-        .record_host_terminal_v8(&uncountable.scope_id, "range-event", 1, &outcome, now)
+        .record_host_terminal_v8(
+            &uncountable.scope_id,
+            "range-event",
+            1,
+            &outcome,
+            now.into()
+        )
         .await
         .is_err());
     assert!(journal

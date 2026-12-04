@@ -53,13 +53,8 @@ impl Journal {
                 "bound host call no longer matches original hold",
             ));
         }
-        let recorded = facts::write(
-            &mut tx,
-            &original.call_id,
-            &HostCallEvent::Dispatch,
-            now.into(),
-        )
-        .await?;
+        let recorded =
+            facts::write(&mut tx, &original.call_id, &HostCallEvent::Dispatch, now).await?;
         tx.commit().await?;
         Ok(recorded)
     }

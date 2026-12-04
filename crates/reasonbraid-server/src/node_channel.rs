@@ -3606,6 +3606,7 @@ mod book_examples {
             || parses::<AckResponse>(example)
             || parses::<PollRequest>(example)
             || parses::<HeartbeatRequest>(example)
+            || parses::<thread_context::ContextRequest>(example)
     }
 
     #[test]
@@ -4066,8 +4067,8 @@ mod version_window {
     }
 
     #[test]
-    fn enrolment_serves_explicit_7_and_8_without_a_dev_secret() {
-        for version in [7, 8] {
+    fn enrolment_serves_explicit_8_and_9_without_a_dev_secret() {
+        for version in [8, 9] {
             assert!(check_enrolment_version(
                 &enrolment(json!({"channel_version":version})).unwrap()
             )
@@ -4091,14 +4092,15 @@ mod version_window {
             json!({"key_secret":"s"}),
             json!({"channel_version":5}),
             json!({"channel_version":6}),
-            json!({"channel_version":9}),
+            json!({"channel_version":7}),
+            json!({"channel_version":10}),
         ] {
             let (status, code, message) = enrolment_refusal(fields);
             assert_eq!(
                 (status, code),
                 (StatusCode::BAD_REQUEST, "protocol_incompatible")
             );
-            assert!(message.ends_with("serves {\"min\": 7, \"max\": 8}"));
+            assert!(message.ends_with("serves {\"min\": 8, \"max\": 9}"));
         }
     }
 
@@ -4114,7 +4116,7 @@ mod version_window {
                 refused.message,
                 format!(
                     "channel protocol version {outside} is not supported; this server \
-                     serves {{\"min\": 7, \"max\": 8}}"
+                     serves {{\"min\": 8, \"max\": 9}}"
                 )
             );
         }

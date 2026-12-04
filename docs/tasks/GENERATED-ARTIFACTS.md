@@ -1716,8 +1716,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     assertions with a freshly migrated version 20 journal.
 
 - ID: `GENERATED-ARTIFACTS.6.6`
-  Status: `pending` — repair current node-channel example and window checks.
-  Owner: engineering, next after the journal contract repair.
+  Status: `done` — current node-channel example and window checks pass.
+  Owner: REASONBRAID-REPAIR-1762 after clean `7252f74f`.
   Reproduction: three server library cases fail against the served 8–9 window.
     Enrollment controls expect 7–8, and the book-example decoder does not
     recognize the channel-9 context capture request.
@@ -1758,11 +1758,11 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.6` | `pending` | Repair the current channel window and book decoder checks. |
-| 1k | `GENERATED-ARTIFACTS.6.7` | `pending` | Resolve historical channel schema preservation failures. |
+| 1 | `GENERATED-ARTIFACTS.6.7` | `pending` | Resolve historical channel schema preservation failures. |
 | 1l | `GENERATED-ARTIFACTS.6.8` | `pending` | Include broadcast receipts in the documented tenant transfer grants. |
 | 1m | `GENERATED-ARTIFACTS.6.9` | `pending` | Restore ordinary skips and execute the PostgreSQL-only cases in their lane. |
 | 1q | `GENERATED-ARTIFACTS.6` | `pending` | Restart the complete local checkpoint and schema export on the clean repair commit. |
+| 1n | `GENERATED-ARTIFACTS.6.6` | `done` | The current book examples decode and enrollment checks enforce the 8–9 window. |
 | 1j | `GENERATED-ARTIFACTS.6.5` | `done` | Four journal tests pass through the behavioral checks with schema 20. |
 | 1t | `GENERATED-ARTIFACTS.6.4` | `done` | All-target strict workspace lint and nine focused tests pass. |
 | 1r | `GENERATED-ARTIFACTS.6.3` | `done` | The cleanup predicate passes focused strict lint with the same custody variants. |
@@ -3559,3 +3559,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — All four cases reach their original behavioral assertions. Inspection still verifies the WAL and FULL profile, integrity and the exact operation, attempt and event counts. `cargo fmt --all -- --check` returns rc=0. The source review reports exactly the four test input changes.
 - [x] **LOCKSTEP** — Explain version 20 and read-only reporting in the journal chapter. Record the stopped run and repair ownership in CI and the building annex. Advance to current channel compatibility controls.
 - Commit: REASONBRAID-REPAIR-1761 (leaf GENERATED-ARTIFACTS.6.5).
+
+## Change record — GENERATED-ARTIFACTS.6.6
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1762 | Check current node-channel enrollment and examples
+- Behavior: decode the book's thread-context example with the same strict request type used by the endpoint. Use a valid illustrative thread ID. Check version 8 and 9 enrollment with the existing extension slot and secret refusal, and check the advertised range for rejected versions.
+- Limits: scoped source and book tests, without a new live enrollment or context capture. Serving logic and route authorization retain their existing contract. Historical schema replay remains separately owned by `.6.7`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Clean `b2f8f237` reports three Rust test failures in `02-check: rc=2`. Two assertions still describe the 7–8 window. The book example uses a free-text placeholder for typed `ThreadId`, and the decoder set omits the current context capture request.
+- [x] **FIX / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-server --lib -- node_channel::book_examples node_channel::version_window --test-threads=1` returns rc=0, `test result: ok. 5 passed; 0 failed; 0 ignored`.
+- [x] **NO REGRESSION** — All versioned JSON examples still have to match the current version and an existing strict decoder. Refusal includes missing version, retired 5, 6 and 7, future 10, and `key_secret` on either served version. Both extension controls pass. `cargo fmt --all -- --check` returns rc=0.
+- [x] **LOCKSTEP** — Make the node-channel example copyable with an actual thread ID and advance to historical schema preservation.
+- Commit: REASONBRAID-REPAIR-1762 (leaf GENERATED-ARTIFACTS.6.6).

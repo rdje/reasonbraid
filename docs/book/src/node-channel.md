@@ -1873,7 +1873,8 @@ Native contribution/revision Worker delivery now passes. The planned bounded
 context feature verification also passes; live-provider/LAN and broader runtime
 qualification remain separate.
 
-For example, using the current session's actual node, token and epoch:
+Replace the example's node, token and epoch with your current session's values.
+Use the full ID of the thread you want to inspect.
 
 ```json
 {
@@ -1882,7 +1883,7 @@ For example, using the current session's actual node, token and epoch:
   "node_id": "<current node>",
   "fencing_token": "<current fencing token>",
   "lease_epoch": 1,
-  "thread_id": "<requested thread>"
+  "thread_id": "thr_01920000000070008000000000000001"
 }
 ```
 

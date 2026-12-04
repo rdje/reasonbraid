@@ -34,7 +34,7 @@ pub(super) fn router(state: Arc<NodeChannelState>) -> Router {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct ContextRequest {
+pub(super) struct ContextRequest {
     version: u32,
     channel_version: u32,
     node_id: String,

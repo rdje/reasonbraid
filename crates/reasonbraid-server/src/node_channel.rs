@@ -69,7 +69,7 @@ use reasonbraid_core::{Extensions, UtcTimestamp};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sqlx::{PgPool, Postgres};
+use sqlx::{postgres::PgRow, PgPool, Postgres, Row};
 
 #[cfg(test)]
 mod schema_history;
@@ -315,7 +315,7 @@ pub struct AmbiguousAttempt {
 /// (ADR-008) carry the ADMISSION decision the node caches: a row enqueued before
 /// migration 0013 has none — the node treats that as fail-closed (no cached
 /// decision, no dispatch).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema, sqlx::FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReplayCommand {
     pub cursor: i64,
@@ -328,9 +328,27 @@ pub struct ReplayCommand {
     /// The policy digest the record bound.
     pub policy_digest: Option<String>,
     /// The decision time — the node-side freshness TTL runs from it.
-    pub decided_at: Option<DateTime<Utc>>,
+    pub decided_at: Option<UtcTimestamp>,
     /// The tenant's revocation epoch AT DECISION TIME (a later bump invalidates).
     pub revocation_epoch: Option<i64>,
+}
+
+impl sqlx::FromRow<'_, PgRow> for ReplayCommand {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        Ok(Self {
+            cursor: row.try_get("cursor")?,
+            command_id: row.try_get("command_id")?,
+            tenant_id: row.try_get("tenant_id")?,
+            thread_id: row.try_get("thread_id")?,
+            payload: row.try_get("payload")?,
+            authz_ref: row.try_get("authz_ref")?,
+            policy_digest: row.try_get("policy_digest")?,
+            decided_at: row
+                .try_get::<Option<DateTime<Utc>>, _>("decided_at")?
+                .map(Into::into),
+            revocation_epoch: row.try_get("revocation_epoch")?,
+        })
+    }
 }
 
 /// Reconciliation guidance for one of the node's ambiguous attempts (`§11.4`).

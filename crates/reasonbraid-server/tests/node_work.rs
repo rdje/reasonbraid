@@ -1395,9 +1395,23 @@ async fn a_revocation_invalidates_the_cached_decision_at_the_next_dispatch() {
             .is_some_and(|s| !s.is_empty()),
         "the delivery carries the policy digest"
     );
-    assert!(
-        work["decided_at"].as_str().is_some(),
-        "the delivery carries the decision time"
+    let (inbox_decided_at, recorded_decided_at): (DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
+        "SELECT i.decided_at, a.decided_at
+           FROM node_inbox i
+           JOIN authorization_records a ON a.record_id = i.authz_ref
+                                      AND a.tenant_id = i.tenant_id
+          WHERE i.node_id = $1 AND i.command_id = $2",
+    )
+    .bind(&role)
+    .bind(work["command_id"].as_str().expect("delivered command ID"))
+    .fetch_one(&pool)
+    .await
+    .expect("original admission and inbox row");
+    assert_eq!(inbox_decided_at, recorded_decided_at);
+    assert_eq!(
+        work["decided_at"],
+        json!(recorded_decided_at),
+        "the replay carries the original stored admission time"
     );
     assert_eq!(work["revocation_epoch"], json!(0), "decided under epoch 0");
 

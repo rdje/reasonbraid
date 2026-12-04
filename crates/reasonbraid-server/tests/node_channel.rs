@@ -1549,6 +1549,10 @@ async fn poll_returns_the_tail_after_a_cursor() {
     assert_eq!(tail.commands.len(), 2);
     assert_eq!(tail.commands[0].cursor, 4);
     assert_eq!(tail.commands[1].cursor, 5);
+    assert!(tail
+        .commands
+        .iter()
+        .all(|command| command.decided_at.is_none()));
     server.crash();
 }
 

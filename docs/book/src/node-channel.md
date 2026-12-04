@@ -1645,7 +1645,11 @@ decision** that rides each delivered work item (ROADMAP §16.4: nodes may cache
 only explicitly cacheable decisions; §11.1: the minimum authorized state). A
 delivered command carries `authz_ref` (the admitting authorization record),
 `policy_digest`, `decided_at`, and `revocation_epoch` — the tenant's epoch **at
-decision time**. The handshake and poll responses carry `revocation_epochs`, the
+decision time**. The command's `decided_at` is the original admission instant
+stored in the inbox, as a UTC `date-time` string such as
+`2026-12-04T16:30:18.123456Z`. The time stays the same on redelivery. A row
+without an admission decision carries `decided_at: null` and cannot authorize
+dispatch. The handshake and poll responses carry `revocation_epochs`, the
 **current** epoch of every tenant the node may act for **now** — its own, and
 each tenant with an identity [bound to it](profiles.md#where-an-imported-identity-runs)
 — and the server's own clock as `server_time`. The node adopts the map

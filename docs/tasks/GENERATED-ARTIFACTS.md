@@ -2305,13 +2305,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     presence, and the ordinary channel schema comparison.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.23`
-  Status: `pending` — preserve original replay decision dates.
-  Owner: engineering, after the certificate and presence response slice.
+  Status: `done` — preserve original replay decision dates.
+  Owner: REASONBRAID-REPAIR-1803 after clean `1fe30aa6`.
   Scope: move the live server `ReplayCommand.decided_at` field to shared UTC.
     Preserve the instant from the original stored admission, optional field
     behavior for earlier rows, Node decoding, replay order and schema.
   Acceptance: check actual replay delivery, original admission readback and
     the current ordinary channel schema against its preserved predecessor.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.24`
+  Status: `pending` — preserve event commit dates in the thread read.
+  Owner: engineering, after the replay decision date slice.
+  Scope: move `ServedEvent.committed_at` to shared UTC for the timeline and
+    thread-context readers. Preserve the PostgreSQL event date, closed JSON
+    schema, reader-specific redaction and aggregate cursor order.
+  Acceptance: check the stored dates and the current timeline schema through
+    an actual thread read and exercise the shared context reader.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2370,7 +2379,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.23` | `pending` | Preserve the original replay decision date. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.24` | `pending` | Preserve thread event commit dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2401,6 +2410,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bb | `GENERATED-ARTIFACTS.6.17.5.20` | `done` | Core production keeps the typed bridge only. Exact schemas and nine focused controls pass. |
 | 1bc | `GENERATED-ARTIFACTS.6.17.5.21` | `done` | Five focused cases preserve live response dates, fencing and ordinary channel schemas. |
 | 1bd | `GENERATED-ARTIFACTS.6.17.5.22` | `done` | Five focused cases preserve certificate expiry, stored presence dates and ordinary channel schemas. |
+| 1be | `GENERATED-ARTIFACTS.6.17.5.23` | `done` | Five focused cases preserve original replay dates, ordering, cached admission and ordinary schemas. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4727,3 +4737,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the response-only conversions and the exact database date assertions. The Node channel chapter explains both timestamp sources and the no-lease response. Continue with the original replay decision instant.
 - [x] **RENDERED BOOK** — `make book` writes 1,067 change records and renders. The signed certificate expiry and null presence dates appear in the rendered Node channel chapter.
 - Commit: REASONBRAID-REPAIR-1802 (leaf GENERATED-ARTIFACTS.6.17.5.22).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.23
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1803 | Preserve the original replay decision instant through shared UTC
+- Behavior: the live replay carries the original admission timestamp from its inbox row. A command without a cached decision has a null timestamp and cannot authorize dispatch.
+- Limits: scoped PostgreSQL readback and channel representation. The inbox write and admission evaluation keep their existing clocks.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The live replay used the Chrono SQL reader type directly in its published response despite shared UTC support. ROADMAP §9.5 and §17.4 require the original decision clock, cursor order and compatible readers.
+- [x] **FIX / FOCUSED CHECK** — `scripts/run_pg_tests.py` runs exact `node_work` cases for cached-decision revocation and reservation-backed dispatch in an owned cluster. The live replay JSON equals the stored inbox time and the admitting authorization record. The real Node decodes and dispatches the current decision and refuses after the epoch advances. Reserved work keeps its original contract.
+- [x] **NO REGRESSION** — The same runner executes `poll_returns_the_tail_after_a_cursor`, `reconnect_replays_only_the_tail_after_the_reported_cursor` and `channel_9_preserves_ordinary_channel_8_schemas_except_revision_descriptions`. Older decision-less rows still decode with no time, cursors stay in order and the ordinary schemas match. All five cases pass and the cluster is removed.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the single live replay query's row projection and both exact readback assertions. The bound-instant census passes 80 sites and 78 keys. Update the book's cached-decision chapter with the original instant, null and freshness behavior. Continue with the thread event commit timestamp.
+- [x] **RENDERED BOOK** — `make book` writes 1,068 change records and renders. The fractional UTC example and the no-admission null appear in the rendered Node channel chapter.
+- Commit: REASONBRAID-REPAIR-1803 (leaf GENERATED-ARTIFACTS.6.17.5.23).

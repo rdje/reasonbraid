@@ -226,8 +226,8 @@ async fn original_offer_reader_requires_current_h_and_exact_local_history() {
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now(),
-        expires_at: Utc::now() + chrono::Duration::minutes(20),
+        valid_from: Utc::now().into(),
+        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();

@@ -72,8 +72,8 @@ fn enclosing_grants_audits_and_delegation_constraints_round_trip_real_subjects()
             decision_rule_constraints: None,
             conditions: None,
             delegable: false,
-            valid_from: at,
-            expires_at: at + chrono::Duration::hours(1),
+            valid_from: at.into(),
+            expires_at: (at + chrono::Duration::hours(1)).into(),
             status: GrantStatus::Active,
         };
         assert_eq!(round_trip(&grant)["subject"], expected);

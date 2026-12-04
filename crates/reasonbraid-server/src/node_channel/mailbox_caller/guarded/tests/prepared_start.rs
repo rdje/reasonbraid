@@ -92,8 +92,8 @@ async fn production_start_check_is_strict_scoped_and_body_free() {
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now(),
-        expires_at: Utc::now() + chrono::Duration::minutes(20),
+        valid_from: Utc::now().into(),
+        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();

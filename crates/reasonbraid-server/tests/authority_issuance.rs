@@ -101,8 +101,8 @@ async fn candidate(pool: &PgPool, tenant: TenantId, boundary: &str) -> Authority
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from,
-        expires_at,
+        valid_from: valid_from.into(),
+        expires_at: expires_at.into(),
         status: GrantStatus::Active,
     }
 }
@@ -343,7 +343,7 @@ async fn standalone_grant_issuance_requires_a_currently_live_parent() {
     let boundary = parent(TenantId::new());
     create_boundary(&f.pool, &boundary).await.unwrap();
     let mut scheduled = candidate(&f.pool, boundary.tenant_id, &boundary.boundary_id).await;
-    scheduled.valid_from = Utc::now() + chrono::Duration::hours(1);
+    scheduled.valid_from = (Utc::now() + chrono::Duration::hours(1)).into();
     create_grant(&f.pool, &scheduled)
         .await
         .expect("a future grant under a currently live parent remains supported");

@@ -1455,8 +1455,8 @@ pub(crate) fn dev_grant(
         // Coextensive with the boundary: a grant must never outlive its boundary
         // (the subset checker enforces it; wall-clock skew between enroll calls
         // would otherwise make a later grant overrun an earlier boundary's window).
-        valid_from: boundary.valid_from.into(),
-        expires_at: boundary.expires_at.into(),
+        valid_from: boundary.valid_from,
+        expires_at: boundary.expires_at,
         status: GrantStatus::Active,
     }
 }

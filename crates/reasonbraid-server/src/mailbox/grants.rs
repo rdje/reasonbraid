@@ -99,9 +99,9 @@ fn operation(request: &Request) -> AdministrativeOperation {
         requested_expires_at: request.requested_expires_at,
     }
 }
-fn canonical(value: UtcTimestamp) -> Option<DateTime<Utc>> {
+fn canonical(value: UtcTimestamp) -> Option<UtcTimestamp> {
     let submitted = DateTime::<Utc>::from(value);
-    DateTime::from_timestamp_micros(submitted.timestamp_micros())
+    DateTime::from_timestamp_micros(submitted.timestamp_micros()).map(Into::into)
 }
 async fn administrator(
     context: &mut TenantTransaction<'_>,
@@ -189,8 +189,8 @@ async fn finish(
 fn template(
     request: &Request,
     parent: &EnrollmentAuthorityBoundary,
-    at: DateTime<Utc>,
-    expires_at: DateTime<Utc>,
+    at: UtcTimestamp,
+    expires_at: UtcTimestamp,
     status: GrantStatus,
 ) -> AuthorityGrant {
     AuthorityGrant {
@@ -220,7 +220,7 @@ async fn complete_history(
     effect: &AdministrativeEffectRecord,
     admission: &AuthorizationDecisionRecord,
 ) -> Result<bool, Error> {
-    let decided_at = DateTime::<Utc>::from(admission.decided_at);
+    let decided_at = admission.decided_at;
     if effect.tenant_id != request.tenant
         || effect.operation != operation(request)
         || effect.submitted_reason.as_ref() != Some(&request.reason)
@@ -236,14 +236,14 @@ async fn complete_history(
             })
         || admission.decision != Decision::Allowed
         || admission.boundary_id.as_deref() != Some(grant.boundary_id.as_str())
-        || effect.effected_at != admission.decided_at
+        || effect.effected_at != decided_at
         || grant.valid_from != decided_at
     {
         return Ok(false);
     }
     let rooted:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM site_audit WHERE actor_kind='human' AND actor=$1 AND action='mailbox_handle_grant_issue' AND target=$2 AND requested_reason=$3 AND decided_at=$4 AND decision='allowed' AND outcome='applied' AND grant_id IS NOT NULL AND boundary_id IS NOT NULL)")
         .bind(request.principal.to_string()).bind(serde_json::json!({"tenant_id":request.tenant,"operation":operation(request)}))
-        .bind(request.reason.as_str()).bind(grant.valid_from).fetch_one(context.connection(request.tenant,GuardMode::Exclusive)?).await?;
+        .bind(request.reason.as_str()).bind(DateTime::<Utc>::from(grant.valid_from)).fetch_one(context.connection(request.tenant,GuardMode::Exclusive)?).await?;
     if !rooted {
         return Ok(false);
     }
@@ -259,8 +259,8 @@ async fn complete_history(
     Ok(
         grant == &template(request, &parent, decided_at, expires, grant.status)
             && action_covered(&parent.permitted_actions, GrantAction::MessageHandle)
-            && parent.valid_from <= UtcTimestamp::from(grant.valid_from)
-            && UtcTimestamp::from(grant.expires_at) <= parent.expires_at
+            && parent.valid_from <= grant.valid_from
+            && grant.expires_at <= parent.expires_at
             && grant.expires_at > grant.valid_from,
     )
 }
@@ -390,7 +390,7 @@ async fn admitted(
         .await;
     }
     let Some(expires) = canonical(request.requested_expires_at)
-        .filter(|e| *e > at && UtcTimestamp::from(*e) <= parent.expires_at)
+        .filter(|e| *e > UtcTimestamp::from(at) && *e <= parent.expires_at)
     else {
         return finish(
             context,
@@ -405,7 +405,7 @@ async fn admitted(
         )
         .await;
     };
-    let grant = template(request, &parent, at, expires, GrantStatus::Active);
+    let grant = template(request, &parent, at.into(), expires, GrantStatus::Active);
     match authority::create_grant_in_guard(context, &grant).await {
         Ok(()) => {}
         Err(

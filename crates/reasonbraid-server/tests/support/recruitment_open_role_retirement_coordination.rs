@@ -243,8 +243,8 @@ pub(super) async fn issue_for_foreign_role(
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: starts.max(now - chrono::Duration::milliseconds(1)),
-        expires_at: ends.min(now + chrono::Duration::hours(1)),
+        valid_from: starts.max(now - chrono::Duration::milliseconds(1)).into(),
+        expires_at: ends.min(now + chrono::Duration::hours(1)).into(),
         status: GrantStatus::Active,
     };
     // This is the published trusted Rust service, not private policy insertion
@@ -388,7 +388,7 @@ async fn run(order: Order) {
             .expect("blocker query")
             .expect("actual open waits");
         assert_ne!(wait.pid, blocker);
-        assert!(wait.began_at < grant.expires_at);
+        assert!(grant.expires_at > wait.began_at.into());
         assert!(open_still_held);
         if matches!(order, Order::QueuedWriterFirst) {
             assert!(wait.query.contains("tenant_authority_guards"), "{wait:?}");

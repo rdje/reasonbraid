@@ -192,15 +192,14 @@ pub(crate) async fn additional_handle_grants(
         canonical(request.requested_expires_at).unwrap()
     );
     assert_ne!(
-        UtcTimestamp::from(grant.expires_at),
-        request.requested_expires_at,
+        grant.expires_at, request.requested_expires_at,
         "submitted nanoseconds are not stored issuance precision"
     );
     let clocks:(DateTime<Utc>,DateTime<Utc>,DateTime<Utc>,Value,String,String)=sqlx::query_as("SELECT a.decided_at,e.effected_at,s.decided_at,e.outcome,s.outcome,a.action FROM authorization_records a JOIN administrative_effects e USING(tenant_id,record_id) JOIN site_audit s ON s.audit_id=$3 WHERE a.tenant_id=$1 AND a.record_id=$2")
         .bind(tenant.to_string()).bind(issued.authorization_record_id.as_ref().unwrap()).bind(issued.site_audit_id.as_ref().unwrap()).fetch_one(pool).await.unwrap();
-    assert_eq!(clocks.0, grant.valid_from);
-    assert_eq!(clocks.1, grant.valid_from);
-    assert_eq!(clocks.2, grant.valid_from);
+    assert_eq!(grant.valid_from, clocks.0.into());
+    assert_eq!(grant.valid_from, clocks.1.into());
+    assert_eq!(grant.valid_from, clocks.2.into());
     assert_eq!(clocks.3, json!({"kind":"applied"}));
     assert_eq!(clocks.4, "applied");
     assert_eq!(clocks.5, "tenant_admin");
@@ -258,7 +257,8 @@ pub(crate) async fn additional_handle_grants(
             } else {
                 sqlx::query("DELETE FROM site_audit WHERE audit_id=$1").bind(root_id).execute(&mut *conn).await?;
             }
-            let future:bool=sqlx::query_scalar("SELECT clock_timestamp()<$1").bind(canonical(probe.requested_expires_at).unwrap()).fetch_one(&mut *conn).await?;
+            let expires_at = DateTime::<Utc>::from(canonical(probe.requested_expires_at).unwrap());
+            let future:bool=sqlx::query_scalar("SELECT clock_timestamp()<$1").bind(expires_at).fetch_one(&mut *conn).await?;
             assert!(future,"the broken path would really be able to issue a new finite grant");
             let result=issue_in_tx(context,&probe).await?;
             assert!(matches!(result.change,Change::Refused {code:AdministrativeRefusal::InvalidTransition,..}),"surviving original history (root_only={root_only}) must prevent fresh permission when grant and Applied receipt are both missing: {result:?}");

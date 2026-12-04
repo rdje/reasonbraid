@@ -71,7 +71,7 @@ where
             let grant = grant_from_row(row).ok_or_else(|| {
                 sqlx::Error::Protocol("stored authority grant is malformed".into())
             })?;
-            cursor = Some((grant.valid_from, grant.grant_id.clone()));
+            cursor = Some((grant.valid_from.into(), grant.grant_id.clone()));
             let boundary = load_boundary_by_id_in_tx(&mut *conn, &grant.boundary_id).await?;
             let mut decision = match purpose {
                 EvaluationUse::Command => evaluate(Some(&boundary), Some(&grant), authz, at),

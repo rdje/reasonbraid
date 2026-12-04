@@ -39,8 +39,8 @@ fn fixture(action: GrantAction) -> (EnrollmentAuthorityBoundary, AuthorityGrant,
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: start + Duration::days(1),
-        expires_at: start + Duration::days(29),
+        valid_from: (start + Duration::days(1)).into(),
+        expires_at: (start + Duration::days(29)).into(),
         status: GrantStatus::Active,
     };
     let context = CommandAuthz {
@@ -239,8 +239,8 @@ fn evaluation_rechecks_each_ceiling_and_live_authority() {
             1 => invalid.risk_ceiling = RiskClass::High,
             2 => invalid.spend_limits = Some(serde_json::json!({"amount":101})),
             3 => invalid.delegable = true,
-            4 => invalid.valid_from = DateTime::<Utc>::from(b.valid_from) - Duration::seconds(1),
-            5 => invalid.expires_at = DateTime::<Utc>::from(b.expires_at) + Duration::seconds(1),
+            4 => invalid.valid_from = b.valid_from.checked_add_millis(-1_000).unwrap(),
+            5 => invalid.expires_at = b.expires_at.checked_add_millis(1_000).unwrap(),
             6 => invalid.status = GrantStatus::Revoked,
             7 => invalid.actions.clear(),
             _ => unreachable!(),
@@ -266,11 +266,13 @@ fn evaluation_rechecks_each_ceiling_and_live_authority() {
 fn evaluation_excludes_exact_expiration_and_allows_the_start() {
     let (b, g, a) = fixture(GrantAction::TenantAdmin);
     let tick = Duration::nanoseconds(1);
+    let valid_from = DateTime::<Utc>::from(g.valid_from);
+    let expires_at = DateTime::<Utc>::from(g.expires_at);
     for (at, allowed) in [
-        (g.valid_from - tick, false),
-        (g.valid_from, true),
-        (g.expires_at - tick, true),
-        (g.expires_at, false),
+        (valid_from - tick, false),
+        (valid_from, true),
+        (expires_at - tick, true),
+        (expires_at, false),
     ] {
         assert_eq!(
             evaluate(Some(&b), Some(&g), &a, at) == Decision::Allowed,
@@ -279,8 +281,8 @@ fn evaluation_excludes_exact_expiration_and_allows_the_start() {
         );
     }
     let mut equal = g;
-    equal.valid_from = b.valid_from.into();
-    equal.expires_at = b.expires_at.into();
+    equal.valid_from = b.valid_from;
+    equal.expires_at = b.expires_at;
     assert_eq!(
         evaluate(Some(&b), Some(&equal), &a, b.valid_from.into()),
         Decision::Allowed
@@ -346,8 +348,8 @@ fn frozen_inspection_retains_binding_scope_and_every_grant_ceiling() {
             7 => g.risk_ceiling = RiskClass::High,
             8 => g.spend_limits = Some(serde_json::json!({"amount":101})),
             9 => g.delegable = true,
-            10 => g.valid_from = DateTime::<Utc>::from(b.valid_from) - Duration::seconds(1),
-            11 => g.expires_at = DateTime::<Utc>::from(b.expires_at) + Duration::seconds(1),
+            10 => g.valid_from = b.valid_from.checked_add_millis(-1_000).unwrap(),
+            11 => g.expires_at = b.expires_at.checked_add_millis(1_000).unwrap(),
             12 => g.status = GrantStatus::Revoked,
             _ => unreachable!(),
         }
@@ -366,11 +368,13 @@ fn frozen_inspection_windows_are_nonempty_and_half_open() {
     let (mut b, g, a) = fixture(GrantAction::TenantAdmin);
     b.status = BoundaryStatus::Suspended;
     let tick = Duration::nanoseconds(1);
+    let valid_from = DateTime::<Utc>::from(g.valid_from);
+    let expires_at = DateTime::<Utc>::from(g.expires_at);
     for (time, allowed) in [
-        (g.valid_from - tick, false),
-        (g.valid_from, true),
-        (g.expires_at - tick, true),
-        (g.expires_at, false),
+        (valid_from - tick, false),
+        (valid_from, true),
+        (expires_at - tick, true),
+        (expires_at, false),
     ] {
         assert_eq!(
             evaluate_tenant_admin_read(Some(&b), Some(&g), &a, time) == Decision::Allowed,
@@ -379,8 +383,8 @@ fn frozen_inspection_windows_are_nonempty_and_half_open() {
         );
     }
     let mut coextensive = g.clone();
-    coextensive.valid_from = b.valid_from.into();
-    coextensive.expires_at = b.expires_at.into();
+    coextensive.valid_from = b.valid_from;
+    coextensive.expires_at = b.expires_at;
     assert_eq!(
         evaluate_tenant_admin_read(Some(&b), Some(&coextensive), &a, b.valid_from.into()),
         Decision::Allowed
@@ -524,6 +528,6 @@ fn mailbox_handle_needs_explicit_live_authority_and_tenant_wide_own_tenant_targe
     inactive.status = GrantStatus::Revoked;
     denied(&b, &inactive, &a);
     inactive = g.clone();
-    inactive.expires_at = at();
+    inactive.expires_at = at().into();
     denied(&b, &inactive, &a);
 }

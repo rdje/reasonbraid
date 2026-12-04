@@ -195,8 +195,8 @@ async fn factories_reconcile_original_data_before_any_new_selection_or_callback(
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now(),
-        expires_at: Utc::now() + chrono::Duration::minutes(20),
+        valid_from: Utc::now().into(),
+        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();

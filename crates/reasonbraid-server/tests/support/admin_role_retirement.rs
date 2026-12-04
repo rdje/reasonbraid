@@ -242,15 +242,15 @@ async fn issue(pool: &PgPool, administered: &World, caller: AgentRoleId) -> Auth
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: starts.max(now - chrono::Duration::milliseconds(1)),
-        expires_at: ends.min(now + chrono::Duration::hours(1)),
+        valid_from: starts.max(now - chrono::Duration::milliseconds(1)).into(),
+        expires_at: ends.min(now + chrono::Duration::hours(1)).into(),
         status: GrantStatus::Active,
     };
     assert!(
-        grant.valid_from >= starts
-            && grant.expires_at <= ends
-            && grant.valid_from <= now
-            && now < grant.expires_at
+        grant.valid_from >= starts.into()
+            && grant.expires_at <= ends.into()
+            && grant.valid_from <= now.into()
+            && grant.expires_at > now.into()
     );
     // Published TRUSTED Rust issuance; no untrusted HTTP issuance premise.
     reasonbraid_server::create_grant(pool, &grant)
@@ -403,8 +403,8 @@ async fn run(order: Order) {
     assert_eq!(before.source.boundary, grant.boundary_id);
     assert_eq!(before.source.actions, json!(["tenant_admin"]));
     assert_eq!(before.source.selector, json!({"kind":"tenant_wide"}));
-    assert_eq!(before.source.starts, grant.valid_from);
-    assert_eq!(before.source.ends, grant.expires_at);
+    assert_eq!(grant.valid_from, before.source.starts.into());
+    assert_eq!(grant.expires_at, before.source.ends.into());
     for t in [&administered.tenant, &identity.tenant] {
         assert!(before.local_grants.iter().any(|r| &r.0 == t));
     }

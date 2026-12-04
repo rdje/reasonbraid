@@ -73,12 +73,12 @@ async fn issue(pool: &PgPool, a: &World, caller: AgentRoleId) -> AuthorityGrant 
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: starts.max(now - chrono::Duration::milliseconds(1)),
-        expires_at: ends.min(now + chrono::Duration::hours(1)),
+        valid_from: starts.max(now - chrono::Duration::milliseconds(1)).into(),
+        expires_at: ends.min(now + chrono::Duration::hours(1)).into(),
         status: GrantStatus::Active,
     };
-    assert!(grant.valid_from >= starts && grant.valid_from <= now);
-    assert!(grant.expires_at <= ends && now < grant.expires_at);
+    assert!(grant.valid_from >= starts.into() && grant.valid_from <= now.into());
+    assert!(grant.expires_at <= ends.into() && grant.expires_at > now.into());
     reasonbraid_server::create_grant(pool, &grant)
         .await
         .unwrap();

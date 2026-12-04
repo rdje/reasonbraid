@@ -103,8 +103,8 @@ async fn once_empty_requires_current_h_after_actual_request_wait() {
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now(),
-        expires_at: Utc::now() + chrono::Duration::minutes(30),
+        valid_from: Utc::now().into(),
+        expires_at: (Utc::now() + chrono::Duration::minutes(30)).into(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();

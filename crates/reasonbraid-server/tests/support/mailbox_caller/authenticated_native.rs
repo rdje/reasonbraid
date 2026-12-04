@@ -252,7 +252,7 @@ async fn grant_and_policy(
         request["requested_expires_at"]
             .as_str()
             .unwrap()
-            .parse::<chrono::DateTime<Utc>>()
+            .parse::<reasonbraid_core::UtcTimestamp>()
             .unwrap()
     );
     let committed: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM authority_grants g JOIN administrative_effects e ON e.tenant_id=g.tenant_id AND e.record_id=$3 JOIN site_audit s ON s.audit_id=$4 WHERE g.tenant_id=$1 AND g.grant_id=$2 AND g.valid_from=e.effected_at AND g.valid_from=s.decided_at AND e.outcome->>'kind'='applied' AND s.outcome='applied')")

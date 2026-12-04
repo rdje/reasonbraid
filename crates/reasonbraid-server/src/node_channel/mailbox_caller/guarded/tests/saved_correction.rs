@@ -193,8 +193,8 @@ async fn explicit_current_role_correction_keeps_unknown_and_rolls_back_after_quo
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now(),
-        expires_at: Utc::now() + chrono::Duration::minutes(20),
+        valid_from: Utc::now().into(),
+        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();

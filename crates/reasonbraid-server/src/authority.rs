@@ -406,8 +406,8 @@ where
     .bind(grant.risk_ceiling.as_str())
     .bind(grant.spend_limits.as_ref())
     .bind(grant.delegable)
-    .bind(grant.valid_from)
-    .bind(grant.expires_at)
+    .bind(DateTime::<Utc>::from(grant.valid_from))
+    .bind(DateTime::<Utc>::from(grant.expires_at))
     .bind(grant.status.as_str())
     .bind(
         grant
@@ -688,8 +688,8 @@ fn grant_from_row(row: GrantRow) -> Option<AuthorityGrant> {
         // malformed grant, not an unconditional one: the row fails whole.
         conditions: conditions.map(serde_json::from_value).transpose().ok()?,
         delegable,
-        valid_from,
-        expires_at,
+        valid_from: valid_from.into(),
+        expires_at: expires_at.into(),
         status: status.parse::<GrantStatus>().ok()?,
     })
 }
@@ -815,7 +815,7 @@ fn evaluate(
             reason: "no applicable grant: tenant membership alone grants no authority".to_string(),
         };
     };
-    if !grant_active_at(grant, at) {
+    if !grant_active_at(grant, at.into()) {
         return Decision::Denied {
             reason: "the grant is revoked or outside its validity window".to_string(),
         };

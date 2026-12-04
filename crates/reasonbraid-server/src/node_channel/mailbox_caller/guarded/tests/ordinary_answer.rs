@@ -125,8 +125,8 @@ async fn signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_w
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now(),
-        expires_at: Utc::now() + chrono::Duration::minutes(20),
+        valid_from: Utc::now().into(),
+        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
@@ -407,8 +407,8 @@ async fn signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_w
     );
     let mut renewed = grant.clone();
     renewed.grant_id = format!("report-answer-renewed-{role}");
-    renewed.valid_from = Utc::now();
-    renewed.expires_at = Utc::now() + chrono::Duration::minutes(20);
+    renewed.valid_from = Utc::now().into();
+    renewed.expires_at = (Utc::now() + chrono::Duration::minutes(20)).into();
     crate::authority::create_grant(&pool, &renewed)
         .await
         .unwrap();

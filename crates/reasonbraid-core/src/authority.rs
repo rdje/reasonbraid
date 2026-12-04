@@ -27,7 +27,6 @@
 //! an authorization record provably names WHICH policy it was decided under, and the
 //! digest changes whenever any of those inputs changes. No secrets enter the digest.
 
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -538,8 +537,8 @@ pub struct AuthorityGrant {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub conditions: Option<Vec<GrantCondition>>,
     pub delegable: bool,
-    pub valid_from: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
+    pub valid_from: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
     pub status: GrantStatus,
 }
 
@@ -707,13 +706,13 @@ pub fn grant_exceeds_boundary(
     // and the actor's own participation — all of which are enforced.
     let _ = boundary.max_delegation_depth; // dev profile: only direct grants exist; chains are Phase 2
 
-    if UtcTimestamp::from(grant.valid_from) < boundary.valid_from {
+    if grant.valid_from < boundary.valid_from {
         violations.push(BoundaryViolation {
             field: "grant.valid_from",
             detail: "the grant starts before its boundary".to_string(),
         });
     }
-    if UtcTimestamp::from(grant.expires_at) > boundary.expires_at {
+    if grant.expires_at > boundary.expires_at {
         violations.push(BoundaryViolation {
             field: "grant.expires_at",
             detail: "the grant outlives its boundary".to_string(),
@@ -733,7 +732,7 @@ pub fn boundary_active_at(boundary: &EnrollmentAuthorityBoundary, at: UtcTimesta
 }
 
 /// The grant's status and half-open validity window at the decision instant.
-pub fn grant_active_at(grant: &AuthorityGrant, at: DateTime<Utc>) -> bool {
+pub fn grant_active_at(grant: &AuthorityGrant, at: UtcTimestamp) -> bool {
     grant.status == GrantStatus::Active && at >= grant.valid_from && at < grant.expires_at
 }
 
@@ -890,7 +889,6 @@ pub fn policy_digest(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
 
     fn boundary(
         permitted_actions: Vec<GrantAction>,
@@ -938,8 +936,8 @@ mod tests {
             decision_rule_constraints: None,
             conditions: None,
             delegable,
-            valid_from: Utc.with_ymd_and_hms(2026, 9, 1, 0, 0, 0).unwrap(),
-            expires_at: Utc.with_ymd_and_hms(2027, 9, 1, 0, 0, 0).unwrap(),
+            valid_from: "2026-09-01T00:00:00Z".parse().unwrap(),
+            expires_at: "2027-09-01T00:00:00Z".parse().unwrap(),
             status: GrantStatus::Active,
         }
     }
@@ -1180,20 +1178,25 @@ mod tests {
             b
         );
         let g = grant(vec![GrantAction::ThreadInspect], RiskClass::Low, false);
-        let tick = chrono::Duration::nanoseconds(1);
-        let valid_from = DateTime::<Utc>::from(b.valid_from);
-        let expires_at = DateTime::<Utc>::from(b.expires_at);
+        let wire = serde_json::to_value(&g).unwrap();
+        assert_eq!(wire["valid_from"], "2026-09-01T00:00:00Z");
+        assert_eq!(wire["expires_at"], "2027-09-01T00:00:00Z");
+        assert_eq!(serde_json::from_value::<AuthorityGrant>(wire).unwrap(), g);
         for (at, live) in [
-            (valid_from - tick, false),
-            (valid_from, true),
-            (expires_at - tick, true),
-            (expires_at, false),
-            (expires_at + tick, false),
+            ("2026-08-31T23:59:59.999999999Z", false),
+            ("2026-09-01T00:00:00Z", true),
+            ("2027-08-31T23:59:59.999999999Z", true),
+            ("2027-09-01T00:00:00Z", false),
+            ("2027-09-01T00:00:00.000000001Z", false),
         ] {
-            assert_eq!(boundary_active_at(&b, at.into()), live, "boundary at {at}");
-            assert_eq!(grant_active_at(&g, at), live, "grant at {at}");
+            let instant = at.parse().unwrap();
+            assert_eq!(boundary_active_at(&b, instant), live, "boundary at {at}");
+            assert_eq!(grant_active_at(&g, instant), live, "grant at {at}");
         }
-        for end in [g.valid_from, g.valid_from - tick] {
+        for end in [
+            g.valid_from,
+            "2026-08-31T23:59:59.999999999Z".parse().unwrap(),
+        ] {
             let mut invalid = g.clone();
             invalid.expires_at = end;
             assert!(grant_exceeds_boundary(&b, &invalid)
@@ -1255,13 +1258,13 @@ mod tests {
         );
 
         let mut early = grant(vec![GrantAction::ThreadContribute], RiskClass::Low, false);
-        early.valid_from = Utc.with_ymd_and_hms(2025, 1, 1, 0, 0, 0).unwrap();
+        early.valid_from = "2025-01-01T00:00:00Z".parse().unwrap();
         let violations = grant_exceeds_boundary(&b, &early);
         assert_eq!(violations.len(), 1);
         assert_eq!(violations[0].field, "grant.valid_from");
 
         let mut outliving = grant(vec![GrantAction::ThreadContribute], RiskClass::Low, false);
-        outliving.expires_at = Utc.with_ymd_and_hms(2028, 1, 1, 0, 0, 0).unwrap();
+        outliving.expires_at = "2028-01-01T00:00:00Z".parse().unwrap();
         let violations = grant_exceeds_boundary(&b, &outliving);
         assert_eq!(violations.len(), 1);
         assert_eq!(violations[0].field, "grant.expires_at");
@@ -1301,13 +1304,10 @@ mod tests {
         ));
 
         let g = grant(vec![], RiskClass::Low, false);
-        assert!(grant_active_at(
-            &g,
-            Utc.with_ymd_and_hms(2026, 12, 1, 0, 0, 0).unwrap()
-        ));
+        assert!(grant_active_at(&g, "2026-12-01T00:00:00Z".parse().unwrap()));
         assert!(!grant_active_at(
             &g,
-            Utc.with_ymd_and_hms(2026, 8, 1, 0, 0, 0).unwrap()
+            "2026-08-01T00:00:00Z".parse().unwrap()
         ));
     }
 

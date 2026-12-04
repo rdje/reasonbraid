@@ -708,12 +708,12 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
          "the writer converts the supplied boundary start to the existing driver type and returns unit; evaluation loads the date from the stored row, so no pre-insert start escapes as persisted evidence"),
     ("reasonbraid-server/src/authority.rs",
      "insert_grant_row", "authority_grants.expires_at"):
-        ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+        ("other", "contained", "contained",
+         "the writer converts the supplied grant expiry to the existing driver type and returns unit; evaluation and original grant history load the stored expiry for their comparisons"),
     ("reasonbraid-server/src/authority.rs",
      "insert_grant_row", "authority_grants.valid_from"):
-        ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+        ("other", "contained", "contained",
+         "the writer converts the supplied grant start to the existing driver type and returns unit; evaluation and its ordered candidate cursor use the original stored start and grant id"),
     ("reasonbraid-server/src/authority.rs",
      "record_selection_in_tx", "authorization_records.decided_at"):
         ("caller_supplied", "reaches_return", "database_clock",

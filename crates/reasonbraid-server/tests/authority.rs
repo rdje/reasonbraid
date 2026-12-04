@@ -144,8 +144,8 @@ fn grant(
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now() - Duration::days(1),
-        expires_at: Utc::now() + Duration::days(30),
+        valid_from: (Utc::now() - Duration::days(1)).into(),
+        expires_at: (Utc::now() + Duration::days(30)).into(),
         status: GrantStatus::Active,
     }
 }
@@ -755,16 +755,31 @@ async fn newer_ineligible_grants_do_not_shadow_usable_authority_across_pages() {
         vec![GrantAction::ThreadInspect],
         TargetSelector::TenantWide,
     );
-    usable.valid_from = now - Duration::days(10);
+    usable.valid_from = (now - Duration::days(10))
+        .with_nanosecond(111_222_333)
+        .unwrap()
+        .into();
+    usable.expires_at = (now + Duration::days(20))
+        .with_nanosecond(444_555_666)
+        .unwrap()
+        .into();
     create_grant(&pool, &usable).await.unwrap();
+    let (valid_from, expires_at): (DateTime<Utc>, DateTime<Utc>) =
+        sqlx::query_as("SELECT valid_from, expires_at FROM authority_grants WHERE grant_id = $1")
+            .bind(&usable.grant_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(valid_from.timestamp_subsec_nanos(), 111_222_000);
+    assert_eq!(expires_at.timestamp_subsec_nanos(), 444_555_000);
     // More than two 32-row pages, with timestamp ties and distinct grant IDs.
     for index in 0..70 {
         let mut other = usable.clone();
         other.grant_id = format!("grt_shadow_{index:03}");
-        other.valid_from = now - Duration::hours(1);
+        other.valid_from = (now - Duration::hours(1)).into();
         match index % 4 {
-            0 => other.valid_from = now + Duration::hours(1),
-            1 => other.expires_at = now - Duration::minutes(1),
+            0 => other.valid_from = (now + Duration::hours(1)).into(),
+            1 => other.expires_at = (now - Duration::minutes(1)).into(),
             2 => other.actions = vec![GrantAction::ThreadContribute],
             3 => other.selector = TargetSelector::Threads { threads: vec![] },
             _ => unreachable!(),
@@ -847,13 +862,13 @@ async fn delegated_selection_includes_the_whole_requested_scope() {
         vec![GrantAction::ThreadInspect],
         TargetSelector::TenantWide,
     );
-    source.valid_from -= Duration::days(1);
+    source.valid_from = source.valid_from.checked_add_millis(-86_400_000).unwrap();
     source.delegable = true;
     create_grant(&pool, &source).await.unwrap();
     let thread = "thr_00000000-0000-7000-8000-000000000132";
     let mut narrow = source.clone();
     narrow.grant_id.push_str("_narrow");
-    narrow.valid_from += Duration::hours(1);
+    narrow.valid_from = narrow.valid_from.checked_add_millis(3_600_000).unwrap();
     narrow.selector = TargetSelector::Threads {
         threads: vec![thread.parse().unwrap()],
     };
@@ -1113,8 +1128,8 @@ async fn expired_and_revoked_grants_are_denied() {
         TargetSelector::TenantWide,
     );
     // Inside the boundary's window, but EXPIRED at evaluation time.
-    expired.valid_from = Utc::now() - Duration::days(20);
-    expired.expires_at = Utc::now() - Duration::days(1);
+    expired.valid_from = (Utc::now() - Duration::days(20)).into();
+    expired.expires_at = (Utc::now() - Duration::days(1)).into();
     create_grant(&pool, &expired).await.unwrap();
 
     let outcome = authorize(

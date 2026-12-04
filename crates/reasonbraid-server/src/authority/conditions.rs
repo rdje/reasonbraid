@@ -91,8 +91,8 @@ mod tests {
             decision_rule_constraints: None,
             conditions,
             delegable: false,
-            valid_from: Utc.with_ymd_and_hms(2026, 9, 1, 0, 0, 0).unwrap(),
-            expires_at: Utc.with_ymd_and_hms(2027, 9, 1, 0, 0, 0).unwrap(),
+            valid_from: Utc.with_ymd_and_hms(2026, 9, 1, 0, 0, 0).unwrap().into(),
+            expires_at: Utc.with_ymd_and_hms(2027, 9, 1, 0, 0, 0).unwrap().into(),
             status: reasonbraid_core::GrantStatus::Active,
         }
     }

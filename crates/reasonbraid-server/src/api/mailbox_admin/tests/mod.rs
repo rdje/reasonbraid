@@ -132,7 +132,9 @@ pub(crate) async fn public_handle_grants(
     assert!(!grant.delegable);
     assert_eq!(
         grant.expires_at,
-        DateTime::from_timestamp_micros(expiry.timestamp_micros()).unwrap()
+        DateTime::from_timestamp_micros(expiry.timestamp_micros())
+            .unwrap()
+            .into()
     );
     let committed:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM authority_grants g JOIN administrative_effects e ON e.tenant_id=g.tenant_id AND e.record_id=$3 JOIN site_audit s ON s.audit_id=$4 WHERE g.tenant_id=$1 AND g.grant_id=$2 AND g.valid_from=e.effected_at AND g.valid_from=s.decided_at AND e.outcome->>'kind'='applied' AND s.outcome='applied')")
         .bind(tenant.to_string()).bind(&grant.grant_id).bind(admission).bind(root).fetch_one(pool).await.unwrap();

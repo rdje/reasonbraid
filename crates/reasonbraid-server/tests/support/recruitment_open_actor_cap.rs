@@ -36,8 +36,8 @@ async fn cross_tenant_grant(pool: &PgPool, target: &CallWorld, human: &str) -> A
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: starts,
-        expires_at: ends,
+        valid_from: starts.into(),
+        expires_at: ends.into(),
         status: GrantStatus::Active,
     };
     // Published trusted issuance, not raw authority insertion or an HTTP grant route.

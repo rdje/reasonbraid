@@ -2258,15 +2258,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and ordinary and inspection evaluation against the original boundary.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.19`
-  Status: `pending` — preserve ordinary authority grant windows.
-  Owner: engineering, after the enrollment boundary window slice.
+  Status: `done` — preserve ordinary authority grant windows.
+  Owner: REASONBRAID-REPAIR-1799 after clean `164c4257`.
   Scope: move `AuthorityGrant` start and expiry to shared UTC. Keep its exact
     half-open liveness and containment within the original parent, PostgreSQL
     bindings and readback, and historical and public JSON. Keep the existing
     transaction-clock inputs at their current boundaries.
+  Census defect: the two grant writer entries still describe the stored
+    columns as never read back. Correct them for the stored grant loader
+    and keep the writer's contained results and the ordered read cursor.
   Acceptance: check exact grant start, expiry and parent edges, stored values
     and ordinary and administrative read paths through focused authority and
     mailbox controls.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.20`
+  Status: `pending` — drop unused Chrono features from the core package.
+  Owner: engineering, after the ordinary grant window slice.
+  Scope: remove the core package's `schemars/chrono04` feature and unused
+    production Chrono clock and Serde features. Keep the temporary typed
+    conversion bridge and the existing old JSON compatibility oracle.
+  Acceptance: prove the isolated core feature graph and the exact existing
+    date-time schema, run focused schema and timestamp controls, and review
+    the guarded build inputs affected by the manifest.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2325,7 +2338,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.19` | `pending` | Preserve ordinary authority grant windows. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.20` | `pending` | Drop unused Chrono features from the core package. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2352,6 +2365,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ax | `GENERATED-ARTIFACTS.6.17.5.16` | `done` | Effect readback matches stored precision and 23 focused checks pass. |
 | 1ay | `GENERATED-ARTIFACTS.6.17.5.17` | `done` | Exact submission and one-nanosecond conflict pass in the strict codec and native HTTP case. |
 | 1az | `GENERATED-ARTIFACTS.6.17.5.18` | `done` | Stored boundary precision, exact liveness and post-wait checks pass across 24 selected controls. |
+| 1ba | `GENERATED-ARTIFACTS.6.17.5.19` | `done` | Stored grant precision and ordered selection pass across 24 focused tests and six target compile checks. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4626,3 +4640,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact boundary insert and readback, public enrollment constructor and authority, mailbox scope and test conversions. The authority chapter now demonstrates stored precision and the rule used by evaluation. The standalone insertion validation gap is scheduled as `GENERATED-ARTIFACTS.8`. Continue with ordinary grant dates.
 - [x] **RENDERED BOOK** — `make book` writes 1,063 change records and renders. The submitted and stored boundary dates and the half-open rule appear in the rendered authority chapter.
 - Commit: REASONBRAID-REPAIR-1798 (leaf GENERATED-ARTIFACTS.6.17.5.18).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.19
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1799 | Preserve ordinary authority grant windows through shared UTC
+- Behavior: `AuthorityGrant` uses shared UTC for both dates and for the exact start-inclusive, expiry-exclusive check. PostgreSQL readback and the candidate cursor retain the stored microseconds and the original grant ID order.
+- Limits: scoped grant windows, original Handle-grant normalization and existing consumers. Database-driver timestamp migration remains separately owned.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — ROADMAP §4.4 and §9.5 require exact containment and compatible representations. Ordinary grant dates still used Chrono through liveness, containment and paginated selection. The two timestamp census entries incorrectly described the date columns as never read back. The explicit SQL conversions move only these two provenance classifications while both writes stay contained.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-core --locked --offline --lib --test subject_json -- authority::tests enclosing_grants_audits_and_delegation_constraints_round_trip_real_subjects` passes 17 controls. Exact UTC JSON, subject and both nanosecond window edges pass. The 39 affected fixture constructions carry the original instants into the new type. The scoped Cargo check passes for six affected integration targets.
+- [x] **NO REGRESSION** — Seven selected cases run through `scripts/run_pg_tests.py` and pass. The paginated authority test verifies both stored microsecond values and a usable grant reached after more than two pages of tied and ineligible candidates. Delegation, expiry and revocation, standalone parent checks, ordinary and inspection time edges and original mailbox Handle-grant replay and policy composition all pass. The disposable cluster is removed.
+- [x] **SOURCE REVIEW / LOCKSTEP** — The timestamp census passes all 80 sites and 78 keys and its 33 controls. The authority chapter describes the stored dates and the original cursor keys. Continue by removing the core package's unused Chrono features while retaining its compatibility conversions.
+- [x] **RENDERED BOOK** — `make book` writes 1,064 change records and renders. The stored precision example and the start-plus-grant-ID ordering are visible in the rendered authority chapter.
+- Commit: REASONBRAID-REPAIR-1799 (leaf GENERATED-ARTIFACTS.6.17.5.19).

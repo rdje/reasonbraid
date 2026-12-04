@@ -4,7 +4,7 @@ use reasonbraid_node::{HostTurnOutcome, MAX_OUTPUT_BYTES};
 
 async fn known_call(journal: &Journal, scope: &HostBudgetScope, input: u64, now: DateTime<Utc>) {
     let call = journal
-        .reserve_host_call(&scope.scope_id, limits([1, 10, 10, 10, 10, 10]), now)
+        .reserve_host_call(&scope.scope_id, limits([1, 10, 10, 10, 10, 10]), now.into())
         .await
         .unwrap();
     journal
@@ -52,7 +52,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
     );
     known_call(&journal, &scope, 2, now).await;
     let failed = journal
-        .reserve_host_call(&scope.scope_id, limits([1, 10, 10, 10, 10, 10]), now)
+        .reserve_host_call(&scope.scope_id, limits([1, 10, 10, 10, 10, 10]), now.into())
         .await
         .unwrap();
     journal
@@ -214,7 +214,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
             .is_err());
     }
     assert!(journal
-        .reserve_host_call(&scope.scope_id, limits([1; 6]), now)
+        .reserve_host_call(&scope.scope_id, limits([1; 6]), now.into())
         .await
         .is_err());
     assert!(journal
@@ -233,7 +233,7 @@ async fn host_terminal_v8_freezes_one_bound_receipt_or_retains_unresolved_work()
         .reserve_host_call(
             &unknown_scope.scope_id,
             limits([1, 10, 10, 10, 10, 10]),
-            now,
+            now.into(),
         )
         .await
         .unwrap();

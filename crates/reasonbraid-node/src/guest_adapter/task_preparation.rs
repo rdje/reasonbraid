@@ -3,6 +3,7 @@ use std::io;
 use std::thread;
 use std::time::{Duration, Instant};
 
+use reasonbraid_core::UtcTimestamp;
 use tokio::sync::oneshot;
 
 mod system;
@@ -250,8 +251,10 @@ fn prepare_original(input: Input, stop: Stop) -> GuestTaskPreparationResult {
         };
     }
     let started = Instant::now();
-    let remaining = (task.scope().deadline - chrono::Utc::now())
-        .to_std()
+    let remaining = task
+        .scope()
+        .deadline
+        .checked_duration_since(UtcTimestamp::now())
         .unwrap_or_default();
     let Some(cut) = started.checked_add(remaining) else {
         return active_refusal(

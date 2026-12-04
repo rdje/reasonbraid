@@ -52,7 +52,7 @@ async fn mixed_host_sdk_ownership_keeps_prepared_host_work_out_of_adapter() {
         .prepare_host_turn(
             "patt_host_owner",
             limits(),
-            now + chrono::Duration::seconds(20),
+            (now + chrono::Duration::seconds(20)).into(),
             local.clone(),
         )
         .await
@@ -195,7 +195,7 @@ async fn mixed_host_sdk_ownership_keeps_prepared_host_work_out_of_adapter() {
                 node.prepare_host_turn(
                     "patt_host_candidate",
                     limits(),
-                    deadline,
+                    deadline.into(),
                     host_local.clone()
                 ),
                 reasonbraid_node::execute_attempt(
@@ -221,7 +221,7 @@ async fn mixed_host_sdk_ownership_keeps_prepared_host_work_out_of_adapter() {
                 .prepare_host_turn(
                     "patt_host_candidate",
                     limits(),
-                    deadline,
+                    deadline.into(),
                     host_local.clone(),
                 )
                 .await;

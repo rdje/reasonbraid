@@ -1,5 +1,6 @@
 //! Canonical scope insertion on a caller-owned SQLite connection.
-use chrono::{DateTime, Utc};
+use std::time::Duration;
+
 use reasonbraid_core::{ReservationReference, UtcTimestamp};
 use serde_json::{json, Value};
 use sqlx::{sqlite::SqliteRow, Row, SqliteConnection};
@@ -11,8 +12,8 @@ pub(super) async fn write(
     conn: &mut SqliteConnection,
     attempt_id: &str,
     limits: HostBudgetLimits,
-    deadline: DateTime<Utc>,
-    now: DateTime<Utc>,
+    deadline: UtcTimestamp,
+    now: UtcTimestamp,
 ) -> Result<HostBudgetScope, HostBudgetError> {
     let row = command_row(conn, attempt_id).await?;
     if row.try_get::<&str, _>("status")? != "prepared" {
@@ -35,21 +36,18 @@ pub(super) async fn write(
         serde_json::from_value(payload["reservation"].clone()).map_err(corrupt)?;
     let clock = correction(conn).await?;
     reservation
-        .applicable_at(clock.server_time_at(now.into())?)
+        .applicable_at(clock.server_time_at(now)?)
         .map_err(|_| HostBudgetError::Refused("parent dispatch window is not applicable"))?;
     if !reservation.dimensions.covers(&limits.dimensions()) {
         return Err(HostBudgetError::Refused(
             "host limits exceed metered parent dimensions",
         ));
     }
-    let lifetime = deadline - now;
-    let seconds = lifetime.num_seconds();
-    let exceeds_time = seconds > limits.amounts[3]
-        || (seconds == limits.amounts[3] && lifetime.subsec_nanos() > 0);
-    if deadline <= now
-        || UtcTimestamp::from(deadline) > clock.local_time_at(reservation.expires_at)?
-        || exceeds_time
-    {
+    let maximum = Duration::from_secs(limits.amounts[3] as u64);
+    let exceeds_time = deadline
+        .checked_duration_since(now)
+        .is_some_and(|lifetime| lifetime > maximum);
+    if deadline <= now || deadline > clock.local_time_at(reservation.expires_at)? || exceeds_time {
         return Err(HostBudgetError::Refused(
             "host deadline exceeds the parent window or time limit",
         ));

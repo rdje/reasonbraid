@@ -2,7 +2,7 @@
 use super::{NodeState, PreparedHostTurn};
 use crate::{GuestTaskRun, HostBudgetError, HostBudgetScope};
 use reasonbraid_adapter::RunRequest;
-use reasonbraid_core::{UtcTimestamp, WorkItem};
+use reasonbraid_core::WorkItem;
 use std::io;
 
 /// Retains the original prepared root outside cancelable journal inspection.
@@ -54,7 +54,7 @@ impl PreparedGuestTask {
             };
             let raw = prepared.command_payload.as_deref().ok_or_else(refuse)?;
             let original: WorkItem = serde_json::from_str(raw).map_err(|_| refuse())?;
-            if run.deadline() != UtcTimestamp::from(prepared.scope.deadline)
+            if run.deadline() != prepared.scope.deadline
                 || prepared.scope.binding["operation_id"].as_str() != Some(operation_id)
                 || !run.matches_work_data(&original)
             {

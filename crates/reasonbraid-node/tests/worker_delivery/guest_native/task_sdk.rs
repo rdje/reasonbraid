@@ -56,7 +56,7 @@ async fn sdk_case(case: &str) {
     )
     .await;
     let scope = prepared.scope().clone();
-    let run = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline.into()).unwrap();
+    let run = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline).unwrap();
     let root = reasonbraid_core::repository_root().unwrap();
     host_process::native_inputs(&fixture, None);
     for path in [
@@ -134,7 +134,7 @@ async fn sdk_case(case: &str) {
             "operation" => op.push('x'),
             "objective" => changed.payload["work"]["objective"] = json!("different task"),
             "deadline" => {
-                changed.deadline = Some((scope.deadline + chrono::Duration::seconds(1)).into())
+                changed.deadline = Some(scope.deadline.checked_add_millis(1_000).unwrap())
             }
             "budget" => changed.budget_hint = Some(json!({"calls":0})),
             _ => changed.payload["command"] = json!("unsupported"),

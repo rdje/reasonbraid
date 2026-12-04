@@ -21,7 +21,7 @@ impl Journal {
             &mut tx,
             expected,
             ProviderAttemptState::Dispatched,
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await?;
         let row = sqlx::query("SELECT * FROM host_call_holds WHERE call_id=?")

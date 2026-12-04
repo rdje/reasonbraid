@@ -5,8 +5,9 @@ use crate::{
     ThreadContextError, MAX_TASK_COMMAND_BYTES, MAX_TASK_OBJECTIVE_BYTES, MAX_TASK_ROLE_BYTES,
     MAX_TASK_SUBJECT_BYTES,
 };
-use chrono::Utc;
-use reasonbraid_core::{AgentRoleId, EventId, TenantId, ThreadId, WorkItem, WorkKind};
+use reasonbraid_core::{
+    AgentRoleId, EventId, TenantId, ThreadId, UtcTimestamp, WorkItem, WorkKind,
+};
 use std::io;
 use tokio::time::Instant;
 
@@ -142,9 +143,11 @@ impl PreparedHostTurn {
             }
             // Fix once; a later read retry or clock correction cannot renew it.
             let started = Instant::now();
-            let remaining = (self.scope.deadline - Utc::now())
-                .to_std()
-                .map_err(|_| GuestTaskContextError::Deadline)?;
+            let remaining = self
+                .scope
+                .deadline
+                .checked_duration_since(UtcTimestamp::now())
+                .ok_or(GuestTaskContextError::Deadline)?;
             let cutoff = started
                 .checked_add(remaining)
                 .ok_or(GuestTaskContextError::Deadline)?;
@@ -169,7 +172,7 @@ impl PreparedHostTurn {
 }
 impl PreparedGuestContextTask {
     fn check_cutoff(&self) -> Result<(), GuestTaskContextError> {
-        if Instant::now() >= self.cutoff || Utc::now() >= self.prepared.scope.deadline {
+        if Instant::now() >= self.cutoff || UtcTimestamp::now() >= self.prepared.scope.deadline {
             Err(GuestTaskContextError::Deadline)
         } else {
             Ok(())
@@ -235,12 +238,9 @@ impl PreparedGuestContextTask {
                     ThreadContextError::SessionChanged,
                 ));
             }
-            let run = GuestTaskContextRun::from_work(
-                &self.work,
-                &context,
-                self.prepared.scope.deadline.into(),
-            )
-            .map_err(GuestTaskContextError::Encoding)?;
+            let run =
+                GuestTaskContextRun::from_work(&self.work, &context, self.prepared.scope.deadline)
+                    .map_err(GuestTaskContextError::Encoding)?;
             self.check_bound().await?;
             session
                 .check_current()

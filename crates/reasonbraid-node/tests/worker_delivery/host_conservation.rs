@@ -46,8 +46,8 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
             .record_host_budget_scope(
                 attempt,
                 HostBudgetLimits::new(dimensions(3, 30, 30, 30), 96, 96).unwrap(),
-                now + chrono::Duration::seconds(30),
-                now,
+                (now + chrono::Duration::seconds(30)).into(),
+                now.into(),
             )
             .await
             .unwrap();
@@ -60,14 +60,14 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
         for _ in 0..3 {
             calls.push(
                 node.journal()
-                    .reserve_host_call(&scope.scope_id, one, now)
+                    .reserve_host_call(&scope.scope_id, one, now.into())
                     .await
                     .unwrap(),
             );
         }
         assert!(
             node.journal()
-                .reserve_host_call(&scope.scope_id, one, now)
+                .reserve_host_call(&scope.scope_id, one, now.into())
                 .await
                 .is_err(),
             "aggregate finite cap refuses another hold"
@@ -124,7 +124,7 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
         assert!(stub.events().is_empty());
         assert!(
             node.journal()
-                .reserve_host_call(&scope.scope_id, one, now)
+                .reserve_host_call(&scope.scope_id, one, now.into())
                 .await
                 .is_err(),
             "closure never reopens admission"

@@ -1,5 +1,5 @@
 //! Canonical one-call reservation on the caller's SQLite connection.
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use sqlx::SqliteConnection;
 use uuid::Uuid;
 
@@ -9,7 +9,7 @@ pub(super) async fn write(
     conn: &mut SqliteConnection,
     scope_id: &str,
     maximum: HostBudgetLimits,
-    now: DateTime<Utc>,
+    now: UtcTimestamp,
 ) -> Result<HostCallHold, HostBudgetError> {
     if maximum.amounts[0] != 1 {
         return Err(HostBudgetError::Refused(

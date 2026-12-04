@@ -54,15 +54,15 @@ async fn work_host_issuance_atomically_chooses_one_original_owner() {
     let local = Arc::new(LocalBudget::new(parent()));
     let deadline = Utc::now() + chrono::Duration::seconds(20);
     let (left, right) = tokio::join!(
-        node.prepare_host_work(&operation, limits(), deadline, local.clone()),
-        node.prepare_host_work(&operation, limits(), deadline, local.clone())
+        node.prepare_host_work(&operation, limits(), deadline.into(), local.clone()),
+        node.prepare_host_work(&operation, limits(), deadline.into(), local.clone())
     );
     assert_eq!(usize::from(left.is_ok()) + usize::from(right.is_ok()), 1);
     let owner = left.or(right).unwrap();
     assert_eq!(owner.node_id(), node.node_id());
     assert_eq!(owner.scope().binding["operation_id"], operation);
     assert_eq!(owner.scope().limits, limits());
-    assert_eq!(owner.scope().deadline, deadline);
+    assert_eq!(owner.scope().deadline, UtcTimestamp::from(deadline));
     assert_eq!(owner.parent().dimensions, parent());
     let attempts = node
         .journal()
@@ -128,7 +128,7 @@ async fn work_host_issuance_budget_refusal_rolls_back_candidate_and_scope() {
             .prepare_host_work(
                 &operation,
                 maximum,
-                Utc::now() + chrono::Duration::seconds(20),
+                (Utc::now() + chrono::Duration::seconds(20)).into(),
                 local.clone(),
             )
             .await;
@@ -176,7 +176,8 @@ async fn work_host_issuance_races_sdk_without_leaving_candidate_attempt() {
         let host_local = Arc::new(LocalBudget::new(parent()));
         let sdk_local = LocalBudget::new(parent());
         let deadline = Utc::now() + chrono::Duration::seconds(20);
-        let host = node.prepare_host_work(&operation, limits(), deadline, host_local.clone());
+        let host =
+            node.prepare_host_work(&operation, limits(), deadline.into(), host_local.clone());
         let sdk = reasonbraid_node::execute_attempt(
             node.journal(),
             &adapter,
@@ -256,8 +257,8 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
     let local = Arc::new(LocalBudget::new(parent()));
     let deadline = now + chrono::Duration::seconds(20);
     let (left, right) = tokio::join!(
-        node.prepare_host_turn("patt_admitted", limits(), deadline, local.clone()),
-        node.prepare_host_turn("patt_admitted", limits(), deadline, local.clone())
+        node.prepare_host_turn("patt_admitted", limits(), deadline.into(), local.clone()),
+        node.prepare_host_turn("patt_admitted", limits(), deadline.into(), local.clone())
     );
     assert_eq!(usize::from(left.is_ok()) + usize::from(right.is_ok()), 1);
     let owner = left.or(right).unwrap();
@@ -285,9 +286,14 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
         .await
         .unwrap();
     assert!(
-        node.prepare_host_turn("patt_second_prepared", limits(), deadline, local.clone())
-            .await
-            .is_err(),
+        node.prepare_host_turn(
+            "patt_second_prepared",
+            limits(),
+            deadline.into(),
+            local.clone()
+        )
+        .await
+        .is_err(),
         "another prepared attempt cannot renew the physical operation allowance"
     );
     assert!(node.journal().pending_events().await.unwrap().is_empty());
@@ -391,8 +397,8 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
                     .record_host_budget_scope(
                         "patt_refused",
                         limits(),
-                        now + chrono::Duration::seconds(20),
-                        now,
+                        (now + chrono::Duration::seconds(20)).into(),
+                        now.into(),
                     )
                     .await
                     .unwrap();
@@ -439,7 +445,7 @@ async fn prepared_host_admission_binds_one_parent_or_refuses_without_partial_wri
             limits()
         };
         let result = node
-            .prepare_host_turn("patt_refused", requested, deadline, local.clone())
+            .prepare_host_turn("patt_refused", requested, deadline.into(), local.clone())
             .await;
         assert!(result.is_err(), "{case} must refuse, got {result:?}");
         assert_eq!(

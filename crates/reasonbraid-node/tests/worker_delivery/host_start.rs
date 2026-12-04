@@ -47,7 +47,7 @@ pub(super) async fn prepared(
         .prepare_host_turn(
             "patt_host_start",
             limits,
-            now + chrono::Duration::seconds(20),
+            (now + chrono::Duration::seconds(20)).into(),
             local.clone(),
         )
         .await

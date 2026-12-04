@@ -225,10 +225,7 @@ async fn bound_native_task_work_stop_during_admission_retains_original_prepared_
         panic!("actual stopped admission owner retained: {result:?}")
     };
     assert_eq!(prepared.scope().binding["operation_id"], operation);
-    assert_eq!(
-        UtcTimestamp::from(prepared.scope().deadline),
-        run.deadline()
-    );
+    assert_eq!(prepared.scope().deadline, run.deadline());
     assert_eq!(local.consumed().await, parent());
     let attempts = node
         .journal()

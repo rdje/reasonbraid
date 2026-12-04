@@ -195,7 +195,7 @@ async fn prepared(
         .prepare_host_work(
             item.operation_id.as_deref().unwrap(),
             limits,
-            Utc::now() + chrono::Duration::seconds(seconds),
+            (Utc::now() + chrono::Duration::seconds(seconds)).into(),
             local.clone(),
         )
         .await
@@ -288,10 +288,7 @@ async fn original_context_capture_keeps_real_admission_session_cut_and_canceled_
         .unwrap();
     assert!(blind.body().get("content").is_none());
     assert!(!String::from_utf8_lossy(run.encoded_payload()).contains(secret));
-    assert_eq!(
-        run.deadline(),
-        reasonbraid_core::UtcTimestamp::from(scope.deadline)
-    );
+    assert_eq!(run.deadline(), scope.deadline);
     assert_eq!(
         run.request().payload["work"]["objective"],
         "untrusted objective"

@@ -21,7 +21,7 @@ pub(super) async fn active(
     tag: &str,
 ) -> (Fixture, Node, Arc<LocalBudget>, ActiveGuestTask, String) {
     let (fixture, node, local, original, work, raw) = task_binding::prepared(stub, tag, None).await;
-    let request = GuestTaskRun::from_work(&work, original.scope().deadline.into())
+    let request = GuestTaskRun::from_work(&work, original.scope().deadline)
         .unwrap()
         .request();
     let operation = original.scope().binding["operation_id"]

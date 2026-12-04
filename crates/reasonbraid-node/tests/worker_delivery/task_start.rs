@@ -9,7 +9,7 @@ async fn original_task_start_commits_once_and_retains_active_task_evidence() {
         task_binding::prepared(&stub, "task-start", None).await;
     let scope = original.scope().clone();
     let parent = original.parent().clone();
-    let request = GuestTaskRun::from_work(&work, scope.deadline.into())
+    let request = GuestTaskRun::from_work(&work, scope.deadline)
         .unwrap()
         .request();
     let prepared = prepare_guest_task(
@@ -90,7 +90,7 @@ async fn earlier_task_inspection_cannot_authorize_changed_work_or_revocation() {
         let (_fixture, node, local, original, work, raw) =
             task_binding::prepared(&stub, case, None).await;
         let scope = original.scope().clone();
-        let request = GuestTaskRun::from_work(&work, scope.deadline.into())
+        let request = GuestTaskRun::from_work(&work, scope.deadline)
             .unwrap()
             .request();
         let prepared = prepare_guest_task(
@@ -169,7 +169,7 @@ async fn canceled_task_begin_retains_first_clock_and_original_preparation_withou
     let (_fixture, node, local, original, work, _) =
         task_binding::prepared(&stub, "task-start-cancel", None).await;
     let scope = original.scope().clone();
-    let request = GuestTaskRun::from_work(&work, scope.deadline.into())
+    let request = GuestTaskRun::from_work(&work, scope.deadline)
         .unwrap()
         .request();
     let prepared = prepare_guest_task(

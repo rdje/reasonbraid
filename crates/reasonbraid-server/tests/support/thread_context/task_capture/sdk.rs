@@ -90,9 +90,7 @@ async fn original_context_sdk_keeps_actual_owner_through_data_refusal_stop_and_f
         let mut wrong = request.clone();
         match case {
             "input" => wrong.payload["work"]["objective"] = json!("replace original goal"),
-            "deadline" => {
-                wrong.deadline = Some((scope.deadline + chrono::Duration::seconds(1)).into())
-            }
+            "deadline" => wrong.deadline = Some(scope.deadline.checked_add_millis(1_000).unwrap()),
             "budget" => wrong.budget_hint = Some(json!({})),
             "foreign" => {
                 wrong.payload["context"]["thread_id"] = json!(reasonbraid_core::ThreadId::new())
@@ -252,7 +250,7 @@ async fn original_context_sdk_keeps_actual_owner_through_data_refusal_stop_and_f
         .find(|i| i.thread_id == thread)
         .unwrap();
     let work = serde_json::from_str(&work.payload).unwrap();
-    let request = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline.into())
+    let request = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline)
         .unwrap()
         .request();
     let (adapter, execution) = reasonbraid_node::prepare_guest_task_sdk(

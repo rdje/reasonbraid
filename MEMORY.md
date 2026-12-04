@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1830` — retain shared UTC deadlines through guest fixture and Task execution.
-- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17.5.51` (`pending`).
-- next_action: Move frozen host scope deadlines and original admission, start and call clocks to shared UTC. Continue dependency migration, schema inventory, private receipt guidance, clean checkpoint and authorized publication. Send current gate OUT to FSMGen after confirming the clean boundary. The direct SpecForge release remains pending.
+- latest_commit: `REASONBRAID-REPAIR-1831` — use shared UTC for frozen host scope deadlines and admission clocks.
+- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17.5.52` (`pending`).
+- next_action: Move retained host call facts, original resolution, closure and terminal receipt dates to shared UTC. Continue dependency migration, schema inventory, private receipt guidance, clean checkpoint and authorized publication. Notify FSMGen of the current gate's actual OUT after checking the clean boundary. The direct SpecForge release remains pending.

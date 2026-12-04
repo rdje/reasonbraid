@@ -265,7 +265,7 @@ pub(super) async fn write(
     }
     if matches!(event, HostCallEvent::Dispatch) {
         let scope_id: &str = hold.try_get("scope_id")?;
-        let scope = open_scope(&mut *conn, scope_id, now).await?;
+        let scope = open_scope(&mut *conn, scope_id, now.into()).await?;
         let charge = charged(&mut *conn, scope_id).await?;
         if (0..6).any(|index| charge.amounts[index] > scope.limits.amounts[index]) {
             return Err(HostBudgetError::Refused(

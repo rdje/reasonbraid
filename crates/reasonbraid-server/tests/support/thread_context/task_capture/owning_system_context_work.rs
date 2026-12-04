@@ -186,7 +186,10 @@ async fn original_system_context_work_keeps_original_capture_fences_and_preparat
         panic!("actual prepared owner retained: {result:?}")
     };
     assert_eq!(prepared.scope().binding["operation_id"], operation);
-    assert_eq!(prepared.scope().deadline, deadline);
+    assert_eq!(
+        prepared.scope().deadline,
+        reasonbraid_core::UtcTimestamp::from(deadline)
+    );
     assert!(node
         .journal()
         .attempt_history(&prepared.scope().attempt_id)
@@ -268,10 +271,7 @@ async fn original_system_context_work_keeps_original_capture_fences_and_preparat
                 run.encoded_payload(),
                 context.run().unwrap().encoded_payload()
             );
-            assert_eq!(
-                run.deadline(),
-                reasonbraid_core::UtcTimestamp::from(context.scope().deadline)
-            );
+            assert_eq!(run.deadline(), context.scope().deadline);
             assert!(GuestTaskRun::try_from(&run.request()).is_err());
         }
         no_terminal(&node, &operation, &local).await;

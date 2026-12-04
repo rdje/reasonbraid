@@ -119,7 +119,12 @@ pub(super) async fn prepared_with_cut(
         .unwrap();
     let local = Arc::new(LocalBudget::new(reservation));
     let prepared = node
-        .prepare_host_turn("patt_bound_calls", limits, now + lifetime, local.clone())
+        .prepare_host_turn(
+            "patt_bound_calls",
+            limits,
+            (now + lifetime).into(),
+            local.clone(),
+        )
         .await
         .unwrap();
     (fixture, node, local, prepared)
@@ -328,8 +333,8 @@ async fn bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch() {
                     .record_host_budget_scope(
                         "patt_other_scope",
                         scope_limits(),
-                        now + chrono::Duration::seconds(20),
-                        now,
+                        (now + chrono::Duration::seconds(20)).into(),
+                        now.into(),
                     )
                     .await
                     .unwrap();

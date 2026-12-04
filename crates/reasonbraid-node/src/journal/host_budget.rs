@@ -2,8 +2,7 @@
 //! Recording a scope or hold grants no provider dispatch permission. The trusted
 //! node issuer and both budget gates must independently admit the real producer.
 
-use chrono::{DateTime, Utc};
-use reasonbraid_core::{BudgetDimensions, ReservationReference};
+use reasonbraid_core::{BudgetDimensions, ReservationReference, UtcTimestamp};
 use serde_json::Value;
 use sqlx::{sqlite::SqliteRow, Row, SqliteConnection};
 
@@ -157,7 +156,7 @@ pub struct HostBudgetScope {
     pub binding: Value,
     pub limits: HostBudgetLimits,
     /// Absolute deadline in the local journal's clock domain; never renewed.
-    pub deadline: DateTime<Utc>,
+    pub deadline: UtcTimestamp,
 }
 
 /// Compare only immutable stored identity, never fresh spending admission.
@@ -211,9 +210,7 @@ async fn read_scope(
         attempt_id: row.try_get("attempt_id")?,
         binding: serde_json::from_str(row.try_get("binding_json")?).map_err(corrupt)?,
         limits: read_limits(&row)?,
-        deadline: DateTime::parse_from_rfc3339(row.try_get("deadline")?)
-            .map_err(corrupt)?
-            .with_timezone(&Utc),
+        deadline: UtcTimestamp::parse_rfc3339(row.try_get("deadline")?).map_err(corrupt)?,
     })
 }
 
@@ -239,7 +236,7 @@ async fn held(
 async fn open_scope(
     conn: &mut SqliteConnection,
     scope_id: &str,
-    now: DateTime<Utc>,
+    now: UtcTimestamp,
 ) -> Result<HostBudgetScope, HostBudgetError> {
     let scope = read_scope(conn, scope_id).await?;
     if closure::read_closure(conn, scope_id).await?.is_some() {
@@ -257,7 +254,7 @@ async fn open_scope(
     let reservation: ReservationReference =
         serde_json::from_value(scope.binding["reservation"].clone()).map_err(corrupt)?;
     reservation
-        .applicable_at(correction(conn).await?.server_time_at(now.into())?)
+        .applicable_at(correction(conn).await?.server_time_at(now)?)
         .map_err(|_| HostBudgetError::Refused("parent dispatch window is closed"))?;
     Ok(scope)
 }
@@ -286,8 +283,8 @@ impl Journal {
         &self,
         attempt_id: &str,
         limits: HostBudgetLimits,
-        deadline: DateTime<Utc>,
-        now: DateTime<Utc>,
+        deadline: UtcTimestamp,
+        now: UtcTimestamp,
     ) -> Result<HostBudgetScope, HostBudgetError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let scope = scope::write(&mut tx, attempt_id, limits, deadline, now).await?;
@@ -322,7 +319,7 @@ impl Journal {
         &self,
         scope_id: &str,
         maximum: HostBudgetLimits,
-        now: DateTime<Utc>,
+        now: UtcTimestamp,
     ) -> Result<HostCallHold, HostBudgetError> {
         if maximum.amounts[0] != 1 {
             return Err(HostBudgetError::Refused(

@@ -293,7 +293,7 @@ async fn original_context_control_keeps_exact_frames_source_input_pair_cut_and_l
         .find(|i| i.thread_id == legacy_thread)
         .unwrap();
     let work = serde_json::from_str(&item.payload).unwrap();
-    let run = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline.into()).unwrap();
+    let run = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline).unwrap();
     let mut legacy = reasonbraid_node::prepare_guest_task(
         root,
         &run.request(),

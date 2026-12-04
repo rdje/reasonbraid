@@ -1,5 +1,4 @@
 //! Prepared node admission/hold composition; no producer is launched.
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{CacheVerdict, ProviderAttemptId, ReservationReference, UtcTimestamp};
 use sqlx::SqliteConnection;
 
@@ -15,7 +14,7 @@ impl Journal {
         &self,
         attempt_id: &str,
         limits: HostBudgetLimits,
-        deadline: DateTime<Utc>,
+        deadline: UtcTimestamp,
         local: &LocalBudget,
     ) -> Result<(HostBudgetScope, ReservationReference, Option<String>), HostBudgetError> {
         self.prepare_host_scope_transaction(attempt_id, None, limits, deadline, local)
@@ -26,7 +25,7 @@ impl Journal {
         &self,
         operation_id: &str,
         limits: HostBudgetLimits,
-        deadline: DateTime<Utc>,
+        deadline: UtcTimestamp,
         local: &LocalBudget,
     ) -> Result<(HostBudgetScope, ReservationReference, Option<String>), HostBudgetError> {
         let attempt_id = ProviderAttemptId::new().to_string();
@@ -45,7 +44,7 @@ impl Journal {
         attempt_id: &str,
         new_operation: Option<&str>,
         limits: HostBudgetLimits,
-        deadline: DateTime<Utc>,
+        deadline: UtcTimestamp,
         local: &LocalBudget,
     ) -> Result<(HostBudgetScope, ReservationReference, Option<String>), HostBudgetError> {
         if !local.has_finite_ceiling() {
@@ -54,11 +53,11 @@ impl Journal {
             ));
         }
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
-        let now = Utc::now();
+        let now = UtcTimestamp::now();
         if let Some(operation_id) = new_operation {
             // The candidate and its scope share this transaction. A losing
             // owner, stale admission or budget refusal rolls both back.
-            attempt_prepare::write(&mut tx, attempt_id, operation_id, now.into()).await?;
+            attempt_prepare::write(&mut tx, attempt_id, operation_id, now).await?;
         }
         let row: Option<(String, String, String, String)> = sqlx::query_as(
             "SELECT a.status,a.operation_id,c.command_id,c.tenant_id FROM attempts a \
@@ -132,7 +131,7 @@ pub(super) async fn fresh_server_time(
     conn: &mut SqliteConnection,
     command_id: &str,
     tenant_id: &str,
-    now: DateTime<Utc>,
+    now: UtcTimestamp,
 ) -> Result<UtcTimestamp, HostBudgetError> {
     let decision = cached_admission::read(&mut *conn, command_id)
         .await?
@@ -148,7 +147,7 @@ pub(super) async fn fresh_server_time(
         "host tenant has no epoch reference",
     ))?;
     let epoch = u64::try_from(epoch).map_err(|_| corrupt("host tenant epoch is negative"))?;
-    let server_now = correction(&mut *conn).await?.server_time_at(now.into())?;
+    let server_now = correction(&mut *conn).await?.server_time_at(now)?;
     if decision.decided_at > server_now
         || !matches!(decision.evaluate(server_now, epoch), CacheVerdict::Allow)
     {

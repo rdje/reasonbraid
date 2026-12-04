@@ -51,7 +51,7 @@ async fn bound_native_system_task_sdk_retains_exact_binding_and_pre_ack_uncertai
         )
         .await;
         let scope = prepared.scope().clone();
-        let run = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline.into()).unwrap();
+        let run = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline).unwrap();
         let request = run.request();
         let operation = scope.binding["operation_id"].as_str().unwrap().to_owned();
         let root = reasonbraid_core::repository_root().unwrap();
@@ -123,7 +123,7 @@ async fn bound_native_system_task_sdk_retains_exact_binding_and_pre_ack_uncertai
                     changed.payload["work"]["objective"] = json!("changed original Task")
                 }
                 "deadline" => {
-                    changed.deadline = Some((scope.deadline + chrono::Duration::seconds(1)).into())
+                    changed.deadline = Some(scope.deadline.checked_add_millis(1_000).unwrap())
                 }
                 "budget" => changed.budget_hint = Some(json!({"calls":0})),
                 _ => changed.payload["command"] = json!("untrusted selector"),

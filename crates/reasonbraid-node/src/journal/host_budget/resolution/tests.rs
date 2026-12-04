@@ -63,7 +63,12 @@ async fn setup(
         .await
         .unwrap();
     let scope = journal
-        .record_host_budget_scope(tag, limits(3, 30), now + Duration::seconds(5), now)
+        .record_host_budget_scope(
+            tag,
+            limits(3, 30),
+            (now + Duration::seconds(5)).into(),
+            now.into(),
+        )
         .await
         .unwrap();
     journal
@@ -71,7 +76,7 @@ async fn setup(
         .await
         .unwrap();
     let call = journal
-        .reserve_host_call(&scope.scope_id, limits(1, 10), now)
+        .reserve_host_call(&scope.scope_id, limits(1, 10), now.into())
         .await
         .unwrap();
     (fixture, journal, scope, call, now)

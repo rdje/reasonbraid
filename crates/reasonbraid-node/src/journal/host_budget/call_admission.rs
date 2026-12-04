@@ -1,6 +1,5 @@
 //! Fresh original-bound call allocation/marker, separate from producer origin.
-use chrono::Utc;
-use reasonbraid_core::ProviderAttemptState;
+use reasonbraid_core::{ProviderAttemptState, UtcTimestamp};
 use sqlx::Row;
 
 use super::{
@@ -21,7 +20,7 @@ impl Journal {
         if let Some(original) = original_task {
             start::check_task_payload(&mut tx, expected, original).await?;
         }
-        let now = Utc::now();
+        let now = UtcTimestamp::now();
         start::checked_scope(&mut tx, expected, ProviderAttemptState::Dispatched, now).await?;
         let hold = hold::write(&mut tx, &expected.scope_id, maximum, now).await?;
         tx.commit().await?;
@@ -38,7 +37,7 @@ impl Journal {
         if let Some(task) = original_task {
             start::check_task_payload(&mut tx, expected, task).await?;
         }
-        let now = Utc::now();
+        let now = UtcTimestamp::now();
         start::checked_scope(&mut tx, expected, ProviderAttemptState::Dispatched, now).await?;
         let row = sqlx::query("SELECT * FROM host_call_holds WHERE call_id=?")
             .bind(&original.call_id)
@@ -54,8 +53,13 @@ impl Journal {
                 "bound host call no longer matches original hold",
             ));
         }
-        let recorded =
-            facts::write(&mut tx, &original.call_id, &HostCallEvent::Dispatch, now).await?;
+        let recorded = facts::write(
+            &mut tx,
+            &original.call_id,
+            &HostCallEvent::Dispatch,
+            now.into(),
+        )
+        .await?;
         tx.commit().await?;
         Ok(recorded)
     }

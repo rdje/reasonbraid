@@ -118,7 +118,7 @@ async fn canceled_task_terminal_keeps_frozen_intent_and_finishes_after_original_
     )
     .await;
     let scope = prepared.scope().clone();
-    let run = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline.into()).unwrap();
+    let run = reasonbraid_node::GuestTaskRun::from_work(&work, scope.deadline).unwrap();
     let mut attachment = reasonbraid_node::prepare_guest_task(
         prepared,
         &run.request(),
@@ -155,7 +155,7 @@ async fn canceled_task_terminal_keeps_frozen_intent_and_finishes_after_original_
     assert!(!finishing.locally_settled());
     assert_eq!(local.consumed().await, host_calls::parent());
     tokio::time::sleep(Duration::from_millis(300)).await;
-    assert!(Utc::now() > scope.deadline);
+    assert!(UtcTimestamp::now() > scope.deadline);
     sqlx::query("UPDATE tenant_epochs SET epoch=epoch+1")
         .execute(&db)
         .await

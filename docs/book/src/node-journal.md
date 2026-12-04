@@ -1388,6 +1388,12 @@ nanosecond later. Only one scope can be recorded per physical attempt; another
 registration cannot enlarge it, replace its binding or renew its deadline.
 Later command authorization refresh leaves the original snapshot intact.
 
+`record_host_budget_scope` takes `UtcTimestamp` for both the deadline and the
+local observation time. `HostBudgetScope.deadline` exposes the recorded cutoff
+in the same type. SQLite retains its UTC text with the original precision.
+For example, `2026-12-04T23:04:30.123456789Z` is stored as
+`2026-12-04T23:04:30.123456789+00:00`.
+
 `reserve_host_call(scope_id, maximum, now)` holds exactly one call and all its
 finite maxima, only while the outer attempt is `dispatched` and the frozen
 deadline and parent window remain open. It obtains a SQLite `BEGIN IMMEDIATE`
@@ -1395,6 +1401,12 @@ transaction, sums existing holds, checks each dimension's remaining room and
 commits the new hold before returning its generated call id. Concurrent journal
 handles therefore cannot both consume the same last call or byte allowance.
 A refusal inserts no partial debit.
+
+`reserve_host_call` accepts a `UtcTimestamp` observation. The bound Node APIs
+sample their local clock inside the write transaction, after waiting for the
+lock. Original start and call checks compare that sample against the retained
+local cutoff and use the measured correction for the server-issued parent
+window.
 
 For a two-call scope with 8,000 input tokens, a first 5,000-token hold leaves
 3,000 tokens for the next hold even if there is still one call available.

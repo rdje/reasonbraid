@@ -242,7 +242,7 @@ async fn run_admitted(input: Input, stop: &Stop) -> GuestSystemContextTaskWorkRe
         .prepare_host_work(
             &input.operation,
             input.config.limits(),
-            input.deadline.into(),
+            input.deadline,
             input.local.clone(),
         )
         .await

@@ -1,6 +1,7 @@
 //! Fresh bound outer-start marker, before any trusted producer startup.
-use chrono::{DateTime, Utc};
-use reasonbraid_core::{ProviderAttemptState, ProviderAttemptTransition, ReservationReference};
+use reasonbraid_core::{
+    ProviderAttemptState, ProviderAttemptTransition, ReservationReference, UtcTimestamp,
+};
 use serde_json::Value;
 use sqlx::{Row, SqliteConnection};
 
@@ -22,7 +23,7 @@ impl Journal {
             &mut tx,
             expected,
             ProviderAttemptState::Prepared,
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await?;
         tx.commit().await?;
@@ -44,7 +45,7 @@ impl Journal {
             &mut tx,
             expected,
             ProviderAttemptState::Dispatched,
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await?;
         tx.commit().await?;
@@ -84,7 +85,7 @@ impl Journal {
         if let Some(payload) = original_payload {
             check_task_payload(&mut tx, expected, payload).await?;
         }
-        let now = Utc::now();
+        let now = UtcTimestamp::now();
         let scope = checked_scope(&mut tx, expected, ProviderAttemptState::Prepared, now).await?;
         transition::write(
             &mut tx,
@@ -94,7 +95,7 @@ impl Journal {
                 provider_request_id: None,
                 evidence: None,
                 event: None,
-                at: now.into(),
+                at: now,
             },
         )
         .await?;
@@ -123,7 +124,7 @@ pub(super) async fn checked_scope(
     conn: &mut SqliteConnection,
     expected: &HostBudgetScope,
     required: ProviderAttemptState,
-    now: DateTime<Utc>,
+    now: UtcTimestamp,
 ) -> Result<HostBudgetScope, HostBudgetError> {
     let scope = read_scope(&mut *conn, &expected.scope_id).await?;
     if !super::same_scope(&scope, expected) {

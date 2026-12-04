@@ -228,7 +228,13 @@ async fn bound_host_turn_uncertainty_invalid_input_and_changed_snapshot_retain_r
         .unwrap();
     let db = pool(&node).await;
     sqlx::query("UPDATE host_budget_scopes SET deadline=? WHERE scope_id=?")
-        .bind((scope.deadline + chrono::Duration::seconds(1)).to_rfc3339())
+        .bind(
+            scope
+                .deadline
+                .checked_add_millis(1_000)
+                .unwrap()
+                .to_rfc3339(),
+        )
         .bind(&scope.scope_id)
         .execute(&db)
         .await

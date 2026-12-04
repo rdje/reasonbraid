@@ -1,8 +1,7 @@
 //! Node-bound prepared ownership, separate from actual producer permission.
 use std::sync::Arc;
 
-use chrono::{DateTime, Utc};
-use reasonbraid_core::ReservationReference;
+use reasonbraid_core::{ReservationReference, UtcTimestamp};
 
 use super::{Node, NodeState};
 use crate::{HostBudgetError, HostBudgetLimits, HostBudgetScope, LocalBudget};
@@ -147,7 +146,7 @@ impl Node {
         &self,
         operation_id: &str,
         limits: HostBudgetLimits,
-        deadline: DateTime<Utc>,
+        deadline: UtcTimestamp,
         local: Arc<LocalBudget>,
     ) -> Result<PreparedHostTurn, HostBudgetError> {
         let state = self.state.read().await;
@@ -177,7 +176,7 @@ impl Node {
         &self,
         attempt_id: &str,
         limits: HostBudgetLimits,
-        deadline: DateTime<Utc>,
+        deadline: UtcTimestamp,
         local: Arc<LocalBudget>,
     ) -> Result<PreparedHostTurn, HostBudgetError> {
         let state = self.state.read().await;

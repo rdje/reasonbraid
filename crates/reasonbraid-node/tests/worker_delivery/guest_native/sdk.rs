@@ -258,7 +258,7 @@ pub(super) async fn fixture_run_with_mode(
     .unwrap();
     let request = RunRequest {
         payload: json!({"kind":"guest_fixture","profile":GUEST_FIXTURE_PROFILE,"version":1}),
-        deadline: Some(scope.deadline.into()),
+        deadline: Some(scope.deadline),
         budget_hint: None,
     };
     (fixture, node, local, prepared, config, request, tls, canary)

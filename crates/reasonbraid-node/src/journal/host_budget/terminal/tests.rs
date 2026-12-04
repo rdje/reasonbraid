@@ -52,8 +52,8 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
         .record_host_budget_scope(
             "att_terminal_task",
             limits,
-            now + chrono::Duration::seconds(5),
-            now,
+            (now + chrono::Duration::seconds(5)).into(),
+            now.into(),
         )
         .await
         .unwrap();
@@ -129,7 +129,7 @@ async fn task_terminal_checks_original_command_inside_actual_terminal_transactio
     assert_eq!(first.recorded_at(), frozen_at);
     assert_eq!(first.whole_turn_seconds(), 7);
     assert_eq!(first.measured().calls, Some(0));
-    assert!(frozen_at > scope.deadline);
+    assert!(reasonbraid_core::UtcTimestamp::from(frozen_at) > scope.deadline);
     // A committed first association is immutable. Recovery of that receipt is
     // not a new association or fresh-spend gate after later command edits.
     sqlx::query("UPDATE commands SET payload=? WHERE command_id='cmd_terminal_task'")

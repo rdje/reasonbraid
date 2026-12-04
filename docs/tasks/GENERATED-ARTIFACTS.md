@@ -2778,8 +2778,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     acknowledged. The observation supplies no owner handoff or release.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.51`
-  Status: `pending` — migrate frozen host scope deadlines and admission clocks.
-  Owner: engineering, after retained guest fixture and Task deadlines.
+  Status: `done` — migrate frozen host scope deadlines and admission clocks.
+  Owner: REASONBRAID-REPAIR-1831 after clean `5d8e8c5a`.
   Scope: move `HostBudgetScope` and its SQLite deadline reader, canonical
     scope writer, Node original work/turn preparation and the direct start and
     per-call expiry checks to shared UTC. Keep the clock sample after the
@@ -2788,6 +2788,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Preserve the local hold and unchanged transaction/refusal order.
   Acceptance: check exact parent cutoff and elapsed duration edges, existing
     retained scope reads and direct start/call admission through the Node.
+  Shared host follow-through: the normal ReasonBraid gate passed at
+    `5d8e8c5a`. At 23:01 UTC the broker queued its actual OUT to FSMGen as
+    `msg_01a2434a6ac87921bdc8f27bfa3056f1`. FSMGen had acknowledged the gate
+    plan and reported it would keep timing unreserved while waiting for the
+    owners' actual releases. At 23:02 UTC FSMGen confirmed receipt of OUT and
+    reported a new LinkedSpec gate. The SpecForge owner release remained pending.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.52`
+  Status: `pending` — migrate host fact, closure and terminal receipt timestamps.
+  Owner: engineering, after the frozen host scope and admission clock migration.
+  Scope: move recorded host call facts, original resolution and uncertainty,
+    scope closure and frozen terminal recording dates to shared UTC through
+    their journal readers, writers and direct Node producers. Keep first-write
+    SQLite text, exact replay, retained attempt identity and charge custody.
+    Remove the temporary date bridges at the existing call fact boundary.
+  Acceptance: check late evidence, closure and terminal replay under retained
+    host state, exact date bytes and the original settlement outcome.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2878,7 +2895,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.51` | `pending` | Move frozen host scope deadlines and original admission/start/call clocks to shared UTC. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.52` | `pending` | Move host call fact, resolution, closure and terminal receipt timestamps to shared UTC. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2937,6 +2954,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cd | `GENERATED-ARTIFACTS.6.17.5.48` | `done` | Seven exact lifecycle, crash, rollback, SDK deadline and Worker clock cases pass. Direct integration callers type-check. |
 | 1ce | `GENERATED-ARTIFACTS.6.17.5.49` | `done` | Six focused date spelling, duration, Worker clock and guest custody cases pass. |
 | 1cf | `GENERATED-ARTIFACTS.6.17.5.50` | `done` | Five native Node cases and one owned PostgreSQL context case pass. Retained guest deadlines and context CLI documentation match current behavior. |
+| 1cg | `GENERATED-ARTIFACTS.6.17.5.51` | `done` | Six focused cases preserve exact scope date text, fractional cutoff, original start, call limits and settlement custody. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5631,3 +5649,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the nineteen Node source edits and twenty direct integration inputs. Compare all twelve affected guard spans with R1829. Changes carry the same dates through parsers, bindings, original timeouts and the still-legacy host boundary. Scope-negative selectors follow the typed expressions. `bash -n` and `scripts/check_action_boundary.sh --self-test` pass with all 153 scope negatives. The adapter chapter preserves the explicit CLI prerequisites and gives a fractional deadline example.
 - [x] **RENDERED BOOK** — `make book` renders the exact fractional example and context CLI cross-reference. The three obsolete pending statements are absent from the HTML.
 - Commit: REASONBRAID-REPAIR-1830 (leaf GENERATED-ARTIFACTS.6.17.5.50).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.51
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1831 | Use shared UTC for frozen host scope deadlines and admission clocks
+- Behavior: frozen scope deadlines, original work and turn preparation, host start and per-call admission carry shared UTC. Use the same local sample after the existing SQLite write wait and preserve the corrected-server parent-window check. Guest work hands its original deadline directly to the host API.
+- Limits: scoped original scope creation, reads and new-spend checks. Recorded facts and terminal timestamps remain a separate next slice. Two explicit date conversions connect the still-legacy fact writer to the shared admission clock.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The ordinary host scope reader, admission writer, Node entrypoints and start/call gates still carry Chrono dates. Guest handoff converts its shared date at the call. The exact fractional limit uses a lexical-locality exception for a duration accessor.
+- [x] **FIX / FOCUSED CHECK** — Six exact native `cargo test --locked --offline -p reasonbraid-node` cases pass for frozen terminal input, finite scopes, original host work issuance, prepared admission, original start and bound call dispatch. `cargo check --locked --offline -p reasonbraid-node -p reasonbraid-server --lib --test worker_delivery --test host_budget --test node_channel` passes. The storage checker passes over 1,930 files with five existing exceptions after retiring the now-unused scope entry.
+- [x] **NO REGRESSION** — Native results accept the exact cutoff and refuse one extra nanosecond. The selected case reads raw SQLite `created_at` and `deadline` and compares them with the previous format using a nine-digit fractional sample. Original hold, race, start marker and settlement custody controls pass.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the scope and caller edits and the 80 direct test calls inventoried across the public methods. The ordinary and system Work admission bodies and their context Work modules change only by dropping one obsolete deadline conversion per call. Recompute the four exact hashes after comparing their prior bodies, and keep each renewal mutation on the typed input. `bash -n` and `scripts/check_action_boundary.sh --self-test` pass with all 153 scope negatives. The journal chapter gives the typed local deadline, exact SQLite spelling and clock sample behavior.
+- [x] **RENDERED BOOK** — `make book` renders the exact UTC storage example and bound Node sampling guidance in the journal chapter.
+- Commit: REASONBRAID-REPAIR-1831 (leaf GENERATED-ARTIFACTS.6.17.5.51).

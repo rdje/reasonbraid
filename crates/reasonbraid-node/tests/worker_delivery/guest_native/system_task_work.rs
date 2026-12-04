@@ -196,10 +196,7 @@ async fn bound_native_system_task_work_retains_admission_refusals_and_original_r
             GuestSystemTaskWorkCustody::Prepared(prepared) if case == "sql-stop" => {
                 assert!(errors.is_empty());
                 assert_eq!(prepared.scope().binding["operation_id"], operation);
-                assert_eq!(
-                    UtcTimestamp::from(prepared.scope().deadline),
-                    run.deadline()
-                );
+                assert_eq!(prepared.scope().deadline, run.deadline());
                 assert_eq!(prepared.scope().limits, limits);
             }
             GuestSystemTaskWorkCustody::Completion(error) if case == "metadata-pending" => {
@@ -257,7 +254,7 @@ async fn bound_native_system_task_work_retains_admission_refusals_and_original_r
             assert_eq!(scope.attempt_id, attempts[0].attempt_id);
             assert_eq!(scope.binding["operation_id"], operation);
             assert_eq!(scope.limits, limits);
-            assert_eq!(UtcTimestamp::from(scope.deadline), run.deadline());
+            assert_eq!(scope.deadline, run.deadline());
             assert!(node
                 .journal()
                 .host_turn_finalization(&scope.scope_id)

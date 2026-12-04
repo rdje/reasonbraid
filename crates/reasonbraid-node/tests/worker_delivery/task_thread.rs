@@ -31,7 +31,7 @@ async fn fixed_task_start_thread_returns_original_stop_success_and_revocation_cu
         let (_fixture, node, local, original, work, _) =
             task_binding::prepared(&stub, case, None).await;
         let scope = original.scope().clone();
-        let request = GuestTaskRun::from_work(&work, scope.deadline.into())
+        let request = GuestTaskRun::from_work(&work, scope.deadline)
             .unwrap()
             .request();
         let prepared = prepare_guest_task(
@@ -105,7 +105,7 @@ async fn canceled_task_thread_observation_does_not_detach_original_start_or_resu
     let (_fixture, node, local, original, work, _) =
         task_binding::prepared(&stub, "task-thread-observer", None).await;
     let scope = original.scope().clone();
-    let request = GuestTaskRun::from_work(&work, scope.deadline.into())
+    let request = GuestTaskRun::from_work(&work, scope.deadline)
         .unwrap()
         .request();
     let prepared = prepare_guest_task(
@@ -158,7 +158,7 @@ async fn task_start_thread_does_not_renew_a_cut_spent_while_queued() {
     )
     .await;
     let scope = original.scope().clone();
-    let request = GuestTaskRun::from_work(&work, scope.deadline.into())
+    let request = GuestTaskRun::from_work(&work, scope.deadline)
         .unwrap()
         .request();
     let prepared = prepare_guest_task(
@@ -169,7 +169,10 @@ async fn task_start_thread_does_not_renew_a_cut_spent_while_queued() {
     .unwrap();
     let execution = GuestTaskStartExecution::spawn(prepared.attach()).unwrap();
     let control = execution.control().unwrap();
-    let remaining = (scope.deadline - Utc::now()).to_std().unwrap_or_default();
+    let remaining = scope
+        .deadline
+        .checked_duration_since(UtcTimestamp::now())
+        .unwrap_or_default();
     tokio::time::sleep(remaining + Duration::from_millis(10)).await;
     let start = control.start();
     body(&execution).await;

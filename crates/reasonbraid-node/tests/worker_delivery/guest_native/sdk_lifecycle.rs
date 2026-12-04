@@ -28,8 +28,7 @@ async fn bound_native_sdk_before_start_refusals_keep_original_owner() {
                 changed.payload["profile"] = json!("unsupported");
             }
             if bad == "deadline" {
-                changed.deadline =
-                    Some((scope.deadline + chrono::Duration::milliseconds(1)).into());
+                changed.deadline = Some(scope.deadline.checked_add_millis(1).unwrap());
             }
             let error = prepare_guest_fixture_sdk(
                 prepared,
@@ -82,7 +81,10 @@ async fn bound_native_sdk_before_start_refusals_keep_original_owner() {
                     .unwrap();
             }
             if case == "expired" {
-                let remaining = (scope.deadline - Utc::now()).to_std().unwrap_or_default();
+                let remaining = scope
+                    .deadline
+                    .checked_duration_since(UtcTimestamp::now())
+                    .unwrap_or_default();
                 tokio::time::sleep(remaining + Duration::from_millis(10)).await;
             }
             let mut join = tokio::task::spawn_blocking(move || execution.into_result());

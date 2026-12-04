@@ -122,7 +122,7 @@ pub(super) async fn original_task_attachment(
     )
     .await;
     let scope = prepared.scope().clone();
-    let run = GuestTaskRun::from_work(&work, scope.deadline.into()).unwrap();
+    let run = GuestTaskRun::from_work(&work, scope.deadline).unwrap();
     let operation = scope.binding["operation_id"].as_str().unwrap();
     let attachment = prepare_guest_task(prepared, &run.request(), operation)
         .unwrap()

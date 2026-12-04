@@ -2523,6 +2523,10 @@ Storage failure or canceled uncommitted writes keep the original active cycle;
 a repeat verifies the same marker and cannot replace its event/time. Retrying
 an old retired cycle also leaves a newer active cycle unchanged.
 
+The retirement time records the first local scheduling change, for example
+`2026-12-04T18:35:12.123456789+00:00` in SQLite. An exact replay preserves the
+same time. A marker with an invalid date makes retirement history incomplete.
+
 This permits the next durable controller request. It does not ACK an input,
 repeat a producer or release resources: an unknown report keeps the entire root
 and Call holds and the concurrency slot. After the exact durable result, the

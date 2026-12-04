@@ -303,6 +303,8 @@ async fn run_closed_cycle(reserve: bool) {
     .await
     .unwrap();
     assert_eq!(first.0, saved.event_id.to_string());
+    let legacy_date = first.1.parse::<DateTime<Utc>>().unwrap().to_rfc3339();
+    assert_eq!(first.1, legacy_date);
     assert!(
         sqlx::query("DELETE FROM mailbox_controller_retirements WHERE request_id=?")
             .bind(request.to_string())
@@ -343,13 +345,32 @@ async fn run_closed_cycle(reserve: bool) {
         .await
         .unwrap();
     assert_eq!(count, 0);
+    sqlx::query(
+        "INSERT INTO mailbox_controller_retirements(request_id,event_id,retired_at) VALUES(?,?,'invalid-date')",
+    )
+    .bind(request.to_string())
+    .bind(&first.0)
+    .execute(&writer)
+    .await
+    .unwrap();
+    assert!(matches!(
+        node.journal()
+            .has_mailbox_controller_retirement(request, saved.event_id)
+            .await,
+        Err(MailboxJournalError::Incomplete)
+    ));
     let mut restore = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    sqlx::query("DELETE FROM mailbox_controller_retirements WHERE request_id=?")
+        .bind(request.to_string())
+        .execute(&mut *restore)
+        .await
+        .unwrap();
     sqlx::query(
         "INSERT INTO mailbox_controller_retirements(request_id,event_id,retired_at) VALUES(?,?,?)",
     )
     .bind(request.to_string())
     .bind(&first.0)
-    .bind(&first.1)
+    .bind(&legacy_date)
     .execute(&mut *restore)
     .await
     .unwrap();

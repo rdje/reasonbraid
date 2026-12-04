@@ -96,7 +96,7 @@ impl Node {
                     first: First::Unhosted(first),
                     saved: &saved,
                 },
-                Utc::now(),
+                UtcTimestamp::now(),
             )
             .await?;
         #[cfg(test)]

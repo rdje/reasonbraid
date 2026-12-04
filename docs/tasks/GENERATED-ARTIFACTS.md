@@ -2499,13 +2499,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     replay through the affected Node paths.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.36`
-  Status: `pending` — use shared UTC in Node controller retirement receipts.
-  Owner: engineering, after the fixed mailbox report dates.
+  Status: `done` — use shared UTC in Node controller retirement receipts.
+  Owner: REASONBRAID-REPAIR-1816 after clean `65f4559a`.
+  Reproduction: both actual Node retirement paths sample Chrono and the
+    SQLite reader validates the retirement marker's date with Chrono on
+    queued, cached and transactional retry.
+    The focused fixture's diagnostic still calls Native transport future
+    work. The separate Native loopback controls already exist. Describe
+    the controlled acceptance exercised here in the diagnostic.
   Scope: move the separate retirement marker's first local date through
     shared UTC for both an actual hosted or never-hosted original. Preserve
     the accepted report join, atomic slot release and checked replay.
   Acceptance: check prior-format SQLite markers, unchanged first dates on
     retry, invalid dated markers, and original retirement/reconcile behavior.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.37`
+  Status: `pending` — retain the server's UTC CheckStart date in Node preparation.
+  Owner: engineering, after the controller retirement dates.
+  Scope: pass the actual server response date through the prepared
+    original's accessor as shared UTC. Keep the existing current protected
+    policy, full hold, captured session and original ownership checks.
+  Acceptance: check exact date readback from actual loopback CheckStart and
+    the same original hold and custody through repeats and refusal.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2568,7 +2583,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.36` | `pending` | Use shared UTC in Node controller retirement receipts. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.37` | `pending` | Retain the server's UTC CheckStart date in Node preparation. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2612,6 +2627,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bo | `GENERATED-ARTIFACTS.6.17.5.33` | `done` | Six focused cases preserve claim and original intake, exact Empty dates, and reopen. |
 | 1bp | `GENERATED-ARTIFACTS.6.17.5.34` | `done` | Five focused cases preserve exact attempt history, legacy replay and guarded dispatch. |
 | 1bq | `GENERATED-ARTIFACTS.6.17.5.35` | `done` | Six focused cases preserve first report dates, atomic settlement and outbox replay. |
+| 1br | `GENERATED-ARTIFACTS.6.17.5.36` | `done` | Three focused cases preserve first retirement markers, prior-format text and retry. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5109,3 +5125,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the twelve changed Node inputs and retain the two R1788 mailbox source reviews. The journal chapter distinguishes the first local recording date from later server acceptance. Continue with the controller retirement markers.
 - [x] **RENDERED BOOK** — `make book` writes 1,080 change records and renders the fixed report date and retry behavior.
 - Commit: REASONBRAID-REPAIR-1815 (leaf GENERATED-ARTIFACTS.6.17.5.35).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.36
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1816 | Use shared UTC in Node controller retirement receipts
+- Behavior: both actual controller retirement paths use shared UTC for the local first marker and its checked SQLite reads.
+- Limits: scoped retirement dates and accepted report validation. The hosted controls use synthetic acceptance metadata and the original local owner.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The hosted and never-hosted paths sample Chrono for the retirement marker while queued, cached and transactional reads parse its timestamp with Chrono. The selected hosted fixture's diagnostic still calls Native transport future work even though separate Native loopback controls already exist.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib` passes three exact native cases covering hosted retirement before and after commit observer loss and actual never-hosted retirement. Rerun the same three after narrowing the hosted diagnostic to the acceptance it exercises.
+- [x] **NO REGRESSION** — Native marker dates equal the previous formatter. Both original paths replay reinserted prior-format markers without changing the first event/date pair or a newer active cycle. The checked lookup rejects a malformed marker date. Cached replay refuses when the first marker is missing and the old scheduling row has reappeared.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the five changed Node inputs and retain the two R1788 mailbox source reviews. The message chapter documents the first local retirement time and incomplete-date refusal. Continue with the prepared CheckStart accessor.
+- [x] **RENDERED BOOK** — `make book` writes 1,081 change records and renders the retirement marker example and replay behavior.
+- Commit: REASONBRAID-REPAIR-1816 (leaf GENERATED-ARTIFACTS.6.17.5.36).

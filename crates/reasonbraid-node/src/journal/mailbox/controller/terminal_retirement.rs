@@ -52,7 +52,7 @@ impl Journal {
             return Ok(false);
         };
         let event: EventId = parsed(&event)?;
-        let _: DateTime<Utc> = parsed(&at)?;
+        let _: UtcTimestamp = parsed(&at)?;
         Ok(event == expected)
     }
 
@@ -73,7 +73,7 @@ impl Journal {
         .await?;
         let (event, at) = row.ok_or(MailboxJournalError::Incomplete)?;
         let event: EventId = parsed(&event)?;
-        let _: DateTime<Utc> = parsed(&at)?;
+        let _: UtcTimestamp = parsed(&at)?;
         let active: bool = sqlx::query_scalar(
             "SELECT EXISTS(SELECT 1 FROM mailbox_controller_claims WHERE request_id=?)",
         )
@@ -89,7 +89,7 @@ impl Journal {
     pub(crate) async fn record_mailbox_controller_terminal(
         &self,
         original: &crate::node::CompletedMailboxControllerRetirement<'_>,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
         let (actual, expected) = original.parts()?;
         let request = actual.request_id();
@@ -106,7 +106,7 @@ impl Journal {
             .bind(request.to_string()).fetch_optional(&mut *tx).await?;
         if let Some((event, retired_at)) = retired {
             let event: EventId = parsed(&event)?;
-            let _: DateTime<Utc> = parsed(&retired_at)?;
+            let _: UtcTimestamp = parsed(&retired_at)?;
             if event != expected.event_id || row.is_some() {
                 return Err(MailboxJournalError::Incomplete);
             }

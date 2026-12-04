@@ -167,6 +167,12 @@ pub(super) async fn assert_retirement(
     .await
     .unwrap();
     assert_eq!(first.0, saved.event_id.to_string());
+    let legacy_date = first
+        .1
+        .parse::<chrono::DateTime<chrono::Utc>>()
+        .unwrap()
+        .to_rfc3339();
+    assert_eq!(first.1, legacy_date);
     assert_eq!(
         node.retire_mailbox_controller(host).await.unwrap(),
         crate::MailboxRecorded::Existing
@@ -228,7 +234,7 @@ pub(super) async fn assert_retirement(
     )
     .bind(request.to_string())
     .bind(&first.0)
-    .bind(&first.1)
+    .bind(&legacy_date)
     .execute(&mut *restore)
     .await
     .unwrap();
@@ -306,5 +312,5 @@ pub(super) async fn assert_retirement(
         .await
         .unwrap();
     assert_eq!(settlements, 0);
-    println!("controller terminal storage witness: actual same-Node recorded first unknown/joined original required, controlled acceptance DATA, SQLite abort/cancellation preserve original cycle, exact immutable repeat permits next cycle without changing unknown holds/report/settlement; exact live alias removal/first-choice bookkeeping replay; Native transport remains later");
+    println!("controller terminal storage witness: actual same-Node first unknown and joined original, controlled acceptance DATA, SQLite abort/cancellation preserve original cycle, exact immutable repeat permits next cycle with the first unknown holds/report/settlement; exact live alias removal and first-choice bookkeeping replay");
 }

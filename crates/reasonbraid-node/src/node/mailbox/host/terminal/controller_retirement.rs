@@ -2,7 +2,6 @@
 use super::*;
 use crate::node::mailbox::{closure, Original};
 use crate::{MailboxJournalError, MailboxRecorded};
-use chrono::Utc;
 mod closed_cycle;
 
 // Both variants borrow the ACTUAL recorded choice under its original mutex.
@@ -160,7 +159,7 @@ impl Node {
                     first: First::Hosted(first),
                     saved: &saved,
                 },
-                Utc::now(),
+                UtcTimestamp::now(),
             )
             .await?;
         #[cfg(test)]

@@ -2272,14 +2272,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     mailbox controls.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.20`
-  Status: `pending` — drop unused Chrono features from the core package.
-  Owner: engineering, after the ordinary grant window slice.
+  Status: `done` — drop unused Chrono features from the core package.
+  Owner: REASONBRAID-REPAIR-1800 after clean `203042d3`.
   Scope: remove the core package's `schemars/chrono04` feature and unused
     production Chrono clock and Serde features. Keep the temporary typed
     conversion bridge and the existing old JSON compatibility oracle.
+  Consumer defect: after removing core's feature, isolated Node compilation
+    fails with E0277 in context, channel and mailbox DTOs that still use
+    Chrono Serde. Declare that existing feature directly in the Node manifest.
+    Its actual wire data and dependency versions retain their existing contract.
   Acceptance: prove the isolated core feature graph and the exact existing
     date-time schema, run focused schema and timestamp controls, and review
     the guarded build inputs affected by the manifest.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.21`
+  Status: `pending` — preserve live Node channel response clocks.
+  Owner: engineering, after the core feature slice.
+  Scope: move the server's published handshake, poll and heartbeat clock
+    and lease expiry fields to shared UTC. Keep their original source
+    instants, wire names, Node decoding, fencing and named schemas. Stored
+    lease, enrollment and historical response types have separate owners.
+  Acceptance: check a real handshake, poll and heartbeat against stored
+    lease values and the existing published schema and compatibility controls.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2338,7 +2352,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.20` | `pending` | Drop unused Chrono features from the core package. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.21` | `pending` | Preserve live Node channel response clocks. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2366,6 +2380,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ay | `GENERATED-ARTIFACTS.6.17.5.17` | `done` | Exact submission and one-nanosecond conflict pass in the strict codec and native HTTP case. |
 | 1az | `GENERATED-ARTIFACTS.6.17.5.18` | `done` | Stored boundary precision, exact liveness and post-wait checks pass across 24 selected controls. |
 | 1ba | `GENERATED-ARTIFACTS.6.17.5.19` | `done` | Stored grant precision and ordered selection pass across 24 focused tests and six target compile checks. |
+| 1bb | `GENERATED-ARTIFACTS.6.17.5.20` | `done` | Core production keeps the typed bridge only. Exact schemas and nine focused controls pass. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4653,3 +4668,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — The timestamp census passes all 80 sites and 78 keys and its 33 controls. The authority chapter describes the stored dates and the original cursor keys. Continue by removing the core package's unused Chrono features while retaining its compatibility conversions.
 - [x] **RENDERED BOOK** — `make book` writes 1,064 change records and renders. The stored precision example and the start-plus-grant-ID ordering are visible in the rendered authority chapter.
 - Commit: REASONBRAID-REPAIR-1799 (leaf GENERATED-ARTIFACTS.6.17.5.19).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.20
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1800 | Drop unused Chrono features from the core package
+- Behavior: the core manifest uses Chrono's typed conversion bridge and directly derives its timestamp schemas from shared UTC. The older timestamp JSON oracle uses Chrono Serde in core tests.
+- Limits: scoped core features. Node and server runtime and SQL driver dependencies have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — In the isolated core graph, Chrono still enables clock and Serde and enters through `schemars/chrono04`. The current shared timestamp implements its schema directly. The standalone Node build after removal reproduces E0277 on the channel, thread-context and mailbox timestamp derives because Node was receiving its required Serde feature through core.
+- [x] **FIX / FOCUSED CHECK** — Before removing the feature, the old Chrono schema and shared UTC both pass the same authored date-time schema assertion. Remove the core schema and clock features, keep core production Chrono `std` and dev-only `serde`, and declare existing Node Serde directly. The locked offline feature tree shows core production only `alloc` and `std`, core test-only Serde, and Node's own Serde feature. Existing package versions and lockfile are preserved. Six timestamp and reservation expiry controls pass. `cargo test -p reasonbraid-core --lib --locked --offline -- mailbox::tests::schemas_describe_runtime_byte_limits_and_debug_omits_body --exact` passes the seventh core control.
+- [x] **NO REGRESSION** — Isolated Node library, binaries and the focused supervisor target compile. The Node's exact prepared mailbox loopback exchange test passes, including timestamp-bearing metadata decoding, strict original context and final replacement fencing. The fixture closes every listener. The server's ordinary channel-9 versus preserved channel-8 schema check passes.
+- [x] **SOURCE REVIEW / LOCKSTEP** — The exact R1800 guest-action review matches 662 sources. Both independent mailbox reviews retain the R1788 inputs through the Node builds. The protocol chapter names the shared UTC source of the same date-time schema. Continue with the live server response clocks.
+- [x] **RENDERED BOOK** — `make book` writes 1,065 change records and renders. The shared UTC date-time schema description appears with the original offset example in the rendered protocol chapter.
+- Commit: REASONBRAID-REPAIR-1800 (leaf GENERATED-ARTIFACTS.6.17.5.20).

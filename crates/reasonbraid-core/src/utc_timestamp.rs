@@ -390,10 +390,13 @@ mod tests {
             assert_eq!(current, original, "{wire}");
         }
 
-        assert_eq!(
-            json!(schemars::schema_for!(UtcTimestamp)),
-            json!(schemars::schema_for!(DateTime<Utc>))
-        );
+        let previous_schema = json!({
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "DateTime",
+            "type": "string",
+            "format": "date-time"
+        });
+        assert_eq!(json!(schemars::schema_for!(UtcTimestamp)), previous_schema);
         let reservation = json!(schemars::schema_for!(crate::MailboxReservationParts));
         for field in ["issued_at", "expires_at"] {
             assert_eq!(

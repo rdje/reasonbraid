@@ -358,8 +358,8 @@ GRANT SELECT ON
     public.evidence_citations, public.evidence_snapshots,
     public.federation_agreements, public.governance_charters,
     public.human_principals, public.incarnations,
-    public.mailbox_allocations, public.mailbox_answers, public.mailbox_claim_receipts,
-    public.mailbox_command_accounting,
+    public.mailbox_allocations, public.mailbox_answers, public.mailbox_broadcast_receipts,
+    public.mailbox_claim_receipts, public.mailbox_command_accounting,
     public.mailbox_commands, public.mailbox_corrections, public.mailbox_handlings,
     public.mailbox_message_lineage,
     public.mailbox_policy_versions, public.mailbox_report_receipts, public.mailbox_roots,
@@ -396,8 +396,8 @@ GRANT INSERT ON
     public.evidence_citations, public.evidence_snapshots,
     public.federation_agreements, public.governance_charters,
     public.human_principals, public.incarnations,
-    public.mailbox_allocations, public.mailbox_answers, public.mailbox_claim_receipts,
-    public.mailbox_command_accounting,
+    public.mailbox_allocations, public.mailbox_answers, public.mailbox_broadcast_receipts,
+    public.mailbox_claim_receipts, public.mailbox_command_accounting,
     public.mailbox_commands, public.mailbox_corrections, public.mailbox_handlings,
     public.mailbox_message_lineage,
     public.mailbox_policy_versions, public.mailbox_report_receipts, public.mailbox_roots,
@@ -435,6 +435,14 @@ privileges form part of the trust root: supported commands maintain the audit
 contract, but those credentials must not be given to tenant-facing processes or
 treated as incapable of direct SQL. No DELETE or audit UPDATE privilege is needed
 for the supported operator commands.
+
+After applying the broadcast receipts migration at an existing site, add the
+table to the operator group's permissions so tenant export and import can carry
+the original broadcast receipts.
+
+```sql
+GRANT SELECT, INSERT ON public.mailbox_broadcast_receipts TO reasonbraid_site_operator;
+```
 
 ### Issue and retire access
 

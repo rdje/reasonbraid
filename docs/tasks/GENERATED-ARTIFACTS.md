@@ -1738,8 +1738,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the frozen schemas and test the legitimate compatibility boundary exactly.
 
 - ID: `GENERATED-ARTIFACTS.6.8`
-  Status: `pending` — align tenant transfer SQL grants with broadcast receipts.
-  Owner: engineering, tenant export and restore operations.
+  Status: `done` — documented tenant transfer grants cover broadcast receipts.
+  Owner: REASONBRAID-REPAIR-1764 after clean `079ce533`.
   Reproduction: both grant inventories omit `mailbox_broadcast_receipts`,
     which the source transfer manifest carries. The documented restricted role
     setup is incomplete for export and import.
@@ -1760,9 +1760,9 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.8` | `pending` | Include broadcast receipts in the documented tenant transfer grants. |
-| 1m | `GENERATED-ARTIFACTS.6.9` | `pending` | Restore ordinary skips and execute the PostgreSQL-only cases in their lane. |
+| 1 | `GENERATED-ARTIFACTS.6.9` | `pending` | Restore ordinary skips and execute the PostgreSQL-only cases in their lane. |
 | 1q | `GENERATED-ARTIFACTS.6` | `pending` | Restart the complete local checkpoint and schema export on the clean repair commit. |
+| 1l | `GENERATED-ARTIFACTS.6.8` | `done` | The documented permissions and 17 live tenant transfer cases pass. |
 | 1k | `GENERATED-ARTIFACTS.6.7` | `done` | Historical work-item bytes match and current wording differences are exact. |
 | 1n | `GENERATED-ARTIFACTS.6.6` | `done` | The current book examples decode and enrollment checks enforce the 8–9 window. |
 | 1j | `GENERATED-ARTIFACTS.6.5` | `done` | Four journal tests pass through the behavioral checks with schema 20. |
@@ -3585,3 +3585,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Read back 16 channel-7, 16 channel-8 and 19 channel-9 ignored files. The 7 and 8 work-item bytes match. Fifteen ordinary 8 and 9 exports match byte for byte. The work item differs only at `target_event_id` and the `revise` variant descriptions, with every other field equal. `git ls-files` reports no output at the export root. `cargo fmt --all -- --check` returns rc=0.
 - [x] **LOCKSTEP** — Correct the node-channel revision guidance and describe the exact historical/current schema comparison in the protocol chapter. Advance to tenant transfer grants.
 - Commit: REASONBRAID-REPAIR-1763 (leaf GENERATED-ARTIFACTS.6.7).
+
+## Change record — GENERATED-ARTIFACTS.6.8
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1764 | Complete tenant transfer permissions for broadcast receipts
+- Behavior: grant the site operator group `SELECT` on `mailbox_broadcast_receipts` for export and `INSERT` for import. Include the incremental command for deployments that already created the group.
+- Limits: authorized deployment documentation and owned local PostgreSQL tests. The production transfer manifest already carries this table. No shared server database grants are changed.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Clean `b2f8f237` reports two mismatches at `02-check: rc=2`. Both SQL inventories omit `mailbox_broadcast_receipts`, which appears in the carried table list.
+- [x] **FIX / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-server --lib -- tenant_export::tests::the_documented_export_grant_is_the_carried_tables tenant_export::tests::the_documented_import_grant_is_the_carried_tables --test-threads=1` returns rc=0 with 2 passed.
+- [x] **NO REGRESSION** — `RB_DEMO=0 python3 -B scripts/project_env.py bash scripts/run_pg_tests.sh site_operator_cli tenant_export tenant_import` returns rc=0. The three suites pass 6, 3 and 8 cases with no failures or ignores. The documented restricted role exports a tenant, and a restored broadcast preserves its receipt, delivery and participation on replay. The runner stops and removes `target/pg-tests/run-wpz2atby`.
+- [x] **LOCKSTEP** — Update the mdBook deployment permissions and advance to the four PostgreSQL-only cases.
+- Commit: REASONBRAID-REPAIR-1764 (leaf GENERATED-ARTIFACTS.6.8).

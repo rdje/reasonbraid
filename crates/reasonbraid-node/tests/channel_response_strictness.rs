@@ -113,6 +113,12 @@ async fn enrollment_refuses_duplicate_and_malformed_required_fields() {
     let mut wrong_type = enrollment();
     wrong_type["cert_der"] = json!(17);
     malformed(enroll(wrong_type.to_string(), false).await, "invalid type");
+    let mut invalid_expiry = enrollment();
+    invalid_expiry["cert_expires_at"] = json!("2030-01-01T01:00:00+24:00");
+    malformed(
+        enroll(invalid_expiry.to_string(), false).await,
+        "invalid UTC timestamp",
+    );
     let mut missing = enrollment();
     missing.as_object_mut().unwrap().remove("host_id");
     malformed(

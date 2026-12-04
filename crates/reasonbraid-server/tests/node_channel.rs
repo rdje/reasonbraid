@@ -57,6 +57,7 @@ use std::sync::{Arc, OnceLock};
 
 use chrono::{DateTime, Utc};
 use reasonbraid_core::fixture::Fixture;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{Journal, Node, NodeState};
 use reasonbraid_server::{
     api_router, ca::ensure_server_ca, node_router, NodeChannelState, CHANNEL_VERSION, LEASE_TTL,
@@ -2307,7 +2308,7 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
     .fetch_one(&pool)
     .await
     .unwrap();
-    assert_eq!(first_expiry, stored_expiry);
+    assert_eq!(first_expiry, UtcTimestamp::from(stored_expiry));
     assert!(before_handshake <= handshake.server_time && handshake.server_time <= after_handshake);
 
     let poll = channel
@@ -2350,7 +2351,7 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(renewal.lease_expires_at, stored_renewal);
+    assert_eq!(renewal.lease_expires_at, UtcTimestamp::from(stored_renewal));
     assert!(
         renewal.lease_expires_at >= first_expiry,
         "a heartbeat pushes the expiry forward"
@@ -4113,7 +4114,8 @@ async fn a_revoked_nodes_live_lease_stops_being_extended() {
         .parse()
         .expect("an RFC3339 expiry");
     assert_eq!(
-        still, lease_at_open,
+        UtcTimestamp::from(still),
+        lease_at_open,
         "the refused renewal moved nothing — the session runs out on the clock \
          it already had"
     );
@@ -5724,7 +5726,7 @@ async fn a_heartbeat_cannot_revive_a_lease_that_lapsed_mid_request() {
     println!(
         "  .4.2.3 renewal resumed after the lease lapsed: {}",
         match &renewed {
-            Ok(r) => format!("ALLOWED, new expiry {}", r.lease_expires_at),
+            Ok(r) => format!("ALLOWED, new expiry {}", r.lease_expires_at.to_rfc3339()),
             Err(e) => format!("refused ({e})"),
         }
     );

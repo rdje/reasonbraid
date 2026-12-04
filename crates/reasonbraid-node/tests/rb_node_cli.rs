@@ -238,7 +238,7 @@ fn synthetic_identity() -> serde_json::Value {
         cert_der: hex(&cert),
         key_der: hex(&key),
         cert_fingerprint: "fixture".into(),
-        cert_expires_at: chrono::DateTime::from_timestamp(
+        cert_expires_at: reasonbraid_core::UtcTimestamp::from_unix_parts(
             certificate.validity().not_after.timestamp(),
             0,
         )

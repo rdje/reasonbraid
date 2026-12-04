@@ -633,6 +633,9 @@ Presence returns the stored lease's `last_seen_at` and `lease_expires_at` as UTC
 `date-time` strings when a lease exists. An enrolled node without a lease
 returns `null` for both dates.
 
+The Rust Node reads handshake and heartbeat lease expiry as shared UTC values,
+with the precision of the server's stored lease.
+
 **Who may call it.** The request carries the dev-profile
 `x-reasonbraid-principal` header, and the tenant is derived from that principal —
 a principal belongs to exactly one tenant, so there is nothing to name in the

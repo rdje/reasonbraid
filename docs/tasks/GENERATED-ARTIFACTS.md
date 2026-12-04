@@ -2344,14 +2344,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     controls, and check the isolated production and test feature graphs.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.26`
-  Status: `pending` — use shared UTC in Node certificate and lease readers.
-  Owner: engineering, after the historical schema slice.
+  Status: `done` — use shared UTC in Node certificate and lease readers.
+  Owner: REASONBRAID-REPAIR-1806 after clean `a19becf6`.
   Scope: move Node enrollment, rotation, handshake and heartbeat expiry
     fields to shared UTC. Keep strict original-response validation, JSON
     return behavior, lease fencing and date precision. Server clock and
     cached replay readers keep their own follow-on slice.
   Acceptance: check actual enrollment or rotation, original lease and renewal
     dates, and strict reader/refusal behavior.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.27`
+  Status: `pending` — use shared UTC in Node channel clock and replay readers.
+  Owner: engineering, after the Node certificate and lease readers.
+  Scope: carry handshake and poll clock samples and original replay decision
+    dates through the shared UTC reader. Keep bracketed clock measurement,
+    midpoint and millisecond behavior, original journal text, old optional
+    rows and freshness and epoch checks.
+  Acceptance: check both live receipt paths, positive and negative clock
+    offsets, old replay rows, and actual cached admission through dispatch.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2414,7 +2424,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.26` | `pending` | Use shared UTC in Node certificate and lease readers. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.27` | `pending` | Use shared UTC in Node channel clock and replay readers. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2448,6 +2458,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1be | `GENERATED-ARTIFACTS.6.17.5.23` | `done` | Five focused cases preserve original replay dates, ordering, cached admission and ordinary schemas. |
 | 1bf | `GENERATED-ARTIFACTS.6.17.5.24` | `done` | Both thread reads preserve stored dates, and the regenerated published schema is byte-identical. |
 | 1bg | `GENERATED-ARTIFACTS.6.17.5.25` | `done` | The schema feature is removed and 81 actual current and historical exports match exactly. |
+| 1bh | `GENERATED-ARTIFACTS.6.17.5.26` | `done` | Eleven Node and signed service cases preserve strict expiry readers, stored dates and lease fencing. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4813,3 +4824,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Both locked isolated server feature graphs omit the Schemars Chrono edge. The lockfile deletes that sole line. The scoped R1805 guest-action review owns that exact lockfile edit. Both mailbox source reviews retain R1788 with 111 preparation and 59 consumer inputs. The protocol chapter explains the authored historical timestamp shape. Continue with the Node's certificate and lease expiry readers.
 - [x] **RENDERED BOOK** — `make book` writes 1,070 change records and renders the authored historical date-time explanation in the protocol chapter.
 - Commit: REASONBRAID-REPAIR-1805 (leaf GENERATED-ARTIFACTS.6.17.5.25).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.26
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1806 | Use shared UTC in Node certificate and lease readers
+- Behavior: the Rust Node decodes enrollment and rotation certificate expiry and ordinary handshake and heartbeat lease expiry with shared UTC. Enrollment returns the original JSON and lease dates retain stored precision.
+- Limits: scoped certificate and lease readers. Node clock calibration and cached replay dates have a separate slice.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The four Node expiry fields still read Chrono despite the matching server contract. ROADMAP §9.5 and §17.4 require the original date, validation and session semantics.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib --test channel_response_strictness --test rb_node_cli` with exact selectors passes all four strict response cases, `channel::redirect_tests::channel_keeps_lease_bodies_at_the_original_endpoint`, and `enrollment_keeps_identity_files_private_under_a_permissive_umask`. Both enrollment APIs retain original offset text and optional fields. The readers refuse malformed, duplicate and extra fields and an invalid expiry offset.
+- [x] **NO REGRESSION** — `scripts/run_pg_tests.py` runs five exact signoff cases. Real enrollment reads the signed leaf's date, both rotation identities handshake, and original and renewed lease dates equal the stored rows. A revoked credential cannot extend its lease or receive new work, and a lease that lapses during renewal is refused. The owned cluster is removed.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the five exact Node source and fixture inputs against R1805. Only these five are reported by the guest-action premise comparison. The scoped R1806 review binds them, and both mailbox guards retain their R1788 inputs. The protocol and Node channel chapters describe strict original JSON and the typed lease read. Continue with the Node's channel clock and replay readers.
+- [x] **RENDERED BOOK** — `make book` writes 1,071 change records and renders. Certificate validation and typed lease expiry appear in the rendered protocol and Node channel chapters.
+- Commit: REASONBRAID-REPAIR-1806 (leaf GENERATED-ARTIFACTS.6.17.5.26).

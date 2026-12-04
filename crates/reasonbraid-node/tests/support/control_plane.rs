@@ -320,7 +320,7 @@ async fn handshake(State(recorded): State<Arc<Mutex<Recorded>>>) -> Json<Handsha
         directives: Vec::new(),
         known_events,
         fencing_token: STUB_TOKEN.to_string(),
-        lease_expires_at: now + chrono::Duration::hours(1),
+        lease_expires_at: (now + chrono::Duration::hours(1)).into(),
         lease_epoch: 1,
         revocation_epochs,
         server_time: now,
@@ -368,7 +368,7 @@ async fn enroll(
         cert_der: field("cert_der")?,
         key_der: field("key_der")?,
         cert_fingerprint: field("cert_fingerprint")?,
-        cert_expires_at: chrono::Utc::now() + chrono::Duration::hours(1),
+        cert_expires_at: (chrono::Utc::now() + chrono::Duration::hours(1)).into(),
         incarnation_id: None,
         extensions: None,
     };
@@ -388,7 +388,7 @@ async fn heartbeat(
     Ok(Json(HeartbeatResponse {
         channel_version: CHANNEL_VERSION,
         fencing_token: STUB_TOKEN.into(),
-        lease_expires_at: chrono::Utc::now() + chrono::Duration::hours(1),
+        lease_expires_at: (chrono::Utc::now() + chrono::Duration::hours(1)).into(),
         extensions: None,
     }))
 }

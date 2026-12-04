@@ -16,7 +16,7 @@ fn answer() -> HeartbeatResponse {
     HeartbeatResponse {
         channel_version: CHANNEL_VERSION,
         fencing_token: TOKEN.into(),
-        lease_expires_at: chrono::Utc::now() + chrono::Duration::minutes(5),
+        lease_expires_at: (chrono::Utc::now() + chrono::Duration::minutes(5)).into(),
         extensions: None,
     }
 }

@@ -24,7 +24,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use reasonbraid_core::Extensions;
+use reasonbraid_core::{Extensions, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -194,7 +194,7 @@ pub struct RotateResponse {
     pub cert_der: String,
     pub key_der: String,
     pub cert_fingerprint: String,
-    pub cert_expires_at: chrono::DateTime<chrono::Utc>,
+    pub cert_expires_at: UtcTimestamp,
     /// ADR-036's slot (`PHASE-8.6.4.4`): a reader may ignore any key.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub extensions: Option<Extensions>,
@@ -210,7 +210,7 @@ pub struct NodeEnrollResponse {
     pub cert_der: String,
     pub key_der: String,
     pub cert_fingerprint: String,
-    pub cert_expires_at: chrono::DateTime<chrono::Utc>,
+    pub cert_expires_at: UtcTimestamp,
     pub incarnation_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub extensions: Option<Extensions>,
@@ -279,7 +279,7 @@ pub struct HandshakeResponse {
     pub directives: Vec<Directive>,
     pub known_events: Vec<KnownEvent>,
     pub fencing_token: String,
-    pub lease_expires_at: chrono::DateTime<chrono::Utc>,
+    pub lease_expires_at: UtcTimestamp,
     /// The lease EPOCH this handshake's token was issued under (`.2.2`).
     pub lease_epoch: i64,
     /// The CURRENT revocation epoch of every tenant whose work the node holds
@@ -373,7 +373,7 @@ pub struct PollResponse {
 pub struct HeartbeatResponse {
     pub channel_version: u32,
     pub fencing_token: String,
-    pub lease_expires_at: chrono::DateTime<chrono::Utc>,
+    pub lease_expires_at: UtcTimestamp,
     /// ADR-036's slot (`PHASE-8.6.4.4`): a reader may ignore any key.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub extensions: Option<Extensions>,

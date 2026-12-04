@@ -59,8 +59,9 @@ Current channel9 and preserved8 enrollment and rotation response schemas forbid
 unknown core fields, matching the Rust node readers. Enrollment validates the original
 response text before returning its existing JSON value: an extra top-level
 `"forged_authority": true`, a duplicate `node_id`, or a missing/wrongly typed
-required field is a malformed response. Valid JSON keeps omitted optional fields
-omitted and retains its timestamp representation. Optional metadata such as
+required field is a malformed response. The Rust Node validates certificate
+expiry with the shared UTC reader. Successful enrollment returns the original
+timestamp text and optional field presence. Optional metadata such as
 `"extensions": {"vendor.note": "optional"}` stays in the existing extension slot;
 it grants no authority.
 

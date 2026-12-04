@@ -2739,6 +2739,13 @@ The clocks stay explicit:
 | run().deadline() | Same cut as a shared UTC instant in the original command's server clock domain, using the frozen measured offset. |
 | monotonic_deadline | First attachment's fixed Instant cut, derived from remaining local deadline. |
 
+The attachment computes the exact remaining time between its local UTC sample
+and the held deadline, then adds it to the first monotonic clock sample.
+For example, a local sample at `2026-12-04T20:51:00.250Z` and a held deadline
+at `2026-12-04T20:51:02.500Z` contribute 2.250 seconds. Attachment refuses
+if the UTC cutoff has arrived or the resulting deadline is outside the
+monotonic clock's range.
+
 The run cut cannot renew the original reservation. Lookup, policy-check retry or
 new handle never rederives the monotonic cut. `check_preparation()` checks live
 runtime, schedulability, that cut and fresh local Prepared budget/policy. It is

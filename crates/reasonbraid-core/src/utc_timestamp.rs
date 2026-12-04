@@ -1,3 +1,4 @@
+use std::time::Duration;
 use std::{borrow::Cow, fmt, fmt::Write, str::FromStr};
 
 use schemars::{json_schema, JsonSchema, Schema, SchemaGenerator};
@@ -77,6 +78,18 @@ impl UtcTimestamp {
     pub fn signed_millis_since(self, other: Self) -> i64 {
         // Even the full supported calendar span fits in i64 milliseconds.
         (self.signed_nanoseconds_since(other) / NANOS_PER_MILLISECOND) as i64
+    }
+
+    /// Return the exact duration between the two instants when this instant
+    /// equals or follows the earlier one.
+    pub fn checked_duration_since(self, earlier: Self) -> Option<Duration> {
+        let nanoseconds = self.signed_nanoseconds_since(earlier);
+        let nanos_per_second = i128::from(NANOS_PER_SECOND);
+        let seconds = u64::try_from(nanoseconds.div_euclid(nanos_per_second)).ok()?;
+        Some(Duration::new(
+            seconds,
+            nanoseconds.rem_euclid(nanos_per_second) as u32,
+        ))
     }
 
     fn signed_nanoseconds_since(self, other: Self) -> i128 {
@@ -333,6 +346,11 @@ mod tests {
                 let original_end = DateTime::<Utc>::from_timestamp(end_secs, end_nanos).unwrap();
                 let end = UtcTimestamp::from_unix_parts(end_secs, end_nanos).unwrap();
                 let elapsed = original_end - original_start;
+                assert_eq!(
+                    end.checked_duration_since(start),
+                    elapsed.to_std().ok(),
+                    "elapsed duration for {original_start} to {original_end}"
+                );
                 assert_eq!(
                     end.signed_millis_since(start),
                     elapsed.num_milliseconds(),

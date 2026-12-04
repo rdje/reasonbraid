@@ -2620,8 +2620,11 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the existing inclusive expiry, invalid cutoff and exact request data.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.43`
-  Status: `pending` — derive the mailbox attachment's first monotonic deadline from shared UTC.
-  Owner: engineering, after the corrected run date migration.
+  Status: `done` — derive the mailbox attachment's first monotonic deadline from shared UTC.
+  Owner: REASONBRAID-REPAIR-1823 after clean `a7404aa7`.
+  Reproduction: after the local and server cuts move to shared UTC,
+    attachment still converts the local held deadline and subtracts a
+    separate Chrono wall-clock sample before building its first Instant.
   Scope: expose precise nonnegative UTC duration through the existing
     shared elapsed-time arithmetic and use it to translate the original
     local deadline onto the monotonic clock. Preserve the sampling order
@@ -2629,6 +2632,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: compare the duration with the previous clock including
     nanosecond, calendar, leap-second and reverse-order cases, and run
     the actual retained host attachment.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.44`
+  Status: `pending` — carry shared UTC through ordinary attempt and result-event writers.
+  Owner: engineering, after the first mailbox attachment cutoff.
+  Scope: move canonical initial attempt and transition writes and their
+    internal adapter and host-budget callers to shared UTC. Keep the
+    original transaction boundaries, stored dates and transition and
+    outbox link semantics. Public ordinary journal signatures still
+    provide their existing wall-clock input at the compatibility seam.
+  Acceptance: check transaction rollback, matching prior-format date
+    bytes and the original ordinary adapter's durable dispatch boundary.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2706,7 +2720,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.43` | `pending` | Derive the first monotonic attachment cut from the original shared UTC deadline. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.44` | `pending` | Move the canonical ordinary journal attempt and transition writers to shared UTC. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2757,6 +2771,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bv | `GENERATED-ARTIFACTS.6.17.5.40` | `done` | Four focused cases preserve original stored dates, budget window rechecks, call and host behavior. |
 | 1bw | `GENERATED-ARTIFACTS.6.17.5.41` | `done` | Two focused cases preserve per-call timestamp bytes and the original retained intent. |
 | 1bx | `GENERATED-ARTIFACTS.6.17.5.42` | `done` | Three focused cases preserve the exact mailbox request, historical payloads and server deadline. |
+| 1by | `GENERATED-ARTIFACTS.6.17.5.43` | `done` | Exact UTC duration comparison and retained attachment preserve the first monotonic cutoff. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5346,3 +5361,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the eight changed Node inputs and retain the R1788 mailbox source decisions. The messages chapter gives a cutoff example, links to the implemented retained call lifecycle and keeps the local, server and monotonic clock meanings. Continue with the first monotonic cutoff.
 - [x] **RENDERED BOOK** — `make book` renders the corrected server deadline and current retained-call link.
 - Commit: REASONBRAID-REPAIR-1822 (leaf GENERATED-ARTIFACTS.6.17.5.42).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.43
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1823 | Derive the first mailbox attachment cutoff from shared UTC
+- Behavior: the retained mailbox host derives the precise remaining time from its shared UTC sample and the original local deadline. The first Instant sample, checked addition and immutable timeout remain in their original order.
+- Limits: scoped first mailbox attachment and shared nonnegative duration. The ordinary journal transition and result-event paths follow separately.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The original storage and server cut use shared UTC, but local attachment still converts the held date into Chrono to compute the positive remainder before constructing the first monotonic cutoff.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-core -p reasonbraid-node --lib` passes the exact Core elapsed-time comparison and retained mailbox host case with one worker and native loopback. The differential check compares full standard durations and refusals across 100 ordered instant pairs.
+- [x] **NO REGRESSION** — Zero, fractional, reverse-order, leap-second and calendar-boundary results match the former clock. The retained host continues to own the same first cutoff through aliases, current SQL waits, cancellation and repeated lookup. The local hold and the corrected server cutoff stay bound to the original.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the two exact changed Core and Node inputs. The mailbox source reviews keep their R1788 inputs. The messages chapter explains the original monotonic sampling and gives a fractional-second example. Continue with ordinary journal attempt and linked result-event writers.
+- [x] **RENDERED BOOK** — `make book` renders the 2.250-second cutoff example in the attachment section.
+- Commit: REASONBRAID-REPAIR-1823 (leaf GENERATED-ARTIFACTS.6.17.5.43).

@@ -6,7 +6,6 @@ use crate::{
     NodeState,
 };
 pub use calls::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{MailboxCallId, MailboxCommandId, UtcTimestamp};
 #[cfg(unix)]
 pub use startup::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
@@ -638,11 +637,11 @@ impl Node {
         let server_cut = correction.server_time_at(hold.deadline)?;
         let run = GuestMailboxRun::from_command(original.data().command(), server_cut)?;
         let started = Instant::now();
-        let local = Utc::now();
-        let remaining = DateTime::<Utc>::from(hold.deadline)
-            .signed_duration_since(local)
-            .to_std()
-            .map_err(|_| MailboxHostError::Expired)?;
+        let local = UtcTimestamp::now();
+        let remaining = hold
+            .deadline
+            .checked_duration_since(local)
+            .ok_or(MailboxHostError::Expired)?;
         if remaining.is_zero() {
             return Err(MailboxHostError::Expired);
         }

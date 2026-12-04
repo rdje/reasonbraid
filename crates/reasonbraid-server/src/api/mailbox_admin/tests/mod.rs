@@ -95,6 +95,7 @@ pub(crate) async fn public_handle_grants(
         ("actions", json!(["message_send"])),
         ("request_id", json!(role.id_string())),
         ("recipient_role", json!(administrator.id_string())),
+        ("requested_expires_at", json!("invalid timestamp")),
     ] {
         let mut invalid = body.clone();
         invalid[key] = value;
@@ -148,14 +149,23 @@ pub(crate) async fn public_handle_grants(
     let existing: Value = existing.json().await.unwrap();
     assert_eq!(existing["outcome"], "existing");
     assert_eq!(existing["grant"], issued["grant"]);
-    let mut conflict = body.clone();
-    conflict["reason"] = json!("Different original specification");
-    assert_eq!(
-        post(client, base, Some(administrator), &conflict)
-            .await
-            .status(),
-        409
-    );
+    for (field, changed) in [
+        ("reason", json!("Different original specification")),
+        (
+            "requested_expires_at",
+            json!(expiry + Duration::nanoseconds(1)),
+        ),
+    ] {
+        let mut conflict = body.clone();
+        conflict[field] = changed;
+        assert_eq!(
+            post(client, base, Some(administrator), &conflict)
+                .await
+                .status(),
+            409,
+            "changed original {field}"
+        );
+    }
     let mut invalid = body.clone();
     invalid["request_id"] = json!(EventId::new());
     let parent_expiry: DateTime<Utc> = sqlx::query_scalar(

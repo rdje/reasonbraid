@@ -346,14 +346,15 @@ Its administrative operation records the submitted request:
   "kind": "mailbox_handle_grant_issue",
   "recipient_role": "rol_00000000-0000-7000-8000-000000000031",
   "request_id": "evt_00000000-0000-7000-8000-000000000041",
-  "requested_expires_at": "2026-11-01T00:00:00Z"
+  "requested_expires_at": "2026-11-01T00:00:00.123456789Z"
 }
 ```
 
 Role and request identifiers retain their strict families, every field is
-required, and unknown or duplicate fields refuse. The expiry is submitted data,
-not an issued grant window or a trusted clock. It names no issuer supplied by the
-client and conveys no sending, execution or provider permission.
+required, and unknown or duplicate fields refuse. `requested_expires_at` records
+the submitted instant as an RFC 3339 string with its full precision. The
+authorized grant's stored expiry in this example is
+`2026-11-01T00:00:00.123456Z`.
 
 Existing carried administrative-effect history holds the receipt. A partial
 unique index permits one Applied effect per tenant/request for this operation.
@@ -361,6 +362,11 @@ Repeated NoOp or refused attempts remain separate history; another tenant can
 use the same request identifier independently. The grant identifier derives from
 tenant and request, so changing the recipient cannot create another grant under
 the same original request. A refused attempt creates no Applied receipt.
+
+After an Applied receipt exists, an eligible caller who retries the same
+request ID with expiry `2026-11-01T00:00:00.123456790Z` receives a conflict.
+Both times yield the same database microsecond, and reconciliation compares
+the exact submitted instant.
 
 The caller retains one target-exclusive tenant transaction. It prelocks the
 original grant and Applied receipt before taking the site guard. After that wait,

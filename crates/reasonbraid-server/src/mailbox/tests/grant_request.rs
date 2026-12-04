@@ -139,7 +139,7 @@ pub(crate) async fn prepared_request_receipts(
     let operation = AdministrativeOperation::MailboxHandleGrantIssue {
         recipient_role: role.id_string().parse().unwrap(),
         request_id: event,
-        requested_expires_at: at + Duration::hours(1),
+        requested_expires_at: (at + Duration::hours(1)).into(),
     };
     let mut a = crate::db::begin(pool).await.unwrap();
     acquire_in_tx(&mut a, tenant, GuardMode::Exclusive)
@@ -221,7 +221,7 @@ pub(crate) async fn prepared_request_receipts(
     let another = AdministrativeOperation::MailboxHandleGrantIssue {
         recipient_role: role.id_string().parse().unwrap(),
         request_id: EventId::new(),
-        requested_expires_at: at + Duration::hours(1),
+        requested_expires_at: (at + Duration::hours(1)).into(),
     };
     simulated_effect(
         &mut a,
@@ -245,7 +245,7 @@ pub(crate) async fn prepared_request_receipts(
     let foreign_operation = AdministrativeOperation::MailboxHandleGrantIssue {
         recipient_role: foreign_role,
         request_id: event,
-        requested_expires_at: at + Duration::hours(1),
+        requested_expires_at: (at + Duration::hours(1)).into(),
     };
     simulated_effect(
         &mut b,

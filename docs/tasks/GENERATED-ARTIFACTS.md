@@ -2234,8 +2234,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     database record and HTTP controls through original effect writers.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.17`
-  Status: `pending` — preserve the submitted additional Handle-grant expiry.
-  Owner: engineering, after the administrative effect clock slice.
+  Status: `done` — preserve the submitted additional Handle-grant expiry.
+  Owner: REASONBRAID-REPAIR-1797 after clean `a52d3af4`.
   Scope: move the HTTP and service request expiry and its administrative
     operation evidence to shared UTC. Keep the exact submitted instant for
     history and replay, and the canonical stored grant expiry for bounds
@@ -2243,6 +2243,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check strict JSON and exact submitted evidence, then exercise
     original request replay, PostgreSQL precision and parent-window refusal
     through the existing additional Handle-grant controls.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.18`
+  Status: `pending` — preserve enrollment authority boundary windows.
+  Owner: engineering, after the submitted Handle-grant expiry slice.
+  Scope: move the enrollment boundary's start and expiry to shared UTC.
+    Preserve the half-open live window, exact grant subset comparisons,
+    guarded PostgreSQL insertion and readback, and public JSON. Keep the
+    separate grant value and transaction clock at their existing boundaries.
+  Acceptance: check exact window edges, stored microseconds, grant issuance
+    and ordinary and inspection evaluation against the original boundary.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2287,7 +2297,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.17` | `pending` | Preserve the submitted additional Handle-grant expiry. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.18` | `pending` | Preserve enrollment authority boundary windows. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2312,6 +2322,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1av | `GENERATED-ARTIFACTS.6.17.5.14` | `done` | Ordinary reservation dates match the stored ledger and 18 focused tests pass. |
 | 1aw | `GENERATED-ARTIFACTS.6.17.5.15` | `done` | Decision readback matches PostgreSQL and audit JSON across 29 focused tests. |
 | 1ax | `GENERATED-ARTIFACTS.6.17.5.16` | `done` | Effect readback matches stored precision and 23 focused checks pass. |
+| 1ay | `GENERATED-ARTIFACTS.6.17.5.17` | `done` | Exact submission and one-nanosecond conflict pass in the strict codec and native HTTP case. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4560,3 +4571,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact effect record constructions, SQL bind and reader and focused comparisons. Annex C documents `effected_at` and all four refusal codes, and replaces the remaining duplicate historical operation census with its source. Continue with the submitted additional Handle-grant expiry.
 - [x] **RENDERED BOOK** — `make book` writes 1,061 change records and renders. The fractional effect example, the `unauthorized` refusal and the card-import link resolve in the generated book.
 - Commit: REASONBRAID-REPAIR-1796 (leaf GENERATED-ARTIFACTS.6.17.5.16).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.17
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1797 | Preserve the submitted additional Handle-grant expiry through shared UTC
+- Behavior: the HTTP request, service request and stored administrative operation carry the exact submitted instant in shared UTC. The existing grant creation path applies the established microsecond conversion before evaluating the parent and storing the grant. An exact replay returns the original grant and a changed submitted instant conflicts even within the same stored microsecond.
+- Limits: scoped additional Handle-grant request, evidence and existing normalization. Other grant and boundary fields have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The submitted expiry used three Chrono representations while it flows through the same HTTP input, audit operation and reconciler. The original grant template applies PostgreSQL precision. A representation change that normalizes before recording evidence would lose sub-microsecond request identity.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-core --locked --offline --test administrative_effect` passes all 13 controls. Strict operation round-trip preserves the submitted nanoseconds and refuses its existing invalid, missing, null and duplicate cases. `scripts/census_bound_instants.py --check` passes 80 sites and 78 keys.
+- [x] **NO REGRESSION** — `scripts/run_pg_tests.py` runs the exact `messages::send::tests::caller_composes_reply_quota_and_ack_before_commit` case. The first run exposed SQLSTATE `42601` from a stray character in the new assertion query. Correct the query and rerun with a fresh cluster. The native case passes, including exact submitted JSON and physical grant precision, same-microsecond changed expiry refusal, HTTP 409 for the one-nanosecond difference and HTTP 422 for a malformed date. Exact replay, parent-window refusal and fault rollback still pass. The successful cluster is removed.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact public and strict operation types and the stored grant conversion. The authority chapter now demonstrates the submitted and stored precisions and the replay conflict. Continue with the enrollment authority boundary window.
+- [x] **RENDERED BOOK** — `make book` writes 1,062 change records and renders. The submitted, stored and conflicting expiry examples all appear in the rendered authority chapter.
+- Commit: REASONBRAID-REPAIR-1797 (leaf GENERATED-ARTIFACTS.6.17.5.17).

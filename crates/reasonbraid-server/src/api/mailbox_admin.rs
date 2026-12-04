@@ -4,7 +4,7 @@ use super::*;
 use crate::authority::transaction::{transact_with_error, Limits};
 use crate::mailbox::grants;
 use crate::mailbox::policy;
-use reasonbraid_core::{AdministrativeReason, AdministrativeRefusal, EventId};
+use reasonbraid_core::{AdministrativeReason, AdministrativeRefusal, EventId, UtcTimestamp};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -12,7 +12,7 @@ pub(super) struct HandleGrantRequest {
     tenant_id: TenantId,
     recipient_role: AgentRoleId,
     request_id: EventId,
-    requested_expires_at: DateTime<Utc>,
+    requested_expires_at: UtcTimestamp,
     reason: AdministrativeReason,
 }
 

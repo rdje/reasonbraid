@@ -24,7 +24,10 @@ pub(super) async fn administrator_across_site_wait(pool: &PgPool, original: &Req
         .unwrap();
     let mut request = original.clone();
     request.request = EventId::new();
-    request.requested_expires_at += ChronoDuration::hours(1);
+    request.requested_expires_at = request
+        .requested_expires_at
+        .checked_add_millis(3_600_000)
+        .unwrap();
     let (db, probe) = (pool.clone(), request.clone());
     let waiting = tokio::spawn(async move { run(&db, probe).await });
     let deadline = Instant::now() + Duration::from_secs(5);

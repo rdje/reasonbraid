@@ -1,7 +1,6 @@
 //! The final administrative effect representation: closed sets, bounded text,
 //! and decoding that refuses evidence it cannot read rather than guessing it
 //! (`SIGNOFF-REPAIR.3.3.4.7.1`).
-use chrono::{TimeZone, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
     AdministrativeOutcome, AdministrativeReason, AdministrativeRefusal, AdministrativeTargetId,
@@ -90,7 +89,7 @@ fn every_operation() -> Vec<AdministrativeOperation> {
         AdministrativeOperation::MailboxHandleGrantIssue {
             recipient_role: role(),
             request_id: EventId::new(),
-            requested_expires_at: Utc.with_ymd_and_hms(2026, 11, 1, 0, 0, 0).unwrap(),
+            requested_expires_at: "2026-11-01T00:00:00Z".parse().unwrap(),
         },
     ];
     // An exhaustive match over a borrowed value: adding a variant to the enum
@@ -555,14 +554,18 @@ fn policy_provisioning_names_only_a_strict_recipient_role() {
 fn handle_grant_request_keeps_its_strict_role_event_and_submitted_expiry() {
     let recipient = role();
     let request = EventId::new();
-    let expires = Utc.with_ymd_and_hms(2026, 11, 1, 0, 0, 0).unwrap();
+    let expires = "2026-11-01T00:00:00.123456789Z";
     let expected = json!({"kind":"mailbox_handle_grant_issue","recipient_role":recipient,"request_id":request,"requested_expires_at":expires});
     let operation = AdministrativeOperation::MailboxHandleGrantIssue {
         recipient_role: recipient,
         request_id: request,
-        requested_expires_at: expires,
+        requested_expires_at: expires.parse().unwrap(),
     };
-    assert_eq!(serde_json::to_value(operation).unwrap(), expected);
+    assert_eq!(serde_json::to_value(&operation).unwrap(), expected);
+    assert_eq!(
+        serde_json::from_value::<AdministrativeOperation>(expected.clone()).unwrap(),
+        operation
+    );
     for key in ["recipient_role", "request_id", "requested_expires_at"] {
         let mut missing = expected.clone();
         missing.as_object_mut().unwrap().remove(key);

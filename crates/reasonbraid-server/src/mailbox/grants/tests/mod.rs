@@ -55,7 +55,8 @@ pub(crate) async fn additional_handle_grants(
         principal: *human,
         recipient: *recipient,
         request: EventId::new(),
-        requested_expires_at: at + ChronoDuration::hours(1) + ChronoDuration::nanoseconds(123),
+        requested_expires_at: (at + ChronoDuration::hours(1) + ChronoDuration::nanoseconds(123))
+            .into(),
         reason: AdministrativeReason::new(
             "Explicit additional Handle mandate; no Send or execution permission",
         )
@@ -175,8 +176,8 @@ pub(crate) async fn additional_handle_grants(
         .fetch_one(pool)
         .await
         .unwrap();
-    request.requested_expires_at =
-        at + ChronoDuration::seconds(3) + ChronoDuration::nanoseconds(123);
+    let expiry = at + ChronoDuration::seconds(3);
+    request.requested_expires_at = (expiry + ChronoDuration::nanoseconds(123)).into();
     let issued = run(pool, request.clone()).await.unwrap();
     let Change::Issued(grant) = &issued.change else {
         panic!("actual conjunction issues H: {issued:?}")
@@ -191,7 +192,8 @@ pub(crate) async fn additional_handle_grants(
         canonical(request.requested_expires_at).unwrap()
     );
     assert_ne!(
-        grant.expires_at, request.requested_expires_at,
+        UtcTimestamp::from(grant.expires_at),
+        request.requested_expires_at,
         "submitted nanoseconds are not stored issuance precision"
     );
     let clocks:(DateTime<Utc>,DateTime<Utc>,DateTime<Utc>,Value,String,String)=sqlx::query_as("SELECT a.decided_at,e.effected_at,s.decided_at,e.outcome,s.outcome,a.action FROM authorization_records a JOIN administrative_effects e USING(tenant_id,record_id) JOIN site_audit s ON s.audit_id=$3 WHERE a.tenant_id=$1 AND a.record_id=$2")
@@ -202,6 +204,16 @@ pub(crate) async fn additional_handle_grants(
     assert_eq!(clocks.3, json!({"kind":"applied"}));
     assert_eq!(clocks.4, "applied");
     assert_eq!(clocks.5, "tenant_admin");
+    let submitted_expiry: String = sqlx::query_scalar(
+        "SELECT operation->>'requested_expires_at' FROM administrative_effects
+         WHERE tenant_id = $1 AND record_id = $2",
+    )
+    .bind(tenant.to_string())
+    .bind(issued.authorization_record_id.as_ref().unwrap())
+    .fetch_one(pool)
+    .await
+    .unwrap();
+    assert_eq!(json!(submitted_expiry), json!(request.requested_expires_at));
     let existing = run(pool, request.clone()).await.unwrap();
     assert_eq!(existing.change, Change::Existing(grant.clone()));
     for reason_change in [false, true] {
@@ -209,7 +221,11 @@ pub(crate) async fn additional_handle_grants(
         if reason_change {
             conflict.reason = AdministrativeReason::new("Different original reason").unwrap();
         } else {
-            conflict.requested_expires_at += ChronoDuration::seconds(1);
+            conflict.requested_expires_at = (expiry + ChronoDuration::nanoseconds(124)).into();
+            assert_eq!(
+                canonical(conflict.requested_expires_at),
+                Some(grant.expires_at)
+            );
         }
         let result = run(pool, conflict).await.unwrap();
         assert!(matches!(
@@ -298,7 +314,7 @@ pub(crate) async fn additional_handle_grants(
         sqlx::query(&format!("CREATE TRIGGER test_handle_grant_fault BEFORE INSERT ON {table} FOR EACH ROW WHEN ({when}) EXECUTE FUNCTION test_handle_grant_fault()" )).execute(pool).await.unwrap();
         let mut next = request.clone();
         next.request = EventId::new();
-        next.requested_expires_at = at + ChronoDuration::hours(1);
+        next.requested_expires_at = (at + ChronoDuration::hours(1)).into();
         let before = snapshot(pool, &next).await;
         let fault = run(pool, next.clone()).await;
         assert!(

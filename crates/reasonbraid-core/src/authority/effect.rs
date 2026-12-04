@@ -31,7 +31,6 @@
 //! describes a representation. Until its integration child lands, no production
 //! path writes it.
 
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Deserializer, Serialize};
 
 use super::evaluation::object_only;
@@ -344,7 +343,7 @@ pub enum AdministrativeOperation {
     MailboxHandleGrantIssue {
         recipient_role: AgentRoleId,
         request_id: EventId,
-        requested_expires_at: DateTime<Utc>,
+        requested_expires_at: UtcTimestamp,
     },
 }
 
@@ -558,7 +557,7 @@ enum OperationWire {
     MailboxHandleGrantIssue {
         recipient_role: AgentRoleId,
         request_id: EventId,
-        requested_expires_at: DateTime<Utc>,
+        requested_expires_at: UtcTimestamp,
     },
 }
 

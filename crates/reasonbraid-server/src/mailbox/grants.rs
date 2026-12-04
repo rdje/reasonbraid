@@ -6,7 +6,7 @@ use reasonbraid_core::{
     AdministrativeOperation, AdministrativeOutcome, AdministrativeReason, AdministrativeRefusal,
     AgentRoleId, AuthorityGrant, AuthorizationDecisionRecord, AuthorizationRecordId, Decision,
     EnrollmentAuthorityBoundary, EventId, GrantAction, GrantStatus, GrantSubject, HumanPrincipalId,
-    ResourceTarget, TargetSelector, TenantId,
+    ResourceTarget, TargetSelector, TenantId, UtcTimestamp,
 };
 
 use crate::authority::{
@@ -23,7 +23,7 @@ pub(crate) struct Request {
     pub recipient: AgentRoleId,
     pub request: EventId,
     /// Submitted data; the actual grant window is canonicalized separately.
-    pub requested_expires_at: DateTime<Utc>,
+    pub requested_expires_at: UtcTimestamp,
     pub reason: AdministrativeReason,
 }
 #[derive(Debug, PartialEq)]
@@ -99,8 +99,9 @@ fn operation(request: &Request) -> AdministrativeOperation {
         requested_expires_at: request.requested_expires_at,
     }
 }
-fn canonical(value: DateTime<Utc>) -> Option<DateTime<Utc>> {
-    DateTime::from_timestamp_micros(value.timestamp_micros())
+fn canonical(value: UtcTimestamp) -> Option<DateTime<Utc>> {
+    let submitted = DateTime::<Utc>::from(value);
+    DateTime::from_timestamp_micros(submitted.timestamp_micros())
 }
 async fn administrator(
     context: &mut TenantTransaction<'_>,

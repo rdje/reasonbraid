@@ -36,6 +36,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use super::evaluation::object_only;
 use crate::id::{AgentRoleId, AuthorizationRecordId, EventId, TenantId};
+use crate::UtcTimestamp;
 
 /// Why a bounded administrative text field was refused.
 ///
@@ -476,7 +477,7 @@ pub struct AdministrativeEffectRecord {
     pub outcome: AdministrativeOutcome,
     /// Database time sampled when the effect was determined, inside the same
     /// transaction as the mutation.
-    pub effected_at: DateTime<Utc>,
+    pub effected_at: UtcTimestamp,
 }
 
 // ── Strict decoding ─────────────────────────────────────────────────────────────
@@ -684,7 +685,7 @@ struct RecordWire {
     #[serde(deserialize_with = "explicit_reason")]
     submitted_reason: Option<AdministrativeReason>,
     outcome: AdministrativeOutcome,
-    effected_at: DateTime<Utc>,
+    effected_at: UtcTimestamp,
 }
 
 impl<'de> Deserialize<'de> for AdministrativeEffectRecord {

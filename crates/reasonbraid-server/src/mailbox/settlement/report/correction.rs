@@ -105,7 +105,7 @@ async fn effect(
         },
         submitted_reason: Some(request.reason.clone()),
         outcome,
-        effected_at: at,
+        effected_at: at.into(),
     };
     authority::record_administrative_effect_in_tx(
         context.connection(request.tenant, GuardMode::Shared)?,

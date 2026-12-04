@@ -130,7 +130,7 @@ fn record(operation: AdministrativeOperation) -> AdministrativeEffectRecord {
         operation,
         submitted_reason: Some(reason("role retired")),
         outcome: AdministrativeOutcome::Applied {},
-        effected_at: Utc.with_ymd_and_hms(2026, 9, 12, 10, 30, 0).unwrap(),
+        effected_at: "2026-09-12T10:30:00.123456789Z".parse().unwrap(),
     }
 }
 
@@ -421,6 +421,7 @@ fn a_record_round_trips_and_states_its_absent_reason_explicitly() {
     for operation in every_operation() {
         let value = record(operation);
         let wire = serde_json::to_value(&value).unwrap();
+        assert_eq!(wire["effected_at"], "2026-09-12T10:30:00.123456789Z");
         let decoded: AdministrativeEffectRecord = serde_json::from_value(wire.clone()).unwrap();
         assert_eq!(decoded, value);
         assert_eq!(serde_json::to_value(&decoded).unwrap(), wire);
@@ -518,7 +519,7 @@ fn the_effect_record_does_not_relabel_the_authorization_record() {
         outcome: AdministrativeOutcome::NoOp {
             detail: reason("the grant was already revoked"),
         },
-        effected_at: admission.decided_at.into(),
+        effected_at: admission.decided_at,
     };
     assert_eq!(effect.record_id, admission.record_id);
     assert!(!effect.outcome.changed_protected_state());

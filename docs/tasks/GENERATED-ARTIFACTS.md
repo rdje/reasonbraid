@@ -2214,15 +2214,35 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Verify the current effect coverage against its declared kinds and producers.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.16`
-  Status: `pending` — preserve the stored administrative effect instant.
-  Owner: engineering, after the authorization decision record slice.
+  Status: `done` — preserve the stored administrative effect instant.
+  Owner: REASONBRAID-REPAIR-1796 after clean `46610485`.
   Scope: move `AdministrativeEffectRecord.effected_at` and its strict wire
     reader to shared UTC. Keep the transaction-sampled instant, current
     JSON, SQL precision and equality with the associated retirement and
     mailbox effect facts. The separate administrative result types retain
     their current clock inputs at this boundary.
+  Census defect: the `BOUND-INSTANTS` entry for `administrative_effects.effected_at`
+    says the column is never read back. The production tenant-scoped reader
+    selects it through `EffectRow`, and the retirement and grant readers
+    compare it to other stored evidence. Correct the reasoning for this
+    exact boundary without changing the existing contained-write invariant.
+  Annex defect: the effect outcome paragraph below the overview retains the
+    older sixteen-kind census and omits the `unauthorized` refusal that the
+    strict decoder accepts for post-admission domain refusal. Remove the
+    duplicate census and align this account with `AdministrativeRefusal::CODES`.
   Acceptance: check the adjacent effect encoder, strict reader and native
     database record and HTTP controls through original effect writers.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.17`
+  Status: `pending` — preserve the submitted additional Handle-grant expiry.
+  Owner: engineering, after the administrative effect clock slice.
+  Scope: move the HTTP and service request expiry and its administrative
+    operation evidence to shared UTC. Keep the exact submitted instant for
+    history and replay, and the canonical stored grant expiry for bounds
+    and persistence.
+  Acceptance: check strict JSON and exact submitted evidence, then exercise
+    original request replay, PostgreSQL precision and parent-window refusal
+    through the existing additional Handle-grant controls.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2267,7 +2287,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.16` | `pending` | Preserve the stored administrative effect instant. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.17` | `pending` | Preserve the submitted additional Handle-grant expiry. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2291,6 +2311,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1au | `GENERATED-ARTIFACTS.6.17.5.13` | `done` | Prepared input dates match the original row and 23 focused tests pass. |
 | 1av | `GENERATED-ARTIFACTS.6.17.5.14` | `done` | Ordinary reservation dates match the stored ledger and 18 focused tests pass. |
 | 1aw | `GENERATED-ARTIFACTS.6.17.5.15` | `done` | Decision readback matches PostgreSQL and audit JSON across 29 focused tests. |
+| 1ax | `GENERATED-ARTIFACTS.6.17.5.16` | `done` | Effect readback matches stored precision and 23 focused checks pass. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4526,3 +4547,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact boundary conversions and the twenty operation kinds against the production writers. Update Annex C's decision clock, current writer coverage and links. Continue with the stored administrative effect instant.
 - [x] **RENDERED BOOK** — `make book` writes 1,060 change records and renders. All twelve producer links resolve to headings and the decision instant example appears in Annex C. The search payload warning has the scheduled P3 owner `GENERATED-ARTIFACTS.7`.
 - Commit: REASONBRAID-REPAIR-1795 (leaf GENERATED-ARTIFACTS.6.17.5.15).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.16
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1796 | Preserve the stored administrative effect instant through shared UTC
+- Behavior: `AdministrativeEffectRecord.effected_at` and the strict wire reader use shared UTC. The guarded producer projects the original transaction clock and the tenant-scoped reader returns the exact stored microseconds.
+- Limits: scoped final administrative effect records. Submitted operation dates and other authority clocks remain separately owned.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The typed effect and its strict wire decoder still use Chrono for the database instant. The old timestamp census claimed the column is never read back, but `EffectRow` does read it for tenant-scoped audit and original retirement and Handle history. With the new explicit SQL encoder, `scripts/census_bound_instants.py --check` reports exactly this site moving from caller-supplied to other while the write stays contained. Re-adjudicate against the original callers and actual stored readback.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-core --locked --offline --test administrative_effect` passes all 13 controls. The strict record round-trips the exact fractional effect instant for all twenty operations. The exact SQL writer and reader conversions preserve the existing encoding and precision. The bound-instant census passes 80 sites and 78 keys and all 33 negative and positive controls.
+- [x] **NO REGRESSION** — Ten selected `scripts/run_pg_tests.py` cases pass against an owned PostgreSQL cluster. Actual fractional effect storage, containment with its mutation, rollback on evidence failure, matching discriminant constraints, public revocation/breaker/enrollment/profile/federation, retained retirement cleanup and original mailbox effects all pass. The test stores a 789 ns tail and verifies that the reader and JSON return the database's microsecond value. The cluster is removed.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact effect record constructions, SQL bind and reader and focused comparisons. Annex C documents `effected_at` and all four refusal codes, and replaces the remaining duplicate historical operation census with its source. Continue with the submitted additional Handle-grant expiry.
+- [x] **RENDERED BOOK** — `make book` writes 1,061 change records and renders. The fractional effect example, the `unauthorized` refusal and the card-import link resolve in the generated book.
+- Commit: REASONBRAID-REPAIR-1796 (leaf GENERATED-ARTIFACTS.6.17.5.16).

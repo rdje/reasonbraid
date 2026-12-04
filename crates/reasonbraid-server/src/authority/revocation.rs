@@ -412,7 +412,7 @@ pub(crate) async fn revoke_in_one_transaction(
                     operation,
                     submitted_reason: Some(reason),
                     outcome: effect,
-                    effected_at: at,
+                    effected_at: at.into(),
                 },
             )
             .await?;

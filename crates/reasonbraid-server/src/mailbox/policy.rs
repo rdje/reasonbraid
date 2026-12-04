@@ -259,7 +259,7 @@ async fn conclude(
             },
             submitted_reason: Some(request.reason.clone()),
             outcome,
-            effected_at: at,
+            effected_at: at.into(),
         },
     )
     .await?;

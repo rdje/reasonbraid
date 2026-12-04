@@ -295,7 +295,7 @@ pub(crate) async fn administer_breaker_in_one_transaction(
                     // `SIGNOFF-REPAIR.3.3.4.9` forbids inventing one.
                     submitted_reason: None,
                     outcome: effect,
-                    effected_at: at,
+                    effected_at: at.into(),
                 },
             )
             .await?;

@@ -1376,7 +1376,8 @@ async fn issuance_commits_its_admission_token_and_effect_together() {
         .unwrap()
         .parse()
         .expect("an RFC3339 expiry");
-    let gap = (expires - effect.effected_at).num_seconds();
+    let effected_at: chrono::DateTime<chrono::Utc> = effect.effected_at.into();
+    let gap = (expires - effected_at).num_seconds();
     assert_eq!(
         gap, 3600,
         "the expiry is exactly the TTL after the transaction's own decision time"

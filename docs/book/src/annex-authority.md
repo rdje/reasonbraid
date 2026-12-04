@@ -128,26 +128,26 @@ The outcome is the fact an admission cannot carry:
 | --- | --- |
 | `applied` | The protected target changed. |
 | `no_op` | The request was already satisfied — the repeated-revocation shape. No protected state and no revocation epoch changed, and the detail says what was already true. |
-| `refused` | A domain rule refused AFTER admission. No protected state and no revocation epoch changed. It carries the exact code the request's own response used — `invalid_command`, `invalid_transition` or `not_found` — so the record and the response cannot disagree about which refusal happened. |
+| `refused` | A domain rule refused the operation after admission. The record carries the exact response code, from `invalid_command`, `invalid_transition`, `not_found` or `unauthorized`. The request produces zero protected mutations and zero revocation epoch advances. |
 
-The sixteen operations are the administrative mutations this repair family owns:
-grant and boundary revocation; breaker arm and reset; node enrollment-token
-issuance, node revocation, inbox command replay, quarantine and prune, an
-ambiguous attempt's adjudication, and a replay that may run a command twice;
-profile card import and capability-claim attestation; and the three federation
-direction verbs. The six that take a reason are the two revocations, node
-revocation, quarantine, adjudication and the possibly duplicating replay. They were not chosen by taste — the population was measured first, and the
-three other `tenant_admin`-gated mutations (automatic thread creation, recruitment
-open and close) are deliberately absent because they are owned elsewhere and this
-family cannot certify their gates. Resolver registration was a fourth until
-`SIGNOFF-REPAIR.7.1.3.1` made it the `resolver_register` site act.
+Card import checks the target tenant's federation agreement with the card's
+origin after admitting the administrator. A missing agreement produces an
+`unauthorized` effect. [Card import](authority.md#importing-a-portable-agent-card).
+
+The original census in `SIGNOFF-REPAIR.3.3.4.7.3` recorded the initial
+operation set. Automatic thread creation and recruitment open and close
+have their own evidence paths. Resolver registration is a
+`resolver_register` site act under `SIGNOFF-REPAIR.7.1.3.1`.
 
 Every variant names a target the **caller supplied**, so the target exists when
 the outcome is `refused` just as it does when the mutation applied. Breaker
 administration names no target field at all: its target is the tenant, which the
 record already carries.
 
-For example, a repeated grant revocation would record:
+`effected_at` is the database instant from the transaction that determined
+the outcome. The record uses the shared UTC representation and carries an
+RFC 3339 string at the stored precision. A tenant-scoped read returns that
+column's value. This example records a repeated grant revocation.
 
 ```json
 {
@@ -156,7 +156,7 @@ For example, a repeated grant revocation would record:
   "operation": {"kind": "grant_revoke", "grant_id": "grt_hpr_…"},
   "submitted_reason": "role retired",
   "outcome": {"kind": "no_op", "detail": "the grant was already revoked"},
-  "effected_at": "2026-09-12T10:30:00Z"
+  "effected_at": "2026-09-12T10:30:00.123456Z"
 }
 ```
 

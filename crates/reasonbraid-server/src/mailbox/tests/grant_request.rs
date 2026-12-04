@@ -54,7 +54,7 @@ async fn simulated_effect(
                     .unwrap(),
             ),
             outcome,
-            effected_at: decided_at,
+            effected_at: decided_at.into(),
         },
     )
     .await?;

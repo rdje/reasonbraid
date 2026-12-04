@@ -318,7 +318,7 @@ pub(crate) async fn retire_role_in_one_transaction(
                     operation: AdministrativeOperation::RoleRetire { role_id },
                     submitted_reason: Some(reason),
                     outcome: effect,
-                    effected_at: at,
+                    effected_at: at.into(),
                 },
             )
             .await?;

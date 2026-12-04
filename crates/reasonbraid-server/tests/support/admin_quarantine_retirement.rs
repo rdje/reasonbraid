@@ -736,7 +736,7 @@ async fn compatible_shared(case: SharedCase) {
         .unwrap()
         .parse::<DateTime<Utc>>()
         .unwrap();
-    assert_eq!(effect.effected_at, at);
+    assert_eq!(effect.effected_at, at.into());
     assert_eq!(
         new["quarantined_at"]
             .as_str()

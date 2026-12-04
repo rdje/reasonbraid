@@ -693,7 +693,7 @@ async fn exclusive_target(role: bool) {
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(effect.effected_at, revoked);
+    assert_eq!(effect.effected_at, revoked.into());
     assert_eq!(
         revoked,
         reply.2["revoked_at"]

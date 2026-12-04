@@ -56,7 +56,7 @@ impl TryFrom<EffectRow> for AdministrativeEffectRecord {
             submitted_reason,
             outcome: serde_json::from_value::<AdministrativeOutcome>(row.outcome)
                 .map_err(|_| malformed())?,
-            effected_at: row.effected_at,
+            effected_at: row.effected_at.into(),
         })
     }
 }
@@ -111,7 +111,7 @@ pub async fn record_administrative_effect_in_tx(
     .bind(sqlx::types::Json(&record.operation))
     .bind(record.submitted_reason.as_ref().map(|r| r.as_str()))
     .bind(sqlx::types::Json(&record.outcome))
-    .bind(record.effected_at)
+    .bind(DateTime::<Utc>::from(record.effected_at))
     .execute(&mut *tx)
     .await?;
     Ok(())

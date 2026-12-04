@@ -334,7 +334,7 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
                     // told not to invent.
                     submitted_reason: None,
                     outcome: effect,
-                    effected_at: at,
+                    effected_at: at.into(),
                 },
             )
             .await?;
@@ -613,7 +613,7 @@ pub(crate) async fn revoke_node_in_one_transaction(
                     operation,
                     submitted_reason: Some(reason),
                     outcome: effect,
-                    effected_at: at,
+                    effected_at: at.into(),
                 },
             )
             .await?;
@@ -2111,7 +2111,7 @@ async fn record_inbox_effect(
             operation,
             submitted_reason,
             outcome,
-            effected_at: at,
+            effected_at: at.into(),
         },
     )
     .await?;

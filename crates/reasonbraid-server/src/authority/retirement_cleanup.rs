@@ -123,7 +123,7 @@ async fn load_in_tx(
         || admission.decided_at != retired_at.into()
         || effect.operation != (AdministrativeOperation::RoleRetire { role_id })
         || effect.outcome != (AdministrativeOutcome::Applied {})
-        || effect.effected_at != retired_at
+        || effect.effected_at != retired_at.into()
         || effect.submitted_reason.as_ref().map(|r| r.as_str()) != Some(reason.as_str())
     {
         return Err(invalid_cause());

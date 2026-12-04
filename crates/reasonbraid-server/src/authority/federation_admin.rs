@@ -285,7 +285,7 @@ async fn record(
             // asked to invent.
             submitted_reason: None,
             outcome,
-            effected_at: at,
+            effected_at: at.into(),
         },
     )
     .await?;

@@ -170,7 +170,7 @@ async fn finish(
             operation: operation(request),
             submitted_reason: Some(request.reason.clone()),
             outcome,
-            effected_at: at,
+            effected_at: at.into(),
         },
     )
     .await?;
@@ -235,7 +235,7 @@ async fn complete_history(
             })
         || admission.decision != Decision::Allowed
         || admission.boundary_id.as_deref() != Some(grant.boundary_id.as_str())
-        || effect.effected_at != decided_at
+        || effect.effected_at != admission.decided_at
         || grant.valid_from != decided_at
     {
         return Ok(false);

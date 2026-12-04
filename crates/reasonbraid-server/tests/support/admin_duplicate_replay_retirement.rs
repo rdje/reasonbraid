@@ -1036,7 +1036,7 @@ async fn compatible_shared(case: SharedCase) {
         .unwrap()
         .parse::<DateTime<Utc>>()
         .unwrap();
-    assert_eq!(effect.effected_at, at);
+    assert_eq!(effect.effected_at, at.into());
     assert_eq!(instant(&fresh["created_at"]), at);
     assert_eq!(
         new["decided_at"]

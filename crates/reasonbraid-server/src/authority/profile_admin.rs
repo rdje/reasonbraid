@@ -302,7 +302,7 @@ pub(crate) async fn attest_capability_in_one_transaction(
                     // to invent; the evidence reference rides the claim itself.
                     submitted_reason: None,
                     outcome,
-                    effected_at: at,
+                    effected_at: at.into(),
                 },
             )
             .await?;
@@ -564,7 +564,7 @@ pub(crate) async fn import_card_in_one_transaction(
                     // The wire body carries no reason, so there is none to record.
                     submitted_reason: None,
                     outcome: effect,
-                    effected_at: at,
+                    effected_at: at.into(),
                 },
             )
             .await?;

@@ -265,7 +265,7 @@ fn effect(
         },
         submitted_reason: Some(reason("role retired")),
         outcome,
-        effected_at: at(),
+        effected_at: at().into(),
     }
 }
 
@@ -292,12 +292,13 @@ async fn the_effect_and_the_mutation_commit_together() {
         .execute(&mut *tx)
         .await
         .expect("the epoch bump that rides the revocation");
-    let record = effect(
+    let mut record = effect(
         record_id,
         f.tenant,
         &f.grant_id,
         AdministrativeOutcome::Applied {},
     );
+    record.effected_at = "2026-09-12T12:00:00.123456789Z".parse().unwrap();
     record_administrative_effect_in_tx(&mut tx, &record)
         .await
         .expect("record the final effect on the SAME transaction");
@@ -312,7 +313,24 @@ async fn the_effect_and_the_mutation_commit_together() {
         .await
         .expect("read the effect back")
         .expect("the effect committed with its mutation");
-    assert_eq!(stored, record);
+    let stored_at: DateTime<Utc> =
+        sqlx::query_scalar("SELECT effected_at FROM administrative_effects WHERE record_id = $1")
+            .bind(record_id.to_string())
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(stored_at.timestamp_subsec_nanos(), 123_456_000);
+    assert_eq!(
+        stored,
+        AdministrativeEffectRecord {
+            effected_at: stored_at.into(),
+            ..record
+        }
+    );
+    assert_eq!(
+        serde_json::to_value(&stored).unwrap()["effected_at"],
+        json!(stored_at)
+    );
     assert!(stored.outcome.changed_protected_state());
 }
 

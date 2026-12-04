@@ -153,7 +153,7 @@ async fn refuse(
             code,
             detail: AdministrativeReason::new(detail).expect("fixed bounded administrative detail"),
         },
-        effected_at: at,
+        effected_at: at.into(),
     };
     authority::record_administrative_effect_in_tx(conn, &effect).await?;
     Ok(Outcome::Refused { record_id, reason })

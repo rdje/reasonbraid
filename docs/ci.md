@@ -62,6 +62,10 @@ checkpoint, then consume the actual remote export and download as well.
 See `docs/runbooks/git-push-preparation.md` for the audited source-only history
 boundary and the ordinary fast-forward requirements.
 
+The December 4 checkpoint on `eb91c5cd` passed the workspace build and stopped
+in strict Clippy at `02-check`. `GENERATED-ARTIFACTS.6.3` repairs the boolean
+custody match. The later stages and schema export require a new clean run.
+
 ## External dependency revalidation
 
 Roadmap7.4's ledger lives in docs/dependencies/external-ledger.yaml. Shape and

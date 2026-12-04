@@ -262,17 +262,19 @@ impl<'worker> GuestSystemSerialSourceRun<'worker> {
     /// Derived from actual controller custody, never a caller phase/snapshot.
     /// This proves no outer guest cleanup, goal, usage or root settlement.
     pub fn cleanup_ready(&self) -> bool {
-        self.sources.iter().all(|source| match source.custody() {
-            GuestSystemSourceCallCustody::NotStarted(_)
-            | GuestSystemSourceCallCustody::Reserving(_)
-            | GuestSystemSourceCallCustody::Input(_)
-            | GuestSystemSourceCallCustody::ReservationFailed(_)
-            | GuestSystemSourceCallCustody::Preparing(_)
-            | GuestSystemSourceCallCustody::Prepared(_)
-            | GuestSystemSourceCallCustody::PreparationFailed(_)
-            | GuestSystemSourceCallCustody::FactRecorded { .. }
-            | GuestSystemSourceCallCustody::SourceConsumptionFailed { .. } => true,
-            _ => false,
+        self.sources.iter().all(|source| {
+            matches!(
+                source.custody(),
+                GuestSystemSourceCallCustody::NotStarted(_)
+                    | GuestSystemSourceCallCustody::Reserving(_)
+                    | GuestSystemSourceCallCustody::Input(_)
+                    | GuestSystemSourceCallCustody::ReservationFailed(_)
+                    | GuestSystemSourceCallCustody::Preparing(_)
+                    | GuestSystemSourceCallCustody::Prepared(_)
+                    | GuestSystemSourceCallCustody::PreparationFailed(_)
+                    | GuestSystemSourceCallCustody::FactRecorded { .. }
+                    | GuestSystemSourceCallCustody::SourceConsumptionFailed { .. }
+            )
         })
     }
 

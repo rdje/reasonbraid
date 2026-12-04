@@ -2033,6 +2033,11 @@ prefix and scans subsequent commits for generated artifacts, including files
 removed before the tip. The complete local checkpoint remains required. See
 `docs/runbooks/git-push-preparation.md`.
 
+The December 4 checkpoint on `eb91c5cd` built the workspace and stopped at strict
+Clippy on the node's source cleanup predicate. The repair preserves the same
+custody decisions and uses a `matches!` expression. The complete checkpoint and
+schema export must run on the clean repair commit before publication.
+
 The visibility question is resolved. The earlier checkpoint's format/dependency
 passes, two redacted history-scan findings and deliberately interrupted Clippy
 result retain their exact historical status. History-scan and browser prerequisites

@@ -1675,11 +1675,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: valid multiline dir= calls pass, truly absent dir= calls refuse,
     and existing Rust/shell classifications and stale-exception checks remain.
 
+- ID: `GENERATED-ARTIFACTS.6.3`
+  Status: `done` — strict node library lint passes for source cleanup readiness.
+  Owner: REASONBRAID-REPAIR-1759 after clean `eb91c5cd`.
+  Reproduction: the complete checkpoint on `eb91c5cd` passes the workspace
+    build and stops in `02-check`. Clippy rejects the boolean match over
+    `GuestSystemSourceCallCustody` in `cleanup_ready`.
+  Priority: P1 pre-push blocker. Preserve the existing cleanup predicate.
+  Acceptance: the same custody variants match, focused strict lint passes,
+    and the clean checkpoint restarts after the repair commit.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete local checkpoint and schema export on the same clean revision. |
+| 1 | `GENERATED-ARTIFACTS.6` | `pending` | Restart the complete local checkpoint and schema export on the clean repair commit. |
+| 1r | `GENERATED-ARTIFACTS.6.3` | `done` | The cleanup predicate passes focused strict lint with the same custody variants. |
 | 1p | `GENERATED-ARTIFACTS.4.2` | `active` | Exact one-time exception authorized. Complete the required local verification before publishing. |
 | 1g | `GENERATED-ARTIFACTS.4.3` | `done` | Outgoing history check passes the exact authorized prefix and guards future commits. |
 | 1f | `GENERATED-ARTIFACTS.5.10` | `done` | Verified and removed two synthetic fixture state files with zero residue. |
@@ -3437,3 +3448,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Actual read-only hook input for the audited origin range refuses without authorization, accepts only the 515 exact pairs with authorization, and accepts the authored suffix without authorization. The shadow next push with an advanced base excludes the already-published prefix and still refuses a new generated addition. The current index gate retains its forced-add behavior.
 - [x] **LOCKSTEP** — Update generated-artifact policy, commit workflow, push runbook and building annex. Advance to complete checkpoint and schema export on the same clean revision.
 - Commit: REASONBRAID-POLICY-0114 (leaf GENERATED-ARTIFACTS.4.3).
+
+## Change record — GENERATED-ARTIFACTS.6.3
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1759 | Pass strict lint for system source cleanup
+- Behavior: express the existing system source cleanup readiness predicate with `matches!` and keep the same nine accepted custody variants.
+- Limits: formatting and focused strict node library lint. The previous checkpoint stopped at `02-check`. Complete workspace tests, schema export and remote validation remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The clean checkpoint on `eb91c5cd` reports `01-build: rc=0` and `02-check: rc=2` because `-D warnings` rejects `clippy::match_like_matches_macro`. The log is `target/checkpoint/20261204T012649Z-eb91c5cd-4ev2or4g/02-check.log`.
+- [x] **FIX / FOCUSED CHECK** — Use `matches!` inside the existing `all` call. `python3 -B scripts/project_env.py cargo clippy -p reasonbraid-node --lib --all-features -- -D warnings` reports `Finished dev profile` in 10.25s with rc=0.
+- [x] **NO REGRESSION** — Compare all nine accepted patterns with the prior predicate. The macro returns false for every other variant, and the same iterator still treats an empty source set as ready. `python3 -B scripts/project_env.py cargo fmt --all -- --check` returns rc=0. The premise checker cites exactly this one changed Rust path before a scoped authored review. Runtime qualification retains its existing scope.
+- [x] **LOCKSTEP** — Record the stopped run and focused repair in CI and the building annex. Restart the full clean checkpoint before the authorized push.
+- Commit: REASONBRAID-REPAIR-1759 (leaf GENERATED-ARTIFACTS.6.3).

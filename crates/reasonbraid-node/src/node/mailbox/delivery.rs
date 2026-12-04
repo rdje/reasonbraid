@@ -4,7 +4,6 @@ use crate::{
     MailboxExchangeError, MailboxJournalError, MailboxTransportReceipt, MailboxWireMetadata,
     MailboxWireMetadataResult, MailboxWireOperation, PreparedMailboxExchange,
 };
-use chrono::Utc;
 use reasonbraid_core::UtcTimestamp;
 
 /// Transport bookkeeping DATA only, never input ACK or permission to execute.
@@ -76,7 +75,11 @@ impl Node {
         let _delivery = original.original.delivery.lock().await;
         let command = original.command_id();
         self.journal
-            .record_mailbox_original(original.request_id(), original.data().command(), Utc::now())
+            .record_mailbox_original(
+                original.request_id(),
+                original.data().command(),
+                UtcTimestamp::now(),
+            )
             .await?;
         if let Some(receipt) = self.journal.mailbox_transport_receipt(command).await? {
             return Ok(MailboxDeliveryProgress::Recorded(receipt));

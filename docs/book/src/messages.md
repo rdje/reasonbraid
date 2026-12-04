@@ -1918,6 +1918,12 @@ A changed issuing context or a reopened bound command returns
 `RecoveryRequired`. The controller does not skip that history to claim another
 message. Such recovery still needs the original inspection/ownership path.
 
+The journal retains the server's Empty decision date and the local recording
+date as separate UTC instants. For example, an Empty decision at
+`2026-12-04T18:35:12.123456789+00:00` can first be stored at
+`2026-12-04T18:35:13+00:00`. Replaying that exact decision after restart
+keeps both original dates.
+
 An actual Original remains in the Node registry; polling again returns its
 delivery progress. Even an accepted report does not retire that original through
 the Empty path. Actual joined-host terminal retirement uses the separate entry

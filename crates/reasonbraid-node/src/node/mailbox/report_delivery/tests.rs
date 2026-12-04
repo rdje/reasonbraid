@@ -174,11 +174,11 @@ async fn seed(
             "issued_at":now-chrono::TimeDelta::seconds(1),"expires_at":now+chrono::TimeDelta::minutes(5)},
         "policy_version":1,"authorization_id":AuthorizationRecordId::new(),"lease_epoch":context.lease_epoch})).unwrap();
     node.journal()
-        .prepare_mailbox_claim(request, &context, now)
+        .prepare_mailbox_claim(request, &context, now.into())
         .await
         .unwrap();
     node.journal()
-        .record_mailbox_original(request, &data, now)
+        .record_mailbox_original(request, &data, now.into())
         .await
         .unwrap();
     node.journal()

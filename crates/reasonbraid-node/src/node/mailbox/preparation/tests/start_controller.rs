@@ -211,7 +211,7 @@ async fn run(stop: bool, case: ControllerCase) {
                     node_id: id.to_string(),
                     lease_epoch: 7,
                 },
-                server_now(),
+                server_now().into(),
             )
             .await
             .unwrap();

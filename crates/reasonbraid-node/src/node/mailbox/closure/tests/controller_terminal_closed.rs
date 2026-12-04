@@ -372,7 +372,7 @@ async fn run_closed_cycle(reserve: bool) {
         .context;
     let next = node
         .journal()
-        .prepare_mailbox_controller_claim(RequestId::new(), &context, Utc::now())
+        .prepare_mailbox_controller_claim(RequestId::new(), &context, Utc::now().into())
         .await
         .unwrap();
     assert_ne!(next.request_id, request);

@@ -56,7 +56,7 @@ pub struct MailboxClaimSnapshot {
     pub request_id: RequestId,
     pub context: MailboxClaimContext,
     pub channel_version: i64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: UtcTimestamp,
     pub command_id: Option<MailboxCommandId>,
 }
 /// Full retained participant data, deliberately omitted from Debug. Reading
@@ -65,7 +65,7 @@ pub struct MailboxClaimSnapshot {
 pub struct MailboxCommandSnapshot {
     pub claim: MailboxClaimSnapshot,
     pub command: MailboxCommandData,
-    pub recorded_at: DateTime<Utc>,
+    pub recorded_at: UtcTimestamp,
 }
 impl std::fmt::Debug for MailboxCommandSnapshot {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -135,7 +135,7 @@ impl Journal {
         &self,
         key: RequestId,
         context: &MailboxClaimContext,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
         if !context.valid() {
             return Err(MailboxJournalError::InvalidContext);
@@ -165,7 +165,7 @@ impl Journal {
         &self,
         key: RequestId,
         command: &MailboxCommandData,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
         let bytes = serde_json::to_vec(command).map_err(|_| MailboxJournalError::Incomplete)?;
         if bytes.len() > MAX_MAILBOX_COMMAND_JSON_BYTES {

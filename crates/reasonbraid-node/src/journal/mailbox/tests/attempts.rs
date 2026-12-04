@@ -14,11 +14,11 @@ pub(super) async fn original(journal: &Journal) -> MailboxCommandId {
     };
     let request = RequestId::new();
     journal
-        .prepare_mailbox_claim(request, &context, Utc::now())
+        .prepare_mailbox_claim(request, &context, UtcTimestamp::now())
         .await
         .unwrap();
     journal
-        .record_mailbox_original(request, &data, Utc::now())
+        .record_mailbox_original(request, &data, UtcTimestamp::now())
         .await
         .unwrap();
     p.command_id

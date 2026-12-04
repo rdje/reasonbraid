@@ -90,11 +90,11 @@ async fn command(
     };
     let request = RequestId::new();
     journal
-        .prepare_mailbox_claim(request, &context, now)
+        .prepare_mailbox_claim(request, &context, now.into())
         .await
         .unwrap();
     journal
-        .record_mailbox_original(request, &data, now)
+        .record_mailbox_original(request, &data, now.into())
         .await
         .unwrap();
     journal

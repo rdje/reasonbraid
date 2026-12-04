@@ -97,6 +97,10 @@ it is not proof of a current authenticated node. Recording New or reading a
 snapshot creates no original host, provider-call owner or current permission.
 The command snapshot's Debug output omits participant data.
 
+Rust exposes the claim creation and original-command recording dates as
+`UtcTimestamp` values. SQLite writes the same UTC offset `+00:00` and
+fractional precision. A replay of either write retains the first date.
+
 The original body frame does not contain an exposure timestamp. The journal
 therefore leaves the transport receipt absent until an actual server receipt
 supplies it; it never substitutes the reservation's issue time. A first receipt

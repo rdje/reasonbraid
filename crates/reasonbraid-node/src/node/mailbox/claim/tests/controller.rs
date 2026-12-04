@@ -167,7 +167,13 @@ async fn controller_claim_reuses_key_after_cancel_reopen_and_refuses_unknown_his
     );
     assert!(matches!(
         node.journal()
-            .record_mailbox_controller_empty(next.request_id, auth, decided, false, Utc::now())
+            .record_mailbox_controller_empty(
+                next.request_id,
+                auth,
+                decided.into(),
+                false,
+                UtcTimestamp::now(),
+            )
             .await,
         Err(MailboxJournalError::Conflict)
     ));

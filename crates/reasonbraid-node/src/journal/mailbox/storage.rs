@@ -5,7 +5,7 @@ pub(super) async fn insert_claim(
     conn: &mut SqliteConnection,
     key: RequestId,
     context: &MailboxClaimContext,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<(), MailboxJournalError> {
     sqlx::query("INSERT INTO mailbox_claims(request_id,tenant_id,recipient_role,node_id,lease_epoch,channel_version,created_at) VALUES(?,?,?,?,?,?,?)")
         .bind(key.to_string()).bind(context.tenant_id.to_string()).bind(context.recipient_role.to_string())

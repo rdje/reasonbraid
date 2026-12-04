@@ -56,7 +56,7 @@ async fn claim(
         .unwrap();
     assert_eq!(
         node.journal()
-            .prepare_mailbox_claim(key, &capture.context_data(), Utc::now())
+            .prepare_mailbox_claim(key, &capture.context_data(), UtcTimestamp::now())
             .await
             .unwrap(),
         MailboxRecorded::New

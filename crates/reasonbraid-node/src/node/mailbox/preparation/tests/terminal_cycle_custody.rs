@@ -257,7 +257,7 @@ pub(super) async fn assert_retirement(
         .context;
     let next = node
         .journal()
-        .prepare_mailbox_controller_claim(RequestId::new(), &context, server_now())
+        .prepare_mailbox_controller_claim(RequestId::new(), &context, server_now().into())
         .await
         .unwrap();
     assert_ne!(next.request_id, request);

@@ -77,7 +77,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     ));
     assert_eq!(
         journal
-            .prepare_mailbox_claim(key, &context, at)
+            .prepare_mailbox_claim(key, &context, at.into())
             .await
             .unwrap(),
         MailboxRecorded::New
@@ -86,7 +86,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     assert!(pending.command_id.is_none());
     assert_eq!(
         journal
-            .prepare_mailbox_claim(key, &context, at + chrono::Duration::days(1))
+            .prepare_mailbox_claim(key, &context, (at + chrono::Duration::days(1)).into())
             .await
             .unwrap(),
         MailboxRecorded::Existing
@@ -95,13 +95,13 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     let mut wrong = context.clone();
     wrong.lease_epoch -= 1;
     assert!(matches!(
-        journal.prepare_mailbox_claim(key, &wrong, at).await,
+        journal.prepare_mailbox_claim(key, &wrong, at.into()).await,
         Err(MailboxJournalError::Conflict)
     ));
     wrong.lease_epoch = 0;
     assert!(matches!(
         journal
-            .prepare_mailbox_claim(RequestId::new(), &wrong, at)
+            .prepare_mailbox_claim(RequestId::new(), &wrong, at.into())
             .await,
         Err(MailboxJournalError::InvalidContext)
     ));
@@ -109,7 +109,9 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     sqlx::query("CREATE TRIGGER owned_mailbox_data_fault BEFORE INSERT ON mailbox_commands BEGIN SELECT RAISE(ABORT,'owned mailbox data storage fault'); END")
         .execute(&journal.pool).await.unwrap();
     assert!(matches!(
-        journal.record_mailbox_original(key, &command, at).await,
+        journal
+            .record_mailbox_original(key, &command, at.into())
+            .await,
         Err(MailboxJournalError::Storage(_))
     ));
     assert_eq!(
@@ -126,9 +128,10 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
         .execute(&journal.pool)
         .await
         .unwrap();
+    let recorded_at = at + chrono::TimeDelta::milliseconds(1_234);
     assert_eq!(
         journal
-            .record_mailbox_original(key, &command, at)
+            .record_mailbox_original(key, &command, recorded_at.into())
             .await
             .unwrap(),
         MailboxRecorded::New
@@ -139,7 +142,17 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
         .unwrap()
         .unwrap();
     assert_eq!(stored.command, command);
-    assert_eq!(stored.recorded_at, at);
+    let instant = UtcTimestamp::from(at);
+    assert_eq!(stored.claim.created_at, instant);
+    assert_eq!(stored.recorded_at, UtcTimestamp::from(recorded_at));
+    let dates: (String, String) = sqlx::query_as(
+        "SELECT c.created_at,b.recorded_at FROM mailbox_claims c JOIN mailbox_commands b ON c.request_id=b.request_id WHERE b.command_id=?",
+    )
+    .bind(p.command_id.to_string())
+    .fetch_one(&journal.pool)
+    .await
+    .unwrap();
+    assert_eq!(dates, (at.to_rfc3339(), recorded_at.to_rfc3339()));
     assert!(!format!("{stored:?}").contains("body"));
     assert!(
         journal
@@ -157,7 +170,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     );
     assert_eq!(
         journal
-            .record_mailbox_original(key, &command, at + chrono::Duration::days(2))
+            .record_mailbox_original(key, &command, (at + chrono::Duration::days(2)).into())
             .await
             .unwrap(),
         MailboxRecorded::Existing
@@ -176,25 +189,32 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     changed.input = input.try_into().unwrap();
     let changed: MailboxCommandData = changed.try_into().unwrap();
     assert!(matches!(
-        journal.record_mailbox_original(key, &changed, at).await,
+        journal
+            .record_mailbox_original(key, &changed, at.into())
+            .await,
         Err(MailboxJournalError::Conflict)
     ));
     let another = RequestId::new();
-    journal
-        .prepare_mailbox_claim(another, &context, at)
+    // Keep an independently encoded prior-format claim in the conflict check.
+    sqlx::query("INSERT INTO mailbox_claims(request_id,tenant_id,recipient_role,node_id,lease_epoch,channel_version,created_at) VALUES(?,?,?,?,?,9,?)")
+        .bind(another.to_string())
+        .bind(context.tenant_id.to_string())
+        .bind(context.recipient_role.to_string())
+        .bind(&context.node_id)
+        .bind(context.lease_epoch)
+        .bind(at.to_rfc3339())
+        .execute(&journal.pool)
         .await
         .unwrap();
     assert!(matches!(
-        journal.record_mailbox_original(another, &command, at).await,
+        journal
+            .record_mailbox_original(another, &command, at.into())
+            .await,
         Err(MailboxJournalError::Conflict)
     ));
-    assert!(journal
-        .mailbox_claim(another)
-        .await
-        .unwrap()
-        .unwrap()
-        .command_id
-        .is_none());
+    let legacy_claim = journal.mailbox_claim(another).await.unwrap().unwrap();
+    assert_eq!(legacy_claim.created_at, instant);
+    assert!(legacy_claim.command_id.is_none());
     let (exposed, received) = (
         p.reservation.issued_at,
         UtcTimestamp::from(DateTime::<Utc>::MAX_UTC),
@@ -278,7 +298,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     let readonly_key = RequestId::new();
     assert!(matches!(
         reader
-            .prepare_mailbox_claim(readonly_key, &context, at)
+            .prepare_mailbox_claim(readonly_key, &context, at.into())
             .await,
         Err(MailboxJournalError::Storage(_))
     ));
@@ -351,13 +371,17 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     ));
     assert!(
         matches!(
-            journal.record_mailbox_original(key, &command, at).await,
+            journal
+                .record_mailbox_original(key, &command, at.into())
+                .await,
             Err(MailboxJournalError::Incomplete)
         ),
         "missing required body is never repaired"
     );
     assert!(matches!(
-        journal.prepare_mailbox_claim(key, &context, at).await,
+        journal
+            .prepare_mailbox_claim(key, &context, at.into())
+            .await,
         Err(MailboxJournalError::Incomplete)
     ));
     assert!(matches!(
@@ -379,7 +403,9 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
         Err(MailboxJournalError::Incomplete)
     ));
     assert!(matches!(
-        journal.record_mailbox_original(key, &command, at).await,
+        journal
+            .record_mailbox_original(key, &command, at.into())
+            .await,
         Err(MailboxJournalError::Incomplete)
     ));
     println!("mailbox journal DATA witness: file SQLite schema20/WAL/FULL/FK, exact full64KiB body/root/reservation and u64max policy/counts, first times/reopen/readonly/second connection before ACK; atomic marker/body rollback, context/body/key/receipt conflicts, no exposure-time guess or renewal, missing/bad-digest rows refuse without repair; generic thread counts unchanged, no provider, owner, current authority or channel activation");

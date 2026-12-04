@@ -69,7 +69,7 @@ impl Journal {
         &self,
         candidate: RequestId,
         context: &MailboxClaimContext,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<MailboxClaimSnapshot, MailboxJournalError> {
         if !context.valid() {
             return Err(MailboxJournalError::InvalidContext);
@@ -101,9 +101,9 @@ impl Journal {
         &self,
         key: RequestId,
         authorization: AuthorizationRecordId,
-        decided: DateTime<Utc>,
+        decided: UtcTimestamp,
         replayed: bool,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let claim = storage::claim(&mut tx, key)
@@ -125,8 +125,8 @@ impl Journal {
         ) {
             (Some(auth), Some(decision), Some(replay), Some(recorded)) => {
                 let auth: AuthorizationRecordId = parsed(&auth)?;
-                let decision: DateTime<Utc> = parsed(&decision)?;
-                let _: DateTime<Utc> = parsed(&recorded)?;
+                let decision: UtcTimestamp = parsed(&decision)?;
+                let _: UtcTimestamp = parsed(&recorded)?;
                 if !(0..=1).contains(&replay) {
                     return Err(MailboxJournalError::Incomplete);
                 }

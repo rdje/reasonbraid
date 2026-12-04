@@ -207,14 +207,14 @@ async fn live_retention_survives_canceled_consumers_and_is_never_restored_from_j
         };
         assert_eq!(
             node.journal()
-                .prepare_mailbox_claim(f.request, &context, Utc::now())
+                .prepare_mailbox_claim(f.request, &context, Utc::now().into())
                 .await
                 .unwrap(),
             MailboxRecorded::New
         );
         assert_eq!(
             node.journal()
-                .record_mailbox_original(f.request, resumed.data().command(), Utc::now())
+                .record_mailbox_original(f.request, resumed.data().command(), Utc::now().into())
                 .await
                 .unwrap(),
             MailboxRecorded::New

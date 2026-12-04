@@ -2429,8 +2429,11 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     chronology refusal and the actual Node delivery and report paths.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.33`
-  Status: `pending` — use shared UTC in the Node claim, original and Empty journal dates.
-  Owner: engineering, after the transport and report receipt dates.
+  Status: `done` — use shared UTC in the Node claim, original and Empty journal dates.
+  Owner: REASONBRAID-REPAIR-1813 after clean `31f23103`.
+  Reproduction: Node Claim and controller paths still sample Chrono and
+    convert the strict Empty wire date before binding it as SQLite text.
+    Claim and original readback parse the same historical text with Chrono.
   Scope: move the immutable claim-created and original-recorded dates and
     the controller's Empty decision and first recording dates through shared
     UTC. Preserve SQLite text, original command intake, reuse and restart.
@@ -2438,6 +2441,41 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check legacy and new dates through the SQLite and captured
     Node paths, including atomic original writes and the same Empty decision
     after the local clock advances.
+  Host coordination: ReasonBraid finished its tests, book and R1812 commit
+    and sent FSMGen actual OUT on 2026-12-04 at 18:56:24 UTC
+    (`msg_01a2426a2e6373809104d1ebfefefca4`). ReasonBraid agreed to keep the
+    proposed 19:05–19:45 UTC window clear of heavy work until FSMGen release.
+    FSMGen acknowledged both ReasonBraid and LinkedSpec release at 18:56:56
+    UTC. It had observed a SpecForge process and held launch. The live
+    directory showed the SpecForge subscription online. ReasonBraid asked
+    for its actual workload status at 18:57:45 UTC
+    (`msg_01a2426b693b74b3bdc6550a7eca21f6`) and told FSMGen what was verified
+    at 18:57:54 UTC (`msg_01a2426b8e3870b3b5bcdf05b45d959a`).
+    At 19:05:16 UTC FSMGen reported HOLD while SpecForge was active and
+    requested a latest start of 19:15 UTC. ReasonBraid confirmed the hold
+    at 19:06:03 UTC (`msg_01a2427302487ae1aab678920c7754b8`). FSMGen
+    confirmed a 19:45 UTC cutoff on actual IN or cancellation by 19:15 UTC
+    (`msg_01a24273d19375b2820fdc129c14a111`).
+    FSMGen canceled and released at 19:15:00 UTC
+    (`msg_01a2427b36117ab2a2e790437c627ffa`). No timed worker started.
+    ReasonBraid measured about 75% host memory use and resumed the single-worker
+    focused check after the release.
+    FSMGen asked for a future 40-minute quiet interval. At 19:17 UTC the
+    observed SpecForge process and parent IDs were no longer present, and
+    `specforge-kimi-main` was the only visible SpecForge role. ReasonBraid
+    asked that role to identify the native owner and suggest a window
+    (`msg_01a2427dcef37a4098e9dd7d3743c31d`) and sent FSMGen the observations
+    (`msg_01a2427df14e7580ac4588a39be01923`). A reply is pending.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.34`
+  Status: `pending` — use shared UTC in the Node mailbox attempt journal.
+  Owner: engineering, after the claim, original and Empty dates.
+  Scope: move attempt creation, update and transition instants through shared
+    UTC while retaining the canonical SQLite text and original identities.
+    Keep the paired report, budget and host clock boundaries precise.
+  Acceptance: check exact previous SQLite text, original attempt and
+    transition chronology on reopen, dispatch and recovery idempotency, and
+    report and guarded host wiring through the directly affected cases.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2500,7 +2538,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.33` | `pending` | Use shared UTC in the Node claim, original and Empty journal dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.34` | `pending` | Use shared UTC in the Node mailbox attempt journal. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2541,6 +2579,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bl | `GENERATED-ARTIFACTS.6.17.5.30` | `done` | Six focused cases preserve historical dates and nulls, and both signed HTTP inspection intents decode. |
 | 1bm | `GENERATED-ARTIFACTS.6.17.5.31` | `done` | Eleven focused cases preserve live metadata dates, SQLite receipt boundaries and the published schema. |
 | 1bn | `GENERATED-ARTIFACTS.6.17.5.32` | `done` | Six focused cases preserve exact SQLite receipt dates, legacy reopen and first receipt identity. |
+| 1bo | `GENERATED-ARTIFACTS.6.17.5.33` | `done` | Six focused cases preserve claim and original intake, exact Empty dates, and reopen. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4999,3 +5038,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **RENDERED BOOK** — `make book` writes 1,077 change records and renders both receipt examples in the Node journal chapter.
 - Host coordination: at 18:35:31 UTC FSMGen confirmed it will wait for actual ReasonBraid and LinkedSpec release before deciding whether to launch. ReasonBraid acknowledged its question and reply at 18:38:56 UTC. Actual release and launch remain separate.
 - Commit: REASONBRAID-REPAIR-1812 (leaf GENERATED-ARTIFACTS.6.17.5.32).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.33
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1813 | Use shared UTC in Node journal claim and Empty dates
+- Behavior: claim creation, command recording and the two controller Empty instants use shared UTC. The existing SQLite text, first-write identity, original body and Empty replay survive reopen.
+- Limits: scoped claim, original and controller Empty journal times. Attempt, preparation, retirement and budget dates have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The normal claim and controller sample Chrono and convert the strict Empty wire instant back to Chrono for the text-backed journal. The first library compile locates two additional budget fixture callers that still pass Chrono; project those same fixture instants at the migrated interface.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib` passes six exact native SQLite and loopback cases after the fixture fix. They cover claim and body intake, first Empty, actual Claim, controller restart, body before receipt and never-hosted closure/inspection.
+- [x] **NO REGRESSION** — Native SQLite comparisons retain the exact previous claim and original date bytes, load a prior-format claim, and keep the distinct server and local Empty instants. After reopen, later local recording or replay flag preserves the first decision. A different decision conflicts. Claim marker and complete body still roll back together on fault, and canceled original delivery retains the same guarded identity.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the twenty-one changed Node inputs and retain the two R1788 mailbox source reviews. The journal and message chapters document first-date retention and the separate server and local Empty times. Continue with the attempt journal dates.
+- [x] **RENDERED BOOK** — `make book` writes 1,078 change records and renders the journal date types and historical Empty example.
+- Commit: REASONBRAID-REPAIR-1813 (leaf GENERATED-ARTIFACTS.6.17.5.33).

@@ -5,8 +5,7 @@ use crate::{
     MailboxExchangeError, MailboxJournalError, MailboxPolicy, MailboxRetainError,
     MailboxWireMetadata, MailboxWireOperation, PreparedMailboxExchange,
 };
-use chrono::Utc;
-use reasonbraid_core::RequestId;
+use reasonbraid_core::{RequestId, UtcTimestamp};
 
 #[derive(Debug)]
 pub enum MailboxClaimProgress {
@@ -142,7 +141,7 @@ impl Node {
         };
         if !policy.enabled()
             || !policy.discloses_full_input()
-            || policy.limits().applicable_at(Utc::now().into()).is_err()
+            || policy.limits().applicable_at(UtcTimestamp::now()).is_err()
         {
             return Ok(MailboxClaimProgress::Disabled);
         }
@@ -156,7 +155,7 @@ impl Node {
             return Ok(MailboxClaimProgress::RecoveryRequired(Box::new(history)));
         }
         self.journal
-            .prepare_mailbox_claim(key, &context, Utc::now())
+            .prepare_mailbox_claim(key, &context, UtcTimestamp::now())
             .await?;
         if let Some(original) = self.live_mailbox_request(key) {
             return self.finish_mailbox_delivery(original).await;

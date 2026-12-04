@@ -4,8 +4,7 @@ use crate::{
     MailboxClaimError, MailboxClaimProgress, MailboxPolicy, MailboxWireMetadataResult,
     MailboxWireOperation,
 };
-use chrono::Utc;
-use reasonbraid_core::RequestId;
+use reasonbraid_core::{RequestId, UtcTimestamp};
 
 impl Node {
     /// Poll one durable controller Claim. Clones serialize; cancellation/error
@@ -35,7 +34,7 @@ impl Node {
             };
             if !policy.enabled()
                 || !policy.discloses_full_input()
-                || policy.limits().applicable_at(Utc::now().into()).is_err()
+                || policy.limits().applicable_at(UtcTimestamp::now()).is_err()
             {
                 return Ok(MailboxClaimProgress::Disabled);
             }
@@ -46,7 +45,11 @@ impl Node {
                 policy.recipient_role(),
             )?;
             self.journal
-                .prepare_mailbox_controller_claim(key, &captured.context_data(), Utc::now())
+                .prepare_mailbox_controller_claim(
+                    key,
+                    &captured.context_data(),
+                    UtcTimestamp::now(),
+                )
                 .await?
         };
         let progress = self
@@ -69,9 +72,9 @@ impl Node {
                     .record_mailbox_controller_empty(
                         *request_id,
                         *authorization_id,
-                        (*decided_at).into(),
+                        *decided_at,
                         *replayed,
-                        Utc::now(),
+                        UtcTimestamp::now(),
                     )
                     .await?;
             }

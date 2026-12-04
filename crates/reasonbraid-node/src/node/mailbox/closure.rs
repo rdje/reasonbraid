@@ -202,7 +202,11 @@ impl Node {
             .expect("first closure retained")
             .clone();
         self.journal
-            .record_mailbox_original(original.request_id(), original.data().command(), intent.at)
+            .record_mailbox_original(
+                original.request_id(),
+                original.data().command(),
+                intent.at.into(),
+            )
             .await?;
         if !matches!(state.binding, Binding::Recorded(_)) {
             self.journal

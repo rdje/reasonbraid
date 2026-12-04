@@ -1688,11 +1688,13 @@ the cached decision against the declared rules:
   Worker and Supervisor share an immutable `ClockCorrection` read through
   `Journal::clock_correction()` (R0781). `server_time_at(local_now)` shifts an
   evaluation into server time; `local_time_at(server_instant)` provides the
-  inverse checked conversion for local deadline calculations. Retry membership
-  now uses causal journal observations instead of this estimated conversion. Both conversions check the date
-  range and return `JournalError::CorruptState` for `clock_offset_ms` on
-  overflow. An extreme stored offset therefore refuses before dispatch rather
-  than unwinding the worker. The raw `clock_offset_ms()` accessor remains
+  inverse checked conversion for local deadlines. Both use the shared UTC
+  millisecond shift and preserve the original nanoseconds inside a second.
+  For instance, an offset of `+120000` ms moves `12:00:00.123456789Z` to
+  `12:02:00.123456789Z`. A one-second shift from `2016-12-31T23:59:60Z` reaches
+  `2017-01-01T00:00:00Z`. The journal returns `JournalError::CorruptState` with
+  key `clock_offset_ms` if the offset or corrected date is out of range. Retry membership uses
+  causal journal observations. The raw `clock_offset_ms()` accessor remains
   available. The focused native scope and limits are recorded in
   `docs/decisions/2026-10-26_checked-node-clock-snapshots.md`.
 

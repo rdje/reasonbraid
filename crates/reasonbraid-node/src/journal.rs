@@ -49,7 +49,9 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, Utc};
-use reasonbraid_core::{ProviderAttemptState, ProviderAttemptTransition, TransitionError};
+use reasonbraid_core::{
+    ProviderAttemptState, ProviderAttemptTransition, TransitionError, UtcTimestamp,
+};
 use serde::Serialize;
 use serde_json::Value;
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous};
@@ -90,35 +92,46 @@ const CLOCK_DISAGREEMENT_REPORT_MS: i64 = 5_000;
 /// This measured estimate is not a secure time source or dispatch authority.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ClockCorrection {
-    offset: chrono::Duration,
+    offset_ms: i64,
 }
 
 impl ClockCorrection {
     pub(crate) fn from_offset_ms(milliseconds: i64) -> Result<Self, JournalError> {
-        chrono::Duration::try_milliseconds(milliseconds)
-            .map(|offset| Self { offset })
-            .ok_or_else(|| JournalError::CorruptState {
+        // Preserve the symmetric signed offset range so the inverse is valid.
+        if milliseconds == i64::MIN {
+            return Err(JournalError::CorruptState {
                 key: "clock_offset_ms",
                 value: milliseconds.to_string(),
-            })
+            });
+        }
+        Ok(Self {
+            offset_ms: milliseconds,
+        })
     }
 
     /// The measured server-minus-local offset, in milliseconds.
     pub fn milliseconds(self) -> i64 {
-        self.offset.num_milliseconds()
+        self.offset_ms
     }
 
     /// Express a local evaluation instant in the server's clock domain.
     pub fn server_time_at(self, local: DateTime<Utc>) -> Result<DateTime<Utc>, JournalError> {
-        local
-            .checked_add_signed(self.offset)
-            .ok_or_else(|| self.range_error())
+        self.shift(local, self.offset_ms)
     }
 
     /// Express a server instant in the local journal's clock domain.
     pub fn local_time_at(self, server: DateTime<Utc>) -> Result<DateTime<Utc>, JournalError> {
-        server
-            .checked_sub_signed(self.offset)
+        self.shift(server, -self.offset_ms)
+    }
+
+    fn shift(
+        self,
+        timestamp: DateTime<Utc>,
+        milliseconds: i64,
+    ) -> Result<DateTime<Utc>, JournalError> {
+        UtcTimestamp::from(timestamp)
+            .checked_add_millis(milliseconds)
+            .map(Into::into)
             .ok_or_else(|| self.range_error())
     }
 

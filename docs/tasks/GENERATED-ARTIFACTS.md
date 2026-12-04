@@ -2123,15 +2123,27 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     precision and normal prepare/retry operations through the owned journal.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.8`
-  Status: `pending` — preserve checked clock-correction arithmetic.
-  Owner: engineering, after the cached-admission timestamp slice.
+  Status: `done` — preserve checked clock-correction arithmetic.
+  Owner: REASONBRAID-REPAIR-1788 after clean `31de1d6b`.
   Scope: establish a shared checked millisecond shift over the existing UTC
     range. Move the journal's stored server-minus-local offset application to
     that operation, retaining the existing signed offset and error contract.
+    Review the shared clock source that now feeds the guarded deadline path.
     Keep midpoint estimation under its own later slice.
   Acceptance: compare the original clock arithmetic at both signs, limits
     and leap-second edges. Run the signed offset and corrupted-state controls
     through the real journal and Worker.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.9`
+  Status: `pending` — preserve the measured server clock estimate.
+  Owner: engineering, after the checked correction slice.
+  Scope: move `record_server_time` to the shared UTC midpoint and difference
+    operations. Preserve half-nanosecond rounding of the old midpoint, the
+    signed millisecond offset and its SQLite text, and the 5,000 ms diagnostic
+    threshold.
+  Acceptance: compare the previous estimate and stored result across both
+    offset signs, equal endpoints, fractional and leap-second cases, and run
+    the existing Worker clock and reservation applicability controls.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2163,7 +2175,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.8` | `pending` | Establish checked UTC shifts and preserve the stored clock-correction behavior. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.9` | `pending` | Preserve the measured server clock midpoint and signed SQLite offset. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2179,6 +2191,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1am | `GENERATED-ARTIFACTS.6.17.5.5.2` | `done` | SDK 2 deadline, compatibility and Node ownership controls pass. |
 | 1an | `GENERATED-ARTIFACTS.6.17.5.6` | `done` | All 13 site authority cases pass, including PostgreSQL scope codec parity. |
 | 1ao | `GENERATED-ARTIFACTS.6.17.5.7` | `done` | SQLite retry history, exact timestamp identity and the three selected Worker cases pass. |
+| 1ap | `GENERATED-ARTIFACTS.6.17.5.8` | `done` | UTC shifts agree in 135 cases and all six Worker and Supervisor clock controls pass. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4314,3 +4327,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The selected `cargo test -p reasonbraid-node --test worker_cached_decision --locked --offline` run passes `a_fresh_epoch_current_cached_allow_dispatches`, `a_replayed_decision_dispatches_however_old_the_first_delivery_was`, and `cached_admission_range_refuses_corrupt_rows_without_unwinding_worker`. The corrupt date and negative epoch preserve their field-specific failures, and the valid upper RFC3339 endpoint retains its nanoseconds and TTL.
 - [x] **SOURCE REVIEW / LOCKSTEP** — The exact action-boundary review reports just the Worker tick formatting expression changed. Renew that scoped pin and preserve the remaining production bindings and controls. The guest-action guard passes all 660 inputs, and the mailbox worker source sets are unchanged. Document the stored spelling, comparison and retry history in the book. Move next to checked clock correction.
 - Commit: REASONBRAID-REPAIR-1787 (leaf GENERATED-ARTIFACTS.6.17.5.7).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.8
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1788 | Preserve checked journal clock shifts through the shared UTC type
+- Behavior: an immutable journal clock snapshot applies its existing signed offset with checked whole-millisecond arithmetic and retains subsecond precision and the existing leap-second behavior.
+- Limits: scoped clock-correction conversion. Clock sampling and midpoint estimation, the public date types, and full runtime qualification have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The journal applies `Chrono` duration addition and subtraction to cached-decision and reservation validity clocks. The stored extreme-value refusal and the same-clock boundaries in ROADMAP §11.4 and `docs/decisions/2026-10-26_checked-node-clock-snapshots.md` still apply. The prior source inventory names the adapter deadline field and Node caller. Include the two core UTC files when their arithmetic enters the guarded path.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-core --lib --locked --offline utc_timestamp` passes all four cases. The new differential test compares 135 combinations of signed millisecond shifts with the original Chrono operation. Ordinary and leap-second precision, rollover, the Unix epoch, outer calendar endpoints and the offset extrema match.
+- [x] **BUILD GUARD / REPAIR** — The first Node test build refuses the changed shared review instrument under the old mailbox approvals. Compare complete contracts from the immutable R1636 preparation and R1634 consumer trees against the current source inventories. Both canonical records match exactly at 111 and 59 files, including the namespace and profile bounds. The single instrument change adds exactly two paths to the guest-action Rust inputs. Renew the two mailbox approvals for that instrument after checking the exact records.
+- [x] **NO REGRESSION** — `cargo test -p reasonbraid-node --test worker_cached_decision --test supervisor_budget --locked --offline clock` passes five Worker cases and one Supervisor case. Both skew signs, signed offset extremes, date overflow and the measured reservation applicability boundary retain their results. The actual contract generator emits byte-for-byte identical preparation and consumer encodings under the new reviews.
+- [x] **SOURCE REVIEW / LOCKSTEP** — The guest-action guard passes now with 662 inputs and its change/refusal self-test passes. Both mailbox guards confirm 111 and 59 source files. Update the book's clock correction section and advance to midpoint estimation.
+- Commit: REASONBRAID-REPAIR-1788 (leaf GENERATED-ARTIFACTS.6.17.5.8).

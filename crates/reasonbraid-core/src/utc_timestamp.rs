@@ -59,6 +59,28 @@ impl UtcTimestamp {
         self.unix_second * 1_000 + i64::from(self.nanosecond / 1_000_000)
     }
 
+    /// Shift by whole milliseconds while preserving the original subsecond
+    /// precision and calendar range. A leap second participates only when it
+    /// is present in the starting instant.
+    pub fn checked_add_millis(self, milliseconds: i64) -> Option<Self> {
+        let second = i128::from(NANOS_PER_SECOND);
+        let mut fraction = i128::from(self.nanosecond) + i128::from(milliseconds) * 1_000_000;
+        if self.nanosecond >= NANOS_PER_SECOND {
+            if fraction >= 2 * second {
+                // The leap second has elapsed. Remove its extra second before
+                // carrying the fraction into ordinary Unix seconds.
+                fraction -= second;
+            } else if fraction >= second {
+                return Self::from_unix_parts(self.unix_second, fraction as u32);
+            }
+        }
+        let unix_second = i128::from(self.unix_second) + fraction.div_euclid(second);
+        Self::from_unix_parts(
+            i64::try_from(unix_second).ok()?,
+            fraction.rem_euclid(second) as u32,
+        )
+    }
+
     /// Parse an RFC 3339 timestamp using the existing strict CLI grammar.
     pub fn parse_rfc3339(wire: &str) -> Result<Self, InvalidUtcTimestamp> {
         parse::rfc3339(wire).ok_or(InvalidUtcTimestamp)
@@ -226,6 +248,53 @@ mod tests {
         let during = UtcTimestamp::from_unix_parts(leap_second, 1_000_000_000).unwrap();
         let next = UtcTimestamp::from_unix_parts(leap_second + 1, 0).unwrap();
         assert!(last < during && during < next);
+    }
+
+    #[test]
+    fn utc_timestamp_checked_millisecond_shifts_match_the_previous_clock() {
+        let leap_second = utc_datetime!(2016-12-31 23:59:59).unix_timestamp();
+        let instants = [
+            (FIRST_SECOND, 0),
+            (-1, 999_999_999),
+            (0, 0),
+            (leap_second, 999_999_999),
+            (leap_second, 1_000_000_000),
+            (leap_second, 1_234_567_890),
+            (leap_second, 1_999_999_999),
+            (LAST_SECOND, 999_999_999),
+            (LAST_SECOND, 1_999_999_999),
+        ];
+        let offsets = [
+            i64::MIN,
+            -86_400_000,
+            -1_001,
+            -1_000,
+            -999,
+            -235,
+            -1,
+            0,
+            1,
+            766,
+            999,
+            1_000,
+            1_001,
+            86_400_000,
+            i64::MAX,
+        ];
+        for (seconds, nanos) in instants {
+            let original = DateTime::<Utc>::from_timestamp(seconds, nanos).unwrap();
+            let current = UtcTimestamp::from_unix_parts(seconds, nanos).unwrap();
+            for milliseconds in offsets {
+                let expected = chrono::Duration::try_milliseconds(milliseconds)
+                    .and_then(|offset| original.checked_add_signed(offset))
+                    .map(UtcTimestamp::from);
+                assert_eq!(
+                    current.checked_add_millis(milliseconds),
+                    expected,
+                    "{seconds}s {nanos}ns shifted by {milliseconds}ms"
+                );
+            }
+        }
     }
 
     #[test]

@@ -848,6 +848,13 @@ when future host admission composes a scope. This reader does not itself check
 freshness, current tenant epoch, node schedulability, local budget or producer
 identity; those remain the issuer's independent gates.
 
+The Rust `CachedDecision::allow` constructor takes a `UtcTimestamp` and
+returns `None` when the sixty-second expiry would fall outside the supported
+UTC range. The reader reports an invalid decision timestamp under
+`commands.decided_at`. A representable allow is fresh before its exact expiry
+and stale at the expiry. Its JSON still carries `decided_at` and `expires_at`
+as UTC strings.
+
 The selected control verifies valid/missing rows, an extreme timestamp already
 refused by the existing parser, and negative-epoch typed refusal through Worker
 with no provider calls or attempt/event writes. The initial timestamp-overflow

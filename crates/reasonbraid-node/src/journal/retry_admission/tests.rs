@@ -1,6 +1,7 @@
 use super::*;
 use crate::journal::Journal;
 use reasonbraid_core::fixture::Fixture;
+use reasonbraid_core::UtcTimestamp;
 use serde_json::json;
 use sqlx::sqlite::SqliteConnectOptions;
 
@@ -232,7 +233,7 @@ async fn replay_compares_equivalent_instants_without_rewriting_history() {
             .unwrap()
             .unwrap()
             .decided_at,
-        at()
+        UtcTimestamp::from(at())
     );
 }
 

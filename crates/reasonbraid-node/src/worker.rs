@@ -660,7 +660,7 @@ impl<A: Adapter> Worker<A> {
                     .await?;
                     return Ok(());
                 };
-                match decision.evaluate(server_now, current_epoch as u64) {
+                match decision.evaluate(server_now.into(), current_epoch as u64) {
                     reasonbraid_core::CacheVerdict::Allow => {}
                     reasonbraid_core::CacheVerdict::Deny { reason } => {
                         self.refuse_dispatch(item, &reason, now).await?;
@@ -671,8 +671,8 @@ impl<A: Adapter> Worker<A> {
                             "cached admission decision is stale (decided {}, expires {}, \
                              server now {}, clock offset {} ms, recorded epoch {}, \
                              current epoch {})",
-                            decision.decided_at,
-                            decision.expires_at,
+                            chrono::DateTime::<Utc>::from(decision.decided_at),
+                            chrono::DateTime::<Utc>::from(decision.expires_at),
                             server_now,
                             correction.milliseconds(),
                             decision.revocation_epoch,

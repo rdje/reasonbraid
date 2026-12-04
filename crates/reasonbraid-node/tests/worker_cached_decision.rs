@@ -15,7 +15,7 @@ use std::time::Duration;
 use chrono::{Duration as ChronoDuration, Utc};
 use reasonbraid_adapter::{AdapterCapabilities, FakeAdapter, ScriptStep, StatusLookupSpec};
 use reasonbraid_core::fixture::Fixture;
-use reasonbraid_core::{BudgetDimensions, CACHED_ALLOW_TTL_SECONDS};
+use reasonbraid_core::{BudgetDimensions, UtcTimestamp, CACHED_ALLOW_TTL_SECONDS};
 use reasonbraid_node::{Journal, LocalBudget, Node, Worker};
 use serde_json::{json, Value};
 use support::control_plane::{reconciled_node, StubControlPlane};
@@ -801,10 +801,10 @@ async fn cached_admission_range_refuses_corrupt_rows_without_unwinding_worker() 
         .await
         .unwrap()
         .unwrap();
-    assert_eq!(decision.decided_at, late);
+    assert_eq!(decision.decided_at, UtcTimestamp::from(late));
     assert_eq!(
         decision.expires_at,
-        late + chrono::Duration::seconds(CACHED_ALLOW_TTL_SECONDS)
+        UtcTimestamp::from(late + chrono::Duration::seconds(CACHED_ALLOW_TTL_SECONDS))
     );
     assert_eq!(decision.revocation_epoch, i64::MAX as u64);
     assert!(node

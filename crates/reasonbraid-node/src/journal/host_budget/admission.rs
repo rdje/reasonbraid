@@ -1,6 +1,6 @@
 //! Prepared node admission/hold composition; no producer is launched.
 use chrono::{DateTime, Utc};
-use reasonbraid_core::{CacheVerdict, ProviderAttemptId, ReservationReference};
+use reasonbraid_core::{CacheVerdict, ProviderAttemptId, ReservationReference, UtcTimestamp};
 use sqlx::SqliteConnection;
 
 use super::{
@@ -149,8 +149,12 @@ pub(super) async fn fresh_server_time(
     ))?;
     let epoch = u64::try_from(epoch).map_err(|_| corrupt("host tenant epoch is negative"))?;
     let server_now = correction(&mut *conn).await?.server_time_at(now)?;
-    if decision.decided_at > server_now
-        || !matches!(decision.evaluate(server_now, epoch), CacheVerdict::Allow)
+    let evaluation_time = UtcTimestamp::from(server_now);
+    if decision.decided_at > evaluation_time
+        || !matches!(
+            decision.evaluate(evaluation_time, epoch),
+            CacheVerdict::Allow
+        )
     {
         return Err(HostBudgetError::Refused(
             "host cached allow is stale, future-dated or refused",

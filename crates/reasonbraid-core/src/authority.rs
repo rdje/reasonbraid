@@ -35,6 +35,7 @@ use sha2::{Digest, Sha256};
 use crate::id::{
     ActorPrincipalId, AgentRoleId, AuthorizationRecordId, HumanPrincipalId, TenantId, ThreadId,
 };
+use crate::UtcTimestamp;
 
 // ── Actions, risk, targets ─────────────────────────────────────────────────────
 
@@ -1524,8 +1525,8 @@ pub const CACHED_ALLOW_TTL_SECONDS: i64 = 60;
 #[serde(deny_unknown_fields)]
 pub struct CachedDecision {
     pub kind: CachedDecisionKind,
-    pub decided_at: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
+    pub decided_at: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
     pub revocation_epoch: u64,
     pub policy_digest: String,
 }
@@ -1582,19 +1583,25 @@ impl CachedDecision {
     /// freshness rule: the TTL runs from the decision time).
     ///
     /// The window is the declared one, in the SERVER's terms. Evaluating it
-    /// requires a `now` in those terms too — see the type's note.
-    pub fn allow(decided_at: DateTime<Utc>, revocation_epoch: u64, policy_digest: String) -> Self {
-        Self {
+    /// requires a `now` in those terms too. Returns `None` when the expiry
+    /// would fall outside the supported UTC range.
+    pub fn allow(
+        decided_at: UtcTimestamp,
+        revocation_epoch: u64,
+        policy_digest: String,
+    ) -> Option<Self> {
+        let expires_at = decided_at.checked_add_millis(CACHED_ALLOW_TTL_SECONDS * 1_000)?;
+        Some(Self {
             kind: CachedDecisionKind::Allow,
             decided_at,
-            expires_at: decided_at + chrono::Duration::seconds(CACHED_ALLOW_TTL_SECONDS),
+            expires_at,
             revocation_epoch,
             policy_digest,
-        }
+        })
     }
 
     /// Still inside the declared freshness window?
-    pub fn is_fresh(&self, now: DateTime<Utc>) -> bool {
+    pub fn is_fresh(&self, now: UtcTimestamp) -> bool {
         now < self.expires_at
     }
 
@@ -1608,7 +1615,7 @@ impl CachedDecision {
     /// is fresh AND the epoch is unchanged; a cached deny always stands (it
     /// is never widened by time — refusing is safe); everything else is a
     /// re-ask.
-    pub fn evaluate(&self, now: DateTime<Utc>, current_epoch: u64) -> CacheVerdict {
+    pub fn evaluate(&self, now: UtcTimestamp, current_epoch: u64) -> CacheVerdict {
         match &self.kind {
             CachedDecisionKind::Deny { reason } => CacheVerdict::Deny {
                 reason: reason.clone(),
@@ -1758,23 +1765,54 @@ mod delegation_tests {
 #[cfg(test)]
 mod cached_decision_tests {
     use super::*;
-    use chrono::TimeZone;
 
-    fn t(s: i64) -> DateTime<Utc> {
-        Utc.timestamp_opt(s, 0).unwrap()
+    fn t(s: i64) -> UtcTimestamp {
+        UtcTimestamp::from_unix_parts(s, 0).unwrap()
+    }
+
+    #[test]
+    fn cached_allow_refuses_an_unrepresentable_expiry() {
+        let last: UtcTimestamp = "+262142-12-31T23:59:59.999999999Z".parse().unwrap();
+        assert!(CachedDecision::allow(last, 7, "digest-a".to_owned()).is_none());
+
+        let decided = last
+            .checked_add_millis(-CACHED_ALLOW_TTL_SECONDS * 1_000)
+            .unwrap();
+        let allow = CachedDecision::allow(decided, 7, "digest-a".to_owned()).unwrap();
+        assert_eq!(allow.expires_at, last);
+        assert_eq!(
+            allow.evaluate(last.checked_add_millis(-1).unwrap(), 7),
+            CacheVerdict::Allow
+        );
+        assert_eq!(allow.evaluate(last, 7), CacheVerdict::Stale);
+    }
+
+    #[test]
+    fn cached_allow_preserves_the_existing_timestamp_json() {
+        let decided = "1969-12-31T23:59:59.123456789Z".parse().unwrap();
+        let allow = CachedDecision::allow(decided, 7, "digest-a".to_owned()).unwrap();
+        let wire = serde_json::json!({
+            "kind": {"decision": "allow"},
+            "decided_at": "1969-12-31T23:59:59.123456789Z",
+            "expires_at": "1970-01-01T00:00:59.123456789Z",
+            "revocation_epoch": 7,
+            "policy_digest": "digest-a"
+        });
+        assert_eq!(serde_json::to_value(&allow).unwrap(), wire);
+        assert_eq!(
+            serde_json::from_value::<CachedDecision>(wire).unwrap(),
+            allow
+        );
     }
 
     #[test]
     fn a_fresh_epoch_current_cached_allow_dispatches() {
         let decided = t(1_000);
-        let allow = CachedDecision::allow(decided, 7, "digest-a".to_string());
+        let allow = CachedDecision::allow(decided, 7, "digest-a".to_string()).unwrap();
         // Inside the TTL AND the epoch unchanged → the cached allow stands.
         assert_eq!(allow.evaluate(decided, 7), CacheVerdict::Allow);
         assert_eq!(
-            allow.evaluate(
-                decided + chrono::Duration::seconds(CACHED_ALLOW_TTL_SECONDS - 1),
-                7
-            ),
+            allow.evaluate(t(1_000 + CACHED_ALLOW_TTL_SECONDS - 1), 7),
             CacheVerdict::Allow
         );
     }
@@ -1782,20 +1820,14 @@ mod cached_decision_tests {
     #[test]
     fn an_expired_cached_allow_is_stale() {
         let decided = t(1_000);
-        let allow = CachedDecision::allow(decided, 7, "digest-a".to_string());
+        let allow = CachedDecision::allow(decided, 7, "digest-a".to_string()).unwrap();
         // The TTL boundary is exclusive: AT expires_at the allow is stale.
         assert_eq!(
-            allow.evaluate(
-                decided + chrono::Duration::seconds(CACHED_ALLOW_TTL_SECONDS),
-                7
-            ),
+            allow.evaluate(t(1_000 + CACHED_ALLOW_TTL_SECONDS), 7),
             CacheVerdict::Stale
         );
         assert_eq!(
-            allow.evaluate(
-                decided + chrono::Duration::seconds(CACHED_ALLOW_TTL_SECONDS * 10),
-                7
-            ),
+            allow.evaluate(t(1_000 + CACHED_ALLOW_TTL_SECONDS * 10), 7),
             CacheVerdict::Stale
         );
     }
@@ -1803,7 +1835,7 @@ mod cached_decision_tests {
     #[test]
     fn an_epoch_bump_invalidates_a_fresh_cached_allow() {
         let decided = t(1_000);
-        let allow = CachedDecision::allow(decided, 7, "digest-a".to_string());
+        let allow = CachedDecision::allow(decided, 7, "digest-a".to_string()).unwrap();
         // Still fresh — but a revocation bumped the epoch: the cache must
         // NOT outlive the revocation, so the entry is stale.
         assert_eq!(allow.evaluate(decided, 8), CacheVerdict::Stale);

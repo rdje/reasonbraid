@@ -21,19 +21,17 @@ pub(super) async fn read(
     let Some((Some(policy_digest), Some(decided_at), Some(revocation_epoch))) = row else {
         return Ok(None);
     };
-    let decided_at =
-        UtcTimestamp::parse_rfc3339(&decided_at).map_err(|_| JournalError::CorruptState {
-            key: "commands.decided_at",
-            value: decided_at,
-        })?;
+    let invalid_time = || JournalError::CorruptState {
+        key: "commands.decided_at",
+        value: decided_at.clone(),
+    };
+    let decision_time = UtcTimestamp::parse_rfc3339(&decided_at).map_err(|_| invalid_time())?;
     let revocation_epoch =
         u64::try_from(revocation_epoch).map_err(|_| JournalError::CorruptState {
             key: "commands.revocation_epoch",
             value: revocation_epoch.to_string(),
         })?;
-    Ok(Some(CachedDecision::allow(
-        decided_at.into(),
-        revocation_epoch,
-        policy_digest,
-    )))
+    let decision = CachedDecision::allow(decision_time, revocation_epoch, policy_digest)
+        .ok_or_else(invalid_time)?;
+    Ok(Some(decision))
 }

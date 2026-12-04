@@ -256,6 +256,12 @@ Neither refreshes the original terminal/uncertainty time. Completed/failed-known
 records without their fixed report are incomplete history and are not repaired
 into new intent.
 
+Rust exposes the report's first local recording date as `UtcTimestamp`.
+SQLite keeps the existing date text, for example
+`2026-12-04T18:35:12.123456789+00:00`. When a retained host intent retries
+an interrupted settlement, it uses the first recording date. The server
+acceptance has its own timestamp.
+
 `mailbox_report` returns checked historical DATA even after original expiry.
 Attempt readers also validate a marked report's full payload, digest, identities,
 version, disposition and state relationship. A missing marked payload or invalid

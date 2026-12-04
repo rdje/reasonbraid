@@ -1,9 +1,9 @@
 //! First terminal retained on the actual original; known settlement follows joins.
 use super::{MailboxHostAttachment, MailboxHostError, MailboxHostLocalPhase, Node};
 use crate::{MailboxReportDisposition, MailboxSavedReport};
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     EventId, MailboxOutcome, MailboxReport, MailboxUnknownReason, ProviderAttemptState,
+    UtcTimestamp,
 };
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
@@ -27,7 +27,7 @@ impl JoinedMailboxCompletion<'_> {
     ) -> (
         EventId,
         &MailboxReport,
-        DateTime<Utc>,
+        UtcTimestamp,
         &crate::MailboxLocalHold,
     ) {
         (
@@ -45,7 +45,7 @@ impl JoinedMailboxCompletion<'_> {
 pub(in crate::node::mailbox) struct Intent {
     event: EventId,
     report: MailboxReport,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     recorded: bool,
     kind: Kind,
 }
@@ -66,7 +66,7 @@ impl Intent {
         Self {
             event: EventId::new(),
             report,
-            at: Utc::now(),
+            at: UtcTimestamp::now(),
             recorded: false,
             kind: Kind::Known,
         }
@@ -225,7 +225,7 @@ impl Node {
                     },
                     usage: None,
                 },
-                at: Utc::now(),
+                at: UtcTimestamp::now(),
                 recorded: false,
                 kind: Kind::Unknown,
             });

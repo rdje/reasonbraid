@@ -5,6 +5,7 @@ use crate::{
     NodeState,
 };
 use axum::{body::to_bytes, extract::Request, Json, Router};
+use chrono::Utc;
 use reasonbraid_core::{
     AgentRoleId, AuthorizationRecordId, MailboxCommandId, NodeId, RequestId, TenantId,
 };
@@ -378,7 +379,7 @@ async fn mailbox_host_unused_preserves_first_actual_choice_and_refuses_possible_
             }),
         };
         node.journal()
-            .record_mailbox_before_dispatch_report(EventId::new(), &report, Utc::now())
+            .record_mailbox_before_dispatch_report(EventId::new(), &report, UtcTimestamp::now())
             .await
             .unwrap();
         assert!(matches!(

@@ -5,11 +5,11 @@ use reasonbraid_core::{
     MAX_MAILBOX_REPORT_JSON_BYTES,
 };
 
-pub(super) async fn prepared(journal: &Journal, at: DateTime<Utc>) -> MailboxReport {
+pub(super) async fn prepared(journal: &Journal, at: UtcTimestamp) -> MailboxReport {
     let command_id = attempts::original(journal).await;
     let attempt_id = ProviderAttemptId::new();
     journal
-        .prepare_mailbox_attempt(command_id, attempt_id, at.into())
+        .prepare_mailbox_attempt(command_id, attempt_id, at)
         .await
         .unwrap();
     MailboxReport {
@@ -41,8 +41,10 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
             .unwrap();
     assert!(schema.contains(&format!("<= {MAX_MAILBOX_REPORT_JSON_BYTES}")));
     let baseline = journal.counts().await.unwrap();
-    let at = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
-    let later = at + chrono::TimeDelta::seconds(1);
+    let legacy_start = DateTime::from_timestamp(1_800_000_000, 123_456_789).unwrap();
+    let legacy_report = legacy_start + chrono::TimeDelta::seconds(1);
+    let at = UtcTimestamp::from(legacy_start);
+    let later = UtcTimestamp::from(legacy_report);
     let report = prepared(&journal, at).await;
     let command = report.command_id;
     let event = EventId::new();
@@ -54,7 +56,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
         Err(MailboxJournalError::InvalidTransition(_))
     ));
     journal
-        .record_mailbox_dispatch(command, report.attempt_id, at.into())
+        .record_mailbox_dispatch(command, report.attempt_id, at)
         .await
         .unwrap();
     let before = journal.mailbox_attempt(command).await.unwrap().unwrap();
@@ -88,6 +90,14 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
     assert_eq!(saved.report, report);
     assert_eq!(saved.channel_version, 9);
     assert_eq!(saved.recorded_at, later);
+    let saved_date: String =
+        sqlx::query_scalar("SELECT recorded_at FROM mailbox_outgoing_reports WHERE event_id=?")
+            .bind(event.to_string())
+            .fetch_one(&journal.pool)
+            .await
+            .unwrap();
+    let legacy_text = legacy_report.to_rfc3339();
+    assert_eq!(saved_date, legacy_text);
     assert_eq!(terminal.status, ProviderAttemptState::Completed);
     assert_eq!(terminal.report_event_id, Some(event));
     assert_eq!(terminal.transitions.len(), 3);
@@ -108,7 +118,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
                 event,
                 &report,
                 MailboxReportDisposition::Ordinary,
-                DateTime::<Utc>::MAX_UTC
+                DateTime::<Utc>::MAX_UTC.into()
             )
             .await
             .unwrap(),
@@ -174,7 +184,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
     let uncertain_report = prepared(&journal, at).await;
     let uncertain_command = uncertain_report.command_id;
     journal
-        .record_mailbox_dispatch(uncertain_command, uncertain_report.attempt_id, at.into())
+        .record_mailbox_dispatch(uncertain_command, uncertain_report.attempt_id, at)
         .await
         .unwrap();
     let uncertain_before = journal
@@ -273,7 +283,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
         refused.usage = None;
         if already_closed {
             journal
-                .close_mailbox_before_dispatch(refused.command_id, refused.attempt_id, at.into())
+                .close_mailbox_before_dispatch(refused.command_id, refused.attempt_id, at)
                 .await
                 .unwrap();
         }
@@ -293,7 +303,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
             .unwrap();
         assert_eq!(snapshot.status, ProviderAttemptState::FailedBeforeDispatch);
         let expected = if already_closed { at } else { later };
-        assert_eq!(snapshot.updated_at, UtcTimestamp::from(expected));
+        assert_eq!(snapshot.updated_at, expected);
         assert!(journal
             .mailbox_report(refused.command_id)
             .await
@@ -309,15 +319,11 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
     };
     unknown_report.usage = None;
     journal
-        .record_mailbox_dispatch(
-            unknown_report.command_id,
-            unknown_report.attempt_id,
-            at.into(),
-        )
+        .record_mailbox_dispatch(unknown_report.command_id, unknown_report.attempt_id, at)
         .await
         .unwrap();
     let classified = journal
-        .recover_mailbox_attempt(unknown_report.command_id, at.into())
+        .recover_mailbox_attempt(unknown_report.command_id, at)
         .await
         .unwrap()
         .unwrap();
@@ -339,6 +345,24 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
             .updated_at,
         classified.updated_at
     );
+    let mut tx = journal.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    sqlx::query("DELETE FROM mailbox_outgoing_reports WHERE event_id=?")
+        .bind(event.to_string())
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    let wire = serde_json::to_string(&report).unwrap();
+    sqlx::query("INSERT INTO mailbox_outgoing_reports(event_id,command_id,attempt_id,channel_version,disposition,report_json,report_sha256,recorded_at) VALUES(?,?,?,9,'ordinary',?,?,?)")
+        .bind(event.to_string())
+        .bind(command.to_string())
+        .bind(report.attempt_id.to_string())
+        .bind(&wire)
+        .bind(Sha256::digest(wire.as_bytes()).to_vec())
+        .bind(&legacy_text)
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
     journal.pool.close().await;
     let journal = Journal::open(&path).await.unwrap();
     assert_eq!(
@@ -420,7 +444,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
     ));
     assert!(matches!(
         journal
-            .recover_mailbox_attempt(uncertain_command, later.into())
+            .recover_mailbox_attempt(uncertain_command, later)
             .await,
         Err(MailboxJournalError::Incomplete)
     ));

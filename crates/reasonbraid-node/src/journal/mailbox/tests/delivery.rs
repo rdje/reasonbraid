@@ -8,14 +8,19 @@ async fn mailbox_report_receipt_preserves_conservative_unknown_without_rewriting
             .unwrap();
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();
     let at = Utc::now();
-    let report = reports::prepared(&journal, at).await;
+    let report = reports::prepared(&journal, at.into()).await;
     journal
         .record_mailbox_dispatch(report.command_id, report.attempt_id, at.into())
         .await
         .unwrap();
     let event = EventId::new();
     journal
-        .record_mailbox_report(event, &report, MailboxReportDisposition::Ordinary, at)
+        .record_mailbox_report(
+            event,
+            &report,
+            MailboxReportDisposition::Ordinary,
+            at.into(),
+        )
         .await
         .unwrap();
     let saved = journal
@@ -87,7 +92,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     let later = at + chrono::TimeDelta::seconds(1);
     let mut saved = Vec::new();
     for n in 1..=3 {
-        let mut report = reports::prepared(&journal, at).await;
+        let mut report = reports::prepared(&journal, at.into()).await;
         let event: EventId = format!("evt_00000000-0000-7000-8000-{n:012}")
             .parse()
             .unwrap();
@@ -107,7 +112,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
             .await
             .unwrap();
         journal
-            .record_mailbox_report(event, &report, mode, at)
+            .record_mailbox_report(event, &report, mode, at.into())
             .await
             .unwrap();
         saved.push(

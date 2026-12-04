@@ -306,7 +306,7 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
                 }),
             },
             MailboxReportDisposition::Ordinary,
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();

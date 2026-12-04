@@ -5,7 +5,7 @@ use crate::{
     MailboxWireOperation, MailboxWireRequest, NodeState,
 };
 use axum::{body::to_bytes, extract::Request, routing::post, Json, Router};
-use chrono::TimeDelta;
+use chrono::{DateTime, TimeDelta, Utc};
 use reasonbraid_core::{
     AgentRoleId, AuthorizationRecordId, MailboxCommandId, NodeId, RequestId, TenantId,
 };
@@ -324,10 +324,7 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
         let terminal = reader.mailbox_attempt(commands[0]).await.unwrap().unwrap();
         assert_eq!(terminal.status, ProviderAttemptState::FailedBeforeDispatch);
         assert_eq!(terminal.transitions.len(), 2);
-        assert_eq!(
-            terminal.updated_at,
-            reasonbraid_core::UtcTimestamp::from(intent.at)
-        );
+        assert_eq!(terminal.updated_at, intent.at);
         let observed_closed = node.inspect_mailbox_original(commands[0]).await.unwrap();
         assert_eq!(observed_closed.live, Some(MailboxLiveStage::ClosedLocally));
         assert_eq!(observed_attempt(&observed_closed), &terminal);
@@ -429,7 +426,7 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
         let event = EventId::new();
         assert!(matches!(
             node.journal()
-                .record_mailbox_before_dispatch_report(event, &report, Utc::now())
+                .record_mailbox_before_dispatch_report(event, &report, UtcTimestamp::now())
                 .await,
             Err(MailboxJournalError::Conflict)
         ));
@@ -512,7 +509,7 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
                     event,
                     &report,
                     MailboxReportDisposition::Ordinary,
-                    Utc::now()
+                    UtcTimestamp::now()
                 )
                 .await
                 .unwrap(),

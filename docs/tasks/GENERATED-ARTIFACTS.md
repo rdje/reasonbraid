@@ -2485,14 +2485,27 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     report and guarded host wiring through the directly affected cases.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.35`
-  Status: `pending` — use shared UTC in the Node fixed mailbox report journal.
-  Owner: engineering, after the attempt journal dates.
+  Status: `done` — use shared UTC in the Node fixed mailbox report journal.
+  Owner: REASONBRAID-REPAIR-1815 after clean `522c8173`.
+  Reproduction: the original unknown/known/unused host terminal choices
+    and never-hosted closure carry Chrono dates into the frozen report
+    writer. The attempt writer now uses shared UTC and the local settlement
+    record still compares the exact report timestamp text.
   Scope: move the frozen report's local date and report writer through shared
     UTC while preserving actual host completion or unused-work proof,
     the first report instant, atomic local settlement and SQLite text.
   Acceptance: check previous- and current-format SQLite report dates,
     duplicate/conflict behavior, interrupted settlement and exact outbox
     replay through the affected Node paths.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.36`
+  Status: `pending` — use shared UTC in Node controller retirement receipts.
+  Owner: engineering, after the fixed mailbox report dates.
+  Scope: move the separate retirement marker's first local date through
+    shared UTC for both an actual hosted or never-hosted original. Preserve
+    the accepted report join, atomic slot release and checked replay.
+  Acceptance: check prior-format SQLite markers, unchanged first dates on
+    retry, invalid dated markers, and original retirement/reconcile behavior.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2555,7 +2568,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.35` | `pending` | Use shared UTC in the Node fixed mailbox report journal. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.36` | `pending` | Use shared UTC in Node controller retirement receipts. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2598,6 +2611,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bn | `GENERATED-ARTIFACTS.6.17.5.32` | `done` | Six focused cases preserve exact SQLite receipt dates, legacy reopen and first receipt identity. |
 | 1bo | `GENERATED-ARTIFACTS.6.17.5.33` | `done` | Six focused cases preserve claim and original intake, exact Empty dates, and reopen. |
 | 1bp | `GENERATED-ARTIFACTS.6.17.5.34` | `done` | Five focused cases preserve exact attempt history, legacy replay and guarded dispatch. |
+| 1bq | `GENERATED-ARTIFACTS.6.17.5.35` | `done` | Six focused cases preserve first report dates, atomic settlement and outbox replay. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5082,3 +5096,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the twelve changed Node inputs and retain the two R1788 mailbox source reviews. The journal chapter documents the persistent dates and names the actual guarded host dispatch writer. Continue with the fixed report journal.
 - [x] **RENDERED BOOK** — `make book` writes 1,079 change records and renders the timestamp example and guarded dispatch path.
 - Commit: REASONBRAID-REPAIR-1814 (leaf GENERATED-ARTIFACTS.6.17.5.34).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.35
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1815 | Use shared UTC in the Node fixed mailbox report journal
+- Behavior: actual original host and never-hosted report intents retain their first recording date in shared UTC through SQLite, attempt projection and local settlement.
+- Limits: scoped frozen report and original terminal-choice dates. Controller retirement and budget admission clocks have separate slice owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The first original report and its local settlement currently inherit a Chrono timestamp. Its exact SQLite text is part of the checked settlement identity and report rows must remain readable after reopen.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib` passes six exact native cases covering fixed report storage, known and unused settlement, actual never-hosted closure, actual unused-host closure and strict loopback outbox delivery.
+- [x] **NO REGRESSION** — Native SQLite records the same Chrono-formatted timestamp at nanosecond precision. A reinserted prior-format report keeps its original date and digest on reopen. Trigger-controlled failures roll back the fixed report and settlement together, possible dispatch refuses unused credit, and same-event replay preserves the separate first server acceptance.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the twelve changed Node inputs and retain the two R1788 mailbox source reviews. The journal chapter distinguishes the first local recording date from later server acceptance. Continue with the controller retirement markers.
+- [x] **RENDERED BOOK** — `make book` writes 1,080 change records and renders the fixed report date and retry behavior.
+- Commit: REASONBRAID-REPAIR-1815 (leaf GENERATED-ARTIFACTS.6.17.5.35).

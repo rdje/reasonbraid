@@ -237,7 +237,7 @@ async fn seed(
             } else {
                 MailboxReportDisposition::Ordinary
             },
-            now,
+            now.into(),
         )
         .await
         .unwrap();

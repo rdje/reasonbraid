@@ -36,7 +36,7 @@ pub struct MailboxSavedReport {
     pub report: MailboxReport,
     pub channel_version: i64,
     pub disposition: MailboxReportDisposition,
-    pub recorded_at: DateTime<Utc>,
+    pub recorded_at: UtcTimestamp,
 }
 impl std::fmt::Debug for MailboxSavedReport {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -209,7 +209,7 @@ impl Journal {
         event: EventId,
         report: &MailboxReport,
         disposition: MailboxReportDisposition,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
         self.record_report(event, report, disposition, at, false)
             .await
@@ -223,7 +223,7 @@ impl Journal {
         &self,
         event: EventId,
         report: &MailboxReport,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
         if !matches!(report.outcome, MailboxOutcome::KnownFailure { reason }
             if reason != MailboxFailureReason::ExecutionFailed)
@@ -239,7 +239,7 @@ impl Journal {
         event: EventId,
         report: &MailboxReport,
         disposition: MailboxReportDisposition,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
         before_dispatch: bool,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
@@ -305,7 +305,7 @@ pub(super) async fn write(
     event: EventId,
     report: &MailboxReport,
     disposition: MailboxReportDisposition,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     before_dispatch: bool,
 ) -> Result<MailboxRecorded, MailboxJournalError> {
     let bytes = serde_json::to_vec(report).map_err(|_| MailboxJournalError::Incomplete)?;
@@ -341,7 +341,7 @@ pub(super) async fn write(
         return Err(MailboxJournalError::Conflict);
     }
     if let Some(change) = transition(&original, report, disposition)? {
-        attempt::write(conn, &original, change, at.into()).await?;
+        attempt::write(conn, &original, change, at).await?;
     }
     sqlx::query(
         "INSERT INTO mailbox_report_bindings(command_id,attempt_id,event_id) VALUES(?,?,?)",
@@ -370,7 +370,7 @@ pub(super) async fn write_completed(
     conn: &mut Transaction<'_, Sqlite>,
     event: EventId,
     report: &MailboxReport,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     hold: &super::MailboxLocalHold,
 ) -> Result<MailboxRecorded, MailboxJournalError> {
     let result = write(
@@ -404,7 +404,7 @@ pub(super) async fn write_unused(
     conn: &mut Transaction<'_, Sqlite>,
     event: EventId,
     report: &MailboxReport,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     hold: Option<&super::MailboxLocalHold>,
 ) -> Result<MailboxRecorded, MailboxJournalError> {
     if !budget::settlement::unused_report(report) {

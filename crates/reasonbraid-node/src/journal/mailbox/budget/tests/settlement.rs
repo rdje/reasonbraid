@@ -11,7 +11,7 @@ async fn settle(
     at: DateTime<Utc>,
 ) -> Result<MailboxRecorded, MailboxJournalError> {
     let mut tx = journal.pool.begin_with("BEGIN IMMEDIATE").await?;
-    let result = report::write_completed(&mut tx, event, report, at, hold).await;
+    let result = report::write_completed(&mut tx, event, report, at.into(), hold).await;
     match result {
         Ok(result) => {
             tx.commit().await?;
@@ -327,7 +327,7 @@ async fn local_settlement_rolls_back_report_and_marker_and_never_promotes_saved_
             event,
             &report,
             crate::MailboxReportDisposition::Ordinary,
-            at,
+            at.into(),
         )
         .await
         .unwrap();
@@ -351,7 +351,7 @@ async fn local_settlement_rolls_back_report_and_marker_and_never_promotes_saved_
             EventId::new(),
             &unknown,
             crate::MailboxReportDisposition::Ordinary,
-            at,
+            at.into(),
         )
         .await
         .unwrap();
@@ -580,16 +580,16 @@ async fn local_settlement_unused_requires_fresh_atomic_intent_and_never_promotes
         let at = Utc::now();
         if data_only {
             journal
-                .record_mailbox_before_dispatch_report(event, &report, at)
+                .record_mailbox_before_dispatch_report(event, &report, at.into())
                 .await
                 .unwrap();
         }
         let mut tx = journal.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
-        let result = report::write_unused(&mut tx, event, &report, at, Some(&hold)).await;
+        let result = report::write_unused(&mut tx, event, &report, at.into(), Some(&hold)).await;
         if data_only {
             assert!(matches!(result, Err(MailboxJournalError::Incomplete)));
             assert!(matches!(
-                report::write_unused(&mut tx, event, &report, at, None).await,
+                report::write_unused(&mut tx, event, &report, at.into(), None).await,
                 Err(MailboxJournalError::Incomplete)
             ));
             tx.rollback().await.unwrap();
@@ -618,7 +618,7 @@ async fn local_settlement_unused_requires_fresh_atomic_intent_and_never_promotes
         assert_eq!(snapshot.transitions.len(), 2);
         let mut tx = journal.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
         assert_eq!(
-            report::write_unused(&mut tx, event, &report, at, Some(&hold))
+            report::write_unused(&mut tx, event, &report, at.into(), Some(&hold))
                 .await
                 .unwrap(),
             MailboxRecorded::Existing
@@ -658,7 +658,7 @@ async fn local_settlement_unused_requires_fresh_atomic_intent_and_never_promotes
         report.usage.as_mut().unwrap().input_tokens = None;
         let mut tx = journal.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
         assert!(matches!(
-            report::write_unused(&mut tx, event, &report, at, Some(&hold)).await,
+            report::write_unused(&mut tx, event, &report, at.into(), Some(&hold)).await,
             Err(MailboxJournalError::InvalidContext)
         ));
         tx.rollback().await.unwrap();

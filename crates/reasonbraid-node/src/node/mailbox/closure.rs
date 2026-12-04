@@ -3,10 +3,9 @@ use super::{preparation::Binding, Node, RetainedMailboxOriginal};
 use crate::{
     MailboxBudgetError, MailboxJournalError, MailboxReportDisposition, MailboxSavedReport,
 };
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     EventId, MailboxFailureReason, MailboxOutcome, MailboxReport, MailboxUsage, ProviderAttemptId,
-    ProviderAttemptState,
+    ProviderAttemptState, UtcTimestamp,
 };
 
 /// Closed vocabulary for a refusal before execution; ExecutionFailed is absent.
@@ -32,7 +31,7 @@ impl MailboxBeforeDispatchReason {
 pub(super) struct Intent {
     event: EventId,
     report: MailboxReport,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     recorded: bool,
 }
 impl Intent {
@@ -59,7 +58,7 @@ impl NeverStartedMailboxOriginal<'_> {
     ) -> (
         EventId,
         &MailboxReport,
-        DateTime<Utc>,
+        UtcTimestamp,
         Option<&crate::MailboxLocalHold>,
     ) {
         (
@@ -192,7 +191,7 @@ impl Node {
                         wall_clock_seconds: Some(0),
                     }),
                 },
-                at: Utc::now(),
+                at: UtcTimestamp::now(),
                 recorded: false,
             });
         }
@@ -202,15 +201,11 @@ impl Node {
             .expect("first closure retained")
             .clone();
         self.journal
-            .record_mailbox_original(
-                original.request_id(),
-                original.data().command(),
-                intent.at.into(),
-            )
+            .record_mailbox_original(original.request_id(), original.data().command(), intent.at)
             .await?;
         if !matches!(state.binding, Binding::Recorded(_)) {
             self.journal
-                .prepare_mailbox_attempt(original.command_id(), attempt, intent.at.into())
+                .prepare_mailbox_attempt(original.command_id(), attempt, intent.at)
                 .await?;
             state.binding = Binding::Recorded(attempt);
         }

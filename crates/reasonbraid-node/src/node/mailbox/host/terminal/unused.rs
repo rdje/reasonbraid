@@ -19,7 +19,7 @@ impl<'a> NeverStartedMailboxHost<'a> {
         }
         Ok(Self { intent, hold })
     }
-    pub(crate) fn parts(&self) -> (EventId, &MailboxReport, DateTime<Utc>, &MailboxLocalHold) {
+    pub(crate) fn parts(&self) -> (EventId, &MailboxReport, UtcTimestamp, &MailboxLocalHold) {
         (
             self.intent.event,
             &self.intent.report,
@@ -118,7 +118,7 @@ impl Node {
                         wall_clock_seconds: Some(0),
                     }),
                 },
-                at: Utc::now(),
+                at: UtcTimestamp::now(),
                 recorded: false,
                 kind: Kind::Unused,
             });

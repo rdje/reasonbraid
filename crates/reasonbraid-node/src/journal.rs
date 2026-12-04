@@ -603,7 +603,7 @@ impl Journal {
                 provider_request_id,
                 evidence,
                 event: event.map(|event| (event, crate::channel::CHANNEL_VERSION)),
-                at,
+                at: at.into(),
             },
         )
         .await?;
@@ -726,7 +726,7 @@ impl Journal {
         at: DateTime<Utc>,
     ) -> Result<(), JournalError> {
         let mut conn = self.pool.acquire().await?;
-        attempt_prepare::write(&mut conn, attempt_id, operation_id, at).await
+        attempt_prepare::write(&mut conn, attempt_id, operation_id, at.into()).await
     }
 
     /// THE dispatch boundary record: `prepared → dispatched`, committed BEFORE the
@@ -1826,6 +1826,7 @@ mod tests {
             event_id: "outer-transaction-event".into(),
             payload: serde_json::json!({"kind":"work_failed","command_id":"cmd_terminal-outer-transaction","attempt_id":attempt,"reason":"definitive failure"}),
         };
+        let at = DateTime::<Utc>::from_timestamp(now().timestamp() + 1, 123_456_789).unwrap();
         let mut tx = journal.pool.begin().await.unwrap();
         let state = transition::write(
             &mut tx,
@@ -1835,22 +1836,31 @@ mod tests {
                 provider_request_id: None,
                 evidence: Some(&evidence),
                 event: Some((&event, 8)),
-                at: now(),
+                at: at.into(),
             },
         )
         .await
         .unwrap();
         assert_eq!(state, ProviderAttemptState::FailedKnown);
-        let version: i64 =
-            sqlx::query_scalar("SELECT channel_version FROM outgoing_events WHERE event_id=?")
-                .bind(&event.event_id)
-                .fetch_one(&mut *tx)
-                .await
-                .unwrap();
+        let (version, updated_at, transition_at, emitted_at): (i64, String, String, String) =
+            sqlx::query_as(
+                "SELECT e.channel_version,a.updated_at,t.at,e.emitted_at FROM outgoing_events e \
+                 JOIN attempts a USING(operation_id) JOIN attempt_transitions t USING(attempt_id) \
+                 WHERE e.event_id=? AND a.attempt_id=? AND t.to_status='failed_known'",
+            )
+            .bind(&event.event_id)
+            .bind(&attempt)
+            .fetch_one(&mut *tx)
+            .await
+            .unwrap();
         assert_eq!(
             version, 8,
             "the private writer preserves explicit event context"
         );
+        let previous_encoding = at.to_rfc3339();
+        assert_eq!(updated_at, previous_encoding);
+        assert_eq!(transition_at, previous_encoding);
+        assert_eq!(emitted_at, previous_encoding);
         // Model a later component write failing after transition/history/event
         // succeeded. Only the outer owner may decide the final commit boundary.
         let error = sqlx::query(

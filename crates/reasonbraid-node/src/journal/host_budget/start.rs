@@ -94,7 +94,7 @@ impl Journal {
                 provider_request_id: None,
                 evidence: None,
                 event: None,
-                at: now,
+                at: now.into(),
             },
         )
         .await?;

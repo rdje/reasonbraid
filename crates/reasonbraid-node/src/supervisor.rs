@@ -650,7 +650,7 @@ async fn supervise(
     // 1 + 2. The attempt exists, and the dispatch boundary record is DURABLE before
     // the adapter is ever invoked (§17.4; the .3.1 boundary rule).
     if !journal
-        .prepare_adapter_dispatch(&attempt_id, operation_id, now)
+        .prepare_adapter_dispatch(&attempt_id, operation_id, now.into())
         .await?
     {
         // This explicit refusal committed no attempt or paid marker. Only this

@@ -346,7 +346,7 @@ impl Journal {
                 provider_request_id: None,
                 evidence: Some(&evidence),
                 event: Some((&event, REPORT_VERSION)),
-                at,
+                at: at.into(),
             },
         )
         .await?;

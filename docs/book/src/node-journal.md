@@ -1057,14 +1057,14 @@ transition rolls back too; a failure is not left terminal without its receipt.
 R0793 extracts that same guarded state/evidence/history/event write into a
 private function which borrows the caller's SQLite transaction. Existing public
 methods still begin and commit their own transaction at the same boundary.
-A future composite host finalization can therefore add its accounting record
-before committing, using the canonical state machine and write predicates. The
-inner writer does not begin or commit; its caller must propagate a later failure
-or explicitly roll back the whole operation. A focused SQLite control verifies
-that even a successful transition/event write disappears after a later caller
-constraint failure and rollback. The existing receipt-collision control also
-passes. This foundation preserves public SDK1 behavior and the current channel;
-this foundation does not enable counted host publication or issuer authority.
+Host finalization adds its accounting record in the same transaction, using
+the canonical state machine and write predicates. The caller owns commit and
+rollback. The shared UTC timestamp is written with the existing SQLite spelling
+on the attempt, its history entry and the linked event. For example, a transition
+at `2026-12-04T21:15:12.123456789Z` stores
+`2026-12-04T21:15:12.123456789+00:00` in all three places. A focused SQLite
+control verifies that these writes roll back together when a later caller write
+hits a constraint.
 See `docs/decisions/2026-10-26_shared-journal-transition-transaction.md`.
 
 The supervisor's new `execute_attempt_reporting` takes `TerminalEventBuilders`

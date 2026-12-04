@@ -1,6 +1,5 @@
 //! Canonical transition writes inside a transaction owned by the caller.
-use chrono::{DateTime, Utc};
-use reasonbraid_core::{ProviderAttemptState, ProviderAttemptTransition};
+use reasonbraid_core::{ProviderAttemptState, ProviderAttemptTransition, UtcTimestamp};
 use serde_json::Value;
 use sqlx::{Sqlite, Transaction};
 
@@ -12,7 +11,7 @@ pub(super) struct Change<'a> {
     pub provider_request_id: Option<&'a str>,
     pub evidence: Option<&'a Value>,
     pub event: Option<(&'a ResultEvent, u32)>,
-    pub at: DateTime<Utc>,
+    pub at: UtcTimestamp,
 }
 
 /// Validate and write state, optional evidence, history and optional event. The

@@ -1,5 +1,5 @@
 //! Canonical attempt preparation on the caller's connection.
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use sqlx::SqliteConnection;
 
 use super::JournalError;
@@ -8,7 +8,7 @@ pub(super) async fn write(
     conn: &mut SqliteConnection,
     attempt_id: &str,
     operation_id: &str,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<(), JournalError> {
     let exists: Option<String> =
         sqlx::query_scalar("SELECT operation_id FROM operations WHERE operation_id = ?")

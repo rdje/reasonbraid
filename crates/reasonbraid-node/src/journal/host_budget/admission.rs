@@ -58,7 +58,7 @@ impl Journal {
         if let Some(operation_id) = new_operation {
             // The candidate and its scope share this transaction. A losing
             // owner, stale admission or budget refusal rolls both back.
-            attempt_prepare::write(&mut tx, attempt_id, operation_id, now).await?;
+            attempt_prepare::write(&mut tx, attempt_id, operation_id, now.into()).await?;
         }
         let row: Option<(String, String, String, String)> = sqlx::query_as(
             "SELECT a.status,a.operation_id,c.command_id,c.tenant_id FROM attempts a \

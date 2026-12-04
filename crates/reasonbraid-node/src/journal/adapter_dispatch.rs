@@ -1,6 +1,5 @@
 //! The actual SDK adapter boundary shares ownership with host preparation.
-use chrono::{DateTime, Utc};
-use reasonbraid_core::ProviderAttemptTransition;
+use reasonbraid_core::{ProviderAttemptTransition, UtcTimestamp};
 
 use super::{attempt_prepare, host_budget, transition, Journal, JournalError};
 
@@ -20,7 +19,7 @@ impl Journal {
         &self,
         attempt_id: &str,
         operation_id: &str,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<bool, JournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         if host_budget::operation_has_scope(&mut tx, operation_id).await? {

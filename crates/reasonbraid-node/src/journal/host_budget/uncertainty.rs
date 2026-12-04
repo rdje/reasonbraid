@@ -43,7 +43,7 @@ impl Journal {
                         provider_request_id: None,
                         evidence: Some(&evidence),
                         event: None,
-                        at,
+                        at: at.into(),
                     },
                 )
                 .await?;

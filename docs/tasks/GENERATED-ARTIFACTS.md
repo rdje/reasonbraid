@@ -2634,8 +2634,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the actual retained host attachment.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.44`
-  Status: `pending` — carry shared UTC through ordinary attempt and result-event writers.
-  Owner: engineering, after the first mailbox attachment cutoff.
+  Status: `done` — carry shared UTC through ordinary attempt and result-event writers.
+  Owner: REASONBRAID-REPAIR-1824 after clean `098965b9`.
+  Reproduction: the canonical prepared-attempt insert and transition write
+    still format their Chrono timestamps into the same SQLite rows.
+  Documentation defect: P2, owned here. The terminal transaction section
+    describes composite host finalization as future, while the actual
+    host-budget terminal writer commits finalization and state together.
   Scope: move canonical initial attempt and transition writes and their
     internal adapter and host-budget callers to shared UTC. Keep the
     original transaction boundaries, stored dates and transition and
@@ -2643,6 +2648,26 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     provide their existing wall-clock input at the compatibility seam.
   Acceptance: check transaction rollback, matching prior-format date
     bytes and the original ordinary adapter's durable dispatch boundary.
+  Host coordination: at 21:17 UTC on 2026-12-04 a read-only Git check
+    showed SpecForge still at `.10h` (`fbfa68c3a`). The earlier Kimi
+    process's actual child tree still contained a Git hook with an active
+    native SpecForge worker. ReasonBraid relayed the observation to FSMGen
+    as `msg_01a242ebdac77150bbdd1e156a10659d`. The quiet window remained
+    unreserved and the release time was unconfirmed.
+    FSMGen's 21:19:34 UTC reply confirms independent work continues and
+    timing stays unreserved until an OUT and fresh host checks. ReasonBraid
+    acknowledged `msg_01a242ed421e7e83bf6ff69c6a030780` at 21:20:42 UTC.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.45`
+  Status: `pending` — carry shared UTC through command admission observation writes.
+  Owner: engineering, after the canonical ordinary journal transition writes.
+  Scope: move internal initial admission, observed delivery, renewal,
+    refusal retirement and legacy floor date handling to shared UTC.
+    Preserve the local receipt spelling, exact authorization snapshot
+    fields, causal order and unchanged public input boundary.
+  Acceptance: check matching initial observation and receipt dates, exact
+    replay and original/renewal/legacy floor classification with no timer
+    reset from later clock samples.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2720,7 +2745,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.44` | `pending` | Move the canonical ordinary journal attempt and transition writers to shared UTC. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.45` | `pending` | Move command receipt and retry observation writes to shared UTC. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2772,6 +2797,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bw | `GENERATED-ARTIFACTS.6.17.5.41` | `done` | Two focused cases preserve per-call timestamp bytes and the original retained intent. |
 | 1bx | `GENERATED-ARTIFACTS.6.17.5.42` | `done` | Three focused cases preserve the exact mailbox request, historical payloads and server deadline. |
 | 1by | `GENERATED-ARTIFACTS.6.17.5.43` | `done` | Exact UTC duration comparison and retained attachment preserve the first monotonic cutoff. |
+| 1bz | `GENERATED-ARTIFACTS.6.17.5.44` | `done` | Three focused cases preserve ordinary journal date bytes, rollback, SDK dispatch and host accounting. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5374,3 +5400,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the two exact changed Core and Node inputs. The mailbox source reviews keep their R1788 inputs. The messages chapter explains the original monotonic sampling and gives a fractional-second example. Continue with ordinary journal attempt and linked result-event writers.
 - [x] **RENDERED BOOK** — `make book` renders the 2.250-second cutoff example in the attachment section.
 - Commit: REASONBRAID-REPAIR-1823 (leaf GENERATED-ARTIFACTS.6.17.5.43).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.44
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1824 | Carry shared UTC through ordinary attempt and result-event writers
+- Behavior: canonical ordinary attempt creation and transition, history and result-event writes carry shared UTC internally. Existing public journal timestamps convert at entry. The SQLite date bytes, caller transaction and outbox association remain compatible.
+- Limits: scoped ordinary journal attempt and result-event writes. Command observation writes and wider public journal types have their own migration work.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Canonical attempt preparation and the state/history/event writer still accept Chrono timestamps. The terminal transaction chapter also describes the already implemented composite host finalization as future work.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib --test supervisor_fake --test host_budget` passes the exact outer transaction rollback, ordinary SDK dispatch acknowledgement and original host accounting cases with one worker. The rollback case compares all three nanosecond date strings against Chrono's previous formatter.
+- [x] **NO REGRESSION** — The successful inner update, history and outgoing event roll back after a later constraint failure. SDK acknowledgement stays separate from completion. The native host accounting case retains its original attempt association. The actual action-boundary source check passes without changing the existing pins.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the nine changed Node inputs and retain the R1788 mailbox source decisions. The journal chapter gives the matched date example and describes the implemented host finalization transaction. Continue with command admission observation dates.
+- [x] **RENDERED BOOK** — `make book` renders the current terminal transaction and matching date example.
+- Commit: REASONBRAID-REPAIR-1824 (leaf GENERATED-ARTIFACTS.6.17.5.44).

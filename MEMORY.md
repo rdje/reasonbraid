@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1772` — select patched bundled SQLite within SQLx 0.8.
-- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17` (`pending`).
-- next_action: Break the Chrono removal into verified dependency and timestamp slices. Bundled SQLite 3.54.1 clears the SQLite advisory, leaving only the unmaintained Chrono notice. Finish `.6.17` and schema guidance `.6.18`, then run the complete clean checkpoint and schema export. The exact one-time history authorization remains available for the ordinary fast-forward. Consume remote CI before product reminders.
+- latest_commit: `REASONBRAID-REPAIR-1773` — narrow the PDF extraction dependency features.
+- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17.2` (`pending`).
+- next_action: Remove the Atom parser's Chrono dependency while preserving the R2 feed contract. Continue through the remaining third-party, timestamp, codec and schema slices before the complete clean checkpoint and schema export. The only outstanding advisory is Chrono. The exact one-time history authorization remains available for the ordinary fast-forward. Consume remote CI before product reminders.

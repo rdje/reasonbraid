@@ -1418,8 +1418,10 @@ The Gitoxide dependency path uses the source-only Faster Hex patch to clear
 its Heapless notices. The licence gate checks the workspace's dual grant and
 the tracked licences of each source patch. The SQLite driver patch selects
 the fixed bundled SQLite release. The unmaintained Chrono dependency is the
-remaining advisory owner. The one-time history authorization applies solely
-to the audited generated blob versions.
+remaining advisory. The PDF extractor builds `lopdf` with its Rayon and Time
+features explicitly, removing the PDF dependency edges to Chrono and Jiff.
+The one-time history authorization applies solely to the audited generated
+blob versions.
 Build the worker binaries first and inspect test output: a missing browser or
 extraction worker can cause an early return, and offline database skips do not
 qualify live database behavior. Ignored Codex/Claude provider runs require separate
@@ -1513,6 +1515,7 @@ decoding fails. Focused compatibility checks can be run with:
 
 ```bash
 python3 -B scripts/project_env.py cargo deny check
+python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-extract the_pdf
 python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-extract the_zip
 python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-server --test mtls
 ```

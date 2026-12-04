@@ -22,9 +22,9 @@ publish = false
 workspace = true
 
 [dependencies]
-# The PDF text extractor (the `.4.1` census: lopdf chosen over the
-# lower-level pdf crate).
-lopdf = "0.44"
+# Keep the PDF reader's parallel loading and Time support. The worker uses
+# the document and text APIs, so it leaves the Chrono and Jiff adapters off.
+lopdf = { version = "0.44", default-features = false, features = ["rayon", "time"] }
 # The archives: zip (deflate through zopfli and flate2's Rust zlib-rs backend),
 # tar (plain; the gzip of a tar is outside
 # the initial set — named unsupported).

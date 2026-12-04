@@ -1877,7 +1877,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     bundled SQLite and normal dependency gate continue to pass.
 
 - ID: `GENERATED-ARTIFACTS.6.17`
-  Status: `pending` — remove the unmaintained Chrono dependency.
+  Status: `active` — remove the unmaintained Chrono dependency in its child slices.
   Owner: engineering, after the compatible dependency repairs.
   Reproduction: RUSTSEC-2026-0543 affects all published Chrono versions. The
     resolved graph includes direct date handling, SQLx date features and
@@ -1888,6 +1888,41 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     including separately owned third-party hard requirements. Preserve
     persisted timestamp reads, serialized contracts, ordering, precision and
     schema exports. The normal dependency gate must accept the full graph.
+
+- ID: `GENERATED-ARTIFACTS.6.17.1`
+  Status: `done` — remove the PDF extractor's unused date integrations.
+  Owner: REASONBRAID-REPAIR-1773 after clean `61b49667`.
+  Reproduction: `cargo tree --locked -i chrono` shows a direct edge from
+    `lopdf`. Its defaults enable Chrono and Jiff date types, while the R2
+    worker calls its document loader, text extractor and PDF object APIs.
+  Acceptance: select `lopdf`'s existing Rayon and Time features explicitly,
+    remove only its Chrono and Jiff dependency edges, and preserve the PDF
+    text and named refusal controls under the published R2 contract.
+
+- ID: `GENERATED-ARTIFACTS.6.17.2`
+  Status: `pending` — remove the structured Atom parser's Chrono path.
+  Owner: engineering, after `.6.17.1`.
+  Acceptance: use a maintained parser path that preserves the R2 feed output,
+    sanitization, limits and named refusals through the actual extractor.
+
+- ID: `GENERATED-ARTIFACTS.6.17.3`
+  Status: `pending` — remove the MCP SDK's Chrono requirement.
+  Owner: engineering, after the extractor dependency slices.
+  Acceptance: verify the normal six-tool stdio profile and existing
+    initialization and result contracts with a single accepted dependency graph.
+
+- ID: `GENERATED-ARTIFACTS.6.17.4`
+  Status: `pending` — remove the A2A SDK's Chrono requirement.
+  Owner: engineering, after the MCP dependency slice.
+  Acceptance: retain the §9.7 supported profile and timestamp wire formats
+    and verify them through the normal A2A boundary.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5`
+  Status: `pending` — migrate workspace timestamps, schema and SQLx codecs.
+  Owner: engineering, after isolating third-party requirements.
+  Acceptance: split workspace consumers by clock and persistence boundary,
+    verify historical and new data before switching each consumer, then
+    remove the final Chrono edge and pass the normal advisory gate.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -1907,7 +1942,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17` | `pending` | Plan and implement the maintained timestamp migration. |
+| 1 | `GENERATED-ARTIFACTS.6.17.2` | `pending` | Remove the Atom parser's Chrono path within the current R2 feed contract. |
+| 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -3856,3 +3892,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **STAGED REVIEW** — The original driver has three Markdown hard breaks in doc comments. Preserve those bytes and compare every retained Rust and licence blob with the verified archive. The expected deltas are the final Apache licence LF, the migration duration conversion and the private connection module's source path. The SQLite worker source has identical upstream bytes. The authored changes pass the staged whitespace check.
 - [x] **LOCKSTEP** — Update the mdBook's journal and build guidance. Document the SQLx upgrade trigger in the qualification review. Advance to removing unmaintained Chrono under `.6.17`.
 - Commit: REASONBRAID-REPAIR-1772 (leaf GENERATED-ARTIFACTS.6.16).
+
+## Change record — GENERATED-ARTIFACTS.6.17.1
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1773 | Narrow the PDF extraction dependency features
+- Behavior: the extraction worker selects the PDF reader's existing Rayon and Time features explicitly. The PDF reader no longer pulls in Chrono or Jiff.
+- Limits: scoped PDF and stdio checks. Other consumers still require Chrono and the publication advisory gate remains open.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The locked inverse dependency tree names `lopdf 0.44.0` as a Chrono consumer. Its published default features enable Rayon, Time, Chrono and Jiff. The PDF path calls its document loader, object and text APIs.
+- [x] **FIX / FOCUSED CHECK** — Disable defaults and select Rayon and Time. `cargo tree --offline -p reasonbraid-extract -e features -i lopdf` shows only those features. `cargo tree --offline --locked -i chrono --depth 1` omits `lopdf`. The lock delta removes exactly its two optional date dependency edges.
+- [x] **NO REGRESSION** — Under the project launcher, `cargo test --offline --locked -p reasonbraid-extract --bin reasonbraid-extract the_pdf -- --test-threads=1` passes two cases for text, parent digest, `pdf_javascript` and unsupported media. `cargo test --offline --locked -p reasonbraid-extract --test worker_roundtrip -- --test-threads=1` passes the existing successful and refused stdio requests.
+- [x] **SOURCE REVIEW / LOCKSTEP** — The guest-action guard identifies `Cargo.lock` alone. Review its two dropped edges and update the static source decision. Document the PDF build features and test invocation in the mdBook. Advance to the Atom slice.
+- Commit: REASONBRAID-REPAIR-1773 (leaf GENERATED-ARTIFACTS.6.17.1).

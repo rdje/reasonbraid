@@ -42,6 +42,10 @@ tests check that what the server serves is exactly it (`PHASE-8.6.3.3`). ⚠️
 committed-event envelope (ROADMAP §9.1) that no route serves; its own description
 now says so.
 
+Each event carries the stored commit instant as a UTC `date-time` string such
+as `2026-12-04T16:30:18.123456Z`. The timeline follows `aggregate_version`
+order, which also determines the cursor.
+
 ⚠️ **The inbox panel did not work until `SIGNOFF-REPAIR.4.4.2.2`.** It sent
 `?node=`, but the route requires `node_id`, so every request was refused. It
 also displayed `state`, a field no inbox row has ever carried (the field is

@@ -53,7 +53,7 @@ use reasonbraid_core::{
     actor_handle_for_subject, AgentRoleId, AuthorityContext, BoundaryStatus, BudgetDimensions,
     BudgetError, CommandEnvelope, EnrollmentAuthorityBoundary, GrantAction, GrantStatus,
     GrantSubject, HumanPrincipalId, ResourceTarget, RiskClass, TargetSelector, TenantId, ThreadId,
-    PREVIOUS_PROTOCOL_VERSION, PROTOCOL_VERSION,
+    UtcTimestamp, PREVIOUS_PROTOCOL_VERSION, PROTOCOL_VERSION,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -11642,7 +11642,7 @@ pub struct ServedEvent {
     /// The event's position in its thread: 1 for the creation, then one more
     /// per committed event.
     pub aggregate_version: i64,
-    pub committed_at: DateTime<Utc>,
+    pub committed_at: UtcTimestamp,
     /// The event's own fields, as committed. ⚠️ A blind contribution that is not
     /// the reader's own reads as `{blind, blind_until, content_digest, author,
     /// round}` until its round advances past the blind step or the thread ends.
@@ -12993,6 +12993,10 @@ mod published_read_schemas {
                 "committed_at",
                 "body",
             ],
+        );
+        assert_eq!(
+            schema["$defs"]["ServedEvent"]["properties"]["committed_at"],
+            json!({ "type": "string", "format": "date-time" }),
         );
     }
 

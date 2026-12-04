@@ -1922,9 +1922,11 @@ A successful 200 response contains `version: 1`, `channel_version: 9`, `node_id`
 `lease_epoch`, the actual Role's `reader_id`, and `page`. The page uses the
 existing timeline fields `thread_id`, `tenant_id`, chronological `events`, and
 `next_cursor`. Each event retains its id, type, aggregate version, commit time and
-visible body. `next_cursor` identifies the last included event, not a promise of
-continuing access. Challenge and revision target ids remain in their original
-events; visible contributions remain available to resolve that lineage.
+visible body. Its `committed_at` is the same stored UTC instant as in the
+[timeline](web-ui.md). `next_cursor` identifies the last included event. Each
+read requires current inspection authority. Challenge and revision target ids
+remain in their original events. Visible contributions remain available to
+resolve that lineage.
 
 The timeline and this endpoint share one blind view. Before commitment, another
 author's blind contribution contains only its digest, blind marker, author and
@@ -1950,9 +1952,10 @@ deadline covers collection, authenticated routing, guard/row waits and commit;
 timeout returns 408. Unsupported media type or content encoding returns 415.
 The genuine audit record and possible tenant coordination anchor are writes;
 reading context does not enroll a node, issue a grant, reserve budget, dispatch
-work or execute an adapter. The typed Node client below consumes this API; automatic worker integration
-remains separate work. This API alone does not qualify real-provider, autonomous
-LAN or existing-session coordination.
+work or execute an adapter. The explicit version 2 context Worker uses the
+typed Node client below during preparation. Selected synthetic Worker checks
+pass. Live-provider and autonomous LAN qualification remain pending.
+[Context Worker selection and limits](adapter-boundary.md#explicit-context-worker-selection-in-the-library)
 
 The selected actual public-enrollment/signed-session context control passes,
 alongside the original blind timeline control. It covers explicit inspection
@@ -1960,7 +1963,7 @@ refusal with committed audit, foreign/absent scope, blind/reveal and visible
 challenge/revision lineage, signed 8 refusal and malformed/bounded requests.
 A public oversized contribution exercises the byte refusal; compact synthetic
 append-only events independently exercise the 64-event success/65-event refusal.
-These are focused API checks, not completed worker or full feature qualification.
+These checks cover the API and its limits.
 
 ### Reading context from the Rust Node client
 

@@ -50,7 +50,7 @@ pub(super) async fn read_visible_events(
                 event_id,
                 event_type,
                 aggregate_version,
-                committed_at,
+                committed_at: committed_at.into(),
                 body,
             },
         )

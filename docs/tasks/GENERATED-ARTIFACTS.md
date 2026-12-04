@@ -2314,13 +2314,27 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the current ordinary channel schema against its preserved predecessor.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.24`
-  Status: `pending` — preserve event commit dates in the thread read.
-  Owner: engineering, after the replay decision date slice.
+  Status: `done` — preserve event commit dates in the thread read.
+  Owner: REASONBRAID-REPAIR-1804 after clean `b17bbe61`.
   Scope: move `ServedEvent.committed_at` to shared UTC for the timeline and
     thread-context readers. Preserve the PostgreSQL event date, closed JSON
-    schema, reader-specific redaction and aggregate cursor order.
+    schema, reader-specific redaction and aggregate cursor order. Correct
+    the context chapter's stale Worker integration statement.
+  Reproduction: the context chapter still calls Worker integration pending
+    below the response description. The version 2 prepared context owner
+    already calls the authorized channel reader in `capture_context`.
   Acceptance: check the stored dates and the current timeline schema through
     an actual thread read and exercise the shared context reader.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.25`
+  Status: `pending` — retire Chrono from the server's schema generator.
+  Owner: engineering, after the thread event commit date slice.
+  Scope: give the preserved channel recipe its own authored date-time schema
+    and remove the server's Schemars Chrono feature. Keep the historical
+    schema independent of live DTOs and preserve the ordinary wire window.
+  Acceptance: regenerate and compare every channel 5 through 9 contract
+    before and after the change, run the focused schema compatibility
+    controls, and check the isolated production and test feature graphs.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2330,11 +2344,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     three channel-9 mailbox contracts. Three existing explicit version-9 alias
     files are byte-identical to their current counterparts and come from
     separate recipes. The CI guide and one protocol paragraph still carry the
-    earlier inventory and prepared-request publication status.
+    earlier inventory and prepared-request publication status. The protocol
+    version overview also still marks Worker integration and operator opt-in
+    as pending. The current explicit Worker and CLI selection are described in
+    the mailbox guide and implemented in the Node.
   Priority: P2 documentation correction ahead of artifact review.
   Acceptance: name the current publication location and optional alias recipes,
-    retain the historical count with its date, and compare the actual remote
-    artifact with the current source writers.
+    retain the historical count with its date, correct the current opt-in
+    status and limits, and compare the actual remote artifact with the current
+    source writers.
 
 - ID: `GENERATED-ARTIFACTS.6.19`
   Status: `done` — replace the yanked `pin-project-lite 0.2.17` release.
@@ -2379,7 +2397,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.24` | `pending` | Preserve thread event commit dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.25` | `pending` | Retire Chrono from the server's schema generator. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2411,6 +2429,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bc | `GENERATED-ARTIFACTS.6.17.5.21` | `done` | Five focused cases preserve live response dates, fencing and ordinary channel schemas. |
 | 1bd | `GENERATED-ARTIFACTS.6.17.5.22` | `done` | Five focused cases preserve certificate expiry, stored presence dates and ordinary channel schemas. |
 | 1be | `GENERATED-ARTIFACTS.6.17.5.23` | `done` | Five focused cases preserve original replay dates, ordering, cached admission and ordinary schemas. |
+| 1bf | `GENERATED-ARTIFACTS.6.17.5.24` | `done` | Both thread reads preserve stored dates, and the regenerated published schema is byte-identical. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4750,3 +4769,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the single live replay query's row projection and both exact readback assertions. The bound-instant census passes 80 sites and 78 keys. Update the book's cached-decision chapter with the original instant, null and freshness behavior. Continue with the thread event commit timestamp.
 - [x] **RENDERED BOOK** — `make book` writes 1,068 change records and renders. The fractional UTC example and the no-admission null appear in the rendered Node channel chapter.
 - Commit: REASONBRAID-REPAIR-1803 (leaf GENERATED-ARTIFACTS.6.17.5.23).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.24
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1804 | Preserve thread event commit dates through shared UTC
+- Behavior: the timeline and bounded context return the exact original UTC commit date. Both use the same event shape and the existing cursor and reader-specific view.
+- Limits: scoped event output and context reader. Worker selection remains explicit, with separate real-provider and LAN qualification.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The live event read still used Chrono for the published date despite the shared reader and schema. ROADMAP §9.1 and §9.5 require trustworthy stored times and compatible publication. The context chapter also described Worker integration as pending, while version 2's prepared owner explicitly calls `read_thread_context` during capture.
+- [x] **FIX / FOCUSED CHECK** — `scripts/run_pg_tests.py` runs the exact `a_thread_records_what_it_is_expected_to_produce` API case. Its timeline returns the body and original commit timestamp from the actual PostgreSQL row. Compilation then finds that the new context assertion moved a string the test still uses. Borrow that fixture and rerun the context and schema selections in a fresh owned cluster.
+- [x] **NO REGRESSION** — Both selected signed context cases pass, comparing the original stored contribution time through the bounded read and checking original Node capture and cancellation. The two closed schema controls pass, and the fresh cluster is removed. `cargo test --locked --offline -p reasonbraid-server --lib -- api::published_read_schemas::write_read_schemas --exact --ignored` regenerates the same SHA256 8259e98e3c7f99dd781c3088ad6d5332590a2a35d8e6058d614c991f15baa02d as the pre-change exporter. The schema remains ignored.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact timeline projection and both native readers. The bound-instant census passes 80 sites and 78 keys. Update the book to describe both sources of the shared event shape and the existing explicit Worker path. Continue with the historical server schema recipe.
+- [x] **RENDERED BOOK** — `make book` writes 1,069 change records and renders. Both date descriptions appear, and the explicit context Worker link resolves to its rendered section.
+- Commit: REASONBRAID-REPAIR-1804 (leaf GENERATED-ARTIFACTS.6.17.5.24).

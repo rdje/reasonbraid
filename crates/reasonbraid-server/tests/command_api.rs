@@ -16,6 +16,7 @@ mod pg_cleanup;
 use std::net::SocketAddr;
 use std::sync::OnceLock;
 
+use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     AuthorityContext, ClientContext, CommandEnvelope, RequestId, TargetSelector,
     PREVIOUS_PROTOCOL_VERSION, PROTOCOL_VERSION,
@@ -1403,9 +1404,11 @@ async fn a_thread_records_what_it_is_expected_to_produce() {
     assert_eq!(stored, 0, "a refused create records nothing");
 
     // The create event carries it, so the thread's own history does too.
-    let created_event: Value = sqlx::query_scalar(
-        "SELECT body FROM event_log WHERE aggregate_id = $1 AND event_type = 'thread.created'",
+    let (created_event, committed_at): (Value, DateTime<Utc>) = sqlx::query_as(
+        "SELECT body, committed_at FROM event_log
+          WHERE tenant_id = $1 AND aggregate_id = $2 AND event_type = 'thread.created'",
     )
+    .bind(&tenant)
     .bind(&declared)
     .fetch_one(&pool)
     .await
@@ -1414,6 +1417,16 @@ async fn a_thread_records_what_it_is_expected_to_produce() {
         created_event["expected_artifact"],
         json!("a go/no-go recommendation")
     );
+    let (status, timeline) = get(
+        &client,
+        &base,
+        &format!("/v1/threads/{declared}/events?tenant_id={tenant}"),
+        &alice_id,
+    )
+    .await;
+    assert_eq!(status, 200, "{timeline}");
+    assert_eq!(timeline["events"][0]["body"], created_event);
+    assert_eq!(timeline["events"][0]["committed_at"], json!(committed_at));
 }
 
 /// The typed create fields (`PHASE-1.1.3`): classification / workflow profile /

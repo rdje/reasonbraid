@@ -148,6 +148,12 @@ python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py
 make schemas
 ```
 
+The pre-push hook checks the outgoing history for generated artifacts before
+the advisory check. A generated path added in an intermediate commit is in
+scope even when it is absent at the tip. See
+`docs/runbooks/git-push-preparation.md` for the December 4 authorization and
+the ordinary fast-forward requirements.
+
 The checkpoint builds the workspace binaries, runs format/strict lint/tests,
 Python controls, the full owned PG/demo collection through the required pinned
 browser, doctrines, dependency/history checks and the complete linked book/API

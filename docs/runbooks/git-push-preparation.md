@@ -57,6 +57,18 @@ one fast-forward with the 515 audited path/blob pairs under
 `0c2a4c7c8a1d5b151bf292fac265cab505dd33b4ba9babb1e8f2c336fb21cd9b`.
 Later commits and later pushes follow the source-only rule.
 
+The pre-push hook binds this authorization to the exact `origin` `main`
+base, audited prefix, and path/blob digest. It checks every later commit in
+the same push normally. Use the one-time authorization for the verified
+December 4 push.
+
+```bash
+REASONBRAID_LEGACY_ARTIFACT_PUSH=2026-12-04 git push origin main:main
+```
+
+Once origin advances, the ordinary artifact check applies from its new
+published tip.
+
 1. Recheck the exact clean source tip and origin's current `main`. Confirm
    the source tip descends from the observed remote commit.
 2. Verify the outgoing range and the approved legacy scope. Run the normal

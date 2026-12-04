@@ -2028,9 +2028,10 @@ The December 4 publication audit found 515 generated blob versions across
 six paths in the unpublished range. The checkout tip is source-only. Those
 older objects would still become reachable after a normal fast-forward.
 The director instructed us to preserve history and authorized one fast-forward
-with the audited legacy blobs. The outgoing-range check and complete local
-checkpoint are the remaining prerequisites. Later pushes use the source-only
-rule. See `docs/runbooks/git-push-preparation.md`.
+with the audited legacy blobs. The pre-push hook checks the exact authorized
+prefix and scans subsequent commits for generated artifacts, including files
+removed before the tip. The complete local checkpoint remains required. See
+`docs/runbooks/git-push-preparation.md`.
 
 The visibility question is resolved. The earlier checkpoint's format/dependency
 passes, two redacted history-scan findings and deliberately interrupted Clippy

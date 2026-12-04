@@ -16,6 +16,13 @@ the complete index, including forced additions, with
 every commit. A passing checker covers its declared destinations and recognizable
 output formats; authors still classify outputs by their producers and consumers.
 
+The pre-push hook checks the outgoing commit range for generated path/blob
+pairs, including additions later removed from the tip. It uses the proposed
+revision's matching checkout ignore rules and the same recognizable output
+formats. The one authorized inherited range on December 4 is pinned to its
+observed origin base and audited contents. Normal checks apply to every later
+commit in that push and to subsequent pushes.
+
 When tracking is discovered, own and schedule the repair immediately: remove
 tracking while retaining needed local bytes, fix the producer and consumer
 workflow, preserve authored work and unique source inputs, and verify regeneration.

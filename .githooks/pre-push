@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# .githooks/pre-push — the supply-chain gate that a COMMIT cannot usefully carry.
+# .githooks/pre-push — check outgoing artifact history and current advisories.
 #
 # Activated with the others:  git config core.hooksPath .githooks
 #
@@ -15,11 +15,13 @@
 # repository-local CARGO_HOME (.project-data/cargo/advisory-dbs).
 #
 # ⛔ THIS IS NOT THE FULL CI RUN. It does not build, test or lint. `COMMIT.md` owns
-# the pre-push discipline; this hook mechanises only the part that was silently
-# unexecuted. Skips loudly rather than failing closed when cargo-deny is absent — a
+# the pre-push discipline; this hook checks outgoing artifacts and advisories.
+# It skips loudly when cargo-deny is absent — a
 # skip is a weaker guarantee than a pass and must never read like one.
 set -e
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
+
+python3 -B .githooks/check_generated_artifacts.py --outgoing "$1"
 
 if ! command -v cargo-deny >/dev/null 2>&1 && ! cargo deny --version >/dev/null 2>&1; then
   echo "pre-push: SKIPPED — cargo-deny is not installed, so this push is NOT" >&2

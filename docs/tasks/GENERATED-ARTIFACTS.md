@@ -1793,11 +1793,84 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     local ownership assertions. Verify populated broadcast receipt transfer
     through its existing independent case.
 
+- ID: `GENERATED-ARTIFACTS.6.13`
+  Status: `done` — Rustix and URL notices clear, and both focused tests pass.
+  Owner: REASONBRAID-REPAIR-1769 after clean `83ff0e01`.
+  Reproduction: the advisory preview reports RUSTSEC-2026-0486 and
+    RUSTSEC-2026-0592 for the locked Rustix and URL packages. The official
+    registry supplies patched versions compatible with current requirements.
+  Priority: P1 pre-push blocker.
+  Acceptance: update the narrow lock selection, verify those advisories clear
+    and check the filesystem inspection and input URL entry points.
+
+- ID: `GENERATED-ARTIFACTS.6.14`
+  Status: `pending` — update the pinned MCP SDK.
+  Owner: engineering, next dependency repair after `.6.13`.
+  Reproduction: the preview refuses RMCP 3.2.0 for RUSTSEC-2026-0457,
+    RUSTSEC-2026-0461 and RUSTSEC-2026-0462. RMCP 3.12.1 has a maintained
+    non-Chrono path. The current published MCP profile pins its served version.
+  Priority: P1 before publication.
+  Acceptance: update the SDK and its macro dependency with the supported
+    features, preserve the served protocol and six tools through initialized
+    STDIO, and update the dependency ledger and book.
+
+- ID: `GENERATED-ARTIFACTS.6.15`
+  Status: `pending` — replace the affected Heapless dependency path.
+  Owner: engineering, after the MCP SDK slice.
+  Reproduction: nine RustSec notices RUSTSEC-2026-0574 through
+    RUSTSEC-2026-0582 attach to Heapless 0.8 via faster-hex 0.10.1 and Gitoxide.
+    Gitoxide 0.91 resolves gix-hash 0.29 and supports faster-hex 2.
+  Priority: P1 before publication.
+  Acceptance: remove affected Heapless from the resolved Gitoxide path.
+    Verify local Git evidence and classified network transport contracts.
+
+- ID: `GENERATED-ARTIFACTS.6.16`
+  Status: `pending` — update SQLx and the bundled SQLite selection.
+  Owner: engineering, after the Gitoxide slice.
+  Reproduction: RUSTSEC-2026-0459 rejects libsqlite3-sys 0.30.1. The current
+    SQLx 0.8 constraint excludes the fixed range. The official SQLx 0.9.1
+    publication admits libsqlite3-sys 0.39 and 0.40.
+  Priority: P1 before publication.
+  Acceptance: move all workspace SQLx consumers to one supported graph, use
+    a patched bundled SQLite, and verify existing node journals and PostgreSQL
+    entry points, migrations and transactions.
+
+- ID: `GENERATED-ARTIFACTS.6.17`
+  Status: `pending` — remove the unmaintained Chrono dependency.
+  Owner: engineering, after the compatible dependency repairs.
+  Reproduction: RUSTSEC-2026-0543 affects all published Chrono versions. The
+    resolved graph includes direct date handling, SQLx date features and
+    several third-party consumers. The known direct source sweep finds
+    Chrono types or imports in 344 Rust files.
+  Priority: P1 before publication.
+  Acceptance: schedule the maintained timestamp migration in bounded slices,
+    including separately owned third-party hard requirements. Preserve
+    persisted timestamp reads, serialized contracts, ordering, precision and
+    schema exports. The normal dependency gate must accept the full graph.
+
+- ID: `GENERATED-ARTIFACTS.6.18`
+  Status: `pending` — correct the current schema inventory and alias guidance.
+  Owner: engineering, before consuming the publication artifact.
+  Reproduction: the November 19 archive records 79 outputs. The December 4
+    preview rewrites 98 current and historical contract files, including all
+    three channel-9 mailbox contracts. Three existing explicit version-9 alias
+    files are byte-identical to their current counterparts and come from
+    separate recipes. The CI guide and one protocol paragraph still carry the
+    earlier inventory and prepared-request publication status.
+  Priority: P2 documentation correction ahead of artifact review.
+  Acceptance: name the current publication location and optional alias recipes,
+    retain the historical count with its date, and compare the actual remote
+    artifact with the current source writers.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `pending` | Restart the complete local checkpoint and schema export on the clean repair commit. |
+| 1 | `GENERATED-ARTIFACTS.6.14` | `pending` | Update MCP's SDK while preserving the served protocol and tool surface. |
+| 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
+| 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
+| 1w | `GENERATED-ARTIFACTS.6.15`–`.6.17` | `pending` | Repair the remaining Gitoxide, SQLite and Chrono dependency paths. |
+| 1x | `GENERATED-ARTIFACTS.6.18` | `pending` | Reconcile the schema inventory and alias guidance before artifact review. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
 | 1q | `GENERATED-ARTIFACTS.6.11` | `done` | Both work-report cases pass through the current previous channel. |
 | 1o | `GENERATED-ARTIFACTS.6.10` | `done` | The archival comparison and source-only preflight pass with both historical inputs. |
@@ -3685,3 +3758,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — All twelve private tables still require rows. The export, import and exact re-export compare the same manifest and row set. Host, node and local bindings are excluded. The populated broadcast test verifies transferred participation and delivery idempotency. `cargo fmt --all -- --check` passes.
 - [x] **LOCKSTEP** — Document both transfer fixtures and their scope in the messages and site authority chapters. Resume the clean pre-push qualification.
 - Commit: REASONBRAID-REPAIR-1768 (leaf GENERATED-ARTIFACTS.6.12).
+
+## Change record — GENERATED-ARTIFACTS.6.13
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1769 | Resolve the Rustix and URL patch releases
+- Behavior: lock Rustix 1.1.6 and URL 2.5.9 from the official registry. Cargo selects form_urlencoded 1.2.3 and resolves three Windows dependency edges to the already locked windows-sys 0.61.2.
+- Limits: scoped dependency fixes. Four affected packages and fourteen advisories remain open under `.6.14`–`.6.17`. The current publication authorization covers the audited generated history.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The selected PostgreSQL preview completes 26 tests and all 34 demonstration checks. On clean `83ff0e01`, doctrine, secret scan, linked documentation and nine schema writers also pass. `make deny` returns 2 with 16 notices, including RUSTSEC-2026-0486 and RUSTSEC-2026-0592. The actual component logs are under `target/publication-audit-20261204/`.
+- [x] **FIX / FOCUSED CHECK** — `cargo update -p rustix@1.1.4 --precise 1.1.6` and `cargo update -p url@2.5.8 --precise 2.5.9` return 0 under the project launcher. The renewed `make deny` omits both notices, retains 14 pending advisories and passes bans, licenses and sources.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-extract --bin reasonbraid-extract the_tar_extracts_text_entries` and `cargo test --locked -p reasonbraid-server --lib a_same_origin_redirect_still_carries_the_credential` each return 0 with one passing case under the project launcher.
+- [x] **SOURCE REVIEW** — The guest-action guard reports only `Cargo.lock` drift. A parsed before/after comparison identifies exactly three package replacements and Windows selections in errno and tempfile. The new Rustix record also uses the existing windows-sys 0.61.2. Advance only the authored guest-action review. The evidence covers static source drift and the focused product cases.
+- [x] **LOCKSTEP** — Record the dependency stage and current limits in CI and the building annex. Advance to the MCP SDK slice. Track the observed schema inventory and alias documentation drift under `.6.18`.
+- Commit: REASONBRAID-REPAIR-1769 (leaf GENERATED-ARTIFACTS.6.13).

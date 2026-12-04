@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1761"
+guest_action = "REASONBRAID-REPAIR-1769"
 mailbox_worker = "REASONBRAID-REPAIR-1636"
 mailbox_source_worker = "REASONBRAID-REPAIR-1634"
 
@@ -12,6 +12,6 @@ reason = "Review the original source wire/channel/startup and fixed consumer aga
 leaf = "PEER-COLLAB.4.3.4.3.3.3.4.2"
 reason = "Review the original system request, Call, source export and reply guards against R1635. The fixed guest model is validated before binding the held protected profile's selected model. The same original slot transfers seven system sources, and the actual source peer matches all pins and returns the raw reply through the guest FIFO. Fixture reply and eight-source export controls remain intact. Preparation adds the existing system wire and changes four producer modules at 111/1047377. The guest action and fixed consumer maps, namespaces, limits and loader stay exact. Rust publication remains pending."
 
-[reviews.REASONBRAID-REPAIR-1761]
-leaf = "GENERATED-ARTIFACTS.6.5"
-reason = "Review the four changed journal test inputs against R1760. Each fresh journal already applies migration 20. Fix the four stale schema assertions and verify all four existing tests through their behavioral checks. The review covers these test expectations and carries the existing native qualification limits."
+[reviews.REASONBRAID-REPAIR-1769]
+leaf = "GENERATED-ARTIFACTS.6.13"
+reason = "Review the sole changed guest-action premise, Cargo.lock. The parsed delta replaces rustix, url and form_urlencoded with the reviewed registry versions. Rustix, errno and tempfile select the already locked Windows binding. The two patched advisories clear and the focused extraction and redirect cases pass. This static review carries the existing runtime qualification limits."

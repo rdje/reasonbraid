@@ -70,8 +70,8 @@ async fn command(
         },
         body: reasonbraid_core::MailboxBody::new("full original input").unwrap(),
         reply_to: if depth == 0 { None } else { Some(root.clone()) },
-        created_at: now - chrono::TimeDelta::seconds(1),
-        expires_at: expires,
+        created_at: (now - chrono::TimeDelta::seconds(1)).into(),
+        expires_at: expires.into(),
     })
     .unwrap();
     let data:MailboxCommandData=serde_json::from_value(json!({

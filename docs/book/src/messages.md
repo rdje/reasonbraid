@@ -1009,14 +1009,12 @@ remote CI and actual live-provider claims keep their separate owners.
 
 ## Prepared mailbox input data
 
-The core input data types are implemented; automatic delivery and execution are
-still pending. `MailboxInputMessage` holds one structurally valid source message.
-`MailboxMessageParts` supplies its named construction fields; conversion checks
-that expiry follows creation and that a `reply` names `reply_to`. Deserialization
-performs the same checks and rejects unknown fields. A past message remains
-representable for inspection and recovery: parsing does not make it live again.
-
-For example, the prepared data shape is:
+The original channel 9 response carries one structurally valid source message
+as `MailboxInputMessage`. Its `MailboxMessageParts` construction fields use
+`UtcTimestamp` for `created_at` and `expires_at`. JSON still carries both as
+`date-time` strings. Conversion and deserialization require expiry after
+creation and a `reply_to` target for replies. Deserialization rejects unknown
+fields. Expired source data remains readable for inspection and recovery.
 
 ```json
 {

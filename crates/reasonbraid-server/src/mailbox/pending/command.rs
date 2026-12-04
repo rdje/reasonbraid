@@ -75,8 +75,8 @@ impl OriginalExposure<'_, '_> {
                 .map(MailboxMessageRef::new)
                 .transpose()
                 .map_err(|_| malformed())?,
-            created_at: source.created_at,
-            expires_at: source.expires_at,
+            created_at: source.created_at.into(),
+            expires_at: source.expires_at.into(),
         })
         .map_err(|_| malformed())?;
         let limits = MailboxLimits::try_from(MailboxLimitsParts {

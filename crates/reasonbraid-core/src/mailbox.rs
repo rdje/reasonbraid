@@ -11,11 +11,10 @@
 use std::borrow::Cow;
 use std::fmt;
 
-use chrono::{DateTime, Utc};
 use schemars::{JsonSchema, Schema, SchemaGenerator};
 use serde::{Deserialize, Deserializer, Serialize};
 
-use crate::{AgentRoleId, TenantId};
+use crate::{AgentRoleId, TenantId, UtcTimestamp};
 
 mod codec;
 pub use codec::{MailboxJsonError, MAX_MAILBOX_COMMAND_JSON_BYTES, MAX_MAILBOX_REPORT_JSON_BYTES};
@@ -79,16 +78,14 @@ pub struct MailboxMessageParts {
     /// Required for `reply`; visibility of this target remains a server check.
     #[serde(default)]
     pub reply_to: Option<MailboxMessageRef>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: UtcTimestamp,
     /// Must follow creation. Comparing it with a live server clock is a separate
     /// admission check; expired metadata remains representable for recovery.
-    pub expires_at: DateTime<Utc>,
+    pub expires_at: UtcTimestamp,
 }
 
-/// Structurally validated, immutable input DATA for future mailbox work.
-///
-/// This is not the current REST delivery object or a thread [`crate::WorkItem`].
-/// It contains no lease, dispatch, reservation, provider or runtime selector.
+/// Structurally validated, immutable input carried in a prepared mailbox command.
+/// The admitting service checks current authorization separately.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(transparent)]
 pub struct MailboxInputMessage(MailboxMessageParts);

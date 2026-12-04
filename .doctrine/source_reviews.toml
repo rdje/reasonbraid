@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1792"
+guest_action = "REASONBRAID-REPAIR-1793"
 mailbox_worker = "REASONBRAID-REPAIR-1788"
 mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 
@@ -8,6 +8,6 @@ mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 leaf = "GENERATED-ARTIFACTS.6.17.5.8"
 reason = "Review the journal clock snapshot and its shared core UTC sources against R1787. The cutoff conversion uses the same signed millisecond value, calendar range, leap-second representation and typed refusal. The shared instrument adds the two core UTC inputs now used by the guarded deadline path. Compare the entire mailbox preparation and consumer contract records with the R1636 and R1634 reviewed trees: all source bytes, namespace, limits and profile data match, at 111 and 59 source files. Renew the two mailbox reviews for the shared instrument input only. Runtime qualification keeps its original scope."
 
-[reviews.REASONBRAID-REPAIR-1792]
-leaf = "GENERATED-ARTIFACTS.6.17.5.12"
-reason = "Review the mailbox limit date fields and Node policy, budget and root revalidation against R1791. Installed policy uses local time, and the original server limits use the original clock correction before the local cut is chosen. Persist the same UTC strings and leave the attempt and root amounts, original custody and authorization guards in their existing domains. The source instrument and the independent mailbox preparation and consumer approvals keep their R1788 inputs."
+[reviews.REASONBRAID-REPAIR-1793]
+leaf = "GENERATED-ARTIFACTS.6.17.5.13"
+reason = "Review the prepared mailbox message dates against R1792. The original delivery converts the two stored source instants and compares reservation containment through the same shared UTC type. The exact source body, identifiers, window ordering, wire strings, schema fields and guarded preparation remain in their original scopes. The independent mailbox preparation and consumer source reviews keep their R1788 inputs."

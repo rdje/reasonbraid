@@ -1,10 +1,9 @@
-use chrono::{Datelike, TimeDelta};
 use serde_json::{json, Value};
 
 use super::*;
 
 fn parts(body: &str) -> MailboxMessageParts {
-    let created_at = "2000-01-01T00:00:00Z".parse::<DateTime<Utc>>().unwrap();
+    let created_at: UtcTimestamp = "2000-01-01T00:00:00Z".parse().unwrap();
     MailboxMessageParts {
         tenant_id: "ten_00000000-0000-7000-8000-000000000001".parse().unwrap(),
         message_id: MailboxMessageRef::new("msg_00000000000070008000000000000001").unwrap(),
@@ -14,7 +13,7 @@ fn parts(body: &str) -> MailboxMessageParts {
         body: MailboxBody::new(body).unwrap(),
         reply_to: None,
         created_at,
-        expires_at: created_at + TimeDelta::seconds(60),
+        expires_at: created_at.checked_add_millis(60_000).unwrap(),
     }
 }
 
@@ -84,7 +83,8 @@ fn source_input_roundtrips_as_closed_role_data_without_live_clock_checks() {
     let decoded: MailboxInputMessage = serde_json::from_value(value.clone()).unwrap();
     assert_eq!(decoded, original);
     assert_eq!(decoded.as_parts().body, original.as_parts().body);
-    assert_eq!(decoded.as_parts().created_at.year(), 2000);
+    assert_eq!(value["created_at"], "2000-01-01T00:00:00Z");
+    assert_eq!(value["expires_at"], "2000-01-01T00:01:00Z");
 
     for field in [
         "provider",
@@ -120,9 +120,9 @@ fn source_input_roundtrips_as_closed_role_data_without_live_clock_checks() {
 
 #[test]
 fn expiry_and_reply_relationships_cannot_bypass_validation() {
-    for delta in [TimeDelta::zero(), TimeDelta::seconds(-1)] {
+    for delta in [0, -1_000] {
         let mut source = parts("question");
-        source.expires_at = source.created_at + delta;
+        source.expires_at = source.created_at.checked_add_millis(delta).unwrap();
         let wire = serde_json::to_value(&source).unwrap();
         assert_eq!(
             MailboxInputMessage::try_from(source),
@@ -180,6 +180,10 @@ fn schemas_describe_runtime_byte_limits_and_debug_omits_body() {
     assert_eq!(reference["maxLength"], 1024);
     let source = serde_json::to_value(schemars::schema_for!(MailboxInputMessage)).unwrap();
     assert_eq!(source["additionalProperties"], false);
+    for field in ["created_at", "expires_at"] {
+        assert_eq!(source["properties"][field]["type"], "string");
+        assert_eq!(source["properties"][field]["format"], "date-time");
+    }
     let secret = "private-mailbox-test-marker";
     let message = input(secret);
     assert_eq!(message.as_parts().body.as_str(), secret);

@@ -166,9 +166,16 @@ async fn only_original_delivery_projects_exact_command_and_rechecks_after_callba
         DateTime<Utc>,
         Option<DateTime<Utc>>,
         Option<DateTime<Utc>>,
+        DateTime<Utc>,
+        DateTime<Utc>,
     );
     let stored: StoredDeliveryRow = sqlx::query_as(
-        "SELECT c.reservation_id,c.node_id,c.lease_epoch,c.issued_at,c.expires_at,b.bound_at,a.received_at,m.acknowledged_at FROM mailbox_commands c JOIN mailbox_local_bindings b USING(tenant_id,command_id) JOIN mailbox_command_accounting a USING(tenant_id,command_id) JOIN role_messages m ON (m.tenant_id,m.message_id,m.recipient_role)=(c.tenant_id,c.input_message_id,c.recipient_role) WHERE c.command_id=$1")
+        "SELECT c.reservation_id,c.node_id,c.lease_epoch,c.issued_at,c.expires_at,b.bound_at, \
+                a.received_at,m.acknowledged_at,m.created_at,m.expires_at \
+         FROM mailbox_commands c JOIN mailbox_local_bindings b USING(tenant_id,command_id) \
+         JOIN mailbox_command_accounting a USING(tenant_id,command_id) JOIN role_messages m \
+         ON (m.tenant_id,m.message_id,m.recipient_role)=(c.tenant_id,c.input_message_id,c.recipient_role) \
+         WHERE c.command_id=$1")
         .bind(offer.command_id.to_string()).fetch_one(&pool).await.unwrap();
     assert_eq!(parts.reservation.reservation_id.to_string(), stored.0);
     assert_eq!((stored.1.as_str(), stored.2), (role, epoch));
@@ -180,6 +187,13 @@ async fn only_original_delivery_projects_exact_command_and_rechecks_after_callba
     assert!(
         stored.6.is_none() && stored.7.is_none(),
         "BODY offer is neither transport receipt nor input ACK"
+    );
+    assert_eq!(
+        (
+            parts.input.as_parts().created_at,
+            parts.input.as_parts().expires_at
+        ),
+        (UtcTimestamp::from(stored.8), UtcTimestamp::from(stored.9))
     );
     // New recipient policy does not reset the original root/depth/window caps.
     policy(&client, &base, tenant, role, owner, Some(1), until).await;

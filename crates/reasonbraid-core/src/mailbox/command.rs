@@ -98,9 +98,7 @@ impl TryFrom<MailboxCommandParts> for MailboxCommandData {
         if reservation.expires_at <= reservation.issued_at {
             return Err(MailboxCommandError::InvalidReservationWindow);
         }
-        if reservation.issued_at < UtcTimestamp::from(input.created_at)
-            || reservation.expires_at > UtcTimestamp::from(input.expires_at)
-        {
+        if reservation.issued_at < input.created_at || reservation.expires_at > input.expires_at {
             return Err(MailboxCommandError::OutsideInputWindow);
         }
         if reservation.issued_at < limits.issued_at || reservation.expires_at > limits.expires_at {

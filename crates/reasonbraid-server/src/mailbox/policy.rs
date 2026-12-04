@@ -350,7 +350,7 @@ pub(crate) async fn configure_in_tx(
     }
     let boundary = authority::load_active_boundary_in_guard(context, request.tenant).await?;
     if !boundary.as_ref().is_some_and(|b| {
-        boundary_active_at(b, at)
+        boundary_active_at(b, at.into())
             && action_covered(&b.permitted_actions, GrantAction::MessageHandle)
     }) {
         return conclude(

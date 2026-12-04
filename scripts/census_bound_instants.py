@@ -700,12 +700,12 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
          "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
     ("reasonbraid-server/src/authority.rs",
      "insert_boundary_in_tx", "enrollment_boundaries.expires_at"):
-        ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+        ("other", "contained", "contained",
+         "the writer converts the supplied boundary expiry to the existing driver type and returns unit; evaluation loads the date from the stored row, so no pre-insert expiry escapes as persisted evidence"),
     ("reasonbraid-server/src/authority.rs",
      "insert_boundary_in_tx", "enrollment_boundaries.valid_from"):
-        ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+        ("other", "contained", "contained",
+         "the writer converts the supplied boundary start to the existing driver type and returns unit; evaluation loads the date from the stored row, so no pre-insert start escapes as persisted evidence"),
     ("reasonbraid-server/src/authority.rs",
      "insert_grant_row", "authority_grants.expires_at"):
         ("caller_supplied", "contained", "contained",

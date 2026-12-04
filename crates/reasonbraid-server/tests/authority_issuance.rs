@@ -70,8 +70,8 @@ fn parent(tenant: TenantId) -> EnrollmentAuthorityBoundary {
         spend_ceiling: None,
         delegable: false,
         max_delegation_depth: 1,
-        valid_from: Utc::now() - chrono::Duration::days(1),
-        expires_at: Utc::now() + chrono::Duration::days(2),
+        valid_from: (Utc::now() - chrono::Duration::days(1)).into(),
+        expires_at: (Utc::now() + chrono::Duration::days(2)).into(),
         charter_digest: "owned-issuance-charter".into(),
         policy_version: "owned-issuance-1".into(),
         status: BoundaryStatus::Active,
@@ -239,7 +239,9 @@ async fn grant_count(pool: &PgPool, grant: &AuthorityGrant) -> i64 {
 async fn standalone_boundary_writer_waits_for_shared_guard_and_other_tenants_progress() {
     let Some(f) = fixture().await else { return };
     let tenant = TenantId::new();
-    let boundary = parent(tenant);
+    let mut boundary = parent(tenant);
+    boundary.valid_from = "2026-09-01T00:00:00.123456789Z".parse().unwrap();
+    boundary.expires_at = "2027-09-01T00:00:00.987654321Z".parse().unwrap();
     let (held, pid) = hold_guard(&f.pool, tenant, true).await;
     let pool = f.pool.clone();
     let value = boundary.clone();
@@ -265,6 +267,20 @@ async fn standalone_boundary_writer_waits_for_shared_guard_and_other_tenants_pro
         "other tenant progresses independently"
     );
     assert!(result.is_ok(), "{result:?}");
+    let (valid_from, expires_at): (DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
+        "SELECT valid_from, expires_at FROM enrollment_boundaries WHERE boundary_id = $1",
+    )
+    .bind(&boundary.boundary_id)
+    .fetch_one(&f.pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        (json!(valid_from), json!(expires_at)),
+        (
+            json!("2026-09-01T00:00:00.123456Z"),
+            json!("2027-09-01T00:00:00.987654Z")
+        )
+    );
     assert_eq!(identities, 0, "anchors must not create identities");
     assert!(
         observed.is_some(),
@@ -309,9 +325,9 @@ async fn standalone_grant_issuance_requires_a_currently_live_parent() {
     for future in [false, true] {
         let mut boundary = parent(TenantId::new());
         if future {
-            boundary.valid_from = Utc::now() + chrono::Duration::days(1);
+            boundary.valid_from = (Utc::now() + chrono::Duration::days(1)).into();
         } else {
-            boundary.expires_at = Utc::now() - chrono::Duration::hours(1);
+            boundary.expires_at = (Utc::now() - chrono::Duration::hours(1)).into();
         }
         create_boundary(&f.pool, &boundary).await.unwrap();
         let grant = candidate(&f.pool, boundary.tenant_id, &boundary.boundary_id).await;
@@ -725,7 +741,7 @@ impl RefusalKind {
 async fn refused_candidate(pool: &PgPool, kind: RefusalKind) -> AuthorityGrant {
     let mut boundary = parent(TenantId::new());
     if matches!(kind, RefusalKind::Time) {
-        boundary.expires_at = Utc::now() - chrono::Duration::hours(1);
+        boundary.expires_at = (Utc::now() - chrono::Duration::hours(1)).into();
     }
     create_boundary(pool, &boundary).await.unwrap();
     let mut grant = candidate(pool, boundary.tenant_id, &boundary.boundary_id).await;

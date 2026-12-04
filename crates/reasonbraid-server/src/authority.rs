@@ -358,8 +358,8 @@ where
     .bind(boundary.spend_ceiling.as_ref())
     .bind(boundary.delegable)
     .bind(boundary.max_delegation_depth as i32)
-    .bind(boundary.valid_from)
-    .bind(boundary.expires_at)
+    .bind(DateTime::<Utc>::from(boundary.valid_from))
+    .bind(DateTime::<Utc>::from(boundary.expires_at))
     .bind(&boundary.charter_digest)
     .bind(&boundary.policy_version)
     .bind(boundary.status.as_str())
@@ -614,8 +614,8 @@ fn boundary_from_row(row: BoundaryRow) -> Option<EnrollmentAuthorityBoundary> {
         spend_ceiling,
         delegable,
         max_delegation_depth: max_delegation_depth.try_into().ok()?,
-        valid_from,
-        expires_at,
+        valid_from: valid_from.into(),
+        expires_at: expires_at.into(),
         charter_digest,
         policy_version,
         status: status.parse::<BoundaryStatus>().ok()?,
@@ -805,7 +805,7 @@ fn evaluate(
             reason: "the tenant has no active enrollment boundary".to_string(),
         };
     };
-    if !boundary_active_at(boundary, at) {
+    if !boundary_active_at(boundary, at.into()) {
         return Decision::Denied {
             reason: "the enrollment boundary is not active".to_string(),
         };

@@ -1415,8 +1415,8 @@ fn dev_boundary(tenant_id: &TenantId, now: DateTime<Utc>) -> EnrollmentAuthority
         spend_ceiling: Some(json!({ "amount": 1000.0 })),
         delegable: false,
         max_delegation_depth: 0,
-        valid_from: now,
-        expires_at: now + chrono::Duration::days(365),
+        valid_from: now.into(),
+        expires_at: (now + chrono::Duration::days(365)).into(),
         charter_digest: "dev-charter-000".to_string(),
         policy_version: "dev-authz-1".to_string(),
         status: BoundaryStatus::Active,
@@ -1455,8 +1455,8 @@ pub(crate) fn dev_grant(
         // Coextensive with the boundary: a grant must never outlive its boundary
         // (the subset checker enforces it; wall-clock skew between enroll calls
         // would otherwise make a later grant overrun an earlier boundary's window).
-        valid_from: boundary.valid_from,
-        expires_at: boundary.expires_at,
+        valid_from: boundary.valid_from.into(),
+        expires_at: boundary.expires_at.into(),
         status: GrantStatus::Active,
     }
 }

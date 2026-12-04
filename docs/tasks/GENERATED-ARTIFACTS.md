@@ -2245,14 +2245,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     through the existing additional Handle-grant controls.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.18`
-  Status: `pending` — preserve enrollment authority boundary windows.
-  Owner: engineering, after the submitted Handle-grant expiry slice.
+  Status: `done` — preserve enrollment authority boundary windows.
+  Owner: REASONBRAID-REPAIR-1798 after clean `16a55251`.
   Scope: move the enrollment boundary's start and expiry to shared UTC.
     Preserve the half-open live window, exact grant subset comparisons,
     guarded PostgreSQL insertion and readback, and public JSON. Keep the
     separate grant value and transaction clock at their existing boundaries.
+  Census defect: both insertions are currently described as never read back.
+    `boundary_from_row` reads each value from the stored row for evaluation.
+    Correct these two reasons and retain the contained-write verdicts.
   Acceptance: check exact window edges, stored microseconds, grant issuance
     and ordinary and inspection evaluation against the original boundary.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.19`
+  Status: `pending` — preserve ordinary authority grant windows.
+  Owner: engineering, after the enrollment boundary window slice.
+  Scope: move `AuthorityGrant` start and expiry to shared UTC. Keep its exact
+    half-open liveness and containment within the original parent, PostgreSQL
+    bindings and readback, and historical and public JSON. Keep the existing
+    transaction-clock inputs at their current boundaries.
+  Acceptance: check exact grant start, expiry and parent edges, stored values
+    and ordinary and administrative read paths through focused authority and
+    mailbox controls.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2293,11 +2307,25 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     book build, identify the largest encoded contributions, and verify any
     reduction preserves relevant searches in the product chapters and annexes.
 
+- ID: `GENERATED-ARTIFACTS.8`
+  Status: `pending` — validate nonempty enrollment boundary windows at issuance.
+  Owner: engineering, after publication and the queued peer reminders, before
+    the search payload follow-up. Priority P2.
+  Source finding: the guarded standalone boundary writer inserts both dates
+    directly. The enrollment table has no nonempty-window constraint. Authority
+    evaluation refuses an empty window, while the partial index reserves the
+    active slot by status alone.
+  Impact to verify: an empty or sub-microsecond window that collapses in
+    PostgreSQL can occupy the active slot even though it admits no grants.
+  Acceptance: reproduce through the guarded standalone writer, refuse empty
+    stored-precision windows on new writes, and verify that valid scheduled
+    windows and historical inactive evidence remain readable.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.18` | `pending` | Preserve enrollment authority boundary windows. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.19` | `pending` | Preserve ordinary authority grant windows. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2323,6 +2351,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1aw | `GENERATED-ARTIFACTS.6.17.5.15` | `done` | Decision readback matches PostgreSQL and audit JSON across 29 focused tests. |
 | 1ax | `GENERATED-ARTIFACTS.6.17.5.16` | `done` | Effect readback matches stored precision and 23 focused checks pass. |
 | 1ay | `GENERATED-ARTIFACTS.6.17.5.17` | `done` | Exact submission and one-nanosecond conflict pass in the strict codec and native HTTP case. |
+| 1az | `GENERATED-ARTIFACTS.6.17.5.18` | `done` | Stored boundary precision, exact liveness and post-wait checks pass across 24 selected controls. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4584,3 +4613,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact public and strict operation types and the stored grant conversion. The authority chapter now demonstrates the submitted and stored precisions and the replay conflict. Continue with the enrollment authority boundary window.
 - [x] **RENDERED BOOK** — `make book` writes 1,062 change records and renders. The submitted, stored and conflicting expiry examples all appear in the rendered authority chapter.
 - Commit: REASONBRAID-REPAIR-1797 (leaf GENERATED-ARTIFACTS.6.17.5.17).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.18
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1798 | Preserve enrollment authority boundary windows through shared UTC
+- Behavior: `EnrollmentAuthorityBoundary` carries both dates in shared UTC. Stored row projection and the exact half-open tests preserve the original liveness, grant containment, ordinary evaluation and inspection behavior.
+- Limits: scoped boundary fields. Ordinary grant fields and empty-window validation at insertion have separate owners. Existing empty windows fail the evaluation and containment tests.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — ROADMAP §4.4 requires a grant to fit its actual parent. The two Chrono boundary fields cross the guarded SQL writer, stored reader, liveness and subset checks. The old timestamp census incorrectly said they were never read back. The two explicit SQL conversions produce precisely two provenance classification changes, with both writes still contained.
+- [x] **FIX / FOCUSED CHECK** — `cargo test -p reasonbraid-core --lib --locked --offline -- authority::tests` passes 16 controls covering exact nanosecond edges, nonempty windows, JSON and the stored action vocabulary. `scripts/census_bound_instants.py --check` passes all 80 sites and 78 keys, and its 33 controls pass. The two corrected reasons describe actual stored readback.
+- [x] **NO REGRESSION** — Three selected authority issuance cases and one enrollment case pass in the first owned PostgreSQL cluster. Both stored dates match the asserted microseconds, and freshly checked issuance and enrollment refuse a parent that expires during a guard wait. Compilation of the server library tests identifies a fixture assignment still using Chrono. Convert the fixture and rerun the four remaining cases in a fresh cluster. Ordinary and exception-path liveness, tenant binding and original mailbox grant and policy composition all pass. Both clusters stop and the successful cluster is removed.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact boundary insert and readback, public enrollment constructor and authority, mailbox scope and test conversions. The authority chapter now demonstrates stored precision and the rule used by evaluation. The standalone insertion validation gap is scheduled as `GENERATED-ARTIFACTS.8`. Continue with ordinary grant dates.
+- [x] **RENDERED BOOK** — `make book` writes 1,063 change records and renders. The submitted and stored boundary dates and the half-open rule appear in the rendered authority chapter.
+- Commit: REASONBRAID-REPAIR-1798 (leaf GENERATED-ARTIFACTS.6.17.5.18).

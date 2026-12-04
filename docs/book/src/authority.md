@@ -69,6 +69,12 @@ Validity windows are nonempty and include the start but exclude expiration:
 `valid_from <= decision_time < expires_at`. A grant ending at 12:00:00 has no
 authority at 12:00:00. An active status alone cannot extend that window.
 
+Enrollment boundary dates use shared UTC and are stored with PostgreSQL
+microsecond precision. A boundary submitted with an expiry at
+`2027-09-01T00:00:00.987654321Z` has the stored expiry
+`2027-09-01T00:00:00.987654Z`. The evaluator checks the decision instant and
+the grant's window against the boundary it reads from storage.
+
 | Action | Supported target | Required selector coverage |
 | --- | --- | --- |
 | `thread_create`, `thread_create_auto`, `tenant_admin`, `message_send`, `message_handle` | Tenant | `tenant_wide` |

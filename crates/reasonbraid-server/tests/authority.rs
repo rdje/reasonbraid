@@ -110,8 +110,8 @@ fn boundary(
         // Wide window on purpose: the boundary must span every grant fixture, even
         // though each helper call reads its own `Utc::now()` (the subset checker is
         // precise enough to catch microsecond-level window escapes).
-        valid_from: Utc::now() - Duration::days(30),
-        expires_at: Utc::now() + Duration::days(60),
+        valid_from: (Utc::now() - Duration::days(30)).into(),
+        expires_at: (Utc::now() + Duration::days(60)).into(),
         charter_digest: format!("charter-digest-{tenant}"),
         policy_version: "dev-authz-1".to_string(),
         status: BoundaryStatus::Active,
@@ -1216,7 +1216,7 @@ async fn digests_are_stable_across_identical_evaluations() {
     );
 
     // A boundary health check helper is exercised here for completeness.
-    assert!(boundary_active_at(&boundary, Utc::now()));
+    assert!(boundary_active_at(&boundary, UtcTimestamp::now()));
 }
 
 /// The authorization record's own type: a full round trip through the DB read-back.

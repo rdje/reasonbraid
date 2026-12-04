@@ -19,8 +19,8 @@ fn fixture(action: GrantAction) -> (EnrollmentAuthorityBoundary, AuthorityGrant,
         spend_ceiling: Some(serde_json::json!({"amount":100})),
         delegable: false,
         max_delegation_depth: 1,
-        valid_from: start,
-        expires_at: start + Duration::days(30),
+        valid_from: start.into(),
+        expires_at: (start + Duration::days(30)).into(),
         charter_digest: "fixture-charter".into(),
         policy_version: "fixture-policy".into(),
         status: BoundaryStatus::Active,
@@ -239,8 +239,8 @@ fn evaluation_rechecks_each_ceiling_and_live_authority() {
             1 => invalid.risk_ceiling = RiskClass::High,
             2 => invalid.spend_limits = Some(serde_json::json!({"amount":101})),
             3 => invalid.delegable = true,
-            4 => invalid.valid_from = b.valid_from - Duration::seconds(1),
-            5 => invalid.expires_at = b.expires_at + Duration::seconds(1),
+            4 => invalid.valid_from = DateTime::<Utc>::from(b.valid_from) - Duration::seconds(1),
+            5 => invalid.expires_at = DateTime::<Utc>::from(b.expires_at) + Duration::seconds(1),
             6 => invalid.status = GrantStatus::Revoked,
             7 => invalid.actions.clear(),
             _ => unreachable!(),
@@ -279,14 +279,14 @@ fn evaluation_excludes_exact_expiration_and_allows_the_start() {
         );
     }
     let mut equal = g;
-    equal.valid_from = b.valid_from;
-    equal.expires_at = b.expires_at;
+    equal.valid_from = b.valid_from.into();
+    equal.expires_at = b.expires_at.into();
     assert_eq!(
-        evaluate(Some(&b), Some(&equal), &a, b.valid_from),
+        evaluate(Some(&b), Some(&equal), &a, b.valid_from.into()),
         Decision::Allowed
     );
     assert!(matches!(
-        evaluate(Some(&b), Some(&equal), &a, b.expires_at),
+        evaluate(Some(&b), Some(&equal), &a, b.expires_at.into()),
         Decision::Denied { .. }
     ));
 }
@@ -346,8 +346,8 @@ fn frozen_inspection_retains_binding_scope_and_every_grant_ceiling() {
             7 => g.risk_ceiling = RiskClass::High,
             8 => g.spend_limits = Some(serde_json::json!({"amount":101})),
             9 => g.delegable = true,
-            10 => g.valid_from = b.valid_from - Duration::seconds(1),
-            11 => g.expires_at = b.expires_at + Duration::seconds(1),
+            10 => g.valid_from = DateTime::<Utc>::from(b.valid_from) - Duration::seconds(1),
+            11 => g.expires_at = DateTime::<Utc>::from(b.expires_at) + Duration::seconds(1),
             12 => g.status = GrantStatus::Revoked,
             _ => unreachable!(),
         }
@@ -379,14 +379,14 @@ fn frozen_inspection_windows_are_nonempty_and_half_open() {
         );
     }
     let mut coextensive = g.clone();
-    coextensive.valid_from = b.valid_from;
-    coextensive.expires_at = b.expires_at;
+    coextensive.valid_from = b.valid_from.into();
+    coextensive.expires_at = b.expires_at.into();
     assert_eq!(
-        evaluate_tenant_admin_read(Some(&b), Some(&coextensive), &a, b.valid_from),
+        evaluate_tenant_admin_read(Some(&b), Some(&coextensive), &a, b.valid_from.into()),
         Decision::Allowed
     );
     assert!(matches!(
-        evaluate_tenant_admin_read(Some(&b), Some(&coextensive), &a, b.expires_at),
+        evaluate_tenant_admin_read(Some(&b), Some(&coextensive), &a, b.expires_at.into()),
         Decision::Denied { .. }
     ));
     for change in 0..4 {
@@ -395,8 +395,8 @@ fn frozen_inspection_windows_are_nonempty_and_half_open() {
         match change {
             0 => invalid_g.valid_from = invalid_g.expires_at,
             1 => invalid_b.valid_from = invalid_b.expires_at,
-            2 => invalid_b.valid_from = at() + tick,
-            3 => invalid_b.expires_at = at(),
+            2 => invalid_b.valid_from = (at() + tick).into(),
+            3 => invalid_b.expires_at = at().into(),
             _ => unreachable!(),
         }
         assert!(
@@ -518,7 +518,7 @@ fn mailbox_handle_needs_explicit_live_authority_and_tenant_wide_own_tenant_targe
     inactive.status = BoundaryStatus::Revoked;
     denied(&inactive, &g, &a);
     inactive = b.clone();
-    inactive.expires_at = at();
+    inactive.expires_at = at().into();
     denied(&inactive, &g, &a);
     let mut inactive = g.clone();
     inactive.status = GrantStatus::Revoked;

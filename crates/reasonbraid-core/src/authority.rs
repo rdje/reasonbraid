@@ -342,8 +342,8 @@ pub struct EnrollmentAuthorityBoundary {
     pub spend_ceiling: Option<Value>,
     pub delegable: bool,
     pub max_delegation_depth: u32,
-    pub valid_from: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
+    pub valid_from: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
     pub charter_digest: String,
     pub policy_version: String,
     pub status: BoundaryStatus,
@@ -707,13 +707,13 @@ pub fn grant_exceeds_boundary(
     // and the actor's own participation — all of which are enforced.
     let _ = boundary.max_delegation_depth; // dev profile: only direct grants exist; chains are Phase 2
 
-    if grant.valid_from < boundary.valid_from {
+    if UtcTimestamp::from(grant.valid_from) < boundary.valid_from {
         violations.push(BoundaryViolation {
             field: "grant.valid_from",
             detail: "the grant starts before its boundary".to_string(),
         });
     }
-    if grant.expires_at > boundary.expires_at {
+    if UtcTimestamp::from(grant.expires_at) > boundary.expires_at {
         violations.push(BoundaryViolation {
             field: "grant.expires_at",
             detail: "the grant outlives its boundary".to_string(),
@@ -726,7 +726,7 @@ pub fn grant_exceeds_boundary(
 /// Time- and status-based liveness at evaluation time (separate from the structural
 /// subset rule, which is checked at grant creation AND re-checked at evaluation).
 /// Validity includes the start and excludes expiration: [valid_from, expires_at).
-pub fn boundary_active_at(boundary: &EnrollmentAuthorityBoundary, at: DateTime<Utc>) -> bool {
+pub fn boundary_active_at(boundary: &EnrollmentAuthorityBoundary, at: UtcTimestamp) -> bool {
     boundary.status == BoundaryStatus::Active
         && at >= boundary.valid_from
         && at < boundary.expires_at
@@ -898,7 +898,6 @@ mod tests {
         delegable: bool,
         spend_ceiling: Option<Value>,
     ) -> EnrollmentAuthorityBoundary {
-        let valid_from = Utc.with_ymd_and_hms(2026, 9, 1, 0, 0, 0).unwrap();
         EnrollmentAuthorityBoundary {
             boundary_id: "bnd_test".to_string(),
             tenant_id: "ten_00000000-0000-7000-8000-000000000001".parse().unwrap(),
@@ -910,8 +909,8 @@ mod tests {
             spend_ceiling,
             delegable,
             max_delegation_depth: 1,
-            valid_from,
-            expires_at: Utc.with_ymd_and_hms(2027, 9, 1, 0, 0, 0).unwrap(),
+            valid_from: "2026-09-01T00:00:00Z".parse().unwrap(),
+            expires_at: "2027-09-01T00:00:00Z".parse().unwrap(),
             charter_digest: "dev-charter-digest".to_string(),
             policy_version: "dev-authz-1".to_string(),
             status: BoundaryStatus::Active,
@@ -1173,16 +1172,25 @@ mod tests {
             false,
             None,
         );
+        let wire = serde_json::to_value(&b).unwrap();
+        assert_eq!(wire["valid_from"], "2026-09-01T00:00:00Z");
+        assert_eq!(wire["expires_at"], "2027-09-01T00:00:00Z");
+        assert_eq!(
+            serde_json::from_value::<EnrollmentAuthorityBoundary>(wire).unwrap(),
+            b
+        );
         let g = grant(vec![GrantAction::ThreadInspect], RiskClass::Low, false);
         let tick = chrono::Duration::nanoseconds(1);
+        let valid_from = DateTime::<Utc>::from(b.valid_from);
+        let expires_at = DateTime::<Utc>::from(b.expires_at);
         for (at, live) in [
-            (b.valid_from - tick, false),
-            (b.valid_from, true),
-            (b.expires_at - tick, true),
-            (b.expires_at, false),
-            (b.expires_at + tick, false),
+            (valid_from - tick, false),
+            (valid_from, true),
+            (expires_at - tick, true),
+            (expires_at, false),
+            (expires_at + tick, false),
         ] {
-            assert_eq!(boundary_active_at(&b, at), live, "boundary at {at}");
+            assert_eq!(boundary_active_at(&b, at.into()), live, "boundary at {at}");
             assert_eq!(grant_active_at(&g, at), live, "grant at {at}");
         }
         for end in [g.valid_from, g.valid_from - tick] {
@@ -1276,7 +1284,7 @@ mod tests {
             violations[0].detail.contains("suspended"),
             "got: {violations:?}"
         );
-        assert!(!boundary_active_at(&b, Utc::now()));
+        assert!(!boundary_active_at(&b, UtcTimestamp::now()));
     }
 
     /// Liveness at evaluation time: windows and statuses bind the decision.
@@ -1285,11 +1293,11 @@ mod tests {
         let b = boundary(vec![], RiskClass::Low, false, None);
         assert!(boundary_active_at(
             &b,
-            Utc.with_ymd_and_hms(2026, 12, 1, 0, 0, 0).unwrap()
+            "2026-12-01T00:00:00Z".parse().unwrap()
         ));
         assert!(!boundary_active_at(
             &b,
-            Utc.with_ymd_and_hms(2028, 1, 1, 0, 0, 0).unwrap()
+            "2028-01-01T00:00:00Z".parse().unwrap()
         ));
 
         let g = grant(vec![], RiskClass::Low, false);

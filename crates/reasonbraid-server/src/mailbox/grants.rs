@@ -259,8 +259,8 @@ async fn complete_history(
     Ok(
         grant == &template(request, &parent, decided_at, expires, grant.status)
             && action_covered(&parent.permitted_actions, GrantAction::MessageHandle)
-            && parent.valid_from <= grant.valid_from
-            && grant.expires_at <= parent.expires_at
+            && parent.valid_from <= UtcTimestamp::from(grant.valid_from)
+            && UtcTimestamp::from(grant.expires_at) <= parent.expires_at
             && grant.expires_at > grant.valid_from,
     )
 }
@@ -279,7 +279,7 @@ async fn admitted(
     };
     let parent = authority::load_active_boundary_in_guard(context, request.tenant).await?;
     let Some(parent) = parent.filter(|p| {
-        boundary_active_at(p, at)
+        boundary_active_at(p, at.into())
             && action_covered(&p.permitted_actions, GrantAction::MessageHandle)
     }) else {
         return finish(
@@ -389,8 +389,8 @@ async fn admitted(
         )
         .await;
     }
-    let Some(expires) =
-        canonical(request.requested_expires_at).filter(|e| *e > at && *e <= parent.expires_at)
+    let Some(expires) = canonical(request.requested_expires_at)
+        .filter(|e| *e > at && UtcTimestamp::from(*e) <= parent.expires_at)
     else {
         return finish(
             context,

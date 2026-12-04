@@ -1,8 +1,7 @@
 //! Actual original call slots, retained before local/SQL waits. No source permit.
 use super::{Host, LocalStage, MailboxHostError, MailboxHostLocalIntent};
 use crate::{HostBudgetLimits, MailboxHostCallHold};
-use chrono::{DateTime, Utc};
-use reasonbraid_core::MailboxCallId;
+use reasonbraid_core::{MailboxCallId, UtcTimestamp};
 use std::collections::hash_map::Entry;
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
@@ -35,7 +34,7 @@ pub(super) struct Call {
     maximum: HostBudgetLimits,
     phase: Mutex<MailboxHostCallPhase>,
     held: OnceLock<MailboxHostCallHold>,
-    intent_at: OnceLock<DateTime<Utc>>,
+    intent_at: OnceLock<UtcTimestamp>,
     cut: Instant,
     source: OnceLock<Arc<call_source_binding::SourceSlot>>,
 }
@@ -61,7 +60,7 @@ pub struct MailboxHostCallLocalIntent {
     host: Arc<Host>,
     call: Arc<Call>,
     data: MailboxHostCallHold,
-    recorded_at: DateTime<Utc>,
+    recorded_at: UtcTimestamp,
 }
 impl std::fmt::Debug for MailboxHostCallLocalIntent {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -216,7 +215,7 @@ impl MailboxHostCallLocalIntent {
     pub fn hold(&self) -> &MailboxHostCallHold {
         &self.data
     }
-    pub fn recorded_at(&self) -> DateTime<Utc> {
+    pub fn recorded_at(&self) -> UtcTimestamp {
         self.recorded_at
     }
     pub async fn local_phase(&self) -> MailboxHostCallPhase {

@@ -132,10 +132,24 @@ async fn mailbox_calls_bind_original_and_serialize_full_maxima_without_another_r
         .unwrap();
     assert_eq!(count, 0);
     write(&policy_path, &config);
-    journal
+    let intent = journal
         .record_mailbox_host_call_dispatch(&hold, name, &call)
         .await
         .unwrap();
+    let (held_at, dispatched_at): (String, String) = sqlx::query_as(
+        "SELECT h.recorded_at,d.recorded_at FROM mailbox_host_call_holds h JOIN mailbox_host_call_dispatches d USING(call_id) WHERE h.call_id=?",
+    )
+    .bind(call.call_id().to_string())
+    .fetch_one(&journal.pool)
+    .await
+    .unwrap();
+    assert!(call.recorded_at() >= hold.admitted_at);
+    assert!(intent >= call.recorded_at() && intent < hold.deadline);
+    assert_eq!(
+        held_at,
+        DateTime::<Utc>::from(call.recorded_at()).to_rfc3339()
+    );
+    assert_eq!(dispatched_at, DateTime::<Utc>::from(intent).to_rfc3339());
     assert!(
         journal
             .record_mailbox_host_call_dispatch(&hold, name, &call)

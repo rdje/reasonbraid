@@ -16,7 +16,7 @@ pub struct MailboxHostCallHold {
     command_id: MailboxCommandId,
     attempt_id: ProviderAttemptId,
     maximum: HostBudgetLimits,
-    recorded_at: DateTime<Utc>,
+    recorded_at: UtcTimestamp,
 }
 impl MailboxHostCallHold {
     /// Pure immutable-root bounds only, without current policy or custody proof.
@@ -47,7 +47,7 @@ impl MailboxHostCallHold {
     pub fn maximum(&self) -> HostBudgetLimits {
         self.maximum
     }
-    pub fn recorded_at(&self) -> DateTime<Utc> {
+    pub fn recorded_at(&self) -> UtcTimestamp {
         self.recorded_at
     }
 }
@@ -117,14 +117,14 @@ fn read(
     .map_err(|_| incomplete())?;
     let values = amounts(maximum)?;
     let stamp: String = row.try_get("recorded_at")?;
-    let recorded_at: DateTime<Utc> = parsed(&stamp)?;
+    let recorded_at: UtcTimestamp = parsed(&stamp)?;
     if values[0] != 1
         || values[3] == 0
         || values[4] > MAX_MAILBOX_SOURCE_REQUEST_BYTES as u64
         || values[5] > MAX_RESPONSE_BYTES
         || recorded_at.to_rfc3339() != stamp
-        || UtcTimestamp::from(recorded_at) < hold.admitted_at
-        || UtcTimestamp::from(recorded_at) >= hold.deadline
+        || recorded_at < hold.admitted_at
+        || recorded_at >= hold.deadline
     {
         return Err(incomplete());
     }
@@ -201,7 +201,7 @@ impl Journal {
         // it, before writing intent; this remains an as-of DATA check.
         let (_, now) =
             boundary::checked(&mut tx, hold, policy_file, ProviderAttemptState::Dispatched).await?;
-        if UtcTimestamp::from(now) < hold.admitted_at {
+        if now < hold.admitted_at {
             return Err(incomplete());
         }
         let call = MailboxHostCallHold {
@@ -230,7 +230,7 @@ impl Journal {
         hold: &MailboxLocalHold,
         policy_file: &str,
         call: &MailboxHostCallHold,
-    ) -> Result<DateTime<Utc>, MailboxBudgetError> {
+    ) -> Result<UtcTimestamp, MailboxBudgetError> {
         if call.command_id != hold.command_id || call.attempt_id != hold.attempt_id {
             return Err(refused(MailboxBudgetRefusal::RootConflict));
         }

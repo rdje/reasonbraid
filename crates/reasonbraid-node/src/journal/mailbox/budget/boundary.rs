@@ -6,7 +6,7 @@ pub(super) async fn checked(
     expected: &MailboxLocalHold,
     policy_file: &str,
     required: ProviderAttemptState,
-) -> Result<(MailboxAttemptSnapshot, DateTime<Utc>), MailboxBudgetError> {
+) -> Result<(MailboxAttemptSnapshot, UtcTimestamp), MailboxBudgetError> {
     let full = super::super::storage::complete_command(conn, expected.command_id)
         .await?
         .ok_or_else(incomplete)?;
@@ -72,7 +72,7 @@ pub(super) async fn checked(
     {
         return Err(refused(MailboxBudgetRefusal::Headroom));
     }
-    Ok((attempt, now.into()))
+    Ok((attempt, now))
 }
 
 impl Journal {
@@ -117,7 +117,7 @@ impl Journal {
             &mut tx,
             &attempt,
             reasonbraid_core::ProviderAttemptTransition::Dispatch,
-            now.into(),
+            now,
         )
         .await?;
         tx.commit().await?;

@@ -2579,13 +2579,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     20:31:50 UTC. The two SpecForge inquiries remain outstanding.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.41`
-  Status: `pending` — carry mailbox call hold and dispatch dates through shared UTC.
-  Owner: engineering, after the original local hold date migration.
+  Status: `done` — carry mailbox call hold and dispatch dates through shared UTC.
+  Owner: REASONBRAID-REPAIR-1821 after clean `6c65439d`.
+  Reproduction: after the original hold date migration, the fresh budget
+    boundary converts its shared timestamp for the per-call Chrono fields.
+    The call ledger and retained in-memory intent still carry that date.
+  Documentation defect: P2, owned in this slice. The per-call journal
+    section labels schema 17 as current, describes the schema 20 example
+    as schema 18, and leaves compatibility results and the retained
+    live interface pending. R1300 records the historical focused results
+    and the current retained host test exercises the live intent.
+  Impact: the book misstates the version and what callers can exercise.
   Scope: move recorded call dates from journal history and dispatch through
     the retained host intent. Preserve canonical SQLite timestamp spelling,
     historical checks, write-lock sampling and the first intent identity.
   Acceptance: check original call hold bytes, matching dispatch intent and
     the retained host's existing replay and refusal behavior.
+  Host coordination: on 2026-12-04 SpecForge reported IN for its final
+    .10i commit hook at 20:41:02 UTC, then reported a retry after a transient
+    index lock at 20:42:04 UTC. ReasonBraid relayed the two notices to FSMGen
+    at 20:42:55 UTC (`msg_01a242cbb24373329954d27851723fcc`) and acknowledged
+    both at 20:43:55 UTC. FSMGen confirmed receipt of the direct notices and
+    no active reservation. Acknowledged its follow-up at 20:44:26 UTC.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.42`
   Status: `pending` — carry the mailbox run's corrected server deadline through shared UTC.
@@ -2627,6 +2642,21 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     version remains in the graph and confirm the warning clears under the
     unchanged advisory policy. Verify a focused async entry point.
 
+- ID: `GENERATED-ARTIFACTS.6.20`
+  Status: `pending` — identify private send and reply receipts in the CLI book.
+  Owner: engineering, with the local documentation corrections before publication.
+  Reproduction: a live CLI `reply --json` emits the full private receipt,
+    including role identifiers. The send and reply sections of the book show
+    raw structured output without labeling it private. The broadcast
+    section already documents the difference between private and log-safe
+    output. The live check used one full receipt in tool output. Omit role
+    identifiers from durable evidence.
+  Impact: the send and reply examples leave an operator unable to tell
+    when command output requires a protected destination. Priority P2.
+  Acceptance: document the exact plain-text, private immediate receipt
+    and redacted sent-history behavior. Track structured log-safe immediate
+    receipts separately if product callers need them.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -2658,7 +2688,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.41` | `pending` | Carry per-call hold and first intent dates through shared UTC. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.42` | `pending` | Carry the corrected server deadline into the mailbox run and SDK request. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2707,10 +2737,12 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bt | `GENERATED-ARTIFACTS.6.17.5.38` | `done` | Eight focused cases preserve clock projections, refusals, retry bounds and local journal dates. |
 | 1bu | `GENERATED-ARTIFACTS.6.17.5.39` | `done` | Three focused cases preserve mailbox budget precision, bounds and serialized admission. |
 | 1bv | `GENERATED-ARTIFACTS.6.17.5.40` | `done` | Four focused cases preserve original stored dates, budget window rechecks, call and host behavior. |
+| 1bw | `GENERATED-ARTIFACTS.6.17.5.41` | `done` | Two focused cases preserve per-call timestamp bytes and the original retained intent. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
 | 1x | `GENERATED-ARTIFACTS.6.18` | `pending` | Reconcile the schema inventory and alias guidance before artifact review. |
+| 1xa | `GENERATED-ARTIFACTS.6.20` | `pending` | Explain which send and reply receipt modes contain private identifiers. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -5269,3 +5301,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the nine changed Node inputs and retain the R1788 mailbox source decisions. The journal chapter gives the persisted spelling and describes the local and server cuts. Continue with per-call hold and first intent dates.
 - [x] **RENDERED BOOK** — `make book` renders the stored date and host projection explanation.
 - Commit: REASONBRAID-REPAIR-1820 (leaf GENERATED-ARTIFACTS.6.17.5.40).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.41
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1821 | Carry shared UTC through mailbox call hold and dispatch dates
+- Behavior: the journal and retained call intent carry the same shared UTC dates. SQLite keeps the existing bytes and the first intent remains bound to its original hold.
+- Limits: scoped per-call UTC dates and local intent. Mailbox run and monotonic deadline handling follow in their own slices.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The fresh journal boundary converts its shared date back to Chrono for the immutable call hold and first-dispatch record. The retained call carries that old type. The current book section also labels historical schema 17 as current and repeats already resolved compatibility and retained-interface gaps.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib` passes the exact original per-call ledger and retained host preparation cases with one worker and native loopback. The ledger checks both stored timestamp strings against the former formatter and matches the original admission and expiry boundaries.
+- [x] **NO REGRESSION** — Concurrency still holds only one inner call. A revoked policy, changed original or repeated intent refuses. The retained host carries the same first date and cuts through cancellation, local SQL waits and aliases.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the five changed Node inputs and retain the R1788 mailbox source decisions. The journal chapter distinguishes schema 17 historical evidence, including the completed R1300 checks, from schema 20 and the retained call that exists today. The direct-send receipt guidance is separately owned in `.6.20` before publication.
+- [x] **RENDERED BOOK** — `make book` renders the current per-call date contract and corrected schema and retained-call descriptions.
+- Commit: REASONBRAID-REPAIR-1821 (leaf GENERATED-ARTIFACTS.6.17.5.41).

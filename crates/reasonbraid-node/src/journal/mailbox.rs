@@ -1,5 +1,6 @@
 //! Immutable local mailbox DATA. No provider/host owner or permission methods.
 use super::Journal;
+#[cfg(test)]
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     AgentRoleId, MailboxCommandData, MailboxCommandId, RequestId, TenantId, UtcTimestamp,

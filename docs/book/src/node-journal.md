@@ -1737,7 +1737,7 @@ counterexamples, focused repair successes and deferred complete qualification
 remain distinct. Current method and limits:
 `docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.
 
-The current source adds schema17 for mailbox-only per-call hold and
+Schema 17 introduced mailbox-only per-call hold and
 possible-dispatch DATA. Each call is bound to an existing mailbox command,
 attempt and full local hold. Its calls, input/output tokens, wall time and
 request/response bytes use exact finite SQLite integers; one hold covers exactly
@@ -1747,18 +1747,16 @@ is recorded at most once for a held call. Neither row proves provider execution,
 joined cleanup, measured usage or current permission. The mailbox root remains
 the existing reservation.
 
-Focused in-memory SQLite controls check fresh/upgrade storage, original-pair
-foreign keys, exact maxima, immutable/replacement guards and transactional
-rollback. The current source also implements the original-bound aggregate data
-operations below. On exact6bde89fd, the actual Rust mailbox control passes,
-including concurrent exhaustion, current policy/original refusal, once-only
-intent and unchanged full root. A separate current Node control opens schema17
-and verifies the durability profile. Core ID unit, actual CLI/older-writer and
-older-binary checks remain pending PEER-COLLAB.4.4.6.3.2.2.3.2.2; the next
-compile was held after shared-host headroom fell. The CLI example below
-reflects schema18 and is expected output from rebuilt current source; it is not
-a fresh runtime observation of that source. No provider or default worker is
-enabled by the schema expansion.
+Focused SQLite controls check fresh and upgrade storage, original-pair
+foreign keys, exact maxima, immutable rows and transactional rollback.
+The historical schema 17 run at `6bde89fd` checked concurrent exhaustion,
+policy and original-hold refusals, one possible-dispatch intent and unchanged
+root accounting. The follow-up at `f76ca903` passed the Core identifier,
+journal CLI, older-writer and retained older-binary journal-open checks.
+The older process opened the migrated journal and reached its handshake.
+The task record `PEER-COLLAB.4.4.6.3.2.2.3.2.2` keeps the scope of
+that run. The current writer and CLI example below use
+schema 20.
 
 For a controlled ledger exercise, `reserve_mailbox_host_call` takes the exact
 original full hold, a prechosen `reasonbraid_core::MailboxCallId` (`mcl_…`), the protected policy
@@ -1774,22 +1772,23 @@ let call_key = reasonbraid_core::MailboxCallId::new();
 let call_data = journal
     .reserve_mailbox_host_call(&original_hold, call_key, policy_file, maximum)
     .await?;
-let intent_time = journal
+let intent_time: reasonbraid_core::UtcTimestamp = journal
     .record_mailbox_host_call_dispatch(&original_hold, policy_file, &call_data)
     .await?;
 ```
 
-These are DATA operations, not a recipe for executing a provider. Both use an
-immediate transaction and repeat complete original/policy/time checks after
-waited bounded history reads. Every unresolved call retains its full maximum;
-intent does not supply usage or credit. Repeated or foreign intent refuses.
-Cancellation or an uncertain commit preserves conservative accounting rather
-than creating a new root or claiming unused work. A returned call snapshot or
-timestamp cannot create actual host/Call/source/Child custody or permit later
-I/O. Those live interfaces remain separate work. The focused mailbox Rust control
-passes; the ID unit bank and actual CLI/compatibility checks remain pending.
-This is focused data-ledger evidence, not full feature or runtime activation
-qualification.
+Both DATA operations use an immediate transaction and repeat the original
+hold, policy and time checks after the bounded history reads. The call
+hold and first intent use shared UTC while preserving the original SQLite
+spelling, for example `2026-12-04T18:35:12.123456789+00:00`.
+Every unresolved call keeps its full maximum. A repeat or foreign intent
+refuses. Cancellation or an uncertain commit retains the original accounting.
+
+The retained host's `record_local_intent` consumes the actual pending call
+and binds the same journal timestamp to the first intent. A snapshot or
+timestamp carries information about the record. Actual host and source
+operations require their retained handles and current checks. The focused
+call-ledger and retained-host checks exercise these paths.
 
 The read-only `rb-journal` CLI inspects a journal without opening SQLite by
 hand (it opens the file with SQLite's read-only flag, so inspection can never

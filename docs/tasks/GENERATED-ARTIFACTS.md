@@ -1929,7 +1929,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Quick XML's shared encoding feature enabled for the existing RSS route.
 
 - ID: `GENERATED-ARTIFACTS.6.17.3`
-  Status: `active` — remove the MCP SDK's Chrono requirement.
+  Status: `done` — remove the MCP SDK's Chrono requirement.
+    Removing the Git date patch is deferred under `.6.17.3.1.1`.
   Owner: engineering, after the extractor dependency slices.
   Acceptance: verify the normal six-tool stdio profile and existing
     initialization and result contracts with a single accepted dependency graph.
@@ -1963,8 +1964,12 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     acquisition controls with the same single Jiff dependency family.
 
 - ID: `GENERATED-ARTIFACTS.6.17.3.2`
-  Status: `pending` — select the MCP SDK release with Chrono disabled.
-  Owner: engineering, after `.6.17.3.1`.
+  Status: `done` — select the MCP SDK release with Chrono disabled.
+  Owner: REASONBRAID-REPAIR-1778 after clean `aa18623b`.
+  Scope: upgrade `rmcp` and `rmcp-macros` through the declared stdio feature
+    set. The current protocol fallback and the existing SQLx and test date
+    consumers keep their separate owners. Refresh the MCP entry in the
+    canonical external dependency ledger for the verified SDK and macros.
   Acceptance: select the verified `rmcp` release and matching macros,
     retain the stdio transport and exact initialization profile, and verify
     the focused tool and stdio tests. Confirm no duplicate date dependency.
@@ -2012,12 +2017,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.3.2` | `pending` | Remove the MCP SDK's Chrono edge within its supported stdio profile. |
+| 1 | `GENERATED-ARTIFACTS.6.17.4` | `pending` | Remove the A2A SDK's Chrono requirement within its supported profile. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
 | 1ad | `GENERATED-ARTIFACTS.6.19` | `done` | Published `pin-project-lite 0.2.19` clears the yank warning and the native mailbox wait reconnects. |
 | 1ae | `GENERATED-ARTIFACTS.6.17.3.1` | `done` | One Jiff 1.1.0 resolution with Git date, commit and tag controls passing. |
+| 1af | `GENERATED-ARTIFACTS.6.17.3.2` | `done` | MCP 3.12.1 removes the SDK Chrono edge and passes eight scoped tests. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4028,3 +4034,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **COMMIT INTEGRATION** — `POSITIONAL-REF` reports 20 ambiguous `git.rs` citations when the vendor file has its original basename. Select a distinct filename for the private parser. The upstream MIT file has no copyright header and the Apache file stops after the numbered terms. The upstream project explicitly offers Apache-2.0. Use the complete canonical Apache distribution text whose numbered terms match, mark the seven modified Rust sources and retain both published notices verbatim. `POSITIONAL-REF`, `FILE-TERMINATION` and `LICENCE-GRANT` pass. See [the upstream licence options](https://github.com/GitoxideLabs/gitoxide#license) and [the Apache-2.0 text](https://www.apache.org/licenses/LICENSE-2.0).
 - [x] **SOURCE REVIEW / LOCKSTEP** — The guest-action guard identifies `Cargo.toml` and `Cargo.lock`. The lock delta changes the date crate's source and its five Jiff family pins. Document the patch, distribution terms and retirement trigger in the mdBook. Advance to the MCP SDK migration.
 - Commit: REASONBRAID-REPAIR-1777 (leaf GENERATED-ARTIFACTS.6.17.3.1).
+
+## Change record — GENERATED-ARTIFACTS.6.17.3.2
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1778 | Remove the MCP SDK's Chrono dependency edge
+- Behavior: pin `rmcp` and `rmcp-macros` to `3.12.1` using the existing stdio feature set. SDK dates use the shared Jiff 1.1.0 package. The six-tool stdio profile continues to negotiate the configured `2025-11-25` fallback.
+- Limits: scoped stdio and owned PostgreSQL checks. The application's other Chrono paths and the A2A SDK migration retain their own owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The locked `rmcp 3.11.0` directly depends on Chrono. The earlier 3.12.1 candidate duplicated the Jiff family, which `.6.17.3.1` converged. The published 3.12.1 crate makes Chrono optional and uses Jiff 1. See [the SDK release](https://github.com/modelcontextprotocol/rust-sdk/releases/tag/rmcp-v3.12.1).
+- [x] **FIX / FOCUSED CHECK** — `cargo update --offline -p rmcp --precise 3.12.1` updates the SDK and matching macros. `cargo tree --locked --offline -p reasonbraid-mcp -e features -i rmcp` shows the stdio feature set with the SDK's Chrono option off. The inverse Jiff tree shows both `rmcp` and `gix-date` using the single `1.1.0` package. `make deny` passes bans, licences and sources and still reports the workspace Chrono advisory.
+- [x] **NO REGRESSION** — Under the project launcher, `python3 -B scripts/run_pg_tests.py mcp` with a single Cargo worker and `RB_DEMO=0` runs the focused package tests. All six library and two stdio cases pass, covering the real transport, server identity, complete tool list, fallback, schemas, live write round trip and read refusal. The runner stops and removes its owned database cluster.
+- [x] **COMMIT INTEGRATION** — The first hook flags the ledger's previous `rmcp 3.11.0` pin. Update the external ledger with both verified 3.12.1 package pins. `census_external_ledger.py --check` passes, and its self-test rises from 34 of 35 to 35 of 35 passing checks. `--triggers` reports the existing `base64 0.22` and `0.23` declarations still differ, so the HTTP trigger stays inactive.
+- [x] **SOURCE REVIEW / LOCKSTEP** — The guest-action guard identifies `Cargo.lock` alone. Besides the two SDK version changes, Cargo selects existing versions for four Windows dependency edges and one Hashbrown edge. Record the SDK and fallback in the mdBook and advance to the A2A dependency slice.
+- Commit: REASONBRAID-REPAIR-1778 (leaf GENERATED-ARTIFACTS.6.17.3.2).

@@ -17,7 +17,7 @@ reasonbraid-core = { path = "../reasonbraid-core", version = "0.1.0" }
 reasonbraid-server = { path = "../reasonbraid-server", version = "0.1.0" }
 # The explicit SDK features select the stdio server from the transport decision
 # in docs/decisions/2026-09-20_the-mcp-server-transport-is-stdio-first.md.
-rmcp = { version = "=3.11.0", default-features = false, features = ["macros", "server", "transport-async-rw", "transport-io"] }
+rmcp = { version = "=3.12.1", default-features = false, features = ["macros", "server", "transport-async-rw", "transport-io"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "tls-none", "chrono"] }

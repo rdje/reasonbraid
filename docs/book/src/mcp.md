@@ -176,8 +176,8 @@ Most MCP clients take that as a command plus an environment, for example:
 On connect the server answers `initialize` as `reasonbraid` and advertises the
 `tools` capability. The stdio profile pins **`2025-11-25`** as its legacy
 initialization fallback. A client asking for `2026-07-28` with that method
-receives `2025-11-25`. The current Rust SDK is `rmcp 3.11.0`. The six tools
-above are what `tools/list` returns.
+receives `2025-11-25`. The stdio build uses `rmcp 3.12.1` and selects Jiff
+for SDK dates. The six tools above are what `tools/list` returns.
 
 ⛔ **It opens no socket, and that is the point.** A stdio server accepts no
 inbound connection: the client owns the process and its lifetime, so serving the

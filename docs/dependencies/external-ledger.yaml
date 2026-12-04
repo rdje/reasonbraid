@@ -39,13 +39,14 @@ entries:
     kind: "protocol + sdk"
     owner: "Model Context Protocol (modelcontextprotocol)"
     source_url: "https://github.com/modelcontextprotocol/rust-sdk"
-    checked_at: "2026-12-04"   # GENERATED-ARTIFACTS.6.14, published manifests and stdio tests
+    checked_at: "2026-12-04"   # GENERATED-ARTIFACTS.6.17.3.2, published manifests and stdio tests
     tested_versions:
-      - "rmcp 3.11.0 (Cargo.lock)"   # the SDK and macros resolve to 3.11.0
+      - "rmcp 3.12.1 (Cargo.lock)"
+      - "rmcp-macros 3.12.1 (Cargo.lock)"
     protocol_versions:
       - "2025-11-25"           # Pinned stdio legacy initialize fallback
       - "2026-07-28"           # Known to the SDK, legacy initialize falls back to 2025-11-25
-    license: "Apache-2.0"      # Published rmcp and rmcp-macros 3.11.0 manifests
+    license: "Apache-2.0"      # Published rmcp and rmcp-macros 3.12.1 manifests
     supported_features:
       - "tools — six served: get_thread, list_inbox, get_policy_bundle, respond, join_call, propose_policy_change"
       - "resources — not implemented"

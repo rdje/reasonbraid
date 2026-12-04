@@ -207,12 +207,12 @@ fn root_limits(
 fn window(
     command: &MailboxCommandData,
     policy: &MailboxPolicy,
-    local: DateTime<Utc>,
+    local: UtcTimestamp,
     correction: ClockCorrection,
 ) -> Result<(), MailboxBudgetError> {
     let p = command.as_parts();
-    let server_timestamp = correction.server_time_at(local.into())?;
-    if policy.limits().applicable_at(local.into()).is_err()
+    let server_timestamp = correction.server_time_at(local)?;
+    if policy.limits().applicable_at(local).is_err()
         || p.root.limits.applicable_at(server_timestamp).is_err()
         || server_timestamp < p.reservation.issued_at
         || server_timestamp >= p.reservation.expires_at
@@ -225,16 +225,17 @@ fn deadline(
     root: &MailboxLocalRoot,
     command: &MailboxCommandData,
     policy: &MailboxPolicy,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     correction: ClockCorrection,
-) -> Result<DateTime<Utc>, MailboxBudgetError> {
+) -> Result<UtcTimestamp, MailboxBudgetError> {
     let p = command.as_parts();
     let seconds = i64::try_from(p.reservation.held.wall_clock_seconds)
         .map_err(|_| refused(MailboxBudgetRefusal::WindowClosed))?;
-    let duration = chrono::TimeDelta::try_seconds(seconds)
+    let milliseconds = seconds
+        .checked_mul(1_000)
         .ok_or_else(|| refused(MailboxBudgetRefusal::WindowClosed))?;
     let wall = at
-        .checked_add_signed(duration)
+        .checked_add_millis(milliseconds)
         .ok_or_else(|| refused(MailboxBudgetRefusal::WindowClosed))?;
     let cut = root
         .limits
@@ -242,8 +243,8 @@ fn deadline(
         .expires_at
         .min(policy.limits().as_parts().expires_at)
         .min(correction.local_time_at(p.reservation.expires_at)?)
-        .min(wall.into());
-    Ok(cut.into())
+        .min(wall);
+    Ok(cut)
 }
 
 impl Journal {

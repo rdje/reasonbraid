@@ -31,7 +31,7 @@ pub(super) async fn reserve(
     let correction = recorded_correction(tx).await?;
     let offset = correction.milliseconds();
     // Sample only after acquiring the write lock and all policy/history reads.
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     window(&original.command, &policy, now, correction)?;
     let p = original.command.as_parts();
     let new_root = previous.is_none();
@@ -51,8 +51,8 @@ pub(super) async fn reserve(
                 tenant_id: key.tenant,
                 recipient_role: key.role,
                 root_message_id: key.root.clone(),
-                limits: root_limits(&p.root.limits, &policy, now.into(), cut)?,
-                created_at: now,
+                limits: root_limits(&p.root.limits, &policy, now, cut)?,
+                created_at: now.into(),
                 held: zero(),
                 charged: zero(),
                 slots: 0,
@@ -64,7 +64,9 @@ pub(super) async fn reserve(
     };
     let frozen = state.root.limits.as_parts();
     let current = policy.limits().as_parts();
-    if now < state.root.created_at || state.root.limits.applicable_at(now.into()).is_err() {
+    if now < UtcTimestamp::from(state.root.created_at)
+        || state.root.limits.applicable_at(now).is_err()
+    {
         return Err(refused(MailboxBudgetRefusal::WindowClosed));
     }
     if !frozen.per_attempt.covers(&p.reservation.held)

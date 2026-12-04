@@ -572,6 +572,13 @@ cut also includes original reservation expiry and its finite wall envelope.
 Unknown/missing correction or an unrepresentable/closed window refuses. No caller
 can supply an evaluation instant to this admission method.
 
+Adding the held whole seconds preserves the sampled local time's fractional
+precision. For example, a three-second wall envelope starting at
+`2026-12-04T18:35:12.123456789Z` contributes
+`2026-12-04T18:35:15.123456789Z` to the cutoff. The earliest applicable time
+becomes the stored deadline. An envelope outside the supported UTC range
+refuses before the hold is recorded.
+
 A root counter, original attempt markers, full hold set and founding command
 must agree. Each hold is checked against its complete original command/attempt,
 source scope/root, full amount, captured policy bytes/digest, clock/window and

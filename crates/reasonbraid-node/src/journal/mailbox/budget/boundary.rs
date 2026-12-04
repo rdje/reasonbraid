@@ -43,7 +43,7 @@ pub(super) async fn checked(
     // No caller-selected/pre-wait instant. This follows every lock/history and
     // protected file read; later actual producer startup must recheck again.
     let now = Utc::now();
-    window(&full.command, &policy, now, correction)?;
+    window(&full.command, &policy, now.into(), correction)?;
     if now >= original.deadline || state.root.limits.applicable_at(now.into()).is_err() {
         return Err(refused(MailboxBudgetRefusal::WindowClosed));
     }

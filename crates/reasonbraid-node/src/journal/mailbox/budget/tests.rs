@@ -110,6 +110,97 @@ async fn command(
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 #[tokio::test]
+async fn local_mailbox_window_cut_preserves_precision_and_rejects_range() {
+    let fixture =
+        reasonbraid_core::fixture::Fixture::create("mailbox-local-budget", "window-cut").unwrap();
+    let journal = Journal::open(fixture.join("node.db")).await.unwrap();
+    let scope = Scope {
+        tenant: TenantId::new(),
+        role: AgentRoleId::new(),
+        sender: AgentRoleId::new(),
+    };
+    let root_id = MailboxMessageRef::new("msg_window_cut").unwrap();
+    let limits = limits(10);
+    let data = command(
+        &journal,
+        &scope,
+        &root_id,
+        &limits,
+        0,
+        10,
+        Utc::now() + chrono::TimeDelta::seconds(30),
+    )
+    .await;
+    let policy = MailboxPolicy::parse(
+        &serde_json::to_vec(&policy(scope.tenant, scope.role, scope.sender)).unwrap(),
+    )
+    .unwrap();
+    let correction = ClockCorrection::from_offset_ms(1_234).unwrap();
+    let reservation = &data.as_parts().reservation;
+    let issue = correction.local_time_at(reservation.issued_at).unwrap();
+    let expiry = correction.local_time_at(reservation.expires_at).unwrap();
+    let before_issue =
+        UtcTimestamp::from(DateTime::<Utc>::from(issue) - chrono::TimeDelta::nanoseconds(1));
+    let before_expiry =
+        UtcTimestamp::from(DateTime::<Utc>::from(expiry) - chrono::TimeDelta::nanoseconds(1));
+    for outside in [before_issue, expiry] {
+        assert!(matches!(
+            window(&data, &policy, outside, correction),
+            Err(MailboxBudgetError::Refused(
+                MailboxBudgetRefusal::WindowClosed
+            ))
+        ));
+    }
+    window(&data, &policy, issue, correction).unwrap();
+    window(&data, &policy, before_expiry, correction).unwrap();
+
+    let root = MailboxLocalRoot {
+        tenant_id: scope.tenant,
+        recipient_role: scope.role,
+        root_message_id: root_id,
+        limits,
+        created_at: issue.into(),
+        held: zero(),
+        charged: zero(),
+        slots: 0,
+        admissions: 0,
+    };
+    let admitted = DateTime::<Utc>::from(issue) + chrono::TimeDelta::nanoseconds(789);
+    let legacy_cut = admitted
+        .checked_add_signed(chrono::TimeDelta::seconds(3))
+        .unwrap();
+    let cut = deadline(&root, &data, &policy, admitted.into(), correction).unwrap();
+    assert_eq!(cut, UtcTimestamp::from(legacy_cut));
+    assert_eq!(cut.to_rfc3339(), legacy_cut.to_rfc3339());
+    assert_eq!(
+        deadline(&root, &data, &policy, before_expiry, correction).unwrap(),
+        expiry
+    );
+
+    let max_whole_seconds = (i64::MAX / 1_000) as u64;
+    for seconds in [u64::MAX, max_whole_seconds + 1, max_whole_seconds] {
+        let mut candidate = data.clone().into_parts();
+        let mut limits = candidate.root.limits.into_parts();
+        limits.per_attempt.wall_clock_seconds = seconds;
+        limits.per_root.wall_clock_seconds = seconds;
+        candidate.root.limits = limits.try_into().unwrap();
+        candidate.reservation.held.wall_clock_seconds = seconds;
+        let candidate = candidate.try_into().unwrap();
+        assert!(
+            matches!(
+                deadline(&root, &candidate, &policy, admitted.into(), correction),
+                Err(MailboxBudgetError::Refused(
+                    MailboxBudgetRefusal::WindowClosed
+                ))
+            ),
+            "wall seconds {seconds}"
+        );
+    }
+    journal.pool.close().await;
+}
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[tokio::test]
 async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_credited() {
     let fixture =
         reasonbraid_core::fixture::Fixture::create("mailbox-local-budget", "admission").unwrap();

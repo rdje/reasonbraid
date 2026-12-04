@@ -117,8 +117,8 @@ pub(super) async fn read(
             let local_policy =
                 MailboxPolicy::parse(held.policy_json.as_bytes()).map_err(|_| incomplete())?;
             let maximum: MailboxResources = decode(held.held.as_bytes())?;
-            let at = parsed(&held.admitted_at)?;
-            let local_deadline = parsed(&held.deadline)?;
+            let at: DateTime<Utc> = parsed(&held.admitted_at)?;
+            let local_deadline: DateTime<Utc> = parsed(&held.deadline)?;
             let adjustment = ClockCorrection::from_offset_ms(held.clock_offset_ms)?;
             let command_bytes = serde_json::to_vec(&full.command).map_err(|_| incomplete())?;
             if !attempt.local_budget_recorded
@@ -148,9 +148,14 @@ pub(super) async fn read(
                     .next_reply_depth(p.root.input_depth)
                     .is_err()
                 || at < created
-                || window(&full.command, &local_policy, at, adjustment).is_err()
-                || deadline(&state.root, &full.command, &local_policy, at, adjustment)?
-                    != local_deadline
+                || window(&full.command, &local_policy, at.into(), adjustment).is_err()
+                || deadline(
+                    &state.root,
+                    &full.command,
+                    &local_policy,
+                    at.into(),
+                    adjustment,
+                )? != UtcTimestamp::from(local_deadline)
                 || local_deadline <= at
             {
                 return Err(incomplete());

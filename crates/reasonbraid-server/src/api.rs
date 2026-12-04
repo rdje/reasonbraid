@@ -7565,8 +7565,7 @@ fn redelivery(
     Ok((StatusCode::OK, Json(receipt)).into_response())
 }
 
-/// `GET /v1/messages` and `GET /v1/messages/sent` query: a page starts after
-/// one of the reader's own messages and holds at most `limit`.
+/// Pagination common to the inbox and sent messages.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct MessagePageQuery {
@@ -7574,6 +7573,14 @@ struct MessagePageQuery {
     after: Option<String>,
     #[serde(default)]
     limit: Option<i64>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct InboxPageQuery {
+    after: Option<String>,
+    limit: Option<i64>,
+    unopened_before: Option<DateTime<Utc>>,
 }
 
 /// One page of the reader's side, or the caller's refusal: a `limit` outside
@@ -7584,6 +7591,7 @@ async fn message_page(
     tenant: &str,
     reader: &str,
     query: &MessagePageQuery,
+    unopened_before: Option<DateTime<Utc>>,
 ) -> Result<(Vec<crate::messages::Stored>, Option<String>), ControlApiError> {
     let limit = query.limit.unwrap_or(crate::messages::DEFAULT_PAGE);
     if !(1..=crate::messages::MAX_PAGE).contains(&limit) {
@@ -7607,6 +7615,7 @@ async fn message_page(
         reader,
         query.after.as_deref(),
         limit,
+        unopened_before,
     )
     .await?;
     // A full page may have a next one; a short page is the end.
@@ -7675,7 +7684,11 @@ async fn mailbox_reply_target(
 async fn list_messages(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
-    Query(query): Query<MessagePageQuery>,
+    Query(InboxPageQuery {
+        after,
+        limit,
+        unopened_before,
+    }): Query<InboxPageQuery>,
 ) -> Result<Json<Value>, ControlApiError> {
     let principal = resolve_principal(&headers)?;
     let tenant = mailbox_owner(&state.pool, &principal).await?;
@@ -7684,7 +7697,8 @@ async fn list_messages(
         crate::messages::Side::Mailbox,
         &tenant,
         &principal.id_string(),
-        &query,
+        &MessagePageQuery { after, limit },
+        unopened_before,
     )
     .await?;
     Ok(Json(json!({
@@ -7713,6 +7727,7 @@ async fn list_sent_messages(
         &tenant,
         &principal.id_string(),
         &query,
+        None,
     )
     .await?;
     // Each state at the database's clock, the one expiry is written against.

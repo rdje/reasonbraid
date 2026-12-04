@@ -50469,12 +50469,13 @@ silently promoted.
                 confirmed subscription result. Coalesce reminders for the
                 same role and keep durable inbox delivery independent.
               - ID: `PEER-COLLAB.4.6.2.6.8.4.1`
-                Status: `pending` — select each recipient's aged unread mail
-                Owner: engineering, reminder candidate selection.
+                Status: `done` — select each recipient's aged unread mail
+                Owner: REASONBRAID-REPAIR-1758 after clean `1250595a`.
                 Acceptance: use the owning tenant and role, configured age,
                   and unexpired messages that are still unopened and
                   unacknowledged. Bound the candidate set and preserve the
-                  stored inbox while reading.
+                  stored inbox while reading. Exercise the selection through
+                  the existing recipient inbox route.
               - ID: `PEER-COLLAB.4.6.2.6.8.4.2`
                 Status: `pending` — send coalesced reminders after a response
                 Owner: engineering, server-side reminder scheduling and delivery.
@@ -52130,7 +52131,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.8.4.1` | `pending` | Select aged unread mail for the recipient before checking the subscription. |
+| 1 | `PEER-COLLAB.4.6.2.6.8.4.2` | `pending` | Send a coalesced reminder after a verified recipient subscription response. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
@@ -96622,3 +96623,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The focused one-shot wait and managed worker recovery tests each pass. The one-shot command uses the plain stream and leaves a check unanswered. The ready and update notices, managed redelivery, worker replacement and exact saved store still satisfy the focused controls.
 - [x] **LOCKSTEP** — Update the supported CLI and mailbox protocol sections. Advance the frontier to aged unread candidate selection and keep reminders in their own implementation slices.
 - Commit: REASONBRAID-REPAIR-1757 (leaf PEER-COLLAB.4.6.2.6.8.3).
+
+## Change record — PEER-COLLAB.4.6.2.6.8.4.1
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1758 | Select each recipient's older unopened mail
+- Behavior: `GET /v1/messages` accepts an RFC 3339 `unopened_before` cutoff. Select the recipient's still-waiting messages that were created strictly before it and have no explicit open. Use the existing limit and cursor.
+- Limits: scoped to the recipient's tenant and mailbox. This is checkout candidate selection. Scheduling, coalescing and activity display retain their own implementation leaves. The shared server has not loaded this build.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The normal inbox includes opened messages until the recipient acknowledges them. An unread reminder needs the true open state, including private opens, and an exact age boundary before checking the subscription.
+- [x] **FIX** — Accept the cutoff on the inbox query and apply it in the recipient-scoped page selector before pagination. Use actual `opened_at` regardless of whether the sender can see it. Preserve the regular inbox and sent page contracts.
+- [x] **FOCUSED CHECK / ADDRESSED** — In the owned PostgreSQL runner, `cargo test --locked -p reasonbraid-server --test messages --offline -j 1 inbox_cutoff_selects_only_older_unopened_messages_for_the_recipient -- --nocapture --test-threads=1 --exact` exits code 0 with 1 passed. The two older unopened messages page in order. The exact boundary, newer mail, private open, acknowledgement and expired mail are excluded. The query also checks a foreign role and rejects an unrelated recipient's cursor.
+- [x] **NO REGRESSION** — The regular inbox and sent pages match before and after the filtered reads. The sent endpoint retains its existing query validation. The owned test cluster is stopped and removed.
+- [x] **LOCKSTEP** — Document the filter, strict boundary, private opens and stable pagination in the mdBook. Advance the frontier to coalesced scheduling for responsive subscriptions.
+- Commit: REASONBRAID-REPAIR-1758 (leaf PEER-COLLAB.4.6.2.6.8.4.1).

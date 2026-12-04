@@ -1366,6 +1366,147 @@ async fn the_recipient_controls_explicit_read_receipts_independently_of_ack() {
         .contains("expired before acknowledgement"));
 }
 
+#[tokio::test]
+async fn inbox_cutoff_selects_only_older_unopened_messages_for_the_recipient() {
+    use chrono::{DateTime, Duration, Utc};
+
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (_, _, sender, recipient) = tenant_with_two_roles(&client, &base, "unopened").await;
+    let (_, _, foreign, _) = tenant_with_two_roles(&client, &base, "unopened-foreign").await;
+    let cutoff =
+        DateTime::from_timestamp((Utc::now() - Duration::minutes(30)).timestamp(), 0).unwrap();
+    let mut messages = std::collections::BTreeMap::new();
+    for (name, minutes) in [
+        ("expired", -40),
+        ("opened", -30),
+        ("acknowledged", -20),
+        ("oldest", -10),
+        ("second", -5),
+        ("boundary", 0),
+        ("new", 1),
+    ] {
+        let (status, receipt) = send(&client, &base, &sender, question(&recipient, name)).await;
+        assert_eq!(status, 201, "{receipt}");
+        let id = receipt["message_id"].as_str().unwrap();
+        let expires_at = if name == "expired" {
+            cutoff
+        } else {
+            cutoff + Duration::days(1)
+        };
+        sqlx::query(
+            "UPDATE role_messages SET created_at = $2, expires_at = $3 WHERE message_id = $1",
+        )
+        .bind(id)
+        .bind(cutoff + Duration::minutes(minutes))
+        .bind(expires_at)
+        .execute(&pool)
+        .await
+        .unwrap();
+        messages.insert(name, id.to_owned());
+    }
+    let (status, other_recipient) =
+        send(&client, &base, &recipient, question(&sender, "other-role")).await;
+    assert_eq!(status, 201, "{other_recipient}");
+    client
+        .put(format!("{base}/v1/messages/preferences"))
+        .header(PRINCIPAL_HEADER, &recipient)
+        .json(&json!({"read_receipts": false}))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap();
+    let private_open = client
+        .post(format!("{base}/v1/messages/{}/open", messages["opened"]))
+        .header(PRINCIPAL_HEADER, &recipient)
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json::<Value>()
+        .await
+        .unwrap();
+    assert_eq!(private_open["read_receipt_shared"], false);
+    assert_eq!(
+        ack(&client, &base, &recipient, &messages["acknowledged"])
+            .await
+            .0,
+        200
+    );
+    let (_, before) = read(&client, &base, &recipient, "/v1/messages").await;
+    let (_, sent_before) = read(&client, &base, &sender, "/v1/messages/sent").await;
+
+    let cutoff = cutoff.to_rfc3339();
+    let filtered = |role: &str, after: Option<&str>| {
+        let request = client
+            .get(format!("{base}/v1/messages"))
+            .header(PRINCIPAL_HEADER, role)
+            .query(&[("unopened_before", cutoff.as_str()), ("limit", "1")]);
+        match after {
+            Some(id) => request.query(&[("after", id)]),
+            None => request,
+        }
+    };
+    let mut cursor = None;
+    for key in ["oldest", "second"] {
+        let page = filtered(&recipient, cursor.as_deref())
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json::<Value>()
+            .await
+            .unwrap();
+        assert_eq!(ids(&page), vec![messages[key].as_str()]);
+        cursor = Some(page["next"].as_str().unwrap().to_owned());
+    }
+    let end = filtered(&recipient, cursor.as_deref())
+        .send()
+        .await
+        .unwrap()
+        .json::<Value>()
+        .await
+        .unwrap();
+    assert_eq!(end, json!({"messages": [], "next": null}));
+    let foreign_page = filtered(&foreign, None)
+        .send()
+        .await
+        .unwrap()
+        .json::<Value>()
+        .await
+        .unwrap();
+    assert_eq!(foreign_page, end);
+    assert_eq!(
+        filtered(&recipient, other_recipient["message_id"].as_str())
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        400
+    );
+    assert_eq!(
+        client
+            .get(format!("{base}/v1/messages/sent"))
+            .header(PRINCIPAL_HEADER, &sender)
+            .query(&[("unopened_before", cutoff.as_str())])
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        400,
+    );
+    let (_, after) = read(&client, &base, &recipient, "/v1/messages").await;
+    let (_, sent_after) = read(&client, &base, &sender, "/v1/messages/sent").await;
+    assert_eq!(after, before);
+    assert_eq!(sent_after, sent_before);
+}
+
 struct MailboxEvents {
     response: reqwest::Response,
     pending: Vec<u8>,

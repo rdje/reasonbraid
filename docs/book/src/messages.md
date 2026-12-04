@@ -266,6 +266,17 @@ after it; a page that is not full ends the list with `"next": null`. A read
 without `after` always starts at the oldest message still waiting, so nothing
 waiting is ever skipped for good.
 
+To inspect older unread mail, add `unopened_before` to `GET /v1/messages`.
+It takes an RFC 3339 timestamp and returns waiting messages created strictly
+before it that the recipient has yet to open. Private opens also count as
+opens. Use the same cutoff on each page.
+
+```bash
+curl -fsS -G -H "x-reasonbraid-principal: $A_ROLE" \
+  --data-urlencode 'unopened_before=2026-12-04T08:00:00Z' \
+  --data-urlencode 'limit=20' "$RB_URL/v1/messages"
+```
+
 The mailbox is kept regardless of the role's node presence. A connected
 role can subscribe to notices and read its mailbox when mail changes.
 

@@ -384,6 +384,8 @@ pub async fn on_side(
 /// expired, so a read with no `after` starts at the oldest message still
 /// waiting and nothing waiting is skipped for good; the sent view holds
 /// everything the reader sent, whatever became of it.
+/// A mailbox cutoff restricts the result to messages written before it that
+/// the recipient has yet to open.
 pub async fn page(
     connection: &mut PgConnection,
     side: Side,
@@ -391,6 +393,7 @@ pub async fn page(
     reader: &str,
     after: Option<&str>,
     limit: i64,
+    unopened_before: Option<DateTime<Utc>>,
 ) -> Result<Vec<Stored>, sqlx::Error> {
     let sql = match side {
         Side::Mailbox => {
@@ -398,6 +401,7 @@ pub async fn page(
              created_at, expires_at, acknowledged_at, thread_id FROM role_messages m \
              WHERE m.tenant_id = $1 AND m.recipient_role = $2 \
              AND m.acknowledged_at IS NULL AND m.expires_at > now() \
+             AND ($5::TIMESTAMPTZ IS NULL OR (m.opened_at IS NULL AND m.created_at < $5)) \
              AND ($3::TEXT IS NULL OR (m.created_at, m.message_id) > \
              (SELECT c.created_at, c.message_id FROM role_messages c \
               WHERE c.tenant_id = $1 AND c.recipient_role = $2 AND c.message_id = $3)) \
@@ -416,13 +420,16 @@ pub async fn page(
              ORDER BY m.created_at, m.message_id LIMIT $4"
         }
     };
-    sqlx::query_as(sql)
+    let query = sqlx::query_as(sql)
         .bind(tenant_id)
         .bind(reader)
         .bind(after)
-        .bind(limit)
-        .fetch_all(connection)
-        .await
+        .bind(limit);
+    let query = match side {
+        Side::Mailbox => query.bind(unopened_before),
+        Side::Sent => query,
+    };
+    query.fetch_all(connection).await
 }
 
 #[derive(sqlx::FromRow)]

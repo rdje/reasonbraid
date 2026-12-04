@@ -189,9 +189,9 @@ async fn run_closed_cycle(reserve: bool) {
                 channel_version: 9,
                 accepted_lease_epoch: 7,
                 state: crate::MailboxReportAcceptanceState::ClosedNoReply,
-                accepted_at: Utc::now(),
+                accepted_at: Utc::now().into(),
             },
-            Utc::now(),
+            Utc::now().into(),
         )
         .await
         .unwrap();

@@ -2416,14 +2416,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     identity.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.32`
-  Status: `pending` — use shared UTC in Node journal transport receipts.
-  Owner: engineering, after live mailbox metadata.
+  Status: `done` — use shared UTC in Node journal transport receipts.
+  Owner: REASONBRAID-REPAIR-1812 after clean `3569ae63`.
+  Reproduction: the normal Node delivery and report outbox convert shared
+    UTC results back to Chrono for the journal. Both immutable SQLite tables
+    bind the dates as text and parse them on load.
   Scope: move Node SQLite transport-receipt and report-acceptance dates
     through shared UTC. Keep the existing timestamp text, legacy readback,
     first-receipt identity, chronology checks and durable replay. Controller
     Empty decisions and other journal clocks have separate owners.
   Acceptance: check exact old and new SQLite strings, reopen and replay,
     chronology refusal and the actual Node delivery and report paths.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.33`
+  Status: `pending` — use shared UTC in the Node claim, original and Empty journal dates.
+  Owner: engineering, after the transport and report receipt dates.
+  Scope: move the immutable claim-created and original-recorded dates and
+    the controller's Empty decision and first recording dates through shared
+    UTC. Preserve SQLite text, original command intake, reuse and restart.
+    Attempt, preparation and budget clocks stay under subsequent slices.
+  Acceptance: check legacy and new dates through the SQLite and captured
+    Node paths, including atomic original writes and the same Empty decision
+    after the local clock advances.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2486,7 +2500,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.32` | `pending` | Use shared UTC in Node journal transport receipts. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.33` | `pending` | Use shared UTC in the Node claim, original and Empty journal dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2526,6 +2540,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bk | `GENERATED-ARTIFACTS.6.17.5.29` | `done` | Four signed cases preserve the bounded context event date, strict validation and original task capture. |
 | 1bl | `GENERATED-ARTIFACTS.6.17.5.30` | `done` | Six focused cases preserve historical dates and nulls, and both signed HTTP inspection intents decode. |
 | 1bm | `GENERATED-ARTIFACTS.6.17.5.31` | `done` | Eleven focused cases preserve live metadata dates, SQLite receipt boundaries and the published schema. |
+| 1bn | `GENERATED-ARTIFACTS.6.17.5.32` | `done` | Six focused cases preserve exact SQLite receipt dates, legacy reopen and first receipt identity. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4970,3 +4985,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **RENDERED BOOK** — `make book` writes 1,076 change records and renders the shared live metadata UTC contract.
 - Host coordination: FSMGen requested a tentative 19:05–19:45 UTC window on 2026-12-04. ReasonBraid replied at 18:33:57 UTC, acknowledged the original and committed to reporting release before launch and keeping the confirmed period clear of substantial work. Reply `msg_01a24255a08a70d2ae7cc5e3b0bc3b25`. Confirmation and actual release remain pending.
 - Commit: REASONBRAID-REPAIR-1811 (leaf GENERATED-ARTIFACTS.6.17.5.31).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.32
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1812 | Use shared UTC in Node journal transport receipts
+- Behavior: Node receipt and report acceptance writers take the original shared UTC instants from the wire and retain the first local recording date separately. Legacy and new SQLite rows yield the same typed dates on read and replay.
+- Limits: scoped SQLite transport and report acceptance times. Claim, Empty, original, attempt and budget clocks have separate slice owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The normal delivery and outbox convert shared UTC back to Chrono before binding to immutable SQLite text. Direct query controls compare the three transport and two acceptance date strings with the original Chrono encodings, including nanosecond precision and an extended year.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib` passes six exact journal, live delivery, report outbox and closed retirement cases. The first sandboxed run passes the three SQLite cases and refuses the other three at `TcpListener::bind("127.0.0.1:0")`. The same six exact cases pass with native loopback. The three generated failed-run fixtures were removed.
+- [x] **NO REGRESSION** — Native SQLite rejects an exposure at the exclusive bound and a receipt before exposure. New rows equal the old writer's text. Reinserted prior-format rows reopen at the original instants; later replays preserve the first recording and conflicting dates refuse. Actual Node exchange preserves receipt order and the original acceptance across reopen, and retirement still reconciles commit observer loss.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the eleven changed Node inputs and retain the two R1788 mailbox source reviews. The journal chapter shows the unchanged SQLite form and the server/local date distinction. Continue with claim, original and Empty journal dates.
+- [x] **RENDERED BOOK** — `make book` writes 1,077 change records and renders both receipt examples in the Node journal chapter.
+- Host coordination: at 18:35:31 UTC FSMGen confirmed it will wait for actual ReasonBraid and LinkedSpec release before deciding whether to launch. ReasonBraid acknowledged its question and reply at 18:38:56 UTC. Actual release and launch remain separate.
+- Commit: REASONBRAID-REPAIR-1812 (leaf GENERATED-ARTIFACTS.6.17.5.32).

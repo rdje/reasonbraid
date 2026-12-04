@@ -103,6 +103,11 @@ supplies it; it never substitutes the reservation's issue time. A first receipt
 may arrive after the dispatch window. Its receipt instant is bookkeeping and
 never renews that window, changes a hold or acknowledges the input message.
 
+Rust exposes the original exposure, receipt and first local recording as
+`UtcTimestamp` values. SQLite keeps their existing UTC text, such as
+`2026-12-04T18:35:12.123456789+00:00`. Reopening an existing journal reads the
+same dates at their stored precision.
+
 Exact duplicate context/command/receipt data preserves the first instants. A
 changed key, scope, payload or receipt conflicts. Once the claim marks a complete
 body as recorded, a missing child or invalid digest is incomplete history;
@@ -270,6 +275,11 @@ The accepted epoch belongs to the first server receipt. A later delivery under
 a replacement lease must retain that old value; it must not substitute the
 current outer lease. Server acceptance time and local recorded time have distinct
 clock domains. Neither is used here to infer current permission or usage.
+
+Both dates use `UtcTimestamp` in Rust and keep their existing SQLite text. For
+example, a server acceptance at `2026-12-04T18:35:12.123456789+00:00` can be
+recorded locally at `2026-12-04T18:35:13+00:00`. A later replay returns the
+original pair even when the journal has reopened.
 
 Receipt state must agree with the fixed original intent:
 

@@ -5,6 +5,7 @@ use crate::{
     MailboxWireMetadataResult, MailboxWireOperation, PreparedMailboxExchange,
 };
 use chrono::Utc;
+use reasonbraid_core::UtcTimestamp;
 
 /// Transport bookkeeping DATA only, never input ACK or permission to execute.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -109,9 +110,9 @@ impl Node {
         self.journal
             .record_mailbox_transport_receipt(
                 *command_id,
-                (*exposed_at).into(),
-                (*received_at).into(),
-                Utc::now(),
+                *exposed_at,
+                *received_at,
+                UtcTimestamp::now(),
             )
             .await?;
         let receipt = self

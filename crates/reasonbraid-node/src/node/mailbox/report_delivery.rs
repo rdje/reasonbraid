@@ -7,8 +7,7 @@ use crate::{
     MailboxWireMetadata, MailboxWireMetadataResult, MailboxWireOperation, MailboxWireReportState,
     PreparedMailboxExchange,
 };
-use chrono::Utc;
-use reasonbraid_core::{EventId, MailboxCommandId};
+use reasonbraid_core::{EventId, MailboxCommandId, UtcTimestamp};
 
 /// Confirmed transport history or a pending fixed report. Neither grants
 /// execution, proves completion, settles resources or acknowledges an input.
@@ -245,9 +244,9 @@ impl Node {
                     channel_version: *channel_version,
                     accepted_lease_epoch: *accepted_lease_epoch,
                     state,
-                    accepted_at: (*accepted_at).into(),
+                    accepted_at: *accepted_at,
                 },
-                Utc::now(),
+                UtcTimestamp::now(),
             )
             .await?;
         let receipt = self

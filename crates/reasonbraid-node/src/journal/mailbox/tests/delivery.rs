@@ -34,18 +34,18 @@ async fn mailbox_report_receipt_preserves_conservative_unknown_without_rewriting
         channel_version: 9,
         accepted_lease_epoch: 7,
         state: MailboxReportAcceptanceState::OutcomeUnknown,
-        accepted_at: at,
+        accepted_at: at.into(),
     };
     assert_eq!(
         journal
-            .record_mailbox_report_acceptance(&receipt, at)
+            .record_mailbox_report_acceptance(&receipt, at.into())
             .await
             .unwrap(),
         MailboxRecorded::New
     );
     assert_eq!(
         journal
-            .record_mailbox_report_acceptance(&receipt, at)
+            .record_mailbox_report_acceptance(&receipt, at.into())
             .await
             .unwrap(),
         MailboxRecorded::Existing
@@ -133,7 +133,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         channel_version: 9,
         accepted_lease_epoch: 7,
         state: MailboxReportAcceptanceState::Answered,
-        accepted_at: DateTime::<Utc>::MAX_UTC,
+        accepted_at: DateTime::<Utc>::MAX_UTC.into(),
     };
     for altered in 0..3 {
         let mut invalid = acceptance.clone();
@@ -143,7 +143,9 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
             _ => invalid.event_id = EventId::new(),
         }
         assert!(matches!(
-            journal.record_mailbox_report_acceptance(&invalid, at).await,
+            journal
+                .record_mailbox_report_acceptance(&invalid, at.into())
+                .await,
             Err(MailboxJournalError::InvalidContext)
         ));
         assert_eq!(
@@ -155,7 +157,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     wrong_command.command_id = saved[1].report.command_id;
     assert!(matches!(
         journal
-            .record_mailbox_report_acceptance(&wrong_command, at)
+            .record_mailbox_report_acceptance(&wrong_command, at.into())
             .await,
         Err(MailboxJournalError::InvalidContext)
     ));
@@ -168,7 +170,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         .execute(&journal.pool).await.unwrap();
     assert!(matches!(
         journal
-            .record_mailbox_report_acceptance(&acceptance, at)
+            .record_mailbox_report_acceptance(&acceptance, at.into())
             .await,
         Err(MailboxJournalError::Storage(_))
     ));
@@ -183,13 +185,13 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     let reader = Journal::open_readonly(&path).await.unwrap();
     assert!(matches!(
         reader
-            .record_mailbox_report_acceptance(&acceptance, at)
+            .record_mailbox_report_acceptance(&acceptance, at.into())
             .await,
         Err(MailboxJournalError::Storage(_))
     ));
     assert_eq!(
         journal
-            .record_mailbox_report_acceptance(&acceptance, at)
+            .record_mailbox_report_acceptance(&acceptance, at.into())
             .await
             .unwrap(),
         MailboxRecorded::New
@@ -200,7 +202,18 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         .unwrap()
         .unwrap();
     assert_eq!(receipt.acceptance, acceptance);
-    assert_eq!(receipt.recorded_at, at);
+    assert_eq!(receipt.recorded_at, UtcTimestamp::from(at));
+    let stored_encoding: (String, String) = sqlx::query_as(
+        "SELECT accepted_at,recorded_at FROM mailbox_report_acceptances WHERE event_id=?",
+    )
+    .bind(acceptance.event_id.to_string())
+    .fetch_one(&journal.pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        stored_encoding,
+        (DateTime::<Utc>::MAX_UTC.to_rfc3339(), at.to_rfc3339())
+    );
     assert_eq!(
         reader
             .mailbox_report_acceptance(acceptance.command_id)
@@ -212,7 +225,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     reader.pool.close().await;
     assert_eq!(
         journal
-            .record_mailbox_report_acceptance(&acceptance, later)
+            .record_mailbox_report_acceptance(&acceptance, later.into())
             .await
             .unwrap(),
         MailboxRecorded::Existing
@@ -229,12 +242,12 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         let mut conflict = acceptance.clone();
         match altered {
             0 => conflict.accepted_lease_epoch = 8,
-            1 => conflict.accepted_at = at,
+            1 => conflict.accepted_at = at.into(),
             _ => conflict.state = MailboxReportAcceptanceState::ClosedNoReply,
         }
         assert!(matches!(
             journal
-                .record_mailbox_report_acceptance(&conflict, later)
+                .record_mailbox_report_acceptance(&conflict, later.into())
                 .await,
             Err(MailboxJournalError::Conflict)
         ));
@@ -255,15 +268,29 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     unknown_acceptance.command_id = saved[2].report.command_id;
     assert!(matches!(
         journal
-            .record_mailbox_report_acceptance(&unknown_acceptance, at)
+            .record_mailbox_report_acceptance(&unknown_acceptance, at.into())
             .await,
         Err(MailboxJournalError::InvalidContext)
     ));
     unknown_acceptance.state = MailboxReportAcceptanceState::OutcomeUnknown;
-    journal
-        .record_mailbox_report_acceptance(&unknown_acceptance, at)
+    sqlx::query("INSERT INTO mailbox_report_acceptances(event_id,command_id,channel_version,accepted_lease_epoch,state,accepted_at,recorded_at) VALUES(?,?,?,?,?,?,?)")
+        .bind(unknown_acceptance.event_id.to_string())
+        .bind(unknown_acceptance.command_id.to_string())
+        .bind(unknown_acceptance.channel_version)
+        .bind(unknown_acceptance.accepted_lease_epoch)
+        .bind("outcome_unknown")
+        .bind(DateTime::<Utc>::MAX_UTC.to_rfc3339())
+        .bind(at.to_rfc3339())
+        .execute(&journal.pool)
         .await
         .unwrap();
+    assert_eq!(
+        journal
+            .record_mailbox_report_acceptance(&unknown_acceptance, later.into())
+            .await
+            .unwrap(),
+        MailboxRecorded::Existing
+    );
     let last = journal
         .pending_mailbox_reports(second.next_after, 1)
         .await
@@ -276,7 +303,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     uncertain_acceptance.state = MailboxReportAcceptanceState::Answered;
     assert!(matches!(
         journal
-            .record_mailbox_report_acceptance(&uncertain_acceptance, at)
+            .record_mailbox_report_acceptance(&uncertain_acceptance, at.into())
             .await,
         Err(MailboxJournalError::InvalidContext)
     ));
@@ -291,6 +318,13 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
     assert_eq!(journal.counts().await.unwrap(), baseline);
     journal.pool.close().await;
     let journal = Journal::open(&path).await.unwrap();
+    let legacy_receipt = journal
+        .mailbox_report_acceptance(unknown_acceptance.command_id)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(legacy_receipt.acceptance, unknown_acceptance);
+    assert_eq!(legacy_receipt.recorded_at, UtcTimestamp::from(at));
     assert_eq!(
         journal
             .mailbox_report_acceptance(acceptance.command_id)

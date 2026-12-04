@@ -42,9 +42,9 @@ pub(super) async fn assert_retirement(
                 channel_version: 9,
                 accepted_lease_epoch: 7,
                 state: crate::MailboxReportAcceptanceState::OutcomeUnknown,
-                accepted_at: server_now(),
+                accepted_at: server_now().into(),
             },
-            server_now(),
+            server_now().into(),
         )
         .await
         .unwrap();

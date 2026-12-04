@@ -167,14 +167,8 @@ async fn actual_delivery_commits_body_before_receipt_and_retains_canceled_or_fai
         else {
             panic!("expected saved receipt")
         };
-        assert_eq!(
-            receipt.exposed_at,
-            T0.parse::<chrono::DateTime<Utc>>().unwrap()
-        );
-        assert_eq!(
-            receipt.received_at,
-            T1.parse::<chrono::DateTime<Utc>>().unwrap()
-        );
+        assert_eq!(receipt.exposed_at, T0.parse::<UtcTimestamp>().unwrap());
+        assert_eq!(receipt.received_at, T1.parse::<UtcTimestamp>().unwrap());
         assert_eq!(total.load(Ordering::SeqCst), 2);
         assert_eq!(
             node.record_mailbox_delivery(&original).await.unwrap(),

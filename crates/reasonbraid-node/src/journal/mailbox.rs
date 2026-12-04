@@ -79,9 +79,9 @@ impl std::fmt::Debug for MailboxCommandSnapshot {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MailboxTransportReceipt {
     pub command_id: MailboxCommandId,
-    pub exposed_at: DateTime<Utc>,
-    pub received_at: DateTime<Utc>,
-    pub recorded_at: DateTime<Utc>,
+    pub exposed_at: UtcTimestamp,
+    pub received_at: UtcTimestamp,
+    pub recorded_at: UtcTimestamp,
 }
 /// Fixed domain diagnostics omit participant data; retain native storage cause.
 #[derive(Debug)]
@@ -226,17 +226,18 @@ impl Journal {
     pub async fn record_mailbox_transport_receipt(
         &self,
         command: MailboxCommandId,
-        exposed_at: DateTime<Utc>,
-        received_at: DateTime<Utc>,
-        at: DateTime<Utc>,
+        exposed_at: UtcTimestamp,
+        received_at: UtcTimestamp,
+        at: UtcTimestamp,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let original = storage::complete_command(&mut tx, command)
             .await?
             .ok_or(MailboxJournalError::Incomplete)?;
         let window = &original.command.as_parts().reservation;
-        let exposure = UtcTimestamp::from(exposed_at);
-        if exposure < window.issued_at || exposure >= window.expires_at || received_at < exposed_at
+        if exposed_at < window.issued_at
+            || exposed_at >= window.expires_at
+            || received_at < exposed_at
         {
             return Err(MailboxJournalError::Conflict);
         }
@@ -296,9 +297,8 @@ impl Journal {
             .ok_or(MailboxJournalError::Incomplete)?;
         let receipt = row.snapshot()?;
         let window = &command_data.command.as_parts().reservation;
-        let exposure = UtcTimestamp::from(receipt.exposed_at);
-        if exposure < window.issued_at
-            || exposure >= window.expires_at
+        if receipt.exposed_at < window.issued_at
+            || receipt.exposed_at >= window.expires_at
             || receipt.received_at < receipt.exposed_at
         {
             return Err(MailboxJournalError::Incomplete);

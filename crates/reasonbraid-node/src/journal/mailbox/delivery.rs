@@ -35,12 +35,12 @@ pub struct MailboxReportAcceptance {
     pub channel_version: i64,
     pub accepted_lease_epoch: i64,
     pub state: MailboxReportAcceptanceState,
-    pub accepted_at: DateTime<Utc>,
+    pub accepted_at: UtcTimestamp,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MailboxReportDeliveryReceipt {
     pub acceptance: MailboxReportAcceptance,
-    pub recorded_at: DateTime<Utc>,
+    pub recorded_at: UtcTimestamp,
 }
 /// At most sixteen event markers are scanned, including acknowledged entries.
 /// An empty pending page can have a continuation. Cursor is DATA, not authority.
@@ -166,7 +166,7 @@ impl Journal {
     pub async fn record_mailbox_report_acceptance(
         &self,
         receipt: &MailboxReportAcceptance,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let original = attempt::read(&mut tx, receipt.command_id)

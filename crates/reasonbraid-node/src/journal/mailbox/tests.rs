@@ -71,7 +71,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     assert!(journal.mailbox_claim(key).await.unwrap().is_none());
     assert!(matches!(
         journal
-            .record_mailbox_transport_receipt(p.command_id, at, at, at)
+            .record_mailbox_transport_receipt(p.command_id, at.into(), at.into(), at.into())
             .await,
         Err(MailboxJournalError::Incomplete)
     ));
@@ -196,12 +196,28 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
         .command_id
         .is_none());
     let (exposed, received) = (
-        p.reservation.issued_at.into(),
-        DateTime::<Utc>::from(p.reservation.expires_at) + chrono::Duration::nanoseconds(1),
+        p.reservation.issued_at,
+        UtcTimestamp::from(DateTime::<Utc>::MAX_UTC),
     );
+    for (bad_exposure, bad_receipt) in [
+        (p.reservation.expires_at, received),
+        (exposed, exposed.checked_add_millis(-1).unwrap()),
+    ] {
+        assert!(matches!(
+            journal
+                .record_mailbox_transport_receipt(
+                    p.command_id,
+                    bad_exposure,
+                    bad_receipt,
+                    at.into()
+                )
+                .await,
+            Err(MailboxJournalError::Conflict)
+        ));
+    }
     assert_eq!(
         journal
-            .record_mailbox_transport_receipt(p.command_id, exposed, received, at)
+            .record_mailbox_transport_receipt(p.command_id, exposed, received, at.into())
             .await
             .unwrap(),
         MailboxRecorded::New
@@ -215,13 +231,26 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
         receipt.received_at, received,
         "late receipt is not a new dispatch window"
     );
+    let previous_encoding = (
+        DateTime::<Utc>::from(exposed).to_rfc3339(),
+        DateTime::<Utc>::from(received).to_rfc3339(),
+        at.to_rfc3339(),
+    );
+    let stored_encoding: (String, String, String) = sqlx::query_as(
+        "SELECT exposed_at,received_at,recorded_at FROM mailbox_transport_receipts WHERE command_id=?",
+    )
+    .bind(p.command_id.to_string())
+    .fetch_one(&journal.pool)
+    .await
+    .unwrap();
+    assert_eq!(stored_encoding, previous_encoding);
     assert_eq!(
         journal
             .record_mailbox_transport_receipt(
                 p.command_id,
                 exposed,
                 received,
-                at + chrono::Duration::days(3)
+                (at + chrono::Duration::days(3)).into()
             )
             .await
             .unwrap(),
@@ -240,8 +269,8 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
             .record_mailbox_transport_receipt(
                 p.command_id,
                 exposed,
-                received - chrono::Duration::nanoseconds(1),
-                at
+                p.reservation.expires_at,
+                at.into()
             )
             .await,
         Err(MailboxJournalError::Conflict)
@@ -266,6 +295,19 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
             .is_err()
     );
     drop(reader);
+    sqlx::query("DELETE FROM mailbox_transport_receipts WHERE command_id=?")
+        .bind(p.command_id.to_string())
+        .execute(&journal.pool)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO mailbox_transport_receipts(command_id,exposed_at,received_at,recorded_at) VALUES(?,?,?,?)")
+        .bind(p.command_id.to_string())
+        .bind(&previous_encoding.0)
+        .bind(&previous_encoding.1)
+        .bind(&previous_encoding.2)
+        .execute(&journal.pool)
+        .await
+        .unwrap();
     drop(journal);
     let journal = Journal::open(&path).await.unwrap();
     assert_eq!(
@@ -320,7 +362,7 @@ async fn mailbox_data_is_durable_immutable_scoped_and_never_thread_work() {
     ));
     assert!(matches!(
         journal
-            .record_mailbox_transport_receipt(p.command_id, exposed, received, at)
+            .record_mailbox_transport_receipt(p.command_id, exposed, received, at.into())
             .await,
         Err(MailboxJournalError::Incomplete)
     ));

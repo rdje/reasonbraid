@@ -3,6 +3,7 @@
 use super::*;
 use crate::{MailboxLocalRoot, NodeState};
 use axum::{body::to_bytes, extract::Request, Json, Router};
+use chrono::Utc;
 use reasonbraid_core::{
     AgentRoleId, AuthorizationRecordId, EventId, MailboxBody, MailboxCommandData, MailboxOutcome,
     MailboxReport, MailboxReservationId, MailboxUnknownReason, MailboxUsage, NodeId,
@@ -335,7 +336,10 @@ async fn mailbox_report_outbox_preserves_frozen_intent_and_first_acceptance_afte
         panic!("first acceptance required")
     };
     assert_eq!(first.acceptance.accepted_lease_epoch, 7);
-    assert_eq!(first.acceptance.accepted_at, accepted_at);
+    assert_eq!(
+        first.acceptance.accepted_at,
+        UtcTimestamp::from(accepted_at)
+    );
     assert_eq!(
         first.acceptance.state,
         MailboxReportAcceptanceState::OutcomeUnknown

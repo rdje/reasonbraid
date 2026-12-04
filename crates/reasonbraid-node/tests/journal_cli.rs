@@ -126,8 +126,10 @@ async fn inspect_reports_profile_and_counts() {
         "{stdout}"
     );
     assert!(stdout.contains("quick_check: ok"), "{stdout}");
-    // 10 adds counted host finalization; existing CLI counts remain unchanged.
-    assert!(stdout.contains("schema user_version: 19"), "{stdout}");
+    assert!(
+        stdout.lines().any(|line| line == "schema user_version: 20"),
+        "{stdout}"
+    );
     assert!(
         stdout.contains("attempts: prepared=0 dispatched=1"),
         "{stdout}"

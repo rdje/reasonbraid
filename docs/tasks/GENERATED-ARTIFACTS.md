@@ -1703,11 +1703,67 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: preserve the assertions and pass the exact all-target strict
     lint command before restarting the clean checkpoint.
 
+- ID: `GENERATED-ARTIFACTS.6.5`
+  Status: `done` — four node journal cases pass on migration 20.
+  Owner: REASONBRAID-REPAIR-1761 after clean `b2f8f237`.
+  Reproduction: the workspace build, format and lint pass. The full Rust test
+    stage executes 132 targets with 2,245 passed, 15 failed and 223 ignored.
+    Four journal integration assertions expect version 19 on fresh journals
+    even though migration 20 has already applied. The remaining eleven cases
+    belong to `.6.6`–`.6.9`.
+  Priority: P1 pre-push blocker.
+  Acceptance: prove the four existing cases reach and pass their behavioral
+    assertions with a freshly migrated version 20 journal.
+
+- ID: `GENERATED-ARTIFACTS.6.6`
+  Status: `pending` — repair current node-channel example and window checks.
+  Owner: engineering, next after the journal contract repair.
+  Reproduction: three server library cases fail against the served 8–9 window.
+    Enrollment controls expect 7–8, and the book-example decoder does not
+    recognize the channel-9 context capture request.
+  Priority: P1 pre-push blocker.
+  Acceptance: each current example goes through its actual message decoder.
+    Exercise current 8 and 9 enrollment along with refusal outside the window.
+
+- ID: `GENERATED-ARTIFACTS.6.7`
+  Status: `pending` — resolve historical node-channel schema description drift.
+  Owner: engineering, exact published contract and source-derived schema replay.
+  Reproduction: two server library preservation checks reject differing
+    `WorkKind` and `target_event_id` descriptions between historical and
+    current schema exports.
+  Priority: P1 pre-push blocker.
+  Acceptance: identify the actual historical and current behavior, preserve
+    the frozen schemas and test the legitimate compatibility boundary exactly.
+
+- ID: `GENERATED-ARTIFACTS.6.8`
+  Status: `pending` — align tenant transfer SQL grants with broadcast receipts.
+  Owner: engineering, tenant export and restore operations.
+  Reproduction: both grant inventories omit `mailbox_broadcast_receipts`,
+    which the source transfer manifest carries. The documented restricted role
+    setup is incomplete for export and import.
+  Priority: P1 pre-push blocker.
+  Acceptance: prove the documented grants match the exact carried tables and
+    verify transfer through the owned PostgreSQL runner.
+
+- ID: `GENERATED-ARTIFACTS.6.9`
+  Status: `pending` — restore ordinary test handling of database-only cases.
+  Owner: engineering, context capture tests and PostgreSQL CI.
+  Reproduction: four `node_channel` integration tests panic when the regular
+    Rust gate deliberately clears `DATABASE_URL`. Each fails at fixture setup.
+  Priority: P1 pre-push blocker.
+  Acceptance: honor the regular test's database-absent convention and verify
+    all four cases run through the live owned PostgreSQL suite.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `pending` | Restart the complete local checkpoint and schema export on the clean repair commit. |
+| 1 | `GENERATED-ARTIFACTS.6.6` | `pending` | Repair the current channel window and book decoder checks. |
+| 1k | `GENERATED-ARTIFACTS.6.7` | `pending` | Resolve historical channel schema preservation failures. |
+| 1l | `GENERATED-ARTIFACTS.6.8` | `pending` | Include broadcast receipts in the documented tenant transfer grants. |
+| 1m | `GENERATED-ARTIFACTS.6.9` | `pending` | Restore ordinary skips and execute the PostgreSQL-only cases in their lane. |
+| 1q | `GENERATED-ARTIFACTS.6` | `pending` | Restart the complete local checkpoint and schema export on the clean repair commit. |
+| 1j | `GENERATED-ARTIFACTS.6.5` | `done` | Four journal tests pass through the behavioral checks with schema 20. |
 | 1t | `GENERATED-ARTIFACTS.6.4` | `done` | All-target strict workspace lint and nine focused tests pass. |
 | 1r | `GENERATED-ARTIFACTS.6.3` | `done` | The cleanup predicate passes focused strict lint with the same custody variants. |
 | 1p | `GENERATED-ARTIFACTS.4.2` | `active` | Exact one-time exception authorized. Complete the required local verification before publishing. |
@@ -3491,3 +3547,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Under `scripts/project_env.py`, locked CLI `cargo test` with `--test mailbox_commands role_listener_excludes_aliases_and_can_restart_after_owner_exit -- --exact --test-threads=1` passes 1. Locked CLI `--lib root_relative_paths_refuse_traversal_links_and_ambiguous_legacy_locations` passes 1, locked server `--lib published::tests` passes 3, and locked node `--lib` with the terminal custody, retained poll, worker poll flow and missing source Ready filters passes 4. Every command has rc=0 and zero failures. The static premise gate identifies only the eight changed node test inputs before the scoped review.
 - [x] **LOCKSTEP** — Update CI and the building annex. Restart the full clean checkpoint on this repair commit before the authorized push.
 - Commit: REASONBRAID-REPAIR-1760 (leaf GENERATED-ARTIFACTS.6.4).
+
+## Change record — GENERATED-ARTIFACTS.6.5
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1761 | Align fresh journal tests with schema 20
+- Behavior: assert schema 20 for fresh journals exercising event context, host scope closure, counted terminal receipts and read-only inspection. The CLI assertion matches the full version line.
+- Limits: scoped journal integration test expectations. The current migration and CLI output already reported 20. Eleven other failures are owned by `.6.6`–`.6.9`. No complete checkpoint, serial export or remote qualification yet.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The exact clean checkpoint on `b2f8f237` has `01-build: rc=0` and `02-check: rc=2`. It completes 132 Rust targets with 2,245 passed, 15 failed and 223 ignored. Four journal cases fail on version 19 expectations, receiving version 20 from migration `0020_mailbox_controller_retirements.sql`. See `target/checkpoint/20261204T020657Z-b2f8f237-sq9rdhi6/02-check.log`.
+- [x] **FIX / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --test event_context --test host_budget --test journal_cli` with the four failed case names and `--test-threads=1` returns rc=0. The three target results are 1, 2 and 1 passed with no failures or ignores.
+- [x] **NO REGRESSION** — All four cases reach their original behavioral assertions. Inspection still verifies the WAL and FULL profile, integrity and the exact operation, attempt and event counts. `cargo fmt --all -- --check` returns rc=0. The source review reports exactly the four test input changes.
+- [x] **LOCKSTEP** — Explain version 20 and read-only reporting in the journal chapter. Record the stopped run and repair ownership in CI and the building annex. Advance to current channel compatibility controls.
+- Commit: REASONBRAID-REPAIR-1761 (leaf GENERATED-ARTIFACTS.6.5).

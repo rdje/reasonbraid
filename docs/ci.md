@@ -67,7 +67,12 @@ in strict Clippy at `02-check`. `GENERATED-ARTIFACTS.6.3` repairs the boolean
 custody match. The next checkpoint on `9f3ab05b` stopped at strict lint for a
 mailbox listener test. `GENERATED-ARTIFACTS.6.4` follows the remaining test-target
 warnings through `cargo clippy --all-targets --all-features -- -D warnings`,
-which passes. The later stages and schema export require a new clean run.
+which passes. The next clean run on `b2f8f237` passes the build, format and
+strict lint. Its Rust test command finishes with 2,245 passed, 15 failed and
+223 ignored. The repair owners for journal expectations, channel examples and
+version windows, schema preservation, tenant transfer grants and PostgreSQL
+fixture selection are `GENERATED-ARTIFACTS.6.5`–`.6.9`. A new clean run follows
+those focused repairs.
 
 ## External dependency revalidation
 

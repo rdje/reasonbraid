@@ -1741,6 +1741,10 @@ attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_kn
 outgoing events: emitted=2 acked=1
 ```
 
+New journals report schema version 20. This migration adds durable mailbox
+controller retirement records tied to accepted original reports. Inspecting an
+existing journal displays its stored version without running migrations.
+
 Pending work and ambiguous attempts have their own views:
 
 ```text

@@ -5,7 +5,6 @@ use crate::{
     MailboxJournalError, MailboxLocalHold, MailboxWireMetadata, MailboxWireMetadataResult,
     MailboxWireOperation, PreparedMailboxExchange,
 };
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{ProviderAttemptId, ProviderAttemptState, UtcTimestamp};
 
 #[derive(Clone, Copy, Default)]
@@ -32,7 +31,7 @@ pub(super) struct State {
 pub struct PreparedMailboxOriginal {
     original: RetainedMailboxOriginal,
     hold: MailboxLocalHold,
-    checked_at: DateTime<Utc>,
+    checked_at: UtcTimestamp,
 }
 impl PreparedMailboxOriginal {
     pub fn original(&self) -> &RetainedMailboxOriginal {
@@ -41,7 +40,7 @@ impl PreparedMailboxOriginal {
     pub fn local_hold(&self) -> &MailboxLocalHold {
         &self.hold
     }
-    pub fn server_checked_at(&self) -> DateTime<Utc> {
+    pub fn server_checked_at(&self) -> UtcTimestamp {
         self.checked_at
     }
 }
@@ -242,7 +241,7 @@ impl Node {
                 original: original.original.clone(),
             },
             hold,
-            checked_at: (*checked_at).into(),
+            checked_at: *checked_at,
         })
     }
 }

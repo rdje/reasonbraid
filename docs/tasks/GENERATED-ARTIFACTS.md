@@ -2514,13 +2514,26 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     retry, invalid dated markers, and original retirement/reconcile behavior.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.37`
-  Status: `pending` — retain the server's UTC CheckStart date in Node preparation.
-  Owner: engineering, after the controller retirement dates.
+  Status: `done` — retain the server's UTC CheckStart date in Node preparation.
+  Owner: REASONBRAID-REPAIR-1817 after clean `4d2ad6d6`.
+  Reproduction: the strict CheckStart reply already carries shared UTC,
+    and the prepared result converts it back to Chrono for its accessor.
   Scope: pass the actual server response date through the prepared
     original's accessor as shared UTC. Keep the existing current protected
     policy, full hold, captured session and original ownership checks.
   Acceptance: check exact date readback from actual loopback CheckStart and
     the same original hold and custody through repeats and refusal.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.38`
+  Status: `pending` — carry shared UTC through Node clock correction.
+  Owner: engineering, after the prepared CheckStart date.
+  Scope: move measured server/local correction inputs and outputs through
+    shared UTC. Keep evaluation and stored clock domains, signed offset
+    range/refusals and existing caller cutoffs. Other journal and budget
+    timestamps retain their current interfaces until their owned migrations.
+  Acceptance: check exact inverse, extreme offsets and typed failures, then
+    the directly affected Worker, Supervisor, and original mailbox budget
+    or host boundary.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2583,7 +2596,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.37` | `pending` | Retain the server's UTC CheckStart date in Node preparation. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.38` | `pending` | Carry shared UTC through Node clock correction. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2628,6 +2641,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1bp | `GENERATED-ARTIFACTS.6.17.5.34` | `done` | Five focused cases preserve exact attempt history, legacy replay and guarded dispatch. |
 | 1bq | `GENERATED-ARTIFACTS.6.17.5.35` | `done` | Six focused cases preserve first report dates, atomic settlement and outbox replay. |
 | 1br | `GENERATED-ARTIFACTS.6.17.5.36` | `done` | Three focused cases preserve first retirement markers, prior-format text and retry. |
+| 1bs | `GENERATED-ARTIFACTS.6.17.5.37` | `done` | The targeted preparation case preserves the server's exact CheckStart date and original hold. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5138,3 +5152,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the five changed Node inputs and retain the two R1788 mailbox source reviews. The message chapter documents the first local retirement time and incomplete-date refusal. Continue with the prepared CheckStart accessor.
 - [x] **RENDERED BOOK** — `make book` writes 1,081 change records and renders the retirement marker example and replay behavior.
 - Commit: REASONBRAID-REPAIR-1816 (leaf GENERATED-ARTIFACTS.6.17.5.36).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.37
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1817 | Retain the server's UTC CheckStart date in Node preparation
+- Behavior: the actual prepared original exposes the server's checked instant as shared UTC from the strict reply.
+- Limits: scoped prepared accessor. Current policy, complete original hold, live custody and the later guarded host checks retain their behavior.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The strict `StartChecked` metadata already decodes to shared UTC but the prepared accessor converts it back to Chrono. The loopback control sends a prior-format nanosecond date and compares the accessor with the original instant.
+- [x] **FIX / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib` passes the exact original retained preparation and host attachment control with local loopback and one build worker.
+- [x] **NO REGRESSION** — First and repeated actual preparation return the same supplied precise observation with the controlled five-second clock offset. The same test preserves the full hold, original attempt and alias through waits, cancellation, refusal, policy revocation and host attachment.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the two changed Node inputs and retain the two R1788 mailbox source reviews. The message chapter documents the shared accessor, original precision and separate local clock. Continue with the clock correction interface.
+- [x] **RENDERED BOOK** — `make book` writes 1,082 change records and renders the exact CheckStart example.
+- Commit: REASONBRAID-REPAIR-1817 (leaf GENERATED-ARTIFACTS.6.17.5.37).

@@ -2657,6 +2657,11 @@ let server_check_time = prepared.server_checked_at();
 // As-of preparation facts, not a producer-start permission.
 ```
 
+The Rust accessor returns the server's original `checked_at` as a
+`UtcTimestamp`, with the response's precision. For example, a response
+carrying `2026-12-04T18:35:12.123456789Z` exposes the same instant even when
+the local clock has a measured offset.
+
 Preparation serializes consumers for the same original, requires a schedulable
 Node, verifies the exact Prepared attempt and reserves the full original local
 envelope. It captures the actual scoped CheckStart request before local waits;

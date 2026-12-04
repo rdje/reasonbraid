@@ -5,7 +5,7 @@ use crate::{
     MailboxLiveStage, MailboxWireRequest, NodeState,
 };
 use axum::{body::to_bytes, extract::Request, routing::post, Json, Router};
-use chrono::TimeDelta;
+use chrono::{DateTime, TimeDelta, Utc};
 use reasonbraid_core::{
     AgentRoleId, AuthorizationRecordId, MailboxCommandId, NodeId, RequestId, TenantId,
 };
@@ -173,6 +173,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
     let reader = Journal::open_readonly(&path).await.unwrap();
     let mode = Arc::new(AtomicUsize::new(1));
     let checks = Arc::new(AtomicUsize::new(0));
+    let check_at = server_now() + TimeDelta::nanoseconds(789);
     let started = Arc::new(tokio::sync::Notify::new());
     let release = Arc::new(tokio::sync::Notify::new());
     let (select, count, signal, resume, controller, config_path, config) = (
@@ -264,7 +265,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                         }
                         json!({"channel_version":9,"result":{
                             "kind":"start_checked","command_id":command_id,"tenant_id":tenant,
-                            "recipient_role":role,"node_id":id,"lease_epoch":7,"checked_at":server_now(),
+                            "recipient_role":role,"node_id":id,"lease_epoch":7,"checked_at":check_at,
                             "handle_authorization_id":AuthorizationRecordId::new(),
                             "send_authorization_id":AuthorizationRecordId::new()
                         }})
@@ -327,12 +328,14 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
             .await
             .unwrap();
         assert_eq!(prepared.local_hold(), &hold);
+        assert_eq!(prepared.server_checked_at(), UtcTimestamp::from(check_at));
         assert!(prepared.original().is_retained_by(&node));
         let repeated = node
             .prepare_mailbox_original(&original, &policy_name)
             .await
             .unwrap();
         assert_eq!(repeated.local_hold(), &hold);
+        assert_eq!(repeated.server_checked_at(), UtcTimestamp::from(check_at));
         let root = reader
             .mailbox_local_root(
                 tenant,

@@ -280,6 +280,23 @@ struct CheckedScope {
     expires_at: DateTime<Utc>,
 }
 
+impl CheckedScope {
+    // Encode the same whole microseconds used by scope comparisons and receipts.
+    fn database_valid_from(&self) -> Result<time::OffsetDateTime, Error> {
+        time::OffsetDateTime::from_unix_timestamp_nanos(
+            i128::from(self.valid_from.timestamp_micros()) * 1_000,
+        )
+        .map_err(|_| Error::InvalidInput("invalid validity timestamp"))
+    }
+
+    fn database_expires_at(&self) -> Result<time::OffsetDateTime, Error> {
+        time::OffsetDateTime::from_unix_timestamp_nanos(
+            i128::from(self.expires_at.timestamp_micros()) * 1_000,
+        )
+        .map_err(|_| Error::InvalidInput("invalid expiry timestamp"))
+    }
+}
+
 /// Disable-only transitions. Restoring authority requires a new issuance.
 #[derive(Debug, Clone, Copy, clap::ValueEnum)]
 pub enum Disable {

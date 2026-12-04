@@ -142,8 +142,8 @@ pub async fn issue_boundary(
     .bind(&id)
     .bind(&intent.actor)
     .bind(&scope.actions)
-    .bind(scope.valid_from)
-    .bind(scope.expires_at)
+    .bind(scope.database_valid_from()?)
+    .bind(scope.database_expires_at()?)
     .bind(reason.as_str())
     .execute(&mut *tx)
     .await?;
@@ -511,9 +511,18 @@ pub async fn issue_grant(
         "INSERT INTO public.site_grants \
          (grant_id, boundary_id, issued_by, subject_kind, subject_id, actions, valid_from, expires_at, status, reason) \
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'active',$9)",
-    ).bind(&id).bind(boundary_id).bind(&intent.actor).bind(kind).bind(subject_id)
-        .bind(&scope.actions).bind(scope.valid_from).bind(scope.expires_at).bind(reason.as_str())
-        .execute(&mut *tx).await?;
+    )
+    .bind(&id)
+    .bind(boundary_id)
+    .bind(&intent.actor)
+    .bind(kind)
+    .bind(subject_id)
+    .bind(&scope.actions)
+    .bind(scope.database_valid_from()?)
+    .bind(scope.database_expires_at()?)
+    .bind(reason.as_str())
+    .execute(&mut *tx)
+    .await?;
     let audit_id = audit(
         &mut tx,
         &intent,

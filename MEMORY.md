@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1785` — move adapter deadlines to the versioned UTC timestamp.
-- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17.5.6` (`pending`).
-- next_action: Establish the PostgreSQL timestamp codec with focused persisted-value controls, then move remaining UTC fields and SQLite readers. Complete the schema inventory and clean checkpoint before the one-time authorized publication. Consume remote CI before product reminders.
+- latest_commit: `REASONBRAID-REPAIR-1786` — preserve site scope timestamps through the PostgreSQL Time codec.
+- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17.5.7` (`pending`).
+- next_action: Preserve the SQLite cached-admission text, exact precision and strict refusal contract with the shared UTC codec. Then continue the remaining UTC fields and schema inventory, complete the clean checkpoint and consume remote CI from the one-time authorized publication before product reminders.

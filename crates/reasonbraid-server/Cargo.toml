@@ -28,8 +28,9 @@ reasonbraid-adapter = { path = "../reasonbraid-adapter", version = "0.1.0" }
 rcgen = { version = "0.14", default-features = false, features = ["crypto", "ring", "x509-parser"] }
 # The DER key type rcgen's from_der_and_sign_algo takes (same family as rustls).
 rustls-pki-types = "1"
-# rcgen's validity-window type (OffsetDateTime) — the same `time` family it links.
-time = "0.3"
+# rcgen and PostgreSQL use the same OffsetDateTime type. Site scope writes
+# retain the full calendar range accepted by the existing issuance API.
+time = { version = "0.3", features = ["large-dates"] }
 # The `.1.2.2` channel proof: webpki verifies the leaf chains to the CA within
 # its validity window; ring verifies the proof signature against the leaf's
 # SPKI (ECDSA P-256, the rcgen default); x509-parser extracts that SPKI.
@@ -74,6 +75,8 @@ sqlx = { version = "0.8", default-features = false, features = [
     "json",
     "chrono", # TIMESTAMPTZ <-> chrono DateTime<Utc> for the worker lease clock
 ] }
+# Enable Time on the PostgreSQL driver without selecting it on SQLite.
+sqlx-postgres = { version = "0.8", default-features = false, features = ["time"] }
 # The rb-server binary's runtime (.6.1): multi-threaded tokio + shutdown signals;
 # `time` is the `.2.2` fetcher's time ceiling (tokio::time::timeout over the
 # whole acquisition).

@@ -188,15 +188,13 @@ before checking that the grant's window fits its parent. This permits an identic
 parent/child window without an accidental nanosecond-rounding refusal. Explicit
 future provisioning is supported, but it grants no access before validity begins.
 
-A timestamp the server reports is the one it stored. Instants that are written to
-the database and may also be returned are sampled from the database clock rather
-than from the process, so the value in a response and the value in the row are the
-same microsecond — a returned `decided_at` or `expires_at` can be compared against
-a later read without an apparent difference that is only rounding. Values supplied
-by a caller are normalized to the same precision before they are used in a
-comparison.
-
-
+The service samples `decided_at` from PostgreSQL after acquiring the authority
+guard. Caller-supplied validity times round down to whole microseconds before
+comparison. For example, `1969-12-31T23:59:59.999999999Z` becomes
+`1969-12-31T23:59:59.999999Z` in the row, the issuance receipt and the audit scope.
+The SQLx Time codec writes those same microseconds to the boundary and grant
+columns. Existing database rows and the public scope JSON use their established
+formats.
 
 Issuance facts are immutable. In particular, an existing grant cannot be moved
 to a different boundary. Revoking an old boundary and issuing an unrelated new

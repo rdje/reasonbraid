@@ -2102,8 +2102,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     which matrix claims belong to the previous SDK and the current SDK.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.6`
-  Status: `pending` — establish the PostgreSQL timestamp codec boundary.
-  Owner: engineering, after the adapter SDK migration.
+  Status: `done` — establish the PostgreSQL timestamp codec boundary.
+  Owner: REASONBRAID-REPAIR-1786 after clean `a00ce0ae`.
   Scope: compare the maintained Time and existing Chrono SQLx timestamp
     adapters using actual `TIMESTAMPTZ` values, including historical data
     and the existing microsecond normalization. Route a bounded server
@@ -2112,6 +2112,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     through an owned PostgreSQL fixture and the affected server operation.
     Keep SQLite text, remaining public fields and retired dependencies
     under the parent for subsequent slices.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.7`
+  Status: `pending` — preserve cached-admission timestamps in SQLite.
+  Owner: engineering, after the PostgreSQL scope write slice.
+  Scope: move a bounded journal reader and writer boundary to the shared
+    UTC codec. Compare existing `commands.decided_at` text and newly written
+    values, including the strict admission grammar and saved retry context.
+  Acceptance: prove typed refusal of corrupt data, retained exact stored
+    precision and normal prepare/retry operations through the owned journal.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2143,7 +2152,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.6` | `pending` | Establish the PostgreSQL timestamp boundary and verify persisted values. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.7` | `pending` | Establish the SQLite cached-admission timestamp boundary and verify saved rows. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2157,6 +2166,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ak | `GENERATED-ARTIFACTS.6.17.5.4` | `done` | The CLI clock migration preserves saved deadlines and passes all four native mailbox controls. |
 | 1al | `GENERATED-ARTIFACTS.6.17.5.5.1` | `done` | The scripted benchmark uses the current checkout corpus, preserves report names and honors explicit overrides. |
 | 1am | `GENERATED-ARTIFACTS.6.17.5.5.2` | `done` | SDK 2 deadline, compatibility and Node ownership controls pass. |
+| 1an | `GENERATED-ARTIFACTS.6.17.5.6` | `done` | All 13 site authority cases pass, including PostgreSQL scope codec parity. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -4267,3 +4277,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **COMMIT GUARD / REPAIR** — The first normal commit stops at `ACTION-BOUNDARY`: eight reviewed source regions have moved and the deadline-widening mutation still names the old expression. Compare the eight staged regions to their exact committed review pins. The differences are exact UTC conversions and SDK comment updates. Renew only those bindings and update the mutation to remove the same equality check. `scripts/check_action_boundary.sh --self-test` passes its 153 scope negatives, including the deadline case, and the production census reports seven adapters and seven false tool declarations. The production guard retains its original scope and no test cases are removed.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Verify the scoped registry and guest-action review with the owning change record staged. The mailbox source review reports preparation111 and consumer59 unchanged local input files. Carry the current SDK token and recomputed example digest in the book and preserve earlier report evidence in its prior scope. Advance to the PostgreSQL timestamp boundary.
 - Commit: REASONBRAID-REPAIR-1785 (leaf GENERATED-ARTIFACTS.6.17.5.5.2).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.6
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1786 | Preserve site scope timestamps through the PostgreSQL Time codec
+- Behavior: site-boundary and site-grant issuance bind the normalized validity window using the existing Time package and SQLx PostgreSQL driver.
+- Limits: PostgreSQL scope writes. Later timestamp reading, other server fields, SQLite and full dependency verification have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The active Chrono codec binds both scope windows after whole-microsecond normalization. A direct unnormalized Time bind could shift a value before the PostgreSQL epoch by a microsecond. The API also supports extended years. ROADMAP §9.5 and §16.4 require the persisted instant and authority decision to agree across the transition.
+- [x] **FIX / FOCUSED CHECK** — `RB_DEMO=0 CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py site_authority` passes all 13 selected PostgreSQL controls and removes its owned cluster. The new case reads both stored endpoints with Time and compares them in the database with Chrono binds. It verifies floor-to-microsecond behavior just before the Unix epoch, preservation of year `+10000`, the identical parent/child window, the exact receipt and audit values, and the one-microsecond overreach refusal.
+- [x] **NO REGRESSION** — The existing `actual_parent_binding_and_every_usable_grant_are_checked`, `audit_failure_rolls_back_the_registry_effect` and `validity_is_evaluated_after_the_guard_wait_using_database_time` cases pass in that same run. They cover the parent identity, rollback, and expiry after a real guard wait.
+- [x] **COMMIT GUARD / REPAIR** — The first normal commit stops at `BOUND-INSTANTS`. Destructuring the encoded window into separate locals hid their provenance and the linkage to the returned scope. Bind each timestamp through the checked scope so the existing census follows the scope used in the audit and receipt. `python3 -B scripts/census_bound_instants.py --check` passes with the same four `normalized` judgments across 80 sites and 78 keys. All 13 PostgreSQL cases pass again on these final bind sites and the runner removes its cluster.
+- [x] **SOURCE REVIEW / LOCKSTEP** — The locked inverse feature trees show Time on PostgreSQL and the existing SQLite feature set. Only three dependency edges are added and no package version changes. The guest-action guard passes for 660 inputs. Document the clock and normalization behavior and advance to the SQLite cache boundary.
+- Commit: REASONBRAID-REPAIR-1786 (leaf GENERATED-ARTIFACTS.6.17.5.6).

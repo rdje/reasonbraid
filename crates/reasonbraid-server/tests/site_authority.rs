@@ -7,7 +7,7 @@ use std::str::FromStr;
 use std::sync::OnceLock;
 use std::time::Duration as StdDuration;
 
-use chrono::{Duration, Utc};
+use chrono::{DateTime, Duration, TimeZone, Utc};
 use reasonbraid_core::{AgentRoleId, GrantSubject, HumanPrincipalId};
 use reasonbraid_server::site_authority::{
     self as site, Action, Disable, Error, Reason, RegistryCommand, RegistryName, Scope,
@@ -328,6 +328,82 @@ async fn role_subjects_and_invalid_issuance_have_explicit_contracts() {
     )
     .await;
     assert_eq!(registry_count(&pool).await, 1);
+}
+
+#[tokio::test]
+async fn issued_scope_preserves_legacy_postgres_timestamps() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let extended_year = Utc.with_ymd_and_hms(10_000, 1, 1, 0, 0, 0).unwrap();
+    let scope = Scope {
+        actions: vec![Action::RegionDeclare],
+        valid_from: DateTime::from_timestamp(-1, 999_999_999).unwrap(),
+        expires_at: extended_year + Duration::nanoseconds(123_456_789),
+    };
+    let legacy_start = DateTime::from_timestamp_micros(-1).unwrap();
+    let legacy_expiry = extended_year + Duration::microseconds(123_456);
+    let expected_scope = json!({
+        "actions": ["region_declare"],
+        "valid_from": "1969-12-31T23:59:59.999999Z",
+        "expires_at": "+10000-01-01T00:00:00.123456Z"
+    });
+
+    let actor = subject();
+    let explanation = reason("scope timestamp parity");
+    let boundary = site::issue_boundary(&pool, &scope, &explanation)
+        .await
+        .unwrap();
+    let boundary_id = boundary.result["boundary_id"].as_str().unwrap();
+    let grant = site::issue_grant(&pool, boundary_id, &actor, &scope, &explanation)
+        .await
+        .unwrap();
+    let grant_id = grant.result["grant_id"].as_str().unwrap();
+    for (receipt, id, query) in [
+        (
+            &boundary,
+            boundary_id,
+            "SELECT valid_from, expires_at, valid_from = $2 AND expires_at = $3 \
+             FROM public.site_boundaries WHERE boundary_id = $1",
+        ),
+        (
+            &grant,
+            grant_id,
+            "SELECT valid_from, expires_at, valid_from = $2 AND expires_at = $3 \
+             FROM public.site_grants WHERE grant_id = $1",
+        ),
+    ] {
+        // Compare both stored columns with values bound through the old codec.
+        let (start, expiry, matches_legacy): (time::OffsetDateTime, time::OffsetDateTime, bool) =
+            sqlx::query_as(query)
+                .bind(id)
+                .bind(legacy_start)
+                .bind(legacy_expiry)
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        assert!(matches_legacy);
+        assert_eq!(start.unix_timestamp_nanos(), -1_000);
+        assert_eq!(
+            expiry.unix_timestamp_nanos(),
+            i128::from(legacy_expiry.timestamp_micros()) * 1_000
+        );
+        assert_eq!(receipt.result["scope"], expected_scope);
+        assert_eq!(
+            audit(&pool, &receipt.audit_id).await["target"]["scope"],
+            expected_scope
+        );
+    }
+
+    let outside = Scope {
+        expires_at: legacy_expiry + Duration::microseconds(1),
+        ..scope
+    };
+    refused(
+        &pool,
+        site::issue_grant(&pool, boundary_id, &actor, &outside, &explanation).await,
+        "grant_exceeds_boundary",
+    )
+    .await;
 }
 
 async fn tenant_admin(pool: &PgPool) -> GrantSubject {

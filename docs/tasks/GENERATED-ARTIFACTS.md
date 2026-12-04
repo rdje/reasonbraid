@@ -2718,8 +2718,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     SDK and recovery paths, and type-check other direct callers.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.49`
-  Status: `pending` — migrate Worker deadline selection and local clock diagnostics.
-  Owner: engineering, after the ordinary attempt lifecycle migration.
+  Status: `done` — migrate Worker deadline selection and local clock diagnostics.
+  Owner: REASONBRAID-REPAIR-1829 after clean `da895a7f`.
   Scope: construct SDK and configured guest task deadlines from shared UTC at
     their existing sample points. Preserve the configured duration and the
     ordinary reservation default and cap. Render clock disagreement and stale
@@ -2728,6 +2728,34 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     moves. Compare the protected Worker body with the exact clock-only edits.
   Acceptance: check exact elapsed and added fractions, the existing deadline
     and refusal paths, and the original diagnostic date spelling.
+  Shared host follow-through: at 22:18 UTC, SpecForge `13348dde7` showed
+    gate `.10i` committed and its specific observed validator processes exited.
+    The broker queued `msg_01a2432362b07bc0b154642b62d6e8bf` asking SpecForge
+    for its own OUT or next IN, and `msg_01a2432362c275918aee696e10500114`
+    relayed the verified completion to FSMGen. The commit proves completion of
+    the observed gate. SpecForge's release and the next window remain pending.
+    FSMGen acknowledged the evidence and proposed 22:28–23:08 UTC under an
+    at-least-5-GiB free-memory condition. At 22:21 UTC the broker queued
+    `msg_01a24326666576438174dbc5453aa943` proposing 22:33–23:13 around
+    ReasonBraid's focused build and normal commit gate. Wait for actual peer
+    release and IN notices before treating the slot as active.
+    FSMGen accepted provisionally at 22:23 UTC and released the interval at
+    22:27 UTC because LinkedSpec's mandatory gate was still active. The broker
+    queued `msg_01a2432c54e37d23984a7b13fd6f7c6c` confirming ReasonBraid's
+    gate was active. FSMGen confirmed independent work continues at 22:29 UTC.
+    Both FSMGen notices were acknowledged. No timed FSMGen worker launched.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.50`
+  Status: `pending` — migrate retained guest turn and Task deadline interfaces.
+  Owner: engineering, after the Worker starts deadlines in shared UTC.
+  Scope: move `GuestFixtureRun`, `GuestTaskRun` and context Task deadlines to shared
+    UTC through their ordinary and system consumers. Follow the actual retained
+    guest and task data into SDK requests, original start, and the monotonic
+    timeout calculation. Preserve their original bound, stored/serialized
+    precision and rejection of expired work. Land any still-required host
+    journal conversions explicitly at their remaining legacy boundary.
+  Acceptance: check original context and non-context request equality, fixed
+    deadline refusal, and the directly affected normal Worker and SDK types.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2774,6 +2802,19 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and redacted sent-history behavior. Track structured log-safe immediate
     receipts separately if product callers need them.
 
+- ID: `GENERATED-ARTIFACTS.6.21`
+  Status: `pending` — distinguish Rust duration arithmetic from clock-named paths.
+  Owner: engineering, after publication and the queued product work. Priority P3.
+  Reproduction: R1829's normal commit hook flags a `std::time::Duration`
+    fractional accessor in `UtcTimestamp::checked_add_duration`. The method
+    accepts a duration and returns a timestamp. It creates no path or data.
+    The storage instrument classifies every dotted `.subsec_nanos()` or
+    `.as_nanos()` occurrence as a naming operation without tracing its use.
+  Impact: sound duration arithmetic can block ordinary commits. R1829 uses the
+    `time` duration conversion, which directly supplies signed nanoseconds.
+  Acceptance: preserve the real ambient-storage and clock-named-path refusals
+    and cover an ordinary duration calculation without a path exemption.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -2805,7 +2846,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.49` | `pending` | Move Worker deadline selection and local clock diagnostics to shared UTC. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.50` | `pending` | Move retained guest fixture, task and context deadline APIs and consumers to shared UTC. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -2862,6 +2903,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cb | `GENERATED-ARTIFACTS.6.17.5.46` | `done` | Four focused cases preserve event receipt bytes, replay and reconnect. Remaining direct integration targets type-check. |
 | 1cc | `GENERATED-ARTIFACTS.6.17.5.47` | `done` | Five focused cases preserve first receipts, operation replay, reconnect and causal retry. Direct integration callers type-check. |
 | 1cd | `GENERATED-ARTIFACTS.6.17.5.48` | `done` | Seven exact lifecycle, crash, rollback, SDK deadline and Worker clock cases pass. Direct integration callers type-check. |
+| 1ce | `GENERATED-ARTIFACTS.6.17.5.49` | `done` | Six focused date spelling, duration, Worker clock and guest custody cases pass. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5529,3 +5571,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the exact twenty-eight Rust inputs. The protected Worker `process` body changes only the local sample and removes its conversion before the clock correction. Its digest moves from `0011405af3b7e7a34d5924dec4a911b2c0e3291e1f37632dcd0d8910a210406f` to `b8820d424888728d2dc97df439ce05839dfac13cba4c052eedaeb9a75eec34ca`. `scripts/check_action_boundary.sh --self-test` passes all audit and mutation controls. Preserve the existing R1788 mailbox source decisions. The journal chapter gives the ordinary dispatch and recovery example.
 - [x] **RENDERED BOOK** — `make book` renders the lifecycle and recovery example. The local HTML contains both the precise date and crash history guidance.
 - Commit: REASONBRAID-REPAIR-1828 (leaf GENERATED-ARTIFACTS.6.17.5.48).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.49
+
+- Change record: 2026-12-04 | REASONBRAID-REPAIR-1829 | Move Worker deadline selection and clock diagnostics to shared UTC
+- Behavior: construct the ordinary SDK and four configured guest deadlines with shared UTC and their exact existing durations. Stale-admission and disagreement diagnostics preserve the established UTC display. Shared UTC retains its original RFC 3339 and JSON formatting.
+- Limits: scoped deadline selection and date display. Four explicit conversions remain at legacy guest consumer APIs until `.6.17.5.50`. The native guest test exercises original refusal and recovery before a protected child starts.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Worker constructed five deadlines with Chrono and converted shared decision and clock-correction values back to Chrono for their display.
+- [x] **FIX / FOCUSED CHECK** — Two Core exact cases compare date and diagnostic spelling against the old type in 15 inputs and exact duration addition in 42 pairs. Four Node exact native cases pass for a clock-behind stale decision, a clock-ahead authorized dispatch, midpoint rounding and SQLite spelling, and original guest preparation refusal with retained journal custody. Use `cargo test --locked --offline` with one build worker and native loopback for Node.
+- [x] **NO REGRESSION** — The existing 60-second default, 3,600-second cap, four configured lifetime selections, and original sample locations stay in force. Fractional duration shifts retain nanoseconds at representation and leap boundaries. The guest refusal leaves one original attempt, and recovery preserves its uncertainty.
+- [x] **COMMIT INTEGRATION** — The first normal commit was refused by the storage checker for the arithmetic `subsec_nanos()` call. Use `time::Duration`'s signed nanosecond projection and keep the existing checked range. `bash scripts/check_storage_locality.sh` passes with the same six reviewed exceptions and all six exact tests pass again. The scanner limitation is owned by `.6.21`.
+- [x] **SOURCE REVIEW / LOCKSTEP** — The exact clock-only replacements in protected Worker `process` move its digest from `b8820d424888728d2dc97df439ce05839dfac13cba4c052eedaeb9a75eec34ca` to `189d31051ab2790b60e4f6f59f88170e9b78d81600c10d189bfa7732d90d6fbf`. The initial guard run found three negative cases still selecting removed Chrono expressions. Updating their selectors preserves all three renewal negatives. The final `bash -n` and `scripts/check_action_boundary.sh --self-test` pass with all 153 scope negatives. The journal chapter gives the duration and diagnostic examples.
+- [x] **RENDERED BOOK** — `make book` renders the journal chapter. Both the exact duration result and diagnostic date appear in the HTML.
+- Commit: REASONBRAID-REPAIR-1829 (leaf GENERATED-ARTIFACTS.6.17.5.49).

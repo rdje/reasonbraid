@@ -902,6 +902,12 @@ UTC range. The reader reports an invalid decision timestamp under
 and stale at the expiry. Its JSON still carries `decided_at` and `expires_at`
 as UTC strings.
 
+A stale-decision refusal includes the decision, expiry and corrected server
+times, the measured offset in milliseconds and both revocation epochs. The
+Worker and clock-disagreement diagnostics display dates in the existing form,
+such as `2026-12-04 22:20:30.123456789 UTC`. The journal and JSON keep their
+respective timestamp formats.
+
 The selected control verifies valid/missing rows, an extreme timestamp already
 refused by the existing parser, and negative-epoch typed refusal through Worker
 with no provider calls or attempt/event writes. The initial timestamp-overflow
@@ -1061,6 +1067,14 @@ keeps the existing SQLite UTC text and subsecond precision. The Supervisor
 records local time in the journal and uses the corrected server time to compare
 the reservation window. It measures the remaining request deadline against the
 local wall clock and waits using the runtime's monotonic clock.
+
+The Worker adds the reservation's `wall_clock_seconds` to its local UTC sample
+for the ordinary SDK request. A missing duration defaults to 60 seconds and a
+duration above 3,600 seconds is capped at 3,600. Configured guest task and
+system task routes use their configured lifetime. For example, a 250 ms
+lifetime added to `2026-12-04T22:20:30.123456789Z` ends at
+`2026-12-04T22:20:30.373456789Z`. Host admission still checks the original
+parent window before the guest can start.
 
 For example, after creating an operation, the SDK can prepare an attempt and
 commit its dispatch record using the same sample. The dispatch record must be

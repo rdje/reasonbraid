@@ -48,7 +48,6 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     ProviderAttemptState, ProviderAttemptTransition, TransitionError, UtcTimestamp,
 };
@@ -1419,8 +1418,6 @@ impl Journal {
                 })?;
         let offset_ms = server_time.signed_millis_since(midpoint);
         if offset_ms.abs() >= CLOCK_DISAGREEMENT_REPORT_MS {
-            let server_time: DateTime<Utc> = server_time.into();
-            let midpoint: DateTime<Utc> = midpoint.into();
             eprintln!(
                 "node: this clock disagrees with the server's by {offset_ms} ms \
                  (server {server_time}, local {midpoint}); server instants are \
@@ -1759,6 +1756,7 @@ impl Journal {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use chrono::{DateTime, Utc};
     use reasonbraid_core::fixture::Fixture;
 
     /// A fixture directory for one test, on the repository's own volume, created

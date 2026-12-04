@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1828"
+guest_action = "REASONBRAID-REPAIR-1829"
 mailbox_worker = "REASONBRAID-REPAIR-1788"
 mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 
@@ -8,6 +8,6 @@ mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 leaf = "GENERATED-ARTIFACTS.6.17.5.8"
 reason = "Review the journal clock snapshot and its shared core UTC sources against R1787. The cutoff conversion uses the same signed millisecond value, calendar range, leap-second representation and typed refusal. The shared instrument adds the two core UTC inputs now used by the guarded deadline path. Compare the entire mailbox preparation and consumer contract records with the R1636 and R1634 reviewed trees: all source bytes, namespace, limits and profile data match, at 111 and 59 source files. Renew the two mailbox reviews for the shared instrument input only. Runtime qualification keeps its original scope."
 
-[reviews.REASONBRAID-REPAIR-1828]
-leaf = "GENERATED-ARTIFACTS.6.17.5.48"
-reason = "Review the changed Node sources against R1827. Ordinary attempt lifecycle, proof and recovery APIs carry shared UTC through their runtime callers and fixtures. Preserve SQLite bytes, local sample points, transaction order and deadline behavior. Review the timestamp-only edits to the protected Worker process body. Seven selected runtime cases and thirteen integration caller type checks pass. Both mailbox source reviews keep their R1788 inputs."
+[reviews.REASONBRAID-REPAIR-1829]
+leaf = "GENERATED-ARTIFACTS.6.17.5.49"
+reason = "Review the shared UTC, journal clock and protected Worker timestamp edits against R1828. Preserve each deadline sample and configured duration, the ordinary allowance default and cap, and exact diagnostic dates. Keep the legacy conversions at the guest interface. Differential and four native cases pass, and all deadline-renewal negatives still exercise their paths. Keep both mailbox R1788 reviews."

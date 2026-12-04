@@ -170,7 +170,7 @@ PINNED_TASK_WORKER_CTOR = "ca8d1b0b3376d1a339f408ad99bde0f70f5f261e607c172f63dc9
 # R1790 compares cached policy in the shared UTC type and preserves diagnostics.
 # R1794 uses the shared UTC clock for the same empty reservation fallback.
 # R1818 uses the same measured correction through shared UTC and preserves the refusal diagnostic.
-PINNED_TASK_WORKER_PROCESS = "b8820d424888728d2dc97df439ce05839dfac13cba4c052eedaeb9a75eec34ca"
+PINNED_TASK_WORKER_PROCESS = "189d31051ab2790b60e4f6f59f88170e9b78d81600c10d189bfa7732d90d6fbf"
 # R1787 uses the shared UTC formatter for the command's admission timestamp.
 # R1807 samples and formats the same poll and replay instants in shared UTC.
 PINNED_TASK_WORKER_TICK = "351b15f44f0fc5a74b010682da4ef85a4a54e73f64d779c7ba898d6b2705d1e7"
@@ -699,7 +699,7 @@ if SELF_TEST:
         ("system registry replaces actual context Work", SYSTEM_TASK_REGISTRY, "let execution = GuestSystemContextTaskWorkExecution::spawn(", "let execution = copied_context_owner("),
         ("system registry erases actual context result", SYSTEM_TASK_REGISTRY, "OriginalResult::Context(Box::new(result))", "OriginalResult::Task(Box::new(result))"),
         ("system registry selects Task settings for context", SYSTEM_TASK_REGISTRY, "config: SystemConfig::Context(config),", "config: SystemConfig::Task(config),"),
-        ("system Worker renews context deadline", TASK_WORKER, "ChronoDuration::from_std(task.lifetime())", "ChronoDuration::seconds(3600)"),
+        ("system Worker renews context deadline", TASK_WORKER, "checked_add_duration(task.lifetime())", "checked_add_duration(Duration::from_secs(3600))"),
         ("system registry skips local settlement", SYSTEM_TASK_REGISTRY, "finisher.locally_settled()", "true"),
         ("system registry skips actual joined custody", SYSTEM_TASK_REGISTRY, "*state = State::Joined(joined);", "drop(joined);"),
         ("system registry Drop loses actual join", SYSTEM_TASK_REGISTRY, "let result = consume_join(handle);", "return;"),
@@ -751,7 +751,7 @@ if SELF_TEST:
         ("context shared join bypassed", TASK_CONTEXT_WORK, "run_bound(&bound, stop, adapter, execution).await", "other_result().await"),
         ("context actual join bypassed", TASK_CONTEXT_WORK, "execution.into_result()", "execution.joined_result()"),
         ("context Worker admits unbounded local", TASK_WORKER, "!local.has_finite_ceiling()", "false"),
-        ("context Worker replaces original cut", TASK_WORKER, "ChronoDuration::from_std(task.config().lifetime())", "ChronoDuration::seconds(3600)"),
+        ("context Worker replaces original cut", TASK_WORKER, "checked_add_duration(task.config().lifetime())", "checked_add_duration(Duration::from_secs(3600))"),
         ("task registry loses registration", TASK_REGISTRY, "slots.insert(operation.into(), slot.clone());", "slots.clear();"),
         ("task registry ignores local settlement", TASK_REGISTRY, "finisher.locally_settled()", "true"),
         ("task registry Drop skips join", TASK_REGISTRY, "let result = consume_join(handle);", "return;"),
@@ -796,7 +796,7 @@ if SELF_TEST:
     # original legacy refusal control. Likewise exercise the new registration.
     for label, path, marker, old, new in (
         ("legacy Worker admits unbounded local", TASK_WORKER, "pub fn new_guest_task(", "!local.has_finite_ceiling()", "false"),
-        ("legacy Worker replaces original cut", TASK_WORKER, "let work: reasonbraid_core::WorkItem =", "ChronoDuration::from_std(task.config().lifetime())", "ChronoDuration::seconds(3600)"),
+        ("legacy Worker replaces original cut", TASK_WORKER, "let work: reasonbraid_core::WorkItem =", "checked_add_duration(task.config().lifetime())", "checked_add_duration(Duration::from_secs(3600))"),
         ("context registry loses registration", TASK_REGISTRY, "pub(super) fn start_context(", "slots.insert(operation.into(), slot.clone());", "slots.clear();"),
         ("legacy CLI permits unbounded local", TASK_CLI, ".guest_task_config\n", '.any(Option::is_none)', '.any(|_| false)'),
         ("context CLI permits unbounded local", TASK_CLI, ".guest_context_task_config\n", '.any(Option::is_none)', '.any(|_| false)'),

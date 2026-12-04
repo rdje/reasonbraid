@@ -31,7 +31,6 @@ use std::fmt;
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{Duration as ChronoDuration, Utc};
 use reasonbraid_adapter::{Adapter, RunRequest};
 use reasonbraid_core::{
     BudgetDimensions, EventId, ProviderAttemptId, ReservationReference, UtcTimestamp,
@@ -669,9 +668,9 @@ impl<A: Adapter> Worker<A> {
                             "cached admission decision is stale (decided {}, expires {}, \
                              server now {}, clock offset {} ms, recorded epoch {}, \
                              current epoch {})",
-                            chrono::DateTime::<Utc>::from(decision.decided_at),
-                            chrono::DateTime::<Utc>::from(decision.expires_at),
-                            chrono::DateTime::<Utc>::from(server_now),
+                            decision.decided_at,
+                            decision.expires_at,
+                            server_now,
                             correction.milliseconds(),
                             decision.revocation_epoch,
                             current_epoch
@@ -717,19 +716,24 @@ impl<A: Adapter> Worker<A> {
         #[cfg(unix)]
         if let ExecutionMode::GuestTask(task) = &self.mode {
             if task.context_enabled() {
-                let deadline = Utc::now()
-                    + ChronoDuration::from_std(task.config().lifetime())
-                        .expect("bounded configured task duration");
-                task.start_context(&self.node, &operation_id, deadline, self.local.clone())?;
+                let deadline = UtcTimestamp::now()
+                    .checked_add_duration(task.config().lifetime())
+                    .expect("bounded configured task duration");
+                task.start_context(
+                    &self.node,
+                    &operation_id,
+                    deadline.into(),
+                    self.local.clone(),
+                )?;
             } else {
                 let work: reasonbraid_core::WorkItem = serde_json::from_value(payload.clone())
                     .map_err(|_| {
                         WorkerError::MalformedPayload("unsupported original guest task work".into())
                     })?;
-                let deadline = Utc::now()
-                    + ChronoDuration::from_std(task.config().lifetime())
-                        .expect("bounded configured task duration");
-                let run = crate::GuestTaskRun::from_work(&work, deadline).map_err(|_| {
+                let deadline = UtcTimestamp::now()
+                    .checked_add_duration(task.config().lifetime())
+                    .expect("bounded configured task duration");
+                let run = crate::GuestTaskRun::from_work(&work, deadline.into()).map_err(|_| {
                     WorkerError::MalformedPayload("unsupported original guest task intent".into())
                 })?;
                 task.start(&self.node, &operation_id, run, self.local.clone())?;
@@ -741,10 +745,15 @@ impl<A: Adapter> Worker<A> {
         #[cfg(unix)]
         if let ExecutionMode::GuestSystemTask(task) = &self.mode {
             if task.context_enabled() {
-                let deadline = Utc::now()
-                    + ChronoDuration::from_std(task.lifetime())
-                        .expect("bounded configured system context task duration");
-                task.start_context(&self.node, &operation_id, deadline, self.local.clone())?;
+                let deadline = UtcTimestamp::now()
+                    .checked_add_duration(task.lifetime())
+                    .expect("bounded configured system context task duration");
+                task.start_context(
+                    &self.node,
+                    &operation_id,
+                    deadline.into(),
+                    self.local.clone(),
+                )?;
             } else {
                 let work: reasonbraid_core::WorkItem = serde_json::from_value(payload.clone())
                     .map_err(|_| {
@@ -752,10 +761,10 @@ impl<A: Adapter> Worker<A> {
                             "unsupported original system task work".into(),
                         )
                     })?;
-                let deadline = Utc::now()
-                    + ChronoDuration::from_std(task.lifetime())
-                        .expect("bounded configured system task duration");
-                let run = crate::GuestTaskRun::from_work(&work, deadline).map_err(|_| {
+                let deadline = UtcTimestamp::now()
+                    .checked_add_duration(task.lifetime())
+                    .expect("bounded configured system task duration");
+                let run = crate::GuestTaskRun::from_work(&work, deadline.into()).map_err(|_| {
                     WorkerError::MalformedPayload("unsupported original system task intent".into())
                 })?;
                 task.start(&self.node, &operation_id, run, self.local.clone())?;
@@ -798,17 +807,18 @@ impl<A: Adapter> Worker<A> {
 
         // The deadline follows the reservation's wall-clock allowance; a work item
         // without one gets the dev-profile default.
-        let deadline = Utc::now()
-            + ChronoDuration::seconds(
+        let deadline = UtcTimestamp::now()
+            .checked_add_duration(Duration::from_secs(
                 reservation
                     .dimensions
                     .wall_clock_seconds
                     .unwrap_or(60)
-                    .min(3600) as i64,
-            );
+                    .min(3600),
+            ))
+            .expect("bounded reservation deadline");
         let request = RunRequest {
             payload: payload.clone(),
-            deadline: Some(deadline.into()),
+            deadline: Some(deadline),
             budget_hint: None,
         };
 

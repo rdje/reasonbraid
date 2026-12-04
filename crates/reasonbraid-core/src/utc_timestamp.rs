@@ -68,6 +68,12 @@ impl UtcTimestamp {
         self.checked_add_nanoseconds(i128::from(milliseconds) * NANOS_PER_MILLISECOND)
     }
 
+    /// Add a duration without rounding its fractional seconds.
+    pub fn checked_add_duration(self, duration: Duration) -> Option<Self> {
+        let duration = time::Duration::try_from(duration).ok()?;
+        self.checked_add_nanoseconds(duration.whole_nanoseconds())
+    }
+
     /// Find the midpoint with another endpoint, rounding down to a nanosecond.
     pub fn checked_midpoint(self, other: Self) -> Option<Self> {
         self.checked_add_nanoseconds(other.signed_nanoseconds_since(self).div_euclid(2))
@@ -135,22 +141,22 @@ impl UtcTimestamp {
     /// Format UTC with a `+00:00` suffix and the existing 0, 3, 6, or 9
     /// fractional digits. Extended years retain their explicit sign.
     pub fn to_rfc3339(self) -> String {
-        self.format_utc("+00:00", FractionPrecision::Automatic)
+        self.format_utc('T', "+00:00", FractionPrecision::Automatic)
     }
 
     /// Render UTC with exactly three fractional digits and a `Z` suffix.
     pub fn to_rfc3339_millis_utc(self) -> String {
-        self.format_utc("Z", FractionPrecision::Milliseconds)
+        self.format_utc('T', "Z", FractionPrecision::Milliseconds)
     }
 
-    fn format_utc(self, suffix: &str, precision: FractionPrecision) -> String {
+    fn format_utc(self, separator: char, suffix: &str, precision: FractionPrecision) -> String {
         let utc = UtcDateTime::from_unix_timestamp(self.unix_second)
             .expect("UtcTimestamp constructor checks the calendar range");
         let leap = u8::from(self.nanosecond >= NANOS_PER_SECOND);
         let second = utc.second() + leap;
         let nanosecond = self.nanosecond % NANOS_PER_SECOND;
         let mut wire = format!(
-            "{}T{:02}:{:02}:{second:02}",
+            "{}{separator}{:02}:{:02}:{second:02}",
             utc.date(),
             utc.hour(),
             utc.minute()
@@ -171,6 +177,12 @@ impl UtcTimestamp {
         }
         wire.push_str(suffix);
         wire
+    }
+}
+
+impl fmt::Display for UtcTimestamp {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.format_utc(' ', " UTC", FractionPrecision::Automatic))
     }
 }
 
@@ -212,7 +224,7 @@ impl FromStr for UtcTimestamp {
 
 impl Serialize for UtcTimestamp {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_str(&self.format_utc("Z", FractionPrecision::Automatic))
+        serializer.serialize_str(&self.format_utc('T', "Z", FractionPrecision::Automatic))
     }
 }
 
@@ -264,9 +276,16 @@ mod tests {
             (LAST_SECOND + 1, 0),
         ];
         for (seconds, nanos) in cases {
+            let current = UtcTimestamp::from_unix_parts(seconds, nanos);
+            let previous = DateTime::<Utc>::from_timestamp(seconds, nanos);
             assert_eq!(
-                UtcTimestamp::from_unix_parts(seconds, nanos).map(UtcTimestamp::to_rfc3339),
-                DateTime::<Utc>::from_timestamp(seconds, nanos).map(|date| date.to_rfc3339()),
+                current.map(UtcTimestamp::to_rfc3339),
+                previous.map(|date| date.to_rfc3339()),
+                "{seconds}s {nanos}ns"
+            );
+            assert_eq!(
+                current.map(|date| date.to_string()),
+                previous.map(|date| date.to_string()),
                 "{seconds}s {nanos}ns"
             );
         }
@@ -275,6 +294,43 @@ mod tests {
         let during = UtcTimestamp::from_unix_parts(leap_second, 1_000_000_000).unwrap();
         let next = UtcTimestamp::from_unix_parts(leap_second + 1, 0).unwrap();
         assert!(last < during && during < next);
+    }
+
+    #[test]
+    fn utc_timestamp_checked_duration_addition_matches_the_previous_clock() {
+        let leap_second = utc_datetime!(2016-12-31 23:59:59).unix_timestamp();
+        let instants = [
+            (FIRST_SECOND, 0),
+            (-1, 999_999_999),
+            (0, 0),
+            (leap_second, 999_999_999),
+            (leap_second, 1_234_567_890),
+            (leap_second, 1_999_999_999),
+            (LAST_SECOND, 999_999_999),
+        ];
+        let durations = [
+            Duration::ZERO,
+            Duration::from_nanos(1),
+            Duration::from_nanos(123_456_789),
+            Duration::new(1, 999_999_999),
+            Duration::from_secs(86_400),
+            Duration::MAX,
+        ];
+        for (seconds, nanos) in instants {
+            let previous = DateTime::<Utc>::from_timestamp(seconds, nanos).unwrap();
+            let current = UtcTimestamp::from_unix_parts(seconds, nanos).unwrap();
+            for duration in durations {
+                let expected = chrono::Duration::from_std(duration)
+                    .ok()
+                    .and_then(|offset| previous.checked_add_signed(offset))
+                    .map(UtcTimestamp::from);
+                assert_eq!(
+                    current.checked_add_duration(duration),
+                    expected,
+                    "{seconds}s {nanos}ns shifted by {duration:?}"
+                );
+            }
+        }
     }
 
     #[test]

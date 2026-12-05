@@ -15,7 +15,7 @@ use super::Stored;
 use crate::authority::{
     self,
     principal::{principal_route, PrincipalRoute},
-    transaction::{database_now_in_tx, GuardError},
+    transaction::{database_now_utc_in_tx, GuardError},
     AuthorizationOutcome, CommandAuthz, GuardMode, TenantTransaction,
 };
 
@@ -101,7 +101,7 @@ async fn authorize(
         }
     }
     // Actual advancing database time AFTER original-row waits, never BEGIN time.
-    let at = database_now_in_tx(conn).await?;
+    let at = database_now_utc_in_tx(conn).await?;
     let authz = CommandAuthz {
         actor: actor_handle_for_subject(request.principal),
         principal: request.principal.clone(),
@@ -111,7 +111,7 @@ async fn authorize(
             tenant_id: request.tenant,
         },
     };
-    Ok(authority::authorize_in_tx(&mut *conn, &authz, at.into()).await?)
+    Ok(authority::authorize_in_tx(&mut *conn, &authz, at).await?)
 }
 
 async fn refuse(

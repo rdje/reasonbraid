@@ -3758,13 +3758,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     sender notifications.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.130`
-  Status: `pending` — migrate mailbox directory and saved-report admission clocks.
-  Owner: engineering, after the explicit mailbox receipt clocks.
+  Status: `done` — mailbox directory and saved-report admission use checked UTC.
+  Owner: REASONBRAID-REPAIR-1911, after clean `f527859d`.
   Scope: use the checked connection clock directly for name resolution,
     broadcast preflight admission and saved-report adjudication. Preserve
     each route's authorization, lock order and receipt behavior.
   Acceptance: check scoped name resolution, atomic broadcast replay and
     actual saved-report authority after waits.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.131`
+  Status: `pending` — migrate guarded recruitment opening clocks.
+  Owner: engineering, after the remaining mailbox directory and saved-report clocks.
+  Scope: use checked UTC for initial scope routing, invitation admission,
+    later scope validation and the shared post-insert offer time. Preserve
+    the separate clocks and checked scope predicates at each wait boundary.
+  Acceptance: check finite bilateral consent, invitation expiry after the
+    advisory wait, post-insert directory expiry and full rollback if a
+    later route requires an uncovered scope.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3950,7 +3960,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.130` | `pending` | Migrate mailbox directory and saved-report admission clocks. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.131` | `pending` | Migrate guarded recruitment opening clocks. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4089,6 +4099,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fl | `GENERATED-ARTIFACTS.6.17.5.127` | `done` | Seven native cases and two unit controls cover quota behavior and timestamp bounds. |
 | 1fm | `GENERATED-ARTIFACTS.6.17.5.128` | `done` | Five native cases cover post-wait authority, direct and broadcast replay, and caller-owned publication and correction. |
 | 1fn | `GENERATED-ARTIFACTS.6.17.5.129` | `done` | Three native cases cover stored receipt dates, privacy, post-lock expiry and committed notifications. |
+| 1fo | `GENERATED-ARTIFACTS.6.17.5.130` | `done` | Three native cases cover name resolution, broadcast replay and saved-report admission. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7831,3 +7842,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Replays preserve the first date and privacy decision, the sender sees only committed shared opens, and an ACK waiting beyond expiry returns the existing refusal. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The messages chapter describes the checked first-open clock and stored ACK timestamp.
 - Commit: REASONBRAID-REPAIR-1910 (leaf GENERATED-ARTIFACTS.6.17.5.129).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.130
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1911 | Migrate mailbox directory and saved-report admission clocks
+- Behavior: feed the checked UTC connection clock directly to mailbox name resolution, broadcast preflight admission and saved-report adjudication.
+- Limits: PostgreSQL retains microseconds. Broadcast copies retain their individual send checks. Scope and replay contracts are unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Three mailbox admissions converted the checked database time to Chrono and immediately converted it back.
+- [x] **ADDRESSED** — Use checked UTC directly on each retained transaction after the existing waits. The bound-timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact mailbox::pending::tests::only_original_private_operation_can_release` passed the native composite with actual saved-report admission. Exact `enrollment_transaction::mailbox_name_resolution_reaches_offline_peers_within_send_scope` and `messages::a_peer_broadcast_keeps_its_original_scoped_deliveries_on_replay` also passed on the owned database.
+- [x] **NO REGRESSION** — Name resolution keeps its tenant and visibility boundaries, broadcast replays its original receipts, and administrative saved-report checks use current authority after their waits. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The messages chapter describes the three guarded clocks and the per-copy broadcast checks.
+- Commit: REASONBRAID-REPAIR-1911 (leaf GENERATED-ARTIFACTS.6.17.5.130).

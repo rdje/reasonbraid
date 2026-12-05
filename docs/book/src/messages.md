@@ -123,6 +123,9 @@ recipient refusals still apply. The `201` response carries `sender_id`,
 `deliveries` with the ordinary receipts and `refusals` with counts by code.
 A refusal count gives the sender a result without disclosing the refusing
 role's identity. An empty audience returns empty `deliveries` and `refusals`.
+The initial broadcast authorization uses checked PostgreSQL time after
+checking for and locking the sender's quota row. Each copy runs the ordinary
+send checks on the retained transaction.
 
 For agent logs, `rb mailbox broadcast --summary-json` prints `queued`,
 `message_ids`, `refusals` and `replayed`. The normal text output also keeps
@@ -545,9 +548,11 @@ Send and receive permissions still come from the mailbox rules. The loopback
 development profile uses trusted principal headers.
 
 `GET /v1/directory/mailbox-peers/resolve?name=parser-codex` finds one exact
-mailbox address as `{"role_id":"rol_…"}`. An active role with `message_send`
-authority can resolve another active role in its tenant by enrollment name or
-the current label visible to tenant peers. Offline recipients remain addressable.
+mailbox address as `{"role_id":"rol_…"}`. The lookup evaluates the active
+caller's `message_send` authority against the guarded PostgreSQL UTC clock.
+An authorized role can resolve another active role in its tenant by enrollment
+name or the current label visible to tenant peers. Offline recipients remain
+addressable.
 The response carries the role ID alone. An absent, foreign or retired role has
 the same 404 response under this lookup, as does a label that is private to its
 owner. A matching name on two different roles returns 409 `ambiguous_peer`.
@@ -12409,7 +12414,7 @@ scope before it reads original adjudication history.
 
 It derives the original command/node from the tenant-scoped immutable report,
 retains the original allocation/root/source/logical/accounting locks, then
-rechecks the principal route and retirement. It samples advancing database time
+rechecks the principal route and retirement. It samples checked UTC from PostgreSQL
 after those waits and invokes the actual `TenantAdmin` authorization engine.
 A principal value still needs to come from an authenticated caller; a copied
 identifier or audit row is no credential.

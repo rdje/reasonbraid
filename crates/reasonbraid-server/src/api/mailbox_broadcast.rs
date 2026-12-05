@@ -146,7 +146,7 @@ pub(super) async fn send(
         return Ok((StatusCode::OK, Json(receipt)).into_response());
     }
 
-    let at = authority::transaction::database_now_in_tx(&mut tx).await?;
+    let at = authority::transaction::database_now_utc_in_tx(&mut tx).await?;
     let authz = CommandAuthz {
         actor: actor_handle_for_subject(&principal),
         principal: principal.clone(),
@@ -155,7 +155,7 @@ pub(super) async fn send(
         target: ResourceTarget::Tenant { tenant_id },
     };
     if let AuthorizationOutcome::Denied { reason, record_id } =
-        authority::authorize_in_tx(&mut *tx, &authz, at.into()).await?
+        authority::authorize_in_tx(&mut *tx, &authz, at).await?
     {
         tx.commit().await?;
         return Err(ControlApiError::unauthorized(format!(

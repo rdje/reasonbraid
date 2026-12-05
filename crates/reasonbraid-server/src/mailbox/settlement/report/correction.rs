@@ -1,6 +1,5 @@
 //! Explicit saved-answer publication; original unknown execution stays unknown.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     AdministrativeEffectRecord, AdministrativeOperation, AdministrativeOutcome,
     AdministrativeReason, AdministrativeRefusal, DelegationConstraints, EventId, GrantSubject,
@@ -119,7 +118,7 @@ async fn refused(
     context: &mut TenantTransaction<'_>,
     request: &Request<'_>,
     record: String,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     reason: Refusal,
 ) -> Result<Outcome, Error> {
     let code = match reason {
@@ -131,7 +130,7 @@ async fn refused(
         context,
         request,
         &record,
-        at.into(),
+        at,
         AdministrativeOutcome::Refused {
             code,
             detail: AdministrativeReason::new(format!(
@@ -433,7 +432,7 @@ pub(crate) async fn publish_in_tx(
                     context,
                     request,
                     &administrative_ref,
-                    at.into(),
+                    at,
                     AdministrativeOutcome::NoOp {
                         detail: AdministrativeReason::new(
                             "Original saved answer correction already published",
@@ -509,7 +508,6 @@ pub(crate) async fn publish_in_tx(
         }
         _ => return Err(Error::RollbackRequired),
     };
-    let at = UtcTimestamp::from(at);
     let tx = context.transaction(request.tenant, GuardMode::Shared)?;
     let ack=sqlx::query("UPDATE role_messages SET acknowledged_at=$4 WHERE tenant_id=$1 AND message_id=$2 AND recipient_role=$3 AND acknowledged_at IS NULL AND created_at<=$4 AND $4<expires_at")
         .bind(request.tenant.to_string()).bind(&stored.input_message_id).bind(&stored.recipient_role)

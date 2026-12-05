@@ -17,6 +17,7 @@
 //! does not exist gets, so a refusal reveals no other tenant's roles.
 
 use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use serde::Serialize;
 use sqlx::{PgConnection, Postgres, Transaction};
 
@@ -313,7 +314,7 @@ pub async fn insert(
     sender_id: &str,
     draft: &Draft<'_>,
     ttl: i64,
-    now: DateTime<Utc>,
+    now: UtcTimestamp,
 ) -> Result<Option<Stored>, sqlx::Error> {
     // A literal, not `format!`: the bound-instant census reads only literal SQL
     // (`scripts/census_bound_instants.py`), and `created_at` is bound from Rust.
@@ -333,7 +334,7 @@ pub async fn insert(
     .bind(draft.body)
     .bind(draft.reply_to)
     .bind(draft.idempotency_key)
-    .bind(now)
+    .bind(crate::db::encode_utc_timestamp(now)?)
     .bind(ttl as f64)
     .fetch_optional(connection)
     .await

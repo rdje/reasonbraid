@@ -182,7 +182,8 @@ reconciliation. A logical refusal retains the authorization decision and any
 quota denial described above; it does not create a message.
 
 Before evaluating new send authority, the route locks the sender's existing
-quota row and then reads advancing database time. If a request waits for that
+quota row and then reads checked UTC from PostgreSQL. That sample supplies the
+admission, quota event and stored creation time. If a request waits for that
 lock until after its grant expires, the answer is `403 unauthorized`, with a
 denial record and no quota use or message. Arriving before grant expiry does not
 backdate a new send. Taking the lock alone grants no authority and consumes no

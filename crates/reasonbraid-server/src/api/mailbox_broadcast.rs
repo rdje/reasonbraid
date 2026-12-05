@@ -206,7 +206,9 @@ pub(super) async fn send(
             .await
             .map_err(message_send_error)?
         {
-            SendOutcome::Inserted { message, at, .. } => deliveries.push(message.receipt(at)),
+            SendOutcome::Inserted { message, at, .. } => {
+                deliveries.push(message.receipt(at.into()))
+            }
             SendOutcome::Refused(refusal) => {
                 let error = message_send_refusal(refusal, &delivery);
                 if error.status.is_server_error() {

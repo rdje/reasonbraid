@@ -1,9 +1,8 @@
 //! Current administrative/send conjunction; saved original composition is separate.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, DelegationConstraints, GrantAction, GrantSubject, ResourceTarget,
-    TenantId,
+    TenantId, UtcTimestamp,
 };
 use sqlx::PgConnection;
 
@@ -96,11 +95,11 @@ async fn check_caller<'a>(
 pub(crate) enum Permission {
     Allowed {
         administrative_ref: String,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     },
     Refused {
         administrative_ref: Option<String>,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
         reason: super::SendRefusal,
     },
 }
@@ -114,7 +113,7 @@ pub(crate) async fn check_permissions_in_tx(
     let checked = check_caller(context, tenant, principal, constraints).await?;
     let tx = context.transaction(tenant, GuardMode::Shared)?;
     checked.validate(tx).await?;
-    let at = crate::authority::transaction::database_now_in_tx(tx).await?;
+    let at = crate::authority::transaction::database_now_utc_in_tx(tx).await?;
     match Identity::Adjudicated(&checked)
         .admit(tx, &checked.command(tenant), at)
         .await?

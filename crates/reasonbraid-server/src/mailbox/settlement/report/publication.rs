@@ -265,7 +265,7 @@ pub(crate) async fn publish_in_tx(
     // The input was already locked before quota; this may not overwrite a manual ACK.
     let tx = context.transaction(scope.tenant, GuardMode::Shared)?;
     let updated=sqlx::query("UPDATE role_messages SET acknowledged_at=$4 WHERE tenant_id=$1 AND message_id=$2 AND recipient_role=$3 AND acknowledged_at IS NULL AND created_at<=$4 AND $4<expires_at")
-        .bind(scope.tenant.to_string()).bind(&source.input).bind(&source.recipient).bind(at)
+        .bind(scope.tenant.to_string()).bind(&source.input).bind(&source.recipient).bind(crate::db::encode_utc_timestamp(at)?)
         .execute(&mut **tx).await?;
     if updated.rows_affected() != 1 {
         return Err(Error::RollbackRequired);

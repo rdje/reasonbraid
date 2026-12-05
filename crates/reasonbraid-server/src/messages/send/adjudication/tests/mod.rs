@@ -166,7 +166,7 @@ pub(in crate::messages::send) async fn administrative_conjunction(
         panic!("current conjunction precedes existing-key metadata")
     };
     let current:bool=sqlx::query_scalar("SELECT action='tenant_admin' AND decision='allowed' AND actor=$2 AND decided_at=$3 FROM authorization_records WHERE record_id=$1")
-        .bind(admin_ref).bind(actor_handle_for_subject(&principal).to_string()).bind(at).fetch_one(pool).await.unwrap();
+        .bind(admin_ref).bind(actor_handle_for_subject(&principal).to_string()).bind(crate::db::encode_utc_timestamp(at).unwrap()).fetch_one(pool).await.unwrap();
     assert!(
         current,
         "cached content has actual fresh admin metadata, never cached permission"
@@ -182,8 +182,8 @@ pub(in crate::messages::send) async fn administrative_conjunction(
         let SendOutcome::Inserted{message,at,authz_ref,administrative_ref:Some(admin_ref)}=
             send_in_tx(context,tenant,&caller,Some(&delegation),&draft(&recipient,&input,"adjudicated-rollback")).await? else { panic!("actual admin plus caller/source Send must provisionally insert") };
         let coherent:bool=sqlx::query_scalar("SELECT admin.action='tenant_admin' AND admin.decision='allowed' AND admin.actor=$4 AND admin.subject_id IS NULL AND admin.decided_at=$3 AND send.action='message_send' AND send.decision='allowed' AND send.actor=$4 AND send.subject_id=$5 AND send.decided_at=$3 FROM authorization_records admin JOIN authorization_records send ON send.record_id=$2 WHERE admin.record_id=$1")
-            .bind(admin_ref).bind(authz_ref).bind(at).bind(actor_handle_for_subject(&caller).to_string()).bind(delegation.on_behalf_of.id_string()).fetch_one(context.connection(tenant,GuardMode::Shared)?).await?;
-        assert!(coherent && message.created_at==at && message.sender_id==delegation.on_behalf_of.id_string());
+            .bind(admin_ref).bind(authz_ref).bind(crate::db::encode_utc_timestamp(at)?).bind(actor_handle_for_subject(&caller).to_string()).bind(delegation.on_behalf_of.id_string()).fetch_one(context.connection(tenant,GuardMode::Shared)?).await?;
+        assert!(coherent && UtcTimestamp::from(message.created_at)==at && message.sender_id==delegation.on_behalf_of.id_string());
         Err(SendError::Storage(sqlx::Error::Protocol("owned whole caller rollback".into())))
     })).await;
     assert!(matches!(aborted, Err(SendError::Storage(_))));
@@ -213,7 +213,7 @@ async fn direct_role(
             send_in_tx(context,tenant,&principal,None,&draft(&recipient,&input,"adjudicated-direct-role")).await? else {panic!("actual role's own explicit admin and Send permit provisional send")};
         assert_eq!(message.sender_id,principal.id_string());
         let actor:bool=sqlx::query_scalar("SELECT actor=$2 AND subject_id IS NULL AND decided_at=$3 FROM authorization_records WHERE record_id=$1")
-            .bind(admin_ref).bind(actor_handle_for_subject(&principal).to_string()).bind(at).fetch_one(context.connection(tenant,GuardMode::Shared)?).await?;
+            .bind(admin_ref).bind(actor_handle_for_subject(&principal).to_string()).bind(crate::db::encode_utc_timestamp(at)?).fetch_one(context.connection(tenant,GuardMode::Shared)?).await?;
         assert!(actor);
         Err(SendError::Storage(sqlx::Error::Protocol("owned direct-role caller rollback".into())))
     })).await;

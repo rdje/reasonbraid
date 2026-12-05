@@ -7451,7 +7451,7 @@ async fn send_message(
     match outcome {
         SendOutcome::Inserted { message, at, .. } => {
             tx.commit().await?;
-            Ok((StatusCode::CREATED, Json(message.receipt(at))).into_response())
+            Ok((StatusCode::CREATED, Json(message.receipt(at.into()))).into_response())
         }
         SendOutcome::Existing { message, at, .. } => {
             tx.commit().await?;
@@ -7557,7 +7557,7 @@ fn redelivery(
     stored: &crate::messages::Stored,
     draft: &crate::messages::Draft<'_>,
     ttl: i64,
-    now: DateTime<Utc>,
+    now: UtcTimestamp,
 ) -> Result<Response, ControlApiError> {
     if !stored.answers(draft, ttl) {
         return Err(ControlApiError {
@@ -7569,7 +7569,7 @@ fn redelivery(
             ),
         });
     }
-    let mut receipt = stored.receipt(now);
+    let mut receipt = stored.receipt(now.into());
     receipt["replayed"] = json!(true);
     Ok((StatusCode::OK, Json(receipt)).into_response())
 }

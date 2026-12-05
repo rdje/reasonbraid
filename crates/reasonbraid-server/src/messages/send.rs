@@ -1,6 +1,5 @@
 //! Shared send admission on a caller-owned, guarded transaction.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, GrantAction, GrantSubject, MailboxNoReplyReason, ResourceTarget,
     TenantId, UtcTimestamp,
@@ -21,27 +20,27 @@ pub(crate) mod handling;
 pub(crate) enum SendOutcome {
     Inserted {
         message: Stored,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
         authz_ref: String,
         administrative_ref: Option<String>,
     },
     Existing {
         message: Stored,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
         administrative_ref: Option<String>,
     },
     KeyConflict {
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     },
     Refused(SendRefusal),
     AdjudicatedRefusal {
         administrative_ref: String,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
         reason: SendRefusal,
     },
 }
 impl SendOutcome {
-    fn refused(reason: SendRefusal, administrative_ref: Option<String>, at: DateTime<Utc>) -> Self {
+    fn refused(reason: SendRefusal, administrative_ref: Option<String>, at: UtcTimestamp) -> Self {
         match administrative_ref {
             Some(administrative_ref) => Self::AdjudicatedRefusal {
                 administrative_ref,
@@ -188,10 +187,10 @@ impl Identity<'_> {
         &self,
         tx: &mut Transaction<'_, Postgres>,
         command: &CommandAuthz,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<Admission, SendError> {
         if let Self::Original { source, .. } = self {
-            if let Some(reason) = source.check_in_tx(tx, UtcTimestamp::from(at)).await? {
+            if let Some(reason) = source.check_in_tx(tx, at).await? {
                 return Ok(Admission::Refused {
                     reason: SendRefusal::Original(reason),
                     administrative_ref: None,
@@ -227,7 +226,7 @@ impl Identity<'_> {
             None
         };
         if let Self::Correction { source, .. } = self {
-            if let Some(reason) = source.check_in_tx(tx, UtcTimestamp::from(at)).await? {
+            if let Some(reason) = source.check_in_tx(tx, at).await? {
                 return Ok(Admission::Refused {
                     reason: SendRefusal::Original(reason),
                     administrative_ref,
@@ -250,9 +249,9 @@ impl Identity<'_> {
 async fn authorize(
     tx: &mut Transaction<'_, Postgres>,
     command: &CommandAuthz,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<Admission, SendError> {
-    match authority::authorize_in_tx(&mut **tx, command, at.into()).await? {
+    match authority::authorize_in_tx(&mut **tx, command, at).await? {
         AuthorizationOutcome::Denied { reason, record_id } => {
             crate::telemetry::metrics().incr("authorization_denials");
             Ok(Admission::Refused {
@@ -308,7 +307,7 @@ async fn send_with_identity_in_tx(
     let tenant = tenant_id.to_string();
     let sender = identity.sender();
     identity.validate(tx).await?;
-    let at = authority::transaction::database_now_in_tx(tx).await?;
+    let at = authority::transaction::database_now_utc_in_tx(tx).await?;
     let command = identity.command(tenant_id);
     // Stored messages have no original-delegate caller or handling admission
     // binding. These lookups pass their current conjunction before cached content.
@@ -358,7 +357,7 @@ async fn send_with_identity_in_tx(
     };
     let configured = crate::quota::lock_sender_in_tx(tx, &tenant, &sender).await?;
     identity.validate(tx).await?;
-    let at = authority::transaction::database_now_in_tx(tx).await?;
+    let at = authority::transaction::database_now_utc_in_tx(tx).await?;
     let (authz_ref, administrative_ref) = match identity.admit(tx, &command, at).await? {
         Admission::Allowed {
             record_id,
@@ -402,14 +401,7 @@ async fn send_with_identity_in_tx(
         ));
     }
     let quota = if configured {
-        crate::quota::check_in_tx(
-            &mut **tx,
-            &tenant,
-            crate::quota::SCOPE_SENDER,
-            &sender,
-            at.into(),
-        )
-        .await
+        crate::quota::check_in_tx(&mut **tx, &tenant, crate::quota::SCOPE_SENDER, &sender, at).await
     } else {
         Err(QuotaError::Unconfigured {
             scope_kind: crate::quota::SCOPE_SENDER.to_owned(),

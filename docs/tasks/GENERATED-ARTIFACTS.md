@@ -3738,13 +3738,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     recovery through the ordinary entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.128`
-  Status: `pending` — migrate the shared message send clock.
-  Owner: engineering, after the rolling quota window repair.
+  Status: `done` — shared send admission and outcomes use checked UTC.
+  Owner: REASONBRAID-REPAIR-1909, after clean `1594b87a`.
   Scope: carry checked UTC through the shared send admission and provisional
     outcomes. Adapt the direct, broadcast and mailbox settlement consumers
     while preserving recorded message dates and receipt formats.
   Acceptance: check ordinary send and replay, expiry after lock waits, and
     caller-owned publication, refusal and correction.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.129`
+  Status: `pending` — migrate explicit mailbox open and acknowledgement clocks.
+  Owner: engineering, after the shared message send clock.
+  Scope: use checked UTC for each post-lock database sample and write.
+    Decode the first stored open for a replay and retain the original
+    acknowledgement and read-receipt formats.
+  Acceptance: check exact dates, privacy, expiry after waits and committed
+    sender notifications.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3930,7 +3939,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.128` | `pending` | Migrate the shared message send clock. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.129` | `pending` | Migrate explicit mailbox open and acknowledgement clocks. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4067,6 +4076,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fj | `GENERATED-ARTIFACTS.6.17.5.125` | `done` | Six native cases and one unit control cover the boundary, guard waits, offer dates and Handle grant authority. |
 | 1fk | `GENERATED-ARTIFACTS.6.17.5.126` | `done` | Four native cases cover post-wait token and result decisions and reservation ordering. |
 | 1fl | `GENERATED-ARTIFACTS.6.17.5.127` | `done` | Seven native cases and two unit controls cover quota behavior and timestamp bounds. |
+| 1fm | `GENERATED-ARTIFACTS.6.17.5.128` | `done` | Five native cases cover post-wait authority, direct and broadcast replay, and caller-owned publication and correction. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7783,3 +7793,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Large windows at both failure boundaries count the original finite use, return `429`, and record separate denials. Restoring the ordinary window permits the next send. The full focused pass stopped and removed its owned cluster. The failed run stopped and retained its local evidence under the ignored test root.
 - [x] **LOCKSTEP** — The messages and recruitment chapters document strict window semantics, the calendar floor and the initiator evaluation time.
 - Commit: REASONBRAID-REPAIR-1908 (leaf GENERATED-ARTIFACTS.6.17.5.127).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.128
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1909 | Migrate the shared message send clock
+- Behavior: use checked UTC for send admission, provisional outcomes, message creation and caller-owned publication evidence.
+- Limits: PostgreSQL retains microseconds. Stored-message reads still use the legacy date representation. Direct and broadcast receipts keep their established wire formats.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The shared send and preliminary adjudication paths converted the database clock back to Chrono before admission and persistence.
+- [x] **ADDRESSED** — Carry checked UTC through the direct, delegated, handling and correction conjunctions, quota, insert and publication. Keep the compatibility conversion at the stored-message receipt interface. Update the census clock rationale, with 80 sites and 78 keys and all 40 self-test controls passing.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact messages::send::tests::caller_composes_reply_quota_and_ack_before_commit` passed the native composite. Exact native `messages` cases `a_message_to_a_role_of_the_same_tenant_is_kept_for_it`, `a_peer_broadcast_keeps_its_original_scoped_deliveries_on_replay`, `a_redelivery_is_answered_once_and_a_reused_key_conflicts` and `a_send_waiting_on_sender_quota_rechecks_grant_expiry` also passed.
+- [x] **NO REGRESSION** — Admission timestamps match stored creation in the adjudicated path. Direct and broadcast replay keep their scoped receipts. Expiry is re-evaluated after the quota wait, and publication and correction commit or roll back with their caller. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The messages chapter identifies the shared timestamp for new sends.
+- Commit: REASONBRAID-REPAIR-1909 (leaf GENERATED-ARTIFACTS.6.17.5.128).

@@ -42,7 +42,7 @@ use std::{
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
     AdministrativeOutcome, AdministrativeRefusal, AdministrativeTargetId, AgentRoleId, GrantAction,
-    GrantSubject, ResourceTarget, TenantId,
+    GrantSubject, ResourceTarget, TenantId, UtcTimestamp,
 };
 
 use super::effects::{bounded_detail, record_administrative_effect_in_tx};
@@ -195,10 +195,9 @@ pub(crate) async fn attest_capability_in_one_transaction(
             require_profile_principal(conn, &principal, tenant_id, &initial_principal, &scopes)
                 .await?;
             // Database time AFTER the guard wait: authority that ended while this
-            // request queued must be evaluated as ended, and the version this
-            // writes is stamped with the instant it was actually written rather
-            // than one read before the wait.
-            let at = tx.database_now().await?;
+            // request queued must be evaluated as ended. The admission, version
+            // and effect use the same evaluation instant.
+            let at = tx.database_now_utc().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
             let authz = CommandAuthz {
                 actor: actor_handle_for_subject(&principal),
@@ -207,7 +206,7 @@ pub(crate) async fn attest_capability_in_one_transaction(
                 action: GrantAction::TenantAdmin,
                 target: ResourceTarget::Tenant { tenant_id },
             };
-            let record_id = match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
+            let record_id = match authorize_in_tx(&mut *conn, &authz, at).await? {
                 super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
                 super::AuthorizationOutcome::Denied { record_id, reason } => {
                     // The denial record IS the evidence. No operation existed, so
@@ -250,7 +249,7 @@ pub(crate) async fn attest_capability_in_one_transaction(
                         &actor_handle_for_subject(&principal).to_string(),
                         &taxonomy_id,
                         &evidence_ref,
-                        at,
+                        at.into(),
                     )
                     .await?
                 }
@@ -302,7 +301,7 @@ pub(crate) async fn attest_capability_in_one_transaction(
                     // to invent; the evidence reference rides the claim itself.
                     submitted_reason: None,
                     outcome,
-                    effected_at: at.into(),
+                    effected_at: at,
                 },
             )
             .await?;
@@ -467,7 +466,7 @@ pub(crate) async fn import_card_in_one_transaction(
             let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
             require_profile_principal(conn, &principal, tenant_id, &initial_principal, &scopes)
                 .await?;
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let authz = CommandAuthz {
                 actor: actor_handle_for_subject(&principal),
                 principal: principal.clone(),
@@ -477,7 +476,7 @@ pub(crate) async fn import_card_in_one_transaction(
             };
             let record_id = {
                 let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
-                match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
+                match authorize_in_tx(&mut *conn, &authz, at).await? {
                     super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
                     super::AuthorizationOutcome::Denied { record_id, reason } => {
                         return Ok(CardImport {
@@ -564,7 +563,7 @@ pub(crate) async fn import_card_in_one_transaction(
                     // The wire body carries no reason, so there is none to record.
                     submitted_reason: None,
                     outcome: effect,
-                    effected_at: at.into(),
+                    effected_at: at,
                 },
             )
             .await?;
@@ -594,7 +593,7 @@ async fn import_after_admission(
     tx: &mut super::TenantTransaction<'_>,
     tenant_id: TenantId,
     submitted: Submitted<'_>,
-    at: chrono::DateTime<chrono::Utc>,
+    at: UtcTimestamp,
     principal: &GrantSubject,
     record_id: &str,
 ) -> Result<CardImportResult, GuardError> {
@@ -807,7 +806,7 @@ async fn import_after_admission(
     .bind(&card.origin_role_id)
     .bind(presented_digest)
     .bind(record_id)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .bind(&executes_on)
     .fetch_optional(&mut *conn)
     .await?;
@@ -849,7 +848,8 @@ async fn import_after_admission(
     for claim in &mut profile.capabilities {
         claim.confidence = crate::profiles::ClaimConfidence::SelfAsserted;
     }
-    crate::profiles::write_profile_in_tx(&mut *conn, &role_id, &role_id, &profile, at).await?;
+    crate::profiles::write_profile_in_tx(&mut *conn, &role_id, &role_id, &profile, at.into())
+        .await?;
 
     Ok(CardImportResult::Imported {
         role_id,

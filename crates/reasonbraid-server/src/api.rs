@@ -8761,7 +8761,7 @@ async fn get_profile(
             String,
             String,
             String,
-            DateTime<Utc>,
+            time::OffsetDateTime,
             Option<String>,
             Option<String>,
         );
@@ -8783,6 +8783,7 @@ async fn get_profile(
             runs_on,
         )) = provenance
         {
+            let imported_at = crate::db::decode_utc_timestamp(imported_at, "imported_at")?;
             body["imported_from"] = json!({
                 "origin_tenant_id": origin_tenant_id,
                 "origin_role_id": origin_role_id,

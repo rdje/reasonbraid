@@ -307,7 +307,9 @@ claim now reads:
   a different tenant is denied — the admission is evaluated against the tenant the
   role belongs to, not the one the caller administers.
 - It writes a **new version**, so the upgrade is in the history like any other
-  change, attributed to the attesting owner.
+  change, attributed to the attesting owner. Its `written_at`, admission and
+  effect use the same checked database instant sampled after the authority guard
+  wait.
 - `404` answers both "no profile for this role" and "no capability by that
   taxonomy id" with the same message. The [effect
   record](authority.md#attesting-a-capability-claim) is where the two stop being
@@ -525,12 +527,15 @@ whatever `execution` it names.
 
 The full-class read of an imported role (`GET /v1/profiles/{role_id}` by the
 role or its tenant administrator) carries `imported_from` — the origin pair, the
-card digest, the time, the `execution` binding and its `executes_on` node, and
-`runs_on`, the node it resolves to **now** — so where a local role came from is
-on the ledger and not only in whoever still holds the card. `runs_on` is `null`
-for an origin binding whose agreement no longer stands, and for a local binding
-it is the role's own id whether or not a node is enrolled yet. A sibling or a
-network reader does not see any of it.
+card digest, `imported_at`, the `execution` binding and its `executes_on` node,
+and `runs_on`, the node it resolves to **now**. The stored import time shares
+the initial profile version's write instant and the original admission and
+effect. The reader returns it with microsecond precision and an explicit
+UTC offset (`+00:00`). An unreadable stored import date returns
+`500 dependency_unavailable` to a full reader. A sibling or network reader
+receives the filtered profile without import provenance. `runs_on` is `null`
+when an origin binding's agreement no longer stands. For a local binding it
+names the role even before a node is enrolled.
 
 ⛔ **What the digest rung proves, and what it does not.** It proves the card's
 bytes are the ones the digest names — integrity. It does **not** prove the card

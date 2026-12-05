@@ -16454,25 +16454,32 @@ async fn an_attestation_records_its_outcome_and_carries_its_receipt() {
         .unwrap()
         .to_string();
     let written: Value = response.json().await.expect("attest json");
-    let (kind, outcome, effected_at): (Value, Value, chrono::DateTime<chrono::Utc>) =
-        sqlx::query_as(
-            "SELECT operation, outcome, effected_at FROM administrative_effects WHERE record_id = $1",
-        )
-        .bind(&receipt)
-        .fetch_one(&pool)
-        .await
-        .expect("the effect record exists");
+    let (kind, outcome, effected_at): (Value, Value, time::OffsetDateTime) = sqlx::query_as(
+        "SELECT operation, outcome, effected_at FROM administrative_effects WHERE record_id = $1",
+    )
+    .bind(&receipt)
+    .fetch_one(&pool)
+    .await
+    .expect("the effect record exists");
     assert_eq!(kind["kind"], json!("capability_claim_attest"), "{kind}");
     assert_eq!(kind["role_id"], json!(role_id), "{kind}");
     assert_eq!(kind["taxonomy_id"], json!("code_review"), "{kind}");
     assert_eq!(outcome["kind"], json!("applied"), "{outcome}");
-    // Compare INSTANTS, not their spellings: the response serializes UTC as `Z`
-    // and chrono's `to_rfc3339` as `+00:00`, which are the same moment.
-    let written_at: chrono::DateTime<chrono::Utc> = written["written_at"]
+    let written_at: reasonbraid_core::UtcTimestamp = written["written_at"]
         .as_str()
         .unwrap()
         .parse()
         .expect("the response carries an RFC3339 instant");
+    let effected_at = reasonbraid_core::UtcTimestamp::from_unix_parts(
+        effected_at.unix_timestamp(),
+        effected_at.nanosecond(),
+    )
+    .expect("the stored effect has a supported UTC date");
+    let admission = reasonbraid_server::load_authorization_record(&pool, &receipt)
+        .await
+        .expect("read the attestation admission")
+        .expect("the attestation admission committed");
+    assert_eq!(effected_at, admission.decided_at);
     assert_eq!(
         written_at, effected_at,
         "the version is stamped with the transaction's own time"

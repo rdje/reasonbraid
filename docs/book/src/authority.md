@@ -3675,9 +3675,9 @@ Routing and import share the existing fifteen-second operation budget. Calling-
 role retirement and binding changes use the same pre-admission403/409 responses
 as attestation, without an authorization receipt. The digest ladder, consent,
 local grant-issuer limitation, provisioning, replay and final effect retain
-their existing behaviour. This implementation shares the fast syntax/format
-smoke check; type checking and native import interleavings are deferred to the
-later batch.
+their existing behaviour. The focused PostgreSQL checks exercise the original
+import's timestamps through the full profile read and rollback on a profile
+write failure.
 
 Everything admitted remains inside the final transaction, in this order:
 
@@ -3798,17 +3798,17 @@ and retirement after waits, before admission. Routing and the write share the
 existing fifteen-second operation budget. A human caller keeps direct target
 guard acquisition.
 
-The final transaction holds database time sampled after waits, the admission
-on that connection, the role's version anchor taken `FOR UPDATE`, the current
-profile read, the single claim's upgrade, the new version and the effect record.
+The final transaction samples checked UTC after the authority guard wait.
+The admission, profile version and effect record share that instant. The
+transaction also holds the role's version anchor `FOR UPDATE` through the
+current profile read and the claim upgrade.
 A calling role that retired while waiting receives the existing403 response;
 a changed binding receives409. Both refusals precede admission and carry no
 authorization receipt. The target's missing-profile/claim and admitted outcome
 contracts remain unchanged.
 
-This caller-retention implementation has a fast Rust syntax/format smoke check.
-Type checking and live PostgreSQL interleavings are scheduled for the later batch under
-the director's feature-first policy; this is not a new native race qualification.
+The focused PostgreSQL receipt check exercises a successful attestation and
+an admitted refusal through this route.
 
 The mode is shared and the reason is measured rather than inherited: an
 attestation writes no authority and advances no revocation epoch, so it is not a

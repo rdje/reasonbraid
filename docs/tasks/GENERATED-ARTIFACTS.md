@@ -3608,13 +3608,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     import through its HTTP route and recheck the rendered explanation.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.116`
-  Status: `pending` — migrate profile administration timestamps.
-  Owner: engineering, after the guarded grant-issuance clock.
+  Status: `done` — profile administration and import provenance use checked UTC.
+  Owner: REASONBRAID-REPAIR-1897, after clean `819a3449`.
   Scope: pass a checked UTC evaluation time through capability attestation,
-    card import, its provenance row and the administrative evidence. Preserve
-    the existing timestamp contract at profile-version writer boundaries.
+    card import, its provenance write and authorized read, and the
+    administrative evidence. Preserve the timestamp contract at profile-version
+    writer boundaries.
+  Census defect: `collect` reports `card_imports.imported_at` as caller-supplied
+    and contained at the write site. Its previous adjudication said it was never
+    read back. `get_profile` selects that stored value for the full-class
+    `imported_from.imported_at` field. Correct the adjudication and exercise
+    the authorized projection with the import's durable evidence.
   Acceptance: check matching admission, effect and provenance timestamps,
     ordinary profile attestation and import failure rollback.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.117`
+  Status: `pending` — migrate stored profile version timestamps.
+  Owner: engineering, after profile administration timestamps.
+  Scope: pass checked UTC directly to the shared version writer and decode the
+    stored version time in the current, historical, list and transactional
+    readers. Retain the distinct wire formatting used by each response.
+  Acceptance: check current and historical readback, concurrent versions and
+    attestation, with caller scope and storage-failure behavior preserved.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3800,7 +3815,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.116` | `pending` | Migrate profile administration timestamps. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.117` | `pending` | Migrate stored profile version timestamps. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3925,6 +3940,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1f7 | `GENERATED-ARTIFACTS.6.17.5.113` | `done` | Three native cases preserve retirement evidence equality, settlement and corrupt-date refusal. |
 | 1f8 | `GENERATED-ARTIFACTS.6.17.5.114` | `done` | Four native cases preserve exact revocation, admission, effect and token timestamps and guarded refusal. |
 | 1f9 | `GENERATED-ARTIFACTS.6.17.5.115` | `done` | Seven native cases check parent eligibility, both guard orders, timestamp precision, rollback and card import. |
+| 1fa | `GENERATED-ARTIFACTS.6.17.5.116` | `done` | Three native cases verify profile timestamps, restricted provenance, malformed evidence and rollback. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7485,3 +7501,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The issuance cases preserve fixed microseconds, independent tenant progress and anchor rollback. `cargo test --locked -p reasonbraid-server --test cards --offline -- --nocapture --test-threads=1 --exact the_card_import_runs_the_ladder_and_lands_the_local_role` passed through the actual HTTP import, with its normal local grant and rollback on a controlled grant-write failure. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The authority chapter and annex explain the two standalone writers, current HTTP revocation, and shared issuance-time check inside development enrollment and card import.
 - Commit: REASONBRAID-REPAIR-1896 (leaf GENERATED-ARTIFACTS.6.17.5.115).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.116
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1897 | Migrate profile administration timestamps
+- Behavior: use the guarded UTC sample for profile attestation, card import and their audit records. Encode import provenance with the checked storage codec and check its date when rendering the full profile.
+- Limits: the two version writer boundaries still accept their compatibility timestamp type. A full profile response reports unreadable import provenance as a storage error. Tenant and network views omit that provenance.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both transactions converted the guarded clock to Chrono before passing it to shared UTC evidence. The timestamp census treated the import's durable date as never read back, even though `get_profile` selects `ci.imported_at` for full-class provenance.
+- [x] **ADDRESSED** — Carry checked UTC through the transactions and checked encoding/decoding through the authorized provenance path. Record that the import uses a database clock and the full response reads the stored value. The census still resolves 80 sites and 78 keys, and all 40 self-test controls passed.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact an_attestation_records_its_outcome_and_carries_its_receipt` passed. The returned version's time equals the admission and effect. The admitted refusal retains its evidence.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test cards --offline -- --nocapture --test-threads=1 --exact an_import_is_identified_by_its_origin_not_its_label a_profile_write_failure_leaves_no_imported_identity_behind` passed two. The original import, admission, effect, initial profile and authorized read agree to the stored microsecond, including after replay. A date outside the UTC calendar returns `500 dependency_unavailable` to the full reader and stays absent for the network reader. Restoring it restores the original response. Failed profile writes still roll back the import. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The authority and profile chapters describe the shared evidence instant, full-class visibility, the explicit UTC offset and the storage-error response.
+- Commit: REASONBRAID-REPAIR-1897 (leaf GENERATED-ARTIFACTS.6.17.5.116).

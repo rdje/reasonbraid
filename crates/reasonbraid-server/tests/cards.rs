@@ -1336,9 +1336,10 @@ async fn an_import_is_identified_by_its_origin_not_its_label() {
         }
     };
     let (card1, digest1) = export(role_id.clone()).await;
-    let (status, _, first) = import(card1.clone(), digest1.clone()).await;
+    let (status, first_receipt, first) = import(card1.clone(), digest1.clone()).await;
     assert_eq!(status, 200, "the first import lands: {first}");
     let local = first["role_id"].as_str().unwrap().to_string();
+    let first_receipt = first_receipt.expect("the first import's admission");
 
     // 1. The same card again is a REPLAY naming the same local role, recorded
     //    as a no-op, writing nothing.
@@ -1391,7 +1392,8 @@ async fn an_import_is_identified_by_its_origin_not_its_label() {
     assert_eq!(roles, 1, "one local identity for one origin role");
 
     // 3. The provenance is on the ledger, read on the full class only.
-    let (status, own) = get(&client, &base, &format!("/v1/profiles/{local}"), &b_admin).await;
+    let profile_path = format!("/v1/profiles/{local}");
+    let (status, own) = get(&client, &base, &profile_path, &b_admin).await;
     assert_eq!(status, 200, "{own}");
     assert_eq!(
         own["imported_from"]["origin_tenant_id"],
@@ -1404,12 +1406,62 @@ async fn an_import_is_identified_by_its_origin_not_its_label() {
         "{own}"
     );
     assert_eq!(own["imported_from"]["card_digest"], json!(digest1), "{own}");
-    let (status, foreign) = get(&client, &base, &format!("/v1/profiles/{local}"), &a_admin).await;
-    assert_eq!(status, 200, "{foreign}");
+    let (imported_at, decided_at, effected_at): (
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+    ) = sqlx::query_as(
+        "SELECT c.imported_at, a.decided_at, e.effected_at FROM card_imports c \
+         JOIN authorization_records a USING (tenant_id, record_id) \
+         JOIN administrative_effects e USING (tenant_id, record_id) \
+         WHERE c.tenant_id = $1 AND c.role_id = $2 AND c.record_id = $3",
+    )
+    .bind(&tenant_b)
+    .bind(&local)
+    .bind(&first_receipt)
+    .fetch_one(&pool)
+    .await
+    .expect("the original import's provenance, admission and effect");
+    assert_eq!(imported_at, decided_at);
+    assert_eq!(imported_at, effected_at);
+    let timestamp = reasonbraid_core::UtcTimestamp::from_unix_parts(
+        imported_at.unix_timestamp(),
+        imported_at.nanosecond(),
+    )
+    .expect("the stored import has a supported UTC date")
+    .to_rfc3339();
+    assert!(timestamp.ends_with("+00:00"));
+    assert_eq!(own["imported_from"]["imported_at"], timestamp);
+    assert_eq!(own["written_at"], timestamp);
+
+    sqlx::query(
+        "UPDATE card_imports SET imported_at = '270000-01-01 00:00:00+00'::timestamptz \
+         WHERE tenant_id = $1 AND role_id = $2",
+    )
+    .bind(&tenant_b)
+    .bind(&local)
+    .execute(&pool)
+    .await
+    .expect("make only the original provenance time unreadable");
+    let (unreadable_status, unreadable) = get(&client, &base, &profile_path, &b_admin).await;
+    let (foreign_status, foreign) = get(&client, &base, &profile_path, &a_admin).await;
+    sqlx::query("UPDATE card_imports SET imported_at = $3 WHERE tenant_id = $1 AND role_id = $2")
+        .bind(&tenant_b)
+        .bind(&local)
+        .bind(imported_at)
+        .execute(&pool)
+        .await
+        .expect("restore the original provenance time");
+    assert_eq!(unreadable_status, 500, "{unreadable}");
+    assert_eq!(unreadable["code"], "dependency_unavailable");
+    assert_eq!(foreign_status, 200, "{foreign}");
     assert!(
         foreign.get("imported_from").is_none(),
         "the origin is the importing tenant's record, absent for a network reader: {foreign}"
     );
+    let (status, restored) = get(&client, &base, &profile_path, &b_admin).await;
+    assert_eq!(status, 200, "{restored}");
+    assert_eq!(restored["imported_from"]["imported_at"], timestamp);
 
     // 4. A DIFFERENT origin carrying the taken label is still the label refusal.
     let (status, twin) = enroll(

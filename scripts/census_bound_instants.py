@@ -694,8 +694,8 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
          "`at` is tx.database_now() in the same transaction"),
     ("reasonbraid-server/src/authority/profile_admin.rs",
      "import_after_admission", "card_imports.imported_at"):
-        ("caller_supplied", "contained", "contained",
-         "written and never read back: the caller binds `at` from tx.database_now(), and CardImportResult carries no instant"),
+        ("caller_supplied", "contained", "database_clock",
+         "the caller samples tx.database_now_utc(); CardImportResult carries no instant, and the full profile reader renders the stored PostgreSQL timestamp"),
     ("reasonbraid-server/src/budget.rs",
      "hold_for_unknown_outcome_in_tx", "budget_reservations.outcome_unknown_at"):
         ("caller_supplied", "contained", "contained",
@@ -822,11 +822,11 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/profiles.rs",
      "write_profile_in_tx", "agent_profiles.updated_at"):
         ("caller_supplied", "reaches_return", "database_clock",
-         "all three callers bind `at` from database_now_in_tx or tx.database_now(); attest_capability_in_tx inherits it from profile_admin.rs"),
+         "the profile PUT supplies tx.database_now(); card import and attestation convert their tx.database_now_utc() samples at the version writer boundaries"),
     ("reasonbraid-server/src/profiles.rs",
      "write_profile_in_tx", "profile_versions.written_at"):
         ("caller_supplied", "reaches_return", "database_clock",
-         "all three callers bind `at` from database_now_in_tx or tx.database_now(); attest_capability_in_tx inherits it from profile_admin.rs"),
+         "the profile PUT supplies tx.database_now(); card import and attestation convert their tx.database_now_utc() samples at the version writer boundaries"),
     ("reasonbraid-server/src/quota.rs",
      "check_in_tx", "quota_events.at"):
         ("caller_supplied", "contained", "contained",

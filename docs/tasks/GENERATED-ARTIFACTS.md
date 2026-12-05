@@ -1466,8 +1466,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Resume `PEER-COLLAB.4.6.2.6.8.3` after the normal clean commit.
 
 - ID: `GENERATED-ARTIFACTS.5.11`
-  Status: `pending` — complete the December 5 safe artifact review.
-  Owner: engineering, at the clean boundary after `.6.17.5.56`.
+  Status: `done` — complete the December 5 safe artifact review.
+  Owner: REASONBRAID-CLEANUP-0030, after clean `bff9178e`.
   Scope: recheck the project root and both Rust artifact layouts for
     disposable logs and binaries. Confirm residue from this verification
     slice. Retain active build products and material needed for replay.
@@ -3001,8 +3001,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.5.11` | `pending` | Finish the due guarded artifact review and resume the UTC migration. |
-| 1a0 | `GENERATED-ARTIFACTS.6.17.5.57` | `pending` | Migrate stored policy review scheduling dates to shared UTC. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.57` | `pending` | Migrate stored policy review scheduling dates to shared UTC. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3067,6 +3066,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cj | `GENERATED-ARTIFACTS.6.17.5.54` | `done` | Direct Node Chrono edge removed. All Node test targets type-check and nine exact integration cases pass. |
 | 1ck | `GENERATED-ARTIFACTS.6.17.5.55` | `done` | One Core control and eight PostgreSQL outbox tests pass for lease precision, bounds and fencing. |
 | 1cl | `GENERATED-ARTIFACTS.6.17.5.56` | `done` | The guarded listing preserves historical UTC precision and returns a controlled error for unsupported stored dates. |
+| 1cm | `GENERATED-ARTIFACTS.5.11` | `done` | The daily review removes two duplicate build-success logs, 412 logical bytes, and verifies residue. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5840,3 +5840,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **RENDERED BOOK** — `make book` renders the historical receipt timestamp and the response code under the receipt listing.
 - The first commit attempt highlighted the missing literal Cargo invocation in the focused check record. The evidence now includes the invocation and actual result from the passing native run.
 - Commit: REASONBRAID-REPAIR-1836 (leaf GENERATED-ARTIFACTS.6.17.5.56).
+
+## Change record — GENERATED-ARTIFACTS.5.11
+
+- Change record: 2026-12-05 | REASONBRAID-CLEANUP-0030 | Complete the December 5 safe artifact review
+- Behavior: remove the two duplicate mdBook success logs `target/book_17.log` and `target/book_222.log`, totaling 412 logical bytes.
+- Limits: scoped to those repository-local, ignored logs. Retain the compiler caches and remaining diagnostics.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both files contain the same canonical book build command and generic success lines. The two 206-byte files share SHA-256 `7b125a0265e12a08a975adb69b72a901d5f5681053efb24b8f0c9daf14142c22`. `git check-ignore` confirms both names and a fixed-string tracked-source search finds no citation. The guard checks original identity, age, owner, link count and volume. Native `lsof` finds no open handles.
+- [x] **ADDRESSED / FOCUSED CHECK** — Guarded unlink removes exactly two files. An independent top-level scan finds both paths absent and the log count falls from 2627 to 2625. Each completed PostgreSQL workspace is absent after its runner exits.
+- [x] **NO REGRESSION** — The completed same-volume census observes 30 legacy and 3514 current incremental `.bin` files, with no `.log` or `.bin` matches in either release or deps tree. The rebuildable book and its producer are retained. The first read-only scan was canceled during the legacy deps walk. The follow-up stats only directories and matching names and completes all roots.
+- [x] **LOCKSTEP** — Overwrite the latest cleanup entry and update the building annex, task index and resume pointer. Resume policy review UTC migration after the clean commit.
+- Commit: REASONBRAID-CLEANUP-0030 (leaf GENERATED-ARTIFACTS.5.11).

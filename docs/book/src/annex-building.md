@@ -2269,6 +2269,11 @@ Review generated artifacts about once per day. Check `release`,
 layout and the legacy `target` layout. The latest sweep and its retained
 evidence are recorded in `docs/ARTIFACT_CLEANUP.md`.
 
+The December 5, 2026 review removed two byte-identical mdBook success logs,
+totaling 412 logical bytes. It verified that both completed PostgreSQL test
+workspaces were already absent. The ongoing UTC migration uses the retained
+compiler caches. The owning record is `GENERATED-ARTIFACTS.5.11`.
+
 The November 24, 2026 director-requested compiler cleanup covers six declared
 legacy/current deps and incremental roots. It removes 40,593 uncited single-link
 compiler files and 402 empty directories, totaling 85,586,574,763 logical bytes.

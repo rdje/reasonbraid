@@ -17,4 +17,4 @@ Future censuses include the launcher-declared intermediate root `target/cargo-bu
 as well as preserved legacy paths; the dated procedure remains a frozen historical
 operation, not authority to delete a new population.
 
-Last cleanup: 2026-12-04T00:23:04Z — removed two closed synthetic mailbox fixture state files totaling 428 logical bytes. Verified the retained reproduction and censused both Rust build layouts. Owner `GENERATED-ARTIFACTS.5.10`.
+Last cleanup: 2026-12-05T05:19:02Z — removed two duplicate mdBook success logs totaling 412 logical bytes. Censused both Rust layouts and confirmed the completed PostgreSQL workspaces were absent. Owner `GENERATED-ARTIFACTS.5.11`.

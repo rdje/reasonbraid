@@ -3459,6 +3459,11 @@ Receipts are returned oldest first, by `created_at`, and the query is bound to
 the named tenant — a receipt is a **local** row naming a remote reference, so
 this returns what this deployment recorded, never the counterparty's own trail.
 
+The reader validates stored dates against the supported UTC calendar and
+preserves PostgreSQL's microsecond precision, for example
+`1999-12-31T23:59:59.999999Z`. A stored date outside that calendar yields
+HTTP 500 with code `dependency_unavailable` for the whole listing.
+
 ### Administering a federation direction
 
 A federation agreement is **both-sides**: each tenant records its own direction

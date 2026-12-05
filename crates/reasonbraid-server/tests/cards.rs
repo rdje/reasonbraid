@@ -569,17 +569,11 @@ async fn the_card_import_runs_the_ladder_and_lands_the_local_role() {
         local_ref, local_role,
         "the local reference is the fresh role"
     );
-    let (status, listed) = get(
-        &client,
-        &base,
-        &format!("/v1/audit/receipts?tenant_id={tenant_b}"),
-        &b_admin,
-    )
-    .await;
+    let receipt_path = format!("/v1/audit/receipts?tenant_id={tenant_b}");
+    let (status, listed) = get(&client, &base, &receipt_path, &b_admin).await;
     assert_eq!(status, 200, "the receipts read: {listed}");
-    let listed_kinds: Vec<String> = listed["receipts"]
-        .as_array()
-        .unwrap()
+    let listed_receipts = listed["receipts"].as_array().unwrap();
+    let listed_kinds: Vec<String> = listed_receipts
         .iter()
         .filter_map(|r| r["kind"].as_str().map(|k| k.to_string()))
         .collect();
@@ -595,6 +589,42 @@ async fn the_card_import_runs_the_ladder_and_lands_the_local_role() {
         listed_kinds.iter().any(|k| k.as_str() == "agreement"),
         "the read surface also carries the agreement receipts"
     );
+    let import = listed_receipts
+        .iter()
+        .find(|receipt| receipt["kind"] == "card_import")
+        .unwrap();
+    assert!(import["created_at"].as_str().unwrap().ends_with('Z'));
+    let receipt_id = import["receipt_id"].as_str().unwrap();
+    let historical = "1999-12-31T23:59:59.999999Z";
+    for (date, expected_status) in [
+        (historical, 200),
+        ("infinity", 500),
+        ("-infinity", 500),
+        (historical, 200),
+    ] {
+        let updated = sqlx::query(
+            "UPDATE cross_domain_receipts SET created_at = ($1::text)::timestamptz
+             WHERE tenant_id = $2 AND receipt_id = $3",
+        )
+        .bind(date)
+        .bind(&tenant_b)
+        .bind(receipt_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+        assert_eq!(updated.rows_affected(), 1);
+        let (status, listed) = get(&client, &base, &receipt_path, &b_admin).await;
+        assert_eq!(status, expected_status, "receipt dated {date}: {listed}");
+        if status == 200 {
+            assert_eq!(listed["receipts"][0]["receipt_id"], receipt_id);
+            assert_eq!(listed["receipts"][0]["created_at"], historical);
+        } else {
+            assert_eq!(
+                listed,
+                json!({"code": "dependency_unavailable", "message": "internal server error"})
+            );
+        }
+    }
 }
 
 // ── The atomic import (`SIGNOFF-REPAIR.3.3.4.11.3`) ───────────────────────────

@@ -1465,6 +1465,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     only verified disposable files and save the current cleanup date.
     Resume `PEER-COLLAB.4.6.2.6.8.3` after the normal clean commit.
 
+- ID: `GENERATED-ARTIFACTS.5.11`
+  Status: `pending` — complete the December 5 safe artifact review.
+  Owner: engineering, at the clean boundary after `.6.17.5.56`.
+  Scope: recheck the project root and both Rust artifact layouts for
+    disposable logs and binaries. Confirm residue from this verification
+    slice. Retain active build products and material needed for replay.
+  Acceptance: record the census and verified removals, if any, in the
+    latest-only cleanup record and building annex. Resume `.6.17.5.57`
+    after the cleanup commit.
+
 - ID: `GENERATED-ARTIFACTS.4.1.1`
   Status: `done`
   Priority: P1 ledger retrieval foundation before notice/history migration.
@@ -2870,8 +2880,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     through the actual PostgreSQL entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.56`
-  Status: `pending` — validate PostgreSQL dates in the cross-domain receipt reader.
-  Owner: engineering, after the outbox lease clock. Priority P2.
+  Status: `done` — validate PostgreSQL dates in the cross-domain receipt reader.
+  Owner: REASONBRAID-REPAIR-1836, after clean `53414946`. Priority P2.
   Source finding: the Server's receipt listing decodes PostgreSQL
     `TIMESTAMPTZ` directly as Chrono. The locked binary decoder adds the
     stored microsecond count with panicking arithmetic. PostgreSQL's infinity
@@ -2884,6 +2894,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     outside the supported calendar through the guarded receipt listing.
     The unsupported date yields a controlled error. Reuse the checked
     conversion where later Server read slices require it.
+  Continuity: the director reported a harness notice and recap before
+    verification. At 05:03 UTC, resume from committed `53414946` and the
+    four intact worktree changes. The test runner started after resumption.
+  Host coordination: at 05:04 UTC the only visible SpecForge role was
+    `specforge-kimi-main`, subscribed to the broker. ReasonBraid's earlier
+    owner request stayed queued without acknowledgement. Reply to FSMGen's
+    latest coordination message and acknowledge its five pending requests.
+    No owner release or host reservation was confirmed.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.57`
+  Status: `pending` — migrate policy review scheduling dates to shared UTC.
+  Owner: engineering, after the receipt reader and due artifact review.
+  Scope: decode the three stored occurrence sources and latest review dates
+    using checked UTC. Preserve the existing database-clock waiver window,
+    exact timestamp comparisons and per-tenant repeat scheduling.
+  Acceptance: run the existing recurrence and tenant-scope checks in
+    PostgreSQL, including their review and occurrence date comparisons.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2974,7 +3001,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.56` | `pending` | Validate stored timestamp bounds in the cross-domain receipt listing. |
+| 1 | `GENERATED-ARTIFACTS.5.11` | `pending` | Finish the due guarded artifact review and resume the UTC migration. |
+| 1a0 | `GENERATED-ARTIFACTS.6.17.5.57` | `pending` | Migrate stored policy review scheduling dates to shared UTC. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3038,6 +3066,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ci | `GENERATED-ARTIFACTS.6.17.5.53` | `done` | Eleven exact cases verify shared UTC library fixtures, both calendar ends and the one-nanosecond cutoff. |
 | 1cj | `GENERATED-ARTIFACTS.6.17.5.54` | `done` | Direct Node Chrono edge removed. All Node test targets type-check and nine exact integration cases pass. |
 | 1ck | `GENERATED-ARTIFACTS.6.17.5.55` | `done` | One Core control and eight PostgreSQL outbox tests pass for lease precision, bounds and fencing. |
+| 1cl | `GENERATED-ARTIFACTS.6.17.5.56` | `done` | The guarded listing preserves historical UTC precision and returns a controlled error for unsupported stored dates. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5797,3 +5826,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the one accessor, two bound-clock entry points, their SQLx 0.8.6 encoder behavior and the updated original test callers. The authority chapter includes the Rust call sequence, signed precision example and out-of-range refusal. The next reader task owns supported calendar validation for stored cross-domain receipts.
 - [x] **RENDERED BOOK** — `make book` renders the PostgreSQL outbox lease anchor, the pre-2000 microsecond example and the controlled range error.
 - Commit: REASONBRAID-REPAIR-1835 (leaf GENERATED-ARTIFACTS.6.17.5.55).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.56
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1836 | Validate stored cross-domain receipt dates
+- Behavior: the tenant-admin receipt listing reads PostgreSQL times through SQLx Time and checks the calendar before serializing shared UTC. Unsupported stored dates return HTTP 500 with code `dependency_unavailable`.
+- Limits: scoped to cross-domain receipt listing and its PostgreSQL read path. Other server timestamp paths and the workspace advisory gate remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Source review confirms that the former binary decoder uses panicking addition and that the receipt schema permits timestamps outside the supported UTC calendar.
+- [x] **FIX / FOCUSED CHECK** — The owned PostgreSQL runner invokes `cargo test --locked -p reasonbraid-server --test cards --offline the_card_import_runs_the_ladder_and_lands_the_local_role -- --nocapture --test-threads=1 --exact`. Result: 1 passed, 0 failed, 0 ignored, 11 filtered out. Both unsupported stored dates reach the typed column error through HTTP. The runner stops and removes its cluster.
+- [x] **NO REGRESSION** — The current receipt keeps its UTC suffix. The historical receipt sorts first and retains all six stored fractional digits. The two range refusals return the same generic error shape, and restoring a valid stored date restores the listing. The original card-import and agreement receipt checks pass.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the one date column and its boundary conversion against the original tenant authorization and ordering. The authority chapter gives the exact historical date example and documented error response.
+- [x] **RENDERED BOOK** — `make book` renders the historical receipt timestamp and the response code under the receipt listing.
+- The first commit attempt highlighted the missing literal Cargo invocation in the focused check record. The evidence now includes the invocation and actual result from the passing native run.
+- Commit: REASONBRAID-REPAIR-1836 (leaf GENERATED-ARTIFACTS.6.17.5.56).

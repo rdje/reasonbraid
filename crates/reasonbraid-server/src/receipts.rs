@@ -9,8 +9,9 @@
 //! card's digest, and the origin keeps no record of the cards it mints
 //! (`SIGNOFF-REPAIR.11.45`).
 
-use chrono::{DateTime, Utc};
+use reasonbraid_core::{InvalidUtcTimestamp, UtcTimestamp};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 /// The receipt kinds.
 pub const KIND_CARD_IMPORT: &str = "card_import";
@@ -61,7 +62,7 @@ pub struct StoredReceipt {
     pub kind: String,
     pub remote_ref: String,
     pub local_ref: String,
-    pub created_at: DateTime<Utc>,
+    pub created_at: UtcTimestamp,
 }
 
 /// The tenant's receipts (oldest first — the read surface).
@@ -75,7 +76,7 @@ pub async fn list(pool: &PgPool, tenant_id: &str) -> Result<Vec<StoredReceipt>, 
             String,
             String,
             String,
-            DateTime<Utc>,
+            OffsetDateTime,
         ),
     >(
         "SELECT receipt_id, tenant_id, remote_tenant_id, kind, remote_ref, local_ref, created_at \
@@ -84,11 +85,18 @@ pub async fn list(pool: &PgPool, tenant_id: &str) -> Result<Vec<StoredReceipt>, 
     .bind(tenant_id)
     .fetch_all(pool)
     .await?;
-    Ok(rows
-        .into_iter()
+    rows.into_iter()
         .map(
             |(receipt_id, tenant_id, remote_tenant_id, kind, remote_ref, local_ref, created_at)| {
-                StoredReceipt {
+                let created_at = UtcTimestamp::from_unix_parts(
+                    created_at.unix_timestamp(),
+                    created_at.nanosecond(),
+                )
+                .ok_or_else(|| sqlx::Error::ColumnDecode {
+                    index: "created_at".into(),
+                    source: Box::new(InvalidUtcTimestamp),
+                })?;
+                Ok(StoredReceipt {
                     receipt_id,
                     tenant_id,
                     remote_tenant_id,
@@ -96,8 +104,8 @@ pub async fn list(pool: &PgPool, tenant_id: &str) -> Result<Vec<StoredReceipt>, 
                     remote_ref,
                     local_ref,
                     created_at,
-                }
+                })
             },
         )
-        .collect())
+        .collect()
 }

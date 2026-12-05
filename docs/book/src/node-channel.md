@@ -1114,6 +1114,17 @@ decision the node has not yet taken. A second verdict on the same open row is
 refused `409 invalid_transition`; an attempt that is not open, or whose node is
 another tenant's, is `400`; an unknown verdict is `400`.
 
+The first decision uses one guarded PostgreSQL time for the stored verdict,
+the admission, the administrative effect and the reply. The reply and the
+own-tenant listing render `adjudicated_at` with PostgreSQL's microsecond
+precision and an explicit `+00:00` offset. The listing uses the same format
+for `first_reported_at` and `last_reported_at`. A repeat cites the original
+verdict date in the conflict message and records a no-op at the repeat's
+evaluation time. An unreadable stored verdict date returns
+`500 dependency_unavailable` without a receipt on the write path. An admitted
+listing that cannot decode a stored date returns `500` with the committed
+inspection receipt.
+
 If the reply is lost, the node can remain uncertain after the server closes
 the row. The next report can reopen the attempt before a further handshake
 delivers the recorded verdict. Repair is tracked in `GENERATED-ARTIFACTS.6.25`.

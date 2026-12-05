@@ -687,7 +687,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/authority/node_admin.rs",
      "adjudicate_ambiguous_attempt_in_one_transaction", "node_ambiguous_attempts.adjudicated_at"):
         ("database_clock", "reaches_return", "database_clock",
-         "`at` is tx.database_now() in the same transaction"),
+         "`at` is tx.database_now_utc() in the same guarded transaction"),
     ("reasonbraid-server/src/authority/node_admin.rs",
      "replay_command_with_possible_duplicate_in_one_transaction", "node_inbox.decided_at"):
         ("database_clock", "reaches_return", "database_clock",

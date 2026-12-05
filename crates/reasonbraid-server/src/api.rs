@@ -3209,12 +3209,12 @@ async fn list_ambiguous_attempts(
                 String,
                 String,
                 String,
-                DateTime<Utc>,
-                DateTime<Utc>,
+                time::OffsetDateTime,
+                time::OffsetDateTime,
                 i64,
                 Option<String>,
                 Option<String>,
-                Option<DateTime<Utc>>,
+                Option<time::OffsetDateTime>,
             );
             let rows: Vec<Row> = sqlx::query_as(
                 "SELECT a.node_id, a.attempt_id, a.operation_id, a.reason, \
@@ -3242,6 +3242,11 @@ async fn list_ambiguous_attempts(
                         operator_reason,
                         adjudicated_at,
                     )| {
+                        let first = crate::db::decode_utc_timestamp(first, "first_reported_at")?;
+                        let last = crate::db::decode_utc_timestamp(last, "last_reported_at")?;
+                        let adjudicated_at = adjudicated_at
+                            .map(|at| crate::db::decode_utc_timestamp(at, "adjudicated_at"))
+                            .transpose()?;
                         let mut row = json!({
                             "node_id": node_id,
                             "attempt_id": attempt_id,
@@ -3260,10 +3265,10 @@ async fn list_ambiguous_attempts(
                             row["operator_reason"] = json!(reason);
                             row["adjudicated_at"] = json!(at.to_rfc3339());
                         }
-                        row
+                        Ok(row)
                     },
                 )
-                .collect();
+                .collect::<Result<_, sqlx::Error>>()?;
             let safe_actions: Vec<Value> = AMBIGUOUS_ATTEMPT_ACTIONS
                 .iter()
                 .map(|a| {

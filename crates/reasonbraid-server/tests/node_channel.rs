@@ -853,22 +853,47 @@ async fn an_operator_adjudicates_an_ambiguous_attempt_and_the_node_applies_it() 
     assert_eq!(recorded["verdict"], json!("failed_known"));
     assert_eq!(recorded["applied_by_node"], json!(false));
     let receipt = receipt.expect("the receipt header");
-    let effect_kind: String = sqlx::query_scalar(
-        "SELECT operation->>'kind' FROM administrative_effects WHERE record_id = $1",
+    let admission = reasonbraid_server::load_authorization_record(&pool, &receipt)
+        .await
+        .unwrap()
+        .expect("the adjudication admission");
+    let effect = node_effect(&pool, &tenant, Some(receipt.clone()))
+        .await
+        .expect("the adjudication effect");
+    assert!(matches!(
+        effect.operation,
+        reasonbraid_core::AdministrativeOperation::NodeAttemptAdjudicate { .. }
+    ));
+    assert!(effect.outcome.changed_protected_state());
+    assert_eq!(effect.effected_at, admission.decided_at);
+    let (first, last, adjudicated): (
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+    ) = sqlx::query_as(
+        "SELECT a.first_reported_at, a.last_reported_at, a.adjudicated_at \
+         FROM node_ambiguous_attempts a JOIN nodes n USING (node_id) \
+         WHERE n.tenant_id = $1 AND a.node_id = $2 AND a.attempt_id = 'patt_adj_1'",
     )
-    .bind(&receipt)
+    .bind(&tenant)
+    .bind(&node_id)
     .fetch_one(&pool)
     .await
-    .expect("the administrative effect");
-    assert_eq!(effect_kind, "node_attempt_adjudicate");
-    let listed = client
-        .get(format!(
-            "{base}/v1/admin/nodes/ambiguous-attempts?tenant_id={tenant}"
-        ))
-        .header(PRINCIPAL_HEADER, &admin)
-        .send()
-        .await
-        .expect("list request");
+    .expect("the stored dates");
+    assert_eq!(
+        adjudicated.unix_timestamp_nanos(),
+        effect.effected_at.unix_nanoseconds()
+    );
+    assert_eq!(recorded["adjudicated_at"], effect.effected_at.to_rfc3339());
+    let list = || {
+        client
+            .get(format!(
+                "{base}/v1/admin/nodes/ambiguous-attempts?tenant_id={tenant}"
+            ))
+            .header(PRINCIPAL_HEADER, &admin)
+            .send()
+    };
+    let listed = list().await.expect("list request");
     assert_eq!(listed.status().as_u16(), 200);
     let listed: Value = listed.json().await.expect("list json");
     let open = listed["attempts"].as_array().unwrap();
@@ -882,7 +907,12 @@ async fn an_operator_adjudicates_an_ambiguous_attempt_and_the_node_applies_it() 
         json!("failed_known"),
         "{listed}"
     );
-    assert!(open[0]["adjudicated_at"].is_string(), "{listed}");
+    for (field, stored) in [("first_reported_at", first), ("last_reported_at", last)] {
+        let expected = UtcTimestamp::from_unix_parts(stored.unix_timestamp(), stored.nanosecond())
+            .expect("stored date is in the public UTC calendar");
+        assert_eq!(open[0][field], expected.to_rfc3339());
+    }
+    assert_eq!(open[0]["adjudicated_at"], recorded["adjudicated_at"]);
     assert!(
         listed["safe_actions"]
             .as_array()
@@ -892,8 +922,85 @@ async fn an_operator_adjudicates_an_ambiguous_attempt_and_the_node_applies_it() 
         "the surface offers the action: {listed}"
     );
     // A second verdict on the same open row is refused.
-    let (status, _, again) = adjudicate(admin.clone(), tenant.clone(), "completed").await;
+    let (status, repeated_receipt, again) =
+        adjudicate(admin.clone(), tenant.clone(), "completed").await;
     assert_eq!(status, 409, "{again}");
+    assert_eq!(again["code"], "invalid_transition");
+    let legacy_date = chrono::DateTime::<chrono::Utc>::from_timestamp(
+        adjudicated.unix_timestamp(),
+        adjudicated.nanosecond(),
+    )
+    .unwrap();
+    assert_eq!(
+        again["message"],
+        format!(
+            "the attempt already carries the verdict `failed_known` ({legacy_date}), which the \
+             node has not applied yet"
+        )
+    );
+    let repeated_receipt = repeated_receipt.expect("the repeat admission receipt");
+    let repeated_admission =
+        reasonbraid_server::load_authorization_record(&pool, &repeated_receipt)
+            .await
+            .unwrap()
+            .expect("the repeat admission");
+    let repeated_effect = node_effect(&pool, &tenant, Some(repeated_receipt))
+        .await
+        .expect("the repeat effect");
+    assert_eq!(repeated_effect.effected_at, repeated_admission.decided_at);
+    assert!(matches!(
+        repeated_effect.outcome,
+        reasonbraid_core::AdministrativeOutcome::NoOp { .. }
+    ));
+
+    sqlx::query(
+        "UPDATE node_ambiguous_attempts SET adjudicated_at = '270000-01-01 UTC' \
+         WHERE node_id = $1 AND attempt_id = 'patt_adj_1'",
+    )
+    .bind(&node_id)
+    .execute(&pool)
+    .await
+    .expect("seed a stored date outside the public UTC calendar");
+    let admissions = || {
+        sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM authorization_records WHERE tenant_id = $1",
+        )
+        .bind(&tenant)
+        .fetch_one(&pool)
+    };
+    let before = admissions().await.unwrap();
+    let (status, refused_receipt, refused) =
+        adjudicate(admin.clone(), tenant.clone(), "completed").await;
+    assert_eq!(status, 500, "{refused}");
+    assert_eq!(refused["code"], "dependency_unavailable");
+    assert!(refused_receipt.is_none());
+    assert_eq!(admissions().await.unwrap(), before);
+    let unreadable = list().await.expect("inspect the unreadable date");
+    assert_eq!(unreadable.status().as_u16(), 500);
+    let inspection = unreadable
+        .headers()
+        .get("x-reasonbraid-authorization")
+        .expect("the committed inspection admission")
+        .to_str()
+        .unwrap()
+        .to_owned();
+    let unreadable: Value = unreadable.json().await.unwrap();
+    assert_eq!(unreadable["code"], "dependency_unavailable");
+    assert!(
+        reasonbraid_server::load_authorization_record(&pool, &inspection)
+            .await
+            .unwrap()
+            .is_some()
+    );
+    sqlx::query(
+        "UPDATE node_ambiguous_attempts SET adjudicated_at = $2 \
+         WHERE node_id = $1 AND attempt_id = 'patt_adj_1'",
+    )
+    .bind(&node_id)
+    .bind(adjudicated)
+    .execute(&pool)
+    .await
+    .expect("restore the original verdict timestamp");
 
     // The node applies it at its next handshake: the attempt is reconciled
     // locally, and the row closes `adjudicated` naming the admission.

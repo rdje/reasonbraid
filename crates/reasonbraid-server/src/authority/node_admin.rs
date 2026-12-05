@@ -966,12 +966,12 @@ pub(crate) async fn quarantine_command_in_one_transaction(
 pub enum AdjudicationResult {
     /// The verdict is on the row; the node applies it at its next handshake.
     Adjudicated {
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     },
     /// A verdict was already on the row (the node has not applied it yet).
     AlreadyAdjudicated {
         verdict: String,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     },
     /// No OPEN ambiguous attempt with that id on a node of this tenant.
     NotOpen,
@@ -1078,15 +1078,15 @@ pub(crate) async fn adjudicate_ambiguous_attempt_in_one_transaction(
                     return Err(AdjudicationError::Retired(*role));
                 }
             }
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
-            let record_id = admit_or_return!(conn, &principal, tenant_id, at.into(), |reason| {
+            let record_id = admit_or_return!(conn, &principal, tenant_id, at, |reason| {
                 AdjudicationResult::Denied { reason }
             });
             if !ADJUDICATION_VERDICTS.contains(&verdict.as_str()) {
                 return Ok(InboxAdministration {
                     record_id,
-                    effected_at: at.into(),
+                    effected_at: at,
                     result: AdjudicationResult::InvalidVerdict(format!(
                         "`{verdict}` is not a verdict: one of {}",
                         ADJUDICATION_VERDICTS.join(", ")
@@ -1098,7 +1098,7 @@ pub(crate) async fn adjudicate_ambiguous_attempt_in_one_transaction(
                 Err(error) => {
                     return Ok(InboxAdministration {
                         record_id,
-                        effected_at: at.into(),
+                        effected_at: at,
                         result: AdjudicationResult::InvalidReason(error.to_string()),
                     })
                 }
@@ -1115,7 +1115,7 @@ pub(crate) async fn adjudicate_ambiguous_attempt_in_one_transaction(
 
             // Tenant-bound selection inside the guard: the attempt's node must
             // belong to the admitted tenant, and the row must be OPEN.
-            let row: Option<(Option<String>, Option<DateTime<Utc>>)> = sqlx::query_as(
+            let row: Option<(Option<String>, Option<time::OffsetDateTime>)> = sqlx::query_as(
                 "SELECT a.operator_verdict, a.adjudicated_at \
                  FROM node_ambiguous_attempts a JOIN nodes n ON n.node_id = a.node_id \
                  WHERE a.node_id = $1 AND a.attempt_id = $2 AND n.tenant_id = $3 \
@@ -1127,6 +1127,14 @@ pub(crate) async fn adjudicate_ambiguous_attempt_in_one_transaction(
             .bind(tenant_id.to_string())
             .fetch_optional(&mut *conn)
             .await?;
+            let row = row
+                .map(|(verdict, at)| {
+                    let at = at
+                        .map(|at| crate::db::decode_utc_timestamp(at, "adjudicated_at"))
+                        .transpose()?;
+                    Ok::<_, sqlx::Error>((verdict, at))
+                })
+                .transpose()?;
 
             let (result, effect) = match row {
                 None => (
@@ -1163,7 +1171,7 @@ pub(crate) async fn adjudicate_ambiguous_attempt_in_one_transaction(
                     .bind(&verdict)
                     .bind(reason.as_str())
                     .bind(&record_id)
-                    .bind(at)
+                    .bind(crate::db::encode_utc_timestamp(at)?)
                     .execute(&mut *conn)
                     .await?;
                     (
@@ -1180,12 +1188,12 @@ pub(crate) async fn adjudicate_ambiguous_attempt_in_one_transaction(
                 operation,
                 Some(reason),
                 effect,
-                at.into(),
+                at,
             )
             .await?;
             Ok(InboxAdministration {
                 record_id,
-                effected_at: at.into(),
+                effected_at: at,
                 result,
             })
         })

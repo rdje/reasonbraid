@@ -3684,12 +3684,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     refusal before any protected-state change.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.123`
-  Status: `pending` — migrate node-attempt adjudication timestamps.
-  Owner: engineering, after node inbox quarantine timestamps.
+  Status: `done` — verdict storage and inspection use checked UTC.
+  Owner: REASONBRAID-REPAIR-1904, after clean `bef09576`.
   Scope: use checked UTC in the verdict writer, repeated verdict readback and
     own-tenant inspection timestamps. Preserve receipt and handshake meaning.
   Acceptance: check exact date equality, unchanged repeat evidence, and
     ordinary verdict delivery through the node's next handshake.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.124`
+  Status: `pending` — finish the node-inbox replay and prune timestamps.
+  Owner: engineering, after node-attempt adjudication timestamps.
+  Scope: remove the remaining legacy timestamps in node inbox administration.
+    Preserve the replay evidence and inbox decision clocks, the retry's
+    separate reservation, the validation of stored quarantine dates and
+    prune's finite PostgreSQL cutoff bounds.
+  Acceptance: check both replay modes, stored and returned timestamp equality,
+    and the prune window and retention boundaries.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3875,7 +3885,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.123` | `pending` | Migrate node-attempt adjudication timestamps. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.124` | `pending` | Finish the node-inbox replay and prune timestamps. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4007,6 +4017,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fe | `GENERATED-ARTIFACTS.6.17.5.120` | `done` | Five native cases cover precise expiry and supersession, bounds, tenant scope and atomic rollback. |
 | 1ff | `GENERATED-ARTIFACTS.6.17.5.121` | `done` | Three native cases cover exact date equality, epoch, post-wait refusal and distinct idle-state evidence. |
 | 1fg | `GENERATED-ARTIFACTS.6.17.5.122` | `done` | Four native cases cover first/repeated dates, corrupt-row rollback, tenant scope and delivery. |
+| 1fh | `GENERATED-ARTIFACTS.6.17.5.123` | `done` | Two native cases preserve exact verdict evidence, inspection, corrupt-date handling and signed delivery. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7658,3 +7669,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Foreign operations preserve the other tenant's inbox rows, invalid reasons refuse, and quarantine still excludes delivery while keeping inspection. Replay and prune continue through the shared evidence interface. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The authority chapter explains the original and new timestamps on a repeat, the storage error and the derived prune cutoff.
 - Commit: REASONBRAID-REPAIR-1903 (leaf GENERATED-ARTIFACTS.6.17.5.122).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.123
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1904 | Migrate node-attempt adjudication timestamps
+- Behavior: stamp and read verdict dates with checked UTC. Use the same decoder for all three dates in own-tenant inspection.
+- Limits: PostgreSQL retains microseconds. A repeat cites the original date and writes a new no-op. A verdict keeps the existing next-handshake delivery path.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The verdict writer and its listing still passed legacy dates through the PostgreSQL driver.
+- [x] **ADDRESSED** — Use one guarded UTC sample for the first verdict, admission, effect and reply. Decode the retained date for a repeat and format all three inspection dates with the existing explicit UTC offset. The bound-timestamp census reports 80 sites and 78 keys, and all 40 self-test controls passed.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact an_operator_adjudicates_an_ambiguous_attempt_and_the_node_applies_it the_operator_lists_open_ambiguous_attempts_and_each_closure_ends_one` passed two. Store, first admission, effect and reply agree exactly. The repeat preserves the original message and records a no-op using its own admission date. An out-of-calendar date returns 500 on both paths. The write rolls back its admission, while inspection carries its committed receipt.
+- [x] **NO REGRESSION** — The foreign administrator is denied, closed rows leave the open listing, and the node's signed handshake lands the original verdict with its original receipt. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The node-channel chapter describes timestamp precision, repeat dates and the difference in receipts on storage failure.
+- Commit: REASONBRAID-REPAIR-1904 (leaf GENERATED-ARTIFACTS.6.17.5.123).

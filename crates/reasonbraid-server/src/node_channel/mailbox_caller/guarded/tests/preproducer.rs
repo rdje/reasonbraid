@@ -9,7 +9,7 @@ use crate::mailbox::{
 };
 use reasonbraid_core::{
     AuthorityGrant, GrantAction, GrantStatus, GrantSubject, MailboxCommandId, MailboxNoReplyReason,
-    RiskClass, TargetSelector,
+    RiskClass, TargetSelector, UtcTimestamp,
 };
 
 async fn check(session: &Session, command: MailboxCommandId) -> Result<Outcome, Error> {
@@ -100,15 +100,17 @@ async fn current_preproducer_check_requires_both_own_actions_after_original_wait
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_200_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
-    let until: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let until: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let until = crate::db::decode_utc_timestamp(until, "expires_at").unwrap();
     policy(&client, &base, tenant, role, owner, None, until).await;
     // Existing claim H-only semantics remain DATA; this does not start work.
     let first = offer(&session, &client, &base, sender, "preproducer-original").await;
@@ -194,7 +196,7 @@ async fn current_preproducer_check_requires_both_own_actions_after_original_wait
     // An unchanged actual accounting lock forces the post-wait authorization
     // instant to cross Send expiry. The shared tenant guard prevents revocation
     // writes during this transaction; time-based expiry still must be observed.
-    let send_until:DateTime<Utc>=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '1 second' WHERE grant_id=$1 RETURNING expires_at")
+    let send_until:time::OffsetDateTime=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '1 second' WHERE grant_id=$1 RETURNING expires_at")
         .bind(&send_grant.grant_id).fetch_one(&pool).await.unwrap();
     let (blocker, holder) = block_accounting(&pool, tenant, first.command_id).await;
     let waiting = session.clone();
@@ -202,7 +204,11 @@ async fn current_preproducer_check_requires_both_own_actions_after_original_wait
     let job = tokio::spawn(async move { check(&waiting, command).await });
     let send_waiter = wait_accounting(&pool, holder, &job).await;
     let send_holder = holder;
-    expired(&pool, send_until).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(send_until, "expires_at").unwrap(),
+    )
+    .await;
     blocker.commit().await.unwrap();
     assert!(matches!(
         job.await.unwrap().unwrap(),
@@ -216,10 +222,12 @@ async fn current_preproducer_check_requires_both_own_actions_after_original_wait
     assert_eq!(unchanged(&pool, tenant).await, before);
 
     // Freeze an actual new original's short immutable window using its policy.
-    let short: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '2 seconds'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let short: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '2 seconds'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let short = crate::db::decode_utc_timestamp(short, "expires_at").unwrap();
     policy(&client, &base, tenant, role, owner, Some(1), short).await;
     let short_offer = offer(&session, &client, &base, sender, "preproducer-short").await;
     let snapshot = unchanged(&pool, tenant).await;
@@ -243,14 +251,18 @@ async fn current_preproducer_check_requires_both_own_actions_after_original_wait
     );
 
     let last = offer(&session, &client, &base, sender, "preproducer-lease").await;
-    let lease_until:DateTime<Utc>=sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '1 second' WHERE node_id=$1 RETURNING lease_expires_at")
+    let lease_until:time::OffsetDateTime=sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '1 second' WHERE node_id=$1 RETURNING lease_expires_at")
         .bind(role).fetch_one(&pool).await.unwrap();
     let snapshot = unchanged(&pool, tenant).await;
     let (blocker, holder) = block_accounting(&pool, tenant, last.command_id).await;
     let waiting = session.clone();
     let job = tokio::spawn(async move { check(&waiting, last.command_id).await });
     let _ = wait_accounting(&pool, holder, &job).await;
-    expired(&pool, lease_until).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(lease_until, "lease_expires_at").unwrap(),
+    )
+    .await;
     blocker.commit().await.unwrap();
     assert!(matches!(job.await.unwrap(), Err(Error::Caller(_))));
     assert_eq!(unchanged(&pool, tenant).await, snapshot);

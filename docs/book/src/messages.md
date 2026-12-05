@@ -12928,7 +12928,9 @@ The command preserves exact UTF-8 body and opaque message references, original
 participants/kind/reply target and source dates, command/reservation/audit and
 issuing epoch, captured recipient policy version, and inherited root/depth.
 The input and founding root dates preserve the UTC microseconds stored in
-PostgreSQL.
+PostgreSQL. The signed delivery control compares the returned input and
+reservation dates with the stored rows. It also checks that the original
+offer's time matches the stored local binding.
 Its per-attempt ceiling comes from the recipient policy captured for this
 attempt. Aggregate resources, maximum reply depth, root concurrency and root
 window come from the immutable founding root. For example, a later recipient

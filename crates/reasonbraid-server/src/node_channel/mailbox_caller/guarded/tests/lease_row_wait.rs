@@ -91,7 +91,7 @@ async fn actual_mailbox_caller_samples_time_after_unchanged_lease_row_wait() {
     // Commit the fixture's shorter issued lease BEFORE either racer starts.
     // The holder below never updates it or creates a replacement tuple.
     // Expiry must cross inside the caller's existing five-second lock ceiling.
-    let until: DateTime<Utc> = sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
+    let until: time::OffsetDateTime = sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
         .bind(role).fetch_one(&pool).await.unwrap();
     let mut holder = crate::db::begin(&pool).await.unwrap();
     let holder_pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
@@ -142,7 +142,11 @@ async fn actual_mailbox_caller_samples_time_after_unchanged_lease_row_wait() {
         "actual row wait begins while the issued lease is live"
     );
     assert!(!called.load(Ordering::SeqCst));
-    expired(&pool, until).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(until, "lease_expires_at").unwrap(),
+    )
+    .await;
     let held_xmin: String =
         sqlx::query_scalar("SELECT xmin::text FROM node_leases WHERE node_id=$1")
             .bind(role)

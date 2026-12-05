@@ -19,7 +19,7 @@ async fn policy(
     role: &str,
     owner: &str,
     version: Option<i64>,
-    until: DateTime<Utc>,
+    until: time::OffsetDateTime,
 ) {
     let calls = if version.is_none() { 1 } else { 2 };
     let response=client.post(format!("{base}/v1/admin/mailbox/policies")).header(crate::PRINCIPAL_HEADER,owner)
@@ -28,7 +28,7 @@ async fn policy(
                 "per_attempt":{"calls":calls,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":calls},
                 "per_root":{"calls":if version.is_none(){5}else{30},"input_tokens":0,"output_tokens":0,"wall_clock_seconds":if version.is_none(){5}else{30}},
                 "max_reply_depth":if version.is_none(){3}else{7},"max_concurrent":8,
-                "expires_at":until.to_rfc3339_opts(chrono::SecondsFormat::Micros,true)}})).send().await.unwrap();
+                "expires_at":policy_expiry_wire(until)}})).send().await.unwrap();
     assert_eq!(response.status(), 201);
 }
 async fn send(
@@ -120,16 +120,17 @@ async fn only_original_delivery_projects_exact_command_and_rechecks_after_callba
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_200_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
     sqlx::query("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '15 minutes' WHERE node_id=$1").bind(role).execute(&pool).await.unwrap();
-    let until: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let until: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     policy(&client, &base, tenant, role, owner, None, until).await;
     let body = "\r\né🦀".repeat(8192);
     assert_eq!(body.len(), MAX_MAILBOX_BODY_BYTES);
@@ -180,13 +181,13 @@ async fn only_original_delivery_projects_exact_command_and_rechecks_after_callba
         String,
         String,
         i64,
-        DateTime<Utc>,
-        DateTime<Utc>,
-        DateTime<Utc>,
-        Option<DateTime<Utc>>,
-        Option<DateTime<Utc>>,
-        DateTime<Utc>,
-        DateTime<Utc>,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+        Option<time::OffsetDateTime>,
+        Option<time::OffsetDateTime>,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
     );
     let stored: StoredDeliveryRow = sqlx::query_as(
         "SELECT c.reservation_id,c.node_id,c.lease_epoch,c.issued_at,c.expires_at,b.bound_at, \
@@ -199,20 +200,32 @@ async fn only_original_delivery_projects_exact_command_and_rechecks_after_callba
     assert_eq!(parts.reservation.reservation_id.to_string(), stored.0);
     assert_eq!((stored.1.as_str(), stored.2), (role, epoch));
     assert_eq!(
-        (parts.reservation.issued_at, parts.reservation.expires_at),
-        (UtcTimestamp::from(stored.3), UtcTimestamp::from(stored.4))
+        (
+            parts.reservation.issued_at.unix_nanoseconds(),
+            parts.reservation.expires_at.unix_nanoseconds()
+        ),
+        (
+            stored.3.unix_timestamp_nanos(),
+            stored.4.unix_timestamp_nanos()
+        )
     );
-    assert_eq!(UtcTimestamp::from(stored.5), offer.decided_at);
+    assert_eq!(
+        stored.5.unix_timestamp_nanos(),
+        offer.decided_at.unix_nanoseconds()
+    );
     assert!(
         stored.6.is_none() && stored.7.is_none(),
         "BODY offer is neither transport receipt nor input ACK"
     );
     assert_eq!(
         (
-            parts.input.as_parts().created_at,
-            parts.input.as_parts().expires_at
+            parts.input.as_parts().created_at.unix_nanoseconds(),
+            parts.input.as_parts().expires_at.unix_nanoseconds()
         ),
-        (UtcTimestamp::from(stored.8), UtcTimestamp::from(stored.9))
+        (
+            stored.8.unix_timestamp_nanos(),
+            stored.9.unix_timestamp_nanos()
+        )
     );
     // New recipient policy does not reset the original root/depth/window caps.
     policy(&client, &base, tenant, role, owner, Some(1), until).await;
@@ -298,7 +311,7 @@ async fn only_original_delivery_projects_exact_command_and_rechecks_after_callba
     // A real SQL callback wait retains the provisional original. Its projected
     // value stays private until the factory's fresh final gates and commit.
     for window in [false, true] {
-        let until: DateTime<Utc> = if window {
+        let until: time::OffsetDateTime = if window {
             let until = sqlx::query_scalar("SELECT clock_timestamp()+interval '3 seconds'")
                 .fetch_one(&pool)
                 .await
@@ -348,7 +361,11 @@ async fn only_original_delivery_projects_exact_command_and_rechecks_after_callba
                 .bind(holder_pid).fetch_optional(&pool).await.unwrap();
             if let Some(pid)=pid{break pid;}tokio::time::sleep(Duration::from_millis(10)).await;
         }}).await.unwrap();
-        expired(&pool, until).await;
+        expired(
+            &pool,
+            crate::db::decode_utc_timestamp(until, "expires_at").unwrap(),
+        )
+        .await;
         holder.commit().await.unwrap();
         let result = job.await.unwrap();
         if window {

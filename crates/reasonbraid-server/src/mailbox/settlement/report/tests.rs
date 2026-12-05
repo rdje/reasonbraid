@@ -4,6 +4,7 @@ use super::*;
 use crate::mailbox::{ledger, reservation::Stored as Original};
 use reasonbraid_core::{
     MailboxFailureReason, MailboxOutcome, MailboxUnknownReason, MailboxUsage, ProviderAttemptId,
+    UtcTimestamp,
 };
 use serde_json::json;
 use sqlx::PgPool;
@@ -107,7 +108,7 @@ pub(in crate::mailbox) async fn atomic_original_receipts(
     let mut tx = crate::db::begin(pool).await.unwrap();
     let accepted = recorded(accept(&mut tx, &first_context, &known).await);
     assert_eq!(accepted.completion_status, "closed_no_reply");
-    assert!(accepted.accepted_at >= original.expires_at);
+    assert!(UtcTimestamp::from(accepted.accepted_at) >= original.expires_at);
     assert_eq!(accepted.accepted_at.timestamp_subsec_nanos() % 1000, 0);
     let totals = ledger::totals(
         &mut tx,

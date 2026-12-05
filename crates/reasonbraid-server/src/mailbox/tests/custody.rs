@@ -38,7 +38,7 @@ async fn no_imported_owner(pool: &PgPool, tenant: TenantId) {
         command: stored.command_id.parse().unwrap(),
         node: stored.node_id.parse().unwrap(),
         lease_epoch: stored.lease_epoch,
-        not_after: stored.expires_at.into(),
+        not_after: stored.expires_at,
     };
     let mut tx = crate::db::begin(pool).await.unwrap();
     assert!(
@@ -305,6 +305,11 @@ pub(crate) async fn transfer_history(
         "source-local binding and host/node rows never arrive"
     );
     assert_eq!(summary(&b, tenant).await, before);
+    assert_eq!(
+        original(&b, tenant, "offered").await,
+        stored,
+        "the imported command keeps the original stored window and metadata"
+    );
     no_imported_owner(&b, tenant).await;
     missing_answer(&b, tenant).await;
     missing_correction_effect(&b, tenant, role, administrator).await;

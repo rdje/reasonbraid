@@ -56,9 +56,10 @@ impl Session {
                 let stamps:(i64,i64,DateTime<Utc>,String)=sqlx::query_as("SELECT txid_current(),c.xmin::text::bigint,r.decided_at,r.decision FROM mailbox_commands c JOIN authorization_records r ON r.record_id=c.authz_ref AND r.tenant_id=c.tenant_id WHERE c.command_id=$1")
                     .bind(&stored.command_id).fetch_one(&mut **exposure.transaction()).await?;
                 assert_eq!(stamps.0,stamps.1,"actual creating transaction, not copied metadata");
-                assert_eq!(stamps.2,stored.issued_at);
+                assert_eq!(UtcTimestamp::from(stamps.2), stored.issued_at);
                 assert_eq!(stamps.3,"allowed");
-                assert!(at>=stored.issued_at && at<stored.expires_at);
+                let at = UtcTimestamp::from(at);
+                assert!(at >= stored.issued_at && at < stored.expires_at);
                 if fail {return Err(Error::Incomplete);}
                 Ok(Witness{command:stored.command_id,input:stored.input_message_id,node:stored.node_id,epoch:stored.lease_epoch,xid:stamps.0})
             })

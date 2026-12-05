@@ -13264,7 +13264,9 @@ provider permission. Caller-supplied original node/epoch are binding data, and
 the supplied deadline can only shorten the actual source, root, policy and
 selected authority windows. The service compares these UTC instants against
 the database clock sampled after the locks. PostgreSQL stores the reservation
-deadline at microsecond precision, and the result reads back that stored time.
+deadline at microsecond precision. Both first and existing reservation results
+return the stored UTC issuance and expiry. A tenant history transfer preserves
+those dates on import.
 No public route or default grant enables this service.
 
 The exact private native control is registered in the owned PostgreSQL bank as

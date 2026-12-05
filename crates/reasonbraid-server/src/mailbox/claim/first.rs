@@ -164,7 +164,7 @@ where
         return Err(Error::Incomplete);
     }
     let authz = stored.authz_ref.clone();
-    let expires_at = UtcTimestamp::from(stored.expires_at);
+    let expires_at = stored.expires_at;
     let receipt = Offer {
         request_id: request.request_id,
         command_id: command,

@@ -3212,8 +3212,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     admission. The stored command result's type has a separate boundary.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.81`
-  Status: `pending` — migrate stored mailbox reservation issuance and expiry.
-  Owner: engineering, after the reservation input and window migration.
+  Status: `done` — migrate stored mailbox reservation issuance and expiry.
+  Owner: REASONBRAID-REPAIR-1862, after clean `f6a0d578`.
   Scope: read the actual stored command window as checked UTC and carry it
     through original projection and history. Keep returned dates from stored
     metadata for both new and existing commands. ROADMAP §10.6 and §16.4,
@@ -3221,6 +3221,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check canonical first and repeated reservation precision,
     original command projection and carried history without recreating local
     ownership. Preserve exact stored dates across tenant export and import.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.82`
+  Status: `pending` — migrate original terminal closure and report receipt dates.
+  Owner: engineering, continuation after the stored reservation migration.
+  Scope: use checked UTC for terminal accounting, report receipt readback
+    and the historical comparison between the two instants. Keep original
+    accepted dates, the answered path's shared stored stamp and chosen post-lock
+    clock behavior. ROADMAP §10.6 and §16.4, R1096–R1097 and the original
+    terminal accounting and report replay chapters apply.
+  Acceptance: check original report closure and exact receipt replay,
+    known and unknown ledger behavior, original answered receipt and stored
+    history checks across actual authority waits and incomplete children.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3369,7 +3381,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.81` | `pending` | Migrate stored mailbox reservation issuance and expiry. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.82` | `pending` | Migrate original terminal mailbox closure and report receipt dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3459,6 +3471,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1di | `GENERATED-ARTIFACTS.6.17.5.78` | `done` | Four native cases preserve the fresh check clock, exact audit dates and guarded publication. |
 | 1dj | `GENERATED-ARTIFACTS.6.17.5.79` | `done` | Three native cases preserve private release, original exposure and projected UTC dates. |
 | 1dk | `GENERATED-ARTIFACTS.6.17.5.80` | `done` | Three native cases preserve fractional deadline normalization, common admission time and the independent root window. |
+| 1dl | `GENERATED-ARTIFACTS.6.17.5.81` | `done` | Five native cases preserve original reservation precision, delivery and carried history. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6562,3 +6575,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover allocation and source waits, original replay, first admission rollback, inherited root caps and fresh authority and lease checks. The final cluster was stopped and removed. The bound timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The messages chapter explains the same UTC window comparison, canonical database deadline and unchanged founding root lifetime.
 - Commit: REASONBRAID-REPAIR-1861 (leaf GENERATED-ARTIFACTS.6.17.5.80).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.81
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1862 | Migrate stored mailbox reservation issuance and expiry
+- Behavior: decode stored command issuance and expiry as checked UTC for first and original reservations. The offered command and imported history carry those exact timestamps.
+- Limits: PostgreSQL supplies microseconds. The current caller and terminal report continue to use their separate time interfaces. Stored reservation metadata does not recreate local custody.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The selected command readback still depended on SQLx Chrono for its stored issue and expiry. That row supplies original delivery and private carried-history fixtures, so both new and existing readers must preserve the same data.
+- [x] **ADDRESSED** — Decode both timestamps through the shared PostgreSQL UTC codec, use them directly in the original command and retain original rollback and authority checks.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact mailbox::reservation::tests::finite_reservation_counts_holds_and_serializes_contenders mailbox::pending::tests::only_original_private_operation_can_release messages::send::tests::caller_composes_reply_quota_and_ack_before_commit node_channel::mailbox_caller::guarded::tests::original_delivery::only_original_delivery_projects_exact_command_and_rechecks_after_callback_wait node_channel::mailbox_caller::guarded::tests::first_admission::first_candidate_uses_original_transaction_and_rolls_back_after_waits` passed five in the owned PostgreSQL runner. The fractional deadline and original projection match the stored dates. The two-site control compared the complete imported command with its original and removed its destination database.
+- [x] **NO REGRESSION** — Native results cover late original private release, no imported owner, unchanged carried historical rows, guarded first admission, exact replay and rollback after waits. The final cluster was stopped and removed. The bound timestamp census passed all 80 sites.
+- [x] **LOCKSTEP** — The finite reservation chapter explains canonical first and repeated issuance and expiry and their preservation across tenant transfer.
+- Commit: REASONBRAID-REPAIR-1862 (leaf GENERATED-ARTIFACTS.6.17.5.81).

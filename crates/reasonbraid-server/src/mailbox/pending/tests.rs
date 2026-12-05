@@ -68,14 +68,14 @@ async fn counted(tx: &mut Transaction<'_, Postgres>, original: &Stored, n: u64) 
     assert_eq!((totals.recipient_open, totals.root_open), (n, n));
 }
 
-async fn after_expiry(pool: &PgPool, expires: DateTime<Utc>) {
+async fn after_expiry(pool: &PgPool, expires: UtcTimestamp) {
     let limit = Instant::now() + Duration::from_secs(5);
     loop {
-        let at: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+        let at: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
             .fetch_one(pool)
             .await
             .unwrap();
-        if at >= expires {
+        if at.unix_timestamp_nanos() >= expires.unix_nanoseconds() {
             return;
         }
         assert!(Instant::now() < limit, "owned short command must expire");
@@ -194,7 +194,7 @@ async fn only_original_private_operation_can_release() {
     let data = private.stored().clone();
     after_expiry(&pool, data.expires_at).await;
     let released = private.release_unexposed().await.unwrap();
-    assert!(released.closed_at >= UtcTimestamp::from(data.expires_at));
+    assert!(released.closed_at >= data.expires_at);
     let closed_at: time::OffsetDateTime = sqlx::query_scalar(
         "SELECT closed_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2",
     )
@@ -316,8 +316,8 @@ async fn only_original_private_operation_can_release() {
         panic!("live original exposure")
     };
     assert_eq!(offered.original, original);
-    assert!(offered.exposed_at >= UtcTimestamp::from(original.issued_at));
-    assert!(offered.exposed_at < UtcTimestamp::from(original.expires_at));
+    assert!(offered.exposed_at >= original.issued_at);
+    assert!(offered.exposed_at < original.expires_at);
     assert_eq!(offered.exposed_at.unix_nanoseconds() % 1_000, 0);
     counted(&mut tx, &original, 1).await;
     let actual:(String,DateTime<Utc>,bool)=sqlx::query_as("SELECT state,exposed_at,received_at IS NULL AND closed_at IS NULL FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2")
@@ -511,7 +511,7 @@ async fn only_original_private_operation_can_release() {
     else {
         panic!("late original transport receipt")
     };
-    assert!(provisional.received_at >= UtcTimestamp::from(offered.original.expires_at));
+    assert!(provisional.received_at >= offered.original.expires_at);
     assert_eq!(provisional.exposed_at, offered.exposed_at);
     assert_eq!(provisional.received_at.unix_nanoseconds() % 1_000, 0);
     let outside: Option<DateTime<Utc>> = sqlx::query_scalar(

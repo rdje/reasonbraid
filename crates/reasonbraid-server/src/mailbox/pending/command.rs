@@ -110,8 +110,8 @@ impl OriginalExposure<'_, '_> {
             reservation: MailboxReservationParts {
                 reservation_id: original.reservation_id.parse().map_err(|_| malformed())?,
                 held: original.held.0,
-                issued_at: original.issued_at.into(),
-                expires_at: original.expires_at.into(),
+                issued_at: original.issued_at,
+                expires_at: original.expires_at,
             },
             policy_version: NonZeroU64::new(
                 original

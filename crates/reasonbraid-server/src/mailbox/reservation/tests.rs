@@ -1,6 +1,7 @@
 //! Owned native control. SQL provisioning below is fixture configuration only;
 //! it does not qualify an administrative issuer, node, lease or original host.
 use super::*;
+use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     AuthorityGrant, GrantStatus, HumanPrincipalId, NodeId, RiskClass, TargetSelector,
 };
@@ -283,7 +284,11 @@ async fn full_hold(pool: &PgPool, tenant: &str, recipient: &str, root: &str) {
     tx.rollback().await.unwrap();
 }
 
-async fn terminal_snapshot(tx: &mut Transaction<'_, Postgres>, original: &Stored, usage: Value) {
+async fn terminal_snapshot(
+    tx: &mut Transaction<'_, Postgres>,
+    original: &Stored,
+    usage: Value,
+) -> Result<(), sqlx::Error> {
     sqlx::query(
         "INSERT INTO mailbox_command_accounting
         (command_id,tenant_id,recorded_at,state,exposed_at,closed_at,attempt_id,
@@ -293,11 +298,11 @@ async fn terminal_snapshot(tx: &mut Transaction<'_, Postgres>, original: &Stored
     )
     .bind(&original.command_id)
     .bind(&original.tenant_id)
-    .bind(original.issued_at)
+    .bind(crate::db::encode_utc_timestamp(original.issued_at)?)
     .bind(usage)
     .execute(&mut **tx)
-    .await
-    .unwrap();
+    .await?;
+    Ok(())
 }
 
 // Explicit owned fixture configuration, not legitimate issuer qualification.
@@ -470,16 +475,16 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
     };
     assert_eq!(stored.held.0, serde_json::from_value(amount(1)).unwrap());
     assert_eq!(
-        stored.expires_at.timestamp_subsec_nanos() % 1000,
+        stored.expires_at.unix_nanoseconds() % 1_000,
         0,
         "reservation metadata must use stored microsecond precision"
     );
     assert_eq!(
-        stored.expires_at.timestamp_micros(),
-        fractional_deadline.timestamp_micros()
+        stored.expires_at.unix_nanoseconds() / 1_000,
+        i128::from(fractional_deadline.timestamp_micros())
     );
     assert!(
-        UtcTimestamp::from(stored.expires_at) < request.not_after,
+        stored.expires_at < request.not_after,
         "the original fractional Rust deadline must not escape as stored metadata"
     );
     let contender = Request {
@@ -565,7 +570,7 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
     .unwrap();
     let deadline = Instant::now() + Duration::from_secs(10);
     while !sqlx::query_scalar::<_, bool>("SELECT clock_timestamp()>$1")
-        .bind(stored.expires_at)
+        .bind(crate::db::encode_utc_timestamp(stored.expires_at).unwrap())
         .fetch_one(&pool)
         .await
         .unwrap()
@@ -603,7 +608,9 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
         .execute(&mut *history)
         .await
         .unwrap();
-    terminal_snapshot(&mut history, &stored, amount(0)).await;
+    terminal_snapshot(&mut history, &stored, amount(0))
+        .await
+        .unwrap();
     full_hold_in(&mut history, tenant, recipient, &first).await;
     assert_eq!(
         reserve_in_tx(&mut history, &contender).await.unwrap(),
@@ -618,7 +625,8 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
         &stored,
         json!({"calls":0,"input_tokens":11,"output_tokens":0,"wall_clock_seconds":0}),
     )
-    .await;
+    .await
+    .unwrap();
     let valid: bool = sqlx::query_scalar(
         "SELECT accounting_valid FROM mailbox_accounting_effective WHERE command_id=$1",
     )
@@ -884,7 +892,7 @@ async fn admission_creates_root_and_logical_identity_atomically() {
     ).bind(tenant).bind(&first).fetch_one(&pool).await.unwrap();
     assert_eq!((version, founder), (2, recipient.to_owned()));
     assert!(
-        root_expiry > original.expires_at,
+        UtcTimestamp::from(root_expiry) > original.expires_at,
         "one physical cap must not shorten root lifetime"
     );
     assert_eq!(root_audit, original.authz_ref);
@@ -922,7 +930,7 @@ async fn admission_creates_root_and_logical_identity_atomically() {
     .await
     .unwrap();
     assert_eq!(stamps.len(), 7);
-    let issued_at = UtcTimestamp::from(original.issued_at).unix_nanoseconds();
+    let issued_at = original.issued_at.unix_nanoseconds();
     assert!(stamps
         .iter()
         .all(|stamp| stamp.unix_timestamp_nanos() == issued_at));

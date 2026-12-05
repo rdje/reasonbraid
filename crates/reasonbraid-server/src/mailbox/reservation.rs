@@ -1,13 +1,12 @@
 //! Private finite reservation and atomic logical admission, with no BODY exposure.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AgentRoleId, GrantAction, GrantSubject, MailboxCommandId,
     MailboxMessageKind, MailboxMessageRef, MailboxReservationId, MailboxResources, ResourceTarget,
     TenantId, UtcTimestamp,
 };
 use serde_json::Value;
-use sqlx::{Postgres, Transaction};
+use sqlx::{postgres::PgRow, Postgres, Row, Transaction};
 use time::OffsetDateTime;
 
 use super::{ledger, ExecutionNodeKey};
@@ -26,7 +25,7 @@ pub(crate) struct Request<'a> {
     pub not_after: UtcTimestamp,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Stored {
     pub command_id: String,
     pub reservation_id: String,
@@ -39,8 +38,28 @@ pub(crate) struct Stored {
     pub lease_epoch: i64,
     pub held: sqlx::types::Json<MailboxResources>,
     pub authz_ref: String,
-    pub issued_at: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
+    pub issued_at: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Stored {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        Ok(Self {
+            command_id: row.try_get("command_id")?,
+            reservation_id: row.try_get("reservation_id")?,
+            tenant_id: row.try_get("tenant_id")?,
+            input_message_id: row.try_get("input_message_id")?,
+            recipient_role: row.try_get("recipient_role")?,
+            root_message_id: row.try_get("root_message_id")?,
+            policy_version: row.try_get("policy_version")?,
+            node_id: row.try_get("node_id")?,
+            lease_epoch: row.try_get("lease_epoch")?,
+            held: row.try_get("held")?,
+            authz_ref: row.try_get("authz_ref")?,
+            issued_at: crate::db::decode_utc_timestamp(row.try_get("issued_at")?, "issued_at")?,
+            expires_at: crate::db::decode_utc_timestamp(row.try_get("expires_at")?, "expires_at")?,
+        })
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -4,7 +4,7 @@ use super::*;
 use crate::mailbox::{ledger, reservation::Stored};
 use reasonbraid_core::{
     MailboxBody, MailboxFailureReason, MailboxNonpublishableReason, MailboxUnknownReason,
-    MailboxUsage, NodeId, ProviderAttemptId,
+    MailboxUsage, NodeId, ProviderAttemptId, UtcTimestamp,
 };
 use serde_json::json;
 use sqlx::PgPool;
@@ -63,7 +63,7 @@ pub(in crate::mailbox) async fn offered_rollback(pool: &PgPool, original: &Store
         .await,
     );
     assert_eq!(closed.state, "closed_no_reply");
-    assert!(closed.closed_at >= original.expires_at);
+    assert!(UtcTimestamp::from(closed.closed_at) >= original.expires_at);
     assert_eq!(closed.closed_at.timestamp_subsec_nanos() % 1000, 0);
     assert_eq!(
         closed.charged_dimensions,

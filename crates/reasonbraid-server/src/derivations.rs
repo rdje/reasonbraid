@@ -11,8 +11,10 @@
 //! existence oracle over `snp_…` ids — the binding every READ of a snapshot
 //! already carries.
 
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 /// The typed derivation submission.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -40,7 +42,7 @@ pub struct StoredDerivation {
     pub content: String,
     pub extraction_version: Option<String>,
     pub source_selector: Option<String>,
-    pub derived_at: chrono::DateTime<chrono::Utc>,
+    pub derived_at: UtcTimestamp,
 }
 
 // Only `Debug` derives: the storage variant carries the original SQLx error
@@ -198,7 +200,7 @@ pub async fn children_of(
     .bind(parent_snapshot_id)
     .fetch_all(pool)
     .await?;
-    Ok(rows.into_iter().map(Into::into).collect())
+    rows.into_iter().map(StoredDerivation::try_from).collect()
 }
 
 #[derive(sqlx::FromRow)]
@@ -210,12 +212,14 @@ struct DerivationRow {
     content: String,
     extraction_version: Option<String>,
     source_selector: Option<String>,
-    derived_at: chrono::DateTime<chrono::Utc>,
+    derived_at: OffsetDateTime,
 }
 
-impl From<DerivationRow> for StoredDerivation {
-    fn from(row: DerivationRow) -> Self {
-        Self {
+impl TryFrom<DerivationRow> for StoredDerivation {
+    type Error = sqlx::Error;
+
+    fn try_from(row: DerivationRow) -> Result<Self, Self::Error> {
+        Ok(Self {
             derivation_id: row.derivation_id,
             parent_snapshot_id: row.parent_snapshot_id,
             derived_kind: row.derived_kind,
@@ -223,7 +227,7 @@ impl From<DerivationRow> for StoredDerivation {
             content: row.content,
             extraction_version: row.extraction_version,
             source_selector: row.source_selector,
-            derived_at: row.derived_at,
-        }
+            derived_at: crate::db::decode_utc_timestamp(row.derived_at, "derived_at")?,
+        })
     }
 }

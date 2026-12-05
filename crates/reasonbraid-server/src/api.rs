@@ -6426,13 +6426,9 @@ async fn list_snapshot_assessments(
 /// `GET /v1/claims/{claim_id}/assessments` — the claim's assessments that THIS
 /// TENANT AUTHORED (`.11.14.2`).
 ///
-/// ⛔ There is no citation gate here and there cannot be: a claim spans
-/// snapshots and this route names no snapshot. ⚠️ `claim_id` is caller-supplied
-/// text the server never mints — `git grep -n "CREATE TABLE claims" --
-/// migrations` returns nothing — so before this binding the route was an oracle
-/// over guessable identifiers, which is strictly worse than `.11.14.1`'s
-/// enumeration. The authoring gate is what makes a guessed identifier useless;
-/// the namespace itself is `.11.14.3`'s.
+/// A claim can span snapshots. The route scopes assessment rows by their
+/// authoring tenant. Both caller-assigned labels and thread claim digests
+/// appear here, distinguished by `claim_namespace` (`.11.14.3`).
 async fn list_claim_assessments(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

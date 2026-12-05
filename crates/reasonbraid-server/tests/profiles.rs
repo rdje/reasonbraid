@@ -11260,6 +11260,15 @@ async fn the_derivation_graph_edges_roundtrip_and_replay() {
     let replay: Value = response.json().await.unwrap();
     assert_eq!(replay["derivation_id"], json!(derivation_id));
 
+    sqlx::query(
+        "UPDATE derivations SET derived_at = TIMESTAMPTZ '1969-12-31 23:59:59.123456+00'
+         WHERE derivation_id = $1",
+    )
+    .bind(&derivation_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+
     // The traversal: the snapshot's children list the edge.
     let (status, children) = get(
         &client,
@@ -11274,6 +11283,10 @@ async fn the_derivation_graph_edges_roundtrip_and_replay() {
     assert_eq!(children[0]["derivation_id"], json!(derivation_id));
     assert_eq!(children[0]["derived_kind"], json!("chunk"));
     assert_eq!(children[0]["content"], json!(content));
+    assert_eq!(
+        children[0]["derived_at"],
+        json!("1969-12-31T23:59:59.123456Z")
+    );
 
     // The digest mismatch: the content must hash to the declared digest.
     let response = client
@@ -11447,6 +11460,15 @@ async fn the_claim_assessments_validate_the_citation() {
         .expect("unknown-kind request");
     assert_eq!(response.status().as_u16(), 400, "the unknown kind refuses");
 
+    sqlx::query(
+        "UPDATE claim_assessments SET created_at = TIMESTAMPTZ '1969-12-31 23:59:59.123456+00'
+         WHERE assessment_id = $1",
+    )
+    .bind(&assessment_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+
     // The read surfaces: the snapshot's + the claim's assessments.
     let (status, snapshot_side) = get(
         &client,
@@ -11462,6 +11484,10 @@ async fn the_claim_assessments_validate_the_citation() {
     let snapshot_side = snapshot_side.as_array().expect("the array");
     assert_eq!(snapshot_side.len(), 1, "{snapshot_side:?}");
     assert_eq!(snapshot_side[0]["assessment"], json!("supports"));
+    assert_eq!(
+        snapshot_side[0]["created_at"],
+        json!("1969-12-31T23:59:59.123456Z")
+    );
 
     let (status, claim_side) = get(
         &client,
@@ -11473,6 +11499,7 @@ async fn the_claim_assessments_validate_the_citation() {
     assert_eq!(status, 200, "the claim assessments read: {claim_side}");
     let claim_side = claim_side.as_array().expect("the array");
     assert_eq!(claim_side.len(), 1, "{claim_side:?}");
+    assert_eq!(claim_side[0]["created_at"], snapshot_side[0]["created_at"]);
     // `.11.14.3.3`: this route is the NON-deliberation writer, so its rows say
     // so. `clm_budget` is the free-text identifier that made this namespace a
     // guessable one; the label is what keeps it from being mistaken for a claim

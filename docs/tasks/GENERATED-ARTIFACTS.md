@@ -2915,15 +2915,27 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the guarded receipt listing after moving its decode into the shared helper.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.58`
-  Status: `pending` — migrate evidence assessment and derivation dates.
-  Owner: engineering, after the policy review scheduling slice.
+  Status: `done` — migrate evidence assessment and derivation dates.
+  Owner: REASONBRAID-REPAIR-1838, after clean `0d3fe89a`.
   Scope: move the assessment and derivation reads to checked UTC. Keep
     chronological ordering, author and citation visibility, namespace labels
     and the existing JSON fields. Correct the Server manifest comments that
     still cite the outbox lease clock as the reason for the Chrono features.
+    Clarify the two claim identifier namespaces and the visibility of older
+    records under the existing authoring-tenant predicate.
   Acceptance: check both assessment routes and the derivation listing against
     PostgreSQL with exact historical microseconds. Check a co-citation case
     that distinguishes an assessment's author from the snapshot's citers.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.59`
+  Status: `pending` — migrate stored deployment receipt dates.
+  Owner: engineering, after the evidence date readers.
+  Scope: move deployment receipt listing dates to checked UTC. Preserve
+    the recorded time, oldest-first order with the receipt ID tiebreaker,
+    the tenant predicate, immutability and assignment/receipt custody.
+  Acceptance: compare the listed timestamps with the exact database values
+    through the deployment HTTP case. Retain the foreign-tenant, ordering
+    and atomicity assertions.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3034,7 +3046,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.58` | `pending` | Migrate stored evidence assessment and derivation dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.59` | `pending` | Migrate stored deployment receipt dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3101,6 +3113,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cl | `GENERATED-ARTIFACTS.6.17.5.56` | `done` | The guarded listing preserves historical UTC precision and returns a controlled error for unsupported stored dates. |
 | 1cm | `GENERATED-ARTIFACTS.5.11` | `done` | The daily review removes two duplicate build-success logs, 412 logical bytes, and verifies residue. |
 | 1cn | `GENERATED-ARTIFACTS.6.17.5.57` | `done` | Three PostgreSQL cases pass for exact review recurrence, tenant scope and receipt read behavior. |
+| 1co | `GENERATED-ARTIFACTS.6.17.5.58` | `done` | Four PostgreSQL cases cover exact historical evidence dates, replay, tenant scope and namespaces. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5900,3 +5913,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test cards --offline -- --nocapture --test-threads=1 --exact the_card_import_runs_the_ladder_and_lands_the_local_role` passed 1 with 11 filtered out. It checks ordered historical receipt precision, controlled unsupported dates and recovery. Both commands ran in the same owned PostgreSQL cluster, which the runner stopped and removed. Rust formatting and `git diff --check` passed.
 - [x] **LOCKSTEP** — The review section states the database's exact precision, an example at the cutoff and the currently observable handling of occurrences while a review is due.
 - Commit: REASONBRAID-REPAIR-1837 (leaf GENERATED-ARTIFACTS.6.17.5.57).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.58
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1838 | Preserve UTC precision in evidence assessment and derivation reads
+- Behavior: decode PostgreSQL assessment creation and derivation dates through the shared UTC calendar. Both assessment lists and the derivation list preserve stored microseconds in the existing UTC JSON fields.
+- Limits: PostgreSQL supplies stored time and ordering. The existing authoring tenant and citation predicates govern visibility. Chrono remains in other Server code and dependency edges.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both row decoders exposed SQLx Chrono timestamps. The claim route comment and evidence chapter also described every claim identifier as caller-supplied even though the deliberation path computes a digest and checks membership. Older row visibility follows the authoring tenant column added before the namespace column.
+- [x] **ADDRESSED** — Use checked conversion for each row and align the evidence chapter with both identifier sources and legacy visibility. Correct the manifest comments for the already-migrated outbox lease clock.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact the_derivation_graph_edges_roundtrip_and_replay the_claim_assessments_validate_the_citation an_assessment_is_read_by_the_tenant_that_authored_it the_two_assessment_writers_are_two_namespaces` passed 4 with 184 filtered out. Both assessment paths and the derivation read return `1969-12-31T23:59:59.123456Z` exactly.
+- [x] **NO REGRESSION** — The same PostgreSQL run verifies derivation replay, assessment citation, separation between co-citing tenants, and thread versus external namespace replay. The runner stopped and removed the owned PostgreSQL cluster. Formatting and `git diff --check` passed.
+- [x] **LOCKSTEP** — The evidence chapter gives an exact timestamp example and describes caller labels, thread digests and visibility for older rows.
+- Commit: REASONBRAID-REPAIR-1838 (leaf GENERATED-ARTIFACTS.6.17.5.58).

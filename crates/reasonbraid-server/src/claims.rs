@@ -10,8 +10,10 @@
 //! snapshot, so the write surface answers the same question the five read
 //! surfaces answer.
 
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 /// The five assessment kinds (§12.7).
 pub const ASSESSMENT_KINDS: [&str; 5] = [
@@ -142,7 +144,7 @@ pub struct StoredAssessment {
     pub freshness: String,
     pub independence: String,
     pub uncertainty: String,
-    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub created_at: UtcTimestamp,
 }
 
 // Only `Debug` derives: the storage variant carries the original SQLx error
@@ -501,7 +503,7 @@ async fn rows(
         .bind(tenant_id)
         .fetch_all(pool)
         .await?;
-    Ok(rows.into_iter().map(Into::into).collect())
+    rows.into_iter().map(StoredAssessment::try_from).collect()
 }
 
 #[derive(sqlx::FromRow)]
@@ -520,12 +522,14 @@ struct AssessmentRow {
     freshness: String,
     independence: String,
     uncertainty: String,
-    created_at: chrono::DateTime<chrono::Utc>,
+    created_at: OffsetDateTime,
 }
 
-impl From<AssessmentRow> for StoredAssessment {
-    fn from(row: AssessmentRow) -> Self {
-        Self {
+impl TryFrom<AssessmentRow> for StoredAssessment {
+    type Error = sqlx::Error;
+
+    fn try_from(row: AssessmentRow) -> Result<Self, Self::Error> {
+        Ok(Self {
             assessment_id: row.assessment_id,
             claim_id: row.claim_id,
             claim_namespace: row.claim_namespace,
@@ -540,7 +544,7 @@ impl From<AssessmentRow> for StoredAssessment {
             freshness: row.freshness,
             independence: row.independence,
             uncertainty: row.uncertainty,
-            created_at: row.created_at,
-        }
+            created_at: crate::db::decode_utc_timestamp(row.created_at, "created_at")?,
+        })
     }
 }

@@ -82,14 +82,16 @@ rows the reading tenant wrote:
 | `GET /v1/snapshots/{id}/assessments` | the reader's own assessments of a snapshot it cited; 404 if it did not cite the snapshot |
 | `GET /v1/claims/{claim_id}/assessments` | the reader's own assessments of that claim, each labelled with its `claim_namespace` |
 
-The claim-keyed read has no citation gate and cannot have one — a claim spans
-snapshots and the route names none. That matters because `claim_id` is
-caller-supplied text the server never mints: there is no claims table, and the
-identifier is whatever the submitter typed. Before this binding the route
-answered any enrolled principal for any identifier it could guess. The authoring
-gate is what makes a guessed identifier useless; which writer minted a given
-identifier is recorded on the row itself, and is described under
-[the two assessment namespaces](#the-two-assessment-namespaces).
+The lists return assessments oldest first. Their `created_at` values and the
+`derived_at` values on a snapshot's derivation list use UTC with PostgreSQL's
+stored precision. For example, a stored fractional second can appear as
+`1969-12-31T23:59:59.123456Z`.
+
+A claim can span several snapshots. The claim-keyed route scopes its results
+to the reading tenant's own assessments. A `claim_id` may be a caller-assigned
+label from the standalone route or a digest computed and membership-checked
+by the deliberation writer. The row identifies the submission path through
+[`claim_namespace`](#the-two-assessment-namespaces).
 
 Two tenants that cite the *same* snapshot each read their own assessments of it
 and not the other's. Their `derivations` of it remain shared, because a
@@ -898,10 +900,10 @@ namespace its identifier belongs to**:
 | `thread` | a contribution of kind `assessment`, on the `assess` step | a claim digest the server computed and checked against that thread |
 | `external` | `POST /v1/assessments` | a caller label, bound only by the authoring tenant |
 
-Both columns are recorded by the server. A row written before them carries
-`null` in each and is read as unattributed; nothing backfills them, because
-which writer minted an older row is not recoverable — the only evidence would be
-the *shape* of its `claim_id`, and a caller can always type the minted shape.
+The server records the namespace and authoring tenant. An older row with a known
+authoring tenant can appear with `claim_namespace: null`. A row without an
+authoring tenant is absent from both listing routes. The spelling of an older
+`claim_id` cannot establish its namespace because a caller can type a digest.
 
 The namespace is **part of the row's identity**, not a label beside it: it joins
 the replay key, so the same claim, snapshot, kind and author in two namespaces

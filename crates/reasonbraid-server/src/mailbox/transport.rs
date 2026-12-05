@@ -250,8 +250,8 @@ pub(crate) async fn dispatch(state: &NodeChannelState, request: Request) -> Resu
 fn received(value: receipt::Receipt, replayed: bool) -> Result<ResultData, Error> {
     Ok(ResultData::Received {
         command_id: metadata::parsed(&value.command_id)?,
-        exposed_at: value.exposed_at.into(),
-        received_at: value.received_at.into(),
+        exposed_at: value.exposed_at,
+        received_at: value.received_at,
         replayed,
     })
 }

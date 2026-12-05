@@ -12,7 +12,7 @@ use crate::mailbox::{
 use reasonbraid_core::{
     AuthorityGrant, EventId, GrantAction, GrantStatus, GrantSubject, MailboxCommandId,
     MailboxFailureReason, MailboxOutcome, MailboxReport, ProviderAttemptId, RequestId, RiskClass,
-    TargetSelector,
+    TargetSelector, UtcTimestamp,
 };
 use std::sync::atomic::AtomicUsize;
 
@@ -235,19 +235,26 @@ async fn current_caller_records_only_original_transport_receipt_after_waits() {
         other => panic!("actual first receipt: {other:?}"),
     };
     assert_eq!(fixed.command_id, first.command_id.to_string());
-    assert_eq!(fixed.exposed_at, first.decided_at);
+    assert_eq!(fixed.exposed_at, UtcTimestamp::from(first.decided_at));
     assert!(fixed.received_at >= fixed.exposed_at);
     assert_eq!(
         without_receipt(before, first.command_id),
         without_receipt(unchanged(&pool, tenant).await, first.command_id)
     );
-    let accounting_state: String =
-        sqlx::query_scalar("SELECT state FROM mailbox_command_accounting WHERE command_id=$1")
-            .bind(first.command_id.to_string())
-            .fetch_one(&pool)
-            .await
-            .unwrap();
+    let (accounting_state, received_at): (String, time::OffsetDateTime) = sqlx::query_as(
+        "SELECT state, received_at FROM mailbox_command_accounting
+         WHERE tenant_id = $1 AND command_id = $2",
+    )
+    .bind(tenant)
+    .bind(first.command_id.to_string())
+    .fetch_one(&pool)
+    .await
+    .unwrap();
     assert_eq!(accounting_state, "received");
+    assert_eq!(
+        fixed.received_at.unix_nanoseconds(),
+        received_at.unix_timestamp_nanos()
+    );
     assert_eq!(held(&pool, tenant).await, hold);
     let before = unchanged(&pool, tenant).await;
     assert_eq!(
@@ -512,7 +519,7 @@ async fn current_caller_records_only_original_transport_receipt_after_waits() {
         Outcome::Recorded(value) => value,
         other => panic!("late bookkeeping under current node session: {other:?}"),
     };
-    assert!(late_receipt.received_at > command_until);
+    assert!(late_receipt.received_at > UtcTimestamp::from(command_until));
     assert_eq!(
         without_receipt(before, late.command_id),
         without_receipt(unchanged(&pool, tenant).await, late.command_id)

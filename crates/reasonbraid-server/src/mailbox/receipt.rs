@@ -1,8 +1,8 @@
 //! Original command transport receipt data, never execution or BODY permission.
 
-use chrono::{DateTime, Utc};
-use reasonbraid_core::{MailboxCommandId, TenantId};
-use sqlx::{Postgres, Transaction};
+use reasonbraid_core::{MailboxCommandId, TenantId, UtcTimestamp};
+use sqlx::{postgres::PgRow, Postgres, Row, Transaction};
+use time::OffsetDateTime;
 
 use super::ExecutionNodeKey;
 use crate::authority::{self, GuardMode};
@@ -18,11 +18,24 @@ pub(crate) struct Scope {
     pub command: MailboxCommandId,
 }
 
-#[derive(Debug, PartialEq, Eq, sqlx::FromRow)]
+#[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Receipt {
     pub command_id: String,
-    pub exposed_at: DateTime<Utc>,
-    pub received_at: DateTime<Utc>,
+    pub exposed_at: UtcTimestamp,
+    pub received_at: UtcTimestamp,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Receipt {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        Ok(Self {
+            command_id: row.try_get("command_id")?,
+            exposed_at: crate::db::decode_utc_timestamp(row.try_get("exposed_at")?, "exposed_at")?,
+            received_at: crate::db::decode_utc_timestamp(
+                row.try_get("received_at")?,
+                "received_at",
+            )?,
+        })
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -41,12 +54,27 @@ pub(crate) enum Outcome {
     Refused(Refusal),
 }
 
-#[derive(sqlx::FromRow)]
 struct Accounting {
     state: String,
-    exposed_at: Option<DateTime<Utc>>,
-    received_at: Option<DateTime<Utc>>,
+    exposed_at: Option<UtcTimestamp>,
+    received_at: Option<UtcTimestamp>,
     valid: bool,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Accounting {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        let timestamp = |column| {
+            row.try_get::<Option<OffsetDateTime>, _>(column)?
+                .map(|value| crate::db::decode_utc_timestamp(value, column))
+                .transpose()
+        };
+        Ok(Self {
+            state: row.try_get("state")?,
+            exposed_at: timestamp("exposed_at")?,
+            received_at: timestamp("received_at")?,
+            valid: row.try_get("valid")?,
+        })
+    }
 }
 
 /// Caller owns commit/rollback and all actual authenticated-node premises.

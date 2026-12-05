@@ -12947,6 +12947,9 @@ commit outcomes retain the runner's existing uncertainty semantics.
 | Terminal history has no first receipt | Refuse without inventing a journal event. |
 | Missing original claim, binding or represented report | Refuse without repairing history or retaining a provisional timestamp. |
 
+The service returns the stored UTC exposure and receipt times at microsecond
+precision. Repeated receipts carry those same instants.
+
 The service returns receipt metadata only. It acknowledges no input, publishes
 no answer, creates no execution owner and changes no budget charge or hold.
 Transport bookkeeping performs no new MessageHandle action; the original

@@ -5,6 +5,7 @@ use crate::authority;
 use reasonbraid_core::{
     actor_handle_for_subject, AuthorityGrant, GrantAction, GrantStatus, GrantSubject,
     MailboxCommandId, MailboxMessageRef, MailboxResources, NodeId, RiskClass, TargetSelector,
+    UtcTimestamp,
 };
 use serde_json::{json, Value};
 use sqlx::PgPool;
@@ -493,9 +494,12 @@ async fn only_original_private_operation_can_release() {
     else {
         panic!("late original transport receipt")
     };
-    assert!(provisional.received_at >= offered.original.expires_at);
-    assert_eq!(provisional.exposed_at, offered.exposed_at);
-    assert_eq!(provisional.received_at.timestamp_subsec_nanos() % 1000, 0);
+    assert!(provisional.received_at >= UtcTimestamp::from(offered.original.expires_at));
+    assert_eq!(
+        provisional.exposed_at,
+        UtcTimestamp::from(offered.exposed_at)
+    );
+    assert_eq!(provisional.received_at.unix_nanoseconds() % 1_000, 0);
     let outside: Option<DateTime<Utc>> = sqlx::query_scalar(
         "SELECT received_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2",
     )

@@ -5,7 +5,7 @@
 //! checks run against the profile AS VISIBLE AT THE EXPRESSION'S SCOPE (a
 //! tenant-hidden capability cannot satisfy a network-scope requirement).
 
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::presence::PresenceState;
@@ -106,7 +106,7 @@ fn confidence_rank(c: ClaimConfidence) -> u8 {
 /// A claim is LIVE at `at` while it carries no expiry or its expiry is still
 /// ahead — the half-open rule the grants use (`expires_at > now()` is live), so
 /// the repository has one meaning of *expired* (`SIGNOFF-REPAIR.5.1.2`).
-fn claim_live(claim: &CapabilityClaim, at: DateTime<Utc>) -> bool {
+fn claim_live(claim: &CapabilityClaim, at: UtcTimestamp) -> bool {
     claim.expires_at.is_none_or(|expires_at| expires_at > at)
 }
 
@@ -118,7 +118,7 @@ fn claim_live(claim: &CapabilityClaim, at: DateTime<Utc>) -> bool {
 pub fn eligible(
     expression: &EligibilityExpression,
     candidate: &EligibilityCandidate,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> EligibilityVerdict {
     let mut reasons: Vec<String> = Vec::new();
 
@@ -737,10 +737,8 @@ mod tests {
 
     /// The fixed evaluation instant every unit control judges at: the verdicts
     /// stay a pure function of their inputs, with no clock in the test.
-    fn at() -> DateTime<Utc> {
-        DateTime::parse_from_rfc3339("2026-09-23T12:00:00Z")
-            .expect("a valid instant")
-            .with_timezone(&Utc)
+    fn at() -> UtcTimestamp {
+        "2026-09-23T12:00:00Z".parse().expect("a valid instant")
     }
 
     fn requirement(id: &str, min: ClaimConfidence) -> CapabilityRequirement {
@@ -805,13 +803,45 @@ mod tests {
         );
     }
 
-    fn claim(confidence: ClaimConfidence, expires_at: Option<DateTime<Utc>>) -> CapabilityClaim {
+    fn claim(confidence: ClaimConfidence, expires_at: Option<UtcTimestamp>) -> CapabilityClaim {
         CapabilityClaim {
             taxonomy_id: "code_review".to_string(),
             confidence,
             evidence_ref: None,
             expires_at,
         }
+    }
+
+    /// An offset expiry re-serializes to the same canonical profile and card
+    /// as the timestamp representation at `5407ab3e`.
+    #[test]
+    fn a_claim_expiry_preserves_profile_and_card_digests() {
+        let claim: CapabilityClaim = serde_json::from_value(serde_json::json!({
+            "taxonomy_id": "code_review",
+            "expires_at": "2026-09-24T05:30:01.123456789+05:30",
+        }))
+        .expect("an offset capability expiry");
+        let claim_json = serde_json::to_value(&claim).expect("serialize the claim");
+        assert_eq!(claim_json["expires_at"], "2026-09-24T00:00:01.123456789Z");
+
+        let profile = profile_with(vec![claim], vec![]);
+        let card = crate::cards::AgentCard {
+            schema_version: crate::cards::CARD_SCHEMA_VERSION.to_owned(),
+            origin_tenant_id: "ten_00000000-0000-7000-8000-000000000221".to_owned(),
+            origin_role_id: "rol_00000000-0000-7000-8000-000000000221".to_owned(),
+            profile,
+            exported_at: "2026-09-23T12:05:00+00:00".to_owned(),
+        };
+        let profile_hash = crate::profiles::content_hash(&card.profile).expect("hash the profile");
+        let card_digest = crate::cards::digest_of(&card).expect("digest the card");
+        assert_eq!(
+            profile_hash,
+            "2b660ac7a5eb25e50af0a9b3f07d41f9614575174eb405d28987d6b65462c2ce"
+        );
+        assert_eq!(
+            card_digest,
+            "sha256:34d701ea765379aa2003c1a9369323d0aa65aeed1494630d08e94d7b43e9a769"
+        );
     }
 
     /// The expiry gate (`SIGNOFF-REPAIR.5.1.2`, §10.1): a claim is live while
@@ -824,7 +854,7 @@ mod tests {
             capabilities: vec![requirement("code_review", ClaimConfidence::OwnerAttested)],
             ..Default::default()
         };
-        let judged = |expires_at: Option<DateTime<Utc>>| {
+        let judged = |expires_at: Option<UtcTimestamp>| {
             let profile = profile_with(
                 vec![claim(ClaimConfidence::OwnerAttested, expires_at)],
                 vec![],
@@ -832,7 +862,7 @@ mod tests {
             eligible(&expression, &candidate("rol_a", Some(profile)), at())
         };
 
-        let lapsed = judged(Some(at() - chrono::Duration::days(1)));
+        let lapsed = judged(Some("2026-09-22T12:00:00Z".parse().unwrap()));
         assert!(!lapsed.eligible, "a lapsed claim refuses");
         assert_eq!(
             lapsed.reasons,
@@ -844,8 +874,8 @@ mod tests {
             "expiring AT the instant is expired"
         );
         assert!(
-            judged(Some(at() + chrono::Duration::seconds(1))).eligible,
-            "a claim still ahead of its expiry holds"
+            judged(Some("2026-09-23T12:00:00.000000001Z".parse().unwrap())).eligible,
+            "a claim with one nanosecond left still holds"
         );
         assert!(judged(None).eligible, "a claim without an expiry holds");
     }
@@ -860,7 +890,7 @@ mod tests {
             capabilities: vec![requirement("code_review", ClaimConfidence::OwnerAttested)],
             ..Default::default()
         };
-        let lapsed = Some(at() - chrono::Duration::hours(1));
+        let lapsed = Some("2026-09-23T11:00:00Z".parse().unwrap());
         let renewed = profile_with(
             vec![
                 claim(ClaimConfidence::OwnerAttested, lapsed),
@@ -894,7 +924,7 @@ mod tests {
         let mut profile = profile_with(
             vec![claim(
                 ClaimConfidence::OwnerAttested,
-                Some(at() - chrono::Duration::days(1)),
+                Some("2026-09-22T12:00:00Z".parse().unwrap()),
             )],
             vec![],
         );

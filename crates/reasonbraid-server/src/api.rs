@@ -8181,7 +8181,7 @@ async fn directory_match(
     let mut class_by_tenant: std::collections::HashMap<String, crate::profiles::ReaderClass> =
         std::collections::HashMap::new();
     // ONE instant judges every candidate — its hold and its claims' expiry.
-    let at = Utc::now();
+    let at = UtcTimestamp::now();
     let mut scope_by_role: std::collections::HashMap<String, crate::profiles::ReaderClass> =
         std::collections::HashMap::new();
     let mut candidates: Vec<(
@@ -8223,7 +8223,7 @@ async fn directory_match(
             scope: effective,
             ..req.expression.clone()
         };
-        let hold = crate::wake::hold(parsed.availability.as_ref(), at.into());
+        let hold = crate::wake::hold(parsed.availability.as_ref(), at);
         let state_now = crate::presence::presence_state(
             true,
             retired,

@@ -296,7 +296,7 @@ pub(crate) async fn respond_to_call_core(
                 let Some((candidate, _)) = respondent_candidate(&mut *conn, &respondent, at).await? else {
                     return Err(ControlApiError::unauthorized("the respondent has no enrolled node/profile"));
                 };
-                let verdict = crate::matching::eligible(&expression, &candidate, at);
+                let verdict = crate::matching::eligible(&expression, &candidate, at.into());
                 if !verdict.eligible {
                     return Err(ControlApiError::unauthorized(format!(
                         "the respondent is ineligible: {}", verdict.reasons.join("; ")
@@ -508,7 +508,7 @@ pub(super) async fn close_call_core(
                         continue;
                     }
                     if let Some((candidate, _)) = respondent_candidate(&mut *conn, &route.role_id, at).await? {
-                        let verdict = crate::matching::eligible(&expression, &candidate, at);
+                        let verdict = crate::matching::eligible(&expression, &candidate, at.into());
                         candidates.push((candidate, verdict));
                     }
                     let lineage: Option<(Option<String>, Option<String>, Option<String>)> = sqlx::query_as(

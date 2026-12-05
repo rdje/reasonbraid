@@ -3636,13 +3636,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     attestation, with caller scope and storage-failure behavior preserved.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.118`
-  Status: `pending` — migrate capability expiry and eligibility times.
-  Owner: engineering, after stored profile version timestamps.
+  Status: `done` — capability expiry and eligibility use the shared UTC type.
+  Owner: REASONBRAID-REPAIR-1899, after clean `5407ab3e`.
   Scope: read and serialize claim expiry with shared UTC and use the same
     timestamp type at the deterministic eligibility evaluator. Preserve
     request-level timing, claim visibility, content hashes and wire dates.
   Acceptance: check exact expiry boundaries, valid offset input, compatible
     profile/card hashes and the live match, response and close paths.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.119`
+  Status: `pending` — migrate federation administration timestamps.
+  Owner: engineering, after capability expiry and eligibility times.
+  Scope: use checked UTC for the three guarded federation administration
+    verbs, proposal expiry and the stored acceptance time. Preserve agreement
+    detection at the counterparty statement's time and digest pinning.
+  Acceptance: check exact acceptance and evidence times, offset expiry
+    storage, and post-wait refusal against expired authority or direction.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3828,7 +3837,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.118` | `pending` | Migrate capability expiry and eligibility times. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.119` | `pending` | Migrate federation administration timestamps. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3955,6 +3964,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1f9 | `GENERATED-ARTIFACTS.6.17.5.115` | `done` | Seven native cases check parent eligibility, both guard orders, timestamp precision, rollback and card import. |
 | 1fa | `GENERATED-ARTIFACTS.6.17.5.116` | `done` | Three native cases verify profile timestamps, restricted provenance, malformed evidence and rollback. |
 | 1fb | `GENERATED-ARTIFACTS.6.17.5.117` | `done` | Five native cases cover wire dates, malformed history, observed lock timing, scope and shared writers. |
+| 1fc | `GENERATED-ARTIFACTS.6.17.5.118` | `done` | Four pure controls preserve digest, visibility and expiry boundaries. One native case drives all three evaluation surfaces. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7541,3 +7551,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test cards --offline -- --nocapture --test-threads=1 --exact an_import_is_identified_by_its_origin_not_its_label` passed. The imported profile version still matches the original provenance, admission and effect after replay. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The profile and authority annex chapters explain the evaluation clock, the version ordering, storage-error behavior, and the two wire offset forms.
 - Commit: REASONBRAID-REPAIR-1898 (leaf GENERATED-ARTIFACTS.6.17.5.117).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.118
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1899 | Migrate capability expiry and eligibility times
+- Behavior: deserialize and serialize claim expiry through shared UTC and carry a shared evaluation instant across directory matching, response and panel close.
+- Limits: response and close still share their prior database sample with surrounding recruitment checks. An expiry equal to the evaluation instant is expired. A visible claim still carries its stored expiry.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Chrono still represented claim expiry and the evaluator input, including a direct conversion from the directory sample to the shared wake evaluator. Both timestamp types reached one evaluation.
+- [x] **ADDRESSED** — Use `UtcTimestamp` at the profile and eligibility surfaces. Directory matching uses its shared server-clock sample directly. Response and close convert their existing guarded sample at the evaluator. Canonical serialization still normalizes an offset to UTC with its stored nanoseconds.
+- [x] **FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-server --lib -- --exact matching::tests::a_claim_expiry_preserves_profile_and_card_digests --nocapture` captured both digests before changing the timestamp types. `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact matching::tests::a_claim_expiry_preserves_profile_and_card_digests matching::tests::an_expired_claim_does_not_satisfy_a_requirement matching::tests::the_strongest_live_claim_decides matching::tests::a_hidden_lapsed_claim_is_refused_as_hidden_not_as_expired` passed four after migration. The normalized wire value and both digests match the baseline. The equality and one-nanosecond cases, strongest live claim, and hidden-expiry refusal pass.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact an_expired_claim_satisfies_no_eligibility_surface` passed through the real directory, response and close. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The profile chapter gives the canonical UTC expiry representation and the separate clock sources used for eligibility.
+- Commit: REASONBRAID-REPAIR-1899 (leaf GENERATED-ARTIFACTS.6.17.5.118).

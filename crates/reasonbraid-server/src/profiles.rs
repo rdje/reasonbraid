@@ -8,13 +8,11 @@
 //! The visibility policy is stored here and ENFORCED by the `.1.3` read surface;
 //! this module owns the schema + the write path + the content addressing.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use sqlx::{PgConnection, PgPool};
-
 use time::OffsetDateTime;
 
 /// The §10.1 registration profile. `deny_unknown_fields`: an unknown field is a
@@ -68,7 +66,7 @@ pub struct CapabilityClaim {
     #[serde(default)]
     pub evidence_ref: Option<String>,
     #[serde(default)]
-    pub expires_at: Option<DateTime<Utc>>,
+    pub expires_at: Option<UtcTimestamp>,
 }
 
 fn default_confidence() -> ClaimConfidence {

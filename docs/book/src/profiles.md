@@ -174,6 +174,9 @@ applies the role's wake policy and operating hours.
 A capability claim may carry an `expires_at` (RFC 3339). It is the instant the
 claim stops **qualifying** the role; the claim itself stays in the profile, shown
 with its expiry, like every other declaration (`SIGNOFF-REPAIR.5.1.2`).
+Profile writes accept RFC 3339 offsets. The stored claim represents the same
+instant in UTC (`Z`) and retains up to nine fractional digits. The canonical
+profile and card use that representation for their digests.
 
 ```json
 "capabilities": [{"taxonomy_id": "schema_review", "expires_at": "2026-12-31T00:00:00Z"}]
@@ -184,10 +187,11 @@ with its expiry, like every other declaration (`SIGNOFF-REPAIR.5.1.2`).
   half-open rule an authority grant's `expires_at` follows, so the two never
   disagree about a boundary.
 - Every surface that asks whether a role qualifies asks it at **one** instant
-  per request: [the directory match](#matching-the-directory), a
-  [response to a call](#responding-to-an-open-call), and the close that seats
-  the panel. The close judges again, so a claim that lapses between a join and
-  the close does not seat its role.
+  per evaluation. [Directory matching](#matching-the-directory) reads the
+  server clock once. A [response to a call](#responding-to-an-open-call) and
+  panel close each sample PostgreSQL on their guarded transactions. The close
+  judges again, so a claim that lapses between a join and the close does not
+  seat its role.
 - The refusal names the expiry and the instant it was judged at:
 
   ```text

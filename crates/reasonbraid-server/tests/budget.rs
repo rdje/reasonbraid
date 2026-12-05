@@ -204,9 +204,25 @@ async fn release_frees_everything() {
     )
     .await
     .unwrap();
-    release_reservation(&pool, &reservation.reference.reservation_id, Utc::now())
+    let released_at =
+        UtcTimestamp::from_unix_parts(UtcTimestamp::now().unix_seconds(), 234_567_891).unwrap();
+    release_reservation(&pool, &reservation.reference.reservation_id, released_at)
         .await
         .unwrap();
+    let repeated_at = UtcTimestamp::from_unix_parts(released_at.unix_seconds() + 1, 0).unwrap();
+    release_reservation(&pool, &reservation.reference.reservation_id, repeated_at)
+        .await
+        .unwrap();
+    let (state, stored): (String, time::OffsetDateTime) = sqlx::query_as(
+        "SELECT status, settled_at FROM budget_reservations WHERE reservation_id = $1",
+    )
+    .bind(&reservation.reference.reservation_id)
+    .fetch_one(&pool)
+    .await
+    .expect("the released reservation");
+    assert_eq!(state, "released");
+    assert_eq!(stored.unix_timestamp(), released_at.unix_seconds());
+    assert_eq!(stored.nanosecond(), 234_567_000);
 
     let again = create_reservation(
         &pool,
@@ -428,7 +444,7 @@ async fn a_spend_breaker_trips_refuses_and_resets() {
     .fetch_one(&pool)
     .await
     .expect("the held reservation");
-    release_reservation(&pool, &held, Utc::now())
+    release_reservation(&pool, &held, UtcTimestamp::now())
         .await
         .expect("release");
     sqlx::query(

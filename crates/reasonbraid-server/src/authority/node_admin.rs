@@ -1424,7 +1424,7 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                                 original,
                                 &tenant_id.to_string(),
                                 None,
-                                at,
+                                at.into(),
                             )
                             .await?;
                         }

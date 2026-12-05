@@ -3410,14 +3410,25 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     settlement, reported unknown usage and the operator's charge or release.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.97`
-  Status: `pending` — migrate budget release and unknown-outcome hold stamps.
-  Owner: engineering, continuation after common budget charging.
+  Status: `done` — migrate budget release and unknown-outcome hold stamps.
+  Owner: REASONBRAID-REPAIR-1878, after clean `0fde14f5`.
   Scope: use shared UTC for direct reservation release and for retaining a
     hold after unknown work. Keep the two existing origins of the hold
     observation and the existing node, attempt and tenant binding.
-    SIGNOFF-REPAIR.4.5.1 and .4.5.1.1 and the budget guide apply.
+    Correct the associated timestamp census explanations. SIGNOFF-REPAIR.4.5.1
+    and .4.5.1.1 and the budget guide apply.
   Acceptance: check persisted microsecond UTC precision and terminal release,
     previous unknown hold coverage, and the actual lost-node recovery path.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.98`
+  Status: `pending` — migrate thread budget inspection dates.
+  Owner: engineering, continuation after budget release and hold stamps.
+  Scope: decode stored ceiling and reservation dates as checked UTC in
+    the thread budget HTTP read. Retain the tenant and thread scope, existing
+    timestamp wire strings, ordering and optional-field omission.
+    ROADMAP §14.3 and the budget inspection guide apply.
+  Acceptance: check persisted timestamp precision and optional-field omission
+    on real ledger reads, with the existing authorization refusal behavior.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3603,7 +3614,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.97` | `pending` | Migrate budget release and unknown-outcome hold stamps. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.98` | `pending` | Migrate thread budget inspection dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3709,6 +3720,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1dy | `GENERATED-ARTIFACTS.6.17.5.94` | `done` | The native verdict case covers both release and charge with stored UTC precision. |
 | 1dz | `GENERATED-ARTIFACTS.6.17.5.95` | `done` | Two native cases preserve the exact 60-second lease and the server node channel retires direct Chrono. |
 | 1e0 | `GENERATED-ARTIFACTS.6.17.5.96` | `done` | Five native cases preserve the first UTC charge time, repeat behavior and usage accounting. |
+| 1e1 | `GENERATED-ARTIFACTS.6.17.5.97` | `done` | Four native cases preserve UTC release and both unknown hold stamp paths. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7022,3 +7034,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test node_work --offline -- --nocapture --test-threads=1 --exact an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold an_unknown_count_settles_at_the_hold_never_as_nothing_spent` passed two. `cargo test --locked -p reasonbraid-server --test command_api --offline -- --nocapture --test-threads=1 --exact budget_read_surface_exposes_the_ledger_through_the_api_only` passed one. The owned cluster stopped and was removed. The bound timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The budget guide describes the first charge's stored UTC precision and repeat behavior.
 - Commit: REASONBRAID-REPAIR-1877 (leaf GENERATED-ARTIFACTS.6.17.5.96).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.97
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1878 | Migrate budget release and unknown-outcome hold timestamps
+- Behavior: bind UTC for the first successful reservation release and unknown-outcome hold stamp. Preserve both the live report observation and the lost-node replay database clock.
+- Limits: PostgreSQL supplies microseconds. The unknown stamp retains the effect of the existing tenant, reservation and optional attempt bindings.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both writers still bound Chrono. The old timestamp census explanations did not account for the database clock on lost-node replay and the separate inspection of the stored release time.
+- [x] **ADDRESSED** — Use the checked UTC codec on both writers and adapt the original observations at their callers. Keep the existing predicates, idempotency, and the exact clocks. Correct the timestamp census rationales.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test budget --offline -- --nocapture --test-threads=1 --exact release_frees_everything a_spend_breaker_trips_refuses_and_resets` passed two in the owned PostgreSQL runner. A release stores the 234567000 ns fraction and keeps it across a second release with a different instant. Capacity is available again.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test node_work --offline -- --nocapture --test-threads=1 --exact an_unknown_outcome_keeps_its_hold_past_its_window` passed one. `cargo test --locked -p reasonbraid-server --test node_replacement --offline -- --nocapture --test-threads=1 --exact the_replacement_ritual_recovers_a_lost_node` passed one, including the original hold's stored stamp and the authorized rerun. The cluster stopped and was removed. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites and `python3 -B scripts/census_bound_instants.py --self-test` passed 39 controls.
+- [x] **LOCKSTEP** — The budget guide explains the first release time, the stored unknown stamp and the lost-node replay clock.
+- Commit: REASONBRAID-REPAIR-1878 (leaf GENERATED-ARTIFACTS.6.17.5.97).

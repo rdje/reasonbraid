@@ -186,8 +186,10 @@ r.status = 'active' AND (r.expires_at > $2
     OR r.outcome_unknown_at IS NOT NULL OR r.potentially_consumed_at IS NOT NULL)
 ```
 
-`GET /v1/threads/{thread_id}/budget` shows the stamp on the reservation row. A
-hold whose window had already closed when the report arrived is stamped anyway,
+`GET /v1/threads/{thread_id}/budget` shows the stored UTC stamp at microsecond
+precision. When an authorized replay recovers a lost node, it uses the
+replay transaction's database time to stamp the original hold. A hold whose
+window had already closed when the report arrived is stamped anyway,
 which can take the ledger over its ceiling. That errs toward counting a
 possible charge, never toward lending it twice.
 
@@ -342,8 +344,10 @@ asks that estimate errors feed routing; nothing reads an overrun into routing
 or capacity planning yet (*corrected 2026-09-30, `SIGNOFF-REPAIR.11.74.4`: this
 sentence said they did*; the gap is listed in
 `docs/decisions/2026-09-30_the-roadmap-promise-census.md`). Release returns the
-unused hold. A never-offered reservation without an unknown-outcome stamp stops
-holding at expiry. Offered or **indeterminate** work keeps its hold beyond expiry
+unused hold and records its first UTC release time in `settled_at`. An active
+reservation can be released once. A never-offered reservation without an
+unknown-outcome stamp stops holding at expiry. Offered or **indeterminate**
+work keeps its hold beyond expiry
 (§14.6: release only amounts not potentially consumed).
 
 **A count nobody measured is charged at the hold.** A completed attempt whose

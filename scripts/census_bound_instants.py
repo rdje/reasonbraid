@@ -699,7 +699,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/budget.rs",
      "hold_for_unknown_outcome_in_tx", "budget_reservations.outcome_unknown_at"):
         ("caller_supplied", "contained", "contained",
-         "bound from the caller's Utc::now() and never read back: the function returns only whether the hold was taken, and the column is otherwise consulted only for NULL"),
+         "the caller supplies either the server's receipt observation or the database decision time on lost-node replay; this writer returns whether it stamped the hold"),
     ("reasonbraid-server/src/budget.rs",
      "settle_adjudicated_hold_in_tx", "budget_reservations.settled_at"):
         ("caller_supplied", "contained", "contained",
@@ -766,7 +766,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/budget.rs",
      "release_reservation", "budget_reservations.settled_at"):
         ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+         "this writer returns only success, and the budget read shows the stored release timestamp"),
     ("reasonbraid-server/src/corrections.rs",
      "record_correction", "policy_corrections.expires_at"):
         ("other", "reaches_return", "input_echo",

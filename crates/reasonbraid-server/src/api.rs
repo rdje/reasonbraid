@@ -10989,7 +10989,7 @@ async fn apply_dead_letter_in_tx(
                     reservation_id,
                     &guarded_tenant.to_string(),
                     attempt,
-                    Utc::now(),
+                    UtcTimestamp::now(),
                 )
                 .await?;
             }

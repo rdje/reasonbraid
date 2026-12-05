@@ -745,17 +745,15 @@ async fn the_replacement_ritual_recovers_a_lost_node() {
             fresh, original_reservation,
             "the re-run is paid from its own reservation"
         );
-        let held: Option<chrono::DateTime<chrono::Utc>> = sqlx::query_scalar(
+        let held: Option<time::OffsetDateTime> = sqlx::query_scalar(
             "SELECT outcome_unknown_at FROM budget_reservations WHERE reservation_id = $1",
         )
         .bind(&original_reservation)
         .fetch_one(&pool)
         .await
         .expect("the original reservation's row");
-        assert!(
-            held.is_some(),
-            "the original is held for its unknown outcome"
-        );
+        let held = held.expect("the original is held for its unknown outcome");
+        assert_eq!(held.nanosecond() % 1_000, 0);
 
         let completing_adapter = reasonbraid_adapter::FakeAdapter::new(
             vec![

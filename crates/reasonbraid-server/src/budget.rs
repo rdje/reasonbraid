@@ -316,7 +316,7 @@ pub(crate) async fn hold_for_unknown_outcome_in_tx<'e, E>(
     reservation_id: &str,
     tenant_id: &str,
     attempt: Option<(&str, &str)>,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<bool, sqlx::Error>
 where
     E: std::ops::DerefMut,
@@ -330,7 +330,7 @@ where
     )
     .bind(reservation_id)
     .bind(tenant_id)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .bind(attempt.map(|(node, _)| node))
     .bind(attempt.map(|(_, attempt)| attempt))
     .execute(&mut *tx)
@@ -491,14 +491,14 @@ where
 pub async fn release_reservation(
     pool: &PgPool,
     reservation_id: &str,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<(), sqlx::Error> {
     sqlx::query(
         "UPDATE budget_reservations SET status = 'released', settled_at = $2 \
          WHERE reservation_id = $1 AND status = 'active'",
     )
     .bind(reservation_id)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .execute(pool)
     .await?;
     Ok(())

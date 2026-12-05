@@ -3312,16 +3312,33 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     database and retain the current tenant epoch map.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.89`
-  Status: `pending` — migrate node inbox acknowledgement timestamps.
-  Owner: engineering, continuation after presence and server clock reads.
+  Status: `done` — migrate node inbox acknowledgement timestamps.
+  Owner: REASONBRAID-REPAIR-1870, after clean `ebb691e2`.
   Scope: pass a shared UTC instant to the existing acknowledgement writer,
     inside the live signed lease transaction, and encode the timestamp for
     PostgreSQL. Retain the offered-row filter, first acknowledgement and the
     linked cross-domain receipts. SIGNOFF-REPAIR.4.2.4 and the node inbox
     delivery-state chapter apply.
+  Fixture defect: the prune period test acknowledges just-enqueued rows
+    before a replay and ignores the marked count. `ACKNOWLEDGE_SQL` requires
+    an offer, so its supposedly fresh receipt was never written. Two other
+    prune fixtures call the same no-op before directly seeding old dates.
+    Prove the zero mark and then establish actual offered and acknowledged
+    rows for the period test. Keep explicit old-date seeding in the other tests.
   Acceptance: check the exact stored UTC acknowledgement and repeat behavior,
     the existing transport/replay and prune boundary, and a fenced signed
     session's refusal while a current session can acknowledge.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.90`
+  Status: `pending` — migrate node channel event receipt timestamps.
+  Owner: engineering, continuation after inbox acknowledgement.
+  Scope: use shared UTC at the event receipt writer and the authenticated HTTP
+    observation seam. Preserve the node-scoped deduplication and receipt
+    lookup order used at reconnect, and the same transaction for applying a
+    result. SIGNOFF-REPAIR.4.3.1 and .4.4.1 and the node reconnect guide apply.
+  Acceptance: check exact receipt precision, preservation of the first receipt
+    and selection among a node's own timestamp-ordered receipts, actual signed
+    submission and node-scoped reconciliation.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3470,7 +3487,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.89` | `pending` | Migrate node inbox acknowledgement timestamps. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.90` | `pending` | Migrate node channel event receipt timestamps. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3568,6 +3585,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1dq | `GENERATED-ARTIFACTS.6.17.5.86` | `done` | Two native cases preserve signed lease expiry and advancing post-lock verification. |
 | 1dr | `GENERATED-ARTIFACTS.6.17.5.87` | `done` | Six native cases preserve stored UTC expiry, observation precision and signed renewal fencing. |
 | 1ds | `GENERATED-ARTIFACTS.6.17.5.88` | `done` | Four native cases preserve UTC presence, clock bounds and the current tenant epoch map. |
+| 1dt | `GENERATED-ARTIFACTS.6.17.5.89` | `done` | Seven native cases preserve first acknowledgement precision, pruning, fencing and both delivery receipts. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6775,3 +6793,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover tenant isolation, offline expiry, current permitted epoch membership and renewal. The owned cluster was stopped and removed. The bound timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The presence and cached admission sections explain optional stored dates, the hold evaluation clock and the advertised database clock precision.
 - Commit: REASONBRAID-REPAIR-1869 (leaf GENERATED-ARTIFACTS.6.17.5.88).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.89
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1870 | Migrate node inbox acknowledgement timestamps
+- Behavior: record the first successful acknowledgement of an offered row at PostgreSQL's UTC microsecond precision, inside the existing acknowledgement transaction.
+- Limits: receipt recording conveys durable transport delivery. Reading or acting on a command is a separate step.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The writer bound acknowledgement time through Chrono. The old retention fixture called acknowledgement on unoffered rows and ignored the marked count. Its surviving third row had no receipt, so it did not test a fresh receipt surviving pruning.
+- [x] **ADDRESSED** — Use the checked UTC codec with the existing lease and cursor ordering, offered-row guard and cross-domain receipt transaction. Repair the retention fixture to assert zero marks before replay, then establish a real first receipt. Remove two redundant acknowledgement calls from fixtures that explicitly seed old receipts.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_inbox --offline -- --nocapture --test-threads=1 --exact prune_deletes_only_delivered_rows_older_than_the_window the_three_inbox_verbs_record_what_they_did an_evidence_failure_rolls_a_prune_back_and_the_route_recovers an_acknowledgement_receipts_what_was_offered_and_nothing_else` passed four in the owned PostgreSQL runner. The corrected test observes zero marks before a real replay, three after it, and zero on repeat. A 123456789 ns observation stores a 123456000 ns fraction and its row survives the prune.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact a_fenced_acknowledgement_cannot_mark_another_sessions_delivery a_declared_capacity_bounds_what_the_replay_hands_the_node` passed two, including actual lease-row waits. `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact an_origin_bound_identity_runs_on_the_origin_node_while_the_agreement_stands` verified one delivery receipt per domain across repeat acknowledgements. The owned cluster was stopped and removed. All 80 bound timestamp sites passed the census.
+- [x] **LOCKSTEP** — The node inbox chapter describes first receipt precision, repeating an acknowledgement and why an unoffered row acquires no receipt.
+- Commit: REASONBRAID-REPAIR-1870 (leaf GENERATED-ARTIFACTS.6.17.5.89).

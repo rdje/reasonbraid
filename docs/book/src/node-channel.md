@@ -1143,6 +1143,11 @@ queued → offered → transport_received → consumed
 | `expired` | the command's authority **lapsed**: the grant that admitted it reached its own expiry | the admitting grant's `expires_at` has passed |
 | `dead_lettered` | the row was quarantined; the quarantine **is** the dead letter | `quarantined_at` set |
 
+The server records the first transport acknowledgement for an offered row as
+UTC at PostgreSQL's microsecond precision, inside the lease-checked transaction.
+Repeating an acknowledgement preserves the first stored time. Rows still
+awaiting their first offer cannot acquire a transport receipt.
+
 **A typed result refused by the domain is `consumed`, and inspection says it was refused**
 (`SIGNOFF-REPAIR.4.4.2.1`). The ladder records delivery: `consumed` means the
 valid result reached its final physical outcome. What the control plane then *did* with that result is

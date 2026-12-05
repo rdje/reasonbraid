@@ -3225,7 +3225,7 @@ async fn a_declared_capacity_bounds_what_the_replay_hands_the_node() {
 
     // ── The node holds both: `transport_received`, in flight 2, at capacity.
     state
-        .acknowledge(&role_id, handed, chrono::Utc::now())
+        .acknowledge(&role_id, handed, UtcTimestamp::now())
         .await
         .expect("the node durably holds the two");
     assert_eq!(in_flight().await, 2);

@@ -1451,12 +1451,12 @@ impl NodeChannelState {
         tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
         node_id: &str,
         ack_cursor: i64,
-        now: DateTime<Utc>,
+        now: UtcTimestamp,
     ) -> Result<i64, sqlx::Error> {
         let marked: Vec<(i64, String, String, Option<String>)> = sqlx::query_as(ACKNOWLEDGE_SQL)
             .bind(node_id)
             .bind(ack_cursor)
-            .bind(now)
+            .bind(crate::db::encode_utc_timestamp(now)?)
             .fetch_all(&mut **tx)
             .await?;
         let node_tenant: Option<String> =
@@ -1500,7 +1500,7 @@ impl NodeChannelState {
         &self,
         node_id: &str,
         ack_cursor: i64,
-        now: DateTime<Utc>,
+        now: UtcTimestamp,
     ) -> Result<i64, sqlx::Error> {
         let mut tx = crate::db::begin(&self.pool).await?;
         let marked = self
@@ -2912,7 +2912,7 @@ async fn ack(
         return Err(ApiError::cursor_ahead(req.ack_cursor, current));
     }
     let acknowledged = state
-        .acknowledge_in_tx(&mut tx, &req.node_id, req.ack_cursor, Utc::now())
+        .acknowledge_in_tx(&mut tx, &req.node_id, req.ack_cursor, UtcTimestamp::now())
         .await?;
     tx.commit().await?;
     Ok(Json(AckResponse {

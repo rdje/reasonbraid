@@ -21,6 +21,7 @@ use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 
 use chrono::Utc;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_server::{
     api_router, ca::ensure_server_ca, node_router, NodeChannelState, CHANNEL_VERSION,
     PRINCIPAL_HEADER,
@@ -591,8 +592,22 @@ async fn prune_deletes_only_delivered_rows_older_than_the_window() {
     for i in 1..=5 {
         enqueue_in(&state, node_id, &format!("cmd_prune_{i}"), &tenant).await;
     }
-    // The node acknowledged rows 1..=3 (delivered); 4 and 5 are still pending.
-    state.acknowledge(node_id, 3, Utc::now()).await.unwrap();
+    let observed =
+        UtcTimestamp::from_unix_parts(UtcTimestamp::now().unix_seconds(), 123_456_789).unwrap();
+    assert_eq!(
+        state.acknowledge(node_id, 3, observed).await.unwrap(),
+        0,
+        "unoffered rows have no transport receipt"
+    );
+    assert_eq!(state.replay(node_id, 0).await.unwrap().len(), 5);
+    assert_eq!(state.acknowledge(node_id, 3, observed).await.unwrap(), 3);
+    let later = UtcTimestamp::from_unix_parts(observed.unix_seconds() + 1, 0).unwrap();
+    assert_eq!(state.acknowledge(node_id, 3, later).await.unwrap(), 0);
+    let (fresh_receipt, delivery_state) = row_facts(&pool, "cmd_prune_3").await;
+    let fresh_receipt = fresh_receipt.expect("the first acknowledgement remains on the row");
+    assert_eq!(fresh_receipt.timestamp(), observed.unix_seconds());
+    assert_eq!(fresh_receipt.timestamp_subsec_nanos(), 123_456_000);
+    assert_eq!(delivery_state, "transport_received");
     // Fast-forward rows 1 and 2 ten days; row 3's acknowledgement is fresh.
     sqlx::query(
         "UPDATE node_inbox SET acknowledged_at = now() - interval '10 days' \
@@ -1010,8 +1025,7 @@ async fn the_three_inbox_verbs_record_what_they_did() {
     );
     assert!(matches!(effect.outcome, AdministrativeOutcome::NoOp { .. }));
 
-    // Prune that removes something: `applied`, with the counts as the receipt.
-    state.acknowledge(node_id, 3, Utc::now()).await.unwrap();
+    // Seed old receipts to exercise the applied prune and its counts.
     sqlx::query(
         "UPDATE node_inbox SET acknowledged_at = now() - interval '10 days' WHERE node_id = $1",
     )
@@ -1110,7 +1124,7 @@ async fn an_evidence_failure_rolls_a_prune_back_and_the_route_recovers() {
     for i in 1..=2 {
         enqueue_in(&state, node_id, &format!("cmd_roll_{i}"), &tenant).await;
     }
-    state.acknowledge(node_id, 2, Utc::now()).await.unwrap();
+    // Seed old receipts so the evidence failure exercises a real deletion.
     sqlx::query(
         "UPDATE node_inbox SET acknowledged_at = now() - interval '10 days' WHERE node_id = $1",
     )

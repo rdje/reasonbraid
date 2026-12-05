@@ -708,6 +708,9 @@ later card-import step; that came with `SIGNOFF-REPAIR.3.3.4.11`, whose atomic i
 (`.3.3.4.11.3`) landed with the rest of that leaf.
 Standalone writers, development enrollment, and card import all apply the
 [guarded issuance-time parent check](annex-authority.md#standalone-issuance-and-status-services).
+When development enrollment creates a tenant, its initial boundary starts at
+the guarded PostgreSQL evaluation time and expires 365 days later. The
+boundary retains the fractional part of that timestamp.
 
 ## Subject JSON and delegation inputs
 

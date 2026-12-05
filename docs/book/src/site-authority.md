@@ -61,6 +61,11 @@ and the development HTTP principal header remains a development assumption.
 | `resolver_register` | Register a new resolver in the site-wide resolver registry that every tenant's acquisition ranks. |
 | `mailbox_handle_grant_issue` | Additional H-only grant issuance within an existing Handle-permitting tenant boundary, alongside actual enrolled-human tenant administration. Available through `POST /v1/admin/mailbox/handle-grants` and `rb mailbox handle-grant`; separate finite-policy configuration is available through `POST /v1/admin/mailbox/policies` and `rb mailbox policy configure`. |
 
+Handle grant issuance first checks the enrolled human's tenant administration
+authority using the guarded database clock. If that check allows the request,
+the site check samples the database clock after its own waits. That sample
+also governs the final tenant admission and grant issuance.
+
 Regions and pairs decide where work may be delivered. The site has one home
 region (`dev-local` in the development profile), and a node's region is its host's.
 Work goes to a node only when its host sits in the home region or in a region paired

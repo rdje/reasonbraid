@@ -1324,7 +1324,7 @@ impl NodeChannelState {
         .bind(&tenants)
         .fetch_all(&mut *conn)
         .await?;
-        let now = tx.database_now().await?;
+        let now = tx.database_now_utc().await?;
         let conn = tx.connection(node_tenant, GuardMode::Exclusive)?;
         let still_bound: bool = sqlx::query_scalar(
             "SELECT EXISTS (SELECT 1 FROM nodes WHERE node_id = $1 AND tenant_id = $2) \
@@ -1349,7 +1349,7 @@ impl NodeChannelState {
         let budget = match crate::wake::stored(block.as_ref()) {
             Err(_) => return Ok(None),
             Ok(availability) => {
-                if crate::wake::hold(availability.as_ref(), now.into()).is_some() {
+                if crate::wake::hold(availability.as_ref(), now).is_some() {
                     return Ok(None);
                 }
                 availability.and_then(|a| {
@@ -1415,7 +1415,8 @@ impl NodeChannelState {
                  WHERE i.node_id = $1 AND i.cursor = d.cursor AND i.offered_at IS NULL
             ) SELECT * FROM deliverable ORDER BY cursor"#,
         )
-        .bind(&node_id).bind(lower).bind(upper).bind(&tenants).bind(now)
+        .bind(&node_id).bind(lower).bind(upper).bind(&tenants)
+        .bind(crate::db::encode_utc_timestamp(now)?)
         .bind(budget).bind(node_tenant.to_string())
         .fetch_all(&mut *conn).await?;
         Ok(Some(rows))

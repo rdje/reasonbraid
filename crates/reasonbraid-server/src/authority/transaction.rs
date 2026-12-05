@@ -183,11 +183,6 @@ impl<'connection> TenantTransaction<'connection> {
     pub(crate) async fn database_now_utc(&mut self) -> Result<UtcTimestamp, GuardError> {
         Ok(database_now_utc_in_tx(&mut self.transaction).await?)
     }
-
-    /// Compatibility for callers still using the original timestamp type.
-    pub(crate) async fn database_now(&mut self) -> Result<DateTime<Utc>, GuardError> {
-        Ok(self.database_now_utc().await?.into())
-    }
 }
 
 /// Take ONE tenant's guard on a transaction the caller already owns.

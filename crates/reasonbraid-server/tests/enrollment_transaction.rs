@@ -1012,6 +1012,16 @@ async fn later_enrollment_storage_faults_roll_back_every_row_and_recover() {
 async fn enrollment_policy_errors_roll_back_new_anchors_and_preserve_validation_and_replay() {
     let Some(f) = fixture().await else { return };
     let a = admin(&f).await;
+    let (valid_from, expires_at): (time::OffsetDateTime, time::OffsetDateTime) = sqlx::query_as(
+        "SELECT valid_from, expires_at FROM enrollment_boundaries \
+         WHERE tenant_id = $1 AND boundary_id = $2",
+    )
+    .bind(a["tenant_id"].as_str().unwrap())
+    .bind(a["boundary_id"].as_str().unwrap())
+    .fetch_one(&f.pool)
+    .await
+    .expect("the fresh development enrollment boundary");
+    assert_eq!(expires_at - valid_from, time::Duration::days(365));
     let r = response(post(&f, "/v1/enrollments", role(&a, "defaults"), None)).await;
     assert_eq!(r.0, 200);
     let actions: Value =

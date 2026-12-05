@@ -3702,14 +3702,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and the prune window and retention boundaries.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.125`
-  Status: `pending` — retire the guard-context Chrono clock.
-  Owner: engineering, after the remaining inbox timestamps.
+  Status: `done` — the guard context exposes the checked UTC clock directly.
+  Owner: REASONBRAID-REPAIR-1906, after clean `6aace9d4`.
   Scope: use the checked UTC clock directly in development enrollment,
     guarded node offers, and the preliminary mailbox Handle grant admission.
     Remove the context method that converts back to Chrono. The separate
     caller-owned connection wrapper remains in the workspace migration.
   Acceptance: check the 365-day development boundary, issuance and offer
     ordering after guard waits, and the mailbox's separate authority checks.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.126`
+  Status: `pending` — remove caller-owned clock conversions in node and mailbox paths.
+  Owner: engineering, after the guard-context Chrono clock.
+  Scope: expose the checked UTC connection clock internally and use it in
+    token redemption, node-result admission and mailbox reservation, where the
+    surrounding contracts already use UTC. Update their focused timing fixtures.
+  Acceptance: check expiry after the token row wait, result authorization after
+    the tenant guard wait and the mailbox reservation's breaker ordering.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3895,7 +3904,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.125` | `pending` | Retire the guard-context Chrono clock. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.126` | `pending` | Remove caller-owned clock conversions in node and mailbox paths. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4029,6 +4038,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fg | `GENERATED-ARTIFACTS.6.17.5.122` | `done` | Four native cases cover first/repeated dates, corrupt-row rollback, tenant scope and delivery. |
 | 1fh | `GENERATED-ARTIFACTS.6.17.5.123` | `done` | Two native cases preserve exact verdict evidence, inspection, corrupt-date handling and signed delivery. |
 | 1fi | `GENERATED-ARTIFACTS.6.17.5.124` | `done` | Five native cases and one unit control cover both replay clocks, reservations and retention bounds. |
+| 1fj | `GENERATED-ARTIFACTS.6.17.5.125` | `done` | Six native cases and one unit control cover the boundary, guard waits, offer dates and Handle grant authority. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7706,3 +7716,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Stored decision, admission, effect and reply dates match in both replay modes. Plain replay refuses a corrupt quarantine date with no committed admission. Retention protects quarantined rows, refuses an unsupported window, and accepts a valid BC cutoff. Both orders of old and new work results preserve their separate holds. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The authority chapter gives the replay and prune date formats, their clock relationships and the typed refusal for unreadable quarantine evidence.
 - Commit: REASONBRAID-REPAIR-1905 (leaf GENERATED-ARTIFACTS.6.17.5.124).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.125
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1906 | Retire the guard-context Chrono clock
+- Behavior: development enrollment, guarded node offers, and preliminary mailbox Handle grant admission use the checked UTC clock directly. The guard context's Chrono conversion is removed.
+- Limits: PostgreSQL retains microseconds. The separate caller-owned connection wrapper still serves legacy timestamp callers.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Three production callers and one guard timing control still accessed the guard context through its Chrono method.
+- [x] **ADDRESSED** — Compute the development boundary's expiry with checked duration arithmetic. Carry the post-lock offer sample through availability and PostgreSQL. Pass the guarded preliminary sample directly to mailbox Handle grant admission. The bound-timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact api::mailbox_authority_defaults::mailbox_handle_is_absent_from_actual_default_boundary_without_losing_sending messages::send::tests::caller_composes_reply_quota_and_ack_before_commit` passed two, including the native public Handle grant controls. The PostgreSQL runner also passed `authority_transaction::read_committed_and_database_clock_follow_guard_and_later_statement_waits`, `enrollment_transaction::enrollment_checks_database_time_after_waiting_past_parent_expiry`, `enrollment_transaction::enrollment_policy_errors_roll_back_new_anchors_and_preserve_validation_and_replay`, `node_channel::an_offer_orders_expiry_time_after_its_ceiling_lock_wait` and `node_channel::an_offer_retains_unreceipted_usage_and_replay_preserves_both_first_stamps`.
+- [x] **NO REGRESSION** — The initial boundary lasts exactly 365 days and retains microseconds. Enrollment and offers evaluate expiry after their waits. Replay preserves both first-offer stamps. The mailbox still performs both authority checks. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The authority, node-channel and site-authority chapters describe the participating clock samples.
+- Commit: REASONBRAID-REPAIR-1906 (leaf GENERATED-ARTIFACTS.6.17.5.125).

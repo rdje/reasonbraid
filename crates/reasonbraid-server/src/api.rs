@@ -1403,8 +1403,14 @@ const ADMIN_ACTIONS: [GrantAction; 15] = [
 ];
 
 /// The dev enrollment boundary for a fresh tenant (one ACTIVE per tenant).
-fn dev_boundary(tenant_id: &TenantId, now: DateTime<Utc>) -> EnrollmentAuthorityBoundary {
-    EnrollmentAuthorityBoundary {
+fn dev_boundary(
+    tenant_id: &TenantId,
+    now: UtcTimestamp,
+) -> Result<EnrollmentAuthorityBoundary, sqlx::Error> {
+    let expires_at = now
+        .checked_add_duration(std::time::Duration::from_secs(365 * 86_400))
+        .ok_or_else(|| sqlx::Error::Encode(Box::new(reasonbraid_core::InvalidUtcTimestamp)))?;
+    Ok(EnrollmentAuthorityBoundary {
         boundary_id: format!("bnd_{tenant_id}"),
         tenant_id: *tenant_id,
         parent_or_root_authority: "dev-root".to_string(),
@@ -1415,12 +1421,12 @@ fn dev_boundary(tenant_id: &TenantId, now: DateTime<Utc>) -> EnrollmentAuthority
         spend_ceiling: Some(json!({ "amount": 1000.0 })),
         delegable: false,
         max_delegation_depth: 0,
-        valid_from: now.into(),
-        expires_at: (now + chrono::Duration::days(365)).into(),
+        valid_from: now,
+        expires_at,
         charter_digest: "dev-charter-000".to_string(),
         policy_version: "dev-authz-1".to_string(),
         status: BoundaryStatus::Active,
-    }
+    })
 }
 
 // The eighth parameter is the fourth optional bound a grant may carry
@@ -1568,7 +1574,7 @@ async fn enroll_in_guard(
     // New tenant, boundary, grant, identity, quota and enrollment commit together.
     let mut boundary = None;
     if req.tenant_id.is_none() {
-        let b = dev_boundary(&tenant_id, tx.database_now().await?);
+        let b = dev_boundary(&tenant_id, tx.database_now_utc().await?)?;
         // The tenant's identity row FIRST: the human_principals insert below
         // references it (PHASE-1.1.2, migrations/0007).
         sqlx::query("INSERT INTO tenants (tenant_id) VALUES ($1)")
@@ -13089,8 +13095,13 @@ mod mailbox_authority_defaults {
 
     #[test]
     fn mailbox_handle_is_absent_from_actual_default_boundary_without_losing_sending() {
-        let at = "2000-01-01T00:00:00Z".parse::<DateTime<Utc>>().unwrap();
-        let boundary = dev_boundary(&TenantId::new(), at);
+        let at = "2000-01-01T00:00:00.123456Z".parse().unwrap();
+        let boundary = dev_boundary(&TenantId::new(), at).unwrap();
+        assert_eq!(boundary.valid_from, at);
+        assert_eq!(
+            boundary.expires_at.to_rfc3339(),
+            "2000-12-31T00:00:00.123456+00:00"
+        );
         assert!(!boundary
             .permitted_actions
             .contains(&GrantAction::MessageHandle));

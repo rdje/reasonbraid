@@ -14,7 +14,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::TenantId;
 use sqlx::PgPool;
 use tenant_transaction::{
@@ -527,18 +526,18 @@ async fn read_committed_and_database_clock_follow_guard_and_later_statement_wait
     let reader_pool = pool.clone();
     let reader = tokio::spawn(async move {
         transact(&reader_pool, &[(tenant, GuardMode::Shared)], move |tx| Box::pin(async move {
-            let actual: (String, String, DateTime<Utc>) = sqlx::query_as(
+            let actual: (String, String, time::OffsetDateTime) = sqlx::query_as(
                 "SELECT value, current_setting('transaction_isolation'), transaction_timestamp() FROM guard_probe WHERE key = $1"
             ).bind(tenant.to_string()).fetch_one(tx.connection(tenant, GuardMode::Shared)?).await?;
             sqlx::query("SELECT pg_sleep(0.025)").execute(tx.connection(tenant, GuardMode::Shared)?).await?;
-            let before_evaluation: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+            let before_evaluation: time::OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
                 .fetch_one(tx.connection(tenant, GuardMode::Shared)?).await?;
-            let evaluated_at = tx.database_now().await?;
+            let evaluated_at = tx.database_now_utc().await?;
             Ok((actual, before_evaluation, evaluated_at))
         })).await
     });
     blocked(&pool, pid, 1).await;
-    let release_at: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let release_at: time::OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(&pool)
         .await
         .unwrap();
@@ -549,7 +548,9 @@ async fn read_committed_and_database_clock_follow_guard_and_later_statement_wait
     assert_eq!(value, "committed");
     assert_eq!(isolation, "read committed");
     assert!(
-        began < release_at && release_at < before_evaluation && before_evaluation <= evaluated_at
+        began < release_at
+            && release_at < before_evaluation
+            && before_evaluation.unix_timestamp_nanos() <= evaluated_at.unix_nanoseconds()
     );
     pool.close().await;
 }

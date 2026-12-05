@@ -1374,7 +1374,10 @@ than by the revocation instant. Both are right for the question each answers.
 
 `poll` keeps the existing plain fencing check. Replay now performs a guarded
 write: it commits the inbox offer and conservatively protects applicable budget
-reservations before returning commands. A stale fenced response can overstate
+reservations before returning commands. After acquiring the delivery locks, one
+PostgreSQL time governs availability, certificate and grant expiry, reservation
+eligibility, and the first offer and protection timestamps. A stale fenced
+response can overstate
 exposure, which retains allowance safely; it cannot prove delivery or dispatch.
 The reservation rules are documented in
 [the budget chapter](budget.md#offered-work-retains-its-central-allowance).

@@ -466,7 +466,7 @@ pub(crate) async fn issue_in_tx(
     if !exists {
         return Err(Error::UnknownIssuer);
     }
-    let initial_at = UtcTimestamp::from(context.database_now().await?);
+    let initial_at = context.database_now_utc().await?;
     if let AuthorizationOutcome::Denied { record_id, reason } =
         administrator(context, request, initial_at).await?
     {

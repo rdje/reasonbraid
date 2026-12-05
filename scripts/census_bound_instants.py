@@ -774,7 +774,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/node_channel.rs",
      "enqueue_in_tx", "node_inbox.decided_at"):
         ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+         "the writer returns a cursor; replay separately decodes the stored copy of the original authorization time"),
     ("reasonbraid-server/src/node_channel.rs",
      "enroll", "incarnations.valid_from"):
         ("database_clock", "contained", "contained",

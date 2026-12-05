@@ -64,7 +64,7 @@ use axum::{
     routing::{get, post},
     Json, Router,
 };
-use chrono::{DateTime, Duration as ChronoDuration, Utc};
+use chrono::Duration as ChronoDuration;
 use reasonbraid_core::{Extensions, UtcTimestamp};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -344,8 +344,9 @@ impl sqlx::FromRow<'_, PgRow> for ReplayCommand {
             authz_ref: row.try_get("authz_ref")?,
             policy_digest: row.try_get("policy_digest")?,
             decided_at: row
-                .try_get::<Option<DateTime<Utc>>, _>("decided_at")?
-                .map(Into::into),
+                .try_get::<Option<time::OffsetDateTime>, _>("decided_at")?
+                .map(|at| crate::db::decode_utc_timestamp(at, "decided_at"))
+                .transpose()?,
             revocation_epoch: row.try_get("revocation_epoch")?,
         })
     }
@@ -2368,7 +2369,7 @@ pub(crate) async fn enqueue_in_tx<'e, E>(
     payload: &Value,
     authz_ref: &str,
     policy_digest: &str,
-    decided_at: DateTime<Utc>,
+    decided_at: UtcTimestamp,
     revocation_epoch: i64,
 ) -> Result<i64, sqlx::Error>
 where
@@ -2390,7 +2391,7 @@ where
     .bind(payload)
     .bind(authz_ref)
     .bind(policy_digest)
-    .bind(decided_at)
+    .bind(crate::db::encode_utc_timestamp(decided_at)?)
     .bind(revocation_epoch)
     .fetch_one(&mut *tx)
     .await

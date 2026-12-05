@@ -10009,7 +10009,7 @@ async fn run_thread_command_with_authority(
                     Some(AdmissionDecision {
                         authz_ref: record_id,
                         policy_digest,
-                        decided_at,
+                        decided_at: decided_at.into(),
                         revocation_epoch,
                     })
                 }
@@ -10374,7 +10374,7 @@ async fn run_thread_command_with_authority(
 pub struct AdmissionDecision {
     pub authz_ref: String,
     pub policy_digest: String,
-    pub decided_at: chrono::DateTime<chrono::Utc>,
+    pub decided_at: UtcTimestamp,
     pub revocation_epoch: i64,
 }
 

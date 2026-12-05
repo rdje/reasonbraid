@@ -3366,8 +3366,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     revocation wait.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.93`
-  Status: `pending` — migrate the node inbox admission timestamp on write and replay.
-  Owner: engineering, continuation after certificate rotation.
+  Status: `done` — migrate the node inbox admission timestamp on write and replay.
+  Owner: REASONBRAID-REPAIR-1874, after clean `a73ceee0`.
   Scope: use shared UTC to write and replay the recorded original admission
     time of an inbox command. Keep nullable legacy records and their dispatch
     behavior. Correct the timestamp census explanation to account for the
@@ -3375,6 +3375,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check that the original authorization row, inbox row and live
     replay carry the same stored timestamp. Exercise a legacy row with no
     admission timestamp and current-epoch dispatch followed by revocation.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.94`
+  Status: `pending` — migrate the time of retained budget hold settlement after an operator verdict.
+  Owner: engineering, continuation after node inbox admission.
+  Scope: pass a shared UTC instant from the handshake that applies the verdict
+    to the existing release or charge path, preserving its actual authority
+    and transaction. SIGNOFF-REPAIR.4.5.1.1 and the node adjudication guide apply.
+  Acceptance: check both operator verdict outcomes at the actual handshake.
+    Verify the stored microsecond settlement time and the still-active hold
+    before the node applies the verdict.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3523,7 +3533,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.93` | `pending` | Migrate the node inbox admission timestamp on write and replay. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.94` | `pending` | Migrate the budget observation used when Node applies an operator verdict. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3625,6 +3635,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1du | `GENERATED-ARTIFACTS.6.17.5.90` | `done` | Five native cases preserve event receipt precision, node scoping and timestamp-ordered reconnect lookup. |
 | 1dv | `GENERATED-ARTIFACTS.6.17.5.91` | `done` | Four native cases preserve UTC redemption, post-lock expiry, and one shared replacement boundary. |
 | 1dw | `GENERATED-ARTIFACTS.6.17.5.92` | `done` | Three native cases preserve rotated issue precision, signed expiry and revocation ordering. |
+| 1dx | `GENERATED-ARTIFACTS.6.17.5.93` | `done` | Two native cases preserve identical durable and wire admission times and legacy null dates. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6884,3 +6895,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover proof refusal and a rotation that waits for the node row and is refused after revocation, with zero live certificates. The owned cluster was stopped and removed. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites and `python3 -B scripts/census_bound_instants.py --self-test` passed 39 controls including the new UTC process clock case.
 - [x] **LOCKSTEP** — The certificate guide explains the stored issuance precision and the signed expiry.
 - Commit: REASONBRAID-REPAIR-1873 (leaf GENERATED-ARTIFACTS.6.17.5.92).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.93
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1874 | Migrate node inbox admission timestamps
+- Behavior: carry the original authorization time as shared UTC from the dispatch into the inbox and replay the stored value.
+- Limits: PostgreSQL supplies microseconds, and unadmitted older inbox rows keep a null date. The authorization producer retains its transitional timestamp interface.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The dispatch and inbox write still carried Chrono and the replay decoded with it. The timestamp census explanation described the writer's cursor return but omitted the separate replay projection.
+- [x] **ADDRESSED** — Use the checked UTC codec on the inbox write and nullable replay read. Use the original admitted timestamp and retain the authorization record reference and epoch. Correct the census explanation without changing its verdict.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_work --offline -- --nocapture --test-threads=1 --exact a_revocation_invalidates_the_cached_decision_at_the_next_dispatch` passed in the owned PostgreSQL runner. The original authorization, stored inbox date and signed replay agree, the fresh dispatch completes, and the changed epoch refuses the next dispatch.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact poll_returns_the_tail_after_a_cursor` passed with legacy null dates and cursor order. The owned cluster stopped and was removed. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites and `python3 -B scripts/census_bound_instants.py --self-test` passed 39 controls.
+- [x] **LOCKSTEP** — The cached decisions chapter explains the original authorization time carried through storage, replay and redelivery.
+- Commit: REASONBRAID-REPAIR-1874 (leaf GENERATED-ARTIFACTS.6.17.5.93).

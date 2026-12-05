@@ -8095,8 +8095,8 @@ type DirectoryRow = (
     String,
     bool,
     bool,
-    Option<chrono::DateTime<chrono::Utc>>,
-    Option<chrono::DateTime<chrono::Utc>>,
+    Option<time::OffsetDateTime>,
+    Option<time::OffsetDateTime>,
     Option<i64>,
     Option<Value>,
     i64,
@@ -8394,6 +8394,12 @@ async fn directory_presence(
         retired,
     ) in rows
     {
+        let last_seen_at = last_seen_at
+            .map(|at| crate::db::decode_utc_timestamp(at, "last_seen_at"))
+            .transpose()?;
+        let lease_expires_at = lease_expires_at
+            .map(|at| crate::db::decode_utc_timestamp(at, "lease_expires_at"))
+            .transpose()?;
         let hold = crate::presence::hold_from_stored(
             profile.as_ref().and_then(|p| p.get("availability")),
             UtcTimestamp::now(),

@@ -476,6 +476,12 @@ importing tenant's presence entry names both:
 { "role_id": "rol_0192…(the imported identity)", "node_id": "rol_0192…(the origin role's node)", "state": "offline", "hold": null, "profile": { … } }
 ```
 
+The own-tenant view includes the bound node's `last_seen_at` and
+`lease_expires_at` as checked UTC with PostgreSQL's microsecond precision
+and an explicit `+00:00` offset. Both are `null` when the node has no lease.
+The directory omits these dates from foreign entries, including when a
+directory agreement widens the profile view.
+
 Every presence entry carries `role_id` now; for a node listed under the dev
 rule it equals `node_id`. A **third** tenant's network view of an origin-bound
 identity carries no `node_id`: the node belongs to the origin tenant, and naming

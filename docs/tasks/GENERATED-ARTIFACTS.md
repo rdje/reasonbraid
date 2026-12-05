@@ -3892,13 +3892,21 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     sharing a reference, and their independently resolved declarations.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.144`
-  Status: `pending` — migrate directory presence dates.
-  Owner: engineering, after tenant resource reference dates.
+  Status: `done` — directory presence dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1925, after clean `b357bf5b`.
   Scope: migrate the directory's shared presence and matching row away from
     Chrono. Decode the stored lease timestamps for the own-tenant presence
     view. Preserve each reader's existing visibility and evaluation clock.
   Acceptance: check exact stored lease dates and nulls, the dates' visibility
     boundary, and origin-bound matching and presence.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.145`
+  Status: `pending` — migrate mailbox read-receipt notification dates.
+  Owner: engineering, after directory presence dates.
+  Scope: decode the committed mailbox notification with checked UTC and
+    keep the public event's date format and sender routing.
+  Acceptance: check exact date fidelity to the HTTP opening receipt,
+    sender eligibility and the absence of private or rolled-back notices.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4084,7 +4092,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.144` | `pending` | Migrate directory presence dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.145` | `pending` | Migrate mailbox read-receipt notification dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4237,6 +4245,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fz | `GENERATED-ARTIFACTS.6.17.5.141` | `done` | Four native cases cover event dates, incident dates, cursors and visibility. |
 | 1fza | `GENERATED-ARTIFACTS.6.17.5.142` | `done` | Five unit cases cover disclosure and mediated wire contracts. |
 | 1fzb | `GENERATED-ARTIFACTS.6.17.5.143` | `done` | Three native cases cover own-tenant registration dates, replay and resolution. |
+| 1fzc | `GENERATED-ARTIFACTS.6.17.5.144` | `done` | Three native cases cover own lease dates, foreign omission and origin matching. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8161,3 +8170,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Each tenant's public date equals its stored registration date to the microsecond. Resubmission preserves the original date and actor. The shared ID, tenant-scoped replay and independent resolution choices hold. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The evidence chapter describes the registration date's format and precision.
 - Commit: REASONBRAID-REPAIR-1924 (leaf GENERATED-ARTIFACTS.6.17.5.143).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.144
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1925 | Migrate directory presence dates
+- Behavior: decode the directory's displayed lease dates as checked UTC while retaining the shared presence and matching query.
+- Limits: PostgreSQL retains microseconds. Own-tenant lease dates use the explicit UTC offset and nulls. Foreign entries omit them, including under an effective directory agreement.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The shared directory row still decoded lease timestamps with Chrono.
+- [x] **ADDRESSED** — Use the checked UTC reader for the directory presence dates, retaining the existing matching and availability evaluation. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --test-threads=1 --exact an_origin_bound_identity_runs_on_the_origin_node_while_the_agreement_stands the_directory_reads_yield_the_allowed_shapes_per_reader the_presence_listing_widens_to_the_tenant_view_under_a_directory_agreement` passed three native PostgreSQL cases.
+- [x] **NO REGRESSION** — Native results cover exact expired-lease times, present null fields before leasing, and omission of both dates across tenants before and after consent. Origin-bound matching and presence retain their behavior. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The profiles chapter describes the lease date precision, format and visibility.
+- Commit: REASONBRAID-REPAIR-1925 (leaf GENERATED-ARTIFACTS.6.17.5.144).

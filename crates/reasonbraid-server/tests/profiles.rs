@@ -4742,6 +4742,40 @@ async fn the_presence_listing_widens_to_the_tenant_view_under_a_directory_agreem
     )
     .await;
     assert_eq!(status, 200, "{written}");
+    let own_b_entry = |listed: Value| {
+        listed["own_tenant"]["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|entry| entry["role_id"] == json!(role_b))
+            .cloned()
+            .expect("B sees its own enrolled role")
+    };
+    let (status, own) = get(&client, &base, "/v1/directory/presence", &owner_b_id).await;
+    assert_eq!(status, 200, "{own}");
+    let never_leased = own_b_entry(own);
+    assert_eq!(never_leased.get("last_seen_at"), Some(&Value::Null));
+    assert_eq!(never_leased.get("lease_expires_at"), Some(&Value::Null));
+
+    sqlx::query(
+        "INSERT INTO node_leases (node_id, fencing_token, last_seen_at, lease_expires_at) \
+         VALUES ($1, 'ftk_directory_dates', '2000-01-03T02:02:04.654321+00:00', \
+                 '2000-01-03T02:03:04.123456+00:00')",
+    )
+    .bind(&role_b)
+    .execute(&pool)
+    .await
+    .expect("B's expired lease");
+    let (status, own) = get(&client, &base, "/v1/directory/presence", &owner_b_id).await;
+    assert_eq!(status, 200, "{own}");
+    let expired = own_b_entry(own);
+    assert_eq!(expired["state"], "offline");
+    assert_eq!(expired["last_seen_at"], "2000-01-03T02:02:04.654321+00:00");
+    assert_eq!(
+        expired["lease_expires_at"],
+        "2000-01-03T02:03:04.123456+00:00"
+    );
+
     let b_entry = || {
         let client = client.clone();
         let base = base.clone();
@@ -4764,6 +4798,8 @@ async fn the_presence_listing_widens_to_the_tenant_view_under_a_directory_agreem
     let entry = b_entry().await;
     assert!(entry["profile"].get("display_label").is_some(), "{entry}");
     assert!(entry["profile"].get("scopes").is_none(), "{entry}");
+    assert!(entry.get("last_seen_at").is_none(), "{entry}");
+    assert!(entry.get("lease_expires_at").is_none(), "{entry}");
 
     // The effective directory agreement: the tenant view, as the match reads it.
     for step in [
@@ -4792,6 +4828,8 @@ async fn the_presence_listing_widens_to_the_tenant_view_under_a_directory_agreem
         entry["profile"].get("resource_ceilings").is_none(),
         "the widening never goes past the tenant view: {entry}"
     );
+    assert!(entry.get("last_seen_at").is_none(), "{entry}");
+    assert!(entry.get("lease_expires_at").is_none(), "{entry}");
 }
 
 /// `SIGNOFF-REPAIR.11.46` — what another tenant can do with a role id it reads

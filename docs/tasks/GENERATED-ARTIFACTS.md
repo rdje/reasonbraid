@@ -3922,13 +3922,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     task pending at its existing priority.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.147`
-  Status: `pending` — migrate grant and enrollment boundary inventory dates.
-  Owner: engineering, after thread invitation dates.
+  Status: `done` — grant and enrollment boundary inventory dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1928, after clean `4e07ba6a`.
   Scope: decode stored validity windows as checked UTC in the grant and
     boundary administrator inventories. Preserve selectors, scopes, status,
     ordering and existing timestamp spellings.
   Acceptance: check both inventory dates against PostgreSQL and the
     existing own-tenant admission and revocation behavior.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.148`
+  Status: `pending` — migrate incarnation and run inventory dates.
+  Owner: engineering, after the authority inventory dates.
+  Scope: read the incarnation validity window and run creation date as
+    checked UTC in the administrator inventories. Preserve nullable dates,
+    ordering, scope and the existing run attribution.
+  Acceptance: check stored dates and nulls, and run and incarnation output
+    under the ordinary inspection path.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4114,7 +4123,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.147` | `pending` | Migrate grant and enrollment boundary inventory dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.148` | `pending` | Migrate incarnation and run inventory dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4270,6 +4279,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzc | `GENERATED-ARTIFACTS.6.17.5.144` | `done` | Three native cases cover own lease dates, foreign omission and origin matching. |
 | 1fzd | `GENERATED-ARTIFACTS.6.17.5.145` | `done` | Two native cases cover receipt dates, commit and subscriber preferences. |
 | 1fze | `GENERATED-ARTIFACTS.6.17.5.146` | `done` | One unit and four native cases cover invitation dates, expiry and quota. |
+| 1fzf | `GENERATED-ARTIFACTS.6.17.5.147` | `done` | Three native cases cover authority inventory dates, scope and revocation. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8233,3 +8243,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Stored dates round-trip with nanoseconds, legacy absent expiry stays open, and equality expires the invitation. The actual projection and event dates agree on the exact TTL and their respective UTC formats. Acceptance, decline, bounded TTL and quota controls hold. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The CLI chapter describes the shared clock, TTL and date formats.
 - Commit: REASONBRAID-REPAIR-1927 (leaf GENERATED-ARTIFACTS.6.17.5.146).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.147
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1928 | Migrate grant and enrollment boundary inventory dates
+- Behavior: decode the grant and boundary administrator inventories' stored validity windows as checked UTC.
+- Limits: PostgreSQL retains microseconds. Both inventories keep their explicit UTC offsets, status and newest-first ordering by `valid_from`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both authority inventory readers still decoded the stored validity dates through Chrono.
+- [x] **ADDRESSED** — Use the checked UTC reader for both dates in each inventory. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test command_api --offline -- --test-threads=1 --exact administrative_inspections_commit_named_human_role_and_denial_receipts revoking_a_grant_refuses_its_next_authorization_while_others_work revoking_the_boundary_suspends_the_ceiling` passed three native PostgreSQL cases.
+- [x] **NO REGRESSION** — All four displayed dates agree with PostgreSQL at microsecond precision. Revoked statuses, applicable authority refusals and own-tenant inspection receipts hold. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The authority chapter describes the inventory ordering, date format and precision.
+- Commit: REASONBRAID-REPAIR-1928 (leaf GENERATED-ARTIFACTS.6.17.5.147).

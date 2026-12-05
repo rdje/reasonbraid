@@ -2720,6 +2720,20 @@ async fn revoking_a_grant_refuses_its_next_authorization_while_others_work() {
         .find(|g| g["grant_id"] == json!(role_grant))
         .expect("the role's grant is listed");
     assert_eq!(row["status"], json!("revoked"));
+    let (valid_from, expires_at): (time::OffsetDateTime, time::OffsetDateTime) = sqlx::query_as(
+        "SELECT valid_from, expires_at FROM authority_grants WHERE tenant_id = $1 AND grant_id = $2",
+    )
+    .bind(&tenant)
+    .bind(&role_grant)
+    .fetch_one(&pool)
+    .await
+    .expect("the stored grant window");
+    for (field, stored) in [("valid_from", valid_from), ("expires_at", expires_at)] {
+        let wire = row[field].as_str().unwrap();
+        assert!(wire.ends_with("+00:00"), "{wire}");
+        let at: reasonbraid_core::UtcTimestamp = wire.parse().unwrap();
+        assert_eq!(at.unix_nanoseconds(), stored.unix_timestamp_nanos());
+    }
 
     // Typed refusals: an unknown grant is 404; a second revocation is 409.
     let (status, unknown) = admin_revoke(
@@ -3072,6 +3086,23 @@ async fn revoking_the_boundary_suspends_the_ceiling() {
     .await;
     assert_eq!(status, 200);
     assert_eq!(boundaries["boundaries"][0]["status"], json!("revoked"));
+    let row = &boundaries["boundaries"][0];
+    assert_eq!(row["boundary_id"], boundary_id);
+    let (valid_from, expires_at): (time::OffsetDateTime, time::OffsetDateTime) = sqlx::query_as(
+        "SELECT valid_from, expires_at FROM enrollment_boundaries \
+         WHERE tenant_id = $1 AND boundary_id = $2",
+    )
+    .bind(&tenant)
+    .bind(&boundary_id)
+    .fetch_one(&pool)
+    .await
+    .expect("the stored boundary window");
+    for (field, stored) in [("valid_from", valid_from), ("expires_at", expires_at)] {
+        let wire = row[field].as_str().unwrap();
+        assert!(wire.ends_with("+00:00"), "{wire}");
+        let at: reasonbraid_core::UtcTimestamp = wire.parse().unwrap();
+        assert_eq!(at.unix_nanoseconds(), stored.unix_timestamp_nanos());
+    }
 }
 
 const TENANT_INSPECTION_ROUTES: [&str; 7] = [

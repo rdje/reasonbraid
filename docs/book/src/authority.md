@@ -865,6 +865,10 @@ grant. A grant limited to one thread cannot list these tenant-wide inventories.
 A newer future-dated grant does not hide Alice's eligible older grant. Bob's
 administrator grant in another tenant cannot inspect Alice's inventory.
 
+The grant and boundary inventories list the newest `valid_from` first.
+Each `valid_from` and `expires_at` is the stored UTC time with PostgreSQL's
+microsecond precision and an explicit `+00:00` offset.
+
 Each attributable allow or authority denial commits a `tenant_admin_inspection`
 record before returning protected data. The record keeps the actual selected
 parent status and grant scope, so a read allowed under a revoked parent remains

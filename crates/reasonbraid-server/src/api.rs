@@ -9393,8 +9393,8 @@ async fn list_grants(
                 String,
                 Value,
                 String,
-                DateTime<Utc>,
-                DateTime<Utc>,
+                time::OffsetDateTime,
+                time::OffsetDateTime,
                 Option<Value>,
                 Option<Value>,
                 Option<Value>,
@@ -9408,7 +9408,7 @@ async fn list_grants(
     .bind(q.tenant_id.to_string())
     .fetch_all(&pool)
     .await?;
-            let grants: Vec<Value> = rows
+            let grants = rows
                 .into_iter()
                 .map(
                     |(
@@ -9424,6 +9424,8 @@ async fn list_grants(
                         decision_rule_constraints,
                         conditions,
                     )| {
+                        let valid_from = crate::db::decode_utc_timestamp(valid_from, "valid_from")?;
+                        let expires_at = crate::db::decode_utc_timestamp(expires_at, "expires_at")?;
                         let mut grant = json!({
                             "grant_id": grant_id,
                             "subject_kind": subject_kind,
@@ -9448,10 +9450,10 @@ async fn list_grants(
                         if let Some(conditions) = conditions {
                             grant["conditions"] = conditions;
                         }
-                        grant
+                        Ok(grant)
                     },
                 )
-                .collect();
+                .collect::<Result<Vec<_>, sqlx::Error>>()?;
             Ok(Json(
                 json!({ "tenant_id": q.tenant_id.to_string(), "grants": grants }),
             ))
@@ -9473,7 +9475,13 @@ async fn list_boundaries(
         q.tenant_id,
         reasonbraid_core::TenantAdminInspection::Boundaries {},
         |pool| async move {
-            type Row = (String, String, String, DateTime<Utc>, DateTime<Utc>);
+            type Row = (
+                String,
+                String,
+                String,
+                time::OffsetDateTime,
+                time::OffsetDateTime,
+            );
             let rows: Vec<Row> = sqlx::query_as(
                 "SELECT boundary_id, status, target_owner, valid_from, expires_at \
          FROM enrollment_boundaries WHERE tenant_id = $1 ORDER BY valid_from DESC",
@@ -9481,20 +9489,22 @@ async fn list_boundaries(
             .bind(q.tenant_id.to_string())
             .fetch_all(&pool)
             .await?;
-            let boundaries: Vec<Value> = rows
+            let boundaries = rows
                 .into_iter()
                 .map(
                     |(boundary_id, status, target_owner, valid_from, expires_at)| {
-                        json!({
+                        let valid_from = crate::db::decode_utc_timestamp(valid_from, "valid_from")?;
+                        let expires_at = crate::db::decode_utc_timestamp(expires_at, "expires_at")?;
+                        Ok(json!({
                             "boundary_id": boundary_id,
                             "status": status,
                             "target_owner": target_owner,
                             "valid_from": valid_from.to_rfc3339(),
                             "expires_at": expires_at.to_rfc3339(),
-                        })
+                        }))
                     },
                 )
-                .collect();
+                .collect::<Result<Vec<_>, sqlx::Error>>()?;
             Ok(Json(
                 json!({ "tenant_id": q.tenant_id.to_string(), "boundaries": boundaries }),
             ))

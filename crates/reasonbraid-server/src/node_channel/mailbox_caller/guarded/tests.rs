@@ -112,7 +112,8 @@ async fn wait_edge(
         }
     }).await.unwrap()
 }
-async fn expired(pool: &PgPool, at: DateTime<Utc>) {
+async fn expired(pool: &PgPool, at: impl Into<UtcTimestamp>) {
+    let at = crate::db::encode_utc_timestamp(at.into()).expect("valid fixture expiry");
     tokio::time::timeout(Duration::from_secs(8), async {
         loop {
             let past: bool = sqlx::query_scalar("SELECT clock_timestamp()>$1")

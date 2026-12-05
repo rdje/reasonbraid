@@ -3999,13 +3999,25 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     breaker and answer-publication tests through native PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.154`
-  Status: `pending` — migrate prepared node mailbox HTTP fixture dates.
-  Owner: engineering, after the remaining Server mailbox lifecycle fixtures.
+  Status: `done` — prepared node mailbox HTTP fixture dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1935, after clean `758a73fc`.
   Scope: replace Chrono in the prepared HTTP exposure, start and dispatch
     cases. Preserve the PostgreSQL lease and policy samples, explicit date
     format, and deterministic expiry coordination.
+  Shared fixtures: migrate the prepared policy body date and the guard's
+    expiry polling bind to checked UTC. Keep the existing clock inputs to
+    these helpers available during the adjacent fixture migration.
   Acceptance: exercise the affected prepared endpoints and observe the
     existing scoped success, refusal and replay contracts.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.155`
+  Status: `pending` — migrate guarded mailbox claim and offer fixture dates.
+  Owner: engineering, after the prepared HTTP fixtures.
+  Scope: replace Chrono in the first admission, empty claim and original
+    offer inspection fixtures. Preserve PostgreSQL clock samples and waits,
+    stored metadata comparisons and the wire dates in policy requests.
+  Acceptance: check the affected native claim and inspection entry points,
+    including expiry and committed receipt evidence.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4191,7 +4203,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.154` | `pending` | Migrate prepared node mailbox HTTP fixture dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.155` | `pending` | Migrate guarded mailbox claim and offer fixture dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4354,6 +4366,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzj | `GENERATED-ARTIFACTS.6.17.5.151` | `done` | Core and Server preserve the full-width UTC and prepared envelope limits. |
 | 1fzk | `GENERATED-ARTIFACTS.6.17.5.152` | `done` | The composed send test covers checked UTC administration fixtures. |
 | 1fzl | `GENERATED-ARTIFACTS.6.17.5.153` | `done` | Four native cases cover the remaining mailbox lifecycle fixtures. |
+| 1fzm | `GENERATED-ARTIFACTS.6.17.5.154` | `done` | Four native cases cover prepared HTTP dates, scoped transport and receipt waits. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8408,3 +8421,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL coverage preserves transaction-private and committed exposure, stored reservation and root deadlines, the shared breaker latch, and original answer publication. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The messages chapter describes the precise fractional deadline control and expected storage precision.
 - Commit: REASONBRAID-REPAIR-1934 (leaf GENERATED-ARTIFACTS.6.17.5.153).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.154
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1935 | Migrate prepared node mailbox HTTP fixture dates
+- Behavior: construct the prepared HTTP exposure, start and dispatch dates as checked UTC. Encode the shared policy expiry and the expiry polling bind through Time.
+- Limits: scoped test changes. The shared fixtures accept timestamps from the adjacent test families while those callers migrate. The policy payload keeps six fractional digits and a `Z` suffix.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Three prepared HTTP test modules and their shared policy and expiry helpers still used Chrono for the suite's clock samples or date projections.
+- [x] **ADDRESSED** — Use checked UTC for the three test cases and at the shared helper boundaries. Preserve their original database samples, finite grant lengths and typed date limits.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact` passed the four native cases `prepared_dispatch_preserves_original_only_body_receipts_and_actual_caller_failure`, `prepared_http_bounds_authenticates_and_keeps_failures_private`, `production_start_check_is_strict_scoped_and_body_free`, and `current_caller_records_only_original_transport_receipt_after_waits` under `node_channel::mailbox_caller::guarded::tests`.
+- [x] **NO REGRESSION** — Native PostgreSQL retains scoped prepared results and refusals, replay and current-caller receipt behavior, and expiry during a real lease wait. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The messages chapter describes the policy expiry date format and the PostgreSQL expiry wait in the prepared controls.
+- Commit: REASONBRAID-REPAIR-1935 (leaf GENERATED-ARTIFACTS.6.17.5.154).

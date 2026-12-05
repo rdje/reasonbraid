@@ -787,6 +787,9 @@ budget/policy gates. The private `check_start` transport operation returns these
 same scoped data. The actual Node/host path remains separately owned; ordinary8 is unchanged. Mailbox9 now has a separately guarded production
 endpoint. The focused control uses signed sessions and actual accounting waits,
 with no provider execution.
+The prepared HTTP controls send their PostgreSQL policy expiry as UTC with six
+fractional digits and a `Z` suffix. Lease-expiry controls wait for PostgreSQL's
+clock to cross the stored expiry.
 
 The guarded caller's lease check has its own unchanged-row wait control. A
 holder keeps the actual lease row locked without an update; the signed caller

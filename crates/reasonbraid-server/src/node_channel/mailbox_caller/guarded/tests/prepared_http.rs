@@ -15,6 +15,7 @@ use reasonbraid_core::{
     TargetSelector, UtcTimestamp,
 };
 use std::time::Instant;
+use time::OffsetDateTime;
 
 fn envelope(session: &Session, operation: Value) -> Value {
     json!({"channel_version":9,"node_id":session.node,"fencing_token":session.token,
@@ -132,16 +133,18 @@ async fn prepared_http_bounds_authenticates_and_keeps_failures_private() {
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_200_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
     sqlx::query("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '15 minutes' WHERE node_id=$1").bind(role).execute(&pool).await.unwrap();
-    let until: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let until: OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let until = crate::db::decode_utc_timestamp(until, "expires_at").unwrap();
     policy(&client, &base, tenant, role, owner, None, until).await;
     let url = format!("{base}{}", http::PATH);
     let key = RequestId::new();

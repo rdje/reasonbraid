@@ -8,6 +8,7 @@ use reasonbraid_core::{
     AuthorityGrant, GrantAction, GrantStatus, GrantSubject, MailboxCommandId, RiskClass,
     TargetSelector, UtcTimestamp,
 };
+use time::OffsetDateTime;
 
 fn envelope(session: &Session, command: MailboxCommandId) -> Value {
     json!({"channel_version":9,"node_id":session.node,"fencing_token":session.token,
@@ -92,15 +93,17 @@ async fn production_start_check_is_strict_scoped_and_body_free() {
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_200_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
-    let until: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let until: OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let until = crate::db::decode_utc_timestamp(until, "expires_at").unwrap();
     policy(&client, &base, tenant, role, owner, None, until).await;
     let original = offer(&session, &client, &base, sender, "start-http-original").await;
     let url = format!("{base}{}", http::PATH);
@@ -219,7 +222,7 @@ async fn production_start_check_is_strict_scoped_and_body_free() {
         role,
         owner,
         Some(1),
-        until + chrono::Duration::minutes(1),
+        until.checked_add_millis(60_000).unwrap(),
     )
     .await;
     let after_policy = unchanged(&pool, tenant).await;

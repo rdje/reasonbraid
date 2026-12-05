@@ -3276,8 +3276,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Empty result has no signed HTTP claim endpoint.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.86`
-  Status: `pending` — migrate transactional node lease verification timestamps.
-  Owner: engineering, continuation after the guarded mailbox route migration.
+  Status: `done` — migrate transactional node lease verification timestamps.
+  Owner: REASONBRAID-REPAIR-1867, after clean `c3b737e1`.
   Scope: compare the stored matching lease expiry and advancing PostgreSQL
     clock as checked UTC in the general transactional verification path.
     Preserve the row-lock and separate clock read, error types and exact
@@ -3286,6 +3286,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check currently eligible signed node traffic, expired lease
     refusal and a real unchanged lease-row wait that crosses expiry before
     the final transactional check.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.87`
+  Status: `pending` — migrate issued and renewed node lease timestamps.
+  Owner: engineering, continuation after transactional lease verification.
+  Scope: use shared UTC for the server observation fields and decoded lease
+    expiry on issuance and renewal. Keep SQL as the expiry clock and retain
+    token rotation, protocol binding and renewal fencing. ROADMAP §16.4,
+    SIGNOFF-REPAIR.4.2.3.1 and the node lease guide apply.
+  Acceptance: check exact stored issuance and renewal expiry with a skewed
+    observation clock, actual heartbeat wire and presence, and valid replacement
+    fencing. Keep the existing observation field ownership.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3434,7 +3445,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.86` | `pending` | Migrate the general transactional node lease verification clock. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.87` | `pending` | Migrate node lease issuance and renewal inputs and stored expiry. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3529,6 +3540,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1dn | `GENERATED-ARTIFACTS.6.17.5.83` | `done` | Three native cases preserve correction precision, immutable unknown history and fresh replay gates. |
 | 1do | `GENERATED-ARTIFACTS.6.17.5.84` | `done` | Three native cases preserve tied-time pagination, exact cursor restore and bounded selection. |
 | 1dp | `GENERATED-ARTIFACTS.6.17.5.85` | `done` | Six native cases preserve the stored caller clock, guarded lease and signed context. |
+| 1dq | `GENERATED-ARTIFACTS.6.17.5.86` | `done` | Two native cases preserve signed lease expiry and advancing post-lock verification. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6697,3 +6709,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact node_channel::mailbox_caller::guarded::tests::lease_row_wait::actual_mailbox_caller_samples_time_after_unchanged_lease_row_wait` passed one in a second owned cluster. A matching lease expired during the actual unchanged-row wait, so its callback was refused before entry. All three owned clusters stopped and were removed. The bound timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The guarded caller and Empty claim chapters explain the checked lease and clock, current checks and signed claim response.
 - Commit: REASONBRAID-REPAIR-1866 (leaf GENERATED-ARTIFACTS.6.17.5.85).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.86
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1867 | Migrate transactional node lease verification timestamps
+- Behavior: compare the stored expiry and advancing database clock as checked UTC in the transactional verification path.
+- Limits: PostgreSQL supplies microseconds. Issuance, renewal and ordinary presence continue to use their existing interfaces.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The general transactional verification used SQLx Chrono for the locked lease expiry and its separately sampled clock. Both dates need the same checked UTC representation.
+- [x] **ADDRESSED** — Decode both dates as shared UTC. Preserve the exact token and epoch lookup, the separate clock query after acquiring the row and refusal at expiry.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact lease_row_wait::live_verification_samples_time_after_actual_lease_row_wait lease_expiry_flips_presence_offline_and_refuses_channel_traffic` passed two in the owned PostgreSQL runner. The live node control exercised expiry and presence. The second control observed an actual unchanged lease-row wait, expiry, refusal and rollback of the earlier caller write.
+- [x] **NO REGRESSION** — Native results cover live traffic, immediate expiry and current versus previous token and epoch. The owned cluster was stopped and removed. The bound timestamp census passed all 80 sites.
+- [x] **LOCKSTEP** — The node presence and leases chapter explains the stored microsecond comparison after the matching row lock.
+- Commit: REASONBRAID-REPAIR-1867 (leaf GENERATED-ARTIFACTS.6.17.5.86).

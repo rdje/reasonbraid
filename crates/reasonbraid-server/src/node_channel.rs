@@ -1925,7 +1925,7 @@ impl NodeChannelState {
         token: &str,
         lease_epoch: i64,
     ) -> Result<(), ApiError> {
-        let expiry: Option<DateTime<Utc>> = sqlx::query_scalar(
+        let expiry: Option<time::OffsetDateTime> = sqlx::query_scalar(
             "SELECT lease_expires_at FROM node_leases \
              WHERE node_id = $1 AND fencing_token = $2 AND lease_epoch = $3 \
              FOR UPDATE",
@@ -1939,11 +1939,13 @@ impl NodeChannelState {
             crate::telemetry::metrics().incr("lease_refusals");
             return Err(ApiError::fencing_refused());
         };
+        let expiry = crate::db::decode_utc_timestamp(expiry, "lease_expires_at")?;
         // Keep the lease row locked across both statements. Token/epoch cannot
         // rotate, and the advancing clock cannot precede acquisition of its row.
-        let at: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+        let at: time::OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
             .fetch_one(&mut **tx)
             .await?;
+        let at = crate::db::decode_utc_timestamp(at, "clock_timestamp")?;
         if expiry <= at {
             crate::telemetry::metrics().incr("lease_refusals");
             Err(ApiError::lease_expired())

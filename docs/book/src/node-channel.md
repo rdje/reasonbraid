@@ -640,6 +640,10 @@ returns `null` for both dates.
 
 The Rust Node reads handshake and heartbeat lease expiry as shared UTC values,
 with the precision of the server's stored lease.
+When applying a node operation inside an existing transaction, the server
+locks the matching lease first. It then samples the PostgreSQL clock and compares
+both UTC instants at stored microsecond precision. A lease that expires during
+the lock wait fails that check.
 
 **Who may call it.** The request carries the dev-profile
 `x-reasonbraid-principal` header, and the tenant is derived from that principal —

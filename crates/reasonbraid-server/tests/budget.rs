@@ -400,6 +400,8 @@ async fn a_spend_breaker_trips_refuses_and_resets() {
 
     // Crossing: the held 1 + the requested 1 = 2 calls — the breaker trips
     // IN this transaction and refuses with the typed reason.
+    let crossing_at =
+        UtcTimestamp::from_unix_parts(UtcTimestamp::now().unix_seconds(), 345_678_901).unwrap();
     let refused = create_reservation(
         &pool,
         &ceiling_id,
@@ -407,7 +409,7 @@ async fn a_spend_breaker_trips_refuses_and_resets() {
         thread,
         &dims(Some(1), None),
         time::Duration::minutes(10),
-        UtcTimestamp::now(),
+        crossing_at,
     )
     .await;
     match refused {
@@ -422,14 +424,16 @@ async fn a_spend_breaker_trips_refuses_and_resets() {
 
     // The latch: tripped with the reason, refusing EVERYTHING new — even
     // though the recorded spend alone (1 call) is still under the threshold.
-    let (tripped_at, reason): (Option<chrono::DateTime<Utc>>, Option<String>) = sqlx::query_as(
+    let (tripped_at, reason): (Option<time::OffsetDateTime>, Option<String>) = sqlx::query_as(
         "SELECT tripped_at, tripped_reason FROM spend_breakers WHERE tenant_id = $1",
     )
     .bind(tenant)
     .fetch_one(&pool)
     .await
     .expect("breaker row");
-    assert!(tripped_at.is_some(), "the breaker tripped");
+    let tripped_at = tripped_at.expect("the breaker tripped");
+    assert_eq!(tripped_at.unix_timestamp(), crossing_at.unix_seconds());
+    assert_eq!(tripped_at.nanosecond(), 345_678_000);
     assert!(
         reason.as_deref().is_some_and(|r| r.contains("crossed")),
         "the trip reason names the crossing: {reason:?}"

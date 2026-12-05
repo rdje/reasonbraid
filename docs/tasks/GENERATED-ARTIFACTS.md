@@ -3453,14 +3453,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     decisions. Keep existing clock ownership in the caller integrations.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.101`
-  Status: `pending` — migrate the shared spend breaker clock and stored trip time.
-  Owner: engineering, continuation after budget reservation issuance.
+  Status: `done` — the shared spend breaker uses shared UTC for its evaluation and trip time.
+  Owner: REASONBRAID-REPAIR-1882, after clean `4fdb13ac`.
   Scope: use checked UTC for the common thread and mailbox breaker decision
     and stored trip time. Keep the existing retained row lock, threshold,
-    typed storage failure and logical trip behavior. SIGNOFF-REPAIR.4.5.3
-    and the spend breaker budget chapter apply.
+    typed storage failure and logical trip behavior. Correct the timestamp
+    census explanation and the budget guide's reference to the current
+    authenticated mailbox claim entry point. SIGNOFF-REPAIR.4.5.3 and the
+    spend breaker budget chapter apply.
   Acceptance: check persisted microsecond trip time, reset and refusals, both
     thread/mailbox ordering cases, and rollback on a real storage failure.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.102`
+  Status: `pending` — migrate the operator spend-breaker status dates.
+  Owner: engineering, after the shared breaker clock.
+  Scope: replace the date decoder in the tenant administration read. Keep
+    the existing field shape, stored UTC precision, and inspection authority.
+  Acceptance: check the empty, armed and tripped responses, their exact UTC
+    format, and the unchanged tenant scope.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3646,7 +3656,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.101` | `pending` | Migrate the shared spend breaker clock and stored trip time. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.102` | `pending` | Migrate spend-breaker status dates and preserve the operator response. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3756,6 +3766,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1e2 | `GENERATED-ARTIFACTS.6.17.5.98` | `done` | Three native cases preserve budget date precision, wire offsets and omitted fields. |
 | 1e3 | `GENERATED-ARTIFACTS.6.17.5.99` | `done` | Four native cases preserve the stored issue and expiry, dispatch proof and central allowance. |
 | 1e4 | `GENERATED-ARTIFACTS.6.17.5.100` | `done` | Ten native cases preserve signed issuance windows, exact readback and admission ordering. |
+| 1e5 | `GENERATED-ARTIFACTS.6.17.5.101` | `done` | Four native cases preserve trip precision, reset, admission ordering and rollback. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7121,3 +7132,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The same owned PostgreSQL runner passed one each in `node_channel` (`an_offer_commits_protection_before_a_waiting_admission_can_borrow`), `node_work` (`ordinary_failure_does_not_lend_its_hold_again_after_expiry`), `migration_upgrade` (`budget_exposure_upgrade_preserves_rows_and_backfills_only_bound_active_work`), `administrative_effects` (`admin_duplicate_replay_retirement::case_5_1_duplicate_replay_live`) and the library (`messages::send::tests::caller_composes_reply_quota_and_ack_before_commit`). The owned cluster stopped and was removed. The stopped initial run retains ignored local evidence. The timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The budget guide explains the signed duration, checked expiry and ledger readback.
 - Commit: REASONBRAID-REPAIR-1881 (leaf GENERATED-ARTIFACTS.6.17.5.100).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.101
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1882 | Migrate the shared spend breaker clock
+- Behavior: evaluate held spend and store a breaker trip with the same shared UTC input.
+- Limits: PostgreSQL retains microseconds. The separate operator status read still uses its existing date interface.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The common breaker still took a Chrono clock and used Chrono for the retained latch read.
+- [x] **ADDRESSED** — Use shared UTC and the checked PostgreSQL encoder with the original lock, threshold, trip and refusal paths. Correct the timestamp census rationale to account for the separate status read.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test budget --offline -- --nocapture --test-threads=1 --exact a_spend_breaker_trips_refuses_and_resets a_reset_breaker_trips_again_on_the_next_crossing a_second_admission_waits_for_the_breaker_and_sees_the_first_spend` passed three. The new assertion checks that .345678901 seconds becomes exactly .345678 at storage precision.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact messages::send::tests::caller_composes_reply_quota_and_ack_before_commit` passed in the same owned PostgreSQL runner. It checks thread and mailbox admission in both orders and forces the trip write to fail, proving caller rollback. The owned cluster stopped and was removed. The bound timestamp census passed 80 sites and 39 self-test controls.
+- [x] **LOCKSTEP** — The budget guide describes the persisted trip precision and links the current signed Node Claim workflow.
+- Commit: REASONBRAID-REPAIR-1882 (leaf GENERATED-ARTIFACTS.6.17.5.101).

@@ -575,7 +575,7 @@ async fn reserve_with_admission_in_tx(
         &mut **tx,
         &tenant,
         &held.dimensions(),
-        at.into(),
+        at,
     )
     .await
     {

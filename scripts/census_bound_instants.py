@@ -754,7 +754,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/budget.rs",
      "check_spend_breaker_detailed_in_tx", "spend_breakers.tripped_at"):
         ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+         "the caller supplies the UTC spend evaluation time; the check returns a refusal and a separate status read shows the stored trip time"),
     ("reasonbraid-server/src/budget.rs",
      "create_reservation_in_tx", "budget_reservations.created_at"):
         ("caller_supplied", "reaches_return", "triage_false_positive",

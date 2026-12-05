@@ -16,7 +16,6 @@
 //! (held = active + settled). Usage HIGHER than the reservation is recorded as an
 //! overrun (the §14.3 "estimate error" leg) — never clamped, never dropped.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{BudgetDimensions, BudgetError, ReservationReference, UtcTimestamp};
 use sqlx::PgPool;
 use time::Duration;
@@ -173,7 +172,7 @@ where
     // is refused with the typed reason; an armed-but-untripped breaker trips
     // (in THIS transaction) the moment the tenant's recorded spend — settled
     // usage + active holds across all its ceilings — crosses the threshold.
-    check_spend_breaker_in_tx(&mut *tx, tenant_id, requested, at.into()).await?;
+    check_spend_breaker_in_tx(&mut *tx, tenant_id, requested, at).await?;
 
     // held = holding reservations ([`holding!`]) + settled usage, summed in Rust
     // over the stored rows. The ceiling lock above is what makes the sum safe
@@ -527,7 +526,7 @@ pub(crate) async fn check_spend_breaker_in_tx<'e, E>(
     tx: E,
     tenant_id: &str,
     requested: &BudgetDimensions,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<(), BudgetError>
 where
     E: std::ops::DerefMut,
@@ -573,13 +572,13 @@ pub(crate) async fn check_spend_breaker_detailed_in_tx<'e, E>(
     mut tx: E,
     tenant_id: &str,
     requested: &BudgetDimensions,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<(), SpendError>
 where
     E: std::ops::DerefMut,
     for<'c> &'c mut <E as std::ops::Deref>::Target: sqlx::Executor<'c, Database = sqlx::Postgres>,
 {
-    let breaker: Option<(serde_json::Value, Option<DateTime<Utc>>, Option<String>)> =
+    let breaker: Option<(serde_json::Value, Option<time::OffsetDateTime>, Option<String>)> =
         // Locked for the same reason as the ceiling (`SIGNOFF-REPAIR.4.5.3`), and
         // it is the lock that matters across ceilings: two admissions against
         // different ceilings of one tenant share no ceiling lock, and the spend
@@ -623,7 +622,7 @@ where
          WHERE r.tenant_id = $1 AND r.status IN ('active', 'settled')",
     ))
     .bind(tenant_id)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at).map_err(SpendError::Storage)?)
     .fetch_all(&mut *tx)
     .await
     .map_err(SpendError::Storage)?;
@@ -672,7 +671,7 @@ where
          WHERE tenant_id = $1",
     )
     .bind(tenant_id)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at).map_err(SpendError::Storage)?)
     .bind(format!(
         "the recorded spend {spend:?} plus the requested {requested:?} crossed the threshold {threshold:?}"
     ))

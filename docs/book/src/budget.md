@@ -462,6 +462,8 @@ does not tell the caller are in
 The **trip** is a different thing and keeps its own path: it flips inside the
 caller's reservation transaction the moment recorded spend plus the request
 crosses the threshold, so the latch never lags the ledger it guards.
+The trip stores the same UTC instant used to evaluate held spend, at
+PostgreSQL's microsecond precision.
 
 A breaker constrains **only the dimensions its threshold names**. Armed at
 `{"calls": 100}`, it trips at the hundred-and-first call, whatever tokens those
@@ -677,9 +679,10 @@ composition uses the detailed result.
 An actual transaction prelock is available so a mailbox caller can retain the
 tenant breaker row before sampling its final advancing permission/window time.
 The operation returns no permit, lock flag or cached admission. The later check
-runs on the same retained transaction and latch. Private mailbox admission uses
-this path and its cross-domain queueing controls. No authenticated claim route
-or automatic dispatch is enabled by this private integration.
+runs on the same retained transaction and latch. Mailbox reservation preparation
+uses this path and its cross-domain queueing controls. The
+[explicit Node Claim workflow](messages.md#orchestrate-an-explicit-node-claim)
+describes the signed entry point and its limits.
 
 ## Inspecting mailbox amounts and reported observations
 

@@ -1616,8 +1616,9 @@ impl NodeChannelState {
     ///
     /// ⛔ The last rule relies on the handshake reporting the node's COMPLETE
     /// ambiguous set, which is what `Node::reconcile` sends: every attempt its
-    /// journal holds `outcome_unknown`. Every instant is the transaction's
-    /// `now()`, so the rows of one handshake share one instant.
+    /// journal holds `outcome_unknown`. The register's timestamps use the
+    /// transaction's `now()`. Hold settlement uses the server's observation
+    /// when it processes the verdict.
     pub async fn record_ambiguous_reports(
         &self,
         node_id: &str,
@@ -1678,7 +1679,7 @@ impl NodeChannelState {
                             node_id,
                             &attempt.attempt_id,
                             &verdict,
-                            chrono::Utc::now(),
+                            UtcTimestamp::now(),
                         )
                         .await?;
                     }
@@ -2596,9 +2597,10 @@ async fn handshake(
     let mut directives = Vec::with_capacity(req.ambiguous_attempts.len());
     for attempt in &req.ambiguous_attempts {
         // An operator's verdict on file decides first
-        // (`SIGNOFF-REPAIR.11.4.7.2.1.5.5`, §11.3's fourth option): the node
-        // applies it as an adjudication whose evidence is the admission that
-        // recorded it, and `record_ambiguous_reports` then closes the row.
+        // (`SIGNOFF-REPAIR.11.4.7.2.1.5.5`, §11.3's fourth option). The directive
+        // names the admission that recorded it. The server closes its row
+        // while preparing the reply. The node applies the received directive
+        // separately to its journal.
         if let Some((verdict, record, reason)) = state
             .operator_verdict(&req.node_id, &attempt.attempt_id)
             .await?

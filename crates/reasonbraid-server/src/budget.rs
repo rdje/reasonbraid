@@ -17,7 +17,7 @@
 //! overrun (the §14.3 "estimate error" leg) — never clamped, never dropped.
 
 use chrono::{DateTime, Duration, Utc};
-use reasonbraid_core::{BudgetDimensions, BudgetError, ReservationReference};
+use reasonbraid_core::{BudgetDimensions, BudgetError, ReservationReference, UtcTimestamp};
 use sqlx::PgPool;
 
 /// THE rule for whether a reservation row `r` still HOLDS its dimensions at the
@@ -338,8 +338,8 @@ where
     Ok(stamped.rows_affected() == 1)
 }
 
-/// Settle the hold an unknown outcome kept counted, now that an operator has
-/// ruled on that attempt and its node has applied the ruling
+/// Settle the hold an unknown outcome kept counted when the server prepares
+/// the handshake directive carrying an operator's ruling
 /// (`SIGNOFF-REPAIR.4.5.1.1`, §11.3's fourth option, §14.6). `failed_known`
 /// proves the call did not charge, so the hold is RELEASED. `completed` says
 /// it did, by an amount nobody measured, so the hold is SETTLED at its full
@@ -351,7 +351,7 @@ pub(crate) async fn settle_adjudicated_hold_in_tx<'e, E>(
     node_id: &str,
     attempt_id: &str,
     verdict: &str,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<Option<String>, sqlx::Error>
 where
     E: std::ops::DerefMut,
@@ -376,14 +376,14 @@ where
                  WHERE reservation_id = $1 AND status = 'active'",
             )
             .bind(&reservation_id)
-            .bind(at)
+            .bind(crate::db::encode_utc_timestamp(at)?)
             .execute(&mut *tx)
             .await?;
         }
         "completed" => {
             let held: BudgetDimensions = serde_json::from_value(dimensions)
                 .map_err(|e| sqlx::Error::Protocol(format!("the stored hold is malformed: {e}")))?;
-            settle_reservation_in_tx(&mut *tx, &reservation_id, &held, at).await?;
+            settle_reservation_in_tx(&mut *tx, &reservation_id, &held, at.into()).await?;
         }
         _ => return Ok(None),
     }

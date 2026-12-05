@@ -3775,27 +3775,32 @@ async fn an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold() {
         let recorded = response.status().as_u16();
         let body: Value = response.json().await.expect("json");
         assert_eq!(recorded, 200, "the verdict is recorded: {body}");
-        let still: String =
-            sqlx::query_scalar("SELECT status FROM budget_reservations WHERE reservation_id = $1")
-                .bind(&lost.original_reservation)
-                .fetch_one(&pool)
-                .await
-                .expect("the hold");
-        assert_eq!(
-            still, "active",
-            "a verdict the node has not applied settles nothing"
-        );
-
-        // The node applies it at its next handshake.
-        lost.node.reconcile().await.expect("the verdict applied");
-        let (after, usage): (String, Option<Value>) = sqlx::query_as(
-            "SELECT status, usage FROM budget_reservations WHERE reservation_id = $1",
+        let still: (String, Option<time::OffsetDateTime>) = sqlx::query_as(
+            "SELECT status, settled_at FROM budget_reservations WHERE reservation_id = $1",
         )
         .bind(&lost.original_reservation)
         .fetch_one(&pool)
         .await
         .expect("the hold");
-        assert_eq!(after, status, "{verdict} settles the hold as {status}");
+        assert_eq!(
+            still,
+            ("active".to_string(), None),
+            "recording the verdict leaves the hold active until the adjudicating handshake"
+        );
+
+        let before = UtcTimestamp::now().unix_nanoseconds().div_euclid(1_000) * 1_000;
+        lost.node.reconcile().await.expect("the verdict applied");
+        let after = UtcTimestamp::now().unix_nanoseconds();
+        let (state, usage, settled_at): (String, Option<Value>, time::OffsetDateTime) = sqlx::query_as(
+            "SELECT status, usage, settled_at FROM budget_reservations WHERE reservation_id = $1",
+        )
+        .bind(&lost.original_reservation)
+        .fetch_one(&pool)
+        .await
+        .expect("the hold");
+        assert_eq!(state, status, "{verdict} settles the hold as {status}");
+        assert!((before..=after).contains(&settled_at.unix_timestamp_nanos()));
+        assert_eq!(settled_at.nanosecond() % 1_000, 0);
         assert_eq!(
             usage.as_ref().map(|u| u["calls"].clone()),
             usage_calls.map(|c: u64| json!(c)),

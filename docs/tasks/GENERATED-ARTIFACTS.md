@@ -3377,14 +3377,27 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     admission timestamp and current-epoch dispatch followed by revocation.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.94`
-  Status: `pending` — migrate the time of retained budget hold settlement after an operator verdict.
-  Owner: engineering, continuation after node inbox admission.
-  Scope: pass a shared UTC instant from the handshake that applies the verdict
-    to the existing release or charge path, preserving its actual authority
-    and transaction. SIGNOFF-REPAIR.4.5.1.1 and the node adjudication guide apply.
+  Status: `done` — migrate the time of retained budget hold settlement after an operator verdict.
+  Owner: REASONBRAID-REPAIR-1875, after clean `b357dea6`.
+  Scope: pass a shared UTC instant from the handshake that issues the verdict
+    directive to the existing release or charge path. Preserve the existing
+    authority and transaction and explain when the server settles the hold
+    and when the node changes its local journal. SIGNOFF-REPAIR.4.5.1.1 and
+    the node adjudication and budget guides apply.
   Acceptance: check both operator verdict outcomes at the actual handshake.
     Verify the stored microsecond settlement time and the still-active hold
-    before the node applies the verdict.
+    before the adjudicating handshake.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.95`
+  Status: `pending` — replace the node channel lease duration.
+  Owner: engineering, continuation after adjudicated hold settlement.
+  Scope: replace the public server Rust lease TTL constant's Chrono duration
+    with a standard Rust duration. Keep the 60-second SQL value and retirement
+    of the direct Chrono references in the server node channel module.
+    SIGNOFF-REPAIR.4.2.3.1 and the node lease guide apply.
+  Acceptance: check issuance and renewal TTL against PostgreSQL under a skewed
+    observation clock and confirm that the node channel module has no direct
+    Chrono code paths. Other Server and SQLx Chrono edges stay owned by the parent.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3502,6 +3515,27 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     classes and replay. Verify rollback, successful retry and concurrent
     filing at the existing identity boundary. Update the evidence rules.
 
+- ID: `GENERATED-ARTIFACTS.6.25`
+  Status: `pending` — redeliver a recorded verdict after an interrupted handshake.
+  Owner: engineering, after publication and the queued peer reminders, before
+    the search payload follow-up. Priority P2.
+  Source finding: node handshake reads an operator verdict only for an open
+    attempt. Before replying, it closes the register row and settles the
+    corresponding hold. The node only applies the response locally after it
+    receives it. An attempt still reported on the next handshake therefore
+    misses the closed row's verdict and can instead receive `needs_adjudication`.
+    Reopening retains the recorded verdict, so a further handshake can see it.
+  Reproduction: with an owned real node and a recorded verdict, make a signed
+    handshake reporting its ambiguous attempt and discard the response before
+    journal application. Repeat the same report. Observe the directive and
+    existing budget settlement. Native reproduction belongs to the repair slice.
+  Impact: an interrupted response can require an extra reconnect and leave the
+    node's journal uncertain while the server's hold is already settled.
+  Acceptance: redeliver the recorded verdict for the same unresolved attempt,
+    retain evidence and scope, and verify that replay cannot settle again.
+    Document the server and node boundaries and keep the existing response
+    contract compatible.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -3533,7 +3567,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.94` | `pending` | Migrate the budget observation used when Node applies an operator verdict. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.95` | `pending` | Replace the server node channel lease duration with the standard Rust duration. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3636,6 +3670,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1dv | `GENERATED-ARTIFACTS.6.17.5.91` | `done` | Four native cases preserve UTC redemption, post-lock expiry, and one shared replacement boundary. |
 | 1dw | `GENERATED-ARTIFACTS.6.17.5.92` | `done` | Three native cases preserve rotated issue precision, signed expiry and revocation ordering. |
 | 1dx | `GENERATED-ARTIFACTS.6.17.5.93` | `done` | Two native cases preserve identical durable and wire admission times and legacy null dates. |
+| 1dy | `GENERATED-ARTIFACTS.6.17.5.94` | `done` | The native verdict case covers both release and charge with stored UTC precision. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -3644,6 +3679,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xb | `GENERATED-ARTIFACTS.6.22` | `pending` | After publication and peer reminders, verify and repair completed policy review coverage. |
 | 1xc | `GENERATED-ARTIFACTS.6.23` | `pending` | After publication and peer reminders, verify and report failed derivation writes. |
 | 1xd | `GENERATED-ARTIFACTS.6.24` | `pending` | After publication and peer reminders, verify and repair partial snapshot and citation writes. |
+| 1xe | `GENERATED-ARTIFACTS.6.25` | `pending` | After publication and peer reminders, verify and repair verdict redelivery on reconnect. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -6908,3 +6944,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact poll_returns_the_tail_after_a_cursor` passed with legacy null dates and cursor order. The owned cluster stopped and was removed. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites and `python3 -B scripts/census_bound_instants.py --self-test` passed 39 controls.
 - [x] **LOCKSTEP** — The cached decisions chapter explains the original authorization time carried through storage, replay and redelivery.
 - Commit: REASONBRAID-REPAIR-1874 (leaf GENERATED-ARTIFACTS.6.17.5.93).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.94
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1875 | Migrate adjudicated budget hold settlement timestamps
+- Behavior: pass the server's UTC settlement observation while preparing an operator verdict directive. Preserve release without charge and full held charge for the two verdicts.
+- Limits: PostgreSQL supplies microseconds. The complete-charge path still adapts to the shared budget ledger's transitional timestamp interface. Interrupted verdict redelivery is owned by `.6.25`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The handshake supplied a Chrono time to the retained hold settlement. The guide combined server closure and settlement with the node's later local handling of the reply. Traced the distinct source paths and recorded retry recovery under `.6.25`.
+- [x] **ADDRESSED** — Use shared UTC on the handshake and release path, adapting the same instant at the legacy charge boundary. Keep closure and settlement in one server transaction and correct the timestamp census explanation.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_work --offline -- --nocapture --test-threads=1 --exact an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold` passed both verdict branches in the owned PostgreSQL runner. The hold stays active with a null settlement date between verdict recording and the handshake. Both terminal dates fall inside the real reconciliation interval at whole microseconds.
+- [x] **NO REGRESSION** — The native case matches the release and full-charge outcomes and their recorded usage. The owned cluster stopped and was removed. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites and `python3 -B scripts/census_bound_instants.py --self-test` passed 39 controls.
+- [x] **LOCKSTEP** — The budget and node guides distinguish server transaction time from subsequent journal application and describe the observed source ordering on reconnect.
+- Commit: REASONBRAID-REPAIR-1875 (leaf GENERATED-ARTIFACTS.6.17.5.94).

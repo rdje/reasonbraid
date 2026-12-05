@@ -703,7 +703,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/budget.rs",
      "settle_adjudicated_hold_in_tx", "budget_reservations.settled_at"):
         ("caller_supplied", "contained", "contained",
-         "bound from the caller's Utc::now() and never read back: the function returns the reservation id alone, and the settlement it also writes is judged at settle_reservation_in_tx"),
+         "the caller supplies the handshake's UTC settlement observation; this writer returns only the reservation id, and the common charge path has its own adjudication"),
     # `PHASE-8.6.5.2`: the dead letter's write moved, unchanged, from
     # `apply_node_result_in_tx` into its own function; the verdict moved with it.
     ("reasonbraid-server/src/api.rs",

@@ -1100,20 +1100,23 @@ POST /v1/admin/nodes/ambiguous-attempts/adjudicate
 The verb is admitted under `tenant_admin`, runs in one shared-guard
 transaction, and writes an administrative effect (`node_attempt_adjudicate`)
 like every other node administration; its confirmed admitted outcome carries the
-`x-reasonbraid-authorization` receipt. It **records** the verdict — it does not
-apply it. The node owns its journal: at its next handshake it receives the
-verdict as an `adjudicated` directive whose evidence names the admission, lands
-the attempt **on the verdict** — `completed` or `failed_known`, with the
-admission stored as the attempt's evidence — and only then does the row close
-`adjudicated`. Until `SIGNOFF-REPAIR.4.4.1` the node flattened every directive
-to `reconciled` and kept no evidence, so an operator who ruled `failed_known`
+`x-reasonbraid-authorization` receipt. The verb records the verdict. On the
+next handshake reporting the attempt, the server prepares an `adjudicated`
+directive and closes its register row before sending the response. The node
+applies the received verdict to its journal as `completed` or `failed_known`,
+with the admission stored as evidence. Until `SIGNOFF-REPAIR.4.4.1` the node
+flattened every directive to `reconciled` and kept no evidence, so an operator who ruled `failed_known`
 found `reconciled` in the journal. A verdict the node does not know leaves the
-attempt open rather than closing it. Until
-then the row stays **open** and the listing shows `operator_verdict`,
+attempt open locally. Before the server issues a directive, its row stays
+**open** and the listing shows `operator_verdict`,
 `operator_reason` and `adjudicated_at` beside it, so an operator can see a
 decision the node has not yet taken. A second verdict on the same open row is
 refused `409 invalid_transition`; an attempt that is not open, or whose node is
 another tenant's, is `400`; an unknown verdict is `400`.
+
+If the reply is lost, the node can remain uncertain after the server closes
+the row. The next report can reopen the attempt before a further handshake
+delivers the recorded verdict. Repair is tracked in `GENERATED-ARTIFACTS.6.25`.
 
 From the CLI: `rb inspect ambiguous --as alice` (add `--json` for the raw
 response). There is no CLI verb for the adjudication yet; the route is the

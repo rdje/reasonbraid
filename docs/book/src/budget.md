@@ -196,9 +196,10 @@ node's dead letter names the attempt it refuses, and the stamp records that
 `(node, attempt)` in `outcome_unknown_node_id` / `outcome_unknown_attempt_id`.
 The attempt is the key, not the operation: a node keeps one operation per
 command, so after a possible-duplicate re-run two attempts share an operation,
-each with its own hold. When the node applies the verdict at its next
-handshake, the server closes the ambiguous-attempt row and, in the same
-transaction, settles exactly that hold:
+each with its own hold. When the server prepares the handshake response that
+carries the verdict, it closes the ambiguous-attempt row and settles exactly
+that hold in the same transaction. The server records its settlement
+observation as UTC at PostgreSQL's microsecond precision:
 
 | Verdict | The hold |
 | --- | --- |
@@ -209,7 +210,8 @@ This table describes an **authorized operator's explicit adjudication** of
 whether anything was charged. An adapter's `FailedKnown` event supplies only a
 failure reason; it does not supply that operator decision or a zero-usage receipt.
 
-A verdict the node has not yet applied settles nothing. An already-stamped
+A recorded verdict awaits a handshake reporting the attempt. The node applies
+the directive to its own journal after receiving the response. An already-stamped
 active hold remains counted even if the node never reports again; its window
 does not release it. An attempt for which no qualifying report reached the
 server could previously have an unstamped hold that lapsed. The ordinary-failure

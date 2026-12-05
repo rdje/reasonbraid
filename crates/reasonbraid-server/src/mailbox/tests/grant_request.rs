@@ -1,8 +1,11 @@
 //! Prepared request/once-receipt DATA, never an actual Handle grant writer.
 
-use crate::authority::{self, transaction::acquire_in_tx, CommandAuthz, GuardMode};
+use crate::authority::{
+    self,
+    transaction::{acquire_in_tx, database_now_utc_in_tx},
+    CommandAuthz, GuardMode,
+};
 use crate::site_authority::{self as site, Action, Scope};
-use chrono::{DateTime, Duration, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
     AdministrativeOutcome, AdministrativeReason, AgentRoleId, EventId, GrantAction, GrantSubject,
@@ -10,6 +13,7 @@ use reasonbraid_core::{
 };
 use serde_json::{json, Value};
 use sqlx::{PgPool, Postgres, Transaction};
+use time::{Duration, OffsetDateTime};
 
 async fn simulated_effect(
     tx: &mut Transaction<'_, Postgres>,
@@ -18,9 +22,7 @@ async fn simulated_effect(
     operation: &AdministrativeOperation,
     outcome: AdministrativeOutcome,
 ) -> Result<String, sqlx::Error> {
-    let at: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
-        .fetch_one(&mut **tx)
-        .await?;
+    let at = database_now_utc_in_tx(tx).await?;
     let admitted = authority::authorize_in_tx(
         &mut **tx,
         &CommandAuthz {
@@ -30,7 +32,7 @@ async fn simulated_effect(
             action: GrantAction::TenantAdmin,
             target: ResourceTarget::Tenant { tenant_id: tenant },
         },
-        at.into(),
+        at,
     )
     .await?;
     let authority::AuthorizationOutcome::Allowed {
@@ -75,14 +77,17 @@ pub(crate) async fn prepared_request_receipts(
     .fetch_one(pool)
     .await
     .unwrap();
-    let at: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let at: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(pool)
         .await
         .unwrap();
+    let expires_at =
+        crate::db::decode_utc_timestamp(at + Duration::hours(1), "expires_at").unwrap();
     let scope = Scope {
         actions: vec![Action::MailboxHandleGrantIssue],
-        valid_from: (at - Duration::seconds(1)).into(),
-        expires_at: (at + Duration::hours(1)).into(),
+        valid_from: crate::db::decode_utc_timestamp(at - Duration::seconds(1), "valid_from")
+            .unwrap(),
+        expires_at,
     };
     let reason = site::Reason::new(
         "Prepare explicitly rooted Handle issuer capability; no role grant issued",
@@ -139,7 +144,7 @@ pub(crate) async fn prepared_request_receipts(
     let operation = AdministrativeOperation::MailboxHandleGrantIssue {
         recipient_role: role.id_string().parse().unwrap(),
         request_id: event,
-        requested_expires_at: (at + Duration::hours(1)).into(),
+        requested_expires_at: expires_at,
     };
     let mut a = crate::db::begin(pool).await.unwrap();
     acquire_in_tx(&mut a, tenant, GuardMode::Exclusive)
@@ -221,7 +226,7 @@ pub(crate) async fn prepared_request_receipts(
     let another = AdministrativeOperation::MailboxHandleGrantIssue {
         recipient_role: role.id_string().parse().unwrap(),
         request_id: EventId::new(),
-        requested_expires_at: (at + Duration::hours(1)).into(),
+        requested_expires_at: expires_at,
     };
     simulated_effect(
         &mut a,
@@ -245,7 +250,7 @@ pub(crate) async fn prepared_request_receipts(
     let foreign_operation = AdministrativeOperation::MailboxHandleGrantIssue {
         recipient_role: foreign_role,
         request_id: event,
-        requested_expires_at: (at + Duration::hours(1)).into(),
+        requested_expires_at: expires_at,
     };
     simulated_effect(
         &mut b,

@@ -3,10 +3,10 @@
 use super::*;
 use crate::authority::transaction::{acquire_in_tx, transact_with_error, Limits};
 use crate::mailbox::ledger;
-use chrono::{DateTime, Duration as ChronoDuration, Utc};
 use serde_json::Value;
 use sqlx::PgPool;
 use std::time::{Duration, Instant};
+use time::{Duration as SignedDuration, OffsetDateTime};
 
 fn reason() -> AdministrativeReason {
     AdministrativeReason::new(
@@ -70,7 +70,7 @@ async fn expiry(
     acquire_in_tx(&mut fixture, tenant, GuardMode::Exclusive)
         .await
         .unwrap();
-    let original: Vec<(String, DateTime<Utc>)> = sqlx::query_as("SELECT grant_id,expires_at FROM authority_grants WHERE tenant_id=$1 AND subject_kind='human' AND subject_id=$2 AND actions @> '[\"tenant_admin\"]'::jsonb")
+    let original: Vec<(String, OffsetDateTime)> = sqlx::query_as("SELECT grant_id,expires_at FROM authority_grants WHERE tenant_id=$1 AND subject_kind='human' AND subject_id=$2 AND actions @> '[\"tenant_admin\"]'::jsonb")
         .bind(tenant.to_string()).bind(administrator.id_string()).fetch_all(&mut *fixture).await.unwrap();
     assert!(!original.is_empty());
     sqlx::query("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '2 seconds' WHERE tenant_id=$1 AND subject_kind='human' AND subject_id=$2 AND actions @> '[\"tenant_admin\"]'::jsonb")
@@ -91,11 +91,11 @@ async fn expiry(
         tokio::spawn(async move { run(&db, tenant, caller, recipient, Some(version), next).await });
     let deadline = Instant::now() + Duration::from_secs(5);
     let waiter = loop {
-        let blocked: Vec<(i32, DateTime<Utc>)> = sqlx::query_as("SELECT pid,xact_start FROM pg_stat_activity WHERE datname=current_database() AND $1=ANY(pg_blocking_pids(pid))")
+        let blocked: Vec<(i32, OffsetDateTime)> = sqlx::query_as("SELECT pid,xact_start FROM pg_stat_activity WHERE datname=current_database() AND $1=ANY(pg_blocking_pids(pid))")
             .bind(holder_pid).fetch_all(pool).await.unwrap();
         if !blocked.is_empty() {
             assert_eq!(blocked.len(), 1, "one actual owned policy waiter");
-            let first_expiry: DateTime<Utc> = sqlx::query_scalar("SELECT min(expires_at) FROM authority_grants WHERE tenant_id=$1 AND subject_kind='human' AND subject_id=$2 AND actions @> '[\"tenant_admin\"]'::jsonb")
+            let first_expiry: OffsetDateTime = sqlx::query_scalar("SELECT min(expires_at) FROM authority_grants WHERE tenant_id=$1 AND subject_kind='human' AND subject_id=$2 AND actions @> '[\"tenant_admin\"]'::jsonb")
                 .bind(tenant.to_string()).bind(administrator.id_string()).fetch_one(pool).await.unwrap();
             assert!(
                 blocked[0].1 < first_expiry,
@@ -162,7 +162,7 @@ pub(crate) async fn finite_policy_versions(
     let before = history(pool, tenant, recipient).await;
     let amounts = summary(pool, tenant).await;
     let version = before["allocation"]["policy_version"].as_i64().unwrap();
-    let at: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let at: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(pool)
         .await
         .unwrap();
@@ -172,7 +172,7 @@ pub(crate) async fn finite_policy_versions(
         output_tokens: 1,
         wall_clock_seconds: 1,
     };
-    let submitted_expiry = at + ChronoDuration::hours(1) + ChronoDuration::nanoseconds(123);
+    let submitted_expiry = at + SignedDuration::hours(1) + SignedDuration::nanoseconds(123);
     let config = Config {
         enabled: true,
         // A hard recipient zero disables new spending without erasing old
@@ -187,7 +187,7 @@ pub(crate) async fn finite_policy_versions(
         per_root: one,
         max_reply_depth: 2,
         max_concurrent: NonZeroU32::new(1).unwrap(),
-        expires_at: submitted_expiry.into(),
+        expires_at: crate::db::decode_utc_timestamp(submitted_expiry, "expires_at").unwrap(),
     };
     let denied = run(
         pool,
@@ -264,16 +264,14 @@ pub(crate) async fn finite_policy_versions(
         "stored expiry is not a nanosecond input echo"
     );
     assert_eq!(
-        policy.expires_at,
-        DateTime::from_timestamp_micros(submitted_expiry.timestamp_micros())
-            .unwrap()
-            .into()
+        policy.expires_at.unix_nanoseconds(),
+        submitted_expiry.unix_timestamp_nanos().div_euclid(1_000) * 1_000
     );
     let (actor, decision, decided_at, effected_at, outcome): (
         String,
         String,
-        DateTime<Utc>,
-        DateTime<Utc>,
+        OffsetDateTime,
+        OffsetDateTime,
         Value,
     ) = sqlx::query_as(
         "SELECT a.actor, a.decision, a.decided_at, e.effected_at, e.outcome
@@ -287,8 +285,14 @@ pub(crate) async fn finite_policy_versions(
     .unwrap();
     assert_eq!(actor, actor_handle_for_subject(administrator).to_string());
     assert_eq!(decision, "allowed");
-    assert_eq!(UtcTimestamp::from(decided_at), policy.issued_at);
-    assert_eq!(UtcTimestamp::from(effected_at), policy.issued_at);
+    assert_eq!(
+        decided_at.unix_timestamp_nanos(),
+        policy.issued_at.unix_nanoseconds()
+    );
+    assert_eq!(
+        effected_at.unix_timestamp_nanos(),
+        policy.issued_at.unix_nanoseconds()
+    );
     assert_eq!(outcome["kind"], "applied");
     let committed = history(pool, tenant, recipient).await;
     for old in before["versions"].as_array().unwrap() {

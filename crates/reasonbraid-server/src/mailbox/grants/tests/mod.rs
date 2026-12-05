@@ -3,9 +3,9 @@
 use super::*;
 use crate::authority::transaction::{acquire_in_tx, transact_with_error, Limits};
 use crate::mailbox::ledger;
-use chrono::{DateTime, Duration as ChronoDuration, Utc};
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use time::{Duration, OffsetDateTime};
 
 mod expiry;
 
@@ -46,7 +46,7 @@ pub(crate) async fn additional_handle_grants(
     let GrantSubject::Role(recipient) = role else {
         panic!("own recipient role")
     };
-    let at: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let at: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(pool)
         .await
         .unwrap();
@@ -55,8 +55,11 @@ pub(crate) async fn additional_handle_grants(
         principal: *human,
         recipient: *recipient,
         request: EventId::new(),
-        requested_expires_at: (at + ChronoDuration::hours(1) + ChronoDuration::nanoseconds(123))
-            .into(),
+        requested_expires_at: crate::db::decode_utc_timestamp(
+            at + Duration::hours(1) + Duration::nanoseconds(123),
+            "requested_expires_at",
+        )
+        .unwrap(),
         reason: AdministrativeReason::new(
             "Explicit additional Handle mandate; no Send or execution permission",
         )
@@ -113,8 +116,9 @@ pub(crate) async fn additional_handle_grants(
     );
     let scope = site::Scope {
         actions: vec![site::Action::MailboxHandleGrantIssue],
-        valid_from: (at - ChronoDuration::seconds(1)).into(),
-        expires_at: (at + ChronoDuration::hours(1)).into(),
+        valid_from: crate::db::decode_utc_timestamp(at - Duration::seconds(1), "valid_from")
+            .unwrap(),
+        expires_at: crate::db::decode_utc_timestamp(at + Duration::hours(1), "expires_at").unwrap(),
     };
     let root = site::issue_boundary(pool, &scope, &reason).await.unwrap();
     site::issue_grant(
@@ -172,12 +176,16 @@ pub(crate) async fn additional_handle_grants(
     assert!(rolled.is_err());
     assert_eq!(snapshot(pool, &request).await, before);
 
-    let at: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let at: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(pool)
         .await
         .unwrap();
-    let expiry = at + ChronoDuration::seconds(3);
-    request.requested_expires_at = (expiry + ChronoDuration::nanoseconds(123)).into();
+    let expiry = at + Duration::seconds(3);
+    request.requested_expires_at = crate::db::decode_utc_timestamp(
+        expiry + Duration::nanoseconds(123),
+        "requested_expires_at",
+    )
+    .unwrap();
     let issued = run(pool, request.clone()).await.unwrap();
     let Change::Issued(grant) = &issued.change else {
         panic!("actual conjunction issues H: {issued:?}")
@@ -195,11 +203,14 @@ pub(crate) async fn additional_handle_grants(
         grant.expires_at, request.requested_expires_at,
         "submitted nanoseconds are not stored issuance precision"
     );
-    let clocks:(DateTime<Utc>,DateTime<Utc>,DateTime<Utc>,Value,String,String)=sqlx::query_as("SELECT a.decided_at,e.effected_at,s.decided_at,e.outcome,s.outcome,a.action FROM authorization_records a JOIN administrative_effects e USING(tenant_id,record_id) JOIN site_audit s ON s.audit_id=$3 WHERE a.tenant_id=$1 AND a.record_id=$2")
+    let clocks:(OffsetDateTime,OffsetDateTime,OffsetDateTime,Value,String,String)=sqlx::query_as("SELECT a.decided_at,e.effected_at,s.decided_at,e.outcome,s.outcome,a.action FROM authorization_records a JOIN administrative_effects e USING(tenant_id,record_id) JOIN site_audit s ON s.audit_id=$3 WHERE a.tenant_id=$1 AND a.record_id=$2")
         .bind(tenant.to_string()).bind(issued.authorization_record_id.as_ref().unwrap()).bind(issued.site_audit_id.as_ref().unwrap()).fetch_one(pool).await.unwrap();
-    assert_eq!(grant.valid_from, clocks.0.into());
-    assert_eq!(grant.valid_from, clocks.1.into());
-    assert_eq!(grant.valid_from, clocks.2.into());
+    for at in [clocks.0, clocks.1, clocks.2] {
+        assert_eq!(
+            grant.valid_from.unix_nanoseconds(),
+            at.unix_timestamp_nanos()
+        );
+    }
     assert_eq!(clocks.3, json!({"kind":"applied"}));
     assert_eq!(clocks.4, "applied");
     assert_eq!(clocks.5, "tenant_admin");
@@ -220,7 +231,11 @@ pub(crate) async fn additional_handle_grants(
         if reason_change {
             conflict.reason = AdministrativeReason::new("Different original reason").unwrap();
         } else {
-            conflict.requested_expires_at = (expiry + ChronoDuration::nanoseconds(124)).into();
+            conflict.requested_expires_at = crate::db::decode_utc_timestamp(
+                expiry + Duration::nanoseconds(124),
+                "requested_expires_at",
+            )
+            .unwrap();
             assert_eq!(
                 canonical(conflict.requested_expires_at),
                 Some(grant.expires_at)
@@ -257,7 +272,7 @@ pub(crate) async fn additional_handle_grants(
             } else {
                 sqlx::query("DELETE FROM site_audit WHERE audit_id=$1").bind(root_id).execute(&mut *conn).await?;
             }
-            let expires_at = DateTime::<Utc>::from(canonical(probe.requested_expires_at).unwrap());
+            let expires_at = crate::db::encode_utc_timestamp(canonical(probe.requested_expires_at).unwrap())?;
             let future:bool=sqlx::query_scalar("SELECT clock_timestamp()<$1").bind(expires_at).fetch_one(&mut *conn).await?;
             assert!(future,"the broken path would really be able to issue a new finite grant");
             let result=issue_in_tx(context,&probe).await?;
@@ -314,7 +329,9 @@ pub(crate) async fn additional_handle_grants(
         sqlx::query(&format!("CREATE TRIGGER test_handle_grant_fault BEFORE INSERT ON {table} FOR EACH ROW WHEN ({when}) EXECUTE FUNCTION test_handle_grant_fault()" )).execute(pool).await.unwrap();
         let mut next = request.clone();
         next.request = EventId::new();
-        next.requested_expires_at = (at + ChronoDuration::hours(1)).into();
+        next.requested_expires_at =
+            crate::db::decode_utc_timestamp(at + Duration::hours(1), "requested_expires_at")
+                .unwrap();
         let before = snapshot(pool, &next).await;
         let fault = run(pool, next.clone()).await;
         assert!(

@@ -1,10 +1,10 @@
 //! The live router, actual current principal/root/admin and committed receipts.
 
 use super::*;
-use chrono::{DateTime, Duration, Utc};
 pub(crate) mod policy;
 pub(crate) mod policy_configuration;
 use reasonbraid_core::{AuthorityGrant, GrantAction};
+use time::{format_description::well_known::Rfc3339, macros::offset, Duration, OffsetDateTime};
 
 async fn post(
     client: &reqwest::Client,
@@ -33,14 +33,14 @@ pub(crate) async fn public_handle_grants(
     transport: (&reqwest::Client, &str),
 ) {
     let (client, base) = transport;
-    let at: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let at: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(pool)
         .await
         .unwrap();
     let expiry = at + Duration::minutes(5) + Duration::nanoseconds(123);
     let event = EventId::new();
     let body = json!({"tenant_id":tenant,"recipient_role":role.id_string(),"request_id":event,
-        "requested_expires_at":expiry,"reason":"Explicit public additional Handle request"});
+        "requested_expires_at":expiry.format(&Rfc3339).unwrap(),"reason":"Explicit public additional Handle request"});
     assert_eq!(post(client, base, None, &body).await.status(), 401);
     assert_eq!(post(client, base, Some(role), &body).await.status(), 403);
     let unknown = GrantSubject::Human(HumanPrincipalId::new());
@@ -131,10 +131,8 @@ pub(crate) async fn public_handle_grants(
     assert_eq!(grant.actions, vec![GrantAction::MessageHandle]);
     assert!(!grant.delegable);
     assert_eq!(
-        grant.expires_at,
-        DateTime::from_timestamp_micros(expiry.timestamp_micros())
-            .unwrap()
-            .into()
+        grant.expires_at.unix_nanoseconds(),
+        expiry.unix_timestamp_nanos().div_euclid(1_000) * 1_000
     );
     let committed:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM authority_grants g JOIN administrative_effects e ON e.tenant_id=g.tenant_id AND e.record_id=$3 JOIN site_audit s ON s.audit_id=$4 WHERE g.tenant_id=$1 AND g.grant_id=$2 AND g.valid_from=e.effected_at AND g.valid_from=s.decided_at AND e.outcome->>'kind'='applied' AND s.outcome='applied')")
         .bind(tenant.to_string()).bind(&grant.grant_id).bind(admission).bind(root).fetch_one(pool).await.unwrap();
@@ -144,7 +142,7 @@ pub(crate) async fn public_handle_grants(
     );
     let mut equivalent = body.clone();
     equivalent["requested_expires_at"] =
-        json!(expiry.with_timezone(&chrono::FixedOffset::east_opt(2 * 60 * 60).unwrap()));
+        json!(expiry.to_offset(offset!(+2)).format(&Rfc3339).unwrap());
     let existing = post(client, base, Some(administrator), &equivalent).await;
     assert_eq!(existing.status(), 200);
     assert!(existing
@@ -158,7 +156,9 @@ pub(crate) async fn public_handle_grants(
         ("reason", json!("Different original specification")),
         (
             "requested_expires_at",
-            json!(expiry + Duration::nanoseconds(1)),
+            json!((expiry + Duration::nanoseconds(1))
+                .format(&Rfc3339)
+                .unwrap()),
         ),
     ] {
         let mut conflict = body.clone();
@@ -173,14 +173,16 @@ pub(crate) async fn public_handle_grants(
     }
     let mut invalid = body.clone();
     invalid["request_id"] = json!(EventId::new());
-    let parent_expiry: DateTime<Utc> = sqlx::query_scalar(
+    let parent_expiry: OffsetDateTime = sqlx::query_scalar(
         "SELECT expires_at FROM enrollment_boundaries WHERE tenant_id=$1 AND status='active'",
     )
     .bind(tenant.to_string())
     .fetch_one(pool)
     .await
     .unwrap();
-    invalid["requested_expires_at"] = json!(parent_expiry + Duration::microseconds(1));
+    invalid["requested_expires_at"] = json!((parent_expiry + Duration::microseconds(1))
+        .format(&Rfc3339)
+        .unwrap());
     let invalid = post(client, base, Some(administrator), &invalid).await;
     assert_eq!(
         invalid.status(),
@@ -216,8 +218,9 @@ pub(crate) async fn public_handle_grants(
     );
     let scope = site::Scope {
         actions: vec![site::Action::MailboxHandleGrantIssue],
-        valid_from: (at - Duration::seconds(1)).into(),
-        expires_at: (at + Duration::hours(1)).into(),
+        valid_from: crate::db::decode_utc_timestamp(at - Duration::seconds(1), "valid_from")
+            .unwrap(),
+        expires_at: crate::db::decode_utc_timestamp(at + Duration::hours(1), "expires_at").unwrap(),
     };
     let parent = site::issue_boundary(pool, &scope, &reason).await.unwrap();
     site::issue_grant(

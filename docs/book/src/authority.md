@@ -455,8 +455,12 @@ JSON
 parent window. The issued grant floors the expiry to a whole UTC microsecond.
 An equivalent timestamp with a different UTC offset reconciles to the same
 request. A changed fractional second conflicts on replay, even when both
-fractions floor to the same stored expiry. The
-response contains `tenant_id`, `request_id`, `outcome` and the full stored typed
+fractions floor to the same stored expiry. For an eligible expiry,
+`2030-01-02T10:00:00.123456123Z` and `2030-01-02T12:00:00.123456123+02:00`
+reconcile to the same request and return `2030-01-02T10:00:00.123456Z` as the
+stored expiry. Changing the final fractional digit to `4` conflicts.
+
+The response contains `tenant_id`, `request_id`, `outcome` and the full stored typed
 `grant`, including its actual issuer, H-only actions, nondelegability and window.
 `outcome` is `issued` on creation and `existing` on exact reconciliation.
 

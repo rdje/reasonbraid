@@ -1,6 +1,6 @@
 use super::*;
-use chrono::{DateTime, Utc};
 use reasonbraid_core::MailboxResources;
+use time::{format_description::well_known::Rfc3339, Duration, OffsetDateTime};
 
 async fn configure(
     client: &reqwest::Client,
@@ -67,7 +67,7 @@ pub(crate) async fn finite_configuration(
     // does not establish G6 or consent for a new Human-issued H mandate.
     let actor=enroll(client,base,json!({"kind":"role","name":"public-policy-role-admin","tenant_id":tenant,"actions":["tenant_admin"]})).await;
     let actor = GrantSubject::Role(actor["principal_id"].as_str().unwrap().parse().unwrap());
-    let at: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let at: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(pool)
         .await
         .unwrap();
@@ -77,10 +77,11 @@ pub(crate) async fn finite_configuration(
         output_tokens: 0,
         wall_clock_seconds: 1,
     };
+    let expires_at = at + Duration::minutes(10) + Duration::nanoseconds(123);
     let body = json!({"tenant_id":tenant,"recipient_role":role,"expected_version":null,
         "config":{"enabled":true,"total_dimensions":{"calls":0,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":0},
             "per_attempt":one,"per_root":one,"max_reply_depth":2,"max_concurrent":1,
-            "expires_at":at+Duration::minutes(10)+Duration::nanoseconds(123)},
+            "expires_at":expires_at.format(&Rfc3339).unwrap()},
         "reason":"Explicit finite recipient configuration; old holds remain charged"});
     let amounts = serde_json::to_value(
         crate::mailbox::ledger::usage::read_in_tx(pool, &tenant.to_string())
@@ -156,7 +157,10 @@ pub(crate) async fn finite_configuration(
         let mut invalid = same.clone();
         match kind {
             0 => invalid["config"]["per_attempt"]["calls"] = json!(0),
-            1 => invalid["config"]["expires_at"] = json!(at - Duration::seconds(1)),
+            1 => {
+                invalid["config"]["expires_at"] =
+                    json!((at - Duration::seconds(1)).format(&Rfc3339).unwrap())
+            }
             2 => invalid["expected_version"] = json!(0),
             _ => unreachable!(),
         }

@@ -1,5 +1,6 @@
 use super::*;
 use std::time::{Duration, Instant};
+use time::OffsetDateTime;
 
 pub(super) async fn administrator_across_site_wait(pool: &PgPool, original: &Request) {
     let tenant = original.tenant;
@@ -7,7 +8,7 @@ pub(super) async fn administrator_across_site_wait(pool: &PgPool, original: &Req
     acquire_in_tx(&mut fixture, tenant, GuardMode::Exclusive)
         .await
         .unwrap();
-    let saved:Vec<(String,DateTime<Utc>)>=sqlx::query_as("SELECT grant_id,expires_at FROM authority_grants WHERE tenant_id=$1 AND subject_kind='human' AND subject_id=$2 AND actions @> '[\"tenant_admin\"]'::jsonb")
+    let saved:Vec<(String,OffsetDateTime)>=sqlx::query_as("SELECT grant_id,expires_at FROM authority_grants WHERE tenant_id=$1 AND subject_kind='human' AND subject_id=$2 AND actions @> '[\"tenant_admin\"]'::jsonb")
         .bind(tenant.to_string()).bind(original.principal.to_string()).fetch_all(&mut *fixture).await.unwrap();
     assert!(!saved.is_empty());
     sqlx::query("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '2 seconds' WHERE tenant_id=$1 AND subject_kind='human' AND subject_id=$2 AND actions @> '[\"tenant_admin\"]'::jsonb")
@@ -32,11 +33,11 @@ pub(super) async fn administrator_across_site_wait(pool: &PgPool, original: &Req
     let waiting = tokio::spawn(async move { run(&db, probe).await });
     let deadline = Instant::now() + Duration::from_secs(5);
     let waiter = loop {
-        let blocked:Vec<(i32,DateTime<Utc>)>=sqlx::query_as("SELECT pid,xact_start FROM pg_stat_activity WHERE datname=current_database() AND $1=ANY(pg_blocking_pids(pid)) AND query LIKE '%site_authority_guard%'")
+        let blocked:Vec<(i32,OffsetDateTime)>=sqlx::query_as("SELECT pid,xact_start FROM pg_stat_activity WHERE datname=current_database() AND $1=ANY(pg_blocking_pids(pid)) AND query LIKE '%site_authority_guard%'")
             .bind(holder_pid).fetch_all(pool).await.unwrap();
         if !blocked.is_empty() {
             assert_eq!(blocked.len(), 1);
-            let expires:DateTime<Utc>=sqlx::query_scalar("SELECT min(expires_at) FROM authority_grants WHERE tenant_id=$1 AND subject_kind='human' AND subject_id=$2 AND actions @> '[\"tenant_admin\"]'::jsonb")
+            let expires:OffsetDateTime=sqlx::query_scalar("SELECT min(expires_at) FROM authority_grants WHERE tenant_id=$1 AND subject_kind='human' AND subject_id=$2 AND actions @> '[\"tenant_admin\"]'::jsonb")
                 .bind(tenant.to_string()).bind(original.principal.to_string()).fetch_one(pool).await.unwrap();
             assert!(
                 blocked[0].1 < expires,

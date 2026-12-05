@@ -4049,14 +4049,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     delivery and uncertain receipt entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.159`
-  Status: `pending` — migrate the remaining guarded mailbox selection fixtures.
-  Owner: engineering, after the guarded delivery and lease fixtures.
+  Status: `done` — the remaining guarded mailbox selection fixtures use checked UTC.
+  Owner: REASONBRAID-REPAIR-1940, after clean `213315ed`.
   Scope: replace Chrono in the scan-position, bounded-selection, source
     inspection and parent guarded caller controls. Remove the temporary
     compatibility argument from shared expiry helpers once all callers use
     the checked timestamp type.
   Acceptance: check the affected native selection, source and caller
     boundaries, including expiry waits and metadata precision.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.160`
+  Status: `pending` — migrate signed Node lease and mailbox route discovery fixtures.
+  Owner: engineering, after the guarded mailbox selection fixture commit.
+  Scope: replace Chrono in the Node lease issue and renewal clock controls,
+    channel date projections and mailbox route discovery wait. Preserve
+    process clock skew, PostgreSQL microseconds and signed protocol behavior.
+  Acceptance: check affected native lease issuance, renewal, projections
+    and route selection after the lease expires during a real wait.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4242,7 +4251,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.159` | `pending` | Migrate the remaining guarded mailbox selection fixtures. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.160` | `pending` | Migrate signed Node lease and mailbox route discovery integration fixtures. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4410,6 +4419,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzo | `GENERATED-ARTIFACTS.6.17.5.156` | `done` | Four native cases cover current receipts, reports, ordinary answers and corrections. |
 | 1fzp | `GENERATED-ARTIFACTS.6.17.5.157` | `done` | Four native cases cover current inspection and original history dates. |
 | 1fzq | `GENERATED-ARTIFACTS.6.17.5.158` | `done` | Four native cases cover original delivery, preproducer, lease waits and uncertainty. |
+| 1fzr | `GENERATED-ARTIFACTS.6.17.5.159` | `done` | Four native cases cover guarded cursor precision, selection and source checks after waits. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8529,3 +8539,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains original command date readback, rollback after lease, policy and permission expiry during actual waits, and the original uncertainty record and hold. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The messages chapter describes the direct stored-date and original binding comparisons.
 - Commit: REASONBRAID-REPAIR-1939 (leaf GENERATED-ARTIFACTS.6.17.5.158).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.159
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1940 | Migrate guarded mailbox selection fixtures
+- Behavior: construct the signed caller, scan position, bounded selection and source inspection fixture dates through checked UTC and the Time PostgreSQL codec.
+- Limits: scoped test changes in five files. Existing policy timestamps retain six fractional digits and a UTC designator.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The remaining guarded caller fixtures used Chrono for clock samples, policy deadlines or comparisons.
+- [x] **ADDRESSED** — Use checked UTC throughout the fixtures and require it directly in the shared expiry and policy helpers. Read stored cursor and claim observations with the Time PostgreSQL codec.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact` passed `actual_session_guards_callback_and_rolls_back_after_wait`, `scan_position::scan_position_is_guarded_restorable_and_portable_after_real_wait`, `selection::bounded_selection_retains_original_callback_only_across_confirmed_probes` and `sources::potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wait` under `node_channel::mailbox_caller::guarded::tests`.
+- [x] **NO REGRESSION** — Native PostgreSQL retains the exact stored cursor and original claim dates across scoped selection and actual wait boundaries. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The messages chapter describes comparison against the original message row at stored precision.
+- Commit: REASONBRAID-REPAIR-1940 (leaf GENERATED-ARTIFACTS.6.17.5.159).

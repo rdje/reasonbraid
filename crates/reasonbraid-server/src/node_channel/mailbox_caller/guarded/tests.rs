@@ -2,7 +2,6 @@
 
 use super::*;
 use crate::ca::{cert_fingerprint, ensure_server_ca, issue_node_leaf};
-use chrono::{DateTime, Utc};
 use serde_json::{json, Value};
 use sqlx::PgPool;
 use std::sync::{
@@ -112,8 +111,8 @@ async fn wait_edge(
         }
     }).await.unwrap()
 }
-async fn expired(pool: &PgPool, at: impl Into<UtcTimestamp>) {
-    let at = crate::db::encode_utc_timestamp(at.into()).expect("valid fixture expiry");
+async fn expired(pool: &PgPool, at: UtcTimestamp) {
+    let at = crate::db::encode_utc_timestamp(at).expect("valid fixture expiry");
     tokio::time::timeout(Duration::from_secs(8), async {
         loop {
             let past: bool = sqlx::query_scalar("SELECT clock_timestamp()>$1")
@@ -164,12 +163,14 @@ async fn expiry_wait(
 ) {
     let Session { node, token, epoch } = session;
     let baseline = name(pool, host).await;
-    let at: DateTime<Utc> = if credential {
-        sqlx::query_scalar("UPDATE node_certificates SET expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING expires_at")
-            .bind(node).fetch_one(pool).await.unwrap()
+    let (at, column) = if credential {
+        let at = sqlx::query_scalar("UPDATE node_certificates SET expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING expires_at")
+            .bind(node).fetch_one(pool).await.unwrap();
+        (at, "expires_at")
     } else {
-        sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
-            .bind(node).fetch_one(pool).await.unwrap()
+        let at = sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
+            .bind(node).fetch_one(pool).await.unwrap();
+        (at, "lease_expires_at")
     };
     let mut holder = crate::db::begin(pool).await.unwrap();
     sqlx::query("SELECT host_id FROM hosts WHERE host_id=$1 FOR UPDATE")
@@ -209,7 +210,7 @@ async fn expiry_wait(
         })
     };
     let waiter = wait_edge(pool, holder_pid, &job).await;
-    expired(pool, at).await;
+    expired(pool, crate::db::decode_utc_timestamp(at, column).unwrap()).await;
     holder.commit().await.unwrap();
     let result = tokio::time::timeout(Duration::from_secs(8), job)
         .await

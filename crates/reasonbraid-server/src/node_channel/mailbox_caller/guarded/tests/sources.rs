@@ -282,12 +282,12 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(30)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_800_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
-    let until: DateTime<Utc> =
+    let until: time::OffsetDateTime =
         sqlx::query_scalar("SELECT date_trunc('second',clock_timestamp()+interval '20 minutes')")
             .fetch_one(&pool)
             .await
@@ -297,7 +297,7 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
             "config":{"enabled":true,"total_dimensions":{"calls":100,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":100},
             "per_attempt":{"calls":1,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":1},
             "per_root":{"calls":10,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":10},"max_reply_depth":4,"max_concurrent":4,
-            "expires_at":until.to_rfc3339_opts(chrono::SecondsFormat::Micros,true)}})).send().await.unwrap();
+            "expires_at":policy_expiry_wire(until)}})).send().await.unwrap();
     assert_eq!(response.status(), 201);
     let admitted = send(
         &client,
@@ -371,7 +371,7 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
     );
     assert!(!first.has_more && first.next.is_none());
     assert!(first.checked_at >= first.read_at && first.lease_expires_at > first.checked_at);
-    let actual_expiry: DateTime<Utc> = sqlx::query_scalar(
+    let actual_expiry: time::OffsetDateTime = sqlx::query_scalar(
         "SELECT lease_expires_at FROM node_leases WHERE node_id=$1 AND lease_epoch=$2",
     )
     .bind(recipient)
@@ -379,7 +379,10 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
     .fetch_one(&pool)
     .await
     .unwrap();
-    assert_eq!(first.lease_expires_at, UtcTimestamp::from(actual_expiry));
+    assert_eq!(
+        first.lease_expires_at.unix_nanoseconds(),
+        actual_expiry.unix_timestamp_nanos()
+    );
     let hint = first
         .sources
         .iter()
@@ -492,7 +495,7 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
     assert_eq!(before, (1, 0, 1));
 
     let fresh = channel.handshake(&handshake(recipient)).await.unwrap();
-    let expiry:DateTime<Utc>=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
+    let expiry:time::OffsetDateTime=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
         .bind(&grant.grant_id).fetch_one(&pool).await.unwrap();
     let mut holder = crate::db::begin(&pool).await.unwrap();
     sqlx::query("LOCK TABLE role_messages IN ACCESS EXCLUSIVE MODE")
@@ -513,7 +516,11 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
         tokio::spawn(async move { capture(&state, &node, &token, epoch, None).await })
     };
     let waiter = blocked(&pool, pid, &job).await;
-    expired(&pool, expiry).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(expiry, "expires_at").unwrap(),
+    )
+    .await;
     let still_live:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM enrollment_boundaries b JOIN node_leases l ON l.node_id=$2 WHERE b.boundary_id=$1 AND b.status='active' AND b.permitted_actions ? 'message_handle' AND b.expires_at>clock_timestamp() AND l.lease_expires_at>clock_timestamp() AND EXISTS(SELECT 1 FROM node_certificates c WHERE c.node_id=l.node_id AND c.revoked_at IS NULL AND c.expires_at>clock_timestamp()))")
         .bind(boundary).bind(recipient).fetch_one(&pool).await.unwrap();
     assert!(still_live);
@@ -526,7 +533,7 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
     let Outcome::Denied { record_id, .. } = result else {
         panic!("H expired across actual source query wait, no metadata may escape: {result:?}")
     };
-    let at:DateTime<Utc>=sqlx::query_scalar("SELECT decided_at FROM authorization_records WHERE tenant_id=$1 AND record_id=$2 AND decision='denied' AND action='message_handle'")
+    let at:time::OffsetDateTime=sqlx::query_scalar("SELECT decided_at FROM authorization_records WHERE tenant_id=$1 AND record_id=$2 AND decision='denied' AND action='message_handle'")
         .bind(tenant).bind(record_id).fetch_one(&pool).await.unwrap();
     assert!(at >= expiry);
     let after = effect_counts(&pool, tenant).await;

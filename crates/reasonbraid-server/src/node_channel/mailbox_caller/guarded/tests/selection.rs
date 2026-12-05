@@ -7,6 +7,7 @@ use crate::mailbox::claim::{
 };
 use reasonbraid_core::{
     AuthorityGrant, GrantAction, GrantStatus, GrantSubject, RequestId, RiskClass, TargetSelector,
+    UtcTimestamp,
 };
 use std::sync::atomic::AtomicUsize;
 
@@ -45,11 +46,11 @@ impl Session {
                 let invisible:i64=sqlx::query_scalar("SELECT count(*) FROM mailbox_commands WHERE command_id=$1")
                     .bind(&stored.command_id).fetch_one(&pool).await?;
                 assert_eq!(invisible,0);
-                let local:(String,i64,DateTime<Utc>)=sqlx::query_as("SELECT node_id,lease_epoch,bound_at FROM mailbox_local_bindings WHERE command_id=$1")
+                let local:(String,i64,time::OffsetDateTime)=sqlx::query_as("SELECT node_id,lease_epoch,bound_at FROM mailbox_local_bindings WHERE command_id=$1")
                     .bind(&stored.command_id).fetch_one(&mut **exposure.transaction()).await?;
-                let at: DateTime<Utc> = exposure.exposed_at().into();
+                let at = crate::db::encode_utc_timestamp(exposure.exposed_at())?;
                 assert_eq!(local,(stored.node_id.clone(),stored.lease_epoch,at));
-                let receipt:(String,String,DateTime<Utc>)=sqlx::query_as("SELECT command_id,authz_ref,decided_at FROM mailbox_claim_receipts WHERE request_id=$1 AND tenant_id=$2")
+                let receipt:(String,String,time::OffsetDateTime)=sqlx::query_as("SELECT command_id,authz_ref,decided_at FROM mailbox_claim_receipts WHERE request_id=$1 AND tenant_id=$2")
                     .bind(key.to_string()).bind(&stored.tenant_id).fetch_one(&mut **exposure.transaction()).await?;
                 assert_eq!(receipt,(stored.command_id.clone(),stored.authz_ref.clone(),at));
                 if let Some(previous)=previous {
@@ -155,8 +156,8 @@ async fn bounded_selection_retains_original_callback_only_across_confirmed_probe
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_200_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
@@ -186,16 +187,17 @@ async fn bounded_selection_retains_original_callback_only_across_confirmed_probe
         .await
         .unwrap();
     assert_eq!(response.status(), 200);
-    let until: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let until: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     let response=client.post(format!("{base}/v1/admin/mailbox/policies")).header(crate::PRINCIPAL_HEADER,owner)
         .json(&json!({"tenant_id":tenant,"recipient_role":role,"expected_version":null,"reason":"bounded actual selection control",
             "config":{"enabled":true,"total_dimensions":{"calls":100,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":100},
                 "per_attempt":{"calls":1,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":1},
                 "per_root":{"calls":10,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":10},"max_reply_depth":4,"max_concurrent":8,
-                "expires_at":until.to_rfc3339_opts(chrono::SecondsFormat::Micros,true)}})).send().await.unwrap();
+                "expires_at":policy_expiry_wire(until)}})).send().await.unwrap();
     assert_eq!(response.status(), 201);
     let mut refused = vec![];
     for index in 0..=select::MAX_PROBES {

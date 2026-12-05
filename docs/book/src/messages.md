@@ -13218,6 +13218,8 @@ The focused signed-session store control passes under
 `PEER-COLLAB.4.4.4.2.2.2.2.2.1`: actual transaction identity and uncommitted
 visibility, exact cursor readback, wrong-scope refusal, restore/rollback, schema
 constraints, and public tenant transfer/owned cleanup without an execution owner.
+It compares `cursor_created_at` and `cursor_message_id` with the original
+message row, including the stored microsecond precision.
 It observes a real position-row wait across Handle expiry while the caller and
 parent remain live. A return-only mutation that exposes the old cursor after
 denial fails the independent read test; exact restoration passes. The directly

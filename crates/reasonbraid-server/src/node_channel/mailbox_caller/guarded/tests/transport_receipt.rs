@@ -45,10 +45,10 @@ pub(super) async fn policy(
     role: &str,
     owner: &str,
     version: Option<i64>,
-    until: impl Into<UtcTimestamp>,
+    until: UtcTimestamp,
 ) {
     let expires_at = policy_expiry_wire(
-        crate::db::encode_utc_timestamp(until.into()).expect("valid policy fixture expiry"),
+        crate::db::encode_utc_timestamp(until).expect("valid policy fixture expiry"),
     );
     let response=client.post(format!("{base}/v1/admin/mailbox/policies")).header(crate::PRINCIPAL_HEADER,owner)
         .json(&json!({"tenant_id":tenant,"recipient_role":role,"expected_version":version,"reason":"guarded receipt fixture",

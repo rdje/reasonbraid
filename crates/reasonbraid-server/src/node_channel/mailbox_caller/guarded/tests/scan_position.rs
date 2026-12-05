@@ -7,7 +7,7 @@ use crate::mailbox::claim::{
     sources::{self, Cursor},
 };
 use reasonbraid_core::{
-    AuthorityGrant, GrantAction, GrantStatus, GrantSubject, RiskClass, TargetSelector,
+    AuthorityGrant, GrantAction, GrantStatus, GrantSubject, RiskClass, TargetSelector, UtcTimestamp,
 };
 
 #[path = "../../../../../tests/support/cleanup.rs"]
@@ -106,7 +106,7 @@ impl Session {
         }).await
     }
 }
-type Stored = (Option<DateTime<Utc>>, Option<String>, String);
+type Stored = (Option<time::OffsetDateTime>, Option<String>, String);
 async fn stored(pool: &PgPool, tenant: &str, role: &str) -> Option<Stored> {
     sqlx::query_as("SELECT cursor_created_at,cursor_message_id,authz_ref FROM mailbox_scan_positions WHERE tenant_id=$1 AND recipient_role=$2")
         .bind(tenant).bind(role).fetch_optional(pool).await.unwrap()
@@ -248,8 +248,8 @@ async fn scan_position_is_guarded_restorable_and_portable_after_real_wait() {
             decision_rule_constraints: None,
             conditions: None,
             delegable: false,
-            valid_from: Utc::now().into(),
-            expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
+            valid_from: UtcTimestamp::now(),
+            expires_at: UtcTimestamp::now().checked_add_millis(1_200_000).unwrap(),
             status: GrantStatus::Active,
         };
         crate::authority::create_grant(&pool, &grant).await.unwrap();
@@ -275,7 +275,7 @@ async fn scan_position_is_guarded_restorable_and_portable_after_real_wait() {
         session.read().await.unwrap(),
         ResultData::Stored(Some(cursor.clone()))
     );
-    let actual: (DateTime<Utc>, String) =
+    let actual: (time::OffsetDateTime, String) =
         sqlx::query_as("SELECT created_at,message_id FROM role_messages WHERE message_id=$1")
             .bind(&message)
             .fetch_one(&pool)
@@ -348,7 +348,7 @@ async fn scan_position_is_guarded_restorable_and_portable_after_real_wait() {
     ] {
         schema_refuses(&pool, statement, code).await;
     }
-    let until:DateTime<Utc>=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
+    let until:time::OffsetDateTime=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
         .bind(format!("scan-position-{role}")).fetch_one(&pool).await.unwrap();
     let mut holder = crate::db::begin(&pool).await.unwrap();
     sqlx::query("SELECT recipient_role FROM mailbox_scan_positions WHERE tenant_id=$1 AND recipient_role=$2 FOR UPDATE")
@@ -368,7 +368,11 @@ async fn scan_position_is_guarded_restorable_and_portable_after_real_wait() {
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
     }).await.unwrap();
-    expired(&pool, until).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(until, "expires_at").unwrap(),
+    )
+    .await;
     holder.commit().await.unwrap();
     assert_eq!(
         job.await.unwrap().unwrap(),

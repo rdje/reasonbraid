@@ -3786,12 +3786,21 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     candidate eligibility and federation card export with its digest.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.133`
-  Status: `pending` — retire the Chrono-returning connection clock.
-  Owner: engineering, after recruitment response and close clocks.
+  Status: `done` — the guarded connection clock returns checked UTC.
+  Owner: REASONBRAID-REPAIR-1914, after clean `45816e5b`.
   Scope: use checked UTC for guarded call inspection and the remaining
     guarded budget fixture. Remove the unused legacy timestamp wrapper.
   Acceptance: check current call inspection authority, the guarded budget
     storage failure and rollback, and the absence of remaining wrapper callers.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.134`
+  Status: `pending` — migrate the stored mailbox read model.
+  Owner: engineering, after the checked connection clock slice.
+  Scope: decode stored creation, expiry, acknowledgement and shared opening
+    with checked UTC, and use that representation for receipts, replay and
+    expiry comparisons. Preserve the defaults for older SELECT projections.
+  Acceptance: check exact dates and optional fields, direct and broadcast
+    replay, and acknowledgement expiry.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3977,7 +3986,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.133` | `pending` | Retire the Chrono-returning connection clock. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.134` | `pending` | Migrate the stored mailbox read model. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4119,6 +4128,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fo | `GENERATED-ARTIFACTS.6.17.5.130` | `done` | Three native cases cover name resolution, broadcast replay and saved-report admission. |
 | 1fp | `GENERATED-ARTIFACTS.6.17.5.131` | `done` | Four native cases cover guarded expiry, bilateral offers and late routing rollback. |
 | 1fq | `GENERATED-ARTIFACTS.6.17.5.132` | `done` | Five native cases cover response, close, export dates and digests. |
+| 1fr | `GENERATED-ARTIFACTS.6.17.5.133` | `done` | Four native cases cover inspection, the shared clock after waits and a budget fault rollback. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7900,3 +7910,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover live and expired consent, two close admissions, post-lock candidate checks, hidden and absent responses, and a card timestamp in the database request interval. Both guarded and standalone card outputs rederive their exact digest and retain the UTC offset. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The recruitment chapter describes the clock stages and replaces its stale statement that the focused hidden/absent response assertions had never run. Broader cross-surface and inspection checks retain their separate owner.
 - Commit: REASONBRAID-REPAIR-1913 (leaf GENERATED-ARTIFACTS.6.17.5.132).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.133
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1914 | Retire the Chrono-returning connection clock
+- Behavior: call inspection authorizes the ordinary owner with checked UTC from PostgreSQL after the call lock.
+- Limits: PostgreSQL retains microseconds. The shared clock retains its statement-time sampling. Stored mailbox dates and other legacy readers remain in the ongoing migration.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Call inspection and the remaining budget fixture still used the Chrono adapter for the guarded clock.
+- [x] **ADDRESSED** — Use the UTC connection clock directly for inspection and the UTC transaction clock for the budget fixture. Remove the unused wrapper. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact messages::send::tests::caller_composes_reply_quota_and_ack_before_commit` passed the native composite. Exact `authority_transaction::read_committed_and_database_clock_follow_guard_and_later_statement_waits` and `profiles` cases `the_call_artifact_rides_the_invitation_machinery` and `the_panel_snapshot_carries_the_dependence_indicators` also passed on the owned database.
+- [x] **NO REGRESSION** — Native results cover fresh database sampling after waits, budget storage failure and rollback, successful inspection, and matching open-hidden, closed-hidden and absent responses. No Rust callers of the legacy wrapper remain. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The recruitment chapter describes the direct checked clock and the focused inspection results. The dedicated lifetime and fault verification retains its existing owner.
+- Commit: REASONBRAID-REPAIR-1914 (leaf GENERATED-ARTIFACTS.6.17.5.133).

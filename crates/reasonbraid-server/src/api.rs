@@ -7963,7 +7963,7 @@ async fn inspect_call(
                         ControlApiError::not_found(format!("no call `{call_id}`"))
                     });
                 }
-                let at = authority::transaction::database_now_in_tx(conn).await?;
+                let at = authority::transaction::database_now_utc_in_tx(conn).await?;
                 let authz = CommandAuthz {
                     actor,
                     principal: principal.clone(),
@@ -7971,7 +7971,7 @@ async fn inspect_call(
                     action: GrantAction::TenantAdmin,
                     target: ResourceTarget::Tenant { tenant_id: tenant },
                 };
-                let is_owner = match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
+                let is_owner = match authorize_in_tx(&mut *conn, &authz, at).await? {
                     AuthorizationOutcome::Allowed { .. } => true,
                     AuthorizationOutcome::Denied { .. } => {
                         crate::telemetry::metrics().incr("authorization_denials");

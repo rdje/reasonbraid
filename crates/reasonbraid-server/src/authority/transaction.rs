@@ -14,7 +14,6 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
 use futures_util::future::BoxFuture;
 use reasonbraid_core::{InvalidUtcTimestamp, TenantId, UtcTimestamp};
 use sqlx::pool::PoolConnection;
@@ -223,13 +222,6 @@ pub(crate) async fn acquire_in_tx(
         .fetch_one(&mut *tx)
         .await?;
     Ok(())
-}
-
-/// Compatibility for caller-owned evaluations still using the original timestamp type.
-pub(crate) async fn database_now_in_tx(
-    tx: &mut PgConnection,
-) -> Result<DateTime<Utc>, sqlx::Error> {
-    Ok(database_now_utc_in_tx(tx).await?.into())
 }
 
 /// Sample database time for an evaluation on a caller-owned transaction, after

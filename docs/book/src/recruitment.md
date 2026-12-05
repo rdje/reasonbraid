@@ -365,8 +365,9 @@ one fifteen-second budget; preliminary enrollment/call-ID lookups precede it. Co
 retained Exclusive scope waits for the inspection transaction to finish.
 `READ COMMITTED` still gives each statement its own snapshot.
 
-The ordinary owner check records its allowance or denial on that transaction;
-a named initiator remains a permitted identity branch even if it holds no tenant
+The ordinary owner check uses checked UTC from PostgreSQL after the call lock
+and records its allowance or denial on that transaction. A named initiator
+remains a permitted identity branch even if it holds no tenant
 administration grant. A hidden owner denial can commit its probe without returning
 inspection data. A body-query/storage failure rolls the read transaction back;
 an unconfirmed commit remains an unconfirmed result. No frozen-boundary read
@@ -378,12 +379,10 @@ waits, the fresh check refuses before the body reads. If inspection holds the
 role's Shared scope first, retirement waits for that transaction. Hidden callers'
 fresh identity refusals are concealed; real storage errors keep their server code.
 
-The default-feature server/messages test target now compiles without warnings
-after removal of obsolete lookup helpers. This is a compile-only check: public
-hidden/absent open/closed assertions are authored but unexecuted; actual inspection
-HTTP, caller-lifetime, audit and store-fault controls remain in the later batch
-under10.2/20.9.1/38.3.
-No timing-based nondisclosure or live retirement qualification is promoted.
+The focused PostgreSQL inspection test verifies a successful response and
+matching refusal bodies for hidden open calls, hidden closed calls and absent
+IDs. The later batch under 10.2/20.9.1/38.3 covers caller lifetime, audit,
+storage faults, timing-based nondisclosure and live retirement.
 
 ## Closing a call and the panel snapshot
 

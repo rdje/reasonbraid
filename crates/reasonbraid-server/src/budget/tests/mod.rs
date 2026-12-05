@@ -106,9 +106,9 @@ pub(crate) async fn typed_breaker_failure(pool: &PgPool, tenant: TenantId) {
         let declared=BudgetDimensions {calls:Some(10),..Default::default()};
         create_ceiling_in_tx(context.connection(tenant,GuardMode::Shared)?,&ceiling_copy,&tenant_copy,&ThreadId::new().to_string(),&declared).await?;
         prelock_spend_breaker_in_tx(context.transaction(tenant,GuardMode::Shared)?,&tenant_copy).await?;
-        let at=crate::authority::transaction::database_now_in_tx(context.connection(tenant,GuardMode::Shared)?).await?;
+        let at=context.database_now_utc().await?;
         let requested=BudgetDimensions {calls:Some(1),..Default::default()};
-        let checked=check_spend_breaker_detailed_in_tx(context.connection(tenant,GuardMode::Shared)?,&tenant_copy,&requested,at.into()).await;
+        let checked=check_spend_breaker_detailed_in_tx(context.connection(tenant,GuardMode::Shared)?,&tenant_copy,&requested,at).await;
         match checked {
             Err(SpendError::Storage(error))=>Err(GuardError::Storage(error)),
             other=>panic!("actual trip SQL fault must remain Storage for whole caller rollback: {other:?}"),

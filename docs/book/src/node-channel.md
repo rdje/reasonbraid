@@ -698,6 +698,12 @@ node's. Operation ids are chosen by each node and the server never namespaces
 them, so a receipt node B holds for an operation id says nothing about node A's
 attempt under the same id — it must not close A's attempt, and it must not be
 disclosed to A (`SIGNOFF-REPAIR.4.3.1`).
+
+The server stores when it received a node event in UTC at PostgreSQL's
+microsecond precision. A repeat submission with the same event id for the
+same node keeps the first receipt and its timestamp. When multiple receipts
+match a reconnect lookup, the server selects by the stored receive time.
+
 - **fencing_token + lease_expires_at** — the new lease (see above).
 - **offers_pending** — how many open recruitment calls, inside their join
   window, are offered to this node's role and unanswered by it

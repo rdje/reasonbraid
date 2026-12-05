@@ -3330,15 +3330,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     session's refusal while a current session can acknowledge.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.90`
-  Status: `pending` — migrate node channel event receipt timestamps.
-  Owner: engineering, continuation after inbox acknowledgement.
+  Status: `done` — migrate node channel event receipt timestamps.
+  Owner: REASONBRAID-REPAIR-1871, after clean `0eb22c00`.
   Scope: use shared UTC at the event receipt writer and the authenticated HTTP
     observation seam. Preserve the node-scoped deduplication and receipt
     lookup order used at reconnect, and the same transaction for applying a
     result. SIGNOFF-REPAIR.4.3.1 and .4.4.1 and the node reconnect guide apply.
+    Correct the bound timestamp census explanation to account for the two
+    reconnect lookups that order by the stored receipt time.
   Acceptance: check exact receipt precision, preservation of the first receipt
     and selection among a node's own timestamp-ordered receipts, actual signed
     submission and node-scoped reconciliation.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.91`
+  Status: `pending` — migrate node enrollment redemption expiry and recorded UTC dates.
+  Owner: engineering, continuation after node event receipts.
+  Scope: compare the stored token expiry against the database-sourced clock
+    after the token-row lock, then bind the same redemption instant to the
+    existing durable identity and use records. Preserve refusal precedence,
+    replacement and the independently issued certificate expiry. R1527,
+    SIGNOFF-REPAIR.4.1.2 and the node enrollment guide apply.
+  Acceptance: check successful one-time use, stored issue and redemption
+    precision and refusal on expiry during an actual unchanged token-row wait.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3487,7 +3500,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.90` | `pending` | Migrate node channel event receipt timestamps. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.91` | `pending` | Migrate node enrollment redemption expiry and recorded UTC dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3586,6 +3599,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1dr | `GENERATED-ARTIFACTS.6.17.5.87` | `done` | Six native cases preserve stored UTC expiry, observation precision and signed renewal fencing. |
 | 1ds | `GENERATED-ARTIFACTS.6.17.5.88` | `done` | Four native cases preserve UTC presence, clock bounds and the current tenant epoch map. |
 | 1dt | `GENERATED-ARTIFACTS.6.17.5.89` | `done` | Seven native cases preserve first acknowledgement precision, pruning, fencing and both delivery receipts. |
+| 1du | `GENERATED-ARTIFACTS.6.17.5.90` | `done` | Five native cases preserve event receipt precision, node scoping and timestamp-ordered reconnect lookup. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6806,3 +6820,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact a_fenced_acknowledgement_cannot_mark_another_sessions_delivery a_declared_capacity_bounds_what_the_replay_hands_the_node` passed two, including actual lease-row waits. `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact an_origin_bound_identity_runs_on_the_origin_node_while_the_agreement_stands` verified one delivery receipt per domain across repeat acknowledgements. The owned cluster was stopped and removed. All 80 bound timestamp sites passed the census.
 - [x] **LOCKSTEP** — The node inbox chapter describes first receipt precision, repeating an acknowledgement and why an unoffered row acquires no receipt.
 - Commit: REASONBRAID-REPAIR-1870 (leaf GENERATED-ARTIFACTS.6.17.5.89).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.90
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1871 | Migrate node channel event receipt timestamps
+- Behavior: store the server's event receipt time as checked UTC and preserve the first receipt for a node and event id.
+- Limits: PostgreSQL supplies microseconds. The receipt is node-scoped, and an ambiguous attempt also requires its own work result.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The event receipt writer still bound the process observation through Chrono. The bound timestamp census explanation also omitted that both reconnect lookups order by the stored time.
+- [x] **ADDRESSED** — Use the checked UTC codec on the shared writer and preserve its call from the lease-checked event transaction. Correct the census explanation without changing its verdict. Keep the existing duplicate key and receipt lookup statements.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact a_foreign_receipt_neither_adjudicates_nor_is_disclosed a_colliding_event_id_from_another_node_does_not_suppress_this_nodes_receipt duplicate_event_emission_dedupes_server_side a_receipt_that_is_not_this_attempts_result_does_not_adjudicate_it ambiguous_attempt_with_server_receipt_is_adjudicated_and_events_dedupe` passed five in the owned PostgreSQL runner. The ordering control inserts the later own receipt first and checks the earlier exact stored microsecond, duplicate refusal and selection in signed reconnect.
+- [x] **NO REGRESSION** — Native results cover same-id retries, two independent nodes and an ambiguous attempt's exact work-result evidence. The owned cluster was stopped and removed. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites and `python3 -B scripts/census_bound_instants.py --self-test` passed 38 controls.
+- [x] **LOCKSTEP** — The reconnect chapter explains stored receipt precision, repeat submission and sorting by receive time.
+- Commit: REASONBRAID-REPAIR-1871 (leaf GENERATED-ARTIFACTS.6.17.5.90).

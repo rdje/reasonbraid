@@ -1011,7 +1011,7 @@ async fn ambiguous_attempt_with_server_receipt_is_adjudicated_and_events_dedupe(
             &op,
             &json!({ "kind": "work_result", "command_id": "cmd_amb_2",
                      "attempt_id": "patt_amb_2", "content": "the answer" }),
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();
@@ -1258,7 +1258,7 @@ async fn the_operator_lists_open_ambiguous_attempts_and_each_closure_ends_one() 
             &op_1,
             &json!({ "kind": "work_result", "command_id": "cmd_amb_l1",
                      "attempt_id": "patt_amb_l1", "content": "the answer" }),
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();
@@ -2040,7 +2040,7 @@ async fn server_known_events_skip_reemission_of_already_delivered_results() {
             "evt_known",
             &op_known,
             &json!({ "event_type": "ready" }),
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();
@@ -6481,10 +6481,12 @@ async fn a_foreign_receipt_neither_adjudicates_nor_is_disclosed() {
     // adjudicating receipt the attempt's own result).
     let payload = json!({ "kind": "work_result", "command_id": "cmd_shared",
                           "attempt_id": "patt_foreign", "content": "an answer" });
+    let first_receive = UtcTimestamp::parse_rfc3339("2026-01-15T12:00:00.123456789Z").unwrap();
+    let later_receive = UtcTimestamp::parse_rfc3339("2026-01-15T12:00:00.123458789Z").unwrap();
 
     // B holds a receipt for an operation id A also uses (ids are per node).
     state
-        .record_event(&node_b, "evt_foreign", "op_shared", &payload, Utc::now())
+        .record_event(&node_b, "evt_foreign", "op_shared", &payload, first_receive)
         .await
         .unwrap();
 
@@ -6524,11 +6526,28 @@ async fn a_foreign_receipt_neither_adjudicates_nor_is_disclosed() {
         first.directives
     );
 
-    // A's OWN receipt for the same operation id does both.
+    // Record A's later receipt first so insertion order cannot satisfy the lookup.
     state
-        .record_event(&node_a, "evt_own", "op_shared", &payload, Utc::now())
+        .record_event(
+            &node_a,
+            "evt_own_later",
+            "op_shared",
+            &payload,
+            later_receive,
+        )
         .await
         .unwrap();
+    state
+        .record_event(&node_a, "evt_own", "op_shared", &payload, first_receive)
+        .await
+        .unwrap();
+    assert!(
+        !state
+            .record_event(&node_a, "evt_own", "op_shared", &payload, later_receive)
+            .await
+            .unwrap(),
+        "repeating the event does not replace its first receive time"
+    );
     let second = channel.handshake(&req).await.expect("second handshake");
     assert_eq!(
         second.known_events,
@@ -6550,19 +6569,21 @@ async fn a_foreign_receipt_neither_adjudicates_nor_is_disclosed() {
         second.directives
     );
 
-    // B's receipt is untouched and still B's.
-    let holders: Vec<(String, String)> = sqlx::query_as(
-        "SELECT node_id, event_id FROM node_events WHERE operation_id = 'op_shared' \
-         ORDER BY node_id",
+    let holders: Vec<(String, String, DateTime<Utc>)> = sqlx::query_as(
+        "SELECT node_id, event_id, received_at FROM node_events \
+         WHERE operation_id = 'op_shared' ORDER BY node_id, received_at",
     )
     .fetch_all(&pool)
     .await
     .unwrap();
+    let stored_first = DateTime::from_timestamp(first_receive.unix_seconds(), 123_456_000).unwrap();
+    let stored_later = DateTime::from_timestamp(later_receive.unix_seconds(), 123_458_000).unwrap();
     assert_eq!(
         holders,
         vec![
-            (node_a.clone(), "evt_own".to_string()),
-            (node_b.clone(), "evt_foreign".to_string())
+            (node_a.clone(), "evt_own".to_string(), stored_first),
+            (node_a.clone(), "evt_own_later".to_string(), stored_later),
+            (node_b.clone(), "evt_foreign".to_string(), stored_first),
         ]
     );
     server.crash();
@@ -6792,7 +6813,7 @@ async fn a_receipt_that_is_not_this_attempts_result_does_not_adjudicate_it() {
             "op_amb",
             &json!({ "kind": "work_dead_lettered", "command_id": "cmd_amb",
                      "reason": "retry_requires_authorization" }),
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();
@@ -6811,7 +6832,7 @@ async fn a_receipt_that_is_not_this_attempts_result_does_not_adjudicate_it() {
             "op_amb",
             &json!({ "kind": "work_result", "command_id": "cmd_amb",
                      "attempt_id": "patt_later", "content": "a later attempt's answer" }),
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();
@@ -6830,7 +6851,7 @@ async fn a_receipt_that_is_not_this_attempts_result_does_not_adjudicate_it() {
             "op_amb",
             &json!({ "kind": "work_result", "command_id": "cmd_amb",
                      "attempt_id": "patt_amb", "content": "this attempt's answer" }),
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .unwrap();

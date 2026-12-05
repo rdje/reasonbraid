@@ -1522,7 +1522,7 @@ impl NodeChannelState {
         event_id: &str,
         operation_id: &str,
         payload: &Value,
-        now: DateTime<Utc>,
+        now: UtcTimestamp,
     ) -> Result<bool, sqlx::Error> {
         let mut conn = self.pool.acquire().await?;
         record_event_in_tx(&mut *conn, node_id, event_id, operation_id, payload, now).await
@@ -2403,7 +2403,7 @@ pub(crate) async fn record_event_in_tx<'e, E>(
     event_id: &str,
     operation_id: &str,
     payload: &Value,
-    now: DateTime<Utc>,
+    now: UtcTimestamp,
 ) -> Result<bool, sqlx::Error>
 where
     E: std::ops::DerefMut,
@@ -2418,7 +2418,7 @@ where
     .bind(node_id)
     .bind(operation_id)
     .bind(payload)
-    .bind(now)
+    .bind(crate::db::encode_utc_timestamp(now)?)
     .execute(&mut *tx)
     .await?
     .rows_affected()
@@ -2821,7 +2821,7 @@ async fn events(
         &req.event_id,
         &req.operation_id,
         &req.payload,
-        Utc::now(),
+        UtcTimestamp::now(),
     )
     .await?;
     let mut refused = None;

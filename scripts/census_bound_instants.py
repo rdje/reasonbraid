@@ -806,7 +806,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/node_channel.rs",
      "record_event_in_tx", "node_events.received_at"):
         ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+         "one stored receive time orders node-local reconnect receipts; no separate timestamp is compared against it"),
     ("reasonbraid-server/src/node_channel.rs",
      "renew_lease", "node_leases.last_seen_at"):
         ("caller_supplied", "contained", "contained",

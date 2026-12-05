@@ -661,7 +661,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/authority/node_admin.rs",
      "revoke_node_in_one_transaction", "node_certificates.revoked_at"):
         ("database_clock", "reaches_return", "database_clock",
-         "`at` is tx.database_now() in the same transaction"),
+         "the guarded tx.database_now_utc() sample supplies the certificate dates, admission, effect and reply"),
     ("reasonbraid-server/src/authority/role_admin.rs",
      "retire_role_in_one_transaction", "node_certificates.revoked_at"):
         ("database_clock", "reaches_return", "database_clock",

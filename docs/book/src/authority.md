@@ -1483,9 +1483,11 @@ below.
 1 024 UTF-8 bytes and free of control characters — the same contract
 [site authority](site-authority.md) and grant revocation publish — and it is now
 **persisted** with the effect rather than checked for blankness and discarded.
-`revoked_at` is the transaction's own database time, so the response, the
-certificate rows and the effect record report the same instant. Every confirmed
-admitted outcome carries the `x-reasonbraid-authorization` receipt.
+The transaction samples checked UTC from PostgreSQL after the authority guard
+wait. The admission, revoked certificates, effect and reply share that instant.
+The reply renders `revoked_at` at microsecond precision with an explicit UTC
+offset (`+00:00`). Every confirmed admitted outcome carries the
+`x-reasonbraid-authorization` receipt.
 
 What a revoked node then experiences — the refused handshake, the suspended
 presence, the lease that is not cut — is unchanged and documented in

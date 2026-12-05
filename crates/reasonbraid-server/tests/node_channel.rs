@@ -4677,7 +4677,8 @@ async fn node_revocation_commits_its_admission_certificates_epoch_and_effect_tog
     let node_id = "nod_00000000-0000-7000-8000-0000000004a1".to_string();
     let _ = seed_node_in_tenant(&pool, &tenant, &node_id).await;
     let epoch_before = tenant_epoch(&pool, &tenant).await;
-    assert!(active_certificates(&pool, &node_id).await >= 1);
+    let active_before = active_certificates(&pool, &node_id).await;
+    assert!(active_before >= 1);
 
     let (status, receipt, body) = revoke_node_request(
         &client,
@@ -4689,7 +4690,7 @@ async fn node_revocation_commits_its_admission_certificates_epoch_and_effect_tog
     )
     .await;
     assert_eq!(status, 200, "an eligible administrator revokes: {body}");
-    assert!(body["revoked_certificates"].as_i64().unwrap() >= 1);
+    assert_eq!(body["revoked_certificates"], active_before);
     assert_eq!(active_certificates(&pool, &node_id).await, 0);
     assert_eq!(
         tenant_epoch(&pool, &tenant).await,
@@ -4697,9 +4698,19 @@ async fn node_revocation_commits_its_admission_certificates_epoch_and_effect_tog
         "a node revocation advances the epoch exactly once"
     );
 
+    let admission = reasonbraid_server::load_authorization_record(
+        &pool,
+        receipt
+            .as_deref()
+            .expect("the revocation admission receipt"),
+    )
+    .await
+    .expect("read the revocation admission")
+    .expect("the revocation admission commits");
     let effect = node_effect(&pool, &tenant, receipt)
         .await
         .expect("the effect committed with its mutation");
+    assert_eq!(effect.effected_at, admission.decided_at);
     assert_eq!(
         effect.operation,
         reasonbraid_core::AdministrativeOperation::NodeRevoke {
@@ -4712,8 +4723,19 @@ async fn node_revocation_commits_its_admission_certificates_epoch_and_effect_tog
         Some("compromised adapter output"),
         "the reason is persisted with the mutation, not merely checked for blankness"
     );
-    // The recorded instant is the transaction's own database time, so it agrees
-    // with the response rather than with a clock read afterwards.
+    let revoked: Vec<time::OffsetDateTime> = sqlx::query_scalar(
+        "SELECT c.revoked_at FROM node_certificates c JOIN nodes n USING (node_id) \
+         WHERE n.node_id = $1 AND n.tenant_id = $2",
+    )
+    .bind(&node_id)
+    .bind(&tenant)
+    .fetch_all(&pool)
+    .await
+    .expect("read the revoked certificates");
+    assert_eq!(revoked.len() as i64, active_before);
+    assert!(revoked
+        .iter()
+        .all(|at| at.unix_timestamp_nanos() == effect.effected_at.unix_nanoseconds()));
     assert_eq!(
         body["revoked_at"].as_str().unwrap(),
         effect.effected_at.to_rfc3339()

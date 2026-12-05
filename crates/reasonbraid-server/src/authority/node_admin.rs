@@ -396,7 +396,7 @@ pub struct NodeRevocation {
     pub record_id: String,
     /// Database time sampled inside the transaction, after the guard wait — the
     /// instant the decision, the mutation and the epoch bump actually share.
-    pub effected_at: DateTime<Utc>,
+    pub effected_at: UtcTimestamp,
     pub result: NodeRevokeResult,
 }
 
@@ -485,7 +485,7 @@ pub(crate) async fn revoke_node_in_one_transaction(
             }
             // Database time AFTER the guard wait: authority that ended while this
             // revocation queued must be evaluated as ended.
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
             let authz = CommandAuthz {
                 actor: actor_handle_for_subject(&principal),
@@ -494,7 +494,7 @@ pub(crate) async fn revoke_node_in_one_transaction(
                 action: GrantAction::TenantAdmin,
                 target: ResourceTarget::Tenant { tenant_id },
             };
-            let record_id = match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
+            let record_id = match authorize_in_tx(&mut *conn, &authz, at).await? {
                 super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
                 super::AuthorizationOutcome::Denied { record_id, reason } => {
                     return Ok(NodeRevocation {
@@ -558,7 +558,7 @@ pub(crate) async fn revoke_node_in_one_transaction(
                 )
                 .bind(&node_id)
                 .bind(tenant_id.to_string())
-                .bind(at)
+                .bind(crate::db::encode_utc_timestamp(at)?)
                 .execute(&mut *conn)
                 .await?
                 .rows_affected() as i64;
@@ -618,7 +618,7 @@ pub(crate) async fn revoke_node_in_one_transaction(
                     operation,
                     submitted_reason: Some(reason),
                     outcome: effect,
-                    effected_at: at.into(),
+                    effected_at: at,
                 },
             )
             .await?;

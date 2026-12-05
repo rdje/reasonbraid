@@ -9,7 +9,7 @@ use crate::mailbox::settlement::report::{guarded, Outcome, Receipt};
 use reasonbraid_core::{
     AuthorityGrant, EventId, GrantAction, GrantStatus, GrantSubject, MailboxBody, MailboxCommandId,
     MailboxOutcome, MailboxReport, MailboxUsage, ProviderAttemptId, RiskClass, TargetSelector,
-    MAX_MAILBOX_BODY_BYTES,
+    UtcTimestamp, MAX_MAILBOX_BODY_BYTES,
 };
 
 fn answer(command: MailboxCommandId, body: &str) -> MailboxReport {
@@ -125,16 +125,18 @@ async fn signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_w
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_200_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
     sqlx::query("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '15 minutes' WHERE node_id=$1").bind(role).execute(&pool).await.unwrap();
-    let until: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let until: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let until = crate::db::decode_utc_timestamp(until, "expires_at").unwrap();
     policy(&client, &base, tenant, role, owner, None, until).await;
     let first = offer(&session, &client, &base, sender, "answer-full-body").await;
     let prefix = "whole answer 🦀\r\n";
@@ -240,7 +242,7 @@ async fn signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_w
         .await
         .unwrap();
     assert_eq!(ack.status(), 200);
-    let first_ack: DateTime<Utc> =
+    let first_ack: time::OffsetDateTime =
         sqlx::query_scalar("SELECT acknowledged_at FROM role_messages WHERE message_id=$1")
             .bind(&manual_input)
             .fetch_one(&pool)
@@ -267,7 +269,7 @@ async fn signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_w
             0
         )
     );
-    let after_ack: DateTime<Utc> =
+    let after_ack: time::OffsetDateTime =
         sqlx::query_scalar("SELECT acknowledged_at FROM role_messages WHERE message_id=$1")
             .bind(&manual_input)
             .fetch_one(&pool)
@@ -344,12 +346,16 @@ async fn signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_w
         .fetch_one(&mut *holder)
         .await
         .unwrap();
-    let at:DateTime<Utc>=sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at").bind(role).fetch_one(&pool).await.unwrap();
+    let at:time::OffsetDateTime=sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at").bind(role).fetch_one(&pool).await.unwrap();
     let worker = session.clone();
     let report_copy = waiting_report.clone();
     let job = tokio::spawn(async move { accept(&worker, waiting_event, &report_copy).await });
     let waiter = wait_quota(&pool, holder_pid, &job).await;
-    expired(&pool, at).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(at, "lease_expires_at").unwrap(),
+    )
+    .await;
     holder.commit().await.unwrap();
     assert!(matches!(
         job.await.unwrap(),
@@ -412,15 +418,17 @@ async fn signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_w
     );
     let mut renewed = grant.clone();
     renewed.grant_id = format!("report-answer-renewed-{role}");
-    renewed.valid_from = Utc::now().into();
-    renewed.expires_at = (Utc::now() + chrono::Duration::minutes(20)).into();
+    renewed.valid_from = UtcTimestamp::now();
+    renewed.expires_at = UtcTimestamp::now().checked_add_millis(1_200_000).unwrap();
     crate::authority::create_grant(&pool, &renewed)
         .await
         .unwrap();
-    let until: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '3 seconds'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let until: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '3 seconds'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let until = crate::db::decode_utc_timestamp(until, "expires_at").unwrap();
     policy(&client, &base, tenant, role, owner, Some(1), until).await;
     let late = offer(&session, &client, &base, sender, "answer-late-root").await;
     expired(&pool, until).await;

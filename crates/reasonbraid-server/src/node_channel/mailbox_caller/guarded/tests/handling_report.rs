@@ -14,7 +14,7 @@ use crate::mailbox::{
 use reasonbraid_core::{
     AuthorityGrant, EventId, GrantAction, GrantStatus, GrantSubject, MailboxFailureReason,
     MailboxOutcome, MailboxReport, MailboxUnknownReason, MailboxUsage, ProviderAttemptId,
-    RiskClass, TargetSelector,
+    RiskClass, TargetSelector, UtcTimestamp,
 };
 
 pub(super) async fn accept(
@@ -108,16 +108,18 @@ async fn current_caller_keeps_original_report_and_unknown_holds_across_waits() {
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_200_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
     sqlx::query("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '15 minutes' WHERE node_id=$1").bind(role).execute(&pool).await.unwrap();
-    let until: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let until: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let until = crate::db::decode_utc_timestamp(until, "expires_at").unwrap();
     policy(&client, &base, tenant, role, owner, None, until).await;
     let known = offer(&session, &client, &base, sender, "report-known").await;
     let unknown = offer(&session, &client, &base, sender, "report-unknown").await;
@@ -343,12 +345,16 @@ async fn current_caller_keeps_original_report_and_unknown_holds_across_waits() {
         .await
         .unwrap();
     let (holder, holder_pid) = block_accounting(&pool, tenant, third.command_id).await;
-    let at:DateTime<Utc>=sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at").bind(role).fetch_one(&pool).await.unwrap();
+    let at:time::OffsetDateTime=sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at").bind(role).fetch_one(&pool).await.unwrap();
     let worker = session.clone();
     let report_copy = report.clone();
     let job = tokio::spawn(async move { accept(&worker, event, &report_copy).await });
     let waiter = wait_accounting(&pool, holder_pid, &job).await;
-    expired(&pool, at).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(at, "lease_expires_at").unwrap(),
+    )
+    .await;
     holder.commit().await.unwrap();
     assert!(matches!(
         job.await.unwrap(),

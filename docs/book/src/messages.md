@@ -13004,8 +13004,10 @@ original host custody and the supported-version rollout are separately owned.
 The focused signed-session control passes under `PEER-COLLAB.4.4.4.3.2.2`,
 including an unchanged-row accounting wait crossing lease expiry, a waiter reading
 its winner's exact receipt, imported or missing history, and late receipt after
-command-window expiry and Handle revocation. Full feature verification remains
-deferred until implementation is complete.
+command-window expiry and Handle revocation. The late-receipt case checks that
+the returned `received_at` follows the stored command deadline and that the
+hold is preserved. Full feature verification remains deferred until
+implementation is complete.
 
 ## Prepared current-caller reports
 

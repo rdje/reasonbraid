@@ -3,11 +3,10 @@
 //! can construct this intent. Revoking the original actor does not erase that
 //! cause; no live grant is evaluated and no fresh allowance is manufactured.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, ActorPrincipalId, AdministrativeOperation, AdministrativeOutcome,
     AgentRoleId, AuthorizationEvaluation, AuthorizationRecordId, Decision, GrantAction,
-    GrantSubject, ResourceTarget, TenantId, ThreadId,
+    GrantSubject, ResourceTarget, TenantId, ThreadId, UtcTimestamp,
 };
 use serde_json::{json, Value};
 use sqlx::{PgConnection, PgPool};
@@ -23,7 +22,7 @@ pub(crate) struct RetirementCleanup {
     record_id: AuthorizationRecordId,
     principal: GrantSubject,
     actor: ActorPrincipalId,
-    retired_at: DateTime<Utc>,
+    retired_at: UtcTimestamp,
 }
 
 impl RetirementCleanup {
@@ -99,7 +98,7 @@ async fn load_in_tx(
     tenant_id: TenantId,
     role_id: AgentRoleId,
 ) -> Result<RetirementCleanup, sqlx::Error> {
-    let (record_id, retired_at, reason): (String, DateTime<Utc>, String) = sqlx::query_as(
+    let (record_id, retired_at, reason): (String, time::OffsetDateTime, String) = sqlx::query_as(
         "SELECT record_id, retired_at, reason FROM role_retirements \
          WHERE tenant_id = $1 AND role_id = $2",
     )
@@ -108,6 +107,7 @@ async fn load_in_tx(
     .fetch_optional(&mut *tx)
     .await?
     .ok_or_else(invalid_cause)?;
+    let retired_at = crate::db::decode_utc_timestamp(retired_at, "retired_at")?;
     let record_id = record_id.parse().map_err(|_| invalid_cause())?;
     let admission = load_tenant_authorization_record_in_tx(tx, tenant_id, record_id)
         .await?
@@ -120,10 +120,10 @@ async fn load_in_tx(
         || admission.target != (ResourceTarget::Tenant { tenant_id })
         || admission.subject.is_some()
         || admission.evaluation != (AuthorizationEvaluation::BoundaryChecked {})
-        || admission.decided_at != retired_at.into()
+        || admission.decided_at != retired_at
         || effect.operation != (AdministrativeOperation::RoleRetire { role_id })
         || effect.outcome != (AdministrativeOutcome::Applied {})
-        || effect.effected_at != retired_at.into()
+        || effect.effected_at != retired_at
         || effect.submitted_reason.as_ref().map(|r| r.as_str()) != Some(reason.as_str())
     {
         return Err(invalid_cause());

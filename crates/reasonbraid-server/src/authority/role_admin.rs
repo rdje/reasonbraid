@@ -19,11 +19,10 @@
 
 use std::time::{Duration, Instant};
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
     AdministrativeOutcome, AdministrativeReason, AdministrativeRefusal, AgentRoleId, GrantAction,
-    GrantSubject, ResourceTarget, TenantId,
+    GrantSubject, ResourceTarget, TenantId, UtcTimestamp,
 };
 
 use super::effects::{bounded_detail, record_administrative_effect_in_tx};
@@ -97,7 +96,7 @@ pub struct RoleRetirement {
     pub record_id: String,
     /// Database time sampled inside the transaction, after the guard wait — the
     /// instant the decision, the revocations and the record share.
-    pub effected_at: DateTime<Utc>,
+    pub effected_at: UtcTimestamp,
     pub result: RoleRetireResult,
 }
 
@@ -166,7 +165,7 @@ pub(crate) async fn retire_role_in_one_transaction(
             }
             // Database time AFTER the guard wait: authority that ended while this
             // retirement queued must be evaluated as ended.
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
             let authz = CommandAuthz {
                 actor: actor_handle_for_subject(&principal),
@@ -175,7 +174,7 @@ pub(crate) async fn retire_role_in_one_transaction(
                 action: GrantAction::TenantAdmin,
                 target: ResourceTarget::Tenant { tenant_id },
             };
-            let record_id = match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
+            let record_id = match authorize_in_tx(&mut *conn, &authz, at).await? {
                 super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
                 super::AuthorizationOutcome::Denied { record_id, reason } => {
                     return Ok(RoleRetirement {
@@ -238,7 +237,7 @@ pub(crate) async fn retire_role_in_one_transaction(
                 )
                 .bind(&role)
                 .bind(&tenant)
-                .bind(at)
+                .bind(crate::db::encode_utc_timestamp(at)?)
                 .bind(reason.as_str())
                 .bind(&record_id)
                 .execute(&mut *conn)
@@ -253,7 +252,7 @@ pub(crate) async fn retire_role_in_one_transaction(
                 )
                 .bind(&tenant)
                 .bind(&role)
-                .bind(at)
+                .bind(crate::db::encode_utc_timestamp(at)?)
                 .execute(&mut *conn)
                 .await?
                 .rows_affected() as i64;
@@ -268,7 +267,7 @@ pub(crate) async fn retire_role_in_one_transaction(
                 )
                 .bind(&tenant)
                 .bind(&role)
-                .bind(at)
+                .bind(crate::db::encode_utc_timestamp(at)?)
                 .execute(&mut *conn)
                 .await?
                 .rows_affected() as i64;
@@ -289,7 +288,7 @@ pub(crate) async fn retire_role_in_one_transaction(
                 )
                 .bind(&tenant)
                 .bind(&role)
-                .bind(at)
+                .bind(crate::db::encode_utc_timestamp(at)?)
                 .execute(&mut *conn)
                 .await?
                 .rows_affected() as i64;
@@ -318,7 +317,7 @@ pub(crate) async fn retire_role_in_one_transaction(
                     operation: AdministrativeOperation::RoleRetire { role_id },
                     submitted_reason: Some(reason),
                     outcome: effect,
-                    effected_at: at.into(),
+                    effected_at: at,
                 },
             )
             .await?;

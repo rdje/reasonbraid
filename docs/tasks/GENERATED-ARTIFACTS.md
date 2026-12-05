@@ -3575,13 +3575,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     refusal and the dependent mailbox evidence fixture.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.113`
-  Status: `pending` — migrate role retirement and its cleanup evidence time.
-  Owner: engineering, after the public explicit-time authorization input.
+  Status: `done` — role retirement and its cleanup evidence use checked UTC.
+  Owner: REASONBRAID-REPAIR-1894, after clean `f53bfde1`.
   Scope: use shared UTC for the guarded retirement, its persisted date and
     the matching original cause in thread cleanup. Preserve the existing
     response format and exact audit/effect equality.
   Acceptance: check role retirement, original-cause validation and thread
     settlement through their normal entry points.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.114`
+  Status: `pending` — migrate grant and boundary revocation timestamps.
+  Owner: engineering, after role retirement and its cleanup evidence time.
+  Scope: pass the guarded UTC sample directly to revocation, its affected
+    records and its response. Preserve the existing explicit UTC offset and
+    coordination requirements.
+  Acceptance: check timestamp equality across response and durable evidence,
+    guarded revocation and unchanged refusal behavior.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3767,7 +3776,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.113` | `pending` | Migrate role retirement and its cleanup evidence time. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.114` | `pending` | Migrate grant and boundary revocation timestamps. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3889,6 +3898,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1f4 | `GENERATED-ARTIFACTS.6.17.5.110` | `done` | Three native cases preserve precision, signed work and guarded mailbox effects. |
 | 1f5 | `GENERATED-ARTIFACTS.6.17.5.111` | `done` | Four native cases preserve receipt precision, post-wait admission, dispatch and mailbox transactions. |
 | 1f6 | `GENERATED-ARTIFACTS.6.17.5.112` | `done` | Three native cases cover precise explicit-time evaluation, malformed evidence and a mailbox fixture. |
+| 1f7 | `GENERATED-ARTIFACTS.6.17.5.113` | `done` | Three native cases preserve retirement evidence equality, settlement and corrupt-date refusal. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7410,3 +7420,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test messages --offline -- --nocapture --test-threads=1 --exact mailbox_policy_storage::policy_versions_are_finite_tenant_bound_and_immutable` passed. Its fixture creates and uses the actual authorization receipt. The owned cluster stopped and was removed. The bound-timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The authority guide names the standalone Rust input and how to construct an evaluation time.
 - Commit: REASONBRAID-REPAIR-1893 (leaf GENERATED-ARTIFACTS.6.17.5.112).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.113
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1894 | Migrate role retirement and cleanup timestamps
+- Behavior: use the guarded UTC sample for retirement and its associated writes. Decode the stored original retirement time before comparing it with the admission and effect for cleanup.
+- Limits: PostgreSQL retains microseconds. The HTTP success timestamp still uses an explicit UTC offset. Unreadable retirement evidence blocks thread cleanup.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The retirement writes and the cleanup cause still depended on Chrono even though the admission and effect records use shared UTC.
+- [x] **ADDRESSED** — Use the common checked UTC codec on writes and cleanup readback. Recognize the shared guarded clock helper in the timestamp census and verify it with a focused control.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test retirement --offline -- --nocapture --test-threads=1 --exact retiring_a_role_revokes_its_authority_and_its_machine what_waited_for_a_retired_role_is_settled_where_its_sender_looks admin_role_retirement::retirement_cleanup::unreadable_original_retirement_time_fails_closed` passed three. The first checks exact equality of the response, stored retirement, admission and effect times. Normal cleanup settles both threads. An out-of-calendar stored cause prevents cleanup until its evidence is restored.
+- [x] **NO REGRESSION** — The selected normal cases preserve work quarantine, certificate and grant revocation, and the epoch change. The owned cluster stopped and was removed. The timestamp census passed 80 sites and 40 self-test controls.
+- [x] **LOCKSTEP** — The authority guide names the shared retirement time and its response format.
+- Commit: REASONBRAID-REPAIR-1894 (leaf GENERATED-ARTIFACTS.6.17.5.113).

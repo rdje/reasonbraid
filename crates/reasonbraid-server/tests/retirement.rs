@@ -15,6 +15,7 @@ mod pg_cleanup;
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_server::{api_router, ca::ensure_server_ca, node_router, PRINCIPAL_HEADER};
 use serde_json::{json, Value};
 use sqlx::PgPool;
@@ -277,6 +278,28 @@ async fn retiring_a_role_revokes_its_authority_and_its_machine() {
         "{retired}"
     );
     assert_eq!(retired["revoked_certificates"], 1, "{retired}");
+
+    let (retired_at, decided_at, effected_at): (
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+    ) = sqlx::query_as(
+        "SELECT r.retired_at, a.decided_at, e.effected_at FROM role_retirements r \
+         JOIN authorization_records a USING (tenant_id, record_id) \
+         JOIN administrative_effects e USING (tenant_id, record_id) \
+         WHERE r.tenant_id = $1 AND r.role_id = $2",
+    )
+    .bind(&tenant)
+    .bind(&b)
+    .fetch_one(&pool)
+    .await
+    .expect("the committed retirement and its evidence");
+    assert_eq!(retired_at, decided_at);
+    assert_eq!(retired_at, effected_at);
+    let retired_at =
+        UtcTimestamp::from_unix_parts(retired_at.unix_timestamp(), retired_at.nanosecond())
+            .unwrap();
+    assert_eq!(retired["retired_at"], retired_at.to_rfc3339());
 
     assert_eq!(
         scalar_i64(

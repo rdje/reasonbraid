@@ -365,7 +365,7 @@ def analyse(sql: str, binds: list[str],
 # microseconds — binding it and returning it creates no second opinion, because
 # there is only ever one value. The hazard needs a SECOND clock, not merely a
 # Rust variable.
-DB_ORIGIN = re.compile(r"database_now_in_tx|database_now\s*\(|clock_timestamp")
+DB_ORIGIN = re.compile(r"database_now(?:_utc)?(?:_in_tx|\s*\()|clock_timestamp")
 RUST_CLOCK = re.compile(r"\b(?:Utc|UtcTimestamp)::now\s*\(\)|SystemTime::now|Instant::now")
 NORMALIZED = re.compile(r"\.checked\s*\(\)|from_timestamp_micros")
 
@@ -458,8 +458,8 @@ def escape_triage(text: str, pos: int, bound: str) -> tuple[str, str]:
 def provenance(text: str, pos: int, bound: str) -> str:
     """Where the bound instant came from, within its own function.
 
-    `database_clock` — assigned from `database_now_in_tx` / `tx.database_now()`
-                       / `clock_timestamp()`. Already microsecond-truncated by
+    `database_clock` — assigned from a guarded database clock helper or
+                       `clock_timestamp()`. Already microsecond-truncated by
                        PostgreSQL, so there is no second clock and no hazard.
     `normalized`     — assigned through `.checked()` or `from_timestamp_micros`,
                        the mitigation `site_authority/mod.rs` documents.
@@ -665,11 +665,11 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/authority/role_admin.rs",
      "retire_role_in_one_transaction", "node_certificates.revoked_at"):
         ("database_clock", "reaches_return", "database_clock",
-         "`at` is tx.database_now() in the same transaction"),
+         "`at` is tx.database_now_utc() in the same transaction"),
     ("reasonbraid-server/src/authority/role_admin.rs",
      "retire_role_in_one_transaction", "node_inbox.quarantined_at"):
         ("database_clock", "reaches_return", "database_clock",
-         "`at` is tx.database_now() in the same transaction"),
+         "`at` is tx.database_now_utc() in the same transaction"),
     ("reasonbraid-server/src/outbox.rs",
      "claim_ready", "outbox.lease_until"):
         ("other", "contained", "contained",
@@ -679,11 +679,11 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/authority/role_admin.rs",
      "retire_role_in_one_transaction", "role_retirements.retired_at"):
         ("database_clock", "reaches_return", "database_clock",
-         "`at` is tx.database_now() in the same transaction"),
+         "`at` is tx.database_now_utc() in the same transaction"),
     ("reasonbraid-server/src/authority/role_admin.rs",
      "retire_role_in_one_transaction", "authority_grants.revoked_at"):
         ("database_clock", "reaches_return", "database_clock",
-         "`at` is tx.database_now() in the same transaction"),
+         "`at` is tx.database_now_utc() in the same transaction"),
     ("reasonbraid-server/src/authority/node_admin.rs",
      "adjudicate_ambiguous_attempt_in_one_transaction", "node_ambiguous_attempts.adjudicated_at"):
         ("database_clock", "reaches_return", "database_clock",
@@ -1089,6 +1089,11 @@ def self_test() -> int:
     check("UTC encoding retains the shared process clock provenance",
           provenance(shared_clock, shared_clock.index("sqlx::query"), encoded_at),
           "rust_clock")
+    guarded_clock = code.replace("fn file(at: UtcTimestamp) {",
+                                 "fn file() {\n    let at = tx.database_now_utc().await?;")
+    check("UTC encoding retains the guarded database clock provenance",
+          provenance(guarded_clock, guarded_clock.index("sqlx::query"), encoded_at),
+          "database_clock")
     check("UTC encoding keeps the caller's instant in escape triage",
           escape_triage(code, position, encoded_at), ("file", "reaches_return"))
     check("an imported UTC encoder retains the argument",

@@ -2961,7 +2961,9 @@ accepted cleanup path.
 
 The server loads the original tenant-bound retirement, its allowed TenantAdmin
 admission and matching applied role-retire effect. The role, tenant, time and
-reason must agree. The retained original source grant must bind that tenant,
+reason must agree. The transaction's UTC sample sets the admission, effect and
+retirement time. The successful reply returns `retired_at` with `+00:00`.
+The retained original source grant must bind that tenant,
 boundary and actor; its current status is irrelevant to finishing the already
 committed retirement. Missing, malformed, denied, no-op or mismatched evidence
 fails closed. This gives the retired administrator no permission for a new

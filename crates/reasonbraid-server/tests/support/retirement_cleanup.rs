@@ -760,6 +760,7 @@ enum CauseFault {
     WrongRole,
     WrongActor,
     MissingGrant,
+    UnreadableRetiredAt,
 }
 
 async fn invalid_cause(fault: CauseFault) {
@@ -820,6 +821,16 @@ async fn invalid_cause(fault: CauseFault) {
         CauseFault::MissingGrant => {
             sqlx::query("UPDATE authorization_records SET grant_id='controlled-missing-grant' WHERE record_id=$1").bind(cause).execute(&pool).await.unwrap();
         }
+        CauseFault::UnreadableRetiredAt => {
+            sqlx::query(
+                "UPDATE role_retirements SET retired_at = TIMESTAMPTZ '270000-01-01 00:00:00+00' \
+                 WHERE record_id = $1",
+            )
+            .bind(cause)
+            .execute(&pool)
+            .await
+            .unwrap();
+        }
     }
     let refused = retirement_reply(&client, &base, &a.human_id, &a.tenant, &a.roles[0]).await;
     let unchanged = settlement_snapshot(&pool, &a.tenant, &a.roles[0], &threads)
@@ -859,6 +870,16 @@ async fn invalid_cause(fault: CauseFault) {
             .await
             .unwrap();
     }
+    if matches!(fault, CauseFault::UnreadableRetiredAt) {
+        sqlx::query(
+            "UPDATE role_retirements r SET retired_at = a.decided_at FROM authorization_records a \
+             WHERE r.record_id = $1 AND a.record_id = r.record_id AND a.tenant_id = r.tenant_id",
+        )
+        .bind(cause)
+        .execute(&pool)
+        .await
+        .unwrap();
+    }
     let repaired = retirement_reply(&client, &base, &a.human_id, &a.tenant, &a.roles[0]).await;
     assert_eq!(repaired.status, 409);
     assert!(repaired.body["message"]
@@ -894,6 +915,11 @@ async fn t_original_actor_must_match_source_grant() {
 #[tokio::test]
 async fn u_missing_original_source_grant_fails_closed() {
     invalid_cause(CauseFault::MissingGrant).await;
+}
+
+#[tokio::test]
+async fn unreadable_original_retirement_time_fails_closed() {
+    invalid_cause(CauseFault::UnreadableRetiredAt).await;
 }
 
 #[tokio::test]

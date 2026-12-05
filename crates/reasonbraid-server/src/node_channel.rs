@@ -1347,7 +1347,7 @@ impl NodeChannelState {
         let budget = match crate::wake::stored(block.as_ref()) {
             Err(_) => return Ok(None),
             Ok(availability) => {
-                if crate::wake::hold(availability.as_ref(), now).is_some() {
+                if crate::wake::hold(availability.as_ref(), now.into()).is_some() {
                     return Ok(None);
                 }
                 availability.and_then(|a| {
@@ -2224,7 +2224,7 @@ impl NodeChannelState {
         .fetch_optional(&self.pool)
         .await?;
         Ok(row.map(|r| {
-            let hold = crate::presence::hold_from_stored(r.availability.as_ref(), r.now);
+            let hold = crate::presence::hold_from_stored(r.availability.as_ref(), r.now.into());
             PresenceResponse {
                 node_id: node_id.to_string(),
                 online: r.online,

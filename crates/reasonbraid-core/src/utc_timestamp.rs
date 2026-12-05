@@ -56,6 +56,11 @@ impl UtcTimestamp {
         )
     }
 
+    /// Return Unix seconds, with a leap second using the preceding second's count.
+    pub fn unix_seconds(self) -> i64 {
+        self.unix_second
+    }
+
     /// Return milliseconds since the Unix epoch, rounded toward the past.
     pub fn unix_millis(self) -> i64 {
         self.unix_second * 1_000 + i64::from(self.nanosecond / 1_000_000)

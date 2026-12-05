@@ -32,7 +32,7 @@
 //! exactly zero (`.4.2.10`'s measured shape) and the write now refuses the
 //! value, so it can only be a legacy row. Documented rather than reinterpreted.
 
-use chrono::{DateTime, NaiveTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 
 use crate::profiles::Availability;
 
@@ -62,8 +62,8 @@ impl WakePolicy {
 /// when the end is before the start.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct OperatingHours {
-    start: NaiveTime,
-    end: NaiveTime,
+    start: u16,
+    end: u16,
 }
 
 impl OperatingHours {
@@ -75,15 +75,8 @@ impl OperatingHours {
         let (start, end) = raw
             .split_once('-')
             .ok_or_else(|| refuse("expected `HH:MM-HH:MM`"))?;
-        // Exactly five characters, so `9:00` and `09:00:00` are refused rather
-        // than read as something they might not mean.
-        let clock = |s: &str| {
-            (s.len() == 5)
-                .then(|| NaiveTime::parse_from_str(s, "%H:%M").ok())
-                .flatten()
-        };
-        let start = clock(start).ok_or_else(|| refuse("the start is not `HH:MM`"))?;
-        let end = clock(end).ok_or_else(|| refuse("the end is not `HH:MM`"))?;
+        let start = minute_of_day(start).ok_or_else(|| refuse("the start is not `HH:MM`"))?;
+        let end = minute_of_day(end).ok_or_else(|| refuse("the end is not `HH:MM`"))?;
         if start == end {
             return Err(refuse(
                 "the start and the end are equal, which could mean an empty window or the whole day",
@@ -92,14 +85,34 @@ impl OperatingHours {
         Ok(Self { start, end })
     }
 
-    /// Whether `at` (a UTC time of day) falls inside the window.
-    pub fn admits(&self, at: NaiveTime) -> bool {
+    /// Whether the instant falls within the daily UTC window.
+    pub fn admits(&self, at: UtcTimestamp) -> bool {
+        let minute = (at.unix_seconds().rem_euclid(86_400) / 60) as u16;
         if self.start < self.end {
-            self.start <= at && at < self.end
+            self.start <= minute && minute < self.end
         } else {
-            at >= self.start || at < self.end
+            minute >= self.start || minute < self.end
         }
     }
+}
+
+fn minute_of_day(raw: &str) -> Option<u16> {
+    if raw.len() != 5 {
+        return None;
+    }
+    let (hour, minute) = raw.split_once(':')?;
+    // Keep the five-byte endpoints with leading field whitespace that the
+    // previous parser accepted.
+    let decimal = |field: &str| {
+        let digits = field.trim_start();
+        if digits.len() > 2 || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+            return None;
+        }
+        digits.parse::<u16>().ok()
+    };
+    let hour = decimal(hour).filter(|hour| *hour < 24)?;
+    let minute = decimal(minute).filter(|minute| *minute < 60)?;
+    Some(hour * 60 + minute)
 }
 
 /// A declared value the evaluator cannot give a meaning to. The write refuses
@@ -228,7 +241,7 @@ pub fn stored(block: Option<&serde_json::Value>) -> Result<Option<Availability>,
 /// The meaning half: the one evaluation every wake decision makes. `None`
 /// admits. No block at all admits — the common case for a plain node, which
 /// declares nothing (`.4.2.10`).
-pub fn hold(availability: Option<&Availability>, at: DateTime<Utc>) -> Option<Hold> {
+pub fn hold(availability: Option<&Availability>, at: UtcTimestamp) -> Option<Hold> {
     let availability = availability?;
     if availability.concurrency == Some(0) {
         return Some(Hold::Draining);
@@ -243,7 +256,7 @@ pub fn hold(availability: Option<&Availability>, at: DateTime<Utc>) -> Option<Ho
     if let Some(raw) = &availability.operating_hours {
         match OperatingHours::parse(raw) {
             Ok(window) => {
-                if !window.admits(at.time()) {
+                if !window.admits(at) {
                     return Some(Hold::OffHours {
                         window: raw.clone(),
                     });
@@ -317,14 +330,8 @@ mod tests {
         );
     }
 
-    fn clock(s: &str) -> NaiveTime {
-        NaiveTime::parse_from_str(s, "%H:%M").unwrap()
-    }
-
-    fn at(s: &str) -> DateTime<Utc> {
-        DateTime::parse_from_rfc3339(&format!("2026-09-23T{s}:00Z"))
-            .unwrap()
-            .with_timezone(&Utc)
+    fn at(s: &str) -> UtcTimestamp {
+        UtcTimestamp::parse_rfc3339(&format!("2026-09-23T{s}:00Z")).unwrap()
     }
 
     fn block(concurrency: Option<i64>, policy: Option<&str>, hours: Option<&str>) -> Availability {
@@ -344,6 +351,12 @@ mod tests {
             Err(FormatError::WakePolicy("never".into()))
         );
         assert!(OperatingHours::parse("09:00-17:00").is_ok());
+        for preserved in [" 9:00-17:00", "09: 0-17:00", "9: 00-17:00"] {
+            assert_eq!(
+                OperatingHours::parse(preserved),
+                OperatingHours::parse("09:00-17:00")
+            );
+        }
         assert!(
             OperatingHours::parse("22:00-06:00").is_ok(),
             "a wrap is a window"
@@ -353,6 +366,8 @@ mod tests {
             "9:00-17:00",
             "09:00-17:00:00",
             "25:00-01:00",
+            "009:0-17:00",
+            "09:00-+1:00",
             "09:00",
             "",
         ] {
@@ -373,18 +388,24 @@ mod tests {
     #[test]
     fn a_window_is_start_inclusive_end_exclusive_and_may_wrap() {
         let day = OperatingHours::parse("09:00-17:00").unwrap();
-        assert!(day.admits(clock("09:00")));
-        assert!(day.admits(clock("12:00")));
-        assert!(day.admits(clock("16:59")));
-        assert!(!day.admits(clock("17:00")));
-        assert!(!day.admits(clock("08:59")));
+        assert!(day.admits(at("09:00")));
+        assert!(day.admits(at("12:00")));
+        assert!(day.admits(at("16:59")));
+        assert!(!day.admits(at("17:00")));
+        assert!(!day.admits(at("08:59")));
         let night = OperatingHours::parse("22:00-06:00").unwrap();
-        assert!(night.admits(clock("22:00")));
-        assert!(night.admits(clock("23:30")));
-        assert!(night.admits(clock("00:00")));
-        assert!(night.admits(clock("05:59")));
-        assert!(!night.admits(clock("06:00")));
-        assert!(!night.admits(clock("12:00")));
+        assert!(night.admits(at("22:00")));
+        assert!(night.admits(at("23:30")));
+        assert!(night.admits(at("00:00")));
+        assert!(night.admits(at("05:59")));
+        assert!(!night.admits(at("06:00")));
+        assert!(!night.admits(at("12:00")));
+        let last_minute = OperatingHours::parse("23:59-00:00").unwrap();
+        let before_epoch = UtcTimestamp::parse_rfc3339("1969-12-31T23:59:59.999999999Z").unwrap();
+        let leap_second = UtcTimestamp::parse_rfc3339("2016-12-31T23:59:60.999999999Z").unwrap();
+        assert!(last_minute.admits(before_epoch));
+        assert!(last_minute.admits(leap_second));
+        assert!(!last_minute.admits(at("00:00")));
     }
 
     #[test]

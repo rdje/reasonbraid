@@ -37,8 +37,9 @@ tenant's charter (`SIGNOFF-REPAIR.11.4.7.2.1.5.4.1`) — and, for any role, opti
 closed, typed vocabulary of facts every admission under the grant must satisfy
 beyond its actions and window. The first member is
 `{"kind": "within_hours", "window": "HH:MM-HH:MM"}` — the grant acts only inside a
-daily UTC window, start inclusive, end exclusive, wrapping midnight, the profile's
-`operating_hours` format read by the same parser; an admission outside it is
+daily UTC window, start inclusive, end exclusive, wrapping midnight. It uses
+the same parser and accepted spellings as the profile's
+[`operating_hours`](profiles.md#the-availability-block). An admission outside it is
 denied *the grant's within_hours condition does not hold: 17:03 UTC is outside
 `09:00-17:00`*. A condition is refused at issuance when it binds nothing (an
 empty list) or cannot be read (a malformed window), and an unknown kind is

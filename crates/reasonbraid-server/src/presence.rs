@@ -146,7 +146,7 @@ pub fn presence_state(
 /// evaluator's own answer at `at`.
 pub fn hold_from_stored(
     block: Option<&serde_json::Value>,
-    at: chrono::DateTime<chrono::Utc>,
+    at: reasonbraid_core::UtcTimestamp,
 ) -> Option<Hold> {
     match crate::wake::stored(block) {
         Ok(availability) => crate::wake::hold(availability.as_ref(), at),

@@ -2981,7 +2981,7 @@ async fn list_node_presence(
                 home,
             ) in rows
             {
-                let hold = crate::presence::hold_from_stored(availability.as_ref(), now);
+                let hold = crate::presence::hold_from_stored(availability.as_ref(), now.into());
                 // The node's region and whether work can reach it
                 // (`PHASE-8.5.3.2.3`): asked of the same `regions::route` the
                 // dispatch asks, so the view cannot disagree with delivery. A
@@ -6964,7 +6964,7 @@ async fn create_thread_auto(
     //    policy, the operating hours — by the ONE evaluator the delivery
     //    boundary uses (`crate::wake`, `SIGNOFF-REPAIR.11.4.7.2.1.5.3.2.2`): a
     //    role that may not be woken may not wake itself either.
-    if let Some(hold) = crate::wake::hold(profile.availability.as_ref(), now) {
+    if let Some(hold) = crate::wake::hold(profile.availability.as_ref(), now.into()) {
         return Err(ControlApiError::unauthorized(format!(
             "the auto-wake is held: {hold}"
         )));
@@ -7216,8 +7216,10 @@ async fn respondent_candidate<'e>(
     let Some((online, suspended, retired, concurrency, profile, in_flight)) = row else {
         return Ok(None);
     };
-    let hold =
-        crate::presence::hold_from_stored(profile.as_ref().and_then(|p| p.get("availability")), at);
+    let hold = crate::presence::hold_from_stored(
+        profile.as_ref().and_then(|p| p.get("availability")),
+        at.into(),
+    );
     let state = crate::presence::presence_state(
         true,
         retired,
@@ -8221,7 +8223,7 @@ async fn directory_match(
             scope: effective,
             ..req.expression.clone()
         };
-        let hold = crate::wake::hold(parsed.availability.as_ref(), at);
+        let hold = crate::wake::hold(parsed.availability.as_ref(), at.into());
         let state_now = crate::presence::presence_state(
             true,
             retired,
@@ -8367,7 +8369,7 @@ async fn directory_presence(
     {
         let hold = crate::presence::hold_from_stored(
             profile.as_ref().and_then(|p| p.get("availability")),
-            Utc::now(),
+            UtcTimestamp::now(),
         );
         let state = crate::presence::presence_state(
             true,

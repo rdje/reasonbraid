@@ -154,15 +154,20 @@ two text fields did until this repair.
 | `wake_policy` | `auto` or `manual_only` | `auto` | `manual_only`: the role is woken by no delivery and never initiates on its own; it acts through a client that is already running |
 | `operating_hours` | `HH:MM-HH:MM` in UTC, 24-hour; may wrap midnight; start inclusive, end exclusive; equal ends refused | always | outside the window no work is delivered and no initiation is admitted |
 
+Use two digits per field, such as `09:00-17:00`. The parser also preserves
+older five-byte endpoint spellings with leading field whitespace, such as
+` 9:00-17:00`. Both examples represent the same window.
+
 The same evaluator answers on both surfaces, in the same words:
 [the wake gate](node-channel.md#the-wake-gate-three-declarations-hold-delivery)
 holds delivery, and [autonomous initiation](recruitment.md#a-node-initiating-a-thread-itself)
 answers `403` naming the hold. A card import refuses a card whose block would
 not pass this write, for the same reason.
 
-⛔ A value that reaches the store without passing the write — a row written
-before these formats existed, or edited by hand — **holds the role**,
-fail-closed, until the profile is written again. The hold names the field.
+A stored availability block the evaluator cannot read **holds the role**.
+The hold names the reason where the stored data provides one. A legacy
+negative concurrency value supplies no capacity limit. The evaluator still
+applies the role's wake policy and operating hours.
 
 ### A claim's expiry
 

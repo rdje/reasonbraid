@@ -2958,19 +2958,37 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Run the live health cases for first probe, dependency loss and last-up time.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.62`
-  Status: `pending` — migrate the UTC operating-hours evaluator.
-  Owner: engineering, after the dependency health observations.
-  Scope: move evaluation and its presence, delivery and initiation callers to
-    shared UTC. Keep start-inclusive, end-exclusive windows and midnight wraps.
+  Status: `done` — migrate the UTC operating-hours evaluator.
+  Owner: REASONBRAID-REPAIR-1842, after clean `6d9d1802`.
+  Scope: move evaluation and its presence, delivery, initiation and grant
+    condition callers to shared UTC. Keep start-inclusive, end-exclusive
+    windows and midnight wraps.
+    Explicitly review the shared timestamp accessor against the existing
+    guarded-clock contracts required by the source review instrument.
   Source finding: the current parser requires five bytes per endpoint, while
     the underlying hour and minute fields trim leading whitespace and accept
     one or two digits. This can admit some noncanonical strings under the
     book's two-digit format. Confirm the accepted forms with a focused control
     before replacing the parser. Preserve stored plans and document the
-    supported spelling in the availability guide.
+    supported spelling and the treatment of legacy capacity values in the
+    availability guide.
+  Baseline: the original Chrono-based wake test interpreted ` 9:00-17:00`,
+    `09: 0-17:00` and `9: 00-17:00` as the same window as `09:00-17:00`.
+    This proves the documentation mismatch without changing an active plan.
   Acceptance: check equal ends, the inclusive and exclusive edges, a wrap,
     a historical instant before 1970, and legacy parser behavior. Exercise the
-    existing wake and presence entry points that consume the same clock.
+    existing wake, presence and grant condition entry points that consume the
+    same clock.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.63`
+  Status: `pending` — migrate workload certificate validity clocks.
+  Owner: engineering, after the operating-hours clock migration.
+  Scope: move certificate validity extraction, issuer renewal and verifier
+    clock input to shared UTC. Preserve the signed expiry through enrollment
+    and rotation, the authority overlap window and the remaining-life cutoff.
+  Acceptance: check issuer expiry, renewal and capped leaf expiry through the
+    certificate controls. Verify enrollment and rotation still return and
+    store the certificate's signed expiry. Preserve the existing trust rules.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3081,7 +3099,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.62` | `pending` | Migrate UTC operating-hour evaluation and verify existing accepted input. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.63` | `pending` | Migrate workload certificate validity clocks to shared UTC. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3152,6 +3170,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cp | `GENERATED-ARTIFACTS.6.17.5.59` | `done` | Two PostgreSQL cases pass for deployment receipt timestamp precision, custody and tenant scope. |
 | 1cq | `GENERATED-ARTIFACTS.6.17.5.60` | `done` | Three PostgreSQL cases cover exact correction expiry, waiver scheduling and outbox lease encoding. |
 | 1cr | `GENERATED-ARTIFACTS.6.17.5.61` | `done` | Three unit cases and two live controls verify exact health freshness, initial probing and last-up time. |
+| 1cs | `GENERATED-ARTIFACTS.6.17.5.62` | `done` | Eight unit cases and four native controls verify UTC hours, established input, grant admission and delivery. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6003,3 +6022,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test health --offline -- --nocapture --test-threads=1 --exact a_stopped_dependency_is_reported_down_with_its_last_up_instant the_first_probe_round_completes_before_the_prober_is_handed_back` passed 2 with 1 filtered out. The HTTP probe reports real dependency loss, retains the last-up instant and keeps probe details in logs. The runner stopped and removed the owned PostgreSQL cluster. Formatting and `git diff --check` passed.
 - [x] **LOCKSTEP** — The deployment chapter explains the example threshold and displayed age in the real operator surface.
 - Commit: REASONBRAID-REPAIR-1841 (leaf GENERATED-ARTIFACTS.6.17.5.61).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.62
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1842 | Evaluate operating hours with shared UTC
+- Behavior: evaluate UTC operating hours and grant daily windows from the exact UTC instant. An encoded leap second stays in its original minute. The parser accepts the same five-byte endpoint spellings as before.
+- Limits: scoped to the shared time-of-day evaluator. Existing clock sources still supply the eligibility instant, with conversion at the call where needed. Declared hours and grant conditions keep their existing meaning. Other Chrono paths remain.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The parser still used Chrono time-of-day types. Its five-byte guard and numeric parser allowed extra spellings that the book omitted. The unchanged parser passed `cargo test --locked --offline -p reasonbraid-server --lib -- --exact wake::tests::the_formats_are_exact --nocapture --test-threads=1` with the three whitespace compatibility assertions, 1 passed and 360 filtered out.
+- [x] **ADDRESSED** — Use shared UTC and the existing day clock for profile, delivery, presence and grant decisions. The first compile identified one grant condition still calling with a time-of-day value. Update that caller and cover it in the focused check.
+- [x] **FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-server --lib -- --nocapture --test-threads=1 wake::tests authority::conditions::tests` passed 8 with 353 filtered out. Cases cover established spellings, exact window edges, wraps, pre-epoch time and the encoded leap second.
+- [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact the_wake_policy_and_operating_hours_are_formats_and_gates a_grants_conditions_are_typed_at_issuance_and_evaluated_at_admission` passed 2 with 186 filtered out. Native `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact a_profile_without_availability_holds_nothing_back the_zero_concurrency_wake_gate_holds_the_delivery` passed 2 with 95 filtered out. The runner stopped and removed the owned PostgreSQL cluster.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the one moved input against R1835. The Core diff only exposes the already-validated whole-second field. The mailbox source review still passes for preparation111 and consumer59. The profile and authority chapters document the common window grammar and behavior.
+- Commit: REASONBRAID-REPAIR-1842 (leaf GENERATED-ARTIFACTS.6.17.5.62).

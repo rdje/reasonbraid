@@ -57,7 +57,7 @@ pub(crate) fn holds(condition: &GrantCondition, at: DateTime<Utc>) -> Result<(),
             let hours = crate::wake::OperatingHours::parse(window).map_err(|error| {
                 format!("the grant's within_hours window is unreadable: {error}")
             })?;
-            if hours.admits(at.time()) {
+            if hours.admits(at.into()) {
                 Ok(())
             } else {
                 Err(format!(

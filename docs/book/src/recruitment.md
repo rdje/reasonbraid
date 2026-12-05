@@ -237,6 +237,8 @@ role is refused even when retirement completed during the response's wait.
 The participation kinds (`join` and `conditional_join`) also re-resolve the
 eligibility expression against the respondent's current facts. An ineligible
 participation response is refused with the stage-1 reasons.
+After the call row is locked, the deadlines, candidate lease and eligibility
+share a checked UTC sample from PostgreSQL.
 
 ⚠️ Eligibility is re-resolved at response time, not at open time. A role whose
 facts changed after the call was advertised is judged on the facts it has now.
@@ -261,6 +263,9 @@ missing agreement. Both directions use the database instant at the start of
 the allowlist statement, after the call-row wait. An agreement that expires
 while the response waits is refused even if it was live when the transaction
 began (`PEER-COLLAB.4.3.2.2.2.3.7`).
+After evaluation of eligibility, the guarded join request samples checked
+UTC again for the card export. Its `exported_at` uses an explicit `+00:00`
+offset and is included in the card digest.
 
 A foreign role that was **never offered** the call receives the absent-call
 shape for every response kind: `404 not_found`, with `no call <submitted id>`.
@@ -279,12 +284,10 @@ with no response recorded. An unenrolled or already retired caller is refused
 as a caller for either id. Local and offered callers retain their visible
 window, status and eligibility errors.
 
-This response implementation passes the fast Rust syntax/format check. Public
-hidden/absent join/decline and no-response regression assertions are authored but
-remain unexecuted until the later native batch
-(`PEER-COLLAB.4.3.2.2.2.3.10.2`). The close and inspection corrections are also implemented below. Their native
-qualification remains pending; no cross-surface or timing-based nondisclosure
-qualification is claimed here.
+The focused native response case compares hidden and absent calls for both
+`join` and `decline` and verifies that the hidden request leaves no response.
+The separate cross-surface and inspection verification remains tracked under
+`PEER-COLLAB.4.3.2.2.2.3.10.2`.
 
 Responses now retain Shared tenant authority guards through the response write
 and commit. A foreign request covers the call tenant and respondent tenant;
@@ -436,6 +439,8 @@ Closing **snapshots the selected panel**: the joiners, ranked, capped at
 `max_participants` — together with the **selection explanation**, which carries
 each panelist's stage-1 reasons and stage-2 features. The explanation is stored
 with the panel, so why this panel was chosen survives the call.
+Close admission uses a checked UTC sample after the call-row wait. The
+candidate checks use a later sample, taken after the current scope check.
 
 The panel is a record, not a seating: closing invites and seats no one. A
 panelist takes part in the thread once it is invited like any participant

@@ -3777,13 +3777,21 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     later route requires an uncovered scope.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.132`
-  Status: `pending` — migrate recruitment response and close clocks.
-  Owner: engineering, after guarded recruitment opening.
+  Status: `done` — recruitment response and close use checked UTC.
+  Owner: REASONBRAID-REPAIR-1913, after clean `0e26f65c`.
   Scope: use checked UTC for response timing and eligibility, foreign
     response card export, close authority, and renewed candidate evaluation.
     Preserve the placement of each clock and the shared card's wire format.
   Acceptance: check response and close ordering after waits, current
     candidate eligibility and federation card export with its digest.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.133`
+  Status: `pending` — retire the Chrono-returning connection clock.
+  Owner: engineering, after recruitment response and close clocks.
+  Scope: use checked UTC for guarded call inspection and the remaining
+    guarded budget fixture. Remove the unused legacy timestamp wrapper.
+  Acceptance: check current call inspection authority, the guarded budget
+    storage failure and rollback, and the absence of remaining wrapper callers.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3969,7 +3977,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.132` | `pending` | Migrate recruitment response and close clocks. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.133` | `pending` | Retire the Chrono-returning connection clock. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4110,6 +4118,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fn | `GENERATED-ARTIFACTS.6.17.5.129` | `done` | Three native cases cover stored receipt dates, privacy, post-lock expiry and committed notifications. |
 | 1fo | `GENERATED-ARTIFACTS.6.17.5.130` | `done` | Three native cases cover name resolution, broadcast replay and saved-report admission. |
 | 1fp | `GENERATED-ARTIFACTS.6.17.5.131` | `done` | Four native cases cover guarded expiry, bilateral offers and late routing rollback. |
+| 1fq | `GENERATED-ARTIFACTS.6.17.5.132` | `done` | Five native cases cover response, close, export dates and digests. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7878,3 +7887,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Finite bilateral consent keeps both offers. Invitation and directory expiry are rechecked after their waits. An uncovered scope after INSERT rolls back the provisional admission and writes. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The recruitment chapter describes the shared final routing and advertisement time.
 - Commit: REASONBRAID-REPAIR-1912 (leaf GENERATED-ARTIFACTS.6.17.5.131).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.132
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1913 | Migrate recruitment response and close clocks
+- Behavior: use checked UTC for response dates, lease and eligibility checks, close admission, candidate reevaluation and card export.
+- Limits: PostgreSQL retains microseconds. The guarded samples remain distinct, and card timestamps keep their established explicit UTC offset and digest coverage.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Recruitment response and close used the legacy connection clock even where matching and authority already accept checked UTC.
+- [x] **ADDRESSED** — Use UTC for the three evaluation stages and separate card minting. Compare the stored call window through its compatibility boundary. Use the same timestamp type in the standalone card export. The census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --test-threads=1 --exact a_federated_subscribers_join_is_a_recorded_request recruitment_time_join_refuses_expired_respondent_direction_after_row_wait recruitment_time_join_keeps_live_pair_after_row_wait recruitment_close_role_retirement_coordination::live_foreign_initiator_closes_with_two_admissions` passed four native cases. Exact `cards::only_the_full_class_exports_the_portable_card` also passed.
+- [x] **NO REGRESSION** — Native results cover live and expired consent, two close admissions, post-lock candidate checks, hidden and absent responses, and a card timestamp in the database request interval. Both guarded and standalone card outputs rederive their exact digest and retain the UTC offset. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The recruitment chapter describes the clock stages and replaces its stale statement that the focused hidden/absent response assertions had never run. Broader cross-surface and inspection checks retain their separate owner.
+- Commit: REASONBRAID-REPAIR-1913 (leaf GENERATED-ARTIFACTS.6.17.5.132).

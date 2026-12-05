@@ -3902,6 +3902,10 @@ async fn a_federated_subscribers_join_is_a_recorded_request() {
     // 2. The recruitment agreement too: the join is recorded as a REQUEST
     //    carrying B's role's card.
     pair(true, true).await;
+    let before_mint: time::OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
     let (status, requested) = post(
         &client,
         &base,
@@ -3912,6 +3916,10 @@ async fn a_federated_subscribers_join_is_a_recorded_request() {
     .await;
     assert_eq!(status, 200, "{requested}");
     assert_eq!(requested["response"], json!("join_request"), "{requested}");
+    let after_mint: time::OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
     let (status, inspected) = get(
         &client,
         &base,
@@ -3930,12 +3938,17 @@ async fn a_federated_subscribers_join_is_a_recorded_request() {
     assert_eq!(request["kind"], json!("join_request"), "{request}");
     assert_eq!(request["payload"]["origin_tenant_id"], json!(tenant_b));
     assert_eq!(request["payload"]["card"]["origin_role_id"], json!(role_b));
+    let card: reasonbraid_server::cards::AgentCard =
+        serde_json::from_value(request["payload"]["card"].clone()).unwrap();
+    assert!(card.exported_at.ends_with("+00:00"), "{}", card.exported_at);
+    let minted_at: reasonbraid_core::UtcTimestamp = card.exported_at.parse().unwrap();
     assert!(
-        request["payload"]["digest"]
-            .as_str()
-            .unwrap()
-            .starts_with("sha256:"),
-        "{request}"
+        (before_mint.unix_timestamp_nanos()..=after_mint.unix_timestamp_nanos())
+            .contains(&minted_at.unix_nanoseconds())
+    );
+    assert_eq!(
+        request["payload"]["digest"],
+        reasonbraid_server::cards::digest_of(&card).unwrap()
     );
 
     // 3. An offered foreign decline keeps its refusal. An unoffered role's

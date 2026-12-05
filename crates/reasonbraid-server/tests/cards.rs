@@ -1559,7 +1559,13 @@ async fn only_the_full_class_exports_the_portable_card() {
     ] {
         let (status, body) = get(&client, &base, &card, principal).await;
         assert_eq!(status, 200, "{who} exports: {body}");
-        assert!(body["digest"].as_str().unwrap().starts_with("sha256:"));
+        let exported: reasonbraid_server::cards::AgentCard =
+            serde_json::from_value(body["card"].clone()).unwrap();
+        assert!(exported.exported_at.ends_with("+00:00"), "{body}");
+        assert_eq!(
+            body["digest"],
+            reasonbraid_server::cards::digest_of(&exported).unwrap()
+        );
     }
     // A same-tenant sibling reads the TENANT view of the profile but exports
     // nothing — the card is not a filtered form.

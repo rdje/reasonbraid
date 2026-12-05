@@ -7191,7 +7191,7 @@ async fn open_recruitment_call(
 async fn respondent_candidate<'e>(
     executor: impl sqlx::PgExecutor<'e>,
     role_id: &str,
-    at: chrono::DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<
     Option<(
         crate::matching::EligibilityCandidate,
@@ -7221,16 +7221,14 @@ async fn respondent_candidate<'e>(
          WHERE re.role_id = $1",
     )
     .bind(role_id)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .fetch_optional(executor)
     .await?;
     let Some((online, suspended, retired, concurrency, profile, in_flight)) = row else {
         return Ok(None);
     };
-    let hold = crate::presence::hold_from_stored(
-        profile.as_ref().and_then(|p| p.get("availability")),
-        at.into(),
-    );
+    let hold =
+        crate::presence::hold_from_stored(profile.as_ref().and_then(|p| p.get("availability")), at);
     let state = crate::presence::presence_state(
         true,
         retired,
@@ -8855,7 +8853,7 @@ async fn mint_card(
         role_id,
         origin_tenant,
         profile,
-        Utc::now(),
+        UtcTimestamp::now(),
     )?))
 }
 
@@ -8864,7 +8862,7 @@ async fn mint_card(
 async fn mint_card_in_tx(
     conn: &mut sqlx::PgConnection,
     role_id: &str,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<Option<(crate::cards::AgentCard, String)>, ControlApiError> {
     let Some(current) = crate::profiles::current_profile_in_tx(conn, role_id).await? else {
         return Ok(None);
@@ -8886,7 +8884,7 @@ fn exported_card(
     role_id: &str,
     origin_tenant: String,
     profile: crate::profiles::AgentProfile,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<(crate::cards::AgentCard, String), ControlApiError> {
     let card = crate::cards::AgentCard {
         schema_version: crate::cards::CARD_SCHEMA_VERSION.to_string(),

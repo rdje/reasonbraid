@@ -3,9 +3,8 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
-    actor_handle_for_subject, GrantAction, GrantSubject, ResourceTarget, TenantId,
+    actor_handle_for_subject, GrantAction, GrantSubject, ResourceTarget, TenantId, UtcTimestamp,
 };
 use serde_json::{json, Value};
 use sqlx::{PgConnection, PgPool};
@@ -13,7 +12,7 @@ use sqlx::{PgConnection, PgPool};
 use super::{mint_card_in_tx, respondent_candidate, role_tenant_in_tx, ControlApiError};
 use crate::authority::principal::principal_route;
 use crate::authority::transaction::{
-    database_now_in_tx, transact_with_error, GuardMode, Limits, MAX_GUARDS,
+    database_now_utc_in_tx, transact_with_error, GuardMode, Limits, MAX_GUARDS,
 };
 use crate::authority::{authorize_in_tx, AuthorizationOutcome, CommandAuthz};
 use crate::recruitment::{self, CallLock, CallRow, RecruitmentResponse};
@@ -278,11 +277,11 @@ pub(crate) async fn respond_to_call_core(
             if call.status != "open" {
                 return Err(ControlApiError::invalid_transition(format!("the call is {}", call.status)));
             }
-            let at = database_now_in_tx(conn).await?;
-            if at > call.join_deadline {
+            let at = database_now_utc_in_tx(conn).await?;
+            if at > UtcTimestamp::from(call.join_deadline) {
                 return Err(ControlApiError::invalid_transition("the join deadline has passed"));
             }
-            if at > call.expires_at {
+            if at > UtcTimestamp::from(call.expires_at) {
                 return Err(ControlApiError::invalid_transition("the call has expired"));
             }
             if response.kind() == "recommend" && !call.recommendations_allowed {
@@ -296,7 +295,7 @@ pub(crate) async fn respond_to_call_core(
                 let Some((candidate, _)) = respondent_candidate(&mut *conn, &respondent, at).await? else {
                     return Err(ControlApiError::unauthorized("the respondent has no enrolled node/profile"));
                 };
-                let verdict = crate::matching::eligible(&expression, &candidate, at.into());
+                let verdict = crate::matching::eligible(&expression, &candidate, at);
                 if !verdict.eligible {
                     return Err(ControlApiError::unauthorized(format!(
                         "the respondent is ineligible: {}", verdict.reasons.join("; ")
@@ -304,7 +303,7 @@ pub(crate) async fn respond_to_call_core(
                 }
             }
             if foreign {
-                let minted_at = database_now_in_tx(conn).await?;
+                let minted_at = database_now_utc_in_tx(conn).await?;
                 let Some((card, digest)) = mint_card_in_tx(conn, &respondent, minted_at).await? else {
                     return Err(ControlApiError::unauthorized(
                         "the respondent has no profile to export with its request",
@@ -333,7 +332,7 @@ async fn admit_close(
     principal: &GrantSubject,
     call: &CallRow,
     call_scope: TenantId,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<bool, ControlApiError> {
     let actor = actor_handle_for_subject(principal);
     let named = call.initiator == actor.to_string();
@@ -352,7 +351,7 @@ async fn admit_close(
             },
         };
         matches!(
-            authorize_in_tx(&mut *conn, &authz, at.into()).await?,
+            authorize_in_tx(&mut *conn, &authz, at).await?,
             AuthorizationOutcome::Allowed { .. }
         )
     } else {
@@ -367,7 +366,7 @@ async fn admit_close(
             tenant_id: call_scope,
         },
     };
-    let is_owner = match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
+    let is_owner = match authorize_in_tx(&mut *conn, &authz, at).await? {
         AuthorizationOutcome::Allowed { .. } => true,
         AuthorizationOutcome::Denied { .. } => {
             crate::telemetry::metrics().incr("authorization_denials");
@@ -468,7 +467,7 @@ pub(super) async fn close_call_core(
                 }
                 // Visibility selects the refusal shape; only actual close
                 // authority permits disclosure of the call's current state.
-                let at = database_now_in_tx(conn).await?;
+                let at = database_now_utc_in_tx(conn).await?;
                 if !admit_close(conn, &principal, &call, call_scope, at).await? {
                     return Ok(Err(if visible {
                         ControlApiError::unauthorized(
@@ -500,7 +499,7 @@ pub(super) async fn close_call_core(
                     serde_json::from_value(call.expression.clone()).map_err(|e| {
                         ControlApiError::internal_with_log(format!("stored expression unreadable: {e}"))
                     })?;
-                let at = database_now_in_tx(conn).await?;
+                let at = database_now_utc_in_tx(conn).await?;
                 let mut candidates = Vec::new();
                 let mut facts = HashMap::new();
                 for route in routes {
@@ -508,7 +507,7 @@ pub(super) async fn close_call_core(
                         continue;
                     }
                     if let Some((candidate, _)) = respondent_candidate(&mut *conn, &route.role_id, at).await? {
-                        let verdict = crate::matching::eligible(&expression, &candidate, at.into());
+                        let verdict = crate::matching::eligible(&expression, &candidate, at);
                         candidates.push((candidate, verdict));
                     }
                     let lineage: Option<(Option<String>, Option<String>, Option<String>)> = sqlx::query_as(

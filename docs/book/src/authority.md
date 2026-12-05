@@ -1052,9 +1052,11 @@ became an operation, and the admission record already says what happened. A 404
 does record a refusal, and it leaks nothing — the two cases are indistinguishable
 to the caller, and the record names only the id the caller itself supplied.
 
-`revoked_at` is now the transaction's own database time rather than a process
-clock read after the fact, so the response and the effect record report the same
-instant.
+The transaction samples one checked UTC instant from PostgreSQL after the guard
+wait. The revoked row, the authorization receipt, the effect record, and any
+tokens voided by that revocation carry the same timestamp. The response renders
+`revoked_at` with an explicit UTC offset (`+00:00`), at the stored microsecond
+precision.
 
 **Wire changes.** The submitted reason was already required; it now also has to
 be at most 1 024 UTF-8 bytes and free of control characters, the same contract

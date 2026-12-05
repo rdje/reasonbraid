@@ -965,8 +965,11 @@ async fn a_revocation_commits_its_admission_mutation_and_effect_together() {
         Some("role retired"),
         "the submitted reason is persisted with the mutation, not merely validated"
     );
-    // The recorded instant is the transaction's own database time, so it agrees
-    // with the response rather than with a clock read afterwards.
+    let admission = load_authorization_record(&pool, &receipt)
+        .await
+        .expect("read the admission")
+        .expect("the revocation admission committed");
+    assert_eq!(effect.effected_at, admission.decided_at);
     assert_eq!(
         body["revoked_at"].as_str().unwrap(),
         effect.effected_at.to_rfc3339()
@@ -1303,6 +1306,7 @@ async fn a_boundary_revocation_takes_the_same_shape_and_fences_the_next_request(
         }
     );
     assert!(effect.outcome.changed_protected_state());
+    assert_eq!(body["revoked_at"], effect.effected_at.to_rfc3339());
     assert_eq!(epoch(&pool, tenant).await, 1);
 
     // A frozen boundary fences the next administrative write, and the repeat is

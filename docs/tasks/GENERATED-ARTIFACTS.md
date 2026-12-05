@@ -3584,13 +3584,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     settlement through their normal entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.114`
-  Status: `pending` — migrate grant and boundary revocation timestamps.
-  Owner: engineering, after role retirement and its cleanup evidence time.
+  Status: `done` — grant and boundary revocation use a shared checked UTC sample.
+  Owner: REASONBRAID-REPAIR-1895, after clean `b2d3c658`.
   Scope: pass the guarded UTC sample directly to revocation, its affected
     records and its response. Preserve the existing explicit UTC offset and
     coordination requirements.
   Acceptance: check timestamp equality across response and durable evidence,
     guarded revocation and unchanged refusal behavior.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.115`
+  Status: `pending` — migrate the guarded grant-issuance clock.
+  Owner: engineering, after grant and boundary revocation.
+  Scope: evaluate the parent boundary at the checked shared UTC sample after
+    the guard and parent lookup. Migrate the corresponding issuance test
+    clocks and stored timestamps.
+  Acceptance: check live, inactive and post-wait expired parents, and retain
+    both guard orderings against boundary revocation.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3776,7 +3785,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.114` | `pending` | Migrate grant and boundary revocation timestamps. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.115` | `pending` | Migrate the guarded grant-issuance clock. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3899,6 +3908,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1f5 | `GENERATED-ARTIFACTS.6.17.5.111` | `done` | Four native cases preserve receipt precision, post-wait admission, dispatch and mailbox transactions. |
 | 1f6 | `GENERATED-ARTIFACTS.6.17.5.112` | `done` | Three native cases cover precise explicit-time evaluation, malformed evidence and a mailbox fixture. |
 | 1f7 | `GENERATED-ARTIFACTS.6.17.5.113` | `done` | Three native cases preserve retirement evidence equality, settlement and corrupt-date refusal. |
+| 1f8 | `GENERATED-ARTIFACTS.6.17.5.114` | `done` | Four native cases preserve exact revocation, admission, effect and token timestamps and guarded refusal. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7433,3 +7443,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The selected normal cases preserve work quarantine, certificate and grant revocation, and the epoch change. The owned cluster stopped and was removed. The timestamp census passed 80 sites and 40 self-test controls.
 - [x] **LOCKSTEP** — The authority guide names the shared retirement time and its response format.
 - Commit: REASONBRAID-REPAIR-1894 (leaf GENERATED-ARTIFACTS.6.17.5.113).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.114
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1895 | Migrate grant and boundary revocation timestamps
+- Behavior: carry the guarded shared UTC sample through both revocation routes, their admission and effect, the revoked row and affected tokens.
+- Limits: PostgreSQL retains microseconds. The HTTP success timestamp uses an explicit UTC offset.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both revocation routes shared a legacy Chrono clock and binds even though admission and effect storage already accepted shared UTC.
+- [x] **ADDRESSED** — Sample checked UTC once after the guard wait and encode the two timestamp writes through the existing PostgreSQL codec. Keep the existing route and token selectors.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test administrative_effects --offline -- --nocapture --test-threads=1 --exact a_revocation_commits_its_admission_mutation_and_effect_together authority_that_ends_while_a_revocation_waits_refuses_it a_boundary_revocation_takes_the_same_shape_and_fences_the_next_request` passed three. Grant and boundary replies match their effects, the grant admission matches its effect, and a real guard wait across expiration still refuses revocation.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test node_enrollment --offline -- --nocapture --test-threads=1 --exact a_token_does_not_outlive_the_authority_that_issued_it` passed. The stored grant and voided token match the reply down to microseconds. Redemption is refused, another eligible administrator can issue a replacement, and that administrator's other token remains unvoided. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The authority guide describes which durable dates and reply share the instant and gives the wire offset and storage precision.
+- Commit: REASONBRAID-REPAIR-1895 (leaf GENERATED-ARTIFACTS.6.17.5.114).

@@ -2148,11 +2148,32 @@ async fn a_token_does_not_outlive_the_authority_that_issued_it() {
         .send()
         .await
         .expect("the revocation answers");
+    let revoked_status = revoked.status().as_u16();
+    let revoked_body: Value = revoked.json().await.expect("decode the revocation reply");
     assert_eq!(
-        revoked.status().as_u16(),
-        200,
-        "the revocation succeeds: {}",
-        revoked.text().await.unwrap_or_default()
+        revoked_status, 200,
+        "the revocation succeeds: {revoked_body}"
+    );
+
+    let (revoked_at, voided_at): (time::OffsetDateTime, time::OffsetDateTime) = sqlx::query_as(
+        "SELECT g.revoked_at, t.voided_at FROM authority_grants g \
+         JOIN node_enrollment_tokens t USING (tenant_id) \
+         WHERE g.grant_id = $1 AND t.token_id = $2",
+    )
+    .bind(&grant_id)
+    .bind(&token_id)
+    .fetch_one(&pool)
+    .await
+    .expect("the revocation stamps its grant and the issued token");
+    assert_eq!(revoked_at, voided_at);
+    assert_eq!(
+        revoked_body["revoked_at"],
+        reasonbraid_core::UtcTimestamp::from_unix_parts(
+            revoked_at.unix_timestamp(),
+            revoked_at.nanosecond(),
+        )
+        .expect("the stored revocation has a supported UTC date")
+        .to_rfc3339(),
     );
 
     // (1) The token is dead, and the refusal is its OWN, not "expired".
@@ -2196,7 +2217,7 @@ async fn a_token_does_not_outlive_the_authority_that_issued_it() {
     );
 
     // (3) The other administrator's token, in the SAME tenant, is untouched.
-    let (still_live,): (Option<chrono::DateTime<chrono::Utc>>,) =
+    let (still_live,): (Option<time::OffsetDateTime>,) =
         sqlx::query_as("SELECT voided_at FROM node_enrollment_tokens WHERE token_id = $1")
             .bind(untouched["token_id"].as_str().unwrap())
             .fetch_one(&pool)

@@ -36,11 +36,10 @@
 
 use std::time::{Duration, Instant};
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
     AdministrativeOutcome, AdministrativeReason, AdministrativeRefusal, AdministrativeTargetId,
-    AgentRoleId, GrantAction, GrantSubject, ResourceTarget, TenantId,
+    AgentRoleId, GrantAction, GrantSubject, ResourceTarget, TenantId, UtcTimestamp,
 };
 
 use super::effects::{bounded_detail, record_administrative_effect_in_tx};
@@ -176,7 +175,7 @@ pub struct Revocation {
     /// Database time sampled inside the transaction, after the guard wait. This
     /// is the instant the decision and the mutation actually share, rather than
     /// a process clock read afterwards.
-    pub effected_at: DateTime<Utc>,
+    pub effected_at: UtcTimestamp,
     pub result: RevocationResult,
 }
 
@@ -251,7 +250,7 @@ pub(crate) async fn revoke_in_one_transaction(
             }
             // Database time AFTER the guard wait: authority that ended while
             // this revocation queued must be evaluated as ended.
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
             let authz = CommandAuthz {
                 actor: actor_handle_for_subject(&principal),
@@ -260,7 +259,7 @@ pub(crate) async fn revoke_in_one_transaction(
                 action: GrantAction::TenantAdmin,
                 target: ResourceTarget::Tenant { tenant_id },
             };
-            let outcome = authorize_in_tx(&mut *conn, &authz, at.into()).await?;
+            let outcome = authorize_in_tx(&mut *conn, &authz, at).await?;
             let record_id = match &outcome {
                 super::AuthorizationOutcome::Allowed { record_id, .. } => record_id.clone(),
                 super::AuthorizationOutcome::Denied { record_id, reason } => {
@@ -352,7 +351,7 @@ pub(crate) async fn revoke_in_one_transaction(
                     ))
                     .bind(&target_id)
                     .bind(tenant_id.to_string())
-                    .bind(at)
+                    .bind(crate::db::encode_utc_timestamp(at)?)
                     .execute(&mut *conn)
                     .await?;
                     bump_revocation_epoch(&mut *conn, &tenant_id.to_string()).await?;
@@ -393,7 +392,7 @@ pub(crate) async fn revoke_in_one_transaction(
                     ))
                     .bind(&target_id)
                     .bind(tenant_id.to_string())
-                    .bind(at)
+                    .bind(crate::db::encode_utc_timestamp(at)?)
                     .execute(&mut *conn)
                     .await?;
                     (RevocationResult::Applied, AdministrativeOutcome::Applied {})
@@ -412,7 +411,7 @@ pub(crate) async fn revoke_in_one_transaction(
                     operation,
                     submitted_reason: Some(reason),
                     outcome: effect,
-                    effected_at: at.into(),
+                    effected_at: at,
                 },
             )
             .await?;

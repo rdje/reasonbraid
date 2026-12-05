@@ -171,6 +171,8 @@ mod published;
 pub mod snapshots;
 pub mod ssrf;
 mod telemetry;
+#[doc(hidden)]
+pub use reasonbraid_core::UtcTimestamp as __LogTimestamp;
 mod threads;
 mod tx;
 /// The `.1.6.2` static inspection console (embedded at compile time; no API

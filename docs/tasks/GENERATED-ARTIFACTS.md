@@ -3949,8 +3949,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     projection through their existing HTTP entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.150`
-  Status: `pending` — migrate server process-clock timestamps.
-  Owner: engineering, after the remaining HTTP database reads.
+  Status: `done` — server process-clock timestamps use checked UTC.
+  Owner: REASONBRAID-REPAIR-1931, after clean `3c277ffd`.
   Scope: use checked UTC for the existing dead-letter quarantine instant,
     usage cutoff and structured log timestamp. Preserve the clock source and
     placement in each flow.
@@ -3962,6 +3962,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check the recorded quarantine instant, hold classification and
     structured log timestamp through their existing entry points. Verify the
     census still identifies a contained process-clock write.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.151`
+  Status: `pending` — pin the mailbox codec's maximum UTC fixture dates.
+  Owner: engineering, after the remaining server process-clock timestamps.
+  Scope: replace the legacy calendar dependency in the mailbox command,
+    prepared request envelope and inspection size witnesses. Keep the
+    protocol's signed year and all nine fractional digits in the input
+    fixtures.
+  Acceptance: check the exact byte limits in Core and Server and decode the
+    maximum dates in the ordinary prepared transport tests.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4147,7 +4157,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.150` | `pending` | Migrate the remaining server process-clock timestamps. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.151` | `pending` | Pin the mailbox codec's maximum UTC fixture dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4306,6 +4316,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzf | `GENERATED-ARTIFACTS.6.17.5.147` | `done` | Three native cases cover authority inventory dates, scope and revocation. |
 | 1fzg | `GENERATED-ARTIFACTS.6.17.5.148` | `done` | Three native cases cover incarnation and run dates, linkage and inspection receipts. |
 | 1fzh | `GENERATED-ARTIFACTS.6.17.5.149` | `done` | Two native cases cover operating-hours admission and the panel projection. |
+| 1fzi | `GENERATED-ARTIFACTS.6.17.5.150` | `done` | Four native cases cover the quarantine, usage cutoff and structured log clock. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8308,3 +8319,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Inside-hours initiation lands and outside-hours initiation is held. Inspection returns explicit nulls before close and both exact stored JSON values afterwards. The first test compared the inspection explanation to the close response and received null. The corrected test reads the stored panel row. The failed cluster stopped with ignored evidence retained. The successful cluster stopped and was removed.
 - [x] **LOCKSTEP** — The recruitment chapter describes the clock sample and the exact panel and explanation projection.
 - Commit: REASONBRAID-REPAIR-1930 (leaf GENERATED-ARTIFACTS.6.17.5.149).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.150
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1931 | Migrate server process-clock timestamps
+- Behavior: bind checked UTC process-clock samples for quarantining a dead letter and classifying active holds for administrator usage. Structured operational logs derive `ts` from the same UTC representation.
+- Limits: PostgreSQL retains microseconds. Logs keep their explicit UTC offset and supported fraction widths. The Core compatibility bridge, test fixtures and dependency graph remain under the parent migration.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — These were the remaining direct production Chrono calls in Server. The timestamp census rationale also missed the inbox view and its readback through the shared inspector.
+- [x] **ADDRESSED** — Preserve the original point and source of each sample. Explain that the quarantine writer returns unit and later readers use the stored value. The census self-test passed all 40 controls and the live check passed 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_work --offline -- --test-threads=1 --exact a_dead_lettered_command_replays_and_redispatches a_completed_item_is_never_dead_lettered` and the exact native controls `the_usage_surface_reconciles_the_ledger_rows` (`command_api`) and `the_first_probe_round_completes_before_the_prober_is_handed_back` (`health`, captured log) all passed.
+- [x] **NO REGRESSION** — The stored reason and timestamp agree with the live inbox view, and replay dispatches once. A completed command remains consumed, usage includes active holds and excludes unprotected expired holds, and the health probe emitted `dependency_health_changed` with a UTC `ts` ending in `+00:00`. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The node channel, budget and deployment chapters record the existing clock sources and operational log format.
+- Commit: REASONBRAID-REPAIR-1931 (leaf GENERATED-ARTIFACTS.6.17.5.150).

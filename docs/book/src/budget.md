@@ -190,6 +190,10 @@ r.status = 'active' AND (r.expires_at > $2
     OR r.outcome_unknown_at IS NOT NULL OR r.potentially_consumed_at IS NOT NULL)
 ```
 
+For `GET /v1/admin/usage`, `$2` is the server process's UTC clock sample
+bound to the ledger query. The same cutoff applies to all thread holds in
+that result.
+
 `GET /v1/threads/{thread_id}/budget` shows the stored UTC stamp at microsecond
 precision. When an authorized replay recovers a lost node, it uses the
 replay transaction's database time to stamp the original hold. A hold whose

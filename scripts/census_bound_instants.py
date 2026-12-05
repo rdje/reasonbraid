@@ -709,7 +709,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/api.rs",
      "apply_dead_letter_in_tx", "node_inbox.quarantined_at"):
         ("rust_clock", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+         "the writer returns unit; later inbox inspections read the stored instant through node_inbox_state, so there is no echo of the unrounded clock sample"),
     ("reasonbraid-server/src/authority.rs",
      "insert_boundary_in_tx", "enrollment_boundaries.expires_at"):
         ("caller_supplied", "contained", "contained",

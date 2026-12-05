@@ -74,7 +74,7 @@ pub fn metrics() -> &'static Metrics {
 macro_rules! log_event {
     ($event:expr, $($key:expr => $value:expr),* $(,)?) => {{
         let line = serde_json::json!({
-            "ts": chrono::Utc::now().to_rfc3339(),
+            "ts": $crate::__LogTimestamp::now().to_rfc3339(),
             "event": $event,
             $($key: $value),*
         });

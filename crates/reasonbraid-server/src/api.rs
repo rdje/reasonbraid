@@ -48,7 +48,6 @@ use axum::{
     routing::{get, post, put},
     Json, Router,
 };
-use chrono::Utc;
 use reasonbraid_core::{
     actor_handle_for_subject, AgentRoleId, AuthorityContext, BoundaryStatus, BudgetDimensions,
     BudgetError, CommandEnvelope, EnrollmentAuthorityBoundary, GrantAction, GrantStatus,
@@ -11036,7 +11035,7 @@ async fn apply_dead_letter_in_tx(
     .bind(node_id)
     .bind(command_id)
     .bind(guarded_tenant.to_string())
-    .bind(Utc::now())
+    .bind(crate::db::encode_utc_timestamp(UtcTimestamp::now())?)
     .bind(format!("dead-lettered: {}", dead.reason))
     .execute(&mut *tx)
     .await?;
@@ -12322,7 +12321,7 @@ async fn admin_usage(
                 ", false) FROM budget_reservations r WHERE r.tenant_id = $1 ORDER BY r.created_at",
             ))
             .bind(q.tenant_id.to_string())
-            .bind(Utc::now())
+            .bind(crate::db::encode_utc_timestamp(UtcTimestamp::now())?)
             .fetch_all(&pool)
             .await?;
 

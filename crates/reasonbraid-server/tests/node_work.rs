@@ -1729,7 +1729,7 @@ async fn a_dead_lettered_command_replays_and_redispatches() {
     };
 
     // The server auto-quarantined the row with the refusal reason.
-    let quarantine: (Option<chrono::DateTime<chrono::Utc>>, Option<String>) = sqlx::query_as(
+    let (quarantined_at, reason): (time::OffsetDateTime, String) = sqlx::query_as(
         "SELECT quarantined_at, quarantine_reason FROM node_inbox \
              WHERE node_id = $1 AND command_id = $2",
     )
@@ -1739,17 +1739,25 @@ async fn a_dead_lettered_command_replays_and_redispatches() {
     .await
     .expect("the row");
     assert!(
-        quarantine.0.is_some(),
-        "the dead letter auto-quarantined the inbox row"
+        reason.contains("bounded retry budget is exhausted"),
+        "the quarantine carries the terminal reason (why re-dispatch stopped): {reason}"
     );
-    assert!(
-        quarantine
-            .1
-            .as_deref()
-            .is_some_and(|r| r.contains("bounded retry budget is exhausted")),
-        "the quarantine carries the terminal reason (why re-dispatch stopped): {:?}",
-        quarantine.1
-    );
+    let (status, inspection) = get(
+        &client,
+        &server.base(),
+        &format!("/v1/nodes/inbox?tenant_id={tenant}&node_id={role}"),
+        &human,
+    )
+    .await;
+    assert_eq!(status, 200, "{inspection}");
+    let row = &inspection["rows"][0];
+    assert_eq!(row["command_id"], command_id);
+    assert_eq!(row["delivery_state"], "dead_lettered");
+    assert_eq!(row["quarantine_reason"], reason);
+    let wire = row["quarantined_at"].as_str().expect("quarantine date");
+    assert!(wire.ends_with('Z'), "{wire}");
+    let read_at = time::OffsetDateTime::parse(wire, &Rfc3339).expect("valid RFC 3339 date");
+    assert_eq!(read_at, quarantined_at);
 
     // THE operator replay: the quarantine clears, the admission decision
     // refreshes, the row re-sequences to the delivery tail.

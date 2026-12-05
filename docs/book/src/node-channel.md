@@ -1157,6 +1157,8 @@ drift from the facts it describes.
 
 Both readers return stored `acknowledged_at` and `quarantined_at` dates
 as UTC with a `Z` suffix and microsecond precision. A missing date is `null`.
+For a node dead letter, the server samples its process clock when it binds
+the first quarantine update. The inbox then reports the stored instant.
 
 ```text
 queued → offered → transport_received → consumed

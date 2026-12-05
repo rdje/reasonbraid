@@ -620,7 +620,8 @@ python3 -B scripts/project_env.py python3 -B scripts/rehearse_rollback.py \
     (`SIGNOFF-REPAIR.4.6.1.7`).
 
 - **Traces and an external sink: not built.** Operational logs are JSON lines
-  on stderr and metrics are pulled from `GET /v1/admin/metrics`; no
+  on stderr. Each `ts` gives the server process's UTC time with an explicit
+  `+00:00` offset. Metrics are pulled from `GET /v1/admin/metrics`; no
   OpenTelemetry exporter, collector or span exists (`grep -iE
   "opentelemetry|otlp" crates/*/Cargo.toml` → none). At one process on loopback
   a trace would hold one process. The sink is built when `rb-server` binds a

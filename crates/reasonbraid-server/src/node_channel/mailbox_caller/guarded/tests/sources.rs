@@ -48,6 +48,18 @@ fn page(outcome: Outcome) -> sources::Page {
         other => panic!("source capture: {other:?}"),
     }
 }
+
+async fn effect_counts(pool: &PgPool, tenant: &str) -> (i64, i64, i64) {
+    sqlx::query_as(
+        "SELECT (SELECT count(*) FROM mailbox_commands WHERE tenant_id=$1),
+                (SELECT count(*) FROM mailbox_claim_receipts WHERE tenant_id=$1),
+                (SELECT count(*) FROM role_messages WHERE tenant_id=$1 AND acknowledged_at IS NOT NULL)",
+    )
+    .bind(tenant)
+    .fetch_one(pool)
+    .await
+    .unwrap()
+}
 async fn blocked(
     pool: &PgPool,
     pid: i32,
@@ -393,6 +405,25 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
             .await,
         );
     }
+    let tie = sources::PAGE_SIZE - 1;
+    let tied_at: time::OffsetDateTime = sqlx::query_scalar(
+        "WITH boundary AS MATERIALIZED (
+             SELECT created_at FROM role_messages
+             WHERE tenant_id=$1 AND recipient_role=$2 AND message_id=$3
+         )
+         UPDATE role_messages m SET created_at=boundary.created_at
+         FROM boundary
+         WHERE m.tenant_id=$1 AND m.recipient_role=$2 AND m.message_id=$4
+         RETURNING m.created_at",
+    )
+    .bind(tenant)
+    .bind(recipient)
+    .bind(expected[tie].as_str())
+    .bind(expected[tie + 1].as_str())
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    expected[tie..=tie + 1].sort_by(|a, b| a.as_str().cmp(b.as_str()));
     let first = page(
         capture(&state, recipient, &token, epoch, None)
             .await
@@ -407,6 +438,19 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
             .unwrap(),
     );
     assert!(!second.has_more && second.next.is_none());
+    assert_eq!(
+        first.sources.last().unwrap().created_at.unix_nanoseconds(),
+        tied_at.unix_timestamp_nanos()
+    );
+    assert_eq!(
+        second
+            .sources
+            .first()
+            .unwrap()
+            .created_at
+            .unix_nanoseconds(),
+        tied_at.unix_timestamp_nanos()
+    );
     let mut all = first
         .sources
         .iter()
@@ -444,8 +488,7 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
         .await
         .unwrap();
     assert_eq!(response.status(), 200);
-    let before:(i64,i64,i64)=sqlx::query_as("SELECT (SELECT count(*) FROM mailbox_commands),(SELECT count(*) FROM mailbox_claim_receipts),(SELECT count(*) FROM role_messages WHERE acknowledged_at IS NOT NULL)")
-        .fetch_one(&pool).await.unwrap();
+    let before = effect_counts(&pool, tenant).await;
     assert_eq!(before, (1, 0, 1));
 
     let fresh = channel.handshake(&handshake(recipient)).await.unwrap();
@@ -486,8 +529,7 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
     let at:DateTime<Utc>=sqlx::query_scalar("SELECT decided_at FROM authorization_records WHERE tenant_id=$1 AND record_id=$2 AND decision='denied' AND action='message_handle'")
         .bind(tenant).bind(record_id).fetch_one(&pool).await.unwrap();
     assert!(at >= expiry);
-    let after:(i64,i64,i64)=sqlx::query_as("SELECT (SELECT count(*) FROM mailbox_commands),(SELECT count(*) FROM mailbox_claim_receipts),(SELECT count(*) FROM role_messages WHERE acknowledged_at IS NOT NULL)")
-        .fetch_one(&pool).await.unwrap();
+    let after = effect_counts(&pool, tenant).await;
     assert_eq!(
         after, before,
         "metadata capture does not create command/receipt or ACK work"

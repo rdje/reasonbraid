@@ -2,14 +2,27 @@
 //! it is not current permission, a claim result or an execution owner.
 
 use super::{handle_in_caller, sources::Cursor, AuthorizationOutcome, Error, MailboxCaller};
-use chrono::{DateTime, Utc};
-use reasonbraid_core::MailboxMessageRef;
+use reasonbraid_core::{MailboxMessageRef, UtcTimestamp};
+use sqlx::{postgres::PgRow, Row as _};
 
-#[derive(Clone, PartialEq, Eq, sqlx::FromRow)]
+#[derive(Clone, PartialEq, Eq)]
 struct Row {
-    cursor_created_at: Option<DateTime<Utc>>,
+    cursor_created_at: Option<UtcTimestamp>,
     cursor_message_id: Option<String>,
     authz_ref: String,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Row {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        Ok(Self {
+            cursor_created_at: row
+                .try_get::<Option<time::OffsetDateTime>, _>("cursor_created_at")?
+                .map(|at| crate::db::decode_utc_timestamp(at, "cursor_created_at"))
+                .transpose()?,
+            cursor_message_id: row.try_get("cursor_message_id")?,
+            authz_ref: row.try_get("authz_ref")?,
+        })
+    }
 }
 
 #[must_use = "finish or restore the actual scan position before its caller commits"]
@@ -134,7 +147,8 @@ impl<'scope, 'tx, 'connection> Position<'scope, 'tx, 'connection> {
             "UPDATE mailbox_scan_positions SET cursor_created_at=$3,cursor_message_id=$4,authz_ref=$5
              WHERE tenant_id=$1 AND recipient_role=$2 RETURNING cursor_created_at,cursor_message_id,authz_ref",
         ).bind(tenant.to_string()).bind(recipient.to_string())
-            .bind(parts.map(|(at,_)| at)).bind(parts.map(|(_,message)| message.as_str()))
+            .bind(parts.map(|(at, _)| crate::db::encode_utc_timestamp(at)).transpose()?)
+            .bind(parts.map(|(_,message)| message.as_str()))
             .bind(authz).fetch_one(&mut **self.caller.transaction()?).await?;
         match current_handle(self.caller).await? {
             AuthorizationOutcome::Allowed { .. } => Ok(Move::Moved(self)),
@@ -155,7 +169,8 @@ impl<'scope, 'tx, 'connection> Position<'scope, 'tx, 'connection> {
             sqlx::query(
                 "UPDATE mailbox_scan_positions SET cursor_created_at=$3,cursor_message_id=$4,authz_ref=$5
                  WHERE tenant_id=$1 AND recipient_role=$2",
-            ).bind(&tenant).bind(&recipient).bind(original.cursor_created_at)
+            ).bind(&tenant).bind(&recipient)
+                .bind(original.cursor_created_at.map(crate::db::encode_utc_timestamp).transpose()?)
                 .bind(&original.cursor_message_id).bind(&original.authz_ref)
                 .execute(&mut **self.caller.transaction()?).await?.rows_affected()
         } else {

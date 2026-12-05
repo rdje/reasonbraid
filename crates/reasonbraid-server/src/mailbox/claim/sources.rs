@@ -4,8 +4,10 @@
 use super::{handle_in_caller, AuthorizationOutcome, Error, MailboxCaller};
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
-    AgentRoleId, MailboxMessageKind, MailboxMessageRef, TenantId, MAX_MAILBOX_REFERENCE_BYTES,
+    AgentRoleId, MailboxMessageKind, MailboxMessageRef, TenantId, UtcTimestamp,
+    MAX_MAILBOX_REFERENCE_BYTES,
 };
+use time::OffsetDateTime;
 
 pub(crate) const PAGE_SIZE: usize = 64;
 
@@ -13,7 +15,7 @@ pub(crate) const PAGE_SIZE: usize = 64;
 pub(crate) struct Cursor {
     tenant: TenantId,
     recipient: AgentRoleId,
-    created_at: DateTime<Utc>,
+    created_at: UtcTimestamp,
     message: MailboxMessageRef,
 }
 
@@ -23,7 +25,7 @@ impl Cursor {
     pub(super) fn from_position(
         tenant: TenantId,
         recipient: AgentRoleId,
-        created_at: DateTime<Utc>,
+        created_at: UtcTimestamp,
         message: MailboxMessageRef,
     ) -> Self {
         Self {
@@ -38,7 +40,7 @@ impl Cursor {
         self.tenant == tenant && self.recipient == recipient
     }
 
-    pub(super) fn position(&self) -> (DateTime<Utc>, &MailboxMessageRef) {
+    pub(super) fn position(&self) -> (UtcTimestamp, &MailboxMessageRef) {
         (self.created_at, &self.message)
     }
 }
@@ -52,8 +54,8 @@ pub(crate) struct Source {
     pub input: MailboxMessageRef,
     pub sender: AgentRoleId,
     pub kind: MailboxMessageKind,
-    pub created_at: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
+    pub created_at: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
     pub reply_to: Option<MailboxMessageRef>,
     pub root_hint: Option<RootHint>,
 }
@@ -78,8 +80,8 @@ struct Row {
     message_id: String,
     sender_id: String,
     kind: String,
-    created_at: DateTime<Utc>,
-    expires_at: DateTime<Utc>,
+    created_at: OffsetDateTime,
+    expires_at: OffsetDateTime,
     reply_to: Option<String>,
     root_message_id: Option<String>,
     input_depth: Option<i64>,
@@ -103,8 +105,8 @@ impl TryFrom<Row> for Source {
             sender: row.sender_id.parse().map_err(|_| malformed())?,
             kind: serde_json::from_value(serde_json::Value::String(row.kind))
                 .map_err(|_| malformed())?,
-            created_at: row.created_at,
-            expires_at: row.expires_at,
+            created_at: crate::db::decode_utc_timestamp(row.created_at, "created_at")?,
+            expires_at: crate::db::decode_utc_timestamp(row.expires_at, "expires_at")?,
             reply_to: row
                 .reply_to
                 .map(MailboxMessageRef::new)
@@ -133,6 +135,9 @@ pub(crate) async fn capture_in_caller(
             return Ok(Outcome::Denied { record_id, reason })
         }
     }
+    let after_at = after
+        .map(|cursor| crate::db::encode_utc_timestamp(cursor.created_at))
+        .transpose()?;
     let mut rows=sqlx::query_as::<_,Row>(
         "SELECT m.message_id,m.sender_id,m.kind,m.created_at,m.expires_at,m.reply_to,
                 l.root_message_id,l.input_depth FROM role_messages m
@@ -153,7 +158,7 @@ pub(crate) async fn capture_in_caller(
            AND ($4::timestamptz IS NULL OR (m.created_at,m.message_id)>($4,$5::text))
          ORDER BY m.created_at,m.message_id LIMIT $6",
     ).bind(tenant.to_string()).bind(recipient.to_string()).bind(read_at)
-        .bind(after.map(|c| c.created_at)).bind(after.map(|c| c.message.as_str()))
+        .bind(after_at).bind(after.map(|c| c.message.as_str()))
         .bind((PAGE_SIZE+1) as i64).bind(MAX_MAILBOX_REFERENCE_BYTES as i64)
         .fetch_all(&mut **caller.transaction()?).await?;
     // Source SELECT can wait. Its snapshot is never current H permission.

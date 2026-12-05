@@ -12710,8 +12710,11 @@ exactly `request_id`, with no client source, cursor, Role, node or budget select
 
 Each probe checks original request/session/history, opens the caller's own
 guarded position, captures current potential sources and records progress before
-lower domain locks. It attempts just the first captured source in that actual
-transaction. Only a confirmed successful no-offer commit permits another root.
+lower domain locks. The position keeps the source's stored UTC microseconds and
+its message reference. When two sources have the same timestamp, the reference
+orders them across a page boundary. Each probe attempts the first captured source
+in its transaction. Only a confirmed successful no-offer commit permits another
+root.
 The actual unused `FnOnce` callback moves into that next probe; it is neither
 cloned nor reconstructed from metadata. A paid original invokes it once through
 the original creating transaction after binding and once-offer insertion.

@@ -3288,8 +3288,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the final transactional check.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.87`
-  Status: `pending` — migrate issued and renewed node lease timestamps.
-  Owner: engineering, continuation after transactional lease verification.
+  Status: `done` — migrate issued and renewed node lease timestamps.
+  Owner: REASONBRAID-REPAIR-1868, after clean `4e09af82`.
   Scope: use shared UTC for the server observation fields and decoded lease
     expiry on issuance and renewal. Keep SQL as the expiry clock and retain
     token rotation, protocol binding and renewal fencing. ROADMAP §16.4,
@@ -3297,6 +3297,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check exact stored issuance and renewal expiry with a skewed
     observation clock, actual heartbeat wire and presence, and valid replacement
     fencing. Keep the existing observation field ownership.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.88`
+  Status: `pending` — migrate node presence and advertised database clock reads.
+  Owner: engineering, continuation after lease issuance and renewal.
+  Scope: decode the lease dates and presence evaluation clock as checked UTC.
+    Carry the handshake and poll database clock from the existing per-tenant
+    epoch statement into the wire response as shared UTC. ROADMAP §16.4 and
+    the node channel presence and cached admission guide apply.
+  Acceptance: check exact presence dates and absence of lease dates, tenant
+    isolation and expiry. Check the handshake and poll clock against the
+    database and retain the current tenant epoch map.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3445,7 +3456,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.87` | `pending` | Migrate node lease issuance and renewal inputs and stored expiry. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.88` | `pending` | Migrate node presence and handshake/poll database clock reads. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3541,6 +3552,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1do | `GENERATED-ARTIFACTS.6.17.5.84` | `done` | Three native cases preserve tied-time pagination, exact cursor restore and bounded selection. |
 | 1dp | `GENERATED-ARTIFACTS.6.17.5.85` | `done` | Six native cases preserve the stored caller clock, guarded lease and signed context. |
 | 1dq | `GENERATED-ARTIFACTS.6.17.5.86` | `done` | Two native cases preserve signed lease expiry and advancing post-lock verification. |
+| 1dr | `GENERATED-ARTIFACTS.6.17.5.87` | `done` | Six native cases preserve stored UTC expiry, observation precision and signed renewal fencing. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6722,3 +6734,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover live traffic, immediate expiry and current versus previous token and epoch. The owned cluster was stopped and removed. The bound timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The node presence and leases chapter explains the stored microsecond comparison after the matching row lock.
 - Commit: REASONBRAID-REPAIR-1867 (leaf GENERATED-ARTIFACTS.6.17.5.86).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.87
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1868 | Migrate node lease issuance and renewal timestamps
+- Behavior: issue and renew leases with shared UTC observation values and return the exact expiry PostgreSQL stored.
+- Limits: PostgreSQL supplies microseconds and owns the lease TTL. Presence and the advertised database clock are separate reads.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The lease writers still bound observation values and decoded returned expiry through Chrono. The available wire timestamp already uses shared UTC.
+- [x] **ADDRESSED** — Use the checked UTC codec on both writers and pass their returned expiry directly to the existing handshake and heartbeat responses. Keep the issue-time token and epoch binding, expiry calculation, renewal predicate and observation fields.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact an_issued_lease_lasts_one_ttl_of_database_time a_renewed_lease_lasts_one_ttl_of_database_time heartbeat_renews_the_lease_and_presence_shows_online signed_handshake_protocol_is_bound_to_original_lease_pair a_stale_epoch_renewal_loses_the_race` passed five in the owned PostgreSQL runner. The two skew controls saw 60.0 seconds of database TTL despite an observation ten minutes ahead. Each checked the exact observed microsecond and stored expiry. Issuance also matched its stored issue time to the observation.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact node_channel::mailbox_caller::guarded::tests::prepared_http::prepared_http_bounds_authenticates_and_keeps_failures_private` passed the affected prepared HTTP fixture. The native integration cases verified the actual typed wire, original signed protocol binding and stale-epoch refusal. The owned cluster was stopped and removed. The bound timestamp census passed all 80 sites.
+- [x] **LOCKSTEP** — The node presence and leases chapter explains the returned expiry precision and the separate server observation during issuance and renewal.
+- Commit: REASONBRAID-REPAIR-1868 (leaf GENERATED-ARTIFACTS.6.17.5.87).

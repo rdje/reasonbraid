@@ -638,8 +638,10 @@ Presence returns the stored lease's `last_seen_at` and `lease_expires_at` as UTC
 `date-time` strings when a lease exists. An enrolled node without a lease
 returns `null` for both dates.
 
-The Rust Node reads handshake and heartbeat lease expiry as shared UTC values,
-with the precision of the server's stored lease.
+Handshake and heartbeat return the lease expiry that PostgreSQL stored, as
+UTC at microsecond precision. PostgreSQL determines the expiry from its clock
+and the lease TTL. The server records its own observation time separately in
+`last_seen_at` and also in `issued_at` when issuing a lease.
 When applying a node operation inside an existing transaction, the server
 locks the matching lease first. It then samples the PostgreSQL clock and compares
 both UTC instants at stored microsecond precision. A lease that expires during

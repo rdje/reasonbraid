@@ -2395,7 +2395,8 @@ async fn signed_handshake_protocol_is_bound_to_original_lease_pair() {
     );
     let node = "nod_00000000-0000-7000-8000-000000000145";
     let (cert, key) = seed_node(&pool, node).await;
-    let (unknown_token, unknown_epoch, _) = state.issue_lease(node, Utc::now()).await.unwrap();
+    let (unknown_token, unknown_epoch, _) =
+        state.issue_lease(node, UtcTimestamp::now()).await.unwrap();
     assert_eq!(
         state
             .lease_protocol_version(node, &unknown_token, unknown_epoch)
@@ -2541,7 +2542,7 @@ async fn signed_handshake_protocol_is_bound_to_original_lease_pair() {
             .unwrap(),
         None
     );
-    let (token, epoch, _) = state.issue_lease(node, Utc::now()).await.unwrap();
+    let (token, epoch, _) = state.issue_lease(node, UtcTimestamp::now()).await.unwrap();
     assert_eq!(
         state
             .lease_protocol_version(node, &token, epoch)
@@ -4476,11 +4477,11 @@ async fn a_stale_epoch_renewal_loses_the_race() {
     let state = NodeChannelState::new(pool.clone(), ca);
 
     let (token_a, epoch_a, _expiry_a) = state
-        .issue_lease(&node_id, Utc::now())
+        .issue_lease(&node_id, UtcTimestamp::now())
         .await
         .expect("first lease");
     let (token_b, epoch_b, _expiry_b) = state
-        .issue_lease(&node_id, Utc::now())
+        .issue_lease(&node_id, UtcTimestamp::now())
         .await
         .expect("second lease rotates");
     assert_ne!(token_a, token_b, "rotation issues a fresh token");
@@ -4494,7 +4495,9 @@ async fn a_stale_epoch_renewal_loses_the_race() {
     // verified) but the write lands AFTER the rotation — the epoch guard
     // matches no row, and the renewal is refused instead of extending the
     // NEW session's lease.
-    let raced = state.renew_lease(&node_id, epoch_a, Utc::now()).await;
+    let raced = state
+        .renew_lease(&node_id, epoch_a, UtcTimestamp::now())
+        .await;
     assert!(
         raced.is_err(),
         "a renewal from a fenced epoch matches no row"
@@ -5846,14 +5849,16 @@ async fn an_issued_lease_lasts_one_ttl_of_database_time() {
 
     let skew = chrono::Duration::minutes(10);
     let skewed = Utc::now() + skew;
+    let skewed = chrono::DateTime::from_timestamp_micros(skewed.timestamp_micros()).unwrap()
+        + chrono::Duration::nanoseconds(123);
     let (_token, _epoch, handed_to_the_node) = state
-        .issue_lease(&node_id, skewed)
+        .issue_lease(&node_id, skewed.into())
         .await
         .expect("a lease issues under a skewed process clock");
 
-    let (last_seen, stored, remaining): (chrono::DateTime<Utc>, chrono::DateTime<Utc>, f64) =
+    let (last_seen, issued, stored, remaining): (DateTime<Utc>, DateTime<Utc>, DateTime<Utc>, f64) =
         sqlx::query_as(
-            "SELECT last_seen_at, lease_expires_at, \
+            "SELECT last_seen_at, issued_at, lease_expires_at, \
                     EXTRACT(EPOCH FROM (lease_expires_at - now()))::float8 \
              FROM node_leases WHERE node_id = $1",
         )
@@ -5862,11 +5867,13 @@ async fn an_issued_lease_lasts_one_ttl_of_database_time() {
         .await
         .expect("read the lease row back");
 
-    assert!(
-        (last_seen - skewed).num_milliseconds().abs() < 1_000,
-        "the skewed process instant must actually reach the row, or this control \
-         proves nothing: passed {skewed}, stored {last_seen}"
+    assert_eq!(
+        last_seen.timestamp_micros(),
+        skewed.timestamp_micros(),
+        "the stored observation preserves the skew at microsecond precision"
     );
+    assert_eq!(last_seen.timestamp_subsec_nanos() % 1_000, 0);
+    assert_eq!(issued, last_seen);
     println!(
         "  .4.2.3.1 issue_lease with the process clock {} min ahead: stored expiry {stored}, \
          {remaining:.1} s of lease left on the DATABASE clock",
@@ -5881,7 +5888,8 @@ async fn an_issued_lease_lasts_one_ttl_of_database_time() {
          process↔database skew and the published TTL is nominal"
     );
     assert_eq!(
-        handed_to_the_node, stored,
+        handed_to_the_node,
+        UtcTimestamp::from(stored),
         "the handshake must hand the node the expiry the store actually holds"
     );
 }
@@ -5903,14 +5911,16 @@ async fn a_renewed_lease_lasts_one_ttl_of_database_time() {
     seed_node(&pool, &node_id).await;
 
     let (_token, epoch, _issued) = state
-        .issue_lease(&node_id, Utc::now())
+        .issue_lease(&node_id, UtcTimestamp::now())
         .await
         .expect("the session opens on an honest clock");
 
     let skew = chrono::Duration::minutes(10);
     let skewed = Utc::now() + skew;
+    let skewed = chrono::DateTime::from_timestamp_micros(skewed.timestamp_micros()).unwrap()
+        + chrono::Duration::nanoseconds(123);
     let handed_to_the_node = state
-        .renew_lease(&node_id, epoch, skewed)
+        .renew_lease(&node_id, epoch, skewed.into())
         .await
         .expect("the heartbeat renews under a skewed process clock");
 
@@ -5925,11 +5935,12 @@ async fn a_renewed_lease_lasts_one_ttl_of_database_time() {
         .await
         .expect("read the lease row back");
 
-    assert!(
-        (last_seen - skewed).num_milliseconds().abs() < 1_000,
-        "the skewed process instant must actually reach the row, or this control \
-         proves nothing: passed {skewed}, stored {last_seen}"
+    assert_eq!(
+        last_seen.timestamp_micros(),
+        skewed.timestamp_micros(),
+        "the stored observation preserves the skew at microsecond precision"
     );
+    assert_eq!(last_seen.timestamp_subsec_nanos() % 1_000, 0);
     println!(
         "  .4.2.3.1 renew_lease with the process clock {} min ahead: stored expiry {stored}, \
          {remaining:.1} s of lease left on the DATABASE clock",
@@ -5944,7 +5955,8 @@ async fn a_renewed_lease_lasts_one_ttl_of_database_time() {
          runs ahead extends the session further than the contract allows"
     );
     assert_eq!(
-        handed_to_the_node, stored,
+        handed_to_the_node,
+        UtcTimestamp::from(stored),
         "the heartbeat must hand the node the expiry the store actually holds"
     );
 }

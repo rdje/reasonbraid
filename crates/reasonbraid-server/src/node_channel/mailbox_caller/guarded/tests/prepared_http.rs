@@ -12,7 +12,7 @@ use futures_util::StreamExt;
 use reasonbraid_core::{
     AuthorityGrant, EventId, GrantAction, GrantStatus, GrantSubject, MailboxCommandId,
     MailboxOutcome, MailboxReport, MailboxUsage, ProviderAttemptId, RequestId, RiskClass,
-    TargetSelector,
+    TargetSelector, UtcTimestamp,
 };
 use std::time::Instant;
 
@@ -155,7 +155,10 @@ async fn prepared_http_bounds_authenticates_and_keeps_failures_private() {
             let issued = channel.handshake(&request).await.unwrap();
             (issued.fencing_token, issued.lease_epoch)
         } else {
-            let (token, epoch, _) = channel_state.issue_lease(role, Utc::now()).await.unwrap();
+            let (token, epoch, _) = channel_state
+                .issue_lease(role, UtcTimestamp::now())
+                .await
+                .unwrap();
             (token, epoch)
         };
         let candidate = Session {

@@ -1981,8 +1981,8 @@ impl NodeChannelState {
     pub async fn issue_lease(
         &self,
         node_id: &str,
-        now: DateTime<Utc>,
-    ) -> Result<(String, i64, DateTime<Utc>), sqlx::Error> {
+        now: UtcTimestamp,
+    ) -> Result<(String, i64, UtcTimestamp), sqlx::Error> {
         // This entry has no signed handshake context. Never infer its protocol
         // from the current binary, a previous lease or the caller's labels.
         self.issue_lease_at_version(node_id, now, None).await
@@ -1993,10 +1993,10 @@ impl NodeChannelState {
     async fn issue_lease_at_version(
         &self,
         node_id: &str,
-        now: DateTime<Utc>,
+        now: UtcTimestamp,
         version: Option<u32>,
-    ) -> Result<(String, i64, DateTime<Utc>), sqlx::Error> {
-        let (token, epoch, expires): (String, i64, DateTime<Utc>) = sqlx::query_as(
+    ) -> Result<(String, i64, UtcTimestamp), sqlx::Error> {
+        let (token, epoch, expires): (String, i64, time::OffsetDateTime) = sqlx::query_as(
             "WITH issued AS MATERIALIZED (SELECT 'fnc_' || gen_random_uuid()::text AS token) \
              INSERT INTO node_leases (node_id, fencing_token, lease_expires_at, last_seen_at, \
                                       issued_at, lease_epoch, handshake_channel_version, \
@@ -2018,11 +2018,12 @@ impl NodeChannelState {
              RETURNING fencing_token, lease_epoch, lease_expires_at",
         )
         .bind(node_id)
-        .bind(now)
+        .bind(crate::db::encode_utc_timestamp(now)?)
         .bind(lease_ttl_seconds())
         .bind(version.map(i64::from))
         .fetch_one(&self.pool)
         .await?;
+        let expires = crate::db::decode_utc_timestamp(expires, "lease_expires_at")?;
         Ok((token, epoch, expires))
     }
 
@@ -2119,9 +2120,9 @@ impl NodeChannelState {
         &self,
         node_id: &str,
         lease_epoch: i64,
-        now: DateTime<Utc>,
-    ) -> Result<DateTime<Utc>, sqlx::Error> {
-        let renewed: Option<DateTime<Utc>> = sqlx::query_scalar(
+        now: UtcTimestamp,
+    ) -> Result<UtcTimestamp, sqlx::Error> {
+        let renewed: Option<time::OffsetDateTime> = sqlx::query_scalar(
             "UPDATE node_leases \
              SET lease_expires_at = now() + make_interval(secs => $3), last_seen_at = $2 \
              WHERE node_id = $1 AND lease_epoch = $4 \
@@ -2132,13 +2133,13 @@ impl NodeChannelState {
              RETURNING lease_expires_at",
         )
         .bind(node_id)
-        .bind(now)
+        .bind(crate::db::encode_utc_timestamp(now)?)
         .bind(lease_ttl_seconds())
         .bind(lease_epoch)
         .fetch_optional(&self.pool)
         .await?;
         match renewed {
-            Some(expiry) => Ok(expiry),
+            Some(expiry) => crate::db::decode_utc_timestamp(expiry, "lease_expires_at"),
             None => Err(sqlx::Error::RowNotFound),
         }
     }
@@ -2651,7 +2652,7 @@ async fn handshake(
     // a bumped epoch, so a stale process fenced by this rotation is refused from
     // here on — its token, its epoch-bound renewals, and its writes all fail.
     let (fencing_token, lease_epoch, lease_expires_at) = state
-        .issue_lease_at_version(&req.node_id, Utc::now(), Some(req.channel_version))
+        .issue_lease_at_version(&req.node_id, UtcTimestamp::now(), Some(req.channel_version))
         .await?;
     let (revocation_epochs, server_time) = state.epochs_and_server_time(&req.node_id).await?;
     // The prompt half of the advertisement (`SIGNOFF-REPAIR.5.3.5.1.1`): the
@@ -2667,7 +2668,7 @@ async fn handshake(
         directives,
         known_events,
         fencing_token,
-        lease_expires_at: lease_expires_at.into(),
+        lease_expires_at,
         revocation_epochs,
         lease_epoch,
         server_time: server_time.into(),
@@ -2963,7 +2964,7 @@ async fn heartbeat(
         .verify_fencing(&req.node_id, &req.fencing_token, req.lease_epoch)
         .await?;
     let lease_expires_at = match state
-        .renew_lease(&req.node_id, req.lease_epoch, Utc::now())
+        .renew_lease(&req.node_id, req.lease_epoch, UtcTimestamp::now())
         .await
     {
         Ok(expiry) => expiry,
@@ -2976,7 +2977,7 @@ async fn heartbeat(
     Ok(Json(HeartbeatResponse {
         channel_version: req.channel_version,
         fencing_token: req.fencing_token,
-        lease_expires_at: lease_expires_at.into(),
+        lease_expires_at,
         extensions: None,
     }))
 }

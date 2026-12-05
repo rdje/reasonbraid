@@ -156,11 +156,11 @@ curl -s 'localhost:4310/v1/admin/storm-refusals?tenant_id=ten_0192…' \
     { "refusal_id": "srf_…", "initiator": "hpr_0192…",
       "control": "open_calls_per_initiator", "limit_value": 4, "target": "thr_0192…",
       "message": "the initiator's open-call fan-out limit (4) is reached",
-      "refused_at": "2026-09-23T10:41:02.117Z" },
+      "refused_at": "2026-09-23T10:41:02.117123+00:00" },
     { "refusal_id": "srf_…", "initiator": "rol_0192…",
       "control": "autonomous_depth", "limit_value": 3, "target": "thr_0192…",
       "message": "autonomous initiation depth 4 exceeds the maximum of 3",
-      "refused_at": "2026-09-23T10:40:57.004Z" } ] }
+      "refused_at": "2026-09-23T10:40:57.004321+00:00" } ] }
 ```
 
 | field | meaning |
@@ -169,6 +169,7 @@ curl -s 'localhost:4310/v1/admin/storm-refusals?tenant_id=ten_0192…' \
 | `limit_value` | the numeric limit, when the control has one; a cycle has none |
 | `target` | the thread the refused request named, when it named one |
 | `message` | exactly the words the caller was given |
+| `refused_at` | the stored UTC time, with an explicit `+00:00` offset and microseconds retained |
 
 The read needs `tenant_admin` and shows the asking tenant's own refusals only.
 The breakers' trigger is now a question with an answer: two or more tenants

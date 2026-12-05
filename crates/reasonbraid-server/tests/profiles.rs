@@ -2890,6 +2890,23 @@ async fn an_autonomous_chain_is_bounded_by_depth_and_refuses_a_cycle() {
     );
     assert_eq!(refusals[1]["initiator"], json!(roles[0]));
     assert_eq!(refusals[1]["target"], json!(t1));
+    assert_eq!(listed["limit"], 500);
+    let stored: Vec<(String, time::OffsetDateTime)> = sqlx::query_as(
+        "SELECT refusal_id, refused_at FROM storm_refusals WHERE tenant_id = $1 \
+         ORDER BY refused_at DESC, refusal_id DESC",
+    )
+    .bind(&tenant)
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(stored.len(), refusals.len());
+    for (row, (id, refused_at)) in refusals.iter().zip(stored) {
+        assert_eq!(row["refusal_id"], id);
+        let wire = row["refused_at"].as_str().unwrap();
+        assert!(wire.ends_with("+00:00"), "{wire}");
+        let at: reasonbraid_core::UtcTimestamp = wire.parse().unwrap();
+        assert_eq!(at.unix_nanoseconds(), refused_at.unix_timestamp_nanos());
+    }
 
     // The chain is on the record, so an operator can read it.
     let (status, state) = get(
@@ -18615,7 +18632,21 @@ async fn the_operator_lists_the_refusals_the_resolve_path_answered() {
         kinds,
         ["quota_exceeded", "unresolvable_now", "destination_refused"]
     );
-    for row in rows {
+    let stored: Vec<(String, time::OffsetDateTime)> = sqlx::query_as(
+        "SELECT refusal_id, refused_at FROM resolution_refusals WHERE tenant_id = $1 \
+         ORDER BY refused_at DESC, refusal_id DESC",
+    )
+    .bind(&tenant_a)
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(stored.len(), rows.len());
+    for (row, (id, refused_at)) in rows.iter().zip(stored) {
+        assert_eq!(row["refusal_id"], id);
+        let wire = row["refused_at"].as_str().unwrap();
+        assert!(wire.ends_with("+00:00"), "{wire}");
+        let at: reasonbraid_core::UtcTimestamp = wire.parse().unwrap();
+        assert_eq!(at.unix_nanoseconds(), refused_at.unix_timestamp_nanos());
         assert_eq!(row["resource_id"], json!(resource_id), "{row}");
         assert_eq!(row["requested_by"], json!(admin_a), "{row}");
     }

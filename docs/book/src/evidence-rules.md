@@ -614,23 +614,23 @@ GET /v1/admin/resolution-refusals?tenant_id=ten_…
   "refusals": [
     { "refusal_id": "rrf_…", "kind": "quota_exceeded", "resolver_id": "r0-https-fetcher",
       "resource_id": "res_…", "requested_by": "hpr_…", "message": "…",
-      "refused_at": "2026-09-22T…" },
+      "refused_at": "2026-09-22T10:38:14.123456+00:00" },
     { "refusal_id": "rrf_…", "kind": "unresolvable_now", "resolver_id": null,
       "resource_id": "res_…", "requested_by": "hpr_…",
       "message": "no registered resolver serves scheme `https` within required_sandbox `vm_container` and required_egress `none`",
-      "refused_at": "2026-09-22T…" },
+      "refused_at": "2026-09-22T10:37:40.234567+00:00" },
     { "refusal_id": "rrf_…", "kind": "destination_refused", "resolver_id": "r0-https-fetcher",
       "resource_id": "res_…", "requested_by": "hpr_…", "message": "…loopback…",
-      "refused_at": "2026-09-22T…" }
+      "refused_at": "2026-09-22T10:36:57.345678+00:00" }
   ],
   "limit": 500
 }
 ```
 
-The list is newest first and holds at most `limit` rows; the response states
-the bound, so a full page is never mistaken for the whole history. It uses the
-own-tenant inspection gate, like the other `/v1/admin/*` reads: another tenant's
-administrator gets `403`, and both answers carry `x-reasonbraid-authorization`.
+The list holds at most `limit` rows, newest first. Each `refused_at` date is
+the stored UTC time with its microseconds and explicit `+00:00` offset.
+Another tenant's administrator gets `403`. The admitted read and the denial
+both carry `x-reasonbraid-authorization`.
 From the CLI: `rb inspect refusals --as alice`.
 
 ⚠️ **Two answers are deliberately not recorded.** A resource the caller may not

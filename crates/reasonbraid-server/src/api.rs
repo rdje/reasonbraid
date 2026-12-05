@@ -3691,7 +3691,7 @@ async fn list_resolution_refusals(
                 Option<String>,
                 String,
                 String,
-                DateTime<Utc>,
+                time::OffsetDateTime,
             );
             let rows: Vec<Row> = sqlx::query_as(
                 "SELECT refusal_id, resource_id, requested_by, resolver_id, kind, message, \
@@ -3703,11 +3703,12 @@ async fn list_resolution_refusals(
             .bind(RESOLUTION_REFUSAL_PAGE)
             .fetch_all(&pool)
             .await?;
-            let refusals: Vec<Value> = rows
+            let refusals = rows
                 .into_iter()
                 .map(
                     |(refusal_id, resource_id, requested_by, resolver_id, kind, message, at)| {
-                        json!({
+                        let at = crate::db::decode_utc_timestamp(at, "refused_at")?;
+                        Ok(json!({
                             "refusal_id": refusal_id,
                             "resource_id": resource_id,
                             "requested_by": requested_by,
@@ -3715,10 +3716,10 @@ async fn list_resolution_refusals(
                             "kind": kind,
                             "message": message,
                             "refused_at": at.to_rfc3339(),
-                        })
+                        }))
                     },
                 )
-                .collect();
+                .collect::<Result<Vec<_>, sqlx::Error>>()?;
             Ok(Json(json!({
                 "tenant_id": q.tenant_id.to_string(),
                 "refusals": refusals,
@@ -3794,7 +3795,7 @@ async fn list_storm_refusals(
                 Option<i64>,
                 Option<String>,
                 String,
-                DateTime<Utc>,
+                time::OffsetDateTime,
             );
             let rows: Vec<Row> = sqlx::query_as(
                 "SELECT refusal_id, initiator, control, limit_value, target, message, refused_at \
@@ -3805,10 +3806,11 @@ async fn list_storm_refusals(
             .bind(RESOLUTION_REFUSAL_PAGE)
             .fetch_all(&pool)
             .await?;
-            let refusals: Vec<Value> = rows
+            let refusals = rows
                 .into_iter()
                 .map(
                     |(refusal_id, initiator, control, limit_value, target, message, at)| {
+                        let at = crate::db::decode_utc_timestamp(at, "refused_at")?;
                         let mut row = json!({
                             "refusal_id": refusal_id,
                             "initiator": initiator,
@@ -3823,10 +3825,10 @@ async fn list_storm_refusals(
                         if let Some(target) = target {
                             row["target"] = json!(target);
                         }
-                        row
+                        Ok(row)
                     },
                 )
-                .collect();
+                .collect::<Result<Vec<_>, sqlx::Error>>()?;
             Ok(Json(json!({
                 "tenant_id": q.tenant_id.to_string(),
                 "refusals": refusals,

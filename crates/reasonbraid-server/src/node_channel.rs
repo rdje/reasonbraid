@@ -56,6 +56,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::{
     extract::{Query, State},
@@ -64,7 +65,6 @@ use axum::{
     routing::{get, post},
     Json, Router,
 };
-use chrono::Duration as ChronoDuration;
 use reasonbraid_core::{Extensions, UtcTimestamp};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -95,7 +95,7 @@ pub const PREVIOUS_CHANNEL_VERSION: u32 = 8;
 /// The dev-profile lease TTL: a heartbeat renews a LIVE lease by this much. 60 s
 /// gives the demo's 15 s heartbeat cadence a 4× margin; a process that stops
 /// heartbeating is visibly `offline` within a minute.
-pub const LEASE_TTL: ChronoDuration = ChronoDuration::seconds(60);
+pub const LEASE_TTL: Duration = Duration::from_secs(60);
 
 /// The cursor acknowledgement, as ONE statement both call sites bind
 /// (`SIGNOFF-REPAIR.11.24.1.1.2.1`).
@@ -179,7 +179,7 @@ const ACKNOWLEDGE_SQL: &str = "UPDATE node_inbox SET acknowledged_at = $3 \
 /// into their SQL — a second copy of a number nothing derives is how the
 /// published TTL and the granted one come apart.
 fn lease_ttl_seconds() -> f64 {
-    LEASE_TTL.num_seconds() as f64
+    LEASE_TTL.as_secs_f64()
 }
 
 /// A node-channel identity is the dev node-id space: a `nod_…` node id OR the

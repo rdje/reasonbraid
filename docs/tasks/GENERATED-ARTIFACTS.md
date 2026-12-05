@@ -3389,15 +3389,25 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     before the adjudicating handshake.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.95`
-  Status: `pending` — replace the node channel lease duration.
-  Owner: engineering, continuation after adjudicated hold settlement.
+  Status: `done` — replace the node channel lease duration.
+  Owner: REASONBRAID-REPAIR-1876, after clean `405add45`.
   Scope: replace the public server Rust lease TTL constant's Chrono duration
-    with a standard Rust duration. Keep the 60-second SQL value and retirement
-    of the direct Chrono references in the server node channel module.
-    SIGNOFF-REPAIR.4.2.3.1 and the node lease guide apply.
+    with a standard Rust duration. Keep the 60-second SQL value and remove
+    the final direct Chrono use in the server node channel module.
+    ROADMAP §10.2, SIGNOFF-REPAIR.4.2.3.1 and the node lease guide apply.
   Acceptance: check issuance and renewal TTL against PostgreSQL under a skewed
     observation clock and confirm that the node channel module has no direct
     Chrono code paths. Other Server and SQLx Chrono edges stay owned by the parent.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.96`
+  Status: `pending` — migrate common budget charge timestamps.
+  Owner: engineering, continuation after the server node channel lease duration.
+  Scope: carry shared UTC through the public budget settlement method, the
+    usage report and adjudicated charge branches, and their shared SQL update.
+    Preserve the reservation identity, terminal and overrun rules and unknown
+    usage charging. SIGNOFF-REPAIR.4.4.2, .4.5.1.1 and the budget guide apply.
+  Acceptance: check persisted microsecond charge time, unchanged repeat
+    settlement, reported unknown usage and the operator's charge or release.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3536,6 +3546,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Document the server and node boundaries and keep the existing response
     contract compatible.
 
+- ID: `GENERATED-ARTIFACTS.6.26`
+  Status: `pending` — attribute timestamp writes to the function that contains them.
+  Owner: engineering, after publication and the queued peer reminders. Priority P3.
+  Reproduction: collect the timestamp census for `budget_reservations.settled_at`
+    in `budget.rs`. The common charge statement appears as `overrun_of` with
+    origin `other`. The SQL is in `settle_charging_in_tx`, after the nested
+    helper has already ended. The helper does no storage.
+  Source finding: `enclosing_fn` finds the last preceding function header
+    and balances its braces. It returns that function even when its end
+    precedes the statement being inspected.
+  Impact: the published census can associate a write with an unrelated
+    nested helper and miss its caller-supplied timestamp provenance.
+  Acceptance: select a function whose body actually contains the statement.
+    Cover both a write inside a nested function and a write after it. Review
+    moved adjudications and keep every timestamp policy decision enforced.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -3567,7 +3593,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.95` | `pending` | Replace the server node channel lease duration with the standard Rust duration. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.96` | `pending` | Migrate the shared budget charge timestamp. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3671,6 +3697,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1dw | `GENERATED-ARTIFACTS.6.17.5.92` | `done` | Three native cases preserve rotated issue precision, signed expiry and revocation ordering. |
 | 1dx | `GENERATED-ARTIFACTS.6.17.5.93` | `done` | Two native cases preserve identical durable and wire admission times and legacy null dates. |
 | 1dy | `GENERATED-ARTIFACTS.6.17.5.94` | `done` | The native verdict case covers both release and charge with stored UTC precision. |
+| 1dz | `GENERATED-ARTIFACTS.6.17.5.95` | `done` | Two native cases preserve the exact 60-second lease and the server node channel retires direct Chrono. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -3680,6 +3707,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xc | `GENERATED-ARTIFACTS.6.23` | `pending` | After publication and peer reminders, verify and report failed derivation writes. |
 | 1xd | `GENERATED-ARTIFACTS.6.24` | `pending` | After publication and peer reminders, verify and repair partial snapshot and citation writes. |
 | 1xe | `GENERATED-ARTIFACTS.6.25` | `pending` | After publication and peer reminders, verify and repair verdict redelivery on reconnect. |
+| 1xf | `GENERATED-ARTIFACTS.6.26` | `pending` | After publication and peer reminders, improve timestamp census function attribution. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -6957,3 +6985,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The native case matches the release and full-charge outcomes and their recorded usage. The owned cluster stopped and was removed. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites and `python3 -B scripts/census_bound_instants.py --self-test` passed 39 controls.
 - [x] **LOCKSTEP** — The budget and node guides distinguish server transaction time from subsequent journal application and describe the observed source ordering on reconnect.
 - Commit: REASONBRAID-REPAIR-1875 (leaf GENERATED-ARTIFACTS.6.17.5.94).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.95
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1876 | Replace the server node channel lease duration
+- Behavior: expose the server's 60-second lease TTL as a standard Rust duration and bind its seconds in both PostgreSQL lease writers.
+- Limits: the server node channel module has no direct Chrono use. Server's remaining modules, the shared transaction clock and SQLx still use Chrono during the workspace migration.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The lease duration was the server node channel module's final direct Chrono import. Both lease statements already use seconds derived from that public constant.
+- [x] **ADDRESSED** — Use `std::time::Duration` and keep the SQL interval value derived from it. Check the Rust constant and stored lease semantics separately. Own the independently reproduced timestamp census attribution defect under `.6.26`.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact an_issued_lease_lasts_one_ttl_of_database_time a_renewed_lease_lasts_one_ttl_of_database_time` passed two in the owned PostgreSQL runner. Both leases had 60.0 seconds of database TTL with a ten-minute process-clock skew. The Rust constant is exactly 60 seconds.
+- [x] **NO REGRESSION** — Native results retain the exact stored expiry and observed timestamp. The cluster stopped and was removed. `rg -n 'chrono::|ChronoDuration' crates/reasonbraid-server/src/node_channel.rs` found no match. The bound timestamp census passed all 80 sites.
+- [x] **LOCKSTEP** — The node lease chapter documents the duration's Rust type and its use by both SQL writers.
+- Commit: REASONBRAID-REPAIR-1876 (leaf GENERATED-ARTIFACTS.6.17.5.95).

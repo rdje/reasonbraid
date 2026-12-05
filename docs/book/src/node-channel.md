@@ -2076,7 +2076,9 @@ This is selected synthetic qualification, not a live-provider or LAN rollout.
   escrowed leaf key live with the control plane (ADR-007's Trusted-LAN
   placement, re-evaluated before any non-LAN exposure).
 - The lease TTL is the dev constant 60 s; heartbeats are process-local (no
-  persisted heartbeat state on the node side).
+  persisted heartbeat state on the node side). The Rust server exposes
+  `LEASE_TTL` as a standard Rust duration. Handshake and heartbeat bind the
+  seconds from that same constant in their PostgreSQL lease statements.
 - `lease_expires_at` is written and compared by the **database** at every one
   of its five sites (`.4.2.3.1`), so the 60 s is a real TTL rather than a
   nominal one. ⚠️ What remains is narrower and worth stating: **three of those

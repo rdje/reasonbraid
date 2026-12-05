@@ -5891,7 +5891,8 @@ async fn an_issued_lease_lasts_one_ttl_of_database_time() {
         skew.num_minutes()
     );
 
-    let ttl = LEASE_TTL.num_seconds() as f64;
+    assert_eq!(LEASE_TTL, std::time::Duration::from_secs(60));
+    let ttl = LEASE_TTL.as_secs_f64();
     assert!(
         remaining > ttl - 5.0 && remaining <= ttl,
         "a lease must last {ttl} s on the clock its readers use; this one has \
@@ -5958,7 +5959,7 @@ async fn a_renewed_lease_lasts_one_ttl_of_database_time() {
         skew.num_minutes()
     );
 
-    let ttl = LEASE_TTL.num_seconds() as f64;
+    let ttl = LEASE_TTL.as_secs_f64();
     assert!(
         remaining > ttl - 5.0 && remaining <= ttl,
         "a renewal must grant {ttl} s on the clock its readers use; this one \

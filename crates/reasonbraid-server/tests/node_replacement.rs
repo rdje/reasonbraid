@@ -1084,9 +1084,10 @@ async fn a_replacement_ends_the_old_machines_session_host_and_incarnation() {
     );
 
     // ── CLAUSE 2: exactly one incarnation reads as current ───────────────────
-    let (open, total): (i64, i64) = sqlx::query_as(
-        "SELECT (SELECT count(*) FROM incarnations WHERE role_id = $1 AND valid_to IS NULL), \
-                (SELECT count(*) FROM incarnations WHERE role_id = $1)",
+    let (open, total, shared_boundary): (i64, i64, Option<bool>) = sqlx::query_as(
+        "SELECT count(*) FILTER (WHERE valid_to IS NULL), count(*), \
+                max(valid_from) FILTER (WHERE valid_to IS NULL) = max(valid_to) \
+         FROM incarnations WHERE role_id = $1",
     )
     .bind(&node_id)
     .fetch_one(&pool)
@@ -1102,6 +1103,11 @@ async fn a_replacement_ends_the_old_machines_session_host_and_incarnation() {
         open, 1,
         "but exactly ONE reads as current: an incarnation that never ends \
          cannot be attributed against, which is what §8.1 exists for"
+    );
+    assert_eq!(
+        shared_boundary,
+        Some(true),
+        "the old incarnation closes exactly when the replacement starts"
     );
 
     // ── `.4.1.3.1` HELD: the replacement's own session still works ───────────

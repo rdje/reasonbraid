@@ -3182,12 +3182,12 @@ struct EnrollmentTokenRow {
     node_id: String,
     host_claim: String,
     nonce: String,
-    expires_at: DateTime<Utc>,
-    used_at: Option<DateTime<Utc>>,
+    expires_at: time::OffsetDateTime,
+    used_at: Option<time::OffsetDateTime>,
     /// Set when the grant or boundary that issued this token was revoked
     /// (`SIGNOFF-REPAIR.4.1.2`). The decision was made there, under the tenant's
     /// exclusive guard; redemption only reads the column it wrote.
-    voided_at: Option<DateTime<Utc>>,
+    voided_at: Option<time::OffsetDateTime>,
 }
 
 /// The last channel version whose enrolment carried no `channel_version`
@@ -3242,7 +3242,9 @@ async fn enroll(
     // The unchanged row may have waited past expiry. Sample advancing time only
     // after its lock is held; neither BEGIN time nor a pre-lock process instant
     // can decide whether this actual token is still redeemable (R1527).
-    let now = crate::authority::transaction::database_now_in_tx(&mut tx).await?;
+    let now: UtcTimestamp = crate::authority::transaction::database_now_in_tx(&mut tx)
+        .await?
+        .into();
     let token_tenant: Option<String> = token.as_ref().map(|t| t.tenant_id.clone());
 
     // The token validation is one pure decision; the refusal audit row commits
@@ -3259,7 +3261,7 @@ async fn enroll(
                 // against the revocation that wrote the column
                 // (`SIGNOFF-REPAIR.4.1.2`).
                 Some("the authority that issued this token has been revoked")
-            } else if t.expires_at <= now {
+            } else if crate::db::decode_utc_timestamp(t.expires_at, "expires_at")? <= now {
                 Some("the token has expired")
             } else if t.node_id != req.node_id {
                 Some("the token is bound to a different node id")
@@ -3506,14 +3508,14 @@ async fn enroll(
     .bind(&req.node_id)
     .bind(&cert_der)
     .bind(&key_der)
-    .bind(now)
+    .bind(crate::db::encode_utc_timestamp(now)?)
     .bind(crate::db::encode_utc_timestamp(cert_expires_at)?)
     .execute(&mut *tx)
     .await?;
 
     sqlx::query("UPDATE node_enrollment_tokens SET used_at = $2 WHERE token_id = $1")
         .bind(&req.token_id)
-        .bind(now)
+        .bind(crate::db::encode_utc_timestamp(now)?)
         .execute(&mut *tx)
         .await?;
 
@@ -3560,7 +3562,7 @@ async fn enroll(
                 "UPDATE incarnations SET valid_to = $2 WHERE role_id = $1 AND valid_to IS NULL",
             )
             .bind(&req.node_id)
-            .bind(now)
+            .bind(crate::db::encode_utc_timestamp(now)?)
             .execute(&mut *tx)
             .await?;
         }
@@ -3581,7 +3583,7 @@ async fn enroll(
             .bind(&req.model)
             .bind(&req.harness)
             .bind(&req.config)
-            .bind(now)
+            .bind(crate::db::encode_utc_timestamp(now)?)
             .execute(&mut *tx)
             .await?;
         Some(id)

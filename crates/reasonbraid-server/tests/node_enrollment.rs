@@ -522,15 +522,19 @@ async fn a_token_enrolls_exactly_once_and_lands_identity_rows() {
         "sha256 hex"
     );
     assert!(enrolled["cert_expires_at"].is_string());
-    let (stored_fp, stored_der, stored_expires): (String, Vec<u8>, time::OffsetDateTime) =
-        sqlx::query_as(
-            "SELECT cert_fingerprint, cert_der, expires_at FROM node_certificates \
+    let (stored_fp, stored_der, stored_issued, stored_expires): (
+        String,
+        Vec<u8>,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+    ) = sqlx::query_as(
+        "SELECT cert_fingerprint, cert_der, issued_at, expires_at FROM node_certificates \
              WHERE node_id = $1",
-        )
-        .bind(node_id)
-        .fetch_one(&pool)
-        .await
-        .expect("read cert row");
+    )
+    .bind(node_id)
+    .fetch_one(&pool)
+    .await
+    .expect("read cert row");
     assert_eq!(stored_fp, enrolled["cert_fingerprint"].as_str().unwrap());
     // `SIGNOFF-REPAIR.3.4.3.1.1`: the stored and returned expiry must be the one
     // the CERTIFICATE carries — the only expiry a verifier enforces. This path
@@ -558,14 +562,18 @@ async fn a_token_enrolls_exactly_once_and_lands_identity_rows() {
         .expect("count ca");
     assert_eq!(n_ca, 1, "the CA row exists (one per deployment)");
 
-    let (used,): (bool,) = sqlx::query_as(
-        "SELECT (used_at IS NOT NULL) FROM node_enrollment_tokens WHERE token_id = $1",
-    )
-    .bind(&token_id)
-    .fetch_one(&pool)
-    .await
-    .expect("read token");
-    assert!(used, "the token is consumed");
+    let used_at: Option<time::OffsetDateTime> =
+        sqlx::query_scalar("SELECT used_at FROM node_enrollment_tokens WHERE token_id = $1")
+            .bind(&token_id)
+            .fetch_one(&pool)
+            .await
+            .expect("read token");
+    let used_at = used_at.expect("the token is consumed");
+    assert_eq!(
+        stored_issued, used_at,
+        "both rows use the redemption instant"
+    );
+    assert_eq!(used_at.nanosecond() % 1_000, 0);
 
     let (n_audit,): (i64,) = sqlx::query_as(
         "SELECT count(*) FROM node_enroll_audit WHERE token_id = $1 AND decision = 'enrolled'",

@@ -3343,8 +3343,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     submission and node-scoped reconciliation.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.91`
-  Status: `pending` — migrate node enrollment redemption expiry and recorded UTC dates.
-  Owner: engineering, continuation after node event receipts.
+  Status: `done` — migrate node enrollment redemption expiry and recorded UTC dates.
+  Owner: REASONBRAID-REPAIR-1872, after clean `88c825b2`.
   Scope: compare the stored token expiry against the database-sourced clock
     after the token-row lock, then bind the same redemption instant to the
     existing durable identity and use records. Preserve refusal precedence,
@@ -3352,6 +3352,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     SIGNOFF-REPAIR.4.1.2 and the node enrollment guide apply.
   Acceptance: check successful one-time use, stored issue and redemption
     precision and refusal on expiry during an actual unchanged token-row wait.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.92`
+  Status: `pending` — migrate the recorded issuance time of rotated node certificates.
+  Owner: engineering, continuation after enrollment redemption.
+  Scope: sample and bind the existing process observation as checked UTC while
+    keeping signed certificate expiry, certificate overlap and revocation
+    ordering. Update the bound timestamp census to recognize the equivalent
+    shared UTC process clock without weakening the origin decision.
+    SIGNOFF-REPAIR.3.4.3.1.1 and .4.1.6 and the node certificate guide apply.
+  Acceptance: check persisted UTC issue precision, the certificate's actual
+    expiry, old and new identity overlap, proof refusal and rotation after a
+    revocation wait.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3500,7 +3512,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.91` | `pending` | Migrate node enrollment redemption expiry and recorded UTC dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.92` | `pending` | Migrate the recorded issuance time of rotated node certificates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3600,6 +3612,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ds | `GENERATED-ARTIFACTS.6.17.5.88` | `done` | Four native cases preserve UTC presence, clock bounds and the current tenant epoch map. |
 | 1dt | `GENERATED-ARTIFACTS.6.17.5.89` | `done` | Seven native cases preserve first acknowledgement precision, pruning, fencing and both delivery receipts. |
 | 1du | `GENERATED-ARTIFACTS.6.17.5.90` | `done` | Five native cases preserve event receipt precision, node scoping and timestamp-ordered reconnect lookup. |
+| 1dv | `GENERATED-ARTIFACTS.6.17.5.91` | `done` | Four native cases preserve UTC redemption, post-lock expiry, and one shared replacement boundary. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6833,3 +6846,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover same-id retries, two independent nodes and an ambiguous attempt's exact work-result evidence. The owned cluster was stopped and removed. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites and `python3 -B scripts/census_bound_instants.py --self-test` passed 38 controls.
 - [x] **LOCKSTEP** — The reconnect chapter explains stored receipt precision, repeat submission and sorting by receive time.
 - Commit: REASONBRAID-REPAIR-1871 (leaf GENERATED-ARTIFACTS.6.17.5.90).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.91
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1872 | Migrate node enrollment redemption timestamps
+- Behavior: compare stored token expiry against the UTC instant sampled after the token-row lock. Use that single instant for token use, certificate issuance and applicable incarnation boundaries.
+- Limits: PostgreSQL supplies microseconds. The certificate's signed expiry is independent. The shared transaction clock still uses the transitional Chrono interface.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Node enrollment redemption still decoded token dates and bound the post-lock database instant through Chrono. Validity, one-time use, revocation and replacement share that boundary.
+- [x] **ADDRESSED** — Decode stored expiry and compare it as checked UTC. Encode the post-lock instant for the four writes and retain each checked SQL binding, the refusal order and signed expiry.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_enrollment --offline -- --nocapture --test-threads=1 --exact a_token_enrolls_exactly_once_and_lands_identity_rows a_token_does_not_outlive_the_authority_that_issued_it enrollment_row_wait::enrollment_refuses_a_token_that_expires_during_its_unchanged_row_wait` passed three in the owned PostgreSQL runner. The valid case matches stored certificate issue and token use to the same microsecond. The real unchanged token row held past actual expiry yields audited HTTP 401 and no identity or token-use effects.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test node_replacement --offline -- --nocapture --test-threads=1 --exact a_replacement_ends_the_old_machines_session_host_and_incarnation` passed one, including exact equality of the old incarnation end and the replacement start. The private certificate identity and new session remained functional. The cluster stopped and was removed. All 80 bound timestamp sites passed the census.
+- [x] **LOCKSTEP** — The enrollment chapter distinguishes the post-lock shared UTC observation from the signed expiry.
+- Commit: REASONBRAID-REPAIR-1872 (leaf GENERATED-ARTIFACTS.6.17.5.91).

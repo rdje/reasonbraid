@@ -130,6 +130,14 @@ async fn expired(pool: &PgPool, at: impl Into<UtcTimestamp>) {
     .await
     .unwrap();
 }
+fn policy_expiry_wire(until: time::OffsetDateTime) -> String {
+    until
+        .to_offset(time::UtcOffset::UTC)
+        .format(time::macros::format_description!(
+            "[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:6]Z"
+        ))
+        .expect("UTC policy fixture date")
+}
 fn ineligible<T: std::fmt::Debug>(result: Result<T, ControlError>, case: &str) {
     assert!(
         matches!(

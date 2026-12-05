@@ -14,6 +14,7 @@ use reasonbraid_core::{
     UtcTimestamp,
 };
 use std::sync::atomic::AtomicUsize;
+use time::OffsetDateTime;
 
 #[derive(Clone)]
 struct Session {
@@ -43,23 +44,23 @@ impl Session {
             Box::pin(async move {
                 calls.fetch_add(1,Ordering::SeqCst);
                 let stored=exposure.stored().clone();
-                let at: DateTime<Utc> = exposure.exposed_at().into();
+                let exposed_at = exposure.exposed_at();
+                let at = crate::db::encode_utc_timestamp(exposed_at)?;
                 let visible:i64=sqlx::query_scalar("SELECT count(*) FROM mailbox_commands WHERE command_id=$1")
                     .bind(&stored.command_id).fetch_one(&pool).await?;
                 assert_eq!(visible,0,"actual original command remains uncommitted during callback");
-                let binding:(String,i64,DateTime<Utc>)=sqlx::query_as("SELECT node_id,lease_epoch,bound_at FROM mailbox_local_bindings WHERE command_id=$1 AND tenant_id=$2")
+                let binding:(String,i64,OffsetDateTime)=sqlx::query_as("SELECT node_id,lease_epoch,bound_at FROM mailbox_local_bindings WHERE command_id=$1 AND tenant_id=$2")
                     .bind(&stored.command_id).bind(&stored.tenant_id).fetch_one(&mut **exposure.transaction()).await?;
                 assert_eq!(binding,(stored.node_id.clone(),stored.lease_epoch,at),"actual new original binding precedes callback");
-                let receipt:(String,String,i64,String,DateTime<Utc>)=sqlx::query_as("SELECT command_id,node_id,issuing_lease_epoch,authz_ref,decided_at FROM mailbox_claim_receipts WHERE request_id=$1 AND tenant_id=$2 AND result='offered'")
+                let receipt:(String,String,i64,String,OffsetDateTime)=sqlx::query_as("SELECT command_id,node_id,issuing_lease_epoch,authz_ref,decided_at FROM mailbox_claim_receipts WHERE request_id=$1 AND tenant_id=$2 AND result='offered'")
                     .bind(key.to_string()).bind(&stored.tenant_id).fetch_one(&mut **exposure.transaction()).await?;
                 assert_eq!(receipt,(stored.command_id.clone(),stored.node_id.clone(),stored.lease_epoch,stored.authz_ref.clone(),at));
-                let stamps:(i64,i64,DateTime<Utc>,String)=sqlx::query_as("SELECT txid_current(),c.xmin::text::bigint,r.decided_at,r.decision FROM mailbox_commands c JOIN authorization_records r ON r.record_id=c.authz_ref AND r.tenant_id=c.tenant_id WHERE c.command_id=$1")
+                let stamps:(i64,i64,OffsetDateTime,String)=sqlx::query_as("SELECT txid_current(),c.xmin::text::bigint,r.decided_at,r.decision FROM mailbox_commands c JOIN authorization_records r ON r.record_id=c.authz_ref AND r.tenant_id=c.tenant_id WHERE c.command_id=$1")
                     .bind(&stored.command_id).fetch_one(&mut **exposure.transaction()).await?;
                 assert_eq!(stamps.0,stamps.1,"actual creating transaction, not copied metadata");
-                assert_eq!(UtcTimestamp::from(stamps.2), stored.issued_at);
+                assert_eq!(stamps.2.unix_timestamp_nanos(), stored.issued_at.unix_nanoseconds());
                 assert_eq!(stamps.3,"allowed");
-                let at = UtcTimestamp::from(at);
-                assert!(at >= stored.issued_at && at < stored.expires_at);
+                assert!(exposed_at >= stored.issued_at && exposed_at < stored.expires_at);
                 if fail {return Err(Error::Incomplete);}
                 Ok(Witness{command:stored.command_id,input:stored.input_message_id,node:stored.node_id,epoch:stored.lease_epoch,xid:stamps.0})
             })
@@ -198,12 +199,12 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(30)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_800_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
-    let until: DateTime<Utc> =
+    let until: OffsetDateTime =
         sqlx::query_scalar("SELECT date_trunc('second',clock_timestamp()+interval '20 minutes')")
             .fetch_one(&pool)
             .await
@@ -213,7 +214,7 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
             "config":{"enabled":true,"total_dimensions":{"calls":100,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":100},
             "per_attempt":{"calls":1,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":1},
             "per_root":{"calls":10,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":10},"max_reply_depth":4,"max_concurrent":8,
-            "expires_at":until.to_rfc3339_opts(chrono::SecondsFormat::Micros,true)}})).send().await.unwrap();
+            "expires_at":policy_expiry_wire(until)}})).send().await.unwrap();
     assert_eq!(policy.status(), 201);
     sqlx::query("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '15 minutes' WHERE node_id=$1").bind(role).execute(&pool).await.unwrap();
     let old_empty = request();
@@ -260,19 +261,19 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
     type StoredBindingRow = (
         String,
         i64,
-        DateTime<Utc>,
+        OffsetDateTime,
         String,
-        Option<DateTime<Utc>>,
-        DateTime<Utc>,
-        DateTime<Utc>,
+        Option<OffsetDateTime>,
+        OffsetDateTime,
+        OffsetDateTime,
     );
     let binding: StoredBindingRow = sqlx::query_as(
         "SELECT b.node_id,b.lease_epoch,b.bound_at,a.state,a.exposed_at,c.expires_at,l.lease_expires_at
         FROM mailbox_local_bindings b JOIN mailbox_commands c USING(command_id,tenant_id)
         JOIN mailbox_command_accounting a USING(command_id,tenant_id) JOIN node_leases l ON l.node_id=b.node_id WHERE b.command_id=$1")
         .bind(offered.command_id.to_string()).fetch_one(&pool).await.unwrap();
-    let exposed_at = UtcTimestamp::from(binding.2);
-    let accounting_exposed_at = binding.4.map(UtcTimestamp::from);
+    let exposed_at = binding.2.unix_timestamp_nanos();
+    let accounting_exposed_at = binding.4.map(OffsetDateTime::unix_timestamp_nanos);
     assert_eq!(
         (
             binding.0.as_str(),
@@ -284,9 +285,9 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
         (
             role,
             epoch,
-            offered.decided_at,
+            offered.decided_at.unix_nanoseconds(),
             "offered",
-            Some(offered.decided_at)
+            Some(offered.decided_at.unix_nanoseconds())
         )
     );
     assert!(binding.5 <= binding.6);
@@ -407,7 +408,7 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
     println!("actual manual ACK wait holder={pid} ack={ack_waiter} original={waiter}; no new original owner");
 
     let timed_input = send(&client, &base, sender, role, "post-wait-h-and-session").await;
-    let ends:DateTime<Utc>=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
+    let ends:OffsetDateTime=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
         .bind(&grant.grant_id).fetch_one(&pool).await.unwrap();
     let (holder, pid) = block_source(&pool, &timed_input).await;
     let worker = {
@@ -418,7 +419,11 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
     };
     let waiter = waiting(&pool, pid, &worker, "%FOR UPDATE OF m%").await;
     let before = counts(&pool, tenant).await;
-    expired(&pool, ends).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(ends, "expires_at").unwrap(),
+    )
+    .await;
     holder.commit().await.unwrap();
     let denied = match worker.await.unwrap().unwrap() {
         Outcome::NotAdmitted(NoAdmission::Refused {
@@ -427,7 +432,7 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
         }) => record_id,
         other => panic!("fresh H after actual source wait: {other:?}"),
     };
-    let at: DateTime<Utc> = sqlx::query_scalar(
+    let at: OffsetDateTime = sqlx::query_scalar(
         "SELECT decided_at FROM authorization_records WHERE record_id=$1 AND decision='denied'",
     )
     .bind(denied)
@@ -441,7 +446,7 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
         "actual admission H-expiry source wait holder={pid} waiter={waiter}, denied after expiry"
     );
     sqlx::query("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '30 minutes' WHERE grant_id=$1").bind(&grant.grant_id).execute(&pool).await.unwrap();
-    let ends:DateTime<Utc>=sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
+    let ends:OffsetDateTime=sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
         .bind(role).fetch_one(&pool).await.unwrap();
     let (holder, pid) = block_source(&pool, &timed_input).await;
     let worker = {
@@ -452,7 +457,11 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
     };
     let waiter = waiting(&pool, pid, &worker, "%FOR UPDATE OF m%").await;
     let before = counts(&pool, tenant).await;
-    expired(&pool, ends).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(ends, "lease_expires_at").unwrap(),
+    )
+    .await;
     holder.commit().await.unwrap();
     assert!(matches!(
         worker.await.unwrap(),

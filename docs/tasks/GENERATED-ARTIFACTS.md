@@ -4011,13 +4011,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     existing scoped success, refusal and replay contracts.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.155`
-  Status: `pending` — migrate guarded mailbox claim and offer fixture dates.
-  Owner: engineering, after the prepared HTTP fixtures.
+  Status: `done` — guarded mailbox claim and offer fixture dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1936, after clean `d632fd92`.
   Scope: replace Chrono in the first admission, empty claim and original
     offer inspection fixtures. Preserve PostgreSQL clock samples and waits,
     stored metadata comparisons and the wire dates in policy requests.
+    Reuse the six-digit UTC policy date formatter across these requests.
   Acceptance: check the affected native claim and inspection entry points,
     including expiry and committed receipt evidence.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.156`
+  Status: `pending` — migrate guarded mailbox receipt and report fixture dates.
+  Owner: engineering, after the guarded claim and offer fixtures.
+  Scope: replace Chrono in the current transport receipt, handling report,
+    ordinary answer and saved correction fixtures. Preserve policy and
+    lease expiry, commit evidence and original receipt dates.
+  Acceptance: check the affected native current-session paths, including
+    expiry after actual waits and exact receipt replay.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4203,7 +4213,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.155` | `pending` | Migrate guarded mailbox claim and offer fixture dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.156` | `pending` | Migrate guarded mailbox receipt and report fixture dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4367,6 +4377,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzk | `GENERATED-ARTIFACTS.6.17.5.152` | `done` | The composed send test covers checked UTC administration fixtures. |
 | 1fzl | `GENERATED-ARTIFACTS.6.17.5.153` | `done` | Four native cases cover the remaining mailbox lifecycle fixtures. |
 | 1fzm | `GENERATED-ARTIFACTS.6.17.5.154` | `done` | Four native cases cover prepared HTTP dates, scoped transport and receipt waits. |
+| 1fzn | `GENERATED-ARTIFACTS.6.17.5.155` | `done` | Three native cases cover exact claim and offer dates and waited expiry. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8434,3 +8445,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains scoped prepared results and refusals, replay and current-caller receipt behavior, and expiry during a real lease wait. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The messages chapter describes the policy expiry date format and the PostgreSQL expiry wait in the prepared controls.
 - Commit: REASONBRAID-REPAIR-1935 (leaf GENERATED-ARTIFACTS.6.17.5.154).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.155
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1936 | Migrate guarded mailbox claim and offer fixture dates
+- Behavior: construct the guarded first admission, empty claim and original offer tests' dates through checked UTC, with explicit Time types at PostgreSQL reads and one shared six-digit UTC policy date formatter.
+- Limits: scoped test changes. The grant and lease windows, callback visibility and exact receipt comparisons are preserved.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — These claim and offer fixtures still relied on Chrono through shared test imports and their own policy date rendering.
+- [x] **ADDRESSED** — Use checked UTC for process samples and Time for PostgreSQL. Share the policy expiry formatter with six fractional digits and a `Z` suffix. Preserve checks of the stored binding, receipt and audit timestamps.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact` passed the three native cases `once_empty_requires_current_h_after_actual_request_wait`, `first_candidate_uses_original_transaction_and_rolls_back_after_waits`, and `original_offer_reader_requires_current_h_and_exact_local_history` under `node_channel::mailbox_caller::guarded::tests`.
+- [x] **NO REGRESSION** — Native PostgreSQL retains original claim timestamps and authorizations, waited Handle and lease expiry, and current-caller validation of the offer history. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The messages chapter describes the first admission timing comparisons.
+- Commit: REASONBRAID-REPAIR-1936 (leaf GENERATED-ARTIFACTS.6.17.5.155).

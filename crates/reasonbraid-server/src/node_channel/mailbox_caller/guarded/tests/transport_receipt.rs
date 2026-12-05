@@ -47,12 +47,9 @@ pub(super) async fn policy(
     version: Option<i64>,
     until: impl Into<UtcTimestamp>,
 ) {
-    let expires_at = crate::db::encode_utc_timestamp(until.into())
-        .expect("valid policy fixture expiry")
-        .format(time::macros::format_description!(
-            "[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:6]Z"
-        ))
-        .expect("UTC policy fixture date");
+    let expires_at = policy_expiry_wire(
+        crate::db::encode_utc_timestamp(until.into()).expect("valid policy fixture expiry"),
+    );
     let response=client.post(format!("{base}/v1/admin/mailbox/policies")).header(crate::PRINCIPAL_HEADER,owner)
         .json(&json!({"tenant_id":tenant,"recipient_role":role,"expected_version":version,"reason":"guarded receipt fixture",
             "config":{"enabled":true,"total_dimensions":{"calls":30,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":30},

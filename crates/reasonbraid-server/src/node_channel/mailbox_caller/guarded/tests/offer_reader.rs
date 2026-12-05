@@ -8,8 +8,10 @@ use crate::mailbox::claim::{
 };
 use reasonbraid_core::{
     AuthorityGrant, GrantAction, GrantStatus, GrantSubject, RequestId, RiskClass, TargetSelector,
+    UtcTimestamp,
 };
 use std::sync::atomic::AtomicUsize;
+use time::OffsetDateTime;
 
 #[derive(Clone)]
 pub(super) struct Session {
@@ -226,8 +228,8 @@ async fn original_offer_reader_requires_current_h_and_exact_local_history() {
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_200_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
@@ -259,16 +261,17 @@ async fn original_offer_reader_requires_current_h_and_exact_local_history() {
         session.read(empty_key).await.unwrap(),
         Outcome::Empty(empty)
     );
-    let until: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let until: OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     let response=client.post(format!("{base}/v1/admin/mailbox/policies")).header(crate::PRINCIPAL_HEADER,owner)
         .json(&json!({"tenant_id":tenant,"recipient_role":role,"expected_version":null,"reason":"actual original offer metadata control",
             "config":{"enabled":true,"total_dimensions":{"calls":10,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":10},
                 "per_attempt":{"calls":1,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":1},
                 "per_root":{"calls":2,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":2},"max_reply_depth":4,"max_concurrent":8,
-                "expires_at":until.to_rfc3339_opts(chrono::SecondsFormat::Micros,true)}})).send().await.unwrap();
+                "expires_at":policy_expiry_wire(until)}})).send().await.unwrap();
     assert_eq!(response.status(), 201);
     let input = send(&client, &base, sender, role, "original-one").await;
     let calls = Arc::new(AtomicUsize::new(0));
@@ -303,7 +306,7 @@ async fn original_offer_reader_requires_current_h_and_exact_local_history() {
     );
     imported(&pool, tenant, role, key, epoch, |_, _| Box::pin(async {})).await;
     let before = counts(&pool, tenant).await;
-    let until:DateTime<Utc>=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
+    let until:OffsetDateTime=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
         .bind(&grant.grant_id).fetch_one(&pool).await.unwrap();
     let mut holder = crate::db::begin(&pool).await.unwrap();
     sqlx::query("LOCK TABLE mailbox_commands IN ACCESS EXCLUSIVE MODE")
@@ -325,7 +328,11 @@ async fn original_offer_reader_requires_current_h_and_exact_local_history() {
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
     }).await.unwrap();
-    expired(&pool, until).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(until, "expires_at").unwrap(),
+    )
+    .await;
     holder.commit().await.unwrap();
     assert!(matches!(
         job.await.unwrap().unwrap(),

@@ -12721,6 +12721,8 @@ The focused control passes with a real signed session, public messages and finit
 policy, with explicit Handle fixtures. It checks creating-transaction identity,
 uncommitted visibility, actual binding/receipt/audit stamps, callback and SQL-fault
 rollback, and manual ACK, Handle expiry and lease expiry across real source waits.
+It compares the callback's exposure time with the stored local binding and
+once-offered receipt, and compares the command's issuance with its Handle audit.
 The same control rejects a binding-insert-only mutation, then passes after exact
 restoration. The directly affected empty-claim control also passes. Evidence and
 limits are owned by `PEER-COLLAB.4.4.4.2.2.2.2.1`. These focused checks do not

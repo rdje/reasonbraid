@@ -4,7 +4,9 @@ use super::*;
 use crate::mailbox::claim::{self, Error, Outcome, Request};
 use reasonbraid_core::{
     AuthorityGrant, GrantAction, GrantStatus, GrantSubject, RequestId, RiskClass, TargetSelector,
+    UtcTimestamp,
 };
+use time::OffsetDateTime;
 
 fn request() -> Request {
     Request {
@@ -103,8 +105,8 @@ async fn once_empty_requires_current_h_after_actual_request_wait() {
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(30)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_800_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
@@ -314,7 +316,7 @@ async fn once_empty_requires_current_h_after_actual_request_wait() {
     ));
 
     // Expiry at this key must be refused before interpreting old history.
-    let lease_expiry: DateTime<Utc> = sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
+    let lease_expiry: OffsetDateTime = sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
         .bind(role).fetch_one(&pool).await.unwrap();
     let mut history_holder = crate::db::begin(&pool).await.unwrap();
     sqlx::query("SELECT pg_advisory_xact_lock($1,hashtext($2))")
@@ -338,7 +340,11 @@ async fn once_empty_requires_current_h_after_actual_request_wait() {
         tokio::spawn(async move { claim::empty(&state, &role, &token, epoch, request).await })
     };
     let history_waiter = request_wait(&pool, history_pid, &history_job).await;
-    expired(&pool, lease_expiry).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(lease_expiry, "lease_expires_at").unwrap(),
+    )
+    .await;
     history_holder.commit().await.unwrap();
     let history_result = tokio::time::timeout(Duration::from_secs(8), history_job)
         .await
@@ -352,7 +358,7 @@ async fn once_empty_requires_current_h_after_actual_request_wait() {
     // Actual key wait crosses ONLY H's deadline; parent, cert and renewed session
     // remain live. The callback must use its database time after this wait.
     let expiring = request();
-    let expiry: DateTime<Utc>=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
+    let expiry: OffsetDateTime=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
         .bind(&grant.grant_id).fetch_one(&pool).await.unwrap();
     let mut holder = crate::db::begin(&pool).await.unwrap();
     sqlx::query("SELECT pg_advisory_xact_lock($1,hashtext($2))")
@@ -376,7 +382,11 @@ async fn once_empty_requires_current_h_after_actual_request_wait() {
         tokio::spawn(async move { claim::empty(&state, &role, &token, epoch, request).await })
     };
     let waiter = request_wait(&pool, holder_pid, &job).await;
-    expired(&pool, expiry).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(expiry, "expires_at").unwrap(),
+    )
+    .await;
     let still_live: bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM enrollment_boundaries b JOIN node_leases l ON l.node_id=$2 WHERE b.boundary_id=$1 AND b.status='active' AND b.expires_at>clock_timestamp() AND b.permitted_actions ? 'message_handle' AND l.lease_expires_at>clock_timestamp() AND EXISTS(SELECT 1 FROM node_certificates c WHERE c.node_id=l.node_id AND c.revoked_at IS NULL AND c.expires_at>clock_timestamp()))")
         .bind(boundary).bind(role).fetch_one(&pool).await.unwrap();
     assert!(
@@ -392,7 +402,7 @@ async fn once_empty_requires_current_h_after_actual_request_wait() {
     let Outcome::Denied { record_id, .. } = result else {
         panic!("H expired across actual request-key wait: {result:?}")
     };
-    let decided: DateTime<Utc>=sqlx::query_scalar("SELECT decided_at FROM authorization_records WHERE tenant_id=$1 AND record_id=$2 AND decision='denied' AND action='message_handle'")
+    let decided: OffsetDateTime=sqlx::query_scalar("SELECT decided_at FROM authorization_records WHERE tenant_id=$1 AND record_id=$2 AND decision='denied' AND action='message_handle'")
         .bind(tenant).bind(record_id).fetch_one(&pool).await.unwrap();
     assert!(decided >= expiry);
     assert_eq!(receipt_count(&pool, expiring.request_id).await, 0);

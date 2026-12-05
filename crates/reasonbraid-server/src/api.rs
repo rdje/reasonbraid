@@ -8586,7 +8586,7 @@ async fn put_profile(
                 )
                 .await
                 .map_err(ControlApiError::from)?;
-                let at = tx.database_now().await?;
+                let at = tx.database_now_utc().await?;
                 let conn = tx.connection(tenant_id, GuardMode::Shared)?;
                 // The lineage must name a real incarnation of this same role.
                 if let Some(incarnation_id) = &profile.incarnation_id {

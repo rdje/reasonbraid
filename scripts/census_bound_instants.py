@@ -822,11 +822,11 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/profiles.rs",
      "write_profile_in_tx", "agent_profiles.updated_at"):
         ("caller_supplied", "reaches_return", "database_clock",
-         "the profile PUT supplies tx.database_now(); card import and attestation convert their tx.database_now_utc() samples at the version writer boundaries"),
+         "profile PUT, attestation and card import all supply a shared UTC instant sampled from PostgreSQL after the authority guard"),
     ("reasonbraid-server/src/profiles.rs",
      "write_profile_in_tx", "profile_versions.written_at"):
         ("caller_supplied", "reaches_return", "database_clock",
-         "the profile PUT supplies tx.database_now(); card import and attestation convert their tx.database_now_utc() samples at the version writer boundaries"),
+         "profile PUT, attestation and card import all supply a shared UTC instant sampled from PostgreSQL after the authority guard"),
     ("reasonbraid-server/src/quota.rs",
      "check_in_tx", "quota_events.at"):
         ("caller_supplied", "contained", "contained",

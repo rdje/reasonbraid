@@ -328,11 +328,11 @@ authority guards themselves use for first-use acquisition. The `UNIQUE`
 constraint stays as the backstop that proves the lock is working; it should
 never fire.
 
-One wire-visible value changes and nothing else: `written_at` is now the write
-transaction's own database time rather than a process clock read taken before
-the anchor wait, so a writer that queued behind another records when it actually
-wrote. Status codes, the response fields and the content addressing — identical
-content still hashes identically — are unchanged.
+`written_at` is the caller's checked PostgreSQL evaluation time. The caller
+samples it after the authority-guard wait and before acquiring the role's
+version anchor. A request can wait for that anchor after sampling its time.
+The locked anchor orders profile versions. Identical profile content still
+hashes identically.
 
 ## Tenant transaction foundation and remaining integration
 

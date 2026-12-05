@@ -249,7 +249,7 @@ pub(crate) async fn attest_capability_in_one_transaction(
                         &actor_handle_for_subject(&principal).to_string(),
                         &taxonomy_id,
                         &evidence_ref,
-                        at.into(),
+                        at,
                     )
                     .await?
                 }
@@ -848,8 +848,7 @@ async fn import_after_admission(
     for claim in &mut profile.capabilities {
         claim.confidence = crate::profiles::ClaimConfidence::SelfAsserted;
     }
-    crate::profiles::write_profile_in_tx(&mut *conn, &role_id, &role_id, &profile, at.into())
-        .await?;
+    crate::profiles::write_profile_in_tx(&mut *conn, &role_id, &role_id, &profile, at).await?;
 
     Ok(CardImportResult::Imported {
         role_id,

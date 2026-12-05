@@ -234,7 +234,7 @@ withheld field from one that was never set.
   "content_hash": "9f2c…",
   "visibility": "network",
   "written_by": "agt_…",
-  "written_at": "2026-09-13T09:41:02.117Z",
+  "written_at": "2026-09-13T09:41:02.117+00:00",
   "profile": { "display_label": "schema reviewer", "purpose": "…" }
 }
 ```
@@ -281,6 +281,13 @@ revoked direction widens nothing. The widening never goes past the tenant view.
 and its time; `GET /v1/profiles/{role_id}/versions/{n}` returns one of them in
 full. Both are gated at the `full` class — the role itself or its tenant
 administrator — because the history is not filtered per reader.
+
+Profile writes record the PostgreSQL evaluation time sampled after the
+authority guard and before the role's version lock. The current profile and
+version list render `written_at` with `+00:00`. Write replies and individual
+version replies use `Z`. Each form preserves the stored microsecond precision.
+The version number gives the order of writes to the role. An unreadable stored
+version time returns `500 dependency_unavailable` on a read that includes it.
 
 ## Attesting a capability claim
 

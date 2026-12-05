@@ -3623,13 +3623,26 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     ordinary profile attestation and import failure rollback.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.117`
-  Status: `pending` — migrate stored profile version timestamps.
-  Owner: engineering, after profile administration timestamps.
+  Status: `done` — profile versions use checked UTC for writes and readback.
+  Owner: REASONBRAID-REPAIR-1898, after clean `1ed8eb05`.
   Scope: pass checked UTC directly to the shared version writer and decode the
     stored version time in the current, historical, list and transactional
     readers. Retain the distinct wire formatting used by each response.
+  Documentation defect: the authority annex described `written_at` as sampled
+    after the role's version lock. Both `17e50452` and the current writer
+    receive the caller's database sample before acquiring that lock. Verify
+    this ordering with an observed role-lock wait and correct the explanation.
   Acceptance: check current and historical readback, concurrent versions and
     attestation, with caller scope and storage-failure behavior preserved.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.118`
+  Status: `pending` — migrate capability expiry and eligibility times.
+  Owner: engineering, after stored profile version timestamps.
+  Scope: read and serialize claim expiry with shared UTC and use the same
+    timestamp type at the deterministic eligibility evaluator. Preserve
+    request-level timing, claim visibility, content hashes and wire dates.
+  Acceptance: check exact expiry boundaries, valid offset input, compatible
+    profile/card hashes and the live match, response and close paths.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3815,7 +3828,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.117` | `pending` | Migrate stored profile version timestamps. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.118` | `pending` | Migrate capability expiry and eligibility times. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3941,6 +3954,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1f8 | `GENERATED-ARTIFACTS.6.17.5.114` | `done` | Four native cases preserve exact revocation, admission, effect and token timestamps and guarded refusal. |
 | 1f9 | `GENERATED-ARTIFACTS.6.17.5.115` | `done` | Seven native cases check parent eligibility, both guard orders, timestamp precision, rollback and card import. |
 | 1fa | `GENERATED-ARTIFACTS.6.17.5.116` | `done` | Three native cases verify profile timestamps, restricted provenance, malformed evidence and rollback. |
+| 1fb | `GENERATED-ARTIFACTS.6.17.5.117` | `done` | Five native cases cover wire dates, malformed history, observed lock timing, scope and shared writers. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7514,3 +7528,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test cards --offline -- --nocapture --test-threads=1 --exact an_import_is_identified_by_its_origin_not_its_label a_profile_write_failure_leaves_no_imported_identity_behind` passed two. The original import, admission, effect, initial profile and authorized read agree to the stored microsecond, including after replay. A date outside the UTC calendar returns `500 dependency_unavailable` to the full reader and stays absent for the network reader. Restoring it restores the original response. Failed profile writes still roll back the import. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The authority and profile chapters describe the shared evidence instant, full-class visibility, the explicit UTC offset and the storage-error response.
 - Commit: REASONBRAID-REPAIR-1897 (leaf GENERATED-ARTIFACTS.6.17.5.116).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.117
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1898 | Migrate stored profile version timestamps
+- Behavior: write and decode profile version dates with checked UTC. Profile writes, attestation and card import pass the timestamp directly to the shared version writer.
+- Limits: PostgreSQL retains microseconds. The current profile and history list use `+00:00`; write replies and version detail use `Z`. The time is the caller's evaluation sample, and the role anchor orders versions.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Profile version writes and reads still used Chrono. The annex also implied the instant was sampled after arriving at the role's version lock. The original implementation in `17e50452` and the current entry points both supply their evaluation time before the writer acquires that lock.
+- [x] **ADDRESSED** — Use the common checked UTC codec on the version store paths. Keep endpoint date formats and scope. Correct the annex's timing description and the current-profile example. The bound-timestamp census reports 80 sites and 78 keys, and all 40 self-test controls passed.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact a_role_writes_its_profile_and_the_history_is_content_addressed the_version_history_stays_full_only concurrent_profile_writes_serialize_at_the_role_anchor an_attestation_records_its_outcome_and_carries_its_receipt` passed four. The response and stored version dates agree in each format, and the original history is recoverable after a controlled invalid date produces safe HTTP 500. The writer's PostgreSQL backend was observed blocked by the role anchor and its eventual reply carries an evaluation instant at or before the in-wait database observation. Concurrent writes still produce distinct versions, with the established history visibility and attestation receipt.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test cards --offline -- --nocapture --test-threads=1 --exact an_import_is_identified_by_its_origin_not_its_label` passed. The imported profile version still matches the original provenance, admission and effect after replay. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The profile and authority annex chapters explain the evaluation clock, the version ordering, storage-error behavior, and the two wire offset forms.
+- Commit: REASONBRAID-REPAIR-1898 (leaf GENERATED-ARTIFACTS.6.17.5.117).

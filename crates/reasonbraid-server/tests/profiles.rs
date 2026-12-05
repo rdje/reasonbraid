@@ -653,16 +653,92 @@ async fn a_role_writes_its_profile_and_the_history_is_content_addressed() {
     .await;
     assert_eq!(status, 200, "the version list: {versions}");
     assert_eq!(versions["versions"].as_array().unwrap().len(), 3);
-    let (status, v1) = get(
-        &client,
-        &base,
-        &format!("/v1/profiles/{role_id}/versions/1"),
-        &role_id,
-    )
-    .await;
+    let written_at = written["written_at"].as_str().expect("the version time");
+    let first_time = reasonbraid_core::UtcTimestamp::parse_rfc3339(written_at).unwrap();
+    assert!(written_at.ends_with('Z'));
+    assert_eq!(
+        versions["versions"][0]["written_at"],
+        first_time.to_rfc3339()
+    );
+    let first_version_path = format!("/v1/profiles/{role_id}/versions/1");
+    let (status, v1) = get(&client, &base, &first_version_path, &role_id).await;
     assert_eq!(status, 200, "the old version reads: {v1}");
     assert_eq!(v1["profile"]["interests"], json!(["parser trivia"]));
     assert_eq!(v1["content_hash"], json!(hash1));
+    assert_eq!(v1["written_at"], written_at);
+
+    let profile_path = format!("/v1/profiles/{role_id}");
+    let (status, current) = get(&client, &base, &profile_path, &role_id).await;
+    assert_eq!(status, 200, "the current version reads: {current}");
+    let updated_at = reasonbraid_core::UtcTimestamp::parse_rfc3339(
+        updated["written_at"]
+            .as_str()
+            .expect("the updated version time"),
+    )
+    .unwrap();
+    assert_eq!(current["written_at"], updated_at.to_rfc3339());
+
+    sqlx::query(
+        "UPDATE profile_versions SET written_at = '270000-01-01 00:00:00+00'::timestamptz \
+         WHERE role_id = $1 AND version = 1",
+    )
+    .bind(&role_id)
+    .execute(&pool)
+    .await
+    .expect("make only the first version's stored time unreadable");
+    let (unreadable_status, unreadable) = get(&client, &base, &first_version_path, &role_id).await;
+    sqlx::query(
+        "UPDATE profile_versions SET written_at = ($2::text)::timestamptz \
+         WHERE role_id = $1 AND version = 1",
+    )
+    .bind(&role_id)
+    .bind(written_at)
+    .execute(&pool)
+    .await
+    .expect("restore the first version's exact time");
+    assert_eq!(unreadable_status, 500, "{unreadable}");
+    assert_eq!(unreadable["code"], "dependency_unavailable");
+    let (status, restored) = get(&client, &base, &first_version_path, &role_id).await;
+    assert_eq!(status, 200, "the restored version reads: {restored}");
+    assert_eq!(restored["written_at"], written_at);
+
+    let mut holder = pool.begin().await.expect("begin fixture transaction");
+    let version: i32 = sqlx::query_scalar(
+        "SELECT current_version FROM agent_profiles WHERE role_id = $1 FOR UPDATE",
+    )
+    .bind(&role_id)
+    .fetch_one(&mut *holder)
+    .await
+    .expect("hold the role's current version anchor");
+    assert_eq!(version, 3);
+    let holder_pid = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *holder)
+        .await
+        .expect("identify the anchor lock holder");
+    let rewrite =
+        tokio::spawn(async move { put(&client, &base, &profile_path, &role_id, &body).await });
+    lock_wait::observe(&pool, holder_pid, &rewrite).await;
+    let while_blocked: time::OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
+        .fetch_one(&mut *holder)
+        .await
+        .expect("sample while the request waits for the anchor");
+    holder.commit().await.expect("release the version anchor");
+    let (status, queued) = tokio::time::timeout(std::time::Duration::from_secs(10), rewrite)
+        .await
+        .expect("the writer finishes after the anchor is released")
+        .expect("the write task completes");
+    assert_eq!(status, 200, "the held writer finishes: {queued}");
+    assert_eq!(queued["version"], 4);
+    let queued_time = reasonbraid_core::UtcTimestamp::parse_rfc3339(
+        queued["written_at"]
+            .as_str()
+            .expect("the queued version time"),
+    )
+    .unwrap();
+    assert!(
+        queued_time.unix_nanoseconds() <= while_blocked.unix_timestamp_nanos(),
+        "the writer samples its evaluation time before the anchor wait: {queued}"
+    );
 }
 
 /// THE gates: a stranger cannot write the profile (only the role itself), a

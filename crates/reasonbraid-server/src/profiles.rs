@@ -8,12 +8,14 @@
 //! The visibility policy is stored here and ENFORCED by the `.1.3` read surface;
 //! this module owns the schema + the write path + the content addressing.
 
+use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use sqlx::{PgConnection, PgPool};
 
-use chrono::{DateTime, Utc};
+use time::OffsetDateTime;
 
 /// The §10.1 registration profile. `deny_unknown_fields`: an unknown field is a
 /// typed rejection, never silently dropped.
@@ -340,7 +342,7 @@ pub struct ProfileVersionRow {
     pub content_hash: String,
     pub profile: Value,
     pub written_by: String,
-    pub written_at: DateTime<Utc>,
+    pub written_at: UtcTimestamp,
 }
 
 /// The current profile + its version metadata.
@@ -351,7 +353,23 @@ pub struct CurrentProfile {
     pub content_hash: String,
     pub profile: Value,
     pub written_by: String,
-    pub written_at: DateTime<Utc>,
+    pub written_at: UtcTimestamp,
+}
+
+type StoredProfileVersion = (i32, String, Value, String, OffsetDateTime);
+
+fn current_from_stored(
+    role_id: &str,
+    (version, content_hash, profile, written_by, written_at): StoredProfileVersion,
+) -> Result<CurrentProfile, sqlx::Error> {
+    Ok(CurrentProfile {
+        role_id: role_id.to_string(),
+        version,
+        content_hash,
+        profile,
+        written_by,
+        written_at: crate::db::decode_utc_timestamp(written_at, "written_at")?,
+    })
 }
 
 /// Write (or replace) the profile on the caller's OWN transaction
@@ -375,7 +393,7 @@ pub async fn write_profile_in_tx(
     role_id: &str,
     writer: &str,
     profile: &AgentProfile,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<CurrentProfile, sqlx::Error> {
     let hash = content_hash(profile).map_err(|e| {
         sqlx::Error::Decode(Box::new(std::io::Error::new(
@@ -417,7 +435,7 @@ pub async fn write_profile_in_tx(
          VALUES ($1, 0, $2) ON CONFLICT (role_id) DO NOTHING",
     )
     .bind(role_id)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .execute(&mut *tx)
     .await?;
     let current: i32 = sqlx::query_scalar(
@@ -437,7 +455,7 @@ pub async fn write_profile_in_tx(
     .bind(&hash)
     .bind(&profile_json)
     .bind(writer)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .execute(&mut *tx)
     .await?;
 
@@ -448,7 +466,7 @@ pub async fn write_profile_in_tx(
     )
     .bind(role_id)
     .bind(next)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .execute(&mut *tx)
     .await?;
 
@@ -474,7 +492,7 @@ pub async fn current_profile(
     pool: &PgPool,
     role_id: &str,
 ) -> Result<Option<CurrentProfile>, sqlx::Error> {
-    let row: Option<(i32, String, Value, String, DateTime<Utc>)> = sqlx::query_as(
+    let row: Option<StoredProfileVersion> = sqlx::query_as(
         "SELECT v.version, v.content_hash, v.profile, v.written_by, v.written_at \
          FROM profile_versions v JOIN agent_profiles p ON p.role_id = v.role_id \
          WHERE v.role_id = $1 AND v.version = p.current_version",
@@ -482,16 +500,8 @@ pub async fn current_profile(
     .bind(role_id)
     .fetch_optional(pool)
     .await?;
-    Ok(row.map(
-        |(version, content_hash, profile, written_by, written_at)| CurrentProfile {
-            role_id: role_id.to_string(),
-            version,
-            content_hash,
-            profile,
-            written_by,
-            written_at,
-        },
-    ))
+    row.map(|stored| current_from_stored(role_id, stored))
+        .transpose()
 }
 
 /// Read ONE historical version (the content-addressed history stays readable).
@@ -500,7 +510,7 @@ pub async fn version_at(
     role_id: &str,
     version: i32,
 ) -> Result<Option<ProfileVersionRow>, sqlx::Error> {
-    let row: Option<(i32, String, Value, String, DateTime<Utc>)> = sqlx::query_as(
+    let row: Option<StoredProfileVersion> = sqlx::query_as(
         "SELECT version, content_hash, profile, written_by, written_at \
          FROM profile_versions WHERE role_id = $1 AND version = $2",
     )
@@ -508,29 +518,40 @@ pub async fn version_at(
     .bind(version)
     .fetch_optional(pool)
     .await?;
-    Ok(row.map(
-        |(version, content_hash, profile, written_by, written_at)| ProfileVersionRow {
+    row.map(|(version, content_hash, profile, written_by, written_at)| {
+        Ok(ProfileVersionRow {
             version,
             content_hash,
             profile,
             written_by,
-            written_at,
-        },
-    ))
+            written_at: crate::db::decode_utc_timestamp(written_at, "written_at")?,
+        })
+    })
+    .transpose()
 }
 
 /// The version list (the audit of every write).
 pub async fn version_list(
     pool: &PgPool,
     role_id: &str,
-) -> Result<Vec<(i32, String, String, DateTime<Utc>)>, sqlx::Error> {
-    sqlx::query_as(
+) -> Result<Vec<(i32, String, String, UtcTimestamp)>, sqlx::Error> {
+    let rows: Vec<(i32, String, String, OffsetDateTime)> = sqlx::query_as(
         "SELECT version, content_hash, written_by, written_at \
          FROM profile_versions WHERE role_id = $1 ORDER BY version",
     )
     .bind(role_id)
     .fetch_all(pool)
-    .await
+    .await?;
+    rows.into_iter()
+        .map(|(version, content_hash, written_by, written_at)| {
+            Ok((
+                version,
+                content_hash,
+                written_by,
+                crate::db::decode_utc_timestamp(written_at, "written_at")?,
+            ))
+        })
+        .collect()
 }
 
 /// Take the role's version anchor when — and only when — one already exists.
@@ -560,7 +581,7 @@ pub(crate) async fn current_profile_in_tx(
     tx: &mut PgConnection,
     role_id: &str,
 ) -> Result<Option<CurrentProfile>, sqlx::Error> {
-    let row: Option<(i32, String, Value, String, DateTime<Utc>)> = sqlx::query_as(
+    let row: Option<StoredProfileVersion> = sqlx::query_as(
         "SELECT v.version, v.content_hash, v.profile, v.written_by, v.written_at \
          FROM profile_versions v JOIN agent_profiles p ON p.role_id = v.role_id \
          WHERE v.role_id = $1 AND v.version = p.current_version",
@@ -568,16 +589,8 @@ pub(crate) async fn current_profile_in_tx(
     .bind(role_id)
     .fetch_optional(&mut *tx)
     .await?;
-    Ok(row.map(
-        |(version, content_hash, profile, written_by, written_at)| CurrentProfile {
-            role_id: role_id.to_string(),
-            version,
-            content_hash,
-            profile,
-            written_by,
-            written_at,
-        },
-    ))
+    row.map(|stored| current_from_stored(role_id, stored))
+        .transpose()
 }
 
 /// The owner's attestation on a caller-owned transaction: the named capability
@@ -603,7 +616,7 @@ pub(crate) async fn attest_capability_in_tx(
     writer: &str,
     taxonomy_id: &str,
     evidence_ref: &str,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<Option<CurrentProfile>, sqlx::Error> {
     let Some(current) = current_profile_in_tx(&mut *tx, role_id).await? else {
         return Ok(None);

@@ -16,6 +16,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use reasonbraid_core::fixture::Fixture;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_server::ca::ensure_server_ca;
 use reasonbraid_server::health::{self, Dependency, HealthMonitor};
 use reasonbraid_server::secret_store::SecretStore;
@@ -92,7 +93,7 @@ async fn a_stopped_dependency_is_reported_down_with_its_last_up_instant() {
     let scratch = format!(
         "reasonbraid_health_{}_{}",
         std::process::id(),
-        chrono::Utc::now().timestamp_micros()
+        UtcTimestamp::now().unix_nanoseconds().div_euclid(1_000)
     );
     sqlx::query(&format!("CREATE DATABASE {scratch}"))
         .execute(&pool)
@@ -233,7 +234,7 @@ async fn the_first_probe_round_completes_before_the_prober_is_handed_back() {
     let monitor = HealthMonitor::new(&dependencies, Duration::from_secs(60));
     let prober =
         health::spawn_prober(monitor.clone(), dependencies, Duration::from_secs(3600)).await;
-    let (healthy, body) = monitor.report_at(chrono::Utc::now());
+    let (healthy, body) = monitor.report_at(UtcTimestamp::now());
     assert!(healthy, "{body}");
     assert_eq!(state_of(&body, "postgres")["state"], json!("up"));
     prober.abort();
@@ -278,7 +279,7 @@ async fn one_hung_dependency_does_not_delay_the_others() {
     health::probe_all(&monitor, &dependencies).await;
     let elapsed = started.elapsed();
 
-    let (healthy, body) = monitor.report_at(chrono::Utc::now());
+    let (healthy, body) = monitor.report_at(UtcTimestamp::now());
     assert!(!healthy, "{body}");
     assert_eq!(body["dependencies"][0]["state"], json!("down"), "{body}");
     assert!(

@@ -526,6 +526,10 @@ python3 -B scripts/project_env.py python3 -B scripts/rehearse_rollback.py \
   round run at the same time, so one dependency that hangs does not delay news
   about the others.
 
+  The freshness comparison uses the full UTC instant. A probe exactly
+  30 seconds old is fresh. One nanosecond later it reads `stale`, even though
+  the displayed `age_ms` is still 30,000.
+
   This is a real run: the server was started, then its PostgreSQL was stopped.
 
   ```json

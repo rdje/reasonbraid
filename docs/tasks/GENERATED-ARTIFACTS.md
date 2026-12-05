@@ -2949,13 +2949,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     outbox lease precision after sharing the encoder.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.61`
-  Status: `pending` — migrate dependency health observation dates.
-  Owner: engineering, after the policy correction expiry writer.
+  Status: `done` — migrate dependency health observation dates.
+  Owner: REASONBRAID-REPAIR-1841, after clean `188018b9`.
   Scope: move observations, report clocks, freshness and signed age display
     to shared UTC. Keep the existing certificate validity checks at their
     caller boundary and preserve the JSON time spelling.
   Acceptance: prove the equality and one-nanosecond staleness boundary.
     Run the live health cases for first probe, dependency loss and last-up time.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.62`
+  Status: `pending` — migrate the UTC operating-hours evaluator.
+  Owner: engineering, after the dependency health observations.
+  Scope: move evaluation and its presence, delivery and initiation callers to
+    shared UTC. Keep start-inclusive, end-exclusive windows and midnight wraps.
+  Source finding: the current parser requires five bytes per endpoint, while
+    the underlying hour and minute fields trim leading whitespace and accept
+    one or two digits. This can admit some noncanonical strings under the
+    book's two-digit format. Confirm the accepted forms with a focused control
+    before replacing the parser. Preserve stored plans and document the
+    supported spelling in the availability guide.
+  Acceptance: check equal ends, the inclusive and exclusive edges, a wrap,
+    a historical instant before 1970, and legacy parser behavior. Exercise the
+    existing wake and presence entry points that consume the same clock.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3066,7 +3081,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.61` | `pending` | Migrate dependency health observation dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.62` | `pending` | Migrate UTC operating-hour evaluation and verify existing accepted input. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3136,6 +3151,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1co | `GENERATED-ARTIFACTS.6.17.5.58` | `done` | Four PostgreSQL cases cover exact historical evidence dates, replay, tenant scope and namespaces. |
 | 1cp | `GENERATED-ARTIFACTS.6.17.5.59` | `done` | Two PostgreSQL cases pass for deployment receipt timestamp precision, custody and tenant scope. |
 | 1cq | `GENERATED-ARTIFACTS.6.17.5.60` | `done` | Three PostgreSQL cases cover exact correction expiry, waiver scheduling and outbox lease encoding. |
+| 1cr | `GENERATED-ARTIFACTS.6.17.5.61` | `done` | Three unit cases and two live controls verify exact health freshness, initial probing and last-up time. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5974,3 +5990,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test outbox_worker --offline -- --nocapture --test-threads=1 --exact outbox_lease_preserves_postgres_epoch_precision` passed 1 with 7 filtered out. The runner stopped and removed the shared isolated PostgreSQL cluster. Formatting and `git diff --check` passed.
 - [x] **LOCKSTEP** — The policy chapter explains the immediate response and stored precision with a concrete offset example.
 - Commit: REASONBRAID-REPAIR-1840 (leaf GENERATED-ARTIFACTS.6.17.5.60).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.61
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1841 | Preserve UTC precision in dependency health observations
+- Behavior: record and report probe clocks with shared UTC. Freshness uses the entire instant, while the existing `age_ms` displays signed whole milliseconds. Observed, checked and last-up timestamps keep their UTC offset spelling.
+- Limits: the probe schedule and bounded certificate validity checks continue to supply the same outcomes. The health body discloses state and age without the private probe error detail. Other Server clock paths still require migration.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Health observations and report clocks still used Chrono's date and duration types. The route compares full instants even though its age field is expressed in whole milliseconds.
+- [x] **ADDRESSED** — Use shared UTC exact duration and signed age calculations. Convert certificate validity instants at the current certificate API boundary.
+- [x] **FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-server --lib health::tests -- --nocapture --test-threads=1` passed 3 with 358 filtered out. A negative signed age stays fresh. A probe at 30 seconds is fresh and one nanosecond later is stale. Both observations show `age_ms: 30000` and the latter report preserves nine fractional digits.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test health --offline -- --nocapture --test-threads=1 --exact a_stopped_dependency_is_reported_down_with_its_last_up_instant the_first_probe_round_completes_before_the_prober_is_handed_back` passed 2 with 1 filtered out. The HTTP probe reports real dependency loss, retains the last-up instant and keeps probe details in logs. The runner stopped and removed the owned PostgreSQL cluster. Formatting and `git diff --check` passed.
+- [x] **LOCKSTEP** — The deployment chapter explains the example threshold and displayed age in the real operator surface.
+- Commit: REASONBRAID-REPAIR-1841 (leaf GENERATED-ARTIFACTS.6.17.5.61).

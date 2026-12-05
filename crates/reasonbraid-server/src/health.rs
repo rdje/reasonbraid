@@ -40,7 +40,7 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use serde_json::{json, Value};
 use sqlx::PgPool;
 
@@ -123,7 +123,9 @@ impl Dependency {
                 .map_err(|e| format!("the CA's renewal was due and failed: {e}")),
             Dependency::ServerCa { cas } => {
                 let (not_before, not_after) = crate::ca::validity_window(&cas.issuer().cert_der)?;
-                let now = Utc::now();
+                let not_before = UtcTimestamp::from(not_before);
+                let not_after = UtcTimestamp::from(not_after);
+                let now = UtcTimestamp::now();
                 if now < not_before {
                     Err(format!("not valid before {}", not_before.to_rfc3339()))
                 } else if now >= not_after {
@@ -143,8 +145,8 @@ impl Dependency {
 #[derive(Debug, Clone, PartialEq)]
 struct Observation {
     up: bool,
-    observed_at: DateTime<Utc>,
-    last_up_at: Option<DateTime<Utc>>,
+    observed_at: UtcTimestamp,
+    last_up_at: Option<UtcTimestamp>,
 }
 
 /// A dependency's state as a read reports it.
@@ -194,7 +196,7 @@ impl HealthMonitor {
 
     /// Record one probe outcome observed at `at`. A change of state is logged
     /// with the reason, which is the only place a failed probe's text goes.
-    pub fn record(&self, name: &'static str, outcome: &Result<(), String>, at: DateTime<Utc>) {
+    pub fn record(&self, name: &'static str, outcome: &Result<(), String>, at: UtcTimestamp) {
         let up = outcome.is_ok();
         let mut observations = self
             .observations
@@ -227,22 +229,23 @@ impl HealthMonitor {
     /// The report as of `now`: the JSON body and whether every dependency is
     /// up AND fresh. `now` is the reader's clock; the observations are the
     /// prober's.
-    pub fn report_at(&self, now: DateTime<Utc>) -> (bool, Value) {
+    pub fn report_at(&self, now: UtcTimestamp) -> (bool, Value) {
         let observations = self
             .observations
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
-        let stale_after =
-            chrono::Duration::from_std(self.stale_after).unwrap_or(chrono::Duration::MAX);
         let mut healthy = true;
         let dependencies: Vec<Value> = self
             .names
             .iter()
             .map(|name| {
                 let observation = observations.get(name);
+                let stale = observation
+                    .and_then(|o| now.checked_duration_since(o.observed_at))
+                    .is_some_and(|age| age > self.stale_after);
                 let state = match observation {
                     None => DependencyState::Unobserved,
-                    Some(o) if now - o.observed_at > stale_after => DependencyState::Stale,
+                    Some(_) if stale => DependencyState::Stale,
                     Some(o) if o.up => DependencyState::Up,
                     Some(_) => DependencyState::Down,
                 };
@@ -251,7 +254,7 @@ impl HealthMonitor {
                     "name": name,
                     "state": state.as_str(),
                     "observed_at": observation.map(|o| o.observed_at.to_rfc3339()),
-                    "age_ms": observation.map(|o| (now - o.observed_at).num_milliseconds()),
+                    "age_ms": observation.map(|o| now.signed_millis_since(o.observed_at)),
                     "last_up_at": observation.and_then(|o| o.last_up_at).map(|t| t.to_rfc3339()),
                 })
             })
@@ -280,7 +283,7 @@ impl HealthMonitor {
 pub async fn probe_all(monitor: &HealthMonitor, dependencies: &[Dependency]) {
     let rounds = dependencies.iter().map(|dependency| async move {
         let outcome = dependency.probe().await;
-        (dependency.name(), outcome, Utc::now())
+        (dependency.name(), outcome, UtcTimestamp::now())
     });
     for (name, outcome, at) in futures_util::future::join_all(rounds).await {
         monitor.record(name, &outcome, at);
@@ -311,7 +314,7 @@ pub async fn spawn_prober(
 /// otherwise, with the same body either way. Unauthenticated; see the module
 /// comment for what that permits it to say.
 async fn read_health(State(monitor): State<Arc<HealthMonitor>>) -> Response {
-    let (healthy, body) = monitor.report_at(Utc::now());
+    let (healthy, body) = monitor.report_at(UtcTimestamp::now());
     let status = if healthy {
         StatusCode::OK
     } else {
@@ -342,7 +345,7 @@ mod tests {
     /// calls a dependency up without an observation saying so.
     #[test]
     fn an_unprobed_dependency_is_unobserved_and_not_healthy() {
-        let (healthy, body) = monitor().report_at(Utc::now());
+        let (healthy, body) = monitor().report_at(UtcTimestamp::now());
         assert!(!healthy);
         assert_eq!(body["status"], json!("degraded"));
         assert_eq!(body["dependencies"][0]["state"], json!("unobserved"));
@@ -354,16 +357,29 @@ mod tests {
     #[test]
     fn an_up_observation_goes_stale_when_it_is_not_refreshed() {
         let monitor = monitor();
-        let at = Utc::now();
+        let at = UtcTimestamp::parse_rfc3339("2026-12-05T05:10:00.123456789Z").unwrap();
         monitor.record("publication_root", &Ok(()), at);
-        let (healthy, body) = monitor.report_at(at + chrono::Duration::seconds(30));
+        let earlier = at.checked_sub_duration(Duration::from_millis(1)).unwrap();
+        let (healthy, body) = monitor.report_at(earlier);
+        assert!(healthy, "a probe from the later clock stays fresh: {body}");
+        assert_eq!(body["dependencies"][0]["age_ms"], json!(-1));
+
+        let cutoff = at.checked_add_duration(Duration::from_secs(30)).unwrap();
+        let (healthy, body) = monitor.report_at(cutoff);
         assert!(healthy, "exactly at the bound is still fresh: {body}");
         assert_eq!(body["dependencies"][0]["state"], json!("up"));
         assert_eq!(body["dependencies"][0]["age_ms"], json!(30_000));
-        let (healthy, body) = monitor.report_at(at + chrono::Duration::seconds(31));
+        let just_after = cutoff
+            .checked_add_duration(Duration::from_nanos(1))
+            .unwrap();
+        let (healthy, body) = monitor.report_at(just_after);
         assert!(!healthy);
         assert_eq!(body["dependencies"][0]["state"], json!("stale"));
-        assert_eq!(body["dependencies"][0]["age_ms"], json!(31_000));
+        assert_eq!(body["dependencies"][0]["age_ms"], json!(30_000));
+        assert_eq!(
+            body["checked_at"],
+            json!("2026-12-05T05:10:30.123456790+00:00")
+        );
     }
 
     /// A down observation keeps the last instant the dependency WAS up, which
@@ -371,9 +387,9 @@ mod tests {
     #[test]
     fn a_down_observation_keeps_the_last_up_instant() {
         let monitor = monitor();
-        let up_at = Utc::now();
+        let up_at = UtcTimestamp::now();
         monitor.record("publication_root", &Ok(()), up_at);
-        let down_at = up_at + chrono::Duration::seconds(10);
+        let down_at = up_at.checked_add_duration(Duration::from_secs(10)).unwrap();
         monitor.record("publication_root", &Err("gone".to_owned()), down_at);
         let (healthy, body) = monitor.report_at(down_at);
         assert!(!healthy);

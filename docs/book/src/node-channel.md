@@ -1848,7 +1848,9 @@ as a known limit in [deployment](deployment.md) and the [two-host demo](two-host
 Since `SIGNOFF-REPAIR.11.4.7.2.1.5.1` the binding also exists as a **fact**:
 every incarnation records `node_id`, the node instance that declared it, at the
 one place it is written (node enrollment), and `GET /v1/admin/incarnations` shows
-it. Today it equals `role_id` on every row, because the rule makes it so. A
+it. The inventory includes the stored `valid_from` and `valid_to` in UTC with
+an explicit `+00:00` offset. A missing bound appears as JSON `null`. Today
+`node_id` equals `role_id` on every row, because the rule makes it so. A
 registry that *declares* bindings — a role moving between machines without
 re-enrolling, one machine serving two roles — is not owed before the stable
 release; it is deferred on a condition anyone can read:

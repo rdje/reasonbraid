@@ -34,6 +34,7 @@ use reasonbraid_server::{
 };
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use time::format_description::well_known::Rfc3339;
 
 /// The wiring tests own the thread/channel/authority/budget tables: tests never
 /// run concurrently against the same PG database.
@@ -669,20 +670,47 @@ async fn a_run_names_the_incarnation_current_when_its_result_folds() {
     .await
     .expect("the role's incarnation");
     // …ends, and another begins, before the result arrives.
-    sqlx::query("UPDATE incarnations SET valid_to = now() WHERE role_id = $1 AND valid_to IS NULL")
-        .bind(&role)
-        .execute(&pool)
-        .await
-        .expect("the incarnation ends");
-    sqlx::query(
+    let ended_at: time::OffsetDateTime = sqlx::query_scalar(
+        "UPDATE incarnations SET valid_to = now() WHERE incarnation_id = $1 \
+         RETURNING valid_to",
+    )
+    .bind(&offered_under)
+    .fetch_one(&pool)
+    .await
+    .expect("the incarnation ends");
+    let began_at: time::OffsetDateTime = sqlx::query_scalar(
         "INSERT INTO incarnations (incarnation_id, role_id, tenant_id, valid_from, node_id) \
-         VALUES ('inc_after_the_offer', $1, $2, now(), $1)",
+         VALUES ('inc_after_the_offer', $1, $2, now(), $1) \
+         RETURNING valid_from",
     )
     .bind(&role)
     .bind(&tenant)
-    .execute(&pool)
+    .fetch_one(&pool)
     .await
     .expect("the next incarnation begins");
+
+    let (status, list) = get(
+        &client,
+        &server.base(),
+        &format!("/v1/admin/incarnations?tenant_id={tenant}"),
+        &human,
+    )
+    .await;
+    assert_eq!(status, 200, "incarnation inventory: {list}");
+    let incarnations = list["incarnations"].as_array().expect("incarnations array");
+    assert_eq!(incarnations.len(), 2);
+    assert_eq!(incarnations[0]["incarnation_id"], "inc_after_the_offer");
+    assert_eq!(incarnations[0].get("valid_to"), Some(&Value::Null));
+    assert_eq!(incarnations[1]["incarnation_id"], offered_under);
+    for (field, stored) in [
+        (&incarnations[0]["valid_from"], began_at),
+        (&incarnations[1]["valid_to"], ended_at),
+    ] {
+        let wire = field.as_str().expect("inventory date");
+        assert!(wire.ends_with("+00:00"), "{wire}");
+        let decoded = time::OffsetDateTime::parse(wire, &Rfc3339).expect("valid RFC 3339 date");
+        assert_eq!(decoded, stored);
+    }
 
     let attempt = "att_00000000-0000-7000-8000-00000000004a";
     let result = work_result(&command_id, "an answer", attempt);
@@ -802,8 +830,8 @@ async fn node_result_becomes_one_contribution_despite_duplicates() {
 
     // THE `.1.6.2` run writer: the result's attempt id linked the run to the
     // role's CURRENT incarnation, in the same transaction as the fold.
-    let run: (String, String, String, String, String) = sqlx::query_as(
-        "SELECT r.run_id, r.attempt_id, r.incarnation_id, i.role_id, r.tenant_id \
+    let run: (String, String, String, String, String, time::OffsetDateTime) = sqlx::query_as(
+        "SELECT r.run_id, r.attempt_id, r.incarnation_id, i.role_id, r.tenant_id, r.created_at \
          FROM runs r JOIN incarnations i ON i.incarnation_id = r.incarnation_id",
     )
     .fetch_one(&pool)
@@ -840,6 +868,11 @@ async fn node_result_becomes_one_contribution_despite_duplicates() {
         json!("att_00000000-0000-7000-8000-000000000001")
     );
     assert_eq!(listed[0]["role_id"], json!(role));
+    assert_eq!(listed[0]["incarnation_id"], run.2);
+    let wire = listed[0]["created_at"].as_str().expect("run creation date");
+    assert!(wire.ends_with("+00:00"), "{wire}");
+    let created_at = time::OffsetDateTime::parse(wire, &Rfc3339).expect("valid RFC 3339 date");
+    assert_eq!(created_at, run.5);
 
     // Duplicate transport #1: the SAME event id → the receipt dedupe says no.
     let (status, receipt) = submit_event(

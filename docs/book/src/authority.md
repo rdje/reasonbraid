@@ -836,10 +836,9 @@ Both windows must be nonempty and currently valid: the start is inclusive and
 expiration is exclusive. Revoking the grant, expiring either window or narrowing
 the parent below the grant removes eligibility. No delegation enters this path.
 
-These eleven named GET routes use the exception:
-
-Each takes the tenant explicitly as `?tenant_id=…`, and the caller must hold
-tenant administration over that tenant.
+The named GET routes below use the exception. Each takes the tenant explicitly
+as `?tenant_id=…`, and the caller must hold tenant administration over that
+tenant.
 
 | Route | Own-tenant inspection |
 | --- | --- |
@@ -868,6 +867,10 @@ administrator grant in another tenant cannot inspect Alice's inventory.
 The grant and boundary inventories list the newest `valid_from` first.
 Each `valid_from` and `expires_at` is the stored UTC time with PostgreSQL's
 microsecond precision and an explicit `+00:00` offset.
+Incarnations are ordered by `valid_from` descending. Their `valid_from`
+and `valid_to` fields use that same date format and return JSON `null` for
+a missing bound. Runs are ordered by `created_at` descending and display that
+date with the same precision and offset.
 
 Each attributable allow or authority denial commits a `tenant_admin_inspection`
 record before returning protected data. The record keeps the actual selected

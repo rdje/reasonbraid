@@ -3931,13 +3931,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     existing own-tenant admission and revocation behavior.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.148`
-  Status: `pending` — migrate incarnation and run inventory dates.
-  Owner: engineering, after the authority inventory dates.
+  Status: `done` — incarnation and run inventory dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1929, after clean `08e8abe8`.
   Scope: read the incarnation validity window and run creation date as
     checked UTC in the administrator inventories. Preserve nullable dates,
     ordering, scope and the existing run attribution.
   Acceptance: check stored dates and nulls, and run and incarnation output
     under the ordinary inspection path.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.149`
+  Status: `pending` — retire Chrono from the remaining HTTP database reads.
+  Owner: engineering, after the incarnation and run inventory dates.
+  Scope: decode the automatic initiation availability clock from the
+    original profile query as checked UTC. Read only the served fields of
+    the recruitment panel snapshot in the call detail response.
+  Acceptance: check the stored operating-hours decision and call detail
+    projection through their existing HTTP entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4123,7 +4132,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.148` | `pending` | Migrate incarnation and run inventory dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.149` | `pending` | Retire Chrono from the remaining HTTP database reads. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4280,6 +4289,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzd | `GENERATED-ARTIFACTS.6.17.5.145` | `done` | Two native cases cover receipt dates, commit and subscriber preferences. |
 | 1fze | `GENERATED-ARTIFACTS.6.17.5.146` | `done` | One unit and four native cases cover invitation dates, expiry and quota. |
 | 1fzf | `GENERATED-ARTIFACTS.6.17.5.147` | `done` | Three native cases cover authority inventory dates, scope and revocation. |
+| 1fzg | `GENERATED-ARTIFACTS.6.17.5.148` | `done` | Three native cases cover incarnation and run dates, linkage and inspection receipts. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8256,3 +8266,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — All four displayed dates agree with PostgreSQL at microsecond precision. Revoked statuses, applicable authority refusals and own-tenant inspection receipts hold. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The authority chapter describes the inventory ordering, date format and precision.
 - Commit: REASONBRAID-REPAIR-1928 (leaf GENERATED-ARTIFACTS.6.17.5.147).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.148
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1929 | Migrate incarnation and run inventory dates
+- Behavior: decode incarnation validity bounds and run creation dates as checked UTC on the administrator inventory routes.
+- Limits: PostgreSQL retains microseconds. The endpoints keep their explicit UTC offsets, nullable incarnation bounds, ordering and recorded run linkage.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both operator inventories still decoded their stored dates through Chrono. The authority chapter also stated an outdated count immediately above its current inspection route table.
+- [x] **ADDRESSED** — Use the guarded UTC reader for the inventory dates and let the named route table enumerate its current inspections. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_work --offline -- --test-threads=1 --exact a_run_names_the_incarnation_current_when_its_result_folds node_result_becomes_one_contribution_despite_duplicates` and the same exact runner for `command_api` case `failed_response_query_retains_its_real_committed_inspection_admission` passed three native PostgreSQL cases.
+- [x] **NO REGRESSION** — Returned dates agree with PostgreSQL at microsecond precision, the open incarnation has an explicit null bound, and the inventory orders the new incarnation before the previous one. Run linkage, duplicate delivery protection and the inspection receipt for a failing query hold. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The authority and node channel chapters describe the administrator inventory dates, ordering and nulls.
+- Commit: REASONBRAID-REPAIR-1929 (leaf GENERATED-ARTIFACTS.6.17.5.148).

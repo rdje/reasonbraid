@@ -9535,8 +9535,8 @@ async fn list_incarnations(
                 Option<String>,
                 Option<String>,
                 Option<Value>,
-                Option<DateTime<Utc>>,
-                Option<DateTime<Utc>>,
+                Option<time::OffsetDateTime>,
+                Option<time::OffsetDateTime>,
                 Option<String>,
             );
             let rows: Vec<Row> = sqlx::query_as(
@@ -9547,7 +9547,7 @@ async fn list_incarnations(
     .bind(q.tenant_id.to_string())
     .fetch_all(&pool)
     .await?;
-            let incarnations: Vec<Value> = rows
+            let incarnations = rows
                 .into_iter()
                 .map(
                     |(
@@ -9561,7 +9561,13 @@ async fn list_incarnations(
                         valid_to,
                         node_id,
                     )| {
-                        json!({
+                        let valid_from = valid_from
+                            .map(|at| crate::db::decode_utc_timestamp(at, "valid_from"))
+                            .transpose()?;
+                        let valid_to = valid_to
+                            .map(|at| crate::db::decode_utc_timestamp(at, "valid_to"))
+                            .transpose()?;
+                        Ok(json!({
                             "incarnation_id": incarnation_id,
                             "role_id": role_id,
                             // §8.1: which node instance ran it
@@ -9573,10 +9579,10 @@ async fn list_incarnations(
                             "config": config,
                             "valid_from": valid_from.map(|d| d.to_rfc3339()),
                             "valid_to": valid_to.map(|d| d.to_rfc3339()),
-                        })
+                        }))
                     },
                 )
-                .collect();
+                .collect::<Result<Vec<_>, sqlx::Error>>()?;
             Ok(Json(
                 json!({ "tenant_id": q.tenant_id.to_string(), "incarnations": incarnations }),
             ))
@@ -9586,8 +9592,7 @@ async fn list_incarnations(
 }
 
 /// The tenant's runs (`.1.6.2`; deferral #4's second half) — each run links its
-/// attempt to the incarnation that ran it, the inspection surface the chain
-/// rides.
+/// attempt to the role's incarnation current when the result was folded.
 async fn list_runs(
     State(state): State<Arc<ApiState>>,
     Query(q): Query<AdminListQuery>,
@@ -9600,7 +9605,7 @@ async fn list_runs(
         q.tenant_id,
         reasonbraid_core::TenantAdminInspection::Runs {},
         |pool| async move {
-            type Row = (String, String, String, Option<String>, DateTime<Utc>);
+            type Row = (String, String, String, Option<String>, time::OffsetDateTime);
             let rows: Vec<Row> = sqlx::query_as(
                 "SELECT r.run_id, r.incarnation_id, i.role_id, r.attempt_id, r.created_at \
          FROM runs r JOIN incarnations i ON i.incarnation_id = r.incarnation_id \
@@ -9609,20 +9614,21 @@ async fn list_runs(
             .bind(q.tenant_id.to_string())
             .fetch_all(&pool)
             .await?;
-            let runs: Vec<Value> = rows
+            let runs = rows
                 .into_iter()
                 .map(
                     |(run_id, incarnation_id, role_id, attempt_id, created_at)| {
-                        json!({
+                        let created_at = crate::db::decode_utc_timestamp(created_at, "created_at")?;
+                        Ok(json!({
                             "run_id": run_id,
                             "incarnation_id": incarnation_id,
                             "role_id": role_id,
                             "attempt_id": attempt_id,
                             "created_at": created_at.to_rfc3339(),
-                        })
+                        }))
                     },
                 )
-                .collect();
+                .collect::<Result<Vec<_>, sqlx::Error>>()?;
             Ok(Json(
                 json!({ "tenant_id": q.tenant_id.to_string(), "runs": runs }),
             ))

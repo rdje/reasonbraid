@@ -1457,7 +1457,7 @@ async fn the_recipient_controls_explicit_read_receipts_independently_of_ack() {
 
 #[tokio::test]
 async fn inbox_cutoff_selects_only_older_unopened_messages_for_the_recipient() {
-    use chrono::{DateTime, Duration, Utc};
+    use time::{format_description::well_known::Rfc3339, macros::offset, Duration, OffsetDateTime};
 
     let _guard = guard().await;
     let Some(pool) = pool().await else { return };
@@ -1466,17 +1466,21 @@ async fn inbox_cutoff_selects_only_older_unopened_messages_for_the_recipient() {
     let client = reqwest::Client::new();
     let (_, _, sender, recipient) = tenant_with_two_roles(&client, &base, "unopened").await;
     let (_, _, foreign, _) = tenant_with_two_roles(&client, &base, "unopened-foreign").await;
-    let cutoff =
-        DateTime::from_timestamp((Utc::now() - Duration::minutes(30)).timestamp(), 0).unwrap();
+    let cutoff: OffsetDateTime = sqlx::query_scalar(
+        "SELECT date_trunc('second', now() - INTERVAL '30 minutes') + INTERVAL '0.123456 seconds'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
     let mut messages = std::collections::BTreeMap::new();
-    for (name, minutes) in [
-        ("expired", -40),
-        ("opened", -30),
-        ("acknowledged", -20),
-        ("oldest", -10),
-        ("second", -5),
-        ("boundary", 0),
-        ("new", 1),
+    for (name, age) in [
+        ("expired", -Duration::minutes(40)),
+        ("opened", -Duration::minutes(30)),
+        ("acknowledged", -Duration::minutes(20)),
+        ("oldest", -Duration::minutes(10)),
+        ("second", -Duration::microseconds(1)),
+        ("boundary", Duration::ZERO),
+        ("new", Duration::minutes(1)),
     ] {
         let (status, receipt) = send(&client, &base, &sender, question(&recipient, name)).await;
         assert_eq!(status, 201, "{receipt}");
@@ -1490,7 +1494,7 @@ async fn inbox_cutoff_selects_only_older_unopened_messages_for_the_recipient() {
             "UPDATE role_messages SET created_at = $2, expires_at = $3 WHERE message_id = $1",
         )
         .bind(id)
-        .bind(cutoff + Duration::minutes(minutes))
+        .bind(cutoff + age)
         .bind(expires_at)
         .execute(&pool)
         .await
@@ -1530,7 +1534,7 @@ async fn inbox_cutoff_selects_only_older_unopened_messages_for_the_recipient() {
     let (_, before) = read(&client, &base, &recipient, "/v1/messages").await;
     let (_, sent_before) = read(&client, &base, &sender, "/v1/messages/sent").await;
 
-    let cutoff = cutoff.to_rfc3339();
+    let cutoff = cutoff.to_offset(offset!(+2:30)).format(&Rfc3339).unwrap();
     let filtered = |role: &str, after: Option<&str>| {
         let request = client
             .get(format!("{base}/v1/messages"))
@@ -2697,6 +2701,29 @@ async fn a_refusal_list_is_its_recipients_own() {
         .await,
         1,
         "b's refusal stands"
+    );
+    let (status, _) = refusal(&client, &server.base(), reqwest::Method::PUT, &b, "*").await;
+    assert_eq!(status, 201);
+    sqlx::query(
+        "UPDATE message_refusals SET created_at = CASE WHEN sender_id = $3 \
+             THEN '2026-01-03T02:03:04.123456+00:00'::timestamptz \
+             ELSE '2026-02-01T04:05:06.654321+00:00'::timestamptz END \
+         WHERE tenant_id = $1 AND recipient_role = $2",
+    )
+    .bind(&tenant)
+    .bind(&b)
+    .bind(&a)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (status, own) = read(&client, &server.base(), &b, "/v1/messages/refusals").await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        own["refusals"],
+        json!([
+            {"sender_id": a, "since": "2026-01-03T02:03:04.123456+00:00"},
+            {"sender_id": "*", "since": "2026-02-01T04:05:06.654321+00:00"}
+        ])
     );
 }
 

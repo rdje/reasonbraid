@@ -16,7 +16,6 @@
 //! tenant_id)`; a role of another tenant is refused with the answer a role that
 //! does not exist gets, so a refusal reveals no other tenant's roles.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::UtcTimestamp;
 use serde::Serialize;
 use sqlx::{postgres::PgRow, PgConnection, Postgres, Row, Transaction};
@@ -428,7 +427,7 @@ pub async fn page(
     reader: &str,
     after: Option<&str>,
     limit: i64,
-    unopened_before: Option<DateTime<Utc>>,
+    unopened_before: Option<UtcTimestamp>,
 ) -> Result<Vec<Stored>, sqlx::Error> {
     let sql = match side {
         Side::Mailbox => {
@@ -461,7 +460,11 @@ pub async fn page(
         .bind(after)
         .bind(limit);
     let query = match side {
-        Side::Mailbox => query.bind(unopened_before),
+        Side::Mailbox => query.bind(
+            unopened_before
+                .map(crate::db::encode_utc_timestamp)
+                .transpose()?,
+        ),
         Side::Sent => query,
     };
     query.fetch_all(connection).await
@@ -711,15 +714,18 @@ pub async fn refusals(
     connection: &mut PgConnection,
     tenant_id: &str,
     recipient: &str,
-) -> Result<Vec<(String, DateTime<Utc>)>, sqlx::Error> {
-    sqlx::query_as(
+) -> Result<Vec<(String, UtcTimestamp)>, sqlx::Error> {
+    let rows = sqlx::query_as(
         "SELECT sender_id, created_at FROM message_refusals \
          WHERE tenant_id = $1 AND recipient_role = $2 ORDER BY created_at, sender_id",
     )
     .bind(tenant_id)
     .bind(recipient)
     .fetch_all(connection)
-    .await
+    .await?;
+    rows.into_iter()
+        .map(|(sender, at)| Ok((sender, crate::db::decode_utc_timestamp(at, "created_at")?)))
+        .collect()
 }
 
 /// Refuse `sender` (or [`EVERY_SENDER`]). `true` when this call wrote the

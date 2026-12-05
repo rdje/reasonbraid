@@ -281,13 +281,14 @@ without `after` always starts at the oldest message still waiting, so nothing
 waiting is ever skipped for good.
 
 To inspect older unread mail, add `unopened_before` to `GET /v1/messages`.
-It takes an RFC 3339 timestamp and returns waiting messages created strictly
-before it that the recipient has yet to open. Private opens also count as
-opens. Use the same cutoff on each page.
+The server reads the RFC 3339 timestamp as checked UTC and compares it at
+PostgreSQL's microsecond precision. It returns waiting messages created
+strictly before the cutoff that the recipient has yet to open. Private opens
+also count as opens. Use the same cutoff on each page.
 
 ```bash
 curl -fsS -G -H "x-reasonbraid-principal: $A_ROLE" \
-  --data-urlencode 'unopened_before=2026-12-04T08:00:00Z' \
+  --data-urlencode 'unopened_before=2026-12-04T10:30:00.123456+02:30' \
   --data-urlencode 'limit=20' "$RB_URL/v1/messages"
 ```
 
@@ -849,7 +850,8 @@ refused sender is answered `403 recipient_refuses` and written nowhere. The
 answer is `201` when the refusal is new and `200` with `"replayed": true` when
 it already stood. `DELETE` on the same path clears it, and says in `cleared`
 whether there was one to clear. `GET /v1/messages/refusals` lists the role's
-refusals, each with the sender and since when.
+refusals oldest first, using sender ID to break ties. Each `since` date
+retains the stored microseconds and carries the explicit `+00:00` offset.
 
 Changing a refusal is ordered with guarded sends. If a send already holds the
 tenant's shared guard, a concurrent `PUT` waits for that transaction to finish

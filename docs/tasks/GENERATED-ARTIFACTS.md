@@ -3803,13 +3803,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     replay, and acknowledgement expiry.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.135`
-  Status: `pending` — migrate the unopened mailbox cutoff and refusal dates.
-  Owner: engineering, after the stored mailbox read model.
+  Status: `done` — the unopened mailbox cutoff and refusal dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1916, after clean `3c098277`.
   Scope: use checked UTC for the unopened cutoff at the HTTP and PostgreSQL
     boundary and for the stored refusal dates. Preserve the existing cutoff
     grammar, strict exclusion and refusal ordering.
   Acceptance: check offset and fractional precision on a paged unopened
     mailbox, and exact ordered dates on the calling role's refusal list.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.136`
+  Status: `pending` — migrate node inbox inspection and administrator presence dates.
+  Owner: engineering, after the remaining mailbox dates.
+  Scope: decode stored node inbox acknowledgements and quarantines for HTTP
+    and MCP, and the node lease dates and evaluation clock for administrator
+    presence. Keep the existing wire spellings and authority contracts.
+  Acceptance: check reported dates and absent values for examined inbox rows
+    and node leases, plus the tenant predicates and presence states.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3995,7 +4004,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.135` | `pending` | Migrate the unopened mailbox cutoff and refusal dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.136` | `pending` | Migrate node inbox inspection and administrator presence dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4139,6 +4148,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fq | `GENERATED-ARTIFACTS.6.17.5.132` | `done` | Five native cases cover response, close, export dates and digests. |
 | 1fr | `GENERATED-ARTIFACTS.6.17.5.133` | `done` | Four native cases cover inspection, the shared clock after waits and a budget fault rollback. |
 | 1fs | `GENERATED-ARTIFACTS.6.17.5.134` | `done` | Two unit and five native cases cover exact mailbox dates, expiry, replay and retirement. |
+| 1ft | `GENERATED-ARTIFACTS.6.17.5.135` | `done` | Two native cases cover strict cutoff, paging and exact refusal dates. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7946,3 +7956,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — All four dates retain the explicit UTC offset and agree with PostgreSQL at microsecond precision. Creation and expiry agree across the receipt, inbox and sent page. Replay retains dates and rejects a different lifetime. Privacy, expiry after the ACK wait and the sent retirement state hold. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The messages chapter documents the date format, expiry comparison and sender state precedence.
 - Commit: REASONBRAID-REPAIR-1915 (leaf GENERATED-ARTIFACTS.6.17.5.134).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.135
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1916 | Migrate mailbox cutoff and refusal dates
+- Behavior: use checked UTC to parse and bind the unopened cutoff and read the dates on a role's refusal list.
+- Limits: PostgreSQL compares the cutoff and stores refusal dates at microsecond precision. A message on the cutoff is excluded. Refusal dates keep the explicit UTC offset and existing order.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The remaining mailbox cutoff and refusal queries still used Chrono for the bound or stored timestamps.
+- [x] **ADDRESSED** — Apply the existing UTC wire parser and checked PostgreSQL encoder to the cutoff. Check the refusal dates at the row boundary. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test messages --offline -- --test-threads=1 --exact inbox_cutoff_selects_only_older_unopened_messages_for_the_recipient a_refusal_list_is_its_recipients_own` passed two native PostgreSQL cases.
+- [x] **NO REGRESSION** — The offset-bearing cutoff includes the message one microsecond earlier and excludes the message at equality. Pagination, private-open exclusion and read-only mailbox behavior hold. Owned refusal dates retain their exact microseconds and order, and another role still sees its own empty list. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The messages chapter documents the cutoff precision with an offset example and the refusal list's dates and ordering.
+- Commit: REASONBRAID-REPAIR-1916 (leaf GENERATED-ARTIFACTS.6.17.5.135).

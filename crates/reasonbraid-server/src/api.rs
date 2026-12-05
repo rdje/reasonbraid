@@ -7587,7 +7587,7 @@ struct MessagePageQuery {
 struct InboxPageQuery {
     after: Option<String>,
     limit: Option<i64>,
-    unopened_before: Option<DateTime<Utc>>,
+    unopened_before: Option<UtcTimestamp>,
 }
 
 /// One page of the reader's side, or the caller's refusal: a `limit` outside
@@ -7598,7 +7598,7 @@ async fn message_page(
     tenant: &str,
     reader: &str,
     query: &MessagePageQuery,
-    unopened_before: Option<DateTime<Utc>>,
+    unopened_before: Option<UtcTimestamp>,
 ) -> Result<(Vec<crate::messages::Stored>, Option<String>), ControlApiError> {
     let limit = query.limit.unwrap_or(crate::messages::DEFAULT_PAGE);
     if !(1..=crate::messages::MAX_PAGE).contains(&limit) {

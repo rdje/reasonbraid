@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1878` — migrate budget release and unknown-outcome hold timestamps.
-- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17.5.98` (`pending`).
-- next_action: Migrate the thread budget inspection dates to shared UTC. Continue the workspace migration, schema inventory, private receipt guidance, clean checkpoint and authorized publication. SpecForge's direct release remains pending.
+- latest_commit: `REASONBRAID-REPAIR-1879` — migrate thread budget inspection dates.
+- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17.5.99` (`pending`).
+- next_action: Migrate the budget reservation issuance and expiry readback to shared UTC. Continue the workspace migration, schema inventory, private receipt guidance, clean checkpoint and authorized publication. SpecForge's direct release remains pending.

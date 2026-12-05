@@ -12415,7 +12415,7 @@ async fn get_thread_budget(
             thread_id,
         },
         |pool| async move {
-            let ceiling: Option<(String, Value, String, DateTime<Utc>)> = sqlx::query_as(
+            let ceiling: Option<(String, Value, String, time::OffsetDateTime)> = sqlx::query_as(
                 "SELECT ceiling_id, dimensions, policy_version, created_at \
                  FROM budget_ceilings WHERE tenant_id = $1 AND thread_id = $2",
             )
@@ -12429,6 +12429,7 @@ async fn get_thread_budget(
             let Some((ceiling_id, dimensions, policy_version, created_at)) = ceiling else {
                 return Err(ControlApiError::scope_hidden());
             };
+            let created_at = crate::db::decode_utc_timestamp(created_at, "created_at")?;
 
             type Row = (
                 String,
@@ -12436,11 +12437,11 @@ async fn get_thread_budget(
                 Option<Value>,
                 String,
                 Option<String>,
-                Option<DateTime<Utc>>,
-                DateTime<Utc>,
-                Option<DateTime<Utc>>,
-                Option<DateTime<Utc>>,
-                Option<DateTime<Utc>>,
+                Option<time::OffsetDateTime>,
+                time::OffsetDateTime,
+                Option<time::OffsetDateTime>,
+                Option<time::OffsetDateTime>,
+                Option<time::OffsetDateTime>,
             );
             let rows: Vec<Row> = sqlx::query_as(
                 "SELECT reservation_id, dimensions, usage, status, reason, expires_at, \
@@ -12477,25 +12478,22 @@ async fn get_thread_budget(
                         if let Some(reason) = reason {
                             row.insert("reason".into(), json!(reason));
                         }
-                        if let Some(expires_at) = expires_at {
-                            row.insert("expires_at".into(), json!(expires_at.to_rfc3339()));
+                        for (column, stored) in [
+                            ("expires_at", expires_at),
+                            ("created_at", Some(created_at)),
+                            ("settled_at", settled_at),
+                            ("outcome_unknown_at", outcome_unknown_at),
+                            ("potentially_consumed_at", potentially_consumed_at),
+                        ] {
+                            if let Some(stored) = stored {
+                                let at = crate::db::decode_utc_timestamp(stored, column)?;
+                                row.insert(column.into(), json!(at.to_rfc3339()));
+                            }
                         }
-                        row.insert("created_at".into(), json!(created_at.to_rfc3339()));
-                        if let Some(settled_at) = settled_at {
-                            row.insert("settled_at".into(), json!(settled_at.to_rfc3339()));
-                        }
-                        // The hold is counted past `expires_at` because its
-                        // attempt's outcome is unknown (`SIGNOFF-REPAIR.4.5.1`).
-                        if let Some(at) = outcome_unknown_at {
-                            row.insert("outcome_unknown_at".into(), json!(at.to_rfc3339()));
-                        }
-                        if let Some(at) = potentially_consumed_at {
-                            row.insert("potentially_consumed_at".into(), json!(at.to_rfc3339()));
-                        }
-                        Value::Object(row)
+                        Ok::<_, sqlx::Error>(Value::Object(row))
                     },
                 )
-                .collect();
+                .collect::<Result<_, _>>()?;
 
             Ok(json!({
                 "thread_id": thread_id.to_string(),

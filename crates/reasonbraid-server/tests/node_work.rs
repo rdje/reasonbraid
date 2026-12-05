@@ -3290,6 +3290,34 @@ async fn an_unknown_outcome_keeps_its_hold_past_its_window() {
     let client = reqwest::Client::new();
     let lost = lose_one_response(&client, &server, &pool, "uncertain-hold").await;
 
+    let (status, ledger) = get(
+        &client,
+        &server.base(),
+        &format!(
+            "/v1/threads/{}/budget?tenant_id={}",
+            lost.thread, lost.tenant
+        ),
+        &lost.human,
+    )
+    .await;
+    assert_eq!(status, 200);
+    let held = ledger["reservations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["reservation_id"] == lost.original_reservation)
+        .expect("the original reservation");
+    let stored: time::OffsetDateTime = sqlx::query_scalar(
+        "SELECT outcome_unknown_at FROM budget_reservations WHERE reservation_id = $1",
+    )
+    .bind(&lost.original_reservation)
+    .fetch_one(&pool)
+    .await
+    .expect("the stored unknown outcome date");
+    let stored =
+        UtcTimestamp::from_unix_parts(stored.unix_timestamp(), stored.nanosecond()).unwrap();
+    assert_eq!(held["outcome_unknown_at"], json!(stored.to_rfc3339()));
+
     // The ceiling has room for exactly ONE call: the lost one.
     sqlx::query(
         "UPDATE budget_ceilings SET dimensions = jsonb_set(dimensions, '{calls}', '1') \

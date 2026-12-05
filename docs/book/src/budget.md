@@ -269,8 +269,10 @@ ACK cannot skip a deferred tenant's work. Fully evaluated empty prefixes may be
 passed internally to reach the next eligible prefix.
 
 `GET /v1/threads/{thread_id}/budget` includes `potentially_consumed_at` when
-present and omits it otherwise. Admission, spend breakers and usage inspection
-use the same holding predicate. Migration `0127` backfills active reservations
+present and omits it otherwise. The budget response uses UTC date-time strings
+with a `+00:00` suffix and preserves stored microsecond precision. It omits
+optional dates when the ledger has no value for them. Admission, spend breakers
+and usage inspection use the same holding predicate. Migration `0127` backfills active reservations
 from bound work items with an existing `offered_at`, including expired or
 quarantined rows; it leaves terminal, unoffered and misbound rows unchanged.
 Possible-duplicate administration can replace a command's reservation without

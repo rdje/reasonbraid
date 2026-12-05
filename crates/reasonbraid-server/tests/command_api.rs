@@ -2456,14 +2456,24 @@ async fn budget_read_surface_exposes_the_ledger_through_the_api_only() {
         !denied[0].as_object().unwrap().contains_key("usage"),
         "denied rows carry no usage key: {budget}"
     );
+    for column in [
+        "expires_at",
+        "settled_at",
+        "outcome_unknown_at",
+        "potentially_consumed_at",
+    ] {
+        assert!(denied[0].get(column).is_none(), "{column}: {budget}");
+    }
 
     // Settle the active hold through the real write path; the read shows the usage.
     let reservation_id = active[0]["reservation_id"].as_str().unwrap().to_string();
+    let charged_at =
+        reasonbraid_core::UtcTimestamp::parse_rfc3339("2026-01-15T12:00:00.123456789Z").unwrap();
     reasonbraid_server::settle_reservation(
         &pool,
         &reservation_id,
         &reasonbraid_core::BudgetDimensions::attempt_usage(Some(50), Some(100), None),
-        reasonbraid_core::UtcTimestamp::now(),
+        charged_at,
     )
     .await
     .expect("settle the active reservation");
@@ -2484,7 +2494,11 @@ async fn budget_read_surface_exposes_the_ledger_through_the_api_only() {
     assert_eq!(settled.len(), 1, "the hold reads settled: {after}");
     assert_eq!(settled[0]["usage"]["input_tokens"], json!(50));
     assert_eq!(settled[0]["usage"]["output_tokens"], json!(100));
-    assert!(settled[0]["settled_at"].is_string(), "settled_at: {after}");
+    assert_eq!(
+        settled[0]["settled_at"],
+        json!("2026-01-15T12:00:00.123456+00:00"),
+        "the stored microsecond and UTC offset are both preserved"
+    );
 
     // The inspect gate: a role without `thread_inspect` is a typed 403 (audit row
     // inside the message) — the UI inherits this gate unchanged.

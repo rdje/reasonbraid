@@ -3421,14 +3421,25 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     previous unknown hold coverage, and the actual lost-node recovery path.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.98`
-  Status: `pending` — migrate thread budget inspection dates.
-  Owner: engineering, continuation after budget release and hold stamps.
+  Status: `done` — migrate thread budget inspection dates.
+  Owner: REASONBRAID-REPAIR-1879, after clean `ff2d8cb5`.
   Scope: decode stored ceiling and reservation dates as checked UTC in
     the thread budget HTTP read. Retain the tenant and thread scope, existing
     timestamp wire strings, ordering and optional-field omission.
     ROADMAP §14.3 and the budget inspection guide apply.
   Acceptance: check persisted timestamp precision and optional-field omission
     on real ledger reads, with the existing authorization refusal behavior.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.99`
+  Status: `pending` — migrate the stored budget reservation issuance and expiry readback.
+  Owner: engineering, continuation after thread budget inspection.
+  Scope: decode the SQL writer's returned issue and expiry times as checked UTC
+    and keep the exact returned expiry in the Rust reservation and its node
+    reference. The issuance inputs still use their transitional interface.
+    SIGNOFF-REPAIR.11.30, ROADMAP §14.3 and the budget guide apply.
+  Acceptance: check persisted microsecond precision against a supplied
+    nanosecond value, the embedded dispatch reference, and the allowance rules
+    that use the stored expiry.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3614,7 +3625,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.98` | `pending` | Migrate thread budget inspection dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.99` | `pending` | Migrate the stored budget reservation issuance and expiry readback. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3721,6 +3732,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1dz | `GENERATED-ARTIFACTS.6.17.5.95` | `done` | Two native cases preserve the exact 60-second lease and the server node channel retires direct Chrono. |
 | 1e0 | `GENERATED-ARTIFACTS.6.17.5.96` | `done` | Five native cases preserve the first UTC charge time, repeat behavior and usage accounting. |
 | 1e1 | `GENERATED-ARTIFACTS.6.17.5.97` | `done` | Four native cases preserve UTC release and both unknown hold stamp paths. |
+| 1e2 | `GENERATED-ARTIFACTS.6.17.5.98` | `done` | Three native cases preserve budget date precision, wire offsets and omitted fields. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7047,3 +7059,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test node_work --offline -- --nocapture --test-threads=1 --exact an_unknown_outcome_keeps_its_hold_past_its_window` passed one. `cargo test --locked -p reasonbraid-server --test node_replacement --offline -- --nocapture --test-threads=1 --exact the_replacement_ritual_recovers_a_lost_node` passed one, including the original hold's stored stamp and the authorized rerun. The cluster stopped and was removed. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites and `python3 -B scripts/census_bound_instants.py --self-test` passed 39 controls.
 - [x] **LOCKSTEP** — The budget guide explains the first release time, the stored unknown stamp and the lost-node replay clock.
 - Commit: REASONBRAID-REPAIR-1878 (leaf GENERATED-ARTIFACTS.6.17.5.97).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.98
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1879 | Migrate thread budget inspection dates
+- Behavior: decode the stored ledger dates as checked UTC and preserve the budget response's UTC strings and omitted optional facts.
+- Limits: PostgreSQL supplies microseconds. The response retains existing thread and tenant visibility and reservation ordering.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Budget inspection still decoded the ceiling and five reservation dates through Chrono. This endpoint's existing wire strings use an explicit `+00:00` offset.
+- [x] **ADDRESSED** — Use the checked UTC codec on the database dates and the shared RFC 3339 formatter with the existing offset. Preserve the required creation dates and omit absent optional dates. Keep the original inspect gate and queries.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test command_api --offline -- --nocapture --test-threads=1 --exact budget_read_surface_exposes_the_ledger_through_the_api_only` passed in the owned PostgreSQL runner. The settled row returns the exact `2026-01-15T12:00:00.123456+00:00` after a nanosecond input. A denial omits unset dates, and a role without inspection permission still receives the existing refusal.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test node_work --offline -- --nocapture --test-threads=1 --exact offered_expired_work_agrees_with_inspection_and_spend_breaker_accounting an_unknown_outcome_keeps_its_hold_past_its_window` passed two, including the exact stored unknown stamp and the offered hold's separate optional date. The owned cluster stopped and was removed. The bound timestamp census passed all 80 sites.
+- [x] **LOCKSTEP** — The budget guide describes the existing offset, stored precision and optional-date omission.
+- Commit: REASONBRAID-REPAIR-1879 (leaf GENERATED-ARTIFACTS.6.17.5.98).

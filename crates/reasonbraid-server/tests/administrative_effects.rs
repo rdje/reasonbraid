@@ -38,7 +38,10 @@ use reasonbraid_core::{
     AdministrativeReason, AdministrativeRefusal, AdministrativeTargetId, AuthorizationRecordId,
     TenantId,
 };
-use reasonbraid_server::{load_tenant_administrative_effect, record_administrative_effect_in_tx};
+use reasonbraid_server::{
+    load_authorization_record, load_tenant_administrative_effect,
+    record_administrative_effect_in_tx,
+};
 use serde_json::{json, Value};
 use sqlx::{PgPool, Row};
 use tenant_transaction::{acquire_in_tx, GuardMode};
@@ -857,6 +860,7 @@ async fn enrolled(client: &reqwest::Client, base: &str, name: &str) -> Enrolled 
 /// control never races its own fixture. The PRODUCTION runner, so the control
 /// takes the same lock a revocation takes.
 struct Holder {
+    pid: i32,
     release: oneshot::Sender<()>,
     job: tokio::task::JoinHandle<()>,
 }
@@ -866,9 +870,12 @@ async fn hold(pool: &PgPool, tenant: TenantId, mode: GuardMode) -> Holder {
     let (entered_tx, entered) = oneshot::channel();
     let (release, release_rx) = oneshot::channel();
     let job = tokio::spawn(async move {
-        transact(&pool, &[(tenant, mode)], move |_| {
+        transact(&pool, &[(tenant, mode)], move |tx| {
             Box::pin(async move {
-                let _ = entered_tx.send(());
+                let pid = sqlx::query_scalar("SELECT pg_backend_pid()")
+                    .fetch_one(tx.connection(tenant, mode)?)
+                    .await?;
+                let _ = entered_tx.send(pid);
                 let _ = release_rx.await;
                 Ok::<(), GuardError>(())
             })
@@ -876,11 +883,11 @@ async fn hold(pool: &PgPool, tenant: TenantId, mode: GuardMode) -> Holder {
         .await
         .expect("the holder's guarded transaction completes");
     });
-    timeout(Duration::from_secs(5), entered)
+    let pid = timeout(Duration::from_secs(5), entered)
         .await
         .expect("the holder acquires its guard")
         .expect("the holder reports entry");
-    Holder { release, job }
+    Holder { pid, release, job }
 }
 
 impl Holder {
@@ -1445,9 +1452,14 @@ async fn arming_a_breaker_commits_its_admission_mutation_and_effect_together() {
     );
     assert_eq!(row["tripped_at"], Value::Null);
 
+    let admission = load_authorization_record(&pool, receipt.as_deref().expect("arm receipt"))
+        .await
+        .expect("read the admission")
+        .expect("the admission committed with its mutation");
     let effect = effect_of(&pool, tenant, receipt)
         .await
         .expect("the effect committed with its mutation");
+    assert_eq!(effect.effected_at, admission.decided_at);
     assert_eq!(effect.operation, AdministrativeOperation::BreakerArm {});
     assert!(effect.outcome.changed_protected_state());
     assert_eq!(
@@ -1946,6 +1958,65 @@ async fn authority_that_ends_while_a_breaker_request_waits_refuses_it() {
     // epoch bump, so any advance here could only have come from the blocked
     // request itself. It did not.
     assert_eq!(epoch(&pool, tenant).await, 0);
+}
+
+#[tokio::test]
+async fn breaker_admission_samples_database_time_after_its_guard_wait() {
+    let Some(pool) = pool().await else { return };
+    let base = format!("http://{}", serve(&pool).await);
+    let client = reqwest::Client::new();
+    let alice = enrolled(&client, &base, "breaker-expiry").await;
+    let tenant: TenantId = alice.tenant.parse().unwrap();
+    let holder = hold(&pool, tenant, GuardMode::Shared).await;
+    let request = tokio::spawn({
+        let client = client.clone();
+        let base = base.clone();
+        let admin = alice.admin.clone();
+        let tenant = alice.tenant.clone();
+        async move { arm(&client, &base, &admin, &tenant, json!({"calls": 10})).await }
+    });
+    let waiting_since: time::OffsetDateTime = timeout(Duration::from_secs(5), async {
+        loop {
+            let waiting_since = sqlx::query_scalar(
+                "SELECT query_start FROM pg_stat_activity WHERE datname = current_database() \
+                 AND wait_event_type = 'Lock' AND query LIKE '%tenant_authority_guards%' \
+                 AND $1 = ANY(pg_blocking_pids(pid)) LIMIT 1",
+            )
+            .bind(holder.pid)
+            .fetch_optional(&pool)
+            .await
+            .unwrap();
+            if let Some(waiting_since) = waiting_since {
+                return waiting_since;
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .expect("PostgreSQL observes the request waiting on this holder");
+    let expires_at: time::OffsetDateTime = sqlx::query_scalar(
+        "UPDATE authority_grants SET expires_at = clock_timestamp() \
+         WHERE grant_id = $1 RETURNING expires_at",
+    )
+    .bind(&alice.admin_grant)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert!(waiting_since < expires_at);
+    holder.release().await;
+
+    let (status, receipt, body) = timeout(Duration::from_secs(10), request)
+        .await
+        .expect("the arm completes")
+        .expect("the request task joins");
+    assert_eq!(status, 403, "{body}");
+    let admission = load_authorization_record(&pool, receipt.as_deref().expect("denial receipt"))
+        .await
+        .unwrap()
+        .expect("the denial committed");
+    assert!(admission.decided_at.unix_nanoseconds() >= expires_at.unix_timestamp_nanos());
+    assert!(breaker_row(&pool, &alice.tenant).await.is_none());
+    assert!(effect_of(&pool, tenant, receipt).await.is_none());
 }
 
 #[tokio::test]

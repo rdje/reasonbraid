@@ -16,7 +16,7 @@ use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use futures_util::future::BoxFuture;
-use reasonbraid_core::TenantId;
+use reasonbraid_core::{InvalidUtcTimestamp, TenantId, UtcTimestamp};
 use sqlx::pool::PoolConnection;
 use sqlx::{Connection, PgConnection, PgPool, Postgres, Transaction};
 
@@ -180,10 +180,13 @@ impl<'connection> TenantTransaction<'connection> {
 
     /// Sample at evaluation, after preceding waits (including idempotency), not
     /// at construction. PostgreSQL now()/CURRENT_TIMESTAMP would cache BEGIN time.
+    pub(crate) async fn database_now_utc(&mut self) -> Result<UtcTimestamp, GuardError> {
+        Ok(database_now_utc_in_tx(&mut self.transaction).await?)
+    }
+
+    /// Compatibility for callers still using the original timestamp type.
     pub(crate) async fn database_now(&mut self) -> Result<DateTime<Utc>, GuardError> {
-        Ok(sqlx::query_scalar("SELECT clock_timestamp()")
-            .fetch_one(&mut *self.transaction)
-            .await?)
+        Ok(self.database_now_utc().await?.into())
     }
 }
 
@@ -234,9 +237,19 @@ pub(crate) async fn acquire_in_tx(
 pub(crate) async fn database_now_in_tx(
     tx: &mut PgConnection,
 ) -> Result<DateTime<Utc>, sqlx::Error> {
-    sqlx::query_scalar("SELECT clock_timestamp()")
-        .fetch_one(&mut *tx)
-        .await
+    Ok(database_now_utc_in_tx(tx).await?.into())
+}
+
+async fn database_now_utc_in_tx(tx: &mut PgConnection) -> Result<UtcTimestamp, sqlx::Error> {
+    let at: time::OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
+        .fetch_one(tx)
+        .await?;
+    UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond()).ok_or_else(|| {
+        sqlx::Error::ColumnDecode {
+            index: "clock_timestamp".to_owned(),
+            source: Box::new(InvalidUtcTimestamp),
+        }
+    })
 }
 
 pub(crate) async fn transact<T, F>(

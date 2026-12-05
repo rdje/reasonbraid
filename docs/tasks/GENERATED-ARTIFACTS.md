@@ -3489,13 +3489,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Confirm a trip outside the shared calendar produces a storage error.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.104`
-  Status: `pending` — migrate the guarded authority database clock read.
-  Owner: engineering, after the guarded breaker row reads.
-  Scope: sample the same post-wait PostgreSQL clock through the shared UTC
-    decoder. Preserve the existing clock for transitional callers and pass
+  Status: `done` — the guarded authority database clock samples shared UTC.
+  Owner: REASONBRAID-REPAIR-1885, after clean `dd91e652`.
+  Scope: sample the same post-wait PostgreSQL clock through Time and the
+    checked core UTC constructor. Preserve the clock for transitional callers and pass
     the shared UTC result to breaker administration.
+  Integration: the authority transaction module is also compiled directly by
+    the integration tests. Retain its dependency on shared core UTC types.
   Acceptance: check a real wait across authority expiry and compare the
     decision and effect times on a successful guarded administration.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.105`
+  Status: `pending` — migrate the authorization and administrative evidence timestamps.
+  Owner: engineering, after the guarded authority clock.
+  Scope: use checked UTC for authorization evidence decoding and for the
+    matched administrative effect write and read. Keep tenant scope and the
+    existing effect and decision evidence shape.
+  Acceptance: check precise persisted and returned times, a tenant-scoped
+    evidence read, and storage failure for unrepresentable evidence.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3681,7 +3692,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.104` | `pending` | Migrate the guarded authority database clock read. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.105` | `pending` | Migrate the authorization and administrative evidence timestamps. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3794,6 +3805,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1e5 | `GENERATED-ARTIFACTS.6.17.5.101` | `done` | Four native cases preserve trip precision, reset, admission ordering and rollback. |
 | 1e6 | `GENERATED-ARTIFACTS.6.17.5.102` | `done` | Three native cases preserve the exact status response and inspection receipts. |
 | 1e7 | `GENERATED-ARTIFACTS.6.17.5.103` | `done` | Four native cases preserve valid effects and reject an out-of-calendar stored trip. |
+| 1e8 | `GENERATED-ARTIFACTS.6.17.5.104` | `done` | Three native cases cover post-wait expiry, exact UTC evidence and the transitional caller. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7198,3 +7210,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact messages::send::tests::caller_composes_reply_quota_and_ack_before_commit` passed. The baseline's ordinary refusal became the expected named column storage error. The same run preserved both admission orders and whole caller rollback. The owned green cluster was stopped and removed. The baseline cluster stopped and its ignored diagnostics remain local.
 - [x] **LOCKSTEP** — The authority guide explains the out-of-calendar trip and the storage failure for admission, arm and reset.
 - Commit: REASONBRAID-REPAIR-1884 (leaf GENERATED-ARTIFACTS.6.17.5.103).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.104
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1885 | Migrate the guarded authority database clock
+- Behavior: decode the guarded PostgreSQL evaluation time as shared UTC and use it in the breaker effect.
+- Limits: PostgreSQL supplies microseconds and the guard timing stays the same. Transitional callers still receive a compatible Chrono value from the shared sample.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both existing authority clock reads depended on Chrono's PostgreSQL decoder, including the sample used by the guarded breaker administration.
+- [x] **ADDRESSED** — Use one database clock sampler in both guarded and caller-owned transactions. Apply the checked core UTC constructor in the transaction module, which the integration tests also compile directly. Keep the existing authority-admission timestamp interface until its callers migrate.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test administrative_effects --offline -- --nocapture --test-threads=1 --exact arming_a_breaker_commits_its_admission_mutation_and_effect_together breaker_admission_samples_database_time_after_its_guard_wait authority_that_ends_while_a_revocation_waits_refuses_it` passed three. The new case observes the actual waiter via PostgreSQL, expires the still-active grant while it waits and checks the denial time against expiration. The successful arm's durable decision and effect times are exactly equal.
+- [x] **NO REGRESSION** — The existing revocation case using the transitional guarded clock passed. The owned cluster stopped and was removed. The bound-timestamp census still passed all 80 sites.
+- [x] **LOCKSTEP** — The authority guide states that the breaker admission and effect share one UTC sample.
+- Commit: REASONBRAID-REPAIR-1885 (leaf GENERATED-ARTIFACTS.6.17.5.104).

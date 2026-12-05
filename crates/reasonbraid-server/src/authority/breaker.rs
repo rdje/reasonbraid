@@ -225,7 +225,7 @@ pub(crate) async fn administer_breaker_in_one_transaction(
             }
             // Database time AFTER the guard wait: authority that ended while
             // this request queued must be evaluated as ended.
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
             let authz = CommandAuthz {
                 actor: actor_handle_for_subject(&principal),
@@ -234,7 +234,7 @@ pub(crate) async fn administer_breaker_in_one_transaction(
                 action: GrantAction::TenantAdmin,
                 target: ResourceTarget::Tenant { tenant_id },
             };
-            let record_id = match authorize_in_tx(&mut *conn, &authz, at).await? {
+            let record_id = match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
                 super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
                 super::AuthorizationOutcome::Denied { record_id, reason } => {
                     // The denial record IS the evidence. No operation existed,
@@ -295,7 +295,7 @@ pub(crate) async fn administer_breaker_in_one_transaction(
                     // `SIGNOFF-REPAIR.3.3.4.9` forbids inventing one.
                     submitted_reason: None,
                     outcome: effect,
-                    effected_at: at.into(),
+                    effected_at: at,
                 },
             )
             .await?;

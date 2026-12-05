@@ -1126,7 +1126,8 @@ guard, and recording nothing about what the operation finally did.
 Both now run one transaction under the tenant's **exclusive** authority guard,
 holding the decision time (database time sampled after the guard wait), the
 admission, the tenant-bound breaker selection and row lock, the mutation, and the
-final effect record.
+final effect record. The admission decision and effect use the same UTC sample
+from that transaction.
 
 The mode is exclusive for two measured reasons rather than by analogy with
 revocation. Deciding whether an arm actually changed anything is a read-then-write

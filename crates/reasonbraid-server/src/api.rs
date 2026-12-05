@@ -6563,7 +6563,7 @@ async fn list_stale_snapshots(
         ));
     };
     Ok(Json(
-        crate::snapshots::stale_for_tenant(&state.pool, chrono::Utc::now(), &tenant).await?,
+        crate::snapshots::stale_for_tenant(&state.pool, UtcTimestamp::now(), &tenant).await?,
     ))
 }
 

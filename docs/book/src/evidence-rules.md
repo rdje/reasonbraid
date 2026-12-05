@@ -68,6 +68,10 @@ the row leaves that tenant's stale list. Horizons are stored at microsecond
 precision. Citations recorded before migration 0116 carry the horizon the shared
 row held, the only one that was ever recorded.
 
+The snapshot read returns the UTC retrieval time, refresh time, deletion
+time and the reading tenant's freshness horizon at stored precision.
+Optional dates appear as JSON `null` until the corresponding fact exists.
+
 ## Who may read an assessment
 
 An assessment is an authored opinion rather than a shared receipt, and the

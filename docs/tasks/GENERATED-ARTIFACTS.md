@@ -3021,14 +3021,25 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     units and exercise normal acquisition and stored evidence paths.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.66`
-  Status: `pending` — migrate stored snapshot read dates and staleness.
-  Owner: engineering, after the acquisition receipt clock migration.
+  Status: `done` — migrate stored snapshot read dates and staleness.
+  Owner: REASONBRAID-REPAIR-1846, after clean `b04b9249`.
   Scope: move the snapshot read dates and tenant freshness cutoff to shared
     UTC. Preserve nullable dates, the strict cutoff and each tenant's
     visibility and freshness horizon. Keep the existing write timestamps.
   Acceptance: check a historical retrieval time with exact PostgreSQL
     microseconds and the existing snapshot replay, retention and freshness
     controls.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.67`
+  Status: `pending` — migrate snapshot retrieval and citation horizon writes.
+  Owner: engineering, after the snapshot read dates.
+  Scope: move dated snapshot submissions and citation freshness input to
+    shared UTC. Preserve selection of the original retrieval clock, tenant
+    horizon replacement and PostgreSQL precision. Use the existing
+    checked encoder for stored dates.
+  Acceptance: check both snapshot classes, the historical precision
+    boundary and tenant horizon replay in PostgreSQL. Recheck the affected
+    tenant transfer fixtures at their existing entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3159,7 +3170,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.66` | `pending` | Migrate stored snapshot read dates and staleness. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.67` | `pending` | Migrate snapshot retrieval and citation horizon writes. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3234,6 +3245,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ct | `GENERATED-ARTIFACTS.6.17.5.63` | `done` | Four certificate controls and three PostgreSQL cases verify signed expiry, precise renewal and normal rotation. |
 | 1cu | `GENERATED-ARTIFACTS.6.17.5.64` | `done` | Four backup report units and one real backup and restore status case pass. |
 | 1cv | `GENERATED-ARTIFACTS.6.17.5.65` | `done` | Two receipt units and three native acquisition cases pass for UTC dates and stored evidence. |
+| 1cw | `GENERATED-ARTIFACTS.6.17.5.66` | `done` | Four PostgreSQL cases pass for exact stored snapshot dates, tenant freshness, replay and retention. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6138,3 +6150,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact the_r2_acquisition_persists_the_served_document_s_own_evidence the_r3_render_persists_the_document_and_one_edge_per_chunk` passed 2 with 186 filtered out after the focused `reasonbraid-extract` binary build. Native `cargo test --locked -p reasonbraid-server --test evidence_git_snapshot --offline -- --nocapture --test-threads=1 --exact the_git_snapshot_is_an_external_reference_keyed_on_its_commit` passed 1 with 4 filtered out. The runner stopped and removed the owned PostgreSQL cluster.
 - [x] **LOCKSTEP** — The evidence chapter gives an exact UTC receipt example, identifies the separate snapshot clock and explains current chunk versus stored-edge behavior.
 - Commit: REASONBRAID-REPAIR-1845 (leaf GENERATED-ARTIFACTS.6.17.5.65).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.66
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1846 | Migrate stored snapshot read dates and staleness
+- Behavior: decode snapshot retrieval, refresh, deletion and tenant freshness dates as shared UTC. The staleness query binds its UTC cutoff through the same PostgreSQL precision rules.
+- Limits: scoped to read surfaces. Missing dates remain nullable. Each tenant's citation supplies its own horizon and visibility. The existing snapshot writes are a separate migration slice.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both snapshot reads decoded their common row with SQLx Chrono timestamps, including the nullable fields. The staleness route also bound a Chrono clock. The tenant filters and ordering live in the shared SQL.
+- [x] **ADDRESSED** — Use checked conversion for each returned date and the shared PostgreSQL encoder for the query instant. Preserve the existing strict cutoff, filter scope and ordering.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact the_snapshot_store_roundtrips_replays_and_withdraws a_reacquisition_refreshes_the_citing_tenants_own_freshness_horizon the_retention_enforcement_and_the_freshness_surface` passed 3 with 185 filtered out. A historical retrieval time and the tenant-specific archived horizon preserve their six fractional digits.
+- [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test evidence_git_snapshot --offline -- --nocapture --test-threads=1 --exact a_tombstoned_commit_acquired_again_is_a_new_row` passed 1 with 4 filtered out. The focused cases cover both snapshot classes, replay, withdrawal and existing retention. Both owned PostgreSQL clusters were stopped and removed.
+- [x] **LOCKSTEP** — The evidence rules chapter describes UTC and the nullable read fields alongside the tenant freshness horizon.
+- Commit: REASONBRAID-REPAIR-1846 (leaf GENERATED-ARTIFACTS.6.17.5.66).

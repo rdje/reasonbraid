@@ -10290,6 +10290,15 @@ async fn the_snapshot_store_roundtrips_replays_and_withdraws() {
     assert_eq!(outcome["replay"], json!(false));
     let snapshot_id = outcome["snapshot_id"].as_str().unwrap().to_string();
 
+    sqlx::query(
+        "UPDATE evidence_snapshots SET retrieved_at = TIMESTAMPTZ '1969-12-31 23:59:59.123456+00'
+         WHERE snapshot_id = $1",
+    )
+    .bind(&snapshot_id)
+    .execute(&pool)
+    .await
+    .expect("record the historical retrieval time in the fixture");
+
     let (status, stored) = get(
         &client,
         &base,
@@ -10301,6 +10310,7 @@ async fn the_snapshot_store_roundtrips_replays_and_withdraws() {
     assert_eq!(stored["raw_digest"], json!(digest));
     assert_eq!(stored["byte_length"], json!(bytes.len()));
     assert_eq!(stored["deleted_at"], Value::Null);
+    assert_eq!(stored["retrieved_at"], json!("1969-12-31T23:59:59.123456Z"));
 
     // The replay: the same reference + digest returns the SAME id.
     let response = client
@@ -19979,7 +19989,7 @@ async fn a_reacquisition_refreshes_the_citing_tenants_own_freshness_horizon() {
             row["fresh_until"].clone()
         }
     };
-    let past = (chrono::Utc::now() - chrono::Duration::hours(1)).to_rfc3339();
+    let past = "1969-12-31T23:59:59.321654Z".to_owned();
     let future = (chrono::Utc::now() + chrono::Duration::days(7)).to_rfc3339();
     let (past_value, future_value) = (json!(past), json!(future));
 
@@ -20015,6 +20025,10 @@ async fn a_reacquisition_refreshes_the_citing_tenants_own_freshness_horizon() {
     let (alpha_horizon, beta_horizon) = (
         horizon(alpha.clone(), snapshot.clone()).await,
         horizon(beta.clone(), snapshot.clone()).await,
+    );
+    assert_eq!(
+        beta_horizon, past_value,
+        "the archived horizon keeps its exact fraction"
     );
     let parsed = |value: &Value| {
         value

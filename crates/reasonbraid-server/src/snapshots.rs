@@ -32,8 +32,10 @@
 //! no unbound read in this module — a caller cannot ask for a snapshot
 //! without naming the tenant the answer is for.
 
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 /// The typed snapshot submission (the receipts' common facts + the bytes).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -181,7 +183,7 @@ pub struct StoredSnapshot {
     pub reference_id: String,
     pub original_locator: String,
     pub final_locator: String,
-    pub retrieved_at: chrono::DateTime<chrono::Utc>,
+    pub retrieved_at: UtcTimestamp,
     pub resolver_id: String,
     pub resolver_version: String,
     pub network_class: String,
@@ -205,11 +207,11 @@ pub struct StoredSnapshot {
     pub quarantine_status: String,
     pub redactions: serde_json::Value,
     pub disclosure_policy: serde_json::Value,
-    pub deleted_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub deleted_at: Option<UtcTimestamp>,
     pub deletion_reason: Option<String>,
     pub license: Option<String>,
-    pub fresh_until: Option<chrono::DateTime<chrono::Utc>>,
-    pub refreshed_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub fresh_until: Option<UtcTimestamp>,
+    pub refreshed_at: Option<UtcTimestamp>,
 }
 
 /// The snapshot's error — every refusal names its reason.
@@ -714,7 +716,7 @@ struct SnapshotRow {
     reference_id: String,
     original_locator: String,
     final_locator: String,
-    retrieved_at: chrono::DateTime<chrono::Utc>,
+    retrieved_at: OffsetDateTime,
     resolver_id: String,
     resolver_version: String,
     network_class: String,
@@ -731,21 +733,28 @@ struct SnapshotRow {
     quarantine_status: String,
     redactions: serde_json::Value,
     disclosure_policy: serde_json::Value,
-    deleted_at: Option<chrono::DateTime<chrono::Utc>>,
+    deleted_at: Option<OffsetDateTime>,
     deletion_reason: Option<String>,
     license: Option<String>,
-    fresh_until: Option<chrono::DateTime<chrono::Utc>>,
-    refreshed_at: Option<chrono::DateTime<chrono::Utc>>,
+    fresh_until: Option<OffsetDateTime>,
+    refreshed_at: Option<OffsetDateTime>,
 }
 
-impl From<SnapshotRow> for StoredSnapshot {
-    fn from(row: SnapshotRow) -> Self {
-        Self {
+impl TryFrom<SnapshotRow> for StoredSnapshot {
+    type Error = sqlx::Error;
+
+    fn try_from(row: SnapshotRow) -> Result<Self, Self::Error> {
+        let decode_optional = |value: Option<OffsetDateTime>, column| {
+            value
+                .map(|at| crate::db::decode_utc_timestamp(at, column))
+                .transpose()
+        };
+        Ok(Self {
             snapshot_id: row.snapshot_id,
             reference_id: row.reference_id,
             original_locator: row.original_locator,
             final_locator: row.final_locator,
-            retrieved_at: row.retrieved_at,
+            retrieved_at: crate::db::decode_utc_timestamp(row.retrieved_at, "retrieved_at")?,
             resolver_id: row.resolver_id,
             resolver_version: row.resolver_version,
             network_class: row.network_class,
@@ -762,12 +771,12 @@ impl From<SnapshotRow> for StoredSnapshot {
             quarantine_status: row.quarantine_status,
             redactions: row.redactions,
             disclosure_policy: row.disclosure_policy,
-            deleted_at: row.deleted_at,
+            deleted_at: decode_optional(row.deleted_at, "deleted_at")?,
             deletion_reason: row.deletion_reason,
             license: row.license,
-            fresh_until: row.fresh_until,
-            refreshed_at: row.refreshed_at,
-        }
+            fresh_until: decode_optional(row.fresh_until, "fresh_until")?,
+            refreshed_at: decode_optional(row.refreshed_at, "refreshed_at")?,
+        })
     }
 }
 
@@ -814,7 +823,7 @@ pub async fn get_for_tenant(
     .bind(tenant_id)
     .fetch_optional(pool)
     .await?;
-    Ok(row.map(StoredSnapshot::from))
+    row.map(StoredSnapshot::try_from).transpose()
 }
 
 /// Whether this tenant cited the snapshot — the gate the CHILD reads
@@ -1022,7 +1031,7 @@ pub async fn expire_due(
 /// re-acquisition; the operator-shaped verb over these rows is `expire_due`.
 pub async fn stale_for_tenant(
     pool: &PgPool,
-    now: chrono::DateTime<chrono::Utc>,
+    now: UtcTimestamp,
     tenant_id: &str,
 ) -> Result<Vec<StoredSnapshot>, sqlx::Error> {
     let rows = sqlx::query_as::<_, SnapshotRow>(&format!(
@@ -1033,11 +1042,11 @@ pub async fn stale_for_tenant(
                           AND h.tenant_id = $2 AND h.fresh_until < $1) \
          ORDER BY fresh_until"
     ))
-    .bind(now)
+    .bind(crate::db::encode_utc_timestamp(now)?)
     .bind(tenant_id)
     .fetch_all(pool)
     .await?;
-    Ok(rows.into_iter().map(StoredSnapshot::from).collect())
+    rows.into_iter().map(StoredSnapshot::try_from).collect()
 }
 
 #[cfg(test)]

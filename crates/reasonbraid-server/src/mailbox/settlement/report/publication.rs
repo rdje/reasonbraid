@@ -3,10 +3,9 @@
 use super::super::{lock_original_in_tx, Scope};
 use crate::authority::{transaction::GuardError, GuardMode, TenantTransaction};
 use crate::messages::{Draft, SendError, SendOutcome, SendRefusal, Stored};
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     AuthorizationRecordId, GrantSubject, MailboxNoReplyReason, MailboxOutcome, MailboxReport,
-    TenantId,
+    TenantId, UtcTimestamp,
 };
 use sqlx::{Postgres, Transaction};
 
@@ -119,7 +118,7 @@ impl Original {
     pub(crate) async fn check_in_tx(
         &self,
         tx: &mut Transaction<'_, Postgres>,
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     ) -> Result<Option<MailboxNoReplyReason>, sqlx::Error> {
         #[derive(sqlx::FromRow)]
         struct Current {
@@ -149,7 +148,13 @@ impl Original {
              JOIN mailbox_roots root ON (root.tenant_id,root.root_message_id)=(l.tenant_id,l.root_message_id)
              JOIN mailbox_policy_versions root_policy ON (root_policy.tenant_id,root_policy.recipient_role,root_policy.policy_version)=(root.tenant_id,root.founder_role,root.policy_version)
              WHERE c.tenant_id=$1 AND c.command_id=$2 AND c.node_id=$3",
-        ).bind(self.tenant.to_string()).bind(&self.command).bind(&self.node).bind(at).bind(&self.receiver).bind(&self.root)
+        )
+            .bind(self.tenant.to_string())
+            .bind(&self.command)
+            .bind(&self.node)
+            .bind(crate::db::encode_utc_timestamp(at)?)
+            .bind(&self.receiver)
+            .bind(&self.root)
             .fetch_optional(&mut **tx).await?;
         let Some(current) = current else {
             return Err(sqlx::Error::Protocol(

@@ -201,7 +201,7 @@ pub(super) fn start(value: settlement::preproducer::Checked) -> Result<ResultDat
         recipient_role: value.recipient_role,
         node_id: value.node_id,
         lease_epoch: value.lease_epoch,
-        checked_at: value.checked_at.into(),
+        checked_at: value.checked_at,
         handle_authorization_id: value.handle_authz_ref,
         send_authorization_id: value.send_authz_ref,
     })

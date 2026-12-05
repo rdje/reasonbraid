@@ -10,7 +10,7 @@ use crate::{
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AgentRoleId, AuthorizationRecordId, GrantAction, GrantSubject,
-    MailboxCommandId, MailboxNoReplyReason, ResourceTarget, TenantId,
+    MailboxCommandId, MailboxNoReplyReason, ResourceTarget, TenantId, UtcTimestamp,
 };
 
 /// An observation at checked_at, never a serializable producer capability.
@@ -21,7 +21,7 @@ pub(crate) struct Checked {
     pub recipient_role: AgentRoleId,
     pub node_id: String,
     pub lease_epoch: i64,
-    pub checked_at: DateTime<Utc>,
+    pub checked_at: UtcTimestamp,
     pub handle_authz_ref: AuthorizationRecordId,
     pub send_authz_ref: AuthorizationRecordId,
 }
@@ -130,6 +130,7 @@ async fn in_caller(
         Ok(record) => record,
         Err(denied) => return Ok(denied),
     };
+    let at = UtcTimestamp::from(at);
     let (window, sender): (bool, String) = sqlx::query_as(
         "SELECT c.issued_at<=$4 AND $4<c.expires_at AND a.exposed_at<=$4,m.sender_id
          FROM mailbox_commands c JOIN mailbox_command_accounting a
@@ -141,7 +142,7 @@ async fn in_caller(
     .bind(tenant.to_string())
     .bind(command.to_string())
     .bind(&node)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .fetch_one(&mut **caller.transaction()?)
     .await?;
     if !window {

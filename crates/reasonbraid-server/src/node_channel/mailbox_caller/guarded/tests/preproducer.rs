@@ -135,8 +135,27 @@ async fn current_preproducer_check_requires_both_own_actions_after_original_wait
     assert_eq!(checked.recipient_role.to_string(), role);
     assert_eq!(checked.node_id, role);
     assert_eq!(checked.lease_epoch, epoch);
-    assert!(reasonbraid_core::UtcTimestamp::from(checked.checked_at) >= first.decided_at);
+    assert!(checked.checked_at >= first.decided_at);
     assert_ne!(checked.handle_authz_ref, checked.send_authz_ref);
+    let stamps: Vec<(String, time::OffsetDateTime)> = sqlx::query_as(
+        "SELECT action, decided_at FROM authorization_records
+         WHERE tenant_id = $1 AND record_id IN ($2, $3) ORDER BY action",
+    )
+    .bind(tenant)
+    .bind(checked.handle_authz_ref.to_string())
+    .bind(checked.send_authz_ref.to_string())
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(stamps.len(), 2);
+    assert_eq!(stamps[0].0, "message_handle");
+    assert_eq!(stamps[1].0, "message_send");
+    for (_, decided_at) in stamps {
+        assert_eq!(
+            decided_at.unix_timestamp_nanos(),
+            checked.checked_at.unix_nanoseconds()
+        );
+    }
     assert!(
         matches!(
             check(&session, first.command_id).await.unwrap(),

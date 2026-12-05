@@ -3,7 +3,7 @@
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, GrantAction, GrantSubject, MailboxNoReplyReason, ResourceTarget,
-    TenantId,
+    TenantId, UtcTimestamp,
 };
 use sqlx::{Postgres, Transaction};
 
@@ -191,7 +191,7 @@ impl Identity<'_> {
         at: DateTime<Utc>,
     ) -> Result<Admission, SendError> {
         if let Self::Original { source, .. } = self {
-            if let Some(reason) = source.check_in_tx(tx, at).await? {
+            if let Some(reason) = source.check_in_tx(tx, UtcTimestamp::from(at)).await? {
                 return Ok(Admission::Refused {
                     reason: SendRefusal::Original(reason),
                     administrative_ref: None,
@@ -227,7 +227,7 @@ impl Identity<'_> {
             None
         };
         if let Self::Correction { source, .. } = self {
-            if let Some(reason) = source.check_in_tx(tx, at).await? {
+            if let Some(reason) = source.check_in_tx(tx, UtcTimestamp::from(at)).await? {
                 return Ok(Admission::Refused {
                     reason: SendRefusal::Original(reason),
                     administrative_ref,

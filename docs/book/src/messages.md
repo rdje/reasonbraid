@@ -755,7 +755,9 @@ creates no reservation and publishes or acknowledges no message. Authorization
 audits are the only intended writes.
 
 The result contains the command, derived tenant/Role/node/current lease epoch,
-check time and separate Handle/Send audit IDs. These describe that check only.
+check time and separate Handle/Send audit IDs. Both audit records and the
+returned check time contain the same UTC instant at PostgreSQL's microsecond
+precision. These describe that check only.
 Copying or decoding them cannot construct Node or host custody, prove that an
 original producer is retained, or supply continuing authority. Node admission
 must combine actual current context with its private original owner and local

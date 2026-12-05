@@ -3172,8 +3172,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and keep the existing pre-producer window checks.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.78`
-  Status: `pending` — migrate current mailbox start check and original source eligibility dates.
-  Owner: engineering, continuation after the offered receipt migration.
+  Status: `done` — migrate current mailbox start check and original source eligibility dates.
+  Owner: REASONBRAID-REPAIR-1858, after clean `d1fa09f0`.
   Scope: carry a shared UTC instant through the current start result, reservation
     predicates and original source eligibility used by answer and correction
     sends. Preserve the same advancing instant for both final authorization
@@ -3183,6 +3183,19 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     command window and signed caller refusal after waits. Preserve the original
     answer and correction admission and rollback, with no new quota or writes
     from the start observation beyond its authorization audits.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.79`
+  Status: `pending` — migrate private mailbox release and exposure dates.
+  Owner: engineering, continuation after the original source check migration.
+  Scope: read the actual release and exposure times as checked UTC. Carry
+    the exact stored exposure through its retained transaction, predicates and
+    command projection. Move the projected input and original root dates to the
+    same PostgreSQL codec. ROADMAP §10.6 and §16.4, the original private
+    reservation and exposure decisions and the messages guide apply.
+  Acceptance: match the release, exposure and projected timestamps to native
+    PostgreSQL, including release after expiry. Retain the original transaction,
+    no-owner replay and bounded selection. Existing release and original
+    command delivery controls must pass.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3331,7 +3344,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.78` | `pending` | Migrate the current start check and original publication eligibility clock. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.79` | `pending` | Migrate private release, original exposure and command projection dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3418,6 +3431,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1df | `GENERATED-ARTIFACTS.6.17.5.75` | `done` | Three native history readers preserve original correlation and fresh caller checks. |
 | 1dg | `GENERATED-ARTIFACTS.6.17.5.76` | `done` | Three native checks preserve the shared Empty instant, original epoch and fresh caller checks. |
 | 1dh | `GENERATED-ARTIFACTS.6.17.5.77` | `done` | Four native cases preserve the stored exposure, original replay and advancing authority checks. |
+| 1di | `GENERATED-ARTIFACTS.6.17.5.78` | `done` | Four native cases preserve the fresh check clock, exact audit dates and guarded publication. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6482,3 +6496,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover the actual creating transaction and command projection, rollback on Handle or original window expiry after callback waits, and current start metadata and authority after waits. The final cluster was stopped and removed. The bound timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The messages chapter explains the common microsecond exposure and reflects the existing original replay and guarded body projection.
 - Commit: REASONBRAID-REPAIR-1857 (leaf GENERATED-ARTIFACTS.6.17.5.77).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.78
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1858 | Migrate current mailbox start and original source eligibility dates
+- Behavior: use shared UTC for the post-wait start check result, its stored window predicates and original source eligibility. The returned check time matches both final authorization audits.
+- Limits: PostgreSQL supplies microseconds. The guarded caller and general send admission still supply the existing database clock interface. The metadata describes one check and carries no execution custody.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The start result and original source predicates used Chrono before the wire conversion. The shared source predicate is called by start, ordinary answer and correction. The first focused compile found the publication test fixture implicitly imported its separate legacy clock from the parent module.
+- [x] **ADDRESSED** — Carry checked UTC through the result, reservation and source predicates. Keep both post-wait authorization decisions on the original common clock. Import the remaining fixture clock at its own call site.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact node_channel::mailbox_caller::guarded::tests::preproducer::current_preproducer_check_requires_both_own_actions_after_original_waits node_channel::mailbox_caller::guarded::tests::prepared_start::production_start_check_is_strict_scoped_and_body_free node_channel::mailbox_caller::guarded::tests::ordinary_answer::signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_wait node_channel::mailbox_caller::guarded::tests::saved_correction::explicit_current_role_correction_keeps_unknown_and_rolls_back_after_quota_wait` passed four in the owned PostgreSQL runner. The new assertion matched both stored audit dates to the returned check at full microsecond precision.
+- [x] **NO REGRESSION** — Native results cover strict signed start metadata, post-wait Send and reservation expiry, unchanged usage and original answer and correction admission and rollback. The final cluster was stopped and removed. An earlier compile-only failure left ignored diagnostics. The bound timestamp census passed all 80 sites.
+- [x] **LOCKSTEP** — The messages chapter describes the common stored UTC instant in the two audits and the check response.
+- Commit: REASONBRAID-REPAIR-1858 (leaf GENERATED-ARTIFACTS.6.17.5.78).

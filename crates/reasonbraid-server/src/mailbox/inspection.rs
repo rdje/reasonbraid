@@ -2,13 +2,13 @@
 //! ACK, ledger repair or execution owner can be produced by this projection.
 use super::claim::{self, Error};
 use crate::{authority::AuthorizationOutcome, node_channel::MailboxCaller, NodeChannelState};
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     EventId, MailboxCommandId, MailboxHandlingState, MailboxMessageRef, MailboxReservationId,
     MailboxResources, MailboxUsage, ProviderAttemptId, RequestId, UtcTimestamp,
 };
 use serde::Serialize;
-use sqlx::types::Json;
+use sqlx::{postgres::PgRow, types::Json, Row};
+use time::OffsetDateTime;
 
 pub(crate) mod request;
 
@@ -64,34 +64,72 @@ pub(crate) enum Outcome {
     Denied { record_id: String, reason: String },
 }
 
-#[derive(sqlx::FromRow)]
 struct Projection {
     command_id: String,
     request_id: String,
     input_message_id: String,
     reservation_id: String,
     lease_epoch: i64,
-    issued_at: DateTime<Utc>,
-    expires_at: DateTime<Utc>,
+    issued_at: UtcTimestamp,
+    expires_at: UtcTimestamp,
     held: Json<MailboxResources>,
     state: String,
     no_reply_reason: Option<String>,
-    exposed_at: Option<DateTime<Utc>>,
-    received_at: Option<DateTime<Utc>>,
-    closed_at: Option<DateTime<Utc>>,
+    exposed_at: Option<UtcTimestamp>,
+    received_at: Option<UtcTimestamp>,
+    closed_at: Option<UtcTimestamp>,
     attempt_id: Option<String>,
     observed_usage: Option<Json<MailboxUsage>>,
     charged_dimensions: Option<Json<MailboxResources>>,
-    acknowledged_at: Option<DateTime<Utc>>,
+    acknowledged_at: Option<UtcTimestamp>,
     report_event: Option<String>,
     accepted_epoch: Option<i64>,
     report_version: Option<i64>,
-    accepted_at: Option<DateTime<Utc>>,
+    accepted_at: Option<UtcTimestamp>,
     report_reply: Option<String>,
     correction_id: Option<String>,
-    corrected_at: Option<DateTime<Utc>>,
+    corrected_at: Option<UtcTimestamp>,
     correction_reply: Option<String>,
 }
+
+impl sqlx::FromRow<'_, PgRow> for Projection {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        let timestamp = |column| crate::db::decode_utc_timestamp(row.try_get(column)?, column);
+        let optional_timestamp = |column| {
+            row.try_get::<Option<OffsetDateTime>, _>(column)?
+                .map(|value| crate::db::decode_utc_timestamp(value, column))
+                .transpose()
+        };
+        Ok(Self {
+            command_id: row.try_get("command_id")?,
+            request_id: row.try_get("request_id")?,
+            input_message_id: row.try_get("input_message_id")?,
+            reservation_id: row.try_get("reservation_id")?,
+            lease_epoch: row.try_get("lease_epoch")?,
+            issued_at: timestamp("issued_at")?,
+            expires_at: timestamp("expires_at")?,
+            held: row.try_get("held")?,
+            state: row.try_get("state")?,
+            no_reply_reason: row.try_get("no_reply_reason")?,
+            exposed_at: optional_timestamp("exposed_at")?,
+            received_at: optional_timestamp("received_at")?,
+            closed_at: optional_timestamp("closed_at")?,
+            attempt_id: row.try_get("attempt_id")?,
+            observed_usage: row.try_get("observed_usage")?,
+            charged_dimensions: row.try_get("charged_dimensions")?,
+            acknowledged_at: optional_timestamp("acknowledged_at")?,
+            report_event: row.try_get("report_event")?,
+            accepted_epoch: row.try_get("accepted_epoch")?,
+            report_version: row.try_get("report_version")?,
+            accepted_at: optional_timestamp("accepted_at")?,
+            report_reply: row.try_get("report_reply")?,
+            correction_id: row.try_get("correction_id")?,
+            corrected_at: optional_timestamp("corrected_at")?,
+            correction_reply: row.try_get("correction_reply")?,
+        })
+    }
+}
+
 fn parsed<T: std::str::FromStr>(value: &str) -> Result<T, Error> {
     value.parse().map_err(|_| Error::Incomplete)
 }
@@ -114,7 +152,7 @@ impl Projection {
                     event_id: parsed(&event)?,
                     accepted_lease_epoch: epoch,
                     channel_version: version,
-                    accepted_at: self.accepted_at.ok_or(Error::Incomplete)?.into(),
+                    accepted_at: self.accepted_at.ok_or(Error::Incomplete)?,
                     reply_message_id: self
                         .report_reply
                         .map(MailboxMessageRef::new)
@@ -144,7 +182,7 @@ impl Projection {
                         self.correction_reply.ok_or(Error::Incomplete)?,
                     )
                     .map_err(|_| Error::Incomplete)?,
-                    recorded_at: self.corrected_at.ok_or(Error::Incomplete)?.into(),
+                    recorded_at: self.corrected_at.ok_or(Error::Incomplete)?,
                 })
             }
             None => {
@@ -161,17 +199,17 @@ impl Projection {
                 .map_err(|_| Error::Incomplete)?,
             reservation_id: parsed(&self.reservation_id)?,
             issuing_lease_epoch: self.lease_epoch,
-            issued_at: self.issued_at.into(),
-            expires_at: self.expires_at.into(),
+            issued_at: self.issued_at,
+            expires_at: self.expires_at,
             held: self.held.0,
             state,
-            exposed_at: self.exposed_at.ok_or(Error::Incomplete)?.into(),
-            received_at: self.received_at.map(Into::into),
-            closed_at: self.closed_at.map(Into::into),
+            exposed_at: self.exposed_at.ok_or(Error::Incomplete)?,
+            received_at: self.received_at,
+            closed_at: self.closed_at,
             attempt_id: self.attempt_id.as_deref().map(parsed).transpose()?,
             reported_usage: self.observed_usage.map(|value| value.0),
             charged_dimensions: self.charged_dimensions.map(|value| value.0),
-            input_acknowledged_at: self.acknowledged_at.map(Into::into),
+            input_acknowledged_at: self.acknowledged_at,
             report_receipt,
             correction_receipt,
         })

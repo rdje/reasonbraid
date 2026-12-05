@@ -208,6 +208,37 @@ async fn own_historical_handling_inspection_is_body_free_and_rechecks_handle_aft
         closed.report_receipt.as_ref().unwrap().accepted_lease_epoch,
         epoch
     );
+    let (received_at, closed_at, accepted_at): (
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+    ) = sqlx::query_as(
+        "SELECT a.received_at, a.closed_at, r.accepted_at \
+         FROM mailbox_command_accounting a JOIN mailbox_report_receipts r \
+         USING (tenant_id, command_id) WHERE a.tenant_id = $1 AND a.command_id = $2",
+    )
+    .bind(tenant)
+    .bind(first.command_id.to_string())
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        closed.received_at.unwrap().unix_nanoseconds(),
+        received_at.unix_timestamp_nanos()
+    );
+    assert_eq!(
+        closed.closed_at.unwrap().unix_nanoseconds(),
+        closed_at.unix_timestamp_nanos()
+    );
+    assert_eq!(
+        closed
+            .report_receipt
+            .as_ref()
+            .unwrap()
+            .accepted_at
+            .unix_nanoseconds(),
+        accepted_at.unix_timestamp_nanos()
+    );
     assert!(closed.correction_receipt.is_none() && closed.input_acknowledged_at.is_none());
     let current = closed;
     let before = unchanged(&pool, tenant).await;
@@ -336,11 +367,34 @@ async fn own_historical_handling_inspection_is_body_free_and_rechecks_handle_aft
     assert_eq!(corrected.held, unknown.held);
     assert!(corrected.charged_dimensions.is_none());
     assert_eq!(corrected.report_receipt, unknown.report_receipt);
+    let correction = corrected.correction_receipt.as_ref().unwrap();
+    assert_eq!(correction.correction_id, correction_id);
+    let recorded_at: time::OffsetDateTime = sqlx::query_scalar(
+        "SELECT recorded_at FROM mailbox_corrections WHERE tenant_id = $1 AND correction_id = $2",
+    )
+    .bind(tenant)
+    .bind(correction_id.to_string())
+    .fetch_one(&pool)
+    .await
+    .unwrap();
     assert_eq!(
-        corrected.correction_receipt.as_ref().unwrap().correction_id,
-        correction_id
+        correction.recorded_at.unix_nanoseconds(),
+        recorded_at.unix_timestamp_nanos()
     );
-    assert!(corrected.input_acknowledged_at.is_some());
+    let acknowledged_at: time::OffsetDateTime = sqlx::query_scalar(
+        "SELECT acknowledged_at FROM role_messages \
+         WHERE tenant_id = $1 AND message_id = $2 AND recipient_role = $3",
+    )
+    .bind(tenant)
+    .bind(corrected.input_message_id.as_str())
+    .bind(role)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        corrected.input_acknowledged_at.unwrap().unix_nanoseconds(),
+        acknowledged_at.unix_timestamp_nanos()
+    );
     let encoded = serde_json::to_string(&corrected).unwrap();
     no_bodies(&serde_json::to_value(&corrected).unwrap());
     for secret in [&private.body, &session.token] {

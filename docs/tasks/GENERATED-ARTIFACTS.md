@@ -3112,14 +3112,25 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     instant, and retain the whole caller transaction on audit failure.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.73`
-  Status: `pending` — migrate historical mailbox command inspection dates.
-  Owner: engineering, after the finite policy and allocation dates.
+  Status: `done` — migrate historical mailbox command inspection dates.
+  Owner: REASONBRAID-REPAIR-1853, after clean `5388f2ce`.
   Scope: decode the accounting, acknowledgement and report/correction receipt
     timestamps into the existing UTC projection. Preserve typed nullable dates,
     current Handle checks, original history validation and storage errors.
+    ROADMAP §10.6 and §16.4, the command and claim inspection decisions
+    and the messages guide govern both selectors.
   Acceptance: check both normal command and claim-key selectors, exact
     stored timestamp precision and absent optional dates. Preserve the
     body-free wire shape and original lease epoch through a newer session.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.74`
+  Status: `pending` — migrate original mailbox transport receipt dates.
+  Owner: engineering, after the historical inspection projection.
+  Scope: decode the accounting and returned exposure and receipt dates
+    with checked UTC. Preserve the database's receipt clock, original
+    accounting locks, complete history checks and fixed replay.
+  Acceptance: check the exact first stored receipt time, original exposure,
+    replacement-lease replay, post-expiry receipt and rollback after waits.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3268,7 +3279,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.73` | `pending` | Migrate historical mailbox command inspection dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.74` | `pending` | Migrate original mailbox transport receipt dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3350,6 +3361,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1da | `GENERATED-ARTIFACTS.6.17.5.70` | `done` | Eight PostgreSQL controls pass for protected site clocks, audit and exporter effects, retention and caller-owned grants. |
 | 1db | `GENERATED-ARTIFACTS.6.17.5.71` | `done` | Qualified live Handle issuance and site UTC parity pass, including equivalent-offset replay. |
 | 1dc | `GENERATED-ARTIFACTS.6.17.5.72` | `done` | Qualified PostgreSQL control passes for finite policy writes, selection, precise clocks and rollback. |
+| 1dd | `GENERATED-ARTIFACTS.6.17.5.73` | `done` | Two native historical selectors preserve original UTC precision, missing dates and current caller checks. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6349,3 +6361,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — That same owned PostgreSQL control exercised real selected-policy inspection, first and appended configurations, identical NoOp, CAS refusal and final-effect rollback. The owned cluster was stopped and removed. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites.
 - [x] **LOCKSTEP** — The authority chapter describes the database precision and stored UTC policy and allocation dates.
 - Commit: REASONBRAID-REPAIR-1852 (leaf GENERATED-ARTIFACTS.6.17.5.72).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.73
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1853 | Migrate historical mailbox command inspection dates
+- Behavior: decode all historical command and receipt dates with the shared UTC PostgreSQL conversion before constructing the existing metadata. Command and claim-key readers retain stored precision, stable epoch and nullable history.
+- Limits: PostgreSQL supplies microseconds. The offered claim branch shares the command projection. Current Handle and actual caller checks still govern both readers.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The historical projection decoded SQLx Chrono timestamps before converting them to the shared wire type. The initial focused compile also identified an invalid display conversion in the new acknowledgement fixture. The fixture now binds the message reference's existing typed string accessor.
+- [x] **ADDRESSED** — Check required and nullable UTC dates at row decoding. Keep original history validation, storage errors, body-free shape and caller checks.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact node_channel::mailbox_caller::guarded::tests::handling_inspection::own_historical_handling_inspection_is_body_free_and_rechecks_handle_after_waits node_channel::mailbox_caller::guarded::tests::claim_inspection::historical_claim_selector_preserves_empty_and_original_epoch_without_admission` passed two in the owned PostgreSQL runner. The command fixture matched issued, expiry, exposure, receipt, closure, accepted report, correction and input acknowledgement instants to their original data.
+- [x] **NO REGRESSION** — Native results cover optional dates, equal command and offered claim metadata, original Empty, new current lease preserving original epochs, imported/missing history, and fresh expiry while queued. The final cluster was stopped and removed. The first compile's stopped cluster retains ignored local diagnostics. The timestamp census and authored source reviews remain current.
+- [x] **LOCKSTEP** — The messages chapter states the stored UTC microseconds alongside nullable dates and original lease semantics.
+- Commit: REASONBRAID-REPAIR-1853 (leaf GENERATED-ARTIFACTS.6.17.5.73).

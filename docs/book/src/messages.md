@@ -13066,8 +13066,9 @@ that data never enters the outward snapshot.
 | Input acknowledgement time | Message delivery bookkeeping, separate from the handling state and budget. |
 
 The inspection returns the original stored timestamps as UTC `date-time`
-strings. Receipt, closure and input acknowledgement fields are required
-and carry `null` when their corresponding history is absent.
+strings at PostgreSQL's microsecond precision. Receipt, closure and input
+acknowledgement fields are required and carry `null` when their corresponding
+history is absent.
 
 For example, a known no-reply snapshot may show an original one-call hold,
 reported zero and charged zero. An unknown snapshot retains its original hold

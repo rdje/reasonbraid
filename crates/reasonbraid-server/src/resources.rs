@@ -23,6 +23,7 @@
 //! the tenant's own `reference_registrations` row, beside its credential
 //! binding, and the tenant-bound read overlays nothing: it reads that row.
 
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 
@@ -45,7 +46,7 @@ type TenantReferenceRow = (
     Option<String>,
     String,
     String,
-    chrono::DateTime<chrono::Utc>,
+    time::OffsetDateTime,
 );
 
 /// The typed §12.1 reference (deny-unknown-fields; the digest is the ADR-011
@@ -448,15 +449,7 @@ pub async fn get_for_tenant(
     pool: &PgPool,
     resource_id: &str,
     tenant_id: &str,
-) -> Result<
-    Option<(
-        String,
-        ResourceReference,
-        String,
-        chrono::DateTime<chrono::Utc>,
-    )>,
-    sqlx::Error,
-> {
+) -> Result<Option<(String, ResourceReference, String, UtcTimestamp)>, sqlx::Error> {
     // ⭐ ONE statement, and the registration is both the gate and the answer.
     // Everything the tenant declared, its binding, its registrant and its time
     // come from ITS registration; only the content comes from the shared row.
@@ -481,7 +474,7 @@ pub async fn get_for_tenant(
     .bind(tenant_id)
     .fetch_optional(pool)
     .await?;
-    Ok(row.map(
+    row.map(
         |(
             resource_id,
             original_locator,
@@ -498,7 +491,7 @@ pub async fn get_for_tenant(
             registered_by,
             registered_at,
         )| {
-            (
+            Ok((
                 resource_id,
                 ResourceReference {
                     original_locator,
@@ -514,10 +507,11 @@ pub async fn get_for_tenant(
                     risk_class,
                 },
                 registered_by,
-                registered_at,
-            )
+                crate::db::decode_utc_timestamp(registered_at, "registered_at")?,
+            ))
         },
-    ))
+    )
+    .transpose()
 }
 
 /// The `submitted_by` handle for a principal id, in the SAME shape

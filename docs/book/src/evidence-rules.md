@@ -766,6 +766,8 @@ recovered: `submitted_by` is a one-way hash that joins to no identity table and
 the pair replay leaves it naming the first registrant regardless. Since
 `SIGNOFF-REPAIR.7.1.4` the read no longer shows that value: its `submitted_by`
 and `created_at` are the reading tenant's own registrant and registration time.
+The date is read as checked UTC with PostgreSQL's microsecond precision and
+an explicit `+00:00` offset, for example `2026-09-22T10:38:14.123456+00:00`.
 
 ## A credential binding belongs to a tenant, not to a locator
 

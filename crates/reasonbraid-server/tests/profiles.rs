@@ -10007,6 +10007,23 @@ async fn a_tenants_citation_is_resolved_by_its_own_declared_attributes() {
         second_read["submitted_by"], first_read["submitted_by"],
         "the read names the reading tenant's own registrant, never the first citer's"
     );
+    for (tenant, read) in [(&first_tenant, &first_read), (&second_tenant, &second_read)] {
+        let registered_at: time::OffsetDateTime = sqlx::query_scalar(
+            "SELECT registered_at FROM reference_registrations WHERE tenant_id = $1 AND resource_id = $2",
+        )
+        .bind(tenant)
+        .bind(&resource_id)
+        .fetch_one(&pool)
+        .await
+        .expect("the tenant's stored registration date");
+        let wire = read["created_at"].as_str().unwrap();
+        assert!(wire.ends_with("+00:00"), "{wire}");
+        let created_at: reasonbraid_core::UtcTimestamp = wire.parse().unwrap();
+        assert_eq!(
+            created_at.unix_nanoseconds(),
+            registered_at.unix_timestamp_nanos()
+        );
+    }
 
     // And each RESOLVES by its own scheme: the second by R0, whose destination
     // policy then refuses the loopback literal by name; the first explicitly
@@ -10045,6 +10062,8 @@ async fn a_tenants_citation_is_resolved_by_its_own_declared_attributes() {
     )
     .await;
     assert_eq!(second_again["reference"]["scheme"], json!("ftp"));
+    assert_eq!(second_again["created_at"], second_read["created_at"]);
+    assert_eq!(second_again["submitted_by"], second_read["submitted_by"]);
     assert_eq!(
         second_again["reference"]["purpose"],
         Value::Null,
@@ -10062,6 +10081,7 @@ async fn a_tenants_citation_is_resolved_by_its_own_declared_attributes() {
         declared(&first_read),
         "the second tenant's re-submission changed nothing of the first's: {first_again}"
     );
+    assert_eq!(first_again["created_at"], first_read["created_at"]);
 }
 
 /// `SIGNOFF-REPAIR.7.1.4.1` — a tenant's FIRST registration of a pair is not a

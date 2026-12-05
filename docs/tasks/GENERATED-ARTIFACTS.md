@@ -3883,13 +3883,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     contract and second-verifier payload round trips.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.143`
-  Status: `pending` — migrate tenant resource reference dates.
-  Owner: engineering, after the resolution receipt dates.
+  Status: `done` — tenant resource reference dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1924, after clean `781dc31f`.
   Scope: decode the reading tenant's stored registration date as checked UTC
     in the shared reference detail and resolution helper. Preserve the
     tenant's original registration evidence and the existing response format.
   Acceptance: check exact dates and stable resubmission for two tenants
     sharing a reference, and their independently resolved declarations.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.144`
+  Status: `pending` — migrate directory presence dates.
+  Owner: engineering, after tenant resource reference dates.
+  Scope: migrate the directory's shared presence and matching row away from
+    Chrono. Decode the stored lease timestamps for the own-tenant presence
+    view. Preserve each reader's existing visibility and evaluation clock.
+  Acceptance: check exact stored lease dates and nulls, the dates' visibility
+    boundary, and origin-bound matching and presence.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4075,7 +4084,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.143` | `pending` | Migrate tenant resource reference dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.144` | `pending` | Migrate directory presence dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4227,6 +4236,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fy | `GENERATED-ARTIFACTS.6.17.5.140` | `done` | Three native cases cover exact operator refusal dates and existing list contracts. |
 | 1fz | `GENERATED-ARTIFACTS.6.17.5.141` | `done` | Four native cases cover event dates, incident dates, cursors and visibility. |
 | 1fza | `GENERATED-ARTIFACTS.6.17.5.142` | `done` | Five unit cases cover disclosure and mediated wire contracts. |
+| 1fzb | `GENERATED-ARTIFACTS.6.17.5.143` | `done` | Three native cases cover own-tenant registration dates, replay and resolution. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8138,3 +8148,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The disclosure has its exact time, class and host fields. The verifier input offset normalizes to UTC with its exact fractional digits. All six mediated answer shapes round-trip and required disclosure flags remain enforced by the codec.
 - [x] **LOCKSTEP** — The acquisition and adapter chapters document both date formats and their precision.
 - Commit: REASONBRAID-REPAIR-1923 (leaf GENERATED-ARTIFACTS.6.17.5.142).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.143
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1924 | Migrate tenant resource reference dates
+- Behavior: decode the reading tenant's resource registration date as checked UTC in the resource detail and resolution helper.
+- Limits: PostgreSQL retains microseconds. The public date keeps its explicit UTC offset and remains tied to the tenant's original registration.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The tenant-bound reference helper still decoded the registering tenant's date through Chrono.
+- [x] **ADDRESSED** — Apply checked UTC decoding to the shared query result, keeping the detail format and the tenant lookup. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --test-threads=1 --exact a_first_registration_does_not_confirm_another_tenants_citation a_tenants_citation_is_resolved_by_its_own_declared_attributes the_reference_read_is_bound_to_the_registering_tenant` passed three native PostgreSQL cases.
+- [x] **NO REGRESSION** — Each tenant's public date equals its stored registration date to the microsecond. Resubmission preserves the original date and actor. The shared ID, tenant-scoped replay and independent resolution choices hold. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The evidence chapter describes the registration date's format and precision.
+- Commit: REASONBRAID-REPAIR-1924 (leaf GENERATED-ARTIFACTS.6.17.5.143).

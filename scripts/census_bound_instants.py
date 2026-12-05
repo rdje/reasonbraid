@@ -830,7 +830,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/quota.rs",
      "check_in_tx", "quota_events.at"):
         ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+         "the caller-supplied UTC instant is stored and reused by later rolling counts; operators can inspect the stored date"),
     ("reasonbraid-server/src/recruitment.rs",
      "open_call", "recruitment_calls.advertises_at"):
         ("rust_clock", "contained", "contained",

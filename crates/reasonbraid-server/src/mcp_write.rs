@@ -29,7 +29,9 @@
 //! recorded tenant, so by the time a handler sees it the two cannot differ.
 
 use reasonbraid_core::actor_handle_for_subject;
-use reasonbraid_core::{GrantAction, GrantSubject, ResourceTarget, TenantId, ThreadId};
+use reasonbraid_core::{
+    GrantAction, GrantSubject, ResourceTarget, TenantId, ThreadId, UtcTimestamp,
+};
 use sqlx::PgPool;
 
 /// The qualified gate's refusal — the typed family + the message (the
@@ -104,7 +106,7 @@ pub async fn gate(
         tenant_id,
         crate::quota::SCOPE_PRINCIPAL,
         &principal.id_string(),
-        chrono::Utc::now(),
+        UtcTimestamp::now(),
     )
     .await
     {

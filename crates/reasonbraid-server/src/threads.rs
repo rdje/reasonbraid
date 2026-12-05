@@ -1855,7 +1855,7 @@ where
                 &tenant_id.to_string(),
                 crate::quota::SCOPE_TENANT,
                 &tenant_id.to_string(),
-                now,
+                now.into(),
             )
             .await
             .map_err(ThreadError::QuotaRefused)?;

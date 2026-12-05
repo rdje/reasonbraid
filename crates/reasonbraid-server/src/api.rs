@@ -3493,7 +3493,7 @@ async fn resolve_resource(
                 &tenant,
                 scope_kind,
                 &scope_id,
-                chrono::Utc::now(),
+                UtcTimestamp::now(),
             )
             .await
             {
@@ -9997,14 +9997,14 @@ async fn run_thread_command_with_authority(
     //    idempotency claim have both waited — not the process clock read before
     //    them. A grant that expired during those waits must not be evaluated as
     //    though it were still live at the instant the request arrived.
-    let now = crate::authority::transaction::database_now_in_tx(&mut tx).await?;
+    let now = crate::authority::transaction::database_now_utc_in_tx(&mut tx).await?;
     let admission = match &authority_mode {
         ThreadCommandAuthority::Retirement(cleanup) => {
             cleanup.validate_in_tx(&mut tx).await?;
             None
         }
         ThreadCommandAuthority::Fresh(authz) => {
-            match authorize_in_tx(&mut *tx, authz, now.into()).await? {
+            match authorize_in_tx(&mut *tx, authz, now).await? {
                 AuthorizationOutcome::Denied { reason, record_id } => {
                     crate::telemetry::metrics().incr("authorization_denials");
                     let message = format!("authorization denied ({record_id}): {reason}");

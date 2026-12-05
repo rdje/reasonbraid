@@ -21,6 +21,10 @@ use reasonbraid_core::{InvalidUtcTimestamp, UtcTimestamp};
 use sqlx::{PgPool, Postgres, Transaction};
 use time::OffsetDateTime;
 
+/// PostgreSQL's finite timestamp floor, Julian day 0 at midnight UTC
+/// (Gregorian 4714-11-24 BC, astronomical year -4713).
+pub(crate) const PG_MIN_TIMESTAMP_UNIX_SECONDS: i64 = -210_866_803_200;
+
 /// Begin a transaction on a connection from `pool`, safely against the caller
 /// being cancelled while `BEGIN` is in flight. Use this, never `pool.begin()`.
 pub async fn begin(pool: &PgPool) -> Result<Transaction<'static, Postgres>, sqlx::Error> {

@@ -3721,20 +3721,30 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the tenant guard wait and the mailbox reservation's breaker ordering.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.127`
-  Status: `pending` — migrate rolling quota windows and repair oversized stored ages.
-  Owner: engineering, immediately after the caller-owned node and mailbox clocks.
+  Status: `done` — checked UTC evaluates quotas across the stored positive range.
+  Owner: REASONBRAID-REPAIR-1908, after clean `f180e182`.
   Priority: P2, the shared quota reader can abort an otherwise valid request.
-  Source reproduction: migration 0047 permits every positive `BIGINT`
-    `usage_quotas.window_seconds`. The current reader feeds the stored value
-    to `TimeDelta::seconds`, which panics above `i64::MAX / 1_000`. The later
-    cutoff subtraction also needs to respect the finite PostgreSQL calendar.
-    Reproduce with an owned sender-quota fixture and an ordinary send.
+  Reproduction: migration 0047 permits every positive `BIGINT`
+    `usage_quotas.window_seconds`. The previous reader fed the stored value
+    to `TimeDelta::seconds`, which panics above `i64::MAX / 1_000`. An ordinary
+    send in the owned fixture disconnected with `IncompleteMessage` after
+    the panic. A window that precedes the PostgreSQL floor now counts all
+    finite history for that quota.
   Census correction: `quota_events.at` is used in each subsequent rolling
     count and shown in the operator inspection example. Its stored precision
     and the window's caller-selected time both affect the result.
   Acceptance: use checked UTC for the quota calculation and event bind. Verify
     representable window edges, oversized stored ages, receipt accounting and
     recovery through the ordinary entry points.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.128`
+  Status: `pending` — migrate the shared message send clock.
+  Owner: engineering, after the rolling quota window repair.
+  Scope: carry checked UTC through the shared send admission and provisional
+    outcomes. Adapt the direct, broadcast and mailbox settlement consumers
+    while preserving recorded message dates and receipt formats.
+  Acceptance: check ordinary send and replay, expiry after lock waits, and
+    caller-owned publication, refusal and correction.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3920,7 +3930,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.127` | `pending` | Migrate rolling quota windows and repair oversized stored ages. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.128` | `pending` | Migrate the shared message send clock. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4056,6 +4066,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fi | `GENERATED-ARTIFACTS.6.17.5.124` | `done` | Five native cases and one unit control cover both replay clocks, reservations and retention bounds. |
 | 1fj | `GENERATED-ARTIFACTS.6.17.5.125` | `done` | Six native cases and one unit control cover the boundary, guard waits, offer dates and Handle grant authority. |
 | 1fk | `GENERATED-ARTIFACTS.6.17.5.126` | `done` | Four native cases cover post-wait token and result decisions and reservation ordering. |
+| 1fl | `GENERATED-ARTIFACTS.6.17.5.127` | `done` | Seven native cases and two unit controls cover quota behavior and timestamp bounds. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7759,3 +7770,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — A token expiring during its row wait refuses, successful redemption still publishes the incarnation facts, and a result sees authority as it stands after its guard wait. Mailbox reservation retains its breaker ordering. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The node-channel and messages chapters describe the checked post-wait time.
 - Commit: REASONBRAID-REPAIR-1907 (leaf GENERATED-ARTIFACTS.6.17.5.126).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.127
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1908 | Migrate rolling quota windows and repair oversized stored ages
+- Behavior: calculate quota cutoff and event dates using checked UTC. A cutoff before the finite PostgreSQL calendar includes all finite uses of that quota.
+- Limits: PostgreSQL retains microseconds. The lower bound stays strict. Each surface continues to use its existing evaluation clock and transaction.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — PostgreSQL accepts a positive age beyond Chrono's duration range. An isolated HTTP send dropped the connection on `TimeDelta::seconds out of bounds`. The old census rationale also missed the later rolling count and the documented inspection of `quota_events.at`.
+- [x] **ADDRESSED** — Use checked arithmetic and a finite-boundary check in the quota reader. Bind the evaluation instant using the checked PostgreSQL encoder. Correct the census rationale, with 80 sites and 78 keys and all 40 self-test controls passing.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact quota::tests::quota_cutoff_preserves_the_postgresql_floor_at_microsecond_precision authority::node_admin::prune_window_tests::cutoff_checks_ranges_and_preserves_the_finite_timestamp_edges` passed two. Seven exact PostgreSQL cases passed in `messages`, `quota`, `mcp_write`, `profiles` and `command_ordering`, covering the sender, invite, MCP principal, initiator, resolver and destination checks and the post-wait command clock.
+- [x] **NO REGRESSION** — Large windows at both failure boundaries count the original finite use, return `429`, and record separate denials. Restoring the ordinary window permits the next send. The full focused pass stopped and removed its owned cluster. The failed run stopped and retained its local evidence under the ignored test root.
+- [x] **LOCKSTEP** — The messages and recruitment chapters document strict window semantics, the calendar floor and the initiator evaluation time.
+- Commit: REASONBRAID-REPAIR-1908 (leaf GENERATED-ARTIFACTS.6.17.5.127).

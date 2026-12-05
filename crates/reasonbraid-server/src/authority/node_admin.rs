@@ -1837,11 +1837,6 @@ impl From<sqlx::Error> for PruneError {
     }
 }
 
-// PostgreSQL's finite timestamp floor is Julian day 0 at midnight UTC,
-// Gregorian 4714-11-24 BC (astronomical year -4713). Compare UTC instants,
-// independently of the session timezone. Native controls bind this boundary
-// and the preceding microsecond through the public PostgreSQL driver.
-const MIN_PRUNE_CUTOFF_UNIX_SECONDS: i64 = -210_866_803_200;
 const UNSUPPORTED_PRUNE_WINDOW: &str = "min_age_seconds exceeds the supported retention window";
 
 fn checked_prune_cutoff(
@@ -1850,7 +1845,7 @@ fn checked_prune_cutoff(
 ) -> Result<UtcTimestamp, &'static str> {
     let age = u64::try_from(min_age_seconds).map_err(|_| "min_age_seconds must be >= 0")?;
     at.checked_sub_duration(StdDuration::from_secs(age))
-        .filter(|cutoff| cutoff.unix_seconds() >= MIN_PRUNE_CUTOFF_UNIX_SECONDS)
+        .filter(|cutoff| cutoff.unix_seconds() >= crate::db::PG_MIN_TIMESTAMP_UNIX_SECONDS)
         .ok_or(UNSUPPORTED_PRUNE_WINDOW)
 }
 
@@ -2146,8 +2141,9 @@ mod prune_window_tests {
     #[test]
     fn cutoff_checks_ranges_and_preserves_the_finite_timestamp_edges() {
         let at = UtcTimestamp::from_unix_parts(0, 0).unwrap();
-        let floor = UtcTimestamp::from_unix_parts(MIN_PRUNE_CUTOFF_UNIX_SECONDS, 0).unwrap();
-        let age_to_floor = -MIN_PRUNE_CUTOFF_UNIX_SECONDS;
+        let floor =
+            UtcTimestamp::from_unix_parts(crate::db::PG_MIN_TIMESTAMP_UNIX_SECONDS, 0).unwrap();
+        let age_to_floor = -crate::db::PG_MIN_TIMESTAMP_UNIX_SECONDS;
         assert_eq!(checked_prune_cutoff(at, 0), Ok(at));
         let one_minute_earlier = UtcTimestamp::from_unix_parts(-60, 0).unwrap();
         assert_eq!(checked_prune_cutoff(at, 60), Ok(one_minute_earlier));

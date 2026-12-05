@@ -416,7 +416,7 @@ async fn a_sender_over_its_bound_is_refused_and_the_denial_recorded() {
     let Some(pool) = pool().await else { return };
     let server = TestServer::start(&pool).await;
     let client = reqwest::Client::new();
-    let (_, _, a, b) = tenant_with_two_roles(&client, &server.base(), "quota").await;
+    let (tenant, _, a, b) = tenant_with_two_roles(&client, &server.base(), "quota").await;
     sqlx::query(
         "UPDATE usage_quotas SET ceiling = 1 WHERE scope_kind = 'sender' AND scope_id = $1",
     )
@@ -446,6 +446,57 @@ async fn a_sender_over_its_bound_is_refused_and_the_denial_recorded() {
         )
         .await,
         1
+    );
+
+    sqlx::query(
+        "UPDATE quota_events e SET at = '1970-01-01 UTC' \
+         FROM usage_quotas q WHERE e.quota_id = q.quota_id AND q.tenant_id = $1 \
+           AND q.scope_kind = 'sender' AND q.scope_id = $2 AND e.kind = 'use'",
+    )
+    .bind(&tenant)
+    .bind(&a)
+    .execute(&pool)
+    .await
+    .expect("age the sender's committed use");
+    for (window, key) in [(i64::MAX, "huge-window"), (315_360_000_000, "bc-window")] {
+        sqlx::query(
+            "UPDATE usage_quotas SET window_seconds = $3 \
+             WHERE tenant_id = $1 AND scope_kind = 'sender' AND scope_id = $2",
+        )
+        .bind(&tenant)
+        .bind(&a)
+        .bind(window)
+        .execute(&pool)
+        .await
+        .expect("configure a supported positive quota age");
+        let (status, answer) = send(&client, &server.base(), &a, question(&b, key)).await;
+        assert_eq!(
+            status, 429,
+            "the old use is inside the wide window: {answer}"
+        );
+        assert_eq!(answer["code"], "quota_exceeded");
+    }
+    let denials = count(
+        &pool,
+        "SELECT count(*) FROM quota_events e JOIN usage_quotas q ON q.quota_id = e.quota_id \
+         WHERE q.scope_kind = 'sender' AND q.scope_id = $1 AND e.kind = 'denial'",
+        &a,
+    )
+    .await;
+    assert_eq!(denials, 3);
+    sqlx::query(
+        "UPDATE usage_quotas SET window_seconds = 3600 \
+         WHERE tenant_id = $1 AND scope_kind = 'sender' AND scope_id = $2",
+    )
+    .bind(&tenant)
+    .bind(&a)
+    .execute(&pool)
+    .await
+    .expect("restore the ordinary one-hour window");
+    let (status, answer) = send(&client, &server.base(), &a, question(&b, "ordinary-window")).await;
+    assert_eq!(
+        status, 201,
+        "the old use is outside the restored window: {answer}"
     );
 }
 

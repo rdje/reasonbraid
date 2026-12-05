@@ -205,6 +205,12 @@ checks:
 | `429 quota_exceeded` | `denial` for the configured sender quota | Allowed; the quota then refused |
 | `503 quota_unconfigured` | None; a missing quota row cannot be referenced by an event | Allowed, if the earlier checks passed |
 
+The quota counts recorded uses strictly after its rolling cutoff. A use exactly
+at the cutoff has aged out. If a positive configured window reaches beyond
+PostgreSQL's earliest finite timestamp, the window includes all finite usage
+history for the quota. Both use and denial records take their date from the
+quota evaluation instant.
+
 For example, removing an unused sender-quota configuration makes its next
 otherwise authorized send return `503`. It creates no message and no quota
 event, while retaining the send's authorization decision. Exhausting an existing

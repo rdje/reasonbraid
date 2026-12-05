@@ -402,7 +402,14 @@ async fn send_with_identity_in_tx(
         ));
     }
     let quota = if configured {
-        crate::quota::check_in_tx(&mut **tx, &tenant, crate::quota::SCOPE_SENDER, &sender, at).await
+        crate::quota::check_in_tx(
+            &mut **tx,
+            &tenant,
+            crate::quota::SCOPE_SENDER,
+            &sender,
+            at.into(),
+        )
+        .await
     } else {
         Err(QuotaError::Unconfigured {
             scope_kind: crate::quota::SCOPE_SENDER.to_owned(),

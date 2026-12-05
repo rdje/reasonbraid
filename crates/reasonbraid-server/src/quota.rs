@@ -14,7 +14,11 @@
 //! Migration 0047 backfilled the original tenant-invite default; enrollment
 //! creates the applicable defaults for new tenants and principals.
 
-use chrono::{DateTime, Utc};
+use std::time::Duration;
+
+use reasonbraid_core::UtcTimestamp;
+
+use crate::db::{encode_utc_timestamp, PG_MIN_TIMESTAMP_UNIX_SECONDS};
 
 /// The scope kinds (ADR-034's vocabulary).
 pub const SCOPE_TENANT: &str = "tenant";
@@ -282,7 +286,7 @@ pub(crate) async fn check_open_scope_in_tx<'e, E>(
     tenant_id: &str,
     scope_kind: &str,
     scope_id: &str,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<(), QuotaError>
 where
     E: std::ops::DerefMut,
@@ -351,7 +355,7 @@ pub(crate) async fn check_in_tx<'e, E>(
     tenant_id: &str,
     scope_kind: &str,
     scope_id: &str,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<(), QuotaError>
 where
     E: std::ops::DerefMut,
@@ -377,10 +381,20 @@ where
         });
     };
 
-    let window_start = at - chrono::Duration::seconds(window_seconds);
+    let seconds = u64::try_from(window_seconds).map_err(|_| {
+        QuotaError::Storage(sqlx::Error::Protocol(
+            "stored quota window is negative".to_owned(),
+        ))
+    })?;
+    let window_start = finite_window_start(at, Duration::from_secs(seconds))
+        .map(encode_utc_timestamp)
+        .transpose()
+        .map_err(QuotaError::Storage)?;
+    // A window starting before the store's finite calendar includes its
+    // entire finite history. Keep the lower bound strict at the exact floor.
     let recent: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM quota_events \
-         WHERE quota_id = $1 AND kind = 'use' AND at > $2",
+         WHERE quota_id = $1 AND kind = 'use' AND at > COALESCE($2, '-infinity'::timestamptz)",
     )
     .bind(&quota_id)
     .bind(window_start)
@@ -392,7 +406,7 @@ where
     sqlx::query("INSERT INTO quota_events (quota_id, kind, at) VALUES ($1, $2, $3)")
         .bind(&quota_id)
         .bind(kind)
-        .bind(at)
+        .bind(encode_utc_timestamp(at).map_err(QuotaError::Storage)?)
         .execute(&mut *tx)
         .await
         .map_err(QuotaError::Storage)?;
@@ -404,4 +418,35 @@ where
         });
     }
     Ok(())
+}
+
+fn finite_window_start(at: UtcTimestamp, age: Duration) -> Option<UtcTimestamp> {
+    at.checked_sub_duration(age)
+        .filter(|start| start.unix_seconds() >= PG_MIN_TIMESTAMP_UNIX_SECONDS)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn quota_cutoff_preserves_the_postgresql_floor_at_microsecond_precision() {
+        let epoch = UtcTimestamp::from_unix_parts(0, 0).unwrap();
+        let floor = UtcTimestamp::from_unix_parts(PG_MIN_TIMESTAMP_UNIX_SECONDS, 0).unwrap();
+        let age = Duration::from_secs(PG_MIN_TIMESTAMP_UNIX_SECONDS.unsigned_abs());
+        let microsecond = Duration::from_micros(1);
+        assert_eq!(finite_window_start(epoch, age), Some(floor));
+        assert_eq!(
+            finite_window_start(epoch.checked_add_duration(microsecond).unwrap(), age),
+            floor.checked_add_duration(microsecond)
+        );
+        assert_eq!(
+            finite_window_start(epoch.checked_sub_duration(microsecond).unwrap(), age),
+            None
+        );
+        assert_eq!(
+            finite_window_start(epoch, Duration::from_secs(i64::MAX.unsigned_abs())),
+            None
+        );
+    }
 }

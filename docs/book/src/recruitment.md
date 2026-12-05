@@ -1132,3 +1132,7 @@ UPDATE usage_quotas SET ceiling = 60
 
 Roles that existed before this bound received the default row when the server
 was upgraded, so no role is left without one.
+
+The initiator quota follows the same [rolling window rule](messages.md#records-for-a-refused-send)
+as the sender quota. Its time comes from the guarded database sample taken
+after the idempotency claim.

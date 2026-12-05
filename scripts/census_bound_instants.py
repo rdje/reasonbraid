@@ -732,8 +732,8 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
          "both callers bind `at` from transaction::database_now_in_tx, which is SELECT clock_timestamp()"),
     ("reasonbraid-server/src/authority/effects.rs",
      "record_administrative_effect_in_tx", "administrative_effects.effected_at"):
-        ("other", "contained", "contained",
-         "the SQL encoder converts the caller's shared UTC record losslessly to the existing driver type; the writer returns no timestamp, and subsequent tenant-scoped readers load the actual stored column. Production callers use their transaction's database instant, which already has microsecond precision"),
+        ("caller_supplied", "contained", "contained",
+         "the caller supplies the shared UTC instant to the checked PostgreSQL encoder; the writer returns no timestamp, and tenant-scoped readers decode the stored column at database precision"),
     ("reasonbraid-server/src/authority/federation_admin.rs",
      "accept_direction_in_one_transaction", "federation_agreements.accepted_at"):
         ("database_clock", "contained", "contained",

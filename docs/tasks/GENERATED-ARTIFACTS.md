@@ -3500,13 +3500,21 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     decision and effect times on a successful guarded administration.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.105`
-  Status: `pending` — migrate the authorization and administrative evidence timestamps.
-  Owner: engineering, after the guarded authority clock.
+  Status: `done` — stored authorization and administrative evidence dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1886, after clean `48c6fa8c`.
   Scope: use checked UTC for authorization evidence decoding and for the
     matched administrative effect write and read. Keep tenant scope and the
     existing effect and decision evidence shape.
   Acceptance: check precise persisted and returned times, a tenant-scoped
     evidence read, and storage failure for unrepresentable evidence.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.106`
+  Status: `pending` — migrate the shared authorization decision timestamp write.
+  Owner: engineering, after the evidence timestamp reads and effect write.
+  Scope: pass checked UTC to the common authorization record insert and
+    preserve the stored database time for commands and inspections.
+  Acceptance: check persisted microsecond precision, correct request
+    timestamp after waiting, and committed allowed and denied receipts.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3692,7 +3700,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.105` | `pending` | Migrate the authorization and administrative evidence timestamps. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.106` | `pending` | Migrate the shared authorization decision timestamp write. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3806,6 +3814,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1e6 | `GENERATED-ARTIFACTS.6.17.5.102` | `done` | Three native cases preserve the exact status response and inspection receipts. |
 | 1e7 | `GENERATED-ARTIFACTS.6.17.5.103` | `done` | Four native cases preserve valid effects and reject an out-of-calendar stored trip. |
 | 1e8 | `GENERATED-ARTIFACTS.6.17.5.104` | `done` | Three native cases cover post-wait expiry, exact UTC evidence and the transitional caller. |
+| 1e9 | `GENERATED-ARTIFACTS.6.17.5.105` | `done` | Four native cases preserve timestamp precision, scope and strict evidence decoding. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7223,3 +7232,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The existing revocation case using the transitional guarded clock passed. The owned cluster stopped and was removed. The bound-timestamp census still passed all 80 sites.
 - [x] **LOCKSTEP** — The authority guide states that the breaker admission and effect share one UTC sample.
 - Commit: REASONBRAID-REPAIR-1885 (leaf GENERATED-ARTIFACTS.6.17.5.104).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.105
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1886 | Migrate stored authority evidence timestamps
+- Behavior: read authorization decision and administrative effect timestamps using the checked PostgreSQL UTC codec, and use that codec to store the supplied effect time.
+- Limits: PostgreSQL retains microseconds. A date outside the UTC calendar is a storage error, and the tenant-scoped readers still filter before decoding.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both evidence readers still used the Chrono driver. The effect writer converted its shared UTC value back to Chrono before binding it.
+- [x] **ADDRESSED** — Use the common checked decoder and encoder. Update the bound timestamp census to identify the effect time as caller-supplied and contained, with unchanged readback and verdict.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test administrative_effects --offline -- --nocapture --test-threads=1 --exact the_effect_and_the_mutation_commit_together a_foreign_tenant_sees_neither_the_effect_nor_its_malformed_evidence` passed two. The effect preserves the exact stored microseconds. An out-of-calendar effect is a named-column decode error in the owning scope and absent in the foreign scope.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test command_api --offline -- --nocapture --test-threads=1 --exact authorization_receipt_lookup_is_tenant_scoped_and_audits_exact_named_reads authorization_receipt_lookup_preserves_legacy_and_refuses_corrupt_evidence` passed two. A prior offset timestamp returns the exact UTC instant. For an out-of-calendar date, the HTTP read returned the canonical storage error with a committed inspection receipt. The owned cluster stopped and was removed. The timestamp census passed 80 sites and 39 self-test controls.
+- [x] **LOCKSTEP** — The authority guide describes the precision and out-of-calendar handling for both evidence times.
+- Commit: REASONBRAID-REPAIR-1886 (leaf GENERATED-ARTIFACTS.6.17.5.105).

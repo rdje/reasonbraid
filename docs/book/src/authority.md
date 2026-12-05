@@ -933,8 +933,9 @@ Set `RECORD_ID` to the complete `authz_…` value from an earlier receipt. A suc
 response contains `tenant_id` and `authorization`, the complete canonical record.
 The lookup preserves its record ID, actor, delegated subject, actual source
 references, action, target, decision/reason, evaluation, policy digest/version
-and decision time. Historical `evaluation.kind` remains `legacy_unspecified`;
-an inspection does not relabel or rewrite the earlier record.
+and decision time. The `decided_at` field uses UTC and retains the fraction
+stored by PostgreSQL, for example `2026-02-04T06:05:10.123456Z`.
+Historical `evaluation.kind` remains `legacy_unspecified`.
 
 | Location | Meaning |
 | --- | --- |
@@ -954,7 +955,7 @@ Possessing a receipt ID alone grants no access to its tenant.
 | Eligible administrator, known record in the requested tenant | HTTP 200, complete record and a new admission receipt. |
 | Eligible administrator, absent or foreign record ID | Identical HTTP 404 `not_found`, message `authorization record not found`, with its new admission receipt. |
 | Ineligible principal for the requested tenant | HTTP 403 and a committed denial receipt before evidence lookup. |
-| Malformed own-tenant record | Safe HTTP 500 `dependency_unavailable` with the lookup's committed admission receipt. |
+| Malformed own-tenant record, including an out-of-calendar timestamp | Safe HTTP 500 `dependency_unavailable` with the lookup's committed admission receipt. |
 | Malformed record/tenant ID, unknown or duplicate query field | HTTP 400 extraction refusal without an admission receipt. |
 
 Tenant and record ID are filtered together before decoding. Even malformed foreign
@@ -1033,6 +1034,9 @@ Every confirmed admitted outcome — including an admitted refusal — carries a
 `x-reasonbraid-authorization` header naming the admission this request
 committed, which is also the effect record's id when one was written. Without it
 the effect record would be unreachable, because there is no list endpoint.
+The stored effect time, `effected_at`, retains PostgreSQL's microsecond
+precision. The own-tenant evidence reader reports an out-of-calendar value
+as a storage error.
 
 What commits an effect record is narrower than what commits an admission. A 403
 denial and a 400 malformed reason record their admission only: the request never

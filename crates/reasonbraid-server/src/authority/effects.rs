@@ -10,7 +10,6 @@
 //! reader never invents `applied`, and never downgrades an outcome it does not
 //! recognise into one it does.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     AdministrativeEffectRecord, AdministrativeOperation, AdministrativeOutcome,
     AdministrativeReason, AuthorizationRecordId, TenantId,
@@ -25,7 +24,7 @@ struct EffectRow {
     operation: Value,
     submitted_reason: Option<String>,
     outcome: Value,
-    effected_at: DateTime<Utc>,
+    effected_at: time::OffsetDateTime,
 }
 
 const SELECT_EFFECT: &str = "SELECT record_id, tenant_id, operation, submitted_reason, outcome, \
@@ -56,7 +55,7 @@ impl TryFrom<EffectRow> for AdministrativeEffectRecord {
             submitted_reason,
             outcome: serde_json::from_value::<AdministrativeOutcome>(row.outcome)
                 .map_err(|_| malformed())?,
-            effected_at: row.effected_at.into(),
+            effected_at: crate::db::decode_utc_timestamp(row.effected_at, "effected_at")?,
         })
     }
 }
@@ -111,7 +110,7 @@ pub async fn record_administrative_effect_in_tx(
     .bind(sqlx::types::Json(&record.operation))
     .bind(record.submitted_reason.as_ref().map(|r| r.as_str()))
     .bind(sqlx::types::Json(&record.outcome))
-    .bind(DateTime::<Utc>::from(record.effected_at))
+    .bind(crate::db::encode_utc_timestamp(record.effected_at)?)
     .execute(&mut *tx)
     .await?;
     Ok(())

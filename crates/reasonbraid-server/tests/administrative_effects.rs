@@ -501,6 +501,25 @@ async fn a_foreign_tenant_sees_neither_the_effect_nor_its_malformed_evidence() {
             .is_none()
     );
 
+    sqlx::query(
+        "UPDATE administrative_effects SET effected_at = TIMESTAMPTZ '270000-01-01 00:00:00+00' \
+         WHERE record_id = $1",
+    )
+    .bind(record_id.to_string())
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert!(matches!(
+        load_tenant_administrative_effect(&pool, mine.tenant, record_id).await,
+        Err(sqlx::Error::ColumnDecode { ref index, .. }) if index == "effected_at"
+    ));
+    assert!(
+        load_tenant_administrative_effect(&pool, theirs.tenant, record_id)
+            .await
+            .expect("a foreign lookup hides an unreadable timestamp")
+            .is_none()
+    );
+
     // The binding is structural, not merely a convention the writer follows.
     // Both ways of breaking it are refused by the composite foreign key: an
     // effect recorded under one tenant while citing ANOTHER tenant's admission,

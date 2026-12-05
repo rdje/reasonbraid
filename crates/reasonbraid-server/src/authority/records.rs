@@ -1,6 +1,5 @@
 //! Strict interpretation of stored authorization evidence. Corruption must not
 //! become a guessed decision, a discarded subject or a panic during inspection.
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AuthorizationDecisionRecord, AuthorizationEvaluation,
     AuthorizationRecordId, Decision, GrantAction, ResourceTarget, TargetSelector, TenantId,
@@ -26,7 +25,7 @@ struct RecordRow {
     reason: Option<String>,
     policy_digest: String,
     policy_version: String,
-    decided_at: DateTime<Utc>,
+    decided_at: time::OffsetDateTime,
     evaluation: Value,
 }
 
@@ -81,7 +80,7 @@ impl TryFrom<RecordRow> for AuthorizationDecisionRecord {
             evaluation: serde_json::from_value(row.evaluation).map_err(|_| malformed())?,
             policy_digest: row.policy_digest,
             policy_version: row.policy_version,
-            decided_at: row.decided_at.into(),
+            decided_at: crate::db::decode_utc_timestamp(row.decided_at, "decided_at")?,
         };
         if let AuthorizationEvaluation::TenantAdminInspection {
             principal,

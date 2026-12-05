@@ -3303,8 +3303,14 @@ async fn authorization_receipt_lookup_preserves_legacy_and_refuses_corrupt_evide
     .await;
     assert_eq!(status, 200);
     let requested = requested.unwrap();
-    sqlx::query("UPDATE authorization_records SET evaluation = '{\"kind\":\"legacy_unspecified\"}' WHERE record_id = $1")
-        .bind(&requested).execute(&pool).await.unwrap();
+    sqlx::query(
+        "UPDATE authorization_records SET evaluation = '{\"kind\":\"legacy_unspecified\"}', \
+         decided_at = TIMESTAMPTZ '2026-02-04 11:35:10.123456+05:30' WHERE record_id = $1",
+    )
+    .bind(&requested)
+    .execute(&pool)
+    .await
+    .unwrap();
     let path = format!("/v1/admin/authorization-records/{requested}?tenant_id={tenant}");
     let (status, legacy, receipt) =
         get_with_inspection_receipt(&client, &base, &path, principal).await;
@@ -3312,6 +3318,10 @@ async fn authorization_receipt_lookup_preserves_legacy_and_refuses_corrupt_evide
     assert_eq!(
         legacy["authorization"]["evaluation"],
         json!({"kind":"legacy_unspecified"})
+    );
+    assert_eq!(
+        legacy["authorization"]["decided_at"],
+        "2026-02-04T06:05:10.123456Z"
     );
     assert!(receipt.is_some());
     sqlx::query(
@@ -3342,6 +3352,27 @@ async fn authorization_receipt_lookup_preserves_legacy_and_refuses_corrupt_evide
         serde_json::to_value(admission.evaluation).unwrap()["inspection"],
         json!({"kind":"authorization_record","record_id":requested})
     );
+    sqlx::query(
+        "UPDATE authorization_records SET decided_at = TIMESTAMPTZ '270000-01-01 00:00:00+00' \
+         WHERE record_id = $1",
+    )
+    .bind(&requested)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (date_status, date_body, date_receipt) =
+        get_with_inspection_receipt(&client, &base, &path, principal).await;
+    sqlx::query(
+        "UPDATE authorization_records SET decided_at = $2::TEXT::TIMESTAMPTZ WHERE record_id = $1",
+    )
+    .bind(&requested)
+    .bind(legacy["authorization"]["decided_at"].as_str().unwrap())
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert_eq!(date_status, 500, "{date_body}");
+    assert_eq!(date_body, body);
+    assert!(date_receipt.is_some(), "the inspection admission committed");
     let (status, recovered, _) =
         get_with_inspection_receipt(&client, &base, &path, principal).await;
     assert_eq!(status, 200, "{recovered}");

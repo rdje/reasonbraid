@@ -3712,13 +3712,29 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     ordering after guard waits, and the mailbox's separate authority checks.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.126`
-  Status: `pending` — remove caller-owned clock conversions in node and mailbox paths.
-  Owner: engineering, after the guard-context Chrono clock.
+  Status: `done` — the node and mailbox paths use the checked connection clock directly.
+  Owner: REASONBRAID-REPAIR-1907, after clean `56310e98`.
   Scope: expose the checked UTC connection clock internally and use it in
     token redemption, node-result admission and mailbox reservation, where the
     surrounding contracts already use UTC. Update their focused timing fixtures.
   Acceptance: check expiry after the token row wait, result authorization after
     the tenant guard wait and the mailbox reservation's breaker ordering.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.127`
+  Status: `pending` — migrate rolling quota windows and repair oversized stored ages.
+  Owner: engineering, immediately after the caller-owned node and mailbox clocks.
+  Priority: P2, the shared quota reader can abort an otherwise valid request.
+  Source reproduction: migration 0047 permits every positive `BIGINT`
+    `usage_quotas.window_seconds`. The current reader feeds the stored value
+    to `TimeDelta::seconds`, which panics above `i64::MAX / 1_000`. The later
+    cutoff subtraction also needs to respect the finite PostgreSQL calendar.
+    Reproduce with an owned sender-quota fixture and an ordinary send.
+  Census correction: `quota_events.at` is used in each subsequent rolling
+    count and shown in the operator inspection example. Its stored precision
+    and the window's caller-selected time both affect the result.
+  Acceptance: use checked UTC for the quota calculation and event bind. Verify
+    representable window edges, oversized stored ages, receipt accounting and
+    recovery through the ordinary entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3904,7 +3920,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.126` | `pending` | Remove caller-owned clock conversions in node and mailbox paths. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.127` | `pending` | Migrate rolling quota windows and repair oversized stored ages. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4039,6 +4055,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fh | `GENERATED-ARTIFACTS.6.17.5.123` | `done` | Two native cases preserve exact verdict evidence, inspection, corrupt-date handling and signed delivery. |
 | 1fi | `GENERATED-ARTIFACTS.6.17.5.124` | `done` | Five native cases and one unit control cover both replay clocks, reservations and retention bounds. |
 | 1fj | `GENERATED-ARTIFACTS.6.17.5.125` | `done` | Six native cases and one unit control cover the boundary, guard waits, offer dates and Handle grant authority. |
+| 1fk | `GENERATED-ARTIFACTS.6.17.5.126` | `done` | Four native cases cover post-wait token and result decisions and reservation ordering. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7729,3 +7746,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The initial boundary lasts exactly 365 days and retains microseconds. Enrollment and offers evaluate expiry after their waits. Replay preserves both first-offer stamps. The mailbox still performs both authority checks. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The authority, node-channel and site-authority chapters describe the participating clock samples.
 - Commit: REASONBRAID-REPAIR-1906 (leaf GENERATED-ARTIFACTS.6.17.5.125).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.126
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1907 | Use checked UTC on caller-owned node and mailbox transactions
+- Behavior: node token redemption, node result admission and mailbox reservation use the connection's checked UTC clock directly.
+- Limits: PostgreSQL retains microseconds. The legacy connection clock remains for consumers whose surrounding types still depend on Chrono.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Three paths and the mailbox breaker control converted the checked database time to Chrono and back.
+- [x] **ADDRESSED** — Reuse the checked clock inside the existing caller-owned transactions after the same waits. Use it directly in the mailbox breaker control. The bound-timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact messages::send::tests::caller_composes_reply_quota_and_ack_before_commit` passed, including the native shared breaker cases. The owned PostgreSQL runner also passed `node_enrollment::enrollment_row_wait::enrollment_refuses_a_token_that_expires_during_its_unchanged_row_wait`, `node_enrollment::enrollment_writes_the_incarnation_row_with_its_facts` and `node_result_ordering::authority_changed_while_the_result_waits_is_evaluated_after_the_wait`.
+- [x] **NO REGRESSION** — A token expiring during its row wait refuses, successful redemption still publishes the incarnation facts, and a result sees authority as it stands after its guard wait. Mailbox reservation retains its breaker ordering. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The node-channel and messages chapters describe the checked post-wait time.
+- Commit: REASONBRAID-REPAIR-1907 (leaf GENERATED-ARTIFACTS.6.17.5.126).

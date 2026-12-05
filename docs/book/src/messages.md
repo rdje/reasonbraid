@@ -13198,7 +13198,9 @@ The internal server service can reserve one complete current-policy attempt for
 an existing tenant/input/recipient logical handling. It borrows its caller's
 PostgreSQL transaction and takes the actual shared tenant authority guard, then
 locks the recipient allocation, original root, source message and logical
-handling, then the shared tenant spend breaker, in that order. It checks source
+handling, then the shared tenant spend breaker, in that order. Once it holds
+the breaker lock, the service samples checked UTC from PostgreSQL for its
+authorization and time-sensitive source and policy checks. It checks source
 ancestry, acknowledgement, refusal,
 retirement, policy/root windows and fresh explicit `message_handle` authority
 after the reservation waits. An otherwise eligible complete next envelope must

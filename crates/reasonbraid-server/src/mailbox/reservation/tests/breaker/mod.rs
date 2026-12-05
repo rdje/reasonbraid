@@ -116,7 +116,7 @@ async fn thread_waiter(
         .await
         .unwrap();
     sender.send(pid(&mut tx).await).unwrap();
-    let at = crate::authority::transaction::database_now_in_tx(&mut tx)
+    let at = crate::authority::transaction::database_now_utc_in_tx(&mut tx)
         .await
         .unwrap();
     let result = budget::create_reservation_in_tx(
@@ -129,7 +129,7 @@ async fn thread_waiter(
             ..Default::default()
         },
         time::Duration::minutes(5),
-        at.into(),
+        at,
     )
     .await;
     tx.commit().await.unwrap();
@@ -232,7 +232,7 @@ pub(crate) async fn shared_admission(
         .await
         .unwrap();
     let holder_pid = pid(&mut holder).await;
-    let at = crate::authority::transaction::database_now_in_tx(&mut holder)
+    let at = crate::authority::transaction::database_now_utc_in_tx(&mut holder)
         .await
         .unwrap();
     budget::create_reservation_in_tx(
@@ -245,7 +245,7 @@ pub(crate) async fn shared_admission(
             ..Default::default()
         },
         time::Duration::minutes(5),
-        at.into(),
+        at,
     )
     .await
     .unwrap();

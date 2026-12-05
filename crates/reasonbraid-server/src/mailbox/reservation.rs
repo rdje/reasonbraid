@@ -459,7 +459,7 @@ async fn reserve_with_admission_in_tx(
         Err(ledger::Failure::Overflow(_)) => None,
         Err(ledger::Failure::Storage(error)) => return Err(error),
     };
-    let at = UtcTimestamp::from(authority::transaction::database_now_in_tx(tx).await?);
+    let at = authority::transaction::database_now_utc_in_tx(tx).await?;
     let principal = GrantSubject::Role(request.recipient);
     let authz = CommandAuthz {
         actor: actor_handle_for_subject(&principal),

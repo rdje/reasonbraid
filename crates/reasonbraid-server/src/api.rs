@@ -10856,8 +10856,8 @@ pub(crate) async fn apply_node_result_in_tx(
     // claim have both waited — not the process clock read before them. Authority
     // that ended while this result queued is evaluated as it stands now, which is
     // the same rule the thread-command path adopted in `.3.3.4.4`.
-    let now = crate::authority::transaction::database_now_in_tx(&mut *tx).await?;
-    match authorize_in_tx(&mut *tx, &authz, now.into()).await? {
+    let now = crate::authority::transaction::database_now_utc_in_tx(&mut *tx).await?;
+    match authorize_in_tx(&mut *tx, &authz, now).await? {
         AuthorizationOutcome::Denied { reason, record_id } => {
             crate::telemetry::metrics().incr("authorization_denials");
             let err = ControlApiError::unauthorized(format!(

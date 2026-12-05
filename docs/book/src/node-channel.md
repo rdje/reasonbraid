@@ -1624,7 +1624,7 @@ from different nodes in a tenant still run concurrently, while a revocation's
 This is an ordering that previously did not exist at all, rather than a race
 window that has been narrowed.
 
-The decision time is **database** time sampled after the guard and the
+The decision time is checked UTC sampled from the **database** after the guard and the
 idempotency claim have both waited, so authority that ended while a result queued
 is evaluated as it stands after the wait. Every effect the fold performs — the
 work command lookup and the dead-letter quarantine — names the guarded tenant in

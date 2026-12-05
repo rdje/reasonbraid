@@ -225,17 +225,16 @@ pub(crate) async fn acquire_in_tx(
     Ok(())
 }
 
-/// Sample database time for an evaluation on a caller-owned transaction, after
-/// its preceding waits. `now()`/`CURRENT_TIMESTAMP` would cache BEGIN time,
-/// which is the instant BEFORE the guard and idempotency waits rather than
-/// after them.
+/// Compatibility for caller-owned evaluations still using the original timestamp type.
 pub(crate) async fn database_now_in_tx(
     tx: &mut PgConnection,
 ) -> Result<DateTime<Utc>, sqlx::Error> {
     Ok(database_now_utc_in_tx(tx).await?.into())
 }
 
-pub(super) async fn database_now_utc_in_tx(
+/// Sample database time for an evaluation on a caller-owned transaction, after
+/// its preceding waits. `now()`/`CURRENT_TIMESTAMP` would cache BEGIN time.
+pub(crate) async fn database_now_utc_in_tx(
     tx: &mut PgConnection,
 ) -> Result<UtcTimestamp, sqlx::Error> {
     let at: time::OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")

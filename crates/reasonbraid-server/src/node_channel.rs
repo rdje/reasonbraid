@@ -3246,9 +3246,7 @@ async fn enroll(
     // The unchanged row may have waited past expiry. Sample advancing time only
     // after its lock is held; neither BEGIN time nor a pre-lock process instant
     // can decide whether this actual token is still redeemable (R1527).
-    let now: UtcTimestamp = crate::authority::transaction::database_now_in_tx(&mut tx)
-        .await?
-        .into();
+    let now = crate::authority::transaction::database_now_utc_in_tx(&mut tx).await?;
     let token_tenant: Option<String> = token.as_ref().map(|t| t.tenant_id.clone());
 
     // The token validation is one pure decision; the refusal audit row commits

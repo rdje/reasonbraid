@@ -3,9 +3,10 @@
 //! pair rides each assignment; the receipt attests the OBSERVED digest (the
 //! drift's comparison input, never the hope).
 
-use reasonbraid_core::GrantSubject;
+use reasonbraid_core::{GrantSubject, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 /// The target-type vocabulary (the §15.9 eligible targets' initial set).
 pub const TARGET_TYPES: [&str; 3] = ["repository", "node_policy", "service_config"];
@@ -68,7 +69,7 @@ pub struct StoredReceipt {
     pub reporter: String,
     pub observed_digest: String,
     pub observed_state: String,
-    pub recorded_at: chrono::DateTime<chrono::Utc>,
+    pub recorded_at: UtcTimestamp,
 }
 
 /// The typed refusal reasons.
@@ -581,13 +582,7 @@ pub async fn list_receipts(
             publication_id: publication_id.to_string(),
         });
     }
-    let rows: Vec<(
-        String,
-        String,
-        String,
-        String,
-        chrono::DateTime<chrono::Utc>,
-    )> = sqlx::query_as(
+    let rows: Vec<(String, String, String, String, OffsetDateTime)> = sqlx::query_as(
         "SELECT receipt_id, reporter, observed_digest, observed_state, recorded_at \
              FROM deployment_receipts \
              WHERE target_id = $1 AND publication_id = $2 AND tenant_id = $3 \
@@ -600,18 +595,21 @@ pub async fn list_receipts(
     .await
     .map_err(DeploymentError::storage)?;
     tx.commit().await.map_err(DeploymentError::storage)?;
-    Ok(rows
-        .into_iter()
+    rows.into_iter()
         .map(
-            |(receipt_id, reporter, observed_digest, observed_state, recorded_at)| StoredReceipt {
-                receipt_id,
-                reporter,
-                observed_digest,
-                observed_state,
-                recorded_at,
+            |(receipt_id, reporter, observed_digest, observed_state, recorded_at)| {
+                let recorded_at = crate::db::decode_utc_timestamp(recorded_at, "recorded_at")
+                    .map_err(DeploymentError::storage)?;
+                Ok(StoredReceipt {
+                    receipt_id,
+                    reporter,
+                    observed_digest,
+                    observed_state,
+                    recorded_at,
+                })
             },
         )
-        .collect())
+        .collect()
 }
 
 /// The assignments, newest first.

@@ -2928,14 +2928,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     that distinguishes an assessment's author from the snapshot's citers.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.59`
-  Status: `pending` — migrate stored deployment receipt dates.
-  Owner: engineering, after the evidence date readers.
+  Status: `done` — migrate stored deployment receipt dates.
+  Owner: REASONBRAID-REPAIR-1839, after clean `bc76e134`.
   Scope: move deployment receipt listing dates to checked UTC. Preserve
     the recorded time, oldest-first order with the receipt ID tiebreaker,
     the tenant predicate, immutability and assignment/receipt custody.
   Acceptance: compare the listed timestamps with the exact database values
     through the deployment HTTP case. Retain the foreign-tenant, ordering
     and atomicity assertions.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.60`
+  Status: `pending` — migrate policy correction expiry input and storage.
+  Owner: engineering, after the deployment receipt reader.
+  Scope: use the shared RFC 3339 parser and PostgreSQL encoder for correction
+    expiries. Preserve the submitted spelling in the write response, the
+    database's existing precision and the typed refusals.
+  Acceptance: check both sides of the PostgreSQL epoch and a nonzero offset
+    through the correction HTTP route. Recheck the waiver schedule and exact
+    outbox lease precision after sharing the encoder.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3046,7 +3056,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.59` | `pending` | Migrate stored deployment receipt dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.60` | `pending` | Migrate policy correction expiry input and storage. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3114,6 +3124,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cm | `GENERATED-ARTIFACTS.5.11` | `done` | The daily review removes two duplicate build-success logs, 412 logical bytes, and verifies residue. |
 | 1cn | `GENERATED-ARTIFACTS.6.17.5.57` | `done` | Three PostgreSQL cases pass for exact review recurrence, tenant scope and receipt read behavior. |
 | 1co | `GENERATED-ARTIFACTS.6.17.5.58` | `done` | Four PostgreSQL cases cover exact historical evidence dates, replay, tenant scope and namespaces. |
+| 1cp | `GENERATED-ARTIFACTS.6.17.5.59` | `done` | Two PostgreSQL cases pass for deployment receipt timestamp precision, custody and tenant scope. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5926,3 +5937,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The same PostgreSQL run verifies derivation replay, assessment citation, separation between co-citing tenants, and thread versus external namespace replay. The runner stopped and removed the owned PostgreSQL cluster. Formatting and `git diff --check` passed.
 - [x] **LOCKSTEP** — The evidence chapter gives an exact timestamp example and describes caller labels, thread digests and visibility for older rows.
 - Commit: REASONBRAID-REPAIR-1838 (leaf GENERATED-ARTIFACTS.6.17.5.58).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.59
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1839 | Preserve UTC precision in deployment receipt history
+- Behavior: decode deployment receipt dates through SQLx Time and the shared UTC calendar. The JSON `recorded_at` preserves the stored microsecond instant and its UTC spelling.
+- Limits: PostgreSQL supplies timestamps and orders the history by date and receipt ID. The assignment's publication owner, row-level tenant filter and immutable receipt rules still apply. The workspace Chrono migration remains open.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The listing still decoded the audit date as SQLx Chrono. The database already provided exact timestamp ordering and the existing shared UTC decoder supports the same finite wire range.
+- [x] **ADDRESSED** — Validate the decoded date at the PostgreSQL boundary and serialize it as shared UTC. Keep the existing read transaction and storage-error mapping.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test policy --offline -- --nocapture --test-threads=1 --exact the_deployment_rides_the_effective_publication_per_target the_lifecycle_verbs_refuse_another_tenants_publication` passed 2 with 36 filtered out. Both listed timestamps have a UTC suffix and equal the original database instants at microsecond precision.
+- [x] **NO REGRESSION** — The same PostgreSQL run verifies reporter identity, immutable ordered history, foreign-tenant exclusion and atomicity of the assignment and receipt writes under failure. The runner stopped and removed the owned PostgreSQL cluster. Formatting and `git diff --check` passed.
+- [x] **LOCKSTEP** — The deployment chapter documents `recorded_at` precision and the receipt ID tiebreaker beside the history example.
+- Commit: REASONBRAID-REPAIR-1839 (leaf GENERATED-ARTIFACTS.6.17.5.59).

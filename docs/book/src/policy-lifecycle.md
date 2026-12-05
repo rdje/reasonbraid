@@ -715,6 +715,9 @@ answer an absent assignment gets):
 ]
 ```
 
+The receipt's `recorded_at` is UTC and preserves the database's stored
+microseconds. The receipt ID orders rows recorded at the same instant.
+
 An assignment never reported has an empty history. ⚠️ A pair reported before
 `migrations/0115` (2026-09-25) has no row: each receipt used to overwrite the one
 before it, so that history was already gone, and the server does not invent a row

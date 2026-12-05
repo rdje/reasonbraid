@@ -5652,6 +5652,18 @@ async fn the_deployment_rides_the_effective_publication_per_target() {
     assert_eq!(history[1]["observed_state"], json!("rejected"));
     for row in history {
         assert_eq!(row["reporter"], json!(reporter_id), "{row}");
+        let stored_micros: i64 = sqlx::query_scalar(
+            "SELECT (extract(epoch FROM recorded_at) * 1000000)::bigint
+             FROM deployment_receipts WHERE receipt_id = $1",
+        )
+        .bind(row["receipt_id"].as_str().unwrap())
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        let recorded_at = row["recorded_at"].as_str().unwrap();
+        assert!(recorded_at.ends_with('Z'), "{recorded_at}");
+        let decoded = reasonbraid_core::UtcTimestamp::parse_rfc3339(recorded_at).unwrap();
+        assert_eq!(decoded.unix_nanoseconds(), i128::from(stored_micros) * 1000);
     }
     // Each kept row carries the PUBLICATION's tenant, and the history reads by
     // it: a row for the same pair under another tenant is not this tenant's.

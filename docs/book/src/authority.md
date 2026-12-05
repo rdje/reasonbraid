@@ -1112,6 +1112,10 @@ this `breaker` object.
 After a trip, `tripped` is true and the response exposes the stored trip time
 and reason. Both date fields use UTC with `+00:00` and retain the fraction
 stored by PostgreSQL, for example `2026-02-04T06:05:10.123456+00:00`.
+If a stored trip time falls outside ReasonBraid's supported UTC calendar,
+new reservations fail through the storage error path. Arm and reset return
+`500 dependency_unavailable` and roll back their admission and any change
+to the breaker.
 
 The [spend circuit breaker](budget.md) is a per-tenant latch, and its two
 administrative verbs were the weakest administrative path in the server. Each

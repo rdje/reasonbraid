@@ -3473,13 +3473,29 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     format, and the unchanged tenant scope.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.103`
-  Status: `pending` — migrate the guarded administrative breaker row read.
-  Owner: engineering, after the operator status dates.
+  Status: `done` — guarded breaker row reads use the same checked UTC boundary.
+  Owner: REASONBRAID-REPAIR-1884, after clean `cb2aefbd`.
   Scope: replace the old trip date decoder used by arm and reset. Keep the
     lock, the decision about whether a stored latch is tripped and the
-    existing effect and refusal distinctions.
+    existing effect and refusal distinctions. Apply the same checked UTC
+    boundary to the trip date read in common admission.
+  Finding: PostgreSQL permits wider calendar values than shared UTC. The
+    operator status already checked that range. The prior admission read used
+    presence after the driver's wider decode. A stored date outside shared
+    UTC returned the ordinary tripped latch refusal. The old administrative
+    decode also used unchecked binary calendar addition.
   Acceptance: check the retained latch state during re-arm and reset,
     including no-op and absent states, and preserve the write's audit boundary.
+    Confirm a trip outside the shared calendar produces a storage error.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.104`
+  Status: `pending` — migrate the guarded authority database clock read.
+  Owner: engineering, after the guarded breaker row reads.
+  Scope: sample the same post-wait PostgreSQL clock through the shared UTC
+    decoder. Preserve the existing clock for transitional callers and pass
+    the shared UTC result to breaker administration.
+  Acceptance: check a real wait across authority expiry and compare the
+    decision and effect times on a successful guarded administration.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3665,7 +3681,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.103` | `pending` | Migrate the guarded administrative breaker row read. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.104` | `pending` | Migrate the guarded authority database clock read. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3777,6 +3793,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1e4 | `GENERATED-ARTIFACTS.6.17.5.100` | `done` | Ten native cases preserve signed issuance windows, exact readback and admission ordering. |
 | 1e5 | `GENERATED-ARTIFACTS.6.17.5.101` | `done` | Four native cases preserve trip precision, reset, admission ordering and rollback. |
 | 1e6 | `GENERATED-ARTIFACTS.6.17.5.102` | `done` | Three native cases preserve the exact status response and inspection receipts. |
+| 1e7 | `GENERATED-ARTIFACTS.6.17.5.103` | `done` | Four native cases preserve valid effects and reject an out-of-calendar stored trip. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7168,3 +7185,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The other two cases check named human and role admission, foreign denial, audit failure and recovery. The owned PostgreSQL runner stopped and removed its cluster.
 - [x] **LOCKSTEP** — The authority guide names the status fields and shows the armed and tripped date formats.
 - Commit: REASONBRAID-REPAIR-1883 (leaf GENERATED-ARTIFACTS.6.17.5.102).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.103
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1884 | Validate stored spend breaker trip dates
+- Behavior: validate a stored trip date through the shared UTC decoder in the common admission check and the guarded arm and reset write paths.
+- Limits: PostgreSQL can store a wider range. A trip outside ReasonBraid's calendar is a storage error. Valid latch states keep their established effects.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The initial owned PostgreSQL case stored year 270000 and received `SpendError::Unavailable` with the normal reset instruction. The status route already guarded its date range. The administrative read still relied on the original Chrono driver decoder.
+- [x] **ADDRESSED** — Use the common checked UTC decoder before interpreting a populated trip. Keep the existing guard, row lock, valid state handling and effect transaction.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test administrative_effects --offline -- --nocapture --test-threads=1 --exact re_arming_a_tripped_breaker_clears_the_trip_and_records_applied resetting_a_tripped_breaker_applies_and_the_two_idle_states_differ_only_in_the_record an_evidence_failure_rolls_the_breaker_mutation_back_and_the_route_recovers` passed three. Both verbs returned 500 for the out-of-range trip and retained the stored row with no committed receipt or admission.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact messages::send::tests::caller_composes_reply_quota_and_ack_before_commit` passed. The baseline's ordinary refusal became the expected named column storage error. The same run preserved both admission orders and whole caller rollback. The owned green cluster was stopped and removed. The baseline cluster stopped and its ignored diagnostics remain local.
+- [x] **LOCKSTEP** — The authority guide explains the out-of-calendar trip and the storage failure for admission, arm and reset.
+- Commit: REASONBRAID-REPAIR-1884 (leaf GENERATED-ARTIFACTS.6.17.5.103).

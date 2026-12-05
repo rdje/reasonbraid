@@ -46,7 +46,6 @@
 
 use std::time::{Duration, Instant};
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
     AdministrativeOutcome, AdministrativeRefusal, AgentRoleId, BudgetDimensions, GrantAction,
@@ -248,23 +247,24 @@ pub(crate) async fn administer_breaker_in_one_transaction(
             };
 
             // Tenant-bound selection inside the guard, locked before the change.
-            let row: Option<(serde_json::Value, Option<DateTime<Utc>>)> = sqlx::query_as(
+            let row: Option<(serde_json::Value, Option<time::OffsetDateTime>)> = sqlx::query_as(
                 "SELECT threshold, tripped_at FROM spend_breakers WHERE tenant_id = $1 \
-                 FOR UPDATE",
+                     FOR UPDATE",
             )
             .bind(tenant_id.to_string())
             .fetch_optional(&mut *conn)
             .await?;
             let armed = row
                 .map(|(threshold, tripped_at)| {
+                    let tripped = tripped_at
+                        .map(|stored| crate::db::decode_utc_timestamp(stored, "tripped_at"))
+                        .transpose()?
+                        .is_some();
                     // A stored threshold this build cannot decode is a storage
                     // fault, not a transitionable state — the rule `.8` applies
                     // to a malformed stored status.
                     serde_json::from_value::<BudgetDimensions>(threshold)
-                        .map(|threshold| Armed {
-                            threshold,
-                            tripped: tripped_at.is_some(),
-                        })
+                        .map(|threshold| Armed { threshold, tripped })
                         .map_err(|_| {
                             GuardError::Storage(sqlx::Error::Protocol(
                                 "the stored breaker threshold is malformed".into(),

@@ -1687,6 +1687,37 @@ async fn resetting_a_tripped_breaker_applies_and_the_two_idle_states_differ_only
     let (status, _, _) = reset(&client, &base, &alice.admin, &alice.tenant).await;
     assert_eq!(status, 200, "a reset latch can trip and reset again");
     assert_eq!(epoch(&pool, tenant).await, 0);
+
+    sqlx::query(
+        "UPDATE spend_breakers SET tripped_at = TIMESTAMPTZ '270000-01-01 00:00:00+00' \
+         WHERE tenant_id = $1",
+    )
+    .bind(&alice.tenant)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let unreadable = breaker_row(&pool, &alice.tenant).await.expect("armed");
+    let prior_admissions = admission_count(&pool, &alice.tenant).await;
+    for (status, receipt, body) in [
+        reset(&client, &base, &alice.admin, &alice.tenant).await,
+        arm(
+            &client,
+            &base,
+            &alice.admin,
+            &alice.tenant,
+            json!({"calls": 20}),
+        )
+        .await,
+    ] {
+        assert_eq!(status, 500, "{body}");
+        assert_eq!(body["code"], "dependency_unavailable");
+        assert!(receipt.is_none());
+    }
+    assert_eq!(breaker_row(&pool, &alice.tenant).await, Some(unreadable));
+    assert_eq!(
+        admission_count(&pool, &alice.tenant).await,
+        prior_admissions
+    );
 }
 
 #[tokio::test]

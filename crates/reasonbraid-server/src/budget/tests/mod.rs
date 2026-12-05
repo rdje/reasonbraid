@@ -130,4 +130,33 @@ pub(crate) async fn typed_breaker_failure(pool: &PgPool, tenant: TenantId) {
         .bind(&tenant_string).bind(ceiling).fetch_one(pool).await.unwrap();
     assert_eq!(state,(false,false),"trip SQL fault rolls back the entire caller's earlier ceiling too; no fictional committed latch");
     println!("typed spend failure witness: actual original transaction prelock returns no permit; trip SQL fault preserved Storage, guarded whole caller rollback removes prior ceiling/no false trip; ordinary logical trip remains separate");
+
+    let mut fixture = crate::db::begin(pool).await.unwrap();
+    acquire_in_tx(&mut fixture, tenant, GuardMode::Exclusive)
+        .await
+        .unwrap();
+    sqlx::query(
+        "UPDATE spend_breakers SET tripped_at = TIMESTAMPTZ '270000-01-01 00:00:00+00' \
+         WHERE tenant_id = $1",
+    )
+    .bind(&tenant_string)
+    .execute(&mut *fixture)
+    .await
+    .unwrap();
+    let checked = check_spend_breaker_detailed_in_tx(
+        &mut *fixture,
+        &tenant_string,
+        &BudgetDimensions::default(),
+        UtcTimestamp::now(),
+    )
+    .await;
+    fixture.rollback().await.unwrap();
+    assert!(
+        matches!(
+            checked,
+            Err(SpendError::Storage(sqlx::Error::ColumnDecode { ref index, .. }))
+                if index == "tripped_at"
+        ),
+        "a stored trip outside the shared calendar must be a storage failure: {checked:?}"
+    );
 }

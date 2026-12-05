@@ -594,7 +594,8 @@ where
     let Some((threshold, tripped_at, tripped_reason)) = breaker else {
         return Ok(()); // no breaker armed
     };
-    if tripped_at.is_some() {
+    if let Some(tripped_at) = tripped_at {
+        crate::db::decode_utc_timestamp(tripped_at, "tripped_at").map_err(SpendError::Storage)?;
         return Err(SpendError::Unavailable {
             detail: format!(
                 "the tenant's spend circuit breaker is tripped{} — reset it before new work",

@@ -71,8 +71,8 @@ pub(crate) async fn create_grant_in_guard(
     if !violations.is_empty() {
         return Err(GrantCreateError::Refused(GrantRefused { violations }));
     }
-    let at = tx.database_now().await?;
-    if !boundary_active_at(&boundary, at.into()) {
+    let at = tx.database_now_utc().await?;
+    if !boundary_active_at(&boundary, at) {
         return Err(GrantCreateError::BoundaryNotLive {
             boundary_id: grant.boundary_id.clone(),
         });

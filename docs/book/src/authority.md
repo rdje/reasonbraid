@@ -706,9 +706,8 @@ The matched grant-insertion fault controls check complete enrollment/import tabl
 snapshots and recovery. They do not by themselves establish atomicity for every
 later card-import step; that came with `SIGNOFF-REPAIR.3.3.4.11`, whose atomic import
 (`.3.3.4.11.3`) landed with the rest of that leaf.
-Standalone writers and complete development enrollment now use the tenant guard
-and issuance-time parent liveness described below; development issuer policy is
-unchanged. Card import retains its separately owned transaction integration.
+Standalone writers, development enrollment, and card import all apply the
+[guarded issuance-time parent check](annex-authority.md#standalone-issuance-and-status-services).
 
 ## Subject JSON and delegation inputs
 

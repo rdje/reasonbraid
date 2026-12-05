@@ -346,8 +346,8 @@ distinct from admission, with the mutation and its required evidence in one comm
 
 Migration 0056 and the private guard owner are implemented under
 `SIGNOFF-REPAIR.3.3.4.2`. The isolated tests compile that exact source. Under
-`.3.3.4.3.2`, five standalone service paths now use the guard: boundary creation,
-grant creation, active-boundary lookup, grant revocation and boundary revocation.
+`.3.3.4.3.2` first put boundary creation, grant creation, active-boundary lookup,
+grant revocation and boundary revocation under the guard.
 All 85 selected controls (84 live / one pure), focused strict lint and book
 checks pass, including both HTTP commit-failure routes. All results/shutdown are
 consumed and the three owned clusters are absent.
@@ -447,13 +447,12 @@ harness reaches by name.
 
 ## Standalone issuance and status services
 
-The four standalone writers hold the tenant's exclusive guard through their
-transaction; active-boundary lookup holds a shared guard through its read. The
-same full tenant key coordinates issuance with grant/boundary revocation. The
-services also retain their target-row locks and exact tenant predicates, so a
-foreign target cannot be mutated and an already revoked target does not advance
-the epoch. Unknown stored target status now produces safe HTTP 500 with the
-original target and epoch preserved, rather than being overwritten as `revoked`.
+The standalone Rust boundary and grant writers hold the tenant's exclusive guard
+through their transactions. The HTTP grant and boundary revocation routes use
+that same tenant guard, lock the target row and restrict it to the caller's
+admitted tenant. A repeat revocation leaves the epoch unchanged. An unknown
+stored target status returns HTTP 500 and preserves the target and epoch.
+Active-boundary lookup runs on the caller's existing guarded transaction.
 
 | Standalone issuance scenario | Behavior |
 | --- | --- |
@@ -464,10 +463,10 @@ original target and epoch preserved, rather than being overwritten as `revoked`.
 | The parent is live now and the grant starts tomorrow within its window | The scheduled grant remains supported. |
 | A grant names a different tenant's parent | Refuse the binding without locking or decoding the foreign policy. |
 
-The time check occurs after guard acquisition and the own-tenant parent lookup,
-immediately before INSERT. It does not promise that the parent remains live at
-commit acknowledgment or response delivery. Every later use of the grant still
-checks the parent and grant validity windows normally.
+Issuance samples a checked UTC instant from PostgreSQL after the guard wait and
+own-tenant parent lookup, immediately before inserting the grant. That instant
+determines parent eligibility at issuance. Every later use of the grant checks
+the parent and grant validity windows again.
 
 `create_boundary` now returns `Result<(), AuthorityTransactionError>`. This public,
 non-exhaustive error keeps ordinary `Storage(sqlx::Error)`, pre-commit `Deadline`,
@@ -517,14 +516,12 @@ constraint failure may be shown by a controlled test to have rolled back, while
 an acknowledgment timeout can leave a committed row. The public error must
 preserve uncertainty across both situations.
 
-Complete development enrollment now retains its exclusive guard through all
-local writes, as described below. Card import still uses the separate guarded
-active-boundary lookup followed by its existing insertion bridge, which does not
-retain that guard or apply the guarded service's time check. Its complete
-transaction owner is `.3.3.4.11`. Node-certificate epoch writes retain `.3.3.4.10`.
-HTTP revocation admission, submitted reason and final effect are now ONE
-transaction under `.3.3.4.8`, described above; the two superseded revocation
-services were removed rather than left as a second, unordered path.
+Development enrollment retains its exclusive guard through all local writes.
+[Card import](authority.md#importing-a-portable-agent-card) reads the importing
+tenant's boundary and issues the grant in one transaction under that tenant's
+exclusive guard. Both paths use the guarded issuance-time parent check. The
+[HTTP revocation routes](authority.md#one-transaction-from-the-admission-to-the-evidence)
+commit the admission and final effect on the transaction that mutates the target.
 
 ## Development enrollment transactions
 

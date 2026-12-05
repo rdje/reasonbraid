@@ -8,10 +8,9 @@ mod pg_test_support;
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     AgentRoleId, AuthorityGrant, BoundaryStatus, EnrollmentAuthorityBoundary, GrantAction,
-    GrantStatus, GrantSubject, HumanPrincipalId, RiskClass, TargetSelector, TenantId,
+    GrantStatus, GrantSubject, HumanPrincipalId, RiskClass, TargetSelector, TenantId, UtcTimestamp,
 };
 use reasonbraid_server::{
     api_router, create_boundary, create_grant, AuthorityTransactionError, GrantCreateError,
@@ -19,6 +18,7 @@ use reasonbraid_server::{
 };
 use serde_json::{json, Value};
 use sqlx::{PgPool, Postgres, Transaction};
+use time::OffsetDateTime;
 use tokio::sync::{Mutex, MutexGuard};
 use tokio::task::JoinHandle;
 use tokio::time::timeout;
@@ -58,7 +58,13 @@ async fn fixture() -> Option<Fixture> {
     })
 }
 
+fn fixture_utc(at: OffsetDateTime) -> UtcTimestamp {
+    UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond())
+        .expect("the fixture time is in the supported UTC calendar")
+}
+
 fn parent(tenant: TenantId) -> EnrollmentAuthorityBoundary {
+    let now = OffsetDateTime::now_utc();
     EnrollmentAuthorityBoundary {
         boundary_id: format!("bnd_{tenant}"),
         tenant_id: tenant,
@@ -70,8 +76,8 @@ fn parent(tenant: TenantId) -> EnrollmentAuthorityBoundary {
         spend_ceiling: None,
         delegable: false,
         max_delegation_depth: 1,
-        valid_from: (Utc::now() - chrono::Duration::days(1)).into(),
-        expires_at: (Utc::now() + chrono::Duration::days(2)).into(),
+        valid_from: fixture_utc(now - time::Duration::days(1)),
+        expires_at: fixture_utc(now + time::Duration::days(2)),
         charter_digest: "owned-issuance-charter".into(),
         policy_version: "owned-issuance-1".into(),
         status: BoundaryStatus::Active,
@@ -79,7 +85,7 @@ fn parent(tenant: TenantId) -> EnrollmentAuthorityBoundary {
 }
 
 async fn candidate(pool: &PgPool, tenant: TenantId, boundary: &str) -> AuthorityGrant {
-    let (valid_from, expires_at): (DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
+    let (valid_from, expires_at): (OffsetDateTime, OffsetDateTime) = sqlx::query_as(
         "SELECT valid_from, expires_at FROM enrollment_boundaries WHERE boundary_id = $1",
     )
     .bind(boundary)
@@ -101,8 +107,8 @@ async fn candidate(pool: &PgPool, tenant: TenantId, boundary: &str) -> Authority
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: valid_from.into(),
-        expires_at: expires_at.into(),
+        valid_from: fixture_utc(valid_from),
+        expires_at: fixture_utc(expires_at),
         status: GrantStatus::Active,
     }
 }
@@ -174,14 +180,10 @@ async fn waiter<T>(pool: &PgPool, holder: i32, query: &str, job: &JoinHandle<T>)
     }).await.unwrap_or(None)
 }
 
-fn issue(pool: &PgPool, grant: &AuthorityGrant) -> JoinHandle<Result<(), String>> {
+fn issue(pool: &PgPool, grant: &AuthorityGrant) -> JoinHandle<Result<(), GrantCreateError>> {
     let pool = pool.clone();
     let grant = grant.clone();
-    tokio::spawn(async move {
-        create_grant(&pool, &grant)
-            .await
-            .map_err(|error| format!("{error:?}"))
-    })
+    tokio::spawn(async move { create_grant(&pool, &grant).await })
 }
 
 fn revoke(
@@ -267,7 +269,7 @@ async fn standalone_boundary_writer_waits_for_shared_guard_and_other_tenants_pro
         "other tenant progresses independently"
     );
     assert!(result.is_ok(), "{result:?}");
-    let (valid_from, expires_at): (DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
+    let (valid_from, expires_at): (OffsetDateTime, OffsetDateTime) = sqlx::query_as(
         "SELECT valid_from, expires_at FROM enrollment_boundaries WHERE boundary_id = $1",
     )
     .bind(&boundary.boundary_id)
@@ -275,7 +277,10 @@ async fn standalone_boundary_writer_waits_for_shared_guard_and_other_tenants_pro
     .await
     .unwrap();
     assert_eq!(
-        (json!(valid_from), json!(expires_at)),
+        (
+            json!(fixture_utc(valid_from)),
+            json!(fixture_utc(expires_at))
+        ),
         (
             json!("2026-09-01T00:00:00.123456Z"),
             json!("2027-09-01T00:00:00.987654Z")
@@ -325,25 +330,26 @@ async fn standalone_grant_issuance_requires_a_currently_live_parent() {
     for future in [false, true] {
         let mut boundary = parent(TenantId::new());
         if future {
-            boundary.valid_from = (Utc::now() + chrono::Duration::days(1)).into();
+            boundary.valid_from = fixture_utc(OffsetDateTime::now_utc() + time::Duration::days(1));
         } else {
-            boundary.expires_at = (Utc::now() - chrono::Duration::hours(1)).into();
+            boundary.expires_at = fixture_utc(OffsetDateTime::now_utc() - time::Duration::hours(1));
         }
         create_boundary(&f.pool, &boundary).await.unwrap();
         let grant = candidate(&f.pool, boundary.tenant_id, &boundary.boundary_id).await;
         let result = create_grant(&f.pool, &grant).await;
-        outcomes.push((future, result.is_err(), grant_count(&f.pool, &grant).await));
+        let rows = grant_count(&f.pool, &grant).await;
+        outcomes.push((future, result, rows));
     }
     assert!(
-        outcomes
-            .iter()
-            .all(|(_, refused, rows)| *refused && *rows == 0),
+        outcomes.iter().all(|(_, result, rows)| {
+            matches!(result, Err(GrantCreateError::BoundaryNotLive { .. })) && *rows == 0
+        }),
         "non-live parent issuance: {outcomes:?}"
     );
     let boundary = parent(TenantId::new());
     create_boundary(&f.pool, &boundary).await.unwrap();
     let mut scheduled = candidate(&f.pool, boundary.tenant_id, &boundary.boundary_id).await;
-    scheduled.valid_from = (Utc::now() + chrono::Duration::hours(1)).into();
+    scheduled.valid_from = fixture_utc(OffsetDateTime::now_utc() + time::Duration::hours(1));
     create_grant(&f.pool, &scheduled)
         .await
         .expect("a future grant under a currently live parent remains supported");
@@ -355,10 +361,10 @@ async fn queued_grant_issuance_checks_parent_time_after_the_guard_wait() {
     let boundary = parent(TenantId::new());
     create_boundary(&f.pool, &boundary).await.unwrap();
     let (held, pid) = hold_guard(&f.pool, boundary.tenant_id, true).await;
-    let expires: DateTime<Utc> = sqlx::query_scalar("UPDATE enrollment_boundaries SET expires_at = clock_timestamp() + interval '750 milliseconds' WHERE boundary_id = $1 RETURNING expires_at")
+    let expires: OffsetDateTime = sqlx::query_scalar("UPDATE enrollment_boundaries SET expires_at = clock_timestamp() + interval '750 milliseconds' WHERE boundary_id = $1 RETURNING expires_at")
         .bind(&boundary.boundary_id).fetch_one(&f.pool).await.unwrap();
     let grant = candidate(&f.pool, boundary.tenant_id, &boundary.boundary_id).await;
-    let before: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let before: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(&f.pool)
         .await
         .unwrap();
@@ -375,7 +381,7 @@ async fn queued_grant_issuance_checks_parent_time_after_the_guard_wait() {
         "issuance bypassed the guard: {outcome:?}, rows={rows}"
     );
     assert!(
-        outcome.is_err(),
+        matches!(&outcome, Err(GrantCreateError::BoundaryNotLive { boundary_id }) if boundary_id == &boundary.boundary_id),
         "a parent expiring during the observed wait cannot issue: {outcome:?}"
     );
     assert_eq!(rows, 0);
@@ -741,7 +747,7 @@ impl RefusalKind {
 async fn refused_candidate(pool: &PgPool, kind: RefusalKind) -> AuthorityGrant {
     let mut boundary = parent(TenantId::new());
     if matches!(kind, RefusalKind::Time) {
-        boundary.expires_at = (Utc::now() - chrono::Duration::hours(1)).into();
+        boundary.expires_at = fixture_utc(OffsetDateTime::now_utc() - time::Duration::hours(1));
     }
     create_boundary(pool, &boundary).await.unwrap();
     let mut grant = candidate(pool, boundary.tenant_id, &boundary.boundary_id).await;

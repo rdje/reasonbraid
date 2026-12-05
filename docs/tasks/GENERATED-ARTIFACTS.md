@@ -3593,13 +3593,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     guarded revocation and unchanged refusal behavior.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.115`
-  Status: `pending` — migrate the guarded grant-issuance clock.
-  Owner: engineering, after grant and boundary revocation.
+  Status: `done` — evaluate parent eligibility with the guarded checked UTC clock.
+  Owner: REASONBRAID-REPAIR-1896, after clean `5ce95095`.
   Scope: evaluate the parent boundary at the checked shared UTC sample after
     the guard and parent lookup. Migrate the corresponding issuance test
     clocks and stored timestamps.
+  Documentation defect: the authority annex counted the two retired
+    standalone revocation services and described card import's retired
+    pool-taking boundary lookup. The live path reads its boundary and issues
+    its grant under the same exclusive guard. Correct both claims and the
+    broken location reference in the authority chapter.
   Acceptance: check live, inactive and post-wait expired parents, and retain
-    both guard orderings against boundary revocation.
+    both guard orderings against boundary revocation. Drive the current card
+    import through its HTTP route and recheck the rendered explanation.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.116`
+  Status: `pending` — migrate profile administration timestamps.
+  Owner: engineering, after the guarded grant-issuance clock.
+  Scope: pass a checked UTC evaluation time through capability attestation,
+    card import, its provenance row and the administrative evidence. Preserve
+    the existing timestamp contract at profile-version writer boundaries.
+  Acceptance: check matching admission, effect and provenance timestamps,
+    ordinary profile attestation and import failure rollback.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3785,7 +3800,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.115` | `pending` | Migrate the guarded grant-issuance clock. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.116` | `pending` | Migrate profile administration timestamps. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3909,6 +3924,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1f6 | `GENERATED-ARTIFACTS.6.17.5.112` | `done` | Three native cases cover precise explicit-time evaluation, malformed evidence and a mailbox fixture. |
 | 1f7 | `GENERATED-ARTIFACTS.6.17.5.113` | `done` | Three native cases preserve retirement evidence equality, settlement and corrupt-date refusal. |
 | 1f8 | `GENERATED-ARTIFACTS.6.17.5.114` | `done` | Four native cases preserve exact revocation, admission, effect and token timestamps and guarded refusal. |
+| 1f9 | `GENERATED-ARTIFACTS.6.17.5.115` | `done` | Seven native cases check parent eligibility, both guard orders, timestamp precision, rollback and card import. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7456,3 +7472,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test node_enrollment --offline -- --nocapture --test-threads=1 --exact a_token_does_not_outlive_the_authority_that_issued_it` passed. The stored grant and voided token match the reply down to microseconds. Redemption is refused, another eligible administrator can issue a replacement, and that administrator's other token remains unvoided. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The authority guide describes which durable dates and reply share the instant and gives the wire offset and storage precision.
 - Commit: REASONBRAID-REPAIR-1895 (leaf GENERATED-ARTIFACTS.6.17.5.114).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.115
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1896 | Migrate the guarded grant-issuance clock
+- Behavior: evaluate grant issuance with a checked UTC database sample after the tenant guard wait and own-tenant parent lookup.
+- Limits: the sampled instant determines eligibility at issuance. Each subsequent use checks current eligibility.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Grant issuance converted the guarded checked instant to Chrono and back. The annex described the deleted standalone revocation writers and card import's retired separate boundary read, despite `import_after_admission` using `load_active_boundary_in_guard` and `create_grant_in_guard` on its exclusive transaction.
+- [x] **ADDRESSED** — Use the shared UTC instant directly. The issuance fixtures decode PostgreSQL timestamps through Time and check typed parent-window refusals. Correct the annex and point the authority chapter to its current location.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test authority_issuance --offline -- --nocapture --test-threads=1 --exact standalone_boundary_writer_waits_for_shared_guard_and_other_tenants_progress standalone_grant_issuance_requires_a_currently_live_parent queued_grant_issuance_checks_parent_time_after_the_guard_wait boundary_revocation_ordered_first_refuses_later_issuance issuance_ordered_first_finishes_before_boundary_revocation grant_refusals_roll_back_new_anchors_and_preserve_existing_anchors` passed six. Scheduled grants under live parents still issue. Inactive parents fail by type, including expiry across an observed wait. Both ordering controls preserve the expected grant row count.
+- [x] **NO REGRESSION** — The issuance cases preserve fixed microseconds, independent tenant progress and anchor rollback. `cargo test --locked -p reasonbraid-server --test cards --offline -- --nocapture --test-threads=1 --exact the_card_import_runs_the_ladder_and_lands_the_local_role` passed through the actual HTTP import, with its normal local grant and rollback on a controlled grant-write failure. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The authority chapter and annex explain the two standalone writers, current HTTP revocation, and shared issuance-time check inside development enrollment and card import.
+- Commit: REASONBRAID-REPAIR-1896 (leaf GENERATED-ARTIFACTS.6.17.5.115).

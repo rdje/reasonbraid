@@ -36,7 +36,7 @@ async fn operator_identity(tx: &mut Tx<'_>) -> Result<(String, bool, bool), Erro
 async fn begin_operator<'a>(
     pool: &'a PgPool,
     intent: &mut Intent,
-) -> Result<(Tx<'a>, DateTime<Utc>), Error> {
+) -> Result<(Tx<'a>, UtcTimestamp), Error> {
     let mut tx = begin(pool).await?;
     let (mut actor, mut allowed, mut can_audit) = operator_identity(&mut tx).await?;
     let at = if allowed {
@@ -45,9 +45,7 @@ async fn begin_operator<'a>(
         (actor, allowed, can_audit) = operator_identity(&mut tx).await?;
         at
     } else {
-        sqlx::query_scalar("SELECT clock_timestamp()")
-            .fetch_one(&mut *tx)
-            .await?
+        database_clock(&mut tx).await?
     };
     intent.actor = actor;
     if !allowed {
@@ -97,7 +95,7 @@ fn intent(action: &'static str, target: Value, reason: &Reason) -> Intent {
 async fn refused(
     mut tx: Tx<'_>,
     intent: &Intent,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     reason: &'static str,
 ) -> Result<Receipt, Error> {
     let audit_id = audit(
@@ -131,7 +129,7 @@ pub async fn issue_boundary(
         reason,
     );
     let (mut tx, at) = begin_operator(pool, &mut intent).await?;
-    if scope.expires_at <= UtcTimestamp::from(at) {
+    if scope.expires_at <= at {
         return refused(tx, &intent, at, "expired_scope").await;
     }
     sqlx::query(
@@ -377,7 +375,7 @@ pub async fn trust_exporter(pool: &PgPool, key: &str, reason: &Reason) -> Result
         )
         .bind(key)
         .bind(&intent.actor)
-        .bind(at)
+        .bind(crate::db::encode_utc_timestamp(at)?)
         .bind(reason.as_str())
         .execute(&mut *tx)
         .await?;
@@ -410,7 +408,7 @@ pub async fn revoke_exporter(pool: &PgPool, key: &str, reason: &Reason) -> Resul
         )
         .bind(key)
         .bind(&intent.actor)
-        .bind(at)
+        .bind(crate::db::encode_utc_timestamp(at)?)
         .bind(reason.as_str())
         .execute(&mut *tx)
         .await?;
@@ -423,7 +421,7 @@ pub async fn revoke_exporter(pool: &PgPool, key: &str, reason: &Reason) -> Resul
 async fn exporter_receipt(
     mut tx: Tx<'_>,
     intent: &Intent,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     key: &str,
     status: &'static str,
     previous: Option<String>,
@@ -463,8 +461,8 @@ async fn exporter_receipt(
 #[derive(sqlx::FromRow)]
 struct Ceiling {
     actions: Vec<String>,
-    valid_from: DateTime<Utc>,
-    expires_at: DateTime<Utc>,
+    valid_from: OffsetDateTime,
+    expires_at: OffsetDateTime,
     status: String,
 }
 
@@ -494,12 +492,14 @@ pub async fn issue_grant(
     let Some(ceiling) = ceiling else {
         return refused(tx, &intent, at, "boundary_not_found").await;
     };
-    if ceiling.status != "active" || ceiling.expires_at <= at {
+    let ceiling_valid_from = crate::db::decode_utc_timestamp(ceiling.valid_from, "valid_from")?;
+    let ceiling_expires_at = crate::db::decode_utc_timestamp(ceiling.expires_at, "expires_at")?;
+    if ceiling.status != "active" || ceiling_expires_at <= at {
         return refused(tx, &intent, at, "boundary_unavailable").await;
     }
-    if scope.expires_at <= UtcTimestamp::from(at)
-        || scope.valid_from < UtcTimestamp::from(ceiling.valid_from)
-        || scope.expires_at > UtcTimestamp::from(ceiling.expires_at)
+    if scope.expires_at <= at
+        || scope.valid_from < ceiling_valid_from
+        || scope.expires_at > ceiling_expires_at
         || !scope
             .actions
             .iter()

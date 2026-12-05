@@ -223,6 +223,17 @@ async fn explicit_operator_service_preserves_effects_noops_reads_and_audit() {
         .unwrap();
     assert_eq!(adapter["reason"], "first admission");
     assert_eq!(adapter["added_by"], actor.id_string());
+    let added_at: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT added_at FROM public.adapter_allowlist WHERE adapter_id = $1")
+            .bind("site-test-adapter")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let reported_at = UtcTimestamp::parse_rfc3339(adapter["added_at"].as_str().unwrap()).unwrap();
+    assert_eq!(
+        reported_at.unix_nanoseconds(),
+        added_at.unix_timestamp_nanos()
+    );
     assert_eq!(audit(&pool, &list.audit_id).await["outcome"], "inspected");
 
     for expected in ["applied", "noop"] {

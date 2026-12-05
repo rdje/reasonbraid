@@ -189,7 +189,12 @@ parent/child window without an accidental nanosecond-rounding refusal. Explicit
 future provisioning is supported, but it grants no access before validity begins.
 
 The service samples `decided_at` from PostgreSQL after acquiring the authority
-guard. Caller-supplied validity times round down to whole microseconds before
+guard. One UTC value supplies the grant check, audit and any effect that
+records the decision time. A refusal at the initial database operator check
+can be audited before entering the guard when the caller can insert an audit
+record. That refusal also uses the database clock.
+
+Caller-supplied validity times round down to whole microseconds before
 comparison. For example, `1969-12-31T23:59:59.999999999Z` becomes
 `1969-12-31T23:59:59.999999Z` in the row, the issuance receipt and the audit scope.
 The same UTC instant appears in the boundary or grant row, the issuance scope

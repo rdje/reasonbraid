@@ -27,11 +27,11 @@ pub use workflows::register_profile;
 use std::collections::BTreeSet;
 use std::fmt;
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{GrantSubject, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sqlx::{PgPool, Postgres, Transaction};
+use sqlx::{postgres::PgRow, PgPool, Postgres, Row, Transaction};
+use time::OffsetDateTime;
 
 #[derive(Debug)]
 pub enum Error {
@@ -339,14 +339,19 @@ async fn begin(pool: &PgPool) -> Result<Tx<'_>, Error> {
     Ok(tx)
 }
 
-async fn lock(tx: &mut Tx<'_>) -> Result<DateTime<Utc>, Error> {
+async fn database_clock(tx: &mut Tx<'_>) -> Result<UtcTimestamp, Error> {
+    let at = sqlx::query_scalar("SELECT clock_timestamp()")
+        .fetch_one(&mut **tx)
+        .await?;
+    Ok(crate::db::decode_utc_timestamp(at, "clock_timestamp")?)
+}
+
+async fn lock(tx: &mut Tx<'_>) -> Result<UtcTimestamp, Error> {
     sqlx::query("SELECT guard_id FROM public.site_authority_guard WHERE guard_id = 1 FOR UPDATE")
         .fetch_one(&mut **tx)
         .await?;
     // now() would retain the transaction's time from BEFORE a lock wait.
-    Ok(sqlx::query_scalar("SELECT clock_timestamp()")
-        .fetch_one(&mut **tx)
-        .await?)
+    database_clock(tx).await
 }
 
 fn subject_parts(subject: &GrantSubject) -> (&'static str, String) {
@@ -385,7 +390,7 @@ struct Outcome {
     outcome: &'static str,
     reason: &'static str,
     evaluation: Value,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 }
 
 /// What an authorized site act produced: the receipt body and the audit's
@@ -438,7 +443,7 @@ async fn authorized<F>(
 where
     F: for<'c> FnOnce(
         &'c mut sqlx::PgConnection,
-        DateTime<Utc>,
+        UtcTimestamp,
     ) -> std::pin::Pin<
         Box<
             dyn std::future::Future<Output = Result<Result<Effect, &'static str>, Error>>
@@ -532,28 +537,45 @@ async fn audit(tx: &mut Tx<'_>, intent: &Intent, outcome: Outcome) -> Result<Str
     .bind(outcome.outcome)
     .bind(outcome.reason)
     .bind(outcome.evaluation)
-    .bind(outcome.at)
+    .bind(crate::db::encode_utc_timestamp(outcome.at)?)
     .execute(&mut **tx)
     .await?;
     Ok(id)
 }
 
-#[derive(sqlx::FromRow)]
 struct Candidate {
     grant_id: String,
     boundary_id: String,
     actions: Vec<String>,
-    valid_from: DateTime<Utc>,
-    expires_at: DateTime<Utc>,
+    valid_from: UtcTimestamp,
+    expires_at: UtcTimestamp,
     status: String,
     boundary_actions: Vec<String>,
-    boundary_valid_from: DateTime<Utc>,
-    boundary_expires_at: DateTime<Utc>,
+    boundary_valid_from: UtcTimestamp,
+    boundary_expires_at: UtcTimestamp,
     boundary_status: String,
 }
 
+impl sqlx::FromRow<'_, PgRow> for Candidate {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        let timestamp = |column| crate::db::decode_utc_timestamp(row.try_get(column)?, column);
+        Ok(Self {
+            grant_id: row.try_get("grant_id")?,
+            boundary_id: row.try_get("boundary_id")?,
+            actions: row.try_get("actions")?,
+            valid_from: timestamp("valid_from")?,
+            expires_at: timestamp("expires_at")?,
+            status: row.try_get("status")?,
+            boundary_actions: row.try_get("boundary_actions")?,
+            boundary_valid_from: timestamp("boundary_valid_from")?,
+            boundary_expires_at: timestamp("boundary_expires_at")?,
+            boundary_status: row.try_get("boundary_status")?,
+        })
+    }
+}
+
 impl Candidate {
-    fn refusal(&self, action: Action, at: DateTime<Utc>) -> Option<&'static str> {
+    fn refusal(&self, action: Action, at: UtcTimestamp) -> Option<&'static str> {
         if self.status != "active" || at < self.valid_from || at >= self.expires_at {
             Some("grant_not_current")
         } else if self.boundary_status != "active"
@@ -591,7 +613,7 @@ async fn evaluate(
     tx: &mut Tx<'_>,
     subject: &GrantSubject,
     action: Action,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<Evaluation, Error> {
     let (kind, id) = subject_parts(subject);
     let candidates: Vec<Candidate> = sqlx::query_as(

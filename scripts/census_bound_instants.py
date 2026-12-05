@@ -372,7 +372,8 @@ NORMALIZED = re.compile(r"\.checked\s*\(\)|from_timestamp_micros")
 FN_HEAD = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+(\w+)", re.M)
 ROOT_IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 UTC_ENCODER = re.compile(
-    r"(?:crate::db::)?encode_utc_timestamp\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)"
+    r"(?:crate::db::)?encode_utc_timestamp\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)"
+    r"(?:\.[A-Za-z_][A-Za-z0-9_]*)*\s*\)"
     r"(?:\s*\.map_err\(\s*[A-Za-z_][A-Za-z0-9_:]*\s*\))?\s*\?"
 )
 RETURN_SHAPE = re.compile(r"\breturn\b|\bOk\s*\(|\bSome\s*\(")
@@ -845,7 +846,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/site_authority/mod.rs",
      "audit", "public.site_audit.decided_at"):
         ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+         "the caller supplies the database's own clock_timestamp(); audit returns only the new audit identifier, and readers see the stored timestamp"),
     # `PHASE-8.5.4.4.1`: the exporter allowlist's two writes bind the act's `at`,
     # which `begin_operator` reads from the database (lock()'s
     # `SELECT clock_timestamp()`) under the site guard; the census cannot follow
@@ -1087,6 +1088,8 @@ def self_test() -> int:
           escape_triage(code, position, encoded_at), ("file", "reaches_return"))
     check("an imported UTC encoder retains the argument",
           bound_root("encode_utc_timestamp(at)?"), "at")
+    check("UTC encoding a record field retains the bound record",
+          bound_root("crate::db::encode_utc_timestamp(outcome.at)?"), "outcome")
     check("other fallible calls do not inherit their argument's origin",
           bound_root("other_clock(at)?"), "other_clock")
 

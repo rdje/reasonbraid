@@ -502,7 +502,9 @@ pub(crate) async fn issue_in_tx(
             target: serde_json::json!({"tenant_id":request.tenant,"operation":operation(request)}),
             reason: &site_reason,
         },
-        move |context, at| Box::pin(async move { admitted(context, &owned, at, history).await }),
+        move |context, at| {
+            Box::pin(async move { admitted(context, &owned, at.into(), history).await })
+        },
     )
     .await?;
     Ok(match produced {

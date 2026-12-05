@@ -3073,15 +3073,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and the normal protected CLI.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.70`
-  Status: `pending` — migrate shared site authority clocks and date reads.
-  Owner: engineering, after the protected issuance windows.
+  Status: `done` — migrate shared site authority clocks and date reads.
+  Owner: REASONBRAID-REPAIR-1850, after clean `8d7f1972`.
   Scope: move the guarded database clock, grant evaluation and site audit
     dates to shared UTC. Keep the existing transaction order, checked
     PostgreSQL boundaries and operator denial path. Migrate the corresponding
     exporter and shared registry dates within the site authority service.
+    ROADMAP §4.4, §4.5 and §16.4, the site-operator authority decision and the
+    stored instant decision govern the guard's clock and its exact consumers.
   Acceptance: check a grant expiring while queued, ordered revocation and
     audit rollback, registry reads and the exact database clock in committed
     site effects. Retain the timestamp census's provenance checks.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.71`
+  Status: `pending` — migrate the additional mailbox Handle grant clock.
+  Owner: engineering, after the shared site authority clock.
+  Scope: carry the shared site clock through the caller-owned grant and
+    administrative effect. Reuse the established UTC microsecond floor for
+    the requested expiry. Retain the original submitted instant, tenant
+    admission, current parent and exact reconciliation contract.
+  Acceptance: check matching site, grant and effect times on real issuance,
+    exact replay across equivalent offsets, a changed submicrosecond fraction,
+    and caller-owned rollback through the existing PostgreSQL control.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3230,7 +3243,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.70` | `pending` | Migrate shared site authority clocks and date reads. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.71` | `pending` | Migrate the additional mailbox Handle grant clock. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3309,6 +3322,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cx | `GENERATED-ARTIFACTS.6.17.5.67` | `done` | Five native PostgreSQL cases pass for both snapshot classes, offset precision, replay and tenant transfer. |
 | 1cy | `GENERATED-ARTIFACTS.6.17.5.68` | `done` | Six PostgreSQL cases pass for strict TTL boundaries, a common sweep clock, named tombstones and upgraded rows. |
 | 1cz | `GENERATED-ARTIFACTS.6.17.5.69` | `done` | Six native issuance cases and the book capability check pass after moving protected validity windows to UTC. |
+| 1da | `GENERATED-ARTIFACTS.6.17.5.70` | `done` | Eight PostgreSQL controls pass for protected site clocks, audit and exporter effects, retention and caller-owned grants. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6268,3 +6282,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test site_registry_http --offline -- --nocapture --test-threads=1 --exact http_grant_expiry_is_rechecked_after_the_guard_wait` and `cargo test --locked -p reasonbraid-server --test charters --offline -- --nocapture --test-threads=1 --exact an_operator_holding_charter_register_registers_through_the_site_act` passed one each. The owned cluster was stopped and removed. `cargo check --locked -p reasonbraid-server --test node_channel --offline` passed. The first lib-test compile identified two remaining mailbox fixtures, which were migrated in this leaf. The rerun `cargo test --locked -p reasonbraid-server --lib --offline -- --exact site_authority::book_capability_table::the_books_capability_table_names_every_site_action_once` passed one.
 - [x] **LOCKSTEP** — The site authority chapter gives an explicit offset example and states the agreement between stored, issued and audited scopes. The capability table still matches the library.
 - Commit: REASONBRAID-REPAIR-1849 (leaf GENERATED-ARTIFACTS.6.17.5.69).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.70
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1850 | Migrate shared site authority clocks and date reads
+- Behavior: derive the site authority clock from PostgreSQL into shared UTC. Use it for current grants, scope comparisons, audits and effects. Each stored candidate window is checked during row decoding. Exporter writes and adapter inventory dates use the checked database conversion.
+- Limits: PostgreSQL supplies microseconds. The operator refusal from the initial identity check may be audited before the guard. The caller-owned additional Handle grant still bridges the shared site clock into the older tenant authorization path.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The site clock and shared rows used SQLx Chrono timestamps. The database sampling points and guard ordering determine authority and audit validity. The census needs to recognize the root of a directly encoded record field.
+- [x] **ADDRESSED** — Keep one clock per act through checked UTC conversion. Preserve exact grant admission and audit semantics for initial refusals, ordered revocation and caller-owned transactions. Recognize direct UTC encoding of a named record field in the census.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test site_authority --offline -- --nocapture --test-threads=1 --exact explicit_operator_service_preserves_effects_noops_reads_and_audit validity_is_evaluated_after_the_guard_wait_using_database_time revocation_and_registry_mutation_serialize_in_both_commit_orders audit_failure_rolls_back_the_registry_effect` passed four. `cargo test --locked -p reasonbraid-server --test site_authority --offline -- --nocapture --test-threads=1 --exact issuance_uses_database_identity_and_rechecks_membership_after_waiting` passed one in a fresh cluster. Registry inventory returns the stored microsecond.
+- [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test site_operator_cli --offline -- --nocapture --test-threads=1 --exact exporters_are_trusted_revoked_and_listed_by_audited_operator_acts` and `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact the_retention_sweep_requires_site_authority_and_the_server_clock` passed one each. The `message_transactions` suite ran `python3 -B scripts/run_mailbox_transaction_control.py` with native exit zero and qualified witness. Its caller-owned gate matched the stored audit instant, rolled back whole effects and refused a grant expired in the guard queue. Both owned test clusters were stopped and removed.
+- [x] **COMMIT INTEGRITY** — `python3 -B scripts/census_bound_instants.py --self-test` passed 38 controls. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites over 78 keys. Guest action and mailbox worker reviews remained current on 663 and 111/59 inputs.
+- [x] **LOCKSTEP** — The site authority chapter explains the common database instant and the early auditable operator refusal.
+- Commit: REASONBRAID-REPAIR-1850 (leaf GENERATED-ARTIFACTS.6.17.5.70).

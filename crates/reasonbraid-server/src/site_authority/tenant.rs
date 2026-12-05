@@ -69,7 +69,7 @@ where
     E: From<GuardError> + From<super::Error>,
     F: for<'scope> FnOnce(
         &'scope mut TenantTransaction<'connection>,
-        DateTime<Utc>,
+        UtcTimestamp,
     )
         -> Pin<Box<dyn Future<Output = Result<Effect<T>, E>> + Send + 'scope>>,
 {

@@ -157,11 +157,21 @@ async fn apply(
 ) -> Result<Effect, Error> {
     Ok(match command {
         RegistryCommand::ListAdapters => {
-            let rows: Vec<(String, String, String, DateTime<Utc>)> = sqlx::query_as(
+            let rows: Vec<(String, String, String, OffsetDateTime)> = sqlx::query_as(
                 "SELECT adapter_id, added_by, reason, added_at FROM public.adapter_allowlist ORDER BY adapter_id",
             ).fetch_all(&mut *conn).await?;
+            let mut adapters = Vec::with_capacity(rows.len());
+            for (id, added_by, reason, at) in rows {
+                let added_at = crate::db::decode_utc_timestamp(at, "added_at")?;
+                adapters.push(json!({
+                    "adapter_id": id,
+                    "added_by": added_by,
+                    "reason": reason,
+                    "added_at": added_at,
+                }));
+            }
             Effect {
-                result: json!({"adapters": rows.into_iter().map(|(id, by, reason, at)| json!({"adapter_id": id, "added_by": by, "reason": reason, "added_at": at})).collect::<Vec<_>>()}),
+                result: json!({"adapters": adapters}),
                 outcome: "inspected",
             }
         }

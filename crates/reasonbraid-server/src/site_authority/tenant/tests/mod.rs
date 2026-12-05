@@ -3,7 +3,6 @@
 use super::*;
 use crate::authority::transaction::{transact_with_error, Limits};
 use crate::mailbox::{ledger, policy};
-use chrono::Duration as ChronoDuration;
 use std::{
     sync::{
         atomic::{AtomicUsize, Ordering},
@@ -13,7 +12,7 @@ use std::{
 };
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
-type Inspection = Outcome<(i64, DateTime<Utc>)>;
+type Inspection = Outcome<(i64, UtcTimestamp)>;
 
 fn reason() -> Reason {
     Reason::new("Inspect through the actual caller-owned site transaction").unwrap()
@@ -99,14 +98,16 @@ pub(crate) async fn caller_owned_site_gate(
         "actual exclusive scope is required: {scope:?}"
     );
     assert_eq!(calls.load(Ordering::SeqCst), 0);
-    let at: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let at: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(pool)
         .await
         .unwrap();
     let ceiling = Scope {
         actions: vec![Action::RegistryInspect],
-        valid_from: (at - ChronoDuration::seconds(1)).into(),
-        expires_at: (at + ChronoDuration::hours(1)).into(),
+        valid_from: crate::db::decode_utc_timestamp(at - time::Duration::seconds(1), "valid_from")
+            .unwrap(),
+        expires_at: crate::db::decode_utc_timestamp(at + time::Duration::hours(1), "expires_at")
+            .unwrap(),
     };
     // These are the actual protected operator APIs: SESSION_USER on the owned
     // server issues root authority explicitly; no tenant grant is upgraded.
@@ -114,7 +115,8 @@ pub(crate) async fn caller_owned_site_gate(
         .await
         .unwrap();
     let scope = Scope {
-        expires_at: (at + ChronoDuration::seconds(4)).into(),
+        expires_at: crate::db::decode_utc_timestamp(at + time::Duration::seconds(4), "expires_at")
+            .unwrap(),
         ..ceiling
     };
     let issued = crate::site_authority::issue_grant(
@@ -154,13 +156,18 @@ pub(crate) async fn caller_owned_site_gate(
     else {
         panic!("explicit current root grant admits inspection")
     };
-    let stored: (String, DateTime<Utc>, String) =
+    let (outcome, decided_at, grant_id): (String, OffsetDateTime, String) =
         sqlx::query_as("SELECT outcome,decided_at,grant_id FROM site_audit WHERE audit_id=$1")
             .bind(audit_id)
             .fetch_one(pool)
             .await
             .unwrap();
-    assert_eq!(stored, ("inspected".into(), at, grant.clone()));
+    assert_eq!(outcome, "inspected");
+    assert_eq!(
+        crate::db::decode_utc_timestamp(decided_at, "decided_at").unwrap(),
+        at
+    );
+    assert_eq!(grant_id, grant);
     assert_eq!(
         count,
         sqlx::query_scalar::<_, i64>("SELECT count(*) FROM workflow_profiles")
@@ -286,11 +293,11 @@ pub(crate) async fn caller_owned_site_gate(
     let waiting = tokio::spawn(async move { run(&db, tenant, caller, counter).await });
     let deadline = Instant::now() + Duration::from_secs(5);
     let waiter = loop {
-        let blocked:Vec<(i32,DateTime<Utc>)>=sqlx::query_as("SELECT pid,xact_start FROM pg_stat_activity WHERE datname=current_database() AND $1=ANY(pg_blocking_pids(pid)) AND query LIKE '%site_authority_guard%'")
+        let blocked:Vec<(i32,OffsetDateTime)>=sqlx::query_as("SELECT pid,xact_start FROM pg_stat_activity WHERE datname=current_database() AND $1=ANY(pg_blocking_pids(pid)) AND query LIKE '%site_authority_guard%'")
             .bind(holder_pid).fetch_all(pool).await.unwrap();
         if !blocked.is_empty() {
             assert_eq!(blocked.len(), 1);
-            let expires: DateTime<Utc> =
+            let expires: OffsetDateTime =
                 sqlx::query_scalar("SELECT expires_at FROM site_grants WHERE grant_id=$1")
                     .bind(&grant)
                     .fetch_one(pool)

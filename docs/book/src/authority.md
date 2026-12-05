@@ -588,9 +588,10 @@ There is no arbitrary total candidate cutoff; page size bounds buffered row coun
 If no candidate is usable, the audit references the first refused candidate and
 its actual parent. If the authority source has no candidate, both references are
 absent and the policy version is `no-policy`; a delegated denial cannot borrow
-the caller's grant. Malformed candidate storage returns a storage error rather than
-a fabricated authority decision. That selection repair retained the audit schema;
-the later evaluation-provenance field is described below. The digest input format
+the caller's grant. An unreadable candidate or parent returns a storage error,
+including when a validity bound falls outside ReasonBraid's UTC calendar.
+That selection repair retained the audit schema. The later
+evaluation-provenance field is described below. The digest input format
 remains unchanged. These lookups do not establish transaction-wide revocation ordering.
 
 The separate frozen-tenant administrative read path now uses the same candidate

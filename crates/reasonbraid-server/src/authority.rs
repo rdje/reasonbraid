@@ -578,8 +578,8 @@ type BoundaryRow = (
     Option<Value>,
     bool,
     i32,
-    DateTime<Utc>,
-    DateTime<Utc>,
+    time::OffsetDateTime,
+    time::OffsetDateTime,
     String,
     String,
     String,
@@ -614,8 +614,8 @@ fn boundary_from_row(row: BoundaryRow) -> Option<EnrollmentAuthorityBoundary> {
         spend_ceiling,
         delegable,
         max_delegation_depth: max_delegation_depth.try_into().ok()?,
-        valid_from: valid_from.into(),
-        expires_at: expires_at.into(),
+        valid_from: crate::db::decode_utc_timestamp(valid_from, "valid_from").ok()?,
+        expires_at: crate::db::decode_utc_timestamp(expires_at, "expires_at").ok()?,
         charter_digest,
         policy_version,
         status: status.parse::<BoundaryStatus>().ok()?,
@@ -641,8 +641,8 @@ struct GrantRow {
     decision_rule_constraints: Option<Value>,
     conditions: Option<Value>,
     delegable: bool,
-    valid_from: DateTime<Utc>,
-    expires_at: DateTime<Utc>,
+    valid_from: time::OffsetDateTime,
+    expires_at: time::OffsetDateTime,
     status: String,
 }
 
@@ -688,8 +688,8 @@ fn grant_from_row(row: GrantRow) -> Option<AuthorityGrant> {
         // malformed grant, not an unconditional one: the row fails whole.
         conditions: conditions.map(serde_json::from_value).transpose().ok()?,
         delegable,
-        valid_from: valid_from.into(),
-        expires_at: expires_at.into(),
+        valid_from: crate::db::decode_utc_timestamp(valid_from, "valid_from").ok()?,
+        expires_at: crate::db::decode_utc_timestamp(expires_at, "expires_at").ok()?,
         status: status.parse::<GrantStatus>().ok()?,
     })
 }

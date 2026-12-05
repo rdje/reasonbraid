@@ -1040,6 +1040,53 @@ async fn malformed_stored_authority_returns_an_error_without_fabricated_audit() 
         authorize(&pool, &context, Utc::now()).await.unwrap(),
         AuthorizationOutcome::Allowed { .. }
     ));
+
+    let stored_grant_expiry: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT expires_at FROM authority_grants WHERE grant_id = $1")
+            .bind(&grt.grant_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    sqlx::query(
+        "UPDATE authority_grants SET expires_at = TIMESTAMPTZ '270000-01-01 00:00:00+00' \
+         WHERE grant_id = $1",
+    )
+    .bind(&grt.grant_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let unreadable_grant = authorize(&pool, &context, Utc::now()).await;
+    sqlx::query("UPDATE authority_grants SET expires_at = $2 WHERE grant_id = $1")
+        .bind(&grt.grant_id)
+        .bind(stored_grant_expiry)
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert!(
+        matches!(&unreadable_grant, Err(sqlx::Error::Protocol(detail)) if detail == "stored authority grant is malformed"),
+        "{unreadable_grant:?}"
+    );
+
+    sqlx::query(
+        "UPDATE enrollment_boundaries SET expires_at = TIMESTAMPTZ '270000-01-01 00:00:00+00' \
+         WHERE boundary_id = $1",
+    )
+    .bind(&b.boundary_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let unreadable_parent = authorize(&pool, &context, Utc::now()).await;
+    assert!(
+        matches!(&unreadable_parent, Err(sqlx::Error::Protocol(detail)) if detail == "stored enrollment boundary is malformed"),
+        "{unreadable_parent:?}"
+    );
+    let count: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM authorization_records WHERE tenant_id = $1")
+            .bind(tenant)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(count, 2, "only the two valid decisions committed");
 }
 
 /// Scope: a thread-scoped grant reaches only its threads; tenant boundaries bind

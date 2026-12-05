@@ -404,8 +404,8 @@ async fn prepare_target(pool: &PgPool, a: &World) -> Target {
         &a.tenant,
         &target.thread,
         &EXPECTED_REPLAY_RESERVATION,
-        chrono::Duration::minutes(10),
-        now,
+        time::Duration::minutes(10),
+        now.into(),
     )
     .await
     .unwrap();

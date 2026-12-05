@@ -6914,8 +6914,8 @@ async fn budget_offer_fixture(pool: &PgPool, label: &str) -> BudgetOfferFixture 
         tenant,
         &thread,
         &dimensions,
-        chrono::Duration::minutes(5),
-        Utc::now(),
+        time::Duration::minutes(5),
+        UtcTimestamp::now(),
     )
     .await
     .unwrap();
@@ -6999,12 +6999,11 @@ async fn an_offer_retains_unreceipted_usage_and_replay_preserves_both_first_stam
         &f.reservation.tenant_id,
         &f.reservation.thread_id,
         &f.reservation.reference.dimensions,
-        chrono::Duration::minutes(1),
+        time::Duration::minutes(1),
         f.reservation
             .expires_at
             .checked_add_duration(std::time::Duration::from_secs(1))
-            .unwrap()
-            .into(),
+            .unwrap(),
     )
     .await;
     assert!(matches!(
@@ -7037,8 +7036,8 @@ async fn a_never_offered_expired_hold_is_withheld_and_frees_its_allowance() {
         &f.reservation.tenant_id,
         &f.reservation.thread_id,
         &f.reservation.reference.dimensions,
-        chrono::Duration::minutes(1),
-        Utc::now(),
+        time::Duration::minutes(1),
+        UtcTimestamp::now(),
     )
     .await
     .expect("expiry still frees a never-offered reservation");
@@ -7219,12 +7218,11 @@ async fn an_offer_commits_protection_before_a_waiting_admission_can_borrow() {
             &reservation.tenant_id,
             &reservation.thread_id,
             &reservation.reference.dimensions,
-            chrono::Duration::minutes(1),
+            time::Duration::minutes(1),
             reservation
                 .expires_at
                 .checked_add_duration(std::time::Duration::from_secs(1))
-                .unwrap()
-                .into(),
+                .unwrap(),
         )
         .await
     });

@@ -16,9 +16,10 @@
 //! (held = active + settled). Usage HIGHER than the reservation is recorded as an
 //! overrun (the §14.3 "estimate error" leg) — never clamped, never dropped.
 
-use chrono::{DateTime, Duration, Utc};
+use chrono::{DateTime, Utc};
 use reasonbraid_core::{BudgetDimensions, BudgetError, ReservationReference, UtcTimestamp};
 use sqlx::PgPool;
+use time::Duration;
 
 /// THE rule for whether a reservation row `r` still HOLDS its dimensions at the
 /// instant bound to `$2` (`SIGNOFF-REPAIR.4.5.1`). One copy, read by admission,
@@ -107,23 +108,25 @@ pub async fn create_reservation(
     thread_id: &str,
     requested: &BudgetDimensions,
     held_for: Duration,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<Reservation, BudgetError> {
     let mut tx = crate::db::begin(pool)
         .await
-        .map_err(|e| BudgetError::Unavailable {
-            detail: e.to_string(),
-        })?;
+        .map_err(reservation_storage_error)?;
     let result = create_reservation_in_tx(
         &mut *tx, ceiling_id, tenant_id, thread_id, requested, held_for, at,
     )
     .await;
     // The denial row (when the ceiling refused) must COMMIT even though the call
     // returns an error — denials are audit records too.
-    tx.commit().await.map_err(|e| BudgetError::Unavailable {
-        detail: e.to_string(),
-    })?;
+    tx.commit().await.map_err(reservation_storage_error)?;
     result
+}
+
+fn reservation_storage_error(error: sqlx::Error) -> BudgetError {
+    BudgetError::Unavailable {
+        detail: error.to_string(),
+    }
 }
 
 /// The transactional body of [`create_reservation`] — shared with the `.6.2`
@@ -140,7 +143,7 @@ pub(crate) async fn create_reservation_in_tx<'e, E>(
     thread_id: &str,
     requested: &BudgetDimensions,
     held_for: Duration,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<Reservation, BudgetError>
 where
     E: std::ops::DerefMut,
@@ -157,9 +160,7 @@ where
     .bind(ceiling_id)
     .fetch_optional(&mut *tx)
     .await
-    .map_err(|e| BudgetError::Unavailable {
-        detail: e.to_string(),
-    })?;
+    .map_err(reservation_storage_error)?;
     let Some((_, _, dimensions)) = ceiling_row else {
         return Err(BudgetError::Unavailable {
             detail: format!("ceiling `{ceiling_id}` does not exist"),
@@ -172,7 +173,7 @@ where
     // is refused with the typed reason; an armed-but-untripped breaker trips
     // (in THIS transaction) the moment the tenant's recorded spend — settled
     // usage + active holds across all its ceilings — crosses the threshold.
-    check_spend_breaker_in_tx(&mut *tx, tenant_id, requested, at).await?;
+    check_spend_breaker_in_tx(&mut *tx, tenant_id, requested, at.into()).await?;
 
     // held = holding reservations ([`holding!`]) + settled usage, summed in Rust
     // over the stored rows. The ceiling lock above is what makes the sum safe
@@ -188,12 +189,10 @@ where
          WHERE r.ceiling_id = $1 AND r.status IN ('active', 'settled')",
     ))
     .bind(ceiling_id)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at).map_err(reservation_storage_error)?)
     .fetch_all(&mut *tx)
     .await
-    .map_err(|e| BudgetError::Unavailable {
-        detail: e.to_string(),
-    })?;
+    .map_err(reservation_storage_error)?;
     let mut held = BudgetDimensions::default();
     for row in held_rows {
         let dims: BudgetDimensions =
@@ -227,18 +226,24 @@ where
         .bind(format!(
             "the ceiling does not cover the requested dimensions (held: {held:?})"
         ))
-        .bind(at)
+        .bind(crate::db::encode_utc_timestamp(at).map_err(reservation_storage_error)?)
         .execute(&mut *tx)
         .await
-        .map_err(|e| BudgetError::Unavailable {
-            detail: e.to_string(),
-        })?;
+        .map_err(reservation_storage_error)?;
         return Err(BudgetError::Unavailable {
             detail: "the ceiling does not cover the requested dimensions".to_string(),
         });
     }
 
-    let requested_expires_at = at + held_for;
+    let duration = held_for.unsigned_abs();
+    let requested_expires_at = if held_for.is_negative() {
+        at.checked_sub_duration(duration)
+    } else {
+        at.checked_add_duration(duration)
+    }
+    .ok_or_else(|| BudgetError::Unavailable {
+        detail: "the reservation expiry is outside the UTC range".to_string(),
+    })?;
     // `SIGNOFF-REPAIR.11.30` — RETURNING, not the Rust-side value. `TIMESTAMPTZ`
     // is MICROSECOND precision, so the row truncates whatever nanosecond instant
     // was bound to it; the held-amount query above then lends against the
@@ -255,8 +260,8 @@ where
     .bind(tenant_id)
     .bind(thread_id)
     .bind(serde_json::to_value(requested).expect("dims serialize"))
-        .bind(requested_expires_at)
-        .bind(at)
+        .bind(crate::db::encode_utc_timestamp(requested_expires_at).map_err(reservation_storage_error)?)
+        .bind(crate::db::encode_utc_timestamp(at).map_err(reservation_storage_error)?)
         .fetch_one(&mut *tx)
         .await
         .and_then(|(reservation_id, expires_at, issued_at)| {
@@ -266,9 +271,7 @@ where
                 crate::db::decode_utc_timestamp(issued_at, "created_at")?,
             ))
         })
-        .map_err(|e| BudgetError::Unavailable {
-            detail: e.to_string(),
-        })?;
+        .map_err(reservation_storage_error)?;
 
     Ok(Reservation {
         reference: ReservationReference {

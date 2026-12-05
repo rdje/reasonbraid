@@ -10488,8 +10488,8 @@ where
         &spec.tenant_id.to_string(),
         &spec.thread_id.to_string(),
         &threads::WORK_RESERVATION,
-        chrono::Duration::minutes(10),
-        Utc::now(),
+        time::Duration::minutes(10),
+        UtcTimestamp::now(),
     )
     .await
     {

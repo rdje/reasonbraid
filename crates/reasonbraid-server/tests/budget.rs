@@ -94,8 +94,8 @@ async fn reserve_within_the_ceiling_holds_and_beyond_it_is_denied_and_recorded()
         tenant,
         "thr_00000000-0000-7000-8000-000000000201",
         &dims(Some(2), Some(100)),
-        Duration::minutes(5),
-        Utc::now(),
+        time::Duration::minutes(5),
+        UtcTimestamp::now(),
     )
     .await
     .expect("within the ceiling");
@@ -108,8 +108,8 @@ async fn reserve_within_the_ceiling_holds_and_beyond_it_is_denied_and_recorded()
         tenant,
         "thr_00000000-0000-7000-8000-000000000201",
         &dims(Some(9), Some(100)),
-        Duration::minutes(5),
-        Utc::now(),
+        time::Duration::minutes(5),
+        UtcTimestamp::now(),
     )
     .await
     .unwrap_err();
@@ -146,8 +146,8 @@ async fn settlement_frees_the_unused_remainder() {
         tenant,
         "thr_00000000-0000-7000-8000-000000000202",
         &dims(Some(5), Some(500)),
-        Duration::minutes(5),
-        Utc::now(),
+        time::Duration::minutes(5),
+        UtcTimestamp::now(),
     )
     .await
     .unwrap();
@@ -170,8 +170,8 @@ async fn settlement_frees_the_unused_remainder() {
         tenant,
         "thr_00000000-0000-7000-8000-000000000202",
         &dims(Some(9), Some(950)),
-        Duration::minutes(5),
-        Utc::now(),
+        time::Duration::minutes(5),
+        UtcTimestamp::now(),
     )
     .await
     .expect("the unused remainder was freed");
@@ -199,8 +199,8 @@ async fn release_frees_everything() {
         tenant,
         "thr_00000000-0000-7000-8000-000000000203",
         &dims(Some(2), Some(100)),
-        Duration::minutes(5),
-        Utc::now(),
+        time::Duration::minutes(5),
+        UtcTimestamp::now(),
     )
     .await
     .unwrap();
@@ -230,8 +230,8 @@ async fn release_frees_everything() {
         tenant,
         "thr_00000000-0000-7000-8000-000000000203",
         &dims(Some(2), Some(100)),
-        Duration::minutes(5),
-        Utc::now(),
+        time::Duration::minutes(5),
+        UtcTimestamp::now(),
     )
     .await
     .expect("the full ceiling is available again");
@@ -252,7 +252,26 @@ async fn expired_reservations_stop_holding() {
         100,
     )
     .await;
-    let at = Utc::now();
+    let at = UtcTimestamp::now();
+    let elapsed = create_reservation(
+        &pool,
+        &ceiling_id,
+        tenant,
+        "thr_00000000-0000-7000-8000-000000000204",
+        &dims(Some(2), Some(100)),
+        time::Duration::seconds(-60),
+        at,
+    )
+    .await
+    .expect("an already elapsed reservation is recorded");
+    assert_eq!(
+        elapsed.expires_at,
+        elapsed
+            .reference
+            .issued_at
+            .checked_sub_duration(std::time::Duration::from_secs(60))
+            .unwrap()
+    );
 
     create_reservation(
         &pool,
@@ -260,7 +279,7 @@ async fn expired_reservations_stop_holding() {
         tenant,
         "thr_00000000-0000-7000-8000-000000000204",
         &dims(Some(2), Some(100)),
-        Duration::seconds(60),
+        time::Duration::seconds(60),
         at,
     )
     .await
@@ -273,8 +292,9 @@ async fn expired_reservations_stop_holding() {
         tenant,
         "thr_00000000-0000-7000-8000-000000000204",
         &dims(Some(2), Some(100)),
-        Duration::minutes(5),
-        at + Duration::seconds(61),
+        time::Duration::minutes(5),
+        at.checked_add_duration(std::time::Duration::from_secs(61))
+            .unwrap(),
     )
     .await
     .expect("an expired reservation must not hold");
@@ -302,8 +322,8 @@ async fn settlement_overrun_is_recorded_never_clamped() {
         tenant,
         "thr_00000000-0000-7000-8000-000000000205",
         &dims(Some(1), Some(100)),
-        Duration::minutes(5),
-        Utc::now(),
+        time::Duration::minutes(5),
+        UtcTimestamp::now(),
     )
     .await
     .unwrap();
@@ -372,8 +392,8 @@ async fn a_spend_breaker_trips_refuses_and_resets() {
         tenant,
         thread,
         &dims(Some(1), None),
-        Duration::minutes(10),
-        Utc::now(),
+        time::Duration::minutes(10),
+        UtcTimestamp::now(),
     )
     .await
     .expect("the first call holds");
@@ -386,8 +406,8 @@ async fn a_spend_breaker_trips_refuses_and_resets() {
         tenant,
         thread,
         &dims(Some(1), None),
-        Duration::minutes(10),
-        Utc::now(),
+        time::Duration::minutes(10),
+        UtcTimestamp::now(),
     )
     .await;
     match refused {
@@ -420,8 +440,8 @@ async fn a_spend_breaker_trips_refuses_and_resets() {
         tenant,
         thread,
         &dims(Some(1), None),
-        Duration::minutes(10),
-        Utc::now(),
+        time::Duration::minutes(10),
+        UtcTimestamp::now(),
     )
     .await;
     match while_tripped {
@@ -460,8 +480,8 @@ async fn a_spend_breaker_trips_refuses_and_resets() {
         tenant,
         thread,
         &dims(Some(1), None),
-        Duration::minutes(10),
-        Utc::now(),
+        time::Duration::minutes(10),
+        UtcTimestamp::now(),
     )
     .await
     .expect("after the reset a within-threshold reservation holds again");
@@ -493,8 +513,8 @@ async fn a_reset_breaker_trips_again_on_the_next_crossing() {
                 tenant,
                 thread,
                 &dims(Some(2), None),
-                Duration::minutes(10),
-                Utc::now(),
+                time::Duration::minutes(10),
+                UtcTimestamp::now(),
             )
             .await,
             Err(BudgetError::Unavailable { .. })
@@ -518,8 +538,8 @@ async fn a_reset_breaker_trips_again_on_the_next_crossing() {
                 tenant,
                 thread,
                 &dims(Some(2), None),
-                Duration::minutes(10),
-                Utc::now(),
+                time::Duration::minutes(10),
+                UtcTimestamp::now(),
             )
             .await,
             Err(BudgetError::Unavailable { .. })
@@ -565,8 +585,8 @@ async fn the_reference_carries_the_stored_instants_not_the_ones_bound_to_the_ins
         tenant,
         thread,
         &dims(Some(1), Some(10)),
-        Duration::minutes(10),
-        at,
+        time::Duration::minutes(10),
+        at.into(),
     )
     .await
     .expect("the ceiling covers one call");
@@ -627,8 +647,8 @@ async fn two_settlements_past_u64(pool: &PgPool, tenant: &str, thread: &str) -> 
                 tenant,
                 thread,
                 &dims(Some(1), Some(10)),
-                Duration::minutes(10),
-                Utc::now(),
+                time::Duration::minutes(10),
+                UtcTimestamp::now(),
             )
             .await
             .expect("room for the call"),
@@ -666,8 +686,8 @@ async fn a_held_sum_past_u64_refuses_rather_than_wrapping() {
         tenant,
         thread,
         &dims(Some(1), Some(10)),
-        Duration::minutes(10),
-        Utc::now(),
+        time::Duration::minutes(10),
+        UtcTimestamp::now(),
     )
     .await;
     match refused {
@@ -702,8 +722,8 @@ async fn a_spend_sum_past_u64_refuses_rather_than_wrapping() {
         tenant,
         thread,
         &dims(Some(1), Some(10)),
-        Duration::minutes(10),
-        Utc::now(),
+        time::Duration::minutes(10),
+        UtcTimestamp::now(),
     )
     .await;
     match refused {
@@ -731,8 +751,8 @@ async fn a_projected_spend_past_u64_refuses_rather_than_wrapping() {
         tenant,
         thread,
         &dims(Some(1), Some(10)),
-        Duration::minutes(10),
-        Utc::now(),
+        time::Duration::minutes(10),
+        UtcTimestamp::now(),
     )
     .await
     .expect("room for the call");
@@ -758,8 +778,8 @@ async fn a_projected_spend_past_u64_refuses_rather_than_wrapping() {
         tenant,
         thread,
         &dims(Some(1), Some(10)),
-        Duration::minutes(10),
-        Utc::now(),
+        time::Duration::minutes(10),
+        UtcTimestamp::now(),
     )
     .await
     {
@@ -855,8 +875,8 @@ async fn a_second_admission_waits_for_the_ceiling_and_sees_the_first_hold() {
                 tenant,
                 thread,
                 &dims(Some(1), Some(10)),
-                Duration::minutes(10),
-                Utc::now(),
+                time::Duration::minutes(10),
+                UtcTimestamp::now(),
             )
             .await
         })
@@ -924,8 +944,8 @@ async fn a_second_admission_waits_for_the_breaker_and_sees_the_first_spend() {
                 tenant,
                 thread,
                 &dims(Some(1), Some(10)),
-                Duration::minutes(10),
-                Utc::now(),
+                time::Duration::minutes(10),
+                UtcTimestamp::now(),
             )
             .await
         })
@@ -1001,8 +1021,8 @@ async fn a_breaker_constrains_only_the_dimensions_it_meters() {
             tenant,
             thread,
             &one_call,
-            Duration::minutes(10),
-            Utc::now(),
+            time::Duration::minutes(10),
+            UtcTimestamp::now(),
         )
     };
     reserve()

@@ -106,7 +106,10 @@ as `date-time` strings in the work payload. The Rust reservation and its
 reference carry the same stored UTC expiry. For example, a ledger row created
 at `2026-09-20T08:55:40.449715Z` with expiry `2026-09-20T09:05:40.449715Z`
 yields those exact values in the reference.
-Issuance records when the ledger created the hold. A new dispatch needs a
+Issuance uses the caller's UTC observation and the signed reservation duration
+to compute expiry. An expiry outside the supported UTC range is refused.
+The server records when the ledger created the hold and
+returns the dates PostgreSQL stored. A new dispatch needs a
 reservation ID, a covered call and a corrected server instant strictly
 earlier than expiry.
 

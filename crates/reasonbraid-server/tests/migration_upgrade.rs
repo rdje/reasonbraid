@@ -2254,8 +2254,8 @@ async fn budget_exposure_upgrade_preserves_rows_and_backfills_only_bound_active_
         tenant,
         "thr_upgrade",
         &dimensions,
-        chrono::Duration::minutes(1),
-        now,
+        time::Duration::minutes(1),
+        now.into(),
     )
     .await;
     assert!(matches!(
@@ -2268,8 +2268,8 @@ async fn budget_exposure_upgrade_preserves_rows_and_backfills_only_bound_active_
         tenant,
         "thr_upgrade",
         &dimensions,
-        chrono::Duration::minutes(1),
-        now,
+        time::Duration::minutes(1),
+        now.into(),
     )
     .await
     .expect("unoffered pre-upgrade expiry still frees its hold");

@@ -4229,8 +4229,8 @@ async fn ordinary_failure_does_not_lend_its_hold_again_after_expiry() {
         &tenant,
         &thread,
         &requested,
-        chrono::Duration::minutes(1),
-        expires - chrono::Duration::seconds(1),
+        time::Duration::minutes(1),
+        (expires - chrono::Duration::seconds(1)).into(),
     )
     .await;
     assert!(matches!(
@@ -4245,8 +4245,8 @@ async fn ordinary_failure_does_not_lend_its_hold_again_after_expiry() {
         &tenant,
         &thread,
         &requested,
-        chrono::Duration::minutes(1),
-        expires + chrono::Duration::seconds(1),
+        time::Duration::minutes(1),
+        (expires + chrono::Duration::seconds(1)).into(),
     )
     .await;
     assert!(
@@ -4321,8 +4321,8 @@ async fn offered_expired_work_agrees_with_inspection_and_spend_breaker_accountin
         &tenant,
         &thread,
         &request,
-        chrono::Duration::minutes(1),
-        Utc::now(),
+        time::Duration::minutes(1),
+        UtcTimestamp::now(),
     )
     .await;
     assert!(

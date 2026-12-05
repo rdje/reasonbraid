@@ -128,8 +128,8 @@ async fn thread_waiter(
             calls: Some(1),
             ..Default::default()
         },
-        ChronoDuration::minutes(5),
-        at,
+        time::Duration::minutes(5),
+        at.into(),
     )
     .await;
     tx.commit().await.unwrap();
@@ -244,8 +244,8 @@ pub(crate) async fn shared_admission(
             calls: Some(1),
             ..Default::default()
         },
-        ChronoDuration::minutes(5),
-        at,
+        time::Duration::minutes(5),
+        at.into(),
     )
     .await
     .unwrap();

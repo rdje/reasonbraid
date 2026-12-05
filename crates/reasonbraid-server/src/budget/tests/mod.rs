@@ -44,10 +44,11 @@ pub(crate) async fn thread_breaker_counts_mailbox(pool: &PgPool, tenant: TenantI
         .await
         .unwrap();
     fixture.commit().await.unwrap();
-    let at = sqlx::query_scalar("SELECT clock_timestamp()")
+    let at: time::OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(pool)
         .await
         .unwrap();
+    let at = crate::db::decode_utc_timestamp(at, "clock_timestamp").unwrap();
     let requested = BudgetDimensions {
         calls: Some(1),
         ..Default::default()
@@ -58,7 +59,7 @@ pub(crate) async fn thread_breaker_counts_mailbox(pool: &PgPool, tenant: TenantI
         &tenant,
         &thread,
         &requested,
-        Duration::minutes(5),
+        time::Duration::minutes(5),
         at,
     )
     .await;

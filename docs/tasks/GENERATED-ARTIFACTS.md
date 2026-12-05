@@ -3442,8 +3442,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     that use the stored expiry.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.100`
-  Status: `pending` — migrate budget reservation issuance inputs and stored binds.
-  Owner: engineering, continuation after the reservation readback.
+  Status: `done` — migrate budget reservation issuance inputs and stored binds.
+  Owner: REASONBRAID-REPAIR-1881, after clean `43f5bc96`.
   Scope: pass shared UTC and a maintained signed duration to the public and
     in-transaction issuers. Preserve the active and denial timestamps,
     capacity and breaker checks, signed duration arithmetic and write/read
@@ -3451,6 +3451,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check a real issuance and denial, exact stored nanosecond-to-
     microsecond behavior, elapsed windows, and unchanged concurrent ceiling
     decisions. Keep existing clock ownership in the caller integrations.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.101`
+  Status: `pending` — migrate the shared spend breaker clock and stored trip time.
+  Owner: engineering, continuation after budget reservation issuance.
+  Scope: use checked UTC for the common thread and mailbox breaker decision
+    and stored trip time. Keep the existing retained row lock, threshold,
+    typed storage failure and logical trip behavior. SIGNOFF-REPAIR.4.5.3
+    and the spend breaker budget chapter apply.
+  Acceptance: check persisted microsecond trip time, reset and refusals, both
+    thread/mailbox ordering cases, and rollback on a real storage failure.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3636,7 +3646,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.100` | `pending` | Migrate budget reservation issuance inputs and stored binds. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.101` | `pending` | Migrate the shared spend breaker clock and stored trip time. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3745,6 +3755,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1e1 | `GENERATED-ARTIFACTS.6.17.5.97` | `done` | Four native cases preserve UTC release and both unknown hold stamp paths. |
 | 1e2 | `GENERATED-ARTIFACTS.6.17.5.98` | `done` | Three native cases preserve budget date precision, wire offsets and omitted fields. |
 | 1e3 | `GENERATED-ARTIFACTS.6.17.5.99` | `done` | Four native cases preserve the stored issue and expiry, dispatch proof and central allowance. |
+| 1e4 | `GENERATED-ARTIFACTS.6.17.5.100` | `done` | Ten native cases preserve signed issuance windows, exact readback and admission ordering. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7097,3 +7108,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact an_offer_retains_unreceipted_usage_and_replay_preserves_both_first_stamps an_offer_commits_protection_before_a_waiting_admission_can_borrow` passed both offered allowance cases. All four passed in one final owned PostgreSQL runner, which stopped and removed its cluster. The stopped initial run retains ignored local evidence. The bound timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The budget guide says the reservation and its reference both carry the original stored expiry.
 - Commit: REASONBRAID-REPAIR-1880 (leaf GENERATED-ARTIFACTS.6.17.5.99).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.100
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1881 | Migrate budget reservation issuance inputs
+- Behavior: issue reservations with shared UTC and a signed duration. Bind the original admission time and computed expiry through the checked UTC codec.
+- Limits: PostgreSQL supplies microseconds and returns the stored dates. An out-of-range expiry produces the typed reservation refusal. The shared breaker still adapts at its transitional date interface.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The issuer still used Chrono for its input time, duration and query bindings despite already returning shared UTC dates.
+- [x] **ADDRESSED** — Use checked positive and negative duration arithmetic and retain the original ceiling/tenant order, denial effect and readback. The first compile found a remaining test callback that returned the reservation future without awaiting it at the call site. Update its input types and run its exact breaker test with the other focused cases.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test budget --offline -- --nocapture --test-threads=1 --exact reserve_within_the_ceiling_holds_and_beyond_it_is_denied_and_recorded expired_reservations_stop_holding the_reference_carries_the_stored_instants_not_the_ones_bound_to_the_insert a_second_admission_waits_for_the_ceiling_and_sees_the_first_hold a_breaker_constrains_only_the_dimensions_it_meters` passed five. They verify stored precision, a signed elapsed window, durable denial and actual ceiling contention.
+- [x] **NO REGRESSION** — The same owned PostgreSQL runner passed one each in `node_channel` (`an_offer_commits_protection_before_a_waiting_admission_can_borrow`), `node_work` (`ordinary_failure_does_not_lend_its_hold_again_after_expiry`), `migration_upgrade` (`budget_exposure_upgrade_preserves_rows_and_backfills_only_bound_active_work`), `administrative_effects` (`admin_duplicate_replay_retirement::case_5_1_duplicate_replay_live`) and the library (`messages::send::tests::caller_composes_reply_quota_and_ack_before_commit`). The owned cluster stopped and was removed. The stopped initial run retains ignored local evidence. The timestamp census passed all 80 sites.
+- [x] **LOCKSTEP** — The budget guide explains the signed duration, checked expiry and ledger readback.
+- Commit: REASONBRAID-REPAIR-1881 (leaf GENERATED-ARTIFACTS.6.17.5.100).

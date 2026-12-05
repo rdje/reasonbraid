@@ -3847,13 +3847,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     deadline filtering and post-insert routing, and the census controls.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.139`
-  Status: `pending` — migrate recruitment response dates.
-  Owner: engineering, after recruitment opening and offers.
+  Status: `done` — recruitment response dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1920, after clean `ba354da0`.
   Scope: use checked UTC for the typed defer payload and the dates read
     with stored responses. Preserve tagged input, stored payload formatting,
     response ordering and replacement, and the close panel's existing input.
   Acceptance: check offset and fractional precision in a deferred response,
     replacement and inspection dates, and panel output after the guarded close.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.140`
+  Status: `pending` — migrate operator storm and resolution refusal dates.
+  Owner: engineering, after recruitment response dates.
+  Scope: decode stored dates in the two operator refusal lists using checked
+    UTC. Preserve scope, ordering, page caps, response words and optional
+    fields.
+  Acceptance: check exact dates and ordering in both lists, with actual
+    recorded refusals and the existing tenant inspection checks.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4039,7 +4048,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.139` | `pending` | Migrate recruitment response dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.140` | `pending` | Migrate operator storm and resolution refusal dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4187,6 +4196,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fu | `GENERATED-ARTIFACTS.6.17.5.136` | `done` | Three native cases cover inbox and lease dates, matching HTTP and MCP output, and tenant scoping. |
 | 1fv | `GENERATED-ARTIFACTS.6.17.5.137` | `done` | One unit and three native cases cover saved call dates and response and close after waits. |
 | 1fw | `GENERATED-ARTIFACTS.6.17.5.138` | `done` | Three native cases cover offered dates, tenant visibility and post-insert routing. |
+| 1fx | `GENERATED-ARTIFACTS.6.17.5.139` | `done` | Two unit and two native cases cover response precision, replacement and panel inspection. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8046,3 +8056,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Offset-bearing input dates match stored and offered UTC instants to the microsecond. The advertisement time falls inside the request interval. An open call beyond the join deadline and a closed call within the window both leave the list. Foreign thread redaction and the post-insert scope expiry check hold. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The recruitment chapter describes checked dates, separate clocks and the offer list format and filter.
 - Commit: REASONBRAID-REPAIR-1919 (leaf GENERATED-ARTIFACTS.6.17.5.138).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.139
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1920 | Migrate recruitment response dates
+- Behavior: parse the defer payload date and decode stored response dates as checked UTC. Keep the current response and its updated date together in call inspection.
+- Limits: The defer payload retains up to nine fractional digits. The stored response date retains PostgreSQL's microseconds. Inspection renders both with an explicit UTC offset.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The typed defer date and the stored response reader still depended on Chrono.
+- [x] **ADDRESSED** — Use the checked UTC wire type and the checked PostgreSQL reader. Retain the strict tagged object, stored JSON formatting and response ordering. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact recruitment::response_codec::every_canonical_response_still_round_trips recruitment::response_codec::the_unit_responses_refuse_discarded_members_and_sequence_alternatives` passed two. Exact native `profiles` cases `a_changed_response_carries_the_time_it_was_given` and `the_panel_snapshot_carries_the_dependence_indicators` passed.
+- [x] **NO REGRESSION** — The offset-bearing defer retains nine fractional digits and only one current response is listed. Its inspected date matches the stored replacement time down to the microsecond. Panel inspection retains its dependence indicators. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The profiles and recruitment chapters document the distinct payload and inspection dates, their precision and the ordering.
+- Commit: REASONBRAID-REPAIR-1920 (leaf GENERATED-ARTIFACTS.6.17.5.139).

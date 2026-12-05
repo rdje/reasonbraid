@@ -4,7 +4,6 @@
 //! participant flow, never a parallel system. The response vocabulary is the
 //! §10.5 set, typed at the boundary.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -34,7 +33,7 @@ pub enum RecruitmentResponse {
         reason: Option<String>,
     },
     Defer {
-        until: DateTime<Utc>,
+        until: UtcTimestamp,
     },
     ConditionalJoin {
         requirements: Value,
@@ -63,7 +62,7 @@ enum RecruitmentResponseWire {
         reason: Option<String>,
     },
     Defer {
-        until: DateTime<Utc>,
+        until: UtcTimestamp,
     },
     ConditionalJoin {
         requirements: Value,
@@ -404,21 +403,29 @@ pub async fn record_join_request(
     Ok(())
 }
 
-/// The responses so far (the panel snapshot's raw material). The close reads
-/// them on its transaction after the call row is locked, so no response lands
-/// between that read and the snapshot (`SIGNOFF-REPAIR.5.2.4`); the
-/// inspection reads them on the pool.
+/// The current responses in creation order, with respondent ID as a tie break.
+/// Call inspection reads them on the retained transaction after locking the call.
 pub async fn responses<'e>(
     executor: impl sqlx::PgExecutor<'e>,
     call_id: &str,
-) -> Result<Vec<(String, String, Value, DateTime<Utc>)>, sqlx::Error> {
-    sqlx::query_as(
+) -> Result<Vec<(String, String, Value, UtcTimestamp)>, sqlx::Error> {
+    let rows = sqlx::query_as(
         "SELECT respondent, response_kind, payload, created_at \
          FROM recruitment_responses WHERE call_id = $1 ORDER BY created_at, respondent",
     )
     .bind(call_id)
     .fetch_all(executor)
-    .await
+    .await?;
+    rows.into_iter()
+        .map(|(respondent, kind, payload, at)| {
+            Ok((
+                respondent,
+                kind,
+                payload,
+                crate::db::decode_utc_timestamp(at, "created_at")?,
+            ))
+        })
+        .collect()
 }
 
 /// The durable `recruitment_calls` row shape (the query's tuple type).
@@ -632,5 +639,15 @@ mod response_codec {
         let decoded: RecruitmentResponse =
             serde_json::from_value(json!({"kind":"decline"})).expect("decline without a reason");
         assert_eq!(decoded, RecruitmentResponse::Decline { reason: None });
+
+        let defer: RecruitmentResponse = serde_json::from_value(json!({
+            "kind": "defer",
+            "until": "2026-01-03T02:03:04.123456789-05:30",
+        }))
+        .expect("defer with an offset and nanoseconds");
+        assert_eq!(
+            serde_json::to_value(defer).unwrap(),
+            json!({"kind": "defer", "until": "2026-01-03T07:33:04.123456789Z"})
+        );
     }
 }

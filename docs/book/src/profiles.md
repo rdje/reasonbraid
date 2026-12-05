@@ -695,7 +695,7 @@ the response — a single tagged object, where `kind` selects the shape:
 | `join` | none | take a seat on the panel |
 | `observe` | none | follow without participating |
 | `decline` | `reason` (optional string) | refuse this call |
-| `defer` | `until` (RFC 3339 timestamp) | not now, ask again after |
+| `defer` | `until` (RFC 3339 timestamp) | record a time for the initiator to follow up |
 | `conditional_join` | `requirements` (object) | join if these are met |
 | `recommend` | `capability_or_visible_role` (string) | someone else is the better fit |
 | `request_context` | `fields` (array of strings) | answer once these are supplied |
@@ -703,6 +703,15 @@ the response — a single tagged object, where `kind` selects the shape:
 
 ```json
 { "kind": "decline", "reason": "outside my declared capabilities" }
+```
+
+A `defer` response such as the one below records `until` as
+`2026-09-23T09:00:00.123456789+00:00` in call inspection. The server
+normalizes the offset to UTC and retains the fractional precision of the
+date in the response payload.
+
+```json
+{ "kind": "defer", "until": "2026-09-23T11:30:00.123456789+02:30" }
 ```
 
 **The object is decoded strictly, and the two ways that used to fail are worth

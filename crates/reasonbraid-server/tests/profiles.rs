@@ -20637,7 +20637,7 @@ async fn a_changed_response_carries_the_time_it_was_given() {
                 &role_id,
                 &match kind {
                     "decline" => json!({ "kind": "decline", "reason": "not now" }),
-                    _ => json!({ "kind": "defer", "until": (chrono::Utc::now() + chrono::Duration::hours(3)).to_rfc3339() }),
+                    _ => json!({ "kind": "defer", "until": "2028-01-03T02:03:04.123456789-05:30" }),
                 },
             )
             .await;
@@ -20645,9 +20645,9 @@ async fn a_changed_response_carries_the_time_it_was_given() {
             let (status, call) =
                 get(&client, &base, &format!("/v1/calls/{call_id}"), &human_id).await;
             assert_eq!(status, 200, "{call}");
-            call["responses"]
-                .as_array()
-                .unwrap()
+            let responses = call["responses"].as_array().unwrap();
+            assert_eq!(responses.len(), 1, "{call}");
+            responses
                 .iter()
                 .find(|r| r["respondent"] == json!(role_id))
                 .cloned()
@@ -20658,12 +20658,30 @@ async fn a_changed_response_carries_the_time_it_was_given() {
     tokio::time::sleep(std::time::Duration::from_millis(1_100)).await;
     let second = responses("defer").await;
     let at = |value: &Value| {
-        chrono::DateTime::parse_from_rfc3339(value["at"].as_str().unwrap()).unwrap()
+        let wire = value["at"].as_str().unwrap();
+        assert!(wire.ends_with("+00:00"), "{wire}");
+        wire.parse::<reasonbraid_core::UtcTimestamp>().unwrap()
     };
     assert_eq!(
         second["kind"],
         json!("defer"),
         "the second response replaces the first: {second}"
+    );
+    assert_eq!(
+        second["payload"]["until"],
+        "2028-01-03T07:33:04.123456789+00:00"
+    );
+    let stored_at: time::OffsetDateTime = sqlx::query_scalar(
+        "SELECT created_at FROM recruitment_responses WHERE call_id = $1 AND respondent = $2",
+    )
+    .bind(&call_id)
+    .bind(&role_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        at(&second).unix_nanoseconds(),
+        stored_at.unix_timestamp_nanos()
     );
     assert!(
         at(&second) > at(&first),

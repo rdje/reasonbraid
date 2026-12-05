@@ -248,9 +248,10 @@ eligibility checks use the same PostgreSQL time sample.
 ⚠️ Eligibility is re-resolved at response time, not at open time. A role whose
 facts changed after the call was advertised is judged on the facts it has now.
 
-A role may answer again while the call is open. The new response **replaces** the
-earlier one, which is not kept, and the call's inspection shows the current
-response with the time it was given.
+A role may answer again while the call is open. The new response **replaces**
+the earlier one. Inspection lists the current responses by their stored
+`at` time, with respondent ID breaking ties. The date uses checked UTC with
+an explicit `+00:00` offset and PostgreSQL's microsecond precision.
 
 ⛔ **A federated subscriber's `join` is a request, not a join**
 (`SIGNOFF-REPAIR.5.3.5.2`). A role in another tenant cannot act in the call's

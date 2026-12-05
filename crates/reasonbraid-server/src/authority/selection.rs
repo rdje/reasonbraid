@@ -35,7 +35,7 @@ impl AuthoritySelection {
 pub(super) async fn select_authority_in_tx<E>(
     mut conn: E,
     authz: &CommandAuthz,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     purpose: EvaluationUse,
 ) -> Result<AuthoritySelection, sqlx::Error>
 where
@@ -45,9 +45,13 @@ where
     let subject = authz.evaluated_subject();
     let (kind, id) = subject_parts(subject);
     let tenant = authz.target.tenant_id().to_string();
-    let mut cursor: Option<(DateTime<Utc>, String)> = None;
+    let mut cursor: Option<(UtcTimestamp, String)> = None;
     let mut first_refusal = None;
     loop {
+        let cursor_time = cursor
+            .as_ref()
+            .map(|(time, _)| crate::db::encode_utc_timestamp(*time))
+            .transpose()?;
         let rows: Vec<GrantRow> = sqlx::query_as(
             "SELECT grant_id, boundary_id, tenant_id, issuer, subject_kind, subject_id, actions, \
                     selector, risk_ceiling, spend_limits, auto_bounds, decision_rule_constraints, \
@@ -61,7 +65,7 @@ where
         .bind(&tenant)
         .bind(kind)
         .bind(&id)
-        .bind(cursor.as_ref().map(|(time, _)| *time))
+        .bind(cursor_time)
         .bind(cursor.as_ref().map(|(_, id)| id.as_str()))
         .bind(CANDIDATE_PAGE_SIZE as i64)
         .fetch_all(&mut *conn)
@@ -71,7 +75,7 @@ where
             let grant = grant_from_row(row).ok_or_else(|| {
                 sqlx::Error::Protocol("stored authority grant is malformed".into())
             })?;
-            cursor = Some((grant.valid_from.into(), grant.grant_id.clone()));
+            cursor = Some((grant.valid_from, grant.grant_id.clone()));
             let boundary = load_boundary_by_id_in_tx(&mut *conn, &grant.boundary_id).await?;
             let mut decision = match purpose {
                 EvaluationUse::Command => evaluate(Some(&boundary), Some(&grant), authz, at),

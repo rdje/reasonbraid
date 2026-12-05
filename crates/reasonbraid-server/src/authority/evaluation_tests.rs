@@ -1,13 +1,12 @@
 //! Pure controls against the evaluator used by the real transactional authorizer.
 use super::*;
-use chrono::{Duration, TimeZone};
 use reasonbraid_core::{actor_handle_for_subject, TenantId, ThreadId};
+use std::time::Duration;
 
 fn fixture(action: GrantAction) -> (EnrollmentAuthorityBoundary, AuthorityGrant, CommandAuthz) {
     let tenant_id = TenantId::new();
     let principal =
         GrantSubject::Human("hpr_00000000-0000-7000-8000-000000000001".parse().unwrap());
-    let start = Utc.with_ymd_and_hms(2026, 9, 1, 0, 0, 0).unwrap();
     let boundary = EnrollmentAuthorityBoundary {
         boundary_id: "bnd_evaluation".into(),
         tenant_id,
@@ -19,8 +18,8 @@ fn fixture(action: GrantAction) -> (EnrollmentAuthorityBoundary, AuthorityGrant,
         spend_ceiling: Some(serde_json::json!({"amount":100})),
         delegable: false,
         max_delegation_depth: 1,
-        valid_from: start.into(),
-        expires_at: (start + Duration::days(30)).into(),
+        valid_from: "2026-09-01T00:00:00Z".parse().unwrap(),
+        expires_at: "2026-10-01T00:00:00Z".parse().unwrap(),
         charter_digest: "fixture-charter".into(),
         policy_version: "fixture-policy".into(),
         status: BoundaryStatus::Active,
@@ -39,8 +38,8 @@ fn fixture(action: GrantAction) -> (EnrollmentAuthorityBoundary, AuthorityGrant,
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: (start + Duration::days(1)).into(),
-        expires_at: (start + Duration::days(29)).into(),
+        valid_from: "2026-09-02T00:00:00Z".parse().unwrap(),
+        expires_at: "2026-09-30T00:00:00Z".parse().unwrap(),
         status: GrantStatus::Active,
     };
     let context = CommandAuthz {
@@ -53,8 +52,8 @@ fn fixture(action: GrantAction) -> (EnrollmentAuthorityBoundary, AuthorityGrant,
     (boundary, grant, context)
 }
 
-fn at() -> DateTime<Utc> {
-    Utc.with_ymd_and_hms(2026, 9, 9, 0, 0, 0).unwrap()
+fn at() -> UtcTimestamp {
+    "2026-09-09T00:00:00Z".parse().unwrap()
 }
 
 fn denied(b: &EnrollmentAuthorityBoundary, g: &AuthorityGrant, a: &CommandAuthz) {
@@ -265,14 +264,12 @@ fn evaluation_rechecks_each_ceiling_and_live_authority() {
 #[test]
 fn evaluation_excludes_exact_expiration_and_allows_the_start() {
     let (b, g, a) = fixture(GrantAction::TenantAdmin);
-    let tick = Duration::nanoseconds(1);
-    let valid_from = DateTime::<Utc>::from(g.valid_from);
-    let expires_at = DateTime::<Utc>::from(g.expires_at);
+    let tick = Duration::from_nanos(1);
     for (at, allowed) in [
-        (valid_from - tick, false),
-        (valid_from, true),
-        (expires_at - tick, true),
-        (expires_at, false),
+        (g.valid_from.checked_sub_duration(tick).unwrap(), false),
+        (g.valid_from, true),
+        (g.expires_at.checked_sub_duration(tick).unwrap(), true),
+        (g.expires_at, false),
     ] {
         assert_eq!(
             evaluate(Some(&b), Some(&g), &a, at) == Decision::Allowed,
@@ -284,11 +281,11 @@ fn evaluation_excludes_exact_expiration_and_allows_the_start() {
     equal.valid_from = b.valid_from;
     equal.expires_at = b.expires_at;
     assert_eq!(
-        evaluate(Some(&b), Some(&equal), &a, b.valid_from.into()),
+        evaluate(Some(&b), Some(&equal), &a, b.valid_from),
         Decision::Allowed
     );
     assert!(matches!(
-        evaluate(Some(&b), Some(&equal), &a, b.expires_at.into()),
+        evaluate(Some(&b), Some(&equal), &a, b.expires_at),
         Decision::Denied { .. }
     ));
 }
@@ -367,14 +364,12 @@ fn frozen_inspection_retains_binding_scope_and_every_grant_ceiling() {
 fn frozen_inspection_windows_are_nonempty_and_half_open() {
     let (mut b, g, a) = fixture(GrantAction::TenantAdmin);
     b.status = BoundaryStatus::Suspended;
-    let tick = Duration::nanoseconds(1);
-    let valid_from = DateTime::<Utc>::from(g.valid_from);
-    let expires_at = DateTime::<Utc>::from(g.expires_at);
+    let tick = Duration::from_nanos(1);
     for (time, allowed) in [
-        (valid_from - tick, false),
-        (valid_from, true),
-        (expires_at - tick, true),
-        (expires_at, false),
+        (g.valid_from.checked_sub_duration(tick).unwrap(), false),
+        (g.valid_from, true),
+        (g.expires_at.checked_sub_duration(tick).unwrap(), true),
+        (g.expires_at, false),
     ] {
         assert_eq!(
             evaluate_tenant_admin_read(Some(&b), Some(&g), &a, time) == Decision::Allowed,
@@ -386,11 +381,11 @@ fn frozen_inspection_windows_are_nonempty_and_half_open() {
     coextensive.valid_from = b.valid_from;
     coextensive.expires_at = b.expires_at;
     assert_eq!(
-        evaluate_tenant_admin_read(Some(&b), Some(&coextensive), &a, b.valid_from.into()),
+        evaluate_tenant_admin_read(Some(&b), Some(&coextensive), &a, b.valid_from),
         Decision::Allowed
     );
     assert!(matches!(
-        evaluate_tenant_admin_read(Some(&b), Some(&coextensive), &a, b.expires_at.into()),
+        evaluate_tenant_admin_read(Some(&b), Some(&coextensive), &a, b.expires_at),
         Decision::Denied { .. }
     ));
     for change in 0..4 {
@@ -399,8 +394,8 @@ fn frozen_inspection_windows_are_nonempty_and_half_open() {
         match change {
             0 => invalid_g.valid_from = invalid_g.expires_at,
             1 => invalid_b.valid_from = invalid_b.expires_at,
-            2 => invalid_b.valid_from = (at() + tick).into(),
-            3 => invalid_b.expires_at = at().into(),
+            2 => invalid_b.valid_from = at().checked_add_duration(tick).unwrap(),
+            3 => invalid_b.expires_at = at(),
             _ => unreachable!(),
         }
         assert!(
@@ -522,12 +517,12 @@ fn mailbox_handle_needs_explicit_live_authority_and_tenant_wide_own_tenant_targe
     inactive.status = BoundaryStatus::Revoked;
     denied(&inactive, &g, &a);
     inactive = b.clone();
-    inactive.expires_at = at().into();
+    inactive.expires_at = at();
     denied(&inactive, &g, &a);
     let mut inactive = g.clone();
     inactive.status = GrantStatus::Revoked;
     denied(&b, &inactive, &a);
     inactive = g.clone();
-    inactive.expires_at = at().into();
+    inactive.expires_at = at();
     denied(&b, &inactive, &a);
 }

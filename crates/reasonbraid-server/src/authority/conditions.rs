@@ -16,8 +16,7 @@
 //! 4. a control that issues it, is refused by it, and is admitted under it;
 //! 5. the book's grant-fields paragraph.
 
-use chrono::{DateTime, Utc};
-use reasonbraid_core::{AuthorityGrant, BoundaryViolation, GrantCondition};
+use reasonbraid_core::{AuthorityGrant, BoundaryViolation, GrantCondition, UtcTimestamp};
 
 /// What a grant's `conditions` may say: an empty list binds nothing (omit the
 /// field instead), and every member is well-formed by its own rule.
@@ -49,7 +48,7 @@ pub(crate) fn issuance_violations(grant: &AuthorityGrant) -> Vec<BoundaryViolati
 
 /// Whether one condition holds at the admission. `Err` carries the denial's
 /// reason, which names the condition and the fact that failed it.
-pub(crate) fn holds(condition: &GrantCondition, at: DateTime<Utc>) -> Result<(), String> {
+pub(crate) fn holds(condition: &GrantCondition, at: UtcTimestamp) -> Result<(), String> {
     match condition {
         GrantCondition::WithinHours { window } => {
             // A stored window the parser cannot read denies, fail-closed: the
@@ -57,12 +56,15 @@ pub(crate) fn holds(condition: &GrantCondition, at: DateTime<Utc>) -> Result<(),
             let hours = crate::wake::OperatingHours::parse(window).map_err(|error| {
                 format!("the grant's within_hours window is unreadable: {error}")
             })?;
-            if hours.admits(at.into()) {
+            if hours.admits(at) {
                 Ok(())
             } else {
+                let utc = time::UtcDateTime::from_unix_timestamp(at.unix_seconds())
+                    .expect("shared UTC uses the Time calendar");
                 Err(format!(
-                    "the grant's within_hours condition does not hold: {} UTC is outside `{window}`",
-                    at.format("%H:%M")
+                    "the grant's within_hours condition does not hold: {:02}:{:02} UTC is outside `{window}`",
+                    utc.hour(),
+                    utc.minute()
                 ))
             }
         }
@@ -72,7 +74,6 @@ pub(crate) fn holds(condition: &GrantCondition, at: DateTime<Utc>) -> Result<(),
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
 
     fn grant_with(conditions: Option<Vec<GrantCondition>>) -> AuthorityGrant {
         AuthorityGrant {
@@ -91,8 +92,8 @@ mod tests {
             decision_rule_constraints: None,
             conditions,
             delegable: false,
-            valid_from: Utc.with_ymd_and_hms(2026, 9, 1, 0, 0, 0).unwrap().into(),
-            expires_at: Utc.with_ymd_and_hms(2027, 9, 1, 0, 0, 0).unwrap().into(),
+            valid_from: "2026-09-01T00:00:00Z".parse().unwrap(),
+            expires_at: "2027-09-01T00:00:00Z".parse().unwrap(),
             status: reasonbraid_core::GrantStatus::Active,
         }
     }
@@ -119,7 +120,11 @@ mod tests {
     /// midnight — the profile's `operating_hours` semantics, by the same parser.
     #[test]
     fn within_hours_holds_inside_the_window_and_denies_outside_it() {
-        let day = |h, m| Utc.with_ymd_and_hms(2026, 9, 23, h, m, 0).unwrap();
+        let day = |hour, minute| {
+            format!("2026-09-23T{hour:02}:{minute:02}:00Z")
+                .parse()
+                .unwrap()
+        };
         let office = GrantCondition::WithinHours {
             window: "09:00-17:00".into(),
         };

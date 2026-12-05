@@ -577,10 +577,12 @@ These evaluation corrections are implemented under `SIGNOFF-REPAIR.3.3.2`;
 tests and strict core/server lint pass. The owned verification cluster stopped
 and was removed. Normal command candidate loading is verified under `.3.3.3.1`: all 37 live
 authority/command API tests, six evaluator controls and strict focused lint pass. It reads active grants in pages of 32 rows, ordered by
-newest validity start and then bytewise grant ID. Each candidate is checked against
-its own parent; the first usable grant wins. A newer future, expired or narrower
-grant does not itself remove older authority. Requested delegation scope is part
-of selecting the delegated source, and the caller still needs its own usable grant.
+newest validity start and then bytewise grant ID. Each later page resumes from
+the preceding page's last stored UTC start and grant ID. Each candidate is
+checked against its own parent. The first usable grant wins, and an older grant
+can still apply if a newer one is future-dated, expired or narrower. Requested
+delegation scope is part of selecting the delegated source, and the caller
+still needs its own usable grant.
 There is no arbitrary total candidate cutoff; page size bounds buffered row count.
 
 If no candidate is usable, the audit references the first refused candidate and

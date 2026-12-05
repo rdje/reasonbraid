@@ -726,7 +726,7 @@ fn evaluate_tenant_admin_read(
     boundary: Option<&EnrollmentAuthorityBoundary>,
     grant: Option<&AuthorityGrant>,
     authz: &CommandAuthz,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Decision {
     if authz.action != GrantAction::TenantAdmin
         || !matches!(authz.target, ResourceTarget::Tenant { .. })
@@ -777,7 +777,7 @@ pub(crate) async fn authorize_tenant_admin_inspection(
     let selected = selection::select_authority_in_tx(
         &mut *tx,
         &authz,
-        at.into(),
+        at,
         selection::EvaluationUse::TenantAdminRead,
     )
     .await?;
@@ -798,14 +798,14 @@ fn evaluate(
     boundary: Option<&EnrollmentAuthorityBoundary>,
     grant: Option<&AuthorityGrant>,
     authz: &CommandAuthz,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Decision {
     let Some(boundary) = boundary else {
         return Decision::Denied {
             reason: "the tenant has no active enrollment boundary".to_string(),
         };
     };
-    if !boundary_active_at(boundary, at.into()) {
+    if !boundary_active_at(boundary, at) {
         return Decision::Denied {
             reason: "the enrollment boundary is not active".to_string(),
         };
@@ -815,7 +815,7 @@ fn evaluate(
             reason: "no applicable grant: tenant membership alone grants no authority".to_string(),
         };
     };
-    if !grant_active_at(grant, at.into()) {
+    if !grant_active_at(grant, at) {
         return Decision::Denied {
             reason: "the grant is revoked or outside its validity window".to_string(),
         };
@@ -978,6 +978,7 @@ where
     E: std::ops::DerefMut,
     for<'c> &'c mut <E as std::ops::Deref>::Target: sqlx::Executor<'c, Database = sqlx::Postgres>,
 {
+    let at = UtcTimestamp::from(at);
     // Caller permission and delegated authority each choose a usable grant with
     // its own parent. The record continues to name the delegated authority source;
     // an absent source cannot borrow the caller's grant or a tenant-level boundary.
@@ -1024,7 +1025,7 @@ where
     record_selection_in_tx(
         &mut *pool,
         authz,
-        at.into(),
+        at,
         selected,
         AuthorizationEvaluation::BoundaryChecked {},
     )

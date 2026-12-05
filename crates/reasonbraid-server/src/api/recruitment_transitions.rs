@@ -278,10 +278,10 @@ pub(crate) async fn respond_to_call_core(
                 return Err(ControlApiError::invalid_transition(format!("the call is {}", call.status)));
             }
             let at = database_now_utc_in_tx(conn).await?;
-            if at > UtcTimestamp::from(call.join_deadline) {
+            if at > call.join_deadline {
                 return Err(ControlApiError::invalid_transition("the join deadline has passed"));
             }
-            if at > UtcTimestamp::from(call.expires_at) {
+            if at > call.expires_at {
                 return Err(ControlApiError::invalid_transition("the call has expired"));
             }
             if response.kind() == "recommend" && !call.recommendations_allowed {

@@ -202,9 +202,9 @@ pub struct CallRow {
     pub min_participants: i32,
     pub max_participants: i32,
     pub recommendations_allowed: bool,
-    pub advertises_at: DateTime<Utc>,
-    pub join_deadline: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
+    pub advertises_at: UtcTimestamp,
+    pub join_deadline: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
     pub status: String,
 }
 
@@ -431,9 +431,9 @@ type CallTuple = (
     i32,
     i32,
     bool,
-    DateTime<Utc>,
-    DateTime<Utc>,
-    DateTime<Utc>,
+    time::OffsetDateTime,
+    time::OffsetDateTime,
+    time::OffsetDateTime,
     String,
 );
 
@@ -475,10 +475,10 @@ pub(crate) async fn call_locked_in_tenant(
     .bind(tenant)
     .fetch_optional(conn)
     .await?;
-    Ok(row.map(call_from_tuple))
+    row.map(call_from_tuple).transpose()
 }
 
-fn call_from_tuple(row: CallTuple) -> CallRow {
+fn call_from_tuple(row: CallTuple) -> Result<CallRow, sqlx::Error> {
     let (
         call_id,
         tenant_id,
@@ -493,7 +493,7 @@ fn call_from_tuple(row: CallTuple) -> CallRow {
         expires_at,
         status,
     ) = row;
-    CallRow {
+    Ok(CallRow {
         call_id,
         tenant_id,
         thread_id,
@@ -502,11 +502,37 @@ fn call_from_tuple(row: CallTuple) -> CallRow {
         min_participants,
         max_participants,
         recommendations_allowed,
-        advertises_at,
-        join_deadline,
-        expires_at,
+        advertises_at: crate::db::decode_utc_timestamp(advertises_at, "advertises_at")?,
+        join_deadline: crate::db::decode_utc_timestamp(join_deadline, "join_deadline")?,
+        expires_at: crate::db::decode_utc_timestamp(expires_at, "expires_at")?,
         status,
-    }
+    })
+}
+
+#[cfg(test)]
+#[test]
+fn stored_call_window_preserves_postgresql_microseconds() {
+    use time::macros::datetime;
+
+    let call = call_from_tuple((
+        "call".into(),
+        "tenant".into(),
+        "thread".into(),
+        "initiator".into(),
+        Value::Null,
+        1,
+        2,
+        false,
+        datetime!(2026-01-03 02:03:04.123456 UTC),
+        datetime!(2026-01-03 03:04:05.234567 UTC),
+        datetime!(2026-01-03 04:05:06.345678 UTC),
+        "open".into(),
+    ))
+    .unwrap();
+    let wire = serde_json::to_value(call).unwrap();
+    assert_eq!(wire["advertises_at"], "2026-01-03T02:03:04.123456Z");
+    assert_eq!(wire["join_deadline"], "2026-01-03T03:04:05.234567Z");
+    assert_eq!(wire["expires_at"], "2026-01-03T04:05:06.345678Z");
 }
 
 /// Snapshot the panel at the close: the JOINERS (ranked by the default

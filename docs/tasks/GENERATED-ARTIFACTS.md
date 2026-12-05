@@ -3821,13 +3821,30 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and node leases, plus the tenant predicates and presence states.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.137`
-  Status: `pending` — migrate stored recruitment call windows.
-  Owner: engineering, after node inspection.
+  Status: `done` — stored recruitment call windows use checked UTC.
+  Owner: REASONBRAID-REPAIR-1918, after clean `342f95f4`.
   Scope: decode stored advertisement, join deadline and expiry through checked
-    UTC, then compare the retained response and close clocks directly with
-    those values. Preserve the call's guarded read and public date formats.
+    UTC, then compare the retained response clock directly with the stored
+    deadline and expiry. Preserve the guarded read used by responses, close
+    and inspection.
   Acceptance: check the response window at retained locks, close and
     inspection of an existing call, and boundary-date precision.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.138`
+  Status: `pending` — migrate recruitment opening and offer dates.
+  Owner: engineering, after the stored call window.
+  Scope: adopt checked UTC for opening dates and offer listings. Preserve the
+    process clock sample at the call insert and the separate PostgreSQL
+    clocks used for authority and offer routing.
+  Reproduction: the census's three call-insert entries say those dates are
+    never read back. The guarded call query selects all three. The offers
+    query compares and returns the deadline and expiry, and response
+    admission compares the same stored values. The rationale obscures
+    which clock and persisted value govern later decisions.
+  Priority: correct the rationale in this slice while retaining the
+    original insert and evaluation points.
+  Acceptance: check stored and offered dates, foreign offer redaction,
+    deadline filtering and post-insert routing, and the census controls.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4013,7 +4030,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.137` | `pending` | Migrate stored recruitment call windows. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.138` | `pending` | Migrate recruitment opening and offer dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4159,6 +4176,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fs | `GENERATED-ARTIFACTS.6.17.5.134` | `done` | Two unit and five native cases cover exact mailbox dates, expiry, replay and retirement. |
 | 1ft | `GENERATED-ARTIFACTS.6.17.5.135` | `done` | Two native cases cover strict cutoff, paging and exact refusal dates. |
 | 1fu | `GENERATED-ARTIFACTS.6.17.5.136` | `done` | Three native cases cover inbox and lease dates, matching HTTP and MCP output, and tenant scoping. |
+| 1fv | `GENERATED-ARTIFACTS.6.17.5.137` | `done` | One unit and three native cases cover saved call dates and response and close after waits. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7992,3 +8010,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results match the stored dates down to the microsecond and show the same inbox body through HTTP and the MCP read seam. A foreign administrator's inbox read stays empty. The administrator list distinguishes expired and never-issued leases, preserves their dates and nulls, and refuses a non-admin. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The Node channel and MCP chapters describe the stable date formats and stored precision.
 - Commit: REASONBRAID-REPAIR-1917 (leaf GENERATED-ARTIFACTS.6.17.5.136).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.137
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1918 | Migrate stored recruitment call windows
+- Behavior: decode the stored advertisement, join deadline and expiry as checked UTC. Compare the response clock directly with the stored call window.
+- Limits: PostgreSQL retains microseconds. The guarded read still serves responses, inspection and close. The open request and offer list are a separate slice.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The locked call reader decoded all three dates through Chrono and the response compared an adapted copy against checked UTC.
+- [x] **ADDRESSED** — Decode checked UTC at the guarded row boundary and retain the existing post-lock response sample. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact recruitment::stored_call_window_preserves_postgresql_microseconds` passed. Exact native `profiles` cases `the_call_artifact_rides_the_invitation_machinery`, `a_join_that_races_a_close_waits_and_is_refused` and `recruitment_time_join_keeps_live_pair_after_row_wait` passed.
+- [x] **NO REGRESSION** — All three stored dates retain distinct microseconds and their UTC serialization. The deadline passes during a witnessed call-row wait, the response returns `409`, and the earlier recommendation remains. Close ordering, inspected output and live foreign consent also hold. The successful owned cluster stopped and was removed. The first compilation stopped on an owned test identifier that was moved twice. Borrowing the identifier resolved it, and that cluster was stopped with its evidence retained locally.
+- [x] **LOCKSTEP** — The recruitment chapter describes the stored dates and the shared response evaluation time.
+- Commit: REASONBRAID-REPAIR-1918 (leaf GENERATED-ARTIFACTS.6.17.5.137).

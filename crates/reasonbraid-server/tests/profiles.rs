@@ -2146,7 +2146,7 @@ async fn the_call_artifact_rides_the_invitation_machinery() {
         "a call allowing recommendations opens"
     );
     let allowing: Value = response.json().await.unwrap();
-    let allowing_id = allowing["call_id"].as_str().unwrap().to_string();
+    let allowing_id = allowing["call_id"].as_str().unwrap();
     let response = client
         .post(format!("{base}/v1/calls/{allowing_id}/respond"))
         .header(PRINCIPAL_HEADER, &role_b_id)
@@ -2161,6 +2161,53 @@ async fn the_call_artifact_rides_the_invitation_machinery() {
     );
     let recommended: Value = response.json().await.unwrap();
     assert_eq!(recommended["response"], json!("recommend"));
+
+    // Let the stored join deadline pass while a later response waits.
+    let mut holder = reasonbraid_server::db::begin(&pool).await.unwrap();
+    sqlx::query("SELECT call_id FROM recruitment_calls WHERE call_id = $1 FOR UPDATE")
+        .bind(allowing_id)
+        .execute(&mut *holder)
+        .await
+        .unwrap();
+    let blocker = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *holder)
+        .await
+        .unwrap();
+    let late = spawn_post(
+        &client,
+        &base,
+        &format!("/v1/calls/{allowing_id}/respond"),
+        &role_b_id,
+        json!({"kind": "decline", "reason": "after the deadline"}),
+    );
+    let observed = lock_wait::observe(&pool, blocker, &late).await;
+    let deadline = sqlx::query_scalar(
+        "UPDATE recruitment_calls SET join_deadline = clock_timestamp() + INTERVAL '200 milliseconds' \
+         WHERE call_id = $1 RETURNING join_deadline",
+    )
+    .bind(allowing_id)
+    .fetch_one(&mut *holder)
+    .await
+    .unwrap();
+    assert!(observed.began_at < deadline);
+    lock_wait::past_expiry(&pool, deadline).await;
+    assert!(
+        !late.is_finished(),
+        "the response still waits on the call row"
+    );
+    holder.commit().await.unwrap();
+    let (status, refused) = late.await.unwrap();
+    assert_eq!(status, 409, "{refused}");
+    assert_eq!(refused["message"], "the join deadline has passed");
+    let response: String = sqlx::query_scalar(
+        "SELECT response_kind FROM recruitment_responses WHERE call_id = $1 AND respondent = $2",
+    )
+    .bind(allowing_id)
+    .bind(&role_b_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(response, "recommend", "the earlier response still stands");
 
     // A foreign caller without visibility gets the absent-call template while
     // this call is open, then again after the legitimate close below.

@@ -237,8 +237,9 @@ role is refused even when retirement completed during the response's wait.
 The participation kinds (`join` and `conditional_join`) also re-resolve the
 eligibility expression against the respondent's current facts. An ineligible
 participation response is refused with the stage-1 reasons.
-After the call row is locked, the deadlines, candidate lease and eligibility
-share a checked UTC sample from PostgreSQL.
+After the call row is locked, the server compares the stored deadlines as
+checked UTC at PostgreSQL's microsecond precision. Candidate lease and
+eligibility checks use the same PostgreSQL time sample.
 
 ⚠️ Eligibility is re-resolved at response time, not at open time. A role whose
 facts changed after the call was advertised is judged on the facts it has now.

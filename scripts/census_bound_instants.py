@@ -834,15 +834,15 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/recruitment.rs",
      "open_call", "recruitment_calls.advertises_at"):
         ("rust_clock", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+         "the process samples UTC before the insert, which returns only the call ID; the guarded call reader decodes the stored timestamp"),
     ("reasonbraid-server/src/recruitment.rs",
      "open_call", "recruitment_calls.expires_at"):
         ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+         "the UTC request date is stored, then read for offer visibility and response admission; the insert returns only the call ID"),
     ("reasonbraid-server/src/recruitment.rs",
      "open_call", "recruitment_calls.join_deadline"):
         ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+         "the UTC request date is stored, then read for offer visibility and response admission; the insert returns only the call ID"),
     ("reasonbraid-server/src/site_authority/mod.rs",
      "audit", "public.site_audit.decided_at"):
         ("caller_supplied", "contained", "contained",

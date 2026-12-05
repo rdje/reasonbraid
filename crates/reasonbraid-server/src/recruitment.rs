@@ -218,8 +218,8 @@ pub struct OpenCallParams<'a> {
     pub min_participants: i32,
     pub max_participants: i32,
     pub recommendations_allowed: bool,
-    pub join_deadline: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
+    pub join_deadline: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
 }
 
 /// Open a call: the spec's expression is stored verbatim (the server resolves
@@ -228,7 +228,7 @@ pub async fn open_call(
     conn: &mut sqlx::PgConnection,
     params: OpenCallParams<'_>,
 ) -> Result<String, sqlx::Error> {
-    let now = Utc::now();
+    let advertises_at = UtcTimestamp::now();
     sqlx::query(
         "INSERT INTO recruitment_calls \
          (call_id, tenant_id, thread_id, initiator, expression, min_participants, \
@@ -243,9 +243,9 @@ pub async fn open_call(
     .bind(params.min_participants)
     .bind(params.max_participants)
     .bind(params.recommendations_allowed)
-    .bind(now)
-    .bind(params.join_deadline)
-    .bind(params.expires_at)
+    .bind(crate::db::encode_utc_timestamp(advertises_at)?)
+    .bind(crate::db::encode_utc_timestamp(params.join_deadline)?)
+    .bind(crate::db::encode_utc_timestamp(params.expires_at)?)
     .fetch_one(conn)
     .await
     .map(|row: sqlx::postgres::PgRow| row.get::<String, _>(0))

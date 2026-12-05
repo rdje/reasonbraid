@@ -3831,8 +3831,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     inspection of an existing call, and boundary-date precision.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.138`
-  Status: `pending` — migrate recruitment opening and offer dates.
-  Owner: engineering, after the stored call window.
+  Status: `done` — recruitment opening and offer dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1919, after clean `f081a4af`.
   Scope: adopt checked UTC for opening dates and offer listings. Preserve the
     process clock sample at the call insert and the separate PostgreSQL
     clocks used for authority and offer routing.
@@ -3845,6 +3845,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     original insert and evaluation points.
   Acceptance: check stored and offered dates, foreign offer redaction,
     deadline filtering and post-insert routing, and the census controls.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.139`
+  Status: `pending` — migrate recruitment response dates.
+  Owner: engineering, after recruitment opening and offers.
+  Scope: use checked UTC for the typed defer payload and the dates read
+    with stored responses. Preserve tagged input, stored payload formatting,
+    response ordering and replacement, and the close panel's existing input.
+  Acceptance: check offset and fractional precision in a deferred response,
+    replacement and inspection dates, and panel output after the guarded close.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4030,7 +4039,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.138` | `pending` | Migrate recruitment opening and offer dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.139` | `pending` | Migrate recruitment response dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4177,6 +4186,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ft | `GENERATED-ARTIFACTS.6.17.5.135` | `done` | Two native cases cover strict cutoff, paging and exact refusal dates. |
 | 1fu | `GENERATED-ARTIFACTS.6.17.5.136` | `done` | Three native cases cover inbox and lease dates, matching HTTP and MCP output, and tenant scoping. |
 | 1fv | `GENERATED-ARTIFACTS.6.17.5.137` | `done` | One unit and three native cases cover saved call dates and response and close after waits. |
+| 1fw | `GENERATED-ARTIFACTS.6.17.5.138` | `done` | Three native cases cover offered dates, tenant visibility and post-insert routing. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8023,3 +8033,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — All three stored dates retain distinct microseconds and their UTC serialization. The deadline passes during a witnessed call-row wait, the response returns `409`, and the earlier recommendation remains. Close ordering, inspected output and live foreign consent also hold. The successful owned cluster stopped and was removed. The first compilation stopped on an owned test identifier that was moved twice. Borrowing the identifier resolved it, and that cluster was stopped with its evidence retained locally.
 - [x] **LOCKSTEP** — The recruitment chapter describes the stored dates and the shared response evaluation time.
 - Commit: REASONBRAID-REPAIR-1918 (leaf GENERATED-ARTIFACTS.6.17.5.137).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.138
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1919 | Migrate recruitment opening and offer dates
+- Behavior: parse call windows as checked UTC, encode them and the call advertisement time at the insert, and decode the offer list's dates as checked UTC.
+- Limits: PostgreSQL retains microseconds. The offer list keeps its explicit UTC offset and read-time predicates. Call insertion uses the process UTC clock for `advertises_at`. Authority and offer routing keep their separate PostgreSQL samples.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The opening request, insert and offer list still used Chrono for the call dates. The census said the three inserted dates were never read back even though the guarded and offer queries read them.
+- [x] **ADDRESSED** — Apply the checked wire, bind and read paths and correct the census rationale for each date. The census reports 80 sites and 78 keys. All 40 self-test controls passed.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --test-threads=1 --exact a_subscriber_lists_the_calls_offered_to_it a_network_scope_call_is_offered_across_an_effective_directory_agreement recruitment_open_boundaries::local_directory_expiry_at_call_insert_is_rechecked_before_advertisement` passed three native PostgreSQL cases.
+- [x] **NO REGRESSION** — Offset-bearing input dates match stored and offered UTC instants to the microsecond. The advertisement time falls inside the request interval. An open call beyond the join deadline and a closed call within the window both leave the list. Foreign thread redaction and the post-insert scope expiry check hold. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The recruitment chapter describes checked dates, separate clocks and the offer list format and filter.
+- Commit: REASONBRAID-REPAIR-1919 (leaf GENERATED-ARTIFACTS.6.17.5.138).

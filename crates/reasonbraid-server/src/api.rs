@@ -7170,8 +7170,8 @@ struct OpenCallRequest {
     max_participants: i32,
     #[serde(default)]
     recommendations_allowed: bool,
-    join_deadline: chrono::DateTime<chrono::Utc>,
-    expires_at: chrono::DateTime<chrono::Utc>,
+    join_deadline: UtcTimestamp,
+    expires_at: UtcTimestamp,
 }
 
 fn default_min_participants() -> i32 {
@@ -7329,9 +7329,9 @@ async fn list_offered_calls(
         i32,
         i32,
         bool,
-        DateTime<Utc>,
-        DateTime<Utc>,
-        DateTime<Utc>,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
         Option<String>,
     );
     let rows: Vec<Row> = sqlx::query_as(
@@ -7348,31 +7348,30 @@ async fn list_offered_calls(
     .bind(&role_id)
     .fetch_all(&state.pool)
     .await?;
-    Ok(Json(json!({
-        "role_id": role_id,
-        "offered": rows
-            .into_iter()
-            .map(
-                |(
-                    call_id,
-                    call_tenant_id,
-                    thread_id,
-                    expression,
-                    min_participants,
-                    max_participants,
-                    recommendations_allowed,
-                    join_deadline,
-                    expires_at,
-                    offered_at,
-                    responded,
-                )| {
-                    // A federated offer (`SIGNOFF-REPAIR.5.3.5.1.2`) carries the
-                    // call and its window and NOT the thread: the thread lives in
-                    // another tenant, whose existence the read must not leak
-                    // (ROADMAP §9.4: cross-tenant existence is not leaked) and
-                    // which the role could not read anyway. It is named on a join.
-                    let foreign = call_tenant_id != own_tenant;
-                    json!({
+    let offered = rows
+        .into_iter()
+        .map(
+            |(
+                call_id,
+                call_tenant_id,
+                thread_id,
+                expression,
+                min_participants,
+                max_participants,
+                recommendations_allowed,
+                join_deadline,
+                expires_at,
+                offered_at,
+                responded,
+            )| {
+                let join_deadline =
+                    crate::db::decode_utc_timestamp(join_deadline, "join_deadline")?;
+                let expires_at = crate::db::decode_utc_timestamp(expires_at, "expires_at")?;
+                let offered_at = crate::db::decode_utc_timestamp(offered_at, "offered_at")?;
+                // A federated offer exposes the call and its window. The
+                // foreign thread remains hidden until a join names it.
+                let foreign = call_tenant_id != own_tenant;
+                Ok(json!({
                     "call_id": call_id,
                     "call_tenant_id": call_tenant_id,
                     "foreign": foreign,
@@ -7385,11 +7384,11 @@ async fn list_offered_calls(
                     "expires_at": expires_at.to_rfc3339(),
                     "offered_at": offered_at.to_rfc3339(),
                     "responded": responded,
-                    })
-                },
-            )
-            .collect::<Vec<_>>(),
-    })))
+                }))
+            },
+        )
+        .collect::<Result<Vec<_>, sqlx::Error>>()?;
+    Ok(Json(json!({"role_id": role_id, "offered": offered})))
 }
 
 // ── The per-role mailbox (PARTICIPATION.2.2, REASONBRAID-DOC-0255) ─────────────────

@@ -3522,6 +3522,8 @@ async fn a_failed_offer_write_leaves_no_call_behind() {
 /// an unoffered role sees none; a closed call leaves the list.
 #[tokio::test]
 async fn a_subscriber_lists_the_calls_offered_to_it() {
+    use time::{format_description::well_known::Rfc3339, macros::offset, Duration, OffsetDateTime};
+
     let _guard = guard().await;
     let Some(pool) = pool().await else { return };
     let server = TestServer::start(&pool).await;
@@ -3557,14 +3559,19 @@ async fn a_subscriber_lists_the_calls_offered_to_it() {
     .await;
     assert_eq!(status, 200);
 
-    let (status, opened) = post(
-        &client,
-        &base,
-        "/v1/calls",
-        &world.human_id,
-        &call_body(&world, 1, 4),
-    )
-    .await;
+    let anchor: OffsetDateTime = sqlx::query_scalar("SELECT date_trunc('second', now())")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let deadline = anchor + Duration::hours(1) + Duration::microseconds(123_456);
+    let expiry = anchor + Duration::hours(2) + Duration::microseconds(654_321);
+    let mut request = call_body(&world, 1, 4);
+    for (field, at) in [("join_deadline", deadline), ("expires_at", expiry)] {
+        request[field] = json!(at.to_offset(offset!(+2:30)).format(&Rfc3339).unwrap());
+    }
+    let before_open = OffsetDateTime::now_utc();
+    let (status, opened) = post(&client, &base, "/v1/calls", &world.human_id, &request).await;
+    let after_open = OffsetDateTime::now_utc();
     assert_eq!(status, 200, "{opened}");
     assert_eq!(
         opened["offered_to"],
@@ -3572,6 +3579,24 @@ async fn a_subscriber_lists_the_calls_offered_to_it() {
         "both subscribers offered: {opened}"
     );
     let call_id = opened["call_id"].as_str().unwrap().to_string();
+    let (advertises_at, stored_deadline, stored_expiry, offered_at): (
+        OffsetDateTime,
+        OffsetDateTime,
+        OffsetDateTime,
+        OffsetDateTime,
+    ) = sqlx::query_as(
+        "SELECT c.advertises_at, c.join_deadline, c.expires_at, o.offered_at \
+         FROM recruitment_calls c JOIN recruitment_offers o USING (call_id) \
+         WHERE c.call_id = $1 AND o.role_id = $2",
+    )
+    .bind(&call_id)
+    .bind(&world.roles[0])
+    .fetch_one(&pool)
+    .await
+    .expect("the stored call and offer dates");
+    assert!((before_open - Duration::microseconds(1)..=after_open).contains(&advertises_at));
+    assert_eq!(stored_deadline, deadline);
+    assert_eq!(stored_expiry, expiry);
 
     // The offered role sees the call, unanswered.
     let (status, listed) = get(&client, &base, "/v1/calls/offered", &world.roles[0]).await;
@@ -3582,6 +3607,16 @@ async fn a_subscriber_lists_the_calls_offered_to_it() {
     assert_eq!(offered[0]["thread_id"], json!(world.thread_id));
     assert_eq!(offered[0]["min_participants"], json!(1));
     assert_eq!(offered[0]["responded"], Value::Null, "{listed}");
+    for (field, stored) in [
+        ("join_deadline", stored_deadline),
+        ("expires_at", stored_expiry),
+        ("offered_at", offered_at),
+    ] {
+        let wire = offered[0][field].as_str().unwrap();
+        assert!(wire.ends_with("+00:00"), "{wire}");
+        let at: reasonbraid_core::UtcTimestamp = wire.parse().unwrap();
+        assert_eq!(at.unix_nanoseconds(), stored.unix_timestamp_nanos());
+    }
     assert_eq!(
         offered[0]["expression"]["interests"],
         json!(["parser trivia"]),
@@ -3616,7 +3651,26 @@ async fn a_subscriber_lists_the_calls_offered_to_it() {
     .await;
     assert_eq!(status, 403, "an unenrolled principal has no offers");
 
-    // A closed call leaves the list.
+    // An open call whose join window has ended leaves the list.
+    sqlx::query(
+        "UPDATE recruitment_calls SET join_deadline = clock_timestamp() - INTERVAL '1 microsecond' \
+         WHERE call_id = $1 AND status = 'open'",
+    )
+    .bind(&call_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (status, listed) = get(&client, &base, "/v1/calls/offered", &world.roles[0]).await;
+    assert_eq!(status, 200, "{listed}");
+    assert_eq!(listed["offered"], json!([]), "the join deadline has passed");
+
+    // A closed call also stays out of the list when its window is live.
+    sqlx::query("UPDATE recruitment_calls SET join_deadline = $2 WHERE call_id = $1")
+        .bind(&call_id)
+        .bind(deadline)
+        .execute(&pool)
+        .await
+        .unwrap();
     let (status, closed) = post(
         &client,
         &base,

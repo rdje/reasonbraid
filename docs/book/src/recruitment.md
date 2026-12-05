@@ -45,7 +45,7 @@ curl -s -X POST localhost:4310/v1/calls \
         "min_participants": 2,
         "max_participants": 5,
         "recommendations_allowed": true,
-        "join_deadline": "2026-09-22T09:00:00Z",
+        "join_deadline": "2026-09-22T11:30:00.123456+02:30",
         "expires_at": "2026-09-23T09:00:00Z"
       }'
 ```
@@ -54,6 +54,8 @@ curl -s -X POST localhost:4310/v1/calls \
   each respondent's current facts — not a list of names.
 - `min_participants` must be at least 1 and `max_participants` at least
   `min_participants`; anything else is refused.
+- The server normalizes `join_deadline` and `expires_at` to checked UTC and
+  stores them at PostgreSQL's microsecond precision.
 - `recommendations_allowed` decides whether a respondent may answer `recommend`
   and point at somebody else; it defaults to false, and a `recommend` to a call
   that does not allow it is refused as `400 invalid_command`. (Until
@@ -187,24 +189,26 @@ the role's own response when it has made one:
   "offered": [
     {
       "call_id": "cal_0192…",
+      "call_tenant_id": "ten_0192…",
+      "foreign": false,
       "thread_id": "thr_0192…",
       "expression": {"scope": "tenant", "interests": ["parser trivia"], "…": "…"},
       "min_participants": 1,
       "max_participants": 4,
       "recommendations_allowed": false,
-      "join_deadline": "2026-09-23T10:00:00Z",
-      "expires_at": "2026-09-23T11:00:00Z",
-      "offered_at": "2026-09-23T09:00:00Z",
+      "join_deadline": "2026-09-23T10:00:00.123456+00:00",
+      "expires_at": "2026-09-23T11:00:00+00:00",
+      "offered_at": "2026-09-23T09:00:00+00:00",
       "responded": null
     }
   ]
 }
 ```
 
-A closed call, or one past its join deadline, leaves the list. A person has no
-offers — calls are offered to roles — and answers `403`; an unenrolled
-principal is refused rather than shown an empty list it could mistake for an
-answer.
+An offer stays on the list while the call is open and both stored deadlines
+are later than the database clock. Offer dates carry the explicit `+00:00`
+offset and retain the stored microseconds. The route returns `403` to people
+and unenrolled callers.
 
 Each offer names the call's tenant (`call_tenant_id`) and whether it is
 `foreign`. An offer from another tenant — a `network`-scope call offered across
@@ -827,9 +831,10 @@ the calling role's required identity/retirement scopes and potential partners,
 then the opens advisory lock. It freshly checks principal binding and retirement,
 selects and records invitation authority, and reads the own thread and its
 initiating audience bound. Scope routing is sampled again after those waits.
-The scope and authority checks use checked UTC from PostgreSQL. After inserting
-the call, the server samples again and uses that time for both the final scope
-check and offer selection. The call and advertisements use the same
+The scope and authority checks use checked UTC from PostgreSQL. The server
+samples its own UTC clock for the call's stored `advertises_at` just before
+insertion. After inserting the call, it samples PostgreSQL again for both the
+final scope check and offer selection. The call and offers use the same
 connection and commit with admission.
 Both contexts share one15s operation budget with5s lock/10s statement ceilings.
 

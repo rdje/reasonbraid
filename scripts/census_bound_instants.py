@@ -728,8 +728,8 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
          "the writer converts the supplied grant start to the existing driver type and returns unit; evaluation and its ordered candidate cursor use the original stored start and grant id"),
     ("reasonbraid-server/src/authority.rs",
      "record_selection_in_tx", "authorization_records.decided_at"):
-        ("caller_supplied", "reaches_return", "database_clock",
-         "both callers bind `at` from transaction::database_now_in_tx, which is SELECT clock_timestamp()"),
+        ("caller_supplied", "reaches_return", "input_echo",
+         "allowed outcomes echo the caller's evaluation instant. Guarded routes sample the database clock, while explicit authorize callers can supply finer precision. Receipt reads return the stored microseconds"),
     ("reasonbraid-server/src/authority/effects.rs",
      "record_administrative_effect_in_tx", "administrative_effects.effected_at"):
         ("caller_supplied", "contained", "contained",

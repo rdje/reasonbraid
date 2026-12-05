@@ -26,7 +26,7 @@ use reasonbraid_core::{
     boundary_active_at, delegation_scope_is_subset, grant_active_at, grant_exceeds_boundary,
     policy_digest, ActorPrincipalId, AuthorityGrant, AuthorizationEvaluation,
     AuthorizationRecordId, BoundaryStatus, Decision, EnrollmentAuthorityBoundary, GrantAction,
-    GrantStatus, GrantSubject, ResourceTarget, RiskClass, TargetSelector,
+    GrantStatus, GrantSubject, ResourceTarget, RiskClass, TargetSelector, UtcTimestamp,
 };
 use serde_json::Value;
 use sqlx::PgPool;
@@ -766,7 +766,7 @@ pub(crate) async fn authorize_tenant_admin_inspection(
     // Sample the database clock AFTER the guard wait; time spent waiting for the
     // pool or for an authority writer is not part of this decision's validity,
     // and authority that ended during the wait must be evaluated as ended.
-    let at: DateTime<Utc> = transaction::database_now_in_tx(&mut tx).await?;
+    let at = transaction::database_now_utc_in_tx(&mut tx).await?;
     let authz = CommandAuthz {
         actor: reasonbraid_core::actor_handle_for_subject(principal),
         principal: principal.clone(),
@@ -777,7 +777,7 @@ pub(crate) async fn authorize_tenant_admin_inspection(
     let selected = selection::select_authority_in_tx(
         &mut *tx,
         &authz,
-        at,
+        at.into(),
         selection::EvaluationUse::TenantAdminRead,
     )
     .await?;
@@ -1024,7 +1024,7 @@ where
     record_selection_in_tx(
         &mut *pool,
         authz,
-        at,
+        at.into(),
         selected,
         AuthorizationEvaluation::BoundaryChecked {},
     )
@@ -1036,7 +1036,7 @@ where
 async fn record_selection_in_tx<E>(
     mut pool: E,
     authz: &CommandAuthz,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     selected: selection::AuthoritySelection,
     evaluation: AuthorizationEvaluation,
 ) -> Result<AuthorizationOutcome, sqlx::Error>
@@ -1107,7 +1107,7 @@ where
             .map(|b| b.policy_version.as_str())
             .unwrap_or("no-policy"),
     )
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .bind(sqlx::types::Json(evaluation))
     .execute(&mut *pool)
     .await?;
@@ -1116,7 +1116,7 @@ where
         Decision::Allowed => AuthorizationOutcome::Allowed {
             record_id,
             policy_digest: digest,
-            decided_at: at,
+            decided_at: at.into(),
         },
         Decision::Denied { reason } => AuthorizationOutcome::Denied { reason, record_id },
     })

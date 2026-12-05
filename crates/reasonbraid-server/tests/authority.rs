@@ -1268,10 +1268,15 @@ async fn record_readback_round_trips_through_the_core_type() {
         thread_target(tenant, "thr_00000000-0000-7000-8000-000000000109"),
     );
     let at = Utc::now().with_nanosecond(123_456_789).unwrap();
-    let AuthorizationOutcome::Allowed { record_id, .. } = authorize(&pool, &ctx, at).await.unwrap()
+    let AuthorizationOutcome::Allowed {
+        record_id,
+        decided_at,
+        ..
+    } = authorize(&pool, &ctx, at).await.unwrap()
     else {
         panic!("expected allowed");
     };
+    assert_eq!(decided_at, at);
     let record: AuthorizationDecisionRecord = load_authorization_record(&pool, &record_id)
         .await
         .unwrap()

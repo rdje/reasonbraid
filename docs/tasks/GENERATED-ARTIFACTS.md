@@ -3509,12 +3509,26 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     evidence read, and storage failure for unrepresentable evidence.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.106`
-  Status: `pending` — migrate the shared authorization decision timestamp write.
-  Owner: engineering, after the evidence timestamp reads and effect write.
+  Status: `done` — the shared authorization decision writer binds checked UTC.
+  Owner: REASONBRAID-REPAIR-1887, after clean `4c899dc6`.
   Scope: pass checked UTC to the common authorization record insert and
     preserve the stored database time for commands and inspections.
+  Finding: the timestamp census described only database-sourced callers.
+    The public Rust `authorize` function also accepts an explicit instant.
+    Preserve the allowed outcome's original evaluation time and the database
+    receipt's stored precision, then correct the adjudication.
   Acceptance: check persisted microsecond precision, correct request
     timestamp after waiting, and committed allowed and denied receipts.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.107`
+  Status: `pending` — migrate authority selection and evaluation times.
+  Owner: engineering, after the shared authorization decision write.
+  Scope: pass shared UTC to grant and boundary evaluation, operating hours
+    and the candidate page cursor. Keep ordered selection, expiration
+    boundaries, actual source references and denial details.
+  Acceptance: check selection across a candidate page boundary and around
+    expiration, including the direct tenant administration read exception
+    and the existing operating-hours behavior.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3700,7 +3714,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.106` | `pending` | Migrate the shared authorization decision timestamp write. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.107` | `pending` | Migrate authority selection and evaluation times. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3815,6 +3829,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1e7 | `GENERATED-ARTIFACTS.6.17.5.103` | `done` | Four native cases preserve valid effects and reject an out-of-calendar stored trip. |
 | 1e8 | `GENERATED-ARTIFACTS.6.17.5.104` | `done` | Three native cases cover post-wait expiry, exact UTC evidence and the transitional caller. |
 | 1e9 | `GENERATED-ARTIFACTS.6.17.5.105` | `done` | Four native cases preserve timestamp precision, scope and strict evidence decoding. |
+| 1f0 | `GENERATED-ARTIFACTS.6.17.5.106` | `done` | Three native cases preserve explicit precision and guarded receipt times. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7245,3 +7260,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test command_api --offline -- --nocapture --test-threads=1 --exact authorization_receipt_lookup_is_tenant_scoped_and_audits_exact_named_reads authorization_receipt_lookup_preserves_legacy_and_refuses_corrupt_evidence` passed two. A prior offset timestamp returns the exact UTC instant. For an out-of-calendar date, the HTTP read returned the canonical storage error with a committed inspection receipt. The owned cluster stopped and was removed. The timestamp census passed 80 sites and 39 self-test controls.
 - [x] **LOCKSTEP** — The authority guide describes the precision and out-of-calendar handling for both evidence times.
 - Commit: REASONBRAID-REPAIR-1886 (leaf GENERATED-ARTIFACTS.6.17.5.105).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.106
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1887 | Migrate the authorization decision timestamp write
+- Behavior: bind shared UTC in the common authorization record insert and carry the original evaluated time in an allowed result.
+- Limits: PostgreSQL stores microseconds. The explicit-time Rust API can return the caller's full fractional precision. Existing evaluation and result signatures retain their compatibility types.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The common writer used the Chrono SQL codec. Its census rationale described database time for both callers despite the public explicit-time command path.
+- [x] **ADDRESSED** — Use the checked UTC codec, preserve the result's input value and pass the guarded inspection sample directly to the writer. Classify the returned time as an input echo.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test authority --offline -- --nocapture --test-threads=1 --exact record_readback_round_trips_through_the_core_type` passed. The allowed result kept .123456789 seconds and the durable receipt stored and returned .123456.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test command_api --offline -- --nocapture --test-threads=1 --exact administrative_inspections_commit_named_human_role_and_denial_receipts` and `cargo test --locked -p reasonbraid-server --test administrative_effects --offline -- --nocapture --test-threads=1 --exact breaker_admission_samples_database_time_after_its_guard_wait` passed in the same owned cluster. They cover named allowed and denied receipts and an actual wait across expiry. The cluster stopped and was removed. The timestamp census passed 80 sites and 39 self-test controls.
+- [x] **LOCKSTEP** — The authority guide explains the precision of the explicit-time Rust result and of the stored receipt.
+- Commit: REASONBRAID-REPAIR-1887 (leaf GENERATED-ARTIFACTS.6.17.5.106).

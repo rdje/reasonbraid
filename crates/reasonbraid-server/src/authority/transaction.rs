@@ -240,7 +240,9 @@ pub(crate) async fn database_now_in_tx(
     Ok(database_now_utc_in_tx(tx).await?.into())
 }
 
-async fn database_now_utc_in_tx(tx: &mut PgConnection) -> Result<UtcTimestamp, sqlx::Error> {
+pub(super) async fn database_now_utc_in_tx(
+    tx: &mut PgConnection,
+) -> Result<UtcTimestamp, sqlx::Error> {
     let at: time::OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(tx)
         .await?;

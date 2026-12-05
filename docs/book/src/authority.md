@@ -879,6 +879,9 @@ node-token issuance, automatic thread creation, recruitment calls and every
 standalone `authorize` API keeps its explicit timestamp and takes no guard: it
 is the evaluation-time surface a caller drives with a chosen instant, not the
 path a live request uses.
+An allowed Rust result carries the full evaluation time supplied by the
+caller. Reading its durable receipt returns the timestamp at PostgreSQL's
+microsecond precision.
 
 | Order | Result |
 | --- | --- |

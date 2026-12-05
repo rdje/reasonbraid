@@ -5,6 +5,7 @@
 //! §10.5 set, typed at the boundary.
 
 use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::Row;
@@ -256,7 +257,7 @@ pub(crate) async fn potential_directory_partners(
     conn: &mut sqlx::PgConnection,
     tenant_id: &str,
     federated: bool,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<Vec<String>, sqlx::Error> {
     if !federated {
         return Ok(Vec::new());
@@ -267,7 +268,7 @@ pub(crate) async fn potential_directory_partners(
            AND (expires_at IS NULL OR expires_at > $2) ORDER BY remote_tenant_id",
     )
     .bind(tenant_id)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .fetch_all(conn)
     .await
 }
@@ -285,7 +286,7 @@ pub(crate) async fn offer_to_scoped_subscribers(
     tenant_id: &str,
     interests: &[String],
     scopes: &[String],
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<usize, sqlx::Error> {
     let offered: Vec<String> = sqlx::query_scalar(
         "WITH subscribers AS MATERIALIZED ( \
@@ -321,7 +322,7 @@ pub(crate) async fn offer_to_scoped_subscribers(
     .bind(tenant_id)
     .bind(interests)
     .bind(scopes)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .fetch_all(conn)
     .await?;
     Ok(offered.len())

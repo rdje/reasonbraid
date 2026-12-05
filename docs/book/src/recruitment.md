@@ -822,7 +822,10 @@ the calling role's required identity/retirement scopes and potential partners,
 then the opens advisory lock. It freshly checks principal binding and retirement,
 selects and records invitation authority, and reads the own thread and its
 initiating audience bound. Scope routing is sampled again after those waits.
-The call and advertisements use the same connection and commit with admission.
+The scope and authority checks use checked UTC from PostgreSQL. After inserting
+the call, the server samples again and uses that time for both the final scope
+check and offer selection. The call and advertisements use the same
+connection and commit with admission.
 Both contexts share one15s operation budget with5s lock/10s statement ceilings.
 
 | Boundary | Response and committed evidence |

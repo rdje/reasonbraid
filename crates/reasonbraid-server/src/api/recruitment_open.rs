@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 
 use reasonbraid_core::{
     actor_handle_for_subject, GrantAction, GrantSubject, ResourceTarget, TenantId, ThreadId,
+    UtcTimestamp,
 };
 use serde_json::{json, Value};
 use sqlx::{PgConnection, PgPool};
@@ -13,7 +14,7 @@ use sqlx::{PgConnection, PgPool};
 use super::{ControlApiError, OpenCallRequest, StormRefusal};
 use crate::authority::principal::principal_route;
 use crate::authority::transaction::{
-    database_now_in_tx, transact_with_error, GuardError, GuardMode, Limits, MAX_GUARDS,
+    database_now_utc_in_tx, transact_with_error, GuardError, GuardMode, Limits, MAX_GUARDS,
 };
 use crate::authority::{authorize_in_tx, AuthorizationOutcome, CommandAuthz};
 use crate::{recruitment, threads};
@@ -51,7 +52,7 @@ async fn partner_scopes(
     conn: &mut PgConnection,
     tenant: &str,
     federated: bool,
-    at: chrono::DateTime<chrono::Utc>,
+    at: UtcTimestamp,
 ) -> Result<BTreeSet<TenantId>, ControlApiError> {
     recruitment::potential_directory_partners(conn, tenant, federated, at)
         .await?
@@ -87,7 +88,7 @@ pub(super) async fn open_call_core(
             Box::pin(async move {
                 let conn = tx.connection(tenant, GuardMode::Shared)?;
                 let route = principal_route(conn, &routing_principal).await?;
-                let at = database_now_in_tx(conn).await?;
+                let at = database_now_utc_in_tx(conn).await?;
                 let partners = partner_scopes(conn, &routing_tenant, federated, at).await?;
                 Ok::<_, ControlApiError>((route, partners))
             })
@@ -130,9 +131,9 @@ pub(super) async fn open_call_core(
                     thread_id: thread,
                 },
             };
-            let at = database_now_in_tx(conn).await?;
+            let at = database_now_utc_in_tx(conn).await?;
             if let AuthorizationOutcome::Denied { reason, record_id } =
-                authorize_in_tx(&mut *conn, &authz, at.into()).await?
+                authorize_in_tx(&mut *conn, &authz, at).await?
             {
                 crate::telemetry::metrics().incr("authorization_denials");
                 return Ok(Err(ControlApiError::unauthorized(format!(
@@ -189,7 +190,7 @@ pub(super) async fn open_call_core(
             }
             // Admission recording and target reads can wait. Scope refusal must
             // use the current routes, not the earlier authority decision time.
-            let scope_at = database_now_in_tx(conn).await?;
+            let scope_at = database_now_utc_in_tx(conn).await?;
             let mut required = current_principal.scopes(tenant);
             required.extend(partner_scopes(conn, &tenant_wire, federated, scope_at).await?);
             if required.len() > MAX_GUARDS {
@@ -255,7 +256,7 @@ pub(super) async fn open_call_core(
             .await?;
             // The INSERT can wait. Re-sample time/routes before evaluating any
             // recipient policy; a newly uncovered route rolls back all writes.
-            let at = database_now_in_tx(conn).await?;
+            let at = database_now_utc_in_tx(conn).await?;
             let mut advertisement = partner_scopes(conn, &tenant_wire, federated, at).await?;
             advertisement.insert(tenant);
             if !advertisement.is_subset(&scopes) {

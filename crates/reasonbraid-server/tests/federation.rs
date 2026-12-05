@@ -495,6 +495,14 @@ async fn each_direction_verb_records_what_it_did() {
         "recruitment": true,
     });
 
+    let mut malformed = terms.clone();
+    malformed["expires_at"] = json!("invalid timestamp");
+    let (status, receipt, body) =
+        call("/v1/federation-agreements", a_admin.clone(), malformed).await;
+    assert_eq!(status, 422, "{body}");
+    assert_eq!(body["code"], "invalid_command");
+    assert!(receipt.is_none(), "body decoding happens before admission");
+
     // PROPOSE — applied.
     let (status, receipt, body) =
         call("/v1/federation-agreements", a_admin.clone(), terms.clone()).await;
@@ -554,13 +562,32 @@ async fn each_direction_verb_records_what_it_did() {
     .await;
     assert_eq!(status, 200, "the acceptance: {body}");
     assert_eq!(body["status"], json!("accepted"), "{body}");
-    let (operation, outcome) = recorded(receipt.expect("the acceptance carries its receipt")).await;
+    let receipt = receipt.expect("the acceptance carries its receipt");
+    let (operation, outcome) = recorded(receipt.clone()).await;
     assert_eq!(
         operation["kind"],
         json!("federation_direction_accept"),
         "{operation}"
     );
     assert_eq!(outcome["kind"], json!("applied"), "{outcome}");
+    let (accepted_at, effected_at, decided_at): (
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+    ) = sqlx::query_as(
+        "SELECT f.accepted_at, e.effected_at, a.decided_at FROM federation_agreements f \
+         JOIN administrative_effects e ON e.tenant_id = f.tenant_id AND e.record_id = $3 \
+         JOIN authorization_records a ON a.tenant_id = e.tenant_id AND a.record_id = e.record_id \
+         WHERE f.tenant_id = $1 AND f.remote_tenant_id = $2",
+    )
+    .bind(&tenant_a)
+    .bind(&tenant_b)
+    .bind(&receipt)
+    .fetch_one(&pool)
+    .await
+    .expect("the acceptance time and its guarded evidence");
+    assert_eq!(accepted_at, effected_at);
+    assert_eq!(accepted_at, decided_at);
     let receipts: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM cross_domain_receipts WHERE tenant_id = $1 AND kind = 'agreement'",
     )
@@ -986,7 +1013,10 @@ async fn an_expired_direction_widens_nothing_and_cannot_be_accepted_against() {
             .contains("in the future"),
         "{refused}"
     );
-    let ahead = chrono::Utc::now() + chrono::Duration::hours(1);
+    let ahead = (time::OffsetDateTime::now_utc() + time::Duration::hours(1))
+        .to_offset(time::macros::offset!(+5:30))
+        .replace_nanosecond(123_456_789)
+        .unwrap();
     let (status, body) = direction(
         a_admin.clone(),
         tenant_a.clone(),
@@ -994,23 +1024,22 @@ async fn an_expired_direction_widens_nothing_and_cannot_be_accepted_against() {
         json!({
             "directory_visibility": true,
             "recruitment": false,
-            "expires_at": ahead.to_rfc3339(),
+            "expires_at": ahead.format(&time::format_description::well_known::Rfc3339).unwrap(),
         }),
     )
     .await;
     assert_eq!(status, 200, "{body}");
-    let (status, stored, digest): (String, Option<chrono::DateTime<chrono::Utc>>, String) =
-        sqlx::query_as(
-            "SELECT status, expires_at, terms_digest FROM federation_agreements \
+    let (status, stored, digest): (String, Option<time::OffsetDateTime>, String) = sqlx::query_as(
+        "SELECT status, expires_at, terms_digest FROM federation_agreements \
              WHERE tenant_id = $1 AND remote_tenant_id = $2",
-        )
-        .bind(&tenant_a)
-        .bind(&tenant_b)
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    )
+    .bind(&tenant_a)
+    .bind(&tenant_b)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
     assert_eq!(status, "proposed", "a moved lifetime resets the direction");
-    assert_eq!(stored.map(|t| t.timestamp()), Some(ahead.timestamp()));
+    assert_eq!(stored, Some(ahead.replace_nanosecond(123_456_000).unwrap()));
     assert_eq!(
         digest,
         reasonbraid_server::federation::terms_digest(&tenant_a, &tenant_b, true, false),

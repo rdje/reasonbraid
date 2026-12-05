@@ -40,11 +40,10 @@ use std::{
     time::{Duration as StdDuration, Instant},
 };
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
     AdministrativeOutcome, AdministrativeRefusal, AgentRoleId, GrantAction, GrantSubject,
-    ResourceTarget, TenantId,
+    ResourceTarget, TenantId, UtcTimestamp,
 };
 
 use super::effects::{bounded_detail, record_administrative_effect_in_tx};
@@ -244,7 +243,7 @@ async fn admit(
     tx: &mut TenantTransaction<'_>,
     principal: &GrantSubject,
     tenant_id: TenantId,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<Result<String, (String, String)>, GuardError> {
     let authz = CommandAuthz {
         actor: actor_handle_for_subject(principal),
@@ -254,12 +253,10 @@ async fn admit(
         target: ResourceTarget::Tenant { tenant_id },
     };
     let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
-    Ok(
-        match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
-            super::AuthorizationOutcome::Allowed { record_id, .. } => Ok(record_id),
-            super::AuthorizationOutcome::Denied { record_id, reason } => Err((record_id, reason)),
-        },
-    )
+    Ok(match authorize_in_tx(&mut *conn, &authz, at).await? {
+        super::AuthorizationOutcome::Allowed { record_id, .. } => Ok(record_id),
+        super::AuthorizationOutcome::Denied { record_id, reason } => Err((record_id, reason)),
+    })
 }
 
 /// Record one direction verb's final outcome on the caller's transaction.
@@ -269,7 +266,7 @@ async fn record(
     record_id: &str,
     operation: AdministrativeOperation,
     outcome: AdministrativeOutcome,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<(), GuardError> {
     let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
     record_administrative_effect_in_tx(
@@ -287,7 +284,7 @@ async fn record(
             // asked to invent.
             submitted_reason: None,
             outcome,
-            effected_at: at.into(),
+            effected_at: at,
         },
     )
     .await?;
@@ -302,7 +299,7 @@ pub(crate) async fn propose_direction_in_one_transaction(
     remote_tenant_id: TenantId,
     directory_visibility: bool,
     recruitment: bool,
-    expires_at: Option<DateTime<Utc>>,
+    expires_at: Option<UtcTimestamp>,
 ) -> Result<DirectionOutcome<ProposeResult>, DirectionAdminError> {
     let deadline = Instant::now() + StdDuration::from_secs(15);
     let initial_principal = direction_principal_route(pool, principal, tenant_id, deadline).await?;
@@ -319,7 +316,7 @@ pub(crate) async fn propose_direction_in_one_transaction(
                 &scopes,
             )
             .await?;
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let record_id = match admit(tx, &principal, tenant_id, at).await? {
                 Ok(id) => id,
                 Err((record_id, reason)) => {
@@ -397,7 +394,11 @@ pub(crate) async fn propose_direction_in_one_transaction(
                 .bind(directory_visibility)
                 .bind(recruitment)
                 .bind(&terms_digest)
-                .bind(expires_at)
+                .bind(
+                    expires_at
+                        .map(crate::db::encode_utc_timestamp)
+                        .transpose()?,
+                )
                 .fetch_optional(&mut *conn)
                 .await?;
                 match changed {
@@ -456,7 +457,7 @@ pub(crate) async fn accept_direction_in_one_transaction(
                 &scopes,
             )
             .await?;
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let record_id = match admit(tx, &principal, tenant_id, at).await? {
                 Ok(id) => id,
                 Err((record_id, reason)) => {
@@ -506,7 +507,7 @@ pub(crate) async fn accept_direction_in_one_transaction(
                     )
                     .bind(tenant_id.to_string())
                     .bind(remote_tenant_id.to_string())
-                    .bind(at)
+                    .bind(crate::db::encode_utc_timestamp(at)?)
                     .bind(&against)
                     .execute(&mut *conn)
                     .await?;
@@ -589,7 +590,7 @@ pub(crate) async fn revoke_direction_in_one_transaction(
                 &scopes,
             )
             .await?;
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let record_id = match admit(tx, &principal, tenant_id, at).await? {
                 Ok(id) => id,
                 Err((record_id, reason)) => {

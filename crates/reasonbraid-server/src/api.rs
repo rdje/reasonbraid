@@ -2755,7 +2755,7 @@ pub struct FederationAgreementRequest {
     /// lifetime; a past instant is refused before the admission, as a
     /// malformed body is.
     #[serde(default)]
-    pub expires_at: Option<DateTime<Utc>>,
+    pub expires_at: Option<UtcTimestamp>,
 }
 
 /// The three federation direction verbs each run ONE guarded transaction
@@ -2783,7 +2783,7 @@ async fn propose_federation_agreement(
     ApiJson(req): ApiJson<FederationAgreementRequest>,
 ) -> Result<Response, ControlApiError> {
     let principal = resolve_principal(&headers)?;
-    if req.expires_at.is_some_and(|at| at <= Utc::now()) {
+    if req.expires_at.is_some_and(|at| at <= UtcTimestamp::now()) {
         return Err(ControlApiError::invalid_command(
             "expires_at must be in the future",
         ));

@@ -653,7 +653,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/authority/federation_admin.rs",
      "propose_direction_in_one_transaction", "federation_agreements.expires_at"):
         ("caller_supplied", "contained", "contained",
-         "the request's expiry is written and never read back into Rust; its one comparison, `IS DISTINCT FROM EXCLUDED.expires_at`, runs inside the database between two values already truncated to microseconds"),
+         "the proposal replies with the direction id and status; SQL compares expiry values at stored microsecond precision, and tenant export reads the stored value"),
     # `PARTICIPATION.3.3.1` (2026-10-03): four ALIASED writes the census could
     # not read until it learned that an alias is part of the statement. None
     # escapes: three bind their transaction's database clock, and the outbox
@@ -737,7 +737,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/authority/federation_admin.rs",
      "accept_direction_in_one_transaction", "federation_agreements.accepted_at"):
         ("database_clock", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+         "the guard-scoped PostgreSQL sample also stamps the admission and effect; the acceptance reply carries no instant and tenant export reads the stored value"),
     ("reasonbraid-server/src/authority/node_admin.rs",
      "issue_enrollment_token_in_one_transaction", "node_enrollment_tokens.superseded_at"):
         ("database_clock", "contained", "contained",

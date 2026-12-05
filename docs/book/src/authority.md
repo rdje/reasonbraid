@@ -3524,10 +3524,12 @@ POST /v1/federation-agreements/revoke    revoke a live direction
 A proposal names `tenant_id` (the proposer's own), `remote_tenant_id`, the two
 capabilities `directory_visibility` and `recruitment` (both default `false`),
 and optionally `expires_at` — the direction's **lifetime**
-(`SIGNOFF-REPAIR.5.3.4`). Absent is no lifetime. A direction past its
-`expires_at` is not there: it widens nothing, the card import's allowlist rung
-does not see it, and it cannot be accepted against. A past instant is refused
-`400 invalid_command` before the admission, like any malformed body. A lifetime
+(`SIGNOFF-REPAIR.5.3.4`). The proposal accepts a timestamp with a UTC offset and
+stores it at PostgreSQL's microsecond precision. An absent expiry gives the
+direction an unbounded lifetime. A lapsed direction cannot widen visibility,
+permit a card import, or supply live counterparty terms. An expiry at or before
+the server's pre-admission clock receives `400 invalid_command`. A malformed
+timestamp string receives `422 invalid_command` during body decoding. A lifetime
 is not a term — it does not enter the terms digest, since what is permitted is
 unchanged by when it ends — but moving it is a change to the direction, so a
 re-proposal that moves it resets the row to `proposed` like any other change.
@@ -3601,8 +3603,9 @@ so distinguishing a real tenant from an absent one is intrinsic to the operation
 rather than an incidental disclosure; tenant ids are unguessable, so it is an
 existence check on an id the caller already holds.
 
-`accepted_at` keeps the post-guard database time used for this request's authority
-evaluation. The **counterparty expiry check uses the terms query's own
+`accepted_at` uses the same checked PostgreSQL instant as the acceptance's
+admission and effect. The transaction samples it after the authority guard
+wait. The **counterparty expiry check uses the terms query's own
 `statement_timestamp()`**, after any guard or admission waits. PostgreSQL
 `now()` is transaction BEGIN time and could still consider a counterpart live
 after it expired during a wait; reusing the earlier authority time would also

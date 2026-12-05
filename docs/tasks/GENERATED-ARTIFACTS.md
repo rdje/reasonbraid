@@ -3645,13 +3645,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     profile/card hashes and the live match, response and close paths.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.119`
-  Status: `pending` — migrate federation administration timestamps.
-  Owner: engineering, after capability expiry and eligibility times.
+  Status: `done` — federation administration timestamps use checked UTC.
+  Owner: REASONBRAID-REPAIR-1900, after clean `48936344`.
   Scope: use checked UTC for the three guarded federation administration
     verbs, proposal expiry and the stored acceptance time. Preserve agreement
     detection at the counterparty statement's time and digest pinning.
   Acceptance: check exact acceptance and evidence times, offset expiry
     storage, and post-wait refusal against expired authority or direction.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.120`
+  Status: `pending` — migrate the node enrollment-token issuance clock.
+  Owner: engineering, after federation administration timestamps.
+  Scope: use the guarded UTC sample for admission, supersession, token
+    lifetime and effect. Decode the stored expiry for the existing reply.
+    Preserve the request's TTL bounds and token selection.
+  Acceptance: check exact stored expiry and admission time, replacement of
+    a lapsed token, authority scope and the existing malformed TTL refusal.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3837,7 +3846,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.119` | `pending` | Migrate federation administration timestamps. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.120` | `pending` | Migrate the node enrollment-token issuance clock. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3965,6 +3974,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fa | `GENERATED-ARTIFACTS.6.17.5.116` | `done` | Three native cases verify profile timestamps, restricted provenance, malformed evidence and rollback. |
 | 1fb | `GENERATED-ARTIFACTS.6.17.5.117` | `done` | Five native cases cover wire dates, malformed history, observed lock timing, scope and shared writers. |
 | 1fc | `GENERATED-ARTIFACTS.6.17.5.118` | `done` | Four pure controls preserve digest, visibility and expiry boundaries. One native case drives all three evaluation surfaces. |
+| 1fd | `GENERATED-ARTIFACTS.6.17.5.119` | `done` | Four native cases preserve acceptance precision, expiry storage, digest pinning and post-wait authority refusal. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7564,3 +7574,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact an_expired_claim_satisfies_no_eligibility_surface` passed through the real directory, response and close. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The profile chapter gives the canonical UTC expiry representation and the separate clock sources used for eligibility.
 - Commit: REASONBRAID-REPAIR-1899 (leaf GENERATED-ARTIFACTS.6.17.5.118).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.119
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1900 | Migrate federation administration timestamps
+- Behavior: proposals validate and store expiry through shared UTC. The three guarded direction verbs carry the same checked database sample through admission and effect. Acceptance also stores that sample.
+- Limits: PostgreSQL retains microseconds. The counterparty's lifetime is still judged at the terms statement's start. The acceptance reply carries status and the authorization receipt.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The direction verbs still used Chrono for the common admission/effect clock, and the proposal and acceptance binds used the legacy storage codec.
+- [x] **ADDRESSED** — Use shared UTC for the request expiry and throughout the guarded direction verbs. Encode the two PostgreSQL binds and update their census rationales. The census remains at 80 sites and 78 keys, and all 40 self-test controls passed.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test federation --offline -- --nocapture --test-threads=1 --exact each_direction_verb_records_what_it_did an_expired_direction_widens_nothing_and_cannot_be_accepted_against authority_that_ends_while_a_direction_revocation_waits_refuses_it an_acceptance_pins_the_counterpartys_terms_and_needs_its_proposal` passed four. Acceptance, admission and effect match down to the stored microsecond. A future offset expiry stores the expected UTC instant at PostgreSQL precision. A malformed expiry returns `422 invalid_command` without an admission.
+- [x] **NO REGRESSION** — The focused set also preserves expired-counterparty refusal, exact digest pinning and the refusal when the caller's authority expires during an observed guard wait. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The authority chapter gives the offset and storage contract, body refusal, common acceptance timestamp and the later statement time used for counterparty expiry.
+- Commit: REASONBRAID-REPAIR-1900 (leaf GENERATED-ARTIFACTS.6.17.5.119).

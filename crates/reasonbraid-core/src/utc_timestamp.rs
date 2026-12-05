@@ -61,6 +61,12 @@ impl UtcTimestamp {
         self.unix_second * 1_000 + i64::from(self.nanosecond / 1_000_000)
     }
 
+    /// Return the Unix count with the full fractional precision.
+    /// An encoded leap second can share this count with the following second.
+    pub fn unix_nanoseconds(self) -> i128 {
+        i128::from(self.unix_second) * i128::from(NANOS_PER_SECOND) + i128::from(self.nanosecond)
+    }
+
     /// Shift by whole milliseconds while preserving the original subsecond
     /// precision and calendar range. A leap second participates only when it
     /// is present in the starting instant.
@@ -292,6 +298,14 @@ mod tests {
             assert_eq!(
                 current.map(|date| date.to_string()),
                 previous.map(|date| date.to_string()),
+                "{seconds}s {nanos}ns"
+            );
+            assert_eq!(
+                current.map(UtcTimestamp::unix_nanoseconds),
+                previous.map(|date| {
+                    i128::from(date.timestamp()) * 1_000_000_000
+                        + i128::from(date.timestamp_subsec_nanos())
+                }),
                 "{seconds}s {nanos}ns"
             );
         }

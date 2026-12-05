@@ -2852,11 +2852,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     advisory repair before choosing the next Server or Core slice.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.55`
-  Status: `pending` — migrate PostgreSQL outbox lease timestamps.
-  Owner: engineering, after removal of the direct Node Chrono edge.
+  Status: `done` — migrate PostgreSQL outbox lease timestamps.
+  Owner: REASONBRAID-REPAIR-1835, after clean `003ccb7f`.
   Scope: move the Server's original outbox claim and completion clocks and
     test callers to shared UTC and the existing SQLx Time driver. Retain the
     signed lease interval, exact expiry comparisons and fencing.
+  Defect: `claim_ready` adds a signed duration with Chrono's panicking
+    addition. Its maximum ordinary UTC date plus one second exceeds the
+    calendar range before binding any SQL. Refuse that input as an invalid
+    argument and verify the original outbox row remains unleased.
   Source finding: the locked SQLx 0.8.6 Chrono and Time encoders both reduce
     the signed distance from the PostgreSQL epoch, 2000-01-01, to whole
     microseconds. A bridge that rounds first at a different epoch can move a
@@ -2864,6 +2868,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     both sides of that epoch before retiring the old comparison. Verify
     the caller-supplied time and the existing expiry and ownership controls
     through the actual PostgreSQL entry points.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.56`
+  Status: `pending` — validate PostgreSQL dates in the cross-domain receipt reader.
+  Owner: engineering, after the outbox lease clock. Priority P2.
+  Source finding: the Server's receipt listing decodes PostgreSQL
+    `TIMESTAMPTZ` directly as Chrono. The locked binary decoder adds the
+    stored microsecond count with panicking arithmetic. PostgreSQL's infinity
+    marker uses the maximum signed count, roughly 292277 years from 2000.
+    That exceeds the supported UTC calendar and can interrupt this read.
+  Scope: move the receipt dates to the existing SQLx Time driver and
+    validate them as shared UTC before returning them. Keep receipt order,
+    tenant and authorization scope, and UTC JSON spelling.
+  Acceptance: test valid historical and current receipts and a stored date
+    outside the supported calendar through the guarded receipt listing.
+    The unsupported date yields a controlled error. Reuse the checked
+    conversion where later Server read slices require it.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2954,7 +2974,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.55` | `pending` | Migrate the PostgreSQL outbox lease clock and verify signed binary timestamp precision. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.56` | `pending` | Validate stored timestamp bounds in the cross-domain receipt listing. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3017,6 +3037,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ch | `GENERATED-ARTIFACTS.6.17.5.52` | `done` | Six focused cases preserve first receipt bytes, closure, late evidence, uncertainty and durable settlement. |
 | 1ci | `GENERATED-ARTIFACTS.6.17.5.53` | `done` | Eleven exact cases verify shared UTC library fixtures, both calendar ends and the one-nanosecond cutoff. |
 | 1cj | `GENERATED-ARTIFACTS.6.17.5.54` | `done` | Direct Node Chrono edge removed. All Node test targets type-check and nine exact integration cases pass. |
+| 1ck | `GENERATED-ARTIFACTS.6.17.5.55` | `done` | One Core control and eight PostgreSQL outbox tests pass for lease precision, bounds and fencing. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5763,3 +5784,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the 39 affected integration files, including inherited fixture callers. The lockfile changes only by deleting Node's Chrono edge. The locked direct graph and complete workspace inverse graph confirm the remaining paths. Correct the prepared-host deadline example and keep the PostgreSQL precision control owned by the next leaf.
 - [x] **RENDERED BOOK** — `make book` renders the 20-second shared UTC deadline and its use by `Node::prepare_host_turn`. The previous Chrono expression is absent.
 - Commit: REASONBRAID-REPAIR-1834 (leaf GENERATED-ARTIFACTS.6.17.5.54).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.55
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1835 | Move Server outbox leases to shared UTC
+- Behavior: outbox claims and completion accept shared UTC, and claims take a signed duration. The SQLx Time driver receives the full fraction for PostgreSQL rounding. A calendar overflow returns an invalid-argument error before any claim write.
+- Limits: scoped to the outbox writer and its caller-supplied clock. The Server's other Chrono paths, the stored-receipt reader and the workspace advisory gate have remaining work.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The lease writer and completion bind Chrono dates. Its direct duration addition panics when the last supported ordinary date advances by one second. SQLx's locked encoding rounds the signed distance from the database epoch. Early Unix-relative truncation would alter pre-2000 sub-microsecond dates.
+- [x] **FIX / FOCUSED CHECK** — The exact Core output control passes with full Unix nanosecond assertions for 15 calendar and leap-second cases. `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py outbox_worker` passes all eight native tests on the owned PostgreSQL cluster. The runner stops and removes its cluster after success.
+- [x] **NO REGRESSION** — Native PostgreSQL stores the two computed deadlines at -1 and +1 microsecond relative to its epoch. Claims before the stored expiry refuse and reclamation at expiry issues a new token. Completion at expiry refuses. The overflow case leaves the row unleased at attempt zero. Existing exclusive claims, stale fencing, retry and delivery deduplication pass in the same suite.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Review the one accessor, two bound-clock entry points, their SQLx 0.8.6 encoder behavior and the updated original test callers. The authority chapter includes the Rust call sequence, signed precision example and out-of-range refusal. The next reader task owns supported calendar validation for stored cross-domain receipts.
+- [x] **RENDERED BOOK** — `make book` renders the PostgreSQL outbox lease anchor, the pre-2000 microsecond example and the controlled range error.
+- Commit: REASONBRAID-REPAIR-1835 (leaf GENERATED-ARTIFACTS.6.17.5.55).

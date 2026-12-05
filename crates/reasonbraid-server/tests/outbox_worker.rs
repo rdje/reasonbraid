@@ -13,12 +13,13 @@
 #[path = "support/mod.rs"]
 mod pg_test_support;
 
-use chrono::{Duration, Utc};
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_server::{
     apply_command, claim_ready, complete, deliver, Command, CompleteOutcome, DeliverOutcome,
 };
 use sqlx::PgPool;
 use std::sync::OnceLock;
+use time::SignedDuration;
 
 /// The outbox is ONE shared queue, so these tests must not run concurrently and must own the
 /// queue while they run: a parallel test — or leftover rows from the `atomic_transaction`
@@ -36,7 +37,7 @@ async fn queue_guard() -> tokio::sync::MutexGuard<'static, ()> {
 }
 
 /// A fixed lease length for every claim in these tests.
-const LEASE: Duration = Duration::seconds(60);
+const LEASE: SignedDuration = SignedDuration::seconds(60);
 
 async fn pool() -> Option<PgPool> {
     let pool = pg_test_support::pool().await?;
@@ -124,13 +125,91 @@ async fn outbox_state(
     .expect("read outbox row")
 }
 
+#[tokio::test]
+async fn outbox_lease_preserves_postgres_epoch_precision() {
+    let _guard = queue_guard().await;
+    let Some(pool) = pool().await else { return };
+    let (_, unleased) = seed_one_item(&pool, "calendar_bound").await;
+    let last: UtcTimestamp = "+262142-12-31T23:59:59.999999999Z".parse().unwrap();
+    assert!(matches!(
+        claim_ready(&pool, "outside-range", last, SignedDuration::seconds(1), 1).await,
+        Err(sqlx::Error::InvalidArgument(_))
+    ));
+    assert_eq!(outbox_state(&pool, unleased).await, (false, None, None, 0));
+    cleanup_item(&pool, unleased).await;
+
+    for (tag, start, duration, stored_micros, expiry) in [
+        (
+            "before_epoch",
+            "1999-12-31T23:59:59.999997Z",
+            1_499,
+            -1_i64,
+            "1999-12-31T23:59:59.999999Z",
+        ),
+        (
+            "after_epoch",
+            "2000-01-01T00:00:00.000003Z",
+            -1_499,
+            1_i64,
+            "2000-01-01T00:00:00.000001Z",
+        ),
+    ] {
+        let (_, outbox_id) = seed_one_item(&pool, tag).await;
+        let start = UtcTimestamp::parse_rfc3339(start).unwrap();
+        let original = claim_ready(
+            &pool,
+            "first",
+            start,
+            SignedDuration::nanoseconds(duration),
+            1,
+        )
+        .await
+        .unwrap();
+        assert_eq!(original.len(), 1);
+        assert_eq!(original[0].outbox_id, outbox_id);
+
+        let stored: i64 = sqlx::query_scalar(
+            "SELECT (EXTRACT(EPOCH FROM (lease_until -
+                TIMESTAMPTZ '2000-01-01 00:00:00+00')) * 1000000)::bigint
+             FROM outbox WHERE outbox_id = $1",
+        )
+        .bind(outbox_id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(stored, stored_micros, "{tag}");
+
+        let expiry = UtcTimestamp::parse_rfc3339(expiry).unwrap();
+        let prior = expiry
+            .checked_sub_duration(std::time::Duration::from_micros(1))
+            .unwrap();
+        assert!(claim_ready(&pool, "early", prior, LEASE, 1)
+            .await
+            .unwrap()
+            .is_empty());
+        assert_eq!(
+            complete(&pool, outbox_id, &original[0].lease_token, expiry)
+                .await
+                .unwrap(),
+            CompleteOutcome::LeaseLost
+        );
+        let reclaimed = claim_ready(&pool, "replacement", expiry, LEASE, 1)
+            .await
+            .unwrap();
+        assert_eq!(reclaimed.len(), 1);
+        assert_eq!(reclaimed[0].outbox_id, outbox_id);
+        assert_ne!(reclaimed[0].lease_token, original[0].lease_token);
+        cleanup_item(&pool, outbox_id).await;
+    }
+}
+
 /// The claim is exclusive: two workers racing for one ready item — only one wins it.
 #[tokio::test]
 async fn claim_is_exclusive_between_concurrent_workers() {
     let _guard = queue_guard().await;
     let Some(pool) = pool().await else { return };
     let (_, outbox_id) = seed_one_item(&pool, "excl").await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
 
     let a = claim_ready(&pool, "worker-a", now, LEASE, 1);
     let b = claim_ready(&pool, "worker-b", now, LEASE, 1);
@@ -167,7 +246,7 @@ async fn reclaim_after_lease_expiry_issues_new_token_and_increments_attempt() {
     let _guard = queue_guard().await;
     let Some(pool) = pool().await else { return };
     let (_, outbox_id) = seed_one_item(&pool, "reclaim").await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
 
     let first = claim_ready(&pool, "worker-a", now, LEASE, 1)
         .await
@@ -176,13 +255,19 @@ async fn reclaim_after_lease_expiry_issues_new_token_and_increments_attempt() {
     let a = &first[0];
 
     // While worker-a's lease is live, worker-b cannot claim the item.
-    let during = claim_ready(&pool, "worker-b", now + Duration::seconds(30), LEASE, 1)
-        .await
-        .expect("claim during lease");
+    let during = claim_ready(
+        &pool,
+        "worker-b",
+        now.checked_add_millis(30_000).unwrap(),
+        LEASE,
+        1,
+    )
+    .await
+    .expect("claim during lease");
     assert!(during.is_empty(), "a live lease must block re-claim");
 
     // After the lease expires, worker-b can claim; it gets a NEW token and attempt 2.
-    let after = now + Duration::seconds(61);
+    let after = now.checked_add_millis(61_000).unwrap();
     let second = claim_ready(&pool, "worker-b", after, LEASE, 1)
         .await
         .expect("claim after expiry");
@@ -210,7 +295,7 @@ async fn stale_worker_cannot_complete_after_a_newer_fencing_value() {
     let _guard = queue_guard().await;
     let Some(pool) = pool().await else { return };
     let (_, outbox_id) = seed_one_item(&pool, "fence").await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
 
     let first = claim_ready(&pool, "worker-a", now, LEASE, 1)
         .await
@@ -218,7 +303,7 @@ async fn stale_worker_cannot_complete_after_a_newer_fencing_value() {
     let a = &first[0];
 
     // Lease expires; worker-b claims (a newer fencing value supersedes worker-a's).
-    let later = now + Duration::seconds(61);
+    let later = now.checked_add_millis(61_000).unwrap();
     let second = claim_ready(&pool, "worker-b", later, LEASE, 1)
         .await
         .expect("worker-b claim");
@@ -265,14 +350,14 @@ async fn expired_lease_cannot_complete_even_with_matching_token() {
     let _guard = queue_guard().await;
     let Some(pool) = pool().await else { return };
     let (_, outbox_id) = seed_one_item(&pool, "expiry").await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
 
     let claimed = claim_ready(&pool, "worker-a", now, LEASE, 1)
         .await
         .expect("claim");
     let a = &claimed[0];
 
-    let after = now + Duration::seconds(61);
+    let after = now.checked_add_millis(61_000).unwrap();
     let outcome = complete(&pool, a.outbox_id, &a.lease_token, after)
         .await
         .expect("complete after own expiry");
@@ -297,7 +382,7 @@ async fn kill_point_3_after_claim_before_delivery_recovers_via_reclaim() {
     let _guard = queue_guard().await;
     let Some(pool) = pool().await else { return };
     let (event_id, outbox_id) = seed_one_item(&pool, "kp3").await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
 
     let claimed = claim_ready(&pool, "worker-a", now, LEASE, 1)
         .await
@@ -316,7 +401,7 @@ async fn kill_point_3_after_claim_before_delivery_recovers_via_reclaim() {
     assert_eq!(attempt, 1);
 
     // After the lease expires, worker-b reclaims and completes the delivery.
-    let after = now + Duration::seconds(61);
+    let after = now.checked_add_millis(61_000).unwrap();
     let reclaimed = claim_ready(&pool, "worker-b", after, LEASE, 1)
         .await
         .expect("reclaim");
@@ -353,7 +438,7 @@ async fn kill_point_4_after_delivery_before_acknowledgement_deduplicates() {
     let _guard = queue_guard().await;
     let Some(pool) = pool().await else { return };
     let (event_id, outbox_id) = seed_one_item(&pool, "kp4").await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
 
     let claimed = claim_ready(&pool, "worker-a", now, LEASE, 1)
         .await
@@ -376,7 +461,7 @@ async fn kill_point_4_after_delivery_before_acknowledgement_deduplicates() {
     assert_eq!(delivery_count(&pool, &event_id).await, 1);
 
     // After expiry, worker-b reclaims and redelivers: the sink PK dedupes — one effect only.
-    let after = now + Duration::seconds(61);
+    let after = now.checked_add_millis(61_000).unwrap();
     let reclaimed = claim_ready(&pool, "worker-b", after, LEASE, 1)
         .await
         .expect("reclaim");
@@ -414,7 +499,7 @@ async fn kill_point_5_after_acknowledgement_is_terminal() {
     let _guard = queue_guard().await;
     let Some(pool) = pool().await else { return };
     let (event_id, outbox_id) = seed_one_item(&pool, "kp5").await;
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
 
     let claimed = claim_ready(&pool, "worker-a", now, LEASE, 1)
         .await
@@ -440,7 +525,7 @@ async fn kill_point_5_after_acknowledgement_is_terminal() {
     assert_eq!(token, None);
 
     // Even long after any lease would have expired, no claim returns the item.
-    let later = now + Duration::hours(1);
+    let later = now.checked_add_millis(3_600_000).unwrap();
     let again = claim_ready(&pool, "worker-b", later, LEASE, 10)
         .await
         .expect("claim after ack");

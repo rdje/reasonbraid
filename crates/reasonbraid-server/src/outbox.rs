@@ -26,8 +26,16 @@
 //! advance past a lease expiry without sleeping — and the code never depends on application
 //! and database clocks agreeing.
 
-use chrono::{DateTime, Duration, Utc};
+use reasonbraid_core::UtcTimestamp;
 use sqlx::PgPool;
+use time::{OffsetDateTime, SignedDuration};
+
+fn postgres_time(at: UtcTimestamp) -> Result<OffsetDateTime, sqlx::Error> {
+    // Keep the full fraction until the driver encodes its signed distance
+    // from the PostgreSQL epoch in whole microseconds.
+    OffsetDateTime::from_unix_timestamp_nanos(at.unix_nanoseconds())
+        .map_err(|error| sqlx::Error::Encode(Box::new(error)))
+}
 
 /// One outbox item a worker holds under lease, as returned by [`claim_ready`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -70,11 +78,19 @@ pub enum CompleteOutcome {
 pub async fn claim_ready(
     pool: &PgPool,
     worker_id: &str,
-    now: DateTime<Utc>,
-    lease_for: Duration,
+    now: UtcTimestamp,
+    lease_for: SignedDuration,
     limit: i64,
 ) -> Result<Vec<ClaimedOutboxItem>, sqlx::Error> {
-    let lease_until = now + lease_for;
+    let duration = lease_for.unsigned_abs();
+    let lease_until = if lease_for.is_negative() {
+        now.checked_sub_duration(duration)
+    } else {
+        now.checked_add_duration(duration)
+    }
+    .ok_or_else(|| {
+        sqlx::Error::InvalidArgument("outbox lease deadline is outside the UTC range".into())
+    })?;
     // $1 worker_id · $2 lease_until · $3 now (eligibility) · $4 limit
     let rows = sqlx::query_as::<_, (i64, String, String, i64, String)>(
         r#"
@@ -98,8 +114,8 @@ pub async fn claim_ready(
         "#,
     )
     .bind(worker_id)
-    .bind(lease_until)
-    .bind(now)
+    .bind(postgres_time(lease_until)?)
+    .bind(postgres_time(now)?)
     .bind(limit)
     .fetch_all(pool)
     .await?;
@@ -155,7 +171,7 @@ pub async fn complete(
     pool: &PgPool,
     outbox_id: i64,
     lease_token: &str,
-    now: DateTime<Utc>,
+    now: UtcTimestamp,
 ) -> Result<CompleteOutcome, sqlx::Error> {
     let res = sqlx::query(
         "UPDATE outbox \
@@ -167,7 +183,7 @@ pub async fn complete(
     )
     .bind(outbox_id)
     .bind(lease_token)
-    .bind(now)
+    .bind(postgres_time(now)?)
     .execute(pool)
     .await?;
 

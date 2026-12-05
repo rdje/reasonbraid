@@ -769,6 +769,37 @@ that limitation with any stronger policy-binding claim. Administrative handlers 
 not all use the thread-command transaction; their audit and revocation serialization
 are explicit corrective work, not guarantees inferred from the command core.
 
+### PostgreSQL outbox leases
+
+The Server's Rust API accepts a shared UTC instant for both `claim_ready`
+and `complete`. A claim takes a `time::SignedDuration` and uses the caller's
+instant to evaluate eligibility and establish the lease deadline. It selects
+ready rows under row locks and assigns each claim a new fencing token.
+`deliver` inserts at most one sink row for each event ID. `complete` returns
+`LeaseLost` when the token changed or when the supplied instant reaches the
+stored deadline. A later owner can claim the same event and replay delivery.
+
+```rust
+use reasonbraid_core::UtcTimestamp;
+use reasonbraid_server::{claim_ready, complete, deliver};
+
+let rows = claim_ready(
+    pool, "worker-1", UtcTimestamp::now(), time::SignedDuration::seconds(60), 1,
+).await?;
+if let Some(row) = rows.first() {
+    deliver(pool, &row.event_id, row.outbox_id).await?;
+    let completion = complete(pool, row.outbox_id, &row.lease_token, UtcTimestamp::now()).await?;
+    println!("{completion:?}");
+}
+```
+
+PostgreSQL stores these dates as signed whole microseconds from
+`2000-01-01T00:00:00Z`. The driver keeps the existing rounding toward zero.
+A computed deadline of `1999-12-31T23:59:59.999998499Z` therefore stores as
+`1999-12-31T23:59:59.999999Z`. Lease comparisons use the same stored precision.
+A deadline outside the supported UTC calendar returns an invalid-argument error
+before the claim changes any row.
+
 ## Administrative authority
 
 The prepared `mailbox_saved_answer_adjudicate` effect targets a strict original

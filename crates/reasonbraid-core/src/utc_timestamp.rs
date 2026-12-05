@@ -115,7 +115,8 @@ impl UtcTimestamp {
         ))
     }
 
-    fn signed_nanoseconds_since(self, other: Self) -> i128 {
+    /// Return the exact signed duration between instants in nanoseconds.
+    pub fn signed_nanoseconds_since(self, other: Self) -> i128 {
         const SECONDS_PER_DAY: i64 = 86_400;
         let mut seconds = i128::from(self.unix_second) - i128::from(other.unix_second);
         let time_of_day = self.unix_second.rem_euclid(SECONDS_PER_DAY);

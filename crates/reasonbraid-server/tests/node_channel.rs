@@ -2800,6 +2800,18 @@ async fn rotation_issues_a_fresh_certificate_and_both_identities_handshake() {
     let (fresh_cert, fresh_key) = channel.rotate().await.expect("rotate succeeds");
     let fresh_fp = reasonbraid_server::ca::cert_fingerprint(&fresh_cert);
     assert_ne!(fresh_fp, old_fp, "rotation issues a fresh fingerprint");
+    let recorded_expiry: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT expires_at FROM node_certificates WHERE cert_fingerprint = $1")
+            .bind(&fresh_fp)
+            .fetch_one(&pool)
+            .await
+            .expect("the rotated certificate row");
+    let signed_expiry = reasonbraid_server::ca::leaf_not_after(&fresh_cert)
+        .expect("the rotated certificate parses");
+    assert_eq!(
+        recorded_expiry.unix_timestamp_nanos(),
+        signed_expiry.unix_nanoseconds()
+    );
 
     // The rotation is ADDITIVE: both rows exist for the same node id.
     let (n,): (i64,) = sqlx::query_as(

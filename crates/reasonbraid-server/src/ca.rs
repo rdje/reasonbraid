@@ -12,6 +12,7 @@
 //! - no OCSP/CRL: revocation is the status table + the short validity window.
 
 use rcgen::{BasicConstraints, CertificateParams, DnType, IsCa, Issuer, KeyPair, KeyUsagePurpose};
+use reasonbraid_core::UtcTimestamp;
 use rustls_pki_types::{CertificateDer, PrivateKeyDer};
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
@@ -29,12 +30,12 @@ pub struct ServerCa {
     pub key_der: Vec<u8>,
     /// The CA certificate's own expiry, read out of it (`SIGNOFF-REPAIR.4.1.7`):
     /// no leaf it signs may outlive it.
-    pub not_after: chrono::DateTime<chrono::Utc>,
+    pub not_after: UtcTimestamp,
 }
 
 /// The expiry a CA certificate carries. The certificates here are the server's
 /// own, generated or stored by it, so an unparsable one is a corrupted store.
-fn ca_not_after(cert_der: &[u8]) -> chrono::DateTime<chrono::Utc> {
+fn ca_not_after(cert_der: &[u8]) -> UtcTimestamp {
     validity_window(cert_der)
         .expect("the server's own CA certificate parses")
         .1
@@ -49,8 +50,8 @@ impl std::fmt::Debug for ServerCa {
 }
 
 fn now_offset() -> time::OffsetDateTime {
-    time::OffsetDateTime::from_unix_timestamp(chrono::Utc::now().timestamp())
-        .expect("system clock before the Unix epoch")
+    time::OffsetDateTime::from_unix_timestamp(UtcTimestamp::now().unix_seconds())
+        .expect("the system clock is within the certificate calendar")
 }
 
 /// Generate a fresh CA (first boot).
@@ -145,7 +146,7 @@ pub struct IssuedLeaf {
     pub key_der: Vec<u8>,
     /// The instant in the certificate's own validity window — the only expiry a
     /// verifier will ever enforce.
-    pub not_after: chrono::DateTime<chrono::Utc>,
+    pub not_after: UtcTimestamp,
 }
 
 /// A host claim the certificate library will not put in a SAN
@@ -181,9 +182,7 @@ pub enum LeafRefused {
     /// The issuer has no more than the node's rotation margin left
     /// (`SIGNOFF-REPAIR.4.1.7`): a leaf capped at its expiry would be due for
     /// rotation the instant it was issued. The CA must be renewed (`.4.1.8`).
-    IssuerExhausted {
-        issuer_not_after: chrono::DateTime<chrono::Utc>,
-    },
+    IssuerExhausted { issuer_not_after: UtcTimestamp },
 }
 
 impl std::fmt::Display for LeafRefused {
@@ -240,7 +239,7 @@ pub fn issue_node_leaf(
     host_claim: &str,
 ) -> Result<IssuedLeaf, LeafRefused> {
     let now = now_offset();
-    let issuer_left = ca.not_after.timestamp() - now.unix_timestamp();
+    let issuer_left = ca.not_after.unix_seconds() - now.unix_timestamp();
     if issuer_left <= reasonbraid_core::LEAF_ROTATE_REMAINING_SECS {
         return Err(LeafRefused::IssuerExhausted {
             issuer_not_after: ca.not_after,
@@ -259,7 +258,7 @@ pub fn issue_node_leaf(
     params.key_usages = vec![KeyUsagePurpose::DigitalSignature];
     params.not_before = now - time::Duration::seconds(5);
     params.not_after = now + time::Duration::seconds(LEAF_TTL_SECS.min(issuer_left));
-    let not_after = chrono::DateTime::from_timestamp(params.not_after.unix_timestamp(), 0)
+    let not_after = UtcTimestamp::from_unix_parts(params.not_after.unix_timestamp(), 0)
         .expect("the leaf validity window is representable");
     let cert = params.signed_by(&key, &ca.issuer).expect("leaf sign");
     Ok(IssuedLeaf {
@@ -302,16 +301,12 @@ pub fn to_hex(bytes: &[u8]) -> String {
 /// default algorithm). Each refusal is a distinct `Err` reason so the caller
 /// maps it to the typed channel refusal.
 pub fn verify_leaf_chain(ca: &ServerCa, cert_der: &[u8]) -> Result<(), String> {
-    verify_leaf_against(&[ca], cert_der, chrono::Utc::now())
+    verify_leaf_against(&[ca], cert_der, UtcTimestamp::now())
 }
 
 /// Verify a leaf against ANY of `cas` (`SIGNOFF-REPAIR.4.1.8.1`): the trust
 /// set while one generation issues and an older one's leaves are still live.
-fn verify_leaf_against(
-    cas: &[&ServerCa],
-    cert_der: &[u8],
-    at: chrono::DateTime<chrono::Utc>,
-) -> Result<(), String> {
+fn verify_leaf_against(cas: &[&ServerCa], cert_der: &[u8], at: UtcTimestamp) -> Result<(), String> {
     let cert: CertificateDer<'static> = cert_der.to_vec().into();
     let ca_certs: Vec<CertificateDer<'static>> =
         cas.iter().map(|ca| ca.cert_der.clone().into()).collect();
@@ -329,7 +324,7 @@ fn verify_leaf_against(
             &anchors,
             &[],
             rustls_pki_types::UnixTime::since_unix_epoch(std::time::Duration::from_secs(
-                u64::try_from(at.timestamp()).map_err(|_| "a time before 1970".to_string())?,
+                u64::try_from(at.unix_seconds()).map_err(|_| "a time before 1970".to_string())?,
             )),
             webpki::KeyUsage::client_auth(),
             None,
@@ -416,16 +411,12 @@ impl CaSet {
     /// The window is checked HERE because a trust anchor's own validity is not
     /// something webpki checks: an expired generation must stop vouching.
     pub fn verify_leaf(&self, cert_der: &[u8]) -> Result<(), String> {
-        self.verify_leaf_at(cert_der, chrono::Utc::now())
+        self.verify_leaf_at(cert_der, UtcTimestamp::now())
     }
 
     /// [`CaSet::verify_leaf`] at a stated instant, so the window's edges can be
     /// tested exactly rather than raced against the clock.
-    fn verify_leaf_at(
-        &self,
-        cert_der: &[u8],
-        now: chrono::DateTime<chrono::Utc>,
-    ) -> Result<(), String> {
+    fn verify_leaf_at(&self, cert_der: &[u8], now: UtcTimestamp) -> Result<(), String> {
         let generations = self.read();
         let trusted: Vec<&ServerCa> = generations
             .iter()
@@ -446,11 +437,13 @@ impl CaSet {
 /// remains (`SIGNOFF-REPAIR.4.1.8.2`; cert-manager's default `renewBefore`, per
 /// `docs/decisions/2026-09-24_the-ca-rotates-itself-with-an-overlapping-trust-set.md`).
 /// An unparsable CA is due: it cannot be shown to have time left.
-pub fn renewal_due(ca: &ServerCa, now: chrono::DateTime<chrono::Utc>) -> bool {
+pub fn renewal_due(ca: &ServerCa, now: UtcTimestamp) -> bool {
     let Ok((not_before, not_after)) = validity_window(&ca.cert_der) else {
         return true;
     };
-    (not_after - now) * 3 <= not_after - not_before
+    let remaining = not_after.signed_nanoseconds_since(now);
+    let lifespan = not_after.signed_nanoseconds_since(not_before);
+    remaining * 3 <= lifespan
 }
 
 /// Mint the issuing CA's successor if it is due, and adopt whatever the store
@@ -467,7 +460,7 @@ pub async fn renew_if_due(
     store: &crate::secret_store::SecretStore,
 ) -> Result<bool, sqlx::Error> {
     let issuer = cas.issuer();
-    if !renewal_due(&issuer, chrono::Utc::now()) {
+    if !renewal_due(&issuer, UtcTimestamp::now()) {
         return Ok(false);
     }
     let successor = generate_ca();
@@ -524,24 +517,22 @@ pub fn extract_point(cert_der: &[u8]) -> Result<Vec<u8>, String> {
 /// `SIGNOFF-REPAIR.3.4.3.1.1` — this is the same extraction the NODE performs
 /// when it decides whether to rotate, so a stored `expires_at` that disagrees
 /// with it is a claim about a certificate that the certificate does not make.
-pub fn leaf_not_after(cert_der: &[u8]) -> Result<chrono::DateTime<chrono::Utc>, String> {
+pub fn leaf_not_after(cert_der: &[u8]) -> Result<UtcTimestamp, String> {
     let (_, x509) = x509_parser::parse_x509_certificate(cert_der)
         .map_err(|e| format!("leaf unparsable: {e}"))?;
-    chrono::DateTime::from_timestamp(x509.validity().not_after.timestamp(), 0)
+    UtcTimestamp::from_unix_parts(x509.validity().not_after.timestamp(), 0)
         .ok_or_else(|| "the leaf validity window is not representable".to_string())
 }
 
 /// A certificate's validity window, `[not_before, not_after)`, as signed into
 /// it (`SIGNOFF-REPAIR.4.6.1.4`: the health probe of the server CA reads the
 /// window the certificate itself carries, like [`leaf_not_after`]).
-pub fn validity_window(
-    cert_der: &[u8],
-) -> Result<(chrono::DateTime<chrono::Utc>, chrono::DateTime<chrono::Utc>), String> {
+pub fn validity_window(cert_der: &[u8]) -> Result<(UtcTimestamp, UtcTimestamp), String> {
     let (_, x509) = x509_parser::parse_x509_certificate(cert_der)
         .map_err(|e| format!("certificate unparsable: {e}"))?;
     let validity = x509.validity();
     let instant = |t: i64| {
-        chrono::DateTime::from_timestamp(t, 0)
+        UtcTimestamp::from_unix_parts(t, 0)
             .ok_or_else(|| "the validity window is not representable".to_string())
     };
     Ok((
@@ -580,6 +571,7 @@ pub fn issue_serving_cert(ca: &ServerCa, dns_name: &str) -> (Vec<u8>, Vec<u8>) {
 #[cfg(test)]
 mod issued_leaf_binding {
     use super::*;
+    use std::time::Duration;
 
     /// `SIGNOFF-REPAIR.3.4.3.1.1` — the expiry a caller stores must be the one
     /// the certificate carries, because `not_after` is the only expiry a
@@ -671,7 +663,9 @@ mod issued_leaf_binding {
         // Keep the instant inside the leaf's own window, so only the CA's edge
         // is being tested.
         assert!(ca.not_after > leaf_not_after);
-        let inside = leaf_not_after - chrono::Duration::seconds(1);
+        let inside = leaf_not_after
+            .checked_sub_duration(Duration::from_secs(1))
+            .unwrap();
         set.verify_leaf_at(&leaf, inside)
             .expect("inside both windows");
         let early = CaSet::single(Arc::new(ca_valid_for(-1)));
@@ -687,9 +681,10 @@ mod issued_leaf_binding {
                 .is_err_and(|e| e.contains("no CA generation")),
             "at not_after the generation no longer vouches"
         );
+        let before = edge.checked_sub_duration(Duration::from_nanos(1)).unwrap();
         edge_set
-            .verify_leaf_at(&edge_leaf, edge - chrono::Duration::seconds(1))
-            .expect("one second before, it does");
+            .verify_leaf_at(&edge_leaf, before)
+            .expect("one nanosecond before, it does");
     }
 
     /// `SIGNOFF-REPAIR.4.1.8.2` — adopting a reloaded set replaces it whole,
@@ -724,14 +719,17 @@ mod issued_leaf_binding {
         params.not_after = now + time::Duration::days(100);
         let cert = params.self_signed(&key).expect("self-sign");
         let ca = load_ca(cert.der().to_vec(), key.serialize_der());
-        let now = chrono::DateTime::from_timestamp(now.unix_timestamp(), 0).expect("instant");
+        let now = UtcTimestamp::from_unix_parts(now.unix_timestamp(), 0).expect("instant");
         assert!(
             renewal_due(&ca, now),
             "100 of 300 days left is a third: due"
         );
         assert!(
-            !renewal_due(&ca, now - chrono::Duration::days(1)),
-            "a day earlier, 101 of 300 left: not yet"
+            !renewal_due(
+                &ca,
+                now.checked_sub_duration(Duration::from_nanos(1)).unwrap()
+            ),
+            "one nanosecond earlier: not yet"
         );
         assert!(!renewal_due(&generate_ca(), now), "a fresh CA is not due");
     }
@@ -778,7 +776,10 @@ mod issued_leaf_binding {
         let leaf = issue_node_leaf(&ca, "nod_00000000-0000-7000-8000-000000000001", "host-a")
             .expect("a year-long issuer issues");
         let (not_before, not_after) = validity_window(&leaf.cert_der).expect("parses");
-        assert_eq!((not_after - not_before).num_seconds(), LEAF_TTL_SECS + 5);
+        assert_eq!(
+            not_after.unix_seconds() - not_before.unix_seconds(),
+            LEAF_TTL_SECS + 5
+        );
     }
 
     #[test]
@@ -789,7 +790,7 @@ mod issued_leaf_binding {
         let (_, x509) =
             x509_parser::parse_x509_certificate(&leaf.cert_der).expect("the issued leaf parses");
         assert_eq!(
-            leaf.not_after.timestamp(),
+            leaf.not_after.unix_seconds(),
             x509.validity().not_after.timestamp(),
             "the returned not_after must be the certificate's own"
         );

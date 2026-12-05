@@ -475,7 +475,7 @@ the channel identity is the certificate.
 
    Enrollment and rotation report `cert_expires_at` as a UTC `date-time` string.
    It carries the signed workload certificate's own `not_after` value, which is
-   also stored with the certificate.
+   also stored with the certificate at its signed whole-second precision.
 
    The channel keeps an in-memory server clock offset from each successful
    handshake. It measures the offset in shared UTC against the midpoint of

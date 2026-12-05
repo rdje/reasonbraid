@@ -18,7 +18,12 @@ The workload-identity CA is signed for 365 days and, until this decision, there 
 
 - **Trust:** a node leaf is accepted if it chains to ANY stored CA that is inside its own validity window, not only to the newest.
 - **Issue:** leaves are signed by the newest CA (the highest `ca_id`).
-- **Renew:** when the issuing CA has a third or less of its lifetime left, the next issuance mints a successor (`ca_id + 1`, inserted race-safely so concurrent servers converge on one), swaps it in for issuing in-process without a restart, and keeps the old CA in the trust set until it expires.
+- **Renew:** when the issuing CA has a third or less of its lifetime left, the
+  health prober's next renewal check mints a successor. Concurrent servers
+  converge on one new row by its `ca_id + 1`. The process adopts it as its
+  issuer without restarting and keeps the old CA in the trust set until
+  expiry. The proposed issuance-time trigger became an interval check in
+  `.4.1.8.2`, so renewal can proceed between enrollments.
 - **Report:** the readiness probe reports the CA as degraded when the issuing CA is inside the renewal window with no successor, which means renewal failed, well before expiry; `.4.1.7` already refuses issuance in the last rotation margin.
 
 ## Why

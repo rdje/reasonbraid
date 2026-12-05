@@ -123,8 +123,6 @@ impl Dependency {
                 .map_err(|e| format!("the CA's renewal was due and failed: {e}")),
             Dependency::ServerCa { cas } => {
                 let (not_before, not_after) = crate::ca::validity_window(&cas.issuer().cert_der)?;
-                let not_before = UtcTimestamp::from(not_before);
-                let not_after = UtcTimestamp::from(not_after);
                 let now = UtcTimestamp::now();
                 if now < not_before {
                     Err(format!("not valid before {}", not_before.to_rfc3339()))

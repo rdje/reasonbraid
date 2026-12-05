@@ -522,7 +522,7 @@ async fn a_token_enrolls_exactly_once_and_lands_identity_rows() {
         "sha256 hex"
     );
     assert!(enrolled["cert_expires_at"].is_string());
-    let (stored_fp, stored_der, stored_expires): (String, Vec<u8>, chrono::DateTime<chrono::Utc>) =
+    let (stored_fp, stored_der, stored_expires): (String, Vec<u8>, time::OffsetDateTime) =
         sqlx::query_as(
             "SELECT cert_fingerprint, cert_der, expires_at FROM node_certificates \
              WHERE node_id = $1",
@@ -539,10 +539,11 @@ async fn a_token_enrolls_exactly_once_and_lands_identity_rows() {
     // certificate's real validity by however long that work took.
     let signed = reasonbraid_server::ca::leaf_not_after(&stored_der).expect("the leaf parses");
     assert_eq!(
-        stored_expires, signed,
+        stored_expires.unix_timestamp_nanos(),
+        signed.unix_nanoseconds(),
         "the stored expiry must be the certificate's own not_after"
     );
-    let returned: chrono::DateTime<chrono::Utc> = enrolled["cert_expires_at"]
+    let returned: reasonbraid_core::UtcTimestamp = enrolled["cert_expires_at"]
         .as_str()
         .expect("cert_expires_at")
         .parse()

@@ -2981,14 +2981,33 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     same clock.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.63`
-  Status: `pending` — migrate workload certificate validity clocks.
-  Owner: engineering, after the operating-hours clock migration.
+  Status: `done` — migrate workload certificate validity clocks.
+  Owner: REASONBRAID-REPAIR-1843, after clean `646b9143`.
   Scope: move certificate validity extraction, issuer renewal and verifier
     clock input to shared UTC. Preserve the signed expiry through enrollment
     and rotation, the authority overlap window and the remaining-life cutoff.
+    Correct the historical decision's renewal trigger to the periodic health
+    probe used by the shipped implementation. Review the shared clock method
+    where the guarded source closure requires it.
   Acceptance: check issuer expiry, renewal and capped leaf expiry through the
     certificate controls. Verify enrollment and rotation still return and
     store the certificate's signed expiry. Preserve the existing trust rules.
+  Host coordination: FSMGen asked again at 06:13 UTC. The earlier direct
+    SpecForge request was still queued and the owner checkout was at
+    `13348dde7`. The available subscription establishes no release. Reply
+    and acknowledge. At 06:17 UTC FSMGen confirmed receipt and continued
+    independent work with no timed reservation. ReasonBraid holds no slot.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.64`
+  Status: `pending` — migrate backup and restore receipt reporting dates.
+  Owner: engineering, after the workload certificate clock migration.
+  Scope: move receipt timestamps, chronological ordering and signed ages to
+    shared UTC. Preserve the existing receipt file format and recovery verdict.
+    Clarify the size check on the status route, the digest check at restore
+    and the producer's publication order in the deployment chapter.
+  Acceptance: check a fractional offset, signed age and unchanged recovery
+    classification. Exercise the status route with real backup and restore
+    receipts in isolated PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3099,7 +3118,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.63` | `pending` | Migrate workload certificate validity clocks to shared UTC. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.64` | `pending` | Migrate backup and restore receipt reporting dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3171,6 +3190,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cq | `GENERATED-ARTIFACTS.6.17.5.60` | `done` | Three PostgreSQL cases cover exact correction expiry, waiver scheduling and outbox lease encoding. |
 | 1cr | `GENERATED-ARTIFACTS.6.17.5.61` | `done` | Three unit cases and two live controls verify exact health freshness, initial probing and last-up time. |
 | 1cs | `GENERATED-ARTIFACTS.6.17.5.62` | `done` | Eight unit cases and four native controls verify UTC hours, established input, grant admission and delivery. |
+| 1ct | `GENERATED-ARTIFACTS.6.17.5.63` | `done` | Four certificate controls and three PostgreSQL cases verify signed expiry, precise renewal and normal rotation. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6035,3 +6055,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact the_wake_policy_and_operating_hours_are_formats_and_gates a_grants_conditions_are_typed_at_issuance_and_evaluated_at_admission` passed 2 with 186 filtered out. Native `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact a_profile_without_availability_holds_nothing_back the_zero_concurrency_wake_gate_holds_the_delivery` passed 2 with 95 filtered out. The runner stopped and removed the owned PostgreSQL cluster.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Review the one moved input against R1835. The Core diff only exposes the already-validated whole-second field. The mailbox source review still passes for preparation111 and consumer59. The profile and authority chapters document the common window grammar and behavior.
 - Commit: REASONBRAID-REPAIR-1842 (leaf GENERATED-ARTIFACTS.6.17.5.62).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.63
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1843 | Migrate workload certificate validity clocks
+- Behavior: use shared UTC for certificate validity, verifier time, elapsed lifetime and signed leaf expiry. Enrollment and rotation carry the signed whole-second expiry to PostgreSQL and the response. The renewal clock preserves the one-third threshold at nanosecond precision.
+- Limits: issuer selection, trust overlap, the coded expiry bound and certificate storage semantics are preserved. The underlying verification library receives the same Unix seconds. Other Server clocks and the workspace Chrono gate remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Certificate expiry types, duration comparison, day clocks and database expiry bindings still used Chrono. The old CA decision described renewal at the next issuance, while the shipped prober invokes it at an interval even without an enrollment.
+- [x] **ADDRESSED** — Reuse the shared seconds, signed nanosecond difference and PostgreSQL encoder. Verify the signed certificate expiry against its stored value on both write paths and align the decision and chapter with the actual prober.
+- [x] **FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-server --lib -- --exact --nocapture --test-threads=1 ca::issued_leaf_binding::a_generation_stops_vouching_at_its_not_after_exactly ca::issued_leaf_binding::renewal_is_due_at_a_third_of_the_lifetime_exactly ca::issued_leaf_binding::a_leaf_never_outlives_its_issuer ca::issued_leaf_binding::the_returned_expiry_is_the_one_signed_into_the_certificate` passed 4 with 357 filtered out.
+- [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test node_enrollment --offline -- --nocapture --test-threads=1 --exact a_token_enrolls_exactly_once_and_lands_identity_rows the_ca_mints_its_own_successor_once_and_every_server_adopts_it` passed 2 with 25 filtered out. Native `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact rotation_issues_a_fresh_certificate_and_both_identities_handshake` passed 1 with 96 filtered out. The runner stopped and removed the owned PostgreSQL cluster.
+- [x] **SOURCE REVIEW / LOCKSTEP** — Only the Core signed time method's visibility and documentation changed in the guarded source closure. Review that method against R1842. The mailbox source review still passes for preparation111 and consumer59. The channel chapter states the certificate's whole-second stored precision.
+- Commit: REASONBRAID-REPAIR-1843 (leaf GENERATED-ARTIFACTS.6.17.5.63).

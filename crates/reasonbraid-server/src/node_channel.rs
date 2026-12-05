@@ -2747,7 +2747,7 @@ async fn rotate(
     .bind(&cert_der)
     .bind(&key_der)
     .bind(now)
-    .bind(cert_expires_at)
+    .bind(crate::db::encode_utc_timestamp(cert_expires_at)?)
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;
@@ -2757,7 +2757,7 @@ async fn rotate(
         cert_der: crate::ca::to_hex(&cert_der),
         key_der: crate::ca::to_hex(&key_der),
         cert_fingerprint,
-        cert_expires_at: cert_expires_at.into(),
+        cert_expires_at,
         extensions: None,
     }))
 }
@@ -3497,7 +3497,7 @@ async fn enroll(
     .bind(&cert_der)
     .bind(&key_der)
     .bind(now)
-    .bind(cert_expires_at)
+    .bind(crate::db::encode_utc_timestamp(cert_expires_at)?)
     .execute(&mut *tx)
     .await?;
 
@@ -3586,7 +3586,7 @@ async fn enroll(
         cert_der: crate::ca::to_hex(&cert_der),
         key_der: crate::ca::to_hex(&key_der),
         cert_fingerprint,
-        cert_expires_at: cert_expires_at.into(),
+        cert_expires_at,
         incarnation_id,
         extensions: None,
     }))

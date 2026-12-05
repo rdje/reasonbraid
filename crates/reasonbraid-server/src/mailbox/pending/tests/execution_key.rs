@@ -5,6 +5,7 @@ use crate::mailbox::{receipt, settlement};
 use reasonbraid_core::{
     HostId, MailboxFailureReason, MailboxOutcome, MailboxReport, ProviderAttemptId,
 };
+use time::OffsetDateTime;
 
 pub(super) async fn preserve_local_role_key(pool: &PgPool, original: &Request<'_>) {
     let tenant = original.tenant.to_string();
@@ -90,15 +91,15 @@ pub(super) async fn preserve_local_role_key(pool: &PgPool, original: &Request<'_
         before,
         "another connection cannot see the provisional command"
     );
-    let actual_exposure: (String,Option<DateTime<Utc>>) = sqlx::query_as(
+    let actual_exposure: (String,Option<OffsetDateTime>) = sqlx::query_as(
         "SELECT state,exposed_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2",
     ).bind(&tenant).bind(&stored.command_id).fetch_one(&mut **exposure.transaction()).await.unwrap();
     assert_eq!(
         (
             actual_exposure.0.as_str(),
-            actual_exposure.1.map(UtcTimestamp::from)
+            actual_exposure.1.map(OffsetDateTime::unix_timestamp_nanos)
         ),
-        ("offered", Some(exposure_at)),
+        ("offered", Some(exposure_at.unix_nanoseconds())),
         "retained event requires an actual exposure write, not fabricated metadata"
     );
     sqlx::query("INSERT INTO mailbox_local_bindings(command_id,tenant_id,node_id,lease_epoch,bound_at) VALUES($1,$2,$3,$4,$5)")

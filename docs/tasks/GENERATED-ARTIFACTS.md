@@ -3989,14 +3989,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     entry point, including current authority, replay and receipt contracts.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.153`
-  Status: `pending` — migrate the remaining Server mailbox lifecycle fixtures.
-  Owner: engineering, after the mailbox administration timeline fixtures.
+  Status: `done` — remaining Server mailbox lifecycle fixtures use checked UTC.
+  Owner: REASONBRAID-REPAIR-1934, after clean `db9d8d5b`.
   Scope: replace Chrono in the mailbox reservation, pending exposure,
     execution-key, breaker and answer-publication fixtures. Preserve
     process and database clock sources, elapsed deadlines and exact stored
     microsecond comparisons.
   Acceptance: check the necessary reservation, pending exposure, shared
     breaker and answer-publication tests through native PostgreSQL.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.154`
+  Status: `pending` — migrate prepared node mailbox HTTP fixture dates.
+  Owner: engineering, after the remaining Server mailbox lifecycle fixtures.
+  Scope: replace Chrono in the prepared HTTP exposure, start and dispatch
+    cases. Preserve the PostgreSQL lease and policy samples, explicit date
+    format, and deterministic expiry coordination.
+  Acceptance: exercise the affected prepared endpoints and observe the
+    existing scoped success, refusal and replay contracts.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4182,7 +4191,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.153` | `pending` | Migrate the remaining Server mailbox lifecycle fixtures. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.154` | `pending` | Migrate prepared node mailbox HTTP fixture dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4344,6 +4353,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzi | `GENERATED-ARTIFACTS.6.17.5.150` | `done` | Four native cases cover the quarantine, usage cutoff and structured log clock. |
 | 1fzj | `GENERATED-ARTIFACTS.6.17.5.151` | `done` | Core and Server preserve the full-width UTC and prepared envelope limits. |
 | 1fzk | `GENERATED-ARTIFACTS.6.17.5.152` | `done` | The composed send test covers checked UTC administration fixtures. |
+| 1fzl | `GENERATED-ARTIFACTS.6.17.5.153` | `done` | Four native cases cover the remaining mailbox lifecycle fixtures. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8385,3 +8395,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Policy CAS and stored precision, Handle replay with equivalent offset and conflicting fraction, current authority after waits and committed receipt times hold. The failed cluster stopped with ignored evidence retained. The successful cluster stopped and was removed.
 - [x] **LOCKSTEP** — The authority chapter gives exact examples of offset-equivalent replay and submicrosecond conflict.
 - Commit: REASONBRAID-REPAIR-1933 (leaf GENERATED-ARTIFACTS.6.17.5.152).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.153
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1934 | Migrate remaining Server mailbox lifecycle fixtures
+- Behavior: construct the reservation, pending exposure, execution-key continuity, breaker and answer-publication fixture dates using checked UTC. Read the stored instants through the Time PostgreSQL codec.
+- Limits: scoped test changes in five files. Clock sources, deadline lengths, optional dates and exact stored-instant comparisons are preserved.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — These were the remaining direct or inherited Chrono types in the Server mailbox test module.
+- [x] **ADDRESSED** — Use checked deadlines and explicit PostgreSQL date types. Preserve the submicrosecond reservation fixture by adding 123 nanoseconds to a whole-microsecond source.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact` passed the selected native cases `mailbox::pending::tests::only_original_private_operation_can_release`, `mailbox::reservation::tests::admission_creates_root_and_logical_identity_atomically`, `mailbox::reservation::tests::finite_reservation_counts_holds_and_serializes_contenders`, and `messages::send::tests::caller_composes_reply_quota_and_ack_before_commit`.
+- [x] **NO REGRESSION** — Native PostgreSQL coverage preserves transaction-private and committed exposure, stored reservation and root deadlines, the shared breaker latch, and original answer publication. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The messages chapter describes the precise fractional deadline control and expected storage precision.
+- Commit: REASONBRAID-REPAIR-1934 (leaf GENERATED-ARTIFACTS.6.17.5.153).

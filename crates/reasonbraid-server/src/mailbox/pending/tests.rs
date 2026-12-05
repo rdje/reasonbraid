@@ -2,7 +2,6 @@
 //! legitimate administrative issuer, node, lease or execution-host qualification.
 use super::*;
 use crate::authority;
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AuthorityGrant, GrantAction, GrantStatus, GrantSubject,
     MailboxCommandId, MailboxMessageRef, MailboxResources, NodeId, RiskClass, TargetSelector,
@@ -11,6 +10,7 @@ use reasonbraid_core::{
 use serde_json::{json, Value};
 use sqlx::PgPool;
 use std::time::{Duration, Instant};
+use time::OffsetDateTime;
 
 #[path = "tests/execution_key.rs"]
 mod execution_key;
@@ -137,7 +137,7 @@ async fn only_original_private_operation_can_release() {
         command: MailboxCommandId::new(),
         node: NodeId::new().into(),
         lease_epoch: 1,
-        not_after: (Utc::now() + chrono::Duration::minutes(1)).into(),
+        not_after: UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
     };
     let mut denied = crate::db::begin(&pool).await.unwrap();
     assert!(matches!(
@@ -162,8 +162,8 @@ async fn only_original_private_operation_can_release() {
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(30)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_800_000).unwrap(),
         status: GrantStatus::Active,
     };
     authority::create_grant(&pool, &grant).await.unwrap();
@@ -186,7 +186,7 @@ async fn only_original_private_operation_can_release() {
     assert_eq!(count(&pool, tenant).await, 0);
 
     // Ownership is the actual still-private operation, not a clock shortcut.
-    request.not_after = (Utc::now() + chrono::Duration::seconds(2)).into();
+    request.not_after = UtcTimestamp::now().checked_add_millis(2_000).unwrap();
     let mut tx = crate::db::begin(&pool).await.unwrap();
     let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &request).await.unwrap() else {
         panic!("fresh expiring private reservation")
@@ -240,7 +240,7 @@ async fn only_original_private_operation_can_release() {
     let second_request = Request {
         input: &second,
         command: MailboxCommandId::new(),
-        not_after: (Utc::now() + chrono::Duration::minutes(1)).into(),
+        not_after: UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
         ..request.clone()
     };
     // Owned defensive-state fixtures inside this module, no public test seam.
@@ -276,7 +276,7 @@ async fn only_original_private_operation_can_release() {
     // Both interfaces preserve the SAME original on a confirmed closed window.
     for retained in [false, true] {
         let closed_request = Request {
-            not_after: (Utc::now() + chrono::Duration::seconds(2)).into(),
+            not_after: UtcTimestamp::now().checked_add_millis(2_000).unwrap(),
             ..second_request.clone()
         };
         let mut tx = crate::db::begin(&pool).await.unwrap();
@@ -320,11 +320,11 @@ async fn only_original_private_operation_can_release() {
     assert!(offered.exposed_at < original.expires_at);
     assert_eq!(offered.exposed_at.unix_nanoseconds() % 1_000, 0);
     counted(&mut tx, &original, 1).await;
-    let actual:(String,DateTime<Utc>,bool)=sqlx::query_as("SELECT state,exposed_at,received_at IS NULL AND closed_at IS NULL FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2")
+    let actual:(String,OffsetDateTime,bool)=sqlx::query_as("SELECT state,exposed_at,received_at IS NULL AND closed_at IS NULL FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2")
         .bind(tenant).bind(&original.command_id).fetch_one(&mut *tx).await.unwrap();
     assert_eq!(
-        (actual.0.as_str(), UtcTimestamp::from(actual.1), actual.2),
-        ("offered", offered.exposed_at, true)
+        (actual.0.as_str(), actual.1.unix_timestamp_nanos(), actual.2),
+        ("offered", offered.exposed_at.unix_nanoseconds(), true)
     );
     assert_eq!(count(&pool, tenant).await, 1);
     assert!(
@@ -336,7 +336,7 @@ async fn only_original_private_operation_can_release() {
     // Deliberately discard the original operation and persist only its data.
     // Neither a parsed reserved marker nor a copied Stored value rebuilds it.
     let orphan_request = Request {
-        not_after: (Utc::now() + chrono::Duration::seconds(2)).into(),
+        not_after: UtcTimestamp::now().checked_add_millis(2_000).unwrap(),
         ..second_request
     };
     let mut tx = crate::db::begin(&pool).await.unwrap();
@@ -359,7 +359,7 @@ async fn only_original_private_operation_can_release() {
     let next = Request {
         input: &third,
         command: MailboxCommandId::new(),
-        not_after: (Utc::now() + chrono::Duration::minutes(1)).into(),
+        not_after: UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
         ..orphan_request
     };
     let mut tx = crate::db::begin(&pool).await.unwrap();
@@ -383,7 +383,7 @@ async fn only_original_private_operation_can_release() {
     .await
     .unwrap();
     let offered_request = Request {
-        not_after: (Utc::now() + chrono::Duration::seconds(2)).into(),
+        not_after: UtcTimestamp::now().checked_add_millis(2_000).unwrap(),
         ..next
     };
     let mut tx = crate::db::begin(&pool).await.unwrap();
@@ -412,9 +412,12 @@ async fn only_original_private_operation_can_release() {
     assert_eq!(totals.recipient, serde_json::from_value(amount(2)).unwrap());
     assert_eq!(totals.root, serde_json::from_value(amount(1)).unwrap());
     assert_eq!((totals.recipient_open, totals.root_open), (2, 1));
-    let stamp:DateTime<Utc>=sqlx::query_scalar("SELECT exposed_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2 AND state='offered'")
+    let stamp:OffsetDateTime=sqlx::query_scalar("SELECT exposed_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2 AND state='offered'")
         .bind(tenant).bind(&offered.original.command_id).fetch_one(&mut *tx).await.unwrap();
-    assert_eq!(UtcTimestamp::from(stamp), offered.exposed_at);
+    assert_eq!(
+        stamp.unix_timestamp_nanos(),
+        offered.exposed_at.unix_nanoseconds()
+    );
     let ack: bool = sqlx::query_scalar(
         "SELECT acknowledged_at IS NULL FROM role_messages WHERE tenant_id=$1 AND message_id=$2",
     )
@@ -514,7 +517,7 @@ async fn only_original_private_operation_can_release() {
     assert!(provisional.received_at >= offered.original.expires_at);
     assert_eq!(provisional.exposed_at, offered.exposed_at);
     assert_eq!(provisional.received_at.unix_nanoseconds() % 1_000, 0);
-    let outside: Option<DateTime<Utc>> = sqlx::query_scalar(
+    let outside: Option<OffsetDateTime> = sqlx::query_scalar(
         "SELECT received_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2",
     )
     .bind(tenant)
@@ -637,7 +640,7 @@ async fn only_original_private_operation_can_release() {
     let report_request = Request {
         input: &fourth,
         command: MailboxCommandId::new(),
-        not_after: (Utc::now() + chrono::Duration::seconds(2)).into(),
+        not_after: UtcTimestamp::now().checked_add_millis(2_000).unwrap(),
         ..offered_request
     };
     let mut tx = crate::db::begin(&pool).await.unwrap();

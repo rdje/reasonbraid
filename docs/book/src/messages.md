@@ -13309,9 +13309,9 @@ python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py mailbox_res
 One selected native PostgreSQL control passes, including real lock contention,
 caller rollback/commit, conservative history, cross-version totals and overflow.
 The incomplete-known overrun regression was observed red before its correction
-and green afterward. The same case forces a fractional-microsecond caller
-deadline and checks canonical stored metadata, independent of the host clock;
-that control fails a deliberate Rust deadline echo and passes SQL readback.
+and green afterward. The same case adds 123 nanoseconds to a whole-microsecond
+caller deadline and checks the stored result at PostgreSQL precision. That
+control fails a deliberate Rust deadline echo and passes SQL readback.
 The selected reservation control qualifies its own focused scope. Private
 exposure/settlement and shared tenant admission are described in their later
 sections. Tenant usage inspection is described in the budget chapter, and public

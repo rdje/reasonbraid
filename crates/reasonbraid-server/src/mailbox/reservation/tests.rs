@@ -1,13 +1,13 @@
 //! Owned native control. SQL provisioning below is fixture configuration only;
 //! it does not qualify an administrative issuer, node, lease or original host.
 use super::*;
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     AuthorityGrant, GrantStatus, HumanPrincipalId, NodeId, RiskClass, TargetSelector,
 };
 use serde_json::json;
 use sqlx::{Executor, PgPool};
 use std::time::{Duration, Instant};
+use time::OffsetDateTime;
 
 fn amount(calls: u64) -> Value {
     json!({"calls":calls,"input_tokens":calls,"output_tokens":calls,"wall_clock_seconds":calls})
@@ -335,8 +335,8 @@ async fn enable_handling(
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(30)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_800_000).unwrap(),
         status: GrantStatus::Active,
     };
     authority::create_grant(pool, &grant).await.unwrap();
@@ -433,7 +433,7 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
         command: MailboxCommandId::new(),
         node: NodeId::new().into(),
         lease_epoch: 1,
-        not_after: (Utc::now() + chrono::Duration::minutes(10)).into(),
+        not_after: UtcTimestamp::now().checked_add_millis(600_000).unwrap(),
     };
     assert!(matches!(
         outcome(&pool, &request).await,
@@ -459,12 +459,12 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
 
     // Force a fractional microsecond even on hosts whose natural clock has
     // only microsecond precision. The returned metadata must be SQL readback.
-    let fractional_deadline = DateTime::from_timestamp_micros(
-        (Utc::now() + chrono::Duration::seconds(6)).timestamp_micros(),
-    )
-    .unwrap()
-        + chrono::Duration::nanoseconds(123);
-    request.not_after = fractional_deadline.into();
+    let deadline = UtcTimestamp::now().checked_add_millis(6_000).unwrap();
+    let deadline_micros = deadline.unix_nanoseconds().div_euclid(1_000);
+    request.not_after = crate::db::from_timestamp_micros(deadline_micros)
+        .unwrap()
+        .checked_add_duration(Duration::from_nanos(123))
+        .unwrap();
     let mut winner = crate::db::begin(&pool).await.unwrap();
     let winner_pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
         .fetch_one(&mut *winner)
@@ -481,7 +481,7 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
     );
     assert_eq!(
         stored.expires_at.unix_nanoseconds() / 1_000,
-        i128::from(fractional_deadline.timestamp_micros())
+        deadline_micros
     );
     assert!(
         stored.expires_at < request.not_after,
@@ -490,7 +490,7 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
     let contender = Request {
         input: &second_input,
         command: MailboxCommandId::new(),
-        not_after: (Utc::now() + chrono::Duration::minutes(10)).into(),
+        not_after: UtcTimestamp::now().checked_add_millis(600_000).unwrap(),
         ..request.clone()
     };
     let contender_pool = pool.clone();
@@ -671,7 +671,7 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
     let next = Request {
         input: &third_input,
         command: MailboxCommandId::new(),
-        not_after: (Utc::now() + chrono::Duration::minutes(10)).into(),
+        not_after: UtcTimestamp::now().checked_add_millis(600_000).unwrap(),
         ..request.clone()
     };
     assert_eq!(
@@ -789,7 +789,7 @@ async fn admission_creates_root_and_logical_identity_atomically() {
         command: MailboxCommandId::new(),
         node: NodeId::new().into(),
         lease_epoch: 1,
-        not_after: (Utc::now() + chrono::Duration::seconds(60)).into(),
+        not_after: UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
     };
     assert!(matches!(
         admitted_outcome(&pool, &request).await,
@@ -884,7 +884,7 @@ async fn admission_creates_root_and_logical_identity_atomically() {
         admitted_outcome(&pool, &request).await,
         Outcome::Existing(original.clone())
     );
-    let (version,founder,root_expiry,root_audit,handling_audit):(i64,String,DateTime<Utc>,String,String)=sqlx::query_as(
+    let (version,founder,root_expiry,root_audit,handling_audit):(i64,String,OffsetDateTime,String,String)=sqlx::query_as(
         "SELECT r.policy_version,r.founder_role,r.expires_at,r.authz_ref,h.initial_authz_ref
          FROM mailbox_roots r JOIN mailbox_handlings h
          ON (h.tenant_id,h.input_message_id,h.recipient_role)=(r.tenant_id,r.root_message_id,r.founder_role)
@@ -892,7 +892,7 @@ async fn admission_creates_root_and_logical_identity_atomically() {
     ).bind(tenant).bind(&first).fetch_one(&pool).await.unwrap();
     assert_eq!((version, founder), (2, recipient.to_owned()));
     assert!(
-        UtcTimestamp::from(root_expiry) > original.expires_at,
+        root_expiry.unix_timestamp_nanos() > original.expires_at.unix_nanoseconds(),
         "one physical cap must not shorten root lifetime"
     );
     assert_eq!(root_audit, original.authz_ref);

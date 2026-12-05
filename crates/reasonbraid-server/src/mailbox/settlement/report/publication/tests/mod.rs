@@ -6,7 +6,6 @@ use crate::mailbox::{
     pending::{reserve_in_tx, ExposureOutcome, PendingOutcome},
     reservation::{Request, Stored as Command},
 };
-use chrono::Utc;
 use reasonbraid_core::{
     actor_handle_for_subject, MailboxBody, MailboxCommandId, MailboxMessageRef, MailboxUsage,
     NodeId, ProviderAttemptId,
@@ -62,7 +61,7 @@ pub(in crate::mailbox) async fn offer(
         command: MailboxCommandId::new(),
         node: NodeId::new().into(),
         lease_epoch: 1,
-        not_after: (Utc::now() + chrono::Duration::minutes(1)).into(),
+        not_after: UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
     };
     let mut tx = crate::db::begin(pool).await.unwrap();
     let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &request).await.unwrap() else {

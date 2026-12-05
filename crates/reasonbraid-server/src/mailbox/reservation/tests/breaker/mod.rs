@@ -11,10 +11,9 @@ use crate::mailbox::{
     ledger,
     pending::{self, ExposureOutcome, PendingOutcome},
 };
-use chrono::{Duration as ChronoDuration, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AgentRoleId, BudgetDimensions, BudgetError, GrantSubject,
-    MailboxCommandId, MailboxMessageRef, NodeId, TenantId, ThreadId,
+    MailboxCommandId, MailboxMessageRef, NodeId, TenantId, ThreadId, UtcTimestamp,
 };
 use sqlx::{PgPool, Postgres, Transaction};
 use std::time::{Duration, Instant};
@@ -35,7 +34,7 @@ impl Binding {
             command: MailboxCommandId::new(),
             node: self.node.into(),
             lease_epoch: 1,
-            not_after: (Utc::now() + ChronoDuration::minutes(1)).into(),
+            not_after: UtcTimestamp::now().checked_add_millis(60_000).unwrap(),
         }
     }
 }

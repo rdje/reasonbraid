@@ -6,7 +6,8 @@ use reasonbraid_core::{
 use serde_json::Value;
 
 pub(crate) fn check_bound() {
-    let at = UtcTimestamp::from(chrono::DateTime::<chrono::Utc>::MAX_UTC);
+    let last = "+262142-12-31T23:59:59.999999999Z";
+    let at: UtcTimestamp = last.parse().expect("maximum mailbox UTC date");
     let resources = MailboxResources {
         calls: u64::MAX,
         input_tokens: u64::MAX,
@@ -56,6 +57,7 @@ pub(crate) fn check_bound() {
     })
     .unwrap();
     let value: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(value["result"]["snapshot"]["issued_at"], last);
     fn shape(value: &Value, fields: &mut usize, objects: &mut usize) {
         match value {
             Value::Object(map) => {

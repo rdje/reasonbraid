@@ -1,9 +1,9 @@
 use super::*;
-use chrono::{DateTime, Utc};
 use serde_json::{json, Value};
 
 fn maximum_command() -> MailboxCommandData {
-    let last = DateTime::<Utc>::MAX_UTC;
+    let issued_at = "+262142-12-31T23:59:59.999999996Z";
+    let last = "+262142-12-31T23:59:59.999999999Z";
     let value = json!({
         "command_id":"mbc_ffffffff-ffff-7fff-8fff-ffffffffffff",
         "input":{
@@ -12,7 +12,7 @@ fn maximum_command() -> MailboxCommandData {
             "sender_role":"rol_ffffffff-ffff-7fff-8fff-fffffffffffe",
             "recipient_role":"rol_ffffffff-ffff-7fff-8fff-ffffffffffff",
             "kind":"reply","body":"\u{1}".repeat(65536),"reply_to":"\u{3}".repeat(1024),
-            "created_at":last-chrono::TimeDelta::nanoseconds(3),"expires_at":last
+            "created_at":issued_at,"expires_at":last
         },
         "root":{
             "root_message_id":"\u{2}".repeat(1024),"input_depth":u32::MAX-1,
@@ -20,13 +20,14 @@ fn maximum_command() -> MailboxCommandData {
                 "per_attempt":{"calls":u64::MAX,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":u64::MAX},
                 "per_root":{"calls":u64::MAX,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":u64::MAX},
                 "max_reply_depth":u32::MAX,"max_concurrent":u32::MAX,
-                "issued_at":last-chrono::TimeDelta::nanoseconds(3),"expires_at":last
+                "issued_at":issued_at,"expires_at":last
             }
         },
         "reservation":{
             "reservation_id":"mrv_ffffffff-ffff-7fff-8fff-ffffffffffff",
             "held":{"calls":u64::MAX,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":u64::MAX},
-            "issued_at":last-chrono::TimeDelta::nanoseconds(2),"expires_at":last-chrono::TimeDelta::nanoseconds(1)
+            "issued_at":"+262142-12-31T23:59:59.999999997Z",
+            "expires_at":"+262142-12-31T23:59:59.999999998Z"
         },
         "policy_version":u64::MAX,
         "authorization_id":"authz_ffffffff-ffff-7fff-8fff-ffffffffffff",

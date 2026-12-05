@@ -10144,6 +10144,8 @@ current time or treating counts/references as actual authority or held resources
 UTC producer dates support signed extended years and nanoseconds. The reader
 accepts calendar years from `-262143` through `+262142`, including
 `-262143-01-01T00:00:00Z` and `+262142-12-31T23:59:59.999999999Z`.
+The mailbox command and transport size checks use that upper endpoint and
+the preceding nanoseconds to exercise the full date width.
 Calendar tuples keep that range in Python. The reader accepts canonical producer
 values. JSON whitespace and escape spellings can vary within the byte cap. Original
 bytes are retained, without re-serialization or participant text normalization.

@@ -3964,14 +3964,29 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     census still identifies a contained process-clock write.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.151`
-  Status: `pending` — pin the mailbox codec's maximum UTC fixture dates.
-  Owner: engineering, after the remaining server process-clock timestamps.
+  Status: `done` — mailbox codec fixtures use fixed maximum UTC dates.
+  Owner: REASONBRAID-REPAIR-1932, after clean `821ddc79`.
   Scope: replace the legacy calendar dependency in the mailbox command,
     prepared request envelope and inspection size witnesses. Keep the
     protocol's signed year and all nine fractional digits in the input
     fixtures.
+  Regression found by the Server library test build: removal of the last
+    production imports exposed two mailbox administrator fixtures that
+    inherited `DateTime` and `Utc` through glob imports. Restore their
+    test-local imports so the library test targets build. Migrate their
+    timestamp fixtures in the next owned slice.
   Acceptance: check the exact byte limits in Core and Server and decode the
     maximum dates in the ordinary prepared transport tests.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.152`
+  Status: `pending` — migrate the mailbox administration timeline fixtures.
+  Owner: engineering, after the maximum UTC codec fixtures.
+  Scope: replace Chrono in the composed send test's mailbox administrator
+    HTTP tests and its private policy, Handle grant and prepared request
+    controls. Keep the original database samples, elapsed offsets,
+    nanosecond transport strings and stored-precision comparisons.
+  Acceptance: check the composed send test through its native PostgreSQL
+    entry point, including current authority, replay and receipt contracts.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4157,7 +4172,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.151` | `pending` | Pin the mailbox codec's maximum UTC fixture dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.152` | `pending` | Migrate the mailbox administration timeline fixtures. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4317,6 +4332,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzg | `GENERATED-ARTIFACTS.6.17.5.148` | `done` | Three native cases cover incarnation and run dates, linkage and inspection receipts. |
 | 1fzh | `GENERATED-ARTIFACTS.6.17.5.149` | `done` | Two native cases cover operating-hours admission and the panel projection. |
 | 1fzi | `GENERATED-ARTIFACTS.6.17.5.150` | `done` | Four native cases cover the quarantine, usage cutoff and structured log clock. |
+| 1fzj | `GENERATED-ARTIFACTS.6.17.5.151` | `done` | Core and Server preserve the full-width UTC and prepared envelope limits. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8332,3 +8348,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The stored reason and timestamp agree with the live inbox view, and replay dispatches once. A completed command remains consumed, usage includes active holds and excludes unprotected expired holds, and the health probe emitted `dependency_health_changed` with a UTC `ts` ending in `+00:00`. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The node channel, budget and deployment chapters record the existing clock sources and operational log format.
 - Commit: REASONBRAID-REPAIR-1931 (leaf GENERATED-ARTIFACTS.6.17.5.150).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.151
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1932 | Pin the mailbox codec's maximum UTC fixture dates
+- Behavior: use fixed maximum-width UTC dates in the Core mailbox command and Server prepared envelope and inspection size fixtures. Restore the Server library test build with explicit imports in two mailbox administrator fixtures.
+- Limits: scoped test changes. The command, request, original response and metadata byte allowances retain their previous values.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Three size witnesses still constructed their dates through Chrono. The first Server library build also found two administrator fixtures that depended on timestamp imports removed from the production module in R1930–1931.
+- [x] **ADDRESSED** — Pin the full signed-year and nanosecond strings independently of the test clock. Give the administrator fixtures test-local imports until their already-owned migration.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-core --lib --offline -- --test-threads=1 --exact mailbox::codec::tests::maximum_valid_command_falsifies_fixed_budget_and_exact_byte_boundary` passed. The exact Server `--lib` cases `mailbox::transport::codec::tests::closed_envelopes_bound_full_text_and_reject_unknown_or_credential_disclosing_data` and `node_channel::mailbox_caller::guarded::tests::prepared_start::production_start_check_is_strict_scoped_and_body_free` passed against native PostgreSQL.
+- [x] **NO REGRESSION** — The tested limits remain 413049, 396019, 413166 and 22528 bytes. The encoded inspection retains the exact maximum timestamp. The first Server attempt stopped its cluster and kept ignored failure evidence. The corrected attempt stopped and removed its cluster.
+- [x] **LOCKSTEP** — The messages chapter names the maximum UTC boundary used by the command and transport size controls.
+- Commit: REASONBRAID-REPAIR-1932 (leaf GENERATED-ARTIFACTS.6.17.5.151).

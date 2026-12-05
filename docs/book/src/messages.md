@@ -476,12 +476,14 @@ to future opens. An opening time recorded while sharing was disabled
 stays private when sharing is enabled again.
 
 A subscribed sending role receives one `read_receipt` event for the first
-committed shared open. For example, when B opens A's question, A's stream
-receives the following event.
+committed shared open. The event carries the same checked UTC `opened_at`
+value as the HTTP opening receipt, including its stored microseconds and
+explicit `+00:00` offset. When B opens A's question, A's stream receives the
+following event.
 
 ```text
 event: read_receipt
-data: {"message_id":"msg_…","opened_at":"2026-12-02T12:00:00+00:00"}
+data: {"message_id":"msg_…","opened_at":"2026-12-02T12:00:00.123456+00:00"}
 ```
 
 A private open, a repeated open or a rolled-back open produces no receipt.

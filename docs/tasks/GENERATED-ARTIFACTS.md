@@ -3901,12 +3901,21 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     boundary, and origin-bound matching and presence.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.145`
-  Status: `pending` — migrate mailbox read-receipt notification dates.
-  Owner: engineering, after directory presence dates.
+  Status: `done` — mailbox read-receipt notification dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1926, after clean `55272bcb`.
   Scope: decode the committed mailbox notification with checked UTC and
     keep the public event's date format and sender routing.
   Acceptance: check exact date fidelity to the HTTP opening receipt,
     sender eligibility and the absence of private or rolled-back notices.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.146`
+  Status: `pending` — migrate thread invitation dates and expiry checks.
+  Owner: engineering, after mailbox receipt notification dates.
+  Scope: use checked UTC in invitation metadata, TTL arithmetic, the shared
+    invitation quota sample, and derived or transition-time expiry. Preserve
+    stored projection and event dates and the existing evaluation points.
+  Acceptance: check historic invitation metadata, exact TTL and date
+    precision, expiration, and accepted and declined invitations.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4092,7 +4101,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.145` | `pending` | Migrate mailbox read-receipt notification dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.146` | `pending` | Migrate thread invitation dates and expiry checks. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4246,6 +4255,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fza | `GENERATED-ARTIFACTS.6.17.5.142` | `done` | Five unit cases cover disclosure and mediated wire contracts. |
 | 1fzb | `GENERATED-ARTIFACTS.6.17.5.143` | `done` | Three native cases cover own-tenant registration dates, replay and resolution. |
 | 1fzc | `GENERATED-ARTIFACTS.6.17.5.144` | `done` | Three native cases cover own lease dates, foreign omission and origin matching. |
+| 1fzd | `GENERATED-ARTIFACTS.6.17.5.145` | `done` | Two native cases cover receipt dates, commit and subscriber preferences. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8183,3 +8193,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover exact expired-lease times, present null fields before leasing, and omission of both dates across tenants before and after consent. Origin-bound matching and presence retain their behavior. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The profiles chapter describes the lease date precision, format and visibility.
 - Commit: REASONBRAID-REPAIR-1925 (leaf GENERATED-ARTIFACTS.6.17.5.144).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.145
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1926 | Migrate mailbox read-receipt notification dates
+- Behavior: decode the mailbox relay's first-open date as checked UTC and emit it in the sender's live receipt.
+- Limits: PostgreSQL retains microseconds. The sender receives the same date and explicit UTC offset as the recipient's HTTP opening receipt, subject to the existing sharing and subscription choices.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The PostgreSQL mailbox notification relay still parsed the opened date through Chrono.
+- [x] **ADDRESSED** — Use the checked UTC wire type in the relay and retain the established event shape. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test messages --offline -- --test-threads=1 --exact only_committed_shared_opens_notify_the_sending_role optional_receipts_can_change_on_an_open_stream_without_muting_required_events` passed two native PostgreSQL cases.
+- [x] **NO REGRESSION** — Native results cover identical HTTP and event dates, sender routing, private and rolled-back opens, durable catch-up, and subscription preferences on the same connection. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The messages chapter documents the live event and HTTP date equality and shows exact microseconds.
+- Commit: REASONBRAID-REPAIR-1926 (leaf GENERATED-ARTIFACTS.6.17.5.145).

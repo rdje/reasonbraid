@@ -10,8 +10,8 @@ use axum::{
     response::{sse::Event, IntoResponse, Sse},
     Json,
 };
-use chrono::{DateTime, Utc};
 use futures_util::{stream, StreamExt};
+use reasonbraid_core::UtcTimestamp;
 use serde::Deserialize;
 use serde_json::json;
 use sqlx::{
@@ -48,7 +48,7 @@ enum Notice {
 struct ReadReceiptNotice {
     sender_role: String,
     message_id: String,
-    opened_at: DateTime<Utc>,
+    opened_at: UtcTimestamp,
 }
 
 #[derive(Clone, Deserialize)]

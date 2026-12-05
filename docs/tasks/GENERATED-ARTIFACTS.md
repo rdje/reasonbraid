@@ -3794,13 +3794,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     storage failure and rollback, and the absence of remaining wrapper callers.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.134`
-  Status: `pending` — migrate the stored mailbox read model.
-  Owner: engineering, after the checked connection clock slice.
+  Status: `done` — the stored mailbox read model uses checked UTC.
+  Owner: REASONBRAID-REPAIR-1915, after clean `463f89c1`.
   Scope: decode stored creation, expiry, acknowledgement and shared opening
     with checked UTC, and use that representation for receipts, replay and
     expiry comparisons. Preserve the defaults for older SELECT projections.
   Acceptance: check exact dates and optional fields, direct and broadcast
     replay, and acknowledgement expiry.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.135`
+  Status: `pending` — migrate the unopened mailbox cutoff and refusal dates.
+  Owner: engineering, after the stored mailbox read model.
+  Scope: use checked UTC for the unopened cutoff at the HTTP and PostgreSQL
+    boundary and for the stored refusal dates. Preserve the existing cutoff
+    grammar, strict exclusion and refusal ordering.
+  Acceptance: check offset and fractional precision on a paged unopened
+    mailbox, and exact ordered dates on the calling role's refusal list.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3986,7 +3995,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.134` | `pending` | Migrate the stored mailbox read model. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.135` | `pending` | Migrate the unopened mailbox cutoff and refusal dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4129,6 +4138,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fp | `GENERATED-ARTIFACTS.6.17.5.131` | `done` | Four native cases cover guarded expiry, bilateral offers and late routing rollback. |
 | 1fq | `GENERATED-ARTIFACTS.6.17.5.132` | `done` | Five native cases cover response, close, export dates and digests. |
 | 1fr | `GENERATED-ARTIFACTS.6.17.5.133` | `done` | Four native cases cover inspection, the shared clock after waits and a budget fault rollback. |
+| 1fs | `GENERATED-ARTIFACTS.6.17.5.134` | `done` | Two unit and five native cases cover exact mailbox dates, expiry, replay and retirement. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7923,3 +7933,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover fresh database sampling after waits, budget storage failure and rollback, successful inspection, and matching open-hidden, closed-hidden and absent responses. No Rust callers of the legacy wrapper remain. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The recruitment chapter describes the direct checked clock and the focused inspection results. The dedicated lifetime and fault verification retains its existing owner.
 - Commit: REASONBRAID-REPAIR-1914 (leaf GENERATED-ARTIFACTS.6.17.5.133).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.134
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1915 | Migrate stored mailbox dates and receipt reads
+- Behavior: decode creation, expiry, acknowledgement and shared opening as checked UTC. Use the same representation for sender and recipient views, replay and ACK expiry.
+- Limits: PostgreSQL retains microseconds. The sender-only retirement and shared opening fields still default when their columns are absent. Mailbox cutoff and refusal dates retain their separate migration task.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The stored mailbox row still decoded dates through Chrono and receipt calls bridged the shared UTC send clock back into that type.
+- [x] **ADDRESSED** — Decode the four dates at the row boundary, preserve absent projection defaults and propagate other decoding failures. Keep the existing database evaluation time for the sent view and compare replay lifetime in whole seconds. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact messages::tests::the_recipient_reads_the_body_and_the_sender_does_not messages::tests::the_state_is_derived_when_read` passed two. Exact native `messages` cases `a_redelivery_is_answered_once_and_a_reused_key_conflicts`, `the_recipient_controls_explicit_read_receipts_independently_of_ack`, `a_peer_broadcast_keeps_its_original_scoped_deliveries_on_replay` and `an_ack_waiting_on_its_input_rechecks_expiry_before_committing`, plus `retirement::what_waited_for_a_retired_role_is_settled_where_its_sender_looks`, passed.
+- [x] **NO REGRESSION** — All four dates retain the explicit UTC offset and agree with PostgreSQL at microsecond precision. Creation and expiry agree across the receipt, inbox and sent page. Replay retains dates and rejects a different lifetime. Privacy, expiry after the ACK wait and the sent retirement state hold. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The messages chapter documents the date format, expiry comparison and sender state precedence.
+- Commit: REASONBRAID-REPAIR-1915 (leaf GENERATED-ARTIFACTS.6.17.5.134).

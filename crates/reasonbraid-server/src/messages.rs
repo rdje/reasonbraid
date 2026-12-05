@@ -19,7 +19,7 @@
 use chrono::{DateTime, Utc};
 use reasonbraid_core::UtcTimestamp;
 use serde::Serialize;
-use sqlx::{PgConnection, Postgres, Transaction};
+use sqlx::{postgres::PgRow, PgConnection, Postgres, Row, Transaction};
 
 pub(crate) mod send;
 pub(crate) use send::{SendError, SendOutcome, SendRefusal};
@@ -133,7 +133,7 @@ pub fn check(draft: &Draft<'_>) -> Result<i64, Refusal> {
 }
 
 /// A stored message.
-#[derive(Debug, Clone, sqlx::FromRow)]
+#[derive(Debug, Clone)]
 pub struct Stored {
     pub message_id: String,
     pub sender_id: String,
@@ -141,19 +141,51 @@ pub struct Stored {
     pub kind: String,
     pub body: String,
     pub reply_to: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
-    pub acknowledged_at: Option<DateTime<Utc>>,
+    pub created_at: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
+    pub acknowledged_at: Option<UtcTimestamp>,
     /// The thread an `invitation` names (`PARTICIPATION.2.5`); a principal's
     /// send names none.
     pub thread_id: Option<String>,
     /// Whether its recipient has been retired (`PARTICIPATION.3.3`). Read by
     /// the sender's view alone; every other read leaves it `false`.
-    #[sqlx(default)]
     pub recipient_retired: bool,
     /// Only the sender's view projects a shared open.
-    #[sqlx(default)]
-    pub shared_opened_at: Option<DateTime<Utc>>,
+    pub shared_opened_at: Option<UtcTimestamp>,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Stored {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        use crate::db::decode_utc_timestamp;
+
+        Ok(Self {
+            message_id: row.try_get("message_id")?,
+            sender_id: row.try_get("sender_id")?,
+            recipient_role: row.try_get("recipient_role")?,
+            kind: row.try_get("kind")?,
+            body: row.try_get("body")?,
+            reply_to: row.try_get("reply_to")?,
+            created_at: decode_utc_timestamp(row.try_get("created_at")?, "created_at")?,
+            expires_at: decode_utc_timestamp(row.try_get("expires_at")?, "expires_at")?,
+            acknowledged_at: row
+                .try_get::<Option<time::OffsetDateTime>, _>("acknowledged_at")?
+                .map(|at| decode_utc_timestamp(at, "acknowledged_at"))
+                .transpose()?,
+            thread_id: row.try_get("thread_id")?,
+            recipient_retired: match row.try_get("recipient_retired") {
+                Err(sqlx::Error::ColumnNotFound(_)) => false,
+                result => result?,
+            },
+            shared_opened_at: match row
+                .try_get::<Option<time::OffsetDateTime>, _>("shared_opened_at")
+            {
+                Err(sqlx::Error::ColumnNotFound(_)) => None,
+                result => result?
+                    .map(|at| decode_utc_timestamp(at, "shared_opened_at"))
+                    .transpose()?,
+            },
+        })
+    }
 }
 
 /// What became of a message, derived when read (nothing sweeps): the design's
@@ -172,7 +204,7 @@ pub enum State {
 impl Stored {
     /// Its state at `now`. An acknowledgement made before expiry stands.
     /// Retirement takes precedence over expiry for pending messages.
-    pub fn state(&self, now: DateTime<Utc>) -> State {
+    pub fn state(&self, now: UtcTimestamp) -> State {
         if self.acknowledged_at.is_some() {
             State::Acknowledged
         } else if self.recipient_retired {
@@ -187,11 +219,13 @@ impl Stored {
     /// Whether `draft`, sent with the same key, asks for this message again: a
     /// redelivery is answered with it, anything else is a key reused.
     pub fn answers(&self, draft: &Draft<'_>, ttl: i64) -> bool {
+        let lifetime_seconds =
+            self.expires_at.signed_nanoseconds_since(self.created_at) / 1_000_000_000;
         self.recipient_role == draft.recipient_role
             && self.kind == draft.kind
             && self.body == draft.body
             && self.reply_to.as_deref() == draft.reply_to
-            && (self.expires_at - self.created_at).num_seconds() == ttl
+            && lifetime_seconds == i128::from(ttl)
     }
 
     /// The recipient's view: the message whole, with who sent it.
@@ -209,7 +243,7 @@ impl Stored {
     }
 
     /// The sender's view: everything but the body, which it wrote.
-    pub fn receipt(&self, now: DateTime<Utc>) -> serde_json::Value {
+    pub fn receipt(&self, now: UtcTimestamp) -> serde_json::Value {
         let mut receipt = serde_json::json!({
             "message_id": self.message_id,
             "sender_id": self.sender_id,
@@ -559,7 +593,7 @@ pub async fn acknowledge(
         return Ok(Acknowledged::Already(stored));
     }
     let now = crate::authority::transaction::database_now_utc_in_tx(transaction).await?;
-    if UtcTimestamp::from(stored.expires_at) <= now {
+    if stored.expires_at <= now {
         return Ok(Acknowledged::Expired(stored));
     }
     let updated = sqlx::query_as(
@@ -833,9 +867,7 @@ mod tests {
 
     #[test]
     fn the_recipient_reads_the_body_and_the_sender_does_not() {
-        let created = DateTime::parse_from_rfc3339("2026-10-02T00:00:00Z")
-            .unwrap()
-            .with_timezone(&Utc);
+        let created: UtcTimestamp = "2026-10-02T00:00:00.123456Z".parse().unwrap();
         let stored = Stored {
             message_id: "msg_1".into(),
             sender_id: "role_a".into(),
@@ -844,23 +876,28 @@ mod tests {
             body: "which build broke?".into(),
             reply_to: None,
             created_at: created,
-            expires_at: created + chrono::Duration::seconds(60),
+            expires_at: "2026-10-02T00:01:00.123456Z".parse().unwrap(),
             acknowledged_at: None,
             thread_id: None,
             recipient_retired: false,
             shared_opened_at: None,
         };
-        assert_eq!(stored.delivery()["body"], "which build broke?");
-        assert_eq!(stored.delivery()["sender_id"], "role_a");
-        assert!(stored.receipt(created).get("body").is_none());
-        assert_eq!(stored.receipt(created)["state"], "queued");
+        let delivery = stored.delivery();
+        assert_eq!(delivery["body"], "which build broke?");
+        assert_eq!(delivery["sender_id"], "role_a");
+        assert_eq!(delivery["created_at"], "2026-10-02T00:00:00.123456+00:00");
+        let receipt = stored.receipt(created);
+        assert!(receipt.get("body").is_none());
+        assert!(receipt.get("opened_at").is_none());
+        assert!(receipt["acknowledged_at"].is_null());
+        assert_eq!(receipt["state"], "queued");
     }
 
     #[test]
     fn the_state_is_derived_when_read() {
-        let created = DateTime::parse_from_rfc3339("2026-10-02T00:00:00Z")
-            .unwrap()
-            .with_timezone(&Utc);
+        let created = "2026-10-02T00:00:00Z".parse().unwrap();
+        let expiry = "2026-10-02T00:01:00Z".parse().unwrap();
+        let later = "2026-10-02T00:01:30Z".parse().unwrap();
         let mut stored = Stored {
             message_id: "msg_1".into(),
             sender_id: "role_a".into(),
@@ -869,31 +906,22 @@ mod tests {
             body: "q".into(),
             reply_to: None,
             created_at: created,
-            expires_at: created + chrono::Duration::seconds(60),
+            expires_at: expiry,
             acknowledged_at: None,
             thread_id: None,
             recipient_retired: false,
             shared_opened_at: None,
         };
         assert_eq!(stored.state(created), State::Queued);
-        assert_eq!(
-            stored.state(created + chrono::Duration::seconds(60)),
-            State::Expired
-        );
-        stored.acknowledged_at = Some(created + chrono::Duration::seconds(30));
-        assert_eq!(
-            stored.state(created + chrono::Duration::seconds(90)),
-            State::Acknowledged
-        );
+        assert_eq!(stored.state(expiry), State::Expired);
+        stored.acknowledged_at = Some("2026-10-02T00:00:30Z".parse().unwrap());
+        assert_eq!(stored.state(later), State::Acknowledged);
         // `PARTICIPATION.3.3`: a retired recipient is final for an unread
         // message, and an acknowledgement made before still stands.
         stored.recipient_retired = true;
         assert_eq!(stored.state(created), State::Acknowledged);
         stored.acknowledged_at = None;
         assert_eq!(stored.state(created), State::RecipientRetired);
-        assert_eq!(
-            stored.state(created + chrono::Duration::seconds(90)),
-            State::RecipientRetired
-        );
+        assert_eq!(stored.state(later), State::RecipientRetired);
     }
 }

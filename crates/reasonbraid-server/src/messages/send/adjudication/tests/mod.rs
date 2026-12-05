@@ -183,7 +183,7 @@ pub(in crate::messages::send) async fn administrative_conjunction(
             send_in_tx(context,tenant,&caller,Some(&delegation),&draft(&recipient,&input,"adjudicated-rollback")).await? else { panic!("actual admin plus caller/source Send must provisionally insert") };
         let coherent:bool=sqlx::query_scalar("SELECT admin.action='tenant_admin' AND admin.decision='allowed' AND admin.actor=$4 AND admin.subject_id IS NULL AND admin.decided_at=$3 AND send.action='message_send' AND send.decision='allowed' AND send.actor=$4 AND send.subject_id=$5 AND send.decided_at=$3 FROM authorization_records admin JOIN authorization_records send ON send.record_id=$2 WHERE admin.record_id=$1")
             .bind(admin_ref).bind(authz_ref).bind(crate::db::encode_utc_timestamp(at)?).bind(actor_handle_for_subject(&caller).to_string()).bind(delegation.on_behalf_of.id_string()).fetch_one(context.connection(tenant,GuardMode::Shared)?).await?;
-        assert!(coherent && UtcTimestamp::from(message.created_at)==at && message.sender_id==delegation.on_behalf_of.id_string());
+        assert!(coherent && message.created_at==at && message.sender_id==delegation.on_behalf_of.id_string());
         Err(SendError::Storage(sqlx::Error::Protocol("owned whole caller rollback".into())))
     })).await;
     assert!(matches!(aborted, Err(SendError::Storage(_))));

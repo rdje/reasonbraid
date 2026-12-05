@@ -7449,7 +7449,7 @@ async fn send_message(
     match outcome {
         SendOutcome::Inserted { message, at, .. } => {
             tx.commit().await?;
-            Ok((StatusCode::CREATED, Json(message.receipt(at.into()))).into_response())
+            Ok((StatusCode::CREATED, Json(message.receipt(at))).into_response())
         }
         SendOutcome::Existing { message, at, .. } => {
             tx.commit().await?;
@@ -7567,7 +7567,7 @@ fn redelivery(
             ),
         });
     }
-    let mut receipt = stored.receipt(now.into());
+    let mut receipt = stored.receipt(now);
     receipt["replayed"] = json!(true);
     Ok((StatusCode::OK, Json(receipt)).into_response())
 }
@@ -7738,9 +7738,10 @@ async fn list_sent_messages(
     )
     .await?;
     // Each state at the database's clock, the one expiry is written against.
-    let now: DateTime<Utc> = sqlx::query_scalar("SELECT now()")
+    let now = sqlx::query_scalar("SELECT now()")
         .fetch_one(&state.pool)
         .await?;
+    let now = crate::db::decode_utc_timestamp(now, "now")?;
     Ok(Json(json!({
         "messages": rows.iter().map(|row| row.receipt(now)).collect::<Vec<_>>(),
         "next": next,

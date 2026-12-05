@@ -879,6 +879,8 @@ async fn a_redelivery_is_answered_once_and_a_reused_key_conflicts() {
     assert_eq!(status, 200, "{again}");
     assert_eq!(again["replayed"], true);
     assert_eq!(again["message_id"], first["message_id"]);
+    assert_eq!(again["created_at"], first["created_at"]);
+    assert_eq!(again["expires_at"], first["expires_at"]);
     assert_eq!(
         count(
             &pool,
@@ -900,6 +902,11 @@ async fn a_redelivery_is_answered_once_and_a_reused_key_conflicts() {
     let mut changed = question(&b, "k1");
     changed["body"] = json!("a different question");
     let (status, answer) = send(&client, &server.base(), &a, changed).await;
+    assert_eq!(status, 409, "{answer}");
+    assert_eq!(answer["code"], "idempotency_mismatch");
+    let mut changed_ttl = question(&b, "k1");
+    changed_ttl["expires_in_seconds"] = json!(60);
+    let (status, answer) = send(&client, &server.base(), &a, changed_ttl).await;
     assert_eq!(status, 409, "{answer}");
     assert_eq!(answer["code"], "idempotency_mismatch");
 }
@@ -1324,6 +1331,10 @@ async fn the_recipient_controls_explicit_read_receipts_independently_of_ack() {
     assert_eq!(ids(&inbox), vec![first_id]);
     let (_, sent) = read(&client, &base, &sender, "/v1/messages/sent").await;
     assert!(sent["messages"][0].get("opened_at").is_none());
+    for field in ["created_at", "expires_at"] {
+        assert_eq!(inbox["messages"][0][field], first[field]);
+        assert_eq!(sent["messages"][0][field], first[field]);
+    }
 
     let open = |role: &str, id: &str| {
         client
@@ -1356,18 +1367,24 @@ async fn the_recipient_controls_explicit_read_receipts_independently_of_ack() {
     assert_eq!(sent["messages"][0]["state"], "queued");
     let (status, first_ack) = ack(&client, &base, &recipient, first_id).await;
     assert_eq!(status, 200);
-    let (opened_at, acknowledged_at): (time::OffsetDateTime, time::OffsetDateTime) =
-        sqlx::query_as(
-            "SELECT opened_at, acknowledged_at FROM role_messages \
+    let (created_at, expires_at, opened_at, acknowledged_at): (
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+    ) = sqlx::query_as(
+        "SELECT created_at, expires_at, opened_at, acknowledged_at FROM role_messages \
              WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3",
-        )
-        .bind(&tenant)
-        .bind(&recipient)
-        .bind(first_id)
-        .fetch_one(&pool)
-        .await
-        .expect("the stored open and acknowledgement");
+    )
+    .bind(&tenant)
+    .bind(&recipient)
+    .bind(first_id)
+    .fetch_one(&pool)
+    .await
+    .expect("the stored message dates");
     for (wire, stored) in [
+        (&first["created_at"], created_at),
+        (&first["expires_at"], expires_at),
         (&first_open["opened_at"], opened_at),
         (&first_ack["acknowledged_at"], acknowledged_at),
     ] {

@@ -93,10 +93,14 @@ sender already has:
 }
 ```
 
-A message's `state` is `queued` until its recipient acknowledges it
-(`acknowledged`) or its expiry passes (`expired`); if its recipient is retired
-before reading it, it reads `recipient_retired`, which is final. The state is worked out when
-a message is read, so nothing has to sweep old messages away.
+The sent page reports `acknowledged` when an acknowledgement is stored.
+Otherwise it reports `recipient_retired` for a retired recipient, `expired`
+once the expiry passes, or `queued`. The server derives state when it reads
+the message.
+
+Receipts and inbox entries read the stored creation and expiry as checked
+UTC. The dates carry the explicit `+00:00` offset and retain PostgreSQL's
+microsecond precision. A replay returns the original dates.
 
 ## Broadcast to peers in your tenant
 
@@ -831,11 +835,10 @@ implemented. Public activation and actual original host completion remain pendin
 ## What the sender sees
 
 `GET /v1/messages/sent` lists what the caller sent, a role or a person, oldest
-first and paged the same way. The status is `queued` while it waits,
-`acknowledged` with `acknowledged_at` once its recipient has dealt with it,
-`expired` if it ran out before acknowledgement, or `recipient_retired`
-if the recipient retired before acknowledgement. A shared explicit open adds
-`opened_at` regardless of that status. The sender sees it in this sent view.
+first and paged the same way. The sent page compares expiry with PostgreSQL's
+current clock. A stored acknowledgement gives `acknowledged_at`, and a
+shared explicit open adds `opened_at` regardless of the message's state. Both
+dates use the same UTC format as creation and expiry.
 
 ## Refusing a sender
 

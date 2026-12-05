@@ -3812,13 +3812,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     mailbox, and exact ordered dates on the calling role's refusal list.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.136`
-  Status: `pending` — migrate node inbox inspection and administrator presence dates.
-  Owner: engineering, after the remaining mailbox dates.
+  Status: `done` — node inbox inspection and administrator presence dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1917, after clean `99f92daf`.
   Scope: decode stored node inbox acknowledgements and quarantines for HTTP
     and MCP, and the node lease dates and evaluation clock for administrator
     presence. Keep the existing wire spellings and authority contracts.
   Acceptance: check reported dates and absent values for examined inbox rows
     and node leases, plus the tenant predicates and presence states.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.137`
+  Status: `pending` — migrate stored recruitment call windows.
+  Owner: engineering, after node inspection.
+  Scope: decode stored advertisement, join deadline and expiry through checked
+    UTC, then compare the retained response and close clocks directly with
+    those values. Preserve the call's guarded read and public date formats.
+  Acceptance: check the response window at retained locks, close and
+    inspection of an existing call, and boundary-date precision.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4004,7 +4013,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.136` | `pending` | Migrate node inbox inspection and administrator presence dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.137` | `pending` | Migrate stored recruitment call windows. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4149,6 +4158,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fr | `GENERATED-ARTIFACTS.6.17.5.133` | `done` | Four native cases cover inspection, the shared clock after waits and a budget fault rollback. |
 | 1fs | `GENERATED-ARTIFACTS.6.17.5.134` | `done` | Two unit and five native cases cover exact mailbox dates, expiry, replay and retirement. |
 | 1ft | `GENERATED-ARTIFACTS.6.17.5.135` | `done` | Two native cases cover strict cutoff, paging and exact refusal dates. |
+| 1fu | `GENERATED-ARTIFACTS.6.17.5.136` | `done` | Three native cases cover inbox and lease dates, matching HTTP and MCP output, and tenant scoping. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7969,3 +7979,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The offset-bearing cutoff includes the message one microsecond earlier and excludes the message at equality. Pagination, private-open exclusion and read-only mailbox behavior hold. Owned refusal dates retain their exact microseconds and order, and another role still sees its own empty list. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The messages chapter documents the cutoff precision with an offset example and the refusal list's dates and ordering.
 - Commit: REASONBRAID-REPAIR-1916 (leaf GENERATED-ARTIFACTS.6.17.5.135).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.136
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1917 | Migrate node inbox inspection and administrator presence dates
+- Behavior: decode the node inbox's acknowledgement and quarantine dates and the administrator's lease dates as checked UTC. Use the checked PostgreSQL time to evaluate presence holds.
+- Limits: PostgreSQL retains microseconds. The HTTP inbox and MCP read seam use `Z`. The administrator presence list uses `+00:00` and preserves nulls for missing lease dates.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both operator readers still decoded stored timestamps through Chrono, including the presence clock passed to UTC hold evaluation.
+- [x] **ADDRESSED** — Apply checked decoding before serialization and hold evaluation. Preserve the view and tenant predicates and the shared MCP reader. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_inbox --offline -- --test-threads=1 --exact quarantine_skips_replay_and_poll_and_is_inspectable a_foreign_administrator_cannot_read_another_tenants_inbox` passed two. Exact `node_channel::the_offline_known_distinction_and_the_operator_enumeration` passed on the same owned database.
+- [x] **NO REGRESSION** — Native results match the stored dates down to the microsecond and show the same inbox body through HTTP and the MCP read seam. A foreign administrator's inbox read stays empty. The administrator list distinguishes expired and never-issued leases, preserves their dates and nulls, and refuses a non-admin. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The Node channel and MCP chapters describe the stable date formats and stored precision.
+- Commit: REASONBRAID-REPAIR-1917 (leaf GENERATED-ARTIFACTS.6.17.5.136).

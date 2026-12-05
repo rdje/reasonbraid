@@ -392,6 +392,7 @@ async fn quarantine_skips_replay_and_poll_and_is_inspectable() {
         .map(|c| c["command_id"].as_str().unwrap())
         .collect();
     assert_eq!(poll_ids, vec!["cmd_quar_1", "cmd_quar_3"]);
+    ack_cursor(&client, &base, node_id, 3, fencing_token, lease_epoch).await;
 
     // The inspection surface shows the delivery + quarantine facts.
     let inspection = client
@@ -410,7 +411,7 @@ async fn quarantine_skips_replay_and_poll_and_is_inspectable() {
         .iter()
         .find(|r| r["command_id"] == "cmd_quar_2")
         .expect("the quarantined row is listed");
-    assert!(quarantined_row["quarantined_at"].is_string());
+    assert!(quarantined_row["acknowledged_at"].is_null());
     assert_eq!(
         quarantined_row["quarantine_reason"],
         json!("poison payload from the adapter"),
@@ -425,6 +426,41 @@ async fn quarantine_skips_replay_and_poll_and_is_inspectable() {
             .all(|r| r["quarantined_at"].is_null()),
         "only the quarantined row carries a quarantine"
     );
+    for (command_id, field, sql) in [
+        (
+            "cmd_quar_1",
+            "acknowledged_at",
+            "SELECT acknowledged_at FROM node_inbox WHERE node_id = $1 AND command_id = $2",
+        ),
+        (
+            "cmd_quar_2",
+            "quarantined_at",
+            "SELECT quarantined_at FROM node_inbox WHERE node_id = $1 AND command_id = $2",
+        ),
+    ] {
+        let row = inbox["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["command_id"] == command_id)
+            .expect("the inspected command");
+        let stored: time::OffsetDateTime = sqlx::query_scalar(sql)
+            .bind(node_id)
+            .bind(command_id)
+            .fetch_one(&pool)
+            .await
+            .expect("the stored inspection date");
+        let wire = row[field].as_str().expect("the reported inspection date");
+        assert!(wire.ends_with('Z'), "{wire}");
+        let checked: UtcTimestamp = wire.parse().unwrap();
+        assert_eq!(checked.unix_nanoseconds(), stored.unix_timestamp_nanos());
+    }
+
+    let principal = reasonbraid_core::GrantSubject::Human(alice.parse().unwrap());
+    let mcp = reasonbraid_server::mcp_read_internal::inbox(&pool, &principal, &tenant, node_id)
+        .await
+        .expect("MCP inbox inspection");
+    assert_eq!(mcp, inbox, "both readers expose the same stored dates");
 }
 
 /// The operator-action refusals are typed: `tenant_admin` only (a role is 403),

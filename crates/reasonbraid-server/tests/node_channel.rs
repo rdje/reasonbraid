@@ -3796,14 +3796,15 @@ async fn the_offline_known_distinction_and_the_operator_enumeration() {
     seed_node_in_tenant(&pool, &tenant, &expired).await;
     // The expired-lease node: a lease whose clock ran out (the stale handling
     // already refuses its heartbeat — the fencing test; here the PRESENCE leg).
-    let past = chrono::Utc::now() - chrono::Duration::minutes(5);
+    let past = time::macros::datetime!(2000-01-03 02:03:04.123456 UTC);
+    let seen = time::macros::datetime!(2000-01-03 02:02:04.654321 UTC);
     sqlx::query(
         "INSERT INTO node_leases (node_id, fencing_token, lease_expires_at, last_seen_at) \
          VALUES ($1, 'fnc_expired', $2, $3)",
     )
     .bind(&expired)
     .bind(past)
-    .bind(past)
+    .bind(seen)
     .execute(&pool)
     .await
     .expect("seed the expired lease");
@@ -3872,15 +3873,17 @@ async fn the_offline_known_distinction_and_the_operator_enumeration() {
         assert_eq!(node["state"], json!("offline"), "{node}");
         let expiry = &node["lease_expires_at"];
         if node["node_id"] == json!(expired) {
-            assert!(
-                expiry.as_str().is_some(),
-                "the expiry rides the row: {node}"
+            assert_eq!(expiry, "2000-01-03T02:03:04.123456+00:00", "{node}");
+            assert_eq!(
+                node["last_seen_at"], "2000-01-03T02:02:04.654321+00:00",
+                "{node}"
             );
         } else {
             assert!(
                 expiry.is_null(),
                 "the never-leased row has no expiry: {node}"
             );
+            assert!(node["last_seen_at"].is_null(), "{node}");
         }
     }
 

@@ -35,6 +35,9 @@ its principal header.
 | `list_inbox` | one node's inbox rows with their delivery states | `authorize_tenant_admin` for the named tenant, then `inbox_inspection` | `GET /v1/nodes/inbox` |
 | `get_policy_bundle` | the site's registered policy documents, digest-pinned | the caller must be enrolled; then `policy::list` | `GET /v1/policies` |
 
+The inbox tool shares the HTTP format for stored acknowledgement and
+quarantine dates, including their microseconds and `Z` suffix.
+
 Each read names a **tenant argument**, and that named tenant is both what
 authority is checked against and what the select is bound to — the two cannot
 disagree without the read returning nothing. Deriving the tenant from the target

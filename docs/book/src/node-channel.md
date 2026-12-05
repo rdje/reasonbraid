@@ -662,7 +662,10 @@ tenant answers `404 unknown_node` — the same answer a node that does not exist
 gives, so the surface never reveals which node ids are real. This read is scoped
 to a single node the caller already names; the tenant-wide enumeration is
 `GET /v1/admin/nodes/presence?tenant_id=…`, which additionally requires a
-`tenant_admin` grant (see [Authority](authority.md)). Each row there also carries
+`tenant_admin` grant (see [Authority](authority.md)). The administration view
+reads both stored lease dates as checked UTC and renders them with the
+explicit `+00:00` offset. It uses PostgreSQL's evaluation time for hold reasons.
+Each row there also carries
 the node's `region` (its host's, or the site's home region when the host was never
 placed), `route` (`open` or `closed`) and `route_refusal`, which names why a closed
 route refuses. The route is decided by the same check dispatch asks, so a node shown
@@ -1151,6 +1154,9 @@ Every inbox row carries a **derived** delivery state, returned by
 `GET /v1/nodes/inbox` and by the MCP `list_inbox` tool. It is derived from the
 columns the channel already writes — never stored in parallel — so it cannot
 drift from the facts it describes.
+
+Both readers return stored `acknowledged_at` and `quarantined_at` dates
+as UTC with a `Z` suffix and microsecond precision. A missing date is `null`.
 
 ```text
 queued → offered → transport_received → consumed

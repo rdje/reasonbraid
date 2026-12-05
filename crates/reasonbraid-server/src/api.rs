@@ -2232,8 +2232,8 @@ pub struct InboxRow {
     pub command_id: String,
     pub thread_id: String,
     pub payload: Value,
-    pub acknowledged_at: Option<DateTime<Utc>>,
-    pub quarantined_at: Option<DateTime<Utc>>,
+    pub acknowledged_at: Option<UtcTimestamp>,
+    pub quarantined_at: Option<UtcTimestamp>,
     pub quarantine_reason: Option<String>,
     /// The derived §10.6 delivery state (`node_inbox_state`): `queued` |
     /// `offered` | `transport_received` | `consumed` | `revoked` | `expired` |
@@ -2314,8 +2314,8 @@ pub(crate) async fn inbox_inspection(
         command_id: String,
         thread_id: String,
         payload: Value,
-        acknowledged_at: Option<DateTime<Utc>>,
-        quarantined_at: Option<DateTime<Utc>>,
+        acknowledged_at: Option<time::OffsetDateTime>,
+        quarantined_at: Option<time::OffsetDateTime>,
         quarantine_reason: Option<String>,
         delivery_state: String,
         result_refusal: Option<Value>,
@@ -2342,18 +2342,26 @@ pub(crate) async fn inbox_inspection(
         node_id: node_id.to_string(),
         rows: rows
             .into_iter()
-            .map(|r| InboxRow {
-                cursor: r.cursor,
-                command_id: r.command_id,
-                thread_id: r.thread_id,
-                payload: r.payload,
-                acknowledged_at: r.acknowledged_at,
-                quarantined_at: r.quarantined_at,
-                quarantine_reason: r.quarantine_reason,
-                delivery_state: r.delivery_state,
-                result_refusal: r.result_refusal,
+            .map(|r| {
+                Ok(InboxRow {
+                    cursor: r.cursor,
+                    command_id: r.command_id,
+                    thread_id: r.thread_id,
+                    payload: r.payload,
+                    acknowledged_at: r
+                        .acknowledged_at
+                        .map(|at| crate::db::decode_utc_timestamp(at, "acknowledged_at"))
+                        .transpose()?,
+                    quarantined_at: r
+                        .quarantined_at
+                        .map(|at| crate::db::decode_utc_timestamp(at, "quarantined_at"))
+                        .transpose()?,
+                    quarantine_reason: r.quarantine_reason,
+                    delivery_state: r.delivery_state,
+                    result_refusal: r.result_refusal,
+                })
             })
-            .collect(),
+            .collect::<Result<_, sqlx::Error>>()?,
     })
 }
 
@@ -2939,13 +2947,13 @@ async fn list_node_presence(
                 bool,
                 bool,
                 bool,
-                Option<chrono::DateTime<chrono::Utc>>,
-                Option<chrono::DateTime<chrono::Utc>>,
+                Option<time::OffsetDateTime>,
+                Option<time::OffsetDateTime>,
                 Option<i64>,
                 i64,
                 i64,
                 Option<Value>,
-                DateTime<Utc>,
+                time::OffsetDateTime,
                 Option<String>,
                 Option<String>,
             );
@@ -2987,7 +2995,14 @@ async fn list_node_presence(
                 home,
             ) in rows
             {
-                let hold = crate::presence::hold_from_stored(availability.as_ref(), now.into());
+                let last_seen_at = last_seen_at
+                    .map(|at| crate::db::decode_utc_timestamp(at, "last_seen_at"))
+                    .transpose()?;
+                let lease_expires_at = lease_expires_at
+                    .map(|at| crate::db::decode_utc_timestamp(at, "lease_expires_at"))
+                    .transpose()?;
+                let now = crate::db::decode_utc_timestamp(now, "now")?;
+                let hold = crate::presence::hold_from_stored(availability.as_ref(), now);
                 // The node's region and whether work can reach it
                 // (`PHASE-8.5.3.2.3`): asked of the same `regions::route` the
                 // dispatch asks, so the view cannot disagree with delivery. A

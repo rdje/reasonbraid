@@ -306,6 +306,12 @@ the action, the grant and boundary, the outcome and the time. A sweep that finds
 nothing due records `noop` rather than nothing, so an operator can show the sweep
 ran.
 
+The temporary class expires strictly after one day from creation, and the
+standard class strictly after 30 days. At the exact cutoff the snapshot is
+still live. An identical re-acquisition does not reset its retention age.
+The audit class has no automatic cutoff. A sweep records the shared database
+clock on its tombstones at microsecond precision.
+
 Issue the capability through the deployment-controlled operator tool, exactly as
 any other site action — `--action evidence_expire` on the boundary and on the
 grant bound to it. The full invocation, its environment and its prerequisites

@@ -36,7 +36,7 @@ pub async fn expire_evidence(
         reason.as_str(),
         |conn, at| {
             Box::pin(async move {
-                let tombstoned = crate::snapshots::expire_due(conn, at).await?;
+                let tombstoned = crate::snapshots::expire_due(conn, at.into()).await?;
                 // A sweep that tombstones nothing is still an authorized act and
                 // still records one, so an operator can prove it ran and found
                 // nothing due.
@@ -92,7 +92,7 @@ pub async fn tombstone_evidence(
             let deletion_reason = deletion_reason.clone();
             Box::pin(async move {
                 let tombstoned =
-                    crate::snapshots::tombstone_in(conn, &snapshot_id, &deletion_reason, at)
+                    crate::snapshots::tombstone_in(conn, &snapshot_id, &deletion_reason, at.into())
                         .await?;
                 Ok(Ok(Effect::write(
                     json!({ "snapshot_id": snapshot_id, "tombstoned": tombstoned }),

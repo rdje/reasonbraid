@@ -1868,12 +1868,15 @@ async fn a_retention_class_nobody_knows_becomes_standard_on_upgrade() {
     );
     // …and the sweep runs over what the upgrade left.
     let mut conn = pool.acquire().await.unwrap();
-    reasonbraid_server::snapshots::expire_due(
+    let expired = reasonbraid_server::snapshots::expire_due(
         &mut conn,
-        chrono::Utc::now() + chrono::Duration::days(40),
+        reasonbraid_core::UtcTimestamp::now()
+            .checked_add_duration(std::time::Duration::from_secs(40 * 86_400))
+            .expect("a representable sweep timestamp"),
     )
     .await
     .expect("the sweep runs after the upgrade");
+    assert_eq!(expired, 1, "the upgraded standard snapshot expires");
 }
 
 /// `SIGNOFF-REPAIR.11.74.3`, migration 0121: the built-in `architecture_decision`

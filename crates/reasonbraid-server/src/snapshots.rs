@@ -32,9 +32,10 @@
 //! no unbound read in this module — a caller cannot ask for a snapshot
 //! without naming the tenant the answer is for.
 
-use reasonbraid_core::UtcTimestamp;
+use reasonbraid_core::{InvalidUtcTimestamp, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
+use std::time::Duration;
 use time::OffsetDateTime;
 
 /// The typed snapshot submission (the receipts' common facts + the bytes).
@@ -912,7 +913,7 @@ pub async fn tombstone(
         &mut *pool.acquire().await?,
         snapshot_id,
         reason,
-        chrono::Utc::now(),
+        UtcTimestamp::now(),
     )
     .await
 }
@@ -929,7 +930,7 @@ pub async fn tombstone_in(
     conn: &mut sqlx::PgConnection,
     snapshot_id: &str,
     reason: &str,
-    at: chrono::DateTime<chrono::Utc>,
+    at: UtcTimestamp,
 ) -> Result<bool, sqlx::Error> {
     let result = sqlx::query(
         "UPDATE evidence_snapshots SET deleted_at = $3, deletion_reason = $2 \
@@ -937,7 +938,7 @@ pub async fn tombstone_in(
     )
     .bind(snapshot_id)
     .bind(reason)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .execute(&mut *conn)
     .await?;
     Ok(result.rows_affected() > 0)
@@ -962,15 +963,18 @@ pub(crate) fn evidence_id(prefix: &str) -> String {
 /// The retention classes a snapshot may carry (`SIGNOFF-REPAIR.11.53`); the
 /// submit refuses any other, and `migrations/0117` checks new rows.
 pub const RETENTION_CLASSES: [&str; 3] = ["standard", "temporary", "audit"];
+const DAY_SECONDS: u64 = 86_400;
+const STANDARD_RETENTION: Duration = Duration::from_secs(30 * DAY_SECONDS);
+const TEMPORARY_RETENTION: Duration = Duration::from_secs(DAY_SECONDS);
 
 /// The retention classes' TTLs (the §12.9 enforcement): the audit class
 /// never expires (binding decisions stay addressable for the charter's
 /// audit period); standard = 30 days; temporary = 1 day.
-pub fn retention_ttl(retention_class: &str) -> Option<chrono::Duration> {
+pub fn retention_ttl(retention_class: &str) -> Option<Duration> {
     match retention_class {
         "audit" => None,
-        "temporary" => Some(chrono::Duration::days(1)),
-        _ => Some(chrono::Duration::days(30)),
+        "temporary" => Some(TEMPORARY_RETENTION),
+        _ => Some(STANDARD_RETENTION),
     }
 }
 
@@ -990,19 +994,27 @@ pub fn retention_ttl(retention_class: &str) -> Option<chrono::Duration> {
 /// committed without its audit record would be an unattributable deletion.
 pub async fn expire_due(
     conn: &mut sqlx::PgConnection,
-    now: chrono::DateTime<chrono::Utc>,
+    now: UtcTimestamp,
 ) -> Result<u64, sqlx::Error> {
     // `SIGNOFF-REPAIR.11.53`: the tombstone carries the sweep's own `now`, not
     // the transaction start. The three classes are the only ones a row can
     // hold (`migrations/0117`), so these two statements cover every row that
     // can expire; `audit` never does.
+    let cutoff = |ttl| {
+        let at = now
+            .checked_sub_duration(ttl)
+            .ok_or_else(|| sqlx::Error::Encode(Box::new(InvalidUtcTimestamp)))?;
+        crate::db::encode_utc_timestamp(at)
+    };
+    let standard_cutoff = cutoff(STANDARD_RETENTION)?;
+    let temporary_cutoff = cutoff(TEMPORARY_RETENTION)?;
     let result = sqlx::query(
         "UPDATE evidence_snapshots SET deleted_at = $3, deletion_reason = $1 \
          WHERE deleted_at IS NULL AND retention_class = 'standard' AND created_at < $2",
     )
     .bind("the retention expired")
-    .bind(now - chrono::Duration::days(30))
-    .bind(now)
+    .bind(standard_cutoff)
+    .bind(crate::db::encode_utc_timestamp(now)?)
     .execute(&mut *conn)
     .await?;
     let standard = result.rows_affected();
@@ -1011,8 +1023,8 @@ pub async fn expire_due(
          WHERE deleted_at IS NULL AND retention_class = 'temporary' AND created_at < $2",
     )
     .bind("the retention expired")
-    .bind(now - chrono::Duration::days(1))
-    .bind(now)
+    .bind(temporary_cutoff)
+    .bind(crate::db::encode_utc_timestamp(now)?)
     .execute(&mut *conn)
     .await?;
     Ok(standard + result.rows_affected())

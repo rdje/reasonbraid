@@ -11629,8 +11629,8 @@ async fn the_retention_enforcement_and_the_freshness_surface() {
     // clock-crossing repair: the hardcoded horizons went stale at the
     // midnight boundary and the freshness list grew an extra row).
     let horizon = |offset_days: i64| {
-        let day = chrono::Utc::now().date_naive() + chrono::Duration::days(offset_days);
-        format!("{}T00:00:00Z", day.format("%Y-%m-%d"))
+        let day = time::OffsetDateTime::now_utc().date() + time::Duration::days(offset_days);
+        format!("{day}T00:00:00Z")
     };
     let temporary = submit_snapshot(
         b"the temporary bytes",
@@ -11652,8 +11652,8 @@ async fn the_retention_enforcement_and_the_freshness_surface() {
 
     // Expiry is measured from the stored creation time, not a calendar date
     // chosen when this test was written. Observe PostgreSQL's actual values.
-    let created: std::collections::BTreeMap<String, chrono::DateTime<chrono::Utc>> =
-        sqlx::query_as::<_, (String, chrono::DateTime<chrono::Utc>)>(
+    let created: std::collections::BTreeMap<String, time::OffsetDateTime> =
+        sqlx::query_as::<_, (String, time::OffsetDateTime)>(
             "SELECT snapshot_id, created_at FROM evidence_snapshots WHERE reference_id=$1",
         )
         .bind(&reference_id)
@@ -11663,9 +11663,9 @@ async fn the_retention_enforcement_and_the_freshness_surface() {
         .into_iter()
         .collect();
     assert_eq!(created.len(), 3);
-    let temporary_due = created[&temporary_id] + chrono::Duration::days(1);
-    let standard_due = created[&fresh_id] + chrono::Duration::days(30);
-    let tick = chrono::Duration::microseconds(1); // PostgreSQL timestamp precision.
+    let temporary_due = created[&temporary_id] + time::Duration::days(1);
+    let standard_due = created[&fresh_id] + time::Duration::days(30);
+    let tick = time::Duration::microseconds(1); // PostgreSQL timestamp precision.
     assert!(temporary_due + tick < standard_due);
     let snapshot_rows = || async {
         sqlx::query_scalar::<_, Value>(
@@ -11684,7 +11684,10 @@ async fn the_retention_enforcement_and_the_freshness_surface() {
     // one it made through HTTP; what the route is responsible for — the site
     // capability, the server clock and the audit record — is measured by
     // `the_retention_sweep_requires_site_authority_and_the_server_clock`.
-    let expire_at = |at: chrono::DateTime<chrono::Utc>| {
+    let expire_at = |at: time::OffsetDateTime| {
+        let at =
+            reasonbraid_core::UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond())
+                .expect("a representable sweep timestamp");
         let pool = pool.clone();
         async move {
             let mut conn = pool.acquire().await.expect("a connection for the sweep");
@@ -11755,7 +11758,7 @@ async fn the_retention_enforcement_and_the_freshness_surface() {
     assert!(stored["refreshed_at"].is_string(), "{stored}");
 
     // Re-fetching identical bytes does not reset the original retention age.
-    let refreshed_created: chrono::DateTime<chrono::Utc> =
+    let refreshed_created: time::OffsetDateTime =
         sqlx::query_scalar("SELECT created_at FROM evidence_snapshots WHERE snapshot_id=$1")
             .bind(&fresh_id)
             .fetch_one(&pool)
@@ -11778,7 +11781,7 @@ async fn the_retention_enforcement_and_the_freshness_surface() {
     // The audit class has no automatic TTL. Advancing this fixture's expiry
     // observation beyond both finite classes must preserve its exact row.
     assert_eq!(
-        expire_at(created[&audit_id] + chrono::Duration::days(365)).await,
+        expire_at(created[&audit_id] + time::Duration::days(365)).await,
         0
     );
     assert_eq!(snapshot_rows().await, after_standard);
@@ -12216,7 +12219,7 @@ async fn the_retention_sweep_requires_site_authority_and_the_server_clock() {
     let live = |snapshot_id: String| {
         let pool = pool.clone();
         async move {
-            let deleted: Option<chrono::DateTime<chrono::Utc>> = sqlx::query_scalar(
+            let deleted: Option<time::OffsetDateTime> = sqlx::query_scalar(
                 "SELECT deleted_at FROM evidence_snapshots WHERE snapshot_id = $1",
             )
             .bind(&snapshot_id)
@@ -12370,29 +12373,44 @@ async fn the_retention_sweep_requires_site_authority_and_the_server_clock() {
     );
 
     // The deletion record says what actually happened.
-    let reason: String =
-        sqlx::query_scalar("SELECT deletion_reason FROM evidence_snapshots WHERE snapshot_id = $1")
-            .bind(&beta_snapshot)
-            .fetch_one(&pool)
-            .await
-            .expect("read the deletion reason");
+    let (reason, deleted_at): (String, time::OffsetDateTime) = sqlx::query_as(
+        "SELECT deletion_reason, deleted_at FROM evidence_snapshots WHERE snapshot_id = $1",
+    )
+    .bind(&beta_snapshot)
+    .fetch_one(&pool)
+    .await
+    .expect("read the deletion reason");
     assert_eq!(reason, "the retention expired");
+    let swept_at = reasonbraid_core::UtcTimestamp::parse_rfc3339(
+        body["swept_at"]
+            .as_str()
+            .expect("the sweep receipt has a clock"),
+    )
+    .expect("the sweep receipt has a UTC timestamp");
+    assert_eq!(
+        deleted_at.unix_timestamp_nanos(),
+        swept_at.unix_nanoseconds()
+    );
 
     // The act is audited as a site decision, denial included.
-    let decisions: Vec<(String, String)> = sqlx::query_as(
-        "SELECT outcome, reason FROM public.site_audit \
+    let decisions: Vec<(String, String, time::OffsetDateTime)> = sqlx::query_as(
+        "SELECT outcome, reason, decided_at FROM public.site_audit \
          WHERE action = 'evidence_expire' ORDER BY decided_at",
     )
     .fetch_all(&pool)
     .await
     .expect("read the site audit");
     assert!(
-        decisions.iter().any(|(outcome, _)| outcome == "denied"),
+        decisions.iter().any(|(outcome, _, _)| outcome == "denied"),
         "the unauthorized sweep left no denial record: {decisions:?}"
     );
-    assert!(
-        decisions.iter().any(|(outcome, _)| outcome == "applied"),
-        "the authorized sweep left no applied record: {decisions:?}"
+    let (_, _, decided_at) = decisions
+        .iter()
+        .find(|(outcome, _, _)| outcome == "applied")
+        .expect("the authorized sweep leaves an applied audit record");
+    assert_eq!(
+        *decided_at, deleted_at,
+        "the audit records the same instant"
     );
     eprintln!(
         "retention sweep: unauthorized 403 with both tenants' rows live; authorized sweep tombstoned 1 due row and left 1 live; caller clock refused 400; {} site audit rows",
@@ -20167,17 +20185,24 @@ async fn a_retention_class_is_one_the_sweep_knows_and_its_tombstone_carries_the_
 
     // The sweep, at a time forty days on: standard and temporary are due;
     // audit never is.
-    let at = chrono::Utc::now() + chrono::Duration::days(40);
+    let database_time: time::OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
+        .fetch_one(&pool)
+        .await
+        .expect("read the database clock");
+    let at = database_time + time::Duration::days(40);
+    let sweep_at =
+        reasonbraid_core::UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond())
+            .expect("a representable sweep timestamp");
     {
         let mut conn = pool.acquire().await.unwrap();
-        reasonbraid_server::snapshots::expire_due(&mut conn, at)
+        reasonbraid_server::snapshots::expire_due(&mut conn, sweep_at)
             .await
             .unwrap();
     }
     let deleted = |id: String| {
         let pool = pool.clone();
         async move {
-            sqlx::query_scalar::<_, Option<chrono::DateTime<chrono::Utc>>>(
+            sqlx::query_scalar::<_, Option<time::OffsetDateTime>>(
                 "SELECT deleted_at FROM evidence_snapshots WHERE snapshot_id = $1",
             )
             .bind(id)
@@ -20190,7 +20215,7 @@ async fn a_retention_class_is_one_the_sweep_knows_and_its_tombstone_carries_the_
         match deleted(ids[class].clone()).await {
             None => failures.push(format!("3: the {class} snapshot was not swept")),
             // 4. The tombstone carries the sweep's time, not the transaction's.
-            Some(stamp) if (stamp - at).num_seconds().abs() > 1 => failures.push(format!(
+            Some(stamp) if stamp != at => failures.push(format!(
                 "4: the {class} tombstone says {stamp}, the sweep ran at {at}"
             )),
             Some(_) => {}
@@ -20201,15 +20226,37 @@ async fn a_retention_class_is_one_the_sweep_knows_and_its_tombstone_carries_the_
     }
     // 5. A NAMED tombstone (the site act's path) carries the time it is given
     // too: the audit row, which the sweep leaves, is tombstoned at a chosen time.
-    let named_at = chrono::Utc::now() + chrono::Duration::days(3);
+    let named_at = reasonbraid_core::UtcTimestamp::parse_rfc3339("1999-12-31T23:59:59.999998499Z")
+        .expect("a historical named tombstone timestamp");
     {
         let mut conn = pool.acquire().await.unwrap();
-        reasonbraid_server::snapshots::tombstone_in(&mut conn, &ids["audit"], "named", named_at)
-            .await
-            .unwrap();
+        assert!(reasonbraid_server::snapshots::tombstone_in(
+            &mut conn,
+            &ids["audit"],
+            "named",
+            named_at
+        )
+        .await
+        .unwrap());
+        assert!(!reasonbraid_server::snapshots::tombstone_in(
+            &mut conn,
+            &ids["audit"],
+            "repeated",
+            reasonbraid_core::UtcTimestamp::now(),
+        )
+        .await
+        .unwrap());
+        let reason: String = sqlx::query_scalar(
+            "SELECT deletion_reason FROM evidence_snapshots WHERE snapshot_id = $1",
+        )
+        .bind(&ids["audit"])
+        .fetch_one(&mut *conn)
+        .await
+        .expect("read the first deletion reason");
+        assert_eq!(reason, "named");
     }
     match deleted(ids["audit"].clone()).await {
-        Some(stamp) if (stamp - named_at).num_seconds().abs() <= 1 => {}
+        Some(stamp) if stamp == time::macros::datetime!(1999-12-31 23:59:59.999999 UTC) => {}
         other => failures.push(format!(
             "5: the named tombstone says {other:?}, it was given {named_at}"
         )),

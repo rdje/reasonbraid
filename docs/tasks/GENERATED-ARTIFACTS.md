@@ -3046,15 +3046,29 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     tenant transfer fixtures at their existing entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.68`
-  Status: `pending` — migrate snapshot retention cutoffs and tombstone dates.
-  Owner: engineering, after the snapshot submission dates.
+  Status: `done` — migrate snapshot retention cutoffs and tombstone dates.
+  Owner: REASONBRAID-REPAIR-1848, after clean `b75f9fa0`.
   Scope: move named tombstones and the temporary and standard retention
     sweeps to shared UTC and the checked PostgreSQL encoder. Preserve the
     site act's post-lock database clock, original retention age and audit
     transaction as required by ROADMAP §12.9.
   Acceptance: check both strict TTL boundaries at native precision, the
     audit class, named tombstones, and the authorized HTTP sweep. Preserve
-    the first tombstone when retried and a new row when re-acquired.
+    the first tombstone when retried and a new row when re-acquired. Check
+    upgraded retention classes through the existing migration fixture.
+    The tombstone and retention fixture decisions and the evidence rules
+    chapter govern the narrow write migration.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.69`
+  Status: `pending` — migrate protected site boundary and grant windows.
+  Owner: engineering, after the snapshot retention clocks.
+  Scope: move typed issuance and the `rb-site` CLI to shared UTC. Preserve
+    floor-to-microsecond normalization, identical parent/child coverage,
+    checked PostgreSQL binds and the scope receipts required by ROADMAP
+    §4.4, §4.5 and §16.4. The post-lock evaluation clock is a separate slice.
+  Acceptance: check a historical fractional input, an extended-year
+    expiry, parent containment, a window collapsed after normalization
+    and the normal protected CLI.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3203,7 +3217,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.68` | `pending` | Migrate snapshot retention cutoffs and tombstone dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.69` | `pending` | Migrate protected site boundary and grant validity windows. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3280,6 +3294,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cv | `GENERATED-ARTIFACTS.6.17.5.65` | `done` | Two receipt units and three native acquisition cases pass for UTC dates and stored evidence. |
 | 1cw | `GENERATED-ARTIFACTS.6.17.5.66` | `done` | Four PostgreSQL cases pass for exact stored snapshot dates, tenant freshness, replay and retention. |
 | 1cx | `GENERATED-ARTIFACTS.6.17.5.67` | `done` | Five native PostgreSQL cases pass for both snapshot classes, offset precision, replay and tenant transfer. |
+| 1cy | `GENERATED-ARTIFACTS.6.17.5.68` | `done` | Six PostgreSQL cases pass for strict TTL boundaries, a common sweep clock, named tombstones and upgraded rows. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6213,3 +6228,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **COMMIT INTEGRITY** — Follow the single argument of a direct checked UTC bind in provenance and escape triage. `python3 -B scripts/census_bound_instants.py --self-test` passed 37 controls, including fallible SQLx binding and an unrelated call. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites over 78 keys.
 - [x] **LOCKSTEP** — The evidence rules chapter covers the offset input, UTC storage precision, replay horizon and separate snapshot and citation writes.
 - Commit: REASONBRAID-REPAIR-1847 (leaf GENERATED-ARTIFACTS.6.17.5.67).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.68
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1848 | Migrate snapshot retention and tombstone dates
+- Behavior: calculate standard and temporary retention cutoffs from the supplied UTC instant and bind the cutoffs and tombstones through the checked PostgreSQL encoder. Both authorized deletion paths use the post-lock database clock.
+- Limits: PostgreSQL stores microseconds. The audit class has no automatic cutoff and the first tombstone keeps its time and reason. The site's shared clock type migrates separately.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both tombstone writers and the retention TTLs used Chrono directly. The site layer already supplied the database's own post-lock clock. The snapshot read uses checked UTC from the prior leaf.
+- [x] **ADDRESSED** — Use shared UTC and checked elapsed-time subtraction for both retention cutoffs. Preserve strict expiry, the authorization and audit transaction, and snapshot identity after tombstoning.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact the_retention_enforcement_and_the_freshness_surface the_retention_sweep_requires_site_authority_and_the_server_clock one_tenant_does_not_tombstone_evidence_another_tenant_cites a_retention_class_is_one_the_sweep_knows_and_its_tombstone_carries_the_sweeps_time` passed four in native PostgreSQL. Temporary and standard expiry begin strictly after their cutoffs. The HTTP sweep receipt, applied audit and stored tombstone agree exactly. The historical named tombstone stores `1999-12-31T23:59:59.999999Z` and repeats preserve its reason and time.
+- [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test evidence_git_snapshot --offline -- --nocapture --test-threads=1 --exact a_tombstoned_commit_acquired_again_is_a_new_row` and `cargo test --locked -p reasonbraid-server --test migration_upgrade --offline -- --nocapture --test-threads=1 --exact a_retention_class_nobody_knows_becomes_standard_on_upgrade` passed one each. The owned cluster was stopped and removed. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites.
+- [x] **LOCKSTEP** — The evidence rules chapter states the class cutoffs, strict boundary, replay age and sweep time precision.
+- Commit: REASONBRAID-REPAIR-1848 (leaf GENERATED-ARTIFACTS.6.17.5.68).

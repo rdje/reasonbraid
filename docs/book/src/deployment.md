@@ -588,6 +588,9 @@ python3 -B scripts/project_env.py python3 -B scripts/rehearse_rollback.py \
   are not. The list uses the same own-tenant administrator check as the other
   `/v1/admin/*` reads. From the CLI: `rb inspect incidents --as alice`.
 
+  `opened_at` is the earliest stored event time for the thread. It carries
+  the explicit `+00:00` offset and retains PostgreSQL's microseconds.
+
   ⚠️ **There is no separate incident record.** Its timeline is the thread's
   event log; its evidence, challenges and decision are the thread's. A second
   incident table was rejected because it could give a different answer to "is

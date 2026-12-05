@@ -577,6 +577,16 @@ async fn full_flow_inspects_state_through_the_api_only() {
         "the ordered audit timeline"
     );
     assert_eq!(events["next_cursor"], json!(7));
+    let (status, tail) = get(
+        &client,
+        &base,
+        &format!("/v1/threads/{thread_id}/events?tenant_id={tenant}&after=6"),
+        &alice_id,
+    )
+    .await;
+    assert_eq!(status, 200, "{tail}");
+    assert_eq!(tail["events"], json!([events["events"][6]]));
+    assert_eq!(tail["next_cursor"], 7);
 
     // `.1.5.1`: the contribution event carries its structured kind and evidence
     // references — the inspection surface renders them, nothing is silently dropped.
@@ -640,9 +650,10 @@ async fn full_flow_inspects_state_through_the_api_only() {
             "thread_contribute",
             "thread_contribute",
             "thread_close",
-            "thread_inspect",
-            "thread_inspect",
-            "thread_inspect",
+            "thread_inspect", // State.
+            "thread_inspect", // Full timeline.
+            "thread_inspect", // Timeline suffix.
+            "thread_inspect", // Audit.
         ],
         "every command and read left an audit record (reads recorded too)"
     );
@@ -1283,7 +1294,40 @@ async fn the_operator_lists_active_incidents_and_a_resolved_one_leaves_the_list(
     assert_eq!(incidents[0]["subject"], json!("database failover"));
     assert_eq!(incidents[0]["state"], json!("open"));
     assert_eq!(incidents[0]["workflow_step"], json!("solicit"));
-    assert!(incidents[0]["opened_at"].as_str().is_some(), "{listed}");
+    let earliest: time::OffsetDateTime = sqlx::query_scalar(
+        "SELECT min(committed_at) FROM event_log WHERE tenant_id = $1 AND aggregate_id = $2",
+    )
+    .bind(&tenant)
+    .bind(&incident)
+    .fetch_one(&pool)
+    .await
+    .expect("the stored opening time");
+    let open_wire = incidents[0]["opened_at"].as_str().unwrap();
+    assert!(open_wire.ends_with("+00:00"), "{listed}");
+    let opened_at: reasonbraid_core::UtcTimestamp = open_wire.parse().unwrap();
+    assert_eq!(
+        opened_at.unix_nanoseconds(),
+        earliest.unix_timestamp_nanos()
+    );
+
+    let (status, timeline) = get(
+        &client,
+        &base,
+        &format!("/v1/threads/{incident}/events?tenant_id={tenant}"),
+        &alice_id,
+    )
+    .await;
+    assert_eq!(status, 200, "{timeline}");
+    let opening_event = &timeline["events"][0];
+    assert_eq!(opening_event["event_type"], "thread.created");
+    let event_wire = opening_event["committed_at"].as_str().unwrap();
+    assert!(event_wire.ends_with('Z'), "{timeline}");
+    assert_eq!(
+        event_wire
+            .parse::<reasonbraid_core::UtcTimestamp>()
+            .unwrap(),
+        opened_at
+    );
 
     // The tenant boundary.
     let (status, _) = list(bob_id.clone(), tenant.clone()).await;

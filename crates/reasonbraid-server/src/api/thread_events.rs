@@ -1,6 +1,5 @@
 //! Tenant/reader-bound timeline DATA; callers retain inspection authorization.
 //! Legacy suffix and bounded whole-history acquisition share one blind view.
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{TenantId, ThreadId};
 use serde_json::{json, Value};
 use sqlx::PgPool;
@@ -26,7 +25,7 @@ pub(super) async fn read_visible_events(
     let tenant = tenant_id.to_string();
     let thread = thread_id.to_string();
     let claim = tenant.clone();
-    type Row = (String, String, i64, DateTime<Utc>, Value);
+    type Row = (String, String, i64, time::OffsetDateTime, Value);
     let rows: Vec<Row> = crate::rls::with_tenant_claim(pool, &claim, |tx| {
         Box::pin(async move {
             sqlx::query_as(
@@ -46,15 +45,17 @@ pub(super) async fn read_visible_events(
     let mut events: Vec<ServedEvent> = rows
         .into_iter()
         .map(
-            |(event_id, event_type, aggregate_version, committed_at, body)| ServedEvent {
-                event_id,
-                event_type,
-                aggregate_version,
-                committed_at: committed_at.into(),
-                body,
+            |(event_id, event_type, aggregate_version, committed_at, body)| {
+                Ok(ServedEvent {
+                    event_id,
+                    event_type,
+                    aggregate_version,
+                    committed_at: crate::db::decode_utc_timestamp(committed_at, "committed_at")?,
+                    body,
+                })
             },
         )
-        .collect();
+        .collect::<Result<_, sqlx::Error>>()?;
     apply_blind_view(&mut events, reader);
     Ok(page(tenant_id, thread_id, events))
 }

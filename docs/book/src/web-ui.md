@@ -32,19 +32,18 @@ Every view is one of the existing inspection GETs, rendered as-is:
 | Node presence (derived from the lease clock; the caller's own tenant) | `GET /v1/nodes/presence?node_id=…` |
 | Node inbox (tenant_admin): each row's command, delivery state, the result's refusal if the control plane refused it, and any quarantine | `GET /v1/nodes/inbox?node_id=…&tenant_id=…` |
 
-The Timeline's read answers with one page of the thread's events, in commit
-order: `{thread_id, tenant_id, events, next_cursor}`, each event
-`{event_id, event_type, aggregate_version, committed_at, body}`, and `after=` with
-the page's `next_cursor` fetches the next. That shape is published as a JSON
+The Timeline's read orders events by `aggregate_version` and returns
+`{thread_id, tenant_id, events, next_cursor}`. Each event has
+`{event_id, event_type, aggregate_version, committed_at, body}`. Pass the
+page's `next_cursor` as `after` to read later versions. The response is published as a JSON
 Schema, `crates/reasonbraid-server/schema/reads/thread-events.schema.json`, and the
 tests check that what the server serves is exactly it (`PHASE-8.6.3.3`). ⚠️
 `crates/reasonbraid-core/schema/committed-event.schema.json` describes a richer
 committed-event envelope (ROADMAP §9.1) that no route serves; its own description
 now says so.
 
-Each event carries the stored commit instant as a UTC `date-time` string such
-as `2026-12-04T16:30:18.123456Z`. The timeline follows `aggregate_version`
-order, which also determines the cursor.
+Each event carries the stored commit instant as checked UTC with PostgreSQL's
+microsecond precision and a `Z` suffix, for example `2026-12-04T16:30:18.123456Z`.
 
 ⚠️ **The inbox panel did not work until `SIGNOFF-REPAIR.4.4.2.2`.** It sent
 `?node=`, but the route requires `node_id`, so every request was refused. It

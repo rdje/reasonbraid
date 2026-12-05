@@ -3613,7 +3613,7 @@ async fn list_active_incidents(
                 .collect();
             let tenant = q.tenant_id.to_string();
             let claim = tenant.clone();
-            let rows: Vec<(String, Value, DateTime<Utc>)> =
+            let rows: Vec<(String, Value, time::OffsetDateTime)> =
                 crate::rls::with_tenant_claim(&pool, &claim, |tx| {
                     Box::pin(async move {
                         sqlx::query_as(
@@ -3635,20 +3635,21 @@ async fn list_active_incidents(
                     })
                 })
                 .await?;
-            let incidents: Vec<Value> = rows
+            let incidents = rows
                 .into_iter()
                 .map(|(thread_id, projection, opened_at)| {
+                    let opened_at = crate::db::decode_utc_timestamp(opened_at, "opened_at")?;
                     let step = projection["workflow_step"].as_u64().unwrap_or(0) as usize;
-                    json!({
+                    Ok(json!({
                         "thread_id": thread_id,
                         "subject": projection["subject"],
                         "state": projection["state"],
                         "opened_at": opened_at.to_rfc3339(),
                         "workflow_step": projection["workflow_steps"].get(step),
                         "open_challenges": projection["open_challenges"],
-                    })
+                    }))
                 })
-                .collect();
+                .collect::<Result<Vec<_>, sqlx::Error>>()?;
             Ok(Json(json!({
                 "tenant_id": q.tenant_id.to_string(),
                 "incidents": incidents,

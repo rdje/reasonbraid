@@ -3865,13 +3865,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     recorded refusals and the existing tenant inspection checks.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.141`
-  Status: `pending` — migrate thread timeline and incident opening dates.
-  Owner: engineering, after operator refusal dates.
+  Status: `done` — thread timeline and incident opening dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1922, after clean `820fea77`.
   Scope: decode stored event dates in the thread timeline and the derived
     opening dates in the administrator's active incident list. Preserve
     chronological views, cursors, scope and blind contributions.
   Acceptance: check exact dates in both views and existing timeline cursor,
     visibility and active incident behavior.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.142`
+  Status: `pending` — migrate authenticated resolver disclosure and mediated receipt dates.
+  Owner: engineering, after timeline and incident opening dates.
+  Scope: use checked UTC for the time in the authenticated resolver
+    disclosure and in mediated second-verifier payloads. Preserve the
+    sampling point, wire formats and disclosure boundaries.
+  Acceptance: check exact serialized dates, the authenticated disclosure
+    contract and second-verifier payload round trips.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4057,7 +4066,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.141` | `pending` | Migrate thread timeline and incident opening dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.142` | `pending` | Migrate authenticated resolver disclosure and mediated receipt dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4207,6 +4216,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fw | `GENERATED-ARTIFACTS.6.17.5.138` | `done` | Three native cases cover offered dates, tenant visibility and post-insert routing. |
 | 1fx | `GENERATED-ARTIFACTS.6.17.5.139` | `done` | Two unit and two native cases cover response precision, replacement and panel inspection. |
 | 1fy | `GENERATED-ARTIFACTS.6.17.5.140` | `done` | Three native cases cover exact operator refusal dates and existing list contracts. |
+| 1fz | `GENERATED-ARTIFACTS.6.17.5.141` | `done` | Four native cases cover event dates, incident dates, cursors and visibility. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8092,3 +8102,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Returned IDs and dates agree with the stored rows down to the microsecond in both lists. The newest-first order, refusal words, optional fields, cap and tenant checks hold. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The recruitment and evidence chapters give exact examples of the refusal date format and precision.
 - Commit: REASONBRAID-REPAIR-1921 (leaf GENERATED-ARTIFACTS.6.17.5.140).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.141
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1922 | Migrate thread timeline and incident opening dates
+- Behavior: decode event timestamps and the earliest stored incident event time as checked UTC.
+- Limits: PostgreSQL retains microseconds. The timeline returns `Z`, and the incident list returns the explicit `+00:00` offset. The timeline still follows aggregate version.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The timeline still adapted a Chrono value into its UTC response type, and the incident opening reader decoded its date through Chrono.
+- [x] **ADDRESSED** — Apply checked decoding to both event-log reads. Keep tenant filters, ordering and cursor and blind rules. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test command_api --offline -- --test-threads=1 --exact every_thread_read_answers_a_hidden_or_absent_thread_the_same_way full_flow_inspects_state_through_the_api_only the_operator_lists_active_incidents_and_a_resolved_one_leaves_the_list` passed three. Exact `profiles::the_blind_contributions_commit_at_the_round_advance` passed on the same owned database.
+- [x] **NO REGRESSION** — The timeline and incident list agree with the stored instant to the microsecond, with their respective date formats. The cursor returns the same final event as the full timeline, and hidden, blind and resolved views retain their behavior. The first run exposed an outdated audit count in the expanded test. The additional cursor read records its own audit entry, which the corrected assertion now verifies. Both clusters stopped. Successful evidence was consumed and the stopped failure evidence remains local.
+- [x] **LOCKSTEP** — The web console and deployment chapters describe the date formats, precision and timeline order.
+- Commit: REASONBRAID-REPAIR-1922 (leaf GENERATED-ARTIFACTS.6.17.5.141).

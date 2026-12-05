@@ -3582,6 +3582,74 @@ async fn administrative_inspections_commit_named_human_role_and_denial_receipts(
 }
 
 #[tokio::test]
+async fn spend_breaker_inspection_preserves_stored_utc_dates() {
+    let _guard = api_guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (status, owner) = enroll(
+        &client,
+        &base,
+        json!({"kind":"human","name":"breaker-status-owner"}),
+    )
+    .await;
+    assert_eq!(status, 200, "{owner}");
+    let tenant = owner["tenant_id"].as_str().unwrap();
+    let principal = owner["principal_id"].as_str().unwrap();
+    let path = format!("/v1/admin/breakers?tenant_id={tenant}");
+
+    let (status, body, receipt) =
+        get_with_inspection_receipt(&client, &base, &path, principal).await;
+    assert_eq!(status, 200, "{body}");
+    assert!(receipt.is_some());
+    assert_eq!(body, json!({"tenant_id": tenant, "breaker": null}));
+
+    // Seed a previously stored row with an explicit input offset and millis.
+    sqlx::query(
+        "INSERT INTO spend_breakers (tenant_id, threshold, armed_at) \
+         VALUES ($1, $2, TIMESTAMPTZ '2026-02-03 04:05:06.010-02')",
+    )
+    .bind(tenant)
+    .bind(json!({"calls": 10}))
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (status, body, receipt) =
+        get_with_inspection_receipt(&client, &base, &path, principal).await;
+    assert_eq!(status, 200, "{body}");
+    assert!(receipt.is_some());
+    let mut expected = json!({
+        "tenant_id": tenant,
+        "breaker": {
+            "threshold": {"calls": 10},
+            "tripped": false,
+            "tripped_at": null,
+            "tripped_reason": null,
+            "armed_at": "2026-02-03T06:05:06.010+00:00"
+        }
+    });
+    assert_eq!(body, expected);
+
+    sqlx::query(
+        "UPDATE spend_breakers SET tripped_at = TIMESTAMPTZ '2026-02-04 11:35:10.123456+05:30', \
+         tripped_reason = 'fixture trip' WHERE tenant_id = $1",
+    )
+    .bind(tenant)
+    .execute(&pool)
+    .await
+    .unwrap();
+    expected["breaker"]["tripped"] = json!(true);
+    expected["breaker"]["tripped_at"] = json!("2026-02-04T06:05:10.123456+00:00");
+    expected["breaker"]["tripped_reason"] = json!("fixture trip");
+    let (status, body, receipt) =
+        get_with_inspection_receipt(&client, &base, &path, principal).await;
+    assert_eq!(status, 200, "{body}");
+    assert!(receipt.is_some());
+    assert_eq!(body, expected);
+}
+
+#[tokio::test]
 async fn inspection_audit_failure_refuses_reads_and_recovers_without_fabricated_receipts() {
     let _guard = api_guard().await;
     let Some(pool) = pool().await else { return };

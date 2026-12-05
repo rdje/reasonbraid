@@ -9708,9 +9708,9 @@ async fn inspect_breakers(
         |pool| async move {
             type BreakerRow = (
                 serde_json::Value,
-                Option<DateTime<Utc>>,
+                Option<time::OffsetDateTime>,
                 Option<String>,
-                DateTime<Utc>,
+                time::OffsetDateTime,
             );
             let row: Option<BreakerRow> = sqlx::query_as(
                 "SELECT threshold, tripped_at, tripped_reason, armed_at \
@@ -9719,17 +9719,24 @@ async fn inspect_breakers(
             .bind(q.tenant_id.to_string())
             .fetch_optional(&pool)
             .await?;
-            Ok(Json(json!({
-                "tenant_id": q.tenant_id.to_string(),
-                "breaker": row.map(
-                    |(threshold, tripped_at, tripped_reason, armed_at)| json!({
+            let breaker = row
+                .map(|(threshold, tripped_at, tripped_reason, armed_at)| {
+                    let tripped_at = tripped_at
+                        .map(|stored| crate::db::decode_utc_timestamp(stored, "tripped_at"))
+                        .transpose()?;
+                    let armed_at = crate::db::decode_utc_timestamp(armed_at, "armed_at")?;
+                    Ok::<_, sqlx::Error>(json!({
                         "threshold": threshold,
                         "tripped": tripped_at.is_some(),
-                        "tripped_at": tripped_at.map(|d| d.to_rfc3339()),
+                        "tripped_at": tripped_at.map(UtcTimestamp::to_rfc3339),
                         "tripped_reason": tripped_reason,
                         "armed_at": armed_at.to_rfc3339(),
-                    })
-                ),
+                    }))
+                })
+                .transpose()?;
+            Ok(Json(json!({
+                "tenant_id": q.tenant_id.to_string(),
+                "breaker": breaker,
             })))
         },
     )

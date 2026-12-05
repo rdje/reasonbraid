@@ -1094,6 +1094,25 @@ GET  /v1/admin/breakers          the current state
 POST /v1/admin/breakers/reset    release the latch
 ```
 
+Read the current state with `GET /v1/admin/breakers?tenant_id=ten_…` using a
+tenant administrator. The response includes `tenant_id` and `breaker`. A tenant
+with no breaker row receives `"breaker": null`. An armed breaker can return
+this `breaker` object.
+
+```json
+{
+  "threshold": {"calls": 10},
+  "tripped": false,
+  "tripped_at": null,
+  "tripped_reason": null,
+  "armed_at": "2026-02-03T06:05:06.010+00:00"
+}
+```
+
+After a trip, `tripped` is true and the response exposes the stored trip time
+and reason. Both date fields use UTC with `+00:00` and retain the fraction
+stored by PostgreSQL, for example `2026-02-04T06:05:10.123456+00:00`.
+
 The [spend circuit breaker](budget.md) is a per-tenant latch, and its two
 administrative verbs were the weakest administrative path in the server. Each
 admitted the caller in its own transaction under a *shared* guard, and then ran

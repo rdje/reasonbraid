@@ -3465,12 +3465,21 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     thread/mailbox ordering cases, and rollback on a real storage failure.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.102`
-  Status: `pending` — migrate the operator spend-breaker status dates.
-  Owner: engineering, after the shared breaker clock.
+  Status: `done` — the operator spend-breaker status uses the shared UTC decoder.
+  Owner: REASONBRAID-REPAIR-1883, after clean `7dd75c3e`.
   Scope: replace the date decoder in the tenant administration read. Keep
     the existing field shape, stored UTC precision, and inspection authority.
   Acceptance: check the empty, armed and tripped responses, their exact UTC
     format, and the unchanged tenant scope.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.103`
+  Status: `pending` — migrate the guarded administrative breaker row read.
+  Owner: engineering, after the operator status dates.
+  Scope: replace the old trip date decoder used by arm and reset. Keep the
+    lock, the decision about whether a stored latch is tripped and the
+    existing effect and refusal distinctions.
+  Acceptance: check the retained latch state during re-arm and reset,
+    including no-op and absent states, and preserve the write's audit boundary.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3656,7 +3665,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.102` | `pending` | Migrate spend-breaker status dates and preserve the operator response. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.103` | `pending` | Migrate the guarded administrative breaker row read. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3767,6 +3776,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1e3 | `GENERATED-ARTIFACTS.6.17.5.99` | `done` | Four native cases preserve the stored issue and expiry, dispatch proof and central allowance. |
 | 1e4 | `GENERATED-ARTIFACTS.6.17.5.100` | `done` | Ten native cases preserve signed issuance windows, exact readback and admission ordering. |
 | 1e5 | `GENERATED-ARTIFACTS.6.17.5.101` | `done` | Four native cases preserve trip precision, reset, admission ordering and rollback. |
+| 1e6 | `GENERATED-ARTIFACTS.6.17.5.102` | `done` | Three native cases preserve the exact status response and inspection receipts. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7145,3 +7155,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact messages::send::tests::caller_composes_reply_quota_and_ack_before_commit` passed in the same owned PostgreSQL runner. It checks thread and mailbox admission in both orders and forces the trip write to fail, proving caller rollback. The owned cluster stopped and was removed. The bound timestamp census passed 80 sites and 39 self-test controls.
 - [x] **LOCKSTEP** — The budget guide describes the persisted trip precision and links the current signed Node Claim workflow.
 - Commit: REASONBRAID-REPAIR-1882 (leaf GENERATED-ARTIFACTS.6.17.5.101).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.102
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1883 | Migrate spend breaker status dates
+- Behavior: decode stored spend-breaker dates with shared UTC in the tenant administrator read.
+- Limits: PostgreSQL retains microseconds. The HTTP date strings use their existing explicit UTC offset and the two optional trip fields remain nullable.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The breaker status route still used Chrono to read and render both timestamps.
+- [x] **ADDRESSED** — Use the common checked UTC decoder and the existing compatible formatter. Keep the response fields and tenant inspection admission.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test command_api --offline -- --nocapture --test-threads=1 --exact spend_breaker_inspection_preserves_stored_utc_dates administrative_inspections_commit_named_human_role_and_denial_receipts inspection_audit_failure_refuses_reads_and_recovers_without_fabricated_receipts` passed three. The new case compares the complete empty, armed and tripped responses and their receipts, including millisecond and microsecond timestamps normalized from two offsets.
+- [x] **NO REGRESSION** — The other two cases check named human and role admission, foreign denial, audit failure and recovery. The owned PostgreSQL runner stopped and removed its cluster.
+- [x] **LOCKSTEP** — The authority guide names the status fields and shows the armed and tripped date formats.
+- Commit: REASONBRAID-REPAIR-1883 (leaf GENERATED-ARTIFACTS.6.17.5.102).

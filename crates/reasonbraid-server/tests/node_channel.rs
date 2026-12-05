@@ -2313,6 +2313,7 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
         UtcTimestamp::from(before_handshake) <= handshake.server_time
             && handshake.server_time <= UtcTimestamp::from(after_handshake)
     );
+    assert_eq!(handshake.server_time.unix_nanoseconds() % 1_000, 0);
 
     let poll = channel
         .poll(handshake.current_cursor)
@@ -2326,6 +2327,7 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
         UtcTimestamp::from(after_handshake) <= poll.server_time
             && poll.server_time <= UtcTimestamp::from(after_poll)
     );
+    assert_eq!(poll.server_time.unix_nanoseconds() % 1_000, 0);
 
     let presence = async || -> Value {
         client
@@ -3879,6 +3881,8 @@ async fn the_presence_read_is_bound_to_the_callers_tenant() {
         "no lease was ever issued: {p}"
     );
     assert_eq!(p["online"], json!(false), "{p}");
+    assert_eq!(p.get("last_seen_at"), Some(&Value::Null), "{p}");
+    assert_eq!(p.get("lease_expires_at"), Some(&Value::Null), "{p}");
 
     server.crash();
 }

@@ -625,13 +625,13 @@ pub struct HeartbeatResponse {
 pub struct PresenceResponse {
     pub node_id: String,
     pub online: bool,
-    /// The node.s workload certificate was revoked (`.1.3.1`): presence
+    /// The node's workload certificate was revoked (`.1.3.1`): presence
     /// reads `suspended` whatever the lease says — a revoked node cannot
     /// re-handshake.
     pub suspended: bool,
-    /// The derived seven-state presence (`.3.2.1`, `.11.24.1.2`,
-    /// `.11.4.7.2.1.5.3.2.2.1`): `available` | `busy` | `draining` | `held` |
-    /// `offline` | `suspended` | `unknown`.
+    /// State of a visible enrolled node: `available`, `busy`, `draining`,
+    /// `held`, `offline`, `suspended`, or `retired`. The route returns
+    /// `404 unknown_node` when the node is absent from the caller's tenant.
     pub state: String,
     /// Why a `held` (or `draining`) role is not woken — the wake evaluator's
     /// verdict by name: `manual_only`, `off_hours`, `unreadable`, `draining`.
@@ -1006,7 +1006,7 @@ impl NodeChannelState {
     pub async fn epochs_and_server_time(
         &self,
         node_id: &str,
-    ) -> Result<(BTreeMap<String, i64>, DateTime<Utc>), sqlx::Error> {
+    ) -> Result<(BTreeMap<String, i64>, UtcTimestamp), sqlx::Error> {
         // ONE statement, so every epoch and the clock are read from one
         // snapshot. The tenants are exactly the ones the node may act for NOW
         // (`SIGNOFF-REPAIR.5.3.6`): its own, and each tenant with an identity
@@ -1016,7 +1016,7 @@ impl NodeChannelState {
         // command of that tenant the node still holds has no epoch reference
         // and is refused at the dispatch gate. (REPAIR-0449 sent every tenant
         // with a row in the inbox, which kept a departed tenant's epoch alive.)
-        let rows: Vec<(String, i64, DateTime<Utc>)> = sqlx::query_as(
+        let rows: Vec<(String, i64, time::OffsetDateTime)> = sqlx::query_as(
             "SELECT t.tenant_id, t.revocation_epoch, clock_timestamp() \
              FROM tenants t \
              WHERE t.tenant_id IN (SELECT n.tenant_id FROM nodes n WHERE n.node_id = $1) \
@@ -1033,6 +1033,7 @@ impl NodeChannelState {
             .first()
             .map(|(_, _, at)| *at)
             .ok_or(sqlx::Error::RowNotFound)?;
+        let server_time = crate::db::decode_utc_timestamp(server_time, "clock_timestamp")?;
         Ok((
             rows.into_iter()
                 .map(|(tenant, epoch, _)| (tenant, epoch))
@@ -2203,12 +2204,12 @@ impl NodeChannelState {
             online: bool,
             suspended: bool,
             retired: bool,
-            last_seen_at: Option<DateTime<Utc>>,
-            lease_expires_at: Option<DateTime<Utc>>,
+            last_seen_at: Option<time::OffsetDateTime>,
+            lease_expires_at: Option<time::OffsetDateTime>,
             concurrency: Option<i64>,
             in_flight: i64,
             availability: Option<Value>,
-            now: DateTime<Utc>,
+            now: time::OffsetDateTime,
         }
         let row: Option<PresenceRow> = sqlx::query_as(
             "SELECT online, suspended, retired, last_seen_at, lease_expires_at, \
@@ -2226,27 +2227,33 @@ impl NodeChannelState {
         .bind(tenant_id)
         .fetch_optional(&self.pool)
         .await?;
-        Ok(row.map(|r| {
-            let hold = crate::presence::hold_from_stored(r.availability.as_ref(), r.now.into());
-            PresenceResponse {
-                node_id: node_id.to_string(),
-                online: r.online,
-                suspended: r.suspended,
-                last_seen_at: r.last_seen_at.map(Into::into),
-                lease_expires_at: r.lease_expires_at.map(Into::into),
-                state: crate::presence::presence_state(
-                    true,
-                    r.retired,
-                    r.suspended,
-                    r.online,
-                    r.concurrency,
-                    r.in_flight,
-                    hold.as_ref(),
-                )
-                .as_str()
-                .to_string(),
-                hold: hold.as_ref().map(|h| h.wire_name().to_string()),
-            }
+        let Some(row) = row else { return Ok(None) };
+        let now = crate::db::decode_utc_timestamp(row.now, "now")?;
+        let hold = crate::presence::hold_from_stored(row.availability.as_ref(), now);
+        Ok(Some(PresenceResponse {
+            node_id: node_id.to_string(),
+            online: row.online,
+            suspended: row.suspended,
+            last_seen_at: row
+                .last_seen_at
+                .map(|at| crate::db::decode_utc_timestamp(at, "last_seen_at"))
+                .transpose()?,
+            lease_expires_at: row
+                .lease_expires_at
+                .map(|at| crate::db::decode_utc_timestamp(at, "lease_expires_at"))
+                .transpose()?,
+            state: crate::presence::presence_state(
+                true,
+                row.retired,
+                row.suspended,
+                row.online,
+                row.concurrency,
+                row.in_flight,
+                hold.as_ref(),
+            )
+            .as_str()
+            .to_string(),
+            hold: hold.as_ref().map(|h| h.wire_name().to_string()),
         }))
     }
 }
@@ -2671,7 +2678,7 @@ async fn handshake(
         lease_expires_at,
         revocation_epochs,
         lease_epoch,
-        server_time: server_time.into(),
+        server_time,
         offers_pending,
         serves: Some(ChannelVersionRange::SERVED),
         extensions: None,
@@ -2937,7 +2944,7 @@ async fn poll(
         current_cursor: current,
         commands,
         revocation_epochs,
-        server_time: server_time.into(),
+        server_time,
         extensions: None,
     }))
 }

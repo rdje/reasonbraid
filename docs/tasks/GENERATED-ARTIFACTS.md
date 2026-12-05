@@ -3299,15 +3299,29 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     fencing. Keep the existing observation field ownership.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.88`
-  Status: `pending` — migrate node presence and advertised database clock reads.
-  Owner: engineering, continuation after lease issuance and renewal.
+  Status: `done` — migrate node presence and advertised database clock reads.
+  Owner: REASONBRAID-REPAIR-1869, after clean `672041a4`.
   Scope: decode the lease dates and presence evaluation clock as checked UTC.
     Carry the handshake and poll database clock from the existing per-tenant
     epoch statement into the wire response as shared UTC. ROADMAP §16.4 and
-    the node channel presence and cached admission guide apply.
+    §10.2 and the node channel presence and cached admission guide apply.
+    Correct the response Rustdoc to include `retired` and describe absent
+    enrollment via the existing `404 unknown_node` response.
   Acceptance: check exact presence dates and absence of lease dates, tenant
     isolation and expiry. Check the handshake and poll clock against the
     database and retain the current tenant epoch map.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.89`
+  Status: `pending` — migrate node inbox acknowledgement timestamps.
+  Owner: engineering, continuation after presence and server clock reads.
+  Scope: pass a shared UTC instant to the existing acknowledgement writer,
+    inside the live signed lease transaction, and encode the timestamp for
+    PostgreSQL. Retain the offered-row filter, first acknowledgement and the
+    linked cross-domain receipts. SIGNOFF-REPAIR.4.2.4 and the node inbox
+    delivery-state chapter apply.
+  Acceptance: check the exact stored UTC acknowledgement and repeat behavior,
+    the existing transport/replay and prune boundary, and a fenced signed
+    session's refusal while a current session can acknowledge.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3456,7 +3470,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.88` | `pending` | Migrate node presence and handshake/poll database clock reads. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.89` | `pending` | Migrate node inbox acknowledgement timestamps. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3553,6 +3567,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1dp | `GENERATED-ARTIFACTS.6.17.5.85` | `done` | Six native cases preserve the stored caller clock, guarded lease and signed context. |
 | 1dq | `GENERATED-ARTIFACTS.6.17.5.86` | `done` | Two native cases preserve signed lease expiry and advancing post-lock verification. |
 | 1dr | `GENERATED-ARTIFACTS.6.17.5.87` | `done` | Six native cases preserve stored UTC expiry, observation precision and signed renewal fencing. |
+| 1ds | `GENERATED-ARTIFACTS.6.17.5.88` | `done` | Four native cases preserve UTC presence, clock bounds and the current tenant epoch map. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6747,3 +6762,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact node_channel::mailbox_caller::guarded::tests::prepared_http::prepared_http_bounds_authenticates_and_keeps_failures_private` passed the affected prepared HTTP fixture. The native integration cases verified the actual typed wire, original signed protocol binding and stale-epoch refusal. The owned cluster was stopped and removed. The bound timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The node presence and leases chapter explains the returned expiry precision and the separate server observation during issuance and renewal.
 - Commit: REASONBRAID-REPAIR-1868 (leaf GENERATED-ARTIFACTS.6.17.5.87).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.88
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1869 | Migrate presence and node clock reads
+- Behavior: decode presence dates and its hold evaluation time as checked UTC. Return the checked database clock with the per-tenant epoch map in handshake and poll.
+- Limits: PostgreSQL supplies microseconds. The current tenant visibility and epoch selection determine which rows the two reads can return.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both reads decoded database time through Chrono before returning shared UTC. The presence response Rustdoc also omitted the implemented `retired` state and listed `unknown`, although absent or foreign nodes return `404 unknown_node`.
+- [x] **ADDRESSED** — Use the checked UTC codec on the existing reads. Keep the optional dates, state calculation, tenant predicate and same-statement epoch and database clock read. Correct the public presence type documentation to describe the implemented route.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact heartbeat_renews_the_lease_and_presence_shows_online the_presence_read_is_bound_to_the_callers_tenant lease_expiry_flips_presence_offline_and_refuses_channel_traffic the_handshake_and_poll_carry_the_epochs_of_the_tenants_the_node_serves` passed four in the owned PostgreSQL runner. The live control compares exact stored lease dates and brackets both clock samples with independent SQL reads, checking microsecond precision. A node without a lease returns both date fields as JSON null.
+- [x] **NO REGRESSION** — Native results cover tenant isolation, offline expiry, current permitted epoch membership and renewal. The owned cluster was stopped and removed. The bound timestamp census passed all 80 sites.
+- [x] **LOCKSTEP** — The presence and cached admission sections explain optional stored dates, the hold evaluation clock and the advertised database clock precision.
+- Commit: REASONBRAID-REPAIR-1869 (leaf GENERATED-ARTIFACTS.6.17.5.88).

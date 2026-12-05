@@ -635,13 +635,15 @@ caller in that node's own tenant**:
 ```
 
 Presence returns the stored lease's `last_seen_at` and `lease_expires_at` as UTC
-`date-time` strings when a lease exists. An enrolled node without a lease
-returns `null` for both dates.
+`date-time` strings at PostgreSQL's microsecond precision. An enrolled node
+without a lease returns `null` for both dates. Presence also uses the database's
+evaluation time for hold reasons that depend on the role's operating hours.
 
 Handshake and heartbeat return the lease expiry that PostgreSQL stored, as
 UTC at microsecond precision. PostgreSQL determines the expiry from its clock
 and the lease TTL. The server records its own observation time separately in
 `last_seen_at` and also in `issued_at` when issuing a lease.
+
 When applying a node operation inside an existing transaction, the server
 locks the matching lease first. It then samples the PostgreSQL clock and compares
 both UTC instants at stored microsecond precision. A lease that expires during
@@ -1694,7 +1696,8 @@ the cached decision against the declared rules:
   than guessing.** `decided_at` is the server's database clock; the node's own
   clock is what it would otherwise compare against. Every handshake and poll
   response therefore carries `server_time`, a UTC date-time string from the
-  database statement that reads the epoch map. The Rust Node decodes the sample
+  database statement that reads the epoch map, at PostgreSQL's microsecond
+  precision. The Rust Node decodes the sample
   and records the local request and response instants in shared UTC. It measures
   `offset = server_time − (the midpoint of its send
   and receive instants)` with the shared UTC clock. When the exact midpoint falls

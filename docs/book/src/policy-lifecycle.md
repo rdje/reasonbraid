@@ -828,9 +828,15 @@ A `(publication, trigger)` gets a review when it has an occurrence recorded
   review, due or done, schedules nothing;
 - the lifecycle **recurs**: an occurrence after a completed review schedules a
   new review, with its own `review_id`;
-- occurrences that arrive while a review is due fold into it. At most one review
-  per pair is ever due, which the database enforces, so two schedules racing
-  cannot both create one.
+- the database allows at most one due review per pair. Once that review is
+  complete, a later schedule can consider occurrences recorded after the
+  review was created, including occurrences that arrived while it was due.
+
+The scheduler compares stored occurrence and review creation dates at
+PostgreSQL's microsecond precision. A review created at
+`2026-12-05T05:10:00.123456Z` covers an occurrence at that same instant.
+An occurrence at `2026-12-05T05:10:00.123457Z` can schedule a recurrence once
+the previous review is complete.
 
 If a review cannot be stored the verb answers `500`; it never answers an empty
 list for a schedule it failed to write. It returns the reviews it created:

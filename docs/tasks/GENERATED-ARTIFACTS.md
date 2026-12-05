@@ -2904,13 +2904,26 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     No owner release or host reservation was confirmed.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.57`
-  Status: `pending` — migrate policy review scheduling dates to shared UTC.
-  Owner: engineering, after the receipt reader and due artifact review.
+  Status: `done` — migrate policy review scheduling dates to shared UTC.
+  Owner: REASONBRAID-REPAIR-1837, after clean `00917844`.
   Scope: decode the three stored occurrence sources and latest review dates
     using checked UTC. Preserve the existing database-clock waiver window,
-    exact timestamp comparisons and per-tenant repeat scheduling.
+    exact timestamp comparisons and per-tenant repeat scheduling. Explain the
+    current cutoff in the book. Track completion coverage separately in `.6.22`.
   Acceptance: run the existing recurrence and tenant-scope checks in
-    PostgreSQL, including their review and occurrence date comparisons.
+    PostgreSQL, including equality and a one-microsecond difference. Recheck
+    the guarded receipt listing after moving its decode into the shared helper.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.58`
+  Status: `pending` — migrate evidence assessment and derivation dates.
+  Owner: engineering, after the policy review scheduling slice.
+  Scope: move the assessment and derivation reads to checked UTC. Keep
+    chronological ordering, author and citation visibility, namespace labels
+    and the existing JSON fields. Correct the Server manifest comments that
+    still cite the outbox lease clock as the reason for the Chrono features.
+  Acceptance: check both assessment routes and the derivation listing against
+    PostgreSQL with exact historical microseconds. Check a co-citation case
+    that distinguishes an assessment's author from the snapshot's citers.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -2970,6 +2983,26 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: preserve the real ambient-storage and clock-named-path refusals
     and cover an ordinary duration calculation without a path exemption.
 
+- ID: `GENERATED-ARTIFACTS.6.22`
+  Status: `pending` — honor completed policy review coverage.
+  Owner: engineering, after publication and the queued peer reminders, before
+    the search payload follow-up. Priority P2.
+  Source finding: the policy recurrence decision says an occurrence arriving
+    while a review is due folds into it. The scheduler compares with
+    `max(created_at)` and the partial index only suppresses another due row
+    until the existing row leaves `due`. Completion records `done_at`, which
+    the scheduling comparison does not read.
+  Reproduction: schedule and retain a due review, record a newer occurrence
+    for its pair, then run the scheduler while the review is due. Complete
+    the review and schedule again without adding another occurrence. The
+    earlier occurrence qualifies again under the stored creation cutoff.
+    Confirm this sequence with PostgreSQL when the repair is activated.
+  Impact: an occurrence inside a completed review's intended coverage can
+    cause a redundant subsequent review. The book states the current cutoff.
+  Acceptance: verify the exact coverage boundary for completed and due reviews,
+    handle legacy rows with no completion timestamp, keep the per-tenant
+    scope and one-due constraint, and synchronize the decision and the book.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -3001,7 +3034,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.57` | `pending` | Migrate stored policy review scheduling dates to shared UTC. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.58` | `pending` | Migrate stored evidence assessment and derivation dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3067,11 +3100,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ck | `GENERATED-ARTIFACTS.6.17.5.55` | `done` | One Core control and eight PostgreSQL outbox tests pass for lease precision, bounds and fencing. |
 | 1cl | `GENERATED-ARTIFACTS.6.17.5.56` | `done` | The guarded listing preserves historical UTC precision and returns a controlled error for unsupported stored dates. |
 | 1cm | `GENERATED-ARTIFACTS.5.11` | `done` | The daily review removes two duplicate build-success logs, 412 logical bytes, and verifies residue. |
+| 1cn | `GENERATED-ARTIFACTS.6.17.5.57` | `done` | Three PostgreSQL cases pass for exact review recurrence, tenant scope and receipt read behavior. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
 | 1x | `GENERATED-ARTIFACTS.6.18` | `pending` | Reconcile the schema inventory and alias guidance before artifact review. |
 | 1xa | `GENERATED-ARTIFACTS.6.20` | `pending` | Explain which send and reply receipt modes contain private identifiers. |
+| 1xb | `GENERATED-ARTIFACTS.6.22` | `pending` | After publication and peer reminders, verify and repair completed policy review coverage. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -5852,3 +5887,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The completed same-volume census observes 30 legacy and 3514 current incremental `.bin` files, with no `.log` or `.bin` matches in either release or deps tree. The rebuildable book and its producer are retained. The first read-only scan was canceled during the legacy deps walk. The follow-up stats only directories and matching names and completes all roots.
 - [x] **LOCKSTEP** — Overwrite the latest cleanup entry and update the building annex, task index and resume pointer. Resume policy review UTC migration after the clean commit.
 - Commit: REASONBRAID-CLEANUP-0030 (leaf GENERATED-ARTIFACTS.5.11).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.57
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1837 | Migrate stored policy review scheduling dates
+- Behavior: decode all three stored trigger streams and the latest review date through SQLx Time and the shared checked UTC calendar. The guarded receipt reader reuses the same conversion. Equal instants are covered. An occurrence one stored microsecond later can recur once the existing review is done.
+- Limits: PostgreSQL supplies the occurrence dates and the existing waiver window. The recurrence cutoff remains the review's creation time. The separately owned `.6.22` covers the gap between the recurrence decision and completion behavior.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The policy scheduler still used SQLx Chrono timestamps in the three query streams, in its latest-occurrence map and in the latest-review lookup. Moving the checked receipt conversion to the database boundary lets both readers validate the same calendar.
+- [x] **ADDRESSED** — Use the SQLx Time driver and checked UTC values at the PostgreSQL boundary. Compare the exact instants in the existing per-pair selection.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test policy --offline -- --nocapture --test-threads=1 --exact the_scheduled_reviews_evaluate_the_triggers the_lifecycle_verbs_refuse_another_tenants_publication` passed 2 with 36 filtered out. The recurrence assertion fixes one occurrence at the exact stored review instant and then advances it one microsecond. The control also checks the waiver window, due dedupe and forced insert failure.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test cards --offline -- --nocapture --test-threads=1 --exact the_card_import_runs_the_ladder_and_lands_the_local_role` passed 1 with 11 filtered out. It checks ordered historical receipt precision, controlled unsupported dates and recovery. Both commands ran in the same owned PostgreSQL cluster, which the runner stopped and removed. Rust formatting and `git diff --check` passed.
+- [x] **LOCKSTEP** — The review section states the database's exact precision, an example at the cutoff and the currently observable handling of occurrences while a review is due.
+- Commit: REASONBRAID-REPAIR-1837 (leaf GENERATED-ARTIFACTS.6.17.5.57).

@@ -6888,6 +6888,30 @@ async fn the_scheduled_reviews_evaluate_the_triggers() {
     )
     .await;
     assert_eq!(status, 200, "the second drift outcome records");
+    let same_time = sqlx::query(
+        "UPDATE policy_outcomes SET created_at =
+            (SELECT created_at FROM policy_reviews WHERE review_id = $1)
+         WHERE outcome_id = 'rv-out-2' AND tenant_id = $2",
+    )
+    .bind(&review_id)
+    .bind(&tenant_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert_eq!(same_time.rows_affected(), 1);
+    let (status, same_time) = schedule().await;
+    assert_eq!(status, 200, "{same_time}");
+    assert_eq!(same_time, json!([]), "a review covers its recorded instant");
+
+    let next_time = sqlx::query(
+        "UPDATE policy_outcomes SET created_at = created_at + interval '1 microsecond'
+         WHERE outcome_id = 'rv-out-2' AND tenant_id = $1",
+    )
+    .bind(&tenant_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert_eq!(next_time.rows_affected(), 1);
     let (status, recurred) = schedule().await;
     assert_eq!(status, 200, "{recurred}");
     let recurred = recurred.as_array().unwrap().clone();
@@ -6901,8 +6925,8 @@ async fn the_scheduled_reviews_evaluate_the_triggers() {
         recurred[0]["review_id"], scheduled[0]["review_id"],
         "a NEW review, not the completed one"
     );
-    // Another occurrence while that review is due folds into it: one due
-    // review per publication and trigger.
+    // Another occurrence while the review is due cannot create a second
+    // due review for the same publication and trigger.
     let (status, _) = post(
         &client,
         &base,
@@ -6912,12 +6936,12 @@ async fn the_scheduled_reviews_evaluate_the_triggers() {
     )
     .await;
     assert_eq!(status, 200, "another drift outcome records");
-    let (status, folded) = schedule().await;
-    assert_eq!(status, 200, "{folded}");
+    let (status, already_due) = schedule().await;
+    assert_eq!(status, 200, "{already_due}");
     assert_eq!(
-        folded.as_array().unwrap().len(),
+        already_due.as_array().unwrap().len(),
         0,
-        "one due review per pair: {folded}"
+        "one due review per pair: {already_due}"
     );
 
     // 7. The list: the completed drift review, the due repeated-waiver review,

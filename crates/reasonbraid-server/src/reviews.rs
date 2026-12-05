@@ -4,8 +4,10 @@
 //! dedupe (one due review per (publication, trigger)), and the done
 //! transition.
 
+use reasonbraid_core::UtcTimestamp;
 use serde::Serialize;
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 /// The §15.11 review-trigger vocabulary.
 pub const REVIEW_TRIGGERS: [&str; 7] = [
@@ -93,7 +95,7 @@ pub async fn schedule_reviews(
     pool: &PgPool,
     tenant_id: &str,
 ) -> Result<Vec<StoredReview>, sqlx::Error> {
-    type Occurrence = (String, String, chrono::DateTime<chrono::Utc>);
+    type Occurrence = (String, String, OffsetDateTime);
     let outcomes: Vec<Occurrence> = sqlx::query_as(
         "SELECT publication_id, review_trigger, max(created_at) FROM policy_outcomes \
          WHERE review_trigger IS NOT NULL AND tenant_id = $1 GROUP BY 1, 2",
@@ -124,12 +126,13 @@ pub async fn schedule_reviews(
 
     // Each pair's latest occurrence: an outcome naming `drift` and a drift row
     // are occurrences of ONE pair.
-    let mut latest: std::collections::BTreeMap<(String, String), chrono::DateTime<chrono::Utc>> =
+    let mut latest: std::collections::BTreeMap<(String, String), UtcTimestamp> =
         std::collections::BTreeMap::new();
     for (publication_id, trigger, at) in outcomes.into_iter().chain(drift).chain(waivers) {
         if !REVIEW_TRIGGERS.contains(&trigger.as_str()) {
             continue;
         }
+        let at = crate::db::decode_utc_timestamp(at, "created_at")?;
         let entry = latest.entry((publication_id, trigger)).or_insert(at);
         if at > *entry {
             *entry = at;
@@ -138,14 +141,17 @@ pub async fn schedule_reviews(
 
     let mut scheduled = Vec::new();
     for ((publication_id, trigger), occurred_at) in latest {
-        // Covered: the pair's latest review was scheduled after this occurrence.
-        let reviewed_at: Option<chrono::DateTime<chrono::Utc>> = sqlx::query_scalar(
+        // Covered: the pair's latest review was created at or after this occurrence.
+        let reviewed_at: Option<OffsetDateTime> = sqlx::query_scalar(
             "SELECT max(created_at) FROM policy_reviews WHERE publication_id = $1 AND trigger = $2",
         )
         .bind(&publication_id)
         .bind(&trigger)
         .fetch_one(pool)
         .await?;
+        let reviewed_at = reviewed_at
+            .map(|at| crate::db::decode_utc_timestamp(at, "created_at"))
+            .transpose()?;
         if reviewed_at.is_some_and(|reviewed_at| reviewed_at >= occurred_at) {
             continue;
         }
@@ -174,8 +180,7 @@ pub async fn schedule_reviews(
         .bind(&owner)
         .execute(pool)
         .await?;
-        // Zero rows: a review for the pair is already due — this call's
-        // occurrence is that review's to cover.
+        // Zero rows: a review for the pair is already due.
         if inserted.rows_affected() == 1 {
             scheduled.push(StoredReview {
                 review_id,

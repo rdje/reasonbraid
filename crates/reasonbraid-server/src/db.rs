@@ -1,4 +1,4 @@
-//! Transactions on the server's PostgreSQL pool (`SIGNOFF-REPAIR.11.2.12`).
+//! PostgreSQL transactions (`SIGNOFF-REPAIR.11.2.12`) and stored-value conversion.
 //!
 //! ⛔ WHY NOT `pool.begin()`. SQLx 0.8.6 counts a transaction only once its
 //! `BEGIN` is acknowledged (`sqlx-postgres-0.8.6/src/transaction.rs`), and its
@@ -17,7 +17,9 @@
 //! `authority::transaction`'s guarded runner solves the same window its own way,
 //! by closing a connection whose commit was not confirmed.
 
+use reasonbraid_core::{InvalidUtcTimestamp, UtcTimestamp};
 use sqlx::{PgPool, Postgres, Transaction};
+use time::OffsetDateTime;
 
 /// Begin a transaction on a connection from `pool`, safely against the caller
 /// being cancelled while `BEGIN` is in flight. Use this, never `pool.begin()`.
@@ -29,4 +31,17 @@ pub async fn begin(pool: &PgPool) -> Result<Transaction<'static, Postgres>, sqlx
         // Only a runtime shutting down cancels the task, and the pool goes with it.
         Err(_) => Err(sqlx::Error::WorkerCrashed),
     }
+}
+
+/// Check a PostgreSQL result against the public UTC calendar.
+pub(crate) fn decode_utc_timestamp(
+    at: OffsetDateTime,
+    column: &str,
+) -> Result<UtcTimestamp, sqlx::Error> {
+    UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond()).ok_or_else(|| {
+        sqlx::Error::ColumnDecode {
+            index: column.to_owned(),
+            source: Box::new(InvalidUtcTimestamp),
+        }
+    })
 }

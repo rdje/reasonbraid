@@ -9,7 +9,7 @@
 //! card's digest, and the origin keeps no record of the cards it mints
 //! (`SIGNOFF-REPAIR.11.45`).
 
-use reasonbraid_core::{InvalidUtcTimestamp, UtcTimestamp};
+use reasonbraid_core::UtcTimestamp;
 use sqlx::PgPool;
 use time::OffsetDateTime;
 
@@ -88,14 +88,7 @@ pub async fn list(pool: &PgPool, tenant_id: &str) -> Result<Vec<StoredReceipt>, 
     rows.into_iter()
         .map(
             |(receipt_id, tenant_id, remote_tenant_id, kind, remote_ref, local_ref, created_at)| {
-                let created_at = UtcTimestamp::from_unix_parts(
-                    created_at.unix_timestamp(),
-                    created_at.nanosecond(),
-                )
-                .ok_or_else(|| sqlx::Error::ColumnDecode {
-                    index: "created_at".into(),
-                    source: Box::new(InvalidUtcTimestamp),
-                })?;
+                let created_at = crate::db::decode_utc_timestamp(created_at, "created_at")?;
                 Ok(StoredReceipt {
                     receipt_id,
                     tenant_id,

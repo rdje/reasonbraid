@@ -1311,7 +1311,8 @@ async fn the_recipient_controls_explicit_read_receipts_independently_of_ack() {
     let server = TestServer::start(&pool).await;
     let base = server.base();
     let client = reqwest::Client::new();
-    let (_, _, sender, recipient) = tenant_with_two_roles(&client, &base, "read-receipt").await;
+    let (tenant, _, sender, recipient) =
+        tenant_with_two_roles(&client, &base, "read-receipt").await;
     let (_, _, foreign, _) = tenant_with_two_roles(&client, &base, "other-receipt").await;
     let (_, preferences) = read(&client, &base, &recipient, "/v1/messages/preferences").await;
     assert_eq!(preferences, json!({"read_receipts": true}));
@@ -1353,8 +1354,28 @@ async fn the_recipient_controls_explicit_read_receipts_independently_of_ack() {
     let (_, sent) = read(&client, &base, &sender, "/v1/messages/sent").await;
     assert_eq!(sent["messages"][0]["opened_at"], first_open["opened_at"]);
     assert_eq!(sent["messages"][0]["state"], "queued");
-    let (status, _) = ack(&client, &base, &recipient, first_id).await;
+    let (status, first_ack) = ack(&client, &base, &recipient, first_id).await;
     assert_eq!(status, 200);
+    let (opened_at, acknowledged_at): (time::OffsetDateTime, time::OffsetDateTime) =
+        sqlx::query_as(
+            "SELECT opened_at, acknowledged_at FROM role_messages \
+             WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3",
+        )
+        .bind(&tenant)
+        .bind(&recipient)
+        .bind(first_id)
+        .fetch_one(&pool)
+        .await
+        .expect("the stored open and acknowledgement");
+    for (wire, stored) in [
+        (&first_open["opened_at"], opened_at),
+        (&first_ack["acknowledged_at"], acknowledged_at),
+    ] {
+        let wire = wire.as_str().unwrap();
+        assert!(wire.ends_with("+00:00"), "{wire}");
+        let received: reasonbraid_core::UtcTimestamp = wire.parse().unwrap();
+        assert_eq!(received.unix_nanoseconds(), stored.unix_timestamp_nanos());
+    }
 
     let set = |enabled| {
         client

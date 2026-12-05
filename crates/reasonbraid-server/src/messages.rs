@@ -435,14 +435,14 @@ pub async fn page(
 
 #[derive(sqlx::FromRow)]
 struct PriorOpen {
-    opened_at: Option<DateTime<Utc>>,
+    opened_at: Option<time::OffsetDateTime>,
     read_receipt_shared: bool,
-    expires_at: DateTime<Utc>,
+    expires_at: time::OffsetDateTime,
 }
 
 pub(crate) enum OpenOutcome {
     Recorded {
-        opened_at: DateTime<Utc>,
+        opened_at: UtcTimestamp,
         shared: bool,
         replayed: bool,
     },
@@ -471,7 +471,12 @@ pub(crate) async fn mark_open(
     let Some(prior) = prior else {
         return Ok(OpenOutcome::Missing);
     };
-    if let Some(opened_at) = prior.opened_at {
+    let prior_opened_at = prior
+        .opened_at
+        .map(|at| crate::db::decode_utc_timestamp(at, "opened_at"))
+        .transpose()?;
+    let expires_at = crate::db::decode_utc_timestamp(prior.expires_at, "expires_at")?;
+    if let Some(opened_at) = prior_opened_at {
         return Ok(OpenOutcome::Recorded {
             opened_at,
             shared: prior.read_receipt_shared,
@@ -489,8 +494,8 @@ pub(crate) async fn mark_open(
     .bind(recipient)
     .fetch_one(&mut **transaction)
     .await?;
-    let opened_at = crate::authority::transaction::database_now_in_tx(transaction).await?;
-    if prior.expires_at <= opened_at {
+    let opened_at = crate::authority::transaction::database_now_utc_in_tx(transaction).await?;
+    if expires_at <= opened_at {
         return Ok(OpenOutcome::Expired);
     }
     sqlx::query(
@@ -500,7 +505,7 @@ pub(crate) async fn mark_open(
     .bind(tenant_id)
     .bind(recipient)
     .bind(message_id)
-    .bind(opened_at)
+    .bind(crate::db::encode_utc_timestamp(opened_at)?)
     .bind(shared)
     .execute(&mut **transaction)
     .await?;
@@ -553,8 +558,8 @@ pub async fn acknowledge(
     if stored.acknowledged_at.is_some() {
         return Ok(Acknowledged::Already(stored));
     }
-    let now = crate::authority::transaction::database_now_in_tx(transaction).await?;
-    if stored.expires_at <= now {
+    let now = crate::authority::transaction::database_now_utc_in_tx(transaction).await?;
+    if UtcTimestamp::from(stored.expires_at) <= now {
         return Ok(Acknowledged::Expired(stored));
     }
     let updated = sqlx::query_as(
@@ -567,7 +572,7 @@ pub async fn acknowledge(
     .bind(tenant_id)
     .bind(recipient)
     .bind(message_id)
-    .bind(now)
+    .bind(crate::db::encode_utc_timestamp(now)?)
     .fetch_one(&mut **transaction)
     .await?;
     Ok(Acknowledged::Now(updated))

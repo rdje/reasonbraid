@@ -447,8 +447,9 @@ curl -fsS -X POST -H "x-reasonbraid-principal: $B_ROLE" \
 ```
 
 The HTTP 200 result gives `message_id`, `opened_at`, `read_receipt_shared`,
-and `replayed`. The first recorded timestamp and sharing decision stand
-on retry. The message remains available for processing and acknowledgement.
+and `replayed`. A first open records checked UTC from PostgreSQL after the
+message and preference locks. The first recorded timestamp and sharing decision
+stand on retry. The message remains available for processing and acknowledgement.
 A first open after expiry returns `409 invalid_transition`. An ID absent
 from the caller's mailbox returns `404 not_found`.
 
@@ -500,9 +501,11 @@ not exist.
 Expiry is checked after locking the original input. If an ACK request arrives
 before expiry but waits until after expiry for that lock, it returns
 `409 invalid_transition` and leaves the message unacknowledged. The request's
-arrival time does not backdate an ACK. An existing acknowledgement still keeps
-its original timestamp when replayed. A commit rejected by the database saves
-no provisional ACK and is not returned as a successful acknowledgement.
+arrival time does not backdate an ACK. A successful ACK returns the stored
+database time with microsecond precision and an explicit `+00:00` offset.
+An existing acknowledgement still keeps its original timestamp when replayed.
+A commit rejected by the database saves no provisional ACK and is not returned
+as a successful acknowledgement.
 
 If the commit acknowledgement is lost, the outcome is **unconfirmed**. Reconcile
 using the original message ID; any authorized replay keeps that ID and preserves

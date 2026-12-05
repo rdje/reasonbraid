@@ -559,7 +559,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     # R1663 / PEER-COLLAB.4.6.2.6.7.1: the first explicit mailbox open.
     ("reasonbraid-server/src/messages.rs", "mark_open", "role_messages.opened_at"):
         ("database_clock", "reaches_return", "database_clock",
-         "Sample database_now_in_tx under the message and preference locks; the bound PostgreSQL timestamp is also the first-open result."),
+         "Sample database_now_utc_in_tx under the message and preference locks; the checked PostgreSQL timestamp is also the first-open result."),
     # R1132 / PEER-COLLAB.4.4.4.2.2.2.2.2.1: restore actual locked SQL data.
     ("reasonbraid-server/src/mailbox/claim/scan.rs",
      "restore_inner", "mailbox_scan_positions.cursor_created_at"):
@@ -608,7 +608,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/mailbox/reservation.rs",
      "reserve_with_admission_in_tx", "mailbox_commands.issued_at"):
         ("database_clock", "reaches_return", "database_clock",
-         "at is database_now_in_tx after reservation locks/ledger reads; existing() returns the inserted SQL row, including its stored issued_at"),
+         "at is database_now_utc_in_tx after reservation locks/ledger reads; existing() returns the inserted SQL row, including its stored issued_at"),
     ("reasonbraid-server/src/mailbox/reservation.rs",
      "reserve_with_admission_in_tx", "mailbox_commands.expires_at"):
         ("other", "contained", "contained",
@@ -616,7 +616,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/mailbox/reservation.rs",
      "reserve_with_admission_in_tx", "mailbox_command_accounting.recorded_at"):
         ("database_clock", "contained", "contained",
-         "at is the same post-lock database_now_in_tx sample as command issuance; recorded_at stays in storage and is not returned or compared with a retained Rust copy"),
+         "at is the same post-lock database_now_utc_in_tx sample as command issuance; recorded_at stays in storage and is not returned or compared with a retained Rust copy"),
     ("reasonbraid-server/src/mailbox/reservation/tests.rs",
      "terminal_snapshot", "mailbox_command_accounting.recorded_at"):
         ("caller_supplied", "contained", "contained",
@@ -630,7 +630,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/mailbox/reservation.rs",
      "reserve_with_admission_in_tx", "mailbox_roots.issued_at"):
         ("database_clock", "reaches_return", "database_clock",
-         "at is the fresh database_now_in_tx after allocation/root/input/logical waits and ledger reads; no Rust wall clock is retained"),
+         "at is the fresh database_now_utc_in_tx after allocation/root/input/logical waits and ledger reads; no Rust wall clock is retained"),
     ("reasonbraid-server/src/mailbox/reservation.rs",
      "reserve_with_admission_in_tx", "mailbox_roots.expires_at"):
         ("other", "contained", "contained",
@@ -778,11 +778,11 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/node_channel.rs",
      "enroll", "incarnations.valid_from"):
         ("database_clock", "contained", "contained",
-         "R1527: now comes from database_now_in_tx after the token-row lock; this handler stores it without returning a second copy"),
+         "R1527: now comes from database_now_utc_in_tx after the token-row lock; this handler stores it without returning a second copy"),
     ("reasonbraid-server/src/node_channel.rs",
      "enroll", "incarnations.valid_to"):
         ("database_clock", "contained", "contained",
-         "R1527: now comes from database_now_in_tx after the token-row lock; this handler stores it without returning a second copy"),
+         "R1527: now comes from database_now_utc_in_tx after the token-row lock; this handler stores it without returning a second copy"),
     ("reasonbraid-server/src/node_channel.rs",
      "enroll", "node_certificates.expires_at"):
         ("other", "reaches_return", "value_granularity",
@@ -790,11 +790,11 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/node_channel.rs",
      "enroll", "node_certificates.issued_at"):
         ("database_clock", "contained", "contained",
-         "R1527: now comes from database_now_in_tx after the token-row lock; this handler stores it without returning a second copy"),
+         "R1527: now comes from database_now_utc_in_tx after the token-row lock; this handler stores it without returning a second copy"),
     ("reasonbraid-server/src/node_channel.rs",
      "enroll", "node_enrollment_tokens.used_at"):
         ("database_clock", "contained", "contained",
-         "R1527: now comes from database_now_in_tx after the token-row lock; this handler stores it without returning a second copy"),
+         "R1527: now comes from database_now_utc_in_tx after the token-row lock; this handler stores it without returning a second copy"),
     ("reasonbraid-server/src/node_channel.rs",
      "issue_lease_at_version", "node_leases.issued_at"):
         ("caller_supplied", "contained", "contained",

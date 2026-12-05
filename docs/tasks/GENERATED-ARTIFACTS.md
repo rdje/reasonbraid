@@ -3540,12 +3540,21 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     historical windows fail as storage errors during evaluation.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.109`
-  Status: `pending` — migrate grant and enrollment-boundary timestamp writes.
-  Owner: engineering, after the stored grant and boundary timestamp reads.
+  Status: `done` — grant and enrollment-boundary validity writes bind checked UTC.
+  Owner: REASONBRAID-REPAIR-1890, after clean `3c481ae2`.
   Scope: use the common checked UTC binds for both validity windows. Keep
     guarded issuance and tenant coordination and the stored microsecond bounds.
   Acceptance: check the exact persisted values for both writers and their
     current guarded issuance or selection behavior.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.110`
+  Status: `pending` — migrate the allowed authorization outcome timestamp.
+  Owner: engineering, after the authority validity writes.
+  Scope: carry shared UTC in the Rust outcome and its consumers in
+    dispatch, mailbox policy and adjudication. Preserve the evaluated instant
+    and the receipt and wire shapes.
+  Acceptance: check explicit-time precision, signed dispatch evidence and
+    guarded mailbox effects that use the outcome time.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3731,7 +3740,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.109` | `pending` | Migrate grant and enrollment-boundary timestamp writes. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.110` | `pending` | Migrate the allowed authorization outcome timestamp. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3849,6 +3858,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1f0 | `GENERATED-ARTIFACTS.6.17.5.106` | `done` | Three native cases preserve explicit precision and guarded receipt times. |
 | 1f1 | `GENERATED-ARTIFACTS.6.17.5.107` | `done` | Two native and three evaluator cases preserve paging, expiration and UTC hours. |
 | 1f2 | `GENERATED-ARTIFACTS.6.17.5.108` | `done` | Three native cases preserve valid windows and refuse unreadable grant and parent dates. |
+| 1f3 | `GENERATED-ARTIFACTS.6.17.5.109` | `done` | Three native cases preserve persisted precision, issuance order and grant selection. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7318,3 +7328,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The same run preserved stored microsecond bounds, correct selection beyond page boundaries, and corrupt-parent handling during grant creation. Its owned PostgreSQL cluster stopped and was removed. The timestamp census still passed all 80 sites.
 - [x] **LOCKSTEP** — The authority guide explains that an unreadable stored validity bound produces a storage error.
 - Commit: REASONBRAID-REPAIR-1889 (leaf GENERATED-ARTIFACTS.6.17.5.108).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.109
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1890 | Migrate grant and boundary validity writes
+- Behavior: bind shared UTC for both endpoints of ordinary grant and enrollment-boundary validity windows.
+- Limits: PostgreSQL retains microseconds. The issuance guard, live parent checks and candidate order retain their existing contract.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both writers converted the already shared UTC validity bounds to Chrono for their PostgreSQL bind.
+- [x] **ADDRESSED** — Use the common checked UTC encoder. Record all four timestamp binds as caller-supplied and contained in the census.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test authority_issuance --offline -- --nocapture --test-threads=1 --exact standalone_boundary_writer_waits_for_shared_guard_and_other_tenants_progress issuance_ordered_first_finishes_before_boundary_revocation` passed two. The boundary stores the exact microseconds at both ends. The guard keeps its ordering while another tenant progresses.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test authority --offline -- --nocapture --test-threads=1 --exact newer_ineligible_grants_do_not_shadow_usable_authority_across_pages` passed. The grant's exact microsecond bounds and candidate tie-breaking are preserved. The owned cluster stopped and was removed. The timestamp census passed 80 sites and 39 self-test controls.
+- [x] **LOCKSTEP** — The authority guide explains that the ordinary grant and boundary reads and writes share the UTC codec.
+- Commit: REASONBRAID-REPAIR-1890 (leaf GENERATED-ARTIFACTS.6.17.5.109).

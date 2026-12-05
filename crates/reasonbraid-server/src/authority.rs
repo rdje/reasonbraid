@@ -358,8 +358,8 @@ where
     .bind(boundary.spend_ceiling.as_ref())
     .bind(boundary.delegable)
     .bind(boundary.max_delegation_depth as i32)
-    .bind(DateTime::<Utc>::from(boundary.valid_from))
-    .bind(DateTime::<Utc>::from(boundary.expires_at))
+    .bind(crate::db::encode_utc_timestamp(boundary.valid_from)?)
+    .bind(crate::db::encode_utc_timestamp(boundary.expires_at)?)
     .bind(&boundary.charter_digest)
     .bind(&boundary.policy_version)
     .bind(boundary.status.as_str())
@@ -406,8 +406,8 @@ where
     .bind(grant.risk_ceiling.as_str())
     .bind(grant.spend_limits.as_ref())
     .bind(grant.delegable)
-    .bind(DateTime::<Utc>::from(grant.valid_from))
-    .bind(DateTime::<Utc>::from(grant.expires_at))
+    .bind(crate::db::encode_utc_timestamp(grant.valid_from)?)
+    .bind(crate::db::encode_utc_timestamp(grant.expires_at)?)
     .bind(grant.status.as_str())
     .bind(
         grant

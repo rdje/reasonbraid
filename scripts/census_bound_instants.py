@@ -712,20 +712,20 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
          "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
     ("reasonbraid-server/src/authority.rs",
      "insert_boundary_in_tx", "enrollment_boundaries.expires_at"):
-        ("other", "contained", "contained",
-         "the writer converts the supplied boundary expiry to the existing driver type and returns unit; evaluation loads the date from the stored row, so no pre-insert expiry escapes as persisted evidence"),
+        ("caller_supplied", "contained", "contained",
+         "the writer binds the caller's boundary expiry with the checked UTC codec and returns unit. Evaluation loads the stored expiry"),
     ("reasonbraid-server/src/authority.rs",
      "insert_boundary_in_tx", "enrollment_boundaries.valid_from"):
-        ("other", "contained", "contained",
-         "the writer converts the supplied boundary start to the existing driver type and returns unit; evaluation loads the date from the stored row, so no pre-insert start escapes as persisted evidence"),
+        ("caller_supplied", "contained", "contained",
+         "the writer binds the caller's boundary start with the checked UTC codec and returns unit. Evaluation loads the stored start"),
     ("reasonbraid-server/src/authority.rs",
      "insert_grant_row", "authority_grants.expires_at"):
-        ("other", "contained", "contained",
-         "the writer converts the supplied grant expiry to the existing driver type and returns unit; evaluation and original grant history load the stored expiry for their comparisons"),
+        ("caller_supplied", "contained", "contained",
+         "the writer binds the caller's grant expiry with the checked UTC codec and returns unit. Evaluation and grant history load the stored expiry"),
     ("reasonbraid-server/src/authority.rs",
      "insert_grant_row", "authority_grants.valid_from"):
-        ("other", "contained", "contained",
-         "the writer converts the supplied grant start to the existing driver type and returns unit; evaluation and its ordered candidate cursor use the original stored start and grant id"),
+        ("caller_supplied", "contained", "contained",
+         "the writer binds the caller's grant start with the checked UTC codec and returns unit. Evaluation and its page cursor use the stored start and grant ID"),
     ("reasonbraid-server/src/authority.rs",
      "record_selection_in_tx", "authorization_records.decided_at"):
         ("caller_supplied", "reaches_return", "input_echo",

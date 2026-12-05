@@ -45,7 +45,7 @@ pub struct Reservation {
     pub ceiling_id: String,
     pub tenant_id: String,
     pub thread_id: String,
-    pub expires_at: DateTime<Utc>,
+    pub expires_at: UtcTimestamp,
 }
 
 /// The outcome of settling a reservation: actual usage vs the hold.
@@ -244,8 +244,8 @@ where
     // was bound to it; the held-amount query above then lends against the
     // truncated column. Reading the stored instants back is what makes the proof
     // and the ledger one value instead of two that agree to within a microsecond.
-    let (reservation_id, expires_at, issued_at): (String, DateTime<Utc>, DateTime<Utc>) =
-        sqlx::query_as(
+    let (reservation_id, expires_at, issued_at) =
+        sqlx::query_as::<_, (String, time::OffsetDateTime, time::OffsetDateTime)>(
             "INSERT INTO budget_reservations \
          (reservation_id, ceiling_id, tenant_id, thread_id, dimensions, status, expires_at, created_at) \
          VALUES (gen_random_uuid()::text, $1, $2, $3, $4, 'active', $5, $6) \
@@ -259,6 +259,13 @@ where
         .bind(at)
         .fetch_one(&mut *tx)
         .await
+        .and_then(|(reservation_id, expires_at, issued_at)| {
+            Ok((
+                reservation_id,
+                crate::db::decode_utc_timestamp(expires_at, "expires_at")?,
+                crate::db::decode_utc_timestamp(issued_at, "created_at")?,
+            ))
+        })
         .map_err(|e| BudgetError::Unavailable {
             detail: e.to_string(),
         })?;
@@ -270,11 +277,11 @@ where
             // The ledger's own `created_at`, for the same reason as the window
             // below: a proof that dates itself from a second clock is a second
             // derivation of a value the row already holds.
-            issued_at: issued_at.into(),
+            issued_at,
             // The stored server-clock dispatch boundary, not a second
             // derivation. Offered/unknown potentially consumed allowance may
             // remain counted beyond it; window closure is not release proof.
-            expires_at: expires_at.into(),
+            expires_at,
         },
         ceiling_id: ceiling_id.to_string(),
         tenant_id: tenant_id.to_string(),

@@ -7000,7 +7000,11 @@ async fn an_offer_retains_unreceipted_usage_and_replay_preserves_both_first_stam
         &f.reservation.thread_id,
         &f.reservation.reference.dimensions,
         chrono::Duration::minutes(1),
-        f.reservation.expires_at + chrono::Duration::seconds(1),
+        f.reservation
+            .expires_at
+            .checked_add_duration(std::time::Duration::from_secs(1))
+            .unwrap()
+            .into(),
     )
     .await;
     assert!(matches!(
@@ -7216,7 +7220,11 @@ async fn an_offer_commits_protection_before_a_waiting_admission_can_borrow() {
             &reservation.thread_id,
             &reservation.reference.dimensions,
             chrono::Duration::minutes(1),
-            reservation.expires_at + chrono::Duration::seconds(1),
+            reservation
+                .expires_at
+                .checked_add_duration(std::time::Duration::from_secs(1))
+                .unwrap()
+                .into(),
         )
         .await
     });

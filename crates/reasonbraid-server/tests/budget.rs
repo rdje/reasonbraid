@@ -591,7 +591,8 @@ async fn the_reference_carries_the_stored_instants_not_the_ones_bound_to_the_ins
         "the reference's issue instant is the ledger's own too"
     );
     assert_eq!(
-        reservation.expires_at, row_expires_at,
+        reservation.expires_at,
+        UtcTimestamp::from(row_expires_at),
         "the reservation's own window agrees with the row it wrote"
     );
 

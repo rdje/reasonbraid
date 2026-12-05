@@ -102,7 +102,8 @@ same shape a budget denial at dispatch already takes. That is §14.4's rule:
 overrun.*
 
 Both `issued_at` and `expires_at` use the shared UTC representation and appear
-as `date-time` strings in the work payload. For example, a ledger row created
+as `date-time` strings in the work payload. The Rust reservation and its
+reference carry the same stored UTC expiry. For example, a ledger row created
 at `2026-09-20T08:55:40.449715Z` with expiry `2026-09-20T09:05:40.449715Z`
 yields those exact values in the reference.
 Issuance records when the ledger created the hold. A new dispatch needs a

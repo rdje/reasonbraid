@@ -156,7 +156,7 @@ async fn settlement_frees_the_unused_remainder() {
         &pool,
         &reservation.reference.reservation_id,
         &dims(Some(1), Some(50)),
-        Utc::now(),
+        UtcTimestamp::now(),
     )
     .await
     .unwrap()
@@ -292,11 +292,13 @@ async fn settlement_overrun_is_recorded_never_clamped() {
     .await
     .unwrap();
 
+    let charged_at =
+        UtcTimestamp::from_unix_parts(UtcTimestamp::now().unix_seconds(), 123_456_789).unwrap();
     let settlement = settle_reservation(
         &pool,
         &reservation.reference.reservation_id,
         &dims(Some(2), Some(150)),
-        Utc::now(),
+        charged_at,
     )
     .await
     .unwrap()
@@ -306,15 +308,24 @@ async fn settlement_overrun_is_recorded_never_clamped() {
     assert_eq!(settlement.overrun_dimensions.input_tokens, Some(50));
 
     // Settling twice is a no-op (terminal row), never a double-charge.
+    let repeated_at = UtcTimestamp::from_unix_parts(charged_at.unix_seconds() + 1, 0).unwrap();
     let again = settle_reservation(
         &pool,
         &reservation.reference.reservation_id,
         &dims(Some(2), Some(150)),
-        Utc::now(),
+        repeated_at,
     )
     .await
     .unwrap();
     assert!(again.is_none(), "a settled row is terminal");
+    let stored: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT settled_at FROM budget_reservations WHERE reservation_id = $1")
+            .bind(&reservation.reference.reservation_id)
+            .fetch_one(&pool)
+            .await
+            .expect("the original settlement date");
+    assert_eq!(stored.unix_timestamp(), charged_at.unix_seconds());
+    assert_eq!(stored.nanosecond(), 123_456_000);
 }
 
 /// THE `.3.2` acceptance: the per-tenant spend latch — the projected spend
@@ -612,7 +623,7 @@ async fn two_settlements_past_u64(pool: &PgPool, tenant: &str, thread: &str) -> 
             pool,
             &reservation.reference.reservation_id,
             &dims(Some(1), Some(half)),
-            Utc::now(),
+            UtcTimestamp::now(),
         )
         .await
         .expect("settled")
@@ -712,7 +723,7 @@ async fn a_projected_spend_past_u64_refuses_rather_than_wrapping() {
         &pool,
         &held.reference.reservation_id,
         &dims(Some(1), Some(u64::MAX)),
-        Utc::now(),
+        UtcTimestamp::now(),
     )
     .await
     .expect("settled")

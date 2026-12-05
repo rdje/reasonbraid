@@ -289,7 +289,7 @@ pub async fn settle_reservation(
     pool: &PgPool,
     reservation_id: &str,
     usage: &BudgetDimensions,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<Option<Settlement>, sqlx::Error> {
     let mut conn = pool.acquire().await?;
     settle_reservation_in_tx(&mut *conn, reservation_id, usage, at).await
@@ -383,7 +383,7 @@ where
         "completed" => {
             let held: BudgetDimensions = serde_json::from_value(dimensions)
                 .map_err(|e| sqlx::Error::Protocol(format!("the stored hold is malformed: {e}")))?;
-            settle_reservation_in_tx(&mut *tx, &reservation_id, &held, at.into()).await?;
+            settle_reservation_in_tx(&mut *tx, &reservation_id, &held, at).await?;
         }
         _ => return Ok(None),
     }
@@ -399,7 +399,7 @@ pub(crate) async fn settle_reservation_in_tx<'e, E>(
     tx: E,
     reservation_id: &str,
     usage: &BudgetDimensions,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<Option<Settlement>, sqlx::Error>
 where
     E: std::ops::DerefMut,
@@ -417,7 +417,7 @@ pub(crate) async fn settle_reported_in_tx<'e, E>(
     tx: E,
     reservation_id: &str,
     reported: &BudgetDimensions,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<Option<Settlement>, sqlx::Error>
 where
     E: std::ops::DerefMut,
@@ -434,7 +434,7 @@ where
 async fn settle_charging_in_tx<'e, E>(
     mut tx: E,
     reservation_id: &str,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     charge: impl FnOnce(&BudgetDimensions) -> BudgetDimensions,
 ) -> Result<Option<Settlement>, sqlx::Error>
 where
@@ -477,7 +477,7 @@ where
     )
     .bind(reservation_id)
     .bind(serde_json::to_value(usage).expect("dims serialize"))
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .execute(&mut *tx)
     .await?;
 

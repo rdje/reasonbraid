@@ -11033,7 +11033,7 @@ where
     // Completion and channel-7 known failure both settle potentially consumed
     // work. A missing/non-whole count is charged at the hold, never as zero.
     // Older nodes without failure receipts keep their exposed allowance held.
-    budget::settle_reported_in_tx(&mut *tx, reservation_id, reported, Utc::now()).await?;
+    budget::settle_reported_in_tx(&mut *tx, reservation_id, reported, UtcTimestamp::now()).await?;
     Ok(())
 }
 

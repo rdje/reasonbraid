@@ -2463,7 +2463,7 @@ async fn budget_read_surface_exposes_the_ledger_through_the_api_only() {
         &pool,
         &reservation_id,
         &reasonbraid_core::BudgetDimensions::attempt_usage(Some(50), Some(100), None),
-        chrono::Utc::now(),
+        reasonbraid_core::UtcTimestamp::now(),
     )
     .await
     .expect("settle the active reservation");

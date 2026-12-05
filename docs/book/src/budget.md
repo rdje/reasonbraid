@@ -332,6 +332,10 @@ item's inbox row. The `reservation_id` a node puts in its result is never read,
 and a live control proves it: a result naming another tenant's reservation
 leaves that hold untouched (`SIGNOFF-REPAIR.4.5.4`).
 
+The first successful charge records `settled_at` in UTC at PostgreSQL's
+microsecond precision. A repeat settlement preserves that time and the
+original charge.
+
 Settlement records **actual** usage: lower than the reservation frees the
 difference; higher is an **overrun reported in full**, never clamped. §14.3
 asks that estimate errors feed routing; nothing reads an overrun into routing

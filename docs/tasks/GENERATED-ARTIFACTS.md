@@ -3400,14 +3400,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Chrono code paths. Other Server and SQLx Chrono edges stay owned by the parent.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.96`
-  Status: `pending` — migrate common budget charge timestamps.
-  Owner: engineering, continuation after the server node channel lease duration.
+  Status: `done` — migrate common budget charge timestamps.
+  Owner: REASONBRAID-REPAIR-1877, after clean `b0b72179`.
   Scope: carry shared UTC through the public budget settlement method, the
     usage report and adjudicated charge branches, and their shared SQL update.
     Preserve the reservation identity, terminal and overrun rules and unknown
     usage charging. SIGNOFF-REPAIR.4.4.2, .4.5.1.1 and the budget guide apply.
   Acceptance: check persisted microsecond charge time, unchanged repeat
     settlement, reported unknown usage and the operator's charge or release.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.97`
+  Status: `pending` — migrate budget release and unknown-outcome hold stamps.
+  Owner: engineering, continuation after common budget charging.
+  Scope: use shared UTC for direct reservation release and for retaining a
+    hold after unknown work. Keep the two existing origins of the hold
+    observation and the existing node, attempt and tenant binding.
+    SIGNOFF-REPAIR.4.5.1 and .4.5.1.1 and the budget guide apply.
+  Acceptance: check persisted microsecond UTC precision and terminal release,
+    previous unknown hold coverage, and the actual lost-node recovery path.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3593,7 +3603,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.96` | `pending` | Migrate the shared budget charge timestamp. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.97` | `pending` | Migrate budget release and unknown-outcome hold stamps. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3698,6 +3708,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1dx | `GENERATED-ARTIFACTS.6.17.5.93` | `done` | Two native cases preserve identical durable and wire admission times and legacy null dates. |
 | 1dy | `GENERATED-ARTIFACTS.6.17.5.94` | `done` | The native verdict case covers both release and charge with stored UTC precision. |
 | 1dz | `GENERATED-ARTIFACTS.6.17.5.95` | `done` | Two native cases preserve the exact 60-second lease and the server node channel retires direct Chrono. |
+| 1e0 | `GENERATED-ARTIFACTS.6.17.5.96` | `done` | Five native cases preserve the first UTC charge time, repeat behavior and usage accounting. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6998,3 +7009,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results retain the exact stored expiry and observed timestamp. The cluster stopped and was removed. `rg -n 'chrono::|ChronoDuration' crates/reasonbraid-server/src/node_channel.rs` found no match. The bound timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The node lease chapter documents the duration's Rust type and its use by both SQL writers.
 - Commit: REASONBRAID-REPAIR-1876 (leaf GENERATED-ARTIFACTS.6.17.5.95).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.96
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1877 | Migrate common budget charge timestamps
+- Behavior: carry checked UTC to the shared charge writer for direct settlement, reported usage and an operator's completed verdict.
+- Limits: PostgreSQL supplies microseconds. The charge still uses the stored hold and existing usage rules. Separate hold and release stamps have their own migration.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The common charge path still bound Chrono and the verdict branch converted its shared UTC observation back at this boundary.
+- [x] **ADDRESSED** — Use the checked UTC codec on the shared write and move all charge callers to shared UTC. Preserve the active-only predicate, reservation binding, usage and overrun calculations.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test budget --offline -- --nocapture --test-threads=1 --exact settlement_frees_the_unused_remainder settlement_overrun_is_recorded_never_clamped` passed two in the owned PostgreSQL runner. The overrun case checks the original 123456000 ns stored fraction after a repeat settlement attempted with a different instant.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test node_work --offline -- --nocapture --test-threads=1 --exact an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold an_unknown_count_settles_at_the_hold_never_as_nothing_spent` passed two. `cargo test --locked -p reasonbraid-server --test command_api --offline -- --nocapture --test-threads=1 --exact budget_read_surface_exposes_the_ledger_through_the_api_only` passed one. The owned cluster stopped and was removed. The bound timestamp census passed all 80 sites.
+- [x] **LOCKSTEP** — The budget guide describes the first charge's stored UTC precision and repeat behavior.
+- Commit: REASONBRAID-REPAIR-1877 (leaf GENERATED-ARTIFACTS.6.17.5.96).

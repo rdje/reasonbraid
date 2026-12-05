@@ -13135,7 +13135,9 @@ reads retain current Handle audits, but change no claim/cursor/command/ledger,
 input ACK or publication. Metadata grants no retry, cancellation, dispatch or
 new execution owner. Claim-key lookup is described below.
 The focused checks cover the signed reader, its guard waits and the original
-metadata. Host qualification has separate evidence. See
+metadata. The command inspection test compares both issuance and expiry with
+the stored command row, and checks that expired originals remain readable
+under current authority. Host qualification has separate evidence. See
 `PEER-COLLAB.4.4.4.5.1`.
 
 ## Prepared historical inspection by claim key

@@ -13,6 +13,7 @@ use crate::mailbox::{
 };
 use reasonbraid_core::{
     AuthorityGrant, GrantAction, GrantStatus, GrantSubject, RequestId, RiskClass, TargetSelector,
+    UtcTimestamp,
 };
 
 async fn read(session: &Session, key: RequestId) -> Result<Outcome, claim::Error> {
@@ -116,16 +117,18 @@ async fn historical_claim_selector_preserves_empty_and_original_epoch_without_ad
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_200_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
     sqlx::query("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '15 minutes' WHERE node_id=$1").bind(role).execute(&pool).await.unwrap();
-    let until: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let until: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let until = crate::db::decode_utc_timestamp(until, "expires_at").unwrap();
     policy(&client, &base, tenant, role, owner, None, until).await;
     let key = RequestId::new();
     let original = match claim::empty(
@@ -347,12 +350,16 @@ async fn historical_claim_selector_preserves_empty_and_original_epoch_without_ad
     // Unchanged original row: no UPDATE wakes the reader with a refreshed tuple.
     let before = unchanged(&pool, tenant).await;
     let (holder, holder_pid) = block_claim(&pool, key).await;
-    let at: DateTime<Utc> = sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
+    let at: time::OffsetDateTime = sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
         .bind(&grant.grant_id).fetch_one(&pool).await.unwrap();
     let worker = session.clone();
     let job = tokio::spawn(async move { read(&worker, key).await });
     let waiter = wait_claim(&pool, holder_pid, &job).await;
-    expired(&pool, at).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(at, "expires_at").unwrap(),
+    )
+    .await;
     holder.commit().await.unwrap();
     let Outcome::Denied { record_id, .. } = job.await.unwrap().unwrap() else {
         panic!("Handle expired during actual claim row wait");
@@ -364,7 +371,7 @@ async fn historical_claim_selector_preserves_empty_and_original_epoch_without_ad
     sqlx::query("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '15 minutes' WHERE grant_id=$1")
         .bind(&grant.grant_id).execute(&pool).await.unwrap();
     let (holder, caller_holder) = block_claim(&pool, key).await;
-    let at: DateTime<Utc> = sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
+    let at: time::OffsetDateTime = sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
         .bind(role).fetch_one(&pool).await.unwrap();
     let audit_before: i64 =
         sqlx::query_scalar("SELECT count(*) FROM authorization_records WHERE tenant_id=$1")
@@ -375,7 +382,11 @@ async fn historical_claim_selector_preserves_empty_and_original_epoch_without_ad
     let worker = session.clone();
     let job = tokio::spawn(async move { read(&worker, key).await });
     let caller_waiter = wait_claim(&pool, caller_holder, &job).await;
-    expired(&pool, at).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(at, "lease_expires_at").unwrap(),
+    )
+    .await;
     holder.commit().await.unwrap();
     assert!(matches!(
         job.await.unwrap(),

@@ -12,7 +12,7 @@ use futures_util::future::BoxFuture;
 use reasonbraid_core::{
     AuthorityGrant, EventId, GrantAction, GrantStatus, GrantSubject, MailboxFailureReason,
     MailboxOutcome, MailboxReport, MailboxUsage, ProviderAttemptId, RequestId, RiskClass,
-    TargetSelector,
+    TargetSelector, UtcTimestamp,
 };
 use std::sync::atomic::AtomicUsize;
 
@@ -195,22 +195,23 @@ async fn factories_reconcile_original_data_before_any_new_selection_or_callback(
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_200_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
     sqlx::query("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '15 minutes' WHERE node_id=$1").bind(role).execute(&pool).await.unwrap();
-    let until: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let until: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     let response=client.post(format!("{base}/v1/admin/mailbox/policies")).header(crate::PRINCIPAL_HEADER,owner)
         .json(&json!({"tenant_id":tenant,"recipient_role":role,"expected_version":null,"reason":"factory replay fixture",
             "config":{"enabled":true,"total_dimensions":{"calls":20,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":20},
                 "per_attempt":{"calls":1,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":1},
                 "per_root":{"calls":3,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":3},"max_reply_depth":4,"max_concurrent":8,
-                "expires_at":until.to_rfc3339_opts(chrono::SecondsFormat::Micros,true)}})).send().await.unwrap();
+                "expires_at":policy_expiry_wire(until)}})).send().await.unwrap();
     assert_eq!(response.status(), 201);
     let calls = Arc::new(AtomicUsize::new(0));
     let empty_key = RequestId::new();
@@ -360,7 +361,7 @@ async fn factories_reconcile_original_data_before_any_new_selection_or_callback(
     .await;
     // Both actual factory paths queue on terminal accounting AFTER earlier H.
     for factory in FACTORIES {
-        let until:DateTime<Utc>=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
+        let until:time::OffsetDateTime=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
             .bind(&grant.grant_id).fetch_one(&pool).await.unwrap();
         let mut holder = crate::db::begin(&pool).await.unwrap();
         sqlx::query("SELECT command_id FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2 FOR UPDATE")
@@ -382,13 +383,17 @@ async fn factories_reconcile_original_data_before_any_new_selection_or_callback(
                 tokio::time::sleep(Duration::from_millis(10)).await;
             }
         }).await.unwrap();
-        expired(&pool, until).await;
+        expired(
+            &pool,
+            crate::db::decode_utc_timestamp(until, "expires_at").unwrap(),
+        )
+        .await;
         holder.commit().await.unwrap();
         let result = job.await.unwrap().unwrap();
         let ResultData::Denied(record) = result else {
             panic!("{factory:?} H expired after accounting wait: {result:?}")
         };
-        let at:DateTime<Utc>=sqlx::query_scalar("SELECT decided_at FROM authorization_records WHERE tenant_id=$1 AND record_id=$2 AND action='message_handle' AND decision='denied'")
+        let at:time::OffsetDateTime=sqlx::query_scalar("SELECT decided_at FROM authorization_records WHERE tenant_id=$1 AND record_id=$2 AND action='message_handle' AND decision='denied'")
             .bind(tenant).bind(record).fetch_one(&pool).await.unwrap();
         assert!(at >= until);
         let live:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM enrollment_boundaries b JOIN node_leases l ON l.node_id=$2 WHERE b.boundary_id=$1 AND b.status='active' AND b.expires_at>clock_timestamp() AND l.lease_expires_at>clock_timestamp() AND EXISTS(SELECT 1 FROM node_certificates c WHERE c.node_id=l.node_id AND c.revoked_at IS NULL AND c.expires_at>clock_timestamp()))")

@@ -14,7 +14,7 @@ use crate::mailbox::{
 use reasonbraid_core::{
     AdministrativeReason, AuthorityGrant, EventId, GrantAction, GrantStatus, GrantSubject,
     MailboxBody, MailboxFailureReason, MailboxOutcome, MailboxReport, MailboxUnknownReason,
-    MailboxUsage, ProviderAttemptId, RequestId, RiskClass, TargetSelector,
+    MailboxUsage, ProviderAttemptId, RequestId, RiskClass, TargetSelector, UtcTimestamp,
 };
 use sha2::{Digest, Sha256};
 use std::sync::atomic::AtomicUsize;
@@ -158,14 +158,14 @@ async fn put_policy(
     role: &str,
     owner: &str,
     version: Option<i64>,
-    until: DateTime<Utc>,
+    until: time::OffsetDateTime,
 ) {
     let response=client.post(format!("{base}/v1/admin/mailbox/policies")).header(crate::PRINCIPAL_HEADER,owner)
         .json(&json!({"tenant_id":tenant,"recipient_role":role,"expected_version":version,"reason":"synthetic terminal history fixture",
             "config":{"enabled":true,"total_dimensions":{"calls":30,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":30},
                 "per_attempt":{"calls":1,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":1},
                 "per_root":{"calls":3,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":3},"max_reply_depth":4,"max_concurrent":8,
-                "expires_at":until.to_rfc3339_opts(chrono::SecondsFormat::Micros,true)}})).send().await.unwrap();
+                "expires_at":policy_expiry_wire(until)}})).send().await.unwrap();
     assert_eq!(response.status(), 201);
 }
 
@@ -228,16 +228,17 @@ async fn terminal_original_offer_requires_complete_history_and_fresh_h_after_chi
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_200_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
     sqlx::query("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '15 minutes' WHERE node_id=$1").bind(role).execute(&pool).await.unwrap();
-    let until: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let until: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     put_policy(&client, &base, tenant, role, owner, None, until).await;
     let calls = Arc::new(AtomicUsize::new(0));
     let known = case(
@@ -339,7 +340,7 @@ async fn terminal_original_offer_requires_complete_history_and_fresh_h_after_chi
         held
     );
     // A REAL terminal-child wait occurs after the earlier joined-history H gate.
-    let until:DateTime<Utc>=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
+    let until:time::OffsetDateTime=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at")
         .bind(&grant.grant_id).fetch_one(&pool).await.unwrap();
     let mut holder = crate::db::begin(&pool).await.unwrap();
     sqlx::query("SELECT report_event_id FROM mailbox_answers WHERE tenant_id=$1 AND input_message_id=$2 FOR UPDATE")
@@ -360,13 +361,17 @@ async fn terminal_original_offer_requires_complete_history_and_fresh_h_after_chi
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
     }).await.unwrap();
-    expired(&pool, until).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(until, "expires_at").unwrap(),
+    )
+    .await;
     holder.commit().await.unwrap();
     let result = job.await.unwrap().unwrap();
     let Read::Denied { record_id, .. } = result else {
         panic!("H expired after real terminal-child wait: {result:?}")
     };
-    let denied_at:DateTime<Utc>=sqlx::query_scalar("SELECT decided_at FROM authorization_records WHERE tenant_id=$1 AND record_id=$2 AND decision='denied' AND action='message_handle'")
+    let denied_at:time::OffsetDateTime=sqlx::query_scalar("SELECT decided_at FROM authorization_records WHERE tenant_id=$1 AND record_id=$2 AND decision='denied' AND action='message_handle'")
         .bind(tenant).bind(record_id).fetch_one(&pool).await.unwrap();
     assert!(denied_at >= until);
     let live:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM enrollment_boundaries b JOIN node_leases l ON l.node_id=$2 WHERE b.boundary_id=$1 AND b.status='active' AND b.expires_at>clock_timestamp() AND l.lease_expires_at>clock_timestamp() AND EXISTS(SELECT 1 FROM node_certificates c WHERE c.node_id=l.node_id AND c.revoked_at IS NULL AND c.expires_at>clock_timestamp()))")
@@ -480,7 +485,7 @@ async fn terminal_original_offer_requires_complete_history_and_fresh_h_after_chi
         "missing known/answer children and unknowns retain original holds"
     );
     // A short ORIGINAL command window can expire without changing once history.
-    let short_until: DateTime<Utc> =
+    let short_until: time::OffsetDateTime =
         sqlx::query_scalar("SELECT clock_timestamp()+interval '3 seconds'")
             .fetch_one(&pool)
             .await
@@ -502,7 +507,7 @@ async fn terminal_original_offer_requires_complete_history_and_fresh_h_after_chi
         session.complete(&short).await,
         report::Outcome::Recorded(_)
     ));
-    let expires: DateTime<Utc> = sqlx::query_scalar(
+    let expires: time::OffsetDateTime = sqlx::query_scalar(
         "SELECT expires_at FROM mailbox_commands WHERE tenant_id=$1 AND command_id=$2",
     )
     .bind(tenant)
@@ -510,7 +515,11 @@ async fn terminal_original_offer_requires_complete_history_and_fresh_h_after_chi
     .fetch_one(&pool)
     .await
     .unwrap();
-    expired(&pool, expires).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(expires, "expires_at").unwrap(),
+    )
+    .await;
     let before = counts(&pool, tenant).await;
     read_exact(&session, &short).await;
     assert!(matches!(

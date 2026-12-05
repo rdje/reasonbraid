@@ -124,16 +124,18 @@ async fn own_historical_handling_inspection_is_body_free_and_rechecks_handle_aft
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: Utc::now().into(),
-        expires_at: (Utc::now() + chrono::Duration::minutes(20)).into(),
+        valid_from: UtcTimestamp::now(),
+        expires_at: UtcTimestamp::now().checked_add_millis(1_200_000).unwrap(),
         status: GrantStatus::Active,
     };
     crate::authority::create_grant(&pool, &grant).await.unwrap();
     sqlx::query("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '15 minutes' WHERE node_id=$1").bind(role).execute(&pool).await.unwrap();
-    let until: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let until: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT clock_timestamp()+interval '15 minutes'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let until = crate::db::decode_utc_timestamp(until, "expires_at").unwrap();
     policy(&client, &base, tenant, role, owner, None, until).await;
     let first = offer(&session, &client, &base, sender, "inspection-source-marker").await;
     let before = unchanged(&pool, tenant).await;
@@ -143,7 +145,7 @@ async fn own_historical_handling_inspection_is_body_free_and_rechecks_handle_aft
     assert_eq!(offered.issuing_lease_epoch, epoch);
     assert_eq!(offered.state, MailboxHandlingState::Offered {});
     assert_eq!(offered.exposed_at, first.decided_at);
-    let (issued_at, expires_at): (DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
+    let (issued_at, expires_at): (time::OffsetDateTime, time::OffsetDateTime) = sqlx::query_as(
         "SELECT issued_at, expires_at FROM mailbox_commands
           WHERE tenant_id = $1 AND command_id = $2",
     )
@@ -152,8 +154,14 @@ async fn own_historical_handling_inspection_is_body_free_and_rechecks_handle_aft
     .fetch_one(&pool)
     .await
     .unwrap();
-    assert_eq!(offered.issued_at, UtcTimestamp::from(issued_at));
-    assert_eq!(offered.expires_at, UtcTimestamp::from(expires_at));
+    assert_eq!(
+        offered.issued_at.unix_nanoseconds(),
+        issued_at.unix_timestamp_nanos()
+    );
+    assert_eq!(
+        offered.expires_at.unix_nanoseconds(),
+        expires_at.unix_timestamp_nanos()
+    );
     assert!(
         offered.received_at.is_none()
             && offered.closed_at.is_none()
@@ -403,11 +411,12 @@ async fn own_historical_handling_inspection_is_body_free_and_rechecks_handle_aft
             "projection must not contain saved text or credential"
         );
     }
-    let late_until: DateTime<Utc> =
+    let late_until: time::OffsetDateTime =
         sqlx::query_scalar("SELECT clock_timestamp()+interval '3 seconds'")
             .fetch_one(&pool)
             .await
             .unwrap();
+    let late_until = crate::db::decode_utc_timestamp(late_until, "expires_at").unwrap();
     policy(&client, &base, tenant, role, owner, Some(1), late_until).await;
     let late = offer(
         &session,
@@ -420,7 +429,7 @@ async fn own_historical_handling_inspection_is_body_free_and_rechecks_handle_aft
     expired(&pool, late_until).await;
     let expired_snapshot = found(read(&session, late.command_id).await.unwrap());
     assert_eq!(expired_snapshot.state, MailboxHandlingState::Offered {});
-    assert!(expired_snapshot.expires_at <= UtcTimestamp::from(late_until));
+    assert!(expired_snapshot.expires_at <= late_until);
     assert_eq!(expired_snapshot.held.calls, 1);
     let late_input = expired_snapshot.input_message_id.as_str();
     let ack = client
@@ -456,12 +465,16 @@ async fn own_historical_handling_inspection_is_body_free_and_rechecks_handle_aft
     let before = unchanged(&pool, tenant).await;
     let held_before = held(&pool, tenant).await;
     let (holder, holder_pid) = block_accounting(&pool, tenant, first.command_id).await;
-    let at:DateTime<Utc>=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at").bind(&grant.grant_id).fetch_one(&pool).await.unwrap();
+    let at:time::OffsetDateTime=sqlx::query_scalar("UPDATE authority_grants SET expires_at=clock_timestamp()+interval '3 seconds' WHERE grant_id=$1 RETURNING expires_at").bind(&grant.grant_id).fetch_one(&pool).await.unwrap();
     let worker = session.clone();
     let command = first.command_id;
     let job = tokio::spawn(async move { read(&worker, command).await });
     let waiter = wait_accounting(&pool, holder_pid, &job).await;
-    expired(&pool, at).await;
+    expired(
+        &pool,
+        crate::db::decode_utc_timestamp(at, "expires_at").unwrap(),
+    )
+    .await;
     holder.commit().await.unwrap();
     let Outcome::Denied { record_id, .. } = job.await.unwrap().unwrap() else {
         panic!("final actual Handle expiry must hide metadata");

@@ -10,7 +10,7 @@ use crate::mailbox::{
 };
 use reasonbraid_core::{
     AuthorityGrant, GrantAction, GrantStatus, GrantSubject, MailboxCommandId, MailboxMessageRef,
-    RiskClass, TargetSelector,
+    RiskClass, TargetSelector, UtcTimestamp,
 };
 
 async fn send(
@@ -321,7 +321,7 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
                     command: MailboxCommandId::new(),
                     node: caller.route().role_id().into(),
                     lease_epoch: caller.lease_epoch(),
-                    not_after: not_after.into(),
+                    not_after,
                 };
                 let pending::PendingOutcome::New(original) =
                     pending::reserve_in_tx(caller.transaction()?, &request).await?
@@ -379,7 +379,7 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
     .fetch_one(&pool)
     .await
     .unwrap();
-    assert_eq!(first.lease_expires_at, actual_expiry);
+    assert_eq!(first.lease_expires_at, UtcTimestamp::from(actual_expiry));
     let hint = first
         .sources
         .iter()

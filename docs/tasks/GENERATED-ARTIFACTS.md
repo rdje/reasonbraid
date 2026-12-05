@@ -3263,8 +3263,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     both points of the same control and verify all three cases together.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.85`
-  Status: `pending` — migrate the guarded mailbox caller clock and lease bound.
-  Owner: engineering, continuation after the candidate and cursor migration.
+  Status: `done` — migrate the guarded mailbox caller clock and lease bound.
+  Owner: REASONBRAID-REPAIR-1866, after clean `d58113cc`.
   Scope: decode the SQL route snapshot clock and lease expiry as checked UTC.
     Preserve the binding, exact post-lock verification and guarded transaction.
     Carry the new clock through claim, current start and signed thread context
@@ -3274,6 +3274,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the actual lease-row wait, supported claim and start behavior and the
     signed thread-context route. Correct the obsolete book statement that the
     Empty result has no signed HTTP claim endpoint.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.86`
+  Status: `pending` — migrate transactional node lease verification timestamps.
+  Owner: engineering, continuation after the guarded mailbox route migration.
+  Scope: compare the stored matching lease expiry and advancing PostgreSQL
+    clock as checked UTC in the general transactional verification path.
+    Preserve the row-lock and separate clock read, error types and exact
+    expiry boundary. ROADMAP §16.4, R1124 in the mailbox handling decision
+    and the node presence and leases chapter apply.
+  Acceptance: check currently eligible signed node traffic, expired lease
+    refusal and a real unchanged lease-row wait that crosses expiry before
+    the final transactional check.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3422,7 +3434,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.85` | `pending` | Migrate the guarded mailbox caller clock and lease bound. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.86` | `pending` | Migrate the general transactional node lease verification clock. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3516,6 +3528,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1dm | `GENERATED-ARTIFACTS.6.17.5.82` | `done` | Four native cases preserve terminal closure, report acceptance and fixed replay. |
 | 1dn | `GENERATED-ARTIFACTS.6.17.5.83` | `done` | Three native cases preserve correction precision, immutable unknown history and fresh replay gates. |
 | 1do | `GENERATED-ARTIFACTS.6.17.5.84` | `done` | Three native cases preserve tied-time pagination, exact cursor restore and bounded selection. |
+| 1dp | `GENERATED-ARTIFACTS.6.17.5.85` | `done` | Six native cases preserve the stored caller clock, guarded lease and signed context. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6671,3 +6684,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover fresh authority after actual waits, exact existing/absent restoration, tenant transfer, bounded wrapping and rollback of original paid work. The final cluster was stopped and removed. An initial fixture assertion failure left ignored diagnostics. The bound timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The messages chapter explains the stored microsecond cursor and message-reference ordering.
 - Commit: REASONBRAID-REPAIR-1865 (leaf GENERATED-ARTIFACTS.6.17.5.84).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.85
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1866 | Migrate guarded mailbox caller clock and lease bound
+- Behavior: decode the guarded route's clock and lease expiry as checked UTC. Claim and start predicates use the returned instant and original cap, and signed thread context retains the same current inspection approval rule.
+- Limits: PostgreSQL supplies microseconds. The authority evaluator still receives the existing clock type. The current snapshot is valid for evaluation at that instant.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The guarded route and its callers still used Chrono for the observed clock and expiry. The actual signed claim endpoint already carried an Empty result while its chapter retained an earlier no-endpoint statement. The first commit hook also identified a duplicate lease-table reader added to the guarded test.
+- [x] **ADDRESSED** — Carry checked UTC through the snapshot, revalidation, claim candidates and start. Keep one clock sample after the actual matching lease wait and adapt only the remaining authorization boundary. Update the book to reflect the mounted signed claim response. Keep exact stored-expiry comparison in the existing source-capture fixture and remove the duplicate. `python3 -B scripts/census_registry_read_reach.py --check` passed with 31 site-global tables and the existing readers.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact node_channel::mailbox_caller::guarded::tests::actual_session_guards_callback_and_rolls_back_after_wait node_channel::mailbox_caller::guarded::tests::sources::potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wait node_channel::mailbox_caller::guarded::tests::prepared_start::production_start_check_is_strict_scoped_and_body_free node_channel::mailbox_caller::guarded::tests::empty_claim::once_empty_requires_current_h_after_actual_request_wait` passed four in the owned PostgreSQL runner. The same runner's `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact thread_context::signed_context_requires_inspection_and_preserves_visibility_and_bounds` passed one. After the fixture adjustment, `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact node_channel::mailbox_caller::guarded::tests::actual_session_guards_callback_and_rolls_back_after_wait node_channel::mailbox_caller::guarded::tests::sources::potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wait` passed both affected cases again. The guarded case checked UTC microsecond precision and the live cap, and the source case matched exact stored expiry.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact node_channel::mailbox_caller::guarded::tests::lease_row_wait::actual_mailbox_caller_samples_time_after_unchanged_lease_row_wait` passed one in a second owned cluster. A matching lease expired during the actual unchanged-row wait, so its callback was refused before entry. All three owned clusters stopped and were removed. The bound timestamp census passed all 80 sites.
+- [x] **LOCKSTEP** — The guarded caller and Empty claim chapters explain the checked lease and clock, current checks and signed claim response.
+- Commit: REASONBRAID-REPAIR-1866 (leaf GENERATED-ARTIFACTS.6.17.5.85).

@@ -184,7 +184,8 @@ async fn read(
                         },
                     };
                     if let AuthorizationOutcome::Denied { .. } =
-                        authority::authorize_in_tx(&mut **caller.transaction()?, &authz, at).await?
+                        authority::authorize_in_tx(&mut **caller.transaction()?, &authz, at.into())
+                            .await?
                     {
                         // Commit the genuine denial audit through the owning runner.
                         return Ok::<_, Error>(Err(HttpError(

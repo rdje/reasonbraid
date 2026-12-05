@@ -2,22 +2,22 @@
 
 use super::NodeChannelState;
 use crate::authority::{self, principal::PrincipalRoute, transaction::GuardError};
-use chrono::{DateTime, Utc};
-use reasonbraid_core::{AgentRoleId, GrantSubject, TenantId};
+use reasonbraid_core::{AgentRoleId, GrantSubject, TenantId, UtcTimestamp};
 use sqlx::{Executor, Postgres};
 use std::{
     collections::BTreeSet,
     fmt,
     time::{Duration, Instant},
 };
+use time::OffsetDateTime;
 
 mod guarded;
 pub(crate) use guarded::MailboxCaller;
 
 struct Snapshot {
     binding: Binding,
-    at: DateTime<Utc>,
-    lease_expires_at: DateTime<Utc>,
+    at: UtcTimestamp,
+    lease_expires_at: UtcTimestamp,
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -93,7 +93,7 @@ async fn mailbox_route_snapshot<'e>(
     epoch: i64,
     deadline: Instant,
 ) -> Result<Snapshot, MailboxCallerError> {
-    let query = sqlx::query_as::<_, (String, String, String, DateTime<Utc>, DateTime<Utc>)>(
+    let query = sqlx::query_as::<_, (String, String, String, OffsetDateTime, OffsetDateTime)>(
         "WITH route_clock AS MATERIALIZED (SELECT clock_timestamp() AS at)
          SELECT n.node_id,n.tenant_id,re.role_id,route_clock.at,l.lease_expires_at FROM nodes n
          JOIN node_leases l ON l.node_id=n.node_id
@@ -129,8 +129,8 @@ async fn mailbox_route_snapshot<'e>(
             tenant: tenant.parse().map_err(invalid)?,
             role: role.parse().map_err(invalid)?,
         },
-        at: *at,
-        lease_expires_at: *lease_expires_at,
+        at: crate::db::decode_utc_timestamp(*at, "at")?,
+        lease_expires_at: crate::db::decode_utc_timestamp(*lease_expires_at, "lease_expires_at")?,
     })
 }
 

@@ -7,7 +7,6 @@ use crate::{
     node_channel::MailboxCaller,
     NodeChannelState,
 };
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AgentRoleId, AuthorizationRecordId, GrantAction, GrantSubject,
     MailboxCommandId, MailboxNoReplyReason, ResourceTarget, TenantId, UtcTimestamp,
@@ -43,7 +42,7 @@ pub(crate) enum Outcome {
 async fn authorize(
     caller: &mut MailboxCaller<'_, '_>,
     action: GrantAction,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<Result<AuthorizationRecordId, Outcome>, Error> {
     let principal = GrantSubject::Role(caller.route().role_id());
     let command = CommandAuthz {
@@ -56,7 +55,7 @@ async fn authorize(
         },
     };
     Ok(
-        match authority::authorize_in_tx(&mut **caller.transaction()?, &command, at).await? {
+        match authority::authorize_in_tx(&mut **caller.transaction()?, &command, at.into()).await? {
             AuthorizationOutcome::Allowed { record_id, .. } => {
                 Ok(record_id.parse().map_err(|_| Error::Incomplete)?)
             }
@@ -130,7 +129,6 @@ async fn in_caller(
         Ok(record) => record,
         Err(denied) => return Ok(denied),
     };
-    let at = UtcTimestamp::from(at);
     let (window, sender): (bool, String) = sqlx::query_as(
         "SELECT c.issued_at<=$4 AND $4<c.expires_at AND a.exposed_at<=$4,m.sender_id
          FROM mailbox_commands c JOIN mailbox_command_accounting a

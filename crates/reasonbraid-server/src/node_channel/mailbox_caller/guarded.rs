@@ -6,9 +6,8 @@ use crate::authority::{
     transaction::{transact_with_error, GuardError, GuardMode, TenantTransaction},
     ProfileAdminError,
 };
-use chrono::{DateTime, Utc};
 use futures_util::future::BoxFuture;
-use reasonbraid_core::GrantSubject;
+use reasonbraid_core::{GrantSubject, UtcTimestamp};
 use sqlx::{Postgres, Transaction};
 use std::time::{Duration, Instant};
 
@@ -55,7 +54,7 @@ impl<'tx, 'connection> MailboxCaller<'tx, 'connection> {
 
     /// Fresh DATA after preceding domain waits. Later claim/report services must
     /// compose their final predicates with this clock; this is no cached permit.
-    pub(crate) async fn revalidate(&mut self) -> Result<DateTime<Utc>, MailboxCallerError> {
+    pub(crate) async fn revalidate(&mut self) -> Result<UtcTimestamp, MailboxCallerError> {
         Ok(self.revalidate_window().await?.0)
     }
 
@@ -63,7 +62,7 @@ impl<'tx, 'connection> MailboxCaller<'tx, 'connection> {
     /// This pair cannot grant action or renew/extend an original command window.
     pub(crate) async fn revalidate_window(
         &mut self,
-    ) -> Result<(DateTime<Utc>, DateTime<Utc>), MailboxCallerError> {
+    ) -> Result<(UtcTimestamp, UtcTimestamp), MailboxCallerError> {
         let tenant = self.route.tenant_id();
         let scopes = self.route.coordination_scopes();
         for scope in &scopes {

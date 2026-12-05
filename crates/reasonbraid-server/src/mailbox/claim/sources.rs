@@ -2,7 +2,6 @@
 //! This never reserves/adopts work or turns a page/cursor into permission.
 
 use super::{handle_in_caller, AuthorizationOutcome, Error, MailboxCaller};
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     AgentRoleId, MailboxMessageKind, MailboxMessageRef, TenantId, UtcTimestamp,
     MAX_MAILBOX_REFERENCE_BYTES,
@@ -66,9 +65,9 @@ pub(crate) struct Page {
     pub first_cursor: Option<Cursor>,
     pub has_more: bool,
     pub next: Option<Cursor>,
-    pub read_at: DateTime<Utc>,
-    pub checked_at: DateTime<Utc>,
-    pub lease_expires_at: DateTime<Utc>,
+    pub read_at: UtcTimestamp,
+    pub checked_at: UtcTimestamp,
+    pub lease_expires_at: UtcTimestamp,
 }
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Outcome {
@@ -157,7 +156,8 @@ pub(crate) async fn capture_in_caller(
                AND f.recipient_role=m.recipient_role AND f.sender_id IN (m.sender_id,'*'))
            AND ($4::timestamptz IS NULL OR (m.created_at,m.message_id)>($4,$5::text))
          ORDER BY m.created_at,m.message_id LIMIT $6",
-    ).bind(tenant.to_string()).bind(recipient.to_string()).bind(read_at)
+    ).bind(tenant.to_string()).bind(recipient.to_string())
+        .bind(crate::db::encode_utc_timestamp(read_at)?)
         .bind(after_at).bind(after.map(|c| c.message.as_str()))
         .bind((PAGE_SIZE+1) as i64).bind(MAX_MAILBOX_REFERENCE_BYTES as i64)
         .fetch_all(&mut **caller.transaction()?).await?;

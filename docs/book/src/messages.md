@@ -12486,16 +12486,16 @@ Before invoking the callback, the context rechecks principal routing and Role
 liveness under all retained scopes. It locks the exact matching node/token/epoch
 lease row without evaluating time in that locking statement. A separate
 snapshot then samples one advancing database clock for the current local
-binding, lease and usable credential. This ordering avoids evaluating a clock
-projection before a lease-row wait ends. The runner repeats validation after a
-successful callback returns, before attempting commit.
+binding, lease and usable credential. The clock and stored lease expiry
+retain PostgreSQL's UTC microsecond precision. This ordering avoids evaluating
+a clock projection before a lease-row wait ends. The runner repeats validation
+after a successful callback returns, before attempting commit.
 
 For example, an internal callback may make a provisional domain update and
 then wait for another domain row. If its lease or registered credential expires
 during that wait, final validation refuses and the earlier update rolls back.
-A callback can also request fresh `revalidate()` data after its own waits; the
-returned database timestamp is no reusable permission. Future claim/report
-services must compose their domain predicates with that final clock.
+A callback can also request fresh `revalidate()` data after its own waits.
+Claim and start checks use that instant to evaluate their current predicates.
 
 | Callback/session outcome | Runner behavior |
 | --- | --- |
@@ -12508,20 +12508,19 @@ services must compose their domain predicates with that final clock.
 The entire operation, including discovery and commit, is bounded to 15 seconds;
 existing guard limits cap lock and statement waits. Callbacks must not issue
 transaction-control SQL, upgrade guards or do external work. Borrowing SQLx's
-transaction does not mechanically inspect callback SQL. This is a prepared
-internal composition used by the private empty-claim branch below; its temporary
-unused-code expectation has been removed. The focused native control uses fixture registration
-rows, a real certificate-backed handshake, actual callback row waits and
-committed/rolled-back host-name probes. It does not qualify a mailbox claim,
-body disclosure, original host execution, a new grant or an activated endpoint.
+transaction does not mechanically inspect callback SQL. Signed claim, start,
+report and thread-context operations use this runner. The native guard check
+uses fixture registration rows, a real certificate-backed handshake and actual
+row waits to verify callback commit and rollback when the session expires.
 
 ## Private empty-claim service
 
 The private server service implements the zero-live-message branch of an
 original claim. It invokes the actual guarded caller runner with the state's
-own pool and authenticated node/token/epoch. It returns no body, command,
-reservation, execution owner or provider permission. There is no claim HTTP
-endpoint yet.
+own pool and authenticated node/token/epoch. The signed mailbox claim operation
+returns the Empty metadata through the bounded selection controller. An Empty
+receipt carries the request ID, authorization reference, stored decision time
+and replay flag.
 
 Its closed private intent contains only the existing request identifier:
 

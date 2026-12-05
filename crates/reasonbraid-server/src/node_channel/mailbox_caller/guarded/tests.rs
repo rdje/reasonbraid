@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::ca::{cert_fingerprint, ensure_server_ca, issue_node_leaf};
+use chrono::{DateTime, Utc};
 use serde_json::{json, Value};
 use sqlx::PgPool;
 use std::sync::{
@@ -258,7 +259,7 @@ async fn actual_session_guards_callback_and_rolls_back_after_wait() {
     let tenant_id = route.tenant_id();
     let original_node = role.to_owned();
     let commit_host = host.clone();
-    let at = state
+    let (at, lease_expires_at) = state
         .with_mailbox_caller(role, &token, epoch, move |mut caller| {
             Box::pin(async move {
                 assert_eq!(caller.route().role_id(), role_id);
@@ -276,17 +277,19 @@ async fn actual_session_guards_callback_and_rolls_back_after_wait() {
                 .bind(tenant_id.to_string())
                 .execute(&mut **tx)
                 .await?;
-                caller.revalidate().await.map_err(ControlError::from)
+                caller.revalidate_window().await.map_err(ControlError::from)
             })
         })
         .await
         .unwrap();
     assert_eq!(name(&pool, &host).await, "caller-committed");
-    let now: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let now: time::OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(&pool)
         .await
         .unwrap();
-    assert!(at <= now);
+    assert!(at.unix_nanoseconds() <= now.unix_timestamp_nanos());
+    assert_eq!(at.unix_nanoseconds() % 1_000, 0);
+    assert!(at < lease_expires_at);
 
     let failed_host = host.clone();
     let failed = state

@@ -13,7 +13,6 @@ use crate::{
     },
     NodeChannelState,
 };
-use chrono::{DateTime, Utc};
 use futures_util::future::BoxFuture;
 use reasonbraid_core::{AuthorizationRecordId, MailboxCommandId, RequestId, UtcTimestamp};
 
@@ -112,7 +111,7 @@ pub(super) async fn attempt_in_caller<T, F>(
     request: &Request,
     fingerprint: Vec<u8>,
     source: &sources::Source,
-    lease_expires_at: DateTime<Utc>,
+    lease_expires_at: UtcTimestamp,
     body: F,
 ) -> Result<Attempt<T, F>, Error>
 where
@@ -136,7 +135,7 @@ where
         command,
         node: node.parse().map_err(|_| Error::Incomplete)?,
         lease_epoch: epoch,
-        not_after: lease_expires_at.into(),
+        not_after: lease_expires_at,
     };
     let original = match pending::reserve_in_tx(caller.transaction()?, &reservation).await? {
         PendingOutcome::New(original) => original,
@@ -194,7 +193,6 @@ where
     ) {
         return Err(Error::AuthorizationChanged);
     }
-    let at = UtcTimestamp::from(at);
     if at < receipt.decided_at || at >= expires_at {
         return Err(Error::WindowClosed);
     }

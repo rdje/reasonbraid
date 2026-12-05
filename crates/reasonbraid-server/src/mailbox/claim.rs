@@ -6,7 +6,6 @@ use crate::{
     node_channel::MailboxCaller,
     MailboxCallerError, NodeChannelState,
 };
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AgentRoleId, AuthorizationEvaluation, AuthorizationRecordId,
     Decision, GrantAction, GrantSubject, RequestId, ResourceTarget, TenantId, UtcTimestamp,
@@ -260,7 +259,7 @@ fn original_authorization_valid(
 /// Neither an old audit nor a source/cursor snapshot supplies permission.
 async fn handle_in_caller(
     caller: &mut MailboxCaller<'_, '_>,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<AuthorizationOutcome, Error> {
     let principal = GrantSubject::Role(caller.route().role_id());
     let authz = CommandAuthz {
@@ -272,7 +271,7 @@ async fn handle_in_caller(
             tenant_id: caller.route().tenant_id(),
         },
     };
-    Ok(authority::authorize_in_tx(&mut **caller.transaction()?, &authz, at).await?)
+    Ok(authority::authorize_in_tx(&mut **caller.transaction()?, &authz, at.into()).await?)
 }
 
 /// Actual key/session/context comparison, shared with the non-owning reader.
@@ -344,7 +343,6 @@ async fn empty_in_caller(
             replayed: true,
         });
     }
-    let at = UtcTimestamp::from(at);
     let populated: bool = sqlx::query_scalar(
         "SELECT EXISTS(SELECT 1 FROM role_messages WHERE tenant_id=$1 AND recipient_role=$2
          AND acknowledged_at IS NULL AND created_at<=$3 AND expires_at>$3)",

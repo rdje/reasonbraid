@@ -339,7 +339,7 @@ pub(crate) async fn configure_in_tx(
             record_id,
             decided_at,
             ..
-        } => (record_id, UtcTimestamp::from(decided_at)),
+        } => (record_id, decided_at),
         AuthorizationOutcome::Denied { record_id, reason } => {
             return Ok(Outcome {
                 record_id,

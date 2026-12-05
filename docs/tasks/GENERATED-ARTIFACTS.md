@@ -3548,13 +3548,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     current guarded issuance or selection behavior.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.110`
-  Status: `pending` — migrate the allowed authorization outcome timestamp.
-  Owner: engineering, after the authority validity writes.
+  Status: `done` — the allowed authorization outcome carries the shared UTC instant.
+  Owner: REASONBRAID-REPAIR-1891, after clean `4b38bdbf`.
   Scope: carry shared UTC in the Rust outcome and its consumers in
     dispatch, mailbox policy and adjudication. Preserve the evaluated instant
     and the receipt and wire shapes.
   Acceptance: check explicit-time precision, signed dispatch evidence and
     guarded mailbox effects that use the outcome time.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.111`
+  Status: `pending` — migrate the transactional authorization timestamp input.
+  Owner: engineering, after the allowed outcome.
+  Scope: pass shared UTC to the internal authorization entry point through
+    guarded, dispatch and mailbox callers. Keep the public explicit-time
+    input temporarily and adapt the remaining legacy clock callers.
+  Acceptance: check allowed and denied receipt evidence, dispatch and
+    mailbox composition through the existing guarded entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3740,7 +3749,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.110` | `pending` | Migrate the allowed authorization outcome timestamp. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.111` | `pending` | Migrate the transactional authorization timestamp input. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3859,6 +3868,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1f1 | `GENERATED-ARTIFACTS.6.17.5.107` | `done` | Two native and three evaluator cases preserve paging, expiration and UTC hours. |
 | 1f2 | `GENERATED-ARTIFACTS.6.17.5.108` | `done` | Three native cases preserve valid windows and refuse unreadable grant and parent dates. |
 | 1f3 | `GENERATED-ARTIFACTS.6.17.5.109` | `done` | Three native cases preserve persisted precision, issuance order and grant selection. |
+| 1f4 | `GENERATED-ARTIFACTS.6.17.5.110` | `done` | Three native cases preserve precision, signed work and guarded mailbox effects. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7341,3 +7351,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test authority --offline -- --nocapture --test-threads=1 --exact newer_ineligible_grants_do_not_shadow_usable_authority_across_pages` passed. The grant's exact microsecond bounds and candidate tie-breaking are preserved. The owned cluster stopped and was removed. The timestamp census passed 80 sites and 39 self-test controls.
 - [x] **LOCKSTEP** — The authority guide explains that the ordinary grant and boundary reads and writes share the UTC codec.
 - Commit: REASONBRAID-REPAIR-1890 (leaf GENERATED-ARTIFACTS.6.17.5.109).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.110
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1891 | Migrate the allowed authorization outcome timestamp
+- Behavior: carry the evaluated instant as `UtcTimestamp` in the allowed Rust outcome and pass it directly to thread dispatch, mailbox policy and adjudication.
+- Limits: the Rust field changes type. PostgreSQL receipt precision and the signed work representation keep their existing contracts.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The common writer converted its shared UTC value back to Chrono for the allowed result before the result's consumers converted it again.
+- [x] **ADDRESSED** — Carry the shared timestamp through the result and update its consumers. The first mailbox test build exposed a fixture that inherited Chrono through the parent import. Change its stored expiry read and restore to Time.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test authority --offline -- --nocapture --test-threads=1 --exact record_readback_round_trips_through_the_core_type` and `cargo test --locked -p reasonbraid-server --test node_work --offline -- --nocapture --test-threads=1 --exact a_revocation_invalidates_the_cached_decision_at_the_next_dispatch` passed. The first checks full result precision and stored receipt precision. The second matches the signed work time to the stored admission and verifies epoch invalidation.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact messages::send::tests::caller_composes_reply_quota_and_ack_before_commit` passed in the same final owned PostgreSQL runner. It checks guarded adjudication and policy evidence, including rollback. The final cluster stopped and was removed. The stopped initial run retains ignored local diagnostics. The timestamp census still passes all 80 sites.
+- [x] **LOCKSTEP** — The authority guide names the new Rust outcome field type and the precision of the durable receipt.
+- Commit: REASONBRAID-REPAIR-1891 (leaf GENERATED-ARTIFACTS.6.17.5.110).

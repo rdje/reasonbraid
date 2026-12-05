@@ -177,7 +177,7 @@ pub(in crate::mailbox) async fn actual_admission(
     acquire_in_tx(&mut fixture, tenant, GuardMode::Exclusive)
         .await
         .unwrap();
-    let saved:Vec<(String,DateTime<Utc>)> = sqlx::query_as("SELECT grant_id,expires_at FROM authority_grants WHERE tenant_id=$1 AND subject_kind='human' AND subject_id=$2 AND status='active' AND actions @> '[\"tenant_admin\"]'::jsonb FOR UPDATE")
+    let saved:Vec<(String,time::OffsetDateTime)> = sqlx::query_as("SELECT grant_id,expires_at FROM authority_grants WHERE tenant_id=$1 AND subject_kind='human' AND subject_id=$2 AND status='active' AND actions @> '[\"tenant_admin\"]'::jsonb FOR UPDATE")
         .bind(&original.tenant_id).bind(human.to_string()).fetch_all(&mut *fixture).await.unwrap();
     assert!(
         !saved.is_empty(),

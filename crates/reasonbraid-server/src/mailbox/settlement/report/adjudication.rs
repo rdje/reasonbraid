@@ -2,11 +2,10 @@
 
 use std::collections::BTreeSet;
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
     AdministrativeOutcome, AdministrativeReason, AdministrativeRefusal, AgentRoleId, EventId,
-    GrantAction, GrantSubject, MailboxBody, MailboxOutcome, ResourceTarget, TenantId,
+    GrantAction, GrantSubject, MailboxBody, MailboxOutcome, ResourceTarget, TenantId, UtcTimestamp,
 };
 use sha2::{Digest, Sha256};
 use sqlx::{PgConnection, Postgres, Transaction};
@@ -119,7 +118,7 @@ async fn refuse(
     conn: &mut PgConnection,
     request: &Request<'_>,
     record_id: String,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     reason: Refusal,
 ) -> Result<Outcome, Error> {
     let (code, detail) = match reason {
@@ -153,7 +152,7 @@ async fn refuse(
             code,
             detail: AdministrativeReason::new(detail).expect("fixed bounded administrative detail"),
         },
-        effected_at: at.into(),
+        effected_at: at,
     };
     authority::record_administrative_effect_in_tx(conn, &effect).await?;
     Ok(Outcome::Refused { record_id, reason })

@@ -10016,7 +10016,7 @@ async fn run_thread_command_with_authority(
                     Some(AdmissionDecision {
                         authz_ref: record_id,
                         policy_digest,
-                        decided_at: decided_at.into(),
+                        decided_at,
                         revocation_epoch,
                     })
                 }

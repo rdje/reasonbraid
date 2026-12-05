@@ -1323,7 +1323,7 @@ async fn record_readback_round_trips_through_the_core_type() {
     else {
         panic!("expected allowed");
     };
-    assert_eq!(decided_at, at);
+    assert_eq!(decided_at, UtcTimestamp::from(at));
     let record: AuthorizationDecisionRecord = load_authorization_record(&pool, &record_id)
         .await
         .unwrap()

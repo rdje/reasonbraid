@@ -149,7 +149,7 @@ pub enum AuthorizationOutcome {
     Allowed {
         record_id: String,
         policy_digest: String,
-        decided_at: DateTime<Utc>,
+        decided_at: UtcTimestamp,
     },
     Denied {
         reason: String,
@@ -1117,7 +1117,7 @@ where
         Decision::Allowed => AuthorizationOutcome::Allowed {
             record_id,
             policy_digest: digest,
-            decided_at: at.into(),
+            decided_at: at,
         },
         Decision::Denied { reason } => AuthorizationOutcome::Denied { reason, record_id },
     })

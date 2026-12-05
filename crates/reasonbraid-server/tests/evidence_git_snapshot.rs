@@ -280,7 +280,7 @@ async fn the_git_snapshot_is_an_external_reference_keyed_on_its_commit() {
     let first = snapshots::submit_external(
         &pool,
         &submission(&reference_id, LOCATOR, COMMIT, "sha256:aa", 6857),
-        chrono::Utc::now(),
+        reasonbraid_core::UtcTimestamp::parse_rfc3339("1999-12-31T23:59:59.999998499Z").unwrap(),
         &citer,
     )
     .await
@@ -292,6 +292,10 @@ async fn the_git_snapshot_is_an_external_reference_keyed_on_its_commit() {
         .expect("the read succeeds")
         .expect("the citing tenant reads its own snapshot");
     assert_eq!(stored.storage_class, EXTERNAL_REFERENCE);
+    assert_eq!(
+        serde_json::to_value(&stored).unwrap()["retrieved_at"],
+        json!("1999-12-31T23:59:59.999999Z")
+    );
     assert_eq!(
         stored.raw_digest, None,
         "the store holds no bytes for this class"
@@ -330,7 +334,7 @@ async fn the_git_snapshot_is_an_external_reference_keyed_on_its_commit() {
     let again = snapshots::submit_external(
         &pool,
         &submission(&reference_id, LOCATOR, COMMIT, "sha256:bb", 10071),
-        chrono::Utc::now(),
+        reasonbraid_core::UtcTimestamp::now(),
         &citer,
     )
     .await
@@ -340,6 +344,12 @@ async fn the_git_snapshot_is_an_external_reference_keyed_on_its_commit() {
         again.snapshot_id, first.snapshot_id,
         "and replays onto the same row, though the object database differed"
     );
+    let replayed = snapshots::get_for_tenant(&pool, &first.snapshot_id, &citer.tenant_id)
+        .await
+        .expect("the replayed snapshot reads")
+        .expect("the citation remains readable");
+    assert_eq!(replayed.retrieved_at, stored.retrieved_at);
+    assert!(replayed.refreshed_at.is_some());
 
     // ⭐ THE POSITIVE CONTROL for that replay: a DIFFERENT commit on the same
     // reference is a second snapshot. Without it, a writer that silently
@@ -347,7 +357,7 @@ async fn the_git_snapshot_is_an_external_reference_keyed_on_its_commit() {
     let moved_on = snapshots::submit_external(
         &pool,
         &submission(&reference_id, LOCATOR, OTHER_COMMIT, "sha256:aa", 6857),
-        chrono::Utc::now(),
+        reasonbraid_core::UtcTimestamp::now(),
         &citer,
     )
     .await
@@ -385,7 +395,7 @@ async fn a_tombstoned_commit_acquired_again_is_a_new_row() {
     let first = snapshots::submit_external(
         &pool,
         &submission(&reference_id, LOCATOR, COMMIT, "sha256:aa", 6857),
-        chrono::Utc::now(),
+        reasonbraid_core::UtcTimestamp::now(),
         &citer,
     )
     .await
@@ -401,7 +411,7 @@ async fn a_tombstoned_commit_acquired_again_is_a_new_row() {
     let again = snapshots::submit_external(
         &pool,
         &submission(&reference_id, LOCATOR, COMMIT, "sha256:bb", 10071),
-        chrono::Utc::now(),
+        reasonbraid_core::UtcTimestamp::now(),
         &citer,
     )
     .await
@@ -420,7 +430,7 @@ async fn a_tombstoned_commit_acquired_again_is_a_new_row() {
     let third = snapshots::submit_external(
         &pool,
         &submission(&reference_id, LOCATOR, COMMIT, "sha256:cc", 7000),
-        chrono::Utc::now(),
+        reasonbraid_core::UtcTimestamp::now(),
         &citer,
     )
     .await
@@ -477,7 +487,14 @@ async fn the_storage_class_shape_is_enforced_by_the_row() {
         license: None,
         fresh_until: None,
     };
-    let refused = snapshots::submit(&pool, &inline, bytes, chrono::Utc::now(), &citer).await;
+    let refused = snapshots::submit(
+        &pool,
+        &inline,
+        bytes,
+        reasonbraid_core::UtcTimestamp::now(),
+        &citer,
+    )
+    .await;
     assert!(
         matches!(refused, Err(SnapshotError::StorageClassNotInline)),
         "the inline surface refuses the external class by name, not as a store fault: {refused:?}"
@@ -489,9 +506,15 @@ async fn the_storage_class_shape_is_enforced_by_the_row() {
         storage_class: "standard".to_owned(),
         ..inline
     };
-    snapshots::submit(&pool, &allowed, bytes, chrono::Utc::now(), &citer)
-        .await
-        .expect("the same submission in the default class lands");
+    snapshots::submit(
+        &pool,
+        &allowed,
+        bytes,
+        reasonbraid_core::UtcTimestamp::now(),
+        &citer,
+    )
+    .await
+    .expect("the same submission in the default class lands");
 
     // And the row's own CHECK, reached past the writer entirely: a hand-built
     // external-reference row that also claims inline bytes is refused.
@@ -554,7 +577,7 @@ async fn a_pinned_reference_refuses_an_external_reference_snapshot() {
     let refused = snapshots::submit_external(
         &pool,
         &submission(&pinned, LOCATOR, COMMIT, "sha256:aa", 6857),
-        chrono::Utc::now(),
+        reasonbraid_core::UtcTimestamp::now(),
         &citer,
     )
     .await;
@@ -583,7 +606,7 @@ async fn a_pinned_reference_refuses_an_external_reference_snapshot() {
             "sha256:aa",
             6857,
         ),
-        chrono::Utc::now(),
+        reasonbraid_core::UtcTimestamp::now(),
         &citer,
     )
     .await
@@ -607,7 +630,7 @@ async fn an_excerpt_against_a_byteless_snapshot_is_told_what_it_hit() {
     let filed = snapshots::submit_external(
         &pool,
         &submission(&reference_id, LOCATOR, COMMIT, "sha256:aa", 6857),
-        chrono::Utc::now(),
+        reasonbraid_core::UtcTimestamp::now(),
         &citer,
     )
     .await

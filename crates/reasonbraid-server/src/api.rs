@@ -3977,7 +3977,7 @@ async fn acquire_ranked(
                             fresh_until: None,
                         },
                         &document.bytes,
-                        chrono::Utc::now(),
+                        UtcTimestamp::now(),
                         citer,
                     )
                     .await;
@@ -4080,7 +4080,7 @@ async fn acquire_ranked(
                                             fresh_until: None,
                                         },
                                         &document.bytes,
-                                        chrono::Utc::now(),
+                                        UtcTimestamp::now(),
                                         citer,
                                     )
                                     .await;
@@ -4209,7 +4209,7 @@ async fn acquire_ranked(
                                 fresh_until: None,
                             },
                             document,
-                            chrono::Utc::now(),
+                            UtcTimestamp::now(),
                             citer,
                         )
                         .await;
@@ -4359,7 +4359,7 @@ async fn acquire_ranked(
                                     fresh_until: None,
                                 },
                                 &document.bytes,
-                                chrono::Utc::now(),
+                                UtcTimestamp::now(),
                                 citer,
                             )
                             .await;
@@ -4501,7 +4501,7 @@ async fn acquire_ranked(
                             &reference.original_locator,
                             &receipt,
                         ),
-                        chrono::Utc::now(),
+                        UtcTimestamp::now(),
                         citer,
                     )
                     .await
@@ -6605,7 +6605,7 @@ async fn submit_snapshot(
         &state.pool,
         &request.submission,
         &bytes,
-        chrono::Utc::now(),
+        UtcTimestamp::now(),
         &citer(&principal, tenant),
     )
     .await

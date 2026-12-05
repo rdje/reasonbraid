@@ -3031,15 +3031,30 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     controls.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.67`
-  Status: `pending` — migrate snapshot retrieval and citation horizon writes.
-  Owner: engineering, after the snapshot read dates.
+  Status: `done` — migrate snapshot retrieval and citation horizon writes.
+  Owner: REASONBRAID-REPAIR-1847, after clean `f39fcaa9`.
   Scope: move dated snapshot submissions and citation freshness input to
     shared UTC. Preserve selection of the original retrieval clock, tenant
     horizon replacement and PostgreSQL precision. Use the existing
-    checked encoder for stored dates.
+    checked encoder for stored dates. ROADMAP §12.6 and §12.9, the citing
+    tenant's freshness decision, and the evidence rules chapter govern the
+    intake and replay paths for inline and external-reference snapshots.
+    Preserve the instant's provenance and escape classification through the
+    checked UTC bind when the mandatory census follows the migrated writes.
   Acceptance: check both snapshot classes, the historical precision
     boundary and tenant horizon replay in PostgreSQL. Recheck the affected
     tenant transfer fixtures at their existing entry points.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.68`
+  Status: `pending` — migrate snapshot retention cutoffs and tombstone dates.
+  Owner: engineering, after the snapshot submission dates.
+  Scope: move named tombstones and the temporary and standard retention
+    sweeps to shared UTC and the checked PostgreSQL encoder. Preserve the
+    site act's post-lock database clock, original retention age and audit
+    transaction as required by ROADMAP §12.9.
+  Acceptance: check both strict TTL boundaries at native precision, the
+    audit class, named tombstones, and the authorized HTTP sweep. Preserve
+    the first tombstone when retried and a new row when re-acquired.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3139,6 +3154,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     acquisition contract, keep persisted parents and successful edges
     consistent on retry, and update the evidence guide.
 
+- ID: `GENERATED-ARTIFACTS.6.24`
+  Status: `pending` — make snapshot filing and citation updates atomic.
+  Owner: engineering, after publication and the queued peer reminders, before
+    the search payload follow-up. Priority P2.
+  Source finding: both snapshot classes insert the evidence row before a
+    separate citation upsert. A replay separately updates `refreshed_at`
+    before the same upsert. All three execute independently on the pool.
+  Reproduction: withhold citation writes in an owned PostgreSQL fixture
+    and submit an inline snapshot, an external-reference snapshot and a
+    replay. Inspect the snapshot rows after the reported storage failure.
+    Runtime confirmation belongs to the repair slice.
+  Impact: a failed first submission can leave a retained snapshot without
+    the submitting tenant's citation. A failed replay can advance the
+    shared refresh time while the prior tenant horizon remains in place.
+  Acceptance: transact the snapshot and citation writes together for both
+    classes and replay. Verify rollback, successful retry and concurrent
+    filing at the existing identity boundary. Update the evidence rules.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -3170,7 +3203,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.67` | `pending` | Migrate snapshot retrieval and citation horizon writes. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.68` | `pending` | Migrate snapshot retention cutoffs and tombstone dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3246,6 +3279,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cu | `GENERATED-ARTIFACTS.6.17.5.64` | `done` | Four backup report units and one real backup and restore status case pass. |
 | 1cv | `GENERATED-ARTIFACTS.6.17.5.65` | `done` | Two receipt units and three native acquisition cases pass for UTC dates and stored evidence. |
 | 1cw | `GENERATED-ARTIFACTS.6.17.5.66` | `done` | Four PostgreSQL cases pass for exact stored snapshot dates, tenant freshness, replay and retention. |
+| 1cx | `GENERATED-ARTIFACTS.6.17.5.67` | `done` | Five native PostgreSQL cases pass for both snapshot classes, offset precision, replay and tenant transfer. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -3253,6 +3287,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xa | `GENERATED-ARTIFACTS.6.20` | `pending` | Explain which send and reply receipt modes contain private identifiers. |
 | 1xb | `GENERATED-ARTIFACTS.6.22` | `pending` | After publication and peer reminders, verify and repair completed policy review coverage. |
 | 1xc | `GENERATED-ARTIFACTS.6.23` | `pending` | After publication and peer reminders, verify and report failed derivation writes. |
+| 1xd | `GENERATED-ARTIFACTS.6.24` | `pending` | After publication and peer reminders, verify and repair partial snapshot and citation writes. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -6163,3 +6198,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test evidence_git_snapshot --offline -- --nocapture --test-threads=1 --exact a_tombstoned_commit_acquired_again_is_a_new_row` passed 1 with 4 filtered out. The focused cases cover both snapshot classes, replay, withdrawal and existing retention. Both owned PostgreSQL clusters were stopped and removed.
 - [x] **LOCKSTEP** — The evidence rules chapter describes UTC and the nullable read fields alongside the tenant freshness horizon.
 - Commit: REASONBRAID-REPAIR-1846 (leaf GENERATED-ARTIFACTS.6.17.5.66).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.67
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1847 | Migrate snapshot retrieval and citation horizon writes
+- Behavior: submit both snapshot classes with shared UTC dates. A replay keeps the original retrieval instant and replaces only the re-acquiring tenant's freshness horizon. External references declare no horizon.
+- Limits: PostgreSQL stores microseconds. Retention and site act clocks are separate migration slices. The existing independent citation write is tracked for atomicity in `.6.24`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both snapshot submission paths and the citation upsert accepted Chrono timestamps, including the horizon deserialized at the HTTP route. The checked database encoder already serves the snapshot read cutoff.
+- Initial commit check: BOUND-INSTANTS blocked both retrieval binds. The lexical classifier picked the encoder's module name as the bound value instead of the timestamp argument. Keep the migration in this leaf and repair that input shape in the census.
+- [x] **ADDRESSED** — Use shared UTC at each submission and replay caller and bind through the common PostgreSQL encoder. Keep the optional citation horizon and both snapshot identity keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact the_snapshot_store_roundtrips_replays_and_withdraws a_reacquisition_refreshes_the_citing_tenants_own_freshness_horizon` passed two. The offset horizon `1970-01-01T01:59:59.321653999+02:00` stores as `1969-12-31T23:59:59.321654Z` on first filing and replay. `cargo test --locked -p reasonbraid-server --test evidence_git_snapshot --offline -- --nocapture --test-threads=1 --exact the_git_snapshot_is_an_external_reference_keyed_on_its_commit` passed one. The Git snapshot stores `1999-12-31T23:59:59.999998499Z` as `1999-12-31T23:59:59.999999Z` and keeps that date on replay.
+- [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test tenant_export --offline -- --nocapture --test-threads=1 --exact a_tenant_export_carries_its_own_rows_and_nothing_else` and `cargo test --locked -p reasonbraid-server --test tenant_import --offline -- --nocapture --test-threads=1 --exact a_removed_tenant_is_written_back_exactly_as_exported` passed one each. The owned test cluster was stopped and removed.
+- [x] **COMMIT INTEGRITY** — Follow the single argument of a direct checked UTC bind in provenance and escape triage. `python3 -B scripts/census_bound_instants.py --self-test` passed 37 controls, including fallible SQLx binding and an unrelated call. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites over 78 keys.
+- [x] **LOCKSTEP** — The evidence rules chapter covers the offset input, UTC storage precision, replay horizon and separate snapshot and citation writes.
+- Commit: REASONBRAID-REPAIR-1847 (leaf GENERATED-ARTIFACTS.6.17.5.67).

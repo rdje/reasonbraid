@@ -68,6 +68,16 @@ the row leaves that tenant's stale list. Horizons are stored at microsecond
 precision. Citations recorded before migration 0116 carry the horizon the shared
 row held, the only one that was ever recorded.
 
+A submitted `fresh_until` date may carry an RFC 3339 offset. The stored
+horizon is a UTC instant at PostgreSQL's microsecond resolution. A replay
+keeps the original retrieval time and records the new horizon on the
+re-acquiring tenant's citation.
+
+The snapshot row and citation currently use separate database writes. A
+citation write failure is reported as a storage error and can leave the
+snapshot row or the shared refresh time recorded. A subsequent acquisition
+can attach the citation or replace its horizon.
+
 The snapshot read returns the UTC retrieval time, refresh time, deletion
 time and the reading tenant's freshness horizon at stored precision.
 Optional dates appear as JSON `null` until the corresponding fact exists.

@@ -76,7 +76,7 @@ pub struct SnapshotSubmission {
     /// decision about when to re-acquire, recorded on its citation rather than
     /// on the shared row (`SIGNOFF-REPAIR.7.4.9`). A re-acquisition replaces it.
     #[serde(default)]
-    pub fresh_until: Option<chrono::DateTime<chrono::Utc>>,
+    pub fresh_until: Option<UtcTimestamp>,
 }
 
 fn default_storage() -> String {
@@ -355,7 +355,7 @@ pub async fn submit(
     pool: &PgPool,
     submission: &SnapshotSubmission,
     bytes: &[u8],
-    retrieved_at: chrono::DateTime<chrono::Utc>,
+    retrieved_at: UtcTimestamp,
     citer: &Citer,
 ) -> Result<SnapshotOutcome, SnapshotError> {
     // ⛔ The inline surface refuses the external class BY NAME rather than
@@ -488,7 +488,7 @@ pub async fn submit(
     .bind(&submission.reference_id)
     .bind(&submission.original_locator)
     .bind(&submission.final_locator)
-    .bind(retrieved_at)
+    .bind(crate::db::encode_utc_timestamp(retrieved_at).map_err(SnapshotError::Storage)?)
     .bind(&submission.resolver_id)
     .bind(&submission.resolver_version)
     .bind(&submission.network_class)
@@ -545,7 +545,7 @@ pub async fn submit(
 pub async fn submit_external(
     pool: &PgPool,
     submission: &ExternalSnapshotSubmission,
-    retrieved_at: chrono::DateTime<chrono::Utc>,
+    retrieved_at: UtcTimestamp,
     citer: &Citer,
 ) -> Result<SnapshotOutcome, SnapshotError> {
     // The same three questions `submit` asks, in the same one statement and for
@@ -596,7 +596,7 @@ pub async fn submit_external(
     .bind(&submission.reference_id)
     .bind(&submission.original_locator)
     .bind(&submission.final_locator)
-    .bind(retrieved_at)
+    .bind(crate::db::encode_utc_timestamp(retrieved_at).map_err(SnapshotError::Storage)?)
     .bind(&submission.resolver_id)
     .bind(&submission.resolver_version)
     .bind(&submission.network_class)
@@ -662,7 +662,7 @@ async fn replay(
     pool: &PgPool,
     snapshot_id: &str,
     citer: &Citer,
-    fresh_until: Option<chrono::DateTime<chrono::Utc>>,
+    fresh_until: Option<UtcTimestamp>,
 ) -> Result<SnapshotOutcome, SnapshotError> {
     sqlx::query("UPDATE evidence_snapshots SET refreshed_at = now() WHERE snapshot_id = $1")
         .bind(snapshot_id)
@@ -692,7 +692,7 @@ async fn record_citation(
     pool: &PgPool,
     snapshot_id: &str,
     citer: &Citer,
-    fresh_until: Option<chrono::DateTime<chrono::Utc>>,
+    fresh_until: Option<UtcTimestamp>,
 ) -> Result<(), sqlx::Error> {
     sqlx::query(
         "INSERT INTO evidence_citations (snapshot_id, tenant_id, cited_by, fresh_until) \
@@ -703,7 +703,11 @@ async fn record_citation(
     .bind(snapshot_id)
     .bind(&citer.tenant_id)
     .bind(&citer.principal)
-    .bind(fresh_until)
+    .bind(
+        fresh_until
+            .map(crate::db::encode_utc_timestamp)
+            .transpose()?,
+    )
     .execute(pool)
     .await?;
     Ok(())

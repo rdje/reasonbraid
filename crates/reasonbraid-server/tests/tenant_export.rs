@@ -218,9 +218,15 @@ async fn evidence(
         license: None,
         fresh_until: None,
     };
-    let outcome = snapshots::submit(pool, &submission, bytes, chrono::Utc::now(), citer)
-        .await
-        .expect("the snapshot lands");
+    let outcome = snapshots::submit(
+        pool,
+        &submission,
+        bytes,
+        reasonbraid_core::UtcTimestamp::now(),
+        citer,
+    )
+    .await
+    .expect("the snapshot lands");
     let snapshot_id: String = sqlx::query_scalar(
         "SELECT snapshot_id FROM evidence_snapshots WHERE reference_id = $1 AND raw_digest = $2",
     )

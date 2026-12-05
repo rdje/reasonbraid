@@ -371,7 +371,21 @@ NORMALIZED = re.compile(r"\.checked\s*\(\)|from_timestamp_micros")
 
 FN_HEAD = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+(\w+)", re.M)
 ROOT_IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+UTC_ENCODER = re.compile(
+    r"(?:crate::db::)?encode_utc_timestamp\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)"
+    r"(?:\s*\.map_err\(\s*[A-Za-z_][A-Za-z0-9_:]*\s*\))?\s*\?"
+)
 RETURN_SHAPE = re.compile(r"\breturn\b|\bOk\s*\(|\bSome\s*\(")
+
+
+def bound_root(bound: str) -> str:
+    """Follow a direct UTC encoding bind to its input, which keeps its origin."""
+    expression = bound.lstrip("&*").strip()
+    encoded = UTC_ENCODER.fullmatch(expression)
+    if encoded:
+        return encoded.group(1)
+    root = ROOT_IDENT.search(expression)
+    return root.group(0) if root else ""
 
 
 def enclosing_fn(text: str, pos: int) -> tuple[str, int, int]:
@@ -425,10 +439,9 @@ def escape_triage(text: str, pos: int, bound: str) -> tuple[str, str]:
     name, start, end = enclosing_fn(text, pos)
     if not bound:
         return name, ""
-    m = ROOT_IDENT.search(bound.lstrip("&*"))
-    if not m:
+    root = bound_root(bound)
+    if not root:
         return name, ""
-    root = m.group(0)
     after = text[pos:end]
     for line in after.splitlines():
         if RETURN_SHAPE.search(line) and re.search(rf"\b{re.escape(root)}\b", line):
@@ -457,12 +470,10 @@ def provenance(text: str, pos: int, bound: str) -> str:
                        four columns wrong one measurement ago.
     `other`          — a local whose right-hand side matches none of the above.
     """
-    b = bound.lstrip("&*")
-    m = ROOT_IDENT.search(b)
-    if not m:
+    root = bound_root(bound)
+    if not root:
         return "other"
-    root = m.group(0)
-    if RUST_CLOCK.search(b):
+    if RUST_CLOCK.search(bound):
         return "rust_clock"
     name, start, end = enclosing_fn(text, pos)
     body = text[start:end]
@@ -875,11 +886,11 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/snapshots.rs",
      "submit", "evidence_snapshots.retrieved_at"):
         ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+         "the UTC encoder retains the supplied instant until PostgreSQL precision applies; submission returns only the snapshot identity and replay flag, while later reads take the stored value"),
     ("reasonbraid-server/src/snapshots.rs",
      "submit_external", "evidence_snapshots.retrieved_at"):
         ("caller_supplied", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+         "the UTC encoder retains the supplied instant until PostgreSQL precision applies; external submission returns only the snapshot identity and replay flag, while later reads take the stored value"),
     # ── two sites added by `SIGNOFF-REPAIR.11.53` (2026-09-28): the tombstone
     #    used to be stamped `now()`, the transaction's START; it now carries the
     #    time the caller gives, and the site act gives the database's own
@@ -1060,6 +1071,24 @@ def self_test() -> int:
     code = 'sqlx::query("INSERT INTO t (a, created_at) VALUES ($1, $2)")\n    .bind(x)\n    .bind(f(y, z))\n'
     check("bind chain is parenthesis-balanced",
           [c.bound for c in scan_file(code)], ["f(y, z)"])
+
+    encoded_at = "crate::db::encode_utc_timestamp(at).map_err(SnapshotError::Storage)?"
+    code = (
+        "fn file(at: UtcTimestamp) {\n"
+        '    sqlx::query("INSERT INTO t (created_at) VALUES ($1)")\n'
+        f"        .bind({encoded_at});\n"
+        "    Ok(Receipt { created_at: at })\n"
+        "}\n"
+    )
+    position = code.index("sqlx::query")
+    check("UTC encoding retains caller provenance",
+          provenance(code, position, encoded_at), "caller_supplied")
+    check("UTC encoding keeps the caller's instant in escape triage",
+          escape_triage(code, position, encoded_at), ("file", "reaches_return"))
+    check("an imported UTC encoder retains the argument",
+          bound_root("encode_utc_timestamp(at)?"), "at")
+    check("other fallible calls do not inherit their argument's origin",
+          bound_root("other_clock(at)?"), "other_clock")
 
     # the drift guard's three failure modes, each pinned in both directions
     k1 = ("f.rs", "fn_a", "t.c")

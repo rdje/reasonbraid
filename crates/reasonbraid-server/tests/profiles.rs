@@ -19989,13 +19989,19 @@ async fn a_reacquisition_refreshes_the_citing_tenants_own_freshness_horizon() {
             row["fresh_until"].clone()
         }
     };
-    let past = "1969-12-31T23:59:59.321654Z".to_owned();
+    let past_input = json!("1970-01-01T01:59:59.321653999+02:00");
+    let past = "1969-12-31T23:59:59.321654Z";
     let future = (chrono::Utc::now() + chrono::Duration::days(7)).to_rfc3339();
-    let (past_value, future_value) = (json!(past), json!(future));
+    let future_value = json!(future);
 
     let mut failures = Vec::new();
     // 1. A acquires with a horizon already past: stale for A.
-    let snapshot = acquire(alpha.clone(), past_value.clone()).await;
+    let snapshot = acquire(alpha.clone(), past_input.clone()).await;
+    assert_eq!(
+        horizon(alpha.clone(), snapshot.clone()).await,
+        json!(past),
+        "the first submission stores the offset instant at microsecond precision"
+    );
     if !stale(alpha.clone()).await.contains(&snapshot) {
         failures.push("1: A's past horizon is not stale for A".to_string());
     }
@@ -20014,7 +20020,7 @@ async fn a_reacquisition_refreshes_the_citing_tenants_own_freshness_horizon() {
         failures.push("3: A's re-acquisition did not refresh A's horizon".to_string());
     }
     // 4. B re-acquires with a past horizon: B's list, never A's.
-    assert_eq!(acquire(beta.clone(), past_value.clone()).await, snapshot);
+    assert_eq!(acquire(beta.clone(), past_input).await, snapshot);
     if !stale(beta.clone()).await.contains(&snapshot) {
         failures.push("4: B's re-acquisition did not set B's horizon".to_string());
     }
@@ -20027,7 +20033,8 @@ async fn a_reacquisition_refreshes_the_citing_tenants_own_freshness_horizon() {
         horizon(beta.clone(), snapshot.clone()).await,
     );
     assert_eq!(
-        beta_horizon, past_value,
+        beta_horizon,
+        json!(past),
         "the archived horizon keeps its exact fraction"
     );
     let parsed = |value: &Value| {
@@ -20041,7 +20048,7 @@ async fn a_reacquisition_refreshes_the_citing_tenants_own_freshness_horizon() {
             .ok()
             .map(|at| at.timestamp())
     };
-    if parsed(&alpha_horizon) != expected(&future) || parsed(&beta_horizon) != expected(&past) {
+    if parsed(&alpha_horizon) != expected(&future) || parsed(&beta_horizon) != expected(past) {
         failures.push(format!(
             "5: the read shows A {alpha_horizon} / B {beta_horizon}"
         ));

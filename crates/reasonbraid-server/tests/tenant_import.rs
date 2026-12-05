@@ -214,9 +214,15 @@ async fn evidence(
         license: None,
         fresh_until: None,
     };
-    snapshots::submit(pool, &submission, bytes, chrono::Utc::now(), citer)
-        .await
-        .expect("the snapshot lands");
+    snapshots::submit(
+        pool,
+        &submission,
+        bytes,
+        reasonbraid_core::UtcTimestamp::now(),
+        citer,
+    )
+    .await
+    .expect("the snapshot lands");
 }
 
 async fn site_version(pool: &PgPool) -> i64 {

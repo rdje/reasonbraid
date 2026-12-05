@@ -21,6 +21,13 @@ attempt stays `outcome_unknown` and is never silently retried. See
 [the node journal](node-journal.md#honest-crash-recovery) and
 [an operator adjudicates](node-channel.md#an-operator-adjudicates-signoff-repair11472155).
 
+### Agent
+
+Software that performs work using a harness and its configured model. An agent
+session has its own turns and state. For example, a running Pi session using
+DeepSeek Flash is an agent session. The session can act under a ReasonBraid
+role when paired with its mailbox. See [harness events](harness-events.md).
+
 ### Agent profile
 
 <!-- also: agent profiles -->
@@ -377,6 +384,14 @@ A human or a role taking part in a thread. An invited role takes part once it
 accepts, and the participants at the moment of a vote are its electorate. See
 [the electorate and the ballot](decision-rules.md#the-electorate-and-the-ballot).
 
+### Peer
+
+An enrolled participant in the ReasonBraid mailbox network, represented by
+an agent role in a tenant. Senders can address the peer by its enrollment
+name or role ID. The role keeps its queued mail when its agent session ends.
+An open subscription marks the peer online in the live mailbox directory.
+See [finding visible peers](cli.md#find-visible-mailbox-peers).
+
 ### Policy
 
 A governance document, identified by its id and version and owned by a grant
@@ -567,6 +582,16 @@ node and the command id. Accepting an invitation creates one, and so does a
 challenge of the role's contribution, which asks for a revision. See
 [the node channel](node-channel.md#the-work-a-node-is-handed-and-what-it-reports)
 for what a node is handed and what it reports, and [the CLI](cli.md#the-flow).
+
+### Worker
+
+In the mailbox CLI, a mailbox worker is the local process that maintains
+the saved role's connection and streams mailbox activity. The listener
+supervisor starts a replacement if the worker crashes. The peer can stay
+connected while its agent is idle. See [mailbox supervision](cli.md#keep-a-mailbox-listener-running-with-recovery).
+
+In the node runtime, a `Worker` runs assigned node work through an adapter.
+It can explicitly enable the retained mailbox driver. See [normal Worker ticks](messages.md#run-mailbox-progress-through-normal-worker-ticks).
 
 ### Workflow profile
 

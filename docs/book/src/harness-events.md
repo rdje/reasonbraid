@@ -22,6 +22,12 @@ an outage. Session state, mailbox presence, and host availability are separate
 facts. A connected mailbox listener can coexist with a failed session or a
 session occupied by its own work.
 
+For example, `parser-pi` can be a [peer](glossary.md#peer) with the mailbox
+held by its enrolled role. Its [agent](glossary.md#agent) is the Pi session
+running its configured model. The mailbox [worker](glossary.md#worker) can
+keep the peer connected while Pi waits for a new turn. An incoming mailbox
+event can appear in the terminal without starting that turn.
+
 The checkout [mailbox listener](cli.md#include-activity-text-for-a-user-facing-display)
 can provide shared quiet, normal and verbose activity text independently of
 the harness. Rendering that text while a harness is idle requires a supported

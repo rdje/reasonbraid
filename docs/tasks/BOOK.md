@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `BOOK`
-- Status: `done` — every leaf closed 2026-10-02 (`REASONBRAID-DOC-0231` to `-0245`).
+- Status: `active` — `BOOK.10` closed on 2026-12-05. `BOOK.11` is pending.
 - Roadmap lane: none — the director's requirement on the documentation surface, off the frozen v0.4.1 roadmap. It changes how the book is organised and read; it adds no product surface.
 - Created: `2026-10-02`
 - Owner: repo-local workflow
@@ -207,10 +207,41 @@ too technical for a chapter has an annex that the chapter points to.
 - [x] **NO REGRESSION** — `cargo test -p reasonbraid-server --lib -- book_capability_table the_documented_export_grant the_documented_import_grant published_proof the_published_protocol_page book_examples` → *"7 passed"*; `bash scripts/run_pg_tests.sh evaluation site_operator_cli` → *"3 passed"*, *"6 passed"* (the suite whose 400 assertions the chapter now states); `run_pg_tests.sh policy` → *"38 passed"* (its ghost-authority refusal asserts 400 with an `audit_id`, the corrected comments' claim); `cargo fmt --all --check` rc=0; `check_glossary.py` OK; `build_book_pages.py --self-test` → *"27 cases pass"*; `check_book_links.sh` rc=0; `make book` exit 0; `--renderer` → *"629 headings, 0"*, run after the last book edit.
 - [x] **LOCKSTEP** — `docs/book/src/evaluation-harness.md`, `policy-lifecycle.md`, `site-authority.md`, `governance-charter.md`, `adapter-boundary.md`, the derived `contents.md` and `book-index.md`; `crates/reasonbraid-server/src/site_authority/mod.rs` (the test), `site_authority/policies.rs`, `api.rs`, `tests/evaluation.rs` (comments); `scripts/build_book_pages.py`, `scripts/check_doctrines.project.sh`, `DOCTRINE_ENFORCEMENT.md`; `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
+- ID: `BOOK.10`
+  Status: `done` — define agent, peer and worker in the glossary and index.
+  Owner: REASONBRAID-DOC-1859, after clean `86da8a7b`.
+  Scope: clarify the relationship between a running harness session, the
+    enrolled role it can use and the local mailbox connection worker. Explain
+    the separate Node Worker usage already documented in the book. This is the
+    director's December 5 documentation request during a DBIQNP discussion.
+  Acceptance: render the three glossary definitions, index entries and a
+    concrete example of a connected peer with an idle agent. Link the existing
+    peer directory and worker supervision chapters. Resume the queued UTC
+    migration after this documentation commit.
+
+- ID: `BOOK.11`
+  Status: `pending` — preserve recency across same-day work-unit prefixes.
+  Owner: engineering, after the current publication and queued peer reminders.
+  Priority: P3 book change-annex accuracy.
+  Reproduction: the December 5 `make book` builds the new glossary entries and
+    collects `BOOK.10` at position 25, beyond the recent page's first 20.
+    The page starts at `REASONBRAID-REPAIR-1858` and ends at
+    `REASONBRAID-REPAIR-1839`. All twenty slots go to same-day repairs because
+    `scripts/build_change_views.py` sorts equal dates lexically by the full
+    work-unit ID. An earlier `REPAIR` sorts ahead of a later `DOC`.
+  Impact: a finished book change can be absent from the recent list on the day
+    it lands. Its canonical task record and the updated book chapters remain.
+  Acceptance: establish a reliable intra-day order for close events, retain
+    compatible ordering for date-only historical records and show the latest
+    completed changes across prefixes. Verify the cutoff with a mixed-prefix
+    fixture and keep pending-documentation records visible.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1 | `BOOK.11` | `pending` | Repair the same-day change-annex ordering after publication and peer reminders. |
+| 1a | `BOOK.10` | `done` | The three definitions and the idle Pi example are indexed. |
 | — | `BOOK.8` | `done` | ✅ DOC-0245 — the inline task references stay inline: the newcomer's path carries none, and moving them would rewrite 192 rule sentences. The tree is complete. |
 | 1a | `BOOK.7` | `done` | ✅ DOC-0244 — one spelling each (*enrollment*, *journaled*), 60 words on 20 pages, held by `BOOK-SPELLING`. |
 | 1a | `BOOK.9` | `done` | ✅ DOC-0243 — nine self-contradictions decided against the code; a glued-row check and a capability-table test. |
@@ -237,3 +268,16 @@ too technical for a chapter has an annex that the chapter points to.
 ## Blockers
 
 - None.
+
+## Change record — BOOK.10
+
+- Change record: 2026-12-05 | REASONBRAID-DOC-1859 | Define agent, peer and worker in the book
+- Behavior: the glossary and derived index distinguish the agent session, enrolled peer and mailbox worker. The harness reference shows how an idle Pi session can have a connected peer. The glossary also identifies the Node Worker usage.
+- Limits: documentation only. The example uses existing mailbox subscription and display behavior.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The glossary defined Agent role but lacked separate Agent, Peer and Worker entries. The index derives entries from the glossary. The December 5 conversation exposed confusion between peer presence and agent state.
+- [x] **ADDRESSED** — Add all three definitions and a concrete Pi mailbox example. Link the existing directory, supervision and Worker chapters. Remove duplicate pending labels from the task index for the already completed `BOOK.2.1`, `BOOK.7` and `BOOK.8`.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/check_glossary.py` passed with 82 sorted, linked and used terms. An in-memory invocation of the canonical book index generator found exactly one row for each of Agent, Peer and Worker, with links to the correct definition and harness chapter.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py make book` passed. The rendered index and harness example link to all three rendered glossary headings. The existing same-day ordering in the separate change annex omits this record and is owned by `BOOK.11`.
+- [x] **LOCKSTEP** — The harness example follows the currently documented peer directory, worker supervision and Pi display. It makes no claim about managed agent provisioning.
+- Commit: REASONBRAID-DOC-1859 (leaf BOOK.10).

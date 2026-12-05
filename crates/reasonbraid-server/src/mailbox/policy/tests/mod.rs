@@ -3,7 +3,7 @@
 use super::*;
 use crate::authority::transaction::{acquire_in_tx, transact_with_error, Limits};
 use crate::mailbox::ledger;
-use chrono::{Duration as ChronoDuration, Timelike};
+use chrono::{DateTime, Duration as ChronoDuration, Utc};
 use serde_json::Value;
 use sqlx::PgPool;
 use std::time::{Duration, Instant};
@@ -172,6 +172,7 @@ pub(crate) async fn finite_policy_versions(
         output_tokens: 1,
         wall_clock_seconds: 1,
     };
+    let submitted_expiry = at + ChronoDuration::hours(1) + ChronoDuration::nanoseconds(123);
     let config = Config {
         enabled: true,
         // A hard recipient zero disables new spending without erasing old
@@ -186,7 +187,7 @@ pub(crate) async fn finite_policy_versions(
         per_root: one,
         max_reply_depth: 2,
         max_concurrent: NonZeroU32::new(1).unwrap(),
-        expires_at: at + ChronoDuration::hours(1) + ChronoDuration::nanoseconds(123),
+        expires_at: submitted_expiry.into(),
     };
     let denied = run(
         pool,
@@ -257,24 +258,38 @@ pub(crate) async fn finite_policy_versions(
     assert_eq!(allocation.policy_version, policy.policy_version);
     assert_eq!(policy.issued_at, policy.created_at);
     assert_eq!(policy.issued_at, allocation.updated_at);
-    assert_eq!(policy.expires_at.nanosecond() % 1000, 0);
+    assert_eq!(policy.expires_at.unix_nanoseconds() % 1_000, 0);
     assert_ne!(
         policy.expires_at, config.expires_at,
         "stored expiry is not a nanosecond input echo"
     );
     assert_eq!(
         policy.expires_at,
-        config
-            .expires_at
-            .with_nanosecond(config.expires_at.nanosecond() / 1000 * 1000)
+        DateTime::from_timestamp_micros(submitted_expiry.timestamp_micros())
             .unwrap()
+            .into()
     );
-    let audit: (String, String, DateTime<Utc>,Value) = sqlx::query_as("SELECT a.actor,a.decision,a.decided_at,e.outcome FROM authorization_records a JOIN administrative_effects e USING(tenant_id,record_id) WHERE a.tenant_id=$1 AND a.record_id=$2")
-        .bind(tenant.to_string()).bind(&applied.record_id).fetch_one(pool).await.unwrap();
-    assert_eq!(audit.0, actor_handle_for_subject(administrator).to_string());
-    assert_eq!(audit.1, "allowed");
-    assert_eq!(audit.2, policy.issued_at);
-    assert_eq!(audit.3["kind"], "applied");
+    let (actor, decision, decided_at, effected_at, outcome): (
+        String,
+        String,
+        DateTime<Utc>,
+        DateTime<Utc>,
+        Value,
+    ) = sqlx::query_as(
+        "SELECT a.actor, a.decision, a.decided_at, e.effected_at, e.outcome
+         FROM authorization_records a JOIN administrative_effects e USING (tenant_id, record_id)
+         WHERE a.tenant_id = $1 AND a.record_id = $2",
+    )
+    .bind(tenant.to_string())
+    .bind(&applied.record_id)
+    .fetch_one(pool)
+    .await
+    .unwrap();
+    assert_eq!(actor, actor_handle_for_subject(administrator).to_string());
+    assert_eq!(decision, "allowed");
+    assert_eq!(UtcTimestamp::from(decided_at), policy.issued_at);
+    assert_eq!(UtcTimestamp::from(effected_at), policy.issued_at);
+    assert_eq!(outcome["kind"], "applied");
     let committed = history(pool, tenant, recipient).await;
     for old in before["versions"].as_array().unwrap() {
         assert!(

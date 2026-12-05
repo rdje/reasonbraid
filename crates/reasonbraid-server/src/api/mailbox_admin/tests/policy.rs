@@ -226,7 +226,9 @@ pub(crate) async fn selected_policy(
         .await
         .unwrap();
     sqlx::query("INSERT INTO mailbox_allocations(tenant_id,recipient_role,policy_version,created_at,updated_at) VALUES($1,$2,$3,$4,$5)")
-        .bind(tenant.to_string()).bind(role.id_string()).bind(allocation.policy_version).bind(allocation.created_at).bind(allocation.updated_at)
+        .bind(tenant.to_string()).bind(role.id_string()).bind(allocation.policy_version)
+        .bind(crate::db::encode_utc_timestamp(allocation.created_at).unwrap())
+        .bind(crate::db::encode_utc_timestamp(allocation.updated_at).unwrap())
         .execute(&mut *fixture).await.unwrap();
     fixture.commit().await.unwrap();
     assert_eq!(unchanged(pool, tenant, &role.id_string()).await, original);

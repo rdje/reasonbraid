@@ -3099,15 +3099,27 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and caller-owned rollback through the existing PostgreSQL control.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.72`
-  Status: `pending` — migrate finite mailbox policy and allocation dates.
-  Owner: engineering, after the additional Handle grant clock.
+  Status: `done` — migrate finite mailbox policy and allocation dates.
+  Owner: REASONBRAID-REPAIR-1852, after clean `db716bee`.
   Scope: move policy configuration expiry, policy and allocation result dates
     and effect time to shared UTC. Preserve the PostgreSQL normalization read,
     post-wait authority, immutable versions and compare-and-set behavior.
+    ROADMAP §4.4 and §16.4, the selected and finite policy decisions, and the
+    authority book govern the private service and the public read/write paths.
   Acceptance: check selected inspection, first configuration, unchanged
     replay and replacement through the existing PostgreSQL controls. Confirm
-    exact issuer, policy, allocation and effect timestamps where they share an
+    exact admission, policy, allocation and effect timestamps where they share an
     instant, and retain the whole caller transaction on audit failure.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.73`
+  Status: `pending` — migrate historical mailbox command inspection dates.
+  Owner: engineering, after the finite policy and allocation dates.
+  Scope: decode the accounting, acknowledgement and report/correction receipt
+    timestamps into the existing UTC projection. Preserve typed nullable dates,
+    current Handle checks, original history validation and storage errors.
+  Acceptance: check both normal command and claim-key selectors, exact
+    stored timestamp precision and absent optional dates. Preserve the
+    body-free wire shape and original lease epoch through a newer session.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3256,7 +3268,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.72` | `pending` | Migrate finite mailbox policy and allocation dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.73` | `pending` | Migrate historical mailbox command inspection dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3337,6 +3349,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cz | `GENERATED-ARTIFACTS.6.17.5.69` | `done` | Six native issuance cases and the book capability check pass after moving protected validity windows to UTC. |
 | 1da | `GENERATED-ARTIFACTS.6.17.5.70` | `done` | Eight PostgreSQL controls pass for protected site clocks, audit and exporter effects, retention and caller-owned grants. |
 | 1db | `GENERATED-ARTIFACTS.6.17.5.71` | `done` | Qualified live Handle issuance and site UTC parity pass, including equivalent-offset replay. |
+| 1dc | `GENERATED-ARTIFACTS.6.17.5.72` | `done` | Qualified PostgreSQL control passes for finite policy writes, selection, precise clocks and rollback. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6323,3 +6336,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test site_authority --offline -- --nocapture --test-threads=1 --exact issued_scope_preserves_legacy_postgres_timestamps` passed one, including historical and extended dates. The final test cluster was stopped and removed. The first compile's stopped cluster retains ignored local diagnostics. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites.
 - [x] **LOCKSTEP** — The authority chapter gives the expiry floor and the distinction between an equivalent offset and a changed submitted fraction.
 - Commit: REASONBRAID-REPAIR-1851 (leaf GENERATED-ARTIFACTS.6.17.5.71).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.72
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1852 | Migrate finite mailbox policy and allocation dates
+- Behavior: decode returned policy and allocation dates as shared UTC and use the exact database-normalized expiry for validation and storage. The same post-wait decision instant reaches the policy, allocation and administrative effect.
+- Limits: PostgreSQL supplies microseconds. The authorization function still returns its existing clock type. The selected inspection remains a one-statement read under the existing admission contract.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Policy configuration, the selected row mapper and both write receipts depended on Chrono. The service already read expiry back through PostgreSQL before validation and compare-and-set. Preserve that conversion's database-epoch precision.
+- [x] **ADDRESSED** — Use shared UTC in the configuration, decoded rows and effect, with checked binds and PostgreSQL-normalized expiry. Keep old immutable versions, admission order and selected-policy visibility.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/run_pg_tests.py message_transactions` ran `python3 -B scripts/run_mailbox_transaction_control.py` with native exit zero and qualified witness. The private control compared the stored expiry against the original Chrono oracle and matched policy issuance, creation and allocation update with both admission and effect time.
+- [x] **NO REGRESSION** — That same owned PostgreSQL control exercised real selected-policy inspection, first and appended configurations, identical NoOp, CAS refusal and final-effect rollback. The owned cluster was stopped and removed. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites.
+- [x] **LOCKSTEP** — The authority chapter describes the database precision and stored UTC policy and allocation dates.
+- Commit: REASONBRAID-REPAIR-1852 (leaf GENERATED-ARTIFACTS.6.17.5.72).

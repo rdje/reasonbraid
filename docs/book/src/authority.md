@@ -168,8 +168,9 @@ and expected selected version. Configuration data has explicit finite counts:
 Every count is required; zero is a hard ceiling. The root must cover the attempt,
 an attempt must allow a call and positive wall time, and concurrency is positive.
 The service validates expiry at the database's stored precision against its
-actual issuance time. Returned policy and allocation timestamps are read back;
-a finer input timestamp is not echoed as if PostgreSQL stored it exactly.
+actual issuance time. Policy and allocation responses return their stored UTC
+timestamps at microsecond precision, including a submitted expiry with a
+finer fraction.
 
 | Request and current state | Result |
 | --- | --- |

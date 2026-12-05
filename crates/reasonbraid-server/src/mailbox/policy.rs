@@ -2,15 +2,15 @@
 
 use std::{collections::BTreeSet, num::NonZeroU32};
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     action_covered, actor_handle_for_subject, boundary_active_at, AdministrativeEffectRecord,
     AdministrativeOperation, AdministrativeOutcome, AdministrativeReason, AdministrativeRefusal,
     AgentRoleId, GrantAction, GrantSubject, MailboxLimits, MailboxLimitsParts, MailboxResources,
-    ResourceTarget, TenantId,
+    ResourceTarget, TenantId, UtcTimestamp,
 };
 use serde::{Deserialize, Serialize};
-use sqlx::{types::Json, PgConnection};
+use sqlx::{postgres::PgRow, types::Json, PgConnection, Row};
+use time::OffsetDateTime;
 
 use crate::authority::{
     self,
@@ -28,7 +28,7 @@ pub(crate) struct Config {
     pub per_root: MailboxResources,
     pub max_reply_depth: u32,
     pub max_concurrent: NonZeroU32,
-    pub expires_at: DateTime<Utc>,
+    pub expires_at: UtcTimestamp,
 }
 
 pub(crate) struct Request<'a> {
@@ -41,7 +41,7 @@ pub(crate) struct Request<'a> {
     pub reason: &'a AdministrativeReason,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, sqlx::FromRow)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Policy {
     pub policy_version: i64,
@@ -51,10 +51,29 @@ pub(crate) struct Policy {
     pub per_root: Json<MailboxResources>,
     pub max_reply_depth: i64,
     pub max_concurrent: i64,
-    pub issued_at: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
+    pub issued_at: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
     pub authz_ref: String,
-    pub created_at: DateTime<Utc>,
+    pub created_at: UtcTimestamp,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Policy {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        let timestamp = |column| crate::db::decode_utc_timestamp(row.try_get(column)?, column);
+        Ok(Self {
+            policy_version: row.try_get("policy_version")?,
+            enabled: row.try_get("enabled")?,
+            total_dimensions: row.try_get("total_dimensions")?,
+            per_attempt: row.try_get("per_attempt")?,
+            per_root: row.try_get("per_root")?,
+            max_reply_depth: row.try_get("max_reply_depth")?,
+            max_concurrent: row.try_get("max_concurrent")?,
+            issued_at: timestamp("issued_at")?,
+            expires_at: timestamp("expires_at")?,
+            authz_ref: row.try_get("authz_ref")?,
+            created_at: timestamp("created_at")?,
+        })
+    }
 }
 impl Policy {
     fn matches(&self, config: &Config) -> bool {
@@ -67,12 +86,22 @@ impl Policy {
             && self.expires_at == config.expires_at
     }
 }
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, sqlx::FromRow)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Allocation {
     pub policy_version: i64,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: UtcTimestamp,
+    pub updated_at: UtcTimestamp,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Allocation {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        Ok(Self {
+            policy_version: row.try_get("policy_version")?,
+            created_at: crate::db::decode_utc_timestamp(row.try_get("created_at")?, "created_at")?,
+            updated_at: crate::db::decode_utc_timestamp(row.try_get("updated_at")?, "updated_at")?,
+        })
+    }
 }
 
 pub(crate) enum Selection {
@@ -232,7 +261,7 @@ async fn conclude(
     context: &mut TenantTransaction<'_>,
     request: &Request<'_>,
     record_id: String,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     change: Change,
 ) -> Result<Outcome, Error> {
     let outcome = match &change {
@@ -259,7 +288,7 @@ async fn conclude(
             },
             submitted_reason: Some(request.reason.clone()),
             outcome,
-            effected_at: at.into(),
+            effected_at: at,
         },
     )
     .await?;
@@ -299,17 +328,18 @@ pub(crate) async fn configure_in_tx(
     // Validate the value PostgreSQL actually stores, including microsecond
     // precision, rather than promising a caller's finer timestamp echo.
     let mut config = request.config.clone();
-    config.expires_at = sqlx::query_scalar("SELECT $1::timestamptz")
-        .bind(config.expires_at)
+    let expiry: OffsetDateTime = sqlx::query_scalar("SELECT $1::timestamptz")
+        .bind(crate::db::encode_utc_timestamp(config.expires_at)?)
         .fetch_one(&mut *conn)
         .await?;
+    config.expires_at = crate::db::decode_utc_timestamp(expiry, "expires_at")?;
     let final_permission = permission(context, request, &route, &scopes).await?;
     let (record_id, at) = match final_permission {
         AuthorizationOutcome::Allowed {
             record_id,
             decided_at,
             ..
-        } => (record_id, decided_at),
+        } => (record_id, UtcTimestamp::from(decided_at)),
         AuthorizationOutcome::Denied { record_id, reason } => {
             return Ok(Outcome {
                 record_id,
@@ -350,7 +380,7 @@ pub(crate) async fn configure_in_tx(
     }
     let boundary = authority::load_active_boundary_in_guard(context, request.tenant).await?;
     if !boundary.as_ref().is_some_and(|b| {
-        boundary_active_at(b, at.into())
+        boundary_active_at(b, at)
             && action_covered(&b.permitted_actions, GrantAction::MessageHandle)
     }) {
         return conclude(
@@ -371,8 +401,8 @@ pub(crate) async fn configure_in_tx(
             per_root: config.per_root,
             max_reply_depth: config.max_reply_depth,
             max_concurrent: config.max_concurrent,
-            issued_at: at.into(),
-            expires_at: config.expires_at.into(),
+            issued_at: at,
+            expires_at: config.expires_at,
         })
         .is_err()
     {
@@ -442,12 +472,12 @@ pub(crate) async fn configure_in_tx(
     ).bind(request.tenant.to_string()).bind(request.recipient.to_string()).bind(version).bind(config.enabled)
         .bind(Json(config.total_dimensions)).bind(Json(config.per_attempt)).bind(Json(config.per_root))
         .bind(i64::from(config.max_reply_depth)).bind(i64::from(config.max_concurrent.get()))
-        .bind(at).bind(config.expires_at).bind(&record_id).fetch_one(&mut *conn).await?;
+        .bind(crate::db::encode_utc_timestamp(at)?).bind(expiry).bind(&record_id).fetch_one(&mut *conn).await?;
     let allocation = sqlx::query_as(
         "INSERT INTO mailbox_allocations(tenant_id,recipient_role,policy_version,created_at,updated_at) VALUES($1,$2,$3,$4,$4)
          ON CONFLICT(tenant_id,recipient_role) DO UPDATE SET policy_version=EXCLUDED.policy_version,updated_at=EXCLUDED.updated_at
          RETURNING policy_version,created_at,updated_at",
-    ).bind(request.tenant.to_string()).bind(request.recipient.to_string()).bind(version).bind(at).fetch_one(&mut *conn).await?;
+    ).bind(request.tenant.to_string()).bind(request.recipient.to_string()).bind(version).bind(crate::db::encode_utc_timestamp(at)?).fetch_one(&mut *conn).await?;
     conclude(
         context,
         request,

@@ -30,7 +30,7 @@ async fn simulated_effect(
             action: GrantAction::TenantAdmin,
             target: ResourceTarget::Tenant { tenant_id: tenant },
         },
-        at,
+        at.into(),
     )
     .await?;
     let authority::AuthorizationOutcome::Allowed {

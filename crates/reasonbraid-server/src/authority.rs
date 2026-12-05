@@ -921,7 +921,7 @@ pub async fn authorize(
     at: DateTime<Utc>,
 ) -> Result<AuthorizationOutcome, sqlx::Error> {
     let mut tx = crate::db::begin(pool).await?;
-    let outcome = authorize_in_tx(&mut *tx, authz, at).await?;
+    let outcome = authorize_in_tx(&mut *tx, authz, at.into()).await?;
     tx.commit().await?;
     Ok(outcome)
 }
@@ -951,7 +951,7 @@ pub(crate) async fn authorize_guarded(
         transaction::GuardMode::Shared,
     )
     .await?;
-    let at = transaction::database_now_in_tx(&mut tx).await?;
+    let at = transaction::database_now_utc_in_tx(&mut tx).await?;
     let outcome = authorize_in_tx(&mut *tx, authz, at).await?;
     tx.commit().await?;
     Ok(outcome)
@@ -972,13 +972,12 @@ fn target_to_selector(target: &ResourceTarget) -> TargetSelector {
 pub(crate) async fn authorize_in_tx<E>(
     mut pool: E,
     authz: &CommandAuthz,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<AuthorizationOutcome, sqlx::Error>
 where
     E: std::ops::DerefMut,
     for<'c> &'c mut <E as std::ops::Deref>::Target: sqlx::Executor<'c, Database = sqlx::Postgres>,
 {
-    let at = UtcTimestamp::from(at);
     // Caller permission and delegated authority each choose a usable grant with
     // its own parent. The record continues to name the delegated authority source;
     // an absent source cannot borrow the caller's grant or a tenant-level boundary.
@@ -1141,7 +1140,7 @@ pub async fn apply_authorized_command(
         transaction::GuardMode::Shared,
     )
     .await?;
-    let now = transaction::database_now_in_tx(&mut tx).await?;
+    let now = transaction::database_now_utc_in_tx(&mut tx).await?;
     match authorize_in_tx(&mut *tx, authz, now).await? {
         AuthorizationOutcome::Allowed { .. } => {
             let outcome = tx::apply_command_in_tx(&mut *tx, cmd).await?;

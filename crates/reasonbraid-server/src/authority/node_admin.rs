@@ -193,7 +193,7 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
                 action: GrantAction::TenantAdmin,
                 target: ResourceTarget::Tenant { tenant_id },
             };
-            let record_id = match authorize_in_tx(&mut *conn, &authz, at).await? {
+            let record_id = match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
                 super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
                 super::AuthorizationOutcome::Denied { record_id, reason } => {
                     // The denial record IS the evidence. No operation existed,
@@ -489,7 +489,7 @@ pub(crate) async fn revoke_node_in_one_transaction(
                 action: GrantAction::TenantAdmin,
                 target: ResourceTarget::Tenant { tenant_id },
             };
-            let record_id = match authorize_in_tx(&mut *conn, &authz, at).await? {
+            let record_id = match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
                 super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
                 super::AuthorizationOutcome::Denied { record_id, reason } => {
                     return Ok(NodeRevocation {
@@ -777,7 +777,7 @@ macro_rules! admit_or_return {
                 tenant_id: $tenant_id,
             },
         };
-        match authorize_in_tx(&mut *$conn, &authz, $at).await? {
+        match authorize_in_tx(&mut *$conn, &authz, $at.into()).await? {
             super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
             super::AuthorizationOutcome::Denied { record_id, reason } => {
                 // The denial record IS the evidence; no operation existed.

@@ -271,7 +271,7 @@ async fn handle_in_caller(
             tenant_id: caller.route().tenant_id(),
         },
     };
-    Ok(authority::authorize_in_tx(&mut **caller.transaction()?, &authz, at.into()).await?)
+    Ok(authority::authorize_in_tx(&mut **caller.transaction()?, &authz, at).await?)
 }
 
 /// Actual key/session/context comparison, shared with the non-owning reader.

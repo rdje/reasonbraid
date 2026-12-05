@@ -240,7 +240,7 @@ async fn permission(
             return Err(Error::Retired(*role));
         }
     }
-    let at = context.database_now().await?;
+    let at = context.database_now_utc().await?;
     Ok(authority::authorize_in_tx(
         context.connection(request.tenant, GuardMode::Exclusive)?,
         &CommandAuthz {

@@ -878,10 +878,11 @@ record would carry a mixture.
 
 The same applies to the ordinary standalone admission — thread inspection,
 node-token issuance, automatic thread creation, recruitment calls and every
-`tenant_admin` gate — which now authorizes through the guarded entry point. The
-standalone `authorize` API keeps its explicit timestamp and takes no guard: it
-is the evaluation-time surface a caller drives with a chosen instant, not the
-path a live request uses.
+`tenant_admin` gate — which now authorizes through the guarded entry point.
+Guarded callers pass the evaluated `UtcTimestamp` to the transactional
+authorizer. The standalone Rust `authorize` API evaluates the explicit
+instant supplied by its caller without acquiring a guard. Live HTTP requests
+use their guarded entry points.
 `AuthorizationOutcome::Allowed` carries the full evaluation time in its
 `UtcTimestamp` field `decided_at`. Reading its durable receipt returns the
 timestamp at PostgreSQL's microsecond precision.

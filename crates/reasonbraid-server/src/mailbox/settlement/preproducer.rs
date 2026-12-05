@@ -55,7 +55,7 @@ async fn authorize(
         },
     };
     Ok(
-        match authority::authorize_in_tx(&mut **caller.transaction()?, &command, at.into()).await? {
+        match authority::authorize_in_tx(&mut **caller.transaction()?, &command, at).await? {
             AuthorizationOutcome::Allowed { record_id, .. } => {
                 Ok(record_id.parse().map_err(|_| Error::Incomplete)?)
             }

@@ -118,7 +118,7 @@ async fn administrator(
                 tenant_id: request.tenant,
             },
         },
-        at.into(),
+        at,
     )
     .await?)
 }

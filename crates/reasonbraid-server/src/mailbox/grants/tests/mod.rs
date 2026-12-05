@@ -71,7 +71,7 @@ pub(crate) async fn additional_handle_grants(
         sqlx::query("UPDATE authority_grants SET status='revoked' WHERE tenant_id=$1 AND subject_kind='human' AND subject_id=$2 AND actions @> '[\"tenant_admin\"]'::jsonb")
             .bind(tenant.to_string()).bind(probe.principal.to_string()).execute(context.connection(tenant,GuardMode::Exclusive)?).await?;
         let subject=GrantSubject::Human(probe.principal);
-        let at=context.database_now().await?;
+        let at=context.database_now_utc().await?;
         let send=authority::authorize_in_tx(context.connection(tenant,GuardMode::Exclusive)?,&CommandAuthz {
             actor:actor_handle_for_subject(&subject),principal:subject,delegation:None,
             action:GrantAction::MessageSend,target:ResourceTarget::Tenant {tenant_id:tenant},

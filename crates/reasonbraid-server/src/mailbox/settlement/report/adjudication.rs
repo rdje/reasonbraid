@@ -111,7 +111,7 @@ async fn authorize(
             tenant_id: request.tenant,
         },
     };
-    Ok(authority::authorize_in_tx(&mut *conn, &authz, at).await?)
+    Ok(authority::authorize_in_tx(&mut *conn, &authz, at.into()).await?)
 }
 
 async fn refuse(

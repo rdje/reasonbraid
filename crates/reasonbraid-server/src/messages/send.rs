@@ -252,7 +252,7 @@ async fn authorize(
     command: &CommandAuthz,
     at: DateTime<Utc>,
 ) -> Result<Admission, SendError> {
-    match authority::authorize_in_tx(&mut **tx, command, at).await? {
+    match authority::authorize_in_tx(&mut **tx, command, at.into()).await? {
         AuthorizationOutcome::Denied { reason, record_id } => {
             crate::telemetry::metrics().incr("authorization_denials");
             Ok(Admission::Refused {

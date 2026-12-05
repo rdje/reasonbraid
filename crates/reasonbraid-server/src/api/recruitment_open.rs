@@ -132,7 +132,7 @@ pub(super) async fn open_call_core(
             };
             let at = database_now_in_tx(conn).await?;
             if let AuthorizationOutcome::Denied { reason, record_id } =
-                authorize_in_tx(&mut *conn, &authz, at).await?
+                authorize_in_tx(&mut *conn, &authz, at.into()).await?
             {
                 crate::telemetry::metrics().incr("authorization_denials");
                 return Ok(Err(ControlApiError::unauthorized(format!(

@@ -352,7 +352,7 @@ async fn admit_close(
             },
         };
         matches!(
-            authorize_in_tx(&mut *conn, &authz, at).await?,
+            authorize_in_tx(&mut *conn, &authz, at.into()).await?,
             AuthorizationOutcome::Allowed { .. }
         )
     } else {
@@ -367,7 +367,7 @@ async fn admit_close(
             tenant_id: call_scope,
         },
     };
-    let is_owner = match authorize_in_tx(&mut *conn, &authz, at).await? {
+    let is_owner = match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
         AuthorizationOutcome::Allowed { .. } => true,
         AuthorizationOutcome::Denied { .. } => {
             crate::telemetry::metrics().incr("authorization_denials");

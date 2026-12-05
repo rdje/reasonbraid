@@ -175,7 +175,7 @@ pub(crate) async fn retire_role_in_one_transaction(
                 action: GrantAction::TenantAdmin,
                 target: ResourceTarget::Tenant { tenant_id },
             };
-            let record_id = match authorize_in_tx(&mut *conn, &authz, at).await? {
+            let record_id = match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
                 super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
                 super::AuthorizationOutcome::Denied { record_id, reason } => {
                     return Ok(RoleRetirement {

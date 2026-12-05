@@ -470,7 +470,7 @@ async fn reserve_with_admission_in_tx(
             tenant_id: request.tenant,
         },
     };
-    let record_id = match authority::authorize_in_tx(&mut **tx, &authz, at.into()).await? {
+    let record_id = match authority::authorize_in_tx(&mut **tx, &authz, at).await? {
         AuthorizationOutcome::Allowed { record_id, .. } => record_id,
         AuthorizationOutcome::Denied { reason, record_id } => {
             crate::telemetry::metrics().incr("authorization_denials");

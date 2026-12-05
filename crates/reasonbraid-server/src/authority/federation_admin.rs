@@ -254,10 +254,12 @@ async fn admit(
         target: ResourceTarget::Tenant { tenant_id },
     };
     let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
-    Ok(match authorize_in_tx(&mut *conn, &authz, at).await? {
-        super::AuthorizationOutcome::Allowed { record_id, .. } => Ok(record_id),
-        super::AuthorizationOutcome::Denied { record_id, reason } => Err((record_id, reason)),
-    })
+    Ok(
+        match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
+            super::AuthorizationOutcome::Allowed { record_id, .. } => Ok(record_id),
+            super::AuthorizationOutcome::Denied { record_id, reason } => Err((record_id, reason)),
+        },
+    )
 }
 
 /// Record one direction verb's final outcome on the caller's transaction.

@@ -207,7 +207,7 @@ pub(crate) async fn attest_capability_in_one_transaction(
                 action: GrantAction::TenantAdmin,
                 target: ResourceTarget::Tenant { tenant_id },
             };
-            let record_id = match authorize_in_tx(&mut *conn, &authz, at).await? {
+            let record_id = match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
                 super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
                 super::AuthorizationOutcome::Denied { record_id, reason } => {
                     // The denial record IS the evidence. No operation existed, so
@@ -477,7 +477,7 @@ pub(crate) async fn import_card_in_one_transaction(
             };
             let record_id = {
                 let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
-                match authorize_in_tx(&mut *conn, &authz, at).await? {
+                match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
                     super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
                     super::AuthorizationOutcome::Denied { record_id, reason } => {
                         return Ok(CardImport {

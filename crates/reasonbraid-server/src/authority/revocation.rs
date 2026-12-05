@@ -260,7 +260,7 @@ pub(crate) async fn revoke_in_one_transaction(
                 action: GrantAction::TenantAdmin,
                 target: ResourceTarget::Tenant { tenant_id },
             };
-            let outcome = authorize_in_tx(&mut *conn, &authz, at).await?;
+            let outcome = authorize_in_tx(&mut *conn, &authz, at.into()).await?;
             let record_id = match &outcome {
                 super::AuthorizationOutcome::Allowed { record_id, .. } => record_id.clone(),
                 super::AuthorizationOutcome::Denied { record_id, reason } => {

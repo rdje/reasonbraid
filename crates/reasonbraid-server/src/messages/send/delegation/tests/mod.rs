@@ -306,7 +306,7 @@ pub(in crate::messages::send) async fn actor_preserving_send(
         let recipient = recipient.to_owned();
         let input = input.to_owned();
         transact_with_error(pool,&[(tenant,GuardMode::Exclusive)],Limits::default(),move|context| Box::pin(async move {
-            let at=context.database_now().await?;
+            let at=context.database_now_utc().await?;
             let command=CommandAuthz { actor:actor_handle_for_subject(&principal), principal:principal.clone(), delegation:None, action:GrantAction::TenantAdmin, target:ResourceTarget::Tenant { tenant_id:tenant } };
             let authority::AuthorizationOutcome::Allowed { record_id:record,.. } = authority::authorize_in_tx(context.connection(tenant,GuardMode::Exclusive)?,&command,at).await? else {panic!("actual retirement fixture administrator")};
             sqlx::query("INSERT INTO role_retirements(role_id,tenant_id,retired_at,reason,record_id) VALUES($1,$2,clock_timestamp(),'Owned rollback-only delegated source retirement',$3)")

@@ -666,11 +666,11 @@ pub(crate) async fn revoke_node_in_one_transaction(
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum QuarantineResult {
     Quarantined {
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     },
     /// The command is already quarantined — the request is already satisfied.
     AlreadyQuarantined {
-        at: DateTime<Utc>,
+        at: UtcTimestamp,
     },
     /// No such command in this node's inbox IN THIS TENANT. Missing and foreign
     /// are one answer.
@@ -762,7 +762,7 @@ pub enum PruneResult {
 pub struct InboxAdministration<T> {
     pub record_id: String,
     /// Database time sampled inside the transaction, after the guard wait.
-    pub effected_at: DateTime<Utc>,
+    pub effected_at: UtcTimestamp,
     pub result: T,
 }
 
@@ -773,6 +773,7 @@ pub struct InboxAdministration<T> {
 /// which is the point — they differ below this line.
 macro_rules! admit_or_return {
     ($conn:expr, $principal:expr, $tenant_id:expr, $at:expr, $denied:expr) => {{
+        let evaluated_at: UtcTimestamp = $at;
         let authz = CommandAuthz {
             actor: actor_handle_for_subject($principal),
             principal: $principal.clone(),
@@ -782,13 +783,13 @@ macro_rules! admit_or_return {
                 tenant_id: $tenant_id,
             },
         };
-        match authorize_in_tx(&mut *$conn, &authz, $at.into()).await? {
+        match authorize_in_tx(&mut *$conn, &authz, evaluated_at).await? {
             super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
             super::AuthorizationOutcome::Denied { record_id, reason } => {
                 // The denial record IS the evidence; no operation existed.
                 return Ok(InboxAdministration {
                     record_id,
-                    effected_at: $at,
+                    effected_at: evaluated_at,
                     result: $denied(reason),
                 });
             }
@@ -872,7 +873,7 @@ pub(crate) async fn quarantine_command_in_one_transaction(
                     return Err(QuarantineError::Retired(*role));
                 }
             }
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
             let record_id = admit_or_return!(conn, &principal, tenant_id, at, |reason| {
                 QuarantineResult::Denied { reason }
@@ -893,7 +894,7 @@ pub(crate) async fn quarantine_command_in_one_transaction(
             // Tenant-bound selection inside the guard, locked before the change.
             // The tenant predicate is the repair: without it this verb mutated
             // another tenant's row and answered 200.
-            let row: Option<(Option<DateTime<Utc>>,)> = sqlx::query_as(
+            let row: Option<(Option<time::OffsetDateTime>,)> = sqlx::query_as(
                 "SELECT quarantined_at FROM node_inbox \
                  WHERE node_id = $1 AND command_id = $2 AND tenant_id = $3 FOR UPDATE",
             )
@@ -914,7 +915,9 @@ pub(crate) async fn quarantine_command_in_one_transaction(
                     },
                 ),
                 Some((Some(already),)) => (
-                    QuarantineResult::AlreadyQuarantined { at: already },
+                    QuarantineResult::AlreadyQuarantined {
+                        at: crate::db::decode_utc_timestamp(already, "quarantined_at")?,
+                    },
                     AdministrativeOutcome::NoOp {
                         detail: bounded_detail("the command was already quarantined".to_owned()),
                     },
@@ -927,7 +930,7 @@ pub(crate) async fn quarantine_command_in_one_transaction(
                     .bind(&node_id)
                     .bind(&command_id)
                     .bind(tenant_id.to_string())
-                    .bind(at)
+                    .bind(crate::db::encode_utc_timestamp(at)?)
                     .bind(reason.as_str())
                     .execute(&mut *conn)
                     .await?;
@@ -1077,13 +1080,13 @@ pub(crate) async fn adjudicate_ambiguous_attempt_in_one_transaction(
             }
             let at = tx.database_now().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
-            let record_id = admit_or_return!(conn, &principal, tenant_id, at, |reason| {
+            let record_id = admit_or_return!(conn, &principal, tenant_id, at.into(), |reason| {
                 AdjudicationResult::Denied { reason }
             });
             if !ADJUDICATION_VERDICTS.contains(&verdict.as_str()) {
                 return Ok(InboxAdministration {
                     record_id,
-                    effected_at: at,
+                    effected_at: at.into(),
                     result: AdjudicationResult::InvalidVerdict(format!(
                         "`{verdict}` is not a verdict: one of {}",
                         ADJUDICATION_VERDICTS.join(", ")
@@ -1095,7 +1098,7 @@ pub(crate) async fn adjudicate_ambiguous_attempt_in_one_transaction(
                 Err(error) => {
                     return Ok(InboxAdministration {
                         record_id,
-                        effected_at: at,
+                        effected_at: at.into(),
                         result: AdjudicationResult::InvalidReason(error.to_string()),
                     })
                 }
@@ -1177,12 +1180,12 @@ pub(crate) async fn adjudicate_ambiguous_attempt_in_one_transaction(
                 operation,
                 Some(reason),
                 effect,
-                at,
+                at.into(),
             )
             .await?;
             Ok(InboxAdministration {
                 record_id,
-                effected_at: at,
+                effected_at: at.into(),
                 result,
             })
         })
@@ -1296,7 +1299,7 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
             }
             let at = tx.database_now().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
-            let record_id = admit_or_return!(conn, &principal, tenant_id, at, |reason| {
+            let record_id = admit_or_return!(conn, &principal, tenant_id, at.into(), |reason| {
                 DuplicateReplayResult::Denied { reason }
             });
             let reason = match AdministrativeReason::new(submitted_reason.clone()) {
@@ -1304,7 +1307,7 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                 Err(error) => {
                     return Ok(InboxAdministration {
                         record_id,
-                        effected_at: at,
+                        effected_at: at.into(),
                         result: DuplicateReplayResult::InvalidReason(error.to_string()),
                     })
                 }
@@ -1545,12 +1548,12 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                 operation,
                 Some(reason),
                 effect,
-                at,
+                at.into(),
             )
             .await?;
             Ok(InboxAdministration {
                 record_id,
-                effected_at: at,
+                effected_at: at.into(),
                 result,
             })
         })
@@ -1678,7 +1681,7 @@ pub(crate) async fn replay_command_in_one_transaction(
             }
             let at = tx.database_now().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
-            let record_id = admit_or_return!(conn, &principal, tenant_id, at, |reason| {
+            let record_id = admit_or_return!(conn, &principal, tenant_id, at.into(), |reason| {
                 ReplayResult::Denied { reason }
             });
             let operation = inbox_operation(&node_id, &command_id, false)?;
@@ -1786,12 +1789,12 @@ pub(crate) async fn replay_command_in_one_transaction(
             };
 
             record_inbox_effect(
-                &mut *conn, &record_id, tenant_id, operation, None, effect, at,
+                &mut *conn, &record_id, tenant_id, operation, None, effect, at.into(),
             )
             .await?;
             Ok(InboxAdministration {
                 record_id,
-                effected_at: at,
+                effected_at: at.into(),
                 result,
             })
         })
@@ -1901,7 +1904,7 @@ pub(crate) async fn prune_node_inbox_in_one_transaction(
             }
             let at = tx.database_now().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
-            let record_id = admit_or_return!(conn, &principal, tenant_id, at, |reason| {
+            let record_id = admit_or_return!(conn, &principal, tenant_id, at.into(), |reason| {
                 PruneResult::Denied { reason }
             });
 
@@ -1910,7 +1913,7 @@ pub(crate) async fn prune_node_inbox_in_one_transaction(
                 Err(detail) => {
                     return Ok(InboxAdministration {
                         record_id,
-                        effected_at: at,
+                        effected_at: at.into(),
                         result: PruneResult::InvalidWindow(detail.to_owned()),
                     });
                 }
@@ -2054,12 +2057,18 @@ pub(crate) async fn prune_node_inbox_in_one_transaction(
             };
 
             record_inbox_effect(
-                &mut *conn, &record_id, tenant_id, operation, None, effect, at,
+                &mut *conn,
+                &record_id,
+                tenant_id,
+                operation,
+                None,
+                effect,
+                at.into(),
             )
             .await?;
             Ok(InboxAdministration {
                 record_id,
-                effected_at: at,
+                effected_at: at.into(),
                 result,
             })
         })
@@ -2093,7 +2102,7 @@ fn inbox_operation(
     })
 }
 
-/// The one effect write the three verbs share — the record, not the decision.
+/// Write the administrative effect on the caller's guarded connection.
 #[allow(clippy::too_many_arguments)]
 async fn record_inbox_effect(
     conn: &mut sqlx::PgConnection,
@@ -2102,7 +2111,7 @@ async fn record_inbox_effect(
     operation: AdministrativeOperation,
     submitted_reason: Option<AdministrativeReason>,
     outcome: AdministrativeOutcome,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<(), GuardError> {
     record_administrative_effect_in_tx(
         conn,
@@ -2116,7 +2125,7 @@ async fn record_inbox_effect(
             operation,
             submitted_reason,
             outcome,
-            effected_at: at.into(),
+            effected_at: at,
         },
     )
     .await?;

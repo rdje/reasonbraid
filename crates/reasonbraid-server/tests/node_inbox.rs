@@ -919,6 +919,13 @@ async fn the_three_inbox_verbs_record_what_they_did() {
     )
     .await;
     assert_eq!(status, 200, "{body}");
+    let admission = reasonbraid_server::load_authorization_record(
+        &pool,
+        receipt.as_deref().expect("the first quarantine receipt"),
+    )
+    .await
+    .expect("read the quarantine admission")
+    .expect("the quarantine admission commits");
     let effect = inbox_effect(&pool, &tenant, receipt)
         .await
         .expect("recorded");
@@ -934,6 +941,11 @@ async fn the_three_inbox_verbs_record_what_they_did() {
         effect.submitted_reason.as_ref().map(|r| r.as_str()),
         Some("poison payload")
     );
+    let stored_at = quarantined_at(&pool, "cmd_rec_1")
+        .await
+        .expect("the quarantine date");
+    assert_eq!(effect.effected_at, admission.decided_at);
+    assert_eq!(effect.effected_at, UtcTimestamp::from(stored_at));
     assert_eq!(
         body["quarantined_at"].as_str().unwrap(),
         effect.effected_at.to_rfc3339(),
@@ -941,7 +953,7 @@ async fn the_three_inbox_verbs_record_what_they_did() {
     );
 
     // A repeat is already satisfied: the same 409, recorded `no_op`.
-    let (status, receipt, _) = inbox_post(
+    let (status, receipt, repeat) = inbox_post(
         &client,
         &base,
         "/v1/nodes/quarantine",
@@ -951,10 +963,67 @@ async fn the_three_inbox_verbs_record_what_they_did() {
     )
     .await;
     assert_eq!(status, 409);
+    assert_eq!(repeat["code"], "invalid_transition");
+    assert_eq!(
+        repeat["message"],
+        format!("the command is already quarantined ({stored_at})")
+    );
+    let admission = reasonbraid_server::load_authorization_record(
+        &pool,
+        receipt.as_deref().expect("the repeated quarantine receipt"),
+    )
+    .await
+    .expect("read the repeat admission")
+    .expect("the repeat admission commits");
     let effect = inbox_effect(&pool, &tenant, receipt)
         .await
         .expect("recorded");
     assert!(matches!(effect.outcome, AdministrativeOutcome::NoOp { .. }));
+    assert_eq!(effect.effected_at, admission.decided_at);
+    assert_eq!(quarantined_at(&pool, "cmd_rec_1").await, Some(stored_at));
+
+    sqlx::query(
+        "UPDATE node_inbox SET quarantined_at = '270000-01-01 00:00:00+00'::timestamptz \
+         WHERE tenant_id = $1 AND node_id = $2 AND command_id = 'cmd_rec_1'",
+    )
+    .bind(&tenant)
+    .bind(node_id)
+    .execute(&pool)
+    .await
+    .expect("make only the original quarantine date unreadable");
+    let admission_count = || async {
+        sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM authorization_records WHERE tenant_id = $1",
+        )
+        .bind(&tenant)
+        .fetch_one(&pool)
+        .await
+        .expect("count the tenant's admissions")
+    };
+    let before = admission_count().await;
+    let (status, receipt, unreadable) = inbox_post(
+        &client,
+        &base,
+        "/v1/nodes/quarantine",
+        &alice,
+        json!({ "tenant_id": tenant, "node_id": node_id,
+                "command_id": "cmd_rec_1", "reason": "check the stored date" }),
+    )
+    .await;
+    sqlx::query(
+        "UPDATE node_inbox SET quarantined_at = $3 \
+         WHERE tenant_id = $1 AND node_id = $2 AND command_id = 'cmd_rec_1'",
+    )
+    .bind(&tenant)
+    .bind(node_id)
+    .bind(stored_at)
+    .execute(&pool)
+    .await
+    .expect("restore the original quarantine date");
+    assert_eq!(status, 500, "{unreadable}");
+    assert_eq!(unreadable["code"], "dependency_unavailable");
+    assert!(receipt.is_none(), "the storage error carries no receipt");
+    assert_eq!(admission_count().await, before, "the admission rolls back");
 
     // Replay: `applied`, and the quarantine is reversed.
     let (status, receipt, body) = inbox_post(

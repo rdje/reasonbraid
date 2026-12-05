@@ -745,7 +745,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/authority/node_admin.rs",
      "quarantine_command_in_one_transaction", "node_inbox.quarantined_at"):
         ("database_clock", "reaches_return", "database_clock",
-         "`at` is tx.database_now() in the same transaction"),
+         "the guarded tx.database_now_utc() sample supplies the first quarantine, its admission and effect; a repeat reads the original stored date"),
     ("reasonbraid-server/src/authority/node_admin.rs",
      "replay_command_in_one_transaction", "node_inbox.decided_at"):
         ("database_clock", "reaches_return", "database_clock",

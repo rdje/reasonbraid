@@ -3284,9 +3284,15 @@ not implement this new logical-outcome rule. Details:
 
 **Wire changes.** The quarantine reason was already required; it now also has to
 be at most 1 024 UTF-8 bytes and free of control characters, and it is persisted
-with the effect as well as on the row. Timestamps in the responses
-(`quarantined_at`, `replayed_at`, `cutoff_at`) are the transaction's own database
-time. Every confirmed admitted outcome carries the
+with the effect as well as on the row. The first quarantine returns
+`quarantined_at` with microsecond precision and an explicit UTC offset
+(`+00:00`). It shares the guarded database sample with its admission and effect.
+A repeat returns `409 invalid_transition` naming the original stored date. The
+repeat's no-op effect uses its own evaluation instant. An unreadable original
+date returns `500 dependency_unavailable` and rolls back that admission.
+Ordinary replay uses its evaluation instant for `replayed_at`. Prune
+calculates `cutoff_at` by subtracting the requested age from its evaluation
+instant. Every confirmed admitted outcome carries the
 `x-reasonbraid-authorization` receipt. A refusal before admission or an
 unconfirmed commit does not invent that header. One message
 is retired: a replay that lost a concurrent race used to say so, and the row lock

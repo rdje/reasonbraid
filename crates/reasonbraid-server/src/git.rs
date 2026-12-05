@@ -26,6 +26,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use gix_transport::client::blocking_io::http::{self, Http, PostBodyDataKind};
+use reasonbraid_core::UtcTimestamp;
 use reqwest::blocking as blocking_reqwest;
 use url::Url;
 
@@ -218,7 +219,7 @@ pub struct GitReceipt {
     pub max_path_depth: u32,
     pub odb_bytes: u64,
     pub manifest: GitManifest,
-    pub acquired_at: chrono::DateTime<chrono::Utc>,
+    pub acquired_at: UtcTimestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
@@ -232,7 +233,7 @@ impl GitReceipt {
         requested_url: &str,
         requested_ref: &str,
         acquisition: &GitAcquisition,
-        acquired_at: chrono::DateTime<chrono::Utc>,
+        acquired_at: UtcTimestamp,
     ) -> Self {
         Self {
             resolved_commit: acquisition.resolved_commit.clone(),
@@ -2034,9 +2035,7 @@ mod tests {
         let first = source_repo(&source_dir);
         let acquisition =
             acquire_local(&source_dir, &GitLimits::default()).expect("the acquisition succeeds");
-        let acquired_at = chrono::DateTime::parse_from_rfc3339("2026-09-07T14:00:00Z")
-            .unwrap()
-            .with_timezone(&chrono::Utc);
+        let acquired_at = UtcTimestamp::parse_rfc3339("1969-12-31T23:59:59.987654321Z").unwrap();
         let receipt = GitReceipt::from_acquisition(
             "https://example.org/repo.git#main",
             "main",
@@ -2065,6 +2064,10 @@ mod tests {
             .contains(&"dir/nested.txt".to_owned()));
         assert!(receipt.manifest.excluded.is_empty());
         assert_eq!(receipt.acquired_at, acquired_at);
+        assert_eq!(
+            serde_json::to_value(&receipt).unwrap()["acquired_at"],
+            serde_json::json!("1969-12-31T23:59:59.987654321Z")
+        );
     }
 
     /// `SIGNOFF-REPAIR.7.2.7` — the ceiling is ENFORCED, and refuses by name.
@@ -2888,7 +2891,7 @@ mod tests {
                 "https://git.example.invalid/wide.git",
                 "HEAD",
                 acquisition,
-                chrono::Utc::now(),
+                UtcTimestamp::now(),
             );
             external_snapshot_submission(
                 "res_wide",

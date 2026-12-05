@@ -9142,6 +9142,9 @@ async fn the_r2_acquisition_persists_the_served_document_s_own_evidence() {
         json!(served_digest),
         "the receipt is bound to the served bytes: {acquired}"
     );
+    let receipt_time = acquired["acquisition"]["acquired_at"].as_str().unwrap();
+    assert!(receipt_time.ends_with('Z'), "{receipt_time}");
+    assert!(reasonbraid_core::UtcTimestamp::parse_rfc3339(receipt_time).is_ok());
 
     // The SNAPSHOT describes the document the origin actually served.
     let snapshots: Vec<Value> =
@@ -18824,6 +18827,9 @@ async fn the_r3_render_persists_the_document_and_one_edge_per_chunk() {
         acquired["acquisition_error"].is_null(),
         "the render succeeds: {acquired}"
     );
+    let receipt_time = acquired["acquisition"]["acquired_at"].as_str().unwrap();
+    assert!(receipt_time.ends_with('Z'), "{receipt_time}");
+    assert!(reasonbraid_core::UtcTimestamp::parse_rfc3339(receipt_time).is_ok());
 
     let snapshots: Vec<Value> =
         sqlx::query_scalar("SELECT to_jsonb(s) FROM evidence_snapshots s WHERE reference_id = $1")

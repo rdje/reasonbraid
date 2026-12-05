@@ -3010,8 +3010,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     receipts in isolated PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.65`
-  Status: `pending` — migrate acquisition receipt dates.
-  Owner: engineering, after the backup receipt reporting slice.
+  Status: `done` — migrate acquisition receipt dates.
+  Owner: REASONBRAID-REPAIR-1845, after clean `786f6802`.
   Scope: move HTTP, Git, browser and extraction `acquired_at` values
     and their ordinary producers to shared UTC. Preserve the receipt fields,
     current evidence persistence and separate snapshot retrieval timestamps.
@@ -3019,6 +3019,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     leave its reliability repair owned by `.6.23`.
   Acceptance: check exact receipt precision in the HTTP and Git receipt
     units and exercise normal acquisition and stored evidence paths.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.66`
+  Status: `pending` — migrate stored snapshot read dates and staleness.
+  Owner: engineering, after the acquisition receipt clock migration.
+  Scope: move the snapshot read dates and tenant freshness cutoff to shared
+    UTC. Preserve nullable dates, the strict cutoff and each tenant's
+    visibility and freshness horizon. Keep the existing write timestamps.
+  Acceptance: check a historical retrieval time with exact PostgreSQL
+    microseconds and the existing snapshot replay, retention and freshness
+    controls.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3149,7 +3159,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.65` | `pending` | Migrate acquisition receipt dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.66` | `pending` | Migrate stored snapshot read dates and staleness. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3223,6 +3233,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cs | `GENERATED-ARTIFACTS.6.17.5.62` | `done` | Eight unit cases and four native controls verify UTC hours, established input, grant admission and delivery. |
 | 1ct | `GENERATED-ARTIFACTS.6.17.5.63` | `done` | Four certificate controls and three PostgreSQL cases verify signed expiry, precise renewal and normal rotation. |
 | 1cu | `GENERATED-ARTIFACTS.6.17.5.64` | `done` | Four backup report units and one real backup and restore status case pass. |
+| 1cv | `GENERATED-ARTIFACTS.6.17.5.65` | `done` | Two receipt units and three native acquisition cases pass for UTC dates and stored evidence. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6114,3 +6125,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test backup_restore --offline -- --nocapture --test-threads=1 --exact the_backup_status_is_reported_from_what_the_scripts_leave_behind` passed 1 with 1 filtered out. It runs the existing backup and restore recipes, checks the report before and after the restore, and excludes a damaged dump. The runner stopped and removed the owned PostgreSQL cluster.
 - [x] **LOCKSTEP** — The deployment chapter describes report time precision, the restore digest check and when a completed dump can lack a receipt.
 - Commit: REASONBRAID-REPAIR-1844 (leaf GENERATED-ARTIFACTS.6.17.5.64).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.65
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1845 | Preserve UTC precision in evidence acquisition receipts
+- Behavior: HTTP, Git, browser and extraction acquisition receipts use shared UTC for their existing `acquired_at` field. The recorded fraction and UTC JSON spelling are preserved.
+- Limits: scoped to receipt time. The snapshot retrieval clock is separate. The existing per-chunk storage behavior is documented and owned for repair by `.6.23`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The four receipt structures and their producers still used Chrono for the acquisition instant. Snapshot timestamps are separate fields and have their own migration owner.
+- [x] **ADDRESSED** — Sample and serialize acquisition dates through shared UTC. Retain the receipt's existing shape and the evidence flow behind it.
+- [x] **FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-server --lib -- --exact --nocapture --test-threads=1 fetcher::tests::the_receipt_carries_the_digest_and_the_chain git::tests::the_receipt_carries_the_commit_the_digest_and_the_manifest` passed 2 with 359 filtered out. Both receipts preserve nine decimal places. The HTTP example normalizes its offset and the Git example predates 1970.
+- [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test profiles --offline -- --nocapture --test-threads=1 --exact the_r2_acquisition_persists_the_served_document_s_own_evidence the_r3_render_persists_the_document_and_one_edge_per_chunk` passed 2 with 186 filtered out after the focused `reasonbraid-extract` binary build. Native `cargo test --locked -p reasonbraid-server --test evidence_git_snapshot --offline -- --nocapture --test-threads=1 --exact the_git_snapshot_is_an_external_reference_keyed_on_its_commit` passed 1 with 4 filtered out. The runner stopped and removed the owned PostgreSQL cluster.
+- [x] **LOCKSTEP** — The evidence chapter gives an exact UTC receipt example, identifies the separate snapshot clock and explains current chunk versus stored-edge behavior.
+- Commit: REASONBRAID-REPAIR-1845 (leaf GENERATED-ARTIFACTS.6.17.5.65).

@@ -17,6 +17,7 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 
 /// The worker's wire response (the success shape).
@@ -87,7 +88,7 @@ pub struct BrowserReceipt {
     pub page_title: String,
     pub browser_version: String,
     pub requested_url: String,
-    pub acquired_at: chrono::DateTime<chrono::Utc>,
+    pub acquired_at: UtcTimestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -18,6 +18,7 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 
 /// How long a worker whose exchange ended abnormally may finish on its own
@@ -48,7 +49,7 @@ pub struct ExtractionReceipt {
     pub excluded: Vec<String>,
     pub extractor_version: String,
     pub requested_url: String,
-    pub acquired_at: chrono::DateTime<chrono::Utc>,
+    pub acquired_at: UtcTimestamp,
 }
 
 /// The worker's wire response (the success shape).

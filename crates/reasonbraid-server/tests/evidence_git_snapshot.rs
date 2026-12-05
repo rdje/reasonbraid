@@ -258,7 +258,7 @@ fn submission(
             included: vec!["a.txt".to_owned()],
             excluded: Vec::new(),
         },
-        acquired_at: chrono::Utc::now(),
+        acquired_at: reasonbraid_core::UtcTimestamp::now(),
     };
     reasonbraid_server::git::external_snapshot_submission(reference_id, locator, &receipt)
 }

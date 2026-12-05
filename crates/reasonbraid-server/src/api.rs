@@ -3940,7 +3940,7 @@ async fn acquire_ranked(
                     let receipt = crate::fetcher::AcquisitionReceipt::from_document(
                         &reference.original_locator,
                         &document,
-                        chrono::Utc::now(),
+                        UtcTimestamp::now(),
                     );
                     // The snapshot store (`.6.1`): the acquired bytes land
                     // under their digest. ⛔ A persistence failure is NOT a
@@ -4046,7 +4046,7 @@ async fn acquire_ranked(
                                     let receipt = crate::fetcher::AcquisitionReceipt::from_document(
                                         &reference.original_locator,
                                         &document,
-                                        chrono::Utc::now(),
+                                        UtcTimestamp::now(),
                                     );
                                     // The same rule the R0 arm and `.7.4.2`'s
                                     // R2 arm apply: evidence that did not
@@ -4257,7 +4257,7 @@ async fn acquire_ranked(
                                 page_title: response.page_title,
                                 browser_version: response.browser_version,
                                 requested_url: reference.original_locator.clone(),
-                                acquired_at: chrono::Utc::now(),
+                                acquired_at: UtcTimestamp::now(),
                             },
                         ));
                     }
@@ -4418,7 +4418,7 @@ async fn acquire_ranked(
                                     excluded: response.excluded,
                                     extractor_version: response.extractor_version,
                                     requested_url: reference.original_locator.clone(),
-                                    acquired_at: chrono::Utc::now(),
+                                    acquired_at: UtcTimestamp::now(),
                                 },
                             ));
                         }
@@ -4489,7 +4489,7 @@ async fn acquire_ranked(
                         &reference.original_locator,
                         &requested_ref,
                         &acquisition,
-                        chrono::Utc::now(),
+                        UtcTimestamp::now(),
                     );
                     // A failed snapshot is NOT a successful acquisition — the
                     // `.7.4.2` rule the R0 arm had to be migrated onto later

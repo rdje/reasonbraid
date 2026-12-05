@@ -18,6 +18,14 @@ immutable record of one acquisition (ROADMAP §12.6). The snapshot records where
 the bytes came from, who fetched them and with what, the receipts the transport
 produced, and the immutable version of the source where one exists.
 
+HTTP, Git, render and extraction receipts report `acquired_at` in UTC with
+the recorded fraction, such as `2026-09-07T12:00:00.123456789Z`. The
+snapshot's retrieval time is its own record.
+
+The render and extraction paths save the parent before submitting each
+chunk's derivation edge. A receipt can still carry a reported chunk if its
+edge write fails. The snapshot's derivation list shows the stored edges.
+
 ## Two storage classes, and why there are two
 
 §12.9 states the durability rule in two alternatives:

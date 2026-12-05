@@ -26,6 +26,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use futures_util::StreamExt;
+use reasonbraid_core::UtcTimestamp;
 use reqwest::dns::{Addrs, Name, Resolve, Resolving};
 use reqwest::header::{CONTENT_ENCODING, CONTENT_LENGTH, CONTENT_TYPE, LOCATION};
 use reqwest::{Client, Method, Response, StatusCode};
@@ -245,7 +246,7 @@ pub struct AcquisitionReceipt {
     pub sniffed: SniffedKind,
     pub final_url: String,
     pub chain: Vec<String>,
-    pub acquired_at: chrono::DateTime<chrono::Utc>,
+    pub acquired_at: UtcTimestamp,
 }
 
 impl AcquisitionReceipt {
@@ -255,7 +256,7 @@ impl AcquisitionReceipt {
     pub fn from_document(
         original_locator: &str,
         document: &FetchedDocument,
-        acquired_at: chrono::DateTime<chrono::Utc>,
+        acquired_at: UtcTimestamp,
     ) -> Self {
         let mut chain = vec![original_locator.to_owned()];
         chain.extend(document.chain.iter().map(|url| url.to_string()));
@@ -1281,9 +1282,8 @@ mod tests {
             sniffed: SniffedKind::Html,
             bytes: b"<!doctype html><title>hi</title>".to_vec(),
         };
-        let acquired_at = chrono::DateTime::parse_from_rfc3339("2026-09-07T12:00:00Z")
-            .unwrap()
-            .with_timezone(&chrono::Utc);
+        let acquired_at =
+            UtcTimestamp::parse_rfc3339("2026-09-07T13:00:00.123456789+01:00").unwrap();
         let receipt =
             AcquisitionReceipt::from_document("https://example.org/start", &document, acquired_at);
         // The digest is the ADR-011 shape over the ACQUIRED bytes.
@@ -1307,6 +1307,10 @@ mod tests {
         assert_eq!(receipt.sniffed, SniffedKind::Html);
         assert_eq!(receipt.final_url, "https://example.org/final");
         assert_eq!(receipt.acquired_at, acquired_at);
+        assert_eq!(
+            serde_json::to_value(&receipt).unwrap()["acquired_at"],
+            serde_json::json!("2026-09-07T12:00:00.123456789Z")
+        );
         // The digest the receipt carries passes the §12.1 validator's shape
         // (the resources layer accepts the same scheme the receipt produces).
         let reference = crate::resources::ResourceReference {

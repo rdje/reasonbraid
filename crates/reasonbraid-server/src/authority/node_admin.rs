@@ -46,7 +46,7 @@ use chrono::{DateTime, Duration, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
     AdministrativeOutcome, AdministrativeRefusal, AdministrativeTargetId, AgentRoleId, GrantAction,
-    GrantSubject, ResourceTarget, TenantId,
+    GrantSubject, ResourceTarget, TenantId, UtcTimestamp,
 };
 use serde_json::Value;
 
@@ -65,7 +65,7 @@ pub enum TokenIssueResult {
     Issued {
         token_id: String,
         nonce: String,
-        expires_at: DateTime<Utc>,
+        expires_at: UtcTimestamp,
     },
     /// An unused token for this node is already outstanding. The established
     /// `409 invalid_command` contract, preserved exactly.
@@ -133,7 +133,7 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
     tenant_id: TenantId,
     node_id: &str,
     host_claim: &str,
-    ttl: Duration,
+    ttl: StdDuration,
 ) -> Result<TokenIssue, TokenIssueError> {
     let deadline = Instant::now() + StdDuration::from_secs(15);
     let initial_principal = match principal {
@@ -184,7 +184,7 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
             // this request queued must be evaluated as ended, and the token's
             // lifetime runs from the instant the decision was actually made
             // rather than from a process clock read before it.
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
             let authz = CommandAuthz {
                 actor: actor_handle_for_subject(&principal),
@@ -193,7 +193,7 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
                 action: GrantAction::TenantAdmin,
                 target: ResourceTarget::Tenant { tenant_id },
             };
-            let record_id = match authorize_in_tx(&mut *conn, &authz, at.into()).await? {
+            let record_id = match authorize_in_tx(&mut *conn, &authz, at).await? {
                 super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
                 super::AuthorizationOutcome::Denied { record_id, reason } => {
                     // The denial record IS the evidence. No operation existed,
@@ -249,7 +249,7 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
             )
             .bind(&node_id)
             .bind(tenant_id.to_string())
-            .bind(at)
+            .bind(crate::db::encode_utc_timestamp(at)?)
             .execute(&mut *conn)
             .await?;
 
@@ -265,9 +265,14 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
             // in this same transaction and already carries the `grant_id` and
             // `boundary_id` it selected, so revoking either can later void exactly
             // the tokens that authority issued — never a whole tenant's.
-            let issued: Option<(String, String, DateTime<Utc>)> = if serves_retired {
+            let issued: Option<(String, String, time::OffsetDateTime)> = if serves_retired {
                 None
             } else {
+                let expires_at = at.checked_add_duration(ttl).ok_or_else(|| {
+                    sqlx::Error::Protocol(
+                        "the token expiry is outside the supported UTC calendar".into(),
+                    )
+                })?;
                 sqlx::query_as(
                     "INSERT INTO node_enrollment_tokens \
                  (token_id, tenant_id, node_id, host_claim, nonce, expires_at, issued_under) \
@@ -279,7 +284,7 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
                 .bind(tenant_id.to_string())
                 .bind(&node_id)
                 .bind(&host_claim)
-                .bind(at + ttl)
+                .bind(crate::db::encode_utc_timestamp(expires_at)?)
                 .bind(&record_id)
                 .fetch_optional(&mut *conn)
                 .await?
@@ -290,7 +295,7 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
                     TokenIssueResult::Issued {
                         token_id,
                         nonce,
-                        expires_at,
+                        expires_at: crate::db::decode_utc_timestamp(expires_at, "expires_at")?,
                     },
                     AdministrativeOutcome::Applied {},
                 ),
@@ -334,7 +339,7 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
                     // told not to invent.
                     submitted_reason: None,
                     outcome: effect,
-                    effected_at: at.into(),
+                    effected_at: at,
                 },
             )
             .await?;

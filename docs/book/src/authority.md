@@ -1323,9 +1323,11 @@ blocked every concurrent thread command in the tenant.
 | `node_id` is not a valid node identity | 400, **before any admission exists** — and therefore with no receipt, because there is no record to name. |
 | `ttl_seconds` is outside `1 … 86 400` | 400 `invalid_command`, **before any admission exists** and before any arithmetic — same shape, same reason. |
 
-`expires_at` is now the transaction's own database time plus the requested TTL
-(3 600 seconds by default), so a token's lifetime runs from the instant the
-decision was made rather than from a process clock read before the guard wait.
+`expires_at` adds the requested TTL (3 600 seconds by default) to the checked
+PostgreSQL instant sampled after the authority guard wait. That sample also
+stamps the admission, effect and any lapsed token superseded by this issuance.
+The reply renders the stored expiry at microsecond precision with an explicit
+UTC offset (`+00:00`).
 Every confirmed admitted outcome carries the
 `x-reasonbraid-authorization` receipt; the validation refusals above deliberately
 do not.

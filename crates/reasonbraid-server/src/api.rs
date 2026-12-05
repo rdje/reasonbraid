@@ -1904,7 +1904,7 @@ async fn issue_node_enroll_token(
         req.tenant_id,
         &req.node_id,
         &req.host_claim,
-        chrono::Duration::seconds(ttl_seconds),
+        std::time::Duration::from_secs(ttl_seconds as u64),
     )
     .await?;
     let receipt = issue.record_id;

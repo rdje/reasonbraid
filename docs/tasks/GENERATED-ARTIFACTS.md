@@ -3654,13 +3654,21 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     storage, and post-wait refusal against expired authority or direction.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.120`
-  Status: `pending` — migrate the node enrollment-token issuance clock.
-  Owner: engineering, after federation administration timestamps.
+  Status: `done` — node enrollment tokens use checked UTC for issuance and expiry.
+  Owner: REASONBRAID-REPAIR-1901, after clean `8acb58be`.
   Scope: use the guarded UTC sample for admission, supersession, token
     lifetime and effect. Decode the stored expiry for the existing reply.
     Preserve the request's TTL bounds and token selection.
   Acceptance: check exact stored expiry and admission time, replacement of
     a lapsed token, authority scope and the existing malformed TTL refusal.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.121`
+  Status: `pending` — migrate node-certificate revocation timestamps.
+  Owner: engineering, after the node enrollment-token issuance clock.
+  Scope: pass a checked UTC instant through certificate revocation,
+    admission, effect and the response. Preserve the epoch and tenant rules.
+  Acceptance: check exact stored and returned timestamps, post-wait authority
+    and the distinct no-op and refusal evidence.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3846,7 +3854,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.120` | `pending` | Migrate the node enrollment-token issuance clock. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.121` | `pending` | Migrate node-certificate revocation timestamps. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3975,6 +3983,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fb | `GENERATED-ARTIFACTS.6.17.5.117` | `done` | Five native cases cover wire dates, malformed history, observed lock timing, scope and shared writers. |
 | 1fc | `GENERATED-ARTIFACTS.6.17.5.118` | `done` | Four pure controls preserve digest, visibility and expiry boundaries. One native case drives all three evaluation surfaces. |
 | 1fd | `GENERATED-ARTIFACTS.6.17.5.119` | `done` | Four native cases preserve acceptance precision, expiry storage, digest pinning and post-wait authority refusal. |
+| 1fe | `GENERATED-ARTIFACTS.6.17.5.120` | `done` | Five native cases cover precise expiry and supersession, bounds, tenant scope and atomic rollback. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7587,3 +7596,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The focused set also preserves expired-counterparty refusal, exact digest pinning and the refusal when the caller's authority expires during an observed guard wait. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The authority chapter gives the offset and storage contract, body refusal, common acceptance timestamp and the later statement time used for counterparty expiry.
 - Commit: REASONBRAID-REPAIR-1900 (leaf GENERATED-ARTIFACTS.6.17.5.119).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.120
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1901 | Migrate the node enrollment-token issuance clock
+- Behavior: issue the token and stamp its evidence using checked UTC. Read the stored expiry for the response and use the issuance sample to supersede an eligible lapsed token.
+- Limits: PostgreSQL retains microseconds. The reply uses an explicit UTC offset. The request keeps its existing bounded TTL, including the default.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Token issuance still computed its TTL and bound/read its date through Chrono, despite its admission and effect already accepting shared UTC.
+- [x] **ADDRESSED** — Convert the validated TTL to a standard duration. Calculate the expiry on the guarded shared UTC sample and use checked PostgreSQL encoding and readback. The bound-timestamp census still passes all 80 sites.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_enrollment --offline -- --nocapture --test-threads=1 --exact issuance_commits_its_admission_token_and_effect_together a_lapsed_token_is_superseded_rather_than_locking_the_node_out a_foreign_tenants_issuance_never_supersedes_a_row_it_does_not_own the_token_lifetime_is_validated_before_anything_computes_with_it an_evidence_failure_rolls_the_token_back_and_the_route_recovers` passed five. The stored and returned expiry match the admission plus the exact TTL. The superseded row's time matches the replacement admission.
+- [x] **NO REGRESSION** — The selected cases preserve the bounded-lifetime refusals, tenant scope, live-token conflict and rollback on a controlled evidence write failure. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The authority chapter describes the shared issuance instant, expiry calculation, supersession, and exact response date.
+- Commit: REASONBRAID-REPAIR-1901 (leaf GENERATED-ARTIFACTS.6.17.5.120).

@@ -1362,9 +1362,17 @@ async fn issuance_commits_its_admission_token_and_effect_together() {
     assert!(!body["nonce"].as_str().unwrap().is_empty());
     assert_eq!(token_count(&pool).await, 1);
 
+    let admission = reasonbraid_server::load_authorization_record(
+        &pool,
+        receipt.as_deref().expect("the token issuance receipt"),
+    )
+    .await
+    .expect("read the issuance admission")
+    .expect("the issuance admission committed");
     let effect = effect_of(&pool, &tenant, receipt)
         .await
         .expect("the effect committed with its token");
+    assert_eq!(effect.effected_at, admission.decided_at);
     assert_eq!(
         effect.operation,
         AdministrativeOperation::NodeEnrollTokenIssue {
@@ -1377,20 +1385,24 @@ async fn issuance_commits_its_admission_token_and_effect_together() {
         "issuance takes no caller reason, so none is invented"
     );
 
-    // `expires_at` is now database time from inside the transaction plus the
-    // TTL, so it agrees with the instant the decision was made rather than with
-    // a process clock read before the guard wait. The default TTL is 3600 s.
-    let expires: chrono::DateTime<chrono::Utc> = body["expires_at"]
-        .as_str()
-        .unwrap()
-        .parse()
-        .expect("an RFC3339 expiry");
-    let effected_at: chrono::DateTime<chrono::Utc> = effect.effected_at.into();
-    let gap = (expires - effected_at).num_seconds();
+    let expected_expiry = effect
+        .effected_at
+        .checked_add_duration(std::time::Duration::from_secs(3600))
+        .expect("a one-hour expiry");
+    let stored_expiry: time::OffsetDateTime = sqlx::query_scalar(
+        "SELECT expires_at FROM node_enrollment_tokens WHERE tenant_id = $1 AND token_id = $2",
+    )
+    .bind(&tenant)
+    .bind(body["token_id"].as_str().unwrap())
+    .fetch_one(&pool)
+    .await
+    .expect("the stored token expiry");
     assert_eq!(
-        gap, 3600,
+        stored_expiry.unix_timestamp_nanos(),
+        expected_expiry.unix_nanoseconds(),
         "the expiry is exactly the TTL after the transaction's own decision time"
     );
+    assert_eq!(body["expires_at"], expected_expiry.to_rfc3339());
 }
 
 #[tokio::test]
@@ -1479,7 +1491,7 @@ async fn a_lapsed_token_is_superseded_rather_than_locking_the_node_out() {
 
     // Arm 2 — THE DEFECT. Before the repair this answered `409 invalid_command`,
     // for ever, for this node id.
-    let (status, _, issued) = issue(&client, &base, &alice, reissue.clone()).await;
+    let (status, receipt, issued) = issue(&client, &base, &alice, reissue.clone()).await;
     assert_eq!(
         status, 200,
         "a lapsed token must not block reissuance: {issued}"
@@ -1493,19 +1505,28 @@ async fn a_lapsed_token_is_superseded_rather_than_locking_the_node_out() {
 
     // The lapsed row is RETAINED and marked — not deleted, and not dishonestly
     // marked `used_at`, which it never was.
-    let (superseded, used): (
-        Option<chrono::DateTime<chrono::Utc>>,
-        Option<chrono::DateTime<chrono::Utc>>,
-    ) = sqlx::query_as(
-        "SELECT superseded_at, used_at FROM node_enrollment_tokens WHERE token_id = $1",
+    let (superseded, used): (Option<time::OffsetDateTime>, Option<time::OffsetDateTime>) =
+        sqlx::query_as(
+            "SELECT superseded_at, used_at FROM node_enrollment_tokens WHERE token_id = $1",
+        )
+        .bind(&lapsed_id)
+        .fetch_one(&pool)
+        .await
+        .expect("the lapsed row is retained");
+    let replacement = reasonbraid_server::load_authorization_record(
+        &pool,
+        receipt
+            .as_deref()
+            .expect("the replacement issuance receipt"),
     )
-    .bind(&lapsed_id)
-    .fetch_one(&pool)
     .await
-    .expect("the lapsed row is retained, not deleted");
-    assert!(
-        superseded.is_some(),
-        "the lapsed token is stamped superseded"
+    .expect("read the replacement admission")
+    .expect("the replacement admission committed");
+    assert_eq!(
+        superseded
+            .expect("the lapsed token is stamped superseded")
+            .unix_timestamp_nanos(),
+        replacement.decided_at.unix_nanoseconds()
     );
     assert_eq!(
         used, None,

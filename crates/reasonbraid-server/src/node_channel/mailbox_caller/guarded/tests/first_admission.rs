@@ -11,6 +11,7 @@ use crate::mailbox::{
 };
 use reasonbraid_core::{
     AuthorityGrant, GrantAction, GrantStatus, GrantSubject, RequestId, RiskClass, TargetSelector,
+    UtcTimestamp,
 };
 use std::sync::atomic::AtomicUsize;
 
@@ -269,13 +270,15 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
         FROM mailbox_local_bindings b JOIN mailbox_commands c USING(command_id,tenant_id)
         JOIN mailbox_command_accounting a USING(command_id,tenant_id) JOIN node_leases l ON l.node_id=b.node_id WHERE b.command_id=$1")
         .bind(offered.command_id.to_string()).fetch_one(&pool).await.unwrap();
+    let exposed_at = UtcTimestamp::from(binding.2);
+    let accounting_exposed_at = binding.4.map(UtcTimestamp::from);
     assert_eq!(
         (
             binding.0.as_str(),
             binding.1,
-            binding.2,
+            exposed_at,
             binding.3.as_str(),
-            binding.4
+            accounting_exposed_at
         ),
         (
             role,
@@ -286,7 +289,7 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
         )
     );
     assert!(binding.5 <= binding.6);
-    assert_eq!(offered.decided_at.timestamp_subsec_nanos() % 1000, 0);
+    assert_eq!(offered.decided_at.unix_nanoseconds() % 1_000, 0);
     let before = counts(&pool, tenant).await;
     assert!(matches!(
         session.run(key, pool.clone(), calls.clone(), false).await.unwrap(),

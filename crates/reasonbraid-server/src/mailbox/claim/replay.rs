@@ -90,7 +90,7 @@ async fn from_previous_in_caller(
         request_id: request.request_id,
         command_id: command,
         authz_ref: record_id,
-        decided_at: previous.decided_at.into(),
+        decided_at: previous.decided_at,
     }))
 }
 

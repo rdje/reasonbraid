@@ -12649,9 +12649,9 @@ the new command window.
 
 The kernel shares the empty service's original request-key, session and history
 checks. A matched old empty receipt retains its original result after today's
-Handle check. Existing offered history refuses through the pending-reader path;
-it cannot create a second owner or reservation. Complete offered replay remains
-a later integration.
+Handle check. An original offer with complete local history returns the same
+receipt through the guarded replay reader. It creates no second owner or
+reservation.
 
 For a fresh request, discovery finishes before lower locks. The one selected
 input enters the existing allocation, root, source/handling and spend order.
@@ -12662,9 +12662,11 @@ live private object. Only its actual exposure mutation yields the retained
 
 Through that event's creating transaction, the kernel writes the original local
 binding and immutable once-offered receipt before invoking one scoped callback.
-Both preserve the actual node/epoch and SQL exposure instant; the receipt cites
-the reservation's actual final Handle audit. Callback results return only after
-the outer runner revalidates the original caller and confirms commit. The callback
+Both preserve the actual node, lease epoch and SQL exposure instant. The receipt
+returns the same stored UTC instant at PostgreSQL's microsecond precision.
+Its authorization reference cites the reservation's actual final Handle audit.
+Callback results return only after the outer runner revalidates the original
+caller and confirms commit. The callback
 performs internal same-transaction work and cannot retain a transaction-borrowed
 owner as its return value. Body delivery still needs its separately guarded
 composition; the current control returns metadata only.
@@ -12683,7 +12685,7 @@ final claim endpoint.
 | Manual ACK wins the source-row wait | No original callback or new command; no scan into the next root. |
 | First source is refused and later potential sources were captured | Explicit refusal and a later-potential hint; no false empty result. |
 | No potential source is captured | Internal `NoPotentialSource`; no terminal claim result is saved. |
-| An earlier request already offered a command | Pending-reader refusal; no replacement owner or binding repair. |
+| An earlier request already offered a command | Replay the original receipt if its local history is complete. Deny incomplete history without repairing the binding. |
 | Callback or receipt-insert storage failure | Roll back the provisional root/lineage/handling, command/accounting, binding and once receipt together. |
 | Original exposure window closes or insertion collides | Abort the whole composition; no fabricated offer. |
 
@@ -13486,10 +13488,10 @@ only that creating transaction, with no pool, commit or guard-upgrade API.
 Trusted internal code must still obey the caller's scope and transaction rules.
 
 The prepared first-source callback uses this retained event for its actual
-binding and claim receipt. Lease-bound body delivery remains separate. The full
-factory remains pending. The earlier retained-exposure control appended an
-explicit rollback-only structural binding fixture. The first-source composition
-above adds the actual writer, qualified by its selected native control.
+binding and claim receipt. The [prepared original command delivery](#prepared-original-command-delivery)
+facade uses it for the lease-bound body projection. The earlier retained-exposure
+control appended a rollback-only structural binding fixture. The first-source
+composition above adds the actual writer, qualified by its selected native control.
 Calling `into_metadata()` consumes the retained event and returns the
 old metadata form. Those fields cannot recreate it. The old `expose()` interface
 delegates to the same actual write and then performs this one-way conversion.

@@ -142,7 +142,7 @@ async fn own_historical_handling_inspection_is_body_free_and_rechecks_handle_aft
     assert_eq!(offered.request_id, first.request_id);
     assert_eq!(offered.issuing_lease_epoch, epoch);
     assert_eq!(offered.state, MailboxHandlingState::Offered {});
-    assert_eq!(offered.exposed_at, UtcTimestamp::from(first.decided_at));
+    assert_eq!(offered.exposed_at, first.decided_at);
     let (issued_at, expires_at): (DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
         "SELECT issued_at, expires_at FROM mailbox_commands
           WHERE tenant_id = $1 AND command_id = $2",

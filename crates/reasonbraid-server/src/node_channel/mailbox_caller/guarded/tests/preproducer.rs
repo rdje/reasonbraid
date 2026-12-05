@@ -135,7 +135,7 @@ async fn current_preproducer_check_requires_both_own_actions_after_original_wait
     assert_eq!(checked.recipient_role.to_string(), role);
     assert_eq!(checked.node_id, role);
     assert_eq!(checked.lease_epoch, epoch);
-    assert!(checked.checked_at >= first.decided_at);
+    assert!(reasonbraid_core::UtcTimestamp::from(checked.checked_at) >= first.decided_at);
     assert_ne!(checked.handle_authz_ref, checked.send_authz_ref);
     assert!(
         matches!(

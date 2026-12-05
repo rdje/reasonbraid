@@ -235,7 +235,7 @@ async fn current_caller_records_only_original_transport_receipt_after_waits() {
         other => panic!("actual first receipt: {other:?}"),
     };
     assert_eq!(fixed.command_id, first.command_id.to_string());
-    assert_eq!(fixed.exposed_at, UtcTimestamp::from(first.decided_at));
+    assert_eq!(fixed.exposed_at, first.decided_at);
     assert!(fixed.received_at >= fixed.exposed_at);
     assert_eq!(
         without_receipt(before, first.command_id),

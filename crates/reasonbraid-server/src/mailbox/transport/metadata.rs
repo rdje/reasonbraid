@@ -185,7 +185,7 @@ pub(super) fn known(receipt: claim::first::Offer) -> ResultData {
         request_id: receipt.request_id,
         command_id: receipt.command_id,
         authorization_id: receipt.authz_ref,
-        decided_at: receipt.decided_at.into(),
+        decided_at: receipt.decided_at,
     }
 }
 pub(super) fn start(value: settlement::preproducer::Checked) -> Result<ResultData, super::Error> {

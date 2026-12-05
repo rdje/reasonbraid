@@ -15,7 +15,7 @@ use crate::{
 };
 use chrono::{DateTime, Utc};
 use futures_util::future::BoxFuture;
-use reasonbraid_core::{AuthorizationRecordId, MailboxCommandId, RequestId};
+use reasonbraid_core::{AuthorizationRecordId, MailboxCommandId, RequestId, UtcTimestamp};
 
 /// Confirmed caller result DATA only. This cannot reconstruct the live event.
 #[derive(Debug, PartialEq, Eq)]
@@ -23,7 +23,7 @@ pub(crate) struct Offer {
     pub request_id: RequestId,
     pub command_id: MailboxCommandId,
     pub authz_ref: AuthorizationRecordId,
-    pub decided_at: DateTime<Utc>,
+    pub decided_at: UtcTimestamp,
 }
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum NoAdmission {
@@ -164,22 +164,23 @@ where
         return Err(Error::Incomplete);
     }
     let authz = stored.authz_ref.clone();
-    let expires_at = stored.expires_at;
+    let expires_at = UtcTimestamp::from(stored.expires_at);
     let receipt = Offer {
         request_id: request.request_id,
         command_id: command,
         authz_ref: authz.parse().map_err(|_| Error::Incomplete)?,
-        decided_at: exposure.exposed_at(),
+        decided_at: UtcTimestamp::from(exposure.exposed_at()),
     };
     // These rows are written only through the actual new exposure's creating
     // transaction. They are not repaired from prior command/receipt metadata.
     sqlx::query("INSERT INTO mailbox_local_bindings(command_id,tenant_id,node_id,lease_epoch,bound_at) VALUES($1,$2,$3,$4,$5)")
         .bind(command.to_string()).bind(tenant.to_string()).bind(&node).bind(epoch)
-        .bind(receipt.decided_at).execute(&mut **exposure.transaction()).await?;
+        .bind(crate::db::encode_utc_timestamp(receipt.decided_at)?)
+        .execute(&mut **exposure.transaction()).await?;
     sqlx::query("INSERT INTO mailbox_claim_receipts(request_id,tenant_id,recipient_role,node_id,issuing_lease_epoch,channel_version,request_fingerprint,authz_ref,result,command_id,decided_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'offered',$9,$10)")
         .bind(request.request_id.to_string()).bind(tenant.to_string()).bind(recipient.to_string())
         .bind(node).bind(epoch).bind(PREPARED_CHANNEL_VERSION).bind(fingerprint)
-        .bind(authz).bind(command.to_string()).bind(receipt.decided_at)
+        .bind(authz).bind(command.to_string()).bind(crate::db::encode_utc_timestamp(receipt.decided_at)?)
         .execute(&mut **exposure.transaction()).await?;
     let value = body(exposure).await?;
     // The server callback can wait while intrinsic authority or the original
@@ -193,6 +194,7 @@ where
     ) {
         return Err(Error::AuthorizationChanged);
     }
+    let at = UtcTimestamp::from(at);
     if at < receipt.decided_at || at >= expires_at {
         return Err(Error::WindowClosed);
     }

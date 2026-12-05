@@ -183,7 +183,7 @@ async fn only_original_delivery_projects_exact_command_and_rechecks_after_callba
         (parts.reservation.issued_at, parts.reservation.expires_at),
         (UtcTimestamp::from(stored.3), UtcTimestamp::from(stored.4))
     );
-    assert_eq!(stored.5, offer.decided_at);
+    assert_eq!(UtcTimestamp::from(stored.5), offer.decided_at);
     assert!(
         stored.6.is_none() && stored.7.is_none(),
         "BODY offer is neither transport receipt nor input ACK"

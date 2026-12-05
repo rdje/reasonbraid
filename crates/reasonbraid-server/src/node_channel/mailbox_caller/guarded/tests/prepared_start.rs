@@ -6,7 +6,7 @@ use super::*;
 use crate::mailbox::transport::{codec, http, metadata};
 use reasonbraid_core::{
     AuthorityGrant, GrantAction, GrantStatus, GrantSubject, MailboxCommandId, RiskClass,
-    TargetSelector,
+    TargetSelector, UtcTimestamp,
 };
 
 fn envelope(session: &Session, command: MailboxCommandId) -> Value {
@@ -139,7 +139,7 @@ async fn production_start_check_is_strict_scoped_and_body_free() {
     assert_eq!(result["node_id"], role);
     assert_eq!(result["lease_epoch"], epoch);
     assert!(
-        serde_json::from_value::<DateTime<Utc>>(result["checked_at"].clone()).unwrap()
+        serde_json::from_value::<UtcTimestamp>(result["checked_at"].clone()).unwrap()
             >= original.decided_at
     );
     assert_ne!(

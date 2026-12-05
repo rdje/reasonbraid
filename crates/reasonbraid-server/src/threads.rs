@@ -33,10 +33,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use chrono::{DateTime, Duration as ChronoDuration, Utc};
 use reasonbraid_core::{
     AgentRoleId, BudgetDimensions, EventId, ParticipationState, TenantId, ThreadId, ThreadState,
-    ThreadTransition, TransitionError,
+    ThreadTransition, TransitionError, UtcTimestamp,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -1030,8 +1029,8 @@ pub struct CancelBody {
 /// exactly like the channel's lease presence: no sweeper, no stored flag).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct InvitationMeta {
-    pub invited_at: DateTime<Utc>,
-    pub expires_at: Option<DateTime<Utc>>,
+    pub invited_at: UtcTimestamp,
+    pub expires_at: Option<UtcTimestamp>,
 }
 
 /// The minimal thread projection stored in `aggregate_state.state`. It keeps only
@@ -1533,7 +1532,7 @@ pub(crate) fn tally_of(projection: &ThreadProjection) -> Tally {
 /// The derived expiry predicate (`.1.3.1`): a pending invitation whose recorded
 /// `expires_at` has passed IS expired — a time fact, like the channel's lease
 /// presence. No sweeper, no stored `expired` flag.
-fn invitation_is_expired(meta: &InvitationMeta, now: DateTime<Utc>) -> bool {
+fn invitation_is_expired(meta: &InvitationMeta, now: UtcTimestamp) -> bool {
     meta.expires_at.is_some_and(|at| at <= now)
 }
 
@@ -1541,7 +1540,7 @@ fn invitation_is_expired(meta: &InvitationMeta, now: DateTime<Utc>) -> bool {
 /// expired read as `expired` (derived at read time; the stored projection is
 /// untouched — the next accept/decline enforces the same predicate).
 pub fn derived_view(mut projection: ThreadProjection) -> ThreadProjection {
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     for (role, state) in projection.participants.iter_mut() {
         if *state == ParticipationState::Invited
             && projection
@@ -1844,7 +1843,18 @@ where
                 }
                 _ => {}
             }
-            let now = Utc::now();
+            let now = UtcTimestamp::now();
+            let expires_at = body
+                .expires_in_seconds
+                .map(|seconds| {
+                    // The TTL has already been checked against the one-year cap.
+                    now.checked_add_millis(seconds * 1_000).ok_or_else(|| {
+                        ThreadError::InvalidCommand(
+                            "the invitation expiry is outside the supported UTC range".into(),
+                        )
+                    })
+                })
+                .transpose()?;
             // The per-tenant INVITE quota (`.1.3.2`, ADR-034 §16.11): the
             // invitation-storm bound — the check rides THIS transaction (a
             // use/denial event commits with the invitation; a refusal is a
@@ -1855,14 +1865,10 @@ where
                 &tenant_id.to_string(),
                 crate::quota::SCOPE_TENANT,
                 &tenant_id.to_string(),
-                now.into(),
+                now,
             )
             .await
             .map_err(ThreadError::QuotaRefused)?;
-            // Bounded above, so neither the delta nor the addition can overflow.
-            let expires_at = body
-                .expires_in_seconds
-                .map(|secs| now + ChronoDuration::seconds(secs));
             projection
                 .participants
                 .insert(body.agent_role.clone(), ParticipationState::Invited);
@@ -1912,7 +1918,7 @@ where
             // Expiry is DERIVED: a pending offer past its `expires_at` refuses
             // here (and reads as `expired` in the inspection view).
             if let Some(meta) = projection.invitations.get(principal) {
-                if invitation_is_expired(meta, Utc::now()) {
+                if invitation_is_expired(meta, UtcTimestamp::now()) {
                     return Err(ThreadError::InvitationExpired {
                         principal: principal.to_string(),
                     });
@@ -1949,7 +1955,7 @@ where
                 });
             }
             if let Some(meta) = projection.invitations.get(principal) {
-                if invitation_is_expired(meta, Utc::now()) {
+                if invitation_is_expired(meta, UtcTimestamp::now()) {
                     return Err(ThreadError::InvitationExpired {
                         principal: principal.to_string(),
                     });
@@ -2842,6 +2848,27 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stored_invitation_dates_keep_their_precision_and_expire_at_equality() {
+        let wire = json!({
+            "invited_at": "2026-09-07T15:00:00.123456789Z",
+            "expires_at": "2026-09-07T15:00:01.123456789Z",
+        });
+        let timed: InvitationMeta = serde_json::from_value(wire.clone()).unwrap();
+        assert_eq!(serde_json::to_value(&timed).unwrap(), wire);
+        assert!(!invitation_is_expired(&timed, timed.invited_at));
+        assert!(invitation_is_expired(&timed, timed.expires_at.unwrap()));
+
+        let without_expiry: InvitationMeta = serde_json::from_value(json!({
+            "invited_at": wire["invited_at"],
+        }))
+        .unwrap();
+        assert!(!invitation_is_expired(
+            &without_expiry,
+            timed.expires_at.unwrap()
+        ));
+    }
 
     /// `SIGNOFF-REPAIR.4.4.10.3.1` — a claim rides the event body exactly when
     /// there is one: an ordinary contribution's body is unchanged, key and all.

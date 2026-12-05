@@ -487,6 +487,12 @@ revocation, requiring live tenant-wide administrative authority; `--expires-in-s
 must be between 1 second and 365 days, and the invited role must be enrolled in the
 thread's tenant. Either refusal is `400 invalid_command`, and a role of another
 tenant is refused with the same message as a role that does not exist.
+
+The invitation quota check and `invited_at` share the server's UTC sample.
+The server adds the requested lifetime to that sample for `expires_at`.
+Thread inspection shows those dates with a `Z` suffix. The invitation event
+uses the explicit `+00:00` offset for the same instants.
+
 The server base — `--server` or `REASONBRAID_SERVER` — is checked before any
 request: an absolute HTTP(S) URL without URL credentials, query or fragment.
 See [bounded transport](cli-state.md#bounded-transport) and

@@ -3909,13 +3909,26 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     sender eligibility and the absence of private or rolled-back notices.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.146`
-  Status: `pending` — migrate thread invitation dates and expiry checks.
-  Owner: engineering, after mailbox receipt notification dates.
+  Status: `done` — thread invitation dates and expiry checks use checked UTC.
+  Owner: REASONBRAID-REPAIR-1927, after clean `f61fbbb0`.
   Scope: use checked UTC in invitation metadata, TTL arithmetic, the shared
     invitation quota sample, and derived or transition-time expiry. Preserve
     stored projection and event dates and the existing evaluation points.
   Acceptance: check historic invitation metadata, exact TTL and date
     precision, expiration, and accepted and declined invitations.
+  Existing ownership: recovery of a lapsed offer belongs to
+    `SIGNOFF-REPAIR.8.1` (`R-65-1`). The replacement branch reads the locked
+    stored participant state. The migration keeps that separate recovery
+    task pending at its existing priority.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.147`
+  Status: `pending` — migrate grant and enrollment boundary inventory dates.
+  Owner: engineering, after thread invitation dates.
+  Scope: decode stored validity windows as checked UTC in the grant and
+    boundary administrator inventories. Preserve selectors, scopes, status,
+    ordering and existing timestamp spellings.
+  Acceptance: check both inventory dates against PostgreSQL and the
+    existing own-tenant admission and revocation behavior.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4101,7 +4114,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.146` | `pending` | Migrate thread invitation dates and expiry checks. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.147` | `pending` | Migrate grant and enrollment boundary inventory dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4256,6 +4269,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzb | `GENERATED-ARTIFACTS.6.17.5.143` | `done` | Three native cases cover own-tenant registration dates, replay and resolution. |
 | 1fzc | `GENERATED-ARTIFACTS.6.17.5.144` | `done` | Three native cases cover own lease dates, foreign omission and origin matching. |
 | 1fzd | `GENERATED-ARTIFACTS.6.17.5.145` | `done` | Two native cases cover receipt dates, commit and subscriber preferences. |
+| 1fze | `GENERATED-ARTIFACTS.6.17.5.146` | `done` | One unit and four native cases cover invitation dates, expiry and quota. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8206,3 +8220,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover identical HTTP and event dates, sender routing, private and rolled-back opens, durable catch-up, and subscription preferences on the same connection. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The messages chapter documents the live event and HTTP date equality and shows exact microseconds.
 - Commit: REASONBRAID-REPAIR-1926 (leaf GENERATED-ARTIFACTS.6.17.5.145).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.146
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1927 | Migrate thread invitation dates and expiry checks
+- Behavior: use checked UTC for invitation metadata, TTL, tenant quota sampling and the expiry comparison.
+- Limits: Invitation projection dates retain the `Z` suffix and the event dates retain the explicit UTC offset. Recovery of a lapsed offer remains owned by `SIGNOFF-REPAIR.8.1`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Invitation metadata and TTL and expiry evaluation still used Chrono.
+- [x] **ADDRESSED** — Use checked UTC at each existing clock sample and check calendar range when adding the lifetime before quota use. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact threads::tests::stored_invitation_dates_keep_their_precision_and_expire_at_equality` passed. Native `invitations` cases `decline_expiry_and_reinvitation`, `invitation_lifecycle_accept_acts_and_remove_revokes` and `an_invitation_refuses_an_unbounded_ttl_and_a_role_outside_the_tenant`, plus `quota::the_invite_quota_bounds_the_storm_and_records_every_refusal`, passed.
+- [x] **NO REGRESSION** — Stored dates round-trip with nanoseconds, legacy absent expiry stays open, and equality expires the invitation. The actual projection and event dates agree on the exact TTL and their respective UTC formats. Acceptance, decline, bounded TTL and quota controls hold. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The CLI chapter describes the shared clock, TTL and date formats.
+- Commit: REASONBRAID-REPAIR-1927 (leaf GENERATED-ARTIFACTS.6.17.5.146).

@@ -868,6 +868,43 @@ async fn decline_expiry_and_reinvitation() {
         json!("expired"),
         "the derived view reads an expired offer as expired"
     );
+    let invitation = &state["state"]["invitations"][&expired_role];
+    let date = |key| {
+        let wire = invitation[key].as_str().unwrap();
+        assert!(wire.ends_with('Z'), "{invitation}");
+        wire.parse::<reasonbraid_core::UtcTimestamp>().unwrap()
+    };
+    let invited_at = date("invited_at");
+    let expires_at = date("expires_at");
+    assert_eq!(
+        expires_at.checked_duration_since(invited_at),
+        Some(std::time::Duration::from_secs(1))
+    );
+    let timeline: Value = client
+        .get(format!(
+            "{base}/v1/threads/{thread}/events?tenant_id={tenant}"
+        ))
+        .header(PRINCIPAL_HEADER, &human)
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let event = timeline["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|event| {
+            event["event_type"] == "thread.participant_invited"
+                && event["body"]["agent_role"] == expired_role
+        })
+        .expect("the invitation's recorded event");
+    assert_eq!(event["body"]["invited_at"], invited_at.to_rfc3339());
+    assert_eq!(event["body"]["expires_at"], expires_at.to_rfc3339());
+
     let (status, expired_accept) = accept(
         &client,
         &base,

@@ -45,3 +45,10 @@ pub(crate) fn decode_utc_timestamp(
         }
     })
 }
+
+/// Keep the full fraction until the PostgreSQL driver encodes its signed
+/// distance from the database epoch in whole microseconds.
+pub(crate) fn encode_utc_timestamp(at: UtcTimestamp) -> Result<OffsetDateTime, sqlx::Error> {
+    OffsetDateTime::from_unix_timestamp_nanos(at.unix_nanoseconds())
+        .map_err(|error| sqlx::Error::Encode(Box::new(error)))
+}

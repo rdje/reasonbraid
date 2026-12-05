@@ -19,7 +19,9 @@ mod site_fixture;
 
 use std::net::SocketAddr;
 use std::sync::OnceLock;
+use std::time::Duration;
 
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_server::{
     api_router, api_router_with_publication_root, ca::ensure_server_ca, node_router,
     PRINCIPAL_HEADER,
@@ -5662,7 +5664,7 @@ async fn the_deployment_rides_the_effective_publication_per_target() {
         .unwrap();
         let recorded_at = row["recorded_at"].as_str().unwrap();
         assert!(recorded_at.ends_with('Z'), "{recorded_at}");
-        let decoded = reasonbraid_core::UtcTimestamp::parse_rfc3339(recorded_at).unwrap();
+        let decoded = UtcTimestamp::parse_rfc3339(recorded_at).unwrap();
         assert_eq!(decoded.unix_nanoseconds(), i128::from(stored_micros) * 1000);
     }
     // Each kept row carries the PUBLICATION's tenant, and the history reads by
@@ -6269,6 +6271,9 @@ async fn the_drift_corrections_and_outcomes_ride_the_records() {
         refused["message"].as_str().unwrap().contains("expires_at"),
         "{refused}"
     );
+    let future_expiry = UtcTimestamp::now()
+        .checked_add_duration(Duration::from_secs(30 * 86_400))
+        .unwrap();
     let (status, suspended) = post(
         &client,
         &base,
@@ -6280,7 +6285,7 @@ async fn the_drift_corrections_and_outcomes_ride_the_records() {
             "operation": "suspension",
             "authority_grant": grant_id,
             // RELATIVE (`SIGNOFF-REPAIR.9.3.2`): the hard-coded date had passed.
-            "expires_at": (chrono::Utc::now() + chrono::Duration::days(30)).to_rfc3339(),
+            "expires_at": future_expiry.to_rfc3339(),
             "reason": "the adverse outcome",
         }),
     )
@@ -6403,6 +6408,44 @@ async fn the_drift_corrections_and_outcomes_ride_the_records() {
     let (status, outcomes) = get(&client, &base, "/v1/policy-outcomes", &human_id).await;
     assert_eq!(status, 200, "the outcomes read: {outcomes}");
     assert_eq!(outcomes.as_array().unwrap().len(), 1, "{outcomes:?}");
+
+    for (correction_id, submitted, stored) in [
+        ("cr-pre-epoch", "1999-12-31T23:59:59.999998499Z", -1_i64),
+        (
+            "cr-post-epoch",
+            "2000-01-01T01:00:00.000001501+01:00",
+            1_i64,
+        ),
+    ] {
+        let (status, recorded) = post(
+            &client,
+            &base,
+            "/v1/policy-corrections",
+            &human_id,
+            &json!({
+                "correction_id": correction_id,
+                "publication_id": "cr-pub-1",
+                "operation": "waiver",
+                "authority_grant": grant_id,
+                "expires_at": submitted,
+                "reason": "the historical expiry",
+            }),
+        )
+        .await;
+        assert_eq!(status, 200, "{recorded}");
+        assert_eq!(recorded["expires_at"], json!(submitted));
+        let stored_micros: i64 = sqlx::query_scalar(
+            "SELECT (extract(epoch FROM
+                 (expires_at - TIMESTAMPTZ '2000-01-01 00:00:00+00')) * 1000000)::bigint
+             FROM policy_corrections WHERE correction_id = $1 AND tenant_id = $2",
+        )
+        .bind(correction_id)
+        .bind(&tenant_id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(stored_micros, stored, "{submitted}");
+    }
 
     // 5. `SIGNOFF-REPAIR.9.3.3.6`: each writer tells the caller's mistake from the
     // store's failure. A genuine duplicate, and an expiry that is not a time, stay
@@ -6754,8 +6797,15 @@ async fn the_scheduled_reviews_evaluate_the_triggers() {
     assert_eq!(status, 400, "the unknown trigger refuses: {refused}");
     // ⛔ RELATIVE clocks (`SIGNOFF-REPAIR.9.3.2`): this fixture hard-coded
     // `2026-09-15`, which had passed before the expiry predicate arrived.
-    let in_force = (chrono::Utc::now() + chrono::Duration::days(30)).to_rfc3339();
-    let lapsed = (chrono::Utc::now() - chrono::Duration::days(1)).to_rfc3339();
+    let now = UtcTimestamp::now();
+    let in_force = now
+        .checked_add_duration(Duration::from_secs(30 * 86_400))
+        .unwrap()
+        .to_rfc3339();
+    let lapsed = now
+        .checked_sub_duration(Duration::from_secs(86_400))
+        .unwrap()
+        .to_rfc3339();
     let waiver = |id: &str, expires_at: &str| {
         json!({
             "correction_id": id,

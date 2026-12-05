@@ -28,14 +28,9 @@
 
 use reasonbraid_core::UtcTimestamp;
 use sqlx::PgPool;
-use time::{OffsetDateTime, SignedDuration};
+use time::SignedDuration;
 
-fn postgres_time(at: UtcTimestamp) -> Result<OffsetDateTime, sqlx::Error> {
-    // Keep the full fraction until the driver encodes its signed distance
-    // from the PostgreSQL epoch in whole microseconds.
-    OffsetDateTime::from_unix_timestamp_nanos(at.unix_nanoseconds())
-        .map_err(|error| sqlx::Error::Encode(Box::new(error)))
-}
+use crate::db::encode_utc_timestamp;
 
 /// One outbox item a worker holds under lease, as returned by [`claim_ready`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -114,8 +109,8 @@ pub async fn claim_ready(
         "#,
     )
     .bind(worker_id)
-    .bind(postgres_time(lease_until)?)
-    .bind(postgres_time(now)?)
+    .bind(encode_utc_timestamp(lease_until)?)
+    .bind(encode_utc_timestamp(now)?)
     .bind(limit)
     .fetch_all(pool)
     .await?;
@@ -183,7 +178,7 @@ pub async fn complete(
     )
     .bind(outbox_id)
     .bind(lease_token)
-    .bind(postgres_time(now)?)
+    .bind(encode_utc_timestamp(now)?)
     .execute(pool)
     .await?;
 

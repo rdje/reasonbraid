@@ -139,6 +139,12 @@ NUL character, is `400 unrepresentable_input`; and an `expires_at` that is not a
 RFC 3339 time is refused as exactly that, where it used to be reported as
 missing.
 
+On a successful correction, the response repeats the submitted `expires_at`
+text. PostgreSQL normalizes the time to UTC and stores whole microseconds from
+its epoch. For example,
+`2000-01-01T01:00:00.000001501+01:00` is stored as
+`2000-01-01T00:00:00.000001Z`.
+
 ⚠️ **The impact map is the one site-level read.** `policy_versions` carries no
 tenant column: the policy register is a deployment-wide register whose rows are
 owned by an `owning_authority`, not by a tenant. `GET

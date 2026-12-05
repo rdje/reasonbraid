@@ -5,7 +5,7 @@
 //! universally lower) — the retraction NEVER deletes the original; the
 //! outcome links the publication to what happened after (§15.11).
 
-use reasonbraid_core::GrantSubject;
+use reasonbraid_core::{GrantSubject, UtcTimestamp};
 use serde::Deserialize;
 use serde_json::Value;
 use sqlx::PgPool;
@@ -373,16 +373,14 @@ pub async fn record_correction(
         }
         _ => {}
     }
-    // The expiry parses to the typed DateTime (a raw string bind would
-    // fail the TIMESTAMPTZ coercion — the mislabeled "duplicate" trap the
-    // first live pass caught).
-    let expires_at: Option<chrono::DateTime<chrono::Utc>> = input
+    // Bind a PostgreSQL timestamp after validating the RFC 3339 input.
+    let expires_at = input
         .expires_at
         .as_deref()
         .map(|raw| {
-            chrono::DateTime::parse_from_rfc3339(raw)
-                .map(|dt| dt.with_timezone(&chrono::Utc))
-                .map_err(|error| CorrectionError::MalformedExpiry(format!("`{raw}`: {error}")))
+            let at = UtcTimestamp::parse_rfc3339(raw)
+                .map_err(|error| CorrectionError::MalformedExpiry(format!("`{raw}`: {error}")))?;
+            crate::db::encode_utc_timestamp(at).map_err(CorrectionError::storage)
         })
         .transpose()?;
     let inserted = sqlx::query(

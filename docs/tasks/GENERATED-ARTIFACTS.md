@@ -2938,14 +2938,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and atomicity assertions.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.60`
-  Status: `pending` — migrate policy correction expiry input and storage.
-  Owner: engineering, after the deployment receipt reader.
+  Status: `done` — migrate policy correction expiry input and storage.
+  Owner: REASONBRAID-REPAIR-1840, after clean `351ae722`.
   Scope: use the shared RFC 3339 parser and PostgreSQL encoder for correction
     expiries. Preserve the submitted spelling in the write response, the
-    database's existing precision and the typed refusals.
+    database's existing precision and the typed refusals. Use the same UTC
+    inputs in the correction and waiver-window fixtures.
   Acceptance: check both sides of the PostgreSQL epoch and a nonzero offset
     through the correction HTTP route. Recheck the waiver schedule and exact
     outbox lease precision after sharing the encoder.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.61`
+  Status: `pending` — migrate dependency health observation dates.
+  Owner: engineering, after the policy correction expiry writer.
+  Scope: move observations, report clocks, freshness and signed age display
+    to shared UTC. Keep the existing certificate validity checks at their
+    caller boundary and preserve the JSON time spelling.
+  Acceptance: prove the equality and one-nanosecond staleness boundary.
+    Run the live health cases for first probe, dependency loss and last-up time.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3056,7 +3066,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.60` | `pending` | Migrate policy correction expiry input and storage. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.61` | `pending` | Migrate dependency health observation dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3125,6 +3135,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cn | `GENERATED-ARTIFACTS.6.17.5.57` | `done` | Three PostgreSQL cases pass for exact review recurrence, tenant scope and receipt read behavior. |
 | 1co | `GENERATED-ARTIFACTS.6.17.5.58` | `done` | Four PostgreSQL cases cover exact historical evidence dates, replay, tenant scope and namespaces. |
 | 1cp | `GENERATED-ARTIFACTS.6.17.5.59` | `done` | Two PostgreSQL cases pass for deployment receipt timestamp precision, custody and tenant scope. |
+| 1cq | `GENERATED-ARTIFACTS.6.17.5.60` | `done` | Three PostgreSQL cases cover exact correction expiry, waiver scheduling and outbox lease encoding. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -5950,3 +5961,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The same PostgreSQL run verifies reporter identity, immutable ordered history, foreign-tenant exclusion and atomicity of the assignment and receipt writes under failure. The runner stopped and removed the owned PostgreSQL cluster. Formatting and `git diff --check` passed.
 - [x] **LOCKSTEP** — The deployment chapter documents `recorded_at` precision and the receipt ID tiebreaker beside the history example.
 - Commit: REASONBRAID-REPAIR-1839 (leaf GENERATED-ARTIFACTS.6.17.5.59).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.60
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1840 | Check policy correction expiries as shared UTC
+- Behavior: validate policy correction expiry input with the shared RFC 3339 parser and bind the UTC instant through the PostgreSQL Time encoder. The immediate JSON response repeats the submitted text. PostgreSQL retains the existing microsecond resolution.
+- Limits: malformed input still identifies `expires_at` as a malformed RFC 3339 time with HTTP 400. The detail uses the shared parser's wording. PostgreSQL provides the waiver evaluation clock and the correction listing's timestamp rendering.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The policy correction expiry input still used Chrono for parsing and SQLx binding. The outbox already supplied the compatible epoch conversion through SQLx Time.
+- [x] **ADDRESSED** — Share the exact timestamp encoder at the database boundary and use checked UTC for the correction writer and its relative expiry fixtures.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test policy --offline -- --nocapture --test-threads=1 --exact the_drift_corrections_and_outcomes_ride_the_records the_scheduled_reviews_evaluate_the_triggers` passed 2 with 36 filtered out. Input 1,501 nanoseconds on each side of the database epoch stores at signed one microsecond. The positive control has a nonzero offset. The receipt repeats both input spellings, and the same run checks malformed and missing expiry and the in-force waiver window.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-server --test outbox_worker --offline -- --nocapture --test-threads=1 --exact outbox_lease_preserves_postgres_epoch_precision` passed 1 with 7 filtered out. The runner stopped and removed the shared isolated PostgreSQL cluster. Formatting and `git diff --check` passed.
+- [x] **LOCKSTEP** — The policy chapter explains the immediate response and stored precision with a concrete offset example.
+- Commit: REASONBRAID-REPAIR-1840 (leaf GENERATED-ARTIFACTS.6.17.5.60).

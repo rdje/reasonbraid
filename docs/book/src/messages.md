@@ -12156,7 +12156,9 @@ thread request or new identifier family.
 
 A row records the server-derived tenant/recipient, original node and issuing
 lease epoch, saved channel version, a 32-byte request fingerprint, same-tenant
-audit reference and finite decision time. A private empty-claim service now
+audit reference and finite decision time. An Empty receipt returns its stored
+UTC instant at PostgreSQL's microsecond precision, including on historical
+lookup. A private empty-claim service now
 defines and checks a closed intent and derived fingerprint context, described
 below. A prepared first-source original-admission kernel now writes the offered
 correlation through its actual creating transaction. The prepared bounded

@@ -137,6 +137,21 @@ async fn once_empty_requires_current_h_after_actual_request_wait() {
     };
     assert_eq!(original.request_id, first.request_id);
     assert_eq!(receipt_count(&pool, first.request_id).await, 1);
+    let (receipt_at, audit_at): (time::OffsetDateTime, time::OffsetDateTime) = sqlx::query_as(
+        "SELECT r.decided_at, a.decided_at FROM mailbox_claim_receipts r
+         JOIN authorization_records a ON (a.tenant_id, a.record_id) = (r.tenant_id, r.authz_ref)
+         WHERE r.tenant_id = $1 AND r.request_id = $2",
+    )
+    .bind(tenant)
+    .bind(first.request_id.to_string())
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        original.decided_at.unix_nanoseconds(),
+        receipt_at.unix_timestamp_nanos()
+    );
+    assert_eq!(receipt_at, audit_at);
     let stored: (Vec<u8>,i64,String,i64) = sqlx::query_as("SELECT request_fingerprint,channel_version,node_id,issuing_lease_epoch FROM mailbox_claim_receipts WHERE request_id=$1")
         .bind(first.request_id.to_string()).fetch_one(&pool).await.unwrap();
     assert_eq!(

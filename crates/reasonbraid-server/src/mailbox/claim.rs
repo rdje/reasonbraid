@@ -13,6 +13,7 @@ use reasonbraid_core::{
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use sqlx::{postgres::PgRow, Row};
 use std::fmt;
 
 // Distinct from recruitment's 0x5EC5/0x5EC6 two-key classes. Hash collisions
@@ -40,7 +41,7 @@ pub(crate) struct Request {
 pub(crate) struct Empty {
     pub request_id: RequestId,
     pub authz_ref: AuthorizationRecordId,
-    pub decided_at: DateTime<Utc>,
+    pub decided_at: UtcTimestamp,
 }
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Outcome {
@@ -105,7 +106,6 @@ impl std::error::Error for Error {
     }
 }
 
-#[derive(sqlx::FromRow)]
 struct Previous {
     node_id: String,
     issuing_lease_epoch: i64,
@@ -114,7 +114,22 @@ struct Previous {
     authz_ref: String,
     result: String,
     command_id: Option<String>,
-    decided_at: DateTime<Utc>,
+    decided_at: UtcTimestamp,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Previous {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        Ok(Self {
+            node_id: row.try_get("node_id")?,
+            issuing_lease_epoch: row.try_get("issuing_lease_epoch")?,
+            channel_version: row.try_get("channel_version")?,
+            request_fingerprint: row.try_get("request_fingerprint")?,
+            authz_ref: row.try_get("authz_ref")?,
+            result: row.try_get("result")?,
+            command_id: row.try_get("command_id")?,
+            decided_at: crate::db::decode_utc_timestamp(row.try_get("decided_at")?, "decided_at")?,
+        })
+    }
 }
 
 fn fingerprint(caller: &MailboxCaller<'_, '_>, request: &Request) -> Result<Vec<u8>, Error> {
@@ -206,7 +221,7 @@ async fn original_empty(
     else {
         return Err(Error::Incomplete);
     };
-    if !original_authorization_valid(&record, record_id, tenant, role, original.decided_at.into()) {
+    if !original_authorization_valid(&record, record_id, tenant, role, original.decided_at) {
         return Err(Error::Incomplete);
     }
     Ok(Empty {
@@ -329,13 +344,14 @@ async fn empty_in_caller(
             replayed: true,
         });
     }
+    let at = UtcTimestamp::from(at);
     let populated: bool = sqlx::query_scalar(
         "SELECT EXISTS(SELECT 1 FROM role_messages WHERE tenant_id=$1 AND recipient_role=$2
          AND acknowledged_at IS NULL AND created_at<=$3 AND expires_at>$3)",
     )
     .bind(tenant.to_string())
     .bind(role.to_string())
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .fetch_one(&mut **caller.transaction()?)
     .await?;
     if populated {
@@ -349,7 +365,8 @@ async fn empty_in_caller(
          VALUES($1,$2,$3,$4,$5,$6,$7,$8,'empty',NULL,$9)",
     ).bind(request.request_id.to_string()).bind(tenant.to_string()).bind(role.to_string())
         .bind(node).bind(epoch).bind(PREPARED_CHANNEL_VERSION)
-        .bind(fingerprint).bind(&authz_ref).bind(at).execute(&mut **caller.transaction()?).await?;
+        .bind(fingerprint).bind(&authz_ref).bind(crate::db::encode_utc_timestamp(at)?)
+        .execute(&mut **caller.transaction()?).await?;
     Ok(Outcome::Empty {
         receipt: Empty {
             request_id: request.request_id,

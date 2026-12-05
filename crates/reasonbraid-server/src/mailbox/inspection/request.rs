@@ -58,7 +58,7 @@ pub(in crate::mailbox) async fn in_caller(
                     issuing_lease_epoch,
                     channel_version: claim::PREPARED_CHANNEL_VERSION,
                     authz_ref: receipt.authz_ref,
-                    decided_at: receipt.decided_at.into(),
+                    decided_at: receipt.decided_at,
                 })),
                 Ok(None) => Ok(Outcome::Incomplete),
                 Err(error) => Err(error),

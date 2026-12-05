@@ -13,7 +13,6 @@ use crate::mailbox::{
 };
 use reasonbraid_core::{
     AuthorityGrant, GrantAction, GrantStatus, GrantSubject, RequestId, RiskClass, TargetSelector,
-    UtcTimestamp,
 };
 
 async fn read(session: &Session, key: RequestId) -> Result<Outcome, claim::Error> {
@@ -153,7 +152,7 @@ async fn historical_claim_selector_preserves_empty_and_original_epoch_without_ad
     assert_eq!(metadata.issuing_lease_epoch, epoch);
     assert_eq!(metadata.channel_version, 9);
     assert_eq!(metadata.authz_ref, original.authz_ref);
-    assert_eq!(metadata.decided_at, UtcTimestamp::from(original.decided_at));
+    assert_eq!(metadata.decided_at, original.decided_at);
     let audit_key = RequestId::new();
     assert!(matches!(
         claim::empty(
@@ -275,8 +274,11 @@ async fn historical_claim_selector_preserves_empty_and_original_epoch_without_ad
             .fetch_one(&pool)
             .await
             .unwrap();
-    audit_row["decided_at"] =
-        serde_json::to_value(original.decided_at - chrono::Duration::seconds(1)).unwrap();
+    let altered_decision = original
+        .decided_at
+        .checked_sub_duration(std::time::Duration::from_secs(1))
+        .unwrap();
+    audit_row["decided_at"] = serde_json::to_value(altered_decision).unwrap();
     sqlx::query("DELETE FROM mailbox_claim_receipts WHERE request_id=$1")
         .bind(audit_key.to_string())
         .execute(&pool)

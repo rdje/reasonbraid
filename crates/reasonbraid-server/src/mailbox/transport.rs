@@ -84,7 +84,7 @@ pub(crate) async fn dispatch(state: &NodeChannelState, request: Request) -> Resu
                 claim::select::Outcome::Empty { receipt, replayed } => ResultData::Empty {
                     request_id: receipt.request_id,
                     authorization_id: receipt.authz_ref,
-                    decided_at: receipt.decided_at.into(),
+                    decided_at: receipt.decided_at,
                     replayed,
                 },
                 claim::select::Outcome::NotAdmitted { scanned } => {

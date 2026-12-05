@@ -674,6 +674,10 @@ that list and the disclosure record names its first entry. It used to name the
 **final** URL's host, so a credential sent to one host was disclosed against
 whichever host the redirect chain happened to end on.
 
+The disclosure's `at` is sampled after the fetch and serialized as checked
+UTC, for example `2026-09-07T15:30:00.123456789Z`. The disclosure carries
+the credential class, the recorded host and that time.
+
 ## What the operator's git configuration can reach during an acquisition
 
 Nothing. An R1 acquisition fetches a **caller-supplied** URL, so the repository

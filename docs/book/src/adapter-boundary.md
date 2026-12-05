@@ -4623,6 +4623,10 @@ way, and their advertised levels track it exactly:
 | `r5-credential-broker` | the server process | `none` |
 | `rx-agent-mediated` | the server process, which publishes the acquisition call; nothing receives an agent's answer yet (`SIGNOFF-REPAIR.11.59`) | `none` |
 
+In the RX answer vocabulary, `second_verifier.at` is checked UTC. The codec
+normalizes input offsets and preserves fractions up to nanoseconds, for
+example `2026-09-07T15:00:00.123456789Z`.
+
 ADR-027's load ladder — allowlist, digest, signature, API compatibility,
 capability manifest — verifies exactly that artefact: a signed binary. None of
 its five rungs has a meaning for a trait implementation compiled into the server.

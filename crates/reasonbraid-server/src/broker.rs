@@ -14,6 +14,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
+use reasonbraid_core::UtcTimestamp;
+
 /// The resolved credential: its disclosure class + the transport value.
 /// The value is the ONLY field that must never log.
 #[derive(Clone, PartialEq)]
@@ -65,7 +67,7 @@ pub struct AuthenticatedReceipt {
 pub struct DisclosureRecord {
     pub credential_class: String,
     pub host: String,
-    pub at: chrono::DateTime<chrono::Utc>,
+    pub at: UtcTimestamp,
 }
 
 /// The broker's failure — every refusal names its reason.
@@ -131,7 +133,7 @@ impl Broker {
         &self,
         binding: &str,
         host: &str,
-        at: chrono::DateTime<chrono::Utc>,
+        at: UtcTimestamp,
     ) -> Result<DisclosureRecord, BrokerError> {
         let credential = self.resolve(binding)?;
         Ok(DisclosureRecord {
@@ -175,17 +177,20 @@ mod tests {
             Err(BrokerError::UnknownBinding("cred_nope".into()))
         );
         broker.register("cred_a", Credential::new("token-read", "S3CR3T-XYZ"));
-        let at = chrono::DateTime::parse_from_rfc3339("2026-09-07T15:30:00Z")
-            .unwrap()
-            .with_timezone(&chrono::Utc);
+        let at = "2026-09-07T15:30:00.123456789Z".parse().unwrap();
         let disclosure = broker
             .disclose("cred_a", "github.example", at)
             .expect("the disclosure builds");
         assert_eq!(disclosure.credential_class, "token-read");
         assert_eq!(disclosure.host, "github.example");
         assert_eq!(disclosure.at, at);
-        // The disclosure JSON never carries the value.
-        let json = serde_json::to_string(&disclosure).unwrap();
-        assert!(!json.contains("S3CR3T-XYZ"), "{json}");
+        assert_eq!(
+            serde_json::to_value(disclosure).unwrap(),
+            serde_json::json!({
+                "credential_class": "token-read",
+                "host": "github.example",
+                "at": "2026-09-07T15:30:00.123456789Z",
+            })
+        );
     }
 }

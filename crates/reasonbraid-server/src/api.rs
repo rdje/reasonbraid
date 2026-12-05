@@ -4068,7 +4068,7 @@ async fn acquire_ranked(
                                     .first()
                                     .map(String::as_str)
                                     .unwrap_or("unknown"),
-                                chrono::Utc::now(),
+                                UtcTimestamp::now(),
                             );
                             match disclosure {
                                 Ok(disclosure) => {

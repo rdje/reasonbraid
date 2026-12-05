@@ -3874,13 +3874,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     visibility and active incident behavior.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.142`
-  Status: `pending` — migrate authenticated resolver disclosure and mediated receipt dates.
-  Owner: engineering, after timeline and incident opening dates.
+  Status: `done` — authenticated resolver disclosure and mediated receipt dates use checked UTC.
+  Owner: REASONBRAID-REPAIR-1923, after clean `656184b4`.
   Scope: use checked UTC for the time in the authenticated resolver
     disclosure and in mediated second-verifier payloads. Preserve the
     sampling point, wire formats and disclosure boundaries.
   Acceptance: check exact serialized dates, the authenticated disclosure
     contract and second-verifier payload round trips.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.143`
+  Status: `pending` — migrate tenant resource reference dates.
+  Owner: engineering, after the resolution receipt dates.
+  Scope: decode the reading tenant's stored registration date as checked UTC
+    in the shared reference detail and resolution helper. Preserve the
+    tenant's original registration evidence and the existing response format.
+  Acceptance: check exact dates and stable resubmission for two tenants
+    sharing a reference, and their independently resolved declarations.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4066,7 +4075,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.142` | `pending` | Migrate authenticated resolver disclosure and mediated receipt dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.143` | `pending` | Migrate tenant resource reference dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4217,6 +4226,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fx | `GENERATED-ARTIFACTS.6.17.5.139` | `done` | Two unit and two native cases cover response precision, replacement and panel inspection. |
 | 1fy | `GENERATED-ARTIFACTS.6.17.5.140` | `done` | Three native cases cover exact operator refusal dates and existing list contracts. |
 | 1fz | `GENERATED-ARTIFACTS.6.17.5.141` | `done` | Four native cases cover event dates, incident dates, cursors and visibility. |
+| 1fza | `GENERATED-ARTIFACTS.6.17.5.142` | `done` | Five unit cases cover disclosure and mediated wire contracts. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8115,3 +8125,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The timeline and incident list agree with the stored instant to the microsecond, with their respective date formats. The cursor returns the same final event as the full timeline, and hidden, blind and resolved views retain their behavior. The first run exposed an outdated audit count in the expanded test. The additional cursor read records its own audit entry, which the corrected assertion now verifies. Both clusters stopped. Successful evidence was consumed and the stopped failure evidence remains local.
 - [x] **LOCKSTEP** — The web console and deployment chapters describe the date formats, precision and timeline order.
 - Commit: REASONBRAID-REPAIR-1922 (leaf GENERATED-ARTIFACTS.6.17.5.141).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.142
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1923 | Migrate authenticated disclosure and mediated receipt dates
+- Behavior: use checked UTC for the authenticated acquisition disclosure time and the mediated second-verifier date.
+- Limits: Receipt serialization retains up to nine fractional digits and the `Z` suffix. The focused checks cover the data contracts. The mediated answer receiver remains tracked under `SIGNOFF-REPAIR.11.59.1`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both receipt types and the authenticated disclosure sample still used Chrono.
+- [x] **ADDRESSED** — Use the checked UTC wire type and sample the same process clock after fetch. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact broker::tests::the_broker_resolves_locally_and_never_logs_the_value broker::tests::the_broker_names_the_unknown_binding_and_the_disclosure mediated::tests::the_vocabulary_roundtrips_every_shape mediated::tests::a_record_that_omits_the_not_inspected_flag_is_refused mediated::tests::the_second_verifier_rule_is_carried_not_enforced` passed five.
+- [x] **NO REGRESSION** — The disclosure has its exact time, class and host fields. The verifier input offset normalizes to UTC with its exact fractional digits. All six mediated answer shapes round-trip and required disclosure flags remain enforced by the codec.
+- [x] **LOCKSTEP** — The acquisition and adapter chapters document both date formats and their precision.
+- Commit: REASONBRAID-REPAIR-1923 (leaf GENERATED-ARTIFACTS.6.17.5.142).

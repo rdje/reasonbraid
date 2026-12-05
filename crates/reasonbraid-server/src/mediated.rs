@@ -10,6 +10,7 @@
 //! so nothing checks the second-verifier rule either. The answer half is
 //! deferred to `SIGNOFF-REPAIR.11.59.1`.
 
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -66,7 +67,7 @@ pub struct AcquisitionAnswerRecord {
 pub struct SecondVerification {
     pub verifier: String,
     pub answer_digest: String,
-    pub at: chrono::DateTime<chrono::Utc>,
+    pub at: UtcTimestamp,
 }
 
 #[cfg(test)]
@@ -75,6 +76,15 @@ mod tests {
 
     #[test]
     fn the_vocabulary_roundtrips_every_shape() {
+        let verification: SecondVerification = serde_json::from_value(serde_json::json!({
+            "verifier": "node-2",
+            "answer_digest": "sha256:bbbb",
+            "at": "2026-09-07T17:30:00.123456789+02:30",
+        }))
+        .expect("a second verification with an offset and nanoseconds");
+        let wire = serde_json::to_value(&verification).unwrap();
+        assert_eq!(wire["at"], "2026-09-07T15:00:00.123456789Z");
+
         let records = vec![
             AcquisitionAnswerRecord {
                 call: AcquisitionCall {
@@ -111,13 +121,7 @@ mod tests {
                     fact: serde_json::json!({ "rows": 3 }),
                 },
                 original_not_inspected: true,
-                second_verifier: Some(SecondVerification {
-                    verifier: "node-2".into(),
-                    answer_digest: "sha256:bbbb".into(),
-                    at: chrono::DateTime::parse_from_rfc3339("2026-09-07T15:00:00Z")
-                        .unwrap()
-                        .with_timezone(&chrono::Utc),
-                }),
+                second_verifier: Some(verification),
             },
             AcquisitionAnswerRecord {
                 call: AcquisitionCall {

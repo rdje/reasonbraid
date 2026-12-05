@@ -48,7 +48,7 @@ use axum::{
     routing::{get, post, put},
     Json, Router,
 };
-use chrono::{DateTime, Utc};
+use chrono::Utc;
 use reasonbraid_core::{
     actor_handle_for_subject, AgentRoleId, AuthorityContext, BoundaryStatus, BudgetDimensions,
     BudgetError, CommandEnvelope, EnrollmentAuthorityBoundary, GrantAction, GrantStatus,
@@ -6941,19 +6941,20 @@ async fn create_thread_auto(
 
     // 2. THE §11.5 checklist (server-side). The instant rides the same read,
     //    from the database's clock, for the operating-hours gate below.
-    let profile_row: Option<(Value, DateTime<Utc>)> = sqlx::query_as(
-        "SELECT v.profile, now() \
+    let profile_row: Option<(Value, time::OffsetDateTime)> = sqlx::query_as(
+        "SELECT v.profile, now() AS evaluated_at \
          FROM profile_versions v JOIN agent_profiles p ON p.role_id = v.role_id \
          WHERE v.role_id = $1 AND v.version = p.current_version",
     )
     .bind(role.to_string())
     .fetch_optional(&state.pool)
     .await?;
-    let Some((profile_json, now)) = profile_row else {
+    let Some((profile_json, evaluated_at)) = profile_row else {
         return Err(ControlApiError::unauthorized(
             "the role declares no profile — the auto-wake cannot be evaluated",
         ));
     };
+    let evaluated_at = crate::db::decode_utc_timestamp(evaluated_at, "evaluated_at")?;
     let profile: crate::profiles::AgentProfile = serde_json::from_value(profile_json)
         .map_err(|e| ControlApiError::internal_with_log(format!("profile unreadable: {e}")))?;
 
@@ -6993,7 +6994,7 @@ async fn create_thread_auto(
     //    policy, the operating hours — by the ONE evaluator the delivery
     //    boundary uses (`crate::wake`, `SIGNOFF-REPAIR.11.4.7.2.1.5.3.2.2`): a
     //    role that may not be woken may not wake itself either.
-    if let Some(hold) = crate::wake::hold(profile.availability.as_ref(), now.into()) {
+    if let Some(hold) = crate::wake::hold(profile.availability.as_ref(), evaluated_at) {
         return Err(ControlApiError::unauthorized(format!(
             "the auto-wake is held: {hold}"
         )));
@@ -7952,27 +7953,43 @@ async fn inspect_call(
             Box::pin(async move {
                 let conn = tx.connection(tenant, GuardMode::Shared)?;
                 let Some(call) = crate::recruitment::call_locked_in_tenant(
-                    conn, &call_id, &call_route, crate::recruitment::CallLock::Shared,
-                ).await? else {
+                    conn,
+                    &call_id,
+                    &call_route,
+                    crate::recruitment::CallLock::Shared,
+                )
+                .await?
+                else {
                     return Err(ControlApiError::not_found(format!("no call `{call_id}`")));
                 };
                 let actor = actor_handle_for_subject(&principal);
                 let is_initiator = call.initiator == actor.to_string();
                 match authority::require_live_principal(
-                    conn, &principal, tenant, &initial_principal, &scopes,
-                ).await {
+                    conn,
+                    &principal,
+                    tenant,
+                    &initial_principal,
+                    &scopes,
+                )
+                .await
+                {
                     Ok(()) => {}
-                    Err(authority::ProfileAdminError::Retired(_) | authority::ProfileAdminError::BindingChanged)
-                        if !is_initiator => {
-                            return Err(ControlApiError::not_found(format!("no call `{call_id}`")));
-                        }
+                    Err(
+                        authority::ProfileAdminError::Retired(_)
+                        | authority::ProfileAdminError::BindingChanged,
+                    ) if !is_initiator => {
+                        return Err(ControlApiError::not_found(format!("no call `{call_id}`")));
+                    }
                     Err(error) => return Err(error.into()),
                 }
                 let enrolled = match &principal {
                     GrantSubject::Role(_) => initial_principal.enrollment.is_some(),
                     GrantSubject::Human(human) => sqlx::query_scalar(
                         "SELECT EXISTS (SELECT 1 FROM human_principals WHERE principal_id = $1)",
-                    ).bind(human.to_string()).fetch_one(&mut *conn).await?,
+                    )
+                    .bind(human.to_string())
+                    .fetch_one(&mut *conn)
+                    .await?,
                 };
                 if !enrolled {
                     return Err(if is_initiator {
@@ -7997,7 +8014,9 @@ async fn inspect_call(
                     }
                 };
                 if !is_initiator && !is_owner {
-                    return Ok(Err(ControlApiError::not_found(format!("no call `{call_id}`"))));
+                    return Ok(Err(ControlApiError::not_found(format!(
+                        "no call `{call_id}`"
+                    ))));
                 }
                 let responses = crate::recruitment::responses(&mut *conn, &call_id).await?;
                 let offers: Vec<String> = sqlx::query_scalar(
@@ -8006,12 +8025,13 @@ async fn inspect_call(
                 .bind(&call_id)
                 .fetch_all(&mut *conn)
                 .await?;
-                let snapshot: Option<(Value, Value, chrono::DateTime<chrono::Utc>)> = sqlx::query_as(
-                    "SELECT panel, explanation, snapshotted_at FROM recruitment_panels WHERE call_id = $1",
+                let snapshot: Option<(Value, Value)> = sqlx::query_as(
+                    "SELECT panel, explanation FROM recruitment_panels WHERE call_id = $1",
                 )
                 .bind(&call_id)
                 .fetch_optional(&mut *conn)
                 .await?;
+                let (panel, explanation) = snapshot.unzip();
                 Ok(Ok(json!({
                     "call_id": call.call_id,
                     "thread_id": call.thread_id,
@@ -8028,12 +8048,13 @@ async fn inspect_call(
                             "at": at.to_rfc3339(),
                         }))
                         .collect::<Vec<_>>(),
-                    "panel": snapshot.as_ref().map(|(panel, _, _)| panel.clone()),
-                    "explanation": snapshot.as_ref().map(|(_, explanation, _)| explanation.clone()),
+                    "panel": panel,
+                    "explanation": explanation,
                 })))
             })
         },
-    ).await?;
+    )
+    .await?;
     outcome.map(Json)
 }
 

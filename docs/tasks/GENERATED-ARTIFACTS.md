@@ -3940,13 +3940,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     under the ordinary inspection path.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.149`
-  Status: `pending` — retire Chrono from the remaining HTTP database reads.
-  Owner: engineering, after the incarnation and run inventory dates.
+  Status: `done` — remaining HTTP database reads are free of Chrono.
+  Owner: REASONBRAID-REPAIR-1930, after clean `561fb4f0`.
   Scope: decode the automatic initiation availability clock from the
     original profile query as checked UTC. Read only the served fields of
     the recruitment panel snapshot in the call detail response.
   Acceptance: check the stored operating-hours decision and call detail
     projection through their existing HTTP entry points.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.150`
+  Status: `pending` — migrate server process-clock timestamps.
+  Owner: engineering, after the remaining HTTP database reads.
+  Scope: use checked UTC for the existing dead-letter quarantine instant,
+    usage cutoff and structured log timestamp. Preserve the clock source and
+    placement in each flow.
+  Reproduction: the timestamp census entry for `apply_dead_letter_in_tx`
+    states that `node_inbox.quarantined_at` is never read back. The inbox
+    state view projects the column and the shared HTTP/MCP inspection reads
+    it. The writer returns unit and later readers use the stored value.
+  Priority: correct the rationale while migrating this writer.
+  Acceptance: check the recorded quarantine instant, hold classification and
+    structured log timestamp through their existing entry points. Verify the
+    census still identifies a contained process-clock write.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4132,7 +4147,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.149` | `pending` | Retire Chrono from the remaining HTTP database reads. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.150` | `pending` | Migrate the remaining server process-clock timestamps. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4290,6 +4305,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fze | `GENERATED-ARTIFACTS.6.17.5.146` | `done` | One unit and four native cases cover invitation dates, expiry and quota. |
 | 1fzf | `GENERATED-ARTIFACTS.6.17.5.147` | `done` | Three native cases cover authority inventory dates, scope and revocation. |
 | 1fzg | `GENERATED-ARTIFACTS.6.17.5.148` | `done` | Three native cases cover incarnation and run dates, linkage and inspection receipts. |
+| 1fzh | `GENERATED-ARTIFACTS.6.17.5.149` | `done` | Two native cases cover operating-hours admission and the panel projection. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8279,3 +8295,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Returned dates agree with PostgreSQL at microsecond precision, the open incarnation has an explicit null bound, and the inventory orders the new incarnation before the previous one. Run linkage, duplicate delivery protection and the inspection receipt for a failing query hold. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The authority and node channel chapters describe the administrator inventory dates, ordering and nulls.
 - Commit: REASONBRAID-REPAIR-1929 (leaf GENERATED-ARTIFACTS.6.17.5.148).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.149
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1930 | Retire Chrono from the remaining HTTP database reads
+- Behavior: pass the checked PostgreSQL profile-query clock to the automatic initiation availability evaluator. Retrieve the two saved panel fields directly for call inspection.
+- Limits: availability uses the existing profile-query sample. Call detail returns both saved fields or explicit nulls before a snapshot exists.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Automatic initiation still decoded its profile-query clock through Chrono. Call detail selected and decoded the snapshot's creation time alongside the two fields it serves.
+- [x] **ADDRESSED** — Use the checked UTC clock and select just the served snapshot fields. The timestamp census reports 80 sites and 78 keys.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --test-threads=1 --exact the_panel_snapshot_carries_the_dependence_indicators the_wake_policy_and_operating_hours_are_formats_and_gates` passed both native PostgreSQL cases on the corrected attempt.
+- [x] **NO REGRESSION** — Inside-hours initiation lands and outside-hours initiation is held. Inspection returns explicit nulls before close and both exact stored JSON values afterwards. The first test compared the inspection explanation to the close response and received null. The corrected test reads the stored panel row. The failed cluster stopped with ignored evidence retained. The successful cluster stopped and was removed.
+- [x] **LOCKSTEP** — The recruitment chapter describes the clock sample and the exact panel and explanation projection.
+- Commit: REASONBRAID-REPAIR-1930 (leaf GENERATED-ARTIFACTS.6.17.5.149).

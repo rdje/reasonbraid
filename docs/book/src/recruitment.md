@@ -356,6 +356,9 @@ inspection: call/thread ids, state, participant limits, offers, responses and th
 selected panel/explanation. A local member or offered role gains no full
 inspection permission merely from that relationship.
 
+The `panel` and `explanation` fields are JSON `null` until the call has a
+saved snapshot. After close, the inspection returns both saved values.
+
 | Caller or result | Answer |
 | --- | --- |
 | live named initiator or current tenant administrator | `200` with the existing inspection body |
@@ -1040,7 +1043,7 @@ Before the initiation lands, the server evaluates the wake checklist itself:
 | confidentiality match | does the role's clearance match `confidentiality_class`? |
 | concurrency gate | has the role declared `concurrency: 0` — winding down, so it initiates nothing? |
 | wake policy | is the role `manual_only` — woken by no delivery and never initiating on its own? |
-| operating hours | is the server's clock, in UTC, inside the role's `operating_hours` window? |
+| operating hours | is the PostgreSQL clock sample read with the role's profile inside the role's UTC `operating_hours` window? |
 | spend bound | does `budget_amount` fit inside the **admitting** grant's `spend_limits`? |
 
 ⭐ **The checklist is evaluated server-side, before the thread exists.** A node

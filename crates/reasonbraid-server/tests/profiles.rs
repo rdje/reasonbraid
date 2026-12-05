@@ -7564,6 +7564,11 @@ async fn the_panel_snapshot_carries_the_dependence_indicators() {
     let opened: Value = response.json().await.unwrap();
     let call_id = opened["call_id"].as_str().unwrap().to_string();
 
+    let (status, inspected) = get(&client, &base, &format!("/v1/calls/{call_id}"), &human_id).await;
+    assert_eq!(status, 200, "the open call inspection: {inspected}");
+    assert_eq!(inspected.get("panel"), Some(&Value::Null));
+    assert_eq!(inspected.get("explanation"), Some(&Value::Null));
+
     for role_id in &roles {
         let response = client
             .post(format!("{base}/v1/calls/{call_id}/respond"))
@@ -7581,9 +7586,18 @@ async fn the_panel_snapshot_carries_the_dependence_indicators() {
         .await
         .expect("close request");
     assert_eq!(response.status().as_u16(), 200, "the close snapshots");
+    let (panel, explanation): (Value, Value) =
+        sqlx::query_as("SELECT panel, explanation FROM recruitment_panels WHERE call_id = $1")
+            .bind(&call_id)
+            .fetch_one(&pool)
+            .await
+            .expect("stored panel snapshot");
 
     let (status, inspected) = get(&client, &base, &format!("/v1/calls/{call_id}"), &human_id).await;
     assert_eq!(status, 200, "the inspection: {inspected}");
+    assert_eq!(inspected["panel"], panel);
+    assert_eq!(inspected["explanation"], explanation);
+    assert!(inspected.get("snapshotted_at").is_none());
     let indicators = inspected["explanation"]["dependence_indicators"]
         .as_array()
         .unwrap();

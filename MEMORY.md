@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1929` — migrate incarnation and run inventory dates.
-- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17.5.149` (`pending`).
-- next_action: Migrate the automatic initiation availability clock and recruitment panel read. Continue the workspace migration, schema inventory, private receipt guidance, clean checkpoint and authorized publication. SpecForge's direct release remains pending.
+- latest_commit: `REASONBRAID-REPAIR-1930` — retire Chrono from the remaining HTTP database reads.
+- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6.17.5.150` (`pending`).
+- next_action: Migrate the server process clocks for dead letters, usage inspection and structured logs. Continue the workspace migration, schema inventory, private receipt guidance, clean checkpoint and authorized publication. SpecForge's direct release remains pending.

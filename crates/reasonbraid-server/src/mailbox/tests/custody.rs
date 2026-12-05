@@ -38,7 +38,7 @@ async fn no_imported_owner(pool: &PgPool, tenant: TenantId) {
         command: stored.command_id.parse().unwrap(),
         node: stored.node_id.parse().unwrap(),
         lease_epoch: stored.lease_epoch,
-        not_after: stored.expires_at,
+        not_after: stored.expires_at.into(),
     };
     let mut tx = crate::db::begin(pool).await.unwrap();
     assert!(

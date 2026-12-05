@@ -35,7 +35,7 @@ impl Binding {
             command: MailboxCommandId::new(),
             node: self.node.into(),
             lease_epoch: 1,
-            not_after: Utc::now() + ChronoDuration::minutes(1),
+            not_after: (Utc::now() + ChronoDuration::minutes(1)).into(),
         }
     }
 }

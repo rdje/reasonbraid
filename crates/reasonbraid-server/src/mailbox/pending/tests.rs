@@ -137,7 +137,7 @@ async fn only_original_private_operation_can_release() {
         command: MailboxCommandId::new(),
         node: NodeId::new().into(),
         lease_epoch: 1,
-        not_after: Utc::now() + chrono::Duration::minutes(1),
+        not_after: (Utc::now() + chrono::Duration::minutes(1)).into(),
     };
     let mut denied = crate::db::begin(&pool).await.unwrap();
     assert!(matches!(
@@ -186,7 +186,7 @@ async fn only_original_private_operation_can_release() {
     assert_eq!(count(&pool, tenant).await, 0);
 
     // Ownership is the actual still-private operation, not a clock shortcut.
-    request.not_after = Utc::now() + chrono::Duration::seconds(2);
+    request.not_after = (Utc::now() + chrono::Duration::seconds(2)).into();
     let mut tx = crate::db::begin(&pool).await.unwrap();
     let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &request).await.unwrap() else {
         panic!("fresh expiring private reservation")
@@ -240,7 +240,7 @@ async fn only_original_private_operation_can_release() {
     let second_request = Request {
         input: &second,
         command: MailboxCommandId::new(),
-        not_after: Utc::now() + chrono::Duration::minutes(1),
+        not_after: (Utc::now() + chrono::Duration::minutes(1)).into(),
         ..request.clone()
     };
     // Owned defensive-state fixtures inside this module, no public test seam.
@@ -276,7 +276,7 @@ async fn only_original_private_operation_can_release() {
     // Both interfaces preserve the SAME original on a confirmed closed window.
     for retained in [false, true] {
         let closed_request = Request {
-            not_after: Utc::now() + chrono::Duration::seconds(2),
+            not_after: (Utc::now() + chrono::Duration::seconds(2)).into(),
             ..second_request.clone()
         };
         let mut tx = crate::db::begin(&pool).await.unwrap();
@@ -336,7 +336,7 @@ async fn only_original_private_operation_can_release() {
     // Deliberately discard the original operation and persist only its data.
     // Neither a parsed reserved marker nor a copied Stored value rebuilds it.
     let orphan_request = Request {
-        not_after: Utc::now() + chrono::Duration::seconds(2),
+        not_after: (Utc::now() + chrono::Duration::seconds(2)).into(),
         ..second_request
     };
     let mut tx = crate::db::begin(&pool).await.unwrap();
@@ -359,7 +359,7 @@ async fn only_original_private_operation_can_release() {
     let next = Request {
         input: &third,
         command: MailboxCommandId::new(),
-        not_after: Utc::now() + chrono::Duration::minutes(1),
+        not_after: (Utc::now() + chrono::Duration::minutes(1)).into(),
         ..orphan_request
     };
     let mut tx = crate::db::begin(&pool).await.unwrap();
@@ -383,7 +383,7 @@ async fn only_original_private_operation_can_release() {
     .await
     .unwrap();
     let offered_request = Request {
-        not_after: Utc::now() + chrono::Duration::seconds(2),
+        not_after: (Utc::now() + chrono::Duration::seconds(2)).into(),
         ..next
     };
     let mut tx = crate::db::begin(&pool).await.unwrap();
@@ -637,7 +637,7 @@ async fn only_original_private_operation_can_release() {
     let report_request = Request {
         input: &fourth,
         command: MailboxCommandId::new(),
-        not_after: Utc::now() + chrono::Duration::seconds(2),
+        not_after: (Utc::now() + chrono::Duration::seconds(2)).into(),
         ..offered_request
     };
     let mut tx = crate::db::begin(&pool).await.unwrap();

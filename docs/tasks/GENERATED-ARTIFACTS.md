@@ -3198,8 +3198,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     command delivery controls must pass.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.80`
-  Status: `pending` — migrate mailbox reservation inputs and eligibility windows.
-  Owner: engineering, continuation after the retained exposure migration.
+  Status: `done` — migrate mailbox reservation inputs and eligibility windows.
+  Owner: REASONBRAID-REPAIR-1861, after clean `8d14aa7e`.
   Scope: move the restrictive caller deadline and original source, root,
     policy and authorization windows to shared UTC. Carry the post-lock
     decision instant into the existing writes with checked database encoding.
@@ -3210,6 +3210,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     first and repeated reservation, immutable root windows, and real lock
     contention. Keep whole rollback and refusal effects across logical
     admission. The stored command result's type has a separate boundary.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.81`
+  Status: `pending` — migrate stored mailbox reservation issuance and expiry.
+  Owner: engineering, after the reservation input and window migration.
+  Scope: read the actual stored command window as checked UTC and carry it
+    through original projection and history. Keep returned dates from stored
+    metadata for both new and existing commands. ROADMAP §10.6 and §16.4,
+    R1088 and R1137 in the mailbox handling decision apply.
+  Acceptance: check canonical first and repeated reservation precision,
+    original command projection and carried history without recreating local
+    ownership. Preserve exact stored dates across tenant export and import.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3358,7 +3369,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.80` | `pending` | Migrate mailbox reservation inputs and eligibility windows. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.81` | `pending` | Migrate stored mailbox reservation issuance and expiry. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3447,6 +3458,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1dh | `GENERATED-ARTIFACTS.6.17.5.77` | `done` | Four native cases preserve the stored exposure, original replay and advancing authority checks. |
 | 1di | `GENERATED-ARTIFACTS.6.17.5.78` | `done` | Four native cases preserve the fresh check clock, exact audit dates and guarded publication. |
 | 1dj | `GENERATED-ARTIFACTS.6.17.5.79` | `done` | Three native cases preserve private release, original exposure and projected UTC dates. |
+| 1dk | `GENERATED-ARTIFACTS.6.17.5.80` | `done` | Three native cases preserve fractional deadline normalization, common admission time and the independent root window. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6537,3 +6549,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover late private release, original exposure rollback, retained same-transaction identity, immutable root caps and no-owner replay. Actual source and callback waits retain the advancing checks. The final cluster was stopped and removed. The bound timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The messages chapter explains the stored UTC microseconds in release, exposure and original command dates.
 - Commit: REASONBRAID-REPAIR-1860 (leaf GENERATED-ARTIFACTS.6.17.5.79).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.80
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1861 | Migrate mailbox reservation inputs and eligibility windows
+- Behavior: compare the caller cap and stored source, policy, root and authority windows in shared UTC. The same fresh database instant reaches admission, the new root and lineage, the command and its accounting.
+- Limits: PostgreSQL supplies microseconds. The guarded transaction, authority and spend breaker keep their existing clock interfaces. This slice keeps the current original result interface and separate stored readback.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The trusted deadline and reservation's internal clock comparisons used Chrono. The physical caller cap only restricts the command. The new root retains its own founding source and policy bounds.
+- [x] **ADDRESSED** — Read checked stored UTC window dates, compare the same post-lock database instant and encode the existing write values with database precision. Keep authorization, locks, restrictive minimum, rollback and canonical readback.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact mailbox::reservation::tests::finite_reservation_counts_holds_and_serializes_contenders mailbox::reservation::tests::admission_creates_root_and_logical_identity_atomically node_channel::mailbox_caller::guarded::tests::first_admission::first_candidate_uses_original_transaction_and_rolls_back_after_waits` passed three in the owned PostgreSQL runner. The fractional deadline control verified stored microseconds rather than the input echo. Seven separately read root, lineage, handling, audit, command and accounting stamps matched the returned issuance.
+- [x] **NO REGRESSION** — Native results cover allocation and source waits, original replay, first admission rollback, inherited root caps and fresh authority and lease checks. The final cluster was stopped and removed. The bound timestamp census passed all 80 sites.
+- [x] **LOCKSTEP** — The messages chapter explains the same UTC window comparison, canonical database deadline and unchanged founding root lifetime.
+- Commit: REASONBRAID-REPAIR-1861 (leaf GENERATED-ARTIFACTS.6.17.5.80).

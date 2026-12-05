@@ -136,7 +136,7 @@ where
         command,
         node: node.parse().map_err(|_| Error::Incomplete)?,
         lease_epoch: epoch,
-        not_after: lease_expires_at,
+        not_after: lease_expires_at.into(),
     };
     let original = match pending::reserve_in_tx(caller.transaction()?, &reservation).await? {
         PendingOutcome::New(original) => original,

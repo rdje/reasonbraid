@@ -309,7 +309,7 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
                     command: MailboxCommandId::new(),
                     node: caller.route().role_id().into(),
                     lease_epoch: caller.lease_epoch(),
-                    not_after,
+                    not_after: not_after.into(),
                 };
                 let pending::PendingOutcome::New(original) =
                     pending::reserve_in_tx(caller.transaction()?, &request).await?

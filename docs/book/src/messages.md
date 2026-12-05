@@ -13261,8 +13261,11 @@ live gates. A different command for the same handling refuses. A collision
 requires caller rollback before readback; storage failure aborts the composition.
 Reservation returns no body, execution owner, current node/lease proof or
 provider permission. Caller-supplied original node/epoch are binding data, and
-the supplied deadline can only shorten the actual source/root/policy/selected
-authority windows. No public route or default grant enables this service.
+the supplied deadline can only shorten the actual source, root, policy and
+selected authority windows. The service compares these UTC instants against
+the database clock sampled after the locks. PostgreSQL stores the reservation
+deadline at microsecond precision, and the result reads back that stored time.
+No public route or default grant enables this service.
 
 The exact private native control is registered in the owned PostgreSQL bank as
 `mailbox_reservations`; its wrapper requires the selected case, completion

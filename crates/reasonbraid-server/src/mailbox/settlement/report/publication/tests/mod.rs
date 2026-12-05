@@ -62,7 +62,7 @@ pub(in crate::mailbox) async fn offer(
         command: MailboxCommandId::new(),
         node: NodeId::new().into(),
         lease_epoch: 1,
-        not_after: Utc::now() + chrono::Duration::minutes(1),
+        not_after: (Utc::now() + chrono::Duration::minutes(1)).into(),
     };
     let mut tx = crate::db::begin(pool).await.unwrap();
     let PendingOutcome::New(private) = reserve_in_tx(&mut tx, &request).await.unwrap() else {

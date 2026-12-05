@@ -4,10 +4,11 @@ use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AgentRoleId, GrantAction, GrantSubject, MailboxCommandId,
     MailboxMessageKind, MailboxMessageRef, MailboxReservationId, MailboxResources, ResourceTarget,
-    TenantId,
+    TenantId, UtcTimestamp,
 };
 use serde_json::Value;
 use sqlx::{Postgres, Transaction};
+use time::OffsetDateTime;
 
 use super::{ledger, ExecutionNodeKey};
 use crate::authority::{self, AuthorizationOutcome, CommandAuthz, GuardMode};
@@ -22,7 +23,7 @@ pub(crate) struct Request<'a> {
     pub command: MailboxCommandId,
     pub node: ExecutionNodeKey,
     pub lease_epoch: i64,
-    pub not_after: DateTime<Utc>,
+    pub not_after: UtcTimestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
@@ -85,8 +86,8 @@ struct Policy {
     per_root: Value,
     max_reply_depth: i64,
     max_concurrent: i64,
-    issued_at: DateTime<Utc>,
-    expires_at: DateTime<Utc>,
+    issued_at: OffsetDateTime,
+    expires_at: OffsetDateTime,
 }
 
 #[derive(sqlx::FromRow)]
@@ -95,8 +96,8 @@ struct Root {
     per_root: Value,
     max_reply_depth: i64,
     max_concurrent: i64,
-    issued_at: DateTime<Utc>,
-    expires_at: DateTime<Utc>,
+    issued_at: OffsetDateTime,
+    expires_at: OffsetDateTime,
 }
 
 #[derive(sqlx::FromRow)]
@@ -104,9 +105,9 @@ struct Input {
     sender_id: String,
     kind: String,
     reply_to: Option<String>,
-    created_at: DateTime<Utc>,
-    expires_at: DateTime<Utc>,
-    acknowledged_at: Option<DateTime<Utc>>,
+    created_at: OffsetDateTime,
+    expires_at: OffsetDateTime,
+    acknowledged_at: Option<OffsetDateTime>,
     body_hash: Vec<u8>,
     root_message_id: Option<String>,
     input_depth: Option<i64>,
@@ -303,7 +304,7 @@ async fn reserve_with_admission_in_tx(
     .fetch_optional(&mut **tx)
     .await?;
     let new_root = root.is_none();
-    let mut root = match root {
+    let root = match root {
         Some(root) => root,
         None if may_found_root => Root {
             founder_role: recipient.clone(),
@@ -345,7 +346,7 @@ async fn reserve_with_admission_in_tx(
     let Some(mut input) = input else {
         return refused(Refusal::Ineligible);
     };
-    let admitted: Option<DateTime<Utc>> = sqlx::query_scalar(
+    let admitted: Option<OffsetDateTime> = sqlx::query_scalar(
         "SELECT admitted_at FROM mailbox_handlings
          WHERE tenant_id=$1 AND input_message_id=$2 AND recipient_role=$3 FOR UPDATE",
     )
@@ -354,6 +355,9 @@ async fn reserve_with_admission_in_tx(
     .bind(&recipient)
     .fetch_optional(&mut **tx)
     .await?;
+    let admitted = admitted
+        .map(|at| crate::db::decode_utc_timestamp(at, "admitted_at"))
+        .transpose()?;
     if admitted.is_none() && admission == Admission::Existing {
         return refused(Refusal::Ineligible);
     }
@@ -404,10 +408,20 @@ async fn reserve_with_admission_in_tx(
     {
         return refused(Refusal::Ineligible);
     }
-    if new_root {
-        root.issued_at = root.issued_at.max(input.created_at);
-        root.expires_at = root.expires_at.min(input.expires_at);
-    }
+    let policy_issued_at = crate::db::decode_utc_timestamp(policy.issued_at, "issued_at")?;
+    let policy_expires_at = crate::db::decode_utc_timestamp(policy.expires_at, "expires_at")?;
+    let root_issued_at = crate::db::decode_utc_timestamp(root.issued_at, "issued_at")?;
+    let root_expires_at = crate::db::decode_utc_timestamp(root.expires_at, "expires_at")?;
+    let input_created_at = crate::db::decode_utc_timestamp(input.created_at, "created_at")?;
+    let input_expires_at = crate::db::decode_utc_timestamp(input.expires_at, "expires_at")?;
+    let (root_issued_at, root_expires_at) = if new_root {
+        (
+            root_issued_at.max(input_created_at),
+            root_expires_at.min(input_expires_at),
+        )
+    } else {
+        (root_issued_at, root_expires_at)
+    };
     let total = resources(policy.total_dimensions)?;
     let held = resources(policy.per_attempt)?;
     let root_cap = resources(root.per_root)?;
@@ -426,7 +440,7 @@ async fn reserve_with_admission_in_tx(
         Err(ledger::Failure::Overflow(_)) => None,
         Err(ledger::Failure::Storage(error)) => return Err(error),
     };
-    let at = authority::transaction::database_now_in_tx(tx).await?;
+    let at = UtcTimestamp::from(authority::transaction::database_now_in_tx(tx).await?);
     let principal = GrantSubject::Role(request.recipient);
     let authz = CommandAuthz {
         actor: actor_handle_for_subject(&principal),
@@ -437,7 +451,7 @@ async fn reserve_with_admission_in_tx(
             tenant_id: request.tenant,
         },
     };
-    let record_id = match authority::authorize_in_tx(&mut **tx, &authz, at).await? {
+    let record_id = match authority::authorize_in_tx(&mut **tx, &authz, at.into()).await? {
         AuthorizationOutcome::Allowed { record_id, .. } => record_id,
         AuthorizationOutcome::Denied { reason, record_id } => {
             crate::telemetry::metrics().incr("authorization_denials");
@@ -450,12 +464,12 @@ async fn reserve_with_admission_in_tx(
     if !policy.enabled {
         return refused(Refusal::Disabled);
     }
-    if at < policy.issued_at
-        || at >= policy.expires_at
-        || at < root.issued_at
-        || at >= root.expires_at
-        || at < input.created_at
-        || at >= input.expires_at
+    if at < policy_issued_at
+        || at >= policy_expires_at
+        || at < root_issued_at
+        || at >= root_expires_at
+        || at < input_created_at
+        || at >= input_expires_at
         || admitted.is_some_and(|admitted| at < admitted)
         || request.not_after <= at
     {
@@ -506,7 +520,7 @@ async fn reserve_with_admission_in_tx(
     }
     // This fresh selection already authorized above. Read its actual parent
     // windows only to RESTRICT expiry; an old/copied audit is never authorization.
-    let authority_expires: Option<DateTime<Utc>> = sqlx::query_scalar(
+    let authority_expires: Option<OffsetDateTime> = sqlx::query_scalar(
         "SELECT LEAST(g.expires_at,b.expires_at) FROM authorization_records r
          JOIN authority_grants g ON g.grant_id=r.grant_id AND g.tenant_id=r.tenant_id
          JOIN enrollment_boundaries b ON b.boundary_id=g.boundary_id AND b.tenant_id=g.tenant_id
@@ -518,12 +532,16 @@ async fn reserve_with_admission_in_tx(
     .bind(GrantAction::MessageHandle.as_str())
     .fetch_optional(&mut **tx)
     .await?;
+    let authority_expires_at = crate::db::decode_utc_timestamp(
+        authority_expires.ok_or_else(invalid_storage)?,
+        "authority expiry",
+    )?;
     let expires = [
         request.not_after,
-        input.expires_at,
-        root.expires_at,
-        policy.expires_at,
-        authority_expires.ok_or_else(invalid_storage)?,
+        input_expires_at,
+        root_expires_at,
+        policy_expires_at,
+        authority_expires_at,
     ]
     .into_iter()
     .min()
@@ -538,7 +556,7 @@ async fn reserve_with_admission_in_tx(
         &mut **tx,
         &tenant,
         &held.dimensions(),
-        at,
+        at.into(),
     )
     .await
     {
@@ -559,7 +577,9 @@ async fn reserve_with_admission_in_tx(
              ON CONFLICT DO NOTHING RETURNING root_message_id",
         )
         .bind(&tenant).bind(&root_id).bind(&recipient).bind(policy.policy_version)
-        .bind(at).bind(root.expires_at).bind(&record_id)
+        .bind(crate::db::encode_utc_timestamp(at)?)
+        .bind(crate::db::encode_utc_timestamp(root_expires_at)?)
+        .bind(&record_id)
         .fetch_optional(&mut **tx).await?;
         if inserted.is_none() {
             return Ok(Outcome::Collision);
@@ -602,7 +622,7 @@ async fn reserve_with_admission_in_tx(
         .bind(&recipient)
         .bind(&root_id)
         .bind(input.input_depth.ok_or_else(invalid_storage)?)
-        .bind(at)
+        .bind(crate::db::encode_utc_timestamp(at)?)
         .fetch_optional(&mut **tx)
         .await?;
         if inserted.is_none() {
@@ -620,7 +640,7 @@ async fn reserve_with_admission_in_tx(
         .bind(request.input.as_str())
         .bind(&recipient)
         .bind(&record_id)
-        .bind(at)
+        .bind(crate::db::encode_utc_timestamp(at)?)
         .fetch_optional(&mut **tx)
         .await?;
         if inserted.is_none() {
@@ -647,8 +667,8 @@ async fn reserve_with_admission_in_tx(
     .bind(&reservation)
     .bind(sqlx::types::Json(held))
     .bind(input.body_hash)
-    .bind(at)
-    .bind(expires)
+    .bind(crate::db::encode_utc_timestamp(at)?)
+    .bind(crate::db::encode_utc_timestamp(expires)?)
     .fetch_optional(&mut **tx)
     .await?;
     if inserted.is_none() {
@@ -660,7 +680,7 @@ async fn reserve_with_admission_in_tx(
     )
     .bind(&command)
     .bind(&tenant)
-    .bind(at)
+    .bind(crate::db::encode_utc_timestamp(at)?)
     .execute(&mut **tx)
     .await?;
     // Return the database representation, including its timestamp precision,

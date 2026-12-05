@@ -428,7 +428,7 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
         command: MailboxCommandId::new(),
         node: NodeId::new().into(),
         lease_epoch: 1,
-        not_after: Utc::now() + chrono::Duration::minutes(10),
+        not_after: (Utc::now() + chrono::Duration::minutes(10)).into(),
     };
     assert!(matches!(
         outcome(&pool, &request).await,
@@ -454,11 +454,12 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
 
     // Force a fractional microsecond even on hosts whose natural clock has
     // only microsecond precision. The returned metadata must be SQL readback.
-    request.not_after = DateTime::from_timestamp_micros(
+    let fractional_deadline = DateTime::from_timestamp_micros(
         (Utc::now() + chrono::Duration::seconds(6)).timestamp_micros(),
     )
     .unwrap()
         + chrono::Duration::nanoseconds(123);
+    request.not_after = fractional_deadline.into();
     let mut winner = crate::db::begin(&pool).await.unwrap();
     let winner_pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
         .fetch_one(&mut *winner)
@@ -475,16 +476,16 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
     );
     assert_eq!(
         stored.expires_at.timestamp_micros(),
-        request.not_after.timestamp_micros()
+        fractional_deadline.timestamp_micros()
     );
     assert!(
-        stored.expires_at < request.not_after,
+        UtcTimestamp::from(stored.expires_at) < request.not_after,
         "the original fractional Rust deadline must not escape as stored metadata"
     );
     let contender = Request {
         input: &second_input,
         command: MailboxCommandId::new(),
-        not_after: Utc::now() + chrono::Duration::minutes(10),
+        not_after: (Utc::now() + chrono::Duration::minutes(10)).into(),
         ..request.clone()
     };
     let contender_pool = pool.clone();
@@ -662,7 +663,7 @@ async fn finite_reservation_counts_holds_and_serializes_contenders() {
     let next = Request {
         input: &third_input,
         command: MailboxCommandId::new(),
-        not_after: Utc::now() + chrono::Duration::minutes(10),
+        not_after: (Utc::now() + chrono::Duration::minutes(10)).into(),
         ..request.clone()
     };
     assert_eq!(
@@ -780,7 +781,7 @@ async fn admission_creates_root_and_logical_identity_atomically() {
         command: MailboxCommandId::new(),
         node: NodeId::new().into(),
         lease_epoch: 1,
-        not_after: Utc::now() + chrono::Duration::seconds(60),
+        not_after: (Utc::now() + chrono::Duration::seconds(60)).into(),
     };
     assert!(matches!(
         admitted_outcome(&pool, &request).await,
@@ -899,6 +900,32 @@ async fn admission_creates_root_and_logical_identity_atomically() {
     .await
     .unwrap();
     assert!(authorized);
+
+    let stamps: Vec<OffsetDateTime> = sqlx::query_scalar(
+        "SELECT ARRAY[r.issued_at, r.created_at, l.created_at, h.admitted_at,
+                      a.recorded_at, ar.decided_at, c.issued_at]
+         FROM mailbox_commands c
+         JOIN mailbox_command_accounting a ON (a.tenant_id, a.command_id) = (c.tenant_id, c.command_id)
+         JOIN mailbox_message_lineage l
+           ON (l.tenant_id, l.message_id, l.recipient_role) =
+              (c.tenant_id, c.input_message_id, c.recipient_role)
+         JOIN mailbox_roots r ON (r.tenant_id, r.root_message_id) = (l.tenant_id, l.root_message_id)
+         JOIN mailbox_handlings h
+           ON (h.tenant_id, h.input_message_id, h.recipient_role) =
+              (c.tenant_id, c.input_message_id, c.recipient_role)
+         JOIN authorization_records ar ON (ar.tenant_id, ar.record_id) = (c.tenant_id, c.authz_ref)
+         WHERE c.tenant_id = $1 AND c.command_id = $2",
+    )
+    .bind(tenant)
+    .bind(&original.command_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(stamps.len(), 7);
+    let issued_at = UtcTimestamp::from(original.issued_at).unix_nanoseconds();
+    assert!(stamps
+        .iter()
+        .all(|stamp| stamp.unix_timestamp_nanos() == issued_at));
 
     // A newer policy can set this attempt's hold, never reset founding limits.
     policy_with_depth(&fixture, 3, amount(10), amount(2), amount(99), 4).await;

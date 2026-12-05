@@ -4,7 +4,6 @@ use super::*;
 use crate::mailbox::{ledger, reservation::Stored as Original};
 use reasonbraid_core::{
     MailboxFailureReason, MailboxOutcome, MailboxUnknownReason, MailboxUsage, ProviderAttemptId,
-    UtcTimestamp,
 };
 use serde_json::json;
 use sqlx::PgPool;
@@ -108,8 +107,8 @@ pub(in crate::mailbox) async fn atomic_original_receipts(
     let mut tx = crate::db::begin(pool).await.unwrap();
     let accepted = recorded(accept(&mut tx, &first_context, &known).await);
     assert_eq!(accepted.completion_status, "closed_no_reply");
-    assert!(UtcTimestamp::from(accepted.accepted_at) >= original.expires_at);
-    assert_eq!(accepted.accepted_at.timestamp_subsec_nanos() % 1000, 0);
+    assert!(accepted.accepted_at >= original.expires_at);
+    assert_eq!(accepted.accepted_at.unix_nanoseconds() % 1_000, 0);
     let totals = ledger::totals(
         &mut tx,
         &original.tenant_id,
@@ -130,16 +129,29 @@ pub(in crate::mailbox) async fn atomic_original_receipts(
         "complete known receipt earns credit only with its original child"
     );
     assert_eq!(totals.recipient_open, 2);
-    let stored: (String, Vec<u8>, bool) = sqlx::query_as("SELECT r.report_json,r.report_fingerprint,r.accepted_at>=a.closed_at FROM mailbox_report_receipts r JOIN mailbox_command_accounting a ON (a.tenant_id,a.command_id)=(r.tenant_id,r.command_id) WHERE r.tenant_id=$1 AND r.command_id=$2")
-        .bind(&original.tenant_id).bind(&original.command_id).fetch_one(&mut *tx).await.unwrap();
+    let (body, fingerprint, accepted_at, closed_at): (
+        String,
+        Vec<u8>,
+        time::OffsetDateTime,
+        time::OffsetDateTime,
+    ) = sqlx::query_as(
+        "SELECT r.report_json, r.report_fingerprint, r.accepted_at, a.closed_at
+         FROM mailbox_report_receipts r JOIN mailbox_command_accounting a
+           ON (a.tenant_id, a.command_id) = (r.tenant_id, r.command_id)
+         WHERE r.tenant_id = $1 AND r.command_id = $2",
+    )
+    .bind(&original.tenant_id)
+    .bind(&original.command_id)
+    .fetch_one(&mut *tx)
+    .await
+    .unwrap();
     let canonical = serde_json::to_string(&known).unwrap();
+    assert_eq!(body, canonical);
+    assert_eq!(fingerprint, Sha256::digest(canonical.as_bytes()).to_vec());
+    assert!(accepted_at >= closed_at);
     assert_eq!(
-        stored,
-        (
-            canonical.clone(),
-            Sha256::digest(canonical.as_bytes()).to_vec(),
-            true
-        )
+        accepted.accepted_at.unix_nanoseconds(),
+        accepted_at.unix_timestamp_nanos()
     );
     assert_eq!(
         accept(&mut tx, &first_context, &known).await,

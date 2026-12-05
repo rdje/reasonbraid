@@ -1,11 +1,10 @@
 //! Atomic original report acceptance DATA, composed by private guarded completion.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
-    AuthorizationRecordId, EventId, MailboxReport, MAX_MAILBOX_REPORT_JSON_BYTES,
+    AuthorizationRecordId, EventId, MailboxReport, UtcTimestamp, MAX_MAILBOX_REPORT_JSON_BYTES,
 };
 use sha2::{Digest, Sha256};
-use sqlx::{Postgres, Transaction};
+use sqlx::{postgres::PgRow, Postgres, Row, Transaction};
 
 use super::{lock_original_in_tx, Disposition, Outcome as AccountingOutcome, Scope};
 
@@ -21,14 +20,30 @@ pub(crate) struct Context {
 }
 
 /// Fixed stored acceptance metadata; no body, execution or publication permit.
-#[derive(Debug, PartialEq, Eq, sqlx::FromRow)]
+#[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Receipt {
     pub event_id: String,
     pub command_id: String,
     pub completion_status: String,
     pub accepted_lease_epoch: i64,
     pub channel_version: i64,
-    pub accepted_at: DateTime<Utc>,
+    pub accepted_at: UtcTimestamp,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Receipt {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        Ok(Self {
+            event_id: row.try_get("event_id")?,
+            command_id: row.try_get("command_id")?,
+            completion_status: row.try_get("completion_status")?,
+            accepted_lease_epoch: row.try_get("accepted_lease_epoch")?,
+            channel_version: row.try_get("channel_version")?,
+            accepted_at: crate::db::decode_utc_timestamp(
+                row.try_get("accepted_at")?,
+                "accepted_at",
+            )?,
+        })
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -51,7 +66,6 @@ pub(crate) enum Outcome {
     Collision,
 }
 
-#[derive(sqlx::FromRow)]
 struct Stored {
     event_id: String,
     command_id: String,
@@ -66,7 +80,31 @@ struct Stored {
     completion_status: String,
     reply_message_id: Option<String>,
     reply_recipient_role: Option<String>,
-    accepted_at: DateTime<Utc>,
+    accepted_at: UtcTimestamp,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Stored {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        Ok(Self {
+            event_id: row.try_get("event_id")?,
+            command_id: row.try_get("command_id")?,
+            input_message_id: row.try_get("input_message_id")?,
+            recipient_role: row.try_get("recipient_role")?,
+            node_id: row.try_get("node_id")?,
+            accepted_lease_epoch: row.try_get("accepted_lease_epoch")?,
+            channel_version: row.try_get("channel_version")?,
+            attempt_id: row.try_get("attempt_id")?,
+            report_json: row.try_get("report_json")?,
+            report_fingerprint: row.try_get("report_fingerprint")?,
+            completion_status: row.try_get("completion_status")?,
+            reply_message_id: row.try_get("reply_message_id")?,
+            reply_recipient_role: row.try_get("reply_recipient_role")?,
+            accepted_at: crate::db::decode_utc_timestamp(
+                row.try_get("accepted_at")?,
+                "accepted_at",
+            )?,
+        })
+    }
 }
 
 impl Stored {

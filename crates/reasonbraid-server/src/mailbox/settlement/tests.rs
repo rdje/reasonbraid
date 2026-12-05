@@ -4,7 +4,7 @@ use super::*;
 use crate::mailbox::{ledger, reservation::Stored};
 use reasonbraid_core::{
     MailboxBody, MailboxFailureReason, MailboxNonpublishableReason, MailboxUnknownReason,
-    MailboxUsage, NodeId, ProviderAttemptId, UtcTimestamp,
+    MailboxUsage, NodeId, ProviderAttemptId,
 };
 use serde_json::json;
 use sqlx::PgPool;
@@ -63,8 +63,20 @@ pub(in crate::mailbox) async fn offered_rollback(pool: &PgPool, original: &Store
         .await,
     );
     assert_eq!(closed.state, "closed_no_reply");
-    assert!(UtcTimestamp::from(closed.closed_at) >= original.expires_at);
-    assert_eq!(closed.closed_at.timestamp_subsec_nanos() % 1000, 0);
+    assert!(closed.closed_at >= original.expires_at);
+    assert_eq!(closed.closed_at.unix_nanoseconds() % 1_000, 0);
+    let stored_closed_at: time::OffsetDateTime = sqlx::query_scalar(
+        "SELECT closed_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2",
+    )
+    .bind(&original.tenant_id)
+    .bind(&original.command_id)
+    .fetch_one(&mut *tx)
+    .await
+    .unwrap();
+    assert_eq!(
+        closed.closed_at.unix_nanoseconds(),
+        stored_closed_at.unix_timestamp_nanos()
+    );
     assert_eq!(
         closed.charged_dimensions,
         Some(json!({"calls":0,"input_tokens":1,"output_tokens":11,"wall_clock_seconds":2}))

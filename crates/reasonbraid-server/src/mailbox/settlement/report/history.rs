@@ -1,12 +1,10 @@
 //! Read-only terminal structure. This owned snapshot is DATA, with no close,
 //! expose, dispatch or authentication operation. Caller/H remain independent.
 use super::{answered, correction, Stored};
-use chrono::{DateTime, Utc};
-use reasonbraid_core::{MailboxCommandId, MailboxReport, TenantId};
+use reasonbraid_core::{MailboxCommandId, MailboxReport, TenantId, UtcTimestamp};
 use sha2::{Digest, Sha256};
-use sqlx::{Postgres, Transaction};
+use sqlx::{postgres::PgRow, Postgres, Row, Transaction};
 
-#[derive(sqlx::FromRow)]
 pub(super) struct History {
     pub tenant: String,
     pub command: String,
@@ -15,8 +13,27 @@ pub(super) struct History {
     pub node: String,
     pub state: String,
     pub attempt_id: Option<String>,
-    pub closed_at: Option<DateTime<Utc>>,
+    pub closed_at: Option<UtcTimestamp>,
     pub valid: bool,
+}
+
+impl sqlx::FromRow<'_, PgRow> for History {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        Ok(Self {
+            tenant: row.try_get("tenant")?,
+            command: row.try_get("command")?,
+            input: row.try_get("input")?,
+            recipient: row.try_get("recipient")?,
+            node: row.try_get("node")?,
+            state: row.try_get("state")?,
+            attempt_id: row.try_get("attempt_id")?,
+            closed_at: row
+                .try_get::<Option<time::OffsetDateTime>, _>("closed_at")?
+                .map(|at| crate::db::decode_utc_timestamp(at, "closed_at"))
+                .transpose()?,
+            valid: row.try_get("valid")?,
+        })
+    }
 }
 impl History {
     pub(super) fn from_locked(locked: &super::super::Locked<'_, '_>) -> Self {

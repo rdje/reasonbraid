@@ -152,10 +152,11 @@ async fn signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_w
         summary(&pool, first.command_id).await,
         ("answered".into(), None, true, 1, 1, 1)
     );
-    let actual:(String,String,String,String,bool,Value,String,DateTime<Utc>,DateTime<Utc>)=sqlx::query_as(
+    let actual:(String,String,String,String,bool,Value,String,time::OffsetDateTime,bool)=sqlx::query_as(
         "SELECT reply.body,reply.sender_id,reply.recipient_role,reply.reply_to,
           m.acknowledged_at=reply.created_at AND r.authz_ref=ans.authz_ref AND audit.action='message_send' AND audit.decided_at=reply.created_at,
-          a.charged_dimensions,r.report_json,r.accepted_at,ans.published_at
+          a.charged_dimensions,r.report_json,r.accepted_at,
+          a.closed_at=r.accepted_at AND ans.published_at=r.accepted_at
          FROM mailbox_commands c JOIN mailbox_command_accounting a USING(tenant_id,command_id)
          JOIN mailbox_report_receipts r USING(tenant_id,command_id)
          JOIN mailbox_answers ans ON (ans.tenant_id,ans.report_event_id)=(r.tenant_id,r.event_id)
@@ -184,7 +185,11 @@ async fn signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_w
         json!({"calls":0,"input_tokens":0,"output_tokens":0,"wall_clock_seconds":0})
     );
     assert_eq!(actual.6, serde_json::to_string(&report).unwrap());
-    assert_eq!((actual.7, actual.8), (fixed.accepted_at, fixed.accepted_at));
+    assert_eq!(
+        actual.7.unix_timestamp_nanos(),
+        fixed.accepted_at.unix_nanoseconds()
+    );
+    assert!(actual.8);
     assert_eq!(quota(&pool, tenant, role).await, quota_before + 1);
     assert_eq!(held(&pool, tenant).await["calls"], 0);
     let before = unchanged(&pool, tenant).await;

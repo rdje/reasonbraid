@@ -13619,8 +13619,9 @@ exact. For a hold of one in every dimension, a report of zero calls, unknown inp
 tokens, eleven output tokens and two seconds records charges `0, 1, 11, 2`.
 An unknown outcome with four reported zeroes still retains all four holds.
 
-The closure instant comes from a post-lock database clock and canonical SQL
-readback. Input ACK, reply publication and transport receipt remain unchanged.
+The closure instant comes from a post-lock database clock and returns the
+stored UTC value at PostgreSQL's microsecond precision. Input ACK, reply
+publication and transport receipt remain unchanged.
 The caller owns commit or rollback. A known accounting row missing its required
 terminal report receipt still occupies its slot and counts the componentwise
 maximum of held and charged dimensions; this intermediate primitive cannot earn
@@ -13639,7 +13640,9 @@ The private acceptance service retains the actual original transaction and row
 locks through accounting and immutable report-receipt insertion. It serializes
 the typed report to bounded canonical JSON and stores its SHA-256 with the
 original event, command, attempt, node, accepted transport epoch, saved channel
-version and tenant audit reference. Parsing or copying those fields creates no
+version and tenant audit reference. Date checks compare the stored UTC closure
+and acceptance at PostgreSQL's microsecond precision. A replay returns the
+original acceptance time. Parsing or copying those fields creates no
 credential, original host owner, current lease or completion proof. The eventual
 authenticated caller must establish those premises after waits and before commit.
 

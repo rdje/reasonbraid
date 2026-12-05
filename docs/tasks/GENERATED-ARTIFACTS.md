@@ -3223,8 +3223,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     ownership. Preserve exact stored dates across tenant export and import.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.82`
-  Status: `pending` — migrate original terminal closure and report receipt dates.
-  Owner: engineering, continuation after the stored reservation migration.
+  Status: `done` — migrate original terminal closure and report receipt dates.
+  Owner: REASONBRAID-REPAIR-1863, after clean `122a55b5`.
   Scope: use checked UTC for terminal accounting, report receipt readback
     and the historical comparison between the two instants. Keep original
     accepted dates, the answered path's shared stored stamp and chosen post-lock
@@ -3233,6 +3233,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check original report closure and exact receipt replay,
     known and unknown ledger behavior, original answered receipt and stored
     history checks across actual authority waits and incomplete children.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.83`
+  Status: `pending` — migrate saved-answer correction publication and receipt dates.
+  Owner: engineering, continuation after the terminal report receipt migration.
+  Scope: carry checked UTC from the final shared-send clock through ACK,
+    answer, correction, Applied effect and original receipt readback. Retain
+    separate current permission checks for replay. ROADMAP §10.6 and §16.4,
+    R1108 and R1142 and the saved-answer correction guide apply.
+  Acceptance: compare the returned correction and all related writes at
+    their stored precision. Preserve original unknown accounting, exact
+    newer-lease replay, no extra quota and whole rollback after real waits.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3381,7 +3392,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.82` | `pending` | Migrate original terminal mailbox closure and report receipt dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.83` | `pending` | Migrate saved-answer correction publication and fixed receipt dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3472,6 +3483,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1dj | `GENERATED-ARTIFACTS.6.17.5.79` | `done` | Three native cases preserve private release, original exposure and projected UTC dates. |
 | 1dk | `GENERATED-ARTIFACTS.6.17.5.80` | `done` | Three native cases preserve fractional deadline normalization, common admission time and the independent root window. |
 | 1dl | `GENERATED-ARTIFACTS.6.17.5.81` | `done` | Five native cases preserve original reservation precision, delivery and carried history. |
+| 1dm | `GENERATED-ARTIFACTS.6.17.5.82` | `done` | Four native cases preserve terminal closure, report acceptance and fixed replay. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6588,3 +6600,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover late original private release, no imported owner, unchanged carried historical rows, guarded first admission, exact replay and rollback after waits. The final cluster was stopped and removed. The bound timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The finite reservation chapter explains canonical first and repeated issuance and expiry and their preservation across tenant transfer.
 - Commit: REASONBRAID-REPAIR-1862 (leaf GENERATED-ARTIFACTS.6.17.5.81).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.82
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1863 | Migrate original terminal closure and report receipt dates
+- Behavior: decode closure and acceptance in shared UTC and compare stored terminal history without a legacy conversion. Fresh and original report receipts carry the actual PostgreSQL acceptance.
+- Limits: PostgreSQL supplies microseconds. The accounting and receipt SQL keeps its existing clocks. Current authorization and original-history requirements still govern replay.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The closure result, original report receipt and historical check still decoded Chrono timestamps. The first focused build also found that the ordinary answered test compared two raw Chrono database dates with the now-typed acceptance value.
+- [x] **ADDRESSED** — Decode required and nullable terminal dates through checked UTC. Carry the original receipt directly into transport. In the answered fixture compare the stored time to the returned UTC instant and assert the stored answer and closure share the same acceptance.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact mailbox::pending::tests::only_original_private_operation_can_release node_channel::mailbox_caller::guarded::tests::terminal_history::terminal_original_offer_requires_complete_history_and_fresh_h_after_child_wait node_channel::mailbox_caller::guarded::tests::ordinary_answer::signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_wait node_channel::mailbox_caller::guarded::tests::saved_correction::explicit_current_role_correction_keeps_unknown_and_rolls_back_after_quota_wait` passed four in the owned PostgreSQL runner. The tests matched closure and acceptance against independent database reads and checked the shared answered stamp.
+- [x] **NO REGRESSION** — Native results cover known/unknown charges and holds, exact report replay, original terminal history with incomplete children, current corrections and fresh authority and lease checks after waits. The final cluster was stopped and removed. An earlier compile-only failure left ignored diagnostics. The bound timestamp census passed all 80 sites.
+- [x] **LOCKSTEP** — The messages chapter explains closure, acceptance order, and original replay precision.
+- Commit: REASONBRAID-REPAIR-1863 (leaf GENERATED-ARTIFACTS.6.17.5.82).

@@ -1,11 +1,10 @@
 //! Original terminal accounting, not authenticated completion or publication.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
-    MailboxCommandId, MailboxNoReplyReason, MailboxOutcome, MailboxReport, TenantId,
+    MailboxCommandId, MailboxNoReplyReason, MailboxOutcome, MailboxReport, TenantId, UtcTimestamp,
 };
 use serde_json::Value;
-use sqlx::{Postgres, Transaction};
+use sqlx::{postgres::PgRow, Postgres, Row, Transaction};
 
 use super::ExecutionNodeKey;
 use crate::authority::{self, GuardMode};
@@ -42,15 +41,29 @@ pub(crate) enum Refusal {
 
 /// SQL readback only. A known charge requires its matching terminal receipt
 /// before the ledger grants credit; the caller must compose it in this same tx.
-#[derive(Debug, PartialEq, Eq, sqlx::FromRow)]
+#[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Closed {
     pub command_id: String,
     pub state: String,
-    pub closed_at: DateTime<Utc>,
+    pub closed_at: UtcTimestamp,
     pub attempt_id: String,
     pub no_reply_reason: Option<String>,
     pub observed_usage: Option<Value>,
     pub charged_dimensions: Option<Value>,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Closed {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        Ok(Self {
+            command_id: row.try_get("command_id")?,
+            state: row.try_get("state")?,
+            closed_at: crate::db::decode_utc_timestamp(row.try_get("closed_at")?, "closed_at")?,
+            attempt_id: row.try_get("attempt_id")?,
+            no_reply_reason: row.try_get("no_reply_reason")?,
+            observed_usage: row.try_get("observed_usage")?,
+            charged_dimensions: row.try_get("charged_dimensions")?,
+        })
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -66,14 +79,29 @@ struct Route {
     root_message_id: Option<String>,
 }
 
-#[derive(sqlx::FromRow)]
 struct Current {
     state: String,
     attempt_id: Option<String>,
-    closed_at: Option<DateTime<Utc>>,
+    closed_at: Option<UtcTimestamp>,
     valid: bool,
     parents_present: bool,
     root_message_id: Option<String>,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Current {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        Ok(Self {
+            state: row.try_get("state")?,
+            attempt_id: row.try_get("attempt_id")?,
+            closed_at: row
+                .try_get::<Option<time::OffsetDateTime>, _>("closed_at")?
+                .map(|at| crate::db::decode_utc_timestamp(at, "closed_at"))
+                .transpose()?,
+            valid: row.try_get("valid")?,
+            parents_present: row.try_get("parents_present")?,
+            root_message_id: row.try_get("root_message_id")?,
+        })
+    }
 }
 
 fn decision(

@@ -222,7 +222,7 @@ pub(super) fn report(
         state,
         accepted_lease_epoch: receipt.accepted_lease_epoch,
         channel_version: receipt.channel_version,
-        accepted_at: receipt.accepted_at.into(),
+        accepted_at: receipt.accepted_at,
         replayed,
     })
 }

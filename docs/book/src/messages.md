@@ -13883,11 +13883,12 @@ quota wait aborts the entire provisional reply/quota/ACK/answer/correction/effec
 and its audits. Storage failure likewise requires whole rollback. Unconfirmed
 commit retains the same correction/event reconciliation rule.
 
-Exact replay returns the first correction receipt and records the controller's
-fresh NoOp under current permission, without new quota use or any change to the
-original unknown report, accounting or full hold. Missing binding or represented
-Applied effect refuses without repairing custody or history. A different node
-Role's target is hidden as not found, even when that Role has its own Admin/Send.
+The correction receipt preserves the UTC microsecond recorded with the reply,
+input acknowledgment and administrative effect. Exact replay returns that first
+correction receipt and records a fresh NoOp under current permission. It leaves
+quota usage and the original unknown report, accounting and full hold intact.
+Replay refuses a missing site binding or Applied effect. The server hides another
+node Role's target even when the caller has its own Admin/Send.
 
 The signed9 production endpoint dispatches this wrapper. The selected domain
 control uses the existing private

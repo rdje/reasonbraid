@@ -268,13 +268,33 @@ async fn explicit_current_role_correction_keeps_unknown_and_rolls_back_after_quo
             panic!("actual Admin+Send publishes with no current Handle prerequisite: {other:?}")
         }
     };
-    let actual:(String,String,String,bool,bool)=sqlx::query_as("SELECT reply.body,reply.sender_id,reply.recipient_role,m.acknowledged_at=reply.created_at AND ans.published_at=reply.created_at,eff.outcome->>'kind'='applied' AND eff.effected_at=reply.created_at FROM mailbox_corrections cor JOIN mailbox_answers ans USING(tenant_id,input_message_id,recipient_role,report_event_id) JOIN role_messages reply ON(reply.tenant_id,reply.message_id)=(ans.tenant_id,ans.reply_message_id) JOIN role_messages m ON(m.tenant_id,m.message_id,m.recipient_role)=(cor.tenant_id,cor.input_message_id,cor.recipient_role) JOIN administrative_effects eff ON(eff.tenant_id,eff.record_id)=(cor.tenant_id,cor.authz_ref) WHERE cor.correction_id=$1")
-        .bind(first_id.to_string()).fetch_one(&pool).await.unwrap();
+    let actual: (String, String, String, bool, bool, time::OffsetDateTime) = sqlx::query_as(
+        "SELECT reply.body, reply.sender_id, reply.recipient_role,
+                m.acknowledged_at=reply.created_at AND ans.published_at=reply.created_at,
+                eff.outcome->>'kind'='applied' AND eff.effected_at=reply.created_at
+                  AND cor.recorded_at=reply.created_at,
+                cor.recorded_at
+         FROM mailbox_corrections cor
+         JOIN mailbox_answers ans USING (tenant_id, input_message_id, recipient_role, report_event_id)
+         JOIN role_messages reply ON (reply.tenant_id, reply.message_id)=(ans.tenant_id, ans.reply_message_id)
+         JOIN role_messages m ON (m.tenant_id, m.message_id, m.recipient_role)=
+            (cor.tenant_id, cor.input_message_id, cor.recipient_role)
+         JOIN administrative_effects eff ON (eff.tenant_id, eff.record_id)=(cor.tenant_id, cor.authz_ref)
+         WHERE cor.correction_id=$1",
+    )
+    .bind(first_id.to_string())
+    .fetch_one(&pool)
+    .await
+    .unwrap();
     assert_eq!(
         (actual.0.as_str(), actual.1.as_str(), actual.2.as_str()),
         (first.body.as_str(), role, sender)
     );
     assert!(actual.3 && actual.4);
+    assert_eq!(
+        fixed.recorded_at.unix_nanoseconds(),
+        actual.5.unix_timestamp_nanos()
+    );
     assert_eq!(
         originals(&pool, &first).await,
         original,

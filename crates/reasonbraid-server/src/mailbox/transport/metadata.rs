@@ -235,7 +235,7 @@ pub(super) fn correction(
         report_event_id: parsed(&receipt.report_event_id)?,
         reply_message_id: MailboxMessageRef::new(receipt.reply_message_id)
             .map_err(|_| super::Error::IncompleteMetadata)?,
-        recorded_at: receipt.recorded_at.into(),
+        recorded_at: receipt.recorded_at,
         replayed,
     })
 }

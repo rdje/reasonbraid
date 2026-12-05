@@ -4,8 +4,9 @@ use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     AdministrativeEffectRecord, AdministrativeOperation, AdministrativeOutcome,
     AdministrativeReason, AdministrativeRefusal, DelegationConstraints, EventId, GrantSubject,
-    MailboxNoReplyReason, MailboxOutcome, MailboxReport, TenantId,
+    MailboxNoReplyReason, MailboxOutcome, MailboxReport, TenantId, UtcTimestamp,
 };
+use sqlx::{postgres::PgRow, Row};
 
 use super::super::{lock_original_in_tx, Locked, Scope};
 use super::history::History;
@@ -27,7 +28,7 @@ pub(crate) struct Receipt {
     pub correction_id: String,
     pub report_event_id: String,
     pub reply_message_id: String,
-    pub recorded_at: DateTime<Utc>,
+    pub recorded_at: UtcTimestamp,
 }
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Refusal {
@@ -91,7 +92,7 @@ async fn effect(
     context: &mut TenantTransaction<'_>,
     request: &Request<'_>,
     record: &str,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     outcome: AdministrativeOutcome,
 ) -> Result<(), Error> {
     let record_id = record
@@ -105,7 +106,7 @@ async fn effect(
         },
         submitted_reason: Some(request.reason.clone()),
         outcome,
-        effected_at: at.into(),
+        effected_at: at,
     };
     authority::record_administrative_effect_in_tx(
         context.connection(request.tenant, GuardMode::Shared)?,
@@ -130,7 +131,7 @@ async fn refused(
         context,
         request,
         &record,
-        at,
+        at.into(),
         AdministrativeOutcome::Refused {
             code,
             detail: AdministrativeReason::new(format!(
@@ -200,13 +201,27 @@ async fn refuse_current(
     }
 }
 
-#[derive(sqlx::FromRow)]
 struct Correction {
     correction_id: String,
     report_event_id: String,
     authz_ref: String,
     submitted_reason: String,
-    recorded_at: DateTime<Utc>,
+    recorded_at: UtcTimestamp,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Correction {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        Ok(Self {
+            correction_id: row.try_get("correction_id")?,
+            report_event_id: row.try_get("report_event_id")?,
+            authz_ref: row.try_get("authz_ref")?,
+            submitted_reason: row.try_get("submitted_reason")?,
+            recorded_at: crate::db::decode_utc_timestamp(
+                row.try_get("recorded_at")?,
+                "recorded_at",
+            )?,
+        })
+    }
 }
 #[derive(sqlx::FromRow)]
 struct Answer {
@@ -418,7 +433,7 @@ pub(crate) async fn publish_in_tx(
                     context,
                     request,
                     &administrative_ref,
-                    at,
+                    at.into(),
                     AdministrativeOutcome::NoOp {
                         detail: AdministrativeReason::new(
                             "Original saved answer correction already published",
@@ -494,19 +509,23 @@ pub(crate) async fn publish_in_tx(
         }
         _ => return Err(Error::RollbackRequired),
     };
+    let at = UtcTimestamp::from(at);
     let tx = context.transaction(request.tenant, GuardMode::Shared)?;
     let ack=sqlx::query("UPDATE role_messages SET acknowledged_at=$4 WHERE tenant_id=$1 AND message_id=$2 AND recipient_role=$3 AND acknowledged_at IS NULL AND created_at<=$4 AND $4<expires_at")
-        .bind(request.tenant.to_string()).bind(&stored.input_message_id).bind(&stored.recipient_role).bind(at).execute(&mut **tx).await?;
+        .bind(request.tenant.to_string()).bind(&stored.input_message_id).bind(&stored.recipient_role)
+        .bind(crate::db::encode_utc_timestamp(at)?).execute(&mut **tx).await?;
     if ack.rows_affected() != 1 {
         return Err(Error::RollbackRequired);
     }
     let answer=sqlx::query("INSERT INTO mailbox_answers (tenant_id,input_message_id,recipient_role,report_event_id,reply_message_id,reply_recipient_role,authz_ref,published_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING")
-        .bind(request.tenant.to_string()).bind(&stored.input_message_id).bind(&stored.recipient_role).bind(&stored.event_id).bind(&message.message_id).bind(&message.recipient_role).bind(send_ref).bind(at).execute(&mut **tx).await?;
+        .bind(request.tenant.to_string()).bind(&stored.input_message_id).bind(&stored.recipient_role).bind(&stored.event_id).bind(&message.message_id).bind(&message.recipient_role).bind(send_ref)
+        .bind(crate::db::encode_utc_timestamp(at)?).execute(&mut **tx).await?;
     if answer.rows_affected() != 1 {
         return Err(Error::RollbackRequired);
     }
     let correction=sqlx::query("INSERT INTO mailbox_corrections (correction_id,tenant_id,report_event_id,input_message_id,recipient_role,authz_ref,submitted_reason,recorded_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING")
-        .bind(request.correction.to_string()).bind(request.tenant.to_string()).bind(&stored.event_id).bind(&stored.input_message_id).bind(&stored.recipient_role).bind(&admin_ref).bind(request.reason.as_str()).bind(at).execute(&mut **tx).await?;
+        .bind(request.correction.to_string()).bind(request.tenant.to_string()).bind(&stored.event_id).bind(&stored.input_message_id).bind(&stored.recipient_role).bind(&admin_ref).bind(request.reason.as_str())
+        .bind(crate::db::encode_utc_timestamp(at)?).execute(&mut **tx).await?;
     if correction.rows_affected() != 1 {
         return Err(Error::RollbackRequired);
     }

@@ -3109,6 +3109,13 @@ async fn retry_results_keep_their_own_holds(old_result_first: bool) {
         .await
         .expect("the replay request");
     let status = response.status().as_u16();
+    let receipt = response
+        .headers()
+        .get("x-reasonbraid-authorization")
+        .expect("the retry admission receipt")
+        .to_str()
+        .unwrap()
+        .to_owned();
     let body: Value = response.json().await.expect("json");
     assert_eq!(status, 200, "the authorized replay succeeds: {body}");
     let fresh = body["reservation_id"]
@@ -3130,9 +3137,9 @@ async fn retry_results_keep_their_own_holds(old_result_first: bool) {
     .bind(&role).bind(&command_id).fetch_one(&pool).await.unwrap();
     assert_eq!(retained_payload, old_payload);
     assert_eq!(successor.as_deref(), Some(retry_command.as_str()));
-    let (flag, carried): (Option<bool>, String) = sqlx::query_as(
+    let (flag, carried, decided_at): (Option<bool>, String, time::OffsetDateTime) = sqlx::query_as(
         "SELECT (payload->>'allow_possible_duplicate')::boolean, \
-                payload->'reservation'->>'reservation_id' \
+                payload->'reservation'->>'reservation_id', decided_at \
          FROM node_inbox WHERE node_id = $1 AND command_id = $2",
     )
     .bind(&role)
@@ -3141,6 +3148,24 @@ async fn retry_results_keep_their_own_holds(old_result_first: bool) {
     .await
     .expect("the retry row");
     assert_eq!((flag, carried.as_str()), (Some(true), fresh.as_str()));
+    let admission = reasonbraid_server::load_authorization_record(&pool, &receipt)
+        .await
+        .unwrap()
+        .expect("the retry admission");
+    let effect = reasonbraid_server::load_tenant_administrative_effect(
+        &pool,
+        tenant.parse().unwrap(),
+        receipt.parse().unwrap(),
+    )
+    .await
+    .unwrap()
+    .expect("the retry effect");
+    assert_eq!(effect.effected_at, admission.decided_at);
+    assert_eq!(
+        decided_at.unix_timestamp_nanos(),
+        effect.effected_at.unix_nanoseconds()
+    );
+    assert_eq!(body["replayed_at"], effect.effected_at.to_rfc3339());
     let held: String =
         sqlx::query_scalar("SELECT status FROM budget_reservations WHERE reservation_id = $1")
             .bind(&original_reservation)

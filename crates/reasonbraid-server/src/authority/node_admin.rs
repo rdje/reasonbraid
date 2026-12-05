@@ -42,7 +42,6 @@
 
 use std::time::{Duration as StdDuration, Instant};
 
-use chrono::{DateTime, Duration, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
     AdministrativeOutcome, AdministrativeRefusal, AdministrativeTargetId, AgentRoleId, GrantAction,
@@ -742,14 +741,14 @@ pub enum PruneResult {
         deleted_revoked: i64,
         before: i64,
         after: i64,
-        cutoff: DateTime<Utc>,
+        cutoff: UtcTimestamp,
     },
     /// Nothing was old enough, or the node has no rows in this tenant at all.
     /// The counts are still the caller's answer, and so is the cutoff.
     NothingToPrune {
         before: i64,
         after: i64,
-        cutoff: DateTime<Utc>,
+        cutoff: UtcTimestamp,
     },
     Denied {
         reason: String,
@@ -1305,9 +1304,9 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                     return Err(DuplicateReplayError::Retired(*role));
                 }
             }
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
-            let record_id = admit_or_return!(conn, &principal, tenant_id, at.into(), |reason| {
+            let record_id = admit_or_return!(conn, &principal, tenant_id, at, |reason| {
                 DuplicateReplayResult::Denied { reason }
             });
             let reason = match AdministrativeReason::new(submitted_reason.clone()) {
@@ -1315,7 +1314,7 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                 Err(error) => {
                     return Ok(InboxAdministration {
                         record_id,
-                        effected_at: at.into(),
+                        effected_at: at,
                         result: DuplicateReplayResult::InvalidReason(error.to_string()),
                     })
                 }
@@ -1440,7 +1439,7 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                                 original,
                                 &tenant_id.to_string(),
                                 None,
-                                at.into(),
+                                at,
                             )
                             .await?;
                         }
@@ -1460,7 +1459,7 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                         &thread_id,
                         &crate::threads::WORK_RESERVATION,
                         time::Duration::minutes(10),
-                        at.into(),
+                        at,
                     )
                     .await
                     {
@@ -1522,7 +1521,7 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                             .bind(payload)
                             .bind(authz_ref)
                             .bind(policy_digest)
-                            .bind(at)
+                            .bind(crate::db::encode_utc_timestamp(at)?)
                             .bind(epoch)
                             .bind(root)
                             .execute(&mut *conn)
@@ -1556,12 +1555,12 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                 operation,
                 Some(reason),
                 effect,
-                at.into(),
+                at,
             )
             .await?;
             Ok(InboxAdministration {
                 record_id,
-                effected_at: at.into(),
+                effected_at: at,
                 result,
             })
         })
@@ -1687,14 +1686,14 @@ pub(crate) async fn replay_command_in_one_transaction(
                     return Err(PlainReplayError::Retired(*role));
                 }
             }
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
-            let record_id = admit_or_return!(conn, &principal, tenant_id, at.into(), |reason| {
+            let record_id = admit_or_return!(conn, &principal, tenant_id, at, |reason| {
                 ReplayResult::Denied { reason }
             });
             let operation = inbox_operation(&node_id, &command_id, false)?;
 
-            let row: Option<(Option<DateTime<Utc>>, Option<String>)> = sqlx::query_as(
+            let row: Option<(Option<time::OffsetDateTime>, Option<String>)> = sqlx::query_as(
                 "SELECT quarantined_at, superseded_by_command_id FROM node_inbox \
                  WHERE node_id = $1 AND command_id = $2 AND tenant_id = $3 FOR UPDATE",
             )
@@ -1703,6 +1702,14 @@ pub(crate) async fn replay_command_in_one_transaction(
             .bind(tenant_id.to_string())
             .fetch_optional(&mut *conn)
             .await?;
+            let row = row
+                .map(|(quarantined_at, successor)| {
+                    let quarantined_at = quarantined_at
+                        .map(|at| crate::db::decode_utc_timestamp(at, "quarantined_at"))
+                        .transpose()?;
+                    Ok::<_, sqlx::Error>((quarantined_at, successor))
+                })
+                .transpose()?;
 
             let (result, effect) = match row {
                 None => (
@@ -1787,7 +1794,7 @@ pub(crate) async fn replay_command_in_one_transaction(
                     .bind(&node_id)
                     .bind(&command_id)
                     .bind(tenant_id.to_string())
-                    .bind(at)
+                    .bind(crate::db::encode_utc_timestamp(at)?)
                     .bind(epoch)
                     .bind(cursor)
                     .execute(&mut *conn)
@@ -1797,12 +1804,12 @@ pub(crate) async fn replay_command_in_one_transaction(
             };
 
             record_inbox_effect(
-                &mut *conn, &record_id, tenant_id, operation, None, effect, at.into(),
+                &mut *conn, &record_id, tenant_id, operation, None, effect, at,
             )
             .await?;
             Ok(InboxAdministration {
                 record_id,
-                effected_at: at.into(),
+                effected_at: at,
                 result,
             })
         })
@@ -1838,15 +1845,12 @@ const MIN_PRUNE_CUTOFF_UNIX_SECONDS: i64 = -210_866_803_200;
 const UNSUPPORTED_PRUNE_WINDOW: &str = "min_age_seconds exceeds the supported retention window";
 
 fn checked_prune_cutoff(
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     min_age_seconds: i64,
-) -> Result<DateTime<Utc>, &'static str> {
-    if min_age_seconds < 0 {
-        return Err("min_age_seconds must be >= 0");
-    }
-    Duration::try_seconds(min_age_seconds)
-        .and_then(|age| at.checked_sub_signed(age))
-        .filter(|cutoff| cutoff.timestamp() >= MIN_PRUNE_CUTOFF_UNIX_SECONDS)
+) -> Result<UtcTimestamp, &'static str> {
+    let age = u64::try_from(min_age_seconds).map_err(|_| "min_age_seconds must be >= 0")?;
+    at.checked_sub_duration(StdDuration::from_secs(age))
+        .filter(|cutoff| cutoff.unix_seconds() >= MIN_PRUNE_CUTOFF_UNIX_SECONDS)
         .ok_or(UNSUPPORTED_PRUNE_WINDOW)
 }
 
@@ -1910,9 +1914,9 @@ pub(crate) async fn prune_node_inbox_in_one_transaction(
                     return Err(PruneError::Retired(*role));
                 }
             }
-            let at = tx.database_now().await?;
+            let at = tx.database_now_utc().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
-            let record_id = admit_or_return!(conn, &principal, tenant_id, at.into(), |reason| {
+            let record_id = admit_or_return!(conn, &principal, tenant_id, at, |reason| {
                 PruneResult::Denied { reason }
             });
 
@@ -1921,11 +1925,12 @@ pub(crate) async fn prune_node_inbox_in_one_transaction(
                 Err(detail) => {
                     return Ok(InboxAdministration {
                         record_id,
-                        effected_at: at.into(),
+                        effected_at: at,
                         result: PruneResult::InvalidWindow(detail.to_owned()),
                     });
                 }
             };
+            let cutoff_sql = crate::db::encode_utc_timestamp(cutoff)?;
             let operation = AdministrativeOperation::NodeInboxPrune {
                 node_id: AdministrativeTargetId::new(node_id.clone()).map_err(|error| {
                     GuardError::Storage(sqlx::Error::Protocol(format!(
@@ -1952,7 +1957,7 @@ pub(crate) async fn prune_node_inbox_in_one_transaction(
             )
             .bind(&node_id)
             .bind(tenant_id.to_string())
-            .bind(cutoff)
+            .bind(cutoff_sql)
             .execute(&mut *conn)
             .await?
             .rows_affected() as i64;
@@ -1987,7 +1992,7 @@ pub(crate) async fn prune_node_inbox_in_one_transaction(
             )
             .bind(&node_id)
             .bind(tenant_id.to_string())
-            .bind(cutoff)
+            .bind(cutoff_sql)
             .execute(&mut *conn)
             .await?
             .rows_affected() as i64;
@@ -2021,7 +2026,7 @@ pub(crate) async fn prune_node_inbox_in_one_transaction(
             )
             .bind(&node_id)
             .bind(tenant_id.to_string())
-            .bind(cutoff)
+            .bind(cutoff_sql)
             .execute(&mut *conn)
             .await?
             .rows_affected() as i64;
@@ -2065,18 +2070,12 @@ pub(crate) async fn prune_node_inbox_in_one_transaction(
             };
 
             record_inbox_effect(
-                &mut *conn,
-                &record_id,
-                tenant_id,
-                operation,
-                None,
-                effect,
-                at.into(),
+                &mut *conn, &record_id, tenant_id, operation, None, effect, at,
             )
             .await?;
             Ok(InboxAdministration {
                 record_id,
-                effected_at: at.into(),
+                effected_at: at,
                 result,
             })
         })
@@ -2146,21 +2145,22 @@ mod prune_window_tests {
 
     #[test]
     fn cutoff_checks_ranges_and_preserves_the_finite_timestamp_edges() {
-        let at = DateTime::<Utc>::from_timestamp(0, 0).unwrap();
-        let floor = DateTime::<Utc>::from_timestamp(MIN_PRUNE_CUTOFF_UNIX_SECONDS, 0).unwrap();
+        let at = UtcTimestamp::from_unix_parts(0, 0).unwrap();
+        let floor = UtcTimestamp::from_unix_parts(MIN_PRUNE_CUTOFF_UNIX_SECONDS, 0).unwrap();
         let age_to_floor = -MIN_PRUNE_CUTOFF_UNIX_SECONDS;
         assert_eq!(checked_prune_cutoff(at, 0), Ok(at));
-        let one_minute_earlier = DateTime::<Utc>::from_timestamp(-60, 0).unwrap();
+        let one_minute_earlier = UtcTimestamp::from_unix_parts(-60, 0).unwrap();
         assert_eq!(checked_prune_cutoff(at, 60), Ok(one_minute_earlier));
         assert_eq!(checked_prune_cutoff(at, age_to_floor), Ok(floor));
+        let microsecond = StdDuration::from_micros(1);
         assert_eq!(
-            checked_prune_cutoff(at + Duration::microseconds(1), age_to_floor),
-            Ok(floor + Duration::microseconds(1))
+            checked_prune_cutoff(at.checked_add_duration(microsecond).unwrap(), age_to_floor),
+            Ok(floor.checked_add_duration(microsecond).unwrap())
         );
         for (instant, age) in [
-            (at - Duration::microseconds(1), age_to_floor),
+            (at.checked_sub_duration(microsecond).unwrap(), age_to_floor),
             (at, age_to_floor + 1),
-            (at, Duration::MAX.num_seconds()),
+            (at, i64::MAX / 1_000),
             (at, i64::MAX),
         ] {
             assert_eq!(
@@ -2174,7 +2174,7 @@ mod prune_window_tests {
         );
         // The HTTP handler uses this formatter after committing the prune.
         let formatted = floor.to_rfc3339();
-        assert!(formatted.starts_with("-4713-11-24T00:00:00"), "{formatted}");
-        assert_eq!(formatted.parse::<DateTime<Utc>>(), Ok(floor));
+        assert_eq!(formatted, "-4713-11-24T00:00:00+00:00");
+        assert_eq!(formatted.parse::<UtcTimestamp>(), Ok(floor));
     }
 }

@@ -691,7 +691,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/authority/node_admin.rs",
      "replay_command_with_possible_duplicate_in_one_transaction", "node_inbox.decided_at"):
         ("database_clock", "reaches_return", "database_clock",
-         "`at` is tx.database_now() in the same transaction"),
+         "`at` is tx.database_now_utc() in the same guarded transaction"),
     ("reasonbraid-server/src/authority/profile_admin.rs",
      "import_after_admission", "card_imports.imported_at"):
         ("caller_supplied", "contained", "database_clock",
@@ -749,7 +749,7 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
     ("reasonbraid-server/src/authority/node_admin.rs",
      "replay_command_in_one_transaction", "node_inbox.decided_at"):
         ("database_clock", "reaches_return", "database_clock",
-         "`at` is tx.database_now() in the same transaction"),
+         "`at` is tx.database_now_utc() in the same guarded transaction"),
     # R1110: same contained binding extracted into detailed checker; pair unchanged.
     ("reasonbraid-server/src/budget.rs",
      "check_spend_breaker_detailed_in_tx", "spend_breakers.tripped_at"):

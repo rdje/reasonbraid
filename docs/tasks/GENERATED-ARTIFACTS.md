@@ -3692,14 +3692,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     ordinary verdict delivery through the node's next handshake.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.124`
-  Status: `pending` — finish the node-inbox replay and prune timestamps.
-  Owner: engineering, after node-attempt adjudication timestamps.
+  Status: `done` — node inbox administration uses checked UTC.
+  Owner: REASONBRAID-REPAIR-1905, after clean `df6442a8`.
   Scope: remove the remaining legacy timestamps in node inbox administration.
     Preserve the replay evidence and inbox decision clocks, the retry's
     separate reservation, the validation of stored quarantine dates and
     prune's finite PostgreSQL cutoff bounds.
   Acceptance: check both replay modes, stored and returned timestamp equality,
     and the prune window and retention boundaries.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.125`
+  Status: `pending` — retire the guard-context Chrono clock.
+  Owner: engineering, after the remaining inbox timestamps.
+  Scope: use the checked UTC clock directly in development enrollment,
+    guarded node offers, and the preliminary mailbox Handle grant admission.
+    Remove the context method that converts back to Chrono. The separate
+    caller-owned connection wrapper remains in the workspace migration.
+  Acceptance: check the 365-day development boundary, issuance and offer
+    ordering after guard waits, and the mailbox's separate authority checks.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3885,7 +3895,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.124` | `pending` | Finish the node-inbox replay and prune timestamps. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.125` | `pending` | Retire the guard-context Chrono clock. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4018,6 +4028,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1ff | `GENERATED-ARTIFACTS.6.17.5.121` | `done` | Three native cases cover exact date equality, epoch, post-wait refusal and distinct idle-state evidence. |
 | 1fg | `GENERATED-ARTIFACTS.6.17.5.122` | `done` | Four native cases cover first/repeated dates, corrupt-row rollback, tenant scope and delivery. |
 | 1fh | `GENERATED-ARTIFACTS.6.17.5.123` | `done` | Two native cases preserve exact verdict evidence, inspection, corrupt-date handling and signed delivery. |
+| 1fi | `GENERATED-ARTIFACTS.6.17.5.124` | `done` | Five native cases and one unit control cover both replay clocks, reservations and retention bounds. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -7682,3 +7693,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The foreign administrator is denied, closed rows leave the open listing, and the node's signed handshake lands the original verdict with its original receipt. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The node-channel chapter describes timestamp precision, repeat dates and the difference in receipts on storage failure.
 - Commit: REASONBRAID-REPAIR-1904 (leaf GENERATED-ARTIFACTS.6.17.5.123).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.124
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1905 | Finish node inbox administration timestamps
+- Behavior: stamp and read replay and prune timestamps with checked UTC. The inbox administration module no longer imports Chrono.
+- Limits: PostgreSQL retains microseconds. The two replay modes preserve their distinct command and reservation handling. The prune cutoff stays within PostgreSQL's finite range.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Both replay paths converted the guarded clock back to the original type, and prune used that type for its finite-range calculation and database arguments.
+- [x] **ADDRESSED** — Share checked UTC with both replay admissions, effects, and inbox decisions. Compute and encode the cutoff once for the three prune classes. The bound-timestamp census reports 80 sites and 78 keys, and all 40 self-test controls passed.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --test-threads=1 --exact authority::node_admin::prune_window_tests::cutoff_checks_ranges_and_preserves_the_finite_timestamp_edges` passed. The PostgreSQL runner passed four exact `node_inbox` cases (`the_three_inbox_verbs_record_what_they_did`, `prune_deletes_only_delivered_rows_older_than_the_window`, `prune_window::g_store_unsupported`, and `prune_window::h_supported_bc_window`) and `node_work::a_possible_duplicate_replay_re_runs_an_unknown_outcome`.
+- [x] **NO REGRESSION** — Stored decision, admission, effect and reply dates match in both replay modes. Plain replay refuses a corrupt quarantine date with no committed admission. Retention protects quarantined rows, refuses an unsupported window, and accepts a valid BC cutoff. Both orders of old and new work results preserve their separate holds. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The authority chapter gives the replay and prune date formats, their clock relationships and the typed refusal for unreadable quarantine evidence.
+- Commit: REASONBRAID-REPAIR-1905 (leaf GENERATED-ARTIFACTS.6.17.5.124).

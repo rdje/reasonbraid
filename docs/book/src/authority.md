@@ -3290,9 +3290,13 @@ with the effect as well as on the row. The first quarantine returns
 A repeat returns `409 invalid_transition` naming the original stored date. The
 repeat's no-op effect uses its own evaluation instant. An unreadable original
 date returns `500 dependency_unavailable` and rolls back that admission.
-Ordinary replay uses its evaluation instant for `replayed_at`. Prune
-calculates `cutoff_at` by subtracting the requested age from its evaluation
-instant. Every confirmed admitted outcome carries the
+Ordinary replay also refuses an unreadable stored quarantine date with the
+same storage error. Both replay modes share one guarded database time across
+the new inbox decision, the admission, the effect and `replayed_at`. Prune
+subtracts the requested age from its own guarded evaluation instant and uses
+the resulting `cutoff_at` for all three retention classes. Successful replay
+and prune replies preserve PostgreSQL microseconds and the `+00:00` offset.
+Every confirmed admitted outcome carries the
 `x-reasonbraid-authorization` receipt. A refusal before admission or an
 unconfirmed commit does not invent that header. One message
 is retired: a replay that lost a concurrent race used to say so, and the row lock

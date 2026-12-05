@@ -1010,6 +1010,19 @@ async fn the_three_inbox_verbs_record_what_they_did() {
                 "command_id": "cmd_rec_1", "reason": "check the stored date" }),
     )
     .await;
+    assert_eq!(status, 500, "{unreadable}");
+    assert_eq!(unreadable["code"], "dependency_unavailable");
+    assert!(receipt.is_none(), "the storage error carries no receipt");
+    assert_eq!(admission_count().await, before, "the admission rolls back");
+
+    let (status, receipt, unreadable) = inbox_post(
+        &client,
+        &base,
+        "/v1/nodes/replay",
+        &alice,
+        json!({ "tenant_id": tenant, "node_id": node_id, "command_id": "cmd_rec_1" }),
+    )
+    .await;
     sqlx::query(
         "UPDATE node_inbox SET quarantined_at = $3 \
          WHERE tenant_id = $1 AND node_id = $2 AND command_id = 'cmd_rec_1'",
@@ -1036,6 +1049,13 @@ async fn the_three_inbox_verbs_record_what_they_did() {
     .await;
     assert_eq!(status, 200, "{body}");
     assert_eq!(quarantined_at(&pool, "cmd_rec_1").await, None);
+    let admission = reasonbraid_server::load_authorization_record(
+        &pool,
+        receipt.as_deref().expect("the replay receipt"),
+    )
+    .await
+    .unwrap()
+    .expect("the replay admission");
     let effect = inbox_effect(&pool, &tenant, receipt)
         .await
         .expect("recorded");
@@ -1051,6 +1071,21 @@ async fn the_three_inbox_verbs_record_what_they_did() {
         effect.submitted_reason, None,
         "replay takes no caller reason, so none is invented"
     );
+    let decided_at: time::OffsetDateTime = sqlx::query_scalar(
+        "SELECT decided_at FROM node_inbox \
+         WHERE tenant_id = $1 AND node_id = $2 AND command_id = 'cmd_rec_1'",
+    )
+    .bind(&tenant)
+    .bind(node_id)
+    .fetch_one(&pool)
+    .await
+    .expect("the replayed command");
+    assert_eq!(effect.effected_at, admission.decided_at);
+    assert_eq!(
+        decided_at.unix_timestamp_nanos(),
+        effect.effected_at.unix_nanoseconds()
+    );
+    assert_eq!(body["replayed_at"], effect.effected_at.to_rfc3339());
 
     // Replaying a live command is refused, and recorded as such.
     let (status, receipt, _) = inbox_post(
@@ -1093,6 +1128,11 @@ async fn the_three_inbox_verbs_record_what_they_did() {
         }
     );
     assert!(matches!(effect.outcome, AdministrativeOutcome::NoOp { .. }));
+    let expected_cutoff = effect
+        .effected_at
+        .checked_sub_duration(std::time::Duration::from_secs(604800))
+        .unwrap();
+    assert_eq!(body["cutoff_at"], expected_cutoff.to_rfc3339());
 
     // Seed old receipts to exercise the applied prune and its counts.
     sqlx::query(

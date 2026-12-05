@@ -12845,8 +12845,10 @@ The prepared single-candidate and bounded-selector services call the same
 complete original-history reader before capturing fresh mail or opening a scan
 position. Both return `OfferedReplay(original_receipt)` for a complete original
 offer. This result contains the original request and command identifiers,
-authorization reference and decision time. It contains no execution callback
-result or live exposure object.
+authorization reference and decision time. The shared history reader compares
+the recorded issuance, exposure and original audit times at their stored UTC
+precision. The replay receipt contains no execution callback result or live
+exposure object.
 
 For example, request A originally offered command C. New mail B arrives, and
 the recipient's scan position advances during a different request. Retrying A

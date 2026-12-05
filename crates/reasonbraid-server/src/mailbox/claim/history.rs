@@ -2,26 +2,47 @@
 //! The caller revalidates actual identity/permission after every possible wait.
 use super::{original_authorization_valid, Error, MailboxCaller, Request};
 use crate::authority;
-use chrono::{DateTime, Utc};
-use reasonbraid_core::{AuthorizationRecordId, MailboxCommandId, MailboxReservationId, RequestId};
+use reasonbraid_core::{
+    AuthorizationRecordId, MailboxCommandId, MailboxReservationId, RequestId, UtcTimestamp,
+};
+use sqlx::{postgres::PgRow, Row};
+use time::OffsetDateTime;
 
 /// Original claim correlation, read from immutable history, never a current epoch.
 pub(in crate::mailbox) struct Context<'a> {
     pub lease_epoch: i64,
     pub authz_ref: &'a str,
-    pub exposed_at: DateTime<Utc>,
+    pub exposed_at: UtcTimestamp,
 }
 
-#[derive(sqlx::FromRow)]
 struct Original {
     authz_ref: String,
     reservation_id: String,
-    issued_at: DateTime<Utc>,
+    issued_at: UtcTimestamp,
     state: Option<String>,
-    exposed_at: Option<DateTime<Utc>>,
+    exposed_at: Option<UtcTimestamp>,
     original_valid: bool,
     accounting_valid: bool,
     binding_valid: bool,
+}
+
+impl sqlx::FromRow<'_, PgRow> for Original {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        let exposed_at = row
+            .try_get::<Option<OffsetDateTime>, _>("exposed_at")?
+            .map(|at| crate::db::decode_utc_timestamp(at, "exposed_at"))
+            .transpose()?;
+        Ok(Self {
+            authz_ref: row.try_get("authz_ref")?,
+            reservation_id: row.try_get("reservation_id")?,
+            issued_at: crate::db::decode_utc_timestamp(row.try_get("issued_at")?, "issued_at")?,
+            state: row.try_get("state")?,
+            exposed_at,
+            original_valid: row.try_get("original_valid")?,
+            accounting_valid: row.try_get("accounting_valid")?,
+            binding_valid: row.try_get("binding_valid")?,
+        })
+    }
 }
 
 /// Includes original source/root/captured policy, audit, local binding and
@@ -73,7 +94,8 @@ pub(in crate::mailbox) async fn is_complete_in_caller(
          LEFT JOIN mailbox_policy_versions rp ON (rp.tenant_id,rp.recipient_role,rp.policy_version)=(r.tenant_id,r.founder_role,r.policy_version)
          WHERE c.tenant_id=$1 AND c.command_id=$2 AND c.recipient_role=$3 AND c.node_id=$4 AND c.lease_epoch=$5",
     ).bind(tenant.to_string()).bind(command.to_string()).bind(recipient.to_string())
-        .bind(&node).bind(context.lease_epoch).bind(context.exposed_at)
+        .bind(&node).bind(context.lease_epoch)
+        .bind(crate::db::encode_utc_timestamp(context.exposed_at)?)
         .fetch_optional(&mut **caller.transaction()?).await?;
     let record_id: AuthorizationRecordId = match context.authz_ref.parse() {
         Ok(record_id) => record_id,
@@ -123,14 +145,26 @@ pub(in crate::mailbox) async fn is_complete_in_caller(
     Ok(true)
 }
 
-#[derive(sqlx::FromRow)]
 pub(in crate::mailbox) struct OriginalClaim {
     request_id: String,
     issuing_lease_epoch: i64,
     channel_version: i64,
     request_fingerprint: Vec<u8>,
     pub authz_ref: String,
-    decided_at: DateTime<Utc>,
+    decided_at: UtcTimestamp,
+}
+
+impl sqlx::FromRow<'_, PgRow> for OriginalClaim {
+    fn from_row(row: &PgRow) -> Result<Self, sqlx::Error> {
+        Ok(Self {
+            request_id: row.try_get("request_id")?,
+            issuing_lease_epoch: row.try_get("issuing_lease_epoch")?,
+            channel_version: row.try_get("channel_version")?,
+            request_fingerprint: row.try_get("request_fingerprint")?,
+            authz_ref: row.try_get("authz_ref")?,
+            decided_at: crate::db::decode_utc_timestamp(row.try_get("decided_at")?, "decided_at")?,
+        })
+    }
 }
 
 /// Original claim/history DATA for transport/report readers. Call only after

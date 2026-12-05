@@ -69,7 +69,7 @@ async fn from_previous_in_caller(
         &super::history::Context {
             lease_epoch: previous.issuing_lease_epoch,
             authz_ref: &previous.authz_ref,
-            exposed_at: previous.decided_at,
+            exposed_at: previous.decided_at.into(),
         },
     )
     .await?;

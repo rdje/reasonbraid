@@ -9,7 +9,7 @@ use crate::{
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AgentRoleId, AuthorizationEvaluation, AuthorizationRecordId,
-    Decision, GrantAction, GrantSubject, RequestId, ResourceTarget, TenantId,
+    Decision, GrantAction, GrantSubject, RequestId, ResourceTarget, TenantId, UtcTimestamp,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -206,7 +206,7 @@ async fn original_empty(
     else {
         return Err(Error::Incomplete);
     };
-    if !original_authorization_valid(&record, record_id, tenant, role, original.decided_at) {
+    if !original_authorization_valid(&record, record_id, tenant, role, original.decided_at.into()) {
         return Err(Error::Incomplete);
     }
     Ok(Empty {
@@ -223,7 +223,7 @@ fn original_authorization_valid(
     record_id: AuthorizationRecordId,
     tenant: TenantId,
     role: AgentRoleId,
-    decided_at: DateTime<Utc>,
+    decided_at: UtcTimestamp,
 ) -> bool {
     record.record_id == record_id
         && record.tenant_id == tenant
@@ -238,7 +238,7 @@ fn original_authorization_valid(
         )
         && record.boundary_id.is_some()
         && record.grant_id.is_some()
-        && record.decided_at == decided_at.into()
+        && record.decided_at == decided_at
 }
 
 /// Current H evaluation only; `at` must be a fresh actual caller SQL clock.

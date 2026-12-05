@@ -52,3 +52,10 @@ pub(crate) fn encode_utc_timestamp(at: UtcTimestamp) -> Result<OffsetDateTime, s
     OffsetDateTime::from_unix_timestamp_nanos(at.unix_nanoseconds())
         .map_err(|error| sqlx::Error::Encode(Box::new(error)))
 }
+
+/// Reconstruct UTC from a whole-microsecond Unix count.
+pub(crate) fn from_timestamp_micros(micros: i128) -> Option<UtcTimestamp> {
+    let seconds = i64::try_from(micros.div_euclid(1_000_000)).ok()?;
+    let nanos = (micros.rem_euclid(1_000_000) * 1_000) as u32;
+    UtcTimestamp::from_unix_parts(seconds, nanos)
+}

@@ -1,6 +1,5 @@
 //! Additional H-only mandate issuance, never a physical execution owner.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     action_covered, actor_handle_for_subject, boundary_active_at, AdministrativeEffectRecord,
     AdministrativeOperation, AdministrativeOutcome, AdministrativeReason, AdministrativeRefusal,
@@ -100,13 +99,12 @@ fn operation(request: &Request) -> AdministrativeOperation {
     }
 }
 fn canonical(value: UtcTimestamp) -> Option<UtcTimestamp> {
-    let submitted = DateTime::<Utc>::from(value);
-    DateTime::from_timestamp_micros(submitted.timestamp_micros()).map(Into::into)
+    crate::db::from_timestamp_micros(value.unix_nanoseconds().div_euclid(1_000))
 }
 async fn administrator(
     context: &mut TenantTransaction<'_>,
     request: &Request,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<AuthorizationOutcome, Error> {
     let principal = GrantSubject::Human(request.principal);
     Ok(authority::authorize_in_tx(
@@ -120,7 +118,7 @@ async fn administrator(
                 tenant_id: request.tenant,
             },
         },
-        at,
+        at.into(),
     )
     .await?)
 }
@@ -139,7 +137,7 @@ async fn finish(
     context: &mut TenantTransaction<'_>,
     request: &Request,
     record_id: String,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     change: Change,
 ) -> Result<site_tx::Effect<Domain>, Error> {
     let outcome = match &change {
@@ -171,7 +169,7 @@ async fn finish(
             operation: operation(request),
             submitted_reason: Some(request.reason.clone()),
             outcome,
-            effected_at: at.into(),
+            effected_at: at,
         },
     )
     .await?;
@@ -243,7 +241,10 @@ async fn complete_history(
     }
     let rooted:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM site_audit WHERE actor_kind='human' AND actor=$1 AND action='mailbox_handle_grant_issue' AND target=$2 AND requested_reason=$3 AND decided_at=$4 AND decision='allowed' AND outcome='applied' AND grant_id IS NOT NULL AND boundary_id IS NOT NULL)")
         .bind(request.principal.to_string()).bind(serde_json::json!({"tenant_id":request.tenant,"operation":operation(request)}))
-        .bind(request.reason.as_str()).bind(DateTime::<Utc>::from(grant.valid_from)).fetch_one(context.connection(request.tenant,GuardMode::Exclusive)?).await?;
+        .bind(request.reason.as_str())
+        .bind(crate::db::encode_utc_timestamp(grant.valid_from)?)
+        .fetch_one(context.connection(request.tenant, GuardMode::Exclusive)?)
+        .await?;
     if !rooted {
         return Ok(false);
     }
@@ -268,7 +269,7 @@ async fn complete_history(
 async fn admitted(
     context: &mut TenantTransaction<'_>,
     request: &Request,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
     history: History,
 ) -> Result<site_tx::Effect<Domain>, Error> {
     let record_id = match administrator(context, request, at).await? {
@@ -279,7 +280,7 @@ async fn admitted(
     };
     let parent = authority::load_active_boundary_in_guard(context, request.tenant).await?;
     let Some(parent) = parent.filter(|p| {
-        boundary_active_at(p, at.into())
+        boundary_active_at(p, at)
             && action_covered(&p.permitted_actions, GrantAction::MessageHandle)
     }) else {
         return finish(
@@ -389,8 +390,8 @@ async fn admitted(
         )
         .await;
     }
-    let Some(expires) = canonical(request.requested_expires_at)
-        .filter(|e| *e > UtcTimestamp::from(at) && *e <= parent.expires_at)
+    let Some(expires) =
+        canonical(request.requested_expires_at).filter(|e| *e > at && *e <= parent.expires_at)
     else {
         return finish(
             context,
@@ -405,7 +406,7 @@ async fn admitted(
         )
         .await;
     };
-    let grant = template(request, &parent, at.into(), expires, GrantStatus::Active);
+    let grant = template(request, &parent, at, expires, GrantStatus::Active);
     match authority::create_grant_in_guard(context, &grant).await {
         Ok(()) => {}
         Err(
@@ -465,7 +466,7 @@ pub(crate) async fn issue_in_tx(
     if !exists {
         return Err(Error::UnknownIssuer);
     }
-    let initial_at = context.database_now().await?;
+    let initial_at = UtcTimestamp::from(context.database_now().await?);
     if let AuthorizationOutcome::Denied { record_id, reason } =
         administrator(context, request, initial_at).await?
     {
@@ -502,9 +503,7 @@ pub(crate) async fn issue_in_tx(
             target: serde_json::json!({"tenant_id":request.tenant,"operation":operation(request)}),
             reason: &site_reason,
         },
-        move |context, at| {
-            Box::pin(async move { admitted(context, &owned, at.into(), history).await })
-        },
+        move |context, at| Box::pin(async move { admitted(context, &owned, at, history).await }),
     )
     .await?;
     Ok(match produced {

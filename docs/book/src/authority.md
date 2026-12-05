@@ -451,7 +451,10 @@ JSON
 ```
 
 `HANDLE_EXPIRES_AT` is an explicit future RFC3339 instant within the existing
-parent window. The issued grant uses database microsecond precision. The
+parent window. The issued grant floors the expiry to a whole UTC microsecond.
+An equivalent timestamp with a different UTC offset reconciles to the same
+request. A changed fractional second conflicts on replay, even when both
+fractions floor to the same stored expiry. The
 response contains `tenant_id`, `request_id`, `outcome` and the full stored typed
 `grant`, including its actual issuer, H-only actions, nondelegability and window.
 `outcome` is `issued` on creation and `existing` on exact reconciliation.

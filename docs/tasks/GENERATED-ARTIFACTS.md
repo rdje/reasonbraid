@@ -3086,15 +3086,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     site effects. Retain the timestamp census's provenance checks.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.71`
-  Status: `pending` — migrate the additional mailbox Handle grant clock.
-  Owner: engineering, after the shared site authority clock.
+  Status: `done` — migrate the additional mailbox Handle grant clock.
+  Owner: REASONBRAID-REPAIR-1851, after clean `7a470587`.
   Scope: carry the shared site clock through the caller-owned grant and
     administrative effect. Reuse the established UTC microsecond floor for
     the requested expiry. Retain the original submitted instant, tenant
     admission, current parent and exact reconciliation contract.
+    ROADMAP §4.4 and §16.4, the budgeted mailbox handling decision's R1118
+    and R1119 sections, and the authority chapter govern this entry point.
   Acceptance: check matching site, grant and effect times on real issuance,
     exact replay across equivalent offsets, a changed submicrosecond fraction,
     and caller-owned rollback through the existing PostgreSQL control.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.72`
+  Status: `pending` — migrate finite mailbox policy and allocation dates.
+  Owner: engineering, after the additional Handle grant clock.
+  Scope: move policy configuration expiry, policy and allocation result dates
+    and effect time to shared UTC. Preserve the PostgreSQL normalization read,
+    post-wait authority, immutable versions and compare-and-set behavior.
+  Acceptance: check selected inspection, first configuration, unchanged
+    replay and replacement through the existing PostgreSQL controls. Confirm
+    exact issuer, policy, allocation and effect timestamps where they share an
+    instant, and retain the whole caller transaction on audit failure.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3243,7 +3256,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.71` | `pending` | Migrate the additional mailbox Handle grant clock. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.72` | `pending` | Migrate finite mailbox policy and allocation dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3323,6 +3336,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cy | `GENERATED-ARTIFACTS.6.17.5.68` | `done` | Six PostgreSQL cases pass for strict TTL boundaries, a common sweep clock, named tombstones and upgraded rows. |
 | 1cz | `GENERATED-ARTIFACTS.6.17.5.69` | `done` | Six native issuance cases and the book capability check pass after moving protected validity windows to UTC. |
 | 1da | `GENERATED-ARTIFACTS.6.17.5.70` | `done` | Eight PostgreSQL controls pass for protected site clocks, audit and exporter effects, retention and caller-owned grants. |
+| 1db | `GENERATED-ARTIFACTS.6.17.5.71` | `done` | Qualified live Handle issuance and site UTC parity pass, including equivalent-offset replay. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6296,3 +6310,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **COMMIT INTEGRITY** — `python3 -B scripts/census_bound_instants.py --self-test` passed 38 controls. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites over 78 keys. Guest action and mailbox worker reviews remained current on 663 and 111/59 inputs.
 - [x] **LOCKSTEP** — The site authority chapter explains the common database instant and the early auditable operator refusal.
 - Commit: REASONBRAID-REPAIR-1850 (leaf GENERATED-ARTIFACTS.6.17.5.70).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.71
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1851 | Migrate additional mailbox Handle grant issuance dates
+- Behavior: retain the shared site clock for the grant and tenant effect and check historical audit dates through the PostgreSQL encoder. Both grant surfaces use the same whole-microsecond UTC conversion.
+- Limits: PostgreSQL stores microseconds. The actual tenant authorization function still accepts the existing clock type at its boundary. Reconciliation compares the submitted instant including finer fractions.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The Handle grant path converted the site clock back to Chrono and used Chrono to reconstruct the expiry's stored microseconds. The first compile exposed a remaining replay bind and initial tenant clock adaptation. Both belonged to this leaf and were corrected before runtime validation.
+- [x] **ADDRESSED** — Use shared UTC throughout the Handle grant path and the common database encoder for historical matching. Reuse the validity normalization from protected site issuance and preserve the original requested expiry in the authenticated operation.
+- [x] **FOCUSED CHECK** — The `message_transactions` suite ran `python3 -B scripts/run_mailbox_transaction_control.py` with native exit zero and qualified witness. Its public request issues, reconciles the identical expiry with a different offset and refuses a changed submicrosecond fraction. Its private witness verified the grant, tenant effect and site audit clock equality, queued expiry and whole rollback.
+- [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test site_authority --offline -- --nocapture --test-threads=1 --exact issued_scope_preserves_legacy_postgres_timestamps` passed one, including historical and extended dates. The final test cluster was stopped and removed. The first compile's stopped cluster retains ignored local diagnostics. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites.
+- [x] **LOCKSTEP** — The authority chapter gives the expiry floor and the distinction between an equivalent offset and a changed submitted fraction.
+- Commit: REASONBRAID-REPAIR-1851 (leaf GENERATED-ARTIFACTS.6.17.5.71).

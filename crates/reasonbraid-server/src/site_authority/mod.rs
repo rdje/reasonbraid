@@ -249,10 +249,10 @@ impl Scope {
         // PostgreSQL stores microseconds. Normalize before subset comparisons so
         // an identical parent/child scope does not fail on discarded nanoseconds.
         let valid_from =
-            from_timestamp_micros(self.valid_from.unix_nanoseconds().div_euclid(1_000))
+            crate::db::from_timestamp_micros(self.valid_from.unix_nanoseconds().div_euclid(1_000))
                 .ok_or(Error::InvalidInput("invalid validity timestamp"))?;
         let expires_at =
-            from_timestamp_micros(self.expires_at.unix_nanoseconds().div_euclid(1_000))
+            crate::db::from_timestamp_micros(self.expires_at.unix_nanoseconds().div_euclid(1_000))
                 .ok_or(Error::InvalidInput("invalid expiry timestamp"))?;
         if self.actions.is_empty() || expires_at <= valid_from {
             return Err(Error::InvalidInput(
@@ -273,12 +273,6 @@ impl Scope {
             expires_at,
         })
     }
-}
-
-fn from_timestamp_micros(micros: i128) -> Option<UtcTimestamp> {
-    let seconds = i64::try_from(micros.div_euclid(1_000_000)).ok()?;
-    let nanos = (micros.rem_euclid(1_000_000) * 1_000) as u32;
-    UtcTimestamp::from_unix_parts(seconds, nanos)
 }
 
 #[derive(Serialize)]

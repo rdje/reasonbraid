@@ -142,7 +142,10 @@ pub(crate) async fn public_handle_grants(
         committed,
         "successful wire receipts already name committed grant/effect/root rows"
     );
-    let existing = post(client, base, Some(administrator), &body).await;
+    let mut equivalent = body.clone();
+    equivalent["requested_expires_at"] =
+        json!(expiry.with_timezone(&chrono::FixedOffset::east_opt(2 * 60 * 60).unwrap()));
+    let existing = post(client, base, Some(administrator), &equivalent).await;
     assert_eq!(existing.status(), 200);
     assert!(existing
         .headers()

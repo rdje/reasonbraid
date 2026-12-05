@@ -366,7 +366,7 @@ def analyse(sql: str, binds: list[str],
 # there is only ever one value. The hazard needs a SECOND clock, not merely a
 # Rust variable.
 DB_ORIGIN = re.compile(r"database_now_in_tx|database_now\s*\(|clock_timestamp")
-RUST_CLOCK = re.compile(r"Utc::now\s*\(\)|SystemTime::now|Instant::now")
+RUST_CLOCK = re.compile(r"\b(?:Utc|UtcTimestamp)::now\s*\(\)|SystemTime::now|Instant::now")
 NORMALIZED = re.compile(r"\.checked\s*\(\)|from_timestamp_micros")
 
 FN_HEAD = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+(\w+)", re.M)
@@ -463,8 +463,8 @@ def provenance(text: str, pos: int, bound: str) -> str:
                        PostgreSQL, so there is no second clock and no hazard.
     `normalized`     — assigned through `.checked()` or `from_timestamp_micros`,
                        the mitigation `site_authority/mod.rs` documents.
-    `rust_clock`     — `Utc::now()` and friends. The only origin that can carry
-                       a nanosecond the column will discard.
+    `rust_clock`     — a Rust clock such as `UtcTimestamp::now()` or `Utc::now()`.
+                       Its fraction can include nanoseconds the column discards.
     `caller_supplied`— a parameter: the origin is the caller's and this pass does
                        not follow it. ⚠️ Reported as its own class rather than
                        guessed, because guessing is how the name heuristic got
@@ -1084,6 +1084,11 @@ def self_test() -> int:
     position = code.index("sqlx::query")
     check("UTC encoding retains caller provenance",
           provenance(code, position, encoded_at), "caller_supplied")
+    shared_clock = code.replace("fn file(at: UtcTimestamp) {",
+                                "fn file() {\n    let at = UtcTimestamp::now();")
+    check("UTC encoding retains the shared process clock provenance",
+          provenance(shared_clock, shared_clock.index("sqlx::query"), encoded_at),
+          "rust_clock")
     check("UTC encoding keeps the caller's instant in escape triage",
           escape_triage(code, position, encoded_at), ("file", "reaches_return"))
     check("an imported UTC encoder retains the argument",

@@ -2741,7 +2741,7 @@ async fn rotate(
         .map_err(|refusal| ApiError::leaf_refused(&refusal))?;
     let (cert_der, key_der) = (leaf.cert_der, leaf.key_der);
     let cert_fingerprint = crate::ca::cert_fingerprint(&cert_der);
-    let now = Utc::now();
+    let now = UtcTimestamp::now();
     // `SIGNOFF-REPAIR.3.4.3.1.1`: the certificate's OWN expiry, not a second
     // derivation from a second clock read. A verifier enforces `not_after`, so
     // a stored value computed alongside it is a claim about the certificate
@@ -2756,7 +2756,7 @@ async fn rotate(
     .bind(&req.node_id)
     .bind(&cert_der)
     .bind(&key_der)
-    .bind(now)
+    .bind(crate::db::encode_utc_timestamp(now)?)
     .bind(crate::db::encode_utc_timestamp(cert_expires_at)?)
     .execute(&mut *tx)
     .await?;

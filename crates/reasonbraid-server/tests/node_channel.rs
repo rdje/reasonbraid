@@ -2800,15 +2800,22 @@ async fn rotation_issues_a_fresh_certificate_and_both_identities_handshake() {
         cert_der.clone(),
         key_from_der(&key_der),
     );
+    let before_rotate = UtcTimestamp::now().unix_nanoseconds().div_euclid(1_000) * 1_000;
     let (fresh_cert, fresh_key) = channel.rotate().await.expect("rotate succeeds");
+    let after_rotate = UtcTimestamp::now().unix_nanoseconds();
     let fresh_fp = reasonbraid_server::ca::cert_fingerprint(&fresh_cert);
     assert_ne!(fresh_fp, old_fp, "rotation issues a fresh fingerprint");
-    let recorded_expiry: time::OffsetDateTime =
-        sqlx::query_scalar("SELECT expires_at FROM node_certificates WHERE cert_fingerprint = $1")
-            .bind(&fresh_fp)
-            .fetch_one(&pool)
-            .await
-            .expect("the rotated certificate row");
+    let (recorded_issue, recorded_expiry): (time::OffsetDateTime, time::OffsetDateTime) =
+        sqlx::query_as(
+            "SELECT issued_at, expires_at FROM node_certificates WHERE cert_fingerprint = $1",
+        )
+        .bind(&fresh_fp)
+        .fetch_one(&pool)
+        .await
+        .expect("the rotated certificate row");
+    let issued = recorded_issue.unix_timestamp_nanos();
+    assert!((before_rotate..=after_rotate).contains(&issued));
+    assert_eq!(recorded_issue.nanosecond() % 1_000, 0);
     let signed_expiry = reasonbraid_server::ca::leaf_not_after(&fresh_cert)
         .expect("the rotated certificate parses");
     assert_eq!(

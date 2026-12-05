@@ -1,7 +1,8 @@
 //! Original private server reservation, not a node/lease or execution permit.
 
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use sqlx::{Postgres, Transaction};
+use time::OffsetDateTime;
 
 use super::reservation::{self, Outcome, Request, Stored};
 
@@ -23,11 +24,11 @@ pub(crate) enum PendingOutcome<'scope, 'connection> {
 
 /// Metadata read back from the actual release write, not permission or proof of
 /// provider execution. The caller still owns commit/rollback of the whole unit.
-#[derive(Debug, PartialEq, Eq, sqlx::FromRow)]
+#[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Released {
     pub command_id: String,
     pub reservation_id: String,
-    pub closed_at: DateTime<Utc>,
+    pub closed_at: UtcTimestamp,
 }
 
 /// Conservative exposure metadata. This grants no BODY, current node/lease,
@@ -35,7 +36,7 @@ pub(crate) struct Released {
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Offered {
     pub original: Stored,
-    pub exposed_at: DateTime<Utc>,
+    pub exposed_at: UtcTimestamp,
 }
 
 /// Actual new exposure event with its creating transaction still borrowed.
@@ -45,7 +46,7 @@ pub(crate) struct Offered {
 pub(crate) struct OriginalExposure<'scope, 'connection> {
     tx: &'scope mut Transaction<'connection, Postgres>,
     original: Stored,
-    exposed_at: DateTime<Utc>,
+    exposed_at: UtcTimestamp,
 }
 
 mod command;
@@ -55,7 +56,7 @@ impl<'scope, 'connection> OriginalExposure<'scope, 'connection> {
         &self.original
     }
 
-    pub(crate) fn exposed_at(&self) -> DateTime<Utc> {
+    pub(crate) fn exposed_at(&self) -> UtcTimestamp {
         self.exposed_at
     }
 
@@ -78,11 +79,6 @@ impl<'scope, 'connection> OriginalExposure<'scope, 'connection> {
 pub(crate) enum OriginalExposureOutcome<'scope, 'connection> {
     Exposed(OriginalExposure<'scope, 'connection>),
     WindowClosed(Pending<'scope, 'connection>),
-}
-
-#[derive(sqlx::FromRow)]
-struct ExposureStamp {
-    exposed_at: DateTime<Utc>,
 }
 
 #[must_use = "commit the exposure data or dispose of the retained original private operation"]
@@ -142,20 +138,26 @@ impl<'scope, 'connection> Pending<'scope, 'connection> {
         let original = &self.original;
         // The actual accounting lock is retained before sampling this SQL clock.
         // RETURNING provides canonical stored precision, never a Rust time echo.
-        sqlx::query_as(
-            "UPDATE mailbox_command_accounting a
+        let (command_id, reservation_id, closed_at): (String, String, OffsetDateTime) =
+            sqlx::query_as(
+                "UPDATE mailbox_command_accounting a
              SET state='released_unexposed',closed_at=clock_timestamp()
              FROM mailbox_commands c
              WHERE (c.tenant_id,c.command_id)=(a.tenant_id,a.command_id)
                AND a.tenant_id=$1 AND a.command_id=$2 AND c.reservation_id=$3
                AND a.state='reserved' AND a.exposed_at IS NULL AND a.received_at IS NULL
              RETURNING a.command_id,c.reservation_id,a.closed_at",
-        )
-        .bind(&original.tenant_id)
-        .bind(&original.command_id)
-        .bind(&original.reservation_id)
-        .fetch_one(&mut **self.tx)
-        .await
+            )
+            .bind(&original.tenant_id)
+            .bind(&original.command_id)
+            .bind(&original.reservation_id)
+            .fetch_one(&mut **self.tx)
+            .await?;
+        Ok(Released {
+            command_id,
+            reservation_id,
+            closed_at: crate::db::decode_utc_timestamp(closed_at, "closed_at")?,
+        })
     }
 
     /// Consume only the actual new private operation. Its exposure clock is
@@ -179,7 +181,7 @@ impl<'scope, 'connection> Pending<'scope, 'connection> {
         mut self,
     ) -> Result<OriginalExposureOutcome<'scope, 'connection>, sqlx::Error> {
         self.lock_unexposed().await?;
-        let stamp: Option<ExposureStamp> = sqlx::query_as(
+        let stamp: Option<OffsetDateTime> = sqlx::query_scalar(
             "WITH exposure_clock AS MATERIALIZED (SELECT clock_timestamp() AS at)
              UPDATE mailbox_command_accounting a
              SET state='offered',exposed_at=exposure_clock.at
@@ -199,7 +201,7 @@ impl<'scope, 'connection> Pending<'scope, 'connection> {
             Some(stamp) => Ok(OriginalExposureOutcome::Exposed(OriginalExposure {
                 tx: self.tx,
                 original: self.original,
-                exposed_at: stamp.exposed_at,
+                exposed_at: crate::db::decode_utc_timestamp(stamp, "exposed_at")?,
             })),
             None => Ok(OriginalExposureOutcome::WindowClosed(self)),
         }

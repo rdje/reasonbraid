@@ -169,7 +169,7 @@ where
         request_id: request.request_id,
         command_id: command,
         authz_ref: authz.parse().map_err(|_| Error::Incomplete)?,
-        decided_at: UtcTimestamp::from(exposure.exposed_at()),
+        decided_at: exposure.exposed_at(),
     };
     // These rows are written only through the actual new exposure's creating
     // transaction. They are not repaired from prior command/receipt metadata.

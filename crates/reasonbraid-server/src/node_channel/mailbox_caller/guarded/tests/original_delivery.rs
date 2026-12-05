@@ -152,6 +152,25 @@ async fn only_original_delivery_projects_exact_command_and_rechecks_after_callba
     assert_eq!(parts.root.root_message_id.as_str(), input);
     assert_eq!(parts.root.input_depth, 0);
     assert_eq!(parts.root.limits.as_parts().per_root.calls, 5);
+    let (root_issued_at, root_expires_at): (time::OffsetDateTime, time::OffsetDateTime) =
+        sqlx::query_as(
+            "SELECT issued_at, expires_at FROM mailbox_roots
+             WHERE tenant_id = $1 AND root_message_id = $2",
+        )
+        .bind(tenant)
+        .bind(&input)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let root_limits = parts.root.limits.as_parts();
+    assert_eq!(
+        root_limits.issued_at.unix_nanoseconds(),
+        root_issued_at.unix_timestamp_nanos()
+    );
+    assert_eq!(
+        root_limits.expires_at.unix_nanoseconds(),
+        root_expires_at.unix_timestamp_nanos()
+    );
     let encoded = serde_json::to_vec(&command).unwrap();
     assert_eq!(
         MailboxCommandData::from_json_slice(&encoded).unwrap(),

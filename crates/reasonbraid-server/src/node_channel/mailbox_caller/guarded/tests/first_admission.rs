@@ -43,7 +43,7 @@ impl Session {
             Box::pin(async move {
                 calls.fetch_add(1,Ordering::SeqCst);
                 let stored=exposure.stored().clone();
-                let at=exposure.exposed_at();
+                let at: DateTime<Utc> = exposure.exposed_at().into();
                 let visible:i64=sqlx::query_scalar("SELECT count(*) FROM mailbox_commands WHERE command_id=$1")
                     .bind(&stored.command_id).fetch_one(&pool).await?;
                 assert_eq!(visible,0,"actual original command remains uncommitted during callback");

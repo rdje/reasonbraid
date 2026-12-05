@@ -74,8 +74,9 @@ pub(super) async fn preserve_local_role_key(pool: &PgPool, original: &Request<'_
     };
     assert_eq!(exposure.stored(), &stored);
     let exposure_at = exposure.exposed_at();
-    assert!(exposure_at >= stored.issued_at && exposure_at < stored.expires_at);
-    assert_eq!(exposure_at.timestamp_subsec_nanos() % 1000, 0);
+    assert!(exposure_at >= UtcTimestamp::from(stored.issued_at));
+    assert!(exposure_at < UtcTimestamp::from(stored.expires_at));
+    assert_eq!(exposure_at.unix_nanoseconds() % 1_000, 0);
     let retained_xid: i64 = sqlx::query_scalar("SELECT txid_current()")
         .fetch_one(&mut **exposure.transaction())
         .await
@@ -93,8 +94,11 @@ pub(super) async fn preserve_local_role_key(pool: &PgPool, original: &Request<'_
         "SELECT state,exposed_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2",
     ).bind(&tenant).bind(&stored.command_id).fetch_one(&mut **exposure.transaction()).await.unwrap();
     assert_eq!(
-        actual_exposure,
-        ("offered".to_owned(), Some(exposure_at)),
+        (
+            actual_exposure.0.as_str(),
+            actual_exposure.1.map(UtcTimestamp::from)
+        ),
+        ("offered", Some(exposure_at)),
         "retained event requires an actual exposure write, not fabricated metadata"
     );
     sqlx::query("INSERT INTO mailbox_local_bindings(command_id,tenant_id,node_id,lease_epoch,bound_at) VALUES($1,$2,$3,$4,$5)")

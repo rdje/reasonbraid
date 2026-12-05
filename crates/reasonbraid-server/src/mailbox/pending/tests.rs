@@ -2,6 +2,7 @@
 //! legitimate administrative issuer, node, lease or execution-host qualification.
 use super::*;
 use crate::authority;
+use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AuthorityGrant, GrantAction, GrantStatus, GrantSubject,
     MailboxCommandId, MailboxMessageRef, MailboxResources, NodeId, RiskClass, TargetSelector,
@@ -178,7 +179,7 @@ async fn only_original_private_operation_can_release() {
     let released = private.release_unexposed().await.unwrap();
     assert_eq!(released.command_id, data.command_id);
     assert_eq!(released.reservation_id, data.reservation_id);
-    assert_eq!(released.closed_at.timestamp_subsec_nanos() % 1000, 0);
+    assert_eq!(released.closed_at.unix_nanoseconds() % 1_000, 0);
     counted(&mut tx, &data, 0).await;
     assert_eq!(count(&pool, tenant).await, 0);
     tx.rollback().await.unwrap();
@@ -193,7 +194,19 @@ async fn only_original_private_operation_can_release() {
     let data = private.stored().clone();
     after_expiry(&pool, data.expires_at).await;
     let released = private.release_unexposed().await.unwrap();
-    assert!(released.closed_at >= data.expires_at);
+    assert!(released.closed_at >= UtcTimestamp::from(data.expires_at));
+    let closed_at: time::OffsetDateTime = sqlx::query_scalar(
+        "SELECT closed_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2",
+    )
+    .bind(tenant)
+    .bind(&data.command_id)
+    .fetch_one(&mut *tx)
+    .await
+    .unwrap();
+    assert_eq!(
+        released.closed_at.unix_nanoseconds(),
+        closed_at.unix_timestamp_nanos()
+    );
     counted(&mut tx, &data, 0).await;
     let valid:bool=sqlx::query_scalar("SELECT accounting_valid AND state='released_unexposed' AND exposed_at IS NULL AND received_at IS NULL AND effective_dimensions=$3 FROM mailbox_accounting_effective WHERE tenant_id=$1 AND command_id=$2")
         .bind(tenant).bind(&data.command_id).bind(amount(0)).fetch_one(&mut *tx).await.unwrap();
@@ -303,12 +316,16 @@ async fn only_original_private_operation_can_release() {
         panic!("live original exposure")
     };
     assert_eq!(offered.original, original);
-    assert!(offered.exposed_at >= original.issued_at && offered.exposed_at < original.expires_at);
-    assert_eq!(offered.exposed_at.timestamp_subsec_nanos() % 1000, 0);
+    assert!(offered.exposed_at >= UtcTimestamp::from(original.issued_at));
+    assert!(offered.exposed_at < UtcTimestamp::from(original.expires_at));
+    assert_eq!(offered.exposed_at.unix_nanoseconds() % 1_000, 0);
     counted(&mut tx, &original, 1).await;
     let actual:(String,DateTime<Utc>,bool)=sqlx::query_as("SELECT state,exposed_at,received_at IS NULL AND closed_at IS NULL FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2")
         .bind(tenant).bind(&original.command_id).fetch_one(&mut *tx).await.unwrap();
-    assert_eq!(actual, ("offered".to_owned(), offered.exposed_at, true));
+    assert_eq!(
+        (actual.0.as_str(), UtcTimestamp::from(actual.1), actual.2),
+        ("offered", offered.exposed_at, true)
+    );
     assert_eq!(count(&pool, tenant).await, 1);
     assert!(
         matches!(reserve_in_tx(&mut tx,&second_request).await.unwrap(),PendingOutcome::Other(Outcome::Existing(existing)) if existing==original)
@@ -397,7 +414,7 @@ async fn only_original_private_operation_can_release() {
     assert_eq!((totals.recipient_open, totals.root_open), (2, 1));
     let stamp:DateTime<Utc>=sqlx::query_scalar("SELECT exposed_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2 AND state='offered'")
         .bind(tenant).bind(&offered.original.command_id).fetch_one(&mut *tx).await.unwrap();
-    assert_eq!(stamp, offered.exposed_at);
+    assert_eq!(UtcTimestamp::from(stamp), offered.exposed_at);
     let ack: bool = sqlx::query_scalar(
         "SELECT acknowledged_at IS NULL FROM role_messages WHERE tenant_id=$1 AND message_id=$2",
     )
@@ -495,10 +512,7 @@ async fn only_original_private_operation_can_release() {
         panic!("late original transport receipt")
     };
     assert!(provisional.received_at >= UtcTimestamp::from(offered.original.expires_at));
-    assert_eq!(
-        provisional.exposed_at,
-        UtcTimestamp::from(offered.exposed_at)
-    );
+    assert_eq!(provisional.exposed_at, offered.exposed_at);
     assert_eq!(provisional.received_at.unix_nanoseconds() % 1_000, 0);
     let outside: Option<DateTime<Utc>> = sqlx::query_scalar(
         "SELECT received_at FROM mailbox_command_accounting WHERE tenant_id=$1 AND command_id=$2",

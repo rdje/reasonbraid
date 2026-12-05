@@ -47,10 +47,11 @@ impl Session {
                 assert_eq!(invisible,0);
                 let local:(String,i64,DateTime<Utc>)=sqlx::query_as("SELECT node_id,lease_epoch,bound_at FROM mailbox_local_bindings WHERE command_id=$1")
                     .bind(&stored.command_id).fetch_one(&mut **exposure.transaction()).await?;
-                assert_eq!(local,(stored.node_id.clone(),stored.lease_epoch,exposure.exposed_at()));
+                let at: DateTime<Utc> = exposure.exposed_at().into();
+                assert_eq!(local,(stored.node_id.clone(),stored.lease_epoch,at));
                 let receipt:(String,String,DateTime<Utc>)=sqlx::query_as("SELECT command_id,authz_ref,decided_at FROM mailbox_claim_receipts WHERE request_id=$1 AND tenant_id=$2")
                     .bind(key.to_string()).bind(&stored.tenant_id).fetch_one(&mut **exposure.transaction()).await?;
-                assert_eq!(receipt,(stored.command_id.clone(),stored.authz_ref.clone(),exposure.exposed_at()));
+                assert_eq!(receipt,(stored.command_id.clone(),stored.authz_ref.clone(),at));
                 if let Some(previous)=previous {
                     let committed:Option<String>=sqlx::query_scalar("SELECT cursor_message_id FROM mailbox_scan_positions WHERE tenant_id=$1 AND recipient_role=$2")
                         .bind(&stored.tenant_id).bind(&stored.recipient_role).fetch_one(&pool).await?;

@@ -1,7 +1,6 @@
 //! Original-only projection on the retained creating transaction. Returned core
 //! DATA supplies no host execution owner; the caller must finish its live gates.
 use super::OriginalExposure;
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     MailboxBody, MailboxCommandData, MailboxCommandParts, MailboxInputMessage, MailboxLimits,
     MailboxLimitsParts, MailboxMessageParts, MailboxMessageRef, MailboxReservationParts,
@@ -9,6 +8,7 @@ use reasonbraid_core::{
 };
 use sqlx::types::Json;
 use std::num::{NonZeroU32, NonZeroU64};
+use time::OffsetDateTime;
 
 #[derive(sqlx::FromRow)]
 struct Source {
@@ -16,12 +16,12 @@ struct Source {
     kind: String,
     body: String,
     reply_to: Option<String>,
-    created_at: DateTime<Utc>,
-    expires_at: DateTime<Utc>,
+    created_at: OffsetDateTime,
+    expires_at: OffsetDateTime,
     input_depth: i64,
     root_message_id: String,
-    root_issued_at: DateTime<Utc>,
-    root_expires_at: DateTime<Utc>,
+    root_issued_at: OffsetDateTime,
+    root_expires_at: OffsetDateTime,
     per_attempt: Json<MailboxResources>,
     per_root: Json<MailboxResources>,
     max_reply_depth: i64,
@@ -54,7 +54,11 @@ impl OriginalExposure<'_, '_> {
                AND c.input_body_sha256=sha256(convert_to(m.body,'UTF8'))
                AND octet_length(m.body) BETWEEN 1 AND $4
                AND m.acknowledged_at IS NULL",
-        ).bind(&original.tenant_id).bind(&original.command_id).bind(self.exposed_at).bind(MAX_MAILBOX_BODY_BYTES as i64)
+        )
+            .bind(&original.tenant_id)
+            .bind(&original.command_id)
+            .bind(crate::db::encode_utc_timestamp(self.exposed_at)?)
+            .bind(MAX_MAILBOX_BODY_BYTES as i64)
             .fetch_optional(&mut **self.tx).await?;
         let source = source.ok_or_else(malformed)?;
         if source.per_attempt != original.held || source.root_message_id != original.root_message_id
@@ -75,8 +79,8 @@ impl OriginalExposure<'_, '_> {
                 .map(MailboxMessageRef::new)
                 .transpose()
                 .map_err(|_| malformed())?,
-            created_at: source.created_at.into(),
-            expires_at: source.expires_at.into(),
+            created_at: crate::db::decode_utc_timestamp(source.created_at, "created_at")?,
+            expires_at: crate::db::decode_utc_timestamp(source.expires_at, "expires_at")?,
         })
         .map_err(|_| malformed())?;
         let limits = MailboxLimits::try_from(MailboxLimitsParts {
@@ -90,8 +94,8 @@ impl OriginalExposure<'_, '_> {
                 source.max_concurrent.try_into().map_err(|_| malformed())?,
             )
             .ok_or_else(malformed)?,
-            issued_at: source.root_issued_at.into(),
-            expires_at: source.root_expires_at.into(),
+            issued_at: crate::db::decode_utc_timestamp(source.root_issued_at, "root_issued_at")?,
+            expires_at: crate::db::decode_utc_timestamp(source.root_expires_at, "root_expires_at")?,
         })
         .map_err(|_| malformed())?;
         MailboxCommandData::try_from(MailboxCommandParts {

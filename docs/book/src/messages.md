@@ -12896,6 +12896,8 @@ entering the projection callback or selecting new mail.
 The command preserves exact UTF-8 body and opaque message references, original
 participants/kind/reply target and source dates, command/reservation/audit and
 issuing epoch, captured recipient policy version, and inherited root/depth.
+The input and founding root dates preserve the UTC microseconds stored in
+PostgreSQL.
 Its per-attempt ceiling comes from the recipient policy captured for this
 attempt. Aggregate resources, maximum reply depth, root concurrency and root
 window come from the immutable founding root. For example, a later recipient
@@ -13436,9 +13438,9 @@ fields does not copy the live reservation operation.
 The original object can be consumed for a never-exposed cancellation. The
 service checks its actual tenant/command/reservation accounting under lock,
 requires valid `reserved` accounting with no exposure or receipt, then records
-closure with a database clock sampled after the lock. It returns canonical SQL
-metadata. Missing, invalid or offered accounting requires caller rollback and
-never becomes a reconstructed private reservation.
+closure with a database clock sampled after the lock. The returned closure time
+is the stored UTC instant at PostgreSQL's microsecond precision. Missing,
+invalid or offered accounting requires the caller to roll back.
 
 The caller commits or rolls back the whole operation. Release keeps its
 original logical/command history, contributes four explicit zero resource
@@ -13476,9 +13478,10 @@ fixture data, not administrative issuer qualification.
 The actual creating private reservation object can now be consumed to record
 `offered`. The service reuses its retained transaction and actual accounting
 lock/validity check. One materialized SQL clock is sampled after that lock and
-used both to set exposure and to check the original command window: the start
-is included, expiry excluded. It returns the stored first instant and immutable
-original metadata, with no body.
+used both to set exposure and to check the original command window. The start
+is included and expiry is excluded. It returns the first stored exposure time
+as UTC at PostgreSQL's microsecond precision, along with immutable original
+metadata.
 
 There are two private interfaces to that same SQL event. `expose()` returns the
 existing `Offered` metadata. `expose_original()` instead returns a sealed

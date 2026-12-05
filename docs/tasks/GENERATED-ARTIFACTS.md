@@ -3185,8 +3185,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     from the start observation beyond its authorization audits.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.79`
-  Status: `pending` — migrate private mailbox release and exposure dates.
-  Owner: engineering, continuation after the original source check migration.
+  Status: `done` — migrate private mailbox release and exposure dates.
+  Owner: REASONBRAID-REPAIR-1860, after clean `57559b01`.
   Scope: read the actual release and exposure times as checked UTC. Carry
     the exact stored exposure through its retained transaction, predicates and
     command projection. Move the projected input and original root dates to the
@@ -3196,6 +3196,20 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     PostgreSQL, including release after expiry. Retain the original transaction,
     no-owner replay and bounded selection. Existing release and original
     command delivery controls must pass.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.80`
+  Status: `pending` — migrate mailbox reservation inputs and eligibility windows.
+  Owner: engineering, continuation after the retained exposure migration.
+  Scope: move the restrictive caller deadline and original source, root,
+    policy and authorization windows to shared UTC. Carry the post-lock
+    decision instant into the existing writes with checked database encoding.
+    Preserve the admission order, restrictive minimum and independent
+    founding root lifetime. ROADMAP §10.6 and §16.4, R1088 and R1092 in the
+    mailbox handling decision and the finite reservation chapter apply.
+  Acceptance: check actual PostgreSQL fractional deadline normalization,
+    first and repeated reservation, immutable root windows, and real lock
+    contention. Keep whole rollback and refusal effects across logical
+    admission. The stored command result's type has a separate boundary.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3344,7 +3358,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.79` | `pending` | Migrate private release, original exposure and command projection dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.80` | `pending` | Migrate mailbox reservation inputs and eligibility windows. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3432,6 +3446,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1dg | `GENERATED-ARTIFACTS.6.17.5.76` | `done` | Three native checks preserve the shared Empty instant, original epoch and fresh caller checks. |
 | 1dh | `GENERATED-ARTIFACTS.6.17.5.77` | `done` | Four native cases preserve the stored exposure, original replay and advancing authority checks. |
 | 1di | `GENERATED-ARTIFACTS.6.17.5.78` | `done` | Four native cases preserve the fresh check clock, exact audit dates and guarded publication. |
+| 1dj | `GENERATED-ARTIFACTS.6.17.5.79` | `done` | Three native cases preserve private release, original exposure and projected UTC dates. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6509,3 +6524,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results cover strict signed start metadata, post-wait Send and reservation expiry, unchanged usage and original answer and correction admission and rollback. The final cluster was stopped and removed. An earlier compile-only failure left ignored diagnostics. The bound timestamp census passed all 80 sites.
 - [x] **LOCKSTEP** — The messages chapter describes the common stored UTC instant in the two audits and the check response.
 - Commit: REASONBRAID-REPAIR-1858 (leaf GENERATED-ARTIFACTS.6.17.5.78).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.79
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1860 | Migrate private mailbox release, exposure and projection dates
+- Behavior: read private release and exposure times through checked UTC on the creating transaction. Use that exposure for the original projection and retain stored microseconds in source and founding root dates.
+- Limits: PostgreSQL supplies microseconds. The reservation record still supplies its original issue and expiry interface. Original metadata cannot reconstruct the retained private operation.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Private release, retained exposure and command projection still decoded their stored dates with SQLx Chrono. The original exposure and release writes each sample a database clock after their accounting lock.
+- [x] **ADDRESSED** — Decode both resulting timestamps as checked UTC, bind the original exposure into the command projection and check its source and root dates with the same database codec. Preserve the creating transaction and original ownership boundaries.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --lib --offline -- --nocapture --test-threads=1 --exact mailbox::pending::tests::only_original_private_operation_can_release node_channel::mailbox_caller::guarded::tests::original_delivery::only_original_delivery_projects_exact_command_and_rechecks_after_callback_wait node_channel::mailbox_caller::guarded::tests::selection::bounded_selection_retains_original_callback_only_across_confirmed_probes` passed three in the owned PostgreSQL runner. The private control compared returned closure and exposure with stored dates. The delivery fixture independently compared both root stamps and verified the source's dates and the strict encoded roundtrip.
+- [x] **NO REGRESSION** — Native results cover late private release, original exposure rollback, retained same-transaction identity, immutable root caps and no-owner replay. Actual source and callback waits retain the advancing checks. The final cluster was stopped and removed. The bound timestamp census passed all 80 sites.
+- [x] **LOCKSTEP** — The messages chapter explains the stored UTC microseconds in release, exposure and original command dates.
+- Commit: REASONBRAID-REPAIR-1860 (leaf GENERATED-ARTIFACTS.6.17.5.79).

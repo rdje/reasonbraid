@@ -11806,12 +11806,11 @@ async fn admin_backups(
     )
     .await?;
     let dir = state.backup_dir.clone();
-    let body =
-        tokio::task::spawn_blocking(move || crate::backups::report(dir.as_deref(), Utc::now()))
-            .await
-            .map_err(|e| {
-                ControlApiError::internal_with_log(format!("the backup report failed: {e}"))
-            })?;
+    let body = tokio::task::spawn_blocking(move || {
+        crate::backups::report(dir.as_deref(), UtcTimestamp::now())
+    })
+    .await
+    .map_err(|e| ControlApiError::internal_with_log(format!("the backup report failed: {e}")))?;
     Ok(([("x-reasonbraid-authorization", receipt)], Json(body)).into_response())
 }
 

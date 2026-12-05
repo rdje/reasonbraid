@@ -21,7 +21,7 @@
 
 use std::path::Path;
 
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -37,7 +37,7 @@ struct BackupReceipt {
     dump: String,
     bytes: u64,
     sha256: String,
-    taken_at: DateTime<Utc>,
+    taken_at: UtcTimestamp,
     database: String,
 }
 
@@ -46,7 +46,7 @@ struct RestoreReceipt {
     receipt: String,
     dump: String,
     sha256: String,
-    restored_at: DateTime<Utc>,
+    restored_at: UtcTimestamp,
     target_database: String,
     migrations: u64,
 }
@@ -63,7 +63,7 @@ fn read_json<T: for<'de> Deserialize<'de>>(path: &Path) -> Option<T> {
 /// The report for `dir` as of `now`, or the undeclared answer when no backup
 /// directory was configured. Synchronous: it reads a directory, so an async
 /// caller runs it on the blocking pool.
-pub fn report(dir: Option<&Path>, now: DateTime<Utc>) -> Value {
+pub fn report(dir: Option<&Path>, now: UtcTimestamp) -> Value {
     let Some(dir) = dir else {
         return json!({
             "declared": false,
@@ -85,7 +85,7 @@ pub fn report(dir: Option<&Path>, now: DateTime<Utc>) -> Value {
         }
     };
 
-    let mut backups: Vec<(DateTime<Utc>, Value)> = Vec::new();
+    let mut backups: Vec<(UtcTimestamp, Value)> = Vec::new();
     let mut unreadable = Vec::new();
     let mut accepted = false;
     for name in entries.iter().filter(|n| n.ends_with(BACKUP_SUFFIX)) {
@@ -114,14 +114,14 @@ pub fn report(dir: Option<&Path>, now: DateTime<Utc>) -> Value {
                 "dump": receipt.dump,
                 "database": receipt.database,
                 "taken_at": receipt.taken_at.to_rfc3339(),
-                "age_ms": (now - receipt.taken_at).num_milliseconds(),
+                "age_ms": now.signed_millis_since(receipt.taken_at),
                 "bytes": receipt.bytes,
                 "file": file,
                 "restore_test": match &restore {
                     None => json!(null),
                     Some(r) => json!({
                         "restored_at": r.restored_at.to_rfc3339(),
-                        "age_ms": (now - r.restored_at).num_milliseconds(),
+                        "age_ms": now.signed_millis_since(r.restored_at),
                         "target_database": r.target_database,
                         "migrations": r.migrations,
                         "matches_backup": r.sha256 == receipt.sha256,
@@ -195,14 +195,14 @@ mod tests {
             dir,
             &format!("{dump}{RESTORE_SUFFIX}"),
             json!({ "receipt": RESTORE_FORMAT, "dump": dump, "sha256": sha,
-                    "restored_at": "2026-09-22T12:00:00Z", "target_database": "t",
+                    "restored_at": "2026-09-22T13:00:00.001250Z", "target_database": "t",
                     "migrations": 88 }),
         );
     }
 
     #[test]
     fn an_undeclared_directory_is_not_a_recovery_control() {
-        let body = report(None, Utc::now());
+        let body = report(None, UtcTimestamp::now());
         assert_eq!(body["declared"], json!(false));
         assert_eq!(body["recovery_control"], json!("not_accepted"));
     }
@@ -215,14 +215,24 @@ mod tests {
         let fixture = Fixture::create("backup-report-tests", "verdict").unwrap();
         let dir = fixture.join("backups");
         std::fs::create_dir(&dir).unwrap();
-        let now: DateTime<Utc> = "2026-09-22T13:00:00Z".parse().unwrap();
+        let now = UtcTimestamp::parse_rfc3339("2026-09-22T13:00:00Z").unwrap();
 
-        backup(&dir, "a.dump", b"AAAA", "2026-09-22T10:00:00Z", "aa");
+        backup(
+            &dir,
+            "a.dump",
+            b"AAAA",
+            "2026-09-22T11:00:00.123456789+01:00",
+            "aa",
+        );
         let body = report(Some(&dir), now);
         assert_eq!(body["recovery_control"], json!("not_accepted"), "{body}");
         assert_eq!(body["backups"][0]["file"], json!("intact"));
         assert_eq!(body["backups"][0]["restore_test"], json!(null));
-        assert_eq!(body["newest_backup_age_ms"], json!(3 * 3_600_000));
+        assert_eq!(body["newest_backup_age_ms"], json!(10_799_876));
+        assert_eq!(
+            body["backups"][0]["taken_at"],
+            json!("2026-09-22T10:00:00.123456789+00:00")
+        );
         assert_eq!(body["newest_restore_tested_backup_age_ms"], json!(null));
 
         restored(&dir, "a.dump", "not-aa");
@@ -238,7 +248,12 @@ mod tests {
         assert_eq!(body["recovery_control"], json!("accepted"), "{body}");
         assert_eq!(
             body["newest_restore_tested_backup_age_ms"],
-            json!(3 * 3_600_000)
+            json!(10_799_876)
+        );
+        assert_eq!(body["backups"][0]["restore_test"]["age_ms"], json!(-1));
+        assert_eq!(
+            body["backups"][0]["restore_test"]["restored_at"],
+            json!("2026-09-22T13:00:00.001250+00:00")
         );
     }
 
@@ -250,14 +265,14 @@ mod tests {
         let fixture = Fixture::create("backup-report-tests", "damage").unwrap();
         let dir = fixture.join("backups");
         std::fs::create_dir(&dir).unwrap();
-        let now = Utc::now();
+        let now = UtcTimestamp::now();
 
         backup(&dir, "old.dump", b"OLD!", "2026-09-21T10:00:00Z", "o");
         restored(&dir, "old.dump", "o");
         std::fs::write(dir.join("old.dump"), b"OL").unwrap(); // truncated
         backup(&dir, "gone.dump", b"GONE", "2026-09-22T10:00:00Z", "g");
         std::fs::remove_file(dir.join("gone.dump")).unwrap();
-        std::fs::write(dir.join("partial.dump"), b"PG").unwrap(); // a failed pg_dump
+        std::fs::write(dir.join("partial.dump"), b"PG").unwrap(); // no receipt
         std::fs::write(dir.join("junk.dump.backup.json"), b"{").unwrap();
 
         let body = report(Some(&dir), now);
@@ -291,7 +306,7 @@ mod tests {
             json!({ "receipt": BACKUP_FORMAT, "dump": "../x.dump", "bytes": 1,
                     "sha256": "s", "taken_at": "2026-09-22T10:00:00Z", "database": "d" }),
         );
-        let body = report(Some(&dir), Utc::now());
+        let body = report(Some(&dir), UtcTimestamp::now());
         assert_eq!(body["unreadable_receipts"], json!(["x.dump.backup.json"]));
         assert_eq!(body["backups"], json!([]));
     }

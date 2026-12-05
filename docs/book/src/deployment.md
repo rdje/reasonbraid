@@ -311,10 +311,14 @@ GET /v1/admin/backups
   (its file is still there, at the recorded size) **and** has a restore receipt
   for the same bytes. This is §17.5's rule: a backup that was never
   test-restored is listed, but does not count.
-- `file` is `intact`, `size_mismatch` or `missing`, re-checked on every read.
-- `unreceipted_dumps` names dump files with no receipt, which is what a failed
-  `pg_dump` leaves behind. `unreadable_receipts` names receipts that cannot be
-  used.
+- `file` is `intact`, `size_mismatch` or `missing`, checked against the
+  recorded size on every read. The restore script checks the file's digest
+  before restoring it.
+- `unreceipted_dumps` names dump files with no receipt. For example, the
+  completed dump may have been published before receipt creation failed.
+  `unreadable_receipts` names receipts that cannot be used.
+- The report shows `taken_at` and `restored_at` in UTC. The `age_ms` values
+  are signed whole milliseconds relative to the report clock.
 - Without `--backup-dir` the answer is `"declared": false`, meaning no backup
   can be reported. It does not mean there are none.
 

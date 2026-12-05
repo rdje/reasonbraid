@@ -2999,8 +2999,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     independent work with no timed reservation. ReasonBraid holds no slot.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.64`
-  Status: `pending` — migrate backup and restore receipt reporting dates.
-  Owner: engineering, after the workload certificate clock migration.
+  Status: `done` — migrate backup and restore receipt reporting dates.
+  Owner: REASONBRAID-REPAIR-1844, after clean `c4515233`.
   Scope: move receipt timestamps, chronological ordering and signed ages to
     shared UTC. Preserve the existing receipt file format and recovery verdict.
     Clarify the size check on the status route, the digest check at restore
@@ -3008,6 +3008,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check a fractional offset, signed age and unchanged recovery
     classification. Exercise the status route with real backup and restore
     receipts in isolated PostgreSQL.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.65`
+  Status: `pending` — migrate acquisition receipt dates.
+  Owner: engineering, after the backup receipt reporting slice.
+  Scope: move HTTP, Git, browser and extraction `acquired_at` values
+    and their ordinary producers to shared UTC. Preserve the receipt fields,
+    current evidence persistence and separate snapshot retrieval timestamps.
+    Clarify present per-chunk storage behavior in the evidence guide and
+    leave its reliability repair owned by `.6.23`.
+  Acceptance: check exact receipt precision in the HTTP and Git receipt
+    units and exercise normal acquisition and stored evidence paths.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3087,6 +3098,26 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     handle legacy rows with no completion timestamp, keep the per-tenant
     scope and one-due constraint, and synchronize the decision and the book.
 
+- ID: `GENERATED-ARTIFACTS.6.23`
+  Status: `pending` — report failed derivation writes in acquisition results.
+  Owner: engineering, after publication and the queued peer reminders, before
+    the search payload follow-up. Priority P2.
+  Source finding: the R3 render and R2 extraction branches report a failed
+    parent snapshot as `evidence_unstored`. Once the parent is stored, both
+    branches discard each chunk derivation submission's result before
+    returning the acquisition receipt. A completed receipt can therefore
+    carry a chunk whose edge was never recorded.
+  Reproduction: run the existing render and extraction fixtures with
+    derivation writes withheld while the parent can still be saved. Read
+    the acquisition receipt and query the parent's derivation list. Confirm
+    this sequence when the repair is activated.
+  Impact: the caller cannot tell from the response whether all returned
+    chunks are addressable as derivations. Reliability repair affects both
+    packs and must handle retries after a partial sequence.
+  Acceptance: expose per-chunk persistence failure through the existing
+    acquisition contract, keep persisted parents and successful edges
+    consistent on retry, and update the evidence guide.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -3118,7 +3149,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.64` | `pending` | Migrate backup and restore receipt reporting dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.65` | `pending` | Migrate acquisition receipt dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3191,12 +3222,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cr | `GENERATED-ARTIFACTS.6.17.5.61` | `done` | Three unit cases and two live controls verify exact health freshness, initial probing and last-up time. |
 | 1cs | `GENERATED-ARTIFACTS.6.17.5.62` | `done` | Eight unit cases and four native controls verify UTC hours, established input, grant admission and delivery. |
 | 1ct | `GENERATED-ARTIFACTS.6.17.5.63` | `done` | Four certificate controls and three PostgreSQL cases verify signed expiry, precise renewal and normal rotation. |
+| 1cu | `GENERATED-ARTIFACTS.6.17.5.64` | `done` | Four backup report units and one real backup and restore status case pass. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
 | 1x | `GENERATED-ARTIFACTS.6.18` | `pending` | Reconcile the schema inventory and alias guidance before artifact review. |
 | 1xa | `GENERATED-ARTIFACTS.6.20` | `pending` | Explain which send and reply receipt modes contain private identifiers. |
 | 1xb | `GENERATED-ARTIFACTS.6.22` | `pending` | After publication and peer reminders, verify and repair completed policy review coverage. |
+| 1xc | `GENERATED-ARTIFACTS.6.23` | `pending` | After publication and peer reminders, verify and report failed derivation writes. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -6068,3 +6101,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test node_enrollment --offline -- --nocapture --test-threads=1 --exact a_token_enrolls_exactly_once_and_lands_identity_rows the_ca_mints_its_own_successor_once_and_every_server_adopts_it` passed 2 with 25 filtered out. Native `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --nocapture --test-threads=1 --exact rotation_issues_a_fresh_certificate_and_both_identities_handshake` passed 1 with 96 filtered out. The runner stopped and removed the owned PostgreSQL cluster.
 - [x] **SOURCE REVIEW / LOCKSTEP** — Only the Core signed time method's visibility and documentation changed in the guarded source closure. Review that method against R1842. The mailbox source review still passes for preparation111 and consumer59. The channel chapter states the certificate's whole-second stored precision.
 - Commit: REASONBRAID-REPAIR-1843 (leaf GENERATED-ARTIFACTS.6.17.5.63).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.64
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1844 | Migrate backup and restore receipt reporting dates
+- Behavior: decode backup and restore receipt dates as shared UTC, retain receipt order and report signed whole-millisecond ages. Preserve the existing `+00:00` timestamp spelling and full available fraction.
+- Limits: scoped to reporting. The status route compares the file size and recorded receipt digests. The restore script checks the file's digest before restore. The receipt format and recovery rule are the same.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The operator report used Chrono for both receipt structures, date ordering and age. The book also attributed an unreceipted finished dump to a failed dump operation, whereas the producer only publishes the finished dump after `pg_dump` succeeds and then writes the receipt.
+- [x] **ADDRESSED** — Reuse shared UTC parsing and exact signed age arithmetic in the report. Explain the size and digest checks in their actual entry points.
+- [x] **FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-server --lib backups::tests -- --nocapture --test-threads=1` passed 4 with 357 filtered out. Evidence includes a nine-digit offset timestamp, an exact signed age, missing and truncated dumps, and the unchanged recovery classification.
+- [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test backup_restore --offline -- --nocapture --test-threads=1 --exact the_backup_status_is_reported_from_what_the_scripts_leave_behind` passed 1 with 1 filtered out. It runs the existing backup and restore recipes, checks the report before and after the restore, and excludes a damaged dump. The runner stopped and removed the owned PostgreSQL cluster.
+- [x] **LOCKSTEP** — The deployment chapter describes report time precision, the restore digest check and when a completed dump can lack a receipt.
+- Commit: REASONBRAID-REPAIR-1844 (leaf GENERATED-ARTIFACTS.6.17.5.64).

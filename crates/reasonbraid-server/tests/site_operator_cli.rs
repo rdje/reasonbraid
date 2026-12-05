@@ -8,8 +8,7 @@ use std::str::FromStr;
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use chrono::Utc;
-use reasonbraid_core::{GrantSubject, HumanPrincipalId};
+use reasonbraid_core::{GrantSubject, HumanPrincipalId, UtcTimestamp};
 use reasonbraid_server::site_authority::{
     self as site, Action, Reason, RegistryCommand, RegistryName, Scope,
 };
@@ -153,10 +152,12 @@ fn documented_operator_sql(login: &str) -> String {
 }
 
 fn scope() -> Scope {
+    let now = UtcTimestamp::now();
+    let hour = Duration::from_secs(60 * 60);
     Scope {
         actions: vec![Action::RegionDeclare],
-        valid_from: Utc::now() - chrono::Duration::hours(1),
-        expires_at: Utc::now() + chrono::Duration::hours(1),
+        valid_from: now.checked_sub_duration(hour).unwrap(),
+        expires_at: now.checked_add_duration(hour).unwrap(),
     }
 }
 
@@ -218,7 +219,7 @@ async fn protected_cli_issues_uses_disables_and_audits_exact_authority() {
     let Some(pool) = pool().await else { return };
     let url = std::env::var("DATABASE_URL").unwrap();
     let scope = scope();
-    let from = scope.valid_from.to_rfc3339();
+    let from = "1970-01-01T01:59:59.999999999+02:00".to_owned();
     let until = scope.expires_at.to_rfc3339();
     let actor = GrantSubject::Human(HumanPrincipalId::new());
     let subject = format!("human:{}", actor.id_string());
@@ -241,6 +242,10 @@ async fn protected_cli_issues_uses_disables_and_audits_exact_authority() {
     .await;
     let boundary = json(&issued, 0);
     assert_eq!(boundary["result"]["issued_by"], "postgres");
+    assert_eq!(
+        boundary["result"]["scope"]["valid_from"],
+        "1969-12-31T23:59:59.999999Z"
+    );
     let boundary_id = boundary["result"]["boundary_id"].as_str().unwrap();
     let grant = run(
         &url,
@@ -265,6 +270,7 @@ async fn protected_cli_issues_uses_disables_and_audits_exact_authority() {
     let grant_id = grant["result"]["grant_id"].as_str().unwrap();
     assert_eq!(grant["result"]["subject"]["kind"], "human");
     assert_eq!(grant["result"]["subject"]["id"], actor.id_string());
+    assert_eq!(grant["result"]["scope"], boundary["result"]["scope"]);
     let command = |region: &str| RegistryCommand::DeclareRegion {
         region: RegistryName::new(region).unwrap(),
         reason: Reason::new("operator CLI proof").unwrap(),

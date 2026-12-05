@@ -658,8 +658,8 @@ async fn http_grant_expiry_is_rechecked_after_the_guard_wait() {
     let actor = subject();
     let scope = Scope {
         actions: vec![Action::RegionDeclare],
-        valid_from: Utc::now() - Duration::hours(1),
-        expires_at: Utc::now() + Duration::hours(1),
+        valid_from: (Utc::now() - Duration::hours(1)).into(),
+        expires_at: (Utc::now() + Duration::hours(1)).into(),
     };
     let parent = site::issue_boundary(&pool, &scope, &reason())
         .await
@@ -670,7 +670,7 @@ async fn http_grant_expiry_is_rechecked_after_the_guard_wait() {
         .unwrap();
     let expiry = now + Duration::seconds(3);
     let scope = Scope {
-        expires_at: expiry,
+        expires_at: expiry.into(),
         ..scope
     };
     site::issue_grant(

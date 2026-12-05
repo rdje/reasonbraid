@@ -105,8 +105,8 @@ pub(crate) async fn caller_owned_site_gate(
         .unwrap();
     let ceiling = Scope {
         actions: vec![Action::RegistryInspect],
-        valid_from: at - ChronoDuration::seconds(1),
-        expires_at: at + ChronoDuration::hours(1),
+        valid_from: (at - ChronoDuration::seconds(1)).into(),
+        expires_at: (at + ChronoDuration::hours(1)).into(),
     };
     // These are the actual protected operator APIs: SESSION_USER on the owned
     // server issues root authority explicitly; no tenant grant is upgraded.
@@ -114,7 +114,7 @@ pub(crate) async fn caller_owned_site_gate(
         .await
         .unwrap();
     let scope = Scope {
-        expires_at: at + ChronoDuration::seconds(4),
+        expires_at: (at + ChronoDuration::seconds(4)).into(),
         ..ceiling
     };
     let issued = crate::site_authority::issue_grant(

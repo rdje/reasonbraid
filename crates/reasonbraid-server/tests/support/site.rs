@@ -1,7 +1,7 @@
 //! Test fixtures issue site authority only through the deployment-controlled service.
-use std::time::{Duration, SystemTime};
+use std::time::Duration;
 
-use reasonbraid_core::GrantSubject;
+use reasonbraid_core::{GrantSubject, UtcTimestamp};
 use reasonbraid_server::site_authority::{self as site, Action, Reason, Scope};
 use sqlx::PgPool;
 
@@ -28,11 +28,15 @@ pub async fn provision(pool: &PgPool, principal: &str, actions: &[Action]) -> (S
     } else {
         GrantSubject::Role(principal.parse().unwrap())
     };
-    let now = SystemTime::now();
+    let now = UtcTimestamp::now();
     let scope = Scope {
         actions: actions.to_vec(),
-        valid_from: (now - Duration::from_secs(2 * 60 * 60)).into(),
-        expires_at: (now + Duration::from_secs(4 * 60 * 60)).into(),
+        valid_from: now
+            .checked_sub_duration(Duration::from_secs(2 * 60 * 60))
+            .unwrap(),
+        expires_at: now
+            .checked_add_duration(Duration::from_secs(4 * 60 * 60))
+            .unwrap(),
     };
     let reason = Reason::new("explicit operator-issued HTTP test authority").unwrap();
     let boundary = site::issue_boundary(pool, &scope, &reason).await.unwrap();

@@ -131,7 +131,7 @@ pub async fn issue_boundary(
         reason,
     );
     let (mut tx, at) = begin_operator(pool, &mut intent).await?;
-    if scope.expires_at <= at {
+    if scope.expires_at <= UtcTimestamp::from(at) {
         return refused(tx, &intent, at, "expired_scope").await;
     }
     sqlx::query(
@@ -497,9 +497,9 @@ pub async fn issue_grant(
     if ceiling.status != "active" || ceiling.expires_at <= at {
         return refused(tx, &intent, at, "boundary_unavailable").await;
     }
-    if scope.expires_at <= at
-        || scope.valid_from < ceiling.valid_from
-        || scope.expires_at > ceiling.expires_at
+    if scope.expires_at <= UtcTimestamp::from(at)
+        || scope.valid_from < UtcTimestamp::from(ceiling.valid_from)
+        || scope.expires_at > UtcTimestamp::from(ceiling.expires_at)
         || !scope
             .actions
             .iter()

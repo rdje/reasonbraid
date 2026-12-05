@@ -200,8 +200,8 @@ async fn grant_and_policy(
     let reason = site::Reason::new("explicit Native mailbox issuer capability").unwrap();
     let scope = site::Scope {
         actions: vec![site::Action::MailboxHandleGrantIssue],
-        valid_from: now - TimeDelta::minutes(1),
-        expires_at: now + TimeDelta::minutes(20),
+        valid_from: (now - TimeDelta::minutes(1)).into(),
+        expires_at: (now + TimeDelta::minutes(20)).into(),
     };
     let root = site::issue_boundary(pool, &scope, &reason).await.unwrap();
     let cap = site::issue_grant(

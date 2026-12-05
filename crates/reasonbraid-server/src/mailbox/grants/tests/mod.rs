@@ -113,8 +113,8 @@ pub(crate) async fn additional_handle_grants(
     );
     let scope = site::Scope {
         actions: vec![site::Action::MailboxHandleGrantIssue],
-        valid_from: at - ChronoDuration::seconds(1),
-        expires_at: at + ChronoDuration::hours(1),
+        valid_from: (at - ChronoDuration::seconds(1)).into(),
+        expires_at: (at + ChronoDuration::hours(1)).into(),
     };
     let root = site::issue_boundary(pool, &scope, &reason).await.unwrap();
     site::issue_grant(

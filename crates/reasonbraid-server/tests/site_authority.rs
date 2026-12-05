@@ -8,7 +8,7 @@ use std::sync::OnceLock;
 use std::time::Duration as StdDuration;
 
 use chrono::{DateTime, Duration, TimeZone, Utc};
-use reasonbraid_core::{AgentRoleId, GrantSubject, HumanPrincipalId};
+use reasonbraid_core::{AgentRoleId, GrantSubject, HumanPrincipalId, UtcTimestamp};
 use reasonbraid_server::site_authority::{
     self as site, Action, Disable, Error, Reason, RegistryCommand, RegistryName, Scope,
 };
@@ -48,10 +48,15 @@ fn reason(value: &str) -> Reason {
     Reason::new(value).unwrap()
 }
 fn scope(actions: &[Action]) -> Scope {
+    let now = UtcTimestamp::now();
     Scope {
         actions: actions.to_vec(),
-        valid_from: Utc::now() - Duration::hours(2),
-        expires_at: Utc::now() + Duration::hours(4),
+        valid_from: now
+            .checked_sub_duration(StdDuration::from_secs(2 * 60 * 60))
+            .unwrap(),
+        expires_at: now
+            .checked_add_duration(StdDuration::from_secs(4 * 60 * 60))
+            .unwrap(),
     }
 }
 fn all_actions() -> Vec<Action> {
@@ -302,6 +307,11 @@ async fn role_subjects_and_invalid_issuance_have_explicit_contracts() {
             expires_at: valid.valid_from,
             ..valid.clone()
         },
+        Scope {
+            valid_from: "2000-01-01T00:00:00.123456001Z".parse().unwrap(),
+            expires_at: "2000-01-01T00:00:00.123456999Z".parse().unwrap(),
+            ..valid.clone()
+        },
     ] {
         let outcome = site::issue_boundary(&pool, &invalid, &reason("invalid scope")).await;
         assert!(
@@ -337,8 +347,8 @@ async fn issued_scope_preserves_legacy_postgres_timestamps() {
     let extended_year = Utc.with_ymd_and_hms(10_000, 1, 1, 0, 0, 0).unwrap();
     let scope = Scope {
         actions: vec![Action::RegionDeclare],
-        valid_from: DateTime::from_timestamp(-1, 999_999_999).unwrap(),
-        expires_at: extended_year + Duration::nanoseconds(123_456_789),
+        valid_from: UtcTimestamp::from_unix_parts(-1, 999_999_999).unwrap(),
+        expires_at: "+10000-01-01T00:00:00.123456789Z".parse().unwrap(),
     };
     let legacy_start = DateTime::from_timestamp_micros(-1).unwrap();
     let legacy_expiry = extended_year + Duration::microseconds(123_456);
@@ -395,7 +405,7 @@ async fn issued_scope_preserves_legacy_postgres_timestamps() {
     }
 
     let outside = Scope {
-        expires_at: legacy_expiry + Duration::microseconds(1),
+        expires_at: "+10000-01-01T00:00:00.123457Z".parse().unwrap(),
         ..scope
     };
     refused(
@@ -565,7 +575,10 @@ async fn actual_parent_binding_and_every_usable_grant_are_checked() {
     )
     .await;
     let longer = Scope {
-        expires_at: scope.expires_at + Duration::hours(1),
+        expires_at: scope
+            .expires_at
+            .checked_add_duration(StdDuration::from_secs(60 * 60))
+            .unwrap(),
         ..scope.clone()
     };
     refused(
@@ -968,7 +981,7 @@ async fn validity_is_evaluated_after_the_guard_wait_using_database_time() {
         .unwrap();
     let expiry = database_now + Duration::seconds(3);
     let grant_scope = Scope {
-        expires_at: expiry,
+        expires_at: expiry.into(),
         ..parent_scope
     };
     site::issue_grant(

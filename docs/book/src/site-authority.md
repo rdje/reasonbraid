@@ -192,9 +192,10 @@ The service samples `decided_at` from PostgreSQL after acquiring the authority
 guard. Caller-supplied validity times round down to whole microseconds before
 comparison. For example, `1969-12-31T23:59:59.999999999Z` becomes
 `1969-12-31T23:59:59.999999Z` in the row, the issuance receipt and the audit scope.
-The SQLx Time codec writes those same microseconds to the boundary and grant
-columns. Existing database rows and the public scope JSON use their established
-formats.
+The same UTC instant appears in the boundary or grant row, the issuance scope
+and its audit scope. The operator CLI accepts RFC 3339 values with explicit
+offsets. For example, `2026-12-01T10:00:00+02:00` appears in the issued scope as
+`2026-12-01T08:00:00Z`.
 
 Issuance facts are immutable. In particular, an existing grant cannot be moved
 to a different boundary. Revoking an old boundary and issuing an unrelated new

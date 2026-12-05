@@ -213,8 +213,8 @@ pub(crate) async fn public_handle_grants(
     );
     let scope = site::Scope {
         actions: vec![site::Action::MailboxHandleGrantIssue],
-        valid_from: at - Duration::seconds(1),
-        expires_at: at + Duration::hours(1),
+        valid_from: (at - Duration::seconds(1)).into(),
+        expires_at: (at + Duration::hours(1)).into(),
     };
     let parent = site::issue_boundary(pool, &scope, &reason).await.unwrap();
     site::issue_grant(

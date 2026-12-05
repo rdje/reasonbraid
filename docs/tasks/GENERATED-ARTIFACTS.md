@@ -3060,15 +3060,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     chapter govern the narrow write migration.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.69`
-  Status: `pending` — migrate protected site boundary and grant windows.
-  Owner: engineering, after the snapshot retention clocks.
+  Status: `done` — migrate protected site boundary and grant windows.
+  Owner: REASONBRAID-REPAIR-1849, after clean `1b0471b4`.
   Scope: move typed issuance and the `rb-site` CLI to shared UTC. Preserve
     floor-to-microsecond normalization, identical parent/child coverage,
     checked PostgreSQL binds and the scope receipts required by ROADMAP
     §4.4, §4.5 and §16.4. The post-lock evaluation clock is a separate slice.
+    The site-operator authority decision, database timestamp decision and
+    operator chapter govern the typed issuance and CLI contracts.
   Acceptance: check a historical fractional input, an extended-year
     expiry, parent containment, a window collapsed after normalization
     and the normal protected CLI.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.70`
+  Status: `pending` — migrate shared site authority clocks and date reads.
+  Owner: engineering, after the protected issuance windows.
+  Scope: move the guarded database clock, grant evaluation and site audit
+    dates to shared UTC. Keep the existing transaction order, checked
+    PostgreSQL boundaries and operator denial path. Migrate the corresponding
+    exporter and shared registry dates within the site authority service.
+  Acceptance: check a grant expiring while queued, ordered revocation and
+    audit rollback, registry reads and the exact database clock in committed
+    site effects. Retain the timestamp census's provenance checks.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -3217,7 +3230,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.69` | `pending` | Migrate protected site boundary and grant validity windows. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.70` | `pending` | Migrate shared site authority clocks and date reads. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -3295,6 +3308,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1cw | `GENERATED-ARTIFACTS.6.17.5.66` | `done` | Four PostgreSQL cases pass for exact stored snapshot dates, tenant freshness, replay and retention. |
 | 1cx | `GENERATED-ARTIFACTS.6.17.5.67` | `done` | Five native PostgreSQL cases pass for both snapshot classes, offset precision, replay and tenant transfer. |
 | 1cy | `GENERATED-ARTIFACTS.6.17.5.68` | `done` | Six PostgreSQL cases pass for strict TTL boundaries, a common sweep clock, named tombstones and upgraded rows. |
+| 1cz | `GENERATED-ARTIFACTS.6.17.5.69` | `done` | Six native issuance cases and the book capability check pass after moving protected validity windows to UTC. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -6241,3 +6255,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test evidence_git_snapshot --offline -- --nocapture --test-threads=1 --exact a_tombstoned_commit_acquired_again_is_a_new_row` and `cargo test --locked -p reasonbraid-server --test migration_upgrade --offline -- --nocapture --test-threads=1 --exact a_retention_class_nobody_knows_becomes_standard_on_upgrade` passed one each. The owned cluster was stopped and removed. `python3 -B scripts/census_bound_instants.py --check` passed all 80 sites.
 - [x] **LOCKSTEP** — The evidence rules chapter states the class cutoffs, strict boundary, replay age and sweep time precision.
 - Commit: REASONBRAID-REPAIR-1848 (leaf GENERATED-ARTIFACTS.6.17.5.68).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.69
+
+- Change record: 2026-12-05 | REASONBRAID-REPAIR-1849 | Migrate protected site boundary and grant validity windows
+- Behavior: parse `rb-site` validity windows into shared UTC and floor both dates to PostgreSQL microseconds before comparing scopes or issuing receipts. The same instant goes to the stored scope and its receipt and audit.
+- Limits: CLI input retains the explicit-offset contract. The database guard and its shared evaluation clock migrate separately. The parity control still uses the established Chrono codec as an independent comparison.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The protected site scope and the CLI parser used Chrono. Issuance already normalized windows and encoded them with SQLx Time. Keep that floor, including for negative Unix instants, while replacing the scope type.
+- [x] **ADDRESSED** — Normalize the shared UTC scope before deriving issuance bounds and use the common database encoder. Reject a window whose endpoints collapse to one microsecond.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test site_authority --offline -- --nocapture --test-threads=1 --exact issued_scope_preserves_legacy_postgres_timestamps role_subjects_and_invalid_issuance_have_explicit_contracts actual_parent_binding_and_every_usable_grant_are_checked` passed three. Both scopes and their audits retain the historical and extended-year microseconds. `cargo test --locked -p reasonbraid-server --test site_operator_cli --offline -- --nocapture --test-threads=1 --exact protected_cli_issues_uses_disables_and_audits_exact_authority` passed one. Its offset input `1970-01-01T01:59:59.999999999+02:00` appears as `1969-12-31T23:59:59.999999Z` in the matching boundary and grant scopes.
+- [x] **NO REGRESSION** — Native PostgreSQL `cargo test --locked -p reasonbraid-server --test site_registry_http --offline -- --nocapture --test-threads=1 --exact http_grant_expiry_is_rechecked_after_the_guard_wait` and `cargo test --locked -p reasonbraid-server --test charters --offline -- --nocapture --test-threads=1 --exact an_operator_holding_charter_register_registers_through_the_site_act` passed one each. The owned cluster was stopped and removed. `cargo check --locked -p reasonbraid-server --test node_channel --offline` passed. The first lib-test compile identified two remaining mailbox fixtures, which were migrated in this leaf. The rerun `cargo test --locked -p reasonbraid-server --lib --offline -- --exact site_authority::book_capability_table::the_books_capability_table_names_every_site_action_once` passed one.
+- [x] **LOCKSTEP** — The site authority chapter gives an explicit offset example and states the agreement between stored, issued and audited scopes. The capability table still matches the library.
+- Commit: REASONBRAID-REPAIR-1849 (leaf GENERATED-ARTIFACTS.6.17.5.69).

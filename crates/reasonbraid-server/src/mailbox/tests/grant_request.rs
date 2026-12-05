@@ -81,8 +81,8 @@ pub(crate) async fn prepared_request_receipts(
         .unwrap();
     let scope = Scope {
         actions: vec![Action::MailboxHandleGrantIssue],
-        valid_from: at - Duration::seconds(1),
-        expires_at: at + Duration::hours(1),
+        valid_from: (at - Duration::seconds(1)).into(),
+        expires_at: (at + Duration::hours(1)).into(),
     };
     let reason = site::Reason::new(
         "Prepare explicitly rooted Handle issuer capability; no role grant issued",

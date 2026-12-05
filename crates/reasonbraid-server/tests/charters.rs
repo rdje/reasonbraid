@@ -292,15 +292,21 @@ async fn changing_the_set_leaves_the_earlier_charter_exactly_as_it_was() {
 /// `charters::register`, underneath the gate.
 #[tokio::test]
 async fn an_operator_holding_charter_register_registers_through_the_site_act() {
-    use chrono::{Duration, Utc};
+    use reasonbraid_core::UtcTimestamp;
     use reasonbraid_server::site_authority::{self as site, Action, Scope};
+    use std::time::Duration;
     let _guard = guard().await;
     let Some(pool) = pool().await else { return };
     let operator = GrantSubject::Human(HumanPrincipalId::new());
+    let now = UtcTimestamp::now();
     let scope = Scope {
         actions: vec![Action::CharterRegister],
-        valid_from: Utc::now() - Duration::hours(2),
-        expires_at: Utc::now() + Duration::hours(4),
+        valid_from: now
+            .checked_sub_duration(Duration::from_secs(2 * 60 * 60))
+            .unwrap(),
+        expires_at: now
+            .checked_add_duration(Duration::from_secs(4 * 60 * 60))
+            .unwrap(),
     };
     let reason = Reason::new("charter operator").unwrap();
     let boundary = site::issue_boundary(&pool, &scope, &reason)

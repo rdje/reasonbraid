@@ -28,7 +28,7 @@ use std::collections::BTreeSet;
 use std::fmt;
 
 use chrono::{DateTime, Utc};
-use reasonbraid_core::GrantSubject;
+use reasonbraid_core::{GrantSubject, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sqlx::{PgPool, Postgres, Transaction};
@@ -240,18 +240,20 @@ impl Action {
 #[derive(Debug, Clone)]
 pub struct Scope {
     pub actions: Vec<Action>,
-    pub valid_from: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
+    pub valid_from: UtcTimestamp,
+    pub expires_at: UtcTimestamp,
 }
 
 impl Scope {
     fn checked(&self) -> Result<CheckedScope, Error> {
         // PostgreSQL stores microseconds. Normalize before subset comparisons so
         // an identical parent/child scope does not fail on discarded nanoseconds.
-        let valid_from = DateTime::from_timestamp_micros(self.valid_from.timestamp_micros())
-            .ok_or(Error::InvalidInput("invalid validity timestamp"))?;
-        let expires_at = DateTime::from_timestamp_micros(self.expires_at.timestamp_micros())
-            .ok_or(Error::InvalidInput("invalid expiry timestamp"))?;
+        let valid_from =
+            from_timestamp_micros(self.valid_from.unix_nanoseconds().div_euclid(1_000))
+                .ok_or(Error::InvalidInput("invalid validity timestamp"))?;
+        let expires_at =
+            from_timestamp_micros(self.expires_at.unix_nanoseconds().div_euclid(1_000))
+                .ok_or(Error::InvalidInput("invalid expiry timestamp"))?;
         if self.actions.is_empty() || expires_at <= valid_from {
             return Err(Error::InvalidInput(
                 "scope requires actions and an increasing validity window",
@@ -273,27 +275,29 @@ impl Scope {
     }
 }
 
+fn from_timestamp_micros(micros: i128) -> Option<UtcTimestamp> {
+    let seconds = i64::try_from(micros.div_euclid(1_000_000)).ok()?;
+    let nanos = (micros.rem_euclid(1_000_000) * 1_000) as u32;
+    UtcTimestamp::from_unix_parts(seconds, nanos)
+}
+
 #[derive(Serialize)]
 struct CheckedScope {
     actions: Vec<String>,
-    valid_from: DateTime<Utc>,
-    expires_at: DateTime<Utc>,
+    valid_from: UtcTimestamp,
+    expires_at: UtcTimestamp,
 }
 
 impl CheckedScope {
     // Encode the same whole microseconds used by scope comparisons and receipts.
     fn database_valid_from(&self) -> Result<time::OffsetDateTime, Error> {
-        time::OffsetDateTime::from_unix_timestamp_nanos(
-            i128::from(self.valid_from.timestamp_micros()) * 1_000,
-        )
-        .map_err(|_| Error::InvalidInput("invalid validity timestamp"))
+        crate::db::encode_utc_timestamp(self.valid_from)
+            .map_err(|_| Error::InvalidInput("invalid validity timestamp"))
     }
 
     fn database_expires_at(&self) -> Result<time::OffsetDateTime, Error> {
-        time::OffsetDateTime::from_unix_timestamp_nanos(
-            i128::from(self.expires_at.timestamp_micros()) * 1_000,
-        )
-        .map_err(|_| Error::InvalidInput("invalid expiry timestamp"))
+        crate::db::encode_utc_timestamp(self.expires_at)
+            .map_err(|_| Error::InvalidInput("invalid expiry timestamp"))
     }
 }
 

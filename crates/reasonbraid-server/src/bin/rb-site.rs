@@ -6,9 +6,8 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
 use clap::{Args, Parser, Subcommand};
-use reasonbraid_core::GrantSubject;
+use reasonbraid_core::{GrantSubject, UtcTimestamp};
 use reasonbraid_server::site_authority::{
     self as site, Action, Collection, Disable, Reason, Scope,
 };
@@ -152,9 +151,8 @@ fn subject(value: &str) -> Result<GrantSubject, &'static str> {
     }
 }
 
-fn timestamp(value: &str) -> Result<DateTime<Utc>, &'static str> {
-    DateTime::parse_from_rfc3339(value)
-        .map(|value| value.with_timezone(&Utc))
+fn timestamp(value: &str) -> Result<UtcTimestamp, &'static str> {
+    UtcTimestamp::parse_rfc3339(value)
         .map_err(|_| "timestamp must be RFC3339 with an explicit UTC offset")
 }
 
@@ -165,10 +163,10 @@ struct Window {
     actions: Vec<Action>,
     /// Inclusive RFC3339 start, including an explicit UTC offset.
     #[arg(long, value_parser = timestamp)]
-    valid_from: DateTime<Utc>,
+    valid_from: UtcTimestamp,
     /// Exclusive RFC3339 expiry, including an explicit UTC offset.
     #[arg(long, value_parser = timestamp)]
-    expires_at: DateTime<Utc>,
+    expires_at: UtcTimestamp,
 }
 
 impl Window {

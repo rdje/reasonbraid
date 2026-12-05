@@ -264,7 +264,7 @@ async fn tenant_membership_alone_grants_nothing_and_denials_are_audited() {
             GrantAction::ThreadContribute,
             thread_target(tenant, "thr_00000000-0000-7000-8000-000000000101"),
         ),
-        Utc::now(),
+        UtcTimestamp::now(),
     )
     .await
     .unwrap();
@@ -348,7 +348,7 @@ async fn administrative_authority_is_never_implied() {
             GrantAction::TenantAdmin,
             tenant_target(tenant),
         ),
-        Utc::now(),
+        UtcTimestamp::now(),
     )
     .await
     .unwrap();
@@ -608,7 +608,9 @@ async fn thread_scoped_grants_cannot_authorize_tenant_wide_requests() {
             tenant_target(tenant),
         );
         let AuthorizationOutcome::Denied { record_id, .. } =
-            authorize(&pool, &context, Utc::now()).await.unwrap()
+            authorize(&pool, &context, UtcTimestamp::now())
+                .await
+                .unwrap()
         else {
             panic!("thread selector authorized tenant-wide {action}");
         };
@@ -638,7 +640,9 @@ async fn thread_scoped_grants_cannot_authorize_tenant_wide_requests() {
         thread_target(tenant, thread),
     );
     assert!(matches!(
-        authorize(&pool, &context, Utc::now()).await.unwrap(),
+        authorize(&pool, &context, UtcTimestamp::now())
+            .await
+            .unwrap(),
         AuthorizationOutcome::Allowed { .. }
     ));
     // Independent positive control: widen the stored fixture selector explicitly.
@@ -659,7 +663,9 @@ async fn thread_scoped_grants_cannot_authorize_tenant_wide_requests() {
             tenant_target(tenant),
         );
         assert!(matches!(
-            authorize(&pool, &context, Utc::now()).await.unwrap(),
+            authorize(&pool, &context, UtcTimestamp::now())
+                .await
+                .unwrap(),
             AuthorizationOutcome::Allowed { .. }
         ));
     }
@@ -693,7 +699,9 @@ async fn replacement_boundaries_never_reparent_a_grant_or_its_denial_record() {
         tenant_target(tenant),
     );
     assert!(matches!(
-        authorize(&pool, &context, Utc::now()).await.unwrap(),
+        authorize(&pool, &context, UtcTimestamp::now())
+            .await
+            .unwrap(),
         AuthorizationOutcome::Allowed { .. }
     ));
     sqlx::query("UPDATE enrollment_boundaries SET status = 'revoked' WHERE boundary_id = $1")
@@ -706,7 +714,9 @@ async fn replacement_boundaries_never_reparent_a_grant_or_its_denial_record() {
     replacement.policy_version = "replacement-policy".into();
     create_boundary(&pool, &replacement).await.unwrap();
     let AuthorizationOutcome::Denied { record_id, .. } =
-        authorize(&pool, &context, Utc::now()).await.unwrap()
+        authorize(&pool, &context, UtcTimestamp::now())
+            .await
+            .unwrap()
     else {
         panic!("an unrelated active boundary rearmed the revoked parent's grant");
     };
@@ -798,7 +808,7 @@ async fn newer_ineligible_grants_do_not_shadow_usable_authority_across_pages() {
     );
     for _ in 0..2 {
         let AuthorizationOutcome::Allowed { record_id, .. } =
-            authorize(&pool, &context, now).await.unwrap()
+            authorize(&pool, &context, now.into()).await.unwrap()
         else {
             panic!("ineligible newer grants hid the usable grant");
         };
@@ -815,7 +825,7 @@ async fn newer_ineligible_grants_do_not_shadow_usable_authority_across_pages() {
         .await
         .unwrap();
     let AuthorizationOutcome::Allowed { record_id, .. } =
-        authorize(&pool, &context, now).await.unwrap()
+        authorize(&pool, &context, now.into()).await.unwrap()
     else {
         panic!("revoking the first usable grant hid the remaining tied grant");
     };
@@ -830,7 +840,7 @@ async fn newer_ineligible_grants_do_not_shadow_usable_authority_across_pages() {
         .await
         .unwrap();
     assert!(matches!(
-        authorize(&pool, &context, now).await.unwrap(),
+        authorize(&pool, &context, now.into()).await.unwrap(),
         AuthorizationOutcome::Denied { .. }
     ));
 }
@@ -884,7 +894,9 @@ async fn delegated_selection_includes_the_whole_requested_scope() {
         thread_target(tenant, thread),
     );
     let AuthorizationOutcome::Allowed { record_id, .. } =
-        authorize(&pool, &context, Utc::now()).await.unwrap()
+        authorize(&pool, &context, UtcTimestamp::now())
+            .await
+            .unwrap()
     else {
         panic!("a narrower newer source hid the usable delegated authority");
     };
@@ -900,7 +912,9 @@ async fn delegated_selection_includes_the_whole_requested_scope() {
         scope: TargetSelector::Threads { threads: vec![] },
     });
     assert!(matches!(
-        authorize(&pool, &context, Utc::now()).await.unwrap(),
+        authorize(&pool, &context, UtcTimestamp::now())
+            .await
+            .unwrap(),
         AuthorizationOutcome::Denied { .. }
     ));
 }
@@ -942,7 +956,9 @@ async fn absent_authority_sources_do_not_borrow_caller_or_tenant_audit_reference
             tenant_target(tenant),
         );
         let AuthorizationOutcome::Denied { record_id, .. } =
-            authorize(&pool, &context, Utc::now()).await.unwrap()
+            authorize(&pool, &context, UtcTimestamp::now())
+                .await
+                .unwrap()
         else {
             panic!("absent source allowed")
         };
@@ -995,7 +1011,9 @@ async fn malformed_stored_authority_returns_an_error_without_fabricated_audit() 
         .execute(&pool)
         .await
         .unwrap();
-    assert!(authorize(&pool, &context, Utc::now()).await.is_err());
+    assert!(authorize(&pool, &context, UtcTimestamp::now())
+        .await
+        .is_err());
     let count: i64 =
         sqlx::query_scalar("SELECT count(*) FROM authorization_records WHERE tenant_id = $1")
             .bind(tenant)
@@ -1010,7 +1028,9 @@ async fn malformed_stored_authority_returns_an_error_without_fabricated_audit() 
         .await
         .unwrap();
     assert!(matches!(
-        authorize(&pool, &context, Utc::now()).await.unwrap(),
+        authorize(&pool, &context, UtcTimestamp::now())
+            .await
+            .unwrap(),
         AuthorizationOutcome::Allowed { .. }
     ));
     sqlx::query(
@@ -1020,7 +1040,9 @@ async fn malformed_stored_authority_returns_an_error_without_fabricated_audit() 
     .execute(&pool)
     .await
     .unwrap();
-    assert!(authorize(&pool, &context, Utc::now()).await.is_err());
+    assert!(authorize(&pool, &context, UtcTimestamp::now())
+        .await
+        .is_err());
     let count: i64 =
         sqlx::query_scalar("SELECT count(*) FROM authorization_records WHERE tenant_id = $1")
             .bind(tenant)
@@ -1037,7 +1059,9 @@ async fn malformed_stored_authority_returns_an_error_without_fabricated_audit() 
         .await
         .unwrap();
     assert!(matches!(
-        authorize(&pool, &context, Utc::now()).await.unwrap(),
+        authorize(&pool, &context, UtcTimestamp::now())
+            .await
+            .unwrap(),
         AuthorizationOutcome::Allowed { .. }
     ));
 
@@ -1055,7 +1079,7 @@ async fn malformed_stored_authority_returns_an_error_without_fabricated_audit() 
     .execute(&pool)
     .await
     .unwrap();
-    let unreadable_grant = authorize(&pool, &context, Utc::now()).await;
+    let unreadable_grant = authorize(&pool, &context, UtcTimestamp::now()).await;
     sqlx::query("UPDATE authority_grants SET expires_at = $2 WHERE grant_id = $1")
         .bind(&grt.grant_id)
         .bind(stored_grant_expiry)
@@ -1075,7 +1099,7 @@ async fn malformed_stored_authority_returns_an_error_without_fabricated_audit() 
     .execute(&pool)
     .await
     .unwrap();
-    let unreadable_parent = authorize(&pool, &context, Utc::now()).await;
+    let unreadable_parent = authorize(&pool, &context, UtcTimestamp::now()).await;
     assert!(
         matches!(&unreadable_parent, Err(sqlx::Error::Protocol(detail)) if detail == "stored enrollment boundary is malformed"),
         "{unreadable_parent:?}"
@@ -1128,7 +1152,7 @@ async fn scoped_commands_reach_only_the_allowed_threads() {
             GrantAction::ThreadContribute,
             thread_target(tenant, "thr_00000000-0000-7000-8000-000000000105"),
         ),
-        Utc::now(),
+        UtcTimestamp::now(),
     )
     .await
     .unwrap();
@@ -1143,7 +1167,7 @@ async fn scoped_commands_reach_only_the_allowed_threads() {
             GrantAction::ThreadInspect,
             thread_target(tenant, "thr_00000000-0000-7000-8000-000000000999"),
         ),
-        Utc::now(),
+        UtcTimestamp::now(),
     )
     .await
     .unwrap();
@@ -1188,7 +1212,7 @@ async fn expired_and_revoked_grants_are_denied() {
             GrantAction::ThreadContribute,
             thread_target(tenant, "thr_00000000-0000-7000-8000-000000000106"),
         ),
-        Utc::now(),
+        UtcTimestamp::now(),
     )
     .await
     .unwrap();
@@ -1213,7 +1237,7 @@ async fn a_tenant_without_a_boundary_is_denied() {
             GrantAction::ThreadContribute,
             thread_target(tenant, "thr_00000000-0000-7000-8000-000000000107"),
         ),
-        Utc::now(),
+        UtcTimestamp::now(),
     )
     .await
     .unwrap();
@@ -1260,8 +1284,8 @@ async fn digests_are_stable_across_identical_evaluations() {
         thread_target(tenant, "thr_00000000-0000-7000-8000-000000000108"),
     );
 
-    let first = authorize(&pool, &ctx, Utc::now()).await.unwrap();
-    let second = authorize(&pool, &ctx, Utc::now()).await.unwrap();
+    let first = authorize(&pool, &ctx, UtcTimestamp::now()).await.unwrap();
+    let second = authorize(&pool, &ctx, UtcTimestamp::now()).await.unwrap();
     let (
         AuthorizationOutcome::Allowed { record_id: a, .. },
         AuthorizationOutcome::Allowed { record_id: b, .. },
@@ -1314,7 +1338,8 @@ async fn record_readback_round_trips_through_the_core_type() {
         GrantAction::ThreadContribute,
         thread_target(tenant, "thr_00000000-0000-7000-8000-000000000109"),
     );
-    let at = Utc::now().with_nanosecond(123_456_789).unwrap();
+    let at =
+        UtcTimestamp::from_unix_parts(UtcTimestamp::now().unix_seconds(), 123_456_789).unwrap();
     let AuthorizationOutcome::Allowed {
         record_id,
         decided_at,
@@ -1323,7 +1348,7 @@ async fn record_readback_round_trips_through_the_core_type() {
     else {
         panic!("expected allowed");
     };
-    assert_eq!(decided_at, UtcTimestamp::from(at));
+    assert_eq!(decided_at, at);
     let record: AuthorizationDecisionRecord = load_authorization_record(&pool, &record_id)
         .await
         .unwrap()
@@ -1377,7 +1402,7 @@ async fn malformed_stored_records_refuse_without_guessing_or_panicking() {
         "decision = 'allowed', reason = 'contradictory denial reason'",
     ] {
         let AuthorizationOutcome::Denied { record_id, .. } =
-            authorize(&pool, &ctx, Utc::now()).await.unwrap()
+            authorize(&pool, &ctx, UtcTimestamp::now()).await.unwrap()
         else {
             panic!("the fixture has no grant");
         };
@@ -1427,7 +1452,7 @@ async fn inspection_evidence_readback_keeps_frozen_source_and_refuses_contradict
         tenant_target(tenant),
     );
     let AuthorizationOutcome::Denied { record_id, .. } =
-        authorize(&pool, &ctx, Utc::now()).await.unwrap()
+        authorize(&pool, &ctx, UtcTimestamp::now()).await.unwrap()
     else {
         panic!("fixture has no authority");
     };

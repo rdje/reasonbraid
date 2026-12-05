@@ -2918,6 +2918,7 @@ mod mailbox_policy_storage {
     use super::*;
     use reasonbraid_core::{
         actor_handle_for_subject, GrantAction, GrantSubject, MailboxResources, ResourceTarget,
+        UtcTimestamp,
     };
     use reasonbraid_server::{authorize, AuthorizationOutcome, CommandAuthz};
     use sqlx::postgres::PgQueryResult;
@@ -2987,10 +2988,11 @@ mod mailbox_policy_storage {
         };
         // Evaluation-time API for a stable, exclusive fixture, not a live
         // policy-admission/issuer/handling qualification.
-        let at = sqlx::query_scalar("SELECT clock_timestamp()")
+        let at: time::OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
             .fetch_one(pool)
             .await
             .unwrap();
+        let at = UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond()).unwrap();
         match authorize(pool, &context, at).await.unwrap() {
             AuthorizationOutcome::Allowed { record_id, .. } => record_id,
             denied => panic!("fixture administrator must be allowed: {denied:?}"),

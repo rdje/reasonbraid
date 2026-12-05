@@ -21,7 +21,6 @@
 //! on the boundary for Phase 2). The store is the control plane's own PostgreSQL —
 //! the dev profile trusts it as the authority store.
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     boundary_active_at, delegation_scope_is_subset, grant_active_at, grant_exceeds_boundary,
     policy_digest, ActorPrincipalId, AuthorityGrant, AuthorizationEvaluation,
@@ -918,10 +917,10 @@ fn evaluate(
 pub async fn authorize(
     pool: &PgPool,
     authz: &CommandAuthz,
-    at: DateTime<Utc>,
+    at: UtcTimestamp,
 ) -> Result<AuthorizationOutcome, sqlx::Error> {
     let mut tx = crate::db::begin(pool).await?;
-    let outcome = authorize_in_tx(&mut *tx, authz, at.into()).await?;
+    let outcome = authorize_in_tx(&mut *tx, authz, at).await?;
     tx.commit().await?;
     Ok(outcome)
 }

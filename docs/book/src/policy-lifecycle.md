@@ -833,21 +833,21 @@ The seven triggers are `elapsed_interval`, `dependency_change`,
 `evaluator_regression`.
 
 A `(publication, trigger)` gets a review when it has an occurrence recorded
-**after its latest review**, and no review of it is `due`:
+**after its latest covered time**, and no review of it is `due`.
 
-- run on a timer, **the verb is idempotent**: an occurrence already covered by a
-  review, due or done, schedules nothing;
-- the lifecycle **recurs**: an occurrence after a completed review schedules a
-  new review, with its own `review_id`;
-- the database allows at most one due review per pair. Once that review is
-  complete, a later schedule can consider occurrences recorded after the
-  review was created, including occurrences that arrived while it was due.
+- Repeated schedules are idempotent. An occurrence already covered by a
+  review, due or done, schedules nothing.
+- The database allows at most one due review per pair. Completion covers
+  occurrences recorded while that review was due, through its stored
+  completion time.
+- A later occurrence can schedule a new review with its own `review_id`.
 
-The scheduler compares stored occurrence and review creation dates at
-PostgreSQL's microsecond precision. A review created at
+The scheduler compares stored occurrence and coverage times at PostgreSQL's
+microsecond precision. A review completed at
 `2026-12-05T05:10:00.123456Z` covers an occurrence at that same instant.
-An occurrence at `2026-12-05T05:10:00.123457Z` can schedule a recurrence once
-the previous review is complete.
+An occurrence at `2026-12-05T05:10:00.123457Z` can schedule a recurrence.
+A completed review always covers through at least its creation time. A legacy
+review with no completion time uses its creation time as the cutoff.
 
 If a review cannot be stored the verb answers `500`; it never answers an empty
 list for a schedule it failed to write. It returns the reviews it created:

@@ -6899,40 +6899,6 @@ async fn the_scheduled_reviews_evaluate_the_triggers() {
     assert_eq!(status, 200, "the second schedule: {again}");
     assert_eq!(again.as_array().unwrap().len(), 0, "the dedupe holds");
 
-    // 5. The done transition + the re-done refusal.
-    let review_id = scheduled[0]["review_id"].as_str().unwrap().to_string();
-    let (status, done) = post(
-        &client,
-        &base,
-        &format!("/v1/policy-reviews/{review_id}/done"),
-        &human_id,
-        &json!({}),
-    )
-    .await;
-    assert_eq!(status, 200, "the review marks done: {done}");
-    assert_eq!(done["status"], json!("done"));
-    let (status, refused) = post(
-        &client,
-        &base,
-        &format!("/v1/policy-reviews/{review_id}/done"),
-        &human_id,
-        &json!({}),
-    )
-    .await;
-    assert_eq!(status, 400, "the re-done refuses: {refused}");
-    // The completed review covered its occurrence: nothing new is due.
-    let (status, covered) = schedule().await;
-    assert_eq!(status, 200, "{covered}");
-    assert_eq!(
-        covered.as_array().unwrap().len(),
-        0,
-        "the review covered its occurrence"
-    );
-
-    // 6. The lifecycle RECURS: a new drift occurrence after the completed
-    // review schedules a NEW review. The id used to be `rev_{publication}_{trigger}`,
-    // the primary key, so every later insert for the pair collided and the
-    // error was discarded — the pair could be reviewed once, for ever.
     let drift_outcome = |id: &str| {
         json!({
             "outcome_id": id,
@@ -6942,6 +6908,7 @@ async fn the_scheduled_reviews_evaluate_the_triggers() {
             "note": "the target lagged again",
         })
     };
+    let review_id = scheduled[0]["review_id"].as_str().unwrap().to_string();
     let (status, _) = post(
         &client,
         &base,
@@ -6950,10 +6917,42 @@ async fn the_scheduled_reviews_evaluate_the_triggers() {
         &drift_outcome("rv-out-2"),
     )
     .await;
-    assert_eq!(status, 200, "the second drift outcome records");
+    assert_eq!(status, 200, "the second drift outcome records while due");
+    let (status, while_due) = schedule().await;
+    assert_eq!(status, 200, "{while_due}");
+    assert_eq!(while_due, json!([]), "a due review absorbs the occurrence");
+
+    // Exactly one of two concurrent completions establishes the cutoff.
+    let done_path = format!("/v1/policy-reviews/{review_id}/done");
+    let empty = json!({});
+    let (first, second) = tokio::join!(
+        post(&client, &base, &done_path, &human_id, &empty),
+        post(&client, &base, &done_path, &human_id, &empty),
+    );
+    let ((status, done), (repeated, refused)) = if first.0 == 200 {
+        (first, second)
+    } else {
+        (second, first)
+    };
+    assert_eq!(status, 200, "the review marks done: {done}");
+    assert_eq!(done["status"], json!("done"));
+    assert_eq!(repeated, 400, "the re-done refuses: {refused}");
+    // The completed review covered its occurrence: nothing new is due.
+    let (status, covered) = schedule().await;
+    assert_eq!(status, 200, "{covered}");
+    assert_eq!(
+        covered.as_array().unwrap().len(),
+        0,
+        "completion covers the occurrence recorded while the review was due"
+    );
+
+    // 6. The lifecycle RECURS: a new drift occurrence after the completed
+    // review schedules a NEW review. The id used to be `rev_{publication}_{trigger}`,
+    // the primary key, so every later insert for the pair collided and the
+    // error was discarded — the pair could be reviewed once, for ever.
     let same_time = sqlx::query(
         "UPDATE policy_outcomes SET created_at =
-            (SELECT created_at FROM policy_reviews WHERE review_id = $1)
+            (SELECT done_at FROM policy_reviews WHERE review_id = $1)
          WHERE outcome_id = 'rv-out-2' AND tenant_id = $2",
     )
     .bind(&review_id)
@@ -6964,7 +6963,11 @@ async fn the_scheduled_reviews_evaluate_the_triggers() {
     assert_eq!(same_time.rows_affected(), 1);
     let (status, same_time) = schedule().await;
     assert_eq!(status, 200, "{same_time}");
-    assert_eq!(same_time, json!([]), "a review covers its recorded instant");
+    assert_eq!(
+        same_time,
+        json!([]),
+        "a review covers its completion instant"
+    );
 
     let next_time = sqlx::query(
         "UPDATE policy_outcomes SET created_at = created_at + interval '1 microsecond'
@@ -6975,9 +6978,15 @@ async fn the_scheduled_reviews_evaluate_the_triggers() {
     .await
     .unwrap();
     assert_eq!(next_time.rows_affected(), 1);
-    let (status, recurred) = schedule().await;
-    assert_eq!(status, 200, "{recurred}");
-    let recurred = recurred.as_array().unwrap().clone();
+    let ((first_status, first), (second_status, second)) = tokio::join!(schedule(), schedule());
+    assert_eq!(first_status, 200, "{first}");
+    assert_eq!(second_status, 200, "{second}");
+    let recurred: Vec<_> = first
+        .as_array()
+        .unwrap()
+        .iter()
+        .chain(second.as_array().unwrap())
+        .collect();
     assert_eq!(
         recurred.len(),
         1,
@@ -7061,6 +7070,43 @@ async fn the_scheduled_reviews_evaluate_the_triggers() {
         status, 500,
         "a failed insert is the server's failure, not an empty schedule: {failed}"
     );
+
+    // A legacy completed row has no completion timestamp. Its creation
+    // timestamp still covers an occurrence at that instant.
+    let legacy_cutoff: time::OffsetDateTime = sqlx::query_scalar(
+        "UPDATE policy_reviews SET done_at = NULL WHERE review_id = $1 RETURNING created_at",
+    )
+    .bind(&recurred_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "UPDATE policy_outcomes SET created_at = least(created_at, $2) \
+         WHERE tenant_id = $1 AND publication_id = 'rv-pub' AND review_trigger = 'drift'",
+    )
+    .bind(&tenant_id)
+    .bind(legacy_cutoff)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (status, legacy_exact) = schedule().await;
+    assert_eq!(status, 200, "{legacy_exact}");
+    assert_eq!(legacy_exact, json!([]));
+
+    sqlx::query(
+        "UPDATE policy_outcomes SET created_at = $2::timestamptz + interval '1 microsecond' \
+         WHERE tenant_id = $1 AND outcome_id = 'rv-out-3'",
+    )
+    .bind(&tenant_id)
+    .bind(legacy_cutoff)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (status, legacy_later) = schedule().await;
+    assert_eq!(status, 200, "{legacy_later}");
+    let legacy_later = legacy_later.as_array().unwrap();
+    assert_eq!(legacy_later.len(), 1);
+    assert_eq!(legacy_later[0]["trigger"], json!("drift"));
 }
 
 /// The cited-authority control (`SIGNOFF-REPAIR.9.3.1`): citing a grant must

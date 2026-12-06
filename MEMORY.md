@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1975` — verify the composed unread reminder path.
+- latest_commit: `REASONBRAID-REPAIR-1976` — honor completed policy review coverage.
 - active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6` (`active`).
-- next_action: Take up its pending child `.6.22` and repair redundant policy review scheduling after completion.
+- next_action: Take up `.6.23` and verify whether acquisition reports failed derivation writes.

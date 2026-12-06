@@ -4387,21 +4387,20 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and cover an ordinary duration calculation without a path exemption.
 
 - ID: `GENERATED-ARTIFACTS.6.22`
-  Status: `pending` — honor completed policy review coverage.
-  Owner: engineering, after publication and the queued peer reminders, before
-    the search payload follow-up. Priority P2.
+  Status: `done` — honor completed policy review coverage.
+  Owner: REASONBRAID-REPAIR-1976 after clean `fe39c786`. Priority P2.
   Source finding: the policy recurrence decision says an occurrence arriving
-    while a review is due folds into it. The scheduler compares with
-    `max(created_at)` and the partial index only suppresses another due row
-    until the existing row leaves `due`. Completion records `done_at`, which
-    the scheduling comparison does not read.
+    while a review is due folds into it. The original scheduler compared with
+    `max(created_at)` and the partial index only suppressed another due row
+    until the existing row left `due`. The comparison ignored the stored
+    `done_at` timestamp.
   Reproduction: schedule and retain a due review, record a newer occurrence
     for its pair, then run the scheduler while the review is due. Complete
     the review and schedule again without adding another occurrence. The
     earlier occurrence qualifies again under the stored creation cutoff.
     Confirm this sequence with PostgreSQL when the repair is activated.
   Impact: an occurrence inside a completed review's intended coverage can
-    cause a redundant subsequent review. The book states the current cutoff.
+    cause a redundant subsequent review on the previous scheduler.
   Acceptance: verify the exact coverage boundary for completed and due reviews,
     handle legacy rows with no completion timestamp, keep the per-tenant
     scope and one-due constraint, and synchronize the decision and the book.
@@ -4617,7 +4616,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `active` | Publication qualification passed. Resume `.6.22` after the queued peer reminders. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Completed review coverage is fixed. Next `.6.23` checks failed derivation writes. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4812,7 +4811,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1x | `GENERATED-ARTIFACTS.6.18` | `done` | The guidance and published schema inventory agree. |
 | 1x0 | `GENERATED-ARTIFACTS.6.18.2` | `done` | All 98 published files match the clean local export byte for byte. |
 | 1xa | `GENERATED-ARTIFACTS.6.18.1` | `done` | Nine writers, 98 canonical and historical outputs, three aliases and explicit opt-in are documented. |
-| 1xb | `GENERATED-ARTIFACTS.6.22` | `pending` | After publication and peer reminders, verify and repair completed policy review coverage. |
+| 1xb | `GENERATED-ARTIFACTS.6.22` | `done` | Completion covers occurrences recorded while due. Exact, legacy, concurrent and tenant controls pass. |
 | 1xc | `GENERATED-ARTIFACTS.6.23` | `pending` | After publication and peer reminders, verify and report failed derivation writes. |
 | 1xd | `GENERATED-ARTIFACTS.6.24` | `pending` | After publication and peer reminders, verify and repair partial snapshot and citation writes. |
 | 1xe | `GENERATED-ARTIFACTS.6.25` | `pending` | After publication and peer reminders, verify and repair verdict redelivery on reconnect. |
@@ -9389,3 +9388,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ORDINARY PATH** — The actual standard pre-push artifact and dependency gates passed for both follow-ups with the legacy marker unset. The archived scope and object digest remain in the runbook. The operator instructions now describe the ordinary path.
 - [x] **LOCKSTEP** — Close the authorization, update the runbook and building annex, and return the resume pointer to queued peer reminders.
 - Commit: REASONBRAID-REPAIR-1972 (leaf GENERATED-ARTIFACTS.4.2).
+
+## Change record — GENERATED-ARTIFACTS.6.22
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1976 | Honor completed policy review coverage
+- Behavior: an occurrence recorded while a policy review is due stays covered after completion. A strictly later occurrence can schedule a new review. A legacy completed row without a completion time uses its creation time.
+- Limits: scoped to exact PostgreSQL timestamps and the existing publication, trigger and tenant boundaries. Verification uses the focused HTTP tests.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The owned PostgreSQL run of `the_scheduled_reviews_evaluate_the_triggers` exits 101 at the new recurrence check. An occurrence added while a review is due produces no extra row then, but produces one immediately after completion. The scheduler used `max(created_at)` and ignored the stored completion timestamp.
+- [x] **FIX** — Compare with completed coverage and suppress scheduling while a review is due. Hold the publication's scheduling guard through the coverage read and insert. Lock the owned review before setting its completion timestamp, so a second completion cannot advance the cutoff.
+- [x] **FOCUSED CHECK / ADDRESSED** — The owned PostgreSQL runner invokes `cargo test --offline --locked -p reasonbraid-server --test policy -j 1` for the exact recurrence and tenant lifecycle controls. Both pass. Scheduling after completion returns zero for the formerly repeated occurrence. The stored boundary and one microsecond later distinguish coverage from recurrence for both a current and a legacy review. Concurrent schedules produce one review, and concurrent completions produce one success and one refusal.
+- [x] **NO REGRESSION** — The same run preserves the tenant refusals, one-due constraint, repeated-waiver window and HTTP 500 for an insert failure. The passing fixture is removed after shutdown. The baseline failure fixture is stopped and remains ignored.
+- [x] **LOCKSTEP** — Clarify the completion boundary in the recurrence decision and policy lifecycle chapter. Advance to the derivation write outcome defect.
+- Commit: REASONBRAID-REPAIR-1976 (leaf GENERATED-ARTIFACTS.6.22).

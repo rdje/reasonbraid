@@ -71,18 +71,20 @@ pub const REPEATED_WAIVER_THRESHOLD: i64 = 2;
 /// ... recorded within this many days of the evaluation (the window).
 pub const REPEATED_WAIVER_WINDOW_DAYS: i32 = 90;
 
+const POLICY_REVIEW_LOCK_CLASS: i32 = 0x5EC7;
+
 /// Evaluate the DUE reviews: for each (publication, trigger) the records name,
 /// its LATEST occurrence — the outcomes naming a trigger in the vocabulary, the
 /// drift occurrences, and the repeated waivers — and a new review when that
-/// occurrence is newer than the pair's latest review and none is due.
+/// occurrence is newer than the pair's completed coverage and none is due.
 ///
 /// ⭐ `SIGNOFF-REPAIR.9.3.2`: the lifecycle RECURS. A review had the id
 /// `rev_{publication}_{trigger}`, the primary key, so once the pair's first
 /// review was done every later one collided — and `inserted.is_ok()` discarded
 /// the error, which also turned a failing store into an empty schedule. A review
 /// now has its own id; at most one DUE review per pair is the partial unique
-/// index `policy_reviews_one_due` (`migrations/0113`), which the insert names,
-/// so a concurrent schedule is a skip; and any other insert error is returned.
+/// index `policy_reviews_one_due` (`migrations/0113`), which the insert names.
+/// Any other insert error is returned.
 ///
 /// Occurrence times and the waiver window read the DATABASE clock, the one the
 /// rows were stamped with.
@@ -141,18 +143,30 @@ pub async fn schedule_reviews(
 
     let mut scheduled = Vec::new();
     for ((publication_id, trigger), occurred_at) in latest {
-        // Covered: the pair's latest review was created at or after this occurrence.
-        let reviewed_at: Option<OffsetDateTime> = sqlx::query_scalar(
-            "SELECT max(created_at) FROM policy_reviews WHERE publication_id = $1 AND trigger = $2",
+        let mut tx = crate::db::begin(pool).await?;
+        // A competing schedule may insert a due review that completes before
+        // our insert. Serialize the coverage read with other schedules so the
+        // partial index cannot become clear after a competing insert we missed.
+        sqlx::query("SELECT pg_advisory_xact_lock($1, hashtext($2))")
+            .bind(POLICY_REVIEW_LOCK_CLASS)
+            .bind(&publication_id)
+            .execute(&mut *tx)
+            .await?;
+        let (due, reviewed_at): (bool, Option<OffsetDateTime>) = sqlx::query_as(
+            "SELECT coalesce(bool_or(status = 'due'), false), \
+                    max(CASE WHEN status = 'done' THEN greatest(created_at, done_at) \
+                             ELSE created_at END) \
+             FROM policy_reviews WHERE publication_id = $1 AND trigger = $2",
         )
         .bind(&publication_id)
         .bind(&trigger)
-        .fetch_one(pool)
+        .fetch_one(&mut *tx)
         .await?;
         let reviewed_at = reviewed_at
-            .map(|at| crate::db::decode_utc_timestamp(at, "created_at"))
+            .map(|at| crate::db::decode_utc_timestamp(at, "review_covered_at"))
             .transpose()?;
-        if reviewed_at.is_some_and(|reviewed_at| reviewed_at >= occurred_at) {
+        if due || reviewed_at.is_some_and(|reviewed_at| reviewed_at >= occurred_at) {
+            tx.commit().await?;
             continue;
         }
         // `SIGNOFF-REPAIR.6.1.5.2`: a review belongs to the PUBLICATION it
@@ -165,7 +179,7 @@ pub async fn schedule_reviews(
             "SELECT tenant_id FROM policy_publications WHERE publication_id = $1",
         )
         .bind(&publication_id)
-        .fetch_optional(pool)
+        .fetch_optional(&mut *tx)
         .await?
         .flatten();
         let review_id = crate::snapshots::evidence_id("rev");
@@ -178,8 +192,9 @@ pub async fn schedule_reviews(
         .bind(&publication_id)
         .bind(&trigger)
         .bind(&owner)
-        .execute(pool)
+        .execute(&mut *tx)
         .await?;
+        tx.commit().await?;
         // Zero rows: a review for the pair is already due.
         if inserted.rows_affected() == 1 {
             scheduled.push(StoredReview {
@@ -199,40 +214,34 @@ pub async fn mark_done(
     tenant_id: &str,
     review_id: &str,
 ) -> Result<StoredReview, ReviewError> {
-    let row: Option<(String, Option<String>)> =
-        sqlx::query_as("SELECT status, tenant_id FROM policy_reviews WHERE review_id = $1")
-            .bind(review_id)
-            .fetch_optional(pool)
-            .await
-            .map_err(|_| ReviewError::UnknownReview(review_id.to_string()))?;
-    let Some((status, owner)) = row else {
-        return Err(ReviewError::UnknownReview(review_id.to_string()));
-    };
-    // ⛔ `SIGNOFF-REPAIR.6.1.5.2.1`: a foreign review answers as an absent one,
-    // and a review with no owner is closed by nobody.
-    if owner.as_deref() != Some(tenant_id) {
-        return Err(ReviewError::UnknownReview(review_id.to_string()));
-    }
+    let unknown = || ReviewError::UnknownReview(review_id.to_owned());
+    let mut tx = crate::db::begin(pool).await.map_err(|_| unknown())?;
+    // Take the row lock before sampling the completion clock. A concurrent
+    // completion sees the new status and cannot move an established cutoff.
+    let status: Option<String> = sqlx::query_scalar(
+        "SELECT status FROM policy_reviews WHERE review_id = $1 AND tenant_id = $2 FOR UPDATE",
+    )
+    .bind(review_id)
+    .bind(tenant_id)
+    .fetch_optional(&mut *tx)
+    .await
+    .map_err(|_| unknown())?;
+    let status = status.ok_or_else(unknown)?;
     if status != "due" {
         return Err(ReviewError::WrongStatus {
             review_id: review_id.to_string(),
             status,
         });
     }
-    sqlx::query("UPDATE policy_reviews SET status = 'done', done_at = now() WHERE review_id = $1")
-        .bind(review_id)
-        .execute(pool)
-        .await
-        .map_err(|_| ReviewError::UnknownReview(review_id.to_string()))?;
-    let row: Option<(String, String, String, String)> = sqlx::query_as(
-        "SELECT review_id, publication_id, trigger, status FROM policy_reviews WHERE review_id = $1",
+    let (review_id, publication_id, trigger, status) = sqlx::query_as(
+        "UPDATE policy_reviews SET status = 'done', done_at = clock_timestamp() WHERE review_id = $1 \
+         RETURNING review_id, publication_id, trigger, status",
     )
     .bind(review_id)
-    .fetch_optional(pool)
+    .fetch_one(&mut *tx)
     .await
-    .map_err(|_| ReviewError::UnknownReview(review_id.to_string()))?;
-    let (review_id, publication_id, trigger, status) =
-        row.expect("the row exists after the update");
+    .map_err(|_| unknown())?;
+    tx.commit().await.map_err(|_| unknown())?;
     Ok(StoredReview {
         review_id,
         publication_id,

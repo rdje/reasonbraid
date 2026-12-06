@@ -18,7 +18,7 @@ answers:
 
 1. **Occurrence rule.** A `(publication, trigger)` gets a new review when the
    records name an occurrence of that trigger recorded after the pair's latest
-   review, and no review of the pair is `due`. An occurrence is an outcome row
+   covered time, and no review of the pair is `due`. An occurrence is an outcome row
    naming the trigger, a drift row (`drift`), or the repeated-waiver condition
    becoming true (`repeated_waiver`, dated by its latest waiver). Times are the
    database's.
@@ -31,6 +31,13 @@ answers:
    one publication in force (`expires_at` absent or in the future) and recorded
    within `REPEATED_WAIVER_WINDOW_DAYS = 90` days.
 5. **An insert failure is an error**, returned to the caller as `500`.
+
+The 2026-12-06 repair in `GENERATED-ARTIFACTS.6.22` establishes the coverage
+boundary for rule 2. Completion uses the database clock after locking the due
+row. A completed review covers through the later of its creation and completion
+times, including that exact instant. Legacy rows without a completion time
+retain their creation time as the boundary. The scheduler serializes its
+coverage read and insertion with other schedules for the same publication.
 
 ## Why
 
@@ -51,5 +58,5 @@ answers:
 ## How to apply
 
 - A new trigger source names its occurrence time; the scheduler compares it with
-  the pair's latest review.
+  the pair's latest covered time.
 - Tests set waiver expiries RELATIVE to now; a hard-coded date expires under them.

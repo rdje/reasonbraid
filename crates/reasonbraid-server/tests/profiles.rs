@@ -28,9 +28,11 @@ use std::net::SocketAddr;
 use std::sync::OnceLock;
 
 use reasonbraid_core::fixture::Fixture;
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_server::{api_router, ca::ensure_server_ca, node_router, PRINCIPAL_HEADER};
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use time::{Duration, OffsetDateTime};
 
 /// A principal of the right SHAPE that no enrolment ever mints. A malformed id
 /// is refused by `resolve_principal` before any authorization runs, so a control
@@ -421,6 +423,13 @@ async fn call_world(client: &reqwest::Client, base: &str, label: &str, roles: us
     }
 }
 
+fn fixture_date(offset: Duration) -> String {
+    let at = OffsetDateTime::now_utc() + offset;
+    UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond())
+        .expect("fixture timestamp is in range")
+        .to_rfc3339()
+}
+
 /// A call body on the world's thread: owner-attested `code_review`, and the
 /// world's roles' declared interest so each is also a subscriber.
 fn call_body(world: &CallWorld, min: i32, max: i32) -> Value {
@@ -435,8 +444,8 @@ fn call_body(world: &CallWorld, min: i32, max: i32) -> Value {
         },
         "min_participants": min,
         "max_participants": max,
-        "join_deadline": (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339(),
-        "expires_at": (chrono::Utc::now() + chrono::Duration::hours(2)).to_rfc3339(),
+        "join_deadline": fixture_date(Duration::hours(1)),
+        "expires_at": fixture_date(Duration::hours(2)),
     })
 }
 
@@ -2032,8 +2041,8 @@ async fn the_call_artifact_rides_the_invitation_machinery() {
     enroll_node(&client, &base, &human_id, &tenant, &role_b_id).await;
 
     // The call: the human's invite authority gates the open.
-    let deadline = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
-    let expiry = (chrono::Utc::now() + chrono::Duration::hours(2)).to_rfc3339();
+    let deadline = fixture_date(Duration::hours(1));
+    let expiry = fixture_date(Duration::hours(2));
     let response = client
         .post(format!("{base}/v1/calls"))
         .header(PRINCIPAL_HEADER, &human_id)
@@ -2485,8 +2494,8 @@ async fn the_open_call_storm_controls_hold_at_the_dev_scale() {
             (status, body, key)
         }
     };
-    let future_deadline = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
-    let future_expiry = (chrono::Utc::now() + chrono::Duration::hours(2)).to_rfc3339();
+    let future_deadline = fixture_date(Duration::hours(1));
+    let future_expiry = fixture_date(Duration::hours(2));
 
     // Four opens: the initiator's cap (4) is reached exactly.
     for i in 1..=4 {
@@ -2632,8 +2641,8 @@ async fn the_open_call_advertises_to_the_subscribers() {
     .await;
     assert_eq!(status, 200, "role B writes");
 
-    let deadline = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
-    let expiry = (chrono::Utc::now() + chrono::Duration::hours(2)).to_rfc3339();
+    let deadline = fixture_date(Duration::hours(1));
+    let expiry = fixture_date(Duration::hours(2));
     // `SIGNOFF-REPAIR.5.2`'s attached clause: a real thread for the call below.
     let subs_thread = create_thread(&client, &base, &human_id, &tenant, "subs-thread").await;
     let response = client
@@ -3145,8 +3154,8 @@ async fn a_calls_minimum_is_enforced_on_the_selected_panel() {
     attest().await;
 
     // The call requires an OWNER-ATTESTED `code_review`, minimum one panelist.
-    let deadline = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
-    let expiry = (chrono::Utc::now() + chrono::Duration::hours(2)).to_rfc3339();
+    let deadline = fixture_date(Duration::hours(1));
+    let expiry = fixture_date(Duration::hours(2));
     let response = client
         .post(format!("{base}/v1/calls"))
         .header(PRINCIPAL_HEADER, &human_id)
@@ -4243,8 +4252,7 @@ async fn recruitment_time_join_case(direction: Option<lock_wait::ExpireDirection
         if direction.is_none() {
             // Keep nullable-expiry coverage in the existing tests; this new
             // positive exercises finite consent that remains live after the wait.
-            proposal["expires_at"] =
-                json!((chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339());
+            proposal["expires_at"] = json!(fixture_date(Duration::hours(1)));
         }
         let (status, body) = post(
             &client,
@@ -4303,7 +4311,7 @@ async fn recruitment_time_join_case(direction: Option<lock_wait::ExpireDirection
         };
         // Only the clock fixture bypasses the public writer; both accepted
         // directions and the offered subscriber were established publicly.
-        let expires: chrono::DateTime<chrono::Utc> = sqlx::query_scalar(
+        let expires: OffsetDateTime = sqlx::query_scalar(
             "UPDATE federation_agreements \
              SET expires_at = clock_timestamp() + interval '200 milliseconds' \
              WHERE tenant_id = $1 AND remote_tenant_id = $2 RETURNING expires_at",
@@ -4973,17 +4981,17 @@ async fn a_grants_conditions_are_typed_at_issuance_and_evaluated_at_admission() 
     assert_eq!(status, 200, "{human}");
     let tenant = human["tenant_id"].as_str().unwrap().to_string();
     let human_id = human["principal_id"].as_str().unwrap().to_string();
-    let now = chrono::Utc::now();
-    let clock = |t: chrono::DateTime<chrono::Utc>| t.format("%H:%M").to_string();
+    let now = OffsetDateTime::now_utc();
+    let clock = |t: OffsetDateTime| format!("{:02}:{:02}", t.hour(), t.minute());
     let open_window = format!(
         "{}-{}",
-        clock(now - chrono::Duration::hours(1)),
-        clock(now + chrono::Duration::hours(1))
+        clock(now - Duration::hours(1)),
+        clock(now + Duration::hours(1))
     );
     let shut_window = format!(
         "{}-{}",
-        clock(now + chrono::Duration::hours(2)),
-        clock(now + chrono::Duration::hours(4))
+        clock(now + Duration::hours(2)),
+        clock(now + Duration::hours(4))
     );
 
     // Issuance refuses what it cannot give a meaning to. An unknown kind and an
@@ -6361,8 +6369,8 @@ async fn an_autonomous_threads_calls_are_bounded_by_its_grants_audience() {
         "the thread names the grant that admitted it: {state}"
     );
 
-    let deadline = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
-    let expiry = (chrono::Utc::now() + chrono::Duration::hours(2)).to_rfc3339();
+    let deadline = fixture_date(Duration::hours(1));
+    let expiry = fixture_date(Duration::hours(2));
     let open = |thread: String, scope: &'static str| {
         let client = client.clone();
         let base = base.clone();
@@ -6885,17 +6893,17 @@ async fn the_wake_policy_and_operating_hours_are_formats_and_gates() {
             (status, response.json::<Value>().await.expect("auto json"))
         }
     };
-    let now = chrono::Utc::now();
-    let clock = |t: chrono::DateTime<chrono::Utc>| t.format("%H:%M").to_string();
+    let now = OffsetDateTime::now_utc();
+    let clock = |t: OffsetDateTime| format!("{:02}:{:02}", t.hour(), t.minute());
     let off_hours = format!(
         "{}-{}",
-        clock(now + chrono::Duration::hours(2)),
-        clock(now + chrono::Duration::hours(4))
+        clock(now + Duration::hours(2)),
+        clock(now + Duration::hours(4))
     );
     let on_hours = format!(
         "{}-{}",
-        clock(now - chrono::Duration::hours(1)),
-        clock(now + chrono::Duration::hours(1))
+        clock(now - Duration::hours(1)),
+        clock(now + Duration::hours(1))
     );
 
     // The presence a held role reports (`SIGNOFF-REPAIR.11.4.7.2.1.5.3.2.2.1`):
@@ -7539,8 +7547,8 @@ async fn the_panel_snapshot_carries_the_dependence_indicators() {
         roles.push(role_id);
     }
 
-    let deadline = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
-    let expiry = (chrono::Utc::now() + chrono::Duration::hours(2)).to_rfc3339();
+    let deadline = fixture_date(Duration::hours(1));
+    let expiry = fixture_date(Duration::hours(2));
     // `SIGNOFF-REPAIR.5.2`'s attached clause: a real thread for the call below.
     let dep_thread = create_thread(&client, &base, &human_id, &tenant, "dep-thread").await;
     let response = client
@@ -12175,7 +12183,7 @@ async fn the_evidence_reads_are_bound_to_the_citing_tenant() {
         "the fixture needs two DISTINCT tenants: {alpha} / {beta}"
     );
 
-    let past = (chrono::Utc::now() - chrono::Duration::hours(1)).to_rfc3339();
+    let past = fixture_date(Duration::hours(-1));
     let alpha_bytes = b"the alpha tenant evidence";
     let beta_bytes = b"the beta tenant evidence";
     let (_, alpha_snapshot) = cite(
@@ -20051,8 +20059,7 @@ async fn an_expired_claim_satisfies_no_eligibility_surface() {
     // owner attests it: the attestation keeps the expiry, as it keeps every
     // other field of the claim it upgrades.
     let mut expired = visibility_profile();
-    expired["capabilities"][0]["expires_at"] =
-        json!((chrono::Utc::now() - chrono::Duration::days(1)).to_rfc3339());
+    expired["capabilities"][0]["expires_at"] = json!(fixture_date(Duration::days(-1)));
     let (status, body) = put(
         &client,
         &base,
@@ -20145,7 +20152,7 @@ async fn an_expired_claim_satisfies_no_eligibility_surface() {
          FROM agent_profiles p WHERE p.role_id = v.role_id AND v.version = p.current_version AND v.role_id = $1",
     )
     .bind(&lapsing)
-    .bind((chrono::Utc::now() - chrono::Duration::seconds(1)).to_rfc3339())
+    .bind(fixture_date(Duration::seconds(-1)))
     .execute(&pool)
     .await
     .expect("age the claim");
@@ -20309,7 +20316,7 @@ async fn a_reacquisition_refreshes_the_citing_tenants_own_freshness_horizon() {
     };
     let past_input = json!("1970-01-01T01:59:59.321653999+02:00");
     let past = "1969-12-31T23:59:59.321654Z";
-    let future = (chrono::Utc::now() + chrono::Duration::days(7)).to_rfc3339();
+    let future = fixture_date(Duration::days(7));
     let future_value = json!(future);
 
     let mut failures = Vec::new();
@@ -20358,13 +20365,13 @@ async fn a_reacquisition_refreshes_the_citing_tenants_own_freshness_horizon() {
     let parsed = |value: &Value| {
         value
             .as_str()
-            .and_then(|raw| chrono::DateTime::parse_from_rfc3339(raw).ok())
-            .map(|at| at.timestamp())
+            .and_then(|raw| UtcTimestamp::parse_rfc3339(raw).ok())
+            .map(UtcTimestamp::unix_seconds)
     };
     let expected = |raw: &str| {
-        chrono::DateTime::parse_from_rfc3339(raw)
+        UtcTimestamp::parse_rfc3339(raw)
             .ok()
-            .map(|at| at.timestamp())
+            .map(UtcTimestamp::unix_seconds)
     };
     if parsed(&alpha_horizon) != expected(&future) || parsed(&beta_horizon) != expected(past) {
         failures.push(format!(
@@ -20719,8 +20726,8 @@ async fn a_changed_response_carries_the_time_it_was_given() {
             },
             "min_participants": 1,
             "max_participants": 2,
-            "join_deadline": (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339(),
-            "expires_at": (chrono::Utc::now() + chrono::Duration::hours(2)).to_rfc3339(),
+            "join_deadline": fixture_date(Duration::hours(1)),
+            "expires_at": fixture_date(Duration::hours(2)),
         }),
     )
     .await;

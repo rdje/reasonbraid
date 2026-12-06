@@ -270,6 +270,9 @@ missing agreement. Both directions use the database instant at the start of
 the allowlist statement, after the call-row wait. An agreement that expires
 while the response waits is refused even if it was live when the transaction
 began (`PEER-COLLAB.4.3.2.2.2.3.7`).
+The join and card import checks observe the blocked PostgreSQL backend
+and compare its transaction start, the stored agreement expiry and the
+database time before releasing the lock.
 After evaluation of eligibility, the guarded join request samples checked
 UTC again for the card export. Its `exported_at` uses an explicit `+00:00`
 offset and is included in the card digest.

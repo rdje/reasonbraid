@@ -4152,14 +4152,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     recovery and grant rules through PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.169`
-  Status: `pending` — migrate profile and card fixtures and their recruitment lock-wait observer.
-  Owner: engineering, after the command and authority integration fixture commit.
+  Status: `done` — profile, card and recruitment lock-wait fixture dates use Time and checked UTC.
+  Owner: REASONBRAID-REPAIR-1950, after clean `1affb293`.
   Scope: replace Chrono in profile and card recruitment dates, availability
     windows, snapshot horizons and shared lock-wait observations. Preserve
     request timestamp format, UTC clock boundaries and stored comparison
     precision.
   Acceptance: check the directly affected profile and card cases, including
     post-lock eligibility, operating hours and persisted horizons.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.170`
+  Status: `pending` — migrate guarded recruitment open fixture timestamps.
+  Owner: engineering, after the profile and card integration fixture commit.
+  Scope: replace Chrono in the recruitment open admission, clock,
+    direction, retirement, boundary and actor-cap support fixtures.
+    Preserve the actual contender timestamps, grant window constraints
+    and checked policy date formatting.
+  Acceptance: check the affected native open and refusal ordering, live
+    directions, role retirement and cross-tenant actor quota through PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4345,7 +4355,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.169` | `pending` | Migrate profile and card fixtures and their recruitment lock-wait observer. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.170` | `pending` | Migrate guarded recruitment open fixtures. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4523,6 +4533,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzy | `GENERATED-ARTIFACTS.6.17.5.166` | `done` | Nine native cases cover Node work proof, revocation, reports and terminal accounting dates. |
 | 1fzz | `GENERATED-ARTIFACTS.6.17.5.167` | `done` | Five native mailbox cases cover real waits and scoped storage dates. |
 | 1g01 | `GENERATED-ARTIFACTS.6.17.5.168` | `done` | Seven native cases cover command and authority time precision and enrollment namespace isolation. |
+| 1g02 | `GENERATED-ARTIFACTS.6.17.5.169` | `done` | Eighteen focused profile, card and actual lock-wait cases pass. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8772,3 +8783,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains scope, pagination, expired and revoked refusal, exact date readback and committed inspection receipts bracketed by actual database observations. The enrollment test retains standalone namespace isolation. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The authority chapter gives a stored receipt precision example.
 - Commit: REASONBRAID-REPAIR-1949 (leaf GENERATED-ARTIFACTS.6.17.5.168).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.169
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1950 | Migrate profile and card integration dates
+- Behavior: construct the profile and card recruitment, UTC operating-hours and snapshot fixture timestamps through Time and checked UTC.
+- Limits: scoped test changes in three files. The shared recruitment observer still measures actual PostgreSQL backend waits and retains its bounded poll.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — These integration tests still used Chrono for request date strings, time-of-day boundaries, horizon parsing and real database wait observations.
+- [x] **ADDRESSED** — Use Time at PostgreSQL reads and waits, use checked UTC for request date strings and horizon parsing, and preserve hour/minute formatting of the UTC windows.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --test-threads=1 --exact` passed 15 selected cases: `a_calls_minimum_is_enforced_on_the_selected_panel`, `a_changed_response_carries_the_time_it_was_given`, `a_grants_conditions_are_typed_at_issuance_and_evaluated_at_admission`, `a_reacquisition_refreshes_the_citing_tenants_own_freshness_horizon`, `an_autonomous_threads_calls_are_bounded_by_its_grants_audience`, `an_expired_claim_satisfies_no_eligibility_surface`, all three `recruitment_time_join` cases, `the_call_artifact_rides_the_invitation_machinery`, `the_evidence_reads_are_bound_to_the_citing_tenant`, `the_open_call_advertises_to_the_subscribers`, `the_open_call_storm_controls_hold_at_the_dev_scale`, `the_panel_snapshot_carries_the_dependence_indicators` and `the_wake_policy_and_operating_hours_are_formats_and_gates`. The same native runner ran the three exact `cards::recruitment_time_import` cases, all passed.
+- [x] **NO REGRESSION** — Native PostgreSQL retains the exact horizon evidence, present and absent recruitment outcomes, and the wait across expiry in either consent direction. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The recruitment chapter describes the database-clock witness before releasing the held lock.
+- Commit: REASONBRAID-REPAIR-1950 (leaf GENERATED-ARTIFACTS.6.17.5.169).

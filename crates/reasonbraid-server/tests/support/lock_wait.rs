@@ -1,8 +1,8 @@
 //! Actual PostgreSQL wait/clock observations for recruitment-expiry controls.
 //! Build HTTP clients and servers before holding the fixture lock.
 
-use chrono::{DateTime, Utc};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 #[derive(Clone, Copy, Debug)]
 pub enum ExpireDirection {
@@ -13,7 +13,7 @@ pub enum ExpireDirection {
 #[derive(Debug, sqlx::FromRow)]
 pub struct BlockedTransaction {
     pub backend_pid: i32,
-    pub began_at: DateTime<Utc>,
+    pub began_at: OffsetDateTime,
 }
 
 /// Confirm the public positive proposals stored finite expiries: otherwise a
@@ -68,10 +68,10 @@ pub async fn observe<T>(
 
 /// Establish that the database's clock passed the expiry while the request
 /// remained blocked. The bounded poll is an observer, not an expiry oracle.
-pub async fn past_expiry(pool: &PgPool, expires_at: DateTime<Utc>) -> DateTime<Utc> {
+pub async fn past_expiry(pool: &PgPool, expires_at: OffsetDateTime) -> OffsetDateTime {
     let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(3);
     loop {
-        let now: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+        let now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
             .fetch_one(pool)
             .await
             .expect("observe the database clock");

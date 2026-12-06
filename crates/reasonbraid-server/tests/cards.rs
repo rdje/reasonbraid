@@ -31,9 +31,11 @@ mod tenant_transaction;
 use std::net::SocketAddr;
 use std::sync::OnceLock;
 
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_server::{api_router, PRINCIPAL_HEADER};
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 static CARDS_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
 
@@ -1968,8 +1970,10 @@ async fn recruitment_time_import_case(direction: Option<lock_wait::ExpireDirecti
         if direction.is_none() {
             // Existing cases cover indefinite agreements. This positive must
             // also exercise the finite, still-live expiry predicate after a wait.
-            proposal["expires_at"] =
-                json!((chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339());
+            proposal["expires_at"] = json!(UtcTimestamp::now()
+                .checked_add_duration(std::time::Duration::from_secs(3_600))
+                .unwrap()
+                .to_rfc3339());
         }
         let (status, body) = post(
             &client,
@@ -2019,7 +2023,7 @@ async fn recruitment_time_import_case(direction: Option<lock_wait::ExpireDirecti
         };
         // A test-only clock fixture; no authority writer is bypassed in the
         // product. The pair was established through both public direction verbs.
-        let expires: chrono::DateTime<chrono::Utc> = sqlx::query_scalar(
+        let expires: OffsetDateTime = sqlx::query_scalar(
             "UPDATE federation_agreements \
              SET expires_at = clock_timestamp() + interval '200 milliseconds' \
              WHERE tenant_id = $1 AND remote_tenant_id = $2 RETURNING expires_at",

@@ -31,7 +31,7 @@ use std::net::SocketAddr;
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use reasonbraid_core::TenantId;
+use reasonbraid_core::{TenantId, UtcTimestamp};
 use tenant_transaction::{transact, GuardError, GuardMode};
 use tokio::sync::oneshot;
 use tokio::time::timeout;
@@ -1001,7 +1001,10 @@ async fn an_expired_direction_widens_nothing_and_cannot_be_accepted_against() {
         json!({
             "directory_visibility": true,
             "recruitment": false,
-            "expires_at": (chrono::Utc::now() - chrono::Duration::minutes(1)).to_rfc3339(),
+            "expires_at": UtcTimestamp::now()
+                .checked_sub_duration(Duration::from_secs(60))
+                .unwrap()
+                .to_rfc3339(),
         }),
     )
     .await;

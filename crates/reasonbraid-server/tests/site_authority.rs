@@ -7,7 +7,6 @@ use std::str::FromStr;
 use std::sync::OnceLock;
 use std::time::Duration as StdDuration;
 
-use chrono::{DateTime, Duration, TimeZone, Utc};
 use reasonbraid_core::{AgentRoleId, GrantSubject, HumanPrincipalId, UtcTimestamp};
 use reasonbraid_server::site_authority::{
     self as site, Action, Disable, Error, Reason, RegistryCommand, RegistryName, Scope,
@@ -15,6 +14,7 @@ use reasonbraid_server::site_authority::{
 use serde_json::{json, Value};
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use sqlx::PgPool;
+use time::{Duration, OffsetDateTime};
 
 static LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
 
@@ -223,7 +223,7 @@ async fn explicit_operator_service_preserves_effects_noops_reads_and_audit() {
         .unwrap();
     assert_eq!(adapter["reason"], "first admission");
     assert_eq!(adapter["added_by"], actor.id_string());
-    let added_at: time::OffsetDateTime =
+    let added_at: OffsetDateTime =
         sqlx::query_scalar("SELECT added_at FROM public.adapter_allowlist WHERE adapter_id = $1")
             .bind("site-test-adapter")
             .fetch_one(&pool)
@@ -355,14 +355,13 @@ async fn role_subjects_and_invalid_issuance_have_explicit_contracts() {
 async fn issued_scope_preserves_legacy_postgres_timestamps() {
     let _guard = guard().await;
     let Some(pool) = pool().await else { return };
-    let extended_year = Utc.with_ymd_and_hms(10_000, 1, 1, 0, 0, 0).unwrap();
     let scope = Scope {
         actions: vec![Action::RegionDeclare],
         valid_from: UtcTimestamp::from_unix_parts(-1, 999_999_999).unwrap(),
         expires_at: "+10000-01-01T00:00:00.123456789Z".parse().unwrap(),
     };
-    let legacy_start = DateTime::from_timestamp_micros(-1).unwrap();
-    let legacy_expiry = extended_year + Duration::microseconds(123_456);
+    let legacy_start = "1969-12-31 23:59:59.999999+00";
+    let legacy_expiry = "10000-01-01 00:00:00.123456+00";
     let expected_scope = json!({
         "actions": ["region_declare"],
         "valid_from": "1969-12-31T23:59:59.999999Z",
@@ -383,18 +382,20 @@ async fn issued_scope_preserves_legacy_postgres_timestamps() {
         (
             &boundary,
             boundary_id,
-            "SELECT valid_from, expires_at, valid_from = $2 AND expires_at = $3 \
+            "SELECT valid_from, expires_at, valid_from = $2::text::timestamptz \
+             AND expires_at = $3::text::timestamptz \
              FROM public.site_boundaries WHERE boundary_id = $1",
         ),
         (
             &grant,
             grant_id,
-            "SELECT valid_from, expires_at, valid_from = $2 AND expires_at = $3 \
+            "SELECT valid_from, expires_at, valid_from = $2::text::timestamptz \
+             AND expires_at = $3::text::timestamptz \
              FROM public.site_grants WHERE grant_id = $1",
         ),
     ] {
-        // Compare both stored columns with values bound through the old codec.
-        let (start, expiry, matches_legacy): (time::OffsetDateTime, time::OffsetDateTime, bool) =
+        // Let PostgreSQL parse the established values independently of the Rust codec.
+        let (start, expiry, matches_legacy): (OffsetDateTime, OffsetDateTime, bool) =
             sqlx::query_as(query)
                 .bind(id)
                 .bind(legacy_start)
@@ -404,10 +405,7 @@ async fn issued_scope_preserves_legacy_postgres_timestamps() {
                 .unwrap();
         assert!(matches_legacy);
         assert_eq!(start.unix_timestamp_nanos(), -1_000);
-        assert_eq!(
-            expiry.unix_timestamp_nanos(),
-            i128::from(legacy_expiry.timestamp_micros()) * 1_000
-        );
+        assert_eq!(expiry.unix_timestamp_nanos(), 253_402_300_800_123_456_000);
         assert_eq!(receipt.result["scope"], expected_scope);
         assert_eq!(
             audit(&pool, &receipt.audit_id).await["target"]["scope"],
@@ -641,14 +639,14 @@ async fn suspended_revoked_future_and_expired_authority_refuses_effects() {
             // Represent naturally aged/future records with explicit fixture
             // INSERTs, not a production clock override or an immutable-row update.
             let from = if future {
-                Utc::now() + Duration::hours(1)
+                OffsetDateTime::now_utc() + Duration::hours(1)
             } else {
-                Utc::now() - Duration::hours(1)
+                OffsetDateTime::now_utc() - Duration::hours(1)
             };
             let until = if future {
-                Utc::now() + Duration::hours(2)
+                OffsetDateTime::now_utc() + Duration::hours(2)
             } else {
-                Utc::now() - Duration::minutes(1)
+                OffsetDateTime::now_utc() - Duration::minutes(1)
             };
             site::disable_grant(
                 &pool,
@@ -986,13 +984,14 @@ async fn validity_is_evaluated_after_the_guard_wait_using_database_time() {
     let parent = site::issue_boundary(&pool, &parent_scope, &reason("clock control parent"))
         .await
         .unwrap();
-    let database_now: chrono::DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let database_now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(&pool)
         .await
         .unwrap();
     let expiry = database_now + Duration::seconds(3);
     let grant_scope = Scope {
-        expires_at: expiry.into(),
+        expires_at: UtcTimestamp::from_unix_parts(expiry.unix_timestamp(), expiry.nanosecond())
+            .expect("fixture expiry is in range"),
         ..parent_scope
     };
     site::issue_grant(
@@ -1014,14 +1013,14 @@ async fn validity_is_evaluated_after_the_guard_wait_using_database_time() {
         site::execute(&task_pool, &actor, &declare("site-test-expired-in-queue")).await
     });
     wait_for(&pool, WAIT_GUARD).await;
-    let started: chrono::DateTime<Utc> = sqlx::query_scalar("SELECT xact_start FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE 'SELECT guard_id FROM public.site_authority_guard%' LIMIT 1")
+    let started: OffsetDateTime = sqlx::query_scalar("SELECT xact_start FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE 'SELECT guard_id FROM public.site_authority_guard%' LIMIT 1")
         .fetch_one(&pool).await.unwrap();
     assert!(
         started < expiry,
         "the command began while the grant was still live"
     );
     loop {
-        let now: chrono::DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+        let now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
             .fetch_one(&pool)
             .await
             .unwrap();

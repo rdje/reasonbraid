@@ -7,12 +7,12 @@ mod site_fixture;
 use std::sync::OnceLock;
 use std::time::Duration as StdDuration;
 
-use chrono::{Duration, Utc};
-use reasonbraid_core::{AgentRoleId, GrantSubject, HumanPrincipalId};
+use reasonbraid_core::{AgentRoleId, GrantSubject, HumanPrincipalId, UtcTimestamp};
 use reasonbraid_server::site_authority::{self as site, Action, Disable, Reason, Scope};
 use reasonbraid_server::{api_router, PRINCIPAL_HEADER};
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use time::{Duration, OffsetDateTime};
 
 static LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
 async fn guard() -> tokio::sync::MutexGuard<'static, ()> {
@@ -367,14 +367,14 @@ async fn inactive_or_out_of_window_grants_and_actual_parents_refuse_every_route(
                 .await
                 .unwrap();
             let from = if future {
-                Utc::now() + Duration::hours(1)
+                OffsetDateTime::now_utc() + Duration::hours(1)
             } else {
-                Utc::now() - Duration::hours(1)
+                OffsetDateTime::now_utc() - Duration::hours(1)
             };
             let until = if future {
-                Utc::now() + Duration::hours(2)
+                OffsetDateTime::now_utc() + Duration::hours(2)
             } else {
-                Utc::now() - Duration::minutes(1)
+                OffsetDateTime::now_utc() - Duration::minutes(1)
             };
             let actions: Vec<_> = site_fixture::ALL
                 .iter()
@@ -391,8 +391,8 @@ async fn inactive_or_out_of_window_grants_and_actual_parents_refuse_every_route(
             };
             let (child_from, child_until) = if boundary_case {
                 (
-                    Utc::now() - Duration::hours(2),
-                    Utc::now() + Duration::hours(4),
+                    OffsetDateTime::now_utc() - Duration::hours(2),
+                    OffsetDateTime::now_utc() + Duration::hours(4),
                 )
             } else {
                 (from, until)
@@ -658,19 +658,24 @@ async fn http_grant_expiry_is_rechecked_after_the_guard_wait() {
     let actor = subject();
     let scope = Scope {
         actions: vec![Action::RegionDeclare],
-        valid_from: (Utc::now() - Duration::hours(1)).into(),
-        expires_at: (Utc::now() + Duration::hours(1)).into(),
+        valid_from: UtcTimestamp::now()
+            .checked_sub_duration(StdDuration::from_secs(60 * 60))
+            .unwrap(),
+        expires_at: UtcTimestamp::now()
+            .checked_add_duration(StdDuration::from_secs(60 * 60))
+            .unwrap(),
     };
     let parent = site::issue_boundary(&pool, &scope, &reason())
         .await
         .unwrap();
-    let now: chrono::DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(&pool)
         .await
         .unwrap();
     let expiry = now + Duration::seconds(3);
     let scope = Scope {
-        expires_at: expiry.into(),
+        expires_at: UtcTimestamp::from_unix_parts(expiry.unix_timestamp(), expiry.nanosecond())
+            .expect("fixture expiry is in range"),
         ..scope
     };
     site::issue_grant(
@@ -699,10 +704,10 @@ async fn http_grant_expiry_is_rechecked_after_the_guard_wait() {
         .await
     });
     wait_for(&pool, WAIT_GUARD).await;
-    let started:chrono::DateTime<Utc>=sqlx::query_scalar("SELECT xact_start FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND query LIKE 'SELECT guard_id FROM public.site_authority_guard%' LIMIT 1").fetch_one(&pool).await.unwrap();
+    let started: OffsetDateTime = sqlx::query_scalar("SELECT xact_start FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND query LIKE 'SELECT guard_id FROM public.site_authority_guard%' LIMIT 1").fetch_one(&pool).await.unwrap();
     assert!(started < expiry);
     loop {
-        let now: chrono::DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+        let now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
             .fetch_one(&pool)
             .await
             .unwrap();

@@ -203,7 +203,10 @@ Caller-supplied validity times round down to whole microseconds before
 comparison. For example, `1969-12-31T23:59:59.999999999Z` becomes
 `1969-12-31T23:59:59.999999Z` in the row, the issuance receipt and the audit scope.
 The same UTC instant appears in the boundary or grant row, the issuance scope
-and its audit scope. The operator CLI accepts RFC 3339 values with explicit
+and its audit scope. In the typed issuance service, the same precision rule
+applies to extended years. An expiry of `+10000-01-01T00:00:00.123456789Z`
+appears as `+10000-01-01T00:00:00.123456Z`.
+The operator CLI accepts RFC 3339 values with explicit
 offsets. For example, `2026-12-01T10:00:00+02:00` appears in the issued scope as
 `2026-12-01T08:00:00Z`.
 

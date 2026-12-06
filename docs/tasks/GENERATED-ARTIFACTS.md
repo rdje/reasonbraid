@@ -4191,13 +4191,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     entry points through PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.173`
-  Status: `pending` — migrate federation direction and site registry authority fixture dates.
-  Owner: engineering, after the retirement and participant removal fixture commit.
+  Status: `done` — federation direction and site registry authority fixtures use Time and checked UTC.
+  Owner: REASONBRAID-REPAIR-1954, after clean `ebd53662`.
   Scope: replace Chrono in the federation, site authority and site registry HTTP
     integration fixtures. Preserve pre-epoch and extended-year PostgreSQL storage,
     route dates and expiry checks after the guard wait.
   Acceptance: check the affected native federation and site authority routes and
     verify the two preserved boundary dates independently through PostgreSQL.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.174`
+  Status: `pending` — migrate budget, MCP write and policy lifecycle fixture dates.
+  Owner: engineering, after the federation and site authority fixture commit.
+  Scope: replace Chrono in the budget reservation storage check, MCP write
+    recruitment windows and policy approval and deployment receipt controls.
+    Retain the precision and authority assertions.
+  Acceptance: check the affected native budget, MCP and policy entry points
+    through PostgreSQL, including sub-microsecond normalization and the lock wait.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4383,7 +4392,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.173` | `pending` | Migrate federation direction and site registry authority fixture dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.174` | `pending` | Migrate budget, MCP write and policy lifecycle fixture dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4565,6 +4574,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1g03 | `GENERATED-ARTIFACTS.6.17.5.170` | `done` | Fifteen exact guarded recruitment open cases pass across six fixture modules. |
 | 1g04 | `GENERATED-ARTIFACTS.6.17.5.171` | `done` | Fourteen native cases cover administrative effects and guarded operations. |
 | 1g05 | `GENERATED-ARTIFACTS.6.17.5.172` | `done` | Eight native cases cover retirement, preserved causal cleanup history and fresh participant removal authority. |
+| 1g06 | `GENERATED-ARTIFACTS.6.17.5.173` | `done` | Seven native cases cover federation direction and site authority, including independent PostgreSQL date checks. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8866,3 +8876,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains the original timestamps on conflicting and legacy denied results, matches retirement to its admission and effect, and applies the same fresh tenant-wide grant windows. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The authority chapter identifies the original creation times among the retained legacy results.
 - Commit: REASONBRAID-REPAIR-1953 (leaf GENERATED-ARTIFACTS.6.17.5.172).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.173
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1954 | Migrate federation and site authority fixture dates
+- Behavior: use checked UTC for federation and site limits and Time for site grant windows and guard-wait observations.
+- Limits: integration fixtures in three files. The original authority outcomes, explicit UTC date formats and PostgreSQL precision expectations still apply.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The remaining federation date fixture and two site authority suites still used Chrono for relative deadlines, PostgreSQL site window readback or a legacy storage comparison.
+- [x] **ADDRESSED** — Use checked UTC at domain and HTTP boundaries. Use Time for storage reads and binds. PostgreSQL parses independent text literals for the original pre-epoch and extended-year rows, and the fixture checks their exact Unix nanoseconds.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test federation --offline -- --test-threads=1 --exact` passed two selected expiry and guard-wait cases. The corresponding `cargo test --locked -p reasonbraid-server --test site_authority --offline -- --test-threads=1 --exact` passed three, and `cargo test --locked -p reasonbraid-server --test site_registry_http --offline -- --test-threads=1 --exact` passed two.
+- [x] **NO REGRESSION** — Native PostgreSQL retains the expected pre-epoch and extended-year instants in the row, issuance scope and audit scope. Authority is still sampled after actual waits. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The site authority chapter includes the extended-year precision example through the typed service.
+- Commit: REASONBRAID-REPAIR-1954 (leaf GENERATED-ARTIFACTS.6.17.5.173).

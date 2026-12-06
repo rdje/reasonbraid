@@ -4133,14 +4133,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     accounting cases through native PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.167`
-  Status: `pending` — migrate mailbox send and acknowledgement wait fixtures and scoped storage dates.
-  Owner: engineering, after the Node work integration fixture commit.
+  Status: `done` — mailbox send and acknowledgement wait fixtures and scoped storage dates use Time and checked UTC.
+  Owner: REASONBRAID-REPAIR-1948, after clean `b626809c`.
   Scope: replace Chrono in the public send and acknowledgement lock-wait
     observations and mailbox root, lineage and original command storage
     fixture dates. Preserve the observed database instants, exact window
     edges and the fixture timestamp strings.
   Acceptance: check the affected native mailbox wait, receipt and scoped
     storage scenarios through PostgreSQL.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.168`
+  Status: `pending` — migrate command API, enrollment transaction and authority dates.
+  Owner: engineering, after the mailbox integration fixture commit.
+  Scope: replace Chrono in the public command and enrollment
+    transaction observations and the authority grant clock and database
+    fixtures. Preserve grant windows, precision, scoping and replay.
+  Acceptance: check the affected native command receipts, enrollment
+    recovery and grant rules through PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4326,7 +4335,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.167` | `pending` | Migrate mailbox send and acknowledgement wait fixtures and scoped storage dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.168` | `pending` | Migrate command API, enrollment transaction and authority dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4502,6 +4511,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzw | `GENERATED-ARTIFACTS.6.17.5.164` | `done` | Five native cases cover original stored inbox and quarantine timestamps. |
 | 1fzx | `GENERATED-ARTIFACTS.6.17.5.165` | `done` | Nine PostgreSQL cases, independent diagnostic readback and three source reconstruction controls pass. |
 | 1fzy | `GENERATED-ARTIFACTS.6.17.5.166` | `done` | Nine native cases cover Node work proof, revocation, reports and terminal accounting dates. |
+| 1fzz | `GENERATED-ARTIFACTS.6.17.5.167` | `done` | Five native mailbox cases cover real waits and scoped storage dates. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8725,3 +8735,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains proof expiry precision, original admission, offer and revocation ordering, and the controlled failed dispatch's charge across the expiry cutoff. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The budget chapter describes the observations one second on each side of the stored expiry.
 - Commit: REASONBRAID-REPAIR-1947 (leaf GENERATED-ARTIFACTS.6.17.5.166).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.167
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1948 | Migrate mailbox integration fixture dates
+- Behavior: construct the public mailbox send and acknowledgement wait and the scoped root, lineage and original command storage fixture dates through the Time PostgreSQL codec and checked UTC.
+- Limits: scoped test changes in one file. Stored window fixtures keep their original RFC 3339 offset and fractional precision.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — These integration tests still used Chrono for the database clock and expiry observations, wait boundaries and effective fixture dates.
+- [x] **ADDRESSED** — Use Time for the actual PostgreSQL observations and typed binds. Format source-derived window fixture dates through checked UTC, preserving their offsets, precision and boundary arithmetic.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test messages --offline -- --test-threads=1 --exact` passed `a_send_waiting_on_sender_quota_rechecks_grant_expiry`, `an_ack_waiting_on_its_input_rechecks_expiry_before_committing`, `mailbox_policy_storage::roots_keep_original_source_policy_caps_and_window`, `mailbox_policy_storage::lineage_and_logical_admission_keep_one_original_identity` and `mailbox_policy_storage::original_commands_and_site_bindings_preserve_scoped_history`.
+- [x] **NO REGRESSION** — Native PostgreSQL retains the authorization and acknowledgement checks after real waits, rollback on failed acknowledgement commit, and original window boundaries for scoped root, lineage and command records. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The messages chapter describes the use of stored UTC dates in the storage checks.
+- Commit: REASONBRAID-REPAIR-1948 (leaf GENERATED-ARTIFACTS.6.17.5.167).

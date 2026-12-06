@@ -22,6 +22,7 @@ use reasonbraid_server::{
 };
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 static MESSAGES_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
 
@@ -504,7 +505,6 @@ async fn a_sender_over_its_bound_is_refused_and_the_denial_recorded() {
 /// expires. Authorization must use the advancing database clock after that wait.
 #[tokio::test]
 async fn a_send_waiting_on_sender_quota_rechecks_grant_expiry() {
-    use chrono::{DateTime, Utc};
     use std::time::{Duration, Instant};
 
     let _guard = guard().await;
@@ -530,7 +530,7 @@ async fn a_send_waiting_on_sender_quota_rechecks_grant_expiry() {
         .bind(&tenant).bind(&sender).fetch_one(&mut *blocker).await.unwrap();
     // Fixture attenuation of the existing enrolled role's grants, not a new
     // authority/provisioning API or a claim of legitimate administrative issuance.
-    let expiries: Vec<DateTime<Utc>> = sqlx::query_scalar(
+    let expiries: Vec<OffsetDateTime> = sqlx::query_scalar(
         "WITH at AS MATERIALIZED (SELECT clock_timestamp()+interval '3 seconds' AS expires)
          UPDATE authority_grants g SET expires_at=at.expires FROM at
          WHERE g.tenant_id=$1 AND g.subject_kind='role' AND g.subject_id=$2
@@ -559,8 +559,8 @@ async fn a_send_waiting_on_sender_quota_rechecks_grant_expiry() {
         .await
     });
     let deadline = Instant::now() + Duration::from_secs(5);
-    let started: DateTime<Utc> = loop {
-        let started: Option<DateTime<Utc>> = sqlx::query_scalar(
+    let started: OffsetDateTime = loop {
+        let started: Option<OffsetDateTime> = sqlx::query_scalar(
             "SELECT query_start FROM pg_stat_activity
              WHERE datname=current_database() AND wait_event_type='Lock'
                AND $1=ANY(pg_blocking_pids(pid)) AND query LIKE '%usage_quotas%' LIMIT 1",
@@ -589,7 +589,7 @@ async fn a_send_waiting_on_sender_quota_rechecks_grant_expiry() {
     .execute(&pool)
     .await
     .unwrap();
-    let released: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let released: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(&pool)
         .await
         .unwrap();
@@ -614,7 +614,7 @@ async fn a_send_waiting_on_sender_quota_rechecks_grant_expiry() {
     assert_eq!(status, 403, "grant expired during the quota wait: {answer}");
     assert_eq!(answer["code"], "unauthorized");
     assert_eq!((allowed, denied, quota, messages), (0, 1, 0, 0));
-    let decided: DateTime<Utc> = sqlx::query_scalar(
+    let decided: OffsetDateTime = sqlx::query_scalar(
         "SELECT decided_at FROM authorization_records WHERE action='message_send' AND actor=$1",
     )
     .bind(&sender_actor)
@@ -2264,7 +2264,6 @@ async fn a_message_that_expires_unread_stays_expired() {
 /// before the deadline must not backdate an acknowledgement after that wait.
 #[tokio::test]
 async fn an_ack_waiting_on_its_input_rechecks_expiry_before_committing() {
-    use chrono::{DateTime, Utc};
     use std::time::{Duration, Instant};
 
     let _guard = guard().await;
@@ -2282,7 +2281,7 @@ async fn an_ack_waiting_on_its_input_rechecks_expiry_before_committing() {
     .await;
     assert_eq!(status, 201, "{receipt}");
     let id = receipt["message_id"].as_str().unwrap().to_owned();
-    let expires: DateTime<Utc> = sqlx::query_scalar(
+    let expires: OffsetDateTime = sqlx::query_scalar(
         "UPDATE role_messages SET expires_at=clock_timestamp()+interval '3 seconds'
          WHERE message_id=$1 RETURNING expires_at",
     )
@@ -2309,8 +2308,8 @@ async fn an_ack_waiting_on_its_input_rechecks_expiry_before_committing() {
             async move { ack(&waiting_client, &base, &waiting_recipient, &waiting_id).await },
         );
     let deadline = Instant::now() + Duration::from_secs(5);
-    let started: DateTime<Utc> = loop {
-        let started: Option<DateTime<Utc>> = sqlx::query_scalar(
+    let started: OffsetDateTime = loop {
+        let started: Option<OffsetDateTime> = sqlx::query_scalar(
             "SELECT query_start FROM pg_stat_activity
              WHERE datname=current_database() AND wait_event_type='Lock'
                AND $1=ANY(pg_blocking_pids(pid)) LIMIT 1",
@@ -2336,7 +2335,7 @@ async fn an_ack_waiting_on_its_input_rechecks_expiry_before_committing() {
     .execute(&pool)
     .await
     .unwrap();
-    let released: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let released: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(&pool)
         .await
         .unwrap();
@@ -2352,7 +2351,7 @@ async fn an_ack_waiting_on_its_input_rechecks_expiry_before_committing() {
         "an expired unread input must remain expired: {answer}"
     );
     assert_eq!(answer["code"], "invalid_transition");
-    let acknowledged: Option<DateTime<Utc>> =
+    let acknowledged: Option<OffsetDateTime> =
         sqlx::query_scalar("SELECT acknowledged_at FROM role_messages WHERE message_id=$1")
             .bind(&id)
             .fetch_one(&pool)
@@ -2393,7 +2392,7 @@ async fn an_ack_waiting_on_its_input_rechecks_expiry_before_committing() {
     .unwrap();
     let (status, answer) = ack(&client, &server.base(), &recipient, fresh).await;
     assert_eq!(status, 500, "{answer}");
-    let acknowledged: Option<DateTime<Utc>> =
+    let acknowledged: Option<OffsetDateTime> =
         sqlx::query_scalar("SELECT acknowledged_at FROM role_messages WHERE message_id=$1")
             .bind(fresh)
             .fetch_one(&pool)
@@ -3038,6 +3037,13 @@ mod mailbox_policy_storage {
     };
     use reasonbraid_server::{authorize, AuthorizationOutcome, CommandAuthz};
     use sqlx::postgres::PgQueryResult;
+    use time::Duration;
+
+    fn storage_date(at: OffsetDateTime) -> String {
+        UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond())
+            .expect("stored fixture date is in range")
+            .to_rfc3339()
+    }
 
     #[derive(Clone)]
     struct PolicyRow {
@@ -3402,7 +3408,6 @@ mod mailbox_policy_storage {
 
     #[tokio::test]
     async fn roots_keep_original_source_policy_caps_and_window() {
-        use chrono::{DateTime, Duration, Utc};
         use sqlx::types::Json;
 
         let _guard = guard().await;
@@ -3432,7 +3437,7 @@ mod mailbox_policy_storage {
             0,
             "ordinary enrollment/send creates no root or permission"
         );
-        let (source_created, source_expires): (DateTime<Utc>, DateTime<Utc>) =
+        let (source_created, source_expires): (OffsetDateTime, OffsetDateTime) =
             sqlx::query_as("SELECT created_at, expires_at FROM role_messages WHERE message_id=$1")
                 .bind(&message)
                 .fetch_one(&pool)
@@ -3448,8 +3453,8 @@ mod mailbox_policy_storage {
             root: json!({"calls":3,"input_tokens":30,"output_tokens":60,"wall_clock_seconds":3}),
             depth: 2,
             concurrent: 1,
-            issued: (source_created + Duration::seconds(1)).to_rfc3339(),
-            expires: (source_expires - Duration::seconds(1)).to_rfc3339(),
+            issued: storage_date(source_created + Duration::seconds(1)),
+            expires: storage_date(source_expires - Duration::seconds(1)),
             authz: authz.clone(),
         };
         policy.insert(&pool).await.unwrap();
@@ -3461,21 +3466,21 @@ mod mailbox_policy_storage {
             issued: policy.issued.clone(),
             expires: policy.expires.clone(),
             authz: authz.clone(),
-            created: source_created.to_rfc3339(),
+            created: storage_date(source_created),
         };
         // All negative inserts precede the valid root: no duplicate PK can
         // accidentally satisfy a foreign-binding/window refusal assertion.
         for (issued, expires) in [
             (
-                (source_created - Duration::seconds(1)).to_rfc3339(),
+                storage_date(source_created - Duration::seconds(1)),
                 base.expires.clone(),
             ),
             (
                 base.issued.clone(),
-                (source_expires + Duration::seconds(1)).to_rfc3339(),
+                storage_date(source_expires + Duration::seconds(1)),
             ),
-            (source_created.to_rfc3339(), base.expires.clone()),
-            (base.issued.clone(), source_expires.to_rfc3339()),
+            (storage_date(source_created), base.expires.clone()),
+            (base.issued.clone(), storage_date(source_expires)),
             (base.expires.clone(), base.expires.clone()),
             (base.expires.clone(), base.issued.clone()),
             ("-infinity".into(), base.expires.clone()),
@@ -3657,8 +3662,6 @@ mod mailbox_policy_storage {
 
     #[tokio::test]
     async fn lineage_and_logical_admission_keep_one_original_identity() {
-        use chrono::{DateTime, Duration, Utc};
-
         let _guard = guard().await;
         let Some(pool) = pool().await else { return };
         let server = TestServer::start(&pool).await;
@@ -3678,7 +3681,7 @@ mod mailbox_policy_storage {
         .await;
         assert_eq!(status, 201, "{receipt}");
         let message = receipt["message_id"].as_str().unwrap().to_owned();
-        let (source_created, source_expires): (DateTime<Utc>, DateTime<Utc>) =
+        let (source_created, source_expires): (OffsetDateTime, OffsetDateTime) =
             sqlx::query_as("SELECT created_at, expires_at FROM role_messages WHERE message_id=$1")
                 .bind(&message)
                 .fetch_one(&pool)
@@ -3705,8 +3708,8 @@ mod mailbox_policy_storage {
             root: json!({"calls":3,"input_tokens":30,"output_tokens":60,"wall_clock_seconds":3}),
             depth: 2,
             concurrent: 1,
-            issued: source_created.to_rfc3339(),
-            expires: (source_expires - Duration::seconds(1)).to_rfc3339(),
+            issued: storage_date(source_created),
+            expires: storage_date(source_expires - Duration::seconds(1)),
             authz: authz.clone(),
         };
         policy.insert(&pool).await.unwrap();
@@ -3718,7 +3721,7 @@ mod mailbox_policy_storage {
             issued: policy.issued.clone(),
             expires: policy.expires.clone(),
             authz: authz.clone(),
-            created: source_created.to_rfc3339(),
+            created: storage_date(source_created),
         };
         root.insert(&pool).await.unwrap();
         // Public send derives a known parent's reply lineage. Prepare these
@@ -3743,7 +3746,7 @@ mod mailbox_policy_storage {
             .await;
             assert_eq!(status, 201, "{reply}");
             let reply_id = reply["message_id"].as_str().unwrap().to_owned();
-            let created: DateTime<Utc> =
+            let created: OffsetDateTime =
                 sqlx::query_scalar("SELECT created_at FROM role_messages WHERE message_id=$1")
                     .bind(&reply_id)
                     .fetch_one(&pool)
@@ -3755,7 +3758,7 @@ mod mailbox_policy_storage {
                 recipient: sender.clone(),
                 root: message.clone(),
                 depth,
-                created: created.to_rfc3339(),
+                created: storage_date(created),
             };
             replies.push((lineage, can_admit));
         }
@@ -3770,7 +3773,7 @@ mod mailbox_policy_storage {
             recipient: recipient.clone(),
             root: message.clone(),
             depth: Some(0),
-            created: source_created.to_rfc3339(),
+            created: storage_date(source_created),
         };
         for depth in [None, Some(-1), Some(1), Some(u32::MAX as i64 + 1)] {
             let mut bad = base.clone();
@@ -3793,9 +3796,9 @@ mod mailbox_policy_storage {
         base.insert(&pool).await.unwrap();
         refused(base.insert(&pool).await, "23505");
         for at in [
-            (source_created - Duration::seconds(1)).to_rfc3339(),
+            storage_date(source_created - Duration::seconds(1)),
             policy.expires.clone(),
-            source_expires.to_rfc3339(),
+            storage_date(source_expires),
             "infinity".into(),
         ] {
             refused(base.admit(&pool, &authz, &at).await, "23514");
@@ -3978,7 +3981,6 @@ mod mailbox_policy_storage {
 
     #[tokio::test]
     async fn original_commands_and_site_bindings_preserve_scoped_history() {
-        use chrono::{DateTime, Duration, Utc};
         use sha2::{Digest, Sha256};
         use sqlx::types::Json;
 
@@ -3997,7 +3999,7 @@ mod mailbox_policy_storage {
         let (status, receipt) = send(&client, &server.base(), &sender, draft).await;
         assert_eq!(status, 201, "{receipt}");
         let message = receipt["message_id"].as_str().unwrap().to_owned();
-        let (created, expires, body): (DateTime<Utc>, DateTime<Utc>, String) = sqlx::query_as(
+        let (created, expires, body): (OffsetDateTime, OffsetDateTime, String) = sqlx::query_as(
             "SELECT created_at,expires_at,body FROM role_messages WHERE message_id=$1",
         )
         .bind(&message)
@@ -4025,8 +4027,8 @@ mod mailbox_policy_storage {
             root: json!({"calls":3,"input_tokens":u64::MAX,"output_tokens":u64::MAX,"wall_clock_seconds":3}),
             depth: 2,
             concurrent: 1,
-            issued: created.to_rfc3339(),
-            expires: (expires - Duration::seconds(1)).to_rfc3339(),
+            issued: storage_date(created),
+            expires: storage_date(expires - Duration::seconds(1)),
             authz: authz.clone(),
         };
         founding.insert(&pool).await.unwrap();
@@ -4038,7 +4040,7 @@ mod mailbox_policy_storage {
             issued: founding.issued.clone(),
             expires: founding.expires.clone(),
             authz: authz.clone(),
-            created: created.to_rfc3339(),
+            created: storage_date(created),
         };
         root.insert(&pool).await.unwrap();
         let lineage = LineageRow {
@@ -4047,7 +4049,7 @@ mod mailbox_policy_storage {
             recipient: recipient.clone(),
             root: message.clone(),
             depth: Some(0),
-            created: created.to_rfc3339(),
+            created: storage_date(created),
         };
         lineage.insert(&pool).await.unwrap();
         lineage
@@ -4066,8 +4068,8 @@ mod mailbox_policy_storage {
         narrow.insert(&pool).await.unwrap();
         let mut short = current.clone();
         short.version = 4;
-        short.issued = (created + Duration::seconds(1)).to_rfc3339();
-        short.expires = (expires - Duration::seconds(2)).to_rfc3339();
+        short.issued = storage_date(created + Duration::seconds(1));
+        short.expires = storage_date(expires - Duration::seconds(2));
         short.insert(&pool).await.unwrap();
         let base = CommandRow {
             id: reasonbraid_core::MailboxCommandId::new().to_string(),
@@ -4111,10 +4113,10 @@ mod mailbox_policy_storage {
         }
         for (issued, until) in [
             (
-                (created - Duration::seconds(1)).to_rfc3339(),
+                storage_date(created - Duration::seconds(1)),
                 base.expires.clone(),
             ),
-            (base.issued.clone(), expires.to_rfc3339()),
+            (base.issued.clone(), storage_date(expires)),
             (base.issued.clone(), base.issued.clone()),
             (base.issued.clone(), "infinity".into()),
         ] {
@@ -4136,7 +4138,7 @@ mod mailbox_policy_storage {
         }
         let mut bad = base.fresh();
         bad.version = 4;
-        bad.issued = (created + Duration::seconds(2)).to_rfc3339();
+        bad.issued = storage_date(created + Duration::seconds(2));
         refused(bad.insert(&pool).await, "23514");
         let mut bad = base.fresh();
         bad.version = 99;
@@ -4212,7 +4214,7 @@ mod mailbox_policy_storage {
             "23514",
         );
         for at in [
-            (created - Duration::seconds(1)).to_rfc3339(),
+            storage_date(created - Duration::seconds(1)),
             base.expires.clone(),
             "infinity".into(),
         ] {

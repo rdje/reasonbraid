@@ -13349,6 +13349,8 @@ than the source and founding-policy windows. A caller's shorter physical
 command deadline cannot shorten that root. An inherited attempt uses the
 recipient's current policy for its hold, while the original root keeps its
 founding cap, depth, concurrency and expiry.
+The storage checks derive the root, reply lineage and command window cases
+from the source row's stored UTC dates, including their microsecond precision.
 
 For example, a root founded under version 2 permits three of each resource and
 a maximum reply depth of two. Its first command holds one of each. Version 3

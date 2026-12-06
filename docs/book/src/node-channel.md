@@ -698,18 +698,18 @@ its key and reports its resume facts (above). The server replies with every
 command after `last_acked_cursor` (the replay tail), plus reconciliation
 guidance and the fresh lease:
 
-- **directives** — one per ambiguous attempt: `adjudicated` when the server
-  holds **this node's** receipt for the operation's event (the node marks the
-  attempt `reconciled`), `needs_adjudication` otherwise (the attempt stays
-  visibly `outcome_unknown` — bounded, never silently retried).
+- **directives** — one per ambiguous attempt. A recorded operator verdict for
+  this node, attempt and operation yields `adjudicated` with its verdict and
+  admission evidence. Otherwise, a receipt for this attempt's own result
+  yields `adjudicated` with `reconciled`. Without either, `needs_adjudication`
+  leaves it visibly `outcome_unknown`.
 - **known_events** — **this node's** server-held receipts for its pending
   operations, so a result whose acknowledgement was lost is not re-sent.
 
-Both answers are read from the node's own receipts and never from another
-node's. Operation ids are chosen by each node and the server never namespaces
-them, so a receipt node B holds for an operation id says nothing about node A's
-attempt under the same id — it must not close A's attempt, and it must not be
-disclosed to A (`SIGNOFF-REPAIR.4.3.1`).
+Receipt lookups are scoped to this node. Operation IDs are chosen by each
+node, so two nodes can use the same operation ID without sharing receipts
+(`SIGNOFF-REPAIR.4.3.1`). An operator verdict also requires the stored operation
+ID for the reported attempt.
 
 The server stores when it received a node event in UTC at PostgreSQL's
 microsecond precision. A repeat submission with the same event id for the
@@ -1018,10 +1018,11 @@ attempt:
 
 | the handshake… | the row |
 | --- | --- |
-| reports the attempt, and the server holds no receipt | **open** — inserted, or refreshed: `report_count` goes up, `first_reported_at` stays |
+| reports the attempt with no matching verdict or receipt | **open**, or refreshed if already open. `report_count` goes up and `first_reported_at` stays |
+| reports the attempt, and the server holds a matching operator verdict | closed `adjudicated` on the first reply. Later replies use the recorded verdict and preserve the closure |
 | reports it, and the server now holds **this attempt's own result** | closed `adjudicated`, with that receipt as the evidence |
 | no longer reports an open attempt | closed `resolved_by_node` — the node's journal settled it itself, for example with a proven status lookup |
-| reports it again after it was closed | re-opened as a new episode |
+| reports the same attempt and operation again after closure, with no qualifying verdict or receipt | re-opened as a new episode |
 
 An attempt the server can adjudicate on its **first** report was never open to
 anyone, so it leaves no row. Closed rows are kept, with how they ended.
@@ -1134,9 +1135,12 @@ An unreadable stored verdict date returns
 listing that cannot decode a stored date returns `500` with the committed
 inspection receipt.
 
-If the reply is lost, the node can remain uncertain after the server closes
-the row. The next report can reopen the attempt before a further handshake
-delivers the recorded verdict. Repair is tracked in `GENERATED-ARTIFACTS.6.25`.
+If the reply is lost, the node's journal still holds `outcome_unknown`. The
+next signed handshake that reports the same attempt and operation receives
+the same verdict and evidence. The server preserves the original register
+closure and budget settlement. For example, a `failed_known` verdict releases
+the hold when the server prepares the first reply. If that reply is lost, the
+node applies `failed_known` from the next successful reply to its journal.
 
 From the CLI: `rb inspect ambiguous --as alice` (add `--json` for the raw
 response). There is no CLI verb for the adjudication yet; the route is the

@@ -4440,9 +4440,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     filing at the existing identity boundary. Update the evidence rules.
 
 - ID: `GENERATED-ARTIFACTS.6.25`
-  Status: `pending` — redeliver a recorded verdict after an interrupted handshake.
-  Owner: engineering, after publication and the queued peer reminders, before
-    the search payload follow-up. Priority P2.
+  Status: `done` — redeliver a recorded verdict after an interrupted handshake.
+  Owner: REASONBRAID-REPAIR-1979, after clean `8cb53470`. Priority P2.
   Source finding: node handshake reads an operator verdict only for an open
     attempt. Before replying, it closes the register row and settles the
     corresponding hold. The node only applies the response locally after it
@@ -4626,7 +4625,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `active` | Snapshot and citation writes now commit together. Next `.6.25` checks verdict redelivery. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Interrupted handshakes can recover the recorded verdict. Next `.8` checks enrollment windows at stored precision. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4824,7 +4823,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xb | `GENERATED-ARTIFACTS.6.22` | `done` | Completion covers occurrences recorded while due. Exact, legacy, concurrent and tenant controls pass. |
 | 1xc | `GENERATED-ARTIFACTS.6.23` | `done` | Render and extraction report the first failed chunk. Exact and concurrent edge replays pass. |
 | 1xd | `GENERATED-ARTIFACTS.6.24` | `done` | Snapshot creation and replay roll back when citation writing fails, for both storage classes. |
-| 1xe | `GENERATED-ARTIFACTS.6.25` | `pending` | After publication and peer reminders, verify and repair verdict redelivery on reconnect. |
+| 1xe | `GENERATED-ARTIFACTS.6.25` | `done` | Matching signed reports redeliver the original verdict while preserving the closure and settlement. |
 | 1xf | `GENERATED-ARTIFACTS.6.26` | `pending` | After publication and peer reminders, improve timestamp census function attribution. |
 | 1xg | `GENERATED-ARTIFACTS.6.27` | `done` | Focused strict Server lint and native broadcast replay pass. |
 | 1xh | `GENERATED-ARTIFACTS.6.28` | `done` | Strict all-target workspace lint and the exact SQLite attempt lifecycle control pass. |
@@ -9438,3 +9437,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **GATE REPAIR** — The first hook reports `omits of` for two fixture plans because the shared write detector matches `FOR NO KEY UPDATE OF r` as an update to `OF`. Rewrite the reference lookup as one locked table and a registration existence predicate. Record the detector repair under `.6.36`. Keep the lookup in each submission function so the registry census retains both adjudicated reader names.
 - [x] **LOCKSTEP** — Update the evidence rules. Advance to node verdict redelivery.
 - Commit: REASONBRAID-REPAIR-1978 (leaf GENERATED-ARTIFACTS.6.24).
+
+## Change record — GENERATED-ARTIFACTS.6.25
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1979 | Redeliver recorded node verdicts after interrupted handshakes
+- Behavior: a fresh authenticated handshake reporting the same node, attempt and operation receives the recorded operator verdict, even after the server prepared an earlier reply. The original closure and budget disposition persist. The node records the result and evidence when it applies a reply to its journal.
+- Limits: scoped to node handshake replay and the existing response fields. The focused native tests discard the reply at the channel-to-journal boundary. Full checkpoint verification remains under `.6`.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The owned PostgreSQL baseline of `an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold` exits 101. The first signed handshake settled the hold before the reply reached the journal. The repeat returned `NeedsAdjudication` because the stored-verdict query only read open register rows.
+- [x] **FIX** — Select an operator verdict on an open or adjudicated row for the reported node, attempt and operation. Require the registered operation when updating the row. Preserve closed verdicts during repeat reports and settle only on the first closure.
+- [x] **FOCUSED CHECK / ADDRESSED** — The owned PostgreSQL runner invokes `cargo test --offline --locked -p reasonbraid-server --test node_work --test node_channel -j 1` for five exact controls. Both `completed` and `failed_known` redeliver the same admission and reason, leave the original settlement and register row intact, and reach the local journal. A different operation cannot change the row or receive the verdict.
+- [x] **NO REGRESSION** — All five controls pass, including the operator surface and the own, foreign and unrelated receipt cases. The passing cluster stops and is removed. Reproduction diagnostics remain ignored.
+- [x] **LOCKSTEP** — Update the mdBook reconnect and operator adjudication sections. Advance to stored-precision enrollment windows.
+- Commit: REASONBRAID-REPAIR-1979 (leaf GENERATED-ARTIFACTS.6.25).

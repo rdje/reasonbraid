@@ -1578,22 +1578,24 @@ impl NodeChannelState {
         .await
     }
 
-    /// The operator's verdict on an OPEN ambiguous attempt, if one is on file
-    /// (`SIGNOFF-REPAIR.11.4.7.2.1.5.5`): the verdict, the admission that
-    /// recorded it, and the operator's reason.
+    /// The operator's verdict for this node's reported attempt and operation.
+    /// Include adjudicated rows so an interrupted reply can be redelivered
+    /// with the original admission and reason.
     pub async fn operator_verdict(
         &self,
         node_id: &str,
-        attempt_id: &str,
+        attempt: &AmbiguousAttempt,
     ) -> Result<Option<(String, String, String)>, sqlx::Error> {
         sqlx::query_as(
             "SELECT operator_verdict, operator_record, operator_reason \
              FROM node_ambiguous_attempts \
-             WHERE node_id = $1 AND attempt_id = $2 AND closed_at IS NULL \
-               AND operator_verdict IS NOT NULL",
+             WHERE node_id = $1 AND attempt_id = $2 AND operation_id = $3 \
+               AND operator_verdict IS NOT NULL \
+               AND (closed_at IS NULL OR closure = 'adjudicated')",
         )
         .bind(node_id)
-        .bind(attempt_id)
+        .bind(&attempt.attempt_id)
+        .bind(&attempt.operation_id)
         .fetch_optional(&self.pool)
         .await
     }
@@ -1607,10 +1609,12 @@ impl NodeChannelState {
     ///
     /// - `needs_adjudication` opens the row, or refreshes it if it is open —
     ///   and re-opens it, as a new episode, if an earlier closure was followed
-    ///   by a new report;
+    ///   by a new report. It preserves the attempt's operation binding and any
+    ///   closure that already carries an operator verdict;
     /// - `adjudicated` closes an open row with the receipt as its evidence. An
     ///   attempt adjudicated on its FIRST report was never open to anyone, so
-    ///   it leaves no row;
+    ///   it leaves no row. Redelivery of an operator verdict after closure
+    ///   preserves the row and its original settlement;
     /// - an open row this handshake did NOT report is closed `resolved_by_node`:
     ///   the node's journal left `outcome_unknown` by a path the server does not
     ///   see (a proven status lookup, a local reconciliation).
@@ -1635,7 +1639,6 @@ impl NodeChannelState {
                             first_reported_at, last_reported_at, report_count) \
                          VALUES ($1, $2, $3, $4, now(), now(), 1) \
                          ON CONFLICT (node_id, attempt_id) DO UPDATE SET \
-                           operation_id = EXCLUDED.operation_id, \
                            reason = EXCLUDED.reason, \
                            last_reported_at = EXCLUDED.last_reported_at, \
                            first_reported_at = CASE \
@@ -1646,7 +1649,10 @@ impl NodeChannelState {
                              WHEN node_ambiguous_attempts.closed_at IS NULL \
                              THEN node_ambiguous_attempts.report_count + 1 \
                              ELSE 1 END, \
-                           closed_at = NULL, closure = NULL, closure_evidence = NULL",
+                           closed_at = NULL, closure = NULL, closure_evidence = NULL \
+                         WHERE node_ambiguous_attempts.operation_id = EXCLUDED.operation_id \
+                           AND (node_ambiguous_attempts.closure IS DISTINCT FROM 'adjudicated' \
+                                OR node_ambiguous_attempts.operator_verdict IS NULL)",
                     )
                     .bind(node_id)
                     .bind(&attempt.attempt_id)
@@ -1665,12 +1671,14 @@ impl NodeChannelState {
                     let verdict: Option<Option<String>> = sqlx::query_scalar(
                         "UPDATE node_ambiguous_attempts \
                          SET closed_at = now(), last_reported_at = now(), \
-                             closure = 'adjudicated', closure_evidence = $3 \
-                         WHERE node_id = $1 AND attempt_id = $2 AND closed_at IS NULL \
+                             closure = 'adjudicated', closure_evidence = $4 \
+                         WHERE node_id = $1 AND attempt_id = $2 AND operation_id = $3 \
+                           AND closed_at IS NULL \
                          RETURNING operator_verdict",
                     )
                     .bind(node_id)
                     .bind(&attempt.attempt_id)
+                    .bind(&attempt.operation_id)
                     .bind(evidence)
                     .fetch_optional(&mut *tx)
                     .await?;
@@ -2600,11 +2608,11 @@ async fn handshake(
         // An operator's verdict on file decides first
         // (`SIGNOFF-REPAIR.11.4.7.2.1.5.5`, §11.3's fourth option). The directive
         // names the admission that recorded it. The server closes its row
-        // while preparing the reply. The node applies the received directive
-        // separately to its journal.
-        if let Some((verdict, record, reason)) = state
-            .operator_verdict(&req.node_id, &attempt.attempt_id)
-            .await?
+        // while preparing the first reply. A renewed report for the same
+        // attempt receives the verdict even after closure. The node applies
+        // the received directive separately to its journal.
+        if let Some((verdict, record, reason)) =
+            state.operator_verdict(&req.node_id, attempt).await?
         {
             directives.push(Directive::Adjudicated {
                 attempt_id: attempt.attempt_id.clone(),

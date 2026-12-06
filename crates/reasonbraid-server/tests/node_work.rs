@@ -3820,12 +3820,14 @@ async fn nul_positions_are_validated_and_carried_for_any_author() {
 /// `SIGNOFF-REPAIR.4.5.1.1` — an operator's verdict on an unknown outcome
 /// finally settles its hold. Since `.4.5.1` the hold of a lost response is
 /// counted past its window, and nothing ever released it: a verdict closed the
-/// register row and left the allowance counted for good. Now, when the node
-/// applies the verdict, the hold stamped for THAT attempt is released on
-/// `failed_known` (the call provably did not charge) and settled at its full
-/// held dimensions on `completed` (it did, by an amount nobody measured).
+/// register row and left the allowance counted for good. When preparing the
+/// verdict directive, the server releases the attempt's hold on `failed_known`
+/// or settles it at its full dimensions on `completed`.
+/// A lost handshake reply leaves the journal ambiguous and the settlement intact.
 #[tokio::test]
 async fn an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold() {
+    use reasonbraid_node::{AmbiguousAttempt, Directive, HandshakeRequest};
+
     let _g = guard().await;
     let Some(pool) = pool().await else { return };
     let server = TestServer::start(&pool).await;
@@ -3857,6 +3859,22 @@ async fn an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold() {
             .await
             .expect("attempts");
         assert_eq!(attempt.len(), 1, "one attempt is ambiguous");
+        let attempt = &attempt[0];
+        let request = HandshakeRequest {
+            channel_version: reasonbraid_node::CHANNEL_VERSION,
+            node_id: lost.role.clone(),
+            last_acked_cursor: lost.node.journal().last_acked_cursor().await.unwrap(),
+            pending_operations: lost.node.journal().pending_operations().await.unwrap(),
+            ambiguous_attempts: vec![AmbiguousAttempt {
+                attempt_id: attempt.attempt_id.clone(),
+                operation_id: attempt.operation_id.clone(),
+            }],
+            cert_der: String::new(),
+            proof_signature: String::new(),
+            nonce: String::new(),
+            extensions: None,
+        };
+        let reason = "the provider's billing export settles it";
         let response = client
             .post(format!(
                 "{}/v1/admin/nodes/ambiguous-attempts/adjudicate",
@@ -3866,16 +3884,29 @@ async fn an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold() {
             .json(&json!({
                 "tenant_id": lost.tenant,
                 "node_id": lost.role,
-                "attempt_id": attempt[0].attempt_id,
+                "attempt_id": attempt.attempt_id,
                 "verdict": verdict,
-                "reason": "the provider's billing export settles it",
+                "reason": reason,
             }))
             .send()
             .await
             .expect("the verdict");
         let recorded = response.status().as_u16();
+        let admission = response
+            .headers()
+            .get("x-reasonbraid-authorization")
+            .expect("the verdict admission")
+            .to_str()
+            .unwrap()
+            .to_owned();
         let body: Value = response.json().await.expect("json");
         assert_eq!(recorded, 200, "the verdict is recorded: {body}");
+        let evidence = format!("operator adjudication {admission}: {reason}");
+        let expected = Directive::Adjudicated {
+            attempt_id: attempt.attempt_id.clone(),
+            terminal: verdict.to_owned(),
+            evidence: evidence.clone(),
+        };
         let still: (String, Option<time::OffsetDateTime>) = sqlx::query_as(
             "SELECT status, settled_at FROM budget_reservations WHERE reservation_id = $1",
         )
@@ -3889,16 +3920,46 @@ async fn an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold() {
             "recording the verdict leaves the hold active until the adjudicating handshake"
         );
 
+        // Stop at the signed channel exchange so the server commits its answer
+        // and the node never applies that reply to the journal.
         let before = UtcTimestamp::now().unix_nanoseconds().div_euclid(1_000) * 1_000;
-        lost.node.reconcile().await.expect("the verdict applied");
+        let discarded = lost.node.channel().handshake(&request).await.unwrap();
+        assert_eq!(
+            discarded.directives.as_slice(),
+            std::slice::from_ref(&expected)
+        );
+        drop(discarded);
+        assert_eq!(
+            lost.node
+                .journal()
+                .ambiguous_attempts()
+                .await
+                .unwrap()
+                .len(),
+            1
+        );
         let after = UtcTimestamp::now().unix_nanoseconds();
-        let (state, usage, settled_at): (String, Option<Value>, time::OffsetDateTime) = sqlx::query_as(
-            "SELECT status, usage, settled_at FROM budget_reservations WHERE reservation_id = $1",
-        )
-        .bind(&lost.original_reservation)
-        .fetch_one(&pool)
-        .await
-        .expect("the hold");
+        let hold = async || {
+            sqlx::query_as::<_, (String, Option<Value>, OffsetDateTime)>(
+                "SELECT status, usage, settled_at FROM budget_reservations WHERE reservation_id = $1",
+            )
+            .bind(&lost.original_reservation)
+            .fetch_one(&pool)
+            .await
+            .expect("the hold")
+        };
+        let register = async || {
+            sqlx::query_scalar::<_, Value>(
+                "SELECT to_jsonb(a) FROM node_ambiguous_attempts a WHERE node_id = $1 AND attempt_id = $2",
+            )
+            .bind(&lost.role)
+            .bind(&attempt.attempt_id)
+            .fetch_one(&pool)
+            .await
+            .expect("the attempt register")
+        };
+        let settled = hold().await;
+        let (state, usage, settled_at) = &settled;
         assert_eq!(state, status, "{verdict} settles the hold as {status}");
         assert!((before..=after).contains(&settled_at.unix_timestamp_nanos()));
         assert_eq!(settled_at.nanosecond() % 1_000, 0);
@@ -3907,6 +3968,60 @@ async fn an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold() {
             usage_calls.map(|c: u64| json!(c)),
             "{verdict}: a charge is the full hold, a release charges nothing: {usage:?}"
         );
+        let closed = register().await;
+        assert_eq!(closed["closure"], "adjudicated");
+        assert_eq!(closed["closure_evidence"], evidence);
+
+        let repeated = lost.node.channel().handshake(&request).await.unwrap();
+        assert_eq!(
+            repeated.directives,
+            [expected],
+            "redeliver verdict for {verdict}"
+        );
+        assert_eq!(register().await, closed, "redelivery preserves the closure");
+        assert_eq!(hold().await, settled, "redelivery preserves the settlement");
+
+        let mut other_operation = request.clone();
+        other_operation.ambiguous_attempts[0].operation_id = "other-operation".to_owned();
+        let other = lost
+            .node
+            .channel()
+            .handshake(&other_operation)
+            .await
+            .unwrap();
+        assert!(matches!(
+            other.directives.as_slice(),
+            [Directive::NeedsAdjudication { attempt_id, .. }] if attempt_id == &attempt.attempt_id
+        ));
+        assert_eq!(
+            register().await,
+            closed,
+            "another operation cannot rebind the attempt"
+        );
+
+        lost.node
+            .reconcile()
+            .await
+            .expect("the redelivered verdict is applied");
+        assert!(lost
+            .node
+            .journal()
+            .ambiguous_attempts()
+            .await
+            .unwrap()
+            .is_empty());
+        let local = lost
+            .node
+            .journal()
+            .attempts_for_operation(&attempt.operation_id)
+            .await
+            .unwrap();
+        assert_eq!(local[0].status, verdict);
+        let local_evidence: Value =
+            serde_json::from_str(local[0].evidence.as_deref().unwrap()).unwrap();
+        assert_eq!(local_evidence, json!({"adjudication": evidence}));
+        assert_eq!(register().await, closed);
+        assert_eq!(hold().await, settled);
     }
 }
 

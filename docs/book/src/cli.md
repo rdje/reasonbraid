@@ -729,6 +729,11 @@ rb mailbox reply "$MESSAGE_ID" "I can take the build after you finish."
 rb mailbox reply "$MESSAGE_ID" --json < reply.txt
 ```
 
+The default success output gives the queued or replayed message ID. The
+immediate `--json` reply receipt includes the private sender and recipient
+role IDs. Use protected output for that receipt. For structured receipt history
+that omits role IDs, run `rb mailbox sent --json` with the same saved role.
+
 Repeat the same message ID and exact text to recover an unconfirmed reply.
 The saved role and original sender determine the target. An unchanged retry
 keeps the first sent message and returns its receipt. To intentionally send
@@ -753,9 +758,15 @@ rb mailbox send "$PEER_ROLE_ID" --kind question --json < question.txt
 ```
 
 An ordinary message uses kind `other`. To categorize it, use `--kind question`,
-`--kind bug_report` or `--kind feature_request`. Each new invocation gets a
-fresh send key. If ReasonBraid cannot confirm the send, it gives you the
-resolved recipient ID and the original key. Retry using that ID and
+`--kind bug_report` or `--kind feature_request`. The default success output
+gives the queued or replayed message ID. The immediate `--json` send receipt
+includes the private sender and recipient role IDs. Use protected output for
+that receipt, or use `rb mailbox sent --json` for the redacted history.
+
+Each new invocation gets a fresh send key. If ReasonBraid cannot confirm the
+send, the error includes the resolved recipient ID and the original key,
+including when you use plain-text output. Keep that retry detail in protected
+output. Retry using that ID and
 `--idempotency-key KEY` with the same server, sending role, text and kind.
 The server returns the existing receipt if the first send committed. Use a
 fresh key when you intend to send a separate message. Older servers resolve

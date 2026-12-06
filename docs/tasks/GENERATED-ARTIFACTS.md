@@ -1643,7 +1643,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     before required authority and full verification.
 
 - ID: `GENERATED-ARTIFACTS.6`
-  Status: `pending`
+  Status: `active` — run clean exact-revision pre-push qualification, then consume actual remote CI and artifacts.
   Owner: engineering, exact-revision pre-push and remote qualification.
   Goal: after the read-only publication boundary audit, run the full clean
     regeneration/checkpoint/gates plus make schemas on the
@@ -4306,8 +4306,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     unchanged advisory policy. Verify a focused async entry point.
 
 - ID: `GENERATED-ARTIFACTS.6.20`
-  Status: `pending` — identify private send and reply receipts in the CLI book.
-  Owner: engineering, with the local documentation corrections before publication.
+  Status: `done` — the CLI book identifies private immediate receipts and redacted sent history.
+  Owner: REASONBRAID-REPAIR-1961, after clean `cd65773f`.
   Reproduction: a live CLI `reply --json` emits the full private receipt,
     including role identifiers. The send and reply sections of the book show
     raw structured output without labeling it private. The broadcast
@@ -4459,7 +4459,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.20` | `pending` | Explain which send and reply receipt modes contain private identifiers. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Run the complete clean checkpoint and schema export before the authorized publication. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4649,7 +4649,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1g09b | `GENERATED-ARTIFACTS.6.17.5.178` | `done` | Chrono leaves the resolved graph and the normal dependency gate passes. |
 | 1g10 | `GENERATED-ARTIFACTS.6.17.6` | `pending` | Repeat the Native runtime paths after the migration and publication checkpoint with fresh admission. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
-| 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
+| 1v | `GENERATED-ARTIFACTS.6.20` | `done` | The CLI book distinguishes immediate receipts and unconfirmed send errors from redacted sent history. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
 | 1x | `GENERATED-ARTIFACTS.6.18` | `active` | Guidance is current. The actual published schema artifact remains pending. |
 | 1x0 | `GENERATED-ARTIFACTS.6.18.2` | `pending` | Compare the published schema artifact with the clean local export. |
@@ -9044,3 +9044,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The descriptions retain the existing protocol windows and qualification limits. This warm inventory check supplies local path and alias evidence. The clean checkpoint still owns the fresh export.
 - [x] **LOCKSTEP** — CI, protocol and messages describe the same current roots and entry points. The actual remote generation, upload and download stay tracked under .6.18.2.
 - Commit: REASONBRAID-REPAIR-1960 (leaf GENERATED-ARTIFACTS.6.18.1).
+
+## Change record — GENERATED-ARTIFACTS.6.20
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1961 | Explain private send and reply receipt modes
+- Behavior: document the default text receipt, private immediate JSON, unconfirmed-send retry detail and role-ID-redacted history.
+- Limits: CLI documentation. Retain the current operators' commands and retry behavior.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Existing send and reply examples showed the immediate JSON form without stating that it includes private sender and recipient role identifiers.
+- [x] **ADDRESSED** — Match the CLI's direct receipt formatter, the explicit sent-history projection, and the unconfirmed-send error. Identify protected output where raw recipient information is present.
+- [x] **FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-cli --test mailbox_commands -- --test-threads=1 --exact` passes the existing direct send/retry, sent receipt projection and reply/retry tests. Render the updated CLI book section.
+- [x] **NO REGRESSION** — The CLI entry points preserve their original receipt and idempotent retry behavior across the existing local synthetic fixtures. The authored documentation carries no private identifiers.
+- [x] **LOCKSTEP** — The CLI chapter describes the text success and error paths, immediate JSON and role-ID-redacted history.
+- Commit: REASONBRAID-REPAIR-1961 (leaf GENERATED-ARTIFACTS.6.20).

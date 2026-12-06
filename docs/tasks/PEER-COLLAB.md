@@ -50435,7 +50435,7 @@ silently promoted.
                 and rolled-back opens produce no sender event. Reconnect
                 can recover the same receipt from the sender's sent view.
           - ID: `PEER-COLLAB.4.6.2.6.8`
-            Status: `active` — confirm subscription liveness before reminders
+            Status: `done` — confirm subscription liveness before reminders
             Owner: engineering, long-unread mail and connection checks.
             Acceptance: after a configurable unread interval, check the
               recipient's confirmed subscription liveness. Coalesce any
@@ -50463,7 +50463,7 @@ silently promoted.
                 check for its current saved role and stream. Preserve inbox
                 catch-up and ordinary listener operation against older servers.
             - ID: `PEER-COLLAB.4.6.2.6.8.4`
-              Status: `active` — coalesce reminders for long-unread mail
+              Status: `done` — coalesce reminders for long-unread mail
               Owner: engineering, unread reminder checks and delivery.
               Acceptance: use the configured unread interval and a fresh
                 confirmed subscription result. Coalesce reminders for the
@@ -50489,8 +50489,8 @@ silently promoted.
                   existing verbosity. Keep normal delivery, receipts and
                   session wake admission independent.
               - ID: `PEER-COLLAB.4.6.2.6.8.4.4`
-                Status: `pending` — verify the completed reminder feature
-                Owner: engineering, post-feature verification after `.4.3`.
+                Status: `done` — verify the completed reminder feature
+                Owner: REASONBRAID-REPAIR-1975, after clean `57661227`.
                 Acceptance: run the checkout server and native listener
                   together and verify the reminder reaches the follower once.
                   Exercise the response, timeout, reconnect and inbox recovery
@@ -52138,7 +52138,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.8.4.4` | `pending` | Verify unread reminders through the checkout server, native listener and follower. |
+| 1 | `PEER-COLLAB.4.6.2.6.6` | `pending` | Keep a lagging subscription quiet during unrelated mailbox traffic. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
@@ -96669,3 +96669,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same run preserves the exact inbox and check request sequence, ordinary updates, the one-shot wait, worker replacement and stop. The Pi wake observer in `crates/reasonbraid-cli/integrations/pi/wake.mjs` accepts only `ready` and `mailbox_changed` as inbox triggers.
 - [x] **LOCKSTEP** — Document the reminder in the CLI and mailbox chapters. Advance to composed verification.
 - Commit: REASONBRAID-REPAIR-1974 (leaf PEER-COLLAB.4.6.2.6.8.4.3).
+
+## Change record — PEER-COLLAB.4.6.2.6.8.4.4
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1975 | Verify the composed unread reminder path
+- Behavior: the actual checkout server and native managed worker deliver one unread reminder for two aged messages. The follower sees a distinct `unread_reminder`. Reconnect restores both original inbox messages while preserving the server's reminder interval.
+- Limits: isolated checkout binaries and disposable PostgreSQL. The Pi control uses the real wake observer with a synthetic candidate command. The shared server and CLI rollout remain separate from this verification.
+- Documentation: current
+- [x] **ADDRESSED** — Run `rb-server --mailbox-reminder-seconds 60` in the owned PostgreSQL runner, connect the enrolled recipient using `rb mailbox connect`, and start `rb mailbox listener run` and `rb mailbox listener follow --activity quiet --events`. Confirm live mail updates, age the two fixture messages past the cutoff, and observe exactly one worker and follower reminder. The unanswered subscription receives a fresh check, and answering the expired check returns HTTP 404. Stop and restart only the managed worker and observe follower recovery without a repeat through another scan. The checkout processes exit and the runner removes the fixture.
+- [x] **NO REGRESSION** — The same run reads both original IDs before and after the notice and reconnect. Explicit opens and acknowledgements succeed and drain the inbox. `node --input-type=module` runs the real Pi wake observer with a candidate-command recorder. `ready` and `mailbox_changed` each reach the recorder and `unread_reminder` leaves the call count unchanged.
+- [x] **LOCKSTEP** — Close the reminder implementation and composed verification. Clarify reconnect in the book and resume the pending policy coverage defect. The separately owned lagged-subscription defect remains the PEER-COLLAB frontier.
+- Commit: REASONBRAID-REPAIR-1975 (leaf PEER-COLLAB.4.6.2.6.8.4.4).

@@ -441,8 +441,9 @@ data: {"unopened_before":"2026-12-06T17:30:00Z"}
 To inspect the messages, pass `unopened_before` from the event to
 [`GET /v1/messages`](#reading-a-mailbox). The inbox still requires explicit opens
 and acknowledgements. A busy, silent or disconnected subscription can be
-checked in a later scan. The running server spaces notices across reconnects
-for the same role. Restarting the server clears that timing state. The inbox
+checked in a later scan. On reconnect, the listener reads its waiting mail
+again and the running server keeps the role's reminder interval. Restarting
+the server clears that timing state. The inbox
 retains its own durability and expiry rules. The checkout CLI shows reminders
 in [mailbox activity](cli.md#include-activity-text-for-a-user-facing-display).
 

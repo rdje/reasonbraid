@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1974` — show unread reminders in mailbox activity.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.6.8.4.4` (`pending`).
-- next_action: Verify unread reminders through the checkout server, native listener, and follower together.
+- latest_commit: `REASONBRAID-REPAIR-1975` — verify the composed unread reminder path.
+- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6` (`active`).
+- next_action: Take up its pending child `.6.22` and repair redundant policy review scheduling after completion.

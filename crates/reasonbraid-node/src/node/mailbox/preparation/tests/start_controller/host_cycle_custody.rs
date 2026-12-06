@@ -68,6 +68,11 @@ pub(super) async fn assert_cycle(
         .await
         .unwrap()
         .unwrap();
+    // Install the fault before the retained startup can acquire the writer.
+    let mut fault = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    sqlx::query("CREATE TRIGGER hosted_cycle_fault BEFORE INSERT ON mailbox_outgoing_reports BEGIN SELECT RAISE(ABORT, 'controlled hosted cycle persistence failure'); END")
+        .execute(&mut *fault).await.unwrap();
+    fault.commit().await.unwrap();
     let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
     let mut observer = Box::pin(cycle.progress());
     assert!(
@@ -87,10 +92,16 @@ pub(super) async fn assert_cycle(
         cycle.finish_root_cleanup().await.unwrap();
         assert_eq!(cycle.phase(), crate::MailboxHostCyclePhase::Cleanup);
     }
-    sqlx::query("CREATE TRIGGER hosted_cycle_fault BEFORE INSERT ON mailbox_outgoing_reports BEGIN SELECT RAISE(ABORT, 'controlled hosted cycle persistence failure'); END")
-        .execute(&writer).await.unwrap();
-    let error = cycle.progress().await.unwrap_err();
-    assert!(matches!(error, MailboxHostError::Journal(_)));
+    let MailboxHostError::Journal(error) = cycle.progress().await.unwrap_err() else {
+        panic!("host cycle must reach the deliberate report write fault");
+    };
+    let crate::MailboxJournalError::Storage(sqlx::Error::Database(fault)) = error.as_ref() else {
+        panic!("expected the SQLite trigger error, observed {error:?}");
+    };
+    assert_eq!(
+        fault.message(),
+        "controlled hosted cycle persistence failure"
+    );
     assert_eq!(
         cycle.phase(),
         crate::MailboxHostCyclePhase::ConservativeReport
@@ -125,10 +136,12 @@ pub(super) async fn assert_cycle(
         .await
         .unwrap()
         .is_none());
+    let mut restore = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
     sqlx::query("DROP TRIGGER hosted_cycle_fault")
-        .execute(&writer)
+        .execute(&mut *restore)
         .await
         .unwrap();
+    restore.commit().await.unwrap();
     let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
     let mut observer = Box::pin(cycle.progress());
     assert!(

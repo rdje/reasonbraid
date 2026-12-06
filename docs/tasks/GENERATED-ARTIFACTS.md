@@ -4568,8 +4568,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     deadline cases, then verify actual Linux execution in the follow-up.
 
 - ID: `GENERATED-ARTIFACTS.6.34`
-  Status: `active` — acquire the SQLite fixture writer before changing the fault trigger.
-  Owner: REASONBRAID-REPAIR-1969, after `.6.33`.
+  Status: `done` — both host-cycle tests pass with ordered SQLite trigger setup.
+  Owner: REASONBRAID-REPAIR-1969, after clean `87667949`.
   Reproduction: the same job reports `SQLITE_BUSY` at `CREATE TRIGGER` in
     both original host-cycle tests, after dropping a caller observer while
     the controller retains pending startup. The test connection then changes
@@ -4609,7 +4609,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.34` | `active` | Acquire the fixture SQLite writer for the deliberate trigger changes. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Consume the remote PostgreSQL verdict and qualify the next exact revision. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4818,7 +4818,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xn | `GENERATED-ARTIFACTS.6.30` | `done` | The qualified host runs all mailbox controls. An unqualified selection retains four portable tests. |
 | 1xo | `GENERATED-ARTIFACTS.6.31` | `done` | The FIFO backpressure control passes and preserves the exact filler and no-write checks. |
 | 1xp | `GENERATED-ARTIFACTS.6.33` | `done` | Five native frame controls pass with the existing deadline limit. |
-| 1xq | `GENERATED-ARTIFACTS.6` | `active` | Qualify the follow-up Linux repairs and consume the actual published checks and schema bytes. |
+| 1xq | `GENERATED-ARTIFACTS.6.34` | `done` | Both original host-cycle tests pass with explicit writer transactions and the exact trigger error. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -9334,3 +9334,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib control::completion::tests:: -- --test-threads=1` passes three tests in 21.21 seconds. The two exact `worker_delivery` tests pass in 9.92 and 0.85 seconds. The native guard reports exit 0 and a 73.57% peak. The first build refused a source-review file updated ahead of its index, so the verified rerun used the indexed review until staging.
 - [x] **LOCKSTEP / REVIEW** — Record the bounded fixture behavior in CI and the building annex. Review the three affected test paths and carry the two unchanged worker snapshots at R1788. The next leaf owns the two independent SQLite fixture failures.
 - Commit: REASONBRAID-REPAIR-1968 (leaf GENERATED-ARTIFACTS.6.33).
+
+## Change record — GENERATED-ARTIFACTS.6.34
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1969 | Acquire the SQLite fixture writer for fault triggers
+- Behavior: install the deliberate report-write trigger before polling the retained startup observer. Use an immediate writer transaction for both trigger changes and assert the exact injected SQLite error before retrying the original report.
+- Limits: scoped native verification on macOS arm64. Linux execution belongs to the next normal qualification.
+- Documentation: current
+- [x] **ROOT CAUSE** — Linux job 146089872400 reports `SQLITE_BUSY` at fixture `CREATE TRIGGER` in both host-cycle cases. The abandoned borrowed observer leaves the actual inner startup future held in the controller. After the test writer rolls back, queued SQLite work in that future can acquire the writer before the fixture attempts the schema change. Waiting for the writer at that point would also delay progress of the retained future.
+- [x] **FIX** — Install and commit the trigger before the deliberate startup block. Remove it under an explicit immediate writer transaction after the injected report fault has been observed. Check the original trigger message so another storage error cannot satisfy the control.
+- [x] **NO REGRESSION / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib original_host_cycle_ -- --test-threads=1 --nocapture` returns exit 0. Both original host-cycle controls pass in 0.84 seconds, including both stop branches, the injected SQLite failure, the canceled observer, and retry of the original report. The host guard records 71.74% peak RAM.
+- [x] **LOCKSTEP / REVIEW** — Describe the fixture ordering and exact fault check in CI and the building annex. Review the single changed test source. Consume the hosted PostgreSQL verdict and perform the next complete qualification under `.6`.
+- Commit: REASONBRAID-REPAIR-1969 (leaf GENERATED-ARTIFACTS.6.34).

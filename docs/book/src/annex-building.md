@@ -1337,6 +1337,11 @@ absolute deadline within the controller's five-second limit. That deadline
 covers the prefix and payload, including helper startup and collection.
 Separate cases exercise expired, short and out-of-range deadlines.
 
+The mailbox-cycle SQLite fixtures install their deliberate report-write
+fault before polling the retained startup observer. They acquire a write
+transaction for each trigger change and require the specific injected
+error before exercising the original report retry.
+
 The runner supplies a private matching synthetic passfile under its owned cluster
 and explicit loopback defaults. SQLx can fall back to the home passfile after a
 missing or unmatched custom file, so the former nonexistent placeholder did not

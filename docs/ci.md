@@ -157,8 +157,13 @@ rehearsals passed.
 The queued raw-frame tests use the controller's existing five-second limit.
 The same absolute cut covers the length prefix and the rest of the frame,
 including the isolated helper reads. Dedicated tests still exercise expired,
-short and out-of-range deadlines. `GENERATED-ARTIFACTS.6.34` owns the separate
-SQLite test-fixture errors.
+short and out-of-range deadlines.
+
+The SQLite mailbox-cycle fixtures install the deliberate report-write
+trigger before starting the retained observer. They acquire a write
+transaction explicitly for trigger changes, check the exact injected
+error message, and still exercise cancellation and retry of the original
+report. [SQLite write transactions](https://www.sqlite.org/lang_transaction.html)
 
 ## External dependency revalidation
 

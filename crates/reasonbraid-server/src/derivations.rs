@@ -153,25 +153,27 @@ pub async fn submit(
         Some((true, reason)) => return Err(DerivationError::ParentTombstoned { reason }),
         Some((false, _)) => {}
     }
-    let existing: Option<String> = sqlx::query_scalar(
-        "SELECT derivation_id FROM derivations \
-         WHERE parent_snapshot_id = $1 AND derived_kind = $2 AND derived_digest = $3 LIMIT 1",
-    )
-    .bind(&submission.parent_snapshot_id)
-    .bind(&submission.derived_kind)
-    .bind(&submission.derived_digest)
-    .fetch_optional(pool)
-    .await
-    .map_err(DerivationError::Storage)?;
-    if let Some(existing) = existing {
+    let existing = || {
+        sqlx::query_scalar::<_, String>(
+            "SELECT derivation_id FROM derivations \
+             WHERE parent_snapshot_id = $1 AND derived_kind = $2 AND derived_digest = $3",
+        )
+        .bind(&submission.parent_snapshot_id)
+        .bind(&submission.derived_kind)
+        .bind(&submission.derived_digest)
+        .fetch_optional(pool)
+    };
+    if let Some(existing) = existing().await.map_err(DerivationError::Storage)? {
         return Ok(existing);
     }
     let derivation_id = crate::snapshots::evidence_id("drv");
-    sqlx::query(
+    let inserted = sqlx::query_scalar::<_, String>(
         "INSERT INTO derivations \
          (derivation_id, parent_snapshot_id, derived_kind, derived_digest, content, \
           extraction_version, source_selector) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7)",
+         VALUES ($1, $2, $3, $4, $5, $6, $7) \
+         ON CONFLICT (parent_snapshot_id, derived_kind, derived_digest) DO NOTHING \
+         RETURNING derivation_id",
     )
     .bind(&derivation_id)
     .bind(&submission.parent_snapshot_id)
@@ -180,10 +182,16 @@ pub async fn submit(
     .bind(&submission.content)
     .bind(&submission.extraction_version)
     .bind(&submission.source_selector)
-    .execute(pool)
+    .fetch_optional(pool)
     .await
     .map_err(DerivationError::Storage)?;
-    Ok(derivation_id)
+    if let Some(inserted) = inserted {
+        return Ok(inserted);
+    }
+    existing()
+        .await
+        .map_err(DerivationError::Storage)?
+        .ok_or(DerivationError::Storage(sqlx::Error::RowNotFound))
 }
 
 /// The parent/derived traversal: every derivation of the snapshot, oldest

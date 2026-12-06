@@ -162,7 +162,7 @@ the table above is held.
 | `destination_refused` | R0 fetch · R1 git | the destination address was refused by the policy — the message names the class |
 | `dns_lookup_failed` | R0 fetch · R1 git | the destination name did not resolve |
 | `empty_body` | R0 fetch | the 2xx response body was empty |
-| `evidence_unstored` | resolver | the acquisition succeeded and its evidence could not be stored |
+| `evidence_unstored` | resolver | a required snapshot or chunk derivation could not be stored |
 | `extraction_failed` | extraction | the extraction request failed |
 | `extraction_source_mismatch` | extraction | the extracted source is not the one that was requested |
 | `extraction_timed_out` | extraction | the extraction exceeded its time budget |

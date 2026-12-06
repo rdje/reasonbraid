@@ -9219,6 +9219,144 @@ fn require_extraction_worker() {
     );
 }
 
+async fn assert_acquisition_chunk_recovery(
+    pool: &PgPool,
+    client: &reqwest::Client,
+    base: &str,
+    principal: &str,
+    reference: &str,
+    expected: &[&str],
+    resolve: impl std::ops::AsyncFn() -> Value,
+) {
+    let blocked_digest = reasonbraid_server::fetcher::digest_sha256_hex(expected[1].as_bytes());
+    sqlx::raw_sql(&format!(
+        "CREATE FUNCTION reject_fixture_derivation() RETURNS trigger LANGUAGE plpgsql AS \
+         $$ BEGIN RAISE EXCEPTION 'fixture derivation unavailable'; END $$; \
+         CREATE TRIGGER reject_fixture_derivation BEFORE INSERT ON derivations FOR EACH ROW \
+         WHEN (NEW.derived_digest = '{blocked_digest}') EXECUTE FUNCTION reject_fixture_derivation();"
+    ))
+    .execute(pool)
+    .await
+    .unwrap();
+    let failed = resolve().await;
+    sqlx::raw_sql(
+        "DROP TRIGGER reject_fixture_derivation ON derivations; DROP FUNCTION reject_fixture_derivation();",
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+
+    let snapshots = async || {
+        sqlx::query_scalar::<_, String>(
+            "SELECT snapshot_id FROM evidence_snapshots WHERE reference_id = $1",
+        )
+        .bind(reference)
+        .fetch_all(pool)
+        .await
+        .unwrap()
+    };
+    let parent = snapshots().await;
+    assert_eq!(parent.len(), 1, "the parent was still filed");
+    let path = format!("/v1/snapshots/{}/derivations", parent[0]);
+    let read = async || {
+        let (status, list) = get(client, base, &path, principal).await;
+        assert_eq!(status, 200, "the published parent remains readable: {list}");
+        list.as_array().unwrap().clone()
+    };
+    let partial = read().await;
+    assert!(partial
+        .iter()
+        .all(|edge| edge["derived_digest"] != blocked_digest));
+    assert!(
+        failed.get("acquisition").is_none(),
+        "receipt for missing edge: {failed}"
+    );
+    assert_eq!(failed["acquisition_error"]["kind"], "evidence_unstored");
+    assert!(failed["acquisition_error"]["message"]
+        .as_str()
+        .unwrap()
+        .contains("chunk 2"));
+    assert_eq!(partial.len(), 1, "only the successful first chunk is filed");
+    assert_eq!(partial[0]["content"], expected[0]);
+
+    let mut expected = expected.to_vec();
+    expected.sort_unstable();
+    for _ in 0..2 {
+        let retried = resolve().await;
+        assert!(retried.get("acquisition_error").is_none(), "{retried}");
+        assert_eq!(
+            retried["acquisition"]["chunks"].as_array().unwrap().len(),
+            expected.len()
+        );
+        assert_eq!(snapshots().await, parent);
+        let complete = read().await;
+        assert_eq!(complete.len(), expected.len());
+        assert!(
+            complete.iter().any(|edge| edge == &partial[0]),
+            "the original edge is reused"
+        );
+        let mut contents: Vec<_> = complete
+            .iter()
+            .map(|edge| edge["content"].as_str().unwrap())
+            .collect();
+        contents.sort_unstable();
+        assert_eq!(contents, expected);
+    }
+
+    // Let the API miss an uncommitted edge on its replay read, then release
+    // the unique-key conflict before its insert returns.
+    let text = "another derivation submitted concurrently";
+    let digest = reasonbraid_server::fetcher::digest_sha256_hex(text.as_bytes());
+    let mut holder = reasonbraid_server::db::begin(pool).await.unwrap();
+    let blocker: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *holder)
+        .await
+        .unwrap();
+    sqlx::query(
+        "INSERT INTO derivations (derivation_id, parent_snapshot_id, derived_kind, derived_digest, content) \
+         VALUES ('drv_fixture_competing', $1, 'chunk', $2, $3)",
+    )
+    .bind(&parent[0])
+    .bind(&digest)
+    .bind(text)
+    .execute(&mut *holder)
+    .await
+    .unwrap();
+    let submission = json!({
+        "parent_snapshot_id": parent[0],
+        "derived_kind": "chunk",
+        "derived_digest": digest,
+        "content": text,
+    });
+    let release = async {
+        tokio::time::timeout(std::time::Duration::from_secs(5), async {
+            loop {
+                let waiting: bool = sqlx::query_scalar(
+                    "SELECT EXISTS (SELECT 1 FROM pg_stat_activity \
+                     WHERE $1 = ANY(pg_blocking_pids(pid)) AND query LIKE 'INSERT INTO derivations%')",
+                )
+                .bind(blocker)
+                .fetch_one(pool)
+                .await
+                .unwrap();
+                if waiting {
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .expect("the concurrent insert must wait on the fixture row");
+        holder.commit().await.unwrap();
+    };
+    let ((status, replayed), ()) = tokio::join!(
+        post(client, base, "/v1/derivations", principal, &submission),
+        release,
+    );
+    assert_eq!(status, 200, "the competing edge is a replay: {replayed}");
+    assert_eq!(replayed["derivation_id"], "drv_fixture_competing");
+}
+
 /// The join `.7.3.3.3.2` left explicitly uncovered: a SUCCESSFUL R2 acquisition
 /// driven through the real HTTP handler, all the way to the snapshot and the
 /// derivations — and the persisted evidence asserted against the bytes the
@@ -9508,6 +9646,29 @@ async fn the_r2_acquisition_persists_the_served_document_s_own_evidence() {
         unadvertised_snapshots, 0,
         "a refused acquisition leaves no evidence behind"
     );
+
+    let retry_reference = submit_hinted(
+        &client,
+        &base,
+        &human_id,
+        &format!("http://127.0.0.1:{port}/feed.xml?derivation-retry=1"),
+    )
+    .await;
+    assert_acquisition_chunk_recovery(
+        &pool,
+        &client,
+        &admitting.base(),
+        &human_id,
+        &retry_reference,
+        &EXPECTED_CHUNKS,
+        async || {
+            let schemes = widen_r2_to_http(&pool).await;
+            let result = resolve(admitting.base(), retry_reference.clone()).await;
+            restore_r2_schemes(&pool, &schemes).await;
+            result
+        },
+    )
+    .await;
 }
 
 /// The mismatch refusal's live join (`SIGNOFF-REPAIR.7.3.3.4.2`): a worker that
@@ -19014,15 +19175,21 @@ fn write_browse_stub(
     name: &str,
     document: &str,
     declared_digest: &str,
-    chunk: &str,
+    chunks: &[&str],
 ) -> (Fixture, std::path::PathBuf) {
+    let chunks: Vec<_> = chunks
+        .iter()
+        .map(|chunk| {
+            json!({
+                "digest": reasonbraid_server::fetcher::digest_sha256_hex(chunk.as_bytes()),
+                "text": chunk,
+            })
+        })
+        .collect();
     let response = json!({
         "document": document,
         "parent_digest": declared_digest,
-        "chunks": [{
-            "digest": reasonbraid_server::fetcher::digest_sha256_hex(chunk.as_bytes()),
-            "text": chunk,
-        }],
+        "chunks": chunks,
         "network_log": [{ "url": "http://127.0.0.1/asset.css", "method": "GET" }],
         "refused_requests": [],
         "page_title": "Rendered",
@@ -19151,7 +19318,7 @@ async fn the_r3_render_persists_the_document_and_one_edge_per_chunk() {
 
     // ── ARM 1: an honest worker. The page's bytes become the snapshot.
     let (_honest_fixture, honest) =
-        write_browse_stub("r3-honest-worker.sh", DOCUMENT, &document_digest, CHUNK);
+        write_browse_stub("r3-honest-worker.sh", DOCUMENT, &document_digest, &[CHUNK]);
     std::env::set_var("R3_WORKER_BIN", &honest);
     let reference = submit(format!("http://127.0.0.1:{port}/rendered")).await;
     let acquired = resolve(reference.clone()).await;
@@ -19245,7 +19412,7 @@ async fn the_r3_render_persists_the_document_and_one_edge_per_chunk() {
         "r3-dishonest-worker.sh",
         DOCUMENT,
         "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-        CHUNK,
+        &[CHUNK],
     );
     std::env::set_var("R3_WORKER_BIN", &dishonest);
     let mismatched = submit(format!("http://127.0.0.1:{port}/rendered-again")).await;
@@ -19276,6 +19443,26 @@ async fn the_r3_render_persists_the_document_and_one_edge_per_chunk() {
         after, before,
         "the refusal persists neither snapshot nor derivation"
     );
+
+    let chunks = [CHUNK, "Rendered"];
+    let (_retry_fixture, retry_worker) =
+        write_browse_stub("r3-retry-worker.sh", DOCUMENT, &document_digest, &chunks);
+    let retry_reference = submit(format!("http://127.0.0.1:{port}/rendered-retry")).await;
+    assert_acquisition_chunk_recovery(
+        &pool,
+        &client,
+        &base,
+        &human_id,
+        &retry_reference,
+        &chunks,
+        async || {
+            std::env::set_var("R3_WORKER_BIN", &retry_worker);
+            let result = resolve(retry_reference.clone()).await;
+            std::env::remove_var("R3_WORKER_BIN");
+            result
+        },
+    )
+    .await;
 
     reasonbraid_server::sync_gated_entries(&pool, false)
         .await

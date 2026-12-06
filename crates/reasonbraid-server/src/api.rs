@@ -3938,11 +3938,39 @@ where
     Ok(())
 }
 
+/// Stop at the first missing edge and retain the parent and saved edges for a retry.
+async fn store_acquired_chunks(
+    pool: &PgPool,
+    parent_snapshot_id: &str,
+    tenant_id: &str,
+    extraction_version: Option<&str>,
+    chunks: Vec<(&str, &str)>,
+) -> Result<(), crate::resolvers::AcquisitionError> {
+    for (index, (digest, text)) in chunks.into_iter().enumerate() {
+        crate::derivations::submit(
+            pool,
+            &crate::derivations::DerivationSubmission {
+                parent_snapshot_id: parent_snapshot_id.to_owned(),
+                derived_kind: "chunk".to_owned(),
+                derived_digest: digest.to_owned(),
+                content: text.to_owned(),
+                extraction_version: extraction_version.map(str::to_owned),
+                source_selector: None,
+            },
+            tenant_id,
+        )
+        .await
+        .map_err(|error| crate::resolvers::AcquisitionError {
+            kind: "evidence_unstored".to_owned(),
+            message: format!("could not store chunk {}: {error}", index + 1),
+        })?;
+    }
+    Ok(())
+}
+
 /// Execute the first-ranked built-in pack, if one ranked (the body of
 /// `resolve_resource` after its binding, validation, ranking and quota
-/// admission). Returns the outcome with the acquisition or its NAMED refusal;
-/// the caller records a refusal before answering, which is why this returns
-/// the outcome rather than the response.
+/// admission). The caller records a refusal before answering.
 async fn acquire_ranked(
     state: &ApiState,
     citer: &crate::snapshots::Citer,
@@ -4261,20 +4289,21 @@ async fn acquire_ranked(
                         // One edge per chunk. The parent is the snapshot this
                         // render just wrote and cited, so the resolving tenant
                         // is a citer by construction (`.11.14.3.15`).
-                        for chunk in &response.chunks {
-                            let _ = crate::derivations::submit(
-                                &state.pool,
-                                &crate::derivations::DerivationSubmission {
-                                    parent_snapshot_id: snapshot.snapshot_id.clone(),
-                                    derived_kind: "chunk".to_owned(),
-                                    derived_digest: chunk.digest.clone(),
-                                    content: chunk.text.clone(),
-                                    extraction_version: None,
-                                    source_selector: None,
-                                },
-                                &citer.tenant_id,
-                            )
-                            .await;
+                        if let Err(error) = store_acquired_chunks(
+                            &state.pool,
+                            &snapshot.snapshot_id,
+                            &citer.tenant_id,
+                            None,
+                            response
+                                .chunks
+                                .iter()
+                                .map(|chunk| (chunk.digest.as_str(), chunk.text.as_str()))
+                                .collect(),
+                        )
+                        .await
+                        {
+                            outcome.acquisition_error = Some(error);
+                            return Ok(outcome);
                         }
                         outcome.acquisition = Some(crate::resolvers::Acquisition::Browse(
                             crate::browse::BrowserReceipt {
@@ -4413,31 +4442,21 @@ async fn acquire_ranked(
                                 // whole outcome for this reference.
                                 return Ok(outcome);
                             };
-                            // The derivation graph: every derived chunk is a
-                            // Derivation edge — the parent stays addressable
-                            // (a chunk is NEVER the original).
+                            if let Err(error) = store_acquired_chunks(
+                                &state.pool,
+                                &snapshot.snapshot_id,
+                                &citer.tenant_id,
+                                Some(&response.extractor_version),
+                                response
+                                    .chunks
+                                    .iter()
+                                    .map(|chunk| (chunk.digest.as_str(), chunk.text.as_str()))
+                                    .collect(),
+                            )
+                            .await
                             {
-                                for chunk in &response.chunks {
-                                    // The parent is the snapshot this
-                                    // acquisition just wrote and cited, so the
-                                    // resolving tenant is a citer by
-                                    // construction (`.11.14.3.15`).
-                                    let _ = crate::derivations::submit(
-                                        &state.pool,
-                                        &crate::derivations::DerivationSubmission {
-                                            parent_snapshot_id: snapshot.snapshot_id.clone(),
-                                            derived_kind: "chunk".to_owned(),
-                                            derived_digest: chunk.digest.clone(),
-                                            content: chunk.text.clone(),
-                                            extraction_version: Some(
-                                                response.extractor_version.clone(),
-                                            ),
-                                            source_selector: None,
-                                        },
-                                        &citer.tenant_id,
-                                    )
-                                    .await;
-                                }
+                                outcome.acquisition_error = Some(error);
+                                return Ok(outcome);
                             }
                             outcome.acquisition = Some(crate::resolvers::Acquisition::Extract(
                                 crate::extraction::ExtractionReceipt {

@@ -544,23 +544,22 @@ the pinned one belongs to a reference this route does not check you may read.
 
 ### A resolution that could not store its evidence says so
 
-`POST /v1/resources/{id}/resolve` answers with a receipt **only when the evidence
-is there**. If the acquisition succeeded and the snapshot did not persist — the
-commonest reason now being a pin the served bytes do not match — the resolution
-carries the refusal instead:
+`POST /v1/resources/{id}/resolve` returns a receipt once the evidence it describes
+has been stored. If the parent snapshot or a required chunk derivation cannot
+be stored, the resolution carries `acquisition_error` with kind
+`evidence_unstored`. A failed chunk write identifies its one-based position.
+For example, the response can report the second chunk's storage failure.
 
 ```json
-{"resolvers":["r0-https-fetcher"],"unresolvable_now":false,
- "acquisition_error":{"kind":"evidence_unstored","message":"…"}}
+{"resolvers":["r2-extract-worker"],"unresolvable_now":false,
+ "acquisition_error":{"kind":"evidence_unstored","message":"could not store chunk 2: the evidence store is unavailable"}}
 ```
 
-There is **no `acquisition` field** in that answer. A receipt describes a
-document you can go and read; one returned beside an empty evidence store would
-say the document was acquired while nothing was stored.
-
-⛔ **Two of the three acquisition arms used to do exactly that.** The R2 arm has
-reported `evidence_unstored` since `SIGNOFF-REPAIR.7.4.2`; the R0 and R5 arms
-discarded the store's answer and set the receipt regardless.
+The R2 extraction and R3 render paths stop at the failed chunk. The parent
+snapshot and earlier saved edges remain readable. Resolve the same reference
+again to retry. When the source bytes and chunks match, the retry reuses the
+stored parent and matching edges and files any missing edges before returning
+the acquisition receipt.
 
 ### How the eligible resolvers are ranked
 

@@ -4406,14 +4406,11 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     scope and one-due constraint, and synchronize the decision and the book.
 
 - ID: `GENERATED-ARTIFACTS.6.23`
-  Status: `pending` — report failed derivation writes in acquisition results.
-  Owner: engineering, after publication and the queued peer reminders, before
-    the search payload follow-up. Priority P2.
-  Source finding: the R3 render and R2 extraction branches report a failed
-    parent snapshot as `evidence_unstored`. Once the parent is stored, both
-    branches discard each chunk derivation submission's result before
-    returning the acquisition receipt. A completed receipt can therefore
-    carry a chunk whose edge was never recorded.
+  Status: `done` — report failed derivation writes in acquisition results.
+  Owner: REASONBRAID-REPAIR-1977 after clean `15d83c9e`. Priority P2.
+  Source finding: the original R3 render and R2 extraction branches reported
+    a failed parent snapshot as `evidence_unstored` but ignored chunk writes.
+    A completed receipt could carry a chunk whose edge was never recorded.
   Reproduction: run the existing render and extraction fixtures with
     derivation writes withheld while the parent can still be saved. Read
     the acquisition receipt and query the parent's derivation list. Confirm
@@ -4616,7 +4613,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `active` | Completed review coverage is fixed. Next `.6.23` checks failed derivation writes. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Failed acquisition chunk writes are reported. Next `.6.24` joins snapshot and citation writes. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4812,7 +4809,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1x0 | `GENERATED-ARTIFACTS.6.18.2` | `done` | All 98 published files match the clean local export byte for byte. |
 | 1xa | `GENERATED-ARTIFACTS.6.18.1` | `done` | Nine writers, 98 canonical and historical outputs, three aliases and explicit opt-in are documented. |
 | 1xb | `GENERATED-ARTIFACTS.6.22` | `done` | Completion covers occurrences recorded while due. Exact, legacy, concurrent and tenant controls pass. |
-| 1xc | `GENERATED-ARTIFACTS.6.23` | `pending` | After publication and peer reminders, verify and report failed derivation writes. |
+| 1xc | `GENERATED-ARTIFACTS.6.23` | `done` | Render and extraction report the first failed chunk. Exact and concurrent edge replays pass. |
 | 1xd | `GENERATED-ARTIFACTS.6.24` | `pending` | After publication and peer reminders, verify and repair partial snapshot and citation writes. |
 | 1xe | `GENERATED-ARTIFACTS.6.25` | `pending` | After publication and peer reminders, verify and repair verdict redelivery on reconnect. |
 | 1xf | `GENERATED-ARTIFACTS.6.26` | `pending` | After publication and peer reminders, improve timestamp census function attribution. |
@@ -9401,3 +9398,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The same run preserves the tenant refusals, one-due constraint, repeated-waiver window and HTTP 500 for an insert failure. The passing fixture is removed after shutdown. The baseline failure fixture is stopped and remains ignored.
 - [x] **LOCKSTEP** — Clarify the completion boundary in the recurrence decision and policy lifecycle chapter. Advance to the derivation write outcome defect.
 - Commit: REASONBRAID-REPAIR-1976 (leaf GENERATED-ARTIFACTS.6.22).
+
+## Change record — GENERATED-ARTIFACTS.6.23
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1977 | Report failed acquisition chunk writes
+- Behavior: R2 extraction and R3 render return `evidence_unstored` with the first affected chunk's position if its derivation cannot be saved. A successful receipt follows filing all edges. Retrying matching evidence reuses the parent and saved edges, including an edge won by a competing insert.
+- Limits: scoped to chunk reporting and replay. Snapshots and earlier saved edges remain readable on failure. Atomic snapshot and citation filing remains owned by `.6.24`.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The owned PostgreSQL run forces an error on the second chunk's insert. Both R2 and R3 return a receipt, but the parent's derivation list lacks that chunk. Each branch ignored the derivation submission result. The derivation store also read for a replay and inserted separately, so a concurrent insert could claim the same unique key between those statements.
+- [x] **FIX** — Join both acquisition paths to the same checked chunk filing loop. Require every edge before setting the receipt. An insert overtaken by a writer of the same key reads back that writer's ID without rewriting the existing row.
+- [x] **FOCUSED CHECK / ADDRESSED** — The owned PostgreSQL runner invokes `cargo test --offline --locked -p reasonbraid-server --test profiles -j 1` for the exact R2 and R3 acquisition tests and the tenant-bound derivation test. All three pass. The forced failure names chunk 2 and preserves the parent and earlier edge. Two same-input retries finish with one parent and exactly one edge per chunk. A PostgreSQL lock observation verifies the API insert waits on its competitor, then the response returns the existing ID.
+- [x] **NO REGRESSION** — The same run preserves successful receipt contents, the R3 source mismatch refusal, and foreign and uncited derivation refusals. The passing fixture stops and is removed. Reproduction diagnostics remain ignored.
+- [x] **LOCKSTEP** — Update the evidence rules and error reference. Advance to snapshot and citation filing under failure.
+- Commit: REASONBRAID-REPAIR-1977 (leaf GENERATED-ARTIFACTS.6.23).

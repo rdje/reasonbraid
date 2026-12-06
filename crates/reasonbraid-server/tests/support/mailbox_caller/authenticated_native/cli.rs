@@ -739,8 +739,8 @@ async fn known_cli_cycle(case: CliCase) {
             stored.0,
             response["result"]["authorization_id"].as_str().unwrap()
         );
-        let decided: chrono::DateTime<Utc> = stored.1.parse().unwrap();
-        let actual: chrono::DateTime<Utc> = response["result"]["decided_at"]
+        let decided: UtcTimestamp = stored.1.parse().unwrap();
+        let actual: UtcTimestamp = response["result"]["decided_at"]
             .as_str()
             .unwrap()
             .parse()

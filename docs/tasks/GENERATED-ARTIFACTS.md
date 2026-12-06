@@ -4217,14 +4217,34 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: check the four affected native PostgreSQL upgrade cases.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.176`
-  Status: `pending` — migrate signed Native mailbox and CLI fixture dates.
-  Owner: engineering, after the database upgrade fixture commit.
+  Status: `done` — signed Native mailbox and CLI fixtures use Time and checked UTC.
+  Owner: REASONBRAID-REPAIR-1957, after clean `b4a783c1`.
   Scope: replace Chrono in the signed request and policy fixture dates,
     trusted site grant window and CLI Empty receipt comparison. Preserve the
     exact six-digit UTC expiry rendering and the narrower fixture time windows.
   Acceptance: check the wire fixture independently and compile the affected
     signed Worker and CLI Native controls. Track any remaining platform
     runtime verification with its pinned inputs and host admission.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.177`
+  Status: `pending` — replace the Core timestamp compatibility test oracles.
+  Owner: engineering, after the signed Native mailbox and CLI fixture commit.
+  Scope: replace the Core Chrono-based test comparisons with authored expected
+    wire values and independent calendar and arithmetic checks. Migrate the
+    subject and authority payload dates. Preserve the supported date range,
+    leap-second representation, legacy parsing and millisecond spelling.
+  Acceptance: check Core's UTC contract and actual subject payload round trips.
+    The separate dependency slice owns removing the former Rust conversions.
+
+- ID: `GENERATED-ARTIFACTS.6.17.6`
+  Status: `pending` — recheck the timestamp migration on the pinned Native mailbox runtime after implementation.
+  Owner: engineering, after the UTC migration and the publication checkpoint.
+  Scope: re-run the signed Worker, two-peer conversation and shipped CLI
+    controls with their documented pinned artifacts, fresh release binary and
+    isolated PostgreSQL. Recheck accepted dates and receipts, including Empty.
+  Acceptance: obtain the documented fresh 8 GiB admission and observe the
+    affected runtime cases under the host limit. The compiled selectors and
+    independent formatter pass do not qualify the Native execution.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4410,7 +4430,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.176` | `pending` | Migrate signed Native mailbox and CLI fixture dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.177` | `pending` | Replace the Core timestamp compatibility test oracles. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4595,6 +4615,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1g06 | `GENERATED-ARTIFACTS.6.17.5.173` | `done` | Seven native cases cover federation direction and site authority, including independent PostgreSQL date checks. |
 | 1g07 | `GENERATED-ARTIFACTS.6.17.5.174` | `done` | Five native cases cover the stored budget proof, MCP writes and policy authority and receipt dates. |
 | 1g08 | `GENERATED-ARTIFACTS.6.17.5.175` | `done` | Four native cases preserve historical grants, offered dates, evidence horizons and budget exposure. |
+| 1g09 | `GENERATED-ARTIFACTS.6.17.5.176` | `done` | The signed expiry wire check passes and seven Native runtime selectors compile. |
+| 1g10 | `GENERATED-ARTIFACTS.6.17.6` | `pending` | Repeat the Native runtime paths after the migration and publication checkpoint with fresh admission. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8935,3 +8957,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains the expected historical fields and absent values. The budget upgrade preserves the actual expiry probe, the retained replacement timestamp, repeat migration results and the post-upgrade hold behavior. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The budget chapter gives the verified replacement reservation date and repeat-upgrade example.
 - Commit: REASONBRAID-REPAIR-1956 (leaf GENERATED-ARTIFACTS.6.17.5.175).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.176
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1957 | Migrate signed Native mailbox and CLI fixture dates
+- Behavior: use Time and checked UTC for signed mailbox expiry and policy fixtures, the site grant window and CLI receipt comparison.
+- Limits: integration fixtures in two files. The focused check qualifies the timestamp rendering and compiles the dedicated Native control bodies. Runtime qualification awaits the pinned inputs and an 8 GiB admission under `.6.17.6`.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The last Server test source references to Chrono were in the authenticated Native mailbox fixture and the CLI Empty receipt comparison.
+- [x] **ADDRESSED** — Use Time for the relative bounds, the preserved six-digit UTC expiry shape and checked UTC for typed domain inputs and stored/returned Empty decision times.
+- [x] **FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-server --test node_channel -- --exact mailbox_caller::authenticated_native::signed_policy_expiry_fixture_keeps_six_decimal_places` passed. The same test target's ignored listing reports seven compiled Native selectors covering Worker, conversation and CLI paths.
+- [x] **NO REGRESSION** — The independent fixture emits exactly six digits for a whole second and for a sub-microsecond input shifted from a non-UTC offset. No Server Rust source refers to Chrono APIs. Dedicated Native runtime execution is tracked separately.
+- [x] **LOCKSTEP** — The messages chapter explains the expiry fixture form and stored Empty receipt comparison beside the documented Native launcher.
+- Commit: REASONBRAID-REPAIR-1957 (leaf GENERATED-ARTIFACTS.6.17.5.176).

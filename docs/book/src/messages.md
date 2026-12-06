@@ -2435,6 +2435,11 @@ regression companion. All provider answers and authority in these controls are
 synthetic. Real-agent LAN use, existing-session connectors, real providers, full
 runtime/deployment qualification and historical EOF causes remain separate.
 
+The signed expiry fixture has a separate platform-independent check. Its request
+and policy dates use six fractional digits and a `Z` suffix, for example
+`2026-12-06T00:30:00.123456Z`. The Native CLI control also checks that the
+stored Empty decision preserves the server's receipt ID and UTC instant.
+
 The separate committed-report recovery control keeps the same CLI process and
 uses a test-only observer after the production HTTP handler. It pauses the first
 successful report response only after the real service has committed the answer.

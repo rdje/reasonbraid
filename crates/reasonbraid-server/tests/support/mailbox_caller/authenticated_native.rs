@@ -5,7 +5,6 @@ use axum::{
     extract::{Request, State},
     middleware::Next,
 };
-use chrono::{TimeDelta, Utc};
 use reasonbraid_adapter::{
     AdapterCapabilities, CancellationStrength, FakeAdapter, PolicyInjectionMode, StatusLookupSpec,
 };
@@ -21,6 +20,7 @@ use std::sync::{
     Mutex,
 };
 use std::time::Duration;
+use time::{Duration as SignedDuration, OffsetDateTime, UtcOffset};
 
 #[path = "authenticated_native/cli.rs"]
 mod cli;
@@ -31,6 +31,28 @@ mod tls_peer;
 
 const INPUT: &str = "First authenticated mailbox input\r\né🦀";
 const ANSWER: &str = "reasonbraid synthetic startup response";
+
+fn fixture_timestamp(at: OffsetDateTime) -> UtcTimestamp {
+    UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond())
+        .expect("fixture timestamp is in range")
+}
+
+fn policy_expiry_wire(expiry: OffsetDateTime) -> String {
+    expiry
+        .to_offset(UtcOffset::UTC)
+        .format(time::macros::format_description!(
+            "[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:6]Z"
+        ))
+        .expect("UTC policy fixture expiry")
+}
+
+#[test]
+fn signed_policy_expiry_fixture_keeps_six_decimal_places() {
+    let at = time::macros::datetime!(2026-12-06 02:00:00 +01:30);
+    assert_eq!(policy_expiry_wire(at), "2026-12-06T00:30:00.000000Z");
+    let at = at.replace_nanosecond(123_456_789).unwrap();
+    assert_eq!(policy_expiry_wire(at), "2026-12-06T00:30:00.123456Z");
+}
 
 fn relative(path: &Path) -> String {
     path.strip_prefix(reasonbraid_core::repository_root().unwrap())
@@ -195,13 +217,13 @@ async fn grant_and_policy(
     // human grant issuance below cannot widen a normal default boundary.
     let boundary: String = sqlx::query_scalar("UPDATE enrollment_boundaries SET permitted_actions=CASE WHEN permitted_actions @> jsonb_build_array('message_handle') THEN permitted_actions ELSE permitted_actions || jsonb_build_array('message_handle') END WHERE tenant_id=$1 AND status='active' RETURNING boundary_id")
         .bind(tenant).fetch_one(pool).await.unwrap();
-    let now = Utc::now();
+    let now = OffsetDateTime::now_utc();
     use reasonbraid_server::site_authority as site;
     let reason = site::Reason::new("explicit Native mailbox issuer capability").unwrap();
     let scope = site::Scope {
         actions: vec![site::Action::MailboxHandleGrantIssue],
-        valid_from: (now - TimeDelta::minutes(1)).into(),
-        expires_at: (now + TimeDelta::minutes(20)).into(),
+        valid_from: fixture_timestamp(now - SignedDuration::minutes(1)),
+        expires_at: fixture_timestamp(now + SignedDuration::minutes(20)),
     };
     let root = site::issue_boundary(pool, &scope, &reason).await.unwrap();
     let cap = site::issue_grant(
@@ -216,7 +238,7 @@ async fn grant_and_policy(
     assert_eq!(cap.result["boundary_id"], root.result["boundary_id"]);
     let request = json!({"tenant_id":tenant,"recipient_role":role,
         "request_id":reasonbraid_core::EventId::new(),
-        "requested_expires_at":(now+TimeDelta::minutes(15)).to_rfc3339_opts(chrono::SecondsFormat::Micros,true),
+        "requested_expires_at":policy_expiry_wire(now + SignedDuration::minutes(15)),
         "reason":"explicit Native mailbox Handle request"});
     let endpoint = format!("{}/v1/admin/mailbox/handle-grants", server.base_url());
     let response = client
@@ -277,16 +299,21 @@ async fn grant_and_policy(
         existing["grant"], issued["grant"],
         "same grant and finite window"
     );
-    let response = client.post(format!("{}/v1/admin/mailbox/policies", server.base_url()))
+    let response = client
+        .post(format!("{}/v1/admin/mailbox/policies", server.base_url()))
         .header(PRINCIPAL_HEADER, owner)
-        .json(&json!({"tenant_id":tenant,"recipient_role":role,"expected_version":null,
+        .json(
+            &json!({"tenant_id":tenant,"recipient_role":role,"expected_version":null,
             "reason":"explicit authenticated Native fixture",
             "config":{"enabled":true,"total_dimensions":{"calls":12,"input_tokens":120,
                 "output_tokens":24576,"wall_clock_seconds":480},
                 "per_attempt":attempt_limits(),"per_root":root_limits(),
                 "max_reply_depth":2,"max_concurrent":1,
-                "expires_at":(now+TimeDelta::minutes(15)).to_rfc3339_opts(chrono::SecondsFormat::Micros,true)}}))
-        .send().await.unwrap();
+                "expires_at":policy_expiry_wire(now + SignedDuration::minutes(15))}}),
+        )
+        .send()
+        .await
+        .unwrap();
     let status = response.status();
     let value: Value = response.json().await.unwrap();
     assert_eq!(status, 201, "actual policy: {value}");
@@ -353,7 +380,8 @@ impl NativeInputs {
             "runtime_profile":format!("{base}/runtime.json"),"provider_profile":format!("{base}/provider.json"),
             "max_input_bytes":65536,"max_answer_bytes":65536,"limits":{"per_attempt":attempt_limits(),
                 "per_root":root_limits(),"max_reply_depth":2,"max_concurrent":1,
-                "issued_at":Utc::now()-TimeDelta::minutes(1),"expires_at":Utc::now()+TimeDelta::minutes(15)}}),
+                "issued_at":fixture_timestamp(OffsetDateTime::now_utc() - SignedDuration::minutes(1)),
+                "expires_at":fixture_timestamp(OffsetDateTime::now_utc() + SignedDuration::minutes(15))}}),
         );
         private_json(
             &fixture.join("worker.json"),

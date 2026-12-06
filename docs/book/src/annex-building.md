@@ -1342,6 +1342,12 @@ fault before polling the retained startup observer. They acquire a write
 transaction for each trigger change and require the specific injected
 error before exercising the original report retry.
 
+On `c5ce8880`, the GitHub Linux workspace check passed all five repaired cases.
+The job published 98 canonical schema files. Each matches the clean local
+export byte for byte. The three explicit aliases remain available through
+their local recipes.
+[GitHub Linux check and schema export](https://github.com/rdje/reasonbraid/actions/runs/47674502025/job/146161039094)
+
 The runner supplies a private matching synthetic passfile under its owned cluster
 and explicit loopback defaults. SQLx can fall back to the home passfile after a
 missing or unmatched custom file, so the former nonexistent placeholder did not

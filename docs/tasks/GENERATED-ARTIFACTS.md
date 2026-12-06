@@ -1695,7 +1695,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     before required authority and full verification.
 
 - ID: `GENERATED-ARTIFACTS.6`
-  Status: `active` — run clean exact-revision pre-push qualification, then consume actual remote CI and artifacts.
+  Status: `active` — `c5ce8880` passed exact local qualification and the hosted Linux Rust job. Consume the hosted PostgreSQL verdict.
   Owner: engineering, exact-revision pre-push and remote qualification.
   Goal: after the read-only publication boundary audit, run the full clean
     regeneration/checkpoint/gates plus make schemas on the
@@ -4310,7 +4310,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     independent formatter pass do not qualify the Native execution.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
-  Status: `active` — the current schema inventory and mailbox guidance are corrected. Compare the published artifact under .6.18.2.
+  Status: `done` — the schema inventory and mailbox guidance agree with the verified hosted artifact.
   Owner: engineering, before consuming the publication artifact.
   Reproduction: the November 19 archive records 79 outputs. The December 4
     preview rewrites 98 current and historical contract files, including all
@@ -4339,8 +4339,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     sections. Remote artifact inspection stays in the next child.
 
 - ID: `GENERATED-ARTIFACTS.6.18.2`
-  Status: `pending` — consume and compare the actual published schema artifact.
-  Owner: engineering, after the authorized fast-forward and its remote Rust job.
+  Status: `done` — all 98 published schemas match the clean local export byte for byte.
+  Owner: REASONBRAID-REPAIR-1970, after the authorized fast-forward to `c5ce8880`.
   Acceptance: verify the source revision, exact schema payload counts and
     paths, and current/historical contract bytes against the local clean
     publication export. Record actual remote generation, upload and download.
@@ -4609,7 +4609,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `active` | Consume the remote PostgreSQL verdict and qualify the next exact revision. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Consume the `c5ce8880` hosted PostgreSQL verdict and close publication qualification. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4801,8 +4801,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6.20` | `done` | The CLI book distinguishes immediate receipts and unconfirmed send errors from redacted sent history. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
-| 1x | `GENERATED-ARTIFACTS.6.18` | `active` | Guidance is current. The actual published schema artifact remains pending. |
-| 1x0 | `GENERATED-ARTIFACTS.6.18.2` | `pending` | Compare the published schema artifact with the clean local export. |
+| 1x | `GENERATED-ARTIFACTS.6.18` | `done` | The guidance and published schema inventory agree. |
+| 1x0 | `GENERATED-ARTIFACTS.6.18.2` | `done` | All 98 published files match the clean local export byte for byte. |
 | 1xa | `GENERATED-ARTIFACTS.6.18.1` | `done` | Nine writers, 98 canonical and historical outputs, three aliases and explicit opt-in are documented. |
 | 1xb | `GENERATED-ARTIFACTS.6.22` | `pending` | After publication and peer reminders, verify and repair completed policy review coverage. |
 | 1xc | `GENERATED-ARTIFACTS.6.23` | `pending` | After publication and peer reminders, verify and report failed derivation writes. |
@@ -9346,3 +9346,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib original_host_cycle_ -- --test-threads=1 --nocapture` returns exit 0. Both original host-cycle controls pass in 0.84 seconds, including both stop branches, the injected SQLite failure, the canceled observer, and retry of the original report. The host guard records 71.74% peak RAM.
 - [x] **LOCKSTEP / REVIEW** — Describe the fixture ordering and exact fault check in CI and the building annex. Review the single changed test source. Consume the hosted PostgreSQL verdict and perform the next complete qualification under `.6`.
 - Commit: REASONBRAID-REPAIR-1969 (leaf GENERATED-ARTIFACTS.6.34).
+
+## Change record — GENERATED-ARTIFACTS.6.18.2
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1970 | Verify the published Linux schema archive
+- Behavior: the ordinary fast-forward to `c5ce8880` publishes 98 canonical schema files from the nine authored writers. Three additional local aliases match their previously qualified bytes.
+- Limits: receipt for the exact revision and Linux Rust job. The hosted PostgreSQL verdict remains with `.6`.
+- Documentation: current
+- [x] **EXACT REVISION** — The clean eight-stage checkpoint and serial `make schemas` both returned exit 0. The dependency and outgoing history gates passed during the standard fast-forward from `5b3b00c8` to `c5ce8880`.
+- [x] **HOSTED TESTS** — GitHub run `47674502025`, job `146161039094`, passed 132 Rust suites with 2,263 passes, zero failures and 84 ignored. The log shows all five formerly failing frame and SQLite tests passed before schema export.
+- [x] **ARTIFACT COMPARISON** — Published artifact `15999595625` downloaded successfully. The archive CRC is valid and it contains exactly 98 unique canonical JSON paths. Each file's SHA-256 matches the clean local export. The explicit local alias recipes account for the three additional local paths.
+- [x] **LOCKSTEP** — Update CI, the building annex, the task index and the resume pointer. Archive and comparison outputs remain ignored.
+- Commit: REASONBRAID-REPAIR-1970 (leaf GENERATED-ARTIFACTS.6.18.2).

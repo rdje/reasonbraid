@@ -165,6 +165,12 @@ transaction explicitly for trigger changes, check the exact injected
 error message, and still exercise cancellation and retry of the original
 report. [SQLite write transactions](https://www.sqlite.org/lang_transaction.html)
 
+The `c5ce8880` Linux Rust job passed all five repaired cases and completed its
+workspace check with 2,263 passes and 84 ignored. Its published archive contains
+exactly 98 canonical schemas, each byte-identical to the clean local export.
+The three aliases produced by explicit local recipes are optional.
+[Linux Rust job](https://github.com/rdje/reasonbraid/actions/runs/47674502025/job/146161039094)
+
 ## External dependency revalidation
 
 Roadmap7.4's ledger lives in docs/dependencies/external-ledger.yaml. Shape and

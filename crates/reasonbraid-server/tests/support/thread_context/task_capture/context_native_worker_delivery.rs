@@ -121,12 +121,7 @@ async fn context_worker_native_contribution_and_revision_deliver_one_original_te
             .unwrap();
         // Independent as-of DATA comparison only. This copy is never passed to
         // the Worker; its original owner must acquire and retain actual context.
-        let expected = GuestTaskContextRun::from_work(
-            &work,
-            &context,
-            (Utc::now() + chrono::Duration::seconds(25)).into(),
-        )
-        .unwrap();
+        let expected = GuestTaskContextRun::from_work(&work, &context, deadline_after(25)).unwrap();
         assert_eq!(
             expected.request().payload["work"]["target_event_id"],
             target.clone().unwrap_or(Value::Null)

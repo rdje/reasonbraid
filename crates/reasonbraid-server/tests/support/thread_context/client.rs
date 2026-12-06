@@ -193,7 +193,7 @@ async fn bounded_client_checks_actual_scope_response_and_original_session_after_
     assert_eq!(event.body()["content"], words);
     assert_eq!(event.event_type(), "thread.contribution_submitted");
     assert_eq!(event.aggregate_version(), context.last_version());
-    let stored_commit: DateTime<Utc> = sqlx::query_scalar(
+    let stored_commit: OffsetDateTime = sqlx::query_scalar(
         "SELECT committed_at FROM event_log
           WHERE tenant_id = $1 AND aggregate_id = $2 AND event_id = $3",
     )
@@ -203,8 +203,14 @@ async fn bounded_client_checks_actual_scope_response_and_original_session_after_
     .fetch_one(&pool)
     .await
     .expect("stored context event date");
-    assert_eq!(event.committed_at(), UtcTimestamp::from(stored_commit));
-    assert_eq!(json!(event)["committed_at"], json!(stored_commit));
+    let expected =
+        UtcTimestamp::from_unix_parts(stored_commit.unix_timestamp(), stored_commit.nanosecond())
+            .expect("stored context event date is in range");
+    assert_eq!(event.committed_at(), expected);
+    assert_eq!(
+        json!(event)["committed_at"],
+        expected.to_rfc3339().replace("+00:00", "Z")
+    );
     assert!(!format!("{context:?} {event:?}").contains(words));
     assert_eq!(
         channel

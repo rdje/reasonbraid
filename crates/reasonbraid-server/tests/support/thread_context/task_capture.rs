@@ -152,11 +152,17 @@ async fn assigned(
     thread
 }
 
+fn deadline_after(seconds: u64) -> UtcTimestamp {
+    UtcTimestamp::now()
+        .checked_add_duration(Duration::from_secs(seconds))
+        .expect("fixture deadline is in range")
+}
+
 async fn prepared(
     node: &Node,
     thread: &str,
     kind: WorkKind,
-    seconds: i64,
+    seconds: u64,
 ) -> (Arc<LocalBudget>, PreparedGuestContextTask) {
     let item = node
         .journal()
@@ -195,7 +201,7 @@ async fn prepared(
         .prepare_host_work(
             item.operation_id.as_deref().unwrap(),
             limits,
-            (Utc::now() + chrono::Duration::seconds(seconds)).into(),
+            deadline_after(seconds),
             local.clone(),
         )
         .await

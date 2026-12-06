@@ -4079,8 +4079,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     budget delivery, handshakes and timed wait entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.162`
-  Status: `pending` — migrate signed thread context projection and task deadline integration fixtures.
-  Owner: engineering, after the Node channel delivery integration fixture commit.
+  Status: `done` — signed thread context projection and task deadline integration fixtures use checked UTC.
+  Owner: REASONBRAID-REPAIR-1943, after clean `80d2e1e9`.
   Scope: replace Chrono in the signed thread context and bounded client
     observation fixtures, plus capture and task ownership deadline setup.
     Remove the parent Node channel Chrono imports after migrating the
@@ -4089,6 +4089,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and preserved task deadline in the existing capture and ownership
     scenarios. Compile the explicit Native fixture paths and retain their
     platform qualification requirements.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.163`
+  Status: `pending` — migrate Node enrollment, mutual TLS, replacement and independent Node integration dates.
+  Owner: engineering, after the signed thread context integration fixture commit.
+  Scope: replace Chrono in the Node identity and lifecycle fixture clock
+    bounds, certificate construction, expiry and stored observations.
+    Preserve the enrollment lifetime control, timestamp precision,
+    transactional refusal and replacement evidence.
+  Acceptance: check the affected native enrollment clocks and identities,
+    mutual TLS, replacement and independent Node entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4274,7 +4284,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.162` | `pending` | Migrate signed thread context projection and task deadline integration fixtures. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.163` | `pending` | Migrate Node enrollment, mutual TLS, replacement and independent Node integration dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4445,6 +4455,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzr | `GENERATED-ARTIFACTS.6.17.5.159` | `done` | Four native cases cover guarded cursor precision, selection and source checks after waits. |
 | 1fzs | `GENERATED-ARTIFACTS.6.17.5.160` | `done` | Six native cases cover signed lease clock skew, presence, revocation and route expiry after a wait. |
 | 1fzt | `GENERATED-ARTIFACTS.6.17.5.161` | `done` | Nine focused cases cover Node channel dates and signed delivery ordering. |
+| 1fzu | `GENERATED-ARTIFACTS.6.17.5.162` | `done` | Six focused cases cover signed context date readback and original task deadlines. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8603,3 +8614,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The focused cases preserve the conflict display, event and offer dates, UTC wake gate, refused mismatched reply and expiry after actual database waits. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The Node channel chapter specifies the conflict date rendering and the PostgreSQL clock used by the wake gate.
 - Commit: REASONBRAID-REPAIR-1942 (leaf GENERATED-ARTIFACTS.6.17.5.161).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.162
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1943 | Migrate signed thread context integration fixtures
+- Behavior: construct the signed thread-context capture and owning-task deadlines as checked UTC and compare context timestamps directly with PostgreSQL's stored value.
+- Limits: scoped test changes in eight files. The explicit Native VM and TLS context cases compiled. Execution of those cases requires separate platform qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The signed context projection and task capture tests inherited Chrono from the Node channel suite for stored event dates and deadline setup.
+- [x] **ADDRESSED** — Use Time at PostgreSQL reads and construct one checked UTC deadline per call. Compare it directly with the original prepared task's deadline and remove the inherited Chrono imports.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --test-threads=1 --exact` passed six cases under `thread_context`: `signed_context_requires_inspection_and_preserves_visibility_and_bounds`, `client::bounded_client_checks_actual_scope_response_and_original_session_after_waits`, `task_capture::original_context_capture_keeps_real_admission_session_cut_and_canceled_owner`, `task_capture::start::original_context_start_keeps_once_cut_session_input_and_real_dispatch_custody`, `task_capture::work::original_context_work_keeps_queued_admission_capture_and_joined_refusal_custody` and `task_capture::system_work::original_system_context_work_keeps_original_capture_fences_and_preparation_custody`.
+- [x] **NO REGRESSION** — Native PostgreSQL retains the original event dates, signed visibility, and original task deadlines across capture, cut, start and stopped ownership paths. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The Node channel chapter describes the signed context event timestamp format and precision.
+- Commit: REASONBRAID-REPAIR-1943 (leaf GENERATED-ARTIFACTS.6.17.5.162).

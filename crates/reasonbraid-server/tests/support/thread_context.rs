@@ -223,7 +223,7 @@ async fn signed_context_requires_inspection_and_preserves_visibility_and_bounds(
         .iter()
         .find(|e| e.event_id == contribution["event_id"].as_str().unwrap())
         .unwrap();
-    let committed_at: DateTime<Utc> = sqlx::query_scalar(
+    let committed_at: OffsetDateTime = sqlx::query_scalar(
         "SELECT committed_at FROM event_log
           WHERE tenant_id = $1 AND aggregate_id = $2 AND event_id = $3",
     )
@@ -233,7 +233,10 @@ async fn signed_context_requires_inspection_and_preserves_visibility_and_bounds(
     .fetch_one(&pool)
     .await
     .expect("stored blind contribution instant");
-    assert_eq!(json!(hidden.committed_at), json!(committed_at));
+    let expected =
+        UtcTimestamp::from_unix_parts(committed_at.unix_timestamp(), committed_at.nanosecond())
+            .expect("stored blind contribution instant is in range");
+    assert_eq!(hidden.committed_at, expected);
     assert!(hidden.body.get("content").is_none());
     assert!(hidden.body.get("claims").is_none());
     assert_eq!(hidden.body["blind_until"], "round_advance");

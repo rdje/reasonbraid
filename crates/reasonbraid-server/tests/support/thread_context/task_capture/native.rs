@@ -264,7 +264,7 @@ async fn original_context_native_sdk_delivers_visible_contribution_and_revision(
             .prepare_host_work(
                 item.operation_id.as_deref().unwrap(),
                 limits(30),
-                (Utc::now() + chrono::Duration::seconds(25)).into(),
+                deadline_after(25),
                 local.clone(),
             )
             .await

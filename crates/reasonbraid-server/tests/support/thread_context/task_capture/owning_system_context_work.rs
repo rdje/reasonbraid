@@ -123,7 +123,7 @@ async fn original_system_context_work_keeps_original_capture_fences_and_preparat
     let execution = Execution::spawn(
         node.clone(),
         &operation,
-        (Utc::now() + chrono::Duration::seconds(25)).into(),
+        deadline_after(25),
         config(&fixture),
         local.clone(),
     )
@@ -147,11 +147,11 @@ async fn original_system_context_work_keeps_original_capture_fences_and_preparat
     // Stop cannot cancel original SQL admission or infer unused work from it.
     let database = db(&node).await;
     let writer = database.begin_with("BEGIN IMMEDIATE").await.unwrap();
-    let deadline = Utc::now() + chrono::Duration::seconds(25);
+    let deadline = deadline_after(25);
     let execution = Execution::spawn(
         node.clone(),
         &operation,
-        deadline.into(),
+        deadline,
         config(&fixture),
         local.clone(),
     )
@@ -186,10 +186,7 @@ async fn original_system_context_work_keeps_original_capture_fences_and_preparat
         panic!("actual prepared owner retained: {result:?}")
     };
     assert_eq!(prepared.scope().binding["operation_id"], operation);
-    assert_eq!(
-        prepared.scope().deadline,
-        reasonbraid_core::UtcTimestamp::from(deadline)
-    );
+    assert_eq!(prepared.scope().deadline, deadline);
     assert!(node
         .journal()
         .attempt_history(&prepared.scope().attempt_id)
@@ -210,7 +207,7 @@ async fn original_system_context_work_keeps_original_capture_fences_and_preparat
         let execution = Execution::spawn(
             node.clone(),
             &operation,
-            (Utc::now() + chrono::Duration::seconds(25)).into(),
+            deadline_after(25),
             config(&fixture),
             local.clone(),
         )
@@ -286,7 +283,7 @@ async fn original_system_context_work_keeps_original_capture_fences_and_preparat
     let execution = Execution::spawn(
         node.clone(),
         &operation,
-        (Utc::now() + chrono::Duration::seconds(25)).into(),
+        deadline_after(25),
         config(&fixture),
         local.clone(),
     )
@@ -313,7 +310,7 @@ async fn original_system_context_work_keeps_original_capture_fences_and_preparat
     let execution = Execution::spawn(
         node.clone(),
         &operation,
-        (Utc::now() + chrono::Duration::seconds(25)).into(),
+        deadline_after(25),
         config(&fixture),
         local.clone(),
     )

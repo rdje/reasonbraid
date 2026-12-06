@@ -1989,7 +1989,8 @@ A successful 200 response contains `version: 1`, `channel_version: 9`, `node_id`
 existing timeline fields `thread_id`, `tenant_id`, chronological `events`, and
 `next_cursor`. Each event retains its id, type, aggregate version, commit time and
 visible body. Its `committed_at` is the same stored UTC instant as in the
-[timeline](web-ui.md). `next_cursor` identifies the last included event. Each
+[timeline](web-ui.md), encoded with a `Z` suffix at PostgreSQL's stored
+microsecond precision. `next_cursor` identifies the last included event. Each
 read requires current inspection authority. Challenge and revision target ids
 remain in their original events. Visible contributions remain available to
 resolve that lineage.

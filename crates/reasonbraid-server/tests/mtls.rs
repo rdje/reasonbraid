@@ -17,8 +17,9 @@ fn ca() -> ServerCa {
         .distinguished_name
         .push(rcgen::DnType::CommonName, "mtls-test-ca");
     params.key_usages = vec![rcgen::KeyUsagePurpose::KeyCertSign];
-    let now = time::OffsetDateTime::from_unix_timestamp(chrono::Utc::now().timestamp())
-        .expect("the clock");
+    let now = time::OffsetDateTime::now_utc()
+        .replace_nanosecond(0)
+        .expect("whole-second certificate clock");
     params.not_before = now;
     params.not_after = now + time::Duration::days(30);
     let cert = params.self_signed(&key).expect("CA self-sign");

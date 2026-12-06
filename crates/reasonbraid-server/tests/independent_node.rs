@@ -514,7 +514,7 @@ async fn a_node_written_from_the_page_alone_rotates_and_keeps_its_lease() {
     let client = reqwest::Client::new();
     let scene = scene(&client, &server.base(), None).await;
     let state = Fixture::create("independent-node", "rotates").expect("a new fixture");
-    let started: chrono::DateTime<chrono::Utc> = sqlx::query_scalar("SELECT now()")
+    let started: time::OffsetDateTime = sqlx::query_scalar("SELECT now()")
         .fetch_one(&pool)
         .await
         .expect("the database clock");

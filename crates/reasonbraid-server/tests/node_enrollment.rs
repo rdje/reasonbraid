@@ -31,11 +31,13 @@ mod enrollment_row_wait;
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_server::{
     api_router, ca::ensure_server_ca, node_router_with_ca_set, PRINCIPAL_HEADER,
 };
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 static ENROLL_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
 
@@ -637,22 +639,22 @@ async fn the_servers_database_and_process_clocks_agree() {
     /// The declared tolerance. `.3.4.3.1.2` may assume the server's two clocks
     /// agree to within this; anything larger makes "the server's time"
     /// ambiguous and that leaf's correction unsound.
-    const TOLERANCE: chrono::Duration = chrono::Duration::seconds(1);
+    const TOLERANCE: time::Duration = time::Duration::seconds(1);
 
-    let mut worst = chrono::Duration::zero();
+    let mut worst = time::Duration::ZERO;
     for _ in 0..5 {
-        let before = chrono::Utc::now();
-        let db: chrono::DateTime<chrono::Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+        let before = OffsetDateTime::now_utc();
+        let db: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
             .fetch_one(&pool)
             .await
             .expect("the database states its clock");
-        let after = chrono::Utc::now();
+        let after = OffsetDateTime::now_utc();
         let divergence = if db < before {
             before - db
         } else if db > after {
             db - after
         } else {
-            chrono::Duration::zero()
+            time::Duration::ZERO
         };
         if divergence > worst {
             worst = divergence;
@@ -702,8 +704,9 @@ fn successor_ca_material() -> (Vec<u8>, Vec<u8>) {
         rcgen::KeyUsagePurpose::KeyCertSign,
         rcgen::KeyUsagePurpose::DigitalSignature,
     ];
-    let now =
-        time::OffsetDateTime::from_unix_timestamp(chrono::Utc::now().timestamp()).expect("clock");
+    let now = OffsetDateTime::now_utc()
+        .replace_nanosecond(0)
+        .expect("whole-second certificate clock");
     params.not_before = now;
     params.not_after = now + time::Duration::days(365);
     let cert = params.self_signed(&key).expect("CA self-sign");
@@ -845,8 +848,9 @@ async fn the_ca_mints_its_own_successor_once_and_every_server_adopts_it() {
         rcgen::KeyUsagePurpose::KeyCertSign,
         rcgen::KeyUsagePurpose::DigitalSignature,
     ];
-    let now =
-        time::OffsetDateTime::from_unix_timestamp(chrono::Utc::now().timestamp()).expect("clock");
+    let now = OffsetDateTime::now_utc()
+        .replace_nanosecond(0)
+        .expect("whole-second certificate clock");
     params.not_before = now - time::Duration::days(200);
     params.not_after = now + time::Duration::days(100);
     let due_der = params.self_signed(&key).expect("self-sign").der().to_vec();
@@ -1579,7 +1583,7 @@ async fn a_foreign_tenants_issuance_never_supersedes_a_row_it_does_not_own() {
     )
     .await;
 
-    let alice_rows: Vec<(Option<chrono::DateTime<chrono::Utc>>,)> = sqlx::query_as(
+    let alice_rows: Vec<(Option<OffsetDateTime>,)> = sqlx::query_as(
         "SELECT superseded_at FROM node_enrollment_tokens WHERE node_id = $1 AND tenant_id = $2",
     )
     .bind(node_id)
@@ -2081,12 +2085,12 @@ async fn the_token_lifetime_is_validated_before_anything_computes_with_it() {
     )
     .await;
     assert_eq!(status, 200, "the default lifetime is unchanged: {body}");
-    let expires: chrono::DateTime<chrono::Utc> = body["expires_at"]
+    let expires: UtcTimestamp = body["expires_at"]
         .as_str()
         .expect("an expiry")
         .parse()
         .expect("an RFC3339 expiry");
-    let ahead = (expires - chrono::Utc::now()).num_seconds();
+    let ahead = expires.signed_millis_since(UtcTimestamp::now()) / 1_000;
     assert!(
         (3_000..=3_600).contains(&ahead),
         "the default is still an hour, not a re-tuned value: {ahead}s"
@@ -2567,7 +2571,7 @@ async fn a_refused_host_claim_reaching_redemption_is_answered_not_dropped() {
         .await
         .expect("count nodes");
     assert_eq!(nodes, 0, "the refusal wrote no node row");
-    let used: Option<chrono::DateTime<chrono::Utc>> = sqlx::query_scalar(
+    let used: Option<OffsetDateTime> = sqlx::query_scalar(
         "SELECT used_at FROM node_enrollment_tokens WHERE token_id = 'ntk_4160c1'",
     )
     .fetch_one(&pool)

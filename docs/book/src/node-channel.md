@@ -279,7 +279,8 @@ the channel identity is the certificate.
    database clock on that same transaction. It checks expiry against this
    post-lock UTC instant. The token consumption, certificate issue record and
    any incarnation boundaries use that same instant at PostgreSQL's microsecond
-   precision. The returned certificate expiry comes from the signed certificate.
+   precision. The returned certificate expiry comes from the signed
+   certificate, whose validity is measured in whole UTC seconds.
    A token that expires while its unchanged row is locked by another transaction returns
    the existing audited `401 unauthorized`, with no host, node, certificate or
    token-use publication. The lock remains held through validation and mutation;

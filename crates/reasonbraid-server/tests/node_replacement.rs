@@ -655,7 +655,7 @@ async fn the_replacement_ritual_recovers_a_lost_node() {
                 "the refusal is the stale-decision gate's own: {evidence}"
             );
         }
-        let quarantine: (Option<chrono::DateTime<chrono::Utc>>, Option<String>) = sqlx::query_as(
+        let quarantine: (Option<time::OffsetDateTime>, Option<String>) = sqlx::query_as(
             "SELECT quarantined_at, quarantine_reason FROM node_inbox \
              WHERE node_id = $1 AND command_id = $2",
         )

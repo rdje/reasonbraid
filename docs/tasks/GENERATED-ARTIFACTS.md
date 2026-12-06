@@ -4091,14 +4091,25 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     platform qualification requirements.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.163`
-  Status: `pending` — migrate Node enrollment, mutual TLS, replacement and independent Node integration dates.
-  Owner: engineering, after the signed thread context integration fixture commit.
+  Status: `done` — Node enrollment, mutual TLS, replacement and independent Node integration dates use Time and checked UTC.
+  Owner: REASONBRAID-REPAIR-1944, after clean `577caedf`.
   Scope: replace Chrono in the Node identity and lifecycle fixture clock
     bounds, certificate construction, expiry and stored observations.
     Preserve the enrollment lifetime control, timestamp precision,
     transactional refusal and replacement evidence.
   Acceptance: check the affected native enrollment clocks and identities,
     mutual TLS, replacement and independent Node entry points.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.164`
+  Status: `pending` — migrate ordinary Node inbox and quarantine retention dates.
+  Owner: engineering, after the Node identity integration fixture commit.
+  Scope: replace Chrono in the ordinary inbox date reads and quarantine
+    retention fixtures. Preserve stored precision, absent timestamps, the
+    first offer, receipts and the surviving quarantine evidence. The
+    prune-window compatibility oracle and its historical recipes have
+    distinct timestamp contracts and remain under the migration parent.
+  Acceptance: check the existing inbox administration, offer, receipt
+    and retention entry points through native PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4284,7 +4295,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.163` | `pending` | Migrate Node enrollment, mutual TLS, replacement and independent Node integration dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.164` | `pending` | Migrate ordinary Node inbox and quarantine retention dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4456,6 +4467,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzs | `GENERATED-ARTIFACTS.6.17.5.160` | `done` | Six native cases cover signed lease clock skew, presence, revocation and route expiry after a wait. |
 | 1fzt | `GENERATED-ARTIFACTS.6.17.5.161` | `done` | Nine focused cases cover Node channel dates and signed delivery ordering. |
 | 1fzu | `GENERATED-ARTIFACTS.6.17.5.162` | `done` | Six focused cases cover signed context date readback and original task deadlines. |
+| 1fzv | `GENERATED-ARTIFACTS.6.17.5.163` | `done` | Eight PostgreSQL cases and one mutual TLS test cover Node identity and lifecycle dates. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8627,3 +8639,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains the original event dates, signed visibility, and original task deadlines across capture, cut, start and stopped ownership paths. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The Node channel chapter describes the signed context event timestamp format and precision.
 - Commit: REASONBRAID-REPAIR-1943 (leaf GENERATED-ARTIFACTS.6.17.5.162).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.163
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1944 | Migrate Node identity integration fixtures
+- Behavior: construct the Node enrollment and mutual TLS fixture clocks with Time, parse token expiry as checked UTC, and use the Time PostgreSQL codec for replacement and independent Node observations.
+- Limits: scoped test changes in four files. The certificate validity inputs remain whole-second UTC instants and database observations retain microsecond precision.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — These integration fixtures still used Chrono for clock bracketing, certificate validity, token lifetime checks and nullable database observations.
+- [x] **ADDRESSED** — Use Time for the bracketed process and database clocks and the certificate calendar. Compare the token's checked UTC expiry to the unchanged default lifetime and retain the original database observations.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test mtls --offline -- --test-threads=1 --exact the_ca_issued_client_connects_and_the_certless_client_refuses` passed. The native PostgreSQL runner passed six exact `node_enrollment` cases (`the_servers_database_and_process_clocks_agree`, `an_older_generations_leaf_still_handshakes_after_a_successor_issues`, `the_ca_mints_its_own_successor_once_and_every_server_adopts_it`, `a_foreign_tenants_issuance_never_supersedes_a_row_it_does_not_own`, `the_token_lifetime_is_validated_before_anything_computes_with_it` and `a_refused_host_claim_reaching_redemption_is_answered_not_dropped`), `node_replacement::the_replacement_ritual_recovers_a_lost_node` and `independent_node::a_node_written_from_the_page_alone_rotates_and_keeps_its_lease`.
+- [x] **NO REGRESSION** — Native results retain the certificate overlap and clock bracket, one-hour token default, scoped refusal and replacement evidence. The independent Python Node rotates and remains leased beyond the original 60 seconds. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The Node channel chapter distinguishes signed certificate time at whole-second precision from the PostgreSQL enrollment record.
+- Commit: REASONBRAID-REPAIR-1944 (leaf GENERATED-ARTIFACTS.6.17.5.163).

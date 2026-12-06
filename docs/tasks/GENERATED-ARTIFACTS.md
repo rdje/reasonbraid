@@ -4428,6 +4428,19 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Cover both a write inside a nested function and a write after it. Review
     moved adjudications and keep every timestamp policy decision enforced.
 
+- ID: `GENERATED-ARTIFACTS.6.27`
+  Status: `done` — broadcast receipts take the checked send instant directly and focused lint passes.
+  Owner: REASONBRAID-REPAIR-1962, after clean `52c11fdf`.
+  Reproduction: the complete checkpoint on `52c11fdf` passes the locked build
+    and stops in `02-check`. Strict Clippy reports `useless_conversion` at
+    the broadcast receipt call in `crates/reasonbraid-server/src/api/mailbox_broadcast.rs`.
+    The inserted outcome already supplies a `UtcTimestamp` to a formatter with
+    that exact parameter type.
+  Impact: strict lint blocks publication. Priority P1 for the active checkpoint.
+  Acceptance: pass the checked send instant directly, rerun focused Server
+    library lint and the native broadcast replay case, and restart the exact
+    clean checkpoint after the repair commit.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -4659,6 +4672,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xd | `GENERATED-ARTIFACTS.6.24` | `pending` | After publication and peer reminders, verify and repair partial snapshot and citation writes. |
 | 1xe | `GENERATED-ARTIFACTS.6.25` | `pending` | After publication and peer reminders, verify and repair verdict redelivery on reconnect. |
 | 1xf | `GENERATED-ARTIFACTS.6.26` | `pending` | After publication and peer reminders, improve timestamp census function attribution. |
+| 1xg | `GENERATED-ARTIFACTS.6.27` | `done` | Focused strict Server lint and native broadcast replay pass. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -9057,3 +9071,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The CLI entry points preserve their original receipt and idempotent retry behavior across the existing local synthetic fixtures. The authored documentation carries no private identifiers.
 - [x] **LOCKSTEP** — The CLI chapter describes the text success and error paths, immediate JSON and role-ID-redacted history.
 - Commit: REASONBRAID-REPAIR-1961 (leaf GENERATED-ARTIFACTS.6.20).
+
+## Change record — GENERATED-ARTIFACTS.6.27
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1962 | Pass the checked send instant directly to broadcast receipts
+- Behavior: pass the existing checked UTC send sample to the ordinary broadcast delivery receipt.
+- Limits: remove one identity conversion. The full clean checkpoint restarts after the commit.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The exact clean `52c11fdf` checkpoint builds the workspace and stops at `02-check`. Strict Clippy reports `useless_conversion` for `message.receipt(at.into())` because both sides use `UtcTimestamp`.
+- [x] **ADDRESSED** — The inserted send outcome carries the checked time directly to the formatter that evaluates receipt state. Preserve each copy's existing transaction and time source.
+- [x] **FOCUSED CHECK** — `cargo clippy --locked --offline --all-features -p reasonbraid-server --lib -- -D warnings` passed. `cargo test --locked -p reasonbraid-server --test messages --offline -- --test-threads=1 --exact a_peer_broadcast_keeps_its_original_scoped_deliveries_on_replay` passed through native PostgreSQL.
+- [x] **NO REGRESSION** — Native PostgreSQL retains the original scoped deliveries on replay, with each copy's receipt using the original send instant. The test cluster stopped and was removed.
+- [x] **LOCKSTEP** — The messages chapter identifies the source of each copy's receipt-state timestamp. The CI guide records the exact interrupted checkpoint and the focused repair.
+- Commit: REASONBRAID-REPAIR-1962 (leaf GENERATED-ARTIFACTS.6.27).

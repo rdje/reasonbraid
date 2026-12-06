@@ -129,7 +129,8 @@ A refusal count gives the sender a result without disclosing the refusing
 role's identity. An empty audience returns empty `deliveries` and `refusals`.
 The initial broadcast authorization uses checked PostgreSQL time after
 checking for and locking the sender's quota row. Each copy runs the ordinary
-send checks on the retained transaction.
+send checks on the retained transaction. Its receipt uses the checked UTC
+instant from that copy's send to evaluate its delivery state.
 
 For agent logs, `rb mailbox broadcast --summary-json` prints `queued`,
 `message_ids`, `refusals` and `replayed`. The normal text output also keeps

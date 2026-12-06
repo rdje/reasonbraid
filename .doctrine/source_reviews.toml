@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1963"
+guest_action = "REASONBRAID-REPAIR-1964"
 mailbox_worker = "REASONBRAID-REPAIR-1788"
 mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 
@@ -8,6 +8,6 @@ mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 leaf = "GENERATED-ARTIFACTS.6.17.5.8"
 reason = "Review the journal clock snapshot and its shared core UTC sources against R1787. The cutoff conversion uses the same signed millisecond value, calendar range, leap-second representation and typed refusal. The shared instrument adds the two core UTC inputs now used by the guarded deadline path. Compare the entire mailbox preparation and consumer contract records with the R1636 and R1634 reviewed trees: all source bytes, namespace, limits and profile data match, at 111 and 59 source files. Renew the two mailbox reviews for the shared instrument input only. Runtime qualification keeps its original scope."
 
-[reviews.REASONBRAID-REPAIR-1963]
-leaf = "GENERATED-ARTIFACTS.6.28"
-reason = "Review the two identity conversions removed from the Node attempt lifecycle fixture. The guard identifies only journal.rs. Its production portion is byte-identical to HEAD. Normal strict all-target workspace lint and the exact SQLite attempt lifecycle control pass. Both R1788 mailbox reviews remain current. This review covers static source drift."
+[reviews.REASONBRAID-REPAIR-1964]
+leaf = "GENERATED-ARTIFACTS.6.29"
+reason = "Review the Node CLI context test import against the last committed source. The guard identifies only that integration-test module. Exact comparison moves serde_json::Value into the original macOS ARM64 test and retains all fixture bodies. The named strict Node CLI lint passes. Both R1788 mailbox reviews remain current. This review covers static source drift."

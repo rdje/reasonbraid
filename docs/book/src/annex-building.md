@@ -1311,6 +1311,11 @@ The macOS arm64 Task and System Task context-capture checks follow this same
 split. The ordinary suite reports the skip, and the owned `node_channel`
 suite runs the live cases on that platform.
 
+The Node CLI context tests also check startup and settings validation on Linux
+and macOS. On macOS arm64, a loopback enrollment recorder checks the configured
+lineage and capability fields the CLI sends, then refuses the synthetic request
+before identity or guest execution.
+
 The runner supplies a private matching synthetic passfile under its owned cluster
 and explicit loopback defaults. SQLx can fall back to the home passfile after a
 missing or unmatched custom file, so the former nonexistent placeholder did not

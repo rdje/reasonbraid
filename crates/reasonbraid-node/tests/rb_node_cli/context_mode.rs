@@ -1,6 +1,6 @@
 //! Explicit context startup arguments/settings/facts; no Task/VM/provider.
 use super::*;
-use serde_json::{json, Value};
+use serde_json::json;
 use std::os::unix::fs::PermissionsExt;
 use std::{fs, path::Path};
 
@@ -192,6 +192,7 @@ fn context_resume_requires_original_journal_and_finite_local_before_identity() {
 #[tokio::test]
 async fn context_enrollment_declares_only_configured_synthetic_requirements() {
     use axum::{extract::State, http::StatusCode, routing::post, Json, Router};
+    use serde_json::Value;
     use std::sync::{Arc, Mutex};
     let fixture = Fixture::create("journal-tests", "context-lineage").unwrap();
     let path = settings(&fixture, 2);

@@ -109,7 +109,21 @@ focused Server library lint. The next clean run at `61c58b79` passes the
 workspace build and stops in the Node journal lifecycle test's strict lint.
 `GENERATED-ARTIFACTS.6.28` removes the two fixture identity conversions
 reported across all targets. The strict workspace lint command passes again.
-The complete checkpoint and serial schema export run on the repaired clean revision.
+
+The clean `e8c7e202` revision passed all eight checkpoint stages and the serial
+export of 98 canonical schemas before the December 6 fast-forward. GitHub's
+supply-chain, doctrine and book jobs passed. The downloaded book includes the linked API
+reference for all nine libraries. The downloaded rollback receipt records
+successful restore, Server rollback and Node rollback from the exact previous
+revision `521c9c30`.
+
+The Linux Rust check on `e8c7e202` stopped before schema export. Strict Clippy
+reported an unused JSON type import in the Node CLI context tests. The type
+belongs to the macOS arm64 synthetic enrollment recorder.
+`GENERATED-ARTIFACTS.6.29` scopes it to that fixture and passes focused strict
+Node CLI lint on macOS arm64. The repair revision requires its own complete
+local checkpoint, schema export and GitHub results.
+[Linux Rust check](https://github.com/rdje/reasonbraid/actions/runs/47616197374/job/145976751565)
 
 ## External dependency revalidation
 

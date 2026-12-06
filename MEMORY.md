@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-CLEANUP-0031` — complete the December 6 safe artifact review.
-- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6` (`active`).
-- next_action: Consume the exact remote results for published `e8c7e202`. All eight clean local checkpoint stages and the serial schema export passed before the fast-forward. Own and repair the Linux Rust job's unused Node CLI test import before the next qualified push. Native runtime admission and SpecForge's direct release remain pending.
+- latest_commit: `REASONBRAID-REPAIR-1964` — scope the Node CLI context fixture JSON import.
+- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.5.8.4` (`active`).
+- next_action: Complete the director-requested larger artifact cleanup from the fresh allocation census, beginning with the guarded reclaimable populations. Then resume `.6` for the complete clean checkpoint, schema export and ordinary follow-up fast-forward, and consume the original remote results for `e8c7e202`.

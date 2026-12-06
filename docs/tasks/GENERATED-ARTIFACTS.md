@@ -1214,7 +1214,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Record the preparation and authorization boundary in the book and runbook.
 
 - ID: `GENERATED-ARTIFACTS.4.2`
-  Status: `active` — one ordinary push authorized with existing generated history
+  Status: `active` — the authorized fast-forward is confirmed at `e8c7e202`; remote checks continue.
   Owner: engineering, ordinary fast-forward preparation.
   Authority: on December 4 the director preserved history, greenlighted this
     push after hearing the exact blockers, and required later pushes to need
@@ -1223,6 +1223,9 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: keep the exact local history, qualify the revision under `.6`,
     and perform the ordinary fast-forward and post-push monitoring. A
     confirmed publication consumes the exception.
+  Outcome: GitHub advertises the exact published revision after normal
+    outgoing-history and advisory checks. The one-time authorization is
+    consumed. The follow-up Linux repair uses the regular outgoing-history gate.
 
 - ID: `GENERATED-ARTIFACTS.4.3`
   Status: `done` — check generated artifacts across outgoing history
@@ -1404,7 +1407,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Owner: engineering after clean `977b5d26`, the 500-commit policy.
   Goal: recover space from demonstrably regenerable ReasonBraid artifacts
     after the director reports a large `target/`. Preserve live service
-    data and executables, warm CI intermediates, exact citations and
+    data and executables, intermediates bound to active work, exact citations and
     retained native, browser, PostgreSQL and mutation-worktree evidence.
   Evidence: the completed `du -k -d 1 target` census reads 321310292 KiB,
     including 80756960 KiB in legacy debug and 47439292 KiB in the
@@ -1444,6 +1447,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: determine which producers and maintained paths own the existing
     links. Estimate allocated savings before proposing any further guarded
     retirement. Preserve active caches, cited data and repository boundaries.
+
+- ID: `GENERATED-ARTIFACTS.5.8.4`
+  Status: `active` — reclaim freshly verified unused compiler outputs.
+  Owner: REASONBRAID-CLEANUP-0032, after the R1964 clean boundary.
+  Priority: the director explicitly asks on December 6 to reduce the large
+    `target/`. Native `du -x -k -d 2 target/cargo-build` exits 0 and observes
+    262.86 GiB allocated, including 155.66 GiB in debug deps and 105.07 GiB
+    in debug incremental state. The earlier legacy-only review selected
+    zero candidates.
+  Scope: use a fresh attempt of the reviewed six-root compiler operation.
+    Preserve shared links, cited data, live processes, pinned artifacts,
+    separate checkouts and publication evidence. Revisit the remaining
+    large populations after recording the measured compiler recovery.
+  Acceptance: exact one-pass before and after allocated size, actual controls
+    and reviewed finite manifest, native quiescence, guarded retirement and
+    exact residue plus protected-input comparison. Update the cleanup
+    record and book. Resume the next eligible cleanup or `.6` after commit.
 
 - ID: `GENERATED-ARTIFACTS.5.9`
   Status: `done` — CLEANUP0028 reduced eight PostgreSQL payloads
@@ -4465,6 +4485,20 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: resolve the scoped diagnostics and pass the normal strict lint
     stage before the next complete clean checkpoint.
 
+- ID: `GENERATED-ARTIFACTS.6.29`
+  Status: `done` — scope the Node CLI test import and pass focused lint.
+  Owner: REASONBRAID-REPAIR-1964, after clean `9b2f4221`.
+  Reproduction: the published `e8c7e202` Rust workflow job 145976751565
+    fails strict Clippy on Linux with unused `serde_json::Value` in the
+    Node CLI context test. Both uses belong to the same macOS arm64 test.
+    The import entered with the original context startup slice `3727d784`.
+  Scope: move the import into its only consumer, preserve the synthetic
+    request and portable validation tests, and run scoped native checks.
+  Impact: the Linux Rust job exits 101 before schema export and upload.
+  Acceptance: pass focused CLI lint and demonstrate that only import scope
+    changes. The next complete checkpoint reruns the runtime cases and
+    the remote run establishes the actual Linux verdict.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -4496,7 +4530,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `active` | Run the complete clean checkpoint and schema export before the authorized publication. |
+| 1 | `GENERATED-ARTIFACTS.5.8.4` | `active` | Reclaim verified unused compiler output through the guarded six-root operation. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4699,6 +4733,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xg | `GENERATED-ARTIFACTS.6.27` | `done` | Focused strict Server lint and native broadcast replay pass. |
 | 1xh | `GENERATED-ARTIFACTS.6.28` | `done` | Strict all-target workspace lint and the exact SQLite attempt lifecycle control pass. |
 | 1xi | `GENERATED-ARTIFACTS.5.12` | `done` | Remove eight verified duplicate build-success logs, 1,648 logical bytes, and verify residue. |
+| 1xj | `GENERATED-ARTIFACTS.6.29` | `done` | Confine the JSON type to its macOS arm64 consumer and pass strict Node CLI lint. |
+| 1xl | `GENERATED-ARTIFACTS.6` | `active` | After requested cleanup, qualify the Linux fix and ordinary follow-up fast-forward. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -9136,3 +9172,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The preflight observes 30 legacy and 5,248 current incremental `.bin` files, with no `.log` or `.bin` matches in the two release and dependency roots. The original top-level binary and the publication checkpoint and schema manifest survive. The checkpoint's PostgreSQL runner confirms its own cluster was stopped and removed.
 - [x] **LOCKSTEP** — Overwrite the latest cleanup entry and update the building annex, task index and resume pointer. Resume exact remote CI under `.6`.
 - Commit: REASONBRAID-CLEANUP-0031 (leaf GENERATED-ARTIFACTS.5.12).
+
+## Change record — GENERATED-ARTIFACTS.6.29
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1964 | Scope the Node CLI context fixture JSON import
+- Behavior: compile the JSON type import only with the macOS arm64 test that records synthetic enrollment.
+- Limits: scoped source and native lint repair. Full runtime rerun and the Linux verdict follow the director-requested artifact cleanup.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — GitHub job 145976751565 on published `e8c7e202` reports a single unused import and exits 101 before schema export. The module-level import dates to `3727d784`. Linux compiles the containing fixture module while both `Value` uses belong to its macOS arm64 test.
+- [x] **ADDRESSED** — Move the same import into the original test. An exact source comparison confirms the two import edits are the entire diff in the test module. The portable tests and runtime fixture bodies retain their original code.
+- [x] **FOCUSED CHECK** — `cargo fmt --all -- --check` exits 0. `cargo clippy --locked --offline -p reasonbraid-node --test rb_node_cli --all-features -- -D warnings` type-checks the target on macOS arm64 with one worker. The actual guard reports `Focused CLI lint guard: completed, compiler exit 0` and Cargo finishes in 38.71 seconds.
+- [x] **NO REGRESSION** — All five context fixture tests passed in the full checkpoint before this import-only patch. Fresh runtime linking was not started because measured host headroom fell to 0.85 GiB before 90%. The next complete checkpoint repeats the cases, and the next GitHub run must verify the Linux compiler result and schema upload.
+- [x] **SOURCE REVIEW** — The initial normal commit detects the changed guest action test input and the mismatched cleanup frontier. The authored review covers only the modified context test module, with both existing mailbox reviews current. The next hook finds the central index still naming the old frontier. Stop that refused run after the diagnostic and align the index, cleanup leaf and resume pointer.
+- [x] **LOCKSTEP** — The building annex explains portable validation and the synthetic enrollment recorder. The CI guide records the exact failed job and the downloaded documentation and rollback verdicts. Resume the explicitly requested larger artifact cleanup after this normal clean commit.
+- Related book reproduction for `BOOK.11`: after `9b2f4221`, all twenty recent slots show December 6 repair records and omit the newer `REASONBRAID-CLEANUP-0031`. Its authored task and building annex remain current. The existing book leaf owns the same-day ordering fix.
+- Commit: REASONBRAID-REPAIR-1964 (leaf GENERATED-ARTIFACTS.6.29).

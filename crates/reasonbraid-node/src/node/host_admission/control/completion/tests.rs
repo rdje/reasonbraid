@@ -25,7 +25,7 @@ fn through(bytes: &[u8]) -> io::Result<HostFixtureCompletion> {
         &reader,
         "original-scope",
         "original-call",
-        Instant::now() + Duration::from_secs(1),
+        Instant::now() + MAX_WAIT,
     )
 }
 

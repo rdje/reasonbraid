@@ -1332,6 +1332,11 @@ need the original files from the historical run. They report a skip when that
 population is absent, and check its exact identity and custody when it is
 present. A corrupt file or link does not qualify as historical proof.
 
+The Rust controls for queued readiness and completion frames use one
+absolute deadline within the controller's five-second limit. That deadline
+covers the prefix and payload, including helper startup and collection.
+Separate cases exercise expired, short and out-of-range deadlines.
+
 The runner supplies a private matching synthetic passfile under its owned cluster
 and explicit loopback defaults. SQLx can fall back to the home passfile after a
 missing or unmatched custom file, so the former nonexistent placeholder did not

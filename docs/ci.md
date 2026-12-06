@@ -146,6 +146,20 @@ present, ordinary identity and custody checks apply. The cold worktree passes
 all five portable controls and reports both skips. The local checkout with valid
 originals passes all fourteen controls.
 
+On `5b3b00c8`, the complete local checkpoint passed. The ordinary fast-forward
+passed the outgoing source and dependency checks. GitHub passed strict Linux
+Clippy and then found three queued raw-frame test timeouts and two SQLite
+fixture lock errors. The test job stopped before its schema upload. The
+published linked book, both supply-chain checks and all three rollback
+rehearsals passed.
+[Follow-up Linux Rust job](https://github.com/rdje/reasonbraid/actions/runs/47651977476/job/146089872400)
+
+The queued raw-frame tests use the controller's existing five-second limit.
+The same absolute cut covers the length prefix and the rest of the frame,
+including the isolated helper reads. Dedicated tests still exercise expired,
+short and out-of-range deadlines. `GENERATED-ARTIFACTS.6.34` owns the separate
+SQLite test-fixture errors.
+
 ## External dependency revalidation
 
 Roadmap7.4's ledger lives in docs/dependencies/external-ledger.yaml. Shape and

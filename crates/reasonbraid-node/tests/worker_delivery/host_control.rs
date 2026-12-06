@@ -35,7 +35,7 @@ async fn bound_host_control_keeps_private_channel_original_custody_and_bounded_r
     peer.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
     send(&mut peer, &serde_json::to_vec(&frame(&control)).unwrap());
     let ready = control
-        .receive_ready(Instant::now() + Duration::from_secs(1))
+        .receive_ready(Instant::now() + Duration::from_secs(5))
         .unwrap();
     assert_eq!(ready.request_bytes(), 16);
     assert_eq!(ready.output_tokens(), 8);
@@ -99,7 +99,7 @@ async fn bound_host_control_keeps_private_channel_original_custody_and_bounded_r
             let mut peer = UnixStream::from(control.take_worker_fd().unwrap());
             peer.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
             let mut value = frame(&control);
-            let mut deadline = Instant::now() + Duration::from_secs(1);
+            let mut deadline = Instant::now() + Duration::from_secs(5);
             match case {
                 "scope" => value["scope_id"] = json!("foreign"),
                 "call" => value["call_id"] = json!(original.call_id),

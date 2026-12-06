@@ -138,7 +138,7 @@ async fn bound_host_prepare_offer_preserves_original_binding_caps_and_single_use
             stream.write_all(&(raw.len() as u32).to_be_bytes()).unwrap();
             stream.write_all(&raw).unwrap();
             control
-                .receive_ready(Instant::now() + Duration::from_secs(1))
+                .receive_ready(Instant::now() + Duration::from_secs(5))
                 .unwrap();
         }
         if case == "peer-closed" {

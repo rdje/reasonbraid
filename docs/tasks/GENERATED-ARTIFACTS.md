@@ -4554,6 +4554,30 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     report unavailable retained proof precisely, and retain exact validation
     of original evidence wherever it is available.
 
+- ID: `GENERATED-ARTIFACTS.6.33`
+  Status: `done` — the five focused frame controls pass within the existing deadline bound.
+  Owner: REASONBRAID-REPAIR-1968, after clean `5b3b00c8`.
+  Reproduction: Linux job 146089872400 passes strict Clippy and then reports
+    `original raw read deadline` in the queued completion and two readiness
+    tests. All three send complete frames before reading, in fixtures with
+    a one-second absolute cut shared by both isolated helper reads.
+  Scope: use the existing five-second limit for valid prequeued frames.
+    Preserve the deliberate immediate, short and out-of-range deadlines.
+    Keep the production cut, ownership and frame checks in force.
+  Acceptance: pass the three affected controls and the adjacent intentional
+    deadline cases, then verify actual Linux execution in the follow-up.
+
+- ID: `GENERATED-ARTIFACTS.6.34`
+  Status: `active` — acquire the SQLite fixture writer before changing the fault trigger.
+  Owner: REASONBRAID-REPAIR-1969, after `.6.33`.
+  Reproduction: the same job reports `SQLITE_BUSY` at `CREATE TRIGGER` in
+    both original host-cycle tests, after dropping a caller observer while
+    the controller retains pending startup. The test connection then changes
+    the trigger while retained SQL work may acquire the writer.
+  Acceptance: use explicit immediate writer transactions for the fixture
+    trigger changes, preserve the canceled-observer and report-retry
+    assertions, and rerun both complete original host-cycle controls.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -4585,7 +4609,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `active` | Run the exact clean checkpoint and schema export, then verify the ordinary fast-forward and actual Linux results. |
+| 1 | `GENERATED-ARTIFACTS.6.34` | `active` | Acquire the fixture SQLite writer for the deliberate trigger changes. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4793,6 +4817,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xm | `GENERATED-ARTIFACTS.5.8.4` | `done` | Guarded removal and exact readback verify 196.44 GiB reduction under target. |
 | 1xn | `GENERATED-ARTIFACTS.6.30` | `done` | The qualified host runs all mailbox controls. An unqualified selection retains four portable tests. |
 | 1xo | `GENERATED-ARTIFACTS.6.31` | `done` | The FIFO backpressure control passes and preserves the exact filler and no-write checks. |
+| 1xp | `GENERATED-ARTIFACTS.6.33` | `done` | Five native frame controls pass with the existing deadline limit. |
+| 1xq | `GENERATED-ARTIFACTS.6` | `active` | Qualify the follow-up Linux repairs and consume the actual published checks and schema bytes. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -9296,3 +9322,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NEGATIVE READBACK** — In the same worktree, add one wrong-byte master and a linked window log. The two retained setups both refuse with native exit 1 and `FAILED (errors=2)`. Remove the isolated worktree through Git. Keep compact local logs in the ignored `target/ci-prune-cold/` scope.
 - [x] **LOCKSTEP** — CI and the building annex distinguish cold execution from retained proof. Resume the complete checkpoint and serial schemas under `.6`.
 - Commit: REASONBRAID-REPAIR-1967 (leaf GENERATED-ARTIFACTS.6.32).
+
+## Change record — GENERATED-ARTIFACTS.6.33
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1968 | Use the existing deadline limit for queued raw-frame tests
+- Behavior: the queued completion and readiness controls use one five-second absolute cut through both helper reads. Dedicated expired, short and out-of-range cases exercise the original refusal and custody behavior.
+- Limits: scoped native verification on macOS arm64. Actual Linux execution and published schemas belong to the next normal qualification.
+- Documentation: current
+- [x] **ROOT CAUSE** — The ordinary source-only fast-forward to `5b3b00c8` passed full local qualification and strict Linux Clippy. Linux job 146089872400 then reported `original raw read deadline` in three tests with prequeued valid data and a one-second cut. Each frame has two reads, and both must start and reap their isolated helpers under that cut. The job exited 101 before schema upload.
+- [x] **FIX** — Use `MAX_WAIT` in the completion fixture and the public five-second bound in the readiness fixtures. The existing malformed, short, expired, overlong and no-retry controls check the original interface.
+- [x] **NO REGRESSION / FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-node --lib control::completion::tests:: -- --test-threads=1` passes three tests in 21.21 seconds. The two exact `worker_delivery` tests pass in 9.92 and 0.85 seconds. The native guard reports exit 0 and a 73.57% peak. The first build refused a source-review file updated ahead of its index, so the verified rerun used the indexed review until staging.
+- [x] **LOCKSTEP / REVIEW** — Record the bounded fixture behavior in CI and the building annex. Review the three affected test paths and carry the two unchanged worker snapshots at R1788. The next leaf owns the two independent SQLite fixture failures.
+- Commit: REASONBRAID-REPAIR-1968 (leaf GENERATED-ARTIFACTS.6.33).

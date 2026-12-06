@@ -255,7 +255,11 @@ def run_response(case):
             if guest_thread is not None:_finish_threads(guest_thread)
             assert not errors,(errors,failures)
             if filler:
-                while select.select([guest_handle],[],[],0)[0]:guest_bytes.extend(native_read(guest_handle.fileno(),65536))
+                while select.select([guest_handle], [], [], 0)[0]:
+                    part = native_read(guest_handle.fileno(), 65536)
+                    if not part:
+                        break
+                    guest_bytes.extend(part)
                 assert bytes(guest_bytes)==filler
             assert call._response_cut==original_cut and not call._delivery_active
             failed_write=case in ('partial-fault','cancel-after-write','expired-cut','replace-fifo',

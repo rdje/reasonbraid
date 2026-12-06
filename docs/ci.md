@@ -133,6 +133,11 @@ profiles. Early TLS refusals, portable stdin custody cases and partial export
 refusal still run on Linux. The follow-up GitHub job establishes Linux coverage.
 [Linux PostgreSQL job](https://github.com/rdje/reasonbraid/actions/runs/47616197374/job/145976751307)
 
+That job also timed out in the FIFO backpressure control. Its fixture now
+ends the filler read at EOF and verifies that the observed bytes consist
+only of the original filler. The focused run passes with the original
+deadline and no-write assertions.
+
 ## External dependency revalidation
 
 Roadmap7.4's ledger lives in docs/dependencies/external-ledger.yaml. Shape and

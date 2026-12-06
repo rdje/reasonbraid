@@ -1322,6 +1322,10 @@ the monitored worker need a qualified macOS arm64 host. Unqualified hosts
 report a skip for live TLS exchange, monitored stdin execution and successful
 source handoff. The monitored worker continues to refuse unqualified hosts.
 
+The FIFO backpressure control fills the guest pipe, verifies that a full pipe
+doesn't renew the first-byte deadline and checks that no response was written.
+It reads the filler back until the pipe has no readable bytes or reports EOF.
+
 The runner supplies a private matching synthetic passfile under its owned cluster
 and explicit loopback defaults. SQLx can fall back to the home passfile after a
 missing or unmatched custom file, so the former nonexistent placeholder did not

@@ -4535,8 +4535,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     explicit Linux coverage in the follow-up workflow.
 
 - ID: `GENERATED-ARTIFACTS.6.31`
-  Status: `active` — stop the portable FIFO fixture drain at EOF.
-  Owner: REASONBRAID-REPAIR-1966, after `.6.30`.
+  Status: `done` — finish the FIFO fixture drain at EOF and verify the deadline control.
+  Owner: REASONBRAID-REPAIR-1966, after clean `c1911298`.
   Reproduction: the same job times out after 25 seconds at
     `test_actual_backpressure_does_not_renew_first_byte_cut`. The test drains
     filler while the descriptor is select-readable. A native pipe probe
@@ -4545,8 +4545,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     deadline, filler and no-write assertions.
 
 - ID: `GENERATED-ARTIFACTS.6.32`
-  Status: `pending` — isolate unavailable retained proof in cold test collection.
-  Owner: engineering, after `.6.31`.
+  Status: `active` — isolate unavailable retained proof in cold test collection.
+  Owner: REASONBRAID-REPAIR-1967, after `.6.31`.
   Reproduction: the historical prune and window fixture classes fail setup in
     the same job at `expected_registry_sources.checked_output`. They require
     exact original proof stored under ignored local `target/` paths.
@@ -4585,7 +4585,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.31` | `active` | Finish the portable fixture drain when its read side reaches EOF. |
+| 1 | `GENERATED-ARTIFACTS.6.32` | `active` | Keep portable historical controls useful when original retained proof is unavailable. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4792,7 +4792,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xl | `GENERATED-ARTIFACTS.6` | `active` | Verify focused CI repairs, the complete clean checkpoint and ordinary follow-up fast-forward. |
 | 1xm | `GENERATED-ARTIFACTS.5.8.4` | `done` | Guarded removal and exact readback verify 196.44 GiB reduction under target. |
 | 1xn | `GENERATED-ARTIFACTS.6.30` | `done` | The qualified host runs all mailbox controls. An unqualified selection retains four portable tests. |
-| 1xo | `GENERATED-ARTIFACTS.6.32` | `pending` | Keep portable historical controls useful when original retained proof is unavailable. |
+| 1xo | `GENERATED-ARTIFACTS.6.31` | `done` | The FIFO backpressure control passes and preserves the exact filler and no-write checks. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -9271,3 +9271,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / PORTABLE SELECTION** — An unqualified parent selection diagnostic returns exit 0. Four of 21 tests run and pass, including five stdin binding and cleanup subcases. The other 17 explicitly skip. This diagnostic exercises selection and refusal checks on macOS, with actual Linux execution owned by `.6`.
 - [x] **LOCKSTEP** — CI and the building annex describe which cases run and which host qualification they require. Continue with the separate FIFO fixture timeout in `.6.31`.
 - Commit: REASONBRAID-REPAIR-1965 (leaf GENERATED-ARTIFACTS.6.30).
+
+## Change record — GENERATED-ARTIFACTS.6.31
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1966 | Finish the FIFO fixture drain at EOF
+- Behavior: the backpressure control finishes reading when its independent guest-side descriptor reaches EOF, then compares the complete filler bytes.
+- Limits: the fixture repairs the test drain. The product enforces the original deadline and no-write outcome. Actual Linux CI belongs to the follow-up publication.
+- Documentation: current
+- [x] **ROOT CAUSE** — The Linux job's backpressure test times out at its 25-second child limit. The read loop tests readiness alone, so a descriptor readable at EOF can repeat empty reads indefinitely. A local `os.pipe()` experiment exits 0 after observing exactly this readiness and empty read three times. The macOS named-FIFO probe stops reporting readiness at EOF, so the anonymous pipe exercises that condition locally.
+- [x] **FIX** — Break the fixture drain on an empty read. Continue to append each nonempty read and check the exact full filler afterward.
+- [x] **NO REGRESSION / FOCUSED CHECK** — `scripts/run_python_tests.py -v test_harness_mailbox_producer_response.MailboxProducerResponseControls.test_actual_backpressure_does_not_renew_first_byte_cut` returns exit 0 with `Ran 1 test in 2.839s` and `OK`. The control keeps the original cutoff, confirms no delivery or writes, reads only the known filler, and verifies all owned threads join with zero leftovers.
+- [x] **LOCKSTEP** — The CI guide and building annex describe the corrected control. Continue with the cold historical fixture setups in `.6.32`.
+- Commit: REASONBRAID-REPAIR-1966 (leaf GENERATED-ARTIFACTS.6.31).

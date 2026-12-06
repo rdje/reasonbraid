@@ -73,10 +73,12 @@ horizon is a UTC instant at PostgreSQL's microsecond resolution. A replay
 keeps the original retrieval time and records the new horizon on the
 re-acquiring tenant's citation.
 
-The snapshot row and citation currently use separate database writes. A
-citation write failure is reported as a storage error and can leave the
-snapshot row or the shared refresh time recorded. A subsequent acquisition
-can attach the citation or replace its horizon.
+Filing commits the snapshot and citation together for both storage classes.
+If the citation write fails, the transaction also rolls back the new snapshot
+and any newly stored inline bytes. A failed replay preserves the previous
+refresh time and citation horizon. When the store recovers, the same input can
+be retried. Concurrent filings of the same live identity share its snapshot
+ID and record each successful caller's citation.
 
 The snapshot read returns the UTC retrieval time, refresh time, deletion
 time and the reading tenant's freshness horizon at stored precision.

@@ -263,6 +263,134 @@ fn submission(
     reasonbraid_server::git::external_snapshot_submission(reference_id, locator, &receipt)
 }
 
+#[tokio::test]
+async fn snapshot_filing_and_refresh_roll_back_when_citation_fails() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let citer = citizen(&client, &base, "snapshot-atomicity-owner").await;
+    let reference_id = reference(&client, &base, &citer, LOCATOR, None).await;
+    let at = reasonbraid_core::UtcTimestamp::now();
+    let inline = |bytes: &[u8], horizon: &str| -> SnapshotSubmission {
+        serde_json::from_value(json!({
+            "reference_id": reference_id,
+            "original_locator": LOCATOR,
+            "final_locator": LOCATOR,
+            "resolver_id": "r0-https-fetcher",
+            "resolver_version": "0.1.0",
+            "raw_digest": reasonbraid_server::fetcher::digest_sha256_hex(bytes),
+            "byte_length": bytes.len(),
+            "media_type": "text/plain",
+            "fresh_until": horizon,
+        }))
+        .unwrap()
+    };
+    let original_bytes = b"already cited inline evidence";
+    let new_bytes = b"new inline evidence";
+    let existing_inline = inline(original_bytes, "2026-01-02T03:04:05.123456Z");
+    let replay_inline = inline(original_bytes, "2026-01-03T03:04:05.123456Z");
+    let new_inline = inline(new_bytes, "2026-01-04T03:04:05.123456Z");
+    let existing_external = submission(&reference_id, LOCATOR, COMMIT, "sha256:aa", 6857);
+    let new_external = submission(&reference_id, LOCATOR, OTHER_COMMIT, "sha256:bb", 10071);
+    let submit_inline = async |draft: &SnapshotSubmission, bytes: &[u8]| {
+        snapshots::submit(&pool, draft, bytes, at, &citer).await
+    };
+    let submit_external = async |draft: &ExternalSnapshotSubmission| {
+        snapshots::submit_external(&pool, draft, at, &citer).await
+    };
+    let first_inline = submit_inline(&existing_inline, original_bytes)
+        .await
+        .unwrap();
+    let first_external = submit_external(&existing_external).await.unwrap();
+    let snapshots_with_citations = async || {
+        sqlx::query_scalar::<_, Value>(
+            "SELECT jsonb_build_array(to_jsonb(s), to_jsonb(c)) FROM evidence_snapshots s \
+             LEFT JOIN evidence_citations c ON c.snapshot_id = s.snapshot_id AND c.tenant_id = $2 \
+             WHERE s.reference_id = $1 ORDER BY s.snapshot_id",
+        )
+        .bind(&reference_id)
+        .bind(&citer.tenant_id)
+        .fetch_all(&pool)
+        .await
+        .unwrap()
+    };
+    let before = snapshots_with_citations().await;
+    assert_eq!(before.len(), 2);
+
+    sqlx::raw_sql(
+        "CREATE FUNCTION reject_fixture_citation() RETURNS trigger LANGUAGE plpgsql AS \
+         $$ BEGIN RAISE EXCEPTION 'fixture citation unavailable'; END $$; \
+         CREATE TRIGGER reject_fixture_citation BEFORE INSERT OR UPDATE ON evidence_citations \
+         FOR EACH ROW EXECUTE FUNCTION reject_fixture_citation();",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let failed = [
+        submit_inline(&new_inline, new_bytes).await,
+        submit_external(&new_external).await,
+        submit_inline(&replay_inline, original_bytes).await,
+        submit_external(&existing_external).await,
+    ];
+    sqlx::raw_sql(
+        "DROP TRIGGER reject_fixture_citation ON evidence_citations; DROP FUNCTION reject_fixture_citation();",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert!(
+        failed
+            .iter()
+            .all(|result| matches!(result, Err(SnapshotError::Storage(_)))),
+        "{failed:?}"
+    );
+    let after = snapshots_with_citations().await;
+    let leaked_object: bool =
+        sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM snapshot_objects WHERE digest = $1)")
+            .bind(&new_inline.raw_digest)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let refreshed = after
+        .iter()
+        .filter(|row| !row[0]["refreshed_at"].is_null())
+        .count();
+    assert!(after == before && !leaked_object,
+        "failure left {} snapshots versus {}, {refreshed} refreshed rows, and inline object present={leaked_object}",
+        after.len(), before.len());
+
+    let (a, b, c, d) = tokio::join!(
+        submit_inline(&new_inline, new_bytes),
+        submit_inline(&new_inline, new_bytes),
+        submit_external(&new_external),
+        submit_external(&new_external),
+    );
+    for (first, second) in [(a.unwrap(), b.unwrap()), (c.unwrap(), d.unwrap())] {
+        assert_eq!(first.snapshot_id, second.snapshot_id);
+        assert_ne!(first.replay, second.replay);
+    }
+    let inline = submit_inline(&replay_inline, original_bytes).await.unwrap();
+    let external = submit_external(&existing_external).await.unwrap();
+    assert!(inline.replay && external.replay);
+    assert_eq!(inline.snapshot_id, first_inline.snapshot_id);
+    assert_eq!(external.snapshot_id, first_external.snapshot_id);
+    let final_rows = snapshots_with_citations().await;
+    assert_eq!(final_rows.len(), 4);
+    assert!(final_rows.iter().all(|row| row[1].is_object()));
+    let old_inline = final_rows
+        .iter()
+        .find(|row| row[0]["snapshot_id"] == inline.snapshot_id)
+        .unwrap();
+    assert!(!old_inline[0]["refreshed_at"].is_null());
+    let horizon = old_inline[1]["fresh_until"].as_str().unwrap();
+    assert_eq!(
+        reasonbraid_core::UtcTimestamp::parse_rfc3339(horizon).ok(),
+        replay_inline.fresh_until
+    );
+}
+
 /// The class, the absent bytes, the immutable source version — and a
 /// re-acquisition across an upstream repack that does NOT duplicate the row.
 #[tokio::test]

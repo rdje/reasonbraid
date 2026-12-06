@@ -4423,12 +4423,11 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     consistent on retry, and update the evidence guide.
 
 - ID: `GENERATED-ARTIFACTS.6.24`
-  Status: `pending` — make snapshot filing and citation updates atomic.
-  Owner: engineering, after publication and the queued peer reminders, before
-    the search payload follow-up. Priority P2.
-  Source finding: both snapshot classes insert the evidence row before a
-    separate citation upsert. A replay separately updates `refreshed_at`
-    before the same upsert. All three execute independently on the pool.
+  Status: `done` — make snapshot filing and citation updates atomic.
+  Owner: REASONBRAID-REPAIR-1978 after clean `fa1fc28c`. Priority P2.
+  Source finding: both snapshot classes inserted the evidence row before a
+    separate citation upsert. Replay separately updated `refreshed_at`
+    before the same upsert. All three ran independently on the pool.
   Reproduction: withhold citation writes in an owned PostgreSQL fixture
     and submit an inline snapshot, an external-reference snapshot and a
     replay. Inspect the snapshot rows after the reported storage failure.
@@ -4582,6 +4581,20 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     account for the original push and both standard follow-ups, and record
     the handoff to the queued peer reminder work.
 
+- ID: `GENERATED-ARTIFACTS.6.36`
+  Status: `pending` — recognize PostgreSQL locking reads in fixture write reach.
+  Owner: engineering, after the evidence and node product repairs. Priority P3.
+  Reproduction: apply `census_shared_registry_writes.WRITE_VERB` to
+    `SELECT r.expected_digest FROM resource_references r FOR NO KEY UPDATE OF r`.
+    The match is `('UPDATE', 'OF')`. The fixture-reach hook tried to require a
+    table named `of` in the policy and profiles suite cleanup plans.
+  Impact: a valid PostgreSQL locking read can block a product commit and
+    pollute both fixture and registry write reports. The snapshot repair uses
+    an equivalent single-table locking query.
+  Acceptance: ignore the complete locking clause without ignoring real SQL
+    writes. Verify qualified locks and actual `UPDATE` statements with focused
+    instrument controls, then run its downstream fixture and baseline gates.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -4613,7 +4626,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `active` | Failed acquisition chunk writes are reported. Next `.6.24` joins snapshot and citation writes. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Snapshot and citation writes now commit together. Next `.6.25` checks verdict redelivery. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4810,7 +4823,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xa | `GENERATED-ARTIFACTS.6.18.1` | `done` | Nine writers, 98 canonical and historical outputs, three aliases and explicit opt-in are documented. |
 | 1xb | `GENERATED-ARTIFACTS.6.22` | `done` | Completion covers occurrences recorded while due. Exact, legacy, concurrent and tenant controls pass. |
 | 1xc | `GENERATED-ARTIFACTS.6.23` | `done` | Render and extraction report the first failed chunk. Exact and concurrent edge replays pass. |
-| 1xd | `GENERATED-ARTIFACTS.6.24` | `pending` | After publication and peer reminders, verify and repair partial snapshot and citation writes. |
+| 1xd | `GENERATED-ARTIFACTS.6.24` | `done` | Snapshot creation and replay roll back when citation writing fails, for both storage classes. |
 | 1xe | `GENERATED-ARTIFACTS.6.25` | `pending` | After publication and peer reminders, verify and repair verdict redelivery on reconnect. |
 | 1xf | `GENERATED-ARTIFACTS.6.26` | `pending` | After publication and peer reminders, improve timestamp census function attribution. |
 | 1xg | `GENERATED-ARTIFACTS.6.27` | `done` | Focused strict Server lint and native broadcast replay pass. |
@@ -9411,3 +9424,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The same run preserves successful receipt contents, the R3 source mismatch refusal, and foreign and uncited derivation refusals. The passing fixture stops and is removed. Reproduction diagnostics remain ignored.
 - [x] **LOCKSTEP** — Update the evidence rules and error reference. Advance to snapshot and citation filing under failure.
 - Commit: REASONBRAID-REPAIR-1977 (leaf GENERATED-ARTIFACTS.6.23).
+
+## Change record — GENERATED-ARTIFACTS.6.24
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1978 | Commit snapshot filing and citations together
+- Behavior: both snapshot classes file their snapshot and citation in one PostgreSQL transaction. A replay commits the refresh time and the tenant's citation update together. Concurrent writers for the same reference check and use the same live identity.
+- Limits: scoped to filing and replay through the checkout store. Verification uses the focused native PostgreSQL tests.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The owned PostgreSQL baseline of `snapshot_filing_and_refresh_roll_back_when_citation_fails` exits 101. With the new citation writes rejected, the original two snapshots become four, both original refresh times advance, and the new inline object remains. Their writes and citation writes used separate pool statements.
+- [x] **FIX** — Hold the authorized reference's row lock through the identity check and the snapshot and citation writes. Use the same transaction for the inline object or the replay refresh. Keep a live snapshot locked through replay.
+- [x] **FOCUSED CHECK / ADDRESSED** — The owned PostgreSQL runner invokes `cargo test --offline --locked -p reasonbraid-server --test evidence_git_snapshot --test profiles -j 1` for the four exact filing, replay, and tombstone controls. All pass. The forced citation failure leaves the original rows and horizons intact, with no new snapshot or inline object. Concurrent retries produce one new ID and a replay for each class.
+- [x] **NO REGRESSION** — The same run preserves Git identity by immutable commit, new acquisition after tombstoning, the normal inline HTTP read and withdrawal, and its storage refusal. The passing cluster stops and is removed. Reproduction diagnostics remain ignored.
+- [x] **GATE REPAIR** — The first hook reports `omits of` for two fixture plans because the shared write detector matches `FOR NO KEY UPDATE OF r` as an update to `OF`. Rewrite the reference lookup as one locked table and a registration existence predicate. Record the detector repair under `.6.36`. Keep the lookup in each submission function so the registry census retains both adjudicated reader names.
+- [x] **LOCKSTEP** — Update the evidence rules. Advance to node verdict redelivery.
+- Commit: REASONBRAID-REPAIR-1978 (leaf GENERATED-ARTIFACTS.6.24).

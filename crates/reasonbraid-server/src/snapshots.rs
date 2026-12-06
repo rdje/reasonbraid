@@ -34,7 +34,7 @@
 
 use reasonbraid_core::{InvalidUtcTimestamp, UtcTimestamp};
 use serde::{Deserialize, Serialize};
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool, Postgres, Transaction};
 use std::time::Duration;
 use time::OffsetDateTime;
 
@@ -348,10 +348,8 @@ impl std::error::Error for SnapshotError {}
 /// row from one of its own authors, which is the trap `SIGNOFF-REPAIR.6.1.5`
 /// names and the reason a read-side predicate alone was rejected.
 ///
-/// A store fault between the snapshot write and the citation write leaves the
-/// row cited by nobody, which is fail-CLOSED: it discloses nothing, the caller
-/// is told the store failed, and the next acquisition of the same bytes takes
-/// the replay path and records the citation.
+/// The object, snapshot and citation writes share one transaction. A replay
+/// commits its refresh timestamp with the citing tenant's updated horizon.
 pub async fn submit(
     pool: &PgPool,
     submission: &SnapshotSubmission,
@@ -388,9 +386,9 @@ pub async fn submit(
             actual: bytes.len(),
         });
     }
-    // The reference must exist, THIS TENANT must have registered it, AND its
-    // pin must hold. One query answers all three: the outer `Option` is the
-    // first two together, the inner one is the pin.
+    // The reference must exist and this tenant must have registered it. The
+    // locked lookup returns the pin for the digest check and serializes writers
+    // for this reference before they check for an existing live snapshot.
     //
     // ⛔ The registration predicate is in the SAME statement as the lookup
     // (`SIGNOFF-REPAIR.11.14.3.11`), so a reference the caller did not register
@@ -403,20 +401,22 @@ pub async fn submit(
     // `EXISTS` and the §12.1 field a caller supplied to say "these are the bytes
     // I expect" constrained nothing — a reference pinned to one digest accepted
     // a snapshot of entirely different bytes.
-    let pin: Option<(Option<String>, String)> = sqlx::query_as(
+    let mut tx = crate::db::begin(pool)
+        .await
+        .map_err(SnapshotError::Storage)?;
+    let (pin, reference_locator): (Option<String>, String) = sqlx::query_as(
         "SELECT r.expected_digest, r.original_locator FROM resource_references r \
-         JOIN reference_registrations g \
-           ON g.resource_id = r.resource_id AND g.tenant_id = $2 \
-         WHERE r.resource_id = $1",
+         WHERE r.resource_id = $1 AND EXISTS ( \
+             SELECT 1 FROM reference_registrations g \
+             WHERE g.resource_id = r.resource_id AND g.tenant_id = $2 \
+         ) FOR NO KEY UPDATE",
     )
     .bind(&submission.reference_id)
     .bind(&citer.tenant_id)
-    .fetch_optional(pool)
+    .fetch_optional(&mut *tx)
     .await
-    .map_err(SnapshotError::Storage)?;
-    let Some((pin, reference_locator)) = pin else {
-        return Err(SnapshotError::ReferenceMissing);
-    };
+    .map_err(SnapshotError::Storage)?
+    .ok_or(SnapshotError::ReferenceMissing)?;
     // ⛔ A snapshot is an acquisition OF its reference, so it cannot name a
     // different document (`SIGNOFF-REPAIR.11.14.3.13`). The comparison is BYTE
     // equality on purpose: §12.1 keeps the original locator immutable and
@@ -452,7 +452,7 @@ pub async fn submit(
     )
     .bind(&submission.raw_digest)
     .bind(bytes)
-    .execute(pool)
+    .execute(&mut *tx)
     .await
     .map_err(SnapshotError::Storage)?;
     // ⛔ A LIVE row only (`SIGNOFF-REPAIR.7.4.6`). A tombstone retires one
@@ -461,11 +461,11 @@ pub async fn submit(
     // re-cited evidence the site had retired and reported it as a replay.
     let existing: Option<String> = sqlx::query_scalar(
         "SELECT snapshot_id FROM evidence_snapshots \
-         WHERE reference_id = $1 AND raw_digest = $2 AND deleted_at IS NULL LIMIT 1",
+         WHERE reference_id = $1 AND raw_digest = $2 AND deleted_at IS NULL LIMIT 1 FOR NO KEY UPDATE",
     )
     .bind(&submission.reference_id)
     .bind(&submission.raw_digest)
-    .fetch_optional(pool)
+    .fetch_optional(&mut *tx)
     .await
     .map_err(SnapshotError::Storage)?;
     if let Some(existing) = existing {
@@ -474,7 +474,7 @@ pub async fn submit(
         // citing tenant's horizon becomes this submission's). Shared with
         // `submit_external` so the two classes cannot drift into different
         // replay behaviour.
-        return replay(pool, &existing, citer, submission.fresh_until).await;
+        return replay(tx, &existing, citer, submission.fresh_until).await;
     }
     sqlx::query(
         "INSERT INTO evidence_snapshots \
@@ -506,12 +506,13 @@ pub async fn submit(
     .bind(&submission.redactions)
     .bind(&submission.disclosure_policy)
     .bind(&submission.license)
-    .execute(pool)
+    .execute(&mut *tx)
     .await
     .map_err(SnapshotError::Storage)?;
-    record_citation(pool, &snapshot_id, citer, submission.fresh_until)
+    record_citation(&mut tx, &snapshot_id, citer, submission.fresh_until)
         .await
         .map_err(SnapshotError::Storage)?;
+    tx.commit().await.map_err(SnapshotError::Storage)?;
     Ok(SnapshotOutcome {
         snapshot_id,
         replay: false,
@@ -551,21 +552,24 @@ pub async fn submit_external(
 ) -> Result<SnapshotOutcome, SnapshotError> {
     // The same three questions `submit` asks, in the same one statement and for
     // the same reasons: the reference exists, THIS TENANT registered it, and
-    // its pin (if any) is carried back for the check below.
-    let pin: Option<(Option<String>, String)> = sqlx::query_as(
+    // its pin (if any) is carried back for the check below. Take the same
+    // reference row lock before checking for an existing live snapshot.
+    let mut tx = crate::db::begin(pool)
+        .await
+        .map_err(SnapshotError::Storage)?;
+    let (pin, reference_locator): (Option<String>, String) = sqlx::query_as(
         "SELECT r.expected_digest, r.original_locator FROM resource_references r \
-         JOIN reference_registrations g \
-           ON g.resource_id = r.resource_id AND g.tenant_id = $2 \
-         WHERE r.resource_id = $1",
+         WHERE r.resource_id = $1 AND EXISTS ( \
+             SELECT 1 FROM reference_registrations g \
+             WHERE g.resource_id = r.resource_id AND g.tenant_id = $2 \
+         ) FOR NO KEY UPDATE",
     )
     .bind(&submission.reference_id)
     .bind(&citer.tenant_id)
-    .fetch_optional(pool)
+    .fetch_optional(&mut *tx)
     .await
-    .map_err(SnapshotError::Storage)?;
-    let Some((pin, reference_locator)) = pin else {
-        return Err(SnapshotError::ReferenceMissing);
-    };
+    .map_err(SnapshotError::Storage)?
+    .ok_or(SnapshotError::ReferenceMissing)?;
     if submission.original_locator != reference_locator {
         return Err(SnapshotError::LocatorMismatch {
             submitted: submission.original_locator.clone(),
@@ -577,8 +581,8 @@ pub async fn submit_external(
     }
     // This class declares no freshness horizon (§12.9: the commit id is the
     // verification), so its citations carry none.
-    if let Some(existing) = external_identity(pool, submission).await? {
-        return replay(pool, &existing, citer, None).await;
+    if let Some(existing) = external_identity(&mut tx, submission).await? {
+        return replay(tx, &existing, citer, None).await;
     }
     let snapshot_id = evidence_id("snp");
     let inserted = sqlx::query(
@@ -608,7 +612,7 @@ pub async fn submit_external(
     .bind(&submission.media_type)
     .bind(EXTERNAL_REFERENCE)
     .bind(&submission.retention_class)
-    .execute(pool)
+    .execute(&mut *tx)
     .await
     .map_err(SnapshotError::Storage)?;
     // ⭐ The race the index closes, handled rather than reported. A concurrent
@@ -616,14 +620,15 @@ pub async fn submit_external(
     // with no row, and the right answer is the REPLAY it would have taken had
     // it lost the race a microsecond earlier — not a failure.
     if inserted.rows_affected() == 0 {
-        let existing = external_identity(pool, submission)
+        let existing = external_identity(&mut tx, submission)
             .await?
             .ok_or(SnapshotError::ReferenceMissing)?;
-        return replay(pool, &existing, citer, None).await;
+        return replay(tx, &existing, citer, None).await;
     }
-    record_citation(pool, &snapshot_id, citer, None)
+    record_citation(&mut tx, &snapshot_id, citer, None)
         .await
         .map_err(SnapshotError::Storage)?;
+    tx.commit().await.map_err(SnapshotError::Storage)?;
     Ok(SnapshotOutcome {
         snapshot_id,
         replay: false,
@@ -635,19 +640,19 @@ pub async fn submit_external(
 /// `migrations/0112` (`SIGNOFF-REPAIR.7.4.6`): a tombstoned acquisition of a
 /// commit is not what a new acquisition of it replays onto.
 async fn external_identity(
-    pool: &PgPool,
+    conn: &mut PgConnection,
     submission: &ExternalSnapshotSubmission,
 ) -> Result<Option<String>, SnapshotError> {
     sqlx::query_scalar(
         "SELECT snapshot_id FROM evidence_snapshots \
          WHERE reference_id = $1 AND storage_class = $2 AND immutable_source_version = $3 \
            AND deleted_at IS NULL \
-         LIMIT 1",
+           LIMIT 1 FOR NO KEY UPDATE",
     )
     .bind(&submission.reference_id)
     .bind(EXTERNAL_REFERENCE)
     .bind(&submission.immutable_source_version)
-    .fetch_optional(pool)
+    .fetch_optional(conn)
     .await
     .map_err(SnapshotError::Storage)
 }
@@ -660,19 +665,22 @@ async fn external_identity(
 /// ⛔ The refresh's error is the replay's (`SIGNOFF-REPAIR.7.4.9`): it was
 /// discarded, so a refresh that failed was reported as a replay that succeeded.
 async fn replay(
-    pool: &PgPool,
+    mut tx: Transaction<'_, Postgres>,
     snapshot_id: &str,
     citer: &Citer,
     fresh_until: Option<UtcTimestamp>,
 ) -> Result<SnapshotOutcome, SnapshotError> {
-    sqlx::query("UPDATE evidence_snapshots SET refreshed_at = now() WHERE snapshot_id = $1")
-        .bind(snapshot_id)
-        .execute(pool)
+    sqlx::query(
+        "UPDATE evidence_snapshots SET refreshed_at = clock_timestamp() WHERE snapshot_id = $1",
+    )
+    .bind(snapshot_id)
+    .execute(&mut *tx)
+    .await
+    .map_err(SnapshotError::Storage)?;
+    record_citation(&mut tx, snapshot_id, citer, fresh_until)
         .await
         .map_err(SnapshotError::Storage)?;
-    record_citation(pool, snapshot_id, citer, fresh_until)
-        .await
-        .map_err(SnapshotError::Storage)?;
+    tx.commit().await.map_err(SnapshotError::Storage)?;
     Ok(SnapshotOutcome {
         snapshot_id: snapshot_id.to_owned(),
         replay: true,
@@ -690,7 +698,7 @@ async fn replay(
 /// the durable fact; a withdrawal is an episode in that row's life, not a new
 /// row. Clearing three already-NULL columns on an ordinary replay is a no-op.
 async fn record_citation(
-    pool: &PgPool,
+    conn: &mut PgConnection,
     snapshot_id: &str,
     citer: &Citer,
     fresh_until: Option<UtcTimestamp>,
@@ -709,7 +717,7 @@ async fn record_citation(
             .map(crate::db::encode_utc_timestamp)
             .transpose()?,
     )
-    .execute(pool)
+    .execute(conn)
     .await?;
     Ok(())
 }

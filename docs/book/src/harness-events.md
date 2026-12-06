@@ -557,6 +557,40 @@ expires or when launched with a paused grant. To revoke a running grant
 early, stop that watcher. Keep one wake command per paired role and thread
 at a time because they share the receipt lock.
 
+For an owned terminal peer, run the Codex daemon independently of its
+frontend. From the worktree root, the following commands start a daemon on
+the socket used in the example grant and attach a terminal in another shell.
+Create or resume the paired thread in that daemon. Use the same Codex
+state and worktree when the owned daemon restarts. This example keeps
+the Codex state in a dedicated directory on the worktree volume.
+
+~~~bash
+install -d -m 700 .project-data/codex-mailbox-wake .project-data/codex-mailbox-wake/state
+wake_dir="$(pwd -P)/.project-data/codex-mailbox-wake"
+env CODEX_HOME="$wake_dir/state" codex app-server --listen "unix://$wake_dir/codex.sock"
+~~~
+
+~~~bash
+wake_dir="$(pwd -P)/.project-data/codex-mailbox-wake"
+env CODEX_HOME="$wake_dir/state" codex --remote "unix://$wake_dir/codex.sock"
+~~~
+
+Closing the terminal leaves the watcher and daemon available. If the daemon
+itself exits, the watcher keeps looking for the paired socket. The owner
+or the owner's process supervisor starts the daemon. The watcher then uses
+the same saved thread and verifies the wake against that thread's history.
+A deliberate thread interrupt still holds subsequent wakes.
+
+The checkout probe ran this path on Codex CLI 0.174.0 with a local synthetic
+provider. It observed a saved-only thread, one wake with the frontend gone,
+and one wake after restarting the stopped daemon. The original thread and
+local wake receipts remained paired throughout.
+
+~~~bash
+python3 -B scripts/project_env.py cargo build --offline --locked -p reasonbraid-cli --bin rb -j 1
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py
+~~~
+
 ### Proposed mailbox wake
 
 Mailbox wake would let an independent ReasonBraid client request a short
@@ -583,7 +617,8 @@ to use a host work window or an approval remains with its authorized owner.
 The current checkout [supervises the mailbox worker](cli.md#keep-a-mailbox-listener-running-with-recovery)
 and can [watch a scheduled, authorized Codex check-in](cli.md#host-work-windows).
 Pi and Codex support automatic ordinary-idle wakes. The Codex watcher can
-also reopen an eligible saved thread through its daemon. Wake support for
-other harnesses and recovery of a missing daemon remain separately tracked.
+also reopen an eligible saved thread through its daemon and catch up when
+its owner brings that daemon back. Automatic startup of a missing daemon
+and wake support for other harnesses remain separately tracked.
 [Pi extension messages](https://docs.pi.dev/latest/extensions),
 [Pi RPC mode](https://docs.pi.dev/latest/rpc)

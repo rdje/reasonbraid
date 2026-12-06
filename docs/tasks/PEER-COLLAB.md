@@ -52058,13 +52058,24 @@ silently promoted.
                 Verify repeated eligible arrivals, time and consent expiry,
                 and preservation of busy and stopped sessions.
             - ID: `PEER-COLLAB.7.3.1.9.3.3`
-              Status: `pending` — qualify wake while the peer frontend is absent.
-              Owner: engineering, after the independent watcher.
+              Status: `done` — qualify wake while the peer frontend is absent.
+              Owner: REASONBRAID-REPAIR-1984, after clean `0cdddcf5`.
               Acceptance: demonstrate the watcher continues when the paired
                 frontend leaves and can reopen the saved thread through its
                 daemon. Establish the supervised recovery boundary when the
                 daemon is also absent. Keep automatic start limited to an
                 explicitly owned harness lifecycle.
+            - ID: `PEER-COLLAB.7.3.1.9.3.4`
+              Status: `pending` — recover later wakes after a known interrupted or failed wake.
+              Owner: engineering, next product repair after the owned daemon probe.
+              Reproduction: enqueue an eligible wake, then report that exact
+                correlated input in interrupted or failed turn history. The
+                receipt remains pending after a later ordinary user turn
+                completes, and subsequent eligible mail cannot dispatch.
+              Acceptance: verify the exact terminal wake outcome without
+                replaying its message. Preserve the interrupted or failed
+                thread hold. After an ordinary turn is restored, wake on later
+                eligible mail. Keep an unproven submission fenced.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -52172,7 +52183,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.3` | `active` | Continuous arrival wake passes its focused CLI checks. Next `.3.3` qualifies frontend absence and daemon recovery through an owned Codex daemon. |
+| 1 | `PEER-COLLAB.7.3.1.9.3` | `active` | The owned native daemon proved wake with the frontend absent and after daemon restart. Next `.3.4` handles a proven terminal wake before later dispatch. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
@@ -96755,3 +96766,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The one-shot idle and saved-thread tests and the candidate projection test pass. The watcher tests read stdout as status-only JSON, and the fixture observed the same fixed input on both submissions.
 - [x] **LOCKSTEP** — Update the mdBook command and event chapters with the continuous grant, output, and stop behavior. Advance to owned-daemon qualification.
 - Commit: REASONBRAID-REPAIR-1983 (leaf PEER-COLLAB.7.3.1.9.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.3.3
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1984 | Verify Codex wake after frontend exit and daemon recovery
+- Behavior: an opted-in watcher stayed available without a frontend, reopened its exact unloaded thread through an owned Codex daemon, and caught up again after that daemon restarted under the same isolated state.
+- Limits: actual Codex CLI 0.174.0 and checkout `rb` with local mailbox and synthetic Responses origins. The fixture owns the daemon lifecycle. Live activation and a real provider are outside this check. ReasonBraid waits for a missing daemon to return.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The previous tests supplied mock App Server replies. They could establish the CLI's consent and receipt behavior but did not exercise the native Codex resume, queue or persisted-history contract.
+- [x] **FIX** — Add an owned reproduction recipe using the stock remote CLI, a persistent synthetic thread, the separate wake watcher, and bounded local fixtures. Document separate daemon and watcher lifecycles for the terminal peer.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py` printed `CODEX-MAILBOX-WAKE: unloaded thread and recovered daemon each ran one inbox check`. The real session-state CLI observed `saved_only` on the original thread. The watcher submitted once with no frontend and once after showing `daemon_unavailable` and the owned daemon restarting. Each submission settled through the paired history.
+- [x] **NO REGRESSION** — The owned provider received the baseline and exactly two fixed wake requests. The synthetic mailbox text stayed in the mailbox and no provider authorization header was sent. The reproduction uses an ignored worktree-local volume and joins its processes.
+- [x] **LOCKSTEP** — Document the verified lifecycle in the mdBook and schedule exact terminal receipt recovery under `.9.3.4`.
+- Commit: REASONBRAID-REPAIR-1984 (leaf PEER-COLLAB.7.3.1.9.3.3).

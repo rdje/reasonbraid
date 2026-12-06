@@ -4123,14 +4123,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and the focused historical source recipe controls.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.166`
-  Status: `pending` — migrate Node work admission, delivery and accounting dates.
-  Owner: engineering, after the prune-window compatibility oracle commit.
+  Status: `done` — Node work admission, delivery and accounting fixture dates use Time and checked UTC.
+  Owner: REASONBRAID-REPAIR-1947, after clean `1c9e1978`.
   Scope: replace Chrono in the Node work reservation proof, original
     admission, revocation and receipt ordering, and terminal budget and
     quarantine timestamp fixtures. Preserve wire precision, absent
     observations and the supplied before and after expiry instants.
   Acceptance: check the affected live Node work, administration and
     accounting cases through native PostgreSQL.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.167`
+  Status: `pending` — migrate mailbox send and acknowledgement wait fixtures and scoped storage dates.
+  Owner: engineering, after the Node work integration fixture commit.
+  Scope: replace Chrono in the public send and acknowledgement lock-wait
+    observations and mailbox root, lineage and original command storage
+    fixture dates. Preserve the observed database instants, exact window
+    edges and the fixture timestamp strings.
+  Acceptance: check the affected native mailbox wait, receipt and scoped
+    storage scenarios through PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4316,7 +4326,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.166` | `pending` | Migrate Node work admission, delivery and accounting dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.167` | `pending` | Migrate mailbox send and acknowledgement wait fixtures and scoped storage dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4491,6 +4501,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzv | `GENERATED-ARTIFACTS.6.17.5.163` | `done` | Eight PostgreSQL cases and one mutual TLS test cover Node identity and lifecycle dates. |
 | 1fzw | `GENERATED-ARTIFACTS.6.17.5.164` | `done` | Five native cases cover original stored inbox and quarantine timestamps. |
 | 1fzx | `GENERATED-ARTIFACTS.6.17.5.165` | `done` | Nine PostgreSQL cases, independent diagnostic readback and three source reconstruction controls pass. |
+| 1fzy | `GENERATED-ARTIFACTS.6.17.5.166` | `done` | Nine native cases cover Node work proof, revocation, reports and terminal accounting dates. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8701,3 +8712,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The initial supplemental readback used the historical full-run validator and was refused because this focused run intentionally filters twelve cases. Check the exact nine case names and actual focused summary directly, then reuse the existing independent JSON reader. It verifies all eight HTTP window, admission and recovery observations and the binary floor case, including SQLSTATE `22008` one microsecond below the floor. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The authority chapter describes the legacy diagnostic classification, checked UTC output and PostgreSQL floor.
 - Commit: REASONBRAID-REPAIR-1946 (leaf GENERATED-ARTIFACTS.6.17.5.165).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.166
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1947 | Migrate Node work integration dates
+- Behavior: construct Node work admission, delivery, revocation, quarantine and terminal accounting fixture dates through checked UTC and the Time PostgreSQL codec.
+- Limits: scoped test changes in one file. Reservation proof assertions use the stored PostgreSQL expiry and the ledger probes retain the one-second offsets.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — These integration tests still used Chrono for stored reservation, admission and receipt dates and for the before- and after-expiry ledger observations.
+- [x] **ADDRESSED** — Use Time for database reads and checked UTC for wire validation and typed ledger arguments. Preserve the admission wire date format and compare the original expiry to the stored instant.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_work --offline -- --test-threads=1 --exact` passed `invite_dispatches_work_with_a_reservation`, `a_revocation_invalidates_the_cached_decision_at_the_next_dispatch`, `a_revoked_grant_makes_its_undelivered_command_revoked_and_withholds_it`, `a_revoked_command_prunes_on_the_revocation_instant_and_is_retained_without_one`, `an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold`, `an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing`, `ordinary_failure_does_not_lend_its_hold_again_after_expiry`, `replay_refuses_misbound_authority_records_and_grants_before_offering_work` and `previous_channel_known_failure_settles_only_its_physical_work_without_an_answer`.
+- [x] **NO REGRESSION** — Native PostgreSQL retains proof expiry precision, original admission, offer and revocation ordering, and the controlled failed dispatch's charge across the expiry cutoff. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The budget chapter describes the observations one second on each side of the stored expiry.
+- Commit: REASONBRAID-REPAIR-1947 (leaf GENERATED-ARTIFACTS.6.17.5.166).

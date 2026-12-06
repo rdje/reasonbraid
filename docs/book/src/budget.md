@@ -387,6 +387,11 @@ rule applies when the supervisor stops an attempt for exceeding its output bound
 The node charges one dispatched call and the measured elapsed seconds; it does
 not automatically dispatch another attempt.
 
+The Node work integration check runs a controlled provider failure through the
+Worker and server. It verifies that the ledger still counts the charged
+reservation when it evaluates observations one second on either side of the
+stored expiry.
+
 For a reservation of input100/output200 tokens:
 
 | Result observed by the node | Local token charge | Measured usage |

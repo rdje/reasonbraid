@@ -24,7 +24,6 @@ mod pg_cleanup;
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_core::UtcTimestamp;
 use reasonbraid_core::{CommandEnvelope, RequestId, PROTOCOL_VERSION};
@@ -35,6 +34,7 @@ use reasonbraid_server::{
 use serde_json::{json, Value};
 use sqlx::PgPool;
 use time::format_description::well_known::Rfc3339;
+use time::OffsetDateTime;
 
 /// The wiring tests own the thread/channel/authority/budget tables: tests never
 /// run concurrently against the same PG database.
@@ -587,7 +587,7 @@ async fn invite_dispatches_work_with_a_reservation() {
     // from a duration, because a second derivation of one value is how the two
     // halves drift apart.
     let reservation_id = payload["reservation"]["reservation_id"].as_str().unwrap();
-    let row_expires_at: DateTime<Utc> =
+    let row_expires_at: OffsetDateTime =
         sqlx::query_scalar("SELECT expires_at FROM budget_reservations WHERE reservation_id = $1")
             .bind(reservation_id)
             .fetch_one(&pool)
@@ -597,17 +597,20 @@ async fn invite_dispatches_work_with_a_reservation() {
         .as_str()
         .expect("the work item's reservation carries its hold window");
     assert_eq!(
-        DateTime::parse_from_rfc3339(carried)
+        UtcTimestamp::parse_rfc3339(carried)
             .expect("an RFC 3339 instant")
-            .with_timezone(&Utc),
-        row_expires_at,
+            .unix_nanoseconds(),
+        row_expires_at.unix_timestamp_nanos(),
         "the reference's window is the ledger's own, not a second clock"
     );
     let issued_at = payload["reservation"]["issued_at"]
         .as_str()
         .expect("the work item's reservation carries its issue instant");
     assert!(
-        DateTime::parse_from_rfc3339(issued_at).expect("an RFC 3339 instant") < row_expires_at,
+        UtcTimestamp::parse_rfc3339(issued_at)
+            .expect("an RFC 3339 instant")
+            .unix_nanoseconds()
+            < row_expires_at.unix_timestamp_nanos(),
         "a hold that expires at or before it was issued would refuse every delivery"
     );
 
@@ -1429,7 +1432,7 @@ async fn a_revocation_invalidates_the_cached_decision_at_the_next_dispatch() {
             .is_some_and(|s| !s.is_empty()),
         "the delivery carries the policy digest"
     );
-    let (inbox_decided_at, recorded_decided_at): (DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
+    let (inbox_decided_at, recorded_decided_at): (OffsetDateTime, OffsetDateTime) = sqlx::query_as(
         "SELECT i.decided_at, a.decided_at
            FROM node_inbox i
            JOIN authorization_records a ON a.record_id = i.authz_ref
@@ -1442,9 +1445,14 @@ async fn a_revocation_invalidates_the_cached_decision_at_the_next_dispatch() {
     .await
     .expect("original admission and inbox row");
     assert_eq!(inbox_decided_at, recorded_decided_at);
+    let expected = UtcTimestamp::from_unix_parts(
+        recorded_decided_at.unix_timestamp(),
+        recorded_decided_at.nanosecond(),
+    )
+    .expect("original admission instant is in range");
     assert_eq!(
         work["decided_at"],
-        json!(recorded_decided_at),
+        expected.to_rfc3339().replace("+00:00", "Z"),
         "the replay carries the original stored admission time"
     );
     assert_eq!(work["revocation_epoch"], json!(0), "decided under epoch 0");
@@ -2016,14 +2024,12 @@ async fn a_revoked_grant_makes_its_undelivered_command_revoked_and_withholds_it(
     // `a_cursor_ack_does_not_receipt_a_row_the_tail_withheld`. Here the receipt
     // is asserted TOGETHER with the offer that earns it, so the pair cannot come
     // apart: a receipt without a recorded offer is the defect, not a receipt.
-    let (offered, receipt): (
-        Option<chrono::DateTime<chrono::Utc>>,
-        Option<chrono::DateTime<chrono::Utc>>,
-    ) = sqlx::query_as("SELECT offered_at, acknowledged_at FROM node_inbox WHERE node_id = $1")
-        .bind(&role)
-        .fetch_one(&pool)
-        .await
-        .expect("read the row's offer and receipt");
+    let (offered, receipt): (Option<OffsetDateTime>, Option<OffsetDateTime>) =
+        sqlx::query_as("SELECT offered_at, acknowledged_at FROM node_inbox WHERE node_id = $1")
+            .bind(&role)
+            .fetch_one(&pool)
+            .await
+            .expect("read the row's offer and receipt");
     let offered = offered.expect("the positive arm above offered this row to the node");
     let receipt = receipt.expect("a row the tail carried earns its receipt");
     assert!(
@@ -2215,18 +2221,19 @@ async fn a_revoked_command_prunes_on_the_revocation_instant_and_is_retained_with
     // ⭐ THE ROW AND THE AUDIT TRAIL AGREE BY CONSTRUCTION, not by two clocks
     // happening to match: the status change and the effect record are stamped
     // with the SAME `at`, sampled once after the guard wait.
-    let (revoked_at, effected_at): (Option<DateTime<Utc>>, Option<DateTime<Utc>>) = sqlx::query_as(
-        "SELECT g.revoked_at, e.effected_at FROM authority_grants g \
+    let (revoked_at, effected_at): (Option<OffsetDateTime>, Option<OffsetDateTime>) =
+        sqlx::query_as(
+            "SELECT g.revoked_at, e.effected_at FROM authority_grants g \
          LEFT JOIN administrative_effects e \
            ON e.operation->>'kind' = 'grant_revoke' \
           AND e.operation->>'grant_id' = g.grant_id \
           AND e.outcome->>'kind' = 'applied' \
         WHERE g.grant_id = $1",
-    )
-    .bind(&grant)
-    .fetch_one(&pool)
-    .await
-    .expect("read the grant's instant beside its effect record");
+        )
+        .bind(&grant)
+        .fetch_one(&pool)
+        .await
+        .expect("read the grant's instant beside its effect record");
     assert!(
         revoked_at.is_some(),
         "the revocation records WHEN it happened, not only that it did"
@@ -3829,7 +3836,7 @@ async fn an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold() {
         ("completed", "settled", Some(1)),
     ] {
         let lost = lose_one_response(&client, &server, &pool, &format!("verdict-{verdict}")).await;
-        let stamped: Option<DateTime<Utc>> = sqlx::query_scalar(
+        let stamped: Option<OffsetDateTime> = sqlx::query_scalar(
             "SELECT outcome_unknown_at FROM budget_reservations WHERE reservation_id = $1",
         )
         .bind(&lost.original_reservation)
@@ -4039,7 +4046,7 @@ async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
     )
     .await;
     assert_eq!(receipt["refused"]["code"], "invalid_command", "{receipt}");
-    let quarantined: Option<chrono::DateTime<chrono::Utc>> = sqlx::query_scalar(
+    let quarantined: Option<OffsetDateTime> = sqlx::query_scalar(
         "SELECT quarantined_at FROM node_inbox WHERE node_id = $1 AND command_id = $2",
     )
     .bind(&role)
@@ -4251,11 +4258,11 @@ async fn ordinary_failure_does_not_lend_its_hold_again_after_expiry() {
         .any(|e| e["event_type"] == "thread.contribution_submitted"));
     type ReservationStateRow = (
         String,
-        DateTime<Utc>,
+        OffsetDateTime,
         String,
         Option<Value>,
-        Option<DateTime<Utc>>,
-        Option<DateTime<Utc>>,
+        Option<OffsetDateTime>,
+        Option<OffsetDateTime>,
     );
     let (ceiling, expires, status, usage, unknown, exposed): ReservationStateRow = sqlx::query_as(
         "SELECT ceiling_id, expires_at, status, usage, outcome_unknown_at, potentially_consumed_at \
@@ -4289,6 +4296,8 @@ async fn ordinary_failure_does_not_lend_its_hold_again_after_expiry() {
     let requested: reasonbraid_core::BudgetDimensions =
         serde_json::from_value(dimensions.clone()).unwrap();
     assert!(requested.input_tokens.is_some() && requested.output_tokens.is_some());
+    let expires = UtcTimestamp::from_unix_parts(expires.unix_timestamp(), expires.nanosecond())
+        .expect("stored reservation expiry is in range");
     let before_expiry = reasonbraid_server::create_reservation(
         &pool,
         &ceiling,
@@ -4296,7 +4305,7 @@ async fn ordinary_failure_does_not_lend_its_hold_again_after_expiry() {
         &thread,
         &requested,
         time::Duration::minutes(1),
-        (expires - chrono::Duration::seconds(1)).into(),
+        expires.checked_add_millis(-1_000).unwrap(),
     )
     .await;
     assert!(matches!(
@@ -4312,7 +4321,7 @@ async fn ordinary_failure_does_not_lend_its_hold_again_after_expiry() {
         &thread,
         &requested,
         time::Duration::minutes(1),
-        (expires + chrono::Duration::seconds(1)).into(),
+        expires.checked_add_millis(1_000).unwrap(),
     )
     .await;
     assert!(
@@ -4451,7 +4460,7 @@ async fn replay_refuses_misbound_authority_records_and_grants_before_offering_wo
         .await
         .unwrap();
     assert!(state.replay(&role, 0).await.unwrap().is_empty());
-    let mark: Option<DateTime<Utc>> = sqlx::query_scalar(
+    let mark: Option<OffsetDateTime> = sqlx::query_scalar(
         "SELECT potentially_consumed_at FROM budget_reservations WHERE reservation_id = $1",
     )
     .bind(&reservation)
@@ -4655,7 +4664,7 @@ async fn previous_channel_known_failure_settles_only_its_physical_work_without_a
     assert_eq!(usage["input_tokens"], dimensions["input_tokens"]);
     assert_eq!(usage["output_tokens"], dimensions["output_tokens"]);
     assert_eq!(usage["wall_clock_seconds"], 3);
-    let quarantined: Option<DateTime<Utc>> = sqlx::query_scalar(
+    let quarantined: Option<OffsetDateTime> = sqlx::query_scalar(
         "SELECT quarantined_at FROM node_inbox WHERE node_id=$1 AND command_id=$2",
     )
     .bind(&role)

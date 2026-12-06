@@ -138,6 +138,14 @@ ends the filler read at EOF and verifies that the observed bytes consist
 only of the original filler. The focused run passes with the original
 deadline and no-write assertions.
 
+Two historical test classes also failed during setup because the freshly
+checked-out runner lacks the original local proof. The authored-source and CLI
+controls now run independently. The classes that replay the retained proof
+report a skip when its original population is absent. If the population is
+present, ordinary identity and custody checks apply. The cold worktree passes
+all five portable controls and reports both skips. The local checkout with valid
+originals passes all fourteen controls.
+
 ## External dependency revalidation
 
 Roadmap7.4's ledger lives in docs/dependencies/external-ledger.yaml. Shape and

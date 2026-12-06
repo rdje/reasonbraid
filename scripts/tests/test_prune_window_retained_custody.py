@@ -15,9 +15,59 @@ sys.path.insert(0, str(ROOT / 'docs/tasks/artifacts/peer-collab'))
 import prune_window_retained_custody as custody
 
 
+class PruneWindowSourceControls(unittest.TestCase):
+    def test_complete_source_contract_rejects_predicate_fault_body_and_entry_changes(self):
+        frozen = custody.observers.load(ROOT)
+        original = frozen['v2'][custody.observers.READER].decode()
+        current = (ROOT / custody.observers.READER).read_text()
+        contract = custody.control_contract(original, current)
+        self.assertEqual(len(contract['predicates']), 7)
+        self.assertEqual(custody.registries.pin(original.encode()), {
+            'bytes': 12790, 'sha256': '5f95e9e59a141bf90ccece819c369d7429be77d4f5f80d988917d9691f8a1f81'})
+        mutants = [
+            current.replace('assert results == expected', 'assert True'),
+            current.replace('for row in rows: state(row)', 'for row in rows: pass'),
+            current.replace("raise AssertionError('missed native diagnostic fault ' + label)", 'pass'),
+            current.replace("'date_caller_attribution'", "'missing_date_fault'"),
+            current.replace('return report', 'return {}'),
+            current.replace('    legacy_main()\n', '    return 0\n'),
+            current.replace('custody.prepare(args.retained_controls)', 'legacy_main()'),
+            current + '\nnative = lambda *args: {}\n',
+            current + '\ndef completed(*args): return {}\n',
+            current.replace('def state(row):', '@unknown\ndef state(row):'),
+            current.replace("    assert case in CASES", "    assert  case in CASES"),
+            'invalid python !',
+        ]
+        for changed in mutants:
+            self.assertNotEqual(changed, current)
+            with self.subTest(change=changed[-60:]), self.assertRaises(ValueError):
+                custody.control_contract(original, changed)
+        with patch.object(custody, 'prepare', side_effect=AssertionError('unexpected controls')):
+            imported = runpy.run_path(str(ROOT / custody.observers.READER))
+        self.assertTrue(callable(imported['completed']))
+
+    def test_cli_preserves_dispatch(self):
+        with patch.object(custody.reader, 'legacy_main') as legacy:
+            self.assertEqual(custody.reader.main([]), 0)
+        legacy.assert_called_once_with()
+        with patch.object(custody.reader, 'legacy_main', side_effect=AssertionError('unexpected historical reader')), \
+                patch.object(custody, 'prepare', side_effect=ValueError('controlled refusal')), \
+                redirect_stdout(io.StringIO()) as output, redirect_stderr(io.StringIO()) as error:
+            self.assertEqual(custody.reader.main(['--retained-controls', 'target/FRESH/source.json']), 1)
+        self.assertEqual(output.getvalue(), '')
+        self.assertIn('controlled refusal', error.getvalue())
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as usage:
+            custody.reader.main(['--retained-controls'])
+        self.assertEqual(usage.exception.code, 2)
+
+
 class PruneWindowRetainedCustody(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        try:
+            (ROOT / 'target/peer_prune_window_r0758').lstat()
+        except FileNotFoundError:
+            raise unittest.SkipTest('original prune window evidence is absent') from None
         cls.temporary = tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='window-retained-test-')
         try:
             cls.work = Path(cls.temporary.name)
@@ -49,36 +99,6 @@ class PruneWindowRetainedCustody(unittest.TestCase):
                          list(custody.registries.PROFILES['window-original']['failures']))
         for name, fingerprint in files.items():
             self.assertEqual(custody.registries.pin((ROOT / name).read_bytes()), fingerprint)
-
-    def test_complete_source_contract_rejects_predicate_fault_body_and_entry_changes(self):
-        frozen = custody.observers.load(ROOT)
-        original = frozen['v2'][custody.observers.READER].decode()
-        current = (ROOT / custody.observers.READER).read_text()
-        contract = custody.control_contract(original, current)
-        self.assertEqual(len(contract['predicates']), 7)
-        self.assertEqual(custody.registries.pin(original.encode()), {
-            'bytes': 12790, 'sha256': '5f95e9e59a141bf90ccece819c369d7429be77d4f5f80d988917d9691f8a1f81'})
-        mutants = [
-            current.replace('assert results == expected', 'assert True'),
-            current.replace('for row in rows: state(row)', 'for row in rows: pass'),
-            current.replace("raise AssertionError('missed native diagnostic fault ' + label)", 'pass'),
-            current.replace("'date_caller_attribution'", "'missing_date_fault'"),
-            current.replace('return report', 'return {}'),
-            current.replace('    legacy_main()\n', '    return 0\n'),
-            current.replace('custody.prepare(args.retained_controls)', 'legacy_main()'),
-            current + '\nnative = lambda *args: {}\n',
-            current + '\ndef completed(*args): return {}\n',
-            current.replace('def state(row):', '@unknown\ndef state(row):'),
-            current.replace("    assert case in CASES", "    assert  case in CASES"),
-            'invalid python !',
-        ]
-        for changed in mutants:
-            self.assertNotEqual(changed, current)
-            with self.subTest(change=changed[-60:]), self.assertRaises(ValueError):
-                custody.control_contract(original, changed)
-        with patch.object(custody, 'prepare', side_effect=AssertionError('unexpected controls')):
-            imported = runpy.run_path(str(ROOT / custody.observers.READER))
-        self.assertTrue(callable(imported['completed']))
 
     def test_receipt_source_map_report_and_self_faults_refuse(self):
         faults = []
@@ -153,25 +173,13 @@ class PruneWindowRetainedCustody(unittest.TestCase):
         self.assertTrue(failed['expected_source']['qualified'])
         self.assertFalse(failed['native_qualification'])
 
-    def test_late_producer_drift_cannot_qualify_and_cli_preserves_dispatch(self):
+    def test_late_producer_drift_cannot_qualify(self):
         destination = self.work / 'late-producer.json'
         before = custody.source_inputs()
         with patch.object(custody, 'source_inputs', side_effect=[before, before, {}]), \
                 self.assertRaisesRegex(ValueError, 'sources or inputs changed'):
             custody.prepare(destination.relative_to(ROOT))
         self.assertFalse(json.loads(destination.read_text())['qualified'])
-        with patch.object(custody.reader, 'legacy_main') as legacy:
-            self.assertEqual(custody.reader.main([]), 0)
-        legacy.assert_called_once_with()
-        with patch.object(custody.reader, 'legacy_main', side_effect=AssertionError('unexpected historical reader')), \
-                patch.object(custody, 'prepare', side_effect=ValueError('controlled refusal')), \
-                redirect_stdout(io.StringIO()) as output, redirect_stderr(io.StringIO()) as error:
-            self.assertEqual(custody.reader.main(['--retained-controls', 'target/FRESH/source.json']), 1)
-        self.assertEqual(output.getvalue(), '')
-        self.assertIn('controlled refusal', error.getvalue())
-        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as usage:
-            custody.reader.main(['--retained-controls'])
-        self.assertEqual(usage.exception.code, 2)
 
 
 if __name__ == '__main__':

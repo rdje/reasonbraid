@@ -16,8 +16,62 @@ import prune_historical_controls as controls
 
 
 class PruneHistoricalControls(unittest.TestCase):
+    def test_source_contract_keeps_complete_fault_body_and_adjudication_helpers(self):
+        source = controls.source_contract()['original']
+        original = controls.registries.GitSources(ROOT, source['revision']).read(controls.SELF).decode()
+        current = (ROOT / controls.SELF).read_text()
+        self.assertEqual(controls.control_contract(original, current)['original_main_statements'], 26)
+        mutants = [
+            current.replace("'quarantine_payload', 'quarantine_deleted'", "'quarantine_payload', 'missed_case'"),
+            current.replace("reader['desired'](candidate)", 'pass'),
+            current.replace("reader['unsafe_original'](row)", 'pass'),
+            current.replace("raise AssertionError('missed copied protocol fault ' + label)", 'pass'),
+            current.replace('return json.loads(v)', 'return None'),
+            current.replace('return result\n\n\nSELF', 'return {}\n\n\nSELF'),
+        ]
+        for changed in mutants:
+            self.assertNotEqual(changed, current)
+            with self.assertRaises(ValueError):
+                controls.control_contract(original, changed)
+        # Adjudication loads these pure helpers through runpy; import must not execute controls.
+        with patch.object(controls.registries, 'generate', side_effect=AssertionError('unexpected generation')):
+            imported = runpy.run_path(str(ROOT / controls.SELF))
+        self.assertIsNone(imported['reply']('None'))
+        self.assertIsNone(imported['wait']('None'))
+        self.assertEqual(imported['Parser']('Number(3)').parse(), 3)
+
+    def test_missing_original_input_records_an_unqualified_receipt(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='prune-missing-input-test-') as scratch:
+            work = Path(scratch)
+            master = {**controls.MASTER, 'path': (work / 'missing.json').relative_to(ROOT).as_posix()}
+            destination = work / 'source.json'
+            with patch.object(controls, 'MASTER', master), self.assertRaisesRegex(
+                    ValueError, 'regular same-volume target registry required'):
+                controls.prepare(destination.relative_to(ROOT))
+            self.assertFalse(json.loads(destination.read_text())['qualified'])
+
+    def test_cli_requires_fresh_destination_and_propagates_source_refusal(self):
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as missing:
+            controls.main([])
+        self.assertEqual(missing.exception.code, 2)
+        with patch.object(controls, 'prepare', side_effect=ValueError('controlled refusal')), \
+                redirect_stdout(io.StringIO()) as output, redirect_stderr(io.StringIO()) as error:
+            self.assertEqual(controls.main(['--retained-controls', 'target/FRESH/source.json']), 1)
+        self.assertEqual(output.getvalue(), '')
+        self.assertIn('controlled refusal', error.getvalue())
+
+
+class PruneHistoricalRetainedControls(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        for entry in (controls.MASTER, controls.READBACKS):
+            try:
+                (ROOT / entry['path']).lstat()
+            except FileNotFoundError:
+                continue
+            break
+        else:
+            raise unittest.SkipTest('original prune proof and readbacks are absent')
         cls.temporary = tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='prune-retained-control-test-')
         try:
             cls.work = Path(cls.temporary.name)
@@ -43,30 +97,6 @@ class PruneHistoricalControls(unittest.TestCase):
         self.assertFalse(self.receipt['native_qualification'])
         for name, expected in files.items():
             self.assertEqual(controls.registries.pin((ROOT / name).read_bytes()), expected)
-
-    def test_source_contract_keeps_complete_fault_body_and_adjudication_helpers(self):
-        source = self.receipt['source_contract']['original']
-        original = controls.registries.GitSources(ROOT, source['revision']).read(controls.SELF).decode()
-        current = (ROOT / controls.SELF).read_text()
-        self.assertEqual(controls.control_contract(original, current)['original_main_statements'], 26)
-        mutants = [
-            current.replace("'quarantine_payload', 'quarantine_deleted'", "'quarantine_payload', 'missed_case'"),
-            current.replace("reader['desired'](candidate)", 'pass'),
-            current.replace("reader['unsafe_original'](row)", 'pass'),
-            current.replace("raise AssertionError('missed copied protocol fault ' + label)", 'pass'),
-            current.replace('return json.loads(v)', 'return None'),
-            current.replace('return result\n\n\nSELF', 'return {}\n\n\nSELF'),
-        ]
-        for changed in mutants:
-            self.assertNotEqual(changed, current)
-            with self.assertRaises(ValueError):
-                controls.control_contract(original, changed)
-        # Adjudication loads these pure helpers through runpy; import must not execute controls.
-        with patch.object(controls.registries, 'generate', side_effect=AssertionError('unexpected generation')):
-            imported = runpy.run_path(str(ROOT / controls.SELF))
-        self.assertIsNone(imported['reply']('None'))
-        self.assertIsNone(imported['wait']('None'))
-        self.assertEqual(imported['Parser']('Number(3)').parse(), 3)
 
     def test_report_source_input_pair_outcome_and_self_faults_refuse(self):
         faults = []
@@ -127,16 +157,6 @@ class PruneHistoricalControls(unittest.TestCase):
         self.assertFalse(failed['qualified'])
         self.assertTrue(failed['expected_source']['qualified'])
         self.assertFalse(failed['native_qualification'])
-
-    def test_cli_requires_fresh_destination_and_propagates_source_refusal(self):
-        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as missing:
-            controls.main([])
-        self.assertEqual(missing.exception.code, 2)
-        with patch.object(controls, 'prepare', side_effect=ValueError('controlled refusal')), \
-                redirect_stdout(io.StringIO()) as output, redirect_stderr(io.StringIO()) as error:
-            self.assertEqual(controls.main(['--retained-controls', 'target/FRESH/source.json']), 1)
-        self.assertEqual(output.getvalue(), '')
-        self.assertIn('controlled refusal', error.getvalue())
 
 
 if __name__ == '__main__':

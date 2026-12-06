@@ -4545,8 +4545,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     deadline, filler and no-write assertions.
 
 - ID: `GENERATED-ARTIFACTS.6.32`
-  Status: `active` — isolate unavailable retained proof in cold test collection.
-  Owner: REASONBRAID-REPAIR-1967, after `.6.31`.
+  Status: `done` — run authored controls independently from the local originals.
+  Owner: REASONBRAID-REPAIR-1967, after clean `9ace17ab`.
   Reproduction: the historical prune and window fixture classes fail setup in
     the same job at `expected_registry_sources.checked_output`. They require
     exact original proof stored under ignored local `target/` paths.
@@ -4585,7 +4585,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.32` | `active` | Keep portable historical controls useful when original retained proof is unavailable. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Run the exact clean checkpoint and schema export, then verify the ordinary fast-forward and actual Linux results. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4789,7 +4789,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xh | `GENERATED-ARTIFACTS.6.28` | `done` | Strict all-target workspace lint and the exact SQLite attempt lifecycle control pass. |
 | 1xi | `GENERATED-ARTIFACTS.5.12` | `done` | Remove eight verified duplicate build-success logs, 1,648 logical bytes, and verify residue. |
 | 1xj | `GENERATED-ARTIFACTS.6.29` | `done` | Confine the JSON type to its macOS arm64 consumer and pass strict Node CLI lint. |
-| 1xl | `GENERATED-ARTIFACTS.6` | `active` | Verify focused CI repairs, the complete clean checkpoint and ordinary follow-up fast-forward. |
+| 1xl | `GENERATED-ARTIFACTS.6.32` | `done` | Fourteen warm controls pass. Five cold controls pass with two absent-evidence skips, and both invalid-input controls refuse. |
 | 1xm | `GENERATED-ARTIFACTS.5.8.4` | `done` | Guarded removal and exact readback verify 196.44 GiB reduction under target. |
 | 1xn | `GENERATED-ARTIFACTS.6.30` | `done` | The qualified host runs all mailbox controls. An unqualified selection retains four portable tests. |
 | 1xo | `GENERATED-ARTIFACTS.6.31` | `done` | The FIFO backpressure control passes and preserves the exact filler and no-write checks. |
@@ -9283,3 +9283,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — `scripts/run_python_tests.py -v test_harness_mailbox_producer_response.MailboxProducerResponseControls.test_actual_backpressure_does_not_renew_first_byte_cut` returns exit 0 with `Ran 1 test in 2.839s` and `OK`. The control keeps the original cutoff, confirms no delivery or writes, reads only the known filler, and verifies all owned threads join with zero leftovers.
 - [x] **LOCKSTEP** — The CI guide and building annex describe the corrected control. Continue with the cold historical fixture setups in `.6.32`.
 - Commit: REASONBRAID-REPAIR-1966 (leaf GENERATED-ARTIFACTS.6.31).
+
+## Change record — GENERATED-ARTIFACTS.6.32
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1967 | Run historical source controls in cold checkouts
+- Behavior: collect authored-source, CLI and missing-input controls independently of the two historical replay classes. The replay classes report a skip for absent original evidence and continue exact verification when the inputs are present.
+- Limits: warm replay uses existing local originals. Cold verification covers authored controls and absence reporting. Actual Linux CI belongs to the follow-up fast-forward.
+- Documentation: current
+- [x] **ROOT CAUSE** — The Linux PostgreSQL job fails two class setups before it can run any method in them. Both setups call the retained proof producers with original evidence under ignored local `target/` paths.
+- [x] **FIX** — Move the source and dispatch controls into independent classes and run the missing-original refusal through the real producer. Use `lstat()` to recognize absent original collections and retain the producer checks for partial, changed or linked inputs.
+- [x] **NO REGRESSION / FOCUSED CHECK** — `scripts/run_python_tests.py -v test_prune_historical_controls test_prune_window_retained_custody` returns exit 0 with `Ran 14 tests in 30.224s` and `OK` using the local originals. In an isolated same-repository worktree with the repaired tests and absent originals, the same selection returns exit 0 with `Ran 5 tests in 0.510s` and `OK (skipped=2)`.
+- [x] **NEGATIVE READBACK** — In the same worktree, add one wrong-byte master and a linked window log. The two retained setups both refuse with native exit 1 and `FAILED (errors=2)`. Remove the isolated worktree through Git. Keep compact local logs in the ignored `target/ci-prune-cold/` scope.
+- [x] **LOCKSTEP** — CI and the building annex distinguish cold execution from retained proof. Resume the complete checkpoint and serial schemas under `.6`.
+- Commit: REASONBRAID-REPAIR-1967 (leaf GENERATED-ARTIFACTS.6.32).

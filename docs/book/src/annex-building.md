@@ -1326,6 +1326,12 @@ The FIFO backpressure control fills the guest pipe, verifies that a full pipe
 doesn't renew the first-byte deadline and checks that no response was written.
 It reads the filler back until the pipe has no readable bytes or reports EOF.
 
+The historical prune controls exercise authored rules, CLI dispatch and
+missing-input refusal in a fresh checkout. The tests that replay retained proof
+need the original files from the historical run. They report a skip when that
+population is absent, and check its exact identity and custody when it is
+present. A corrupt file or link does not qualify as historical proof.
+
 The runner supplies a private matching synthetic passfile under its owned cluster
 and explicit loopback defaults. SQLx can fall back to the home passfile after a
 missing or unmatched custom file, so the former nonexistent placeholder did not

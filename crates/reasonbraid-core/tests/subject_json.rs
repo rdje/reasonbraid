@@ -1,9 +1,8 @@
 //! The actual public subject type, including enclosing authority payloads.
-use chrono::{TimeZone, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AuthorityGrant, AuthorizationDecisionRecord, AuthorizationRecordId,
     Decision, DelegationConstraints, GrantAction, GrantStatus, GrantSubject, RiskClass,
-    TargetSelector, TenantId,
+    TargetSelector, TenantId, UtcTimestamp,
 };
 use serde::{de::DeserializeOwned, Serialize};
 use serde_json::{json, Value};
@@ -56,7 +55,8 @@ fn subjects_have_canonical_kind_id_json_and_round_trip() {
 #[test]
 fn enclosing_grants_audits_and_delegation_constraints_round_trip_real_subjects() {
     let tenant = TenantId::new();
-    let at = Utc.with_ymd_and_hms(2026, 9, 9, 0, 0, 0).unwrap();
+    let at = UtcTimestamp::parse_rfc3339("2026-09-09T00:00:00Z").unwrap();
+    let expiry = UtcTimestamp::parse_rfc3339("2026-09-09T01:00:00Z").unwrap();
     for (subject, expected) in subjects() {
         let grant = AuthorityGrant {
             grant_id: "grt_subject_fixture".into(),
@@ -72,8 +72,8 @@ fn enclosing_grants_audits_and_delegation_constraints_round_trip_real_subjects()
             decision_rule_constraints: None,
             conditions: None,
             delegable: false,
-            valid_from: at.into(),
-            expires_at: (at + chrono::Duration::hours(1)).into(),
+            valid_from: at,
+            expires_at: expiry,
             status: GrantStatus::Active,
         };
         assert_eq!(round_trip(&grant)["subject"], expected);
@@ -90,7 +90,7 @@ fn enclosing_grants_audits_and_delegation_constraints_round_trip_real_subjects()
             evaluation: reasonbraid_core::AuthorizationEvaluation::BoundaryChecked {},
             policy_digest: "fixture-digest".into(),
             policy_version: "fixture-v1".into(),
-            decided_at: at.into(),
+            decided_at: at,
         };
         assert_eq!(round_trip(&audit)["subject"], expected);
         let delegation = DelegationConstraints {

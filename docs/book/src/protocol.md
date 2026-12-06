@@ -76,6 +76,24 @@ three separate schemas. Four actual node HTTP controls, that schema
 comparison and the current exporter pass. Full server/window qualification
 remains pending; these focused checks add no live rollout claim.
 
+## UTC timestamp examples
+
+The shared `UtcTimestamp` JSON type normalizes explicit offsets to UTC and
+writes a `Z` suffix. Its seconds use zero, three, six or nine fractional
+digits, preserving the represented instant.
+
+| Accepted input | Canonical JSON value |
+| --- | --- |
+| `2026-12-04T11:30:00.1+01:00` | `2026-12-04T10:30:00.100Z` |
+| `2016-12-31T18:59:60.000001-05:00` | `2016-12-31T23:59:60.000001Z` |
+| `-0001-01-01T00:00:00+00:30` | `-0002-12-31T23:30:00Z` |
+
+Both the local date in the input and the normalized UTC instant must fit the
+supported calendar, from year `-262143` through `+262142`. The JSON Schema
+uses the `date-time` format. Follow an endpoint's stated timestamp format
+where it specifies one. Fields that use the strict CLI RFC 3339 reader take a
+four-digit calendar year and an explicit offset or `Z`.
+
 ## Where the schemas are
 
 Each message is published as a JSON Schema (draft 2020-12), generated from the

@@ -4227,14 +4227,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     runtime verification with its pinned inputs and host admission.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.177`
-  Status: `pending` — replace the Core timestamp compatibility test oracles.
-  Owner: engineering, after the signed Native mailbox and CLI fixture commit.
+  Status: `done` — Core timestamp tests use authored wire values and independent calendar and arithmetic checks.
+  Owner: REASONBRAID-REPAIR-1958, after clean `f37dd1e9`.
   Scope: replace the Core Chrono-based test comparisons with authored expected
     wire values and independent calendar and arithmetic checks. Migrate the
     subject and authority payload dates. Preserve the supported date range,
     leap-second representation, legacy parsing and millisecond spelling.
   Acceptance: check Core's UTC contract and actual subject payload round trips.
     The separate dependency slice owns removing the former Rust conversions.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.178`
+  Status: `pending` — remove the unused Chrono bridge and final dependency edges.
+  Owner: engineering, after the Core timestamp compatibility test commit.
+  Scope: remove the temporary Rust conversions, first-party Chrono dependencies
+    and SQLx Chrono feature. Regenerate the lock through Cargo and verify the
+    remaining graph, the relevant timestamp paths and the normal advisory gate.
+  Acceptance: prove that the workspace and lock have no Chrono package,
+    exercise checked UTC and the Time PostgreSQL codec, and run `make deny`.
 
 - ID: `GENERATED-ARTIFACTS.6.17.6`
   Status: `pending` — recheck the timestamp migration on the pinned Native mailbox runtime after implementation.
@@ -4430,7 +4439,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.177` | `pending` | Replace the Core timestamp compatibility test oracles. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.178` | `pending` | Remove the unused Chrono bridge and final dependency edges. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4616,6 +4625,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1g07 | `GENERATED-ARTIFACTS.6.17.5.174` | `done` | Five native cases cover the stored budget proof, MCP writes and policy authority and receipt dates. |
 | 1g08 | `GENERATED-ARTIFACTS.6.17.5.175` | `done` | Four native cases preserve historical grants, offered dates, evidence horizons and budget exposure. |
 | 1g09 | `GENERATED-ARTIFACTS.6.17.5.176` | `done` | The signed expiry wire check passes and seven Native runtime selectors compile. |
+| 1g09a | `GENERATED-ARTIFACTS.6.17.5.177` | `done` | Six independent UTC controls match the established behavior and three subject JSON tests pass. |
 | 1g10 | `GENERATED-ARTIFACTS.6.17.6` | `pending` | Repeat the Native runtime paths after the migration and publication checkpoint with fresh admission. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
@@ -8970,3 +8980,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The independent fixture emits exactly six digits for a whole second and for a sub-microsecond input shifted from a non-UTC offset. No Server Rust source refers to Chrono APIs. Dedicated Native runtime execution is tracked separately.
 - [x] **LOCKSTEP** — The messages chapter explains the expiry fixture form and stored Empty receipt comparison beside the documented Native launcher.
 - Commit: REASONBRAID-REPAIR-1957 (leaf GENERATED-ARTIFACTS.6.17.5.176).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.177
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1958 | Preserve Core timestamp compatibility without Chrono test oracles
+- Behavior: retain the checked UTC wire, schema and arithmetic guarantees with authored expected values and independent Time calendar operations. Use checked date fixtures in subject-bearing authority payloads.
+- Limits: Core test changes. The temporary public conversion bridge and workspace dependency removal belong to the next leaf.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Core's six compatibility checks calculated their expected values with Chrono and the subject payload fixtures still constructed Chrono dates.
+- [x] **ADDRESSED** — Use fixed expected wire, schema and boundary cases, calendar arithmetic checked independently by Time, and explicit leap-second midpoint and elapsed values. Keep the signed duration and millisecond shift inputs and the canonical JSON round-trip cases.
+- [x] **FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-core --lib utc_timestamp -- --test-threads=1` passed the six replacement controls alongside the six former controls. It then passed all six remaining controls. `cargo test --locked --offline -p reasonbraid-core --test subject_json -- --test-threads=1` passed all three tests.
+- [x] **NO REGRESSION** — The remaining controls cover the existing strict and historic inputs, calendar endpoints, fractional output widths, fixed stored milliseconds, signed shifts, round-trip payloads and the original leap-second midpoint behavior.
+- [x] **SOURCE REVIEW** — The normal commit hook requests a scoped guest-action review for `utc_timestamp.rs`. Compare the staged production portion through the test-module boundary with HEAD and confirm exact equality. Assign the review to this leaf for the test-only change. The two mailbox source reviews retain their existing scope.
+- [x] **LOCKSTEP** — The protocol chapter lists the UTC JSON spelling, an offset-normalized leap second, an extended-year example and the strict CLI calendar form.
+- Commit: REASONBRAID-REPAIR-1958 (leaf GENERATED-ARTIFACTS.6.17.5.177).

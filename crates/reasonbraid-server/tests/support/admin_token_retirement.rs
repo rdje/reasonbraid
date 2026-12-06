@@ -45,7 +45,7 @@ async fn world(client: &reqwest::Client, base: &str, tag: &str) -> World {
 
 // Published trusted issuance, not an untrusted HTTP grant-creation claim.
 async fn issue(pool: &PgPool, a: &World, caller: AgentRoleId) -> AuthorityGrant {
-    let (actions, starts, ends): (Value, DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
+    let (actions, starts, ends): (Value, OffsetDateTime, OffsetDateTime) = sqlx::query_as(
         "SELECT permitted_actions,valid_from,expires_at FROM enrollment_boundaries \
          WHERE tenant_id=$1 AND boundary_id=$2 AND status='active'",
     )
@@ -55,7 +55,7 @@ async fn issue(pool: &PgPool, a: &World, caller: AgentRoleId) -> AuthorityGrant 
     .await
     .unwrap();
     assert!(actions.as_array().unwrap().contains(&json!("tenant_admin")));
-    let now: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(pool)
         .await
         .unwrap();
@@ -73,12 +73,16 @@ async fn issue(pool: &PgPool, a: &World, caller: AgentRoleId) -> AuthorityGrant 
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: starts.max(now - chrono::Duration::milliseconds(1)).into(),
-        expires_at: ends.min(now + chrono::Duration::hours(1)).into(),
+        valid_from: fixture_timestamp(starts.max(now - time::Duration::milliseconds(1))),
+        expires_at: fixture_timestamp(ends.min(now + time::Duration::hours(1))),
         status: GrantStatus::Active,
     };
-    assert!(grant.valid_from >= starts.into() && grant.valid_from <= now.into());
-    assert!(grant.expires_at <= ends.into() && grant.expires_at > now.into());
+    assert!(
+        grant.valid_from >= fixture_timestamp(starts) && grant.valid_from <= fixture_timestamp(now)
+    );
+    assert!(
+        grant.expires_at <= fixture_timestamp(ends) && grant.expires_at > fixture_timestamp(now)
+    );
     reasonbraid_server::create_grant(pool, &grant)
         .await
         .unwrap();
@@ -337,9 +341,9 @@ fn check_applied(t: &Target, before: &Snapshot, after: &Snapshot, reply: &Reply)
     assert_eq!(token["tenant_id"], record["tenant_id"]);
     assert!(token["used_at"].is_null() && token["superseded_at"].is_null());
     assert!(effect["submitted_reason"].is_null());
-    let expiry: DateTime<Utc> = reply.2["expires_at"].as_str().unwrap().parse().unwrap();
-    let decided: DateTime<Utc> = record["decided_at"].as_str().unwrap().parse().unwrap();
-    assert_eq!((expiry - decided).num_seconds(), 1800);
+    let expiry: UtcTimestamp = reply.2["expires_at"].as_str().unwrap().parse().unwrap();
+    let decided: UtcTimestamp = record["decided_at"].as_str().unwrap().parse().unwrap();
+    assert_eq!(expiry.signed_millis_since(decided) / 1_000, 1_800);
 }
 
 async fn run(order: Order) {

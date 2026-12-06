@@ -1060,6 +1060,9 @@ the effect record would be unreachable, because there is no list endpoint.
 The stored effect time, `effected_at`, retains PostgreSQL's microsecond
 precision. The own-tenant evidence reader reports an out-of-calendar value
 as a storage error.
+The commit check reads the same instant through the administrative effect
+reader and from the stored row. The protected mutation and its effect
+become visible together.
 
 What commits an effect record is narrower than what commits an admission. A 403
 denial and a 400 malformed reason record their admission only: the request never

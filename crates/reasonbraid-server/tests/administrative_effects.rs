@@ -32,11 +32,10 @@ mod pg_cleanup;
 #[path = "../src/authority/transaction.rs"]
 mod tenant_transaction;
 
-use chrono::{DateTime, TimeZone, Utc};
 use reasonbraid_core::{
     AdministrativeEffectRecord, AdministrativeOperation, AdministrativeOutcome,
     AdministrativeReason, AdministrativeRefusal, AdministrativeTargetId, AuthorizationRecordId,
-    TenantId,
+    TenantId, UtcTimestamp,
 };
 use reasonbraid_server::{
     load_authorization_record, load_tenant_administrative_effect,
@@ -45,6 +44,7 @@ use reasonbraid_server::{
 use serde_json::{json, Value};
 use sqlx::{PgPool, Row};
 use tenant_transaction::{acquire_in_tx, GuardMode};
+use time::OffsetDateTime;
 
 async fn pool() -> Option<PgPool> {
     let pool = pg_test_support::pool().await?;
@@ -154,8 +154,13 @@ async fn pool() -> Option<PgPool> {
     Some(pool)
 }
 
-fn at() -> DateTime<Utc> {
-    Utc.with_ymd_and_hms(2026, 9, 12, 12, 0, 0).unwrap()
+fn at() -> UtcTimestamp {
+    UtcTimestamp::parse_rfc3339("2026-09-12T12:00:00Z").unwrap()
+}
+
+fn fixture_timestamp(at: OffsetDateTime) -> UtcTimestamp {
+    UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond())
+        .expect("fixture timestamp is in range")
 }
 
 fn reason(value: &str) -> AdministrativeReason {
@@ -268,7 +273,7 @@ fn effect(
         },
         submitted_reason: Some(reason("role retired")),
         outcome,
-        effected_at: at().into(),
+        effected_at: at(),
     }
 }
 
@@ -316,23 +321,24 @@ async fn the_effect_and_the_mutation_commit_together() {
         .await
         .expect("read the effect back")
         .expect("the effect committed with its mutation");
-    let stored_at: DateTime<Utc> =
+    let stored_at: OffsetDateTime =
         sqlx::query_scalar("SELECT effected_at FROM administrative_effects WHERE record_id = $1")
             .bind(record_id.to_string())
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(stored_at.timestamp_subsec_nanos(), 123_456_000);
+    assert_eq!(stored_at.nanosecond(), 123_456_000);
+    let expected = fixture_timestamp(stored_at);
     assert_eq!(
         stored,
         AdministrativeEffectRecord {
-            effected_at: stored_at.into(),
+            effected_at: expected,
             ..record
         }
     );
     assert_eq!(
         serde_json::to_value(&stored).unwrap()["effected_at"],
-        json!(stored_at)
+        expected.to_rfc3339().replace("+00:00", "Z")
     );
     assert!(stored.outcome.changed_protected_state());
 }

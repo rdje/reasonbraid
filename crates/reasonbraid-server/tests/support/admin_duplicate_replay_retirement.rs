@@ -65,7 +65,7 @@ async fn world(client: &reqwest::Client, base: &str, tag: &str) -> World {
 }
 
 async fn issue(pool: &PgPool, a: &World, caller: AgentRoleId) -> AuthorityGrant {
-    let (actions, starts, ends): (Value, DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
+    let (actions, starts, ends): (Value, OffsetDateTime, OffsetDateTime) = sqlx::query_as(
         "SELECT permitted_actions,valid_from,expires_at FROM enrollment_boundaries \
          WHERE tenant_id=$1 AND boundary_id=$2 AND status='active'",
     )
@@ -75,7 +75,7 @@ async fn issue(pool: &PgPool, a: &World, caller: AgentRoleId) -> AuthorityGrant 
     .await
     .unwrap();
     assert!(actions.as_array().unwrap().contains(&json!("tenant_admin")));
-    let now: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(pool)
         .await
         .unwrap();
@@ -93,12 +93,16 @@ async fn issue(pool: &PgPool, a: &World, caller: AgentRoleId) -> AuthorityGrant 
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: starts.max(now - chrono::Duration::milliseconds(1)).into(),
-        expires_at: ends.min(now + chrono::Duration::hours(1)).into(),
+        valid_from: fixture_timestamp(starts.max(now - time::Duration::milliseconds(1))),
+        expires_at: fixture_timestamp(ends.min(now + time::Duration::hours(1))),
         status: GrantStatus::Active,
     };
-    assert!(grant.valid_from >= starts.into() && grant.valid_from <= now.into());
-    assert!(grant.expires_at <= ends.into() && grant.expires_at > now.into());
+    assert!(
+        grant.valid_from >= fixture_timestamp(starts) && grant.valid_from <= fixture_timestamp(now)
+    );
+    assert!(
+        grant.expires_at <= fixture_timestamp(ends) && grant.expires_at > fixture_timestamp(now)
+    );
     reasonbraid_server::create_grant(pool, &grant)
         .await
         .unwrap();
@@ -394,7 +398,7 @@ async fn prepare_target(pool: &PgPool, a: &World) -> Target {
     reasonbraid_server::create_ceiling(pool, &ceiling, &a.tenant, &target.thread, &FIXTURE_CEILING)
         .await
         .unwrap();
-    let now: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(pool)
         .await
         .unwrap();
@@ -405,7 +409,7 @@ async fn prepare_target(pool: &PgPool, a: &World) -> Target {
         &target.thread,
         &EXPECTED_REPLAY_RESERVATION,
         time::Duration::minutes(10),
-        now.into(),
+        fixture_timestamp(now),
     )
     .await
     .unwrap();
@@ -1014,7 +1018,7 @@ async fn compatible_shared(case: SharedCase) {
     assert_eq!(reference["reservation_id"], fresh["reservation_id"]);
     assert_eq!(reference["dimensions"], fresh["dimensions"]);
     assert_eq!(new["payload"]["allow_possible_duplicate"], true);
-    let instant = |value: &Value| value.as_str().unwrap().parse::<DateTime<Utc>>().unwrap();
+    let instant = |value: &Value| value.as_str().unwrap().parse::<UtcTimestamp>().unwrap();
     assert_eq!(
         instant(&reference["issued_at"]),
         instant(&fresh["created_at"])
@@ -1024,8 +1028,8 @@ async fn compatible_shared(case: SharedCase) {
         instant(&fresh["expires_at"])
     );
     assert_eq!(
-        instant(&fresh["expires_at"]) - instant(&fresh["created_at"]),
-        chrono::Duration::seconds(600)
+        instant(&fresh["expires_at"]).checked_duration_since(instant(&fresh["created_at"])),
+        Some(std::time::Duration::from_secs(600))
     );
     assert_eq!(
         serde_json::to_value(&effect.submitted_reason).unwrap(),
@@ -1034,15 +1038,15 @@ async fn compatible_shared(case: SharedCase) {
     let at = reply.2["replayed_at"]
         .as_str()
         .unwrap()
-        .parse::<DateTime<Utc>>()
+        .parse::<UtcTimestamp>()
         .unwrap();
-    assert_eq!(effect.effected_at, at.into());
+    assert_eq!(effect.effected_at, at);
     assert_eq!(instant(&fresh["created_at"]), at);
     assert_eq!(
         new["decided_at"]
             .as_str()
             .unwrap()
-            .parse::<DateTime<Utc>>()
+            .parse::<UtcTimestamp>()
             .unwrap(),
         at
     );
@@ -1050,7 +1054,7 @@ async fn compatible_shared(case: SharedCase) {
         record["decided_at"]
             .as_str()
             .unwrap()
-            .parse::<DateTime<Utc>>()
+            .parse::<UtcTimestamp>()
             .unwrap(),
         at
     );

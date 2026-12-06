@@ -4172,14 +4172,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     directions, role retirement and cross-tenant actor quota through PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.171`
-  Status: `pending` — migrate administrative effects and guarded role-retirement fixtures.
-  Owner: engineering, after the guarded recruitment open fixture commit.
+  Status: `done` — administrative effects and guarded role-retirement fixture dates use Time and checked UTC.
+  Owner: REASONBRAID-REPAIR-1952, after clean `5fa9ea10`.
   Scope: replace Chrono in the administrative effects integration suite
     and its role-retirement controls. Preserve actor grants, operation
     time matches, expiry and cutoff arithmetic, exact wire dates and
     original accounting observations.
   Acceptance: check effect date readback and the affected native guarded
     administrative operation cases through PostgreSQL.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.172`
+  Status: `pending` — migrate role retirement, causal cleanup and participant removal fixture dates.
+  Owner: engineering, after the administrative effects integration fixture commit.
+  Scope: replace Chrono in the retirement suite and its administration and
+    causal cleanup fixtures, plus participant removal grant-window checks.
+    Preserve the original stored history, grant precision and offset format.
+  Acceptance: check the affected native retirement, recovery and authority
+    entry points through PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4365,7 +4374,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.171` | `pending` | Migrate administrative effects and guarded role-retirement fixtures. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.172` | `pending` | Migrate role retirement, causal cleanup and participant removal fixture dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4545,6 +4554,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1g01 | `GENERATED-ARTIFACTS.6.17.5.168` | `done` | Seven native cases cover command and authority time precision and enrollment namespace isolation. |
 | 1g02 | `GENERATED-ARTIFACTS.6.17.5.169` | `done` | Eighteen focused profile, card and actual lock-wait cases pass. |
 | 1g03 | `GENERATED-ARTIFACTS.6.17.5.170` | `done` | Fifteen exact guarded recruitment open cases pass across six fixture modules. |
+| 1g04 | `GENERATED-ARTIFACTS.6.17.5.171` | `done` | Fourteen native cases cover administrative effects and guarded operations. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8820,3 +8830,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains the comparisons across actual database waits, independent authority and direction expiration, scope rerouting and the global actor cap. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The recruitment chapter describes the clock comparison and the no-call denial when authority expires during the advisory lock wait.
 - Commit: REASONBRAID-REPAIR-1951 (leaf GENERATED-ARTIFACTS.6.17.5.170).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.171
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1952 | Migrate administrative effect integration dates
+- Behavior: construct the administrative effect and guarded role-retirement fixture timestamps through checked UTC and the Time PostgreSQL codec.
+- Limits: scoped test changes in ten files. Replays, cutoffs, token expiries and effect records retain their original stored instants and duration expectations.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The administrative effect suite and its nine guarded fixture modules still used Chrono for actor grant windows, receipt comparisons and original operation dates.
+- [x] **ADDRESSED** — Use Time for actual PostgreSQL reads and checked UTC for grants and HTTP date-time values. The first compilation exposed one remaining JSON assertion on the storage date type. Correct the fixture to compare the original UTC wire rendering and rerun the same cases.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test administrative_effects --offline -- --test-threads=1 --exact` passed fourteen selected cases covering the atomic effect and mutation, grant and boundary revocation, breaker arm/reset, token issuance, node revocation, quarantine, plain and duplicate replay, prune and adjudication.
+- [x] **NO REGRESSION** — Native PostgreSQL retains the same stored timestamp for effect, decision and applicable mutation; the original durations and retired actor checks pass. The failed compile cluster stopped and retained its local evidence. The successful cluster stopped and was removed.
+- [x] **LOCKSTEP** — The authority chapter describes the direct stored-date comparison and atomic effect visibility.
+- Commit: REASONBRAID-REPAIR-1952 (leaf GENERATED-ARTIFACTS.6.17.5.171).

@@ -216,22 +216,6 @@ impl fmt::Display for InvalidUtcTimestamp {
 
 impl std::error::Error for InvalidUtcTimestamp {}
 
-// Compatibility conversions for the remaining Chrono consumers during the
-// workspace migration. Both types use the same second and fractional range.
-impl From<chrono::DateTime<chrono::Utc>> for UtcTimestamp {
-    fn from(date: chrono::DateTime<chrono::Utc>) -> Self {
-        Self::from_unix_parts(date.timestamp(), date.timestamp_subsec_nanos())
-            .expect("a Chrono UTC instant fits the existing wire range")
-    }
-}
-
-impl From<UtcTimestamp> for chrono::DateTime<chrono::Utc> {
-    fn from(timestamp: UtcTimestamp) -> Self {
-        Self::from_timestamp(timestamp.unix_second, timestamp.nanosecond)
-            .expect("a validated UTC timestamp fits the existing Chrono range")
-    }
-}
-
 impl FromStr for UtcTimestamp {
     type Err = InvalidUtcTimestamp;
 

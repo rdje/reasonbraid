@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1958"
+guest_action = "REASONBRAID-REPAIR-1959"
 mailbox_worker = "REASONBRAID-REPAIR-1788"
 mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 
@@ -8,6 +8,6 @@ mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 leaf = "GENERATED-ARTIFACTS.6.17.5.8"
 reason = "Review the journal clock snapshot and its shared core UTC sources against R1787. The cutoff conversion uses the same signed millisecond value, calendar range, leap-second representation and typed refusal. The shared instrument adds the two core UTC inputs now used by the guarded deadline path. Compare the entire mailbox preparation and consumer contract records with the R1636 and R1634 reviewed trees: all source bytes, namespace, limits and profile data match, at 111 and 59 source files. Renew the two mailbox reviews for the shared instrument input only. Runtime qualification keeps its original scope."
 
-[reviews.REASONBRAID-REPAIR-1958]
-leaf = "GENERATED-ARTIFACTS.6.17.5.177"
-reason = "Review the Core timestamp test module against the R1843 source boundary. The guest-action guard identifies only utc_timestamp.rs. The staged production portion is byte-identical to HEAD. Six authored compatibility checks pass alongside the six former controls, then pass by themselves, and the three subject JSON tests pass. Both R1788 mailbox reviews remain current. This review covers static source drift."
+[reviews.REASONBRAID-REPAIR-1959]
+leaf = "GENERATED-ARTIFACTS.6.17.5.178"
+reason = "Review the removal of the unused Core conversion bridge and Chrono dependency against R1958. The guest-action guard names only Cargo.lock, the Core manifest and its UTC source. Cargo removes Chrono and six unreachable packages plus the remaining edges, leaving existing package versions, sources and checksums intact. The six checked UTC controls and the independent PostgreSQL timestamp test pass, and the normal dependency gate is green. Both R1788 mailbox reviews remain current. This review covers static source drift."

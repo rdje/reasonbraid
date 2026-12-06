@@ -44,9 +44,6 @@ x509-parser = "0.18"
 # The node channel's HTTP surface (ROADMAP.md §9.3): JSON over HTTP/1 for Phase 0 — the
 # authenticated streaming profile is a later phase (WP5 identity, ADR-006's formal record).
 axum = "0.8"
-# Existing Server timestamp readers and callers still use Chrono during the
-# workspace migration. The outbox lease clock uses the SQLx Time codec.
-chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
 # The rb-server binary's argument surface (.6.1); `env` lets --database-url read
 # $DATABASE_URL.
 clap = { version = "4", features = ["derive", "env"] }
@@ -73,7 +70,6 @@ sqlx = { version = "0.8", default-features = false, features = [
     "migrate",
     "macros", # for `sqlx::migrate!` (runtime-applied; we still use the runtime query API)
     "json",
-    "chrono", # Existing TIMESTAMPTZ reads and writes awaiting migration.
 ] }
 # Enable Time on the PostgreSQL driver without selecting it on SQLite.
 sqlx-postgres = { version = "0.8", default-features = false, features = ["time"] }

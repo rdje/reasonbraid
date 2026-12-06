@@ -1887,7 +1887,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     bundled SQLite and normal dependency gate continue to pass.
 
 - ID: `GENERATED-ARTIFACTS.6.17`
-  Status: `active` — remove the unmaintained Chrono dependency in its child slices.
+  Status: `active` — workspace Chrono removal passes the dependency gate. The clean publication checkpoint and the pinned Native follow-up remain owned.
   Owner: engineering, after the compatible dependency repairs.
   Reproduction: RUSTSEC-2026-0543 affects all published Chrono versions. The
     resolved graph includes direct date handling, SQLx date features and
@@ -2011,7 +2011,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and qualify any new transport under `SIGNOFF-REPAIR.6.3.2`.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5`
-  Status: `active` — migrate workspace timestamps, schema and SQLx codecs.
+  Status: `done` — checked UTC and Time replace Chrono throughout the workspace graph.
   Owner: engineering, after the completed A2A patch at `3d66f640`.
   Acceptance: split workspace consumers by clock and persistence boundary,
     verify historical and new data before switching each consumer, then
@@ -4237,11 +4237,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     The separate dependency slice owns removing the former Rust conversions.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.178`
-  Status: `pending` — remove the unused Chrono bridge and final dependency edges.
-  Owner: engineering, after the Core timestamp compatibility test commit.
+  Status: `done` — the last Chrono dependencies are removed and the normal dependency gate passes.
+  Owner: REASONBRAID-REPAIR-1959, after clean `05246d56`.
   Scope: remove the temporary Rust conversions, first-party Chrono dependencies
     and SQLx Chrono feature. Regenerate the lock through Cargo and verify the
     remaining graph, the relevant timestamp paths and the normal advisory gate.
+    Preserve historical citation locations when the removed release no longer
+    resolves through the live lockfile.
   Acceptance: prove that the workspace and lock have no Chrono package,
     exercise checked UTC and the Time PostgreSQL codec, and run `make deny`.
 
@@ -4272,6 +4274,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     retain the historical count with its date, correct the current opt-in
     status and limits, and compare the actual remote artifact with the current
     source writers.
+
+- ID: `GENERATED-ARTIFACTS.6.18.1`
+  Status: `pending` — reconcile schema inventory, aliases and current mailbox opt-in guidance.
+  Owner: engineering, after the last Chrono dependency commit.
+  Scope: distinguish the current nine schema writers and 98 output paths from
+    the November 19 archive. Document the three explicit aliases and correct
+    stale prepared-request and Worker opt-in wording in the protocol, CI and
+    mailbox operator guidance.
+  Acceptance: compare the writer inventory and actual alias bytes. Verify the
+    existing explicit Node and CLI entry points and render the changed book
+    sections. Remote artifact inspection stays in the next child.
+
+- ID: `GENERATED-ARTIFACTS.6.18.2`
+  Status: `pending` — consume and compare the actual published schema artifact.
+  Owner: engineering, after the authorized fast-forward and its remote Rust job.
+  Acceptance: verify the source revision, exact schema payload counts and
+    paths, and current/historical contract bytes against the local clean
+    publication export. Record actual remote generation, upload and download.
 
 - ID: `GENERATED-ARTIFACTS.6.19`
   Status: `done` — replace the yanked `pin-project-lite 0.2.17` release.
@@ -4439,7 +4459,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.178` | `pending` | Remove the unused Chrono bridge and final dependency edges. |
+| 1 | `GENERATED-ARTIFACTS.6.18.1` | `pending` | Reconcile schema inventory, aliases and current mailbox opt-in guidance. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4626,11 +4646,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1g08 | `GENERATED-ARTIFACTS.6.17.5.175` | `done` | Four native cases preserve historical grants, offered dates, evidence horizons and budget exposure. |
 | 1g09 | `GENERATED-ARTIFACTS.6.17.5.176` | `done` | The signed expiry wire check passes and seven Native runtime selectors compile. |
 | 1g09a | `GENERATED-ARTIFACTS.6.17.5.177` | `done` | Six independent UTC controls match the established behavior and three subject JSON tests pass. |
+| 1g09b | `GENERATED-ARTIFACTS.6.17.5.178` | `done` | Chrono leaves the resolved graph and the normal dependency gate passes. |
 | 1g10 | `GENERATED-ARTIFACTS.6.17.6` | `pending` | Repeat the Native runtime paths after the migration and publication checkpoint with fresh admission. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
-| 1x | `GENERATED-ARTIFACTS.6.18` | `pending` | Reconcile the schema inventory and alias guidance before artifact review. |
+| 1x | `GENERATED-ARTIFACTS.6.18` | `pending` | Correct the inventory and consume the actual published schema artifact. |
+| 1x0 | `GENERATED-ARTIFACTS.6.18.2` | `pending` | Compare the published schema artifact with the clean local export. |
 | 1xa | `GENERATED-ARTIFACTS.6.20` | `pending` | Explain which send and reply receipt modes contain private identifiers. |
 | 1xb | `GENERATED-ARTIFACTS.6.22` | `pending` | After publication and peer reminders, verify and repair completed policy review coverage. |
 | 1xc | `GENERATED-ARTIFACTS.6.23` | `pending` | After publication and peer reminders, verify and report failed derivation writes. |
@@ -8994,3 +9016,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW** — The normal commit hook requests a scoped guest-action review for `utc_timestamp.rs`. Compare the staged production portion through the test-module boundary with HEAD and confirm exact equality. Assign the review to this leaf for the test-only change. The two mailbox source reviews retain their existing scope.
 - [x] **LOCKSTEP** — The protocol chapter lists the UTC JSON spelling, an offset-normalized leap second, an extended-year example and the strict CLI calendar form.
 - Commit: REASONBRAID-REPAIR-1958 (leaf GENERATED-ARTIFACTS.6.17.5.177).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.178
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1959 | Remove the last Chrono dependencies and pass the workspace advisory gate
+- Behavior: use checked UTC for domain and wire values and the Time PostgreSQL codec. Remove the two obsolete Chrono conversions, both Core declarations, the Server declaration and the SQLx Chrono feature.
+- Limits: the full checkpoint, schema export and remote publication remain separately owned. The dedicated Native runtime check still requires fresh host admission.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Chrono 0.4.45 and its feature edges survived the application and fixture migration. The prior graph failed the normal gate on RUSTSEC-2026-0543.
+- [x] **ADDRESSED** — Regenerate the workspace lock with `cargo tree --workspace --offline -i time --depth 0`. The parsed package and edge census removes Chrono and six unreachable dependencies. Core, Server and the SQLx Core/MySQL/PostgreSQL/SQLite packages lose their Chrono edges. No package versions, sources, checksums or edges are added.
+- [x] **FOCUSED CHECK** — `cargo test --locked --offline -p reasonbraid-core --lib utc_timestamp -- --test-threads=1` passed six cases. `cargo test --locked -p reasonbraid-server --test site_authority --offline -- --test-threads=1 --exact issued_scope_preserves_legacy_postgres_timestamps` passed against native PostgreSQL. `make deny` returned zero for advisories, bans, licences and sources under the existing policy.
+- [x] **NO REGRESSION** — Native PostgreSQL retains the independently parsed pre-epoch and extended-year microsecond values, including the issuance and audit scopes. The owned cluster stopped and was removed. Source and manifest searches plus the parsed lock confirm the Chrono removal.
+- [x] **SOURCE REVIEW** — The guest-action guard names precisely Cargo.lock, the Core manifest and its UTC source. Inspect the resolved lock delta and the bridge-only production source deletion. The new authored marker binds the staged review for this leaf. Both mailbox source reviews keep their existing scope.
+- [x] **HISTORICAL SOURCE** — The first reviewed commit attempt fails POSITIONAL-REF on two historical Chrono release citations in `SIGNOFF-REPAIR.md` after the lock change. Verify the cited helper at line 717 of the cached Chrono 0.4.45 source. Keep the release, file and line as historical attribution. `python3 -B scripts/census_positional_refs.py --check` passes with 925 occurrences classified.
+- [x] **LOCKSTEP** — The building annex records the supported UTC construction, the PostgreSQL codec and the passing normal dependency gate. Separate the pre-push schema guidance from actual remote artifact inspection.
+- Commit: REASONBRAID-REPAIR-1959 (leaf GENERATED-ARTIFACTS.6.17.5.178).

@@ -1426,8 +1426,12 @@ IDs, errors, invalid timestamp delimiters and both ends of the A2A timestamp
 range. No A2A transport route is currently exposed.
 The licence gate checks the workspace's dual grant and
 the tracked licences of each source patch. The SQLite driver patch selects
-the fixed bundled SQLite release. The unmaintained Chrono dependency is the
-remaining advisory. The PDF extractor builds `lopdf` with its Rayon and Time
+the fixed bundled SQLite release. The workspace timestamp migration removes
+Chrono from the lockfile. Rust callers construct the shared `UtcTimestamp`
+from a wire string or checked Unix seconds and nanoseconds. PostgreSQL uses
+the SQLx Time codec for stored dates. The normal `make deny` gate passes
+advisories, bans, licences and sources after this change.
+The PDF extractor builds `lopdf` with its Rayon and Time
 features explicitly. The extractor uses Quick XML with encoding support and
 Time for Atom feeds. Its dependency graph has no Chrono package. The workspace
 uses `pin-project-lite 0.2.19`, which clears the yank warning. A focused native

@@ -4594,6 +4594,20 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     writes. Verify qualified locks and actual `UPDATE` statements with focused
     instrument controls, then run its downstream fixture and baseline gates.
 
+- ID: `GENERATED-ARTIFACTS.6.37`
+  Status: `pending` — distinguish error text from timestamp value flow.
+  Owner: engineering, after `.6.26` timestamp function attribution. Priority P3.
+  Reproduction: end a function that binds `boundary.valid_from` with
+    `return Err(sqlx::Error::InvalidArgument("invalid boundary window".into()));`
+    on an error path. `escape_triage` classifies the bound instant as
+    `reaches_return` because the message spells the root binding.
+  Impact: a fixed error description triggers drift in the timestamp gate even
+    though it carries neither timestamp. The boundary writer returns the same
+    invalid-argument error as its final expression.
+  Acceptance: ignore ordinary diagnostic text when looking for value flow.
+    Preserve detection on returned values and actual formatting arguments or
+    captured identifiers. Verify the affected census and reviewed baseline.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -4608,13 +4622,11 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     reduction preserves relevant searches in the product chapters and annexes.
 
 - ID: `GENERATED-ARTIFACTS.8`
-  Status: `pending` — validate nonempty enrollment boundary windows at issuance.
-  Owner: engineering, after publication and the queued peer reminders, before
-    the search payload follow-up. Priority P2.
-  Source finding: the guarded standalone boundary writer inserts both dates
-    directly. The enrollment table has no nonempty-window constraint. Authority
-    evaluation refuses an empty window, while the partial index reserves the
-    active slot by status alone.
+  Status: `done` — validate nonempty enrollment boundary windows at issuance.
+  Owner: REASONBRAID-REPAIR-1980, after clean `6b5599c3`. Priority P2.
+  Source finding: the guarded standalone boundary writer inserted both dates
+    directly. Authority evaluation refused an empty window, while the partial
+    index reserved the active slot by status alone.
   Impact to verify: an empty or sub-microsecond window that collapses in
     PostgreSQL can occupy the active slot even though it admits no grants.
   Acceptance: reproduce through the guarded standalone writer, refuse empty
@@ -4625,7 +4637,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `active` | Interrupted handshakes can recover the recorded verdict. Next `.8` checks enrollment windows at stored precision. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Enrollment windows are checked at stored precision. Timestamp and write census follow-ups are queued after product work. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4836,6 +4848,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xp | `GENERATED-ARTIFACTS.6.33` | `done` | Five native frame controls pass with the existing deadline limit. |
 | 1xq | `GENERATED-ARTIFACTS.6.34` | `done` | Both original host-cycle tests pass with explicit writer transactions and the exact trigger error. |
 | 1xr | `GENERATED-ARTIFACTS.6.35` | `done` | Hosted PostgreSQL, the demo and every other workflow passed on `c5ce8880`. |
+| 1xs | `GENERATED-ARTIFACTS.8` | `done` | Reject empty or reversed stored windows. Valid scheduled windows and historical evidence pass. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -9450,3 +9463,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — All five controls pass, including the operator surface and the own, foreign and unrelated receipt cases. The passing cluster stops and is removed. Reproduction diagnostics remain ignored.
 - [x] **LOCKSTEP** — Update the mdBook reconnect and operator adjudication sections. Advance to stored-precision enrollment windows.
 - Commit: REASONBRAID-REPAIR-1979 (leaf GENERATED-ARTIFACTS.6.25).
+
+## Change record — GENERATED-ARTIFACTS.8
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1980 | Refuse empty stored enrollment boundary windows
+- Behavior: a new enrollment boundary requires its stored start to precede its stored expiry. If the input dates collapse to the same PostgreSQL microsecond, the guarded writer refuses the request and leaves the active slot available for a valid window.
+- Limits: scoped to new boundary writes. Historical inactive records remain readable. Full checkpoint verification remains under `.6`.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The owned PostgreSQL baseline of `standalone_boundary_writer_validates_the_persisted_window` exits 101. The guarded writer reports success for two distinct instants whose stored dates are both `2100-01-01T00:00:00.123456Z`. The row occupies the active slot, which the uniqueness index allocates by status.
+- [x] **FIX** — Compare the two timestamp parameters at the same encoded precision used by the insert. An empty or reversed stored range skips insertion and returns the existing invalid-argument error cause. The guarded transaction rolls back first-use state.
+- [x] **FOCUSED CHECK / ADDRESSED** — The owned PostgreSQL runner invokes `cargo test --offline --locked -p reasonbraid-server --test authority_issuance --test enrollment_transaction -j 1` for four exact controls. Equal, reversed and sub-microsecond windows on both sides of the PostgreSQL epoch refuse. A valid scheduled window stored one microsecond wide can use the same tenant's active slot. The historical inactive row remains readable by the authority check.
+- [x] **NO REGRESSION** — All four controls pass, including the standalone guard wait, deferred commit uncertainty and ordinary enrollment ordering. The passing cluster stops and is removed. Reproduction diagnostics remain ignored.
+- [x] **GATE REPAIR** — The timestamp census treated fixed error text containing `boundary` as returned data. Use the existing invalid-argument error as the final branch value. The same 80 sites and 78 adjudicated keys pass. Schedule the detector repair under `.6.37`.
+- [x] **LOCKSTEP** — Update the mdBook authority chapter. Resume `PEER-COLLAB.4.6.2.6.6` after commit and clean verification.
+- Commit: REASONBRAID-REPAIR-1980 (leaf GENERATED-ARTIFACTS.8).

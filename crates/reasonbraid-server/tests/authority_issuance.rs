@@ -238,6 +238,78 @@ async fn grant_count(pool: &PgPool, grant: &AuthorityGrant) -> i64 {
 }
 
 #[tokio::test]
+async fn standalone_boundary_writer_validates_the_persisted_window() {
+    let Some(f) = fixture().await else { return };
+    for (start, expiry) in [
+        (
+            "2100-01-01T00:00:00.123456100Z",
+            "2100-01-01T00:00:00.123456900Z",
+        ),
+        ("2100-01-01T00:00:00.123456Z", "2100-01-01T00:00:00.123456Z"),
+        ("2100-01-01T00:00:00.123457Z", "2100-01-01T00:00:00.123456Z"),
+        (
+            "1999-12-31T23:59:59.999999100Z",
+            "1999-12-31T23:59:59.999999900Z",
+        ),
+    ] {
+        let mut boundary = parent(TenantId::new());
+        boundary.valid_from = start.parse().unwrap();
+        boundary.expires_at = expiry.parse().unwrap();
+        let window = async || {
+            sqlx::query_as::<_, (OffsetDateTime, OffsetDateTime)>(
+                "SELECT valid_from, expires_at FROM enrollment_boundaries WHERE boundary_id = $1",
+            )
+            .bind(&boundary.boundary_id)
+            .fetch_optional(&f.pool)
+            .await
+            .unwrap()
+        };
+        let result = create_boundary(&f.pool, &boundary).await;
+        let stored = window().await;
+        assert!(
+            matches!(
+                result,
+                Err(AuthorityTransactionError::Storage(
+                    sqlx::Error::InvalidArgument(_)
+                ))
+            ) && stored.is_none(),
+            "window {start} through {expiry}: {result:?}, stored {stored:?}"
+        );
+        assert_eq!(anchor_count(&f.pool, boundary.tenant_id).await, 0);
+
+        boundary.valid_from = "2100-01-01T00:00:00.123456999Z".parse().unwrap();
+        boundary.expires_at = "2100-01-01T00:00:00.123457001Z".parse().unwrap();
+        create_boundary(&f.pool, &boundary).await.unwrap();
+        let (start, expiry) = window().await.unwrap();
+        assert_eq!(expiry - start, time::Duration::microseconds(1));
+        assert_eq!(anchor_count(&f.pool, boundary.tenant_id).await, 1);
+    }
+
+    let historical = parent(TenantId::new());
+    create_boundary(&f.pool, &historical).await.unwrap();
+    let grant = candidate(&f.pool, historical.tenant_id, &historical.boundary_id).await;
+    sqlx::query(
+        "UPDATE enrollment_boundaries SET expires_at = valid_from, status = 'revoked' \
+         WHERE boundary_id = $1",
+    )
+    .bind(&historical.boundary_id)
+    .execute(&f.pool)
+    .await
+    .unwrap();
+    let Err(GrantCreateError::Refused(refused)) = create_grant(&f.pool, &grant).await else {
+        panic!("a historical inactive row remains readable as policy evidence");
+    };
+    assert!(refused
+        .violations
+        .iter()
+        .any(|violation| violation.field == "boundary.validity_window"));
+    assert!(refused
+        .violations
+        .iter()
+        .any(|violation| violation.field == "boundary.status"));
+}
+
+#[tokio::test]
 async fn standalone_boundary_writer_waits_for_shared_guard_and_other_tenants_progress() {
     let Some(f) = fixture().await else { return };
     let tenant = TenantId::new();

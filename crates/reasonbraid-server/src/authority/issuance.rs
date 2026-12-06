@@ -16,8 +16,8 @@ use super::{
 };
 
 /// Insert an enrollment boundary under the tenant's exclusive authority guard.
-/// This does not re-activate or replace an existing row. The unique partial index
-/// still refuses a second active boundary. Standalone namespaces need no identity.
+/// Require a nonempty window at stored precision. The unique partial index
+/// refuses a second active boundary. Standalone namespaces need no identity.
 /// Commit errors preserve uncertainty through [`AuthorityTransactionError`].
 pub async fn create_boundary(
     pool: &PgPool,

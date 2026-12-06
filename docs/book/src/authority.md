@@ -78,6 +78,13 @@ the stored grant's window against the boundary it reads from storage. Grant
 selection uses the exact stored start and the grant ID to continue through
 pages, including when multiple candidates share a start time.
 
+Issuing an enrollment boundary requires the stored expiry to follow the
+stored start. For example, `2100-01-01T00:00:00.123456100Z` through
+`2100-01-01T00:00:00.123456900Z` collapses to a single microsecond and is
+refused before the active boundary slot is claimed. A window stored as
+`.123456Z` through `.123457Z` is valid and may be scheduled in advance.
+Historical inactive boundaries remain readable as evidence.
+
 | Action | Supported target | Required selector coverage |
 | --- | --- | --- |
 | `thread_create`, `thread_create_auto`, `tenant_admin`, `message_send`, `message_handle` | Tenant | `tenant_wide` |

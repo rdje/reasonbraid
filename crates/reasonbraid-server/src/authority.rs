@@ -331,12 +331,16 @@ where
     E: std::ops::DerefMut,
     for<'c> &'c mut <E as std::ops::Deref>::Target: sqlx::Executor<'c, Database = sqlx::Postgres>,
 {
-    sqlx::query(
-        "INSERT INTO enrollment_boundaries \
+    // Compare the same timestamptz parameters the row would store. Distinct
+    // input instants can encode to the same PostgreSQL microsecond.
+    let inserted = sqlx::query(
+        "WITH boundary_window AS (SELECT $11::timestamptz < $12::timestamptz AS nonempty) \
+         INSERT INTO enrollment_boundaries \
          (boundary_id, tenant_id, parent_or_root_authority, target_owner, permitted_actions, \
           permitted_domains, risk_ceiling, spend_ceiling, delegable, max_delegation_depth, \
           valid_from, expires_at, charter_digest, policy_version, status) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
+         SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15 \
+         FROM boundary_window WHERE boundary_window.nonempty",
     )
     .bind(&boundary.boundary_id)
     .bind(boundary.tenant_id.to_string())
@@ -364,7 +368,14 @@ where
     .bind(boundary.status.as_str())
     .execute(&mut *tx)
     .await?;
-    Ok(())
+    if inserted.rows_affected() == 0 {
+        Err(sqlx::Error::InvalidArgument(
+            "the enrollment boundary must start before its expiry at PostgreSQL microsecond precision"
+                .into(),
+        ))
+    } else {
+        Ok(())
+    }
 }
 
 // `create_grant_unordered_in_tx` used to live here: a temporary bridge that

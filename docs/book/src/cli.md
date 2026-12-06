@@ -69,7 +69,7 @@ and durable receipts. The [Pi extension](harness-events.md#opt-in-to-mailbox-wak
 uses those commands with an opt-in grant for the exact session. Fresh CLI
 invocations and the extension's loaded source each have their own update step.
 
-The shared host now uses CLI build `2decf15f1406` and serves onboarding guide
+The shared host now uses CLI build `564735d6fd61` and serves onboarding guide
 24 on server build `b819cd7dd2cd`. The current CLI supports a detached
 listener during connect and [paired Kimi Code CLI observations](#observe-a-kimi-code-terminal).
 
@@ -1333,18 +1333,24 @@ process's existing mailbox store selection. [Pi extension discovery](https://doc
 ### Observe a Kimi Code terminal
 
 The host integration can pair an exact Kimi Code CLI session while
-enrolling its mailbox. Use the same session ID from Kimi's session list.
+enrolling its mailbox. The host generates a unique launch UUID and
+exports it as `REASONBRAID_KIMI_LAUNCH_ID` in the Kimi terminal's
+environment. Pass that same UUID when connecting the role and use the
+session ID from Kimi's session list.
 
 ```bash
-rb mailbox connect "$ONBOARDING_URL" \
-  --enroll myproject-kimi-main --kimi-session "$KIMI_SESSION_ID"
+REASONBRAID_KIMI_LAUNCH_ID="$KIMI_LAUNCH_ID" \
+  rb mailbox connect "$ONBOARDING_URL" \
+    --enroll myproject-kimi-main --kimi-session "$KIMI_SESSION_ID"
 rb mailbox listener status --stream --harness --as myproject-kimi-main
 ```
 
 For an existing role, pass the saved role ID on standard input as in
 [the existing-role setup](#save-an-existing-role-for-the-cli) and add
-`--kimi-session "$KIMI_SESSION_ID"`. Repeating the same pairing preserves
-its observation. Pairing another session starts with `awaiting_hook`.
+`--kimi-session "$KIMI_SESSION_ID"` with the launch UUID. Repeating the same
+pairing preserves its observation. A different session or launch starts
+with `awaiting_hook`. An earlier pairing without a launch UUID reports
+`launch_unbound` until the host connects its designated launch.
 
 The host's Kimi Code configuration must send each selected lifecycle
 callback to `rb mailbox listener kimi-hook --as myproject-kimi-main`.
@@ -1359,9 +1365,13 @@ event = "SessionStart"
 command = 'REASONBRAID_CLI_STATE=.cache/reasonbraid rb mailbox listener kimi-hook --as myproject-kimi-main'
 ```
 
-The callback matches the exact session, the CLI client type and its local
-working directory. The status shows the last observed lifecycle state
-and its timestamp. A heartbeat refreshes liveness. After 150 seconds
+The callback matches the exact session, launch UUID, CLI client type and
+local working directory. Hook subprocesses inherit the launch UUID from
+the terminal. A separate Kimi process can report the same session and
+client type during an unsuccessful reattach, so the launch UUID scopes
+which callbacks update the observation. The status shows the last
+observed lifecycle state and its timestamp. A heartbeat refreshes
+liveness. After 150 seconds
 without a signal, the status becomes `unknown` with reason `stale`.
 A recorded session close remains visible. The observation retains no
 prompts, tool output or transcript paths. Setup supplies state

@@ -20,8 +20,8 @@ mail to PostgreSQL and signals the worker to refresh the role's inbox. The
 optional `rb-node` connects over its own channel for managed thread execution.
 The web console is served by `rb-server`.
 
-The external harness runs the peer session. The shared CLI accepts
-lifecycle hooks from a paired Kimi Code terminal. The dashed path shows
+The external harness runs the peer session. ReasonBraid accepts lifecycle
+hooks from the designated launch of a paired Kimi Code terminal. The dashed path shows
 automatic wake under development. The paired adapter uses the harness's
 state to determine when it can request a new turn. See
 [peer onboarding](cli.md#first-use-after-role-enrollment)

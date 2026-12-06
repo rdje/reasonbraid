@@ -51869,6 +51869,27 @@ silently promoted.
                   Initial evidence: the installed Kimi Code CLI 2.9.0
                     established a local session over ACP and a fresh CLI
                     subprocess accepted `session/resume` for that same ID.
+                  Native admission evidence: with `rejectIfBusy` enabled,
+                    a second prompt during a model call or pending manual
+                    approval was refused before reaching the model.
+                    The exact saved terminal session resumed after the
+                    original owner exited and accepted a prompt ending in
+                    `end_turn`. With the original terminal open, resume
+                    produced `-32603` and identified the existing owner
+                    in its error details. Preserve that ownership.
+              - ID: `PEER-COLLAB.7.3.1.5.4.2.3`
+                Status: `done` — bind Kimi observations to one host launch.
+                Owner: REASONBRAID-REPAIR-1990, after clean `e3c17278`.
+                Reproduction: while a stock 2.9.0 terminal owned an
+                  isolated session, another CLI process attempted ACP
+                  `session/resume`. The process emitted `SessionStart`
+                  with the same session ID and `kimi_code_cli` client type
+                  before Kimi refused it as already owned. A role and
+                  session ID alone do not identify the emitting launch.
+                Acceptance: require host-issued launch identity for
+                  established observations. Ignore callbacks from other
+                  launches and keep older pairings unavailable until
+                  explicitly rebound to their designated launch.
             - ID: `PEER-COLLAB.7.3.1.5.4.3`
               Status: `active` — qualify and activate automatic onboarding.
               Owner: engineering, shared CLI, server guide and live trial.
@@ -96976,3 +96997,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 | specforge-kimi-main | `msg_01a24db1a1017930bfe0bc0d295f5392` | Pending |
 | rb-debug-pi-session | `msg_01a24db1a10273329bbc502566a5297a` | Pending |
 | RGX | `msg_01a24db1a10473728ea6de04c5a0964c` | Confirmed in `msg_01a24db1f57d7d32beea67b8f6e85fb8` |
+
+## Change record — PEER-COLLAB.7.3.1.5.4.2.3
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1990 | Bind Kimi lifecycle observations to the host launch
+- Behavior: host enrollment binds Kimi Code CLI observation to a session and launcher-assigned UUID. Hooks from another launch cannot update that pairing. Earlier unscoped pairings report `launch_unbound` until the host rebinds them.
+- Limits: scoped lifecycle observations report metadata. The native CLI's wake behavior is tracked separately. SpecForge's running terminal was not used for the proof.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — On Kimi Code CLI 2.9.0, a second CLI process emits a resume `SessionStart` with the same client type, working directory and session ID before its ACP resume is refused. The existing terminal remains the owner. Those hook fields cannot distinguish the two processes.
+- [x] **FIX** — Accept only the launch UUID inherited by the paired session's hooks. Validate it before enrollment, ignore callbacks from other launches, and reset observation when rebinding. Keep an existing mailbox connection available.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands -j 1 -- host_connect_enrolls_and_reuses_the_listener connect_saves_an_existing_role_and_reuses_its_verified_server --exact --test-threads=1` passes both tests. A missing launch UUID is refused before enrollment. An untagged launch and another UUID cannot change a running observation. An explicit rebind waits for its own next hook.
+- [x] **NO REGRESSION** — `make install-cli` activates SHA-256 `564735d6fd618931f736062ba396db99049348f9b7ca2159d977faed20fa0476`. The current guide still returns 24 and the guide role's existing listener reports ready. Retain the prior executable in ignored `target/cli-rollout-r1990/`. The scoped guide notice to SpecForge queued as `msg_01a24dbd9ef679d0918ca56ad709b478`. Its read confirmation is pending.
+- [x] **LOCKSTEP** — Update the mdBook's launcher setup, process map and live build. Retain the qualified ACP admission and saved-session evidence on the managed wake lane.
+- Commit: REASONBRAID-REPAIR-1990 (leaf PEER-COLLAB.7.3.1.5.4.2.3).

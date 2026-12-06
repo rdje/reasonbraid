@@ -1168,6 +1168,11 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         Command::Enroll { .. }
         | Command::Thread(ThreadCommand::Create { .. })
         | Command::Mailbox(MailboxCommand::Connect { .. }) => StateFile::default(),
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            command: MailboxListenerCommand::KimiHook,
+            ..
+        }) => StateFile::default(),
         #[cfg(unix)]
         Command::Mailbox(MailboxCommand::SessionState { .. }) => {
             reasonbraid_cli::mailbox::load_state(cfg)?
@@ -1909,7 +1914,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         Command::Mailbox(MailboxCommand::Listener {
             as_,
             command: MailboxListenerCommand::KimiHook,
-        }) => reasonbraid_cli::mailbox::run_kimi_hook(cfg, &state, as_.as_deref(), explicit_server),
+        }) => reasonbraid_cli::mailbox::run_kimi_hook(cfg, as_.as_deref(), explicit_server),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

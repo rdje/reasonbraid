@@ -6,10 +6,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::io::{self, IsTerminal, Read};
 use std::path::{Path, PathBuf};
+use uuid::Uuid;
 
 const HOOK_LIMIT: u64 = 4 * 1024 * 1024;
 const SIGNAL_TTL_MILLIS: i64 = 150_000;
 const RECORD: &str = "kimi-cli-observation";
+const LAUNCH_ENV: &str = "REASONBRAID_KIMI_LAUNCH_ID";
 
 #[derive(Clone, Copy, Deserialize)]
 enum Event {
@@ -53,6 +55,8 @@ struct Observation {
 #[derive(Deserialize, Serialize)]
 struct Pairing {
     session_id: String,
+    #[serde(default)]
+    launch_id: Option<String>,
     observation: Option<Observation>,
     last_signal_at: Option<UtcTimestamp>,
 }
@@ -129,22 +133,42 @@ pub(super) fn validate_session_id(session_id: &str) -> Result<(), CliError> {
     Ok(())
 }
 
-pub(super) fn pair(path: &Path, session_id: &str) -> Result<(), CliError> {
+pub(super) fn launch_id() -> Result<Option<String>, CliError> {
+    std::env::var_os(LAUNCH_ENV)
+        .map(|raw| {
+            raw.to_str()
+                .and_then(|value| Uuid::parse_str(value).ok())
+                .filter(|id| !id.is_nil())
+                .map(|id| id.to_string())
+                .ok_or_else(|| {
+                    CliError::usage(format!(
+                        "{LAUNCH_ENV} must contain the host's Kimi launch UUID."
+                    ))
+                })
+        })
+        .transpose()
+}
+
+pub(super) fn pair(path: &Path, session_id: &str, launch_id: String) -> Result<(), CliError> {
     let record = MailboxRecord::open_with_observers(&path.join(RECORD))?;
     if let Some(bytes) = record.load()? {
-        if Pairing::read(&bytes)?.session_id == session_id {
+        let pairing = Pairing::read(&bytes)?;
+        if pairing.session_id == session_id
+            && pairing.launch_id.as_deref() == Some(launch_id.as_str())
+        {
             return Ok(());
         }
     }
     Pairing {
         session_id: session_id.into(),
+        launch_id: Some(launch_id),
         observation: None,
         last_signal_at: None,
     }
     .publish(&record)
 }
 
-pub(super) fn record_hook(path: &Path) -> Result<(), CliError> {
+pub(super) fn record_hook(path: &Path, launch_id: &str) -> Result<(), CliError> {
     let invalid =
         || CliError::usage("Supply one Kimi Code lifecycle hook as JSON on standard input.".into());
     let stdin = io::stdin();
@@ -170,7 +194,7 @@ pub(super) fn record_hook(path: &Path) -> Result<(), CliError> {
         return Ok(());
     };
     let mut pairing = Pairing::read(&bytes)?;
-    if hook.session_id == pairing.session_id {
+    if hook.session_id == pairing.session_id && pairing.launch_id.as_deref() == Some(launch_id) {
         pairing.apply(hook, UtcTimestamp::now());
         pairing.publish(&record)?;
     }
@@ -183,6 +207,9 @@ pub(super) fn status(path: &Path) -> Result<Value, CliError> {
         return Ok(unknown("unpaired"));
     };
     let pairing = Pairing::read(&bytes)?;
+    if pairing.launch_id.is_none() {
+        return Ok(unknown("launch_unbound"));
+    }
     let (Some(observed), Some(signal)) = (pairing.observation, pairing.last_signal_at) else {
         return Ok(unknown("awaiting_hook"));
     };

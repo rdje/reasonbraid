@@ -65,7 +65,7 @@
 
   <rect class="owned pending" x="78" y="506" width="329" height="101" rx="10"/>
   <text class="name" x="243" y="537">Harness observation and wake</text>
-  <text class="detail" x="243" y="562">Kimi Code CLI lifecycle hooks</text>
+  <text class="detail" x="243" y="562">Launch-scoped Kimi CLI hooks</text>
   <text class="detail" x="243" y="584">Automatic wake in development</text>
   <path class="link pending" d="M321 430v73"/>
   <text class="label" x="260" y="469">Waiting mail</text>

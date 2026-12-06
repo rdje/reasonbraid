@@ -2131,9 +2131,26 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
         "--kimi-session",
         "session_fixture",
     ];
+    let launch = uuid::Uuid::now_v7();
+    let other_launch = uuid::Uuid::now_v7();
+    let invoke = async |owner: Option<uuid::Uuid>, args: &[&str], input: Option<&str>| {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        command
+            .env("REASONBRAID_CLI_STATE", &state_dir)
+            .env_remove("REASONBRAID_SERVER");
+        if let Some(owner) = owner {
+            command.env("REASONBRAID_KIMI_LAUNCH_ID", owner.to_string());
+        } else {
+            command.env_remove("REASONBRAID_KIMI_LAUNCH_ID");
+        }
+        run_rb(command, args, input).await
+    };
 
+    let (ok, out, err) = invoke(None, &args, None).await;
+    assert!(!ok && out.is_empty() && err.contains("REASONBRAID_KIMI_LAUNCH_ID"));
+    assert!(requests.lock().await.is_empty());
     for _ in 0..2 {
-        let (ok, out, err) = rb_with_input(&fixture, None, &args, None).await;
+        let (ok, out, err) = invoke(Some(launch), &args, None).await;
         assert!(
             ok && out.contains("Mailbox listener ready."),
             "{out}: {err}"
@@ -2161,25 +2178,24 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
         assert_eq!(status["stream"], "ready");
         status["harness"].clone()
     };
+    let emit_hook =
+        async |owner, event: &str, session_id: &str, client_type: &str, turn_id: Option<u64>| {
+            let input = json!({
+                "hook_event_name": event,
+                "client_type": client_type,
+                "session_id": session_id,
+                "cwd": std::env::current_dir().unwrap(),
+                "turn_id": turn_id,
+                "finish_reason": "completed",
+                "response_text": "private-fixture-text",
+            })
+            .to_string();
+            let (ok, out, err) =
+                invoke(owner, &["mailbox", "listener", "kimi-hook"], Some(&input)).await;
+            assert!(ok && out.is_empty() && err.is_empty(), "{out}: {err}");
+        };
     let hook = async |event: &str, session_id: &str, client_type: &str, turn_id: Option<u64>| {
-        let input = json!({
-            "hook_event_name": event,
-            "client_type": client_type,
-            "session_id": session_id,
-            "cwd": std::env::current_dir().unwrap(),
-            "turn_id": turn_id,
-            "finish_reason": "completed",
-            "response_text": "private-fixture-text",
-        })
-        .to_string();
-        let (ok, out, err) = rb_with_input(
-            &fixture,
-            Some(&base),
-            &["mailbox", "listener", "kimi-hook"],
-            Some(&input),
-        )
-        .await;
-        assert!(ok && out.is_empty() && err.is_empty(), "{out}: {err}");
+        emit_hook(Some(launch), event, session_id, client_type, turn_id).await;
     };
     assert_eq!(status().await["reason"], "awaiting_hook");
     hook("SessionStart", "session_unpaired", "kimi_code_cli", None).await;
@@ -2188,6 +2204,16 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
     hook("SessionStart", "session_fixture", "kimi_code_cli", None).await;
     assert_eq!(status().await["state"], "starting");
     hook("TurnStarted", "session_fixture", "kimi_code_cli", Some(0)).await;
+    assert_eq!(status().await["state"], "running");
+    emit_hook(
+        Some(other_launch),
+        "SessionEnd",
+        "session_fixture",
+        "kimi_code_cli",
+        None,
+    )
+    .await;
+    emit_hook(None, "SessionEnd", "session_fixture", "kimi_code_cli", None).await;
     assert_eq!(status().await["state"], "running");
     hook("Stop", "session_fixture", "kimi_code_cli", Some(0)).await;
     let idle = status().await;
@@ -2205,9 +2231,8 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
     assert_eq!(status().await["state"], "closed");
 
     let wrong = format!("{base}/onboarding?tenant_id={}", TenantId::new());
-    let (ok, out, err) = rb_with_input(
-        &fixture,
-        None,
+    let (ok, out, err) = invoke(
+        Some(launch),
         &["mailbox", "connect", &wrong, "--enroll", "host-peer"],
         None,
     )
@@ -2224,6 +2249,23 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
             ("enroll".into(), body),
         ]
     );
+
+    let (ok, out, err) = invoke(Some(other_launch), &args, None).await;
+    assert!(
+        ok && out.contains("Mailbox listener ready."),
+        "{out}: {err}"
+    );
+    hook("SessionStart", "session_fixture", "kimi_code_cli", None).await;
+    assert_eq!(status().await["reason"], "awaiting_hook");
+    emit_hook(
+        Some(other_launch),
+        "SessionStart",
+        "session_fixture",
+        "kimi_code_cli",
+        None,
+    )
+    .await;
+    assert_eq!(status().await["state"], "starting");
 
     let (ok, out, err) = rb(&fixture, &base, &["mailbox", "listener", "stop"]).await;
     assert!(

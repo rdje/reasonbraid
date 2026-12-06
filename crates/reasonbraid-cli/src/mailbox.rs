@@ -186,9 +186,13 @@ pub async fn run_connect(
     check_configured_server(cfg, &server, explicit_server)?;
     let tenant = tenant.to_string();
     #[cfg(any(target_os = "linux", target_os = "macos"))]
-    if let Some(session_id) = kimi_session {
+    let kimi_pairing = kimi_session.map(|session_id| {
         kimi_cli::validate_session_id(session_id)?;
-    }
+        let launch_id = kimi_cli::launch_id()?.ok_or_else(|| CliError::usage(
+            "Set REASONBRAID_KIMI_LAUNCH_ID to the UUID assigned by the Kimi session's host launcher.".into()
+        ))?;
+        Ok::<_, CliError>((session_id, launch_id))
+    }).transpose()?;
     #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     if kimi_session.is_some() {
         return Err(CliError::usage(
@@ -272,9 +276,9 @@ pub async fn run_connect(
         > 1;
     writer.persist()?;
     #[cfg(any(target_os = "linux", target_os = "macos"))]
-    let harness = if let Some(session_id) = kimi_session {
+    let harness = if let Some((session_id, launch_id)) = kimi_pairing {
         let role = resolve_principal(writer.state(), &name)?;
-        kimi_cli::pair(&listener_path(cfg, &api, &role), session_id)?;
+        kimi_cli::pair(&listener_path(cfg, &api, &role), session_id, launch_id)?;
         "Paired a Kimi Code session. Check rb mailbox listener status --harness.\n"
     } else {
         ""
@@ -583,12 +587,15 @@ pub fn run_listener_status(
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub fn run_kimi_hook(
     cfg: &Config,
-    state: &StateFile,
     selected_role: Option<&str>,
     explicit_server: bool,
 ) -> Result<String, CliError> {
-    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
-    kimi_cli::record_hook(&listener_path(cfg, &api, &role))?;
+    let Some(launch_id) = kimi_cli::launch_id()? else {
+        return Ok(String::new());
+    };
+    let state = load_state(cfg)?;
+    let (api, role) = role_mailbox(cfg, &state, selected_role, explicit_server)?;
+    kimi_cli::record_hook(&listener_path(cfg, &api, &role), &launch_id)?;
     Ok(String::new())
 }
 

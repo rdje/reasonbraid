@@ -1,6 +1,7 @@
 //! Controlled reply mismatch through the real Node client. This endpoint does
 //! not verify certificates; the adjacent signed9/8 PostgreSQL test owns that proof.
 use axum::{routing::post, Json, Router};
+use reasonbraid_core::UtcTimestamp;
 use reasonbraid_node::{ChannelVersionRange, HandshakeRequest, HandshakeResponse, NodeChannel};
 use std::{
     collections::BTreeMap,
@@ -23,7 +24,7 @@ async fn wrong_handshake_protocol_reply_preserves_original_node_session() {
             let seen = seen.clone();
             async move {
                 let first = seen.fetch_add(1, Ordering::SeqCst) == 0;
-                let at = chrono::Utc::now();
+                let at = UtcTimestamp::now();
                 Json(HandshakeResponse {
                     channel_version: if first { request.channel_version } else { 7 },
                     current_cursor: 0,
@@ -36,10 +37,10 @@ async fn wrong_handshake_protocol_reply_preserves_original_node_session() {
                         "fnc_wrong_version"
                     }
                     .into(),
-                    lease_expires_at: (at + chrono::TimeDelta::seconds(30)).into(),
+                    lease_expires_at: at.checked_add_duration(Duration::from_secs(30)).unwrap(),
                     lease_epoch: if first { 1 } else { 2 },
                     revocation_epochs: BTreeMap::new(),
-                    server_time: at.into(),
+                    server_time: at,
                     offers_pending: 0,
                     serves: Some(ChannelVersionRange { min: 8, max: 9 }),
                     extensions: None,

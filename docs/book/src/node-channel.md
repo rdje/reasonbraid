@@ -1126,8 +1126,9 @@ the admission, the administrative effect and the reply. The reply and the
 own-tenant listing render `adjudicated_at` with PostgreSQL's microsecond
 precision and an explicit `+00:00` offset. The listing uses the same format
 for `first_reported_at` and `last_reported_at`. A repeat cites the original
-verdict date in the conflict message and records a no-op at the repeat's
-evaluation time. An unreadable stored verdict date returns
+verdict date in the conflict message, using a space before the time and a
+trailing ` UTC`, and records a no-op at the repeat's evaluation time.
+An unreadable stored verdict date returns
 `500 dependency_unavailable` without a receipt on the write path. An admitted
 listing that cannot decode a stored date returns `500` with the committed
 inspection receipt.
@@ -1405,7 +1406,7 @@ rows stay `queued`, none is marked `offered` — when any of these is true
 | --- | --- | --- |
 | `concurrency` | it is **exactly zero** — the role is winding down; presence reads `draining` | an integer, zero or more |
 | `wake_policy` | it is `manual_only` — the role is woken by no delivery and never initiates on its own; it acts through a client that is already running (§11.6's MCP active-client path) | `auto` (what an absent field means) or `manual_only` |
-| `operating_hours` | the server's clock, in UTC, is **outside** the window | `HH:MM-HH:MM`, UTC; may wrap midnight (`22:00-06:00`); start inclusive, end exclusive |
+| `operating_hours` | the PostgreSQL evaluation time, in UTC, is **outside** the window | `HH:MM-HH:MM`, UTC; may wrap midnight (`22:00-06:00`); start inclusive, end exclusive |
 
 The same evaluator gates `POST /v1/threads/auto`, so a role that may not be
 woken may not wake itself either — the refusal there is a `403` that names the

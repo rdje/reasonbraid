@@ -4068,8 +4068,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and route selection after the lease expires during a real wait.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.161`
-  Status: `pending` — migrate remaining top-level Node channel dates and signed handshake and lease-row wait support.
-  Owner: engineering, after the signed Node lease integration fixture commit.
+  Status: `done` — the remaining top-level channel dates and handshake and lease-row wait support use checked UTC and Time.
+  Owner: REASONBRAID-REPAIR-1942, after clean `48403018`.
   Scope: replace Chrono in the remaining dates in `tests/node_channel.rs`
     and its handshake and lease-row wait helpers. Preserve original date
     display, UTC operating hours, exact stored dates, and expiry while
@@ -4077,6 +4077,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     continue under their own integration slices.
   Acceptance: check the affected native adjudication, wake gate, receipt,
     budget delivery, handshakes and timed wait entry points.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.162`
+  Status: `pending` — migrate signed thread context projection and task deadline integration fixtures.
+  Owner: engineering, after the Node channel delivery integration fixture commit.
+  Scope: replace Chrono in the signed thread context and bounded client
+    observation fixtures, plus capture and task ownership deadline setup.
+    Remove the parent Node channel Chrono imports after migrating the
+    descendants that rely on them.
+  Acceptance: check the PostgreSQL context projection, exact event dates
+    and preserved task deadline in the existing capture and ownership
+    scenarios. Compile the explicit Native fixture paths and retain their
+    platform qualification requirements.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4262,7 +4274,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.161` | `pending` | Migrate remaining top-level Node channel dates and signed handshake and lease-row wait support. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.162` | `pending` | Migrate signed thread context projection and task deadline integration fixtures. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4432,6 +4444,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzq | `GENERATED-ARTIFACTS.6.17.5.158` | `done` | Four native cases cover original delivery, preproducer, lease waits and uncertainty. |
 | 1fzr | `GENERATED-ARTIFACTS.6.17.5.159` | `done` | Four native cases cover guarded cursor precision, selection and source checks after waits. |
 | 1fzs | `GENERATED-ARTIFACTS.6.17.5.160` | `done` | Six native cases cover signed lease clock skew, presence, revocation and route expiry after a wait. |
+| 1fzt | `GENERATED-ARTIFACTS.6.17.5.161` | `done` | Nine focused cases cover Node channel dates and signed delivery ordering. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8577,3 +8590,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains the database-derived TTL and stored observation precision, exact channel and presence projections, and route refusal after expiry during the real coordination wait. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The Node channel chapter describes the skew and stored precision controls.
 - Commit: REASONBRAID-REPAIR-1941 (leaf GENERATED-ARTIFACTS.6.17.5.160).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.161
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1942 | Migrate Node channel delivery integration fixtures
+- Behavior: construct the remaining direct Node channel integration fixture timestamps through checked UTC, Time's UTC clock and its PostgreSQL codec.
+- Limits: scoped test changes in three files. Thread context and Native mailbox fixtures have separate owners. The parent Chrono imports still serve thread context descendants.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — These fixtures still depended on Chrono for stored adjudication, wake windows, receive and offer observations, lease expiry and handshake response dates.
+- [x] **ADDRESSED** — Use Time for UTC daily windows and storage comparisons, and checked UTC for the synthetic handshake. Compare event dates to fixed PostgreSQL-precision UTC values.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --test-threads=1 --exact` passed nine cases: `a_foreign_receipt_neither_adjudicates_nor_is_disclosed`, `a_never_offered_expired_hold_is_withheld_and_frees_its_allowance`, `an_offer_orders_expiry_time_after_its_ceiling_lock_wait`, `an_offer_retains_unreceipted_usage_and_replay_preserves_both_first_stamps`, `an_operator_adjudicates_an_ambiguous_attempt_and_the_node_applies_it`, `handshake_protocol::wrong_handshake_protocol_reply_preserves_original_node_session`, `imported_execution_guards_actual_federation_routes_and_rechecks_expiry_after_wait`, `lease_row_wait::live_verification_samples_time_after_actual_lease_row_wait` and `the_zero_concurrency_wake_gate_holds_the_delivery`.
+- [x] **NO REGRESSION** — The focused cases preserve the conflict display, event and offer dates, UTC wake gate, refused mismatched reply and expiry after actual database waits. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The Node channel chapter specifies the conflict date rendering and the PostgreSQL clock used by the wake gate.
+- Commit: REASONBRAID-REPAIR-1942 (leaf GENERATED-ARTIFACTS.6.17.5.161).

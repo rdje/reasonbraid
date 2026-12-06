@@ -50,7 +50,7 @@ async fn live_verification_samples_time_after_actual_lease_row_wait() {
 
     // Deliberately shorten this owned issued lease, committing BEFORE either
     // racer starts. The holder below does no UPDATE and creates no new tuple.
-    let expiry:chrono::DateTime<Utc>=sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '8 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
+    let expiry:OffsetDateTime=sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '8 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
         .bind(&node).fetch_one(&pool).await.unwrap();
     let original_name: String = sqlx::query_scalar(
         "SELECT h.name FROM hosts h JOIN nodes n USING(host_id) WHERE n.node_id=$1",

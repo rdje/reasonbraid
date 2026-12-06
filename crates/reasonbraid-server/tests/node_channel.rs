@@ -927,11 +927,12 @@ async fn an_operator_adjudicates_an_ambiguous_attempt_and_the_node_applies_it() 
         adjudicate(admin.clone(), tenant.clone(), "completed").await;
     assert_eq!(status, 409, "{again}");
     assert_eq!(again["code"], "invalid_transition");
-    let legacy_date = chrono::DateTime::<chrono::Utc>::from_timestamp(
-        adjudicated.unix_timestamp(),
-        adjudicated.nanosecond(),
-    )
-    .unwrap();
+    let legacy_date =
+        UtcTimestamp::from_unix_parts(adjudicated.unix_timestamp(), adjudicated.nanosecond())
+            .unwrap()
+            .to_rfc3339()
+            .replace('T', " ")
+            .replace("+00:00", " UTC");
     assert_eq!(
         again["message"],
         format!(
@@ -3624,17 +3625,17 @@ async fn the_zero_concurrency_wake_gate_holds_the_delivery() {
     );
     // The windows are computed from the clock, so the control is true at any
     // hour of the day — including across midnight, which the format allows.
-    let now = chrono::Utc::now();
-    let clock = |t: chrono::DateTime<chrono::Utc>| t.format("%H:%M").to_string();
+    let now = OffsetDateTime::now_utc();
+    let clock = |t: OffsetDateTime| format!("{:02}:{:02}", t.hour(), t.minute());
     let off_hours = format!(
         "{}-{}",
-        clock(now + chrono::Duration::hours(2)),
-        clock(now + chrono::Duration::hours(4))
+        clock(now + time::Duration::hours(2)),
+        clock(now + time::Duration::hours(4))
     );
     let on_hours = format!(
         "{}-{}",
-        clock(now - chrono::Duration::hours(1)),
-        clock(now + chrono::Duration::hours(1))
+        clock(now - time::Duration::hours(1)),
+        clock(now + time::Duration::hours(1))
     );
     set_availability(
         json!({ "concurrency": 2, "operating_hours": off_hours, "wake_policy": "auto" }),
@@ -6731,15 +6732,15 @@ async fn a_foreign_receipt_neither_adjudicates_nor_is_disclosed() {
         second.directives
     );
 
-    let holders: Vec<(String, String, DateTime<Utc>)> = sqlx::query_as(
+    let holders: Vec<(String, String, OffsetDateTime)> = sqlx::query_as(
         "SELECT node_id, event_id, received_at FROM node_events \
          WHERE operation_id = 'op_shared' ORDER BY node_id, received_at",
     )
     .fetch_all(&pool)
     .await
     .unwrap();
-    let stored_first = DateTime::from_timestamp(first_receive.unix_seconds(), 123_456_000).unwrap();
-    let stored_later = DateTime::from_timestamp(later_receive.unix_seconds(), 123_458_000).unwrap();
+    let stored_first = time::macros::datetime!(2026-01-15 12:00:00.123456 UTC);
+    let stored_later = time::macros::datetime!(2026-01-15 12:00:00.123458 UTC);
     assert_eq!(
         holders,
         vec![
@@ -7091,7 +7092,7 @@ async fn budget_offer_fixture(pool: &PgPool, label: &str) -> BudgetOfferFixture 
     }
 }
 
-async fn offer_mark(pool: &PgPool, reservation: &str) -> Option<chrono::DateTime<Utc>> {
+async fn offer_mark(pool: &PgPool, reservation: &str) -> Option<OffsetDateTime> {
     sqlx::query_scalar(
         "SELECT potentially_consumed_at FROM budget_reservations WHERE reservation_id = $1",
     )
@@ -7114,7 +7115,7 @@ async fn an_offer_retains_unreceipted_usage_and_replay_preserves_both_first_stam
     let stamp = offer_mark(&pool, &f.reservation.reference.reservation_id)
         .await
         .unwrap();
-    let offered: chrono::DateTime<Utc> =
+    let offered: OffsetDateTime =
         sqlx::query_scalar("SELECT offered_at FROM node_inbox WHERE node_id = $1")
             .bind(&f.node)
             .fetch_one(&pool)
@@ -7129,14 +7130,14 @@ async fn an_offer_retains_unreceipted_usage_and_replay_preserves_both_first_stam
         offer_mark(&pool, &f.reservation.reference.reservation_id).await,
         Some(stamp)
     );
-    let after: chrono::DateTime<Utc> =
+    let after: OffsetDateTime =
         sqlx::query_scalar("SELECT offered_at FROM node_inbox WHERE node_id = $1")
             .bind(&f.node)
             .fetch_one(&pool)
             .await
             .unwrap();
     assert_eq!(after, offered);
-    let unknown: Option<chrono::DateTime<Utc>> = sqlx::query_scalar(
+    let unknown: Option<OffsetDateTime> = sqlx::query_scalar(
         "SELECT outcome_unknown_at FROM budget_reservations WHERE reservation_id = $1",
     )
     .bind(&f.reservation.reference.reservation_id)
@@ -7177,7 +7178,7 @@ async fn a_never_offered_expired_hold_is_withheld_and_frees_its_allowance() {
     assert!(offer_mark(&pool, &f.reservation.reference.reservation_id)
         .await
         .is_none());
-    let offered: Option<chrono::DateTime<Utc>> =
+    let offered: Option<OffsetDateTime> =
         sqlx::query_scalar("SELECT offered_at FROM node_inbox WHERE node_id = $1")
             .bind(&f.node)
             .fetch_one(&pool)
@@ -7315,7 +7316,7 @@ async fn an_offer_orders_expiry_time_after_its_ceiling_lock_wait() {
     let node = f.node.clone();
     let offer = tokio::spawn(async move { state.replay(&node, 0).await });
     wait_for_offer_lock(&pool, pid, "SELECT c.ceiling_id", &offer).await;
-    let deadline: chrono::DateTime<Utc> = sqlx::query_scalar(
+    let deadline: OffsetDateTime = sqlx::query_scalar(
         "UPDATE budget_reservations SET expires_at = clock_timestamp() + interval '100 milliseconds' \
          WHERE reservation_id = $1 RETURNING expires_at",
     ).bind(&f.reservation.reference.reservation_id).fetch_one(&mut *holder).await.unwrap();
@@ -7513,7 +7514,7 @@ async fn imported_execution_guards_actual_federation_routes_and_rechecks_expiry_
     let node = f.node.clone();
     let offer = tokio::spawn(async move { state.replay(&node, 0).await });
     wait_for_offer_lock(&pool, pid, "tenant_authority_guards", &offer).await;
-    let deadline: chrono::DateTime<Utc> = sqlx::query_scalar(
+    let deadline: OffsetDateTime = sqlx::query_scalar(
         "UPDATE federation_agreements SET expires_at = clock_timestamp() + interval '100 milliseconds' \
          WHERE agreement_id = 'fa_offer_forward' RETURNING expires_at",
     ).fetch_one(&mut *holder).await.unwrap();

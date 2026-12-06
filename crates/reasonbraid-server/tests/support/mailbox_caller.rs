@@ -177,7 +177,7 @@ async fn discovery_uses_actual_local_node_and_rechecks_after_coordination_wait()
         "unusable credential",
     );
 
-    let expiry:chrono::DateTime<Utc>=sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
+    let expiry:OffsetDateTime=sqlx::query_scalar("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '3 seconds' WHERE node_id=$1 RETURNING lease_expires_at")
         .bind(role).fetch_one(&pool).await.unwrap();
     let mut holder = pool.begin().await.unwrap();
     tenant_transaction::acquire_in_tx(&mut holder, tenant_id, GuardMode::Exclusive)

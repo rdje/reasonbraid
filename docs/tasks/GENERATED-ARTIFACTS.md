@@ -4059,13 +4059,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     boundaries, including expiry waits and metadata precision.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.160`
-  Status: `pending` — migrate signed Node lease and mailbox route discovery fixtures.
-  Owner: engineering, after the guarded mailbox selection fixture commit.
+  Status: `done` — signed Node lease and mailbox route discovery fixtures use checked UTC.
+  Owner: REASONBRAID-REPAIR-1941, after clean `913a8fa5`.
   Scope: replace Chrono in the Node lease issue and renewal clock controls,
     channel date projections and mailbox route discovery wait. Preserve
     process clock skew, PostgreSQL microseconds and signed protocol behavior.
   Acceptance: check affected native lease issuance, renewal, projections
     and route selection after the lease expires during a real wait.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.161`
+  Status: `pending` — migrate remaining top-level Node channel dates and signed handshake and lease-row wait support.
+  Owner: engineering, after the signed Node lease integration fixture commit.
+  Scope: replace Chrono in the remaining dates in `tests/node_channel.rs`
+    and its handshake and lease-row wait helpers. Preserve original date
+    display, UTC operating hours, exact stored dates, and expiry while
+    waiting on PostgreSQL. Guest context and Native mailbox controls
+    continue under their own integration slices.
+  Acceptance: check the affected native adjudication, wake gate, receipt,
+    budget delivery, handshakes and timed wait entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4251,7 +4262,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.160` | `pending` | Migrate signed Node lease and mailbox route discovery integration fixtures. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.161` | `pending` | Migrate remaining top-level Node channel dates and signed handshake and lease-row wait support. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4420,6 +4431,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzp | `GENERATED-ARTIFACTS.6.17.5.157` | `done` | Four native cases cover current inspection and original history dates. |
 | 1fzq | `GENERATED-ARTIFACTS.6.17.5.158` | `done` | Four native cases cover original delivery, preproducer, lease waits and uncertainty. |
 | 1fzr | `GENERATED-ARTIFACTS.6.17.5.159` | `done` | Four native cases cover guarded cursor precision, selection and source checks after waits. |
+| 1fzs | `GENERATED-ARTIFACTS.6.17.5.160` | `done` | Six native cases cover signed lease clock skew, presence, revocation and route expiry after a wait. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8552,3 +8564,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains the exact stored cursor and original claim dates across scoped selection and actual wait boundaries. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The messages chapter describes comparison against the original message row at stored precision.
 - Commit: REASONBRAID-REPAIR-1940 (leaf GENERATED-ARTIFACTS.6.17.5.159).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.160
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1941 | Migrate signed Node lease integration fixtures
+- Behavior: construct the signed Node lease and mailbox route integration fixture dates through checked UTC and the Time PostgreSQL codec.
+- Limits: scoped test changes in two files. Nearby Node channel integration fixtures and the Core compatibility dependency remain.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — These integration tests still used Chrono for stored lease readback, process clock skew, presence dates and route discovery after a wait.
+- [x] **ADDRESSED** — Use checked UTC at signed channel and wire boundaries, retain the injected ten-minute skew and 123-nanosecond submicrosecond sample, and read the actual stored timestamps with the Time PostgreSQL codec.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_channel --offline -- --test-threads=1 --exact` passed six native cases: `a_renewed_lease_lasts_one_ttl_of_database_time`, `a_revoked_nodes_live_lease_stops_being_extended`, `an_issued_lease_lasts_one_ttl_of_database_time`, `heartbeat_renews_the_lease_and_presence_shows_online`, `mailbox_caller::discovery_uses_actual_local_node_and_rechecks_after_coordination_wait` and `the_offline_known_distinction_and_the_operator_enumeration`.
+- [x] **NO REGRESSION** — Native PostgreSQL retains the database-derived TTL and stored observation precision, exact channel and presence projections, and route refusal after expiry during the real coordination wait. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The Node channel chapter describes the skew and stored precision controls.
+- Commit: REASONBRAID-REPAIR-1941 (leaf GENERATED-ARTIFACTS.6.17.5.160).

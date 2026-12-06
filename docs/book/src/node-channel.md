@@ -647,6 +647,10 @@ Handshake and heartbeat return the lease expiry that PostgreSQL stored, as
 UTC at microsecond precision. PostgreSQL determines the expiry from its clock
 and the lease TTL. The server records its own observation time separately in
 `last_seen_at` and also in `issued_at` when issuing a lease.
+The issuance and renewal checks inject a process timestamp ten minutes ahead
+of the database clock with an extra 123 nanoseconds. Both compare the
+observation at PostgreSQL's stored microsecond precision and verify the
+expiry returned to the node against the stored expiry.
 
 When applying a node operation inside an existing transaction, the server
 locks the matching lease first. It then samples the PostgreSQL clock and compares

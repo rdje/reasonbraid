@@ -65,6 +65,7 @@ use reasonbraid_server::{
 };
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 /// Synthetic ladder fixtures represent the finalized physical result as well as
 /// its raw event. An event alone can be a refused malformed report (R0777).
@@ -2382,7 +2383,7 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
     let client = reqwest::Client::new();
     let node_id = "nod_00000000-0000-7000-8000-000000000102".to_string();
     let (cert_der, key_der) = seed_node(&pool, &node_id).await;
-    let before_handshake: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let before_handshake: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(&pool)
         .await
         .unwrap();
@@ -2408,33 +2409,38 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
         .await
         .expect("handshake");
     let first_expiry = handshake.lease_expires_at;
-    let (stored_expiry, after_handshake): (DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
+    let (stored_expiry, after_handshake): (OffsetDateTime, OffsetDateTime) = sqlx::query_as(
         "SELECT lease_expires_at, clock_timestamp() FROM node_leases WHERE node_id = $1",
     )
     .bind(&node_id)
     .fetch_one(&pool)
     .await
     .unwrap();
-    assert_eq!(first_expiry, UtcTimestamp::from(stored_expiry));
-    assert!(
-        UtcTimestamp::from(before_handshake) <= handshake.server_time
-            && handshake.server_time <= UtcTimestamp::from(after_handshake)
+    assert_eq!(
+        first_expiry.unix_nanoseconds(),
+        stored_expiry.unix_timestamp_nanos()
     );
-    assert_eq!(handshake.server_time.unix_nanoseconds() % 1_000, 0);
+    let handshake_time = handshake.server_time.unix_nanoseconds();
+    assert!(
+        (before_handshake.unix_timestamp_nanos()..=after_handshake.unix_timestamp_nanos())
+            .contains(&handshake_time)
+    );
+    assert_eq!(handshake_time % 1_000, 0);
 
     let poll = channel
         .poll(handshake.current_cursor)
         .await
         .expect("poll with the current lease");
-    let after_poll: DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let after_poll: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(&pool)
         .await
         .unwrap();
+    let poll_time = poll.server_time.unix_nanoseconds();
     assert!(
-        UtcTimestamp::from(after_handshake) <= poll.server_time
-            && poll.server_time <= UtcTimestamp::from(after_poll)
+        (after_handshake.unix_timestamp_nanos()..=after_poll.unix_timestamp_nanos())
+            .contains(&poll_time)
     );
-    assert_eq!(poll.server_time.unix_nanoseconds() % 1_000, 0);
+    assert_eq!(poll_time % 1_000, 0);
 
     let presence = async || -> Value {
         client
@@ -2460,21 +2466,31 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
 
     let renewal = channel.heartbeat().await.expect("heartbeat");
     assert_eq!(renewal.fencing_token, handshake.fencing_token);
-    let (stored_seen, stored_renewal): (DateTime<Utc>, DateTime<Utc>) =
+    let (stored_seen, stored_renewal): (OffsetDateTime, OffsetDateTime) =
         sqlx::query_as("SELECT last_seen_at, lease_expires_at FROM node_leases WHERE node_id = $1")
             .bind(&node_id)
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(renewal.lease_expires_at, UtcTimestamp::from(stored_renewal));
+    assert_eq!(
+        renewal.lease_expires_at.unix_nanoseconds(),
+        stored_renewal.unix_timestamp_nanos()
+    );
     assert!(
         renewal.lease_expires_at >= first_expiry,
         "a heartbeat pushes the expiry forward"
     );
     let p = presence().await;
     assert_eq!(p["online"], json!(true), "presence stays online");
-    assert_eq!(p["last_seen_at"], json!(stored_seen));
-    assert_eq!(p["lease_expires_at"], json!(stored_renewal));
+    for (field, stored) in [
+        ("last_seen_at", stored_seen),
+        ("lease_expires_at", stored_renewal),
+    ] {
+        let wire = p[field].as_str().expect("a stored presence timestamp");
+        let expected = UtcTimestamp::from_unix_parts(stored.unix_timestamp(), stored.nanosecond())
+            .expect("stored presence timestamp is in range");
+        assert_eq!(wire, expected.to_rfc3339().replace("+00:00", "Z"));
+    }
     assert_eq!(p["state"], json!("available"), "the derived state: {p}");
 
     // A second heartbeat renews again — and the lease is visible through the API.
@@ -3835,8 +3851,9 @@ async fn the_offline_known_distinction_and_the_operator_enumeration() {
         p["lease_expires_at"].as_str().is_some(),
         "the expired node's expiry is visible: {p}"
     );
+    let expiry: UtcTimestamp = p["lease_expires_at"].as_str().unwrap().parse().unwrap();
     assert!(
-        p["lease_expires_at"].as_str().unwrap() < chrono::Utc::now().to_rfc3339().as_str(),
+        expiry < UtcTimestamp::now(),
         "the visible expiry is in the past: {p}"
     );
 
@@ -4248,14 +4265,13 @@ async fn a_revoked_nodes_live_lease_stops_being_extended() {
         .json()
         .await
         .unwrap();
-    let still: chrono::DateTime<chrono::Utc> = presence["lease_expires_at"]
+    let still: UtcTimestamp = presence["lease_expires_at"]
         .as_str()
         .expect("a lease expiry")
         .parse()
         .expect("an RFC3339 expiry");
     assert_eq!(
-        UtcTimestamp::from(still),
-        lease_at_open,
+        still, lease_at_open,
         "the refused renewal moved nothing — the session runs out on the clock \
          it already had"
     );
@@ -5955,6 +5971,15 @@ async fn a_heartbeat_cannot_revive_a_lease_that_lapsed_mid_request() {
     server.crash();
 }
 
+const PROCESS_LEASE_SKEW: time::Duration = time::Duration::minutes(10);
+
+fn skewed_lease_observation() -> UtcTimestamp {
+    let skewed = OffsetDateTime::now_utc() + PROCESS_LEASE_SKEW;
+    let fraction = skewed.nanosecond() / 1_000 * 1_000 + 123;
+    UtcTimestamp::from_unix_parts(skewed.unix_timestamp(), fraction)
+        .expect("the skewed observation is in the UTC calendar")
+}
+
 /// `SIGNOFF-REPAIR.4.2.3.1` — a lease lasts `LEASE_TTL` of DATABASE time
 /// whatever the server process believes the time is.
 ///
@@ -5962,9 +5987,9 @@ async fn a_heartbeat_cannot_revive_a_lease_that_lapsed_mid_request() {
 /// `node_presence.online` — the product's published answer to "is this node
 /// online?" — and `renew_lease`'s own `WHERE` compared it against the database's
 /// `now()`, while both admission checks compared it against the process's
-/// `Utc::now()`. Whichever clock read it, the value was WRITTEN as
-/// `Utc::now() + LEASE_TTL`, so with the process clock ahead of the database by
-/// `S` the lease was observably live for `LEASE_TTL + S`, and behind, for
+/// process clock. Whichever clock read it, the value was written as the process
+/// clock plus `LEASE_TTL`. With the process clock ahead of the database by
+/// `S`, the lease was observably live for `LEASE_TTL + S`, and behind, for
 /// `LEASE_TTL - S`. The published 60 s was a nominal TTL, not one any reader
 /// was given.
 ///
@@ -5990,37 +6015,38 @@ async fn an_issued_lease_lasts_one_ttl_of_database_time() {
     let node_id = "nod_00000000-0000-7000-8000-000000000431".to_string();
     seed_node(&pool, &node_id).await;
 
-    let skew = chrono::Duration::minutes(10);
-    let skewed = Utc::now() + skew;
-    let skewed = chrono::DateTime::from_timestamp_micros(skewed.timestamp_micros()).unwrap()
-        + chrono::Duration::nanoseconds(123);
+    let skewed = skewed_lease_observation();
     let (_token, _epoch, handed_to_the_node) = state
-        .issue_lease(&node_id, skewed.into())
+        .issue_lease(&node_id, skewed)
         .await
         .expect("a lease issues under a skewed process clock");
 
-    let (last_seen, issued, stored, remaining): (DateTime<Utc>, DateTime<Utc>, DateTime<Utc>, f64) =
-        sqlx::query_as(
-            "SELECT last_seen_at, issued_at, lease_expires_at, \
+    let (last_seen, issued, stored, remaining): (
+        OffsetDateTime,
+        OffsetDateTime,
+        OffsetDateTime,
+        f64,
+    ) = sqlx::query_as(
+        "SELECT last_seen_at, issued_at, lease_expires_at, \
                     EXTRACT(EPOCH FROM (lease_expires_at - now()))::float8 \
              FROM node_leases WHERE node_id = $1",
-        )
-        .bind(&node_id)
-        .fetch_one(&pool)
-        .await
-        .expect("read the lease row back");
+    )
+    .bind(&node_id)
+    .fetch_one(&pool)
+    .await
+    .expect("read the lease row back");
 
     assert_eq!(
-        last_seen.timestamp_micros(),
-        skewed.timestamp_micros(),
+        last_seen.unix_timestamp_nanos() + 123,
+        skewed.unix_nanoseconds(),
         "the stored observation preserves the skew at microsecond precision"
     );
-    assert_eq!(last_seen.timestamp_subsec_nanos() % 1_000, 0);
+    assert_eq!(last_seen.nanosecond() % 1_000, 0);
     assert_eq!(issued, last_seen);
     println!(
         "  .4.2.3.1 issue_lease with the process clock {} min ahead: stored expiry {stored}, \
          {remaining:.1} s of lease left on the DATABASE clock",
-        skew.num_minutes()
+        PROCESS_LEASE_SKEW.whole_minutes()
     );
 
     assert_eq!(LEASE_TTL, std::time::Duration::from_secs(60));
@@ -6032,8 +6058,8 @@ async fn an_issued_lease_lasts_one_ttl_of_database_time() {
          process↔database skew and the published TTL is nominal"
     );
     assert_eq!(
-        handed_to_the_node,
-        UtcTimestamp::from(stored),
+        handed_to_the_node.unix_nanoseconds(),
+        stored.unix_timestamp_nanos(),
         "the handshake must hand the node the expiry the store actually holds"
     );
 }
@@ -6059,36 +6085,32 @@ async fn a_renewed_lease_lasts_one_ttl_of_database_time() {
         .await
         .expect("the session opens on an honest clock");
 
-    let skew = chrono::Duration::minutes(10);
-    let skewed = Utc::now() + skew;
-    let skewed = chrono::DateTime::from_timestamp_micros(skewed.timestamp_micros()).unwrap()
-        + chrono::Duration::nanoseconds(123);
+    let skewed = skewed_lease_observation();
     let handed_to_the_node = state
-        .renew_lease(&node_id, epoch, skewed.into())
+        .renew_lease(&node_id, epoch, skewed)
         .await
         .expect("the heartbeat renews under a skewed process clock");
 
-    let (last_seen, stored, remaining): (chrono::DateTime<Utc>, chrono::DateTime<Utc>, f64) =
-        sqlx::query_as(
-            "SELECT last_seen_at, lease_expires_at, \
+    let (last_seen, stored, remaining): (OffsetDateTime, OffsetDateTime, f64) = sqlx::query_as(
+        "SELECT last_seen_at, lease_expires_at, \
                     EXTRACT(EPOCH FROM (lease_expires_at - now()))::float8 \
              FROM node_leases WHERE node_id = $1",
-        )
-        .bind(&node_id)
-        .fetch_one(&pool)
-        .await
-        .expect("read the lease row back");
+    )
+    .bind(&node_id)
+    .fetch_one(&pool)
+    .await
+    .expect("read the lease row back");
 
     assert_eq!(
-        last_seen.timestamp_micros(),
-        skewed.timestamp_micros(),
+        last_seen.unix_timestamp_nanos() + 123,
+        skewed.unix_nanoseconds(),
         "the stored observation preserves the skew at microsecond precision"
     );
-    assert_eq!(last_seen.timestamp_subsec_nanos() % 1_000, 0);
+    assert_eq!(last_seen.nanosecond() % 1_000, 0);
     println!(
         "  .4.2.3.1 renew_lease with the process clock {} min ahead: stored expiry {stored}, \
          {remaining:.1} s of lease left on the DATABASE clock",
-        skew.num_minutes()
+        PROCESS_LEASE_SKEW.whole_minutes()
     );
 
     let ttl = LEASE_TTL.as_secs_f64();
@@ -6099,8 +6121,8 @@ async fn a_renewed_lease_lasts_one_ttl_of_database_time() {
          runs ahead extends the session further than the contract allows"
     );
     assert_eq!(
-        handed_to_the_node,
-        UtcTimestamp::from(stored),
+        handed_to_the_node.unix_nanoseconds(),
+        stored.unix_timestamp_nanos(),
         "the heartbeat must hand the node the expiry the store actually holds"
     );
 }

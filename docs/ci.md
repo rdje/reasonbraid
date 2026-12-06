@@ -150,8 +150,8 @@ On `5b3b00c8`, the complete local checkpoint passed. The ordinary fast-forward
 passed the outgoing source and dependency checks. GitHub passed strict Linux
 Clippy and then found three queued raw-frame test timeouts and two SQLite
 fixture lock errors. The test job stopped before its schema upload. The
-published linked book, both supply-chain checks and all three rollback
-rehearsals passed.
+published linked book, PostgreSQL, both supply-chain checks and all three
+rollback rehearsals passed.
 [Follow-up Linux Rust job](https://github.com/rdje/reasonbraid/actions/runs/47651977476/job/146089872400)
 
 The queued raw-frame tests use the controller's existing five-second limit.
@@ -170,6 +170,12 @@ workspace check with 2,263 passes and 84 ignored. Its published archive contains
 exactly 98 canonical schemas, each byte-identical to the clean local export.
 The three aliases produced by explicit local recipes are optional.
 [Linux Rust job](https://github.com/rdje/reasonbraid/actions/runs/47674502025/job/146161039094)
+
+All three hosted workflows passed on `c5ce8880`. The PostgreSQL job ran 2,149
+Python tests with 28 skips, passed 893 live Rust database tests and passed all
+34 crash-and-reconnect demo assertions. The linked mdBook, rollback rehearsal,
+doctrine gate and both scanner checks passed on the same revision.
+[GitHub publication check](https://github.com/rdje/reasonbraid/actions/runs/47674502025)
 
 ## External dependency revalidation
 

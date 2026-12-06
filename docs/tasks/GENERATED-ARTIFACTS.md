@@ -1113,7 +1113,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     historical audit/qualification claim.
 
 - ID: `GENERATED-ARTIFACTS.4`
-  Status: `active` — prepare the authorized fast-forward
+  Status: `active` — the fast-forward and ordinary follow-ups are verified. The historical locator work remains under `.4.1`.
   Goal: retain the existing commit chain, qualify the exact source tip, and
     publish through the ordinary fast-forward with the approved legacy scope.
     Enforce the source-only rule on outgoing commits outside the audited prefix.
@@ -1214,7 +1214,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Record the preparation and authorization boundary in the book and runbook.
 
 - ID: `GENERATED-ARTIFACTS.4.2`
-  Status: `active` — the authorized fast-forward is confirmed at `e8c7e202`; remote checks continue.
+  Status: `active` — the authorized fast-forward and two ordinary follow-ups are verified. Finalize the original authorization record.
   Owner: engineering, ordinary fast-forward preparation.
   Authority: on December 4 the director preserved history, greenlighted this
     push after hearing the exact blockers, and required later pushes to need
@@ -1225,7 +1225,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     confirmed publication consumes the exception.
   Outcome: GitHub advertises the exact published revision after normal
     outgoing-history and advisory checks. The one-time authorization is
-    consumed. The follow-up Linux repair uses the regular outgoing-history gate.
+  consumed. Both follow-up pushes, to `5b3b00c8` and `c5ce8880`, passed the
+  regular outgoing-history gate. All hosted checks passed on `c5ce8880`.
 
 - ID: `GENERATED-ARTIFACTS.4.3`
   Status: `done` — check generated artifacts across outgoing history
@@ -1695,7 +1696,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     before required authority and full verification.
 
 - ID: `GENERATED-ARTIFACTS.6`
-  Status: `active` — `c5ce8880` passed exact local qualification and the hosted Linux Rust job. Consume the hosted PostgreSQL verdict.
+  Status: `active` — `c5ce8880` passed exact local and hosted qualification. Remaining defect work resumes after peer reminders.
   Owner: engineering, exact-revision pre-push and remote qualification.
   Goal: after the read-only publication boundary audit, run the full clean
     regeneration/checkpoint/gates plus make schemas on the
@@ -4578,6 +4579,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     trigger changes, preserve the canceled-observer and report-retry
     assertions, and rerun both complete original host-cycle controls.
 
+- ID: `GENERATED-ARTIFACTS.6.35`
+  Status: `done` — all hosted workflows and PostgreSQL demo assertions passed on `c5ce8880`.
+  Owner: REASONBRAID-REPAIR-1971, after the clean Linux schema verification commit `af360ad2`.
+  Acceptance: verify the exact hosted Python, PostgreSQL and demo results,
+    account for the original push and both standard follow-ups, and record
+    the handoff to the queued peer reminder work.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -4609,7 +4617,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `active` | Consume the `c5ce8880` hosted PostgreSQL verdict and close publication qualification. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Publication qualification passed. Record the `.4.2` authorization closure, then resume peer reminders. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4819,6 +4827,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xo | `GENERATED-ARTIFACTS.6.31` | `done` | The FIFO backpressure control passes and preserves the exact filler and no-write checks. |
 | 1xp | `GENERATED-ARTIFACTS.6.33` | `done` | Five native frame controls pass with the existing deadline limit. |
 | 1xq | `GENERATED-ARTIFACTS.6.34` | `done` | Both original host-cycle tests pass with explicit writer transactions and the exact trigger error. |
+| 1xr | `GENERATED-ARTIFACTS.6.35` | `done` | Hosted PostgreSQL, the demo and every other workflow passed on `c5ce8880`. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -4831,7 +4840,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1j | `GENERATED-ARTIFACTS.6.5` | `done` | Four journal tests pass through the behavioral checks with schema 20. |
 | 1t | `GENERATED-ARTIFACTS.6.4` | `done` | All-target strict workspace lint and nine focused tests pass. |
 | 1r | `GENERATED-ARTIFACTS.6.3` | `done` | The cleanup predicate passes focused strict lint with the same custody variants. |
-| 1p | `GENERATED-ARTIFACTS.4.2` | `active` | Exact one-time exception authorized. Complete the required local verification before publishing. |
+| 1p | `GENERATED-ARTIFACTS.4.2` | `active` | The first push consumed the exception and both follow-ups passed the normal push gates. Record the closure. |
 | 1g | `GENERATED-ARTIFACTS.4.3` | `done` | Outgoing history check passes the exact authorized prefix and guards future commits. |
 | 1f | `GENERATED-ARTIFACTS.5.10` | `done` | Verified and removed two synthetic fixture state files with zero residue. |
 | 1d | `GENERATED-ARTIFACTS.5.8.3` | `pending` | Establish shared legacy compiler link ownership before extending safe retirement. |
@@ -4844,7 +4853,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
 | 5 | `GENERATED-ARTIFACTS.2.4.4` | `done` | All fourteen historical5 exports reproduce exactly from source. |
 | 6 | `GENERATED-ARTIFACTS.2.5` | `done` | Cold complete export recipe passes; actual remote upload remains .6. |
-| 7 | `GENERATED-ARTIFACTS.4` | `active` | Preserve history and consume the authorized fast-forward results. |
+| 7 | `GENERATED-ARTIFACTS.4` | `active` | The fast-forward is verified and history is preserved. Historical locator work remains. |
 | 10 | `GENERATED-ARTIFACTS.1.1` | `done` | Portable gate/scaffold and hook-helper control reach repaired. |
 | 11 | `GENERATED-ARTIFACTS.1` | `done` | Local views untracked/regenerated; declared index safety enforced. |
 
@@ -9358,3 +9367,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ARTIFACT COMPARISON** — Published artifact `15999595625` downloaded successfully. The archive CRC is valid and it contains exactly 98 unique canonical JSON paths. Each file's SHA-256 matches the clean local export. The explicit local alias recipes account for the three additional local paths.
 - [x] **LOCKSTEP** — Update CI, the building annex, the task index and the resume pointer. Archive and comparison outputs remain ignored.
 - Commit: REASONBRAID-REPAIR-1970 (leaf GENERATED-ARTIFACTS.6.18.2).
+
+## Change record — GENERATED-ARTIFACTS.6.35
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1971 | Close the hosted publication qualification
+- Behavior: GitHub verified the ordinary follow-up to `c5ce8880` through the Rust, PostgreSQL, rollback, book, doctrine and supply-chain gates.
+- Limits: exact `c5ce8880` qualification. The original published revision and the first follow-up each exposed failures that the subsequent commits repaired.
+- Documentation: current
+- [x] **POSTGRESQL** — Hosted run `47674502025`, job `146161038952`, ran 2,149 Python tests and reported OK with 28 skips. The live Rust database collection passed 893 tests. The demo passed all 34 assertions, the owned cluster was removed and the browser runner completed. The downloaded mailbox-control archive contains qualified exit-zero send, reservation, admission and private-release receipts.
+- [x] **PUBLICATION** — Rust `47674502025`, doctrines `47674502109` and supply-chain `47674501963` all concluded success. The hosted book includes nine linked crate indexes and the CI repair guidance. The rollback archive binds `5b3b00c8` to `c5ce8880` and reports successful restore, Server, Node and worktree cleanup. The downloaded scanner receipts verify both pinned versions and exit zero.
+- [x] **LOCKSTEP** — Keep the exact hosted and schema outcomes in the CI guide and building annex. Record the separate original authorization closure before the queued peer reminder work. The initial commit hook caught a frontier mismatch and a missing record for the concurrent `.4.2` status change. The index now matches the owning frontier, and `.4.2` will close through its own commit. Archive and job outputs remain ignored.
+- Commit: REASONBRAID-REPAIR-1971 (leaf GENERATED-ARTIFACTS.6.35).

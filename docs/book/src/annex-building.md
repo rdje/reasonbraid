@@ -1348,6 +1348,11 @@ export byte for byte. The three explicit aliases remain available through
 their local recipes.
 [GitHub Linux check and schema export](https://github.com/rdje/reasonbraid/actions/runs/47674502025/job/146161039094)
 
+The same publication passed its hosted PostgreSQL suite and all 34 assertions
+in the crash-and-reconnect demonstration. The rollback rehearsal, linked book,
+doctrine gate and both supply-chain checks also passed.
+[GitHub publication check](https://github.com/rdje/reasonbraid/actions/runs/47674502025)
+
 The runner supplies a private matching synthetic passfile under its owned cluster
 and explicit loopback defaults. SQLx can fall back to the home passfile after a
 missing or unmatched custom file, so the former nonexistent placeholder did not

@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1970` — verify the published Linux schema archive.
+- latest_commit: `REASONBRAID-REPAIR-1971` — close the hosted publication qualification.
 - active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6` (`active`).
-- next_action: Consume the hosted PostgreSQL verdict for `c5ce8880` in GitHub run `47674502025` and close publication qualification. Its Linux Rust job and published schema comparison passed.
+- next_action: Record closure of the original push authorization under `.4.2`, then resume coalesced unread-mail reminders. All hosted checks passed on `c5ce8880`.

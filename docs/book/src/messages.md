@@ -443,8 +443,8 @@ To inspect the messages, pass `unopened_before` from the event to
 and acknowledgements. A busy, silent or disconnected subscription can be
 checked in a later scan. The running server spaces notices across reconnects
 for the same role. Restarting the server clears that timing state. The inbox
-retains its own durability and expiry rules. Native listener activity display
-is pending.
+retains its own durability and expiry rules. The checkout CLI shows reminders
+in [mailbox activity](cli.md#include-activity-text-for-a-user-facing-display).
 
 #### Choose optional push events
 

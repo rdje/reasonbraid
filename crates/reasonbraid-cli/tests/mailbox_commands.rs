@@ -1416,6 +1416,7 @@ async fn role_wait_reconnects_and_reads_only_on_ready_and_new_mail() {
                 "event: ready\ndata: {}\n\n",
                 "event: heartbeat\ndata: {}\n\n",
                 "event: subscription_check\ndata: {\"check_id\":\"01a23e12-3456-7890-aabb-ccddeeff0011\"}\n\n",
+                "event: unread_reminder\ndata: {\"unopened_before\":\"2026-12-06T17:30:00Z\"}\n\n",
                 "event: read_receipt\ndata: {}\n\n",
                 "event: peer_name_changed\ndata: {}\n\n",
                 "event: server_stopping\ndata: {}\n\n",
@@ -1518,9 +1519,13 @@ async fn role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect()
     assert_listener_notices(&[], &expected).await;
 }
 
-fn listener_notices() -> [Value; 5] {
+const UNREAD_REMINDER_FRAME: &str =
+    "event: unread_reminder\ndata: {\"unopened_before\":\"2026-12-06T17:30:00Z\"}\n\n";
+
+fn listener_notices() -> [Value; 6] {
     [
         json!({"event": "ready", "message_ids": [], "has_more": false}),
+        json!({"event": "unread_reminder", "unopened_before": "2026-12-06T17:30:00Z"}),
         json!({"event": "mailbox_changed", "message_ids": ["msg_first"], "has_more": false}),
         json!({"event": "mailbox_changed", "message_ids": ["msg_first", "msg_second"], "has_more": true}),
         json!({"event": "disconnected"}),
@@ -1536,6 +1541,7 @@ async fn role_listener_formats_shared_activity_levels() {
             "quiet",
             [
                 None,
+                Some("ReasonBraid unread mail is waiting."),
                 Some("ReasonBraid mail is waiting."),
                 Some("ReasonBraid mail is waiting."),
                 Some(reconnecting),
@@ -1546,6 +1552,7 @@ async fn role_listener_formats_shared_activity_levels() {
             "normal",
             [
                 Some("ReasonBraid mailbox connected. 0 waiting."),
+                Some("ReasonBraid reminder. Older unread mail is waiting."),
                 Some("ReasonBraid mailbox updated. 1 waiting."),
                 Some("ReasonBraid mailbox updated. 2+ waiting."),
                 Some(reconnecting),
@@ -1556,6 +1563,7 @@ async fn role_listener_formats_shared_activity_levels() {
             "verbose",
             [
                 Some("ReasonBraid mailbox connected. 0 waiting on the first page. No more pages."),
+                Some("ReasonBraid reminder. Mail received before 2026-12-06 17:30:00 UTC is still unread."),
                 Some("ReasonBraid mailbox updated. 1 waiting on the first page. No more pages."),
                 Some("ReasonBraid mailbox updated. 2 waiting on the first page. More pages available."),
                 Some(reconnecting),
@@ -1580,6 +1588,7 @@ async fn role_listener_streams_only_activity_text() {
     let reconnecting = "ReasonBraid mailbox disconnected. Reconnecting.";
     let expected = [
         "ReasonBraid mailbox connected. 0 waiting.",
+        "ReasonBraid reminder. Older unread mail is waiting.",
         "ReasonBraid mailbox updated. 1 waiting.",
         "ReasonBraid mailbox updated. 2+ waiting.",
         reconnecting,
@@ -1589,6 +1598,7 @@ async fn role_listener_streams_only_activity_text() {
     assert_listener_notices(&["--text"], &expected).await;
 
     let expected = [
+        "ReasonBraid unread mail is waiting.",
         "ReasonBraid mail is waiting.",
         "ReasonBraid mail is waiting.",
         reconnecting,
@@ -1599,6 +1609,7 @@ async fn role_listener_streams_only_activity_text() {
 
     let expected = [
         "ReasonBraid mailbox connected. 0 waiting on the first page. No more pages.",
+        "ReasonBraid reminder. Mail received before 2026-12-06 17:30:00 UTC is still unread.",
         "ReasonBraid mailbox updated. 1 waiting on the first page. No more pages.",
         "ReasonBraid mailbox updated. 2 waiting on the first page. More pages available.",
         reconnecting,
@@ -1645,9 +1656,12 @@ async fn assert_listener_notices(options: &[&str], expected: &[String]) {
                 Body::from(
                     [
                         check.as_str(),
+                        UNREAD_REMINDER_FRAME,
                         "event: ready\ndata: {}\n\n",
                         "event: subscription_check\ndata: {\"check_id\":\"invalid\"}\n\n",
                         check.as_str(),
+                        "event: unread_reminder\ndata: {\"unopened_before\":\"invalid\"}\n\n",
+                        UNREAD_REMINDER_FRAME,
                         "event: mailbox_changed\ndata: {}\n\n",
                         "event: heartbeat\ndata: {}\n\n",
                         "event: mailbox_changed\ndata: {}\n\n",
@@ -2050,7 +2064,9 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
                     Ok::<_, std::io::Error>(Bytes::from_static(b"event: ready\ndata: {}\n\n"));
                 let changed = stream::once(async move {
                     change.notified().await;
-                    Ok(Bytes::from_static(b"event: mailbox_changed\ndata: {}\n\n"))
+                    Ok(Bytes::from(format!(
+                        "{UNREAD_REMINDER_FRAME}event: mailbox_changed\ndata: {{}}\n\n"
+                    )))
                 });
                 let body = Body::from_stream(
                     stream::iter([ready])
@@ -2140,24 +2156,33 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     assert_eq!(next_notice(&mut notices).await, ready_notice);
     let first = worker_pid(supervisor_id);
     let mut followers = Vec::new();
-    for (level, format, expected, updated) in [
-        ("quiet", None, "ReasonBraid mail is waiting.", None),
+    for (level, format, expected, reminder, updated) in [
+        (
+            "quiet",
+            None,
+            "ReasonBraid mail is waiting.",
+            "ReasonBraid unread mail is waiting.",
+            None,
+        ),
         (
             "normal",
             None,
             ready_notice,
+            "ReasonBraid reminder. Older unread mail is waiting.",
             Some("ReasonBraid mailbox updated. 0 waiting."),
         ),
         (
             "verbose",
             None,
             "ReasonBraid mailbox connected. 1 waiting on the first page. No more pages.",
+            "ReasonBraid reminder. Mail received before 2026-12-06 17:30:00 UTC is still unread.",
             Some("ReasonBraid mailbox updated. 0 waiting on the first page. No more pages."),
         ),
         (
             "normal",
             Some("--json"),
             r#"{"activity":{"severity":"info","text":"ReasonBraid mailbox connected. 1 waiting."}}"#,
+            r#"{"activity":{"severity":"info","text":"ReasonBraid reminder. Older unread mail is waiting."}}"#,
             Some(
                 r#"{"activity":{"severity":"info","text":"ReasonBraid mailbox updated. 0 waiting."}}"#,
             ),
@@ -2166,6 +2191,7 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
             "quiet",
             Some("--events"),
             r#"{"activity":{"severity":"info","text":"ReasonBraid mail is waiting."},"event":"ready"}"#,
+            r#"{"activity":{"severity":"info","text":"ReasonBraid unread mail is waiting."},"event":"unread_reminder"}"#,
             Some(r#"{"event":"mailbox_changed"}"#),
         ),
     ] {
@@ -2192,7 +2218,7 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
             .unwrap();
         let mut lines = BufReader::new(follower.stdout.take().unwrap()).lines();
         assert_eq!(next_notice(&mut lines).await, expected);
-        followers.push((follower, lines, format, expected, updated));
+        followers.push((follower, lines, format, expected, reminder, updated));
     }
     assert_eq!(requests.load(Ordering::SeqCst), 1);
     assert_eq!(inbox_reads.load(Ordering::SeqCst), 1);
@@ -2212,9 +2238,14 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     change.notify_one();
     assert_eq!(
         next_notice(&mut notices).await,
+        "ReasonBraid reminder. Older unread mail is waiting."
+    );
+    assert_eq!(
+        next_notice(&mut notices).await,
         "ReasonBraid mailbox updated. 0 waiting."
     );
-    for (_, lines, _, _, updated) in &mut followers {
+    for (_, lines, _, _, reminder, updated) in &mut followers {
+        assert_eq!(next_notice(lines).await, *reminder);
         if let Some(updated) = updated {
             assert_eq!(next_notice(lines).await, *updated);
         }
@@ -2251,7 +2282,7 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     assert_eq!(next_notice(&mut notices).await, ready_notice);
     let replacement = worker_pid(supervisor_id);
     assert_ne!(replacement, first);
-    for (follower, lines, format, expected, _) in &mut followers {
+    for (follower, lines, format, expected, _, _) in &mut followers {
         if *format == Some("--events") {
             assert_eq!(next_notice(lines).await, r#"{"event":"unavailable"}"#);
         }

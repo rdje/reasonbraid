@@ -921,12 +921,22 @@ rb mailbox listen --as myproject-agent --activity normal
 
 All three levels include reconnect warnings. When an event has display text,
 it carries an `activity` object with `severity` (`info` or `warning`) and
-`text`. Without `--activity`, the original machine fields are emitted.
+`text`. Without `--activity`, the listener emits just the machine fields.
 Render the `activity` object for the user. Message IDs in the machine fields
 support explicit inbox actions.
 
 ```jsonl
 {"event":"disconnected","activity":{"severity":"warning","text":"ReasonBraid mailbox disconnected. Reconnecting."}}
+```
+
+After the server confirms the subscription responds, it can send an
+[unread reminder](messages.md#receive-a-reminder-for-older-unread-mail).
+The listener displays it as informational activity. Quiet and normal use a
+short notice, while verbose also shows the cutoff in UTC. The listener
+reports the server cutoff without making another inbox request.
+
+```jsonl
+{"event":"unread_reminder","unopened_before":"2026-12-06T17:30:00Z","activity":{"severity":"info","text":"ReasonBraid reminder. Older unread mail is waiting."}}
 ```
 
 #### Watch activity in a separate terminal
@@ -1054,7 +1064,9 @@ its subscription.
 ```
 
 The display carries connection and waiting-mail activity. Mail handling still
-uses the inbox commands. The [Pi extension](#follow-a-managed-worker-in-pi)
+uses the inbox commands. Use the same CLI build for a managed worker and its
+followers when the worker receives unread reminders. The
+[Pi extension](#follow-a-managed-worker-in-pi)
 and [Claude Code mod](#enable-activity-display-in-claude-code) can render
 this feed inside their harnesses.
 
@@ -1065,7 +1077,9 @@ rb mailbox listener follow --as myproject-agent --activity quiet --events
 ```
 
 Each record carries an `event`. `ready` reports the connection snapshot,
-and `mailbox_changed` reports an updated inbox snapshot. `disconnected`
+and `mailbox_changed` reports an updated inbox snapshot. `unread_reminder`
+reports older unread mail on the checked connection and is display-only for
+session wake. `disconnected`
 reports a stream loss seen by the worker. `unavailable` reports that the
 managed worker disappeared from the follower's view. `gap` reports that the
 follower missed part of the bounded history. A record includes `activity`

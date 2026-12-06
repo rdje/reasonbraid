@@ -1,4 +1,5 @@
 use crate::{ApiClient, CliError, PRINCIPAL_HEADER};
+use reasonbraid_core::UtcTimestamp;
 use reqwest::header::{ACCEPT, CONTENT_TYPE};
 use reqwest::StatusCode;
 use serde::Deserialize;
@@ -18,6 +19,7 @@ enum MailEvent {
     Changed,
     Heartbeat,
     Check,
+    UnreadReminder,
     Stopping,
 }
 
@@ -33,7 +35,15 @@ pub(super) enum SubscriptionEvent<'a> {
         messages: &'a [Value],
         has_more: bool,
     },
+    UnreadReminder {
+        unopened_before: UtcTimestamp,
+    },
     Disconnected,
+}
+
+#[derive(Deserialize)]
+struct UnreadReminder {
+    unopened_before: UtcTimestamp,
 }
 
 #[derive(Default)]
@@ -78,6 +88,7 @@ impl EventFrame {
                 b"mailbox_changed" => Some(MailEvent::Changed),
                 b"heartbeat" => Some(MailEvent::Heartbeat),
                 b"subscription_check" => Some(MailEvent::Check),
+                b"unread_reminder" => Some(MailEvent::UnreadReminder),
                 b"server_stopping" => Some(MailEvent::Stopping),
                 _ => None,
             };
@@ -112,7 +123,7 @@ pub(super) async fn wait_for_mail(
         SubscriptionMode::Wait(wait),
         |event| match event {
             SubscriptionEvent::Inbox { messages, .. } => Ok(!messages.is_empty()),
-            SubscriptionEvent::Disconnected => Ok(false),
+            SubscriptionEvent::UnreadReminder { .. } | SubscriptionEvent::Disconnected => Ok(false),
         },
     )
     .await
@@ -230,6 +241,12 @@ async fn listen(
                 MailEvent::Stopping => return Ok(None),
                 MailEvent::Check if continuous && *caught_up => {
                     answer_check(api, role, &data).await;
+                    continue;
+                }
+                MailEvent::UnreadReminder if continuous && *caught_up => {
+                    if let Ok(UnreadReminder { unopened_before }) = serde_json::from_slice(&data) {
+                        observe(SubscriptionEvent::UnreadReminder { unopened_before })?;
+                    }
                     continue;
                 }
                 MailEvent::Ready if !*caught_up => (),

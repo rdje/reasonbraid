@@ -35,7 +35,7 @@ use crate::{
 };
 use reasonbraid_core::{
     AgentRoleId, EventId, HumanPrincipalId, MailboxBody, MailboxMessageRef, MailboxResources,
-    TenantId, MAX_MAILBOX_BODY_BYTES,
+    TenantId, UtcTimestamp, MAX_MAILBOX_BODY_BYTES,
 };
 use reqwest::{header, Method};
 use serde::{Deserialize, Serialize};
@@ -649,6 +649,9 @@ enum ListenerActivity {
         waiting: usize,
         has_more: bool,
     },
+    UnreadReminder {
+        unopened_before: UtcTimestamp,
+    },
     Disconnected,
 }
 
@@ -666,13 +669,14 @@ impl ListenerActivity {
         match self {
             Self::Inbox { ready: true, .. } => "ready",
             Self::Inbox { ready: false, .. } => "mailbox_changed",
+            Self::UnreadReminder { .. } => "unread_reminder",
             Self::Disconnected => "disconnected",
         }
     }
 
     fn stream_state(self) -> ListenerStreamState {
         match self {
-            Self::Inbox { .. } => ListenerStreamState::Ready,
+            Self::Inbox { .. } | Self::UnreadReminder { .. } => ListenerStreamState::Ready,
             Self::Disconnected => ListenerStreamState::Reconnecting,
         }
     }
@@ -684,6 +688,18 @@ impl ListenerActivity {
                 waiting,
                 has_more,
             } => level.inbox(ready, waiting, has_more),
+            Self::UnreadReminder { unopened_before } => Some(MailboxActivity {
+                severity: "info",
+                text: match level {
+                    ActivityVerbosity::Quiet => "ReasonBraid unread mail is waiting.".into(),
+                    ActivityVerbosity::Normal => {
+                        "ReasonBraid reminder. Older unread mail is waiting.".into()
+                    }
+                    ActivityVerbosity::Verbose => format!(
+                        "ReasonBraid reminder. Mail received before {unopened_before} is still unread."
+                    ),
+                },
+            }),
             Self::Disconnected => Some(MailboxActivity {
                 severity: "warning",
                 text: "ReasonBraid mailbox disconnected. Reconnecting.".into(),
@@ -780,6 +796,10 @@ async fn listen_notices(
             SubscriptionEvent::Disconnected if stream == ListenerStreamState::Reconnecting => {
                 return Ok(false)
             }
+            SubscriptionEvent::UnreadReminder { unopened_before } => (
+                json!({"event": "unread_reminder", "unopened_before": unopened_before}),
+                ListenerActivity::UnreadReminder { unopened_before },
+            ),
             SubscriptionEvent::Disconnected => (
                 json!({"event": "disconnected"}),
                 ListenerActivity::Disconnected,

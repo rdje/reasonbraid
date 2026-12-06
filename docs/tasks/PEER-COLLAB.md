@@ -50483,8 +50483,8 @@ silently promoted.
                   reminder. Coalesce waiting mail into one scoped notice,
                   with repeat-safe behavior across successive scans.
               - ID: `PEER-COLLAB.4.6.2.6.8.4.3`
-                Status: `pending` — show reminders in shared mailbox activity
-                Owner: engineering, native listener and follower display.
+                Status: `done` — show reminders in shared mailbox activity
+                Owner: REASONBRAID-REPAIR-1974, after clean `95a0c823`.
                 Acceptance: display the scoped reminder through the listener's
                   existing verbosity. Keep normal delivery, receipts and
                   session wake admission independent.
@@ -52138,7 +52138,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.8.4.3` | `pending` | Show unread reminders in the native listener and follower. |
+| 1 | `PEER-COLLAB.4.6.2.6.8.4.4` | `pending` | Verify unread reminders through the checkout server, native listener and follower. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
@@ -96656,3 +96656,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same run preserves manual check readiness, busy, timeout and disconnect behavior. The regular and foreign streams receive no reminder. The recipient inbox returns the same JSON values before and after the notice, and a reconnect during the cooldown produces no repeat.
 - [x] **LOCKSTEP** — Document the startup setting, event data and lifetime in the mailbox chapter. Advance to native activity display and schedule composed verification after it.
 - Commit: REASONBRAID-REPAIR-1973 (leaf PEER-COLLAB.4.6.2.6.8.4.2).
+
+## Change record — PEER-COLLAB.4.6.2.6.8.4.3
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1974 | Show unread reminders in mailbox activity
+- Behavior: the continuous CLI listener validates and displays the server's `unread_reminder` after the initial inbox read. Direct JSON carries the cutoff. The managed worker records one activity event and followers render it using their selected verbosity.
+- Limits: scoped to checkout listener display. Use the same CLI build for a managed worker and its followers when reminders are present in the feed. Composed checkout verification is owned by `.4.6.2.6.8.4.4`. Shared service activation is pending.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — `git show 95a0c823:crates/reasonbraid-cli/src/mailbox/events.rs` shows that the CLI drops event names outside its mailbox event enum. Its activity feed knows inbox updates and disconnects. Neither path recognizes the server's new reminder.
+- [x] **FIX** — Accept the typed cutoff on a ready continuous stream, emit the distinct event, and use the existing bounded activity feed. Leave the inbox read and the stream's lifecycle deadline on their existing paths.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands -j 1` with exact filters for the shared activity levels, single continuous stream, text output, managed supervisor recovery and one-shot reconnect passes all five. Pre-ready and malformed reminders produce no activity. A valid reminder appears once in direct JSON, text and each managed follower format, with the expected verbosity.
+- [x] **NO REGRESSION** — The same run preserves the exact inbox and check request sequence, ordinary updates, the one-shot wait, worker replacement and stop. The Pi wake observer in `crates/reasonbraid-cli/integrations/pi/wake.mjs` accepts only `ready` and `mailbox_changed` as inbox triggers.
+- [x] **LOCKSTEP** — Document the reminder in the CLI and mailbox chapters. Advance to composed verification.
+- Commit: REASONBRAID-REPAIR-1974 (leaf PEER-COLLAB.4.6.2.6.8.4.3).

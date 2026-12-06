@@ -110,7 +110,7 @@ enum MailboxCommand {
     },
     /// Show waiting messages for an enrolled role.
     Inbox(MailboxPageArgs),
-    /// Inspect mail that could qualify for an opted-in mailbox wake.
+    /// Inspect eligible mail and request a wake for an authorized pairing.
     Wake {
         /// Saved role name. Defaults to the only saved role.
         #[arg(long, global = true)]
@@ -339,6 +339,9 @@ enum MailboxWakeCommand {
         #[arg(long)]
         after: Option<String>,
     },
+    /// Request one inbox-check turn for an authorized Codex pairing from stdin.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    CodexOnce,
     /// Reserve, inspect or settle a local Pi wake receipt.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     Receipt {
@@ -1629,6 +1632,16 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             .await
         }
         Command::Mailbox(MailboxCommand::Wake { as_, command }) => match command {
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            MailboxWakeCommand::CodexOnce => {
+                reasonbraid_cli::mailbox::run_codex_wake(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    explicit_server,
+                )
+                .await
+            }
             MailboxWakeCommand::Candidates {
                 sender,
                 kind,

@@ -292,6 +292,304 @@ async fn paired_codex_session_state_uses_only_exact_metadata() {
     server.abort();
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
+async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
+    use async_tungstenite::{tokio::accept_async, tungstenite::Message};
+    use futures_util::StreamExt;
+    use tokio::net::{TcpListener, UnixListener};
+
+    let fixture = Fixture::new();
+    let socket_dir = Fixture(
+        fixture
+            .0
+            .ancestors()
+            .nth(2)
+            .unwrap()
+            .join(format!("rw-{}", uuid::Uuid::now_v7().simple())),
+    );
+    std::fs::create_dir(&socket_dir.0).unwrap();
+    let path = socket_dir.0.join("s");
+    let daemon = UnixListener::bind(&path).unwrap();
+    let role = AgentRoleId::new();
+    let sender = AgentRoleId::new();
+    let thread = uuid::Uuid::now_v7().to_string();
+    let mut state = StateFile {
+        version: 1,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "wake-peer".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role.to_string(),
+            tenant: TenantId::new().to_string(),
+            server: None,
+        },
+    );
+    state.save(&fixture.0.join("state")).unwrap();
+    let message = Arc::new(Mutex::new(EventId::new().to_string()));
+    let queued = message.clone();
+    let router = Router::new().route(
+        "/v1/messages",
+        get(move |headers: HeaderMap| {
+            let queued = queued.clone();
+            async move {
+                assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+                Json(
+                    json!({"next":null, "messages":[{"message_id":*queued.lock().await,
+                "sender_id":sender, "kind":"question", "created_at":"2026-01-02T00:00:00Z",
+                "body":"PRIVATE MAIL BODY MUST STAY IN THE MAILBOX"}]}),
+                )
+            }
+        }),
+    );
+    let http = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", http.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(http, router).await.unwrap() });
+    let grant = json!({
+        "pairing":{"role_id":role,"thread_id":thread,"workspace":fixture.0,"socket":path},
+        "senders":[sender],"kinds":["question"],"since":"2026-01-01T00:00:00Z",
+        "expires_at":"2099-01-01T00:00:00Z",
+    });
+    let args = ["mailbox", "wake", "codex-once", "--as", "wake-peer"];
+    let input = grant.to_string();
+    let mut paused = grant.clone();
+    paused["paused"] = json!(true);
+    let (ok, out, err) =
+        rb_with_input(&fixture, Some(&base), &args, Some(&paused.to_string())).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({"status":"inactive_grant"})
+    );
+    let run = || rb_with_input(&fixture, Some(&base), &args, Some(&input));
+    let read = |state: Value| json!({"thread":{"id":thread,"cwd":fixture.0,"status":state}});
+    let idle = read(json!({"type":"idle"}));
+    let saved = read(json!({"type":"notLoaded"}));
+    let completed =
+        |id: &str| json!({"data":[{"id":id,"status":"completed","items":[],"error":null}]});
+    let mature = completed("prior-turn");
+    let empty_queue = || Some(json!({"data":[]}));
+    let client_ids = Mutex::new(Vec::<uuid::Uuid>::new());
+    let captured = json!({"useCapturedClientId":true});
+    let history = || Some(captured.clone());
+    let check = async |steps: Vec<(&str, Option<Value>)>| {
+        let (stream, _) = daemon.accept().await.unwrap();
+        let mut socket = accept_async(stream).await.unwrap();
+        let mut ids = std::collections::HashSet::new();
+        let uses_queue = steps
+            .iter()
+            .any(|(method, _)| method.starts_with("thread/queue/"));
+        for (expected, mut result) in std::iter::once(("initialize", Some(json!({})))).chain(steps)
+        {
+            let method = expected.strip_suffix(":summary").unwrap_or(expected);
+            let request: Value =
+                serde_json::from_str(socket.next().await.unwrap().unwrap().to_text().unwrap())
+                    .unwrap();
+            assert_eq!(request["method"], method);
+            let id = request["id"].as_u64().unwrap();
+            assert!(ids.insert(id));
+            if method == "initialize" && uses_queue {
+                assert_eq!(request["params"]["capabilities"]["experimentalApi"], true);
+            } else if method == "thread/queue/add" {
+                let client_id = request["params"]["clientUserMessageId"].as_str().unwrap();
+                let client_uuid = uuid::Uuid::parse_str(client_id).unwrap();
+                let mut ids = client_ids.lock().await;
+                assert!(!ids.contains(&client_uuid));
+                ids.push(client_uuid);
+                assert_eq!(
+                    request["params"],
+                    json!({"threadId":thread,"clientUserMessageId":client_id,"input":[{"type":"text",
+                    "text":"Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention."}]})
+                );
+                if result.is_some() {
+                    result = Some(json!({"queuedSubmission":{"id":"queue-entry",
+                        "clientUserMessageId":client_id,"input":request["params"]["input"]}}));
+                }
+            } else if method == "thread/queue/list" {
+                assert_eq!(request["params"], json!({"threadId":thread,"limit":1}));
+            } else if method == "thread/resume" {
+                assert_eq!(
+                    request["params"],
+                    json!({"threadId":thread,"excludeTurns":true})
+                );
+            } else if method == "thread/turns/list" {
+                let view = if expected == method {
+                    "notLoaded"
+                } else {
+                    "summary"
+                };
+                assert_eq!(request["params"]["itemsView"], view);
+                if result.as_ref() == Some(&captured) {
+                    let ids = client_ids.lock().await;
+                    result = Some(json!({"data":[{"status":"completed","error":null,
+                        "items":[{"type":"userMessage","clientId":ids.last().unwrap().to_string()}]}]}));
+                }
+            }
+            let Some(result) = result else { return };
+            socket
+                .send(Message::text(json!({"id":id,"result":result}).to_string()))
+                .await
+                .unwrap();
+            if method == "initialize" {
+                assert_eq!(
+                    socket.next().await.unwrap().unwrap().to_text().unwrap(),
+                    r#"{"method":"initialized"}"#
+                );
+            }
+        }
+        assert!(!matches!(socket.next().await, Some(Ok(Message::Text(_)))));
+    };
+
+    let run_with = async |steps, expected| {
+        let ((ok, out, err), ()) = tokio::time::timeout(Duration::from_secs(12), async {
+            tokio::join!(run(), check(steps))
+        })
+        .await
+        .unwrap();
+        assert!(ok, "{err}");
+        assert_eq!(
+            serde_json::from_str::<Value>(&out).unwrap(),
+            json!({"status":expected})
+        );
+    };
+    for (status, error) in [
+        ("interrupted", Value::Null),
+        ("failed", json!({"codexErrorInfo":"cyberPolicy"})),
+    ] {
+        run_with(
+            vec![
+                ("thread/read", Some(idle.clone())),
+                (
+                    "thread/turns/list",
+                    Some(json!({
+                        "data":[{"id":"prior-turn","status":status,"items":[],"error":error}]
+                    })),
+                ),
+            ],
+            "thread_held",
+        )
+        .await;
+    }
+    run_with(
+        vec![(
+            "thread/read",
+            Some(read(
+                json!({"type":"active","activeFlags":["waitingOnApproval"]}),
+            )),
+        )],
+        "thread_held",
+    )
+    .await;
+    run_with(
+        vec![
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list", Some(mature.clone())),
+            (
+                "thread/queue/list",
+                Some(json!({"data":[{"id":"other-input"}]})),
+            ),
+        ],
+        "thread_held",
+    )
+    .await;
+    let ((ok, out, err), ()) = tokio::time::timeout(Duration::from_secs(12), async {
+        tokio::join!(
+            run(),
+            check(vec![
+                ("thread/read", Some(idle.clone())),
+                ("thread/turns/list", Some(mature.clone())),
+                ("thread/queue/list", empty_queue()),
+                ("thread/read", None),
+            ])
+        )
+    })
+    .await
+    .unwrap();
+    assert!(!ok && out.is_empty() && err.contains("Could not confirm the paired Codex wake"));
+    run_with(
+        vec![
+            ("thread/read", Some(saved.clone())),
+            ("thread/turns/list", Some(mature.clone())),
+            ("thread/queue/list", empty_queue()),
+            ("thread/read", Some(saved)),
+            ("thread/turns/list", Some(mature.clone())),
+            ("thread/resume", Some(idle.clone())),
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list", Some(mature)),
+            ("thread/queue/list", empty_queue()),
+            ("thread/queue/add", Some(Value::Null)),
+        ],
+        "submitted",
+    )
+    .await;
+    run_with(
+        vec![
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list:summary", history()),
+        ],
+        "waiting_for_mail",
+    )
+    .await;
+
+    *message.lock().await = EventId::new().to_string();
+    run_with(
+        vec![
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list", Some(completed("wake-turn"))),
+            ("thread/queue/list", empty_queue()),
+            ("thread/read", Some(idle.clone())),
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list", Some(completed("wake-turn"))),
+            ("thread/queue/list", empty_queue()),
+            ("thread/queue/add", Some(Value::Null)),
+        ],
+        "submitted",
+    )
+    .await;
+    run_with(
+        vec![
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list:summary", history()),
+        ],
+        "waiting_for_mail",
+    )
+    .await;
+    *message.lock().await = EventId::new().to_string();
+    run_with(
+        vec![
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list", Some(completed("second-wake"))),
+            ("thread/queue/list", empty_queue()),
+            ("thread/read", Some(idle.clone())),
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list", Some(completed("second-wake"))),
+            ("thread/queue/list", empty_queue()),
+            ("thread/queue/add", None),
+        ],
+        "unconfirmed",
+    )
+    .await;
+    run_with(
+        vec![
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list:summary", Some(completed("unrelated"))),
+        ],
+        "unconfirmed",
+    )
+    .await;
+    run_with(
+        vec![
+            ("thread/read", Some(idle)),
+            ("thread/turns/list:summary", history()),
+        ],
+        "waiting_for_mail",
+    )
+    .await;
+    server.abort();
+}
+
 type Requests = Arc<Mutex<Vec<(String, Value)>>>;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]

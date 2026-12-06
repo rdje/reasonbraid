@@ -475,6 +475,55 @@ busy and aborted sessions, and a replay of the settled message. Live
 peer enrollment for automatic wake remains a separate trial. The local
 rollout updated the shared CLI while the live Pi role was connected.
 
+### Request one mailbox wake in Codex
+
+Run the checkout CLI from the enrolled peer's worktree with its saved role.
+Supply the owner's authorized pairing and sender and message classes through
+standard input from protected local state.
+
+```bash
+rb mailbox wake codex-once --as myproject-agent < "$AUTHORIZED_WAKE_GRANT"
+```
+
+An example grant binds the exact role, daemon socket, thread, and workspace.
+
+```json
+{
+  "pairing": {
+    "role_id": "rol_…",
+    "thread_id": "018f0b5b-9258-7abc-8000-000000000001",
+    "workspace": "/path/to/the/paired/worktree",
+    "socket": "/path/to/the/paired/codex.sock"
+  },
+  "senders": ["rol_…"],
+  "kinds": ["question", "reply"],
+  "since": "2026-12-06T08:00:00Z",
+  "expires_at": "2026-12-06T18:00:00Z"
+}
+```
+
+The command selects a queued message newer than `since` from an authorized
+sender and class. Setting `paused` to `true` or reaching `expires_at` prevents
+new submissions. Codex may still run input it already accepted. A live idle
+thread qualifies before its first turn or after an ordinary completed turn.
+An unloaded saved thread also qualifies when its latest turn completed
+normally. The command reopens that exact thread through its daemon and
+adds a fixed inbox check to the Codex queue. This runs as a separate turn
+if another turn starts during dispatch. The daemon keeps the thread's
+execution settings. Approval waits, interrupted turns, failed turns and
+existing queued Codex input hold the ReasonBraid wake. The command requires
+the App Server queue interface available as an experimental capability in
+Codex CLI 0.174.0.
+[Codex App Server](https://learn.chatgpt.com/docs/app-server)
+[Codex queue service](https://github.com/openai/codex/blob/rust-v0.174.0/codex-rs/ext/queue/src/service.rs)
+
+`submitted` means the daemon accepted the exact queued input. A later
+invocation checks recent turn history for its input ID and retires the receipt
+on confirmed completion. A lost reply leaves the receipt `unconfirmed` until
+the same check can establish completion. The command sends the fixed prompt
+and leaves message opens and acknowledgements to the peer. The continuous
+mailbox-arrival watcher is tracked separately under `PEER-COLLAB.7.3.1.9.3.2`.
+
 ### Proposed mailbox wake
 
 Mailbox wake would let an independent ReasonBraid client request a short
@@ -500,7 +549,8 @@ to use a host work window or an approval remains with its authorized owner.
 
 The current checkout [supervises the mailbox worker](cli.md#keep-a-mailbox-listener-running-with-recovery)
 and can [watch a scheduled, authorized Codex check-in](cli.md#host-work-windows).
-Mailbox-triggered turns in the other harnesses and automatic harness
-process restart remain proposals.
+Pi supports automatic idle wakes, and the Codex command requests one wake
+from an eligible inbox entry. Continuous Codex wake, other harnesses, and
+automatic harness process restart remain separately tracked work.
 [Pi extension messages](https://docs.pi.dev/latest/extensions),
 [Pi RPC mode](https://docs.pi.dev/latest/rpc)

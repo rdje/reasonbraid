@@ -1,9 +1,9 @@
 //! Candidate discovery for opted-in mailbox wake.
 
 use super::{read_mailbox_page, resolve_mailbox_recipient, role_mailbox};
-use crate::{CliError, Config, StateFile};
+use crate::{ApiClient, CliError, Config, StateFile};
 use reasonbraid_core::{MailboxMessageRef, UtcTimestamp};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::HashSet;
 
@@ -29,6 +29,40 @@ struct PendingMessage {
     created_at: UtcTimestamp,
 }
 
+#[derive(Serialize)]
+pub(super) struct CandidatePage {
+    pub message_ids: Vec<MailboxMessageRef>,
+    pub next: Option<String>,
+}
+
+pub(super) async fn candidate_page(
+    api: &ApiClient,
+    role: &str,
+    senders: &HashSet<String>,
+    kinds: &[String],
+    since: UtcTimestamp,
+    limit: u16,
+    after: Option<&str>,
+) -> Result<CandidatePage, CliError> {
+    let page = read_mailbox_page(api, "/v1/messages", role, limit, after).await?;
+    let page: PendingPage = serde_json::from_value(page)
+        .map_err(|_| CliError::Malformed("invalid mailbox candidate page".into()))?;
+    let message_ids = page
+        .messages
+        .into_iter()
+        .filter(|message| {
+            message.created_at > since
+                && senders.contains(&message.sender_id)
+                && kinds.contains(&message.kind)
+        })
+        .map(|message| message.message_id)
+        .collect();
+    Ok(CandidatePage {
+        message_ids,
+        next: page.next,
+    })
+}
+
 /// Project the queued message IDs matching one explicit candidate filter.
 pub async fn run_wake_candidates(
     cfg: &Config,
@@ -44,18 +78,15 @@ pub async fn run_wake_candidates(
         senders.insert(sender.to_string());
     }
 
-    let page = read_mailbox_page(&api, "/v1/messages", &role.id, query.limit, query.after).await?;
-    let page: PendingPage = serde_json::from_value(page)
-        .map_err(|_| CliError::Malformed("invalid mailbox candidate page".into()))?;
-    let message_ids: Vec<_> = page
-        .messages
-        .into_iter()
-        .filter(|message| {
-            message.created_at > query.since
-                && senders.contains(&message.sender_id)
-                && query.kinds.contains(&message.kind)
-        })
-        .map(|message| message.message_id)
-        .collect();
-    Ok(json!({"message_ids": message_ids, "next": page.next}).to_string())
+    let page = candidate_page(
+        &api,
+        &role.id,
+        &senders,
+        query.kinds,
+        query.since,
+        query.limit,
+        query.after,
+    )
+    .await?;
+    Ok(json!(page).to_string())
 }

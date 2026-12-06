@@ -20,6 +20,9 @@ use std::{
 use tokio::net::UnixStream;
 use uuid::Uuid;
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) mod wake;
+
 const MAX_PAIRING_BYTES: u64 = 16 * 1024;
 const MAX_MESSAGE_BYTES: usize = 256 * 1024;
 const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
@@ -40,29 +43,34 @@ impl Pairing {
                 "Supply the authorized Codex pairing as JSON on standard input: role_id, thread_id (UUID), workspace and socket (absolute paths).".into(),
             )
         };
-        let stdin = io::stdin();
-        if stdin.is_terminal() {
-            return Err(invalid());
-        }
-        let mut bytes = Vec::new();
-        stdin
-            .lock()
-            .take(MAX_PAIRING_BYTES + 1)
-            .read_to_end(&mut bytes)
-            .map_err(|_| invalid())?;
-        if bytes.len() as u64 > MAX_PAIRING_BYTES {
-            return Err(invalid());
-        }
-        let pairing: Self = serde_json::from_slice(&bytes).map_err(|_| invalid())?;
-        let thread_id = Uuid::parse_str(&pairing.thread_id).map_err(|_| invalid())?;
-        if pairing.thread_id != thread_id.to_string()
-            || !pairing.workspace.is_absolute()
-            || !pairing.socket.is_absolute()
-        {
-            return Err(invalid());
-        }
-        Ok(pairing)
+        let pairing: Self = read_input(invalid)?;
+        pairing.is_valid().then_some(pairing).ok_or_else(invalid)
     }
+
+    pub(super) fn is_valid(&self) -> bool {
+        Uuid::parse_str(&self.thread_id).is_ok_and(|id| id.to_string() == self.thread_id)
+            && self.workspace.is_absolute()
+            && self.socket.is_absolute()
+    }
+}
+
+pub(super) fn read_input<T: DeserializeOwned>(
+    invalid: impl Fn() -> CliError,
+) -> Result<T, CliError> {
+    let stdin = io::stdin();
+    if stdin.is_terminal() {
+        return Err(invalid());
+    }
+    let mut bytes = Vec::new();
+    stdin
+        .lock()
+        .take(MAX_PAIRING_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| invalid())?;
+    if bytes.len() as u64 > MAX_PAIRING_BYTES {
+        return Err(invalid());
+    }
+    serde_json::from_slice(&bytes).map_err(|_| invalid())
 }
 
 #[derive(Serialize)]
@@ -170,15 +178,17 @@ impl ThreadMetadata {
     }
 
     fn state(self) -> Result<RuntimeState, Unavailable> {
-        let status =
-            serde_json::from_value(self.status).map_err(|_| Unavailable::UnsupportedStatus)?;
-        match status {
+        match self.status()? {
             CodexStatus::Idle => Ok(RuntimeState::Idle),
             CodexStatus::Active { flags } if flags.is_empty() => Ok(RuntimeState::Running),
             CodexStatus::Active { flags } => Ok(RuntimeState::Waiting { waiting_for: flags }),
             CodexStatus::NotLoaded => Err(Unavailable::SavedOnly),
             CodexStatus::SystemError => Err(Unavailable::SystemError),
         }
+    }
+
+    fn status(self) -> Result<CodexStatus, Unavailable> {
+        serde_json::from_value(self.status).map_err(|_| Unavailable::UnsupportedStatus)
     }
 }
 
@@ -220,6 +230,10 @@ async fn request<T: DeserializeOwned>(
 }
 
 async fn connect_codex(pairing: &Pairing) -> Result<Socket, Unavailable> {
+    connect_codex_with(pairing, false).await
+}
+
+async fn connect_codex_with(pairing: &Pairing, experimental: bool) -> Result<Socket, Unavailable> {
     let stream = UnixStream::connect(&pairing.socket)
         .await
         .map_err(|_| Unavailable::Connection)?;
@@ -229,13 +243,13 @@ async fn connect_codex(pairing: &Pairing) -> Result<Socket, Unavailable> {
     let (mut socket, _) = client_async_with_config("ws://localhost/", stream, Some(config))
         .await
         .map_err(|_| Unavailable::Connection)?;
-    let initialized: Value = request(
-        &mut socket,
-        1,
-        "initialize",
-        json!({"clientInfo": {"name": "reasonbraid_session_state", "version": env!("CARGO_PKG_VERSION")}}),
-    )
-    .await?;
+    let mut params = json!({
+        "clientInfo": {"name": "reasonbraid_session_state", "version": env!("CARGO_PKG_VERSION")}
+    });
+    if experimental {
+        params["capabilities"] = json!({"experimentalApi": true});
+    }
+    let initialized: Value = request(&mut socket, 1, "initialize", params).await?;
     if !initialized.is_object() {
         return Err(Unavailable::Protocol);
     }
@@ -249,10 +263,11 @@ async fn connect_codex(pairing: &Pairing) -> Result<Socket, Unavailable> {
 async fn read_thread(
     socket: &mut Socket,
     pairing: &Pairing,
+    id: u32,
 ) -> Result<ThreadMetadata, Unavailable> {
     let reply: ReadReply = request(
         socket,
-        2,
+        id,
         "thread/read",
         json!({"threadId": pairing.thread_id, "includeTurns": false}),
     )
@@ -263,7 +278,7 @@ async fn read_thread(
 
 async fn read_codex(pairing: &Pairing) -> Result<RuntimeState, Unavailable> {
     let mut socket = connect_codex(pairing).await?;
-    read_thread(&mut socket, pairing).await?.state()
+    read_thread(&mut socket, pairing, 2).await?.state()
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -305,7 +320,7 @@ pub(super) async fn read_review_turn(
 ) -> Result<ReviewTurn, CliError> {
     let read = async {
         let mut socket = connect_codex(pairing).await?;
-        read_thread(&mut socket, pairing).await?;
+        read_thread(&mut socket, pairing, 2).await?;
         request::<TurnPage>(
             &mut socket,
             3,

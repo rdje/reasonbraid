@@ -1095,6 +1095,8 @@ Use a mailbox open or linked reply to confirm that the peer reached the
 message. An unavailable session catches up from its inbox when it reconnects.
 The [Pi mailbox wake](harness-events.md#opt-in-to-mailbox-wake-in-pi) can request
 one inbox-check turn after an eligible arrival in a paired ordinary-idle session.
+Use the [Codex wake command](harness-events.md#request-one-mailbox-wake-in-codex)
+to request one inbox-check turn in a paired idle or normally unloaded thread.
 The [proposal for other harnesses](harness-events.md#proposed-mailbox-wake)
 describes their planned behavior under standing permission.
 Use the [wake candidate query](harness-events.md#inspect-mailbox-wake-candidates)

@@ -52031,6 +52031,40 @@ silently promoted.
                 a live Pi session whose owner granted this exact trial.
               Blocker: no live role has supplied a grant for its exact Pi
                 session, approved sender and class, and finite time window.
+          - ID: `PEER-COLLAB.7.3.1.9.3`
+            Status: `active` — wake a paired Codex peer on mailbox arrival.
+            Owner: engineering, director request after clean `eda6ac75`.
+            Acceptance: a watcher independent of the current turn can
+              request one fixed inbox-check turn for an eligible arrival.
+              Use the exact saved role, thread, workspace and daemon pairing.
+              Cover ordinary idle and a saved or unloaded thread whose last
+              turn completed normally. Preserve pending approvals, manual
+              interrupts and policy failures. The live daemon remains the
+              source of thread identity and state.
+            - ID: `PEER-COLLAB.7.3.1.9.3.1`
+              Status: `done` — submit one authorized mailbox wake.
+              Owner: REASONBRAID-REPAIR-1982, after clean `eda6ac75`.
+              Acceptance: qualify an eligible message and the paired latest
+                turn, reopen an eligible saved thread, and request the fixed
+                turn once through the documented app-server interface.
+                Fence uncertain dispatch durably. Verify refusals and replay
+                through the command and update the book.
+            - ID: `PEER-COLLAB.7.3.1.9.3.2`
+              Status: `pending` — keep the Codex wake watcher active.
+              Owner: engineering, after the one-wake slice.
+              Acceptance: consume mailbox arrival and reconnect signals,
+                recheck mail when the paired thread becomes available, and
+                confirm the exact wake turn before accepting another wake.
+                Verify repeated eligible arrivals, time and consent expiry,
+                and preservation of busy and stopped sessions.
+            - ID: `PEER-COLLAB.7.3.1.9.3.3`
+              Status: `pending` — qualify wake while the peer frontend is absent.
+              Owner: engineering, after the independent watcher.
+              Acceptance: demonstrate the watcher continues when the paired
+                frontend leaves and can reopen the saved thread through its
+                daemon. Establish the supervised recovery boundary when the
+                daemon is also absent. Keep automatic start limited to an
+                explicitly owned harness lifecycle.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -52138,7 +52172,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution. |
+| 1 | `PEER-COLLAB.7.3.1.9.3` | `active` | A paired idle or saved thread accepts one durable wake. Next `.3.2` connects mailbox arrivals. |
+| 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
@@ -96693,3 +96728,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All six controls pass, including the opted-in check, aged unread reminders, committed read receipts, tenant-scoped peer notices and receipt preferences on an open stream. The passing cluster stops and is removed. Reproduction diagnostics remain ignored.
 - [x] **LOCKSTEP** — Update the mdBook event subscription section. Advance to authorized peer visibility transitions.
 - Commit: REASONBRAID-REPAIR-1981 (leaf PEER-COLLAB.4.6.2.6.6).
+
+## Change record — PEER-COLLAB.7.3.1.9.3.1
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1982 | Request a durable Codex mailbox wake
+- Behavior: `rb mailbox wake codex-once` uses eligible queued mail and an authorized role and daemon pairing to request one fixed inbox-check turn. It handles a live idle thread and an unloaded saved thread whose latest turn completed normally. A lost enqueue reply preserves the receipt and its input ID across command restarts.
+- Limits: scoped to one invocation with the paired daemon available. Continuous arrival handling belongs to `.9.3.2`, and supervised frontend or daemon absence to `.9.3.3`. Verification uses the checkout CLI and an owned protocol fixture, with no live model turn.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The previous checkout provided Pi arrival wakes and a deadline-driven Codex check-in. Codex had no command to take eligible mail through an exact thread pairing to a fixed wake turn. The metadata reader reported unloaded threads as saved-only.
+- [x] **FIX** — Reuse mailbox candidate discovery and the paired app-server transport. Confirm the latest turn, reopen an eligible saved thread, and recheck idleness, expiry and the native queue. Persist the input ID before enqueue, then require a completed turn containing the matching user input. A failure before enqueue clears the provisional receipt.
+- [x] **UPSTREAM TRIAGE** — A readiness read before `turn/start` can go stale. Codex may steer the newly active turn and return its ID. ReasonBraid uses `thread/queue/add`, whose dispatcher starts a separate turn. The upstream API gap and same race in another caller already have [Codex issue #38289](https://github.com/openai/codex/issues/38289) and [Codex issue #64495](https://github.com/openai/codex/issues/64495). Retain those references for any future change in admission strategy.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands -j 1` with four exact wake, paired metadata, candidate and Pi receipt filters passes all four. The real CLI queues the same fixed input for a live idle and an unloaded saved thread. It preserves approval waits, an interrupted turn, a policy failure, an occupied queue, a paused grant and an uncertain enqueue. Replaying a completed wake or an uncertain one submits no duplicate. Matching history can confirm a completion after a lost reply.
+- [x] **NO REGRESSION** — The paired metadata reader, candidate projection and Pi receipt still pass. `codex app-server generate-json-schema --experimental --out target/codex-mailbox-wake-app-server-schema-experimental` on CLI `0.174.0` confirms the queue and history request shapes. The generated schema remains ignored.
+- [x] **LOCKSTEP** — Document the command, eligibility, receipt and fixture limit in the harness and CLI chapters. Advance to continuous arrival handling.
+- Commit: REASONBRAID-REPAIR-1982 (leaf PEER-COLLAB.7.3.1.9.3.1).

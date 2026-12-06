@@ -2,6 +2,8 @@
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod check_in;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod codex_wake;
 mod events;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_activity;
@@ -17,6 +19,8 @@ mod wake_receipt;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use check_in::{run_check_in, CheckInAction};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use codex_wake::run_codex_wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_activity::{run_listener_follow, ListenerFollowOutput};
 #[cfg(any(target_os = "linux", target_os = "macos"))]

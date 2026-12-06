@@ -4162,14 +4162,24 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     post-lock eligibility, operating hours and persisted horizons.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.170`
-  Status: `pending` — migrate guarded recruitment open fixture timestamps.
-  Owner: engineering, after the profile and card integration fixture commit.
+  Status: `done` — guarded recruitment open fixture timestamps use Time and checked UTC.
+  Owner: REASONBRAID-REPAIR-1951, after clean `aeb4cde8`.
   Scope: replace Chrono in the recruitment open admission, clock,
     direction, retirement, boundary and actor-cap support fixtures.
     Preserve the actual contender timestamps, grant window constraints
     and checked policy date formatting.
   Acceptance: check the affected native open and refusal ordering, live
     directions, role retirement and cross-tenant actor quota through PostgreSQL.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.171`
+  Status: `pending` — migrate administrative effects and guarded role-retirement fixtures.
+  Owner: engineering, after the guarded recruitment open fixture commit.
+  Scope: replace Chrono in the administrative effects integration suite
+    and its role-retirement controls. Preserve actor grants, operation
+    time matches, expiry and cutoff arithmetic, exact wire dates and
+    original accounting observations.
+  Acceptance: check effect date readback and the affected native guarded
+    administrative operation cases through PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4355,7 +4365,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.170` | `pending` | Migrate guarded recruitment open fixtures. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.171` | `pending` | Migrate administrative effects and guarded role-retirement fixtures. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4534,6 +4544,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzz | `GENERATED-ARTIFACTS.6.17.5.167` | `done` | Five native mailbox cases cover real waits and scoped storage dates. |
 | 1g01 | `GENERATED-ARTIFACTS.6.17.5.168` | `done` | Seven native cases cover command and authority time precision and enrollment namespace isolation. |
 | 1g02 | `GENERATED-ARTIFACTS.6.17.5.169` | `done` | Eighteen focused profile, card and actual lock-wait cases pass. |
+| 1g03 | `GENERATED-ARTIFACTS.6.17.5.170` | `done` | Fifteen exact guarded recruitment open cases pass across six fixture modules. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8796,3 +8807,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains the exact horizon evidence, present and absent recruitment outcomes, and the wait across expiry in either consent direction. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The recruitment chapter describes the database-clock witness before releasing the held lock.
 - Commit: REASONBRAID-REPAIR-1950 (leaf GENERATED-ARTIFACTS.6.17.5.169).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.170
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1951 | Migrate guarded recruitment open integration dates
+- Behavior: construct the guarded recruitment open grant windows and request fixtures through checked UTC, and use the Time PostgreSQL codec for the actual contender timestamps and expiry observations.
+- Limits: scoped test changes in seven files, including the shared UTC fixture conversion in the profile suite.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The guarded recruitment open fixtures still used Chrono for stored source windows, request dates and backend wait observations.
+- [x] **ADDRESSED** — Use Time for the real wait, authority and bilateral consent readbacks and the checked UTC helper for request dates and domain grants. Retain the original red/green ordering and actor quota controls.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test profiles --offline -- --test-threads=1 --exact` passed two actor-cap, two admission-ordering, four boundary, three clock, two direction-ordering and two role-retirement cases. The controls include `oversized_routing_rechecks_time_after_the_invitation_record_wait`, both invitation source expiry cases, both post-serialization direction expiry cases and `queued_open_rechecks_foreign_role_retirement_after_its_guard_wait`.
+- [x] **NO REGRESSION** — Native PostgreSQL retains the comparisons across actual database waits, independent authority and direction expiration, scope rerouting and the global actor cap. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The recruitment chapter describes the clock comparison and the no-call denial when authority expires during the advisory lock wait.
+- Commit: REASONBRAID-REPAIR-1951 (leaf GENERATED-ARTIFACTS.6.17.5.170).

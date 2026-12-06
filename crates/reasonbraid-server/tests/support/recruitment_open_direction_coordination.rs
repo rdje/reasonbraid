@@ -19,7 +19,7 @@ enum Order {
 #[derive(Debug, sqlx::FromRow)]
 struct Wait {
     pid: i32,
-    began_at: chrono::DateTime<chrono::Utc>,
+    began_at: OffsetDateTime,
     query: String,
 }
 
@@ -59,7 +59,7 @@ async fn consume(mut job: tokio::task::JoinHandle<(u16, Value)>) -> Result<(u16,
     }
 }
 
-type Direction = (String, String, bool, bool, chrono::DateTime<chrono::Utc>);
+type Direction = (String, String, bool, bool, OffsetDateTime);
 type Administration = (Value, Value, String, String);
 
 #[derive(Debug)]
@@ -69,7 +69,7 @@ struct Snapshot {
     invitations: (i64, i64),
     effects: (i64, i64),
     revocations: Vec<Administration>,
-    clock: chrono::DateTime<chrono::Utc>,
+    clock: OffsetDateTime,
 }
 
 async fn snapshot(
@@ -146,11 +146,15 @@ async fn finite_pair(
     ];
     for (admin, tenant, counterpart) in directions {
         let (status, proposed) = post(
-            client, base, "/v1/federation-agreements", admin,
+            client,
+            base,
+            "/v1/federation-agreements",
+            admin,
             &json!({ "tenant_id": tenant, "remote_tenant_id": counterpart,
                      "directory_visibility": true, "recruitment": false,
-                     "expires_at": (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339() }),
-        ).await;
+                     "expires_at": fixture_date(time::Duration::hours(1)) }),
+        )
+        .await;
         assert_eq!(status, 200, "public finite proposal: {proposed}");
     }
     for (admin, tenant, counterpart) in directions {

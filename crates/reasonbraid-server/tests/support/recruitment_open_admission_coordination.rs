@@ -10,7 +10,7 @@ enum Source {
 #[derive(Debug, sqlx::FromRow)]
 struct Wait {
     pid: i32,
-    began_at: chrono::DateTime<chrono::Utc>,
+    began_at: OffsetDateTime,
     query: String,
 }
 

@@ -9,7 +9,7 @@ use super::recruitment_open_role_retirement_coordination::issue_for_foreign_role
 #[derive(Debug, sqlx::FromRow)]
 struct Wait {
     pid: i32,
-    began_at: chrono::DateTime<chrono::Utc>,
+    began_at: OffsetDateTime,
     query: String,
 }
 
@@ -318,7 +318,7 @@ async fn oversized_routing_rechecks_time_after_the_invitation_record_wait() {
     let wait = observe(&pool, blocker, &open).await;
     // Clock metadata only, after publicly establishing all real directions.
     // Seven expire AFTER the stored admission decision and BEFORE release.
-    let changed: Result<Vec<chrono::DateTime<chrono::Utc>>, _> = sqlx::query_scalar(
+    let changed: Result<Vec<OffsetDateTime>, _> = sqlx::query_scalar(
         "UPDATE federation_agreements SET expires_at=clock_timestamp()+interval '200 milliseconds' WHERE tenant_id=$1 AND remote_tenant_id=ANY($2) RETURNING expires_at"
     ).bind(&local.tenant).bind(&partners[1..]).fetch_all(&pool).await;
     let past = match &changed {
@@ -337,7 +337,7 @@ async fn oversized_routing_rechecks_time_after_the_invitation_record_wait() {
     let expiries = changed.unwrap();
     let clock = past.unwrap().unwrap();
     let after = rows(&pool, &local).await;
-    let decision: chrono::DateTime<chrono::Utc> = sqlx::query_scalar("SELECT decided_at FROM authorization_records WHERE tenant_id=$1 AND target_thread=$2 AND action='thread_invite' AND decision='allowed'")
+    let decision: OffsetDateTime = sqlx::query_scalar("SELECT decided_at FROM authorization_records WHERE tenant_id=$1 AND target_thread=$2 AND action='thread_invite' AND decision='allowed'")
         .bind(&local.tenant).bind(&local.thread_id).fetch_one(&pool).await.unwrap();
     // Consume the explicit fresh positive before the desired response assertion,
     // so a failing candidate still supplies its complete retry/effect evidence.
@@ -542,7 +542,7 @@ async fn public_route_change_between_contexts_requires_explicit_fresh_retry() {
         ];
         for (admin, tenant, counterpart) in directions {
             changes.push(post(&client, &base, "/v1/federation-agreements", admin,
-                &json!({"tenant_id":tenant,"remote_tenant_id":counterpart,"directory_visibility":true,"recruitment":false,"expires_at":(chrono::Utc::now()+chrono::Duration::hours(1)).to_rfc3339()})).await);
+                &json!({"tenant_id":tenant,"remote_tenant_id":counterpart,"directory_visibility":true,"recruitment":false,"expires_at":fixture_date(time::Duration::hours(1))})).await);
         }
         for (admin, tenant, counterpart) in directions {
             changes.push(
@@ -725,7 +725,7 @@ async fn source_expiry(parent: bool) {
     );
     let wait = observe(&pool, blocker, &open).await;
     // Clock fixture only; actual grants/boundaries come from public enrollment.
-    let changed: Result<chrono::DateTime<chrono::Utc>, _> = if parent {
+    let changed: Result<OffsetDateTime, _> = if parent {
         sqlx::query_scalar("UPDATE enrollment_boundaries SET expires_at=clock_timestamp()+interval '200 milliseconds' WHERE tenant_id=$1 RETURNING expires_at")
             .bind(&local.tenant).fetch_one(&pool).await
     } else {

@@ -21,7 +21,7 @@ enum Order {
 #[derive(Debug, sqlx::FromRow)]
 struct Wait {
     pid: i32,
-    began_at: chrono::DateTime<chrono::Utc>,
+    began_at: OffsetDateTime,
     query: String,
 }
 
@@ -111,8 +111,8 @@ struct Source {
     subject_id: String,
     boundary_id: String,
     status: String,
-    valid_from: chrono::DateTime<chrono::Utc>,
-    expires_at: chrono::DateTime<chrono::Utc>,
+    valid_from: OffsetDateTime,
+    expires_at: OffsetDateTime,
 }
 
 type Admission = (String, Option<String>, Option<String>, String);
@@ -127,7 +127,7 @@ struct Snapshot {
     invitations: Vec<Admission>,
     effects: (i64, i64),
     retirements: Vec<Administration>,
-    clock: chrono::DateTime<chrono::Utc>,
+    clock: OffsetDateTime,
 }
 
 async fn snapshot(
@@ -211,11 +211,7 @@ pub(super) async fn issue_for_foreign_role(
     call: &CallWorld,
     role: AgentRoleId,
 ) -> AuthorityGrant {
-    let (boundary_id, starts, ends): (
-        String,
-        chrono::DateTime<chrono::Utc>,
-        chrono::DateTime<chrono::Utc>,
-    ) = sqlx::query_as(
+    let (boundary_id, starts, ends): (String, OffsetDateTime, OffsetDateTime) = sqlx::query_as(
         "SELECT boundary_id, valid_from, expires_at FROM enrollment_boundaries \
                        WHERE tenant_id = $1 AND status = 'active'",
     )
@@ -223,7 +219,7 @@ pub(super) async fn issue_for_foreign_role(
     .fetch_one(pool)
     .await
     .unwrap();
-    let now: chrono::DateTime<chrono::Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(pool)
         .await
         .unwrap();
@@ -243,8 +239,8 @@ pub(super) async fn issue_for_foreign_role(
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: starts.max(now - chrono::Duration::milliseconds(1)).into(),
-        expires_at: ends.min(now + chrono::Duration::hours(1)).into(),
+        valid_from: fixture_timestamp(starts.max(now - time::Duration::milliseconds(1))),
+        expires_at: fixture_timestamp(ends.min(now + time::Duration::hours(1))),
         status: GrantStatus::Active,
     };
     // This is the published trusted Rust service, not private policy insertion
@@ -388,7 +384,7 @@ async fn run(order: Order) {
             .expect("blocker query")
             .expect("actual open waits");
         assert_ne!(wait.pid, blocker);
-        assert!(grant.expires_at > wait.began_at.into());
+        assert!(grant.expires_at > fixture_timestamp(wait.began_at));
         assert!(open_still_held);
         if matches!(order, Order::QueuedWriterFirst) {
             assert!(wait.query.contains("tenant_authority_guards"), "{wait:?}");

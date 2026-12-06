@@ -13,7 +13,7 @@ enum Case {
 #[derive(Debug, sqlx::FromRow)]
 struct Wait {
     pid: i32,
-    began_at: chrono::DateTime<chrono::Utc>,
+    began_at: OffsetDateTime,
     query: String,
 }
 
@@ -44,15 +44,14 @@ async fn observe<T>(
 
 pub(super) async fn past_expiry(
     pool: &PgPool,
-    expires: chrono::DateTime<chrono::Utc>,
-) -> Result<chrono::DateTime<chrono::Utc>, String> {
+    expires: OffsetDateTime,
+) -> Result<OffsetDateTime, String> {
     let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(3);
     loop {
-        let now =
-            sqlx::query_scalar::<_, chrono::DateTime<chrono::Utc>>("SELECT clock_timestamp()")
-                .fetch_one(pool)
-                .await
-                .map_err(|e| e.to_string())?;
+        let now = sqlx::query_scalar::<_, OffsetDateTime>("SELECT clock_timestamp()")
+            .fetch_one(pool)
+            .await
+            .map_err(|e| e.to_string())?;
         if now > expires {
             return Ok(now);
         }
@@ -89,11 +88,15 @@ pub(super) async fn finite_pair(
     ];
     for (admin, tenant, counterpart) in directions {
         let (status, proposed) = post(
-            client, base, "/v1/federation-agreements", admin,
+            client,
+            base,
+            "/v1/federation-agreements",
+            admin,
             &json!({ "tenant_id": tenant, "remote_tenant_id": counterpart,
                      "directory_visibility": true, "recruitment": false,
-                     "expires_at": (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339() }),
-        ).await;
+                     "expires_at": fixture_date(time::Duration::hours(1)) }),
+        )
+        .await;
         assert_eq!(status, 200, "public finite proposal: {proposed}");
     }
     for (admin, tenant, counterpart) in directions {
@@ -118,7 +121,7 @@ pub(super) async fn set_expiry(
     remote: &CallWorld,
     direction: ExpireDirection,
     after: bool,
-) -> Result<chrono::DateTime<chrono::Utc>, sqlx::Error> {
+) -> Result<OffsetDateTime, sqlx::Error> {
     let (tenant, counterpart) = match direction {
         ExpireDirection::Local => (&local.tenant, &remote.tenant),
         ExpireDirection::Remote => (&remote.tenant, &local.tenant),
@@ -146,7 +149,7 @@ async fn run(case: Case) {
     let local = call_world(&client, &base, "open-clock-local", 1).await;
     let remote = call_world(&client, &base, "open-clock-remote", 1).await;
     finite_pair(&pool, &client, &base, &local, &remote).await;
-    let finite: Vec<(String, chrono::DateTime<chrono::Utc>)> = sqlx::query_as(
+    let finite: Vec<(String, OffsetDateTime)> = sqlx::query_as(
         "SELECT tenant_id, expires_at FROM federation_agreements \
          WHERE (tenant_id = $1 AND remote_tenant_id = $2) \
             OR (tenant_id = $2 AND remote_tenant_id = $1) ORDER BY tenant_id",
@@ -249,7 +252,7 @@ async fn run(case: Case) {
         .iter()
         .filter(|(_, tenant)| tenant == &remote.tenant)
         .count();
-    let now: chrono::DateTime<chrono::Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(&pool)
         .await
         .unwrap();

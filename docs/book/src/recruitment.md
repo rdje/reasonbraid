@@ -844,6 +844,10 @@ samples its own UTC clock for the call's stored `advertises_at` just before
 insertion. After inserting the call, it samples PostgreSQL again for both the
 final scope check and offer selection. The call and offers use the same
 connection and commit with admission.
+The timing checks compare the stored grant, boundary or directory expiry with
+the blocked transaction's start and the database clock before release. For
+example, a grant that expires while open waits on the advisory lock yields
+a denial with no call or offers.
 Both contexts share one15s operation budget with5s lock/10s statement ceilings.
 
 | Boundary | Response and committed evidence |

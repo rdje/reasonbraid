@@ -423,11 +423,13 @@ async fn call_world(client: &reqwest::Client, base: &str, label: &str, roles: us
     }
 }
 
-fn fixture_date(offset: Duration) -> String {
-    let at = OffsetDateTime::now_utc() + offset;
+fn fixture_timestamp(at: OffsetDateTime) -> UtcTimestamp {
     UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond())
         .expect("fixture timestamp is in range")
-        .to_rfc3339()
+}
+
+fn fixture_date(offset: Duration) -> String {
+    fixture_timestamp(OffsetDateTime::now_utc() + offset).to_rfc3339()
 }
 
 /// A call body on the world's thread: owner-attested `code_review`, and the

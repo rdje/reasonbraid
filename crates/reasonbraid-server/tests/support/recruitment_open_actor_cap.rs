@@ -8,11 +8,7 @@ use reasonbraid_core::{
 const INSERT_HOLD: i64 = 70_021_441;
 
 async fn cross_tenant_grant(pool: &PgPool, target: &CallWorld, human: &str) -> AuthorityGrant {
-    let (boundary_id, starts, ends): (
-        String,
-        chrono::DateTime<chrono::Utc>,
-        chrono::DateTime<chrono::Utc>,
-    ) = sqlx::query_as(
+    let (boundary_id, starts, ends): (String, OffsetDateTime, OffsetDateTime) = sqlx::query_as(
         "SELECT boundary_id,valid_from,expires_at FROM enrollment_boundaries \
          WHERE tenant_id=$1 AND status='active'",
     )
@@ -36,8 +32,8 @@ async fn cross_tenant_grant(pool: &PgPool, target: &CallWorld, human: &str) -> A
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: starts.into(),
-        expires_at: ends.into(),
+        valid_from: fixture_timestamp(starts),
+        expires_at: fixture_timestamp(ends),
         status: GrantStatus::Active,
     };
     // Published trusted issuance, not raw authority insertion or an HTTP grant route.

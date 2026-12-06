@@ -14,11 +14,12 @@ mod pg_cleanup;
 #[path = "support/message_refusal_coordination.rs"]
 mod refusal_coordination;
 
-use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
+use std::{net::SocketAddr, num::NonZeroU32, time::Duration};
 
 use reasonbraid_server::{
-    api_router, ca::ensure_server_ca, node_router, CHANNEL_VERSION, PRINCIPAL_HEADER,
+    api_router, app::MailboxReminderAge, ca::ensure_server_ca, node_router, CHANNEL_VERSION,
+    PRINCIPAL_HEADER,
 };
 use serde_json::{json, Value};
 use sqlx::PgPool;
@@ -136,12 +137,18 @@ struct TestServer {
 
 impl TestServer {
     async fn start(pool: &PgPool) -> Self {
+        Self::start_with_reminder_age(pool, MailboxReminderAge::default()).await
+    }
+
+    async fn start_with_reminder_age(pool: &PgPool, age: MailboxReminderAge) -> Self {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
             .await
             .expect("bind ephemeral loopback port");
         let addr = listener.local_addr().unwrap();
         let ca = Arc::new(ensure_server_ca(pool).await.expect("server CA"));
-        let router = api_router(pool.clone()).merge(node_router(pool.clone(), ca));
+        let router = api_router(pool.clone())
+            .layer(axum::Extension(age))
+            .merge(node_router(pool.clone(), ca));
         let handle = tokio::spawn(async move {
             axum::serve(listener, router).await.expect("serve");
         });
@@ -1629,24 +1636,26 @@ impl MailboxEvents {
     }
 
     async fn next(&mut self) -> (String, Value) {
-        tokio::time::timeout(std::time::Duration::from_secs(5), async {
-            loop {
-                if let Some(end) = self.pending.windows(2).position(|bytes| bytes == b"\n\n") {
-                    let frame = String::from_utf8(self.pending.drain(..end + 2).collect()).unwrap();
-                    let mut lines = frame.lines();
-                    let name = lines.next().unwrap().strip_prefix("event: ").unwrap();
-                    if name != "heartbeat" {
-                        let data = lines.next().unwrap().strip_prefix("data: ").unwrap();
-                        return (name.to_owned(), serde_json::from_str(data).unwrap());
-                    }
-                } else {
-                    self.pending
-                        .extend(self.response.chunk().await.unwrap().expect("open stream"));
+        tokio::time::timeout(Duration::from_secs(5), self.next_non_heartbeat())
+            .await
+            .expect("mailbox event")
+    }
+
+    async fn next_non_heartbeat(&mut self) -> (String, Value) {
+        loop {
+            if let Some(end) = self.pending.windows(2).position(|bytes| bytes == b"\n\n") {
+                let frame = String::from_utf8(self.pending.drain(..end + 2).collect()).unwrap();
+                let mut lines = frame.lines();
+                let name = lines.next().unwrap().strip_prefix("event: ").unwrap();
+                if name != "heartbeat" {
+                    let data = lines.next().unwrap().strip_prefix("data: ").unwrap();
+                    return (name.to_owned(), serde_json::from_str(data).unwrap());
                 }
+            } else {
+                self.pending
+                    .extend(self.response.chunk().await.unwrap().expect("open stream"));
             }
-        })
-        .await
-        .expect("mailbox event")
+        }
     }
 }
 
@@ -1727,6 +1736,149 @@ async fn subscription_checks_require_an_answer_from_the_opted_in_role() {
         404
     );
     assert_eq!(start().await, json!({"status": "unavailable"}));
+}
+
+#[tokio::test]
+async fn unread_reminders_require_a_fresh_answer_and_coalesce_across_scans() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start_with_reminder_age(
+        &pool,
+        MailboxReminderAge(NonZeroU32::new(60).unwrap()),
+    )
+    .await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (_, _, sender, recipient) = tenant_with_two_roles(&client, &base, "reminders").await;
+    let (_, _, foreign, _) = tenant_with_two_roles(&client, &base, "reminders-foreign").await;
+    let send_old = async |from: &str, to: &str, key: &str| {
+        let (status, data) = send(&client, &base, from, question(to, key)).await;
+        assert_eq!(status, 201, "{data}");
+        let id = data["message_id"].as_str().unwrap().to_owned();
+        sqlx::query("UPDATE role_messages SET created_at = now() - INTERVAL '2 minutes' WHERE message_id = $1")
+            .bind(&id)
+            .execute(&pool)
+            .await
+            .unwrap();
+        id
+    };
+    let first = send_old(&sender, &recipient, "reminder-first").await;
+    let second = send_old(&sender, &recipient, "reminder-second").await;
+    let opened_during_check = send_old(&recipient, &sender, "reminder-open-during-check").await;
+    assert_eq!(
+        send(
+            &client,
+            &base,
+            &sender,
+            question(&recipient, "reminder-fresh")
+        )
+        .await
+        .0,
+        201
+    );
+    let (_, inbox_before) = read(&client, &base, &recipient, "/v1/messages").await;
+    let events = format!("{base}/v1/messages/events?subscription_checks=true");
+    let answer = |role: &str, id: &str| {
+        client
+            .post(format!(
+                "{base}/v1/messages/events/subscription-checks/{id}"
+            ))
+            .header(PRINCIPAL_HEADER, role)
+            .send()
+    };
+
+    let mut ordinary = MailboxEvents::connect(&client, &base, &recipient).await;
+    let mut foreign_events = MailboxEvents::connect_to(&client, &events, &foreign).await;
+    let mut recipient_events = MailboxEvents::connect_to(&client, &events, &recipient).await;
+    let mut sender_events = MailboxEvents::connect_to(&client, &events, &sender).await;
+    let wait = Duration::from_secs(25);
+
+    let (kind, data) = tokio::time::timeout(wait, recipient_events.next_non_heartbeat())
+        .await
+        .expect("recipient check");
+    assert_eq!(kind, "subscription_check");
+    let id = data["check_id"].as_str().unwrap();
+    assert_eq!(answer(&foreign, id).await.unwrap().status(), 404);
+    assert!(tokio::time::timeout(
+        Duration::from_millis(150),
+        recipient_events.next_non_heartbeat()
+    )
+    .await
+    .is_err());
+    assert_eq!(answer(&recipient, id).await.unwrap().status(), 204);
+    let (kind, data) = recipient_events.next().await;
+    assert_eq!(kind, "unread_reminder");
+    let cutoff = data["unopened_before"].as_str().unwrap();
+    assert_eq!(data, json!({"unopened_before": cutoff}));
+    let (_, candidates) = read(
+        &client,
+        &base,
+        &recipient,
+        &format!("/v1/messages?unopened_before={cutoff}"),
+    )
+    .await;
+    assert_eq!(ids(&candidates), vec![first, second]);
+    assert_eq!(
+        read(&client, &base, &recipient, "/v1/messages").await.1,
+        inbox_before
+    );
+    drop(recipient_events);
+    let mut reconnected = MailboxEvents::connect_to(&client, &events, &recipient).await;
+
+    // Let the first check expire. A silent subscription must get a fresh
+    // check, rather than a reminder based on the expired one.
+    let (kind, first_check) = tokio::time::timeout(wait, sender_events.next_non_heartbeat())
+        .await
+        .expect("first sender check");
+    assert_eq!(kind, "subscription_check");
+    let (kind, fresh_check) = tokio::time::timeout(wait, sender_events.next_non_heartbeat())
+        .await
+        .expect("retry sender check");
+    assert_eq!(kind, "subscription_check");
+    assert_ne!(first_check, fresh_check);
+    assert_eq!(
+        answer(&sender, first_check["check_id"].as_str().unwrap())
+            .await
+            .unwrap()
+            .status(),
+        404
+    );
+    client
+        .put(format!("{base}/v1/messages/preferences"))
+        .header(PRINCIPAL_HEADER, &sender)
+        .json(&json!({"read_receipts": false}))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap();
+    client
+        .post(format!("{base}/v1/messages/{opened_during_check}/open"))
+        .header(PRINCIPAL_HEADER, &sender)
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap();
+    assert_eq!(
+        answer(&sender, fresh_check["check_id"].as_str().unwrap())
+            .await
+            .unwrap()
+            .status(),
+        204
+    );
+
+    let quiet = Duration::from_millis(250);
+    let (opened, ordinary, foreign, repeated) = tokio::join!(
+        tokio::time::timeout(quiet, sender_events.next_non_heartbeat()),
+        tokio::time::timeout(quiet, ordinary.next_non_heartbeat()),
+        tokio::time::timeout(quiet, foreign_events.next_non_heartbeat()),
+        tokio::time::timeout(quiet, reconnected.next_non_heartbeat()),
+    );
+    assert!(opened.is_err(), "opened mail produced {opened:?}");
+    assert!(ordinary.is_err(), "standard stream received {ordinary:?}");
+    assert!(foreign.is_err(), "foreign stream received {foreign:?}");
+    assert!(repeated.is_err(), "reconnected role received {repeated:?}");
 }
 
 #[tokio::test]

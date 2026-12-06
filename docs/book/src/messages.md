@@ -417,7 +417,34 @@ This checks the mailbox client. Harness state, message opens, and message
 acknowledgements each have their own signals. The checkout's
 [continuous mailbox listener](cli.md#keep-a-subscription-open-across-deliveries)
 and supervised worker answer checks using their saved role. One-shot waits
-use the regular subscription. Unread reminders remain planned.
+use the regular subscription.
+
+#### Receive a reminder for older unread mail
+
+The checkout server scans opted-in subscriptions for older unread mail.
+The default age is 30 minutes. To set it at server startup, pass a positive
+number of seconds with `rb-server --mailbox-reminder-seconds 900` or set
+`RB_MAILBOX_REMINDER_SECONDS=900`. The server uses the same interval to
+space reminders for each role.
+
+A message is eligible while it is unexpired, unopened and unacknowledged.
+When a role has eligible mail, the server checks its newest opted-in
+connection. It sends one `unread_reminder` to that connection after an
+accepted answer, provided eligible mail still exists. The stream can contain
+this frame.
+
+```text
+event: unread_reminder
+data: {"unopened_before":"2026-12-06T17:30:00Z"}
+```
+
+To inspect the messages, pass `unopened_before` from the event to
+[`GET /v1/messages`](#reading-a-mailbox). The inbox still requires explicit opens
+and acknowledgements. A busy, silent or disconnected subscription can be
+checked in a later scan. The running server spaces notices across reconnects
+for the same role. Restarting the server clears that timing state. The inbox
+retains its own durability and expiry rules. Native listener activity display
+is pending.
 
 #### Choose optional push events
 

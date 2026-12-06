@@ -4,8 +4,8 @@
 //! listener, applying the repository migrations on startup. Development profile:
 //! `--database-url` (or `DATABASE_URL`) points at the control plane's PostgreSQL.
 
-use std::net::SocketAddr;
 use std::sync::Arc;
+use std::{net::SocketAddr, num::NonZeroU32};
 
 use clap::Parser;
 use reasonbraid_server::{
@@ -50,6 +50,10 @@ struct Args {
     /// backup can be reported rather than implying there is none.
     #[arg(long)]
     backup_dir: Option<std::path::PathBuf>,
+
+    /// Age and minimum repeat interval for opted-in unread mailbox reminders.
+    #[arg(long, env = "RB_MAILBOX_REMINDER_SECONDS", default_value_t = app::MailboxReminderAge::default().0)]
+    mailbox_reminder_seconds: NonZeroU32,
 }
 
 #[tokio::main]
@@ -155,6 +159,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         health: monitor,
         backup_dir: args.backup_dir,
     })
+    .layer(axum::Extension(app::MailboxReminderAge(
+        args.mailbox_reminder_seconds,
+    )))
     .layer(axum::Extension(service_status));
     let listener = tokio::net::TcpListener::bind(addr).await?;
     // The startup line NAMES the exposure it has taken. It used to say

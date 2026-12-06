@@ -50477,8 +50477,8 @@ silently promoted.
                   stored inbox while reading. Exercise the selection through
                   the existing recipient inbox route.
               - ID: `PEER-COLLAB.4.6.2.6.8.4.2`
-                Status: `pending` — send coalesced reminders after a response
-                Owner: engineering, server-side reminder scheduling and delivery.
+                Status: `done` — send coalesced reminders after a response
+                Owner: REASONBRAID-REPAIR-1973, after clean `52acee6b`.
                 Acceptance: check the selected subscription before sending a
                   reminder. Coalesce waiting mail into one scoped notice,
                   with repeat-safe behavior across successive scans.
@@ -50488,6 +50488,13 @@ silently promoted.
                 Acceptance: display the scoped reminder through the listener's
                   existing verbosity. Keep normal delivery, receipts and
                   session wake admission independent.
+              - ID: `PEER-COLLAB.4.6.2.6.8.4.4`
+                Status: `pending` — verify the completed reminder feature
+                Owner: engineering, post-feature verification after `.4.3`.
+                Acceptance: run the checkout server and native listener
+                  together and verify the reminder reaches the follower once.
+                  Exercise the response, timeout, reconnect and inbox recovery
+                  paths. Check the surrounding mailbox delivery and wake guards.
         - ID: `PEER-COLLAB.4.6.2.7`
           Status: `pending`
           Owner: engineering, local service continuity.
@@ -52131,7 +52138,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.8.4.2` | `pending` | Send a coalesced reminder after a verified recipient subscription response. |
+| 1 | `PEER-COLLAB.4.6.2.6.8.4.3` | `pending` | Show unread reminders in the native listener and follower. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
@@ -96636,3 +96643,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The regular inbox and sent pages match before and after the filtered reads. The sent endpoint retains its existing query validation. The owned test cluster is stopped and removed.
 - [x] **LOCKSTEP** — Document the filter, strict boundary, private opens and stable pagination in the mdBook. Advance the frontier to coalesced scheduling for responsive subscriptions.
 - Commit: REASONBRAID-REPAIR-1758 (leaf PEER-COLLAB.4.6.2.6.8.4.1).
+
+## Change record — PEER-COLLAB.4.6.2.6.8.4.2
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1973 | Send coalesced reminders after a subscription responds
+- Behavior: the server checks the newest opted-in connection of each tenant role with older unread mail. After an accepted answer, it rechecks the inbox and sends that connection one `unread_reminder` carrying the age cutoff. The age and minimum repeat interval default to 30 minutes and are configurable at startup.
+- Limits: scoped to the checkout server and its current process. The cooldown survives a stream reconnect and resets at server restart. Native display and composed verification are owned by `.4.6.2.6.8.4.3` and `.4.6.2.6.8.4.4`. Shared service activation is pending.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — `git show 52acee6b:crates/reasonbraid-server/src/api/mailbox_events.rs` shows the on-demand check, its heartbeat and the normal mailbox notices. The inbox cutoff already selects older unread messages. No scheduled operation joined that selector to a live response.
+- [x] **FIX** — Run one bounded scan per server hub, coalesce by tenant and role, use the existing subscription check, and re-read qualifying mail before publishing a connection-scoped cutoff. Start the cooldown after publication to the stream queue.
+- [x] **FOCUSED CHECK / ADDRESSED** — The owned PostgreSQL runner invokes `cargo test --offline --locked -p reasonbraid-server --test messages -j 1` with exact filters `unread_reminders_require_a_fresh_answer_and_coalesce_across_scans` and `subscription_checks_require_an_answer_from_the_opted_in_role`. Both pass. Two aged messages share one notice. A timeout requires a fresh check and opening the last candidate during that check suppresses the notice. The cluster stops and is removed. `rb-server --help` displays the 1800-second default and the binary rejects zero at argument parsing.
+- [x] **NO REGRESSION** — The same run preserves manual check readiness, busy, timeout and disconnect behavior. The regular and foreign streams receive no reminder. The recipient inbox returns the same JSON values before and after the notice, and a reconnect during the cooldown produces no repeat.
+- [x] **LOCKSTEP** — Document the startup setting, event data and lifetime in the mailbox chapter. Advance to native activity display and schedule composed verification after it.
+- Commit: REASONBRAID-REPAIR-1973 (leaf PEER-COLLAB.4.6.2.6.8.4.2).

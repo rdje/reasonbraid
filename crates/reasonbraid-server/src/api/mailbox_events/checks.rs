@@ -1,11 +1,12 @@
 //! On-demand checks for one opted-in mailbox event connection.
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     sync::{Arc, Mutex, MutexGuard},
     time::Duration,
 };
 
+use serde::Serialize;
 use tokio::{
     sync::oneshot,
     time::{timeout_at, Instant},
@@ -61,6 +62,15 @@ pub(super) enum Start {
     Pending(Pending),
 }
 
+#[derive(PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum Outcome {
+    Unavailable,
+    Busy,
+    Responsive,
+    TimedOut,
+}
+
 pub(super) struct Pending {
     pub connection: Uuid,
     pub id: Uuid,
@@ -70,11 +80,11 @@ pub(super) struct Pending {
 }
 
 impl Pending {
-    pub async fn wait(mut self) -> &'static str {
+    pub async fn wait(mut self) -> Outcome {
         match timeout_at(self.deadline, &mut self.answer).await {
-            Ok(Ok(())) => "responsive",
-            Ok(Err(_)) => "unavailable",
-            Err(_) => "timed_out",
+            Ok(Ok(())) => Outcome::Responsive,
+            Ok(Err(_)) => Outcome::Unavailable,
+            Err(_) => Outcome::TimedOut,
         }
     }
 }
@@ -98,6 +108,18 @@ impl Drop for Pending {
 impl Registry {
     fn connections(&self) -> Result<MutexGuard<'_, HashMap<Uuid, Connection>>, ControlApiError> {
         self.0.lock().map_err(|_| ControlApiError::internal())
+    }
+
+    pub fn recipients(&self) -> Result<HashSet<(String, String)>, ControlApiError> {
+        Ok(self
+            .connections()?
+            .values()
+            .map(|connection| (connection.tenant.clone(), connection.role.clone()))
+            .collect())
+    }
+
+    pub fn is_connected(&self, id: Uuid) -> Result<bool, ControlApiError> {
+        Ok(self.connections()?.contains_key(&id))
     }
 
     pub fn subscribe(&self, tenant: &str, role: &str) -> Result<Subscription, ControlApiError> {

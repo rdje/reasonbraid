@@ -12,11 +12,23 @@
 //! and calls every route `.doctrine/operator_surfaces.tsv` maps, which proves
 //! each is SERVED.
 
+use std::num::NonZeroU32;
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use axum::Router;
 use sqlx::PgPool;
+
+/// Age and repeat interval, in seconds, for opted-in unread mailbox reminders.
+/// Install as an Axum extension to override the default for an embedded router.
+#[derive(Clone, Copy)]
+pub struct MailboxReminderAge(pub NonZeroU32);
+
+impl Default for MailboxReminderAge {
+    fn default() -> Self {
+        Self(NonZeroU32::new(30 * 60).expect("positive reminder age"))
+    }
+}
 
 /// Everything the composed surface needs, as `rb-server` resolves it at boot.
 pub struct ControlPlane {

@@ -1475,6 +1475,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     latest-only cleanup record and building annex. Resume `.6.17.5.57`
     after the cleanup commit.
 
+- ID: `GENERATED-ARTIFACTS.5.12`
+  Status: `done` — complete the December 6 safe artifact review.
+  Owner: REASONBRAID-CLEANUP-0031, after the accepted fast-forward of clean `e8c7e202`.
+  Scope: inventory both Rust artifact layouts and retire the eight aged,
+    ignored, byte-identical mdBook success logs with numeric names when the
+    tracked citation, open-handle and same-volume checks pass.
+  Acceptance: verify the exact file identities and independent residue before
+    updating the cleanup record and building annex. Preserve the active remote
+    qualification evidence and return to `.6` after the cleanup commit.
+
 - ID: `GENERATED-ARTIFACTS.4.1.1`
   Status: `done`
   Priority: P1 ledger retrieval foundation before notice/history migration.
@@ -4688,6 +4698,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xf | `GENERATED-ARTIFACTS.6.26` | `pending` | After publication and peer reminders, improve timestamp census function attribution. |
 | 1xg | `GENERATED-ARTIFACTS.6.27` | `done` | Focused strict Server lint and native broadcast replay pass. |
 | 1xh | `GENERATED-ARTIFACTS.6.28` | `done` | Strict all-target workspace lint and the exact SQLite attempt lifecycle control pass. |
+| 1xi | `GENERATED-ARTIFACTS.5.12` | `done` | Remove eight verified duplicate build-success logs, 1,648 logical bytes, and verify residue. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -9113,3 +9124,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SOURCE REVIEW** — The guest-action guard names only the Node journal source. Compare the production portion up to the test module byte for byte with HEAD. The new authored review is for the test-only change and the two mailbox source reviews keep their existing scope.
 - [x] **LOCKSTEP** — The journal chapter records the transition timestamp format. The CI guide records the exact failed lint run and the passing strict rerun.
 - Commit: REASONBRAID-REPAIR-1963 (leaf GENERATED-ARTIFACTS.6.28).
+
+## Change record — GENERATED-ARTIFACTS.5.12
+
+- Change record: 2026-12-06 | REASONBRAID-CLEANUP-0031 | Complete the December 6 safe artifact review
+- Behavior: remove the eight duplicate mdBook success logs `book_2222.log`, `book_2231.log`, `book_2233.log`, `book_533.log`, `book_534.log`, `book_541.log`, `book_551.log` and `book_555.log` under `target/`, totaling 1,648 logical bytes.
+- Limits: eight repository-local ignored files with identical bytes. Compiler and publication evidence retained.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The eight 206-byte logs share SHA-256 `7b125a0265e12a08a975adb69b72a901d5f5681053efb24b8f0c9daf14142c22` with 145 retained copies. A fixed-string tracked-source search finds no citation. Each is ignored, single-link, project-user-owned and on the repository volume. Native `lsof` reports no open handles.
+- [x] **ADDRESSED / FOCUSED CHECK** — The first file-identity comparison rejected rounded nanosecond metadata before unlinking. Preserve exact integer metadata through the transfer and verify all identities again. The guarded same-directory unlink removes eight files, the independent census finds none of their names, and the directly contained log count falls from 2625 to 2617.
+- [x] **NO REGRESSION** — The preflight observes 30 legacy and 5,248 current incremental `.bin` files, with no `.log` or `.bin` matches in the two release and dependency roots. The original top-level binary and the publication checkpoint and schema manifest survive. The checkpoint's PostgreSQL runner confirms its own cluster was stopped and removed.
+- [x] **LOCKSTEP** — Overwrite the latest cleanup entry and update the building annex, task index and resume pointer. Resume exact remote CI under `.6`.
+- Commit: REASONBRAID-CLEANUP-0031 (leaf GENERATED-ARTIFACTS.5.12).

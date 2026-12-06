@@ -6,6 +6,8 @@ mod check_in;
 mod codex_wake;
 mod events;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod kimi_cli;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_activity;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_supervisor;
@@ -176,12 +178,23 @@ pub async fn run_connect(
     link: &str,
     alias: Option<&str>,
     enroll: Option<&str>,
+    kimi_session: Option<&str>,
     explicit_server: bool,
     save_only: bool,
 ) -> Result<String, CliError> {
     let (server, tenant) = onboarding_endpoint(link)?;
     check_configured_server(cfg, &server, explicit_server)?;
     let tenant = tenant.to_string();
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    if let Some(session_id) = kimi_session {
+        kimi_cli::validate_session_id(session_id)?;
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    if kimi_session.is_some() {
+        return Err(CliError::usage(
+            "Kimi Code lifecycle observation requires macOS or Linux.".into(),
+        ));
+    }
     let role = if enroll.is_none() {
         Some(read_connect_role()?)
     } else {
@@ -257,7 +270,18 @@ pub async fn run_connect(
         .take(2)
         .count()
         > 1;
-    writer.publish()?;
+    writer.persist()?;
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    let harness = if let Some(session_id) = kimi_session {
+        let role = resolve_principal(writer.state(), &name)?;
+        kimi_cli::pair(&listener_path(cfg, &api, &role), session_id)?;
+        "Paired a Kimi Code session. Check rb mailbox listener status --harness.\n"
+    } else {
+        ""
+    };
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    let harness = "";
+    drop(writer);
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     let listener = if save_only {
         String::new()
@@ -283,7 +307,7 @@ pub async fn run_connect(
         "Run rb mailbox inbox to read waiting messages."
     };
     Ok(format!(
-        "Connected {} to {server}.\n{listener}{next}\n",
+        "Connected {} to {server}.\n{listener}{harness}{next}\n",
         name.escape_debug()
     ))
 }
@@ -537,16 +561,35 @@ pub fn run_listener_status(
     selected_role: Option<&str>,
     explicit_server: bool,
     with_stream: bool,
+    with_harness: bool,
 ) -> Result<String, CliError> {
     use state_store::MailboxRecord;
 
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let path = listener_path(cfg, &api, &role);
-    if !with_stream {
+    let mut status = if with_stream {
+        json!(listener_status(&path)?)
+    } else {
         let owned = MailboxRecord::is_owned(&path)?;
-        return Ok(format!("{}\n", json!({"owned": owned})));
+        json!({"owned": owned})
+    };
+    if with_harness {
+        status["harness"] = kimi_cli::status(&path)?;
     }
-    Ok(format!("{}\n", json!(listener_status(&path)?)))
+    Ok(format!("{status}\n"))
+}
+
+/// Record one native lifecycle callback for an explicitly paired Kimi Code role.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub fn run_kimi_hook(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    kimi_cli::record_hook(&listener_path(cfg, &api, &role))?;
+    Ok(String::new())
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]

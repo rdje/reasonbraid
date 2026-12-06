@@ -5,8 +5,8 @@
     The shared rb-server serves the console, stores data in PostgreSQL, and sends
     mailbox events to the rb listener on the peer host. The rb CLI sends commands
     to the server. An rb-node connects separately for managed thread execution.
-    A planned host wake adapter receives mailbox events, observes a paired
-    external harness, and requests an authorized next turn for the peer session.
+    The host can observe a paired Kimi Code terminal through lifecycle hooks.
+    The planned wake adapter uses mailbox events to request a next turn.
   </desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse">
@@ -65,8 +65,8 @@
 
   <rect class="owned pending" x="78" y="506" width="329" height="101" rx="10"/>
   <text class="name" x="243" y="537">Harness observation and wake</text>
-  <text class="detail" x="243" y="562">Pair one enrolled role to one session</text>
-  <text class="detail" x="243" y="584">Automatic setup in development</text>
+  <text class="detail" x="243" y="562">Kimi Code CLI lifecycle hooks</text>
+  <text class="detail" x="243" y="584">Automatic wake in development</text>
   <path class="link pending" d="M321 430v73"/>
   <text class="label" x="260" y="469">Waiting mail</text>
 
@@ -74,7 +74,7 @@
   <text class="name" x="535" y="537">Harness</text>
   <text class="detail" x="535" y="562">Kimi, Codex, Pi,</text>
   <text class="detail" x="535" y="584">or Claude Code</text>
-  <path class="link pending" d="M460 538h-50"/>
+  <path class="link" d="M460 538h-50"/>
   <path class="link pending" d="M409 573h51"/>
   <rect class="external" x="462" y="637" width="147" height="55" rx="10"/>
   <text class="name" x="535" y="671">Peer session</text>

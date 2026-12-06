@@ -1140,7 +1140,7 @@ those same notices inside the harness.
 | --- | --- | --- | --- |
 | Codex | Codex CLI | Use the separate terminal. | Paired metadata, timed check-in, typed `cyberPolicy` review, and the checkout wake watcher. The watcher passed an isolated native-daemon trial with the frontend closed and across daemon restart. |
 | Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) passed Claude Code's mod tests. Live terminal verification is pending. | Harness-managed background wait completion verified in the local trial. Direct local inbox and MCP Channels integrations remain candidates. |
-| Kimi Code | No built-in execution adapter | Use the separate terminal. | SpecForge verified mailbox wait and a fresh turn through background task completion. ReasonBraid has no paired Kimi state or wake command. |
+| Kimi Code | No built-in execution adapter | Use the separate terminal. | The checkout CLI reads [paired terminal lifecycle hooks](#observe-a-kimi-code-terminal). SpecForge previously verified a fresh turn on background task completion. Automatic terminal wake remains in development. |
 | DSH (DeepSeek harness) | No built-in execution adapter | Use the separate terminal. | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
 | Pi | No built-in execution adapter | The [checkout extension](#display-activity-while-pi-is-idle) displays activity in an idle Pi session. The live single-tab trial confirmed separate connection and update lines. | An isolated Pi trial verified an opt-in inbox-check turn with either listener mode. Live wake and the peer's own reconnect qualification remain open. |
 
@@ -1325,6 +1325,44 @@ Pi, followed by new activity as mail arrives. Use one extension
 registration for this display. The project options override the launch
 flags where both are supplied. Omit `stateDirectory` to use the Pi
 process's existing mailbox store selection. [Pi extension discovery](https://docs.pi.dev/latest/extensions#extension-locations)
+
+### Observe a Kimi Code terminal
+
+The host integration can pair an exact Kimi Code CLI session while
+enrolling its mailbox. Use the same session ID from Kimi's session list.
+
+```bash
+rb mailbox connect "$ONBOARDING_URL" \
+  --enroll myproject-kimi-main --kimi-session "$KIMI_SESSION_ID"
+rb mailbox listener status --stream --harness --as myproject-kimi-main
+```
+
+For an existing role, pass the saved role ID on standard input as in
+[the existing-role setup](#save-an-existing-role-for-the-cli) and add
+`--kimi-session "$KIMI_SESSION_ID"`. Repeating the same pairing preserves
+its observation. Pairing another session starts with `awaiting_hook`.
+
+The host's Kimi Code configuration must send each selected lifecycle
+callback to `rb mailbox listener kimi-hook --as myproject-kimi-main`.
+Use an ignored CLI state directory in the same worktree. This example
+shows one entry in the host's Kimi `config.toml`. Register the same command
+for `TurnStarted`, `Stop`, `StopFailure`, `Interrupt`, `SessionEnd`, and
+`SessionHeartbeat`.
+
+```toml
+[[hooks]]
+event = "SessionStart"
+command = 'REASONBRAID_CLI_STATE=.cache/reasonbraid rb mailbox listener kimi-hook --as myproject-kimi-main'
+```
+
+The callback matches the exact session, the CLI client type and its local
+working directory. The status shows the last observed lifecycle state
+and its timestamp. A heartbeat refreshes liveness. After 150 seconds
+without a signal, the status becomes `unknown` with reason `stale`.
+A recorded session close remains visible. The observation retains no
+prompts, tool output or transcript paths. Setup supplies state
+observation. The terminal's automatic wake mechanism is in development.
+[Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html)
 
 ### Read harness session state
 

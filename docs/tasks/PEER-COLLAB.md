@@ -51816,7 +51816,7 @@ silently promoted.
                 Verify repeated connect, delivery after command exit and
                 scoped stop through the normal CLI.
             - ID: `PEER-COLLAB.7.3.1.5.4.2`
-              Status: `pending` — observe the paired harness and act on its state.
+              Status: `active` — observe the paired harness and act on its state.
               Owner: engineering, enrollment-owned session observation and wake.
               Acceptance: use each harness's supported event or metadata
                 interface to observe the authorized session. Make the
@@ -51825,12 +51825,15 @@ silently promoted.
                 Use verified idle or saved state for wake and retain busy,
                 approval, deliberate stop and unknown as distinct outcomes.
               - ID: `PEER-COLLAB.7.3.1.5.4.2.1`
-                Status: `pending` — provision the paired observation with onboarding.
-                Owner: engineering, exact session and lifecycle binding.
-                Acceptance: register the authorized role and harness
-                  session during local onboarding. Run an independent
-                  read-only observer, replace stale state on disconnect,
-                  and expose the scoped observation and its age.
+                Status: `done` — provision a paired Kimi Code CLI observation during onboarding.
+                Owner: REASONBRAID-REPAIR-1988, after clean `36820b75`.
+                Acceptance: bind one enrolled role to an authorized local
+                  Kimi Code terminal session in the same worktree. The host
+                  integration observes supported CLI lifecycle signals
+                  independently of the peer and exposes timestamped state.
+                  Project state alone and expire old observations. The
+                  director clarified that Kimi Code CLI is the target.
+                  Kimi Web is outside this delivery path.
               - ID: `PEER-COLLAB.7.3.1.5.4.2.2`
                 Status: `pending` — provision wake from the observed state.
                 Owner: engineering, harness-specific admission.
@@ -51845,6 +51848,27 @@ silently promoted.
                   prompt replay after completion returned its original
                   running receipt and caused zero additional model calls.
                   Keep admission, actual execution and completion distinct.
+                - ID: `PEER-COLLAB.7.3.1.5.4.2.2.1`
+                  Status: `blocked` — native external wake of a stock Kimi terminal.
+                  Owner: engineering, upstream terminal interface.
+                  Reproduction: mail reaches SpecForge's role while its
+                    stock Kimi terminal is idle. Lifecycle hooks can
+                    export that state, but no incoming mail hook or native
+                    command was found in installed Kimi Code 2.9.0 CLI help
+                    or the published terminal interface.
+                  Upstream: [Kimi external wake request #2579](https://github.com/MoonshotAI/kimi-cli/issues/2579).
+                    The request is already open. Qualify its supported
+                    replacement on the real terminal before closing this lane.
+                - ID: `PEER-COLLAB.7.3.1.5.4.2.2.2`
+                  Status: `pending` — qualify a managed Kimi Code CLI wake.
+                  Owner: engineering, next product slice.
+                  Acceptance: exercise Kimi Code's documented ACP interface
+                    on this host. Establish exact session ownership, busy
+                    and approval behavior, and resume of an existing saved
+                    session. Determine which path can support mailbox wake.
+                  Initial evidence: the installed Kimi Code CLI 2.9.0
+                    established a local session over ACP and a fresh CLI
+                    subprocess accepted `session/resume` for that same ID.
             - ID: `PEER-COLLAB.7.3.1.5.4.3`
               Status: `pending` — qualify and activate automatic onboarding.
               Owner: engineering, shared CLI, server guide and live trial.
@@ -52267,7 +52291,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | Host enrollment starts and verifies a supervised listener. The deployment chapter maps process ownership. Next `.2.1` provisions the paired Kimi observer. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | Host enrollment and Kimi CLI lifecycle observation pass focused checks. Next `.2.2.2` qualifies a managed Kimi CLI wake path. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -96903,3 +96927,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `cargo test --offline --locked -p reasonbraid-server --test enrollment_transaction -j 1 -- enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order --exact --nocapture --test-threads=1` passes in owned PostgreSQL. Creation and replay agree with public guide 24. The exact test also exercises the hosted HTML. The cluster stopped and was removed.
 - [x] **LOCKSTEP** — Update the embedded onboarding instructions, the CLI chapter and the deployment process map. The map shows the shared server, host-side CLI and listener, node worker and external harness. Inspect the SVG in Chrome and build the mdBook. Record SpecForge's manual receipt confirmation separately from wake qualification.
 - Commit: REASONBRAID-REPAIR-1987 (leaf PEER-COLLAB.7.3.1.5.4.4).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.2.1
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1988 | Observe a paired Kimi Code terminal session
+- Behavior: host connect can save an exact Kimi Code CLI session and the role's listener. Its native lifecycle callbacks update a local metadata projection. Status reports the state and last signal independently of mailbox stream readiness.
+- Limits: host configuration registers the callbacks. Last observed terminal idle is a signal, not proof of wake admission. The original terminal wake channel is tracked in `.2.2.1`. No shared CLI rollout or SpecForge wake is claimed.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The managed listener could verify subscription readiness only. A Kimi Code terminal can remain idle with waiting mail. Native CLI hooks report state outwards even though the published stock terminal interface does not have an external wake entry point.
+- [x] **FIX** — Accept only the exact role-bound session, Kimi CLI client type and hook working directory. Retain the newest observed turn and distinguish startup, active turn, idle, failed, interrupted and closed. Use heartbeat liveness without treating it as a new state. Expire live observations when their signals stop.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands -j 1 -- host_connect_enrolls_and_reuses_the_listener connect_saves_an_existing_role_and_reuses_its_verified_server --exact --test-threads=1` passes both tests. The real CLI ignores another session and the Web client, observes the paired lifecycle and refuses late turn progress. The mailbox stays ready through the callbacks.
+- [x] **NO REGRESSION** — The existing-role connect and managed stop checks still pass. An isolated copy of Kimi Code CLI 2.9.0 with a synthetic model emitted `SessionStart`, `TurnStarted`, completed `Stop` and `SessionEnd` for one session. The fixture handled the first-run terminal mode prompt before testing the turn.
+- Qualification environment: the shared Kimi executable changed from 2.8.1 to 2.9.0 during investigation. The updater process was not identified. The final terminal probe used a verified repository-local copy of 2.9.0 and set `KIMI_CODE_NO_AUTO_UPDATE=1` for the isolated process. Shared peer sessions were untouched.
+- [x] **LOCKSTEP** — Update the mdBook host hook example and process map. Record the existing upstream external wake request under `.2.2.1` and schedule CLI input qualification under `.2.2.2`.
+- Commit: REASONBRAID-REPAIR-1988 (leaf PEER-COLLAB.7.3.1.5.4.2.1).

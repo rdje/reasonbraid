@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1987` — enroll and connect a peer from the host, with the mdBook process map.
+- latest_commit: `REASONBRAID-REPAIR-1988` — observe a paired Kimi Code terminal session.
 - active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.5.4` (`active`).
-- next_action: Take up `.7.3.1.5.4.2.1` and provision scoped, fresh harness-state observations during onboarding, starting with the Kimi gap.
+- next_action: Take up `.7.3.1.5.4.2.2.2` and qualify a managed Kimi Code CLI wake path. Stock terminal external wake remains tracked under `.2.2.1`.

@@ -110,6 +110,9 @@ enum MailboxCommand {
         /// Enroll or replay this role in the tenant, using the same local name.
         #[arg(long, conflicts_with = "as_")]
         enroll: Option<String>,
+        /// Pair this exact Kimi Code CLI session for lifecycle observation.
+        #[arg(long)]
+        kimi_session: Option<String>,
         /// Save the binding for a separately managed mailbox client.
         #[arg(long)]
         save_only: bool,
@@ -395,7 +398,12 @@ enum MailboxListenerCommand {
         /// Include the managed registration and last observed stream state.
         #[arg(long)]
         stream: bool,
+        /// Include the latest paired harness observation.
+        #[arg(long)]
+        harness: bool,
     },
+    /// Accept a native Kimi Code lifecycle callback on standard input.
+    KimiHook,
     /// Run one stoppable local listener in the foreground with activity text.
     Run {
         /// Choose how much ReasonBraid activity to display.
@@ -1626,6 +1634,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             onboarding_link,
             as_,
             enroll,
+            kimi_session,
             save_only,
         }) => {
             reasonbraid_cli::mailbox::run_connect(
@@ -1633,6 +1642,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 &onboarding_link,
                 as_.as_deref(),
                 enroll.as_deref(),
+                kimi_session.as_deref(),
                 explicit_server,
                 save_only,
             )
@@ -1886,14 +1896,20 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
-            command: MailboxListenerCommand::Status { stream },
+            command: MailboxListenerCommand::Status { stream, harness },
         }) => reasonbraid_cli::mailbox::run_listener_status(
             cfg,
             &state,
             as_.as_deref(),
             explicit_server,
             stream,
+            harness,
         ),
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::KimiHook,
+        }) => reasonbraid_cli::mailbox::run_kimi_hook(cfg, &state, as_.as_deref(), explicit_server),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

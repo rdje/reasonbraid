@@ -1,0 +1,202 @@
+//! Project lifecycle callbacks from a paired Kimi Code terminal session.
+
+use crate::{state_store::MailboxRecord, CliError};
+use reasonbraid_core::UtcTimestamp;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::io::{self, IsTerminal, Read};
+use std::path::{Path, PathBuf};
+
+const HOOK_LIMIT: u64 = 4 * 1024 * 1024;
+const SIGNAL_TTL_MILLIS: i64 = 150_000;
+const RECORD: &str = "kimi-cli-observation";
+
+#[derive(Clone, Copy, Deserialize)]
+enum Event {
+    SessionStart,
+    TurnStarted,
+    Stop,
+    StopFailure,
+    Interrupt,
+    SessionEnd,
+    SessionHeartbeat,
+}
+
+#[derive(Deserialize)]
+struct Hook {
+    hook_event_name: Event,
+    client_type: String,
+    session_id: String,
+    cwd: PathBuf,
+    turn_id: Option<u64>,
+    finish_reason: Option<String>,
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum State {
+    Starting,
+    Running,
+    Idle,
+    Failed,
+    Interrupted,
+    Closed,
+}
+
+#[derive(Deserialize, Serialize)]
+struct Observation {
+    state: State,
+    observed_at: UtcTimestamp,
+    turn_id: Option<u64>,
+}
+
+#[derive(Deserialize, Serialize)]
+struct Pairing {
+    session_id: String,
+    observation: Option<Observation>,
+    last_signal_at: Option<UtcTimestamp>,
+}
+
+impl Pairing {
+    fn apply(&mut self, hook: Hook, at: UtcTimestamp) {
+        let prior = self.observation.as_ref();
+        let closed = prior.is_some_and(|prior| matches!(prior.state, State::Closed));
+        if closed && !matches!(hook.hook_event_name, Event::SessionStart) {
+            return;
+        }
+        let prior_turn = prior.and_then(|prior| prior.turn_id);
+        if hook
+            .turn_id
+            .zip(prior_turn)
+            .is_some_and(|(incoming, current)| incoming < current)
+        {
+            return;
+        }
+        self.last_signal_at = Some(at);
+        let state = match hook.hook_event_name {
+            Event::SessionStart if prior.is_none() || closed => State::Starting,
+            Event::TurnStarted if hook.turn_id.is_some() && hook.turn_id != prior_turn => {
+                State::Running
+            }
+            Event::Stop
+                if hook.turn_id.is_some() && hook.finish_reason.as_deref() == Some("completed") =>
+            {
+                State::Idle
+            }
+            Event::Stop => State::Failed,
+            Event::StopFailure => State::Failed,
+            Event::Interrupt => State::Interrupted,
+            Event::SessionEnd => State::Closed,
+            _ => return,
+        };
+        let turn_id = if matches!(state, State::Starting) {
+            None
+        } else {
+            hook.turn_id.or(prior_turn)
+        };
+        self.observation = Some(Observation {
+            state,
+            observed_at: at,
+            turn_id,
+        });
+    }
+
+    fn read(bytes: &[u8]) -> Result<Self, CliError> {
+        serde_json::from_slice(bytes)
+            .map_err(|_| CliError::state("Invalid local Kimi Code session observation.".into()))
+    }
+
+    fn publish(&self, record: &MailboxRecord) -> Result<(), CliError> {
+        let bytes = serde_json::to_vec(self).map_err(|_| {
+            CliError::state("Could not encode the Kimi Code session observation.".into())
+        })?;
+        record.publish(&bytes)
+    }
+}
+
+pub(super) fn validate_session_id(session_id: &str) -> Result<(), CliError> {
+    if session_id.is_empty()
+        || session_id.len() > 200
+        || !session_id.starts_with(|c: char| c.is_ascii_alphanumeric())
+        || !session_id
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-'))
+    {
+        return Err(CliError::usage(
+            "Supply an exact Kimi Code session ID.".into(),
+        ));
+    }
+    Ok(())
+}
+
+pub(super) fn pair(path: &Path, session_id: &str) -> Result<(), CliError> {
+    let record = MailboxRecord::open_with_observers(&path.join(RECORD))?;
+    if let Some(bytes) = record.load()? {
+        if Pairing::read(&bytes)?.session_id == session_id {
+            return Ok(());
+        }
+    }
+    Pairing {
+        session_id: session_id.into(),
+        observation: None,
+        last_signal_at: None,
+    }
+    .publish(&record)
+}
+
+pub(super) fn record_hook(path: &Path) -> Result<(), CliError> {
+    let invalid =
+        || CliError::usage("Supply one Kimi Code lifecycle hook as JSON on standard input.".into());
+    let stdin = io::stdin();
+    if stdin.is_terminal() {
+        return Err(invalid());
+    }
+    let hook: Hook =
+        serde_json::from_reader(stdin.lock().take(HOOK_LIMIT)).map_err(|_| invalid())?;
+    let cwd = std::env::current_dir().map_err(|error| {
+        CliError::state(format!(
+            "Could not locate the Kimi hook's worktree: {error}"
+        ))
+    })?;
+    if hook.client_type != "kimi_code_cli" || hook.cwd != cwd {
+        return Ok(());
+    }
+    let path = path.join(RECORD);
+    if MailboxRecord::read(&path)?.is_none() {
+        return Ok(());
+    }
+    let record = MailboxRecord::open_with_observers(&path)?;
+    let Some(bytes) = record.load()? else {
+        return Ok(());
+    };
+    let mut pairing = Pairing::read(&bytes)?;
+    if hook.session_id == pairing.session_id {
+        pairing.apply(hook, UtcTimestamp::now());
+        pairing.publish(&record)?;
+    }
+    Ok(())
+}
+
+pub(super) fn status(path: &Path) -> Result<Value, CliError> {
+    let unknown = |reason| json!({"kind": "kimi_code_cli", "state": "unknown", "reason": reason});
+    let Some(bytes) = MailboxRecord::read(&path.join(RECORD))? else {
+        return Ok(unknown("unpaired"));
+    };
+    let pairing = Pairing::read(&bytes)?;
+    let (Some(observed), Some(signal)) = (pairing.observation, pairing.last_signal_at) else {
+        return Ok(unknown("awaiting_hook"));
+    };
+    let age = UtcTimestamp::now().unix_millis() - signal.unix_millis();
+    if !matches!(observed.state, State::Closed) && !(0..=SIGNAL_TTL_MILLIS).contains(&age) {
+        return Ok(json!({
+            "kind": "kimi_code_cli", "state": "unknown", "reason": "stale",
+            "last_signal_at": signal,
+        }));
+    }
+    Ok(json!({
+        "kind": "kimi_code_cli",
+        "state": observed.state,
+        "observed_at": observed.observed_at,
+        "last_signal_at": signal,
+    }))
+}

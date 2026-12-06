@@ -2122,7 +2122,15 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
         role: "host-peer",
     };
     let link = format!("{base}/onboarding?tenant_id={tenant}");
-    let args = ["mailbox", "connect", &link, "--enroll", "host-peer"];
+    let args = [
+        "mailbox",
+        "connect",
+        &link,
+        "--enroll",
+        "host-peer",
+        "--kimi-session",
+        "session_fixture",
+    ];
 
     for _ in 0..2 {
         let (ok, out, err) = rb_with_input(&fixture, None, &args, None).await;
@@ -2139,6 +2147,62 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
         Some(base.as_str())
     );
     assert_eq!(saved.principals["host-peer"].tenant, tenant);
+
+    let status = async || {
+        let (ok, out, err) = rb(
+            &fixture,
+            &base,
+            &["mailbox", "listener", "status", "--stream", "--harness"],
+        )
+        .await;
+        assert!(ok, "{err}");
+        assert!(!out.contains("private-fixture-text") && !out.contains("session_fixture"));
+        let status: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(status["stream"], "ready");
+        status["harness"].clone()
+    };
+    let hook = async |event: &str, session_id: &str, client_type: &str, turn_id: Option<u64>| {
+        let input = json!({
+            "hook_event_name": event,
+            "client_type": client_type,
+            "session_id": session_id,
+            "cwd": std::env::current_dir().unwrap(),
+            "turn_id": turn_id,
+            "finish_reason": "completed",
+            "response_text": "private-fixture-text",
+        })
+        .to_string();
+        let (ok, out, err) = rb_with_input(
+            &fixture,
+            Some(&base),
+            &["mailbox", "listener", "kimi-hook"],
+            Some(&input),
+        )
+        .await;
+        assert!(ok && out.is_empty() && err.is_empty(), "{out}: {err}");
+    };
+    assert_eq!(status().await["reason"], "awaiting_hook");
+    hook("SessionStart", "session_unpaired", "kimi_code_cli", None).await;
+    hook("SessionStart", "session_fixture", "kimi_code_web", None).await;
+    assert_eq!(status().await["reason"], "awaiting_hook");
+    hook("SessionStart", "session_fixture", "kimi_code_cli", None).await;
+    assert_eq!(status().await["state"], "starting");
+    hook("TurnStarted", "session_fixture", "kimi_code_cli", Some(0)).await;
+    assert_eq!(status().await["state"], "running");
+    hook("Stop", "session_fixture", "kimi_code_cli", Some(0)).await;
+    let idle = status().await;
+    assert_eq!(idle["state"], "idle");
+    assert!(idle["observed_at"].is_string());
+    hook("TurnStarted", "session_fixture", "kimi_code_cli", Some(0)).await;
+    hook("SessionHeartbeat", "session_fixture", "kimi_code_cli", None).await;
+    assert_eq!(status().await["observed_at"], idle["observed_at"]);
+    hook("TurnStarted", "session_fixture", "kimi_code_cli", Some(1)).await;
+    hook("Stop", "session_fixture", "kimi_code_cli", Some(0)).await;
+    assert_eq!(status().await["state"], "running");
+    hook("Interrupt", "session_fixture", "kimi_code_cli", Some(1)).await;
+    assert_eq!(status().await["state"], "interrupted");
+    hook("SessionEnd", "session_fixture", "kimi_code_cli", None).await;
+    assert_eq!(status().await["state"], "closed");
 
     let wrong = format!("{base}/onboarding?tenant_id={}", TenantId::new());
     let (ok, out, err) = rb_with_input(

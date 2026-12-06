@@ -2103,8 +2103,10 @@ older objects would still become reachable after a normal fast-forward.
 The director instructed us to preserve history and authorized one fast-forward
 with the audited legacy blobs. The pre-push hook checks the exact authorized
 prefix and scans subsequent commits for generated artifacts, including files
-removed before the tip. The complete local checkpoint remains required. See
-`docs/runbooks/git-push-preparation.md`.
+removed before the tip. The December 6 fast-forward to `e8c7e202` consumed the
+authorization. Both follow-ups used the ordinary hook and complete local
+checkpoint. GitHub passed every check on `c5ce8880`.
+[GitHub publication check](https://github.com/rdje/reasonbraid/actions/runs/47674502025)
 
 The December 4 checkpoint on `eb91c5cd` built the workspace and stopped at strict
 Clippy on the node's source cleanup predicate. The repair preserves the same
@@ -2117,14 +2119,14 @@ repair tasks, beginning with fresh journal tests that still expect schema 19.
 The current journal applies schema 20. After these repairs, `38256606` passed
 all 132 Rust targets and stopped at the Python collector comparison. The
 focused repair checks the source-only baseline and original repair guards
-against their reviewed revisions. A new complete checkpoint and schema export
-must run before publication.
+against their reviewed revisions. The complete checkpoint and schema export
+passed before the December 6 fast-forward.
 
 The visibility question is resolved. The earlier checkpoint's format/dependency
 passes, two redacted history-scan findings and deliberately interrupted Clippy
-result retain their exact historical status. History-scan and browser prerequisites
-are repaired; complete the remaining fixture repairs and full checkpoint, then perform the
-authorized normal push and consume triggered CI results. Details:
+result retain their historical status. Later commits repaired the remaining
+history-scan and browser prerequisites. The ordinary follow-up qualification
+is recorded above. See
 `docs/decisions/2026-09-09_public-repository-policy.md` and
 `docs/tasks/artifacts/signoff_review/publication-precondition.md`.
 

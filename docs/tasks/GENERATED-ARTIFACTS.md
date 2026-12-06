@@ -1214,8 +1214,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Record the preparation and authorization boundary in the book and runbook.
 
 - ID: `GENERATED-ARTIFACTS.4.2`
-  Status: `active` — the authorized fast-forward and two ordinary follow-ups are verified. Finalize the original authorization record.
-  Owner: engineering, ordinary fast-forward preparation.
+  Status: `done` — the one-time authorization is consumed and the ordinary path passed twice.
+  Owner: REASONBRAID-REPAIR-1972, after the hosted publication record `5d7618b8`.
   Authority: on December 4 the director preserved history, greenlighted this
     push after hearing the exact blockers, and required later pushes to need
     no exception. The scope is the 515 audited path/blob pairs from published
@@ -4617,7 +4617,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `active` | Publication qualification passed. Record the `.4.2` authorization closure, then resume peer reminders. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Publication qualification passed. Resume `.6.22` after the queued peer reminders. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4840,7 +4840,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1j | `GENERATED-ARTIFACTS.6.5` | `done` | Four journal tests pass through the behavioral checks with schema 20. |
 | 1t | `GENERATED-ARTIFACTS.6.4` | `done` | All-target strict workspace lint and nine focused tests pass. |
 | 1r | `GENERATED-ARTIFACTS.6.3` | `done` | The cleanup predicate passes focused strict lint with the same custody variants. |
-| 1p | `GENERATED-ARTIFACTS.4.2` | `active` | The first push consumed the exception and both follow-ups passed the normal push gates. Record the closure. |
+| 1p | `GENERATED-ARTIFACTS.4.2` | `done` | The first push consumed the exception. Both follow-ups passed the normal push gates. |
 | 1g | `GENERATED-ARTIFACTS.4.3` | `done` | Outgoing history check passes the exact authorized prefix and guards future commits. |
 | 1f | `GENERATED-ARTIFACTS.5.10` | `done` | Verified and removed two synthetic fixture state files with zero residue. |
 | 1d | `GENERATED-ARTIFACTS.5.8.3` | `pending` | Establish shared legacy compiler link ownership before extending safe retirement. |
@@ -9378,3 +9378,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **PUBLICATION** — Rust `47674502025`, doctrines `47674502109` and supply-chain `47674501963` all concluded success. The hosted book includes nine linked crate indexes and the CI repair guidance. The rollback archive binds `5b3b00c8` to `c5ce8880` and reports successful restore, Server, Node and worktree cleanup. The downloaded scanner receipts verify both pinned versions and exit zero.
 - [x] **LOCKSTEP** — Keep the exact hosted and schema outcomes in the CI guide and building annex. Record the separate original authorization closure before the queued peer reminder work. The initial commit hook caught a frontier mismatch and a missing record for the concurrent `.4.2` status change. The index now matches the owning frontier, and `.4.2` will close through its own commit. Archive and job outputs remain ignored.
 - Commit: REASONBRAID-REPAIR-1971 (leaf GENERATED-ARTIFACTS.6.35).
+
+## Change record — GENERATED-ARTIFACTS.4.2
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1972 | Close the consumed legacy history authorization
+- Behavior: the accepted fast-forward from `521c9c30` to `e8c7e202` consumed the authorized legacy artifact scope. Both follow-ups used the standard source-only and dependency gates.
+- Limits: retained Git history. Hosted qualification applies to `c5ce8880` as recorded in `.6.35`.
+- Documentation: current
+- [x] **HISTORY** — Read-only `git merge-base --is-ancestor` checks verified the three consecutive fast-forwards through `e8c7e202`, `5b3b00c8` and `c5ce8880`. `git rev-parse refs/remotes/origin/main` identifies `c5ce8880` before the local outcome documentation commits.
+- [x] **ORDINARY PATH** — The actual standard pre-push artifact and dependency gates passed for both follow-ups with the legacy marker unset. The archived scope and object digest remain in the runbook. The operator instructions now describe the ordinary path.
+- [x] **LOCKSTEP** — Close the authorization, update the runbook and building annex, and return the resume pointer to queued peer reminders.
+- Commit: REASONBRAID-REPAIR-1972 (leaf GENERATED-ARTIFACTS.4.2).

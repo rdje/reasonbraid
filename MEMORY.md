@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1971` — close the hosted publication qualification.
-- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.6` (`active`).
-- next_action: Record closure of the original push authorization under `.4.2`, then resume coalesced unread-mail reminders. All hosted checks passed on `c5ce8880`.
+- latest_commit: `REASONBRAID-REPAIR-1972` — close the consumed legacy history authorization.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.6.8.4.2` (`pending`).
+- next_action: Implement coalesced unread-mail reminders for subscriptions that respond. The ordinary `c5ce8880` publication and all hosted checks are verified.

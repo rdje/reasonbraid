@@ -59,26 +59,27 @@ Later commits and later pushes follow the source-only rule.
 
 The pre-push hook binds this authorization to the exact `origin` `main`
 base, audited prefix, and path/blob digest. It checks every later commit in
-the same push normally. Use the one-time authorization for the verified
-December 4 push.
+the same push normally. The December 6 fast-forward from `521c9c30` to
+`e8c7e202` consumed the authorization. The subsequent fast-forwards to
+`5b3b00c8` and `c5ce8880` passed the normal outgoing history and dependency
+checks. All hosted checks passed on `c5ce8880`.
+[GitHub publication check](https://github.com/rdje/reasonbraid/actions/runs/47674502025)
 
-```bash
-REASONBRAID_LEGACY_ARTIFACT_PUSH=2026-12-04 git push origin main:main
-```
-
-Once origin advances, the ordinary artifact check applies from its new
-published tip.
+The ordinary artifact check applies from the current published tip.
 
 1. Recheck the exact clean source tip and origin's current `main`. Confirm
    the source tip descends from the observed remote commit.
-2. Verify the outgoing range and the approved legacy scope. Run the normal
-   complete checkpoint and serial schema export on the same
-   clean revision. See `docs/ci.md` and `COMMIT.md` for the actual commands and
-   receipts. Inspect actual failures and owner
-   limits before treating the revision as verified.
+2. Verify the outgoing range. Run the normal complete checkpoint and serial
+   schema export on the same clean revision. See `docs/ci.md` and `COMMIT.md`
+   for the commands and receipts. Inspect failures and qualification limits
+   before treating the revision as verified.
 3. Before an authorized push, recheck the remote base and consume the actual
    pre-push results. Afterward consume the remote CI, rollback rehearsal and
    schema artifacts for the pushed revision.
+
+```bash
+git push origin main:main
+```
 
 All four exact secret-scan fixture fingerprints are anchored at or before the
 published base. A maintained source scan found an unpublished commit reference

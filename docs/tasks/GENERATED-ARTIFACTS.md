@@ -4200,13 +4200,21 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     verify the two preserved boundary dates independently through PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.174`
-  Status: `pending` — migrate budget, MCP write and policy lifecycle fixture dates.
-  Owner: engineering, after the federation and site authority fixture commit.
+  Status: `done` — budget, MCP write and policy lifecycle fixtures use Time and checked UTC.
+  Owner: REASONBRAID-REPAIR-1955, after clean `dda082a4`.
   Scope: replace Chrono in the budget reservation storage check, MCP write
     recruitment windows and policy approval and deployment receipt controls.
     Retain the precision and authority assertions.
   Acceptance: check the affected native budget, MCP and policy entry points
     through PostgreSQL, including sub-microsecond normalization and the lock wait.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.175`
+  Status: `pending` — migrate database upgrade fixture dates.
+  Owner: engineering, after the budget, MCP write and policy lifecycle fixture commit.
+  Scope: replace Chrono in migration upgrade timestamp fixtures and PostgreSQL
+    readbacks. Preserve historical revocation, inbox, evidence and reservation
+    dates, including absent values and the actual in-transaction expiry probe.
+  Acceptance: check the four affected native PostgreSQL upgrade cases.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4392,7 +4400,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.174` | `pending` | Migrate budget, MCP write and policy lifecycle fixture dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.175` | `pending` | Migrate database upgrade fixture dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4575,6 +4583,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1g04 | `GENERATED-ARTIFACTS.6.17.5.171` | `done` | Fourteen native cases cover administrative effects and guarded operations. |
 | 1g05 | `GENERATED-ARTIFACTS.6.17.5.172` | `done` | Eight native cases cover retirement, preserved causal cleanup history and fresh participant removal authority. |
 | 1g06 | `GENERATED-ARTIFACTS.6.17.5.173` | `done` | Seven native cases cover federation direction and site authority, including independent PostgreSQL date checks. |
+| 1g07 | `GENERATED-ARTIFACTS.6.17.5.174` | `done` | Five native cases cover the stored budget proof, MCP writes and policy authority and receipt dates. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8889,3 +8898,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains the expected pre-epoch and extended-year instants in the row, issuance scope and audit scope. Authority is still sampled after actual waits. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The site authority chapter includes the extended-year precision example through the typed service.
 - Commit: REASONBRAID-REPAIR-1954 (leaf GENERATED-ARTIFACTS.6.17.5.173).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.174
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1955 | Migrate budget, MCP write and policy fixture dates
+- Behavior: use checked UTC for MCP recruitment dates and the budget fixture, and Time for stored timestamps and the policy guard-window and receipt comparisons.
+- Limits: integration fixtures in three files. The original authority, date ordering and stored precision assertions remain in place.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The budget reservation ledger, MCP recruitment and policy lifecycle controls still used Chrono for their fixture dates or readbacks.
+- [x] **ADDRESSED** — Construct the checked recruitment windows and retain the deliberate 310 ns budget input tail. Read PostgreSQL values through Time for the budget proof, policy boundary restore and queued receipt comparisons.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test budget --offline -- --test-threads=1 --exact the_reference_carries_the_stored_instants_not_the_ones_bound_to_the_insert` passed. The corresponding `cargo test --locked -p reasonbraid-server --test mcp_write --offline -- --test-threads=1 --exact` and `cargo test --locked -p reasonbraid-server --test policy --offline -- --test-threads=1 --exact` runs each passed two selected cases.
+- [x] **NO REGRESSION** — Native PostgreSQL retains the ledger precision, permits distinct in-tenant MCP paths and refuses foreign targets, and records the deployment receipt after the assignment lock wait. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The budget example includes the original sub-microsecond input and the policy lifecycle chapter explains the queued receipt's write time.
+- Commit: REASONBRAID-REPAIR-1955 (leaf GENERATED-ARTIFACTS.6.17.5.174).

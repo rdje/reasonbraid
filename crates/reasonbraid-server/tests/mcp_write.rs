@@ -25,13 +25,23 @@ mod site_fixture;
 
 use std::net::SocketAddr;
 use std::sync::OnceLock;
+use std::time::Duration;
 
-use reasonbraid_core::{ClientContext, CommandEnvelope, GrantSubject, RequestId, PROTOCOL_VERSION};
+use reasonbraid_core::{
+    ClientContext, CommandEnvelope, GrantSubject, RequestId, UtcTimestamp, PROTOCOL_VERSION,
+};
 use reasonbraid_server::{api_router, PRINCIPAL_HEADER};
 use serde_json::{json, Value};
 use sqlx::PgPool;
 
 static WRITE_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
+
+fn recruitment_date(hours: u64) -> String {
+    UtcTimestamp::now()
+        .checked_add_duration(Duration::from_secs(hours * 60 * 60))
+        .expect("fixture recruitment date is in range")
+        .to_rfc3339()
+}
 
 async fn guard() -> tokio::sync::MutexGuard<'static, ()> {
     WRITE_LOCK
@@ -614,8 +624,8 @@ async fn the_join_call_decline_and_the_proposal_ride_the_same_handlers() {
 
     // The call opens (the human's invite authority); the role DECLINES via
     // the seam — the non-participation kind skips the eligibility gate.
-    let deadline = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
-    let expiry = (chrono::Utc::now() + chrono::Duration::hours(2)).to_rfc3339();
+    let deadline = recruitment_date(1);
+    let expiry = recruitment_date(2);
     let (status, opened) = post(
         &client,
         &base,
@@ -777,8 +787,8 @@ async fn a_response_is_bound_to_the_calls_own_tenant() {
     assert_eq!(status, 200, "bob creates his thread: {created}");
     let thread_id = created["thread_id"].as_str().unwrap().to_string();
 
-    let deadline = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
-    let expiry = (chrono::Utc::now() + chrono::Duration::hours(2)).to_rfc3339();
+    let deadline = recruitment_date(1);
+    let expiry = recruitment_date(2);
     let (status, opened) = post(
         &client,
         &base,

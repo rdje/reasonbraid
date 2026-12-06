@@ -9,7 +9,6 @@ mod pg_test_support;
 
 use std::sync::OnceLock;
 
-use chrono::{Duration, Utc};
 use reasonbraid_core::{BudgetDimensions, BudgetError, UtcTimestamp};
 use reasonbraid_server::{
     create_ceiling, create_reservation, release_reservation, settle_reservation,
@@ -554,7 +553,7 @@ async fn a_reset_breaker_trips_again_on_the_next_crossing() {
 
 /// ⭐ `SIGNOFF-REPAIR.11.30` — THE PROOF CARRIES THE LEDGER'S OWN BYTES, and this
 /// control can FAIL ON ANY HOST. `node_work`'s equivalent assertion compares two
-/// instants that both come from `Utc::now()`, so on a host whose `CLOCK_REALTIME`
+/// instants that both come from the system clock, so on a host whose `CLOCK_REALTIME`
 /// is microsecond-granular (macOS: 20,000 samples, zero nonzero sub-microsecond
 /// digits) the truncation it is meant to catch cannot occur and the check is
 /// unfalsifiable. Here `at` is CHOSEN with nanosecond digits, so `TIMESTAMPTZ`'s
@@ -575,10 +574,10 @@ async fn the_reference_carries_the_stored_instants_not_the_ones_bound_to_the_ins
     // A deliberate 310 ns tail — the exact remainder the runner reported — so the
     // row MUST differ from the bound value on every platform.
     let at = "2026-09-20T08:55:40.449715310Z"
-        .parse::<chrono::DateTime<Utc>>()
+        .parse::<UtcTimestamp>()
         .expect("a nanosecond-precision instant");
     assert_ne!(
-        at.timestamp_subsec_nanos() % 1_000,
+        at.unix_nanoseconds() % 1_000,
         0,
         "the fixture must carry sub-microsecond digits or it proves nothing"
     );
@@ -590,12 +589,12 @@ async fn the_reference_carries_the_stored_instants_not_the_ones_bound_to_the_ins
         thread,
         &dims(Some(1), Some(10)),
         time::Duration::minutes(10),
-        at.into(),
+        at,
     )
     .await
     .expect("the ceiling covers one call");
 
-    let (row_expires_at, row_created_at): (chrono::DateTime<Utc>, chrono::DateTime<Utc>) =
+    let (row_expires_at, row_created_at): (time::OffsetDateTime, time::OffsetDateTime) =
         sqlx::query_as(
             "SELECT expires_at, created_at FROM budget_reservations WHERE reservation_id = $1",
         )
@@ -603,32 +602,36 @@ async fn the_reference_carries_the_stored_instants_not_the_ones_bound_to_the_ins
         .fetch_one(&pool)
         .await
         .expect("the issued reservation row");
+    let stored_instant = |at: time::OffsetDateTime| {
+        UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond())
+            .expect("stored fixture instant is in range")
+    };
+    let stored_expiry = stored_instant(row_expires_at);
 
     assert_eq!(
-        reservation.reference.expires_at,
-        UtcTimestamp::from(row_expires_at),
+        reservation.reference.expires_at, stored_expiry,
         "the reference's window is the ledger's own, not the instant bound to the insert"
     );
     assert_eq!(
         reservation.reference.issued_at,
-        UtcTimestamp::from(row_created_at),
+        stored_instant(row_created_at),
         "the reference's issue instant is the ledger's own too"
     );
     assert_eq!(
-        reservation.expires_at,
-        UtcTimestamp::from(row_expires_at),
+        reservation.expires_at, stored_expiry,
         "the reservation's own window agrees with the row it wrote"
     );
 
     // THE POSITIVE CONTROL for the control: the fixture really is truncated by the
     // store, so the two assertions above had something to catch.
     assert_ne!(
-        row_expires_at,
-        at + Duration::minutes(10),
+        stored_expiry,
+        at.checked_add_duration(std::time::Duration::from_secs(10 * 60))
+            .unwrap(),
         "the store must truncate the bound instant, or this test cannot fail"
     );
     assert_eq!(
-        row_expires_at.timestamp_subsec_nanos() % 1_000,
+        row_expires_at.nanosecond() % 1_000,
         0,
         "a stored TIMESTAMPTZ carries no sub-microsecond digits"
     );

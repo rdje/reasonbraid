@@ -28,6 +28,7 @@ use reasonbraid_server::{
 };
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 static POLICY_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
 
@@ -1783,7 +1784,7 @@ async fn the_approval_carries_its_authority_proof() {
             .fetch_one(&pool)
             .await
             .expect("the grant's boundary");
-    let window: (chrono::DateTime<chrono::Utc>, chrono::DateTime<chrono::Utc>) = sqlx::query_as(
+    let window: (OffsetDateTime, OffsetDateTime) = sqlx::query_as(
         "SELECT valid_from, expires_at FROM enrollment_boundaries WHERE boundary_id = $1",
     )
     .bind(&boundary_id)
@@ -5873,7 +5874,7 @@ async fn the_deployment_rides_the_effective_publication_per_target() {
         tokio::time::sleep(std::time::Duration::from_millis(20)).await;
     }
     assert_eq!(waiting, 1, "the receipt queues on the assignment's lock");
-    let released: chrono::DateTime<chrono::Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let released: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(&mut *holder)
         .await
         .expect("the release instant reads");
@@ -5883,7 +5884,7 @@ async fn the_deployment_rides_the_effective_publication_per_target() {
         status, 200,
         "the queued receipt records once released: {filed}"
     );
-    let recorded: chrono::DateTime<chrono::Utc> = sqlx::query_scalar(
+    let recorded: OffsetDateTime = sqlx::query_scalar(
         "SELECT max(recorded_at) FROM deployment_receipts \
          WHERE target_id = 'dp-target' AND publication_id = 'dp-pub-1'",
     )

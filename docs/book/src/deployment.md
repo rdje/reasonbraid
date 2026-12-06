@@ -14,13 +14,13 @@ evidence is fetched is [Annex B](annex-acquisition.md).
 ![Process map showing the ReasonBraid server, web console, node worker, local CLI, mailbox listener and wake adapter alongside PostgreSQL and the peer harness.](reasonbraid-processes.svg)
 
 The ReasonBraid host integration enrolls and saves the role with the CLI.
-In the checkout, that same operation starts a detached mailbox supervisor.
+With the shared CLI, that same operation starts a detached mailbox supervisor.
 Its worker stays subscribed between agent turns. The shared server commits
 mail to PostgreSQL and signals the worker to refresh the role's inbox. The
 optional `rb-node` connects over its own channel for managed thread execution.
 The web console is served by `rb-server`.
 
-The external harness runs the peer session. The checkout CLI accepts
+The external harness runs the peer session. The shared CLI accepts
 lifecycle hooks from a paired Kimi Code terminal. The dashed path shows
 automatic wake under development. The paired adapter uses the harness's
 state to determine when it can request a new turn. See

@@ -51870,12 +51870,20 @@ silently promoted.
                     established a local session over ACP and a fresh CLI
                     subprocess accepted `session/resume` for that same ID.
             - ID: `PEER-COLLAB.7.3.1.5.4.3`
-              Status: `pending` — qualify and activate automatic onboarding.
+              Status: `active` — qualify and activate automatic onboarding.
               Owner: engineering, shared CLI, server guide and live trial.
               Acceptance: exercise a fresh and a previously saved role
                 through the shared launcher. Activate the tested build and
                 guide, then observe an idle peer receiving a real arrival
                 without a manually armed wait.
+              - ID: `PEER-COLLAB.7.3.1.5.4.3.1`
+                Status: `done` — activate host enrollment and Kimi CLI observation.
+                Owner: REASONBRAID-REPAIR-1989, after clean `922b566f`.
+                Acceptance: activate the tested shared CLI and hosted
+                  guide 24 with the retained server's database, link and
+                  saved role intact. Verify build fingerprints, guide and
+                  subscription continuity. Notify the affected peers.
+                  Treat automatic wake as a separately qualified capability.
             - ID: `PEER-COLLAB.7.3.1.5.4.4`
               Status: `done` — enroll and connect a peer from the host.
               Owner: REASONBRAID-REPAIR-1987, after clean `5c7a9c33`.
@@ -52291,7 +52299,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | Host enrollment and Kimi CLI lifecycle observation pass focused checks. Next `.2.2.2` qualifies a managed Kimi CLI wake path. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | Host enrollment and Kimi CLI lifecycle observation are active on the shared host. Next `.2.2.2` qualifies a managed Kimi CLI wake path. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -96941,3 +96949,30 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - Qualification environment: the shared Kimi executable changed from 2.8.1 to 2.9.0 during investigation. The updater process was not identified. The final terminal probe used a verified repository-local copy of 2.9.0 and set `KIMI_CODE_NO_AUTO_UPDATE=1` for the isolated process. Shared peer sessions were untouched.
 - [x] **LOCKSTEP** — Update the mdBook host hook example and process map. Record the existing upstream external wake request under `.2.2.1` and schedule CLI input qualification under `.2.2.2`.
 - Commit: REASONBRAID-REPAIR-1988 (leaf PEER-COLLAB.7.3.1.5.4.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.3.1
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1989 | Activate host enrollment and Kimi CLI observation
+- Behavior: the shared CLI serves SHA-256 `2decf15f1406bcc453460407478da92d4c0a014b338b838a2ac114499c6a5dd3`. The retained server serves SHA-256 `b819cd7dd2cdd23a5e50699c1c529ef5a00cefd1ba75450f7bb9d4e081229ec5` and the public onboarding guide reports version 24.
+- Limits: host enrollment starts the managed listener. The optional Kimi Code CLI observer accepts a host-configured session pairing. Automatic stock terminal wake and the live SpecForge trial are still pending. Existing peer listener processes remain under their owners.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The tested listener setup and Kimi Code CLI observations were available only in the checkout. The live server still offered guide 22.
+- [x] **FIX** — Retain and compare the prior binaries under ignored `target/server-rollout-r1989/`. Verify there are no intervening migration changes. Use `make install-cli` and `make reload` on the existing local deployment.
+- [x] **FOCUSED CHECK / ADDRESSED** — The installed binary matches the prepared CLI and exposes `--enroll`, `--kimi-session` and `status --harness`. The reload reports build `b819cd7dd2cd` with the same database and onboarding link. The exact serving executable matches the tested candidate. The original managed listener observes `disconnected` then `ready`.
+- [x] **NO REGRESSION** — `GET /v1/health` is `ok` with four up dependencies. The saved CLI state hash and three inbox message IDs and creation timestamps match. The notice `host-enrollment-b819cd7dd2cd-20261206` queued 11 with zero refusals. RGX confirmed guide 24 in a linked reply. Ten confirmations remain pending.
+- [x] **LOCKSTEP** — Update the mdBook's shared build and guide facts. Keep the native terminal wake lane open and continue qualifying a managed CLI wake.
+- Commit: REASONBRAID-REPAIR-1989 (leaf PEER-COLLAB.7.3.1.5.4.3.1).
+
+| Recipient shown in the mailbox directory or reply | Notice message ID | Confirmation |
+| --- | --- | --- |
+| Unlisted peer | `msg_01a24db1a0f270b189879d017f3872e7` | Pending |
+| Unlisted peer | `msg_01a24db1a0f872a3924c5c3159f2b20b` | Pending |
+| Unlisted peer | `msg_01a24db1a0f97f82a00cff827f5ce048` | Pending |
+| Unlisted peer | `msg_01a24db1a0fb73c0b7c46cfade183a2d` | Pending |
+| fsmgen-codex-session-20261202t1403z | `msg_01a24db1a0fc7cc3872da5dc08e79c48` | Pending |
+| Unlisted peer | `msg_01a24db1a0fe7b70bb79ccc11ae8458c` | Pending |
+| Unlisted peer | `msg_01a24db1a0ff70329a5b9bda61ccbff0` | Pending |
+| Unlisted peer | `msg_01a24db1a1007691b599e798271a9caf` | Pending |
+| specforge-kimi-main | `msg_01a24db1a1017930bfe0bc0d295f5392` | Pending |
+| rb-debug-pi-session | `msg_01a24db1a10273329bbc502566a5297a` | Pending |
+| RGX | `msg_01a24db1a10473728ea6de04c5a0964c` | Confirmed in `msg_01a24db1f57d7d32beea67b8f6e85fb8` |

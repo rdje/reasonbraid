@@ -16,6 +16,7 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts'))
 sys.path.insert(0,str(ROOT/'scripts/tests'))
+import harness_monitored_worker as monitor
 import harness_owned_child as owned
 from harness_mailbox_source_channel import CLOCK_STARTED
 from harness_mailbox_source_startup import BOOTSTRAP
@@ -186,7 +187,9 @@ class MailboxSourceHandoffControls(unittest.TestCase):
         self.assertEqual(proof['rights_sends'],1);self.assertEqual(proof['dispatch_frames_sent'],0)
         self.assertEqual(proof['first_error_retained'],case=='partial')
         print(result.stdout.decode().strip())
-    def test_actual_publisher_eight_leases_reach_fixed_source_ready_and_join_before_key_close(self):self.child('normal')
+    @unittest.skipUnless(monitor.supported_host(), 'ready handoff requires a qualified monitored worker host')
+    def test_actual_publisher_eight_leases_reach_fixed_source_ready_and_join_before_key_close(self):
+        self.child('normal')
     def test_partial_actual_export_refuses_in_fixed_source_and_joins_before_key_close(self):self.child('partial')
 
 

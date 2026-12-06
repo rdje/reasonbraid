@@ -4522,8 +4522,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the remote run establishes the actual Linux verdict.
 
 - ID: `GENERATED-ARTIFACTS.6.30`
-  Status: `active` — correct Linux coverage of the Native-only mailbox fixture paths.
-  Owner: REASONBRAID-REPAIR-1965, after the verified compiler cleanup commit.
+  Status: `done` — preserve Native and portable mailbox coverage with explicit selection.
+  Owner: REASONBRAID-REPAIR-1965, after clean `58a83ac6`.
   Reproduction: GitHub job 145976751307 for `e8c7e202` stops in Python before
     PostgreSQL. It runs 2143 tests and reports 20 failures, three errors and
     nine skips. The four stdin subcases refuse an unqualified monitored host.
@@ -4535,8 +4535,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     explicit Linux coverage in the follow-up workflow.
 
 - ID: `GENERATED-ARTIFACTS.6.31`
-  Status: `pending` — stop the portable FIFO fixture drain at EOF.
-  Owner: engineering, after `.6.30`.
+  Status: `active` — stop the portable FIFO fixture drain at EOF.
+  Owner: REASONBRAID-REPAIR-1966, after `.6.30`.
   Reproduction: the same job times out after 25 seconds at
     `test_actual_backpressure_does_not_renew_first_byte_cut`. The test drains
     filler while the descriptor is select-readable. A native pipe probe
@@ -4585,7 +4585,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.30` | `active` | Repair the Linux workflow's use of Native-only mailbox positives. |
+| 1 | `GENERATED-ARTIFACTS.6.31` | `active` | Finish the portable fixture drain when its read side reaches EOF. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4791,7 +4791,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xj | `GENERATED-ARTIFACTS.6.29` | `done` | Confine the JSON type to its macOS arm64 consumer and pass strict Node CLI lint. |
 | 1xl | `GENERATED-ARTIFACTS.6` | `active` | Verify focused CI repairs, the complete clean checkpoint and ordinary follow-up fast-forward. |
 | 1xm | `GENERATED-ARTIFACTS.5.8.4` | `done` | Guarded removal and exact readback verify 196.44 GiB reduction under target. |
-| 1xn | `GENERATED-ARTIFACTS.6.31` | `pending` | Finish the portable fixture drain when its read side reaches EOF. |
+| 1xn | `GENERATED-ARTIFACTS.6.30` | `done` | The qualified host runs all mailbox controls. An unqualified selection retains four portable tests. |
 | 1xo | `GENERATED-ARTIFACTS.6.32` | `pending` | Keep portable historical controls useful when original retained proof is unavailable. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
@@ -9258,3 +9258,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / READBACK** — `residue --attempt 20261206` exits 0 and checks every selected absence and 4,260,802 retained entries. Before and after protection agree on 363,221 identities and 349,456 byte hashes. `qualify --attempt 20261206` exits 0 at 08:00:14 UTC. The prior publication checkpoint, schema manifest and GitHub observations remain available.
 - [x] **MEASUREMENT / LOCKSTEP** — Both `du -x -k -d 1 target` runs exit 0 with 1,455 rows. `target` goes from 556,404,416 to 350,423,740 KiB. `target/cargo-build` goes from 275,626,912 to 69,419,124 KiB. Legacy debug, the managed worktree and retained Native mailbox family keep their measured allocations. Update the latest-only record and building annex. Resume the requested CI repair before further cleanup.
 - Commit: REASONBRAID-CLEANUP-0032 (leaf GENERATED-ARTIFACTS.5.8.4).
+
+## Change record — GENERATED-ARTIFACTS.6.30
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1965 | Select native mailbox controls by qualified host
+- Behavior: use the monitored worker's own host qualification to select live TLS exchange, native stdin execution and successful source handoff. Keep early TLS refusals, binding and cleanup cases, and partial export refusal portable.
+- Limits: host selection applies to test controls. Production monitoring admits the exact calibrated host profiles. Actual Linux CI is pending the follow-up fast-forward.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Fifteen live TLS tests use monitored synthetic material before readiness. Successful source handoff starts its monitored fixture runtime before reporting ready. The native stdin execution paths use the same host guard. Linux legitimately refuses at this prerequisite.
+- [x] **FIX** — Select the live TLS and ready handoff paths with `supported_host()`. Separate the stdin cases that reach process admission from the five that exercise local binding, input preparation and close behavior.
+- [x] **FOCUSED CHECK** — `scripts/run_python_tests.py` runs the three mailbox fixture modules and the exact host-profile control on qualified `darwin-27.2.1-arm64`. All 22 tests pass in 20.485 seconds. The stdin children are reaped and the normal and partial handoff children join before credential closure.
+- [x] **NO REGRESSION / PORTABLE SELECTION** — An unqualified parent selection diagnostic returns exit 0. Four of 21 tests run and pass, including five stdin binding and cleanup subcases. The other 17 explicitly skip. This diagnostic exercises selection and refusal checks on macOS, with actual Linux execution owned by `.6`.
+- [x] **LOCKSTEP** — CI and the building annex describe which cases run and which host qualification they require. Continue with the separate FIFO fixture timeout in `.6.31`.
+- Commit: REASONBRAID-REPAIR-1965 (leaf GENERATED-ARTIFACTS.6.30).

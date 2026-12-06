@@ -13,6 +13,7 @@ import time
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import harness_monitored_worker as monitor
 from project_env import local_directory
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,6 +48,11 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
             cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=self.stderr, bufsize=0)
         return self.read()
+
+    def start_native(self, *, response_kind=None):
+        if not monitor.supported_host():
+            self.skipTest('TLS material requires a qualified monitored worker host')
+        return self.start(response_kind=response_kind)
 
     def read(self, timeout=15):
         cut = time.monotonic() + timeout
@@ -166,7 +172,7 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
     def complete_ordered_exchange(self, response_kind):
         from probe_harness_action_fixture import CALL_ID
         from probe_harness_provider_fixture import mailbox_ceiling_response
-        ready = self.start(response_kind=response_kind)
+        ready = self.start_native(response_kind=response_kind)
         first = self.first_ordered_response(ready)
         arguments = json.dumps({'cmd': 'printf reasonbraid-ordered-call',
                                 'yield_time_ms': 1000, 'max_output_tokens': 2048})
@@ -198,7 +204,7 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         return first
 
     def test_ordered_eof_after_first_response_consumes_listener_without_a_second_post(self):
-        ready = self.start(response_kind='ordered-two')
+        ready = self.start_native(response_kind='ordered-two')
         self.first_ordered_response(ready)
         self.eof()
         stopped = self.read(timeout=2)
@@ -210,7 +216,7 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         self.assert_closed_port(ready['port'])
 
     def test_ordered_second_post_requires_actual_bound_tool_output_and_drains_on_refusal(self):
-        ready = self.start(response_kind='ordered-two')
+        ready = self.start_native(response_kind='ordered-two')
         self.first_ordered_response(ready)
         body = b'{"input":[{"role":"user","content":"reasonbraid-ordered-call"}]}'
         self.arm_ordered(2, body)
@@ -225,7 +231,7 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         self.assert_closed_port(ready['port'])
 
     def test_full_body_tls_is_held_until_eof_and_all_native_owners_finish(self):
-        ready = self.start()
+        ready = self.start_native()
         self.assertEqual(ready['phase'], 'ready')
         certificate = ROOT / ready['certificate']
         self.assertEqual(certificate.stat().st_mode & 0o777, 0o600)
@@ -258,7 +264,7 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
 
     def test_fixed_full_utf8_answer_packet_crosses_actual_held_tls_and_matches_saved_bytes(self):
         from probe_harness_provider_fixture import MAILBOX_CEILING_ANSWER, mailbox_ceiling_response
-        ready = self.start(response_kind='mailbox-ceiling')
+        ready = self.start_native(response_kind='mailbox-ceiling')
         self.assertEqual(ready['phase'], 'ready')
         body = b'{"fixture":"full-answer-only"}'
         self.assertEqual(self.arm(body), {'phase':'armed'})
@@ -289,7 +295,7 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
 
     def assert_usage_packet(self, case, expected, *, total=73):
         from probe_harness_provider_fixture import mailbox_usage_response
-        ready = self.start(response_kind='usage-'+case)
+        ready = self.start_native(response_kind='usage-'+case)
         self.assertEqual(ready['phase'], 'ready')
         body = b'{"fixture":"usage-only"}'
         self.assertEqual(self.arm(body), {'phase': 'armed'})
@@ -343,7 +349,7 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         self.assertFalse((self.work/'fixture-response.raw').exists())
 
     def test_eof_before_arm_joins_listener_without_any_expected_request(self):
-        ready = self.start()
+        ready = self.start_native()
         self.eof()
         stopped = self.read(timeout=2)
         self.wait()
@@ -353,7 +359,7 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         self.assert_closed_port(ready['port'])
 
     def test_eof_during_armed_arrival_wait_joins_without_a_post(self):
-        ready = self.start()
+        ready = self.start_native()
         self.assertEqual(self.arm(b'{}'), {'phase': 'armed'})
         self.eof()
         stopped = self.read(timeout=2)
@@ -363,7 +369,7 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         self.assert_closed_port(ready['port'])
 
     def test_wrong_arm_refuses_and_still_joins_server(self):
-        ready = self.start()
+        ready = self.start_native()
         self.child.stdin.write(b'B')
         self.assertEqual(self.read()['phase'], 'refused')
         self.wait(expected=1)
@@ -373,7 +379,7 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         self.assert_closed_port(ready['port'])
 
     def test_mismatched_actual_body_refuses_and_retains_sanitized_observation(self):
-        ready = self.start()
+        ready = self.start_native()
         self.assertEqual(self.arm(b'{"expected":true}'), {'phase': 'armed'})
         self.tls_post(ready, b'{"different":true}')
         self.assertEqual(self.read()['phase'], 'refused')

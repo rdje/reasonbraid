@@ -1316,6 +1316,12 @@ and macOS. On macOS arm64, a loopback enrollment recorder checks the configured
 lineage and capability fields the CLI sends, then refuses the synthetic request
 before identity or guest execution.
 
+The Python mailbox controls run early TLS input refusals, portable stdin
+custody cases and partial export refusal on Linux and macOS. Tests that start
+the monitored worker need a qualified macOS arm64 host. Unqualified hosts
+report a skip for live TLS exchange, monitored stdin execution and successful
+source handoff. The monitored worker continues to refuse unqualified hosts.
+
 The runner supplies a private matching synthetic passfile under its owned cluster
 and explicit loopback defaults. SQLx can fall back to the home passfile after a
 missing or unmatched custom file, so the former nonexistent placeholder did not

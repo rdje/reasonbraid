@@ -125,6 +125,14 @@ Node CLI lint on macOS arm64. The repair revision requires its own complete
 local checkpoint, schema export and GitHub results.
 [Linux Rust check](https://github.com/rdje/reasonbraid/actions/runs/47616197374/job/145976751565)
 
+The Linux PostgreSQL job for the same revision stopped during Python discovery.
+The host monitor refused to start on Linux, so live TLS material, native stdin
+use and successful source handoff could not reach their test assertions.
+`GENERATED-ARTIFACTS.6.30` selects those controls only on qualified macOS arm64
+profiles. Early TLS refusals, portable stdin custody cases and partial export
+refusal still run on Linux. The follow-up GitHub job establishes Linux coverage.
+[Linux PostgreSQL job](https://github.com/rdje/reasonbraid/actions/runs/47616197374/job/145976751307)
+
 ## External dependency revalidation
 
 Roadmap7.4's ledger lives in docs/dependencies/external-ledger.yaml. Shape and

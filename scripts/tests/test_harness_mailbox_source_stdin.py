@@ -222,9 +222,15 @@ def invoke(source, work, root):
 
 
 class MailboxSourceStdinControls(unittest.TestCase):
+    @unittest.skipUnless(monitor.supported_host(), 'native stdin use requires a qualified monitored worker host')
     def test_actual_private_stdin_native_scope_cancel_and_joined_cleanup(self):
-        for case in ('positive', 'maximum', 'scope-required', 'bad-bindings', 'launch-error',
-                     'fill-error', 'mask-error', 'cancel', 'pending', 'close-error', 'close-reuse'):
+        self.check_cases(('positive', 'maximum', 'scope-required', 'launch-error', 'cancel', 'pending'))
+
+    def test_private_stdin_binding_preparation_and_close_refusals(self):
+        self.check_cases(('bad-bindings', 'fill-error', 'mask-error', 'close-error', 'close-reuse'))
+
+    def check_cases(self, cases):
+        for case in cases:
             with self.subTest(case=case), \
                     tempfile.TemporaryDirectory(prefix='mailbox-native-stdin-cache-', dir=ROOT/'target') as cache:
                 result = subprocess.run([sys.executable, '-X', 'pycache_prefix='+cache,

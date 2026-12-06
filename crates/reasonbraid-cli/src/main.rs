@@ -342,6 +342,9 @@ enum MailboxWakeCommand {
     /// Request one inbox-check turn for an authorized Codex pairing from stdin.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     CodexOnce,
+    /// Watch for eligible mailbox arrivals for an authorized Codex pairing from stdin.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    CodexWatch,
     /// Reserve, inspect or settle a local Pi wake receipt.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     Receipt {
@@ -1641,6 +1644,18 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     explicit_server,
                 )
                 .await
+            }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            MailboxWakeCommand::CodexWatch => {
+                reasonbraid_cli::mailbox::run_codex_wake_watch(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    explicit_server,
+                    &mut std::io::stdout().lock(),
+                )
+                .await?;
+                Ok(String::new())
             }
             MailboxWakeCommand::Candidates {
                 sender,

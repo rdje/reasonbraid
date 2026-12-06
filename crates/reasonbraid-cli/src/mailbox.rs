@@ -20,7 +20,7 @@ mod wake_receipt;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use check_in::{run_check_in, CheckInAction};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use codex_wake::run_codex_wake;
+pub use codex_wake::{run_codex_wake, run_codex_wake_watch};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_activity::{run_listener_follow, ListenerFollowOutput};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -419,14 +419,18 @@ async fn read_mailbox_page(
     limit: u16,
     after: Option<&str>,
 ) -> Result<Value, CliError> {
-    match api.mailbox_page(path, role, limit, after).await {
-        Err(CliError::Http(error)) if error.is_connect() => {
-            Err(CliError::usage(format!(
-                "Could not reach ReasonBraid at {}. Check that the service is running or pass --server SERVER_URL.",
-                api.base,
-            )))
-        }
-        result => result,
+    api.mailbox_page(path, role, limit, after)
+        .await
+        .map_err(|error| mailbox_read_error(api, error))
+}
+
+fn mailbox_read_error(api: &ApiClient, error: CliError) -> CliError {
+    match error {
+        CliError::Http(error) if error.is_connect() => CliError::usage(format!(
+            "Could not reach ReasonBraid at {}. Check that the service is running or pass --server SERVER_URL.",
+            api.base,
+        )),
+        error => error,
     }
 }
 

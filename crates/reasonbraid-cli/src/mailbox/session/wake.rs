@@ -4,7 +4,6 @@ use super::{
     connect_codex, connect_codex_with, read_thread, request, CodexStatus, Pairing, Socket,
     TurnMetadata, TurnPage, Unavailable, PROBE_TIMEOUT,
 };
-use crate::CliError;
 use reasonbraid_core::UtcTimestamp;
 use serde::{de::IgnoredAny, Deserialize};
 use serde_json::{json, Value};
@@ -62,16 +61,10 @@ struct WakeItem {
 
 async fn bounded<T>(
     operation: impl Future<Output = Result<T, Unavailable>>,
-) -> Result<T, CliError> {
-    let result = tokio::time::timeout(PROBE_TIMEOUT, operation)
+) -> Result<T, Unavailable> {
+    tokio::time::timeout(PROBE_TIMEOUT, operation)
         .await
-        .unwrap_or(Err(Unavailable::Timeout));
-    result.map_err(|reason| {
-        CliError::usage(format!(
-            "Could not confirm the paired Codex wake ({}).",
-            reason.label()
-        ))
-    })
+        .unwrap_or(Err(Unavailable::Timeout))
 }
 
 async fn turns(
@@ -119,7 +112,7 @@ async fn queue_is_empty(
 
 pub(in crate::mailbox) async fn prepare(
     pairing: &Pairing,
-) -> Result<Option<PreparedWake>, CliError> {
+) -> Result<Option<PreparedWake>, Unavailable> {
     bounded(async {
         let mut socket = connect_codex_with(pairing, true).await?;
         let state = read_thread(&mut socket, pairing, 2).await?.status()?;
@@ -151,7 +144,7 @@ impl PreparedWake {
         pairing: &Pairing,
         expires_at: UtcTimestamp,
         client_id: &str,
-    ) -> Result<Submission, CliError> {
+    ) -> Result<Submission, Unavailable> {
         if !bounded(self.recheck(pairing, expires_at)).await? || UtcTimestamp::now() >= expires_at {
             return Ok(Submission::Held);
         }
@@ -222,7 +215,7 @@ impl PreparedWake {
 pub(in crate::mailbox) async fn confirmed(
     pairing: &Pairing,
     client_id: &str,
-) -> Result<bool, CliError> {
+) -> Result<bool, Unavailable> {
     bounded(async {
         let mut socket = connect_codex(pairing).await?;
         read_thread(&mut socket, pairing, 2).await?;

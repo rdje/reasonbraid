@@ -590,6 +590,262 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
     server.abort();
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
+async fn codex_mailbox_watcher_catches_arrivals_and_waits_for_safe_admission() {
+    use async_tungstenite::{tokio::accept_async, tungstenite::Message};
+    use axum::body::Body;
+    use futures_util::{stream, StreamExt};
+    use reasonbraid_core::UtcTimestamp;
+    use tokio::{
+        io::{AsyncBufReadExt, BufReader},
+        net::{TcpListener, UnixListener},
+        sync::broadcast,
+        time::timeout,
+    };
+
+    #[derive(PartialEq, Eq)]
+    enum Phase {
+        Busy,
+        Idle,
+        Interrupted,
+    }
+
+    let fixture = Fixture::new();
+    let socket_dir = Fixture(
+        fixture
+            .0
+            .ancestors()
+            .nth(2)
+            .unwrap()
+            .join(format!("rw-{}", uuid::Uuid::now_v7().simple())),
+    );
+    std::fs::create_dir(&socket_dir.0).unwrap();
+    let path = socket_dir.0.join("s");
+    let role = AgentRoleId::new();
+    let sender = AgentRoleId::new();
+    let thread = uuid::Uuid::now_v7().to_string();
+    let mut state = StateFile {
+        version: 1,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "watch-peer".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role.to_string(),
+            tenant: TenantId::new().to_string(),
+            server: None,
+        },
+    );
+    state.save(&fixture.0.join("state")).unwrap();
+
+    let messages = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let (events, _) = broadcast::channel::<Option<&'static str>>(8);
+    let origin_messages = messages.clone();
+    let origin_events = events.clone();
+    let router = Router::new()
+        .route(
+            "/v1/messages",
+            get(move |headers: HeaderMap| {
+                let messages = origin_messages.clone();
+                async move {
+                    assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+                    Json(json!({"next":null,"messages":*messages.lock().await}))
+                }
+            }),
+        )
+        .route(
+            "/v1/messages/events",
+            get(move |headers: HeaderMap| {
+                let changes = origin_events.subscribe();
+                async move {
+                    assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+                    let ready =
+                        Ok::<_, std::io::Error>(Bytes::from_static(b"event: ready\ndata: {}\n\n"));
+                    let changes = stream::unfold(changes, |mut changes| async move {
+                        let event = changes.recv().await.ok()??;
+                        Some((Ok(Bytes::from_static(event.as_bytes())), changes))
+                    });
+                    (
+                        [(header::CONTENT_TYPE, "text/event-stream")],
+                        Body::from_stream(stream::once(async { ready }).chain(changes)),
+                    )
+                }
+            }),
+        );
+    let http = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", http.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(http, router).await.unwrap() });
+
+    let now = UtcTimestamp::now();
+    let grant = json!({
+        "pairing":{"role_id":role,"thread_id":thread,"workspace":fixture.0,"socket":path},
+        "senders":[sender],"kinds":["question"],
+        "since":now.checked_add_millis(-10_000).unwrap(),
+        "expires_at":now.checked_add_millis(18_000).unwrap(),
+    });
+    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
+        .args(["mailbox", "wake", "codex-watch", "--as", "watch-peer"])
+        .env("REASONBRAID_SERVER", &base)
+        .env("REASONBRAID_CLI_STATE", fixture.0.join("state"))
+        .env("NO_PROXY", "127.0.0.1,localhost")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(grant.to_string().as_bytes())
+        .await
+        .unwrap();
+    let mut output = BufReader::new(child.stdout.take().unwrap()).lines();
+    let wait = async |output: &mut tokio::io::Lines<_>, status: &str| {
+        timeout(Duration::from_secs(22), async {
+            while let Some(line) = output.next_line().await.unwrap() {
+                let value: Value = serde_json::from_str(&line).unwrap();
+                assert_eq!(value.as_object().unwrap().len(), 1);
+                if value["status"] == status {
+                    return;
+                }
+                assert_ne!(value["status"], "inactive_grant", "expected {status}");
+            }
+            panic!("watcher finished before reaching {status}");
+        })
+        .await
+        .unwrap();
+    };
+    let incoming = |kind| {
+        json!({"message_id":EventId::new(),"sender_id":sender,"kind":kind,
+            "created_at":now,"body":"MAIL THAT MUST STAY IN THE MAILBOX"})
+    };
+    let changed = Some("event: mailbox_changed\ndata: {}\n\n");
+
+    wait(&mut output, "waiting_for_mail").await;
+    messages.lock().await.push(incoming("other"));
+    events.send(changed).unwrap();
+    assert!(timeout(Duration::from_millis(250), output.next_line())
+        .await
+        .is_err());
+    messages.lock().await.push(incoming("question"));
+    events.send(changed).unwrap();
+    wait(&mut output, "daemon_unavailable").await;
+
+    let daemon = UnixListener::bind(&path).unwrap();
+    let phase = Arc::new(Mutex::new(Phase::Busy));
+    let history = Arc::new(Mutex::new(Vec::<(String, bool)>::new()));
+    let mock_phase = phase.clone();
+    let mock_history = history.clone();
+    let workspace = fixture.0.clone();
+    let app = tokio::spawn(async move {
+        loop {
+            let (stream, _) = daemon.accept().await.unwrap();
+            let mut socket = accept_async(stream).await.unwrap();
+            while let Some(Ok(Message::Text(payload))) = socket.next().await {
+                let request: Value = serde_json::from_str(&payload).unwrap();
+                let Some(id) = request["id"].as_u64() else {
+                    assert_eq!(request["method"], "initialized");
+                    continue;
+                };
+                let phase = mock_phase.lock().await;
+                let mut history = mock_history.lock().await;
+                let code = match request["method"].as_str().unwrap() {
+                    "initialize" => json!({}),
+                    "thread/read" => {
+                        let status = match *phase {
+                            Phase::Busy => json!({"type":"active","activeFlags":[]}),
+                            _ => json!({"type":"idle"}),
+                        };
+                        json!({"thread":{"id":thread,"cwd":workspace,"status":status}})
+                    }
+                    "thread/turns/list" if request["params"]["itemsView"] == "summary" => {
+                        let data: Vec<_> = history
+                            .iter()
+                            .rev()
+                            .map(|(client_id, finished)| {
+                                json!({"status":if *finished { "completed" } else { "inProgress" },
+                                "items":[{"type":"userMessage","clientId":client_id}]})
+                            })
+                            .collect();
+                        json!({"data":data})
+                    }
+                    "thread/turns/list" => {
+                        let status = if *phase == Phase::Interrupted {
+                            "interrupted"
+                        } else {
+                            "completed"
+                        };
+                        json!({"data":[{"id":"prior-turn","status":status,"items":[]}]})
+                    }
+                    "thread/queue/list" => json!({"data":[]}),
+                    "thread/queue/add" => {
+                        assert!(*phase == Phase::Idle);
+                        assert!(history.iter().all(|(_, complete)| *complete));
+                        let params = &request["params"];
+                        assert_eq!(params["threadId"], thread);
+                        assert_eq!(params["input"][0]["text"],
+                            "Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention.");
+                        let client_id = params["clientUserMessageId"].as_str().unwrap();
+                        assert!(!history.iter().any(|(prior, _)| prior == client_id));
+                        history.push((client_id.into(), false));
+                        json!({"queuedSubmission":{"clientUserMessageId":client_id}})
+                    }
+                    method => panic!("unexpected Codex method {method}"),
+                };
+                socket
+                    .send(Message::text(json!({"id":id,"result":code}).to_string()))
+                    .await
+                    .unwrap();
+            }
+        }
+    });
+
+    wait(&mut output, "thread_held").await;
+    *phase.lock().await = Phase::Idle;
+    wait(&mut output, "submitted").await;
+    assert_eq!(history.lock().await.len(), 1);
+
+    messages.lock().await.push(incoming("question"));
+    events.send(changed).unwrap();
+    wait(&mut output, "pending").await;
+    assert_eq!(history.lock().await.len(), 1);
+    history.lock().await[0].1 = true;
+    wait(&mut output, "submitted").await;
+    history.lock().await[1].1 = true;
+    wait(&mut output, "waiting_for_mail").await;
+    assert_eq!(history.lock().await.len(), 2);
+
+    // At rest, only a new stream's ready event can surface this backlog.
+    events.send(None).unwrap();
+    *phase.lock().await = Phase::Interrupted;
+    messages.lock().await.push(incoming("question"));
+    wait(&mut output, "thread_held").await;
+    wait(&mut output, "inactive_grant").await;
+    assert!(child.wait().await.unwrap().success());
+    assert_eq!(history.lock().await.len(), 2);
+
+    let mut paused = grant;
+    paused["paused"] = json!(true);
+    paused["expires_at"] = json!(UtcTimestamp::now().checked_add_millis(10_000).unwrap());
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        Some(&base),
+        &["mailbox", "wake", "codex-watch", "--as", "watch-peer"],
+        Some(&paused.to_string()),
+    )
+    .await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({"status":"inactive_grant"})
+    );
+    app.abort();
+    server.abort();
+}
+
 type Requests = Arc<Mutex<Vec<(String, Value)>>>;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]

@@ -100,7 +100,7 @@ impl EventFrame {
     }
 }
 
-fn can_reconnect(error: &CliError) -> bool {
+pub(super) fn can_reconnect(error: &CliError) -> bool {
     match error {
         CliError::Http(error) => {
             error.is_connect() || error.is_timeout() || error.is_body() || error.is_request()

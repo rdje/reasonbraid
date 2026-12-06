@@ -33,12 +33,12 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
 uuid = { version = "1", features = ["v7"] }
 
 [target.'cfg(unix)'.dependencies]
-# Read-only Codex App Server observations over a selected Unix socket.
+# Paired Codex App Server observations and wake over a selected Unix socket.
 async-tungstenite = { version = "0.32.1", default-features = false, features = ["tokio-runtime"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # Descriptor-relative local state, process-lifetime locking and durable publication.
 rustix = { version = "1.1.4", features = ["fs", "process"] }
-tokio = { version = "1", features = ["io-util", "net", "process"] }
+tokio = { version = "1", features = ["io-util", "net", "process", "sync"] }
 
 [dev-dependencies]
 # The end-to-end suite spawns the REAL `rb` binary against an in-process control API

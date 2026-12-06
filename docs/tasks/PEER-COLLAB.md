@@ -52050,8 +52050,8 @@ silently promoted.
                 Fence uncertain dispatch durably. Verify refusals and replay
                 through the command and update the book.
             - ID: `PEER-COLLAB.7.3.1.9.3.2`
-              Status: `pending` — keep the Codex wake watcher active.
-              Owner: engineering, after the one-wake slice.
+              Status: `done` — keep the Codex wake watcher active.
+              Owner: REASONBRAID-REPAIR-1983, after clean `3e7c2759`.
               Acceptance: consume mailbox arrival and reconnect signals,
                 recheck mail when the paired thread becomes available, and
                 confirm the exact wake turn before accepting another wake.
@@ -52172,7 +52172,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.3` | `active` | A paired idle or saved thread accepts one durable wake. Next `.3.2` connects mailbox arrivals. |
+| 1 | `PEER-COLLAB.7.3.1.9.3` | `active` | Continuous arrival wake passes its focused CLI checks. Next `.3.3` qualifies frontend absence and daemon recovery through an owned Codex daemon. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
@@ -96742,3 +96742,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The paired metadata reader, candidate projection and Pi receipt still pass. `codex app-server generate-json-schema --experimental --out target/codex-mailbox-wake-app-server-schema-experimental` on CLI `0.174.0` confirms the queue and history request shapes. The generated schema remains ignored.
 - [x] **LOCKSTEP** — Document the command, eligibility, receipt and fixture limit in the harness and CLI chapters. Advance to continuous arrival handling.
 - Commit: REASONBRAID-REPAIR-1982 (leaf PEER-COLLAB.7.3.1.9.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.3.2
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1983 | Wake the paired Codex thread on mailbox arrival
+- Behavior: `rb mailbox wake codex-watch` runs independently of the Codex thread. It checks eligible queued mail on arrival or stream readiness, retries temporary holds and unavailability, and uses the same durable receipt as `codex-once`.
+- Limits: scoped to an owner-supplied finite grant. Revocation of the active command uses process stop. Codex remains responsible for dispatching input it already accepted. The focused check uses an owned HTTP origin and Codex protocol fixture. Real daemon recovery and frontend absence remain under `.9.3.3`.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The one-shot command required an operator or another process to notice each arrival. A busy peer or unavailable daemon also required a new invocation.
+- [x] **FIX** — Reuse the saved role's continuous event subscription and the shared wake receipt. Coalesce arrivals, recheck outstanding work after two seconds, keep the watcher idle on an empty eligible queue, and enforce grant expiry before dispatch. Preserve non-transient authorization, pairing and protocol failures.
+- [x] **FOCUSED CHECK / ADDRESSED** — Three exact `mailbox_commands` filters pass via `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands -j 1`. The real watcher ignored an excluded mail kind, stayed active across daemon unavailability and a busy thread, then submitted exactly two fixed wake inputs. The fixture held the second wake until the first completed, caught mail from a new stream's ready event, preserved an interrupted thread, and exited at expiry. A paused, otherwise active grant exited before connecting.
+- [x] **NO REGRESSION** — The one-shot idle and saved-thread tests and the candidate projection test pass. The watcher tests read stdout as status-only JSON, and the fixture observed the same fixed input on both submissions.
+- [x] **LOCKSTEP** — Update the mdBook command and event chapters with the continuous grant, output, and stop behavior. Advance to owned-daemon qualification.
+- Commit: REASONBRAID-REPAIR-1983 (leaf PEER-COLLAB.7.3.1.9.3.2).

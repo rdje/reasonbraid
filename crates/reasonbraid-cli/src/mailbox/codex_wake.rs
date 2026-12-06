@@ -1,8 +1,9 @@
-//! Admit one mailbox-triggered Codex turn and retain its dispatch outcome.
+//! Request mailbox-triggered Codex turns and retain their dispatch outcome.
 
 use super::{
-    listener_path, role_mailbox,
-    session::{read_input, wake, Pairing},
+    events::{can_reconnect, receive_mail, SubscriptionEvent, SubscriptionMode},
+    listener_path, mailbox_read_error, role_mailbox,
+    session::{read_input, wake, Pairing, Unavailable},
     wake::candidate_page,
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
@@ -10,8 +11,11 @@ use reasonbraid_core::{AgentRoleId, MailboxMessageRef, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use std::collections::HashSet;
+use std::{collections::HashSet, io, path::PathBuf, time::Duration};
+use tokio::{sync::Notify, time};
 use uuid::Uuid;
+
+const WAKE_RECHECK: Duration = Duration::from_secs(2);
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -126,59 +130,141 @@ async fn candidate(
     Ok(None)
 }
 
-fn status(label: &str) -> String {
-    json!({"status": label}).to_string()
+#[derive(Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Status {
+    InactiveGrant,
+    WaitingForMail,
+    ThreadHeld,
+    Submitted,
+    Pending,
+    Unconfirmed,
+    DaemonUnavailable,
+    MailboxUnavailable,
 }
 
-pub async fn run_codex_wake(
-    cfg: &Config,
-    state: &StateFile,
-    selected_role: Option<&str>,
-    explicit_server: bool,
-) -> Result<String, CliError> {
-    let grant = Grant::read()?;
-    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
-    if role.id != grant.pairing.role_id.to_string() {
-        return Err(CliError::usage(
-            "The saved mailbox role differs from the authorized Codex pairing.".into(),
-        ));
-    }
-    if !grant.active() {
-        return Ok(status("inactive_grant"));
-    }
-    let scope = format!(
-        "{:x}",
-        Sha256::digest(json!(["codex", grant.pairing.thread_id]).to_string())
-    );
-    let path = listener_path(cfg, &api, &role)
-        .join("wake-receipts")
-        .join(scope);
-    let record = MailboxRecord::open(&path)?;
-    let mut ledger = Ledger::load(&record)?;
-    if let Some(pending) = ledger.pending.take() {
-        if !wake::confirmed(&grant.pairing, &pending.client_id).await? {
-            return Ok(status(if pending.submitted {
-                "pending"
-            } else {
-                "unconfirmed"
-            }));
-        }
-        ledger.settled.push(pending.message_id);
-        ledger.save(&record)?;
+impl Status {
+    fn json(self) -> String {
+        json!({"status": self}).to_string()
     }
 
-    let message_id = candidate(&api, &role.id, &grant, &ledger).await?;
+    fn write(self, output: &mut impl io::Write) -> Result<(), CliError> {
+        writeln!(output, "{}", self.json())
+            .and_then(|_| output.flush())
+            .map_err(|error| CliError::state(format!("Could not write Codex wake status: {error}")))
+    }
+
+    fn should_recheck(self) -> bool {
+        !matches!(self, Self::InactiveGrant | Self::WaitingForMail)
+    }
+}
+
+enum CheckError {
+    Harness(Unavailable),
+    Cli(CliError),
+}
+
+impl From<Unavailable> for CheckError {
+    fn from(error: Unavailable) -> Self {
+        Self::Harness(error)
+    }
+}
+
+impl From<CliError> for CheckError {
+    fn from(error: CliError) -> Self {
+        Self::Cli(error)
+    }
+}
+
+impl CheckError {
+    fn retry_status(&self) -> Option<Status> {
+        match self {
+            Self::Harness(Unavailable::Connection | Unavailable::Timeout) => {
+                Some(Status::DaemonUnavailable)
+            }
+            Self::Cli(error) if can_reconnect(error) => Some(Status::MailboxUnavailable),
+            _ => None,
+        }
+    }
+
+    fn into_cli(self, api: &ApiClient) -> CliError {
+        match self {
+            Self::Harness(reason) => CliError::usage(format!(
+                "Could not confirm the paired Codex wake ({}).",
+                reason.label()
+            )),
+            Self::Cli(error) => mailbox_read_error(api, error),
+        }
+    }
+}
+
+struct WakeTarget {
+    api: ApiClient,
+    role: String,
+    grant: Grant,
+    receipt: PathBuf,
+}
+
+impl WakeTarget {
+    fn read(
+        cfg: &Config,
+        state: &StateFile,
+        selected_role: Option<&str>,
+        explicit_server: bool,
+    ) -> Result<Self, CliError> {
+        let grant = Grant::read()?;
+        let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+        if role.id != grant.pairing.role_id.to_string() {
+            return Err(CliError::usage(
+                "The saved mailbox role differs from the authorized Codex pairing.".into(),
+            ));
+        }
+        let scope = format!(
+            "{:x}",
+            Sha256::digest(json!(["codex", grant.pairing.thread_id]).to_string())
+        );
+        let receipt = listener_path(cfg, &api, &role)
+            .join("wake-receipts")
+            .join(scope);
+        Ok(Self {
+            api,
+            role: role.id,
+            grant,
+            receipt,
+        })
+    }
+}
+
+async fn attempt(target: &WakeTarget, record: &MailboxRecord) -> Result<Status, CheckError> {
+    let grant = &target.grant;
     if !grant.active() {
-        return Ok(status("inactive_grant"));
+        return Ok(Status::InactiveGrant);
+    }
+    let mut ledger = Ledger::load(record)?;
+    if let Some(pending) = ledger.pending.take() {
+        if !wake::confirmed(&grant.pairing, &pending.client_id).await? {
+            return Ok(if pending.submitted {
+                Status::Pending
+            } else {
+                Status::Unconfirmed
+            });
+        }
+        ledger.settled.push(pending.message_id);
+        ledger.save(record)?;
+    }
+
+    let message_id = candidate(&target.api, &target.role, grant, &ledger).await?;
+    if !grant.active() {
+        return Ok(Status::InactiveGrant);
     }
     let Some(message_id) = message_id else {
-        return Ok(status("waiting_for_mail"));
+        return Ok(Status::WaitingForMail);
     };
     let Some(prepared) = wake::prepare(&grant.pairing).await? else {
-        return Ok(status("thread_held"));
+        return Ok(Status::ThreadHeld);
     };
     if !grant.active() {
-        return Ok(status("inactive_grant"));
+        return Ok(Status::InactiveGrant);
     }
 
     // Keep the correlation ID on disk before asking Codex to enqueue the input.
@@ -188,26 +274,117 @@ pub async fn run_codex_wake(
         client_id: client_id.clone(),
         submitted: false,
     });
-    ledger.save(&record)?;
+    ledger.save(record)?;
     match prepared
         .enqueue(&grant.pairing, grant.expires_at, &client_id)
         .await
     {
         Ok(wake::Submission::Submitted) => {
             ledger.pending.as_mut().expect("the saved wake").submitted = true;
-            ledger.save(&record)?;
-            Ok(status("submitted"))
+            ledger.save(record)?;
+            Ok(Status::Submitted)
         }
         Ok(wake::Submission::Held) => {
             ledger.pending = None;
-            ledger.save(&record)?;
-            Ok(status("thread_held"))
+            ledger.save(record)?;
+            Ok(Status::ThreadHeld)
         }
-        Ok(wake::Submission::Unconfirmed) => Ok(status("unconfirmed")),
+        Ok(wake::Submission::Unconfirmed) => Ok(Status::Unconfirmed),
         Err(error) => {
             ledger.pending = None;
-            ledger.save(&record)?;
-            Err(error)
+            ledger.save(record)?;
+            Err(error.into())
         }
     }
+}
+
+pub async fn run_codex_wake(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let target = WakeTarget::read(cfg, state, selected_role, explicit_server)?;
+    if !target.grant.active() {
+        return Ok(Status::InactiveGrant.json());
+    }
+    let record = MailboxRecord::open(&target.receipt)?;
+    attempt(&target, &record)
+        .await
+        .map(Status::json)
+        .map_err(|error| error.into_cli(&target.api))
+}
+
+/// Keep one watcher and receipt writer for this saved role and paired thread.
+pub async fn run_codex_wake_watch(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    output: &mut impl io::Write,
+) -> Result<(), CliError> {
+    let target = WakeTarget::read(cfg, state, selected_role, explicit_server)?;
+    if !target.grant.active() {
+        return Status::InactiveGrant.write(output);
+    }
+    let record = MailboxRecord::open(&target.receipt)?;
+    let arrivals = Notify::new();
+    let stream = receive_mail(
+        &target.api,
+        &target.role,
+        SubscriptionMode::Continuous,
+        |event| {
+            if matches!(event, SubscriptionEvent::Inbox { .. }) {
+                arrivals.notify_one();
+            }
+            Ok(false)
+        },
+    );
+
+    tokio::select! {
+        result = stream => {
+            result?;
+            Err(CliError::state("Codex wake mailbox subscription ended unexpectedly.".into()))
+        }
+        result = watch_wakes(&target, &record, &arrivals, output) => result,
+    }
+}
+
+async fn watch_wakes(
+    target: &WakeTarget,
+    record: &MailboxRecord,
+    arrivals: &Notify,
+    output: &mut impl io::Write,
+) -> Result<(), CliError> {
+    let mut previous: Option<Status> = None;
+    while let Some(remaining) = target
+        .grant
+        .expires_at
+        .checked_duration_since(UtcTimestamp::now())
+    {
+        let next_check = async {
+            if previous.is_some_and(Status::should_recheck) {
+                time::sleep(WAKE_RECHECK).await;
+            } else {
+                arrivals.notified().await;
+            }
+        };
+        if time::timeout(remaining, next_check).await.is_err() {
+            break;
+        }
+        let status = match attempt(target, record).await {
+            Ok(status) => status,
+            Err(error) => error
+                .retry_status()
+                .ok_or_else(|| error.into_cli(&target.api))?,
+        };
+        if status == Status::InactiveGrant {
+            break;
+        }
+        if previous != Some(status) || status == Status::Submitted {
+            status.write(output)?;
+        }
+        previous = Some(status);
+    }
+    Status::InactiveGrant.write(output)
 }

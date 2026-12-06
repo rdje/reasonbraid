@@ -75,7 +75,7 @@ pub(super) fn read_input<T: DeserializeOwned>(
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
-enum Unavailable {
+pub(super) enum Unavailable {
     Connection,
     Timeout,
     Protocol,
@@ -86,7 +86,7 @@ enum Unavailable {
 }
 
 impl Unavailable {
-    fn label(&self) -> &'static str {
+    pub(super) fn label(&self) -> &'static str {
         match self {
             Self::Connection => "daemon unavailable",
             Self::Timeout => "daemon query timed out",

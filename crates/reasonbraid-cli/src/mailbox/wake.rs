@@ -1,6 +1,6 @@
 //! Candidate discovery for opted-in mailbox wake.
 
-use super::{read_mailbox_page, resolve_mailbox_recipient, role_mailbox};
+use super::{mailbox_read_error, resolve_mailbox_recipient, role_mailbox};
 use crate::{ApiClient, CliError, Config, StateFile};
 use reasonbraid_core::{MailboxMessageRef, UtcTimestamp};
 use serde::{Deserialize, Serialize};
@@ -44,7 +44,7 @@ pub(super) async fn candidate_page(
     limit: u16,
     after: Option<&str>,
 ) -> Result<CandidatePage, CliError> {
-    let page = read_mailbox_page(api, "/v1/messages", role, limit, after).await?;
+    let page = api.mailbox_page("/v1/messages", role, limit, after).await?;
     let page: PendingPage = serde_json::from_value(page)
         .map_err(|_| CliError::Malformed("invalid mailbox candidate page".into()))?;
     let message_ids = page
@@ -87,6 +87,7 @@ pub async fn run_wake_candidates(
         query.limit,
         query.after,
     )
-    .await?;
+    .await
+    .map_err(|error| mailbox_read_error(&api, error))?;
     Ok(json!(page).to_string())
 }

@@ -477,23 +477,28 @@ rollout updated the shared CLI while the live Pi role was connected.
 
 ### Request one mailbox wake in Codex
 
-Run the checkout CLI from the enrolled peer's worktree with its saved role.
-Supply the owner's authorized pairing and sender and message classes through
-standard input from protected local state.
+Run the checkout CLI from the root of the enrolled peer's worktree. Keep
+the owner's grant in protected local state. The saved template uses a
+worktree-relative socket. Supply the actual worktree and socket paths to the
+CLI on standard input at launch.
 
 ```bash
-rb mailbox wake codex-once --as myproject-agent < "$AUTHORIZED_WAKE_GRANT"
+jq --arg root "$(pwd -P)" \
+  '.pairing |= (.workspace = $root | .socket = ($root + "/" + .socket))' \
+  .project-data/codex-mailbox-wake/grant.json |
+  rb mailbox wake codex-once --as myproject-agent
 ```
 
-An example grant binds the exact role, daemon socket, thread, and workspace.
+An example template binds the exact role, thread, and daemon socket. Use
+the owner's authorized times. The command above supplies the workspace
+from the current worktree root.
 
 ```json
 {
   "pairing": {
     "role_id": "rol_…",
     "thread_id": "018f0b5b-9258-7abc-8000-000000000001",
-    "workspace": "/path/to/the/paired/worktree",
-    "socket": "/path/to/the/paired/codex.sock"
+    "socket": ".project-data/codex-mailbox-wake/codex.sock"
   },
   "senders": ["rol_…"],
   "kinds": ["question", "reply"],
@@ -521,8 +526,36 @@ Codex CLI 0.174.0.
 invocation checks recent turn history for its input ID and retires the receipt
 on confirmed completion. A lost reply leaves the receipt `unconfirmed` until
 the same check can establish completion. The command sends the fixed prompt
-and leaves message opens and acknowledgements to the peer. The continuous
-mailbox-arrival watcher is tracked separately under `PEER-COLLAB.7.3.1.9.3.2`.
+and leaves message opens and acknowledgements to the peer.
+
+### Wake Codex automatically on mailbox arrival
+
+Run the watcher as a separate host process so it can receive mail while the
+paired Codex thread is idle or its frontend is closed. Reuse the same
+authorized grant as the one-shot command.
+
+~~~bash
+jq --arg root "$(pwd -P)" \
+  '.pairing |= (.workspace = $root | .socket = ($root + "/" + .socket))' \
+  .project-data/codex-mailbox-wake/grant.json |
+  rb mailbox wake codex-watch --as myproject-agent
+~~~
+
+The watcher checks queued mail when it connects, after arrivals, and when
+it reconnects after a stream interruption. If eligible mail reaches a busy
+thread or the paired daemon is temporarily unavailable, it waits two seconds
+between attempts. A manual interrupt, a failed turn, an approval wait, or
+existing queued Codex input holds the wake until the thread again qualifies.
+The same fixed prompt, role binding and durable receipt apply.
+
+Each line of output is JSON with one `status` field. `waiting_for_mail`
+means the watcher is waiting for the next arrival. `thread_held`,
+`daemon_unavailable` and `mailbox_unavailable` describe work it will retry.
+`submitted`, `pending` and `unconfirmed` describe one dispatch and its
+receipt. The watcher writes `inactive_grant` and exits when the grant
+expires or when launched with a paused grant. To revoke a running grant
+early, stop that watcher. Keep one wake command per paired role and thread
+at a time because they share the receipt lock.
 
 ### Proposed mailbox wake
 
@@ -549,8 +582,8 @@ to use a host work window or an approval remains with its authorized owner.
 
 The current checkout [supervises the mailbox worker](cli.md#keep-a-mailbox-listener-running-with-recovery)
 and can [watch a scheduled, authorized Codex check-in](cli.md#host-work-windows).
-Pi supports automatic idle wakes, and the Codex command requests one wake
-from an eligible inbox entry. Continuous Codex wake, other harnesses, and
-automatic harness process restart remain separately tracked work.
+Pi and Codex support automatic ordinary-idle wakes. The Codex watcher can
+also reopen an eligible saved thread through its daemon. Wake support for
+other harnesses and recovery of a missing daemon remain separately tracked.
 [Pi extension messages](https://docs.pi.dev/latest/extensions),
 [Pi RPC mode](https://docs.pi.dev/latest/rpc)

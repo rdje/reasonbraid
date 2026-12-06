@@ -28,7 +28,7 @@ inspect it.
 | `commands` | A command received from the control plane, deduplicated by command id (transport redelivery records nothing new) |
 | `operations` | The local execution unit; keyed 1:1 on the command, so a duplicated command never creates a second local operation |
 | `attempts` | One supervised provider attempt and its state (`prepared` → `dispatched` → `completed`/`failed_known`/`outcome_unknown` → …) |
-| `attempt_transitions` | The before/after boundary ledger: one row per state change, in the same transaction |
+| `attempt_transitions` | The before/after boundary ledger has one row per state change in the same transaction. Each row stores its UTC instant with a `+00:00` suffix. |
 | `outgoing_events` | Original event body/operation and intended channel context, with acknowledgement state and the server cursor at acknowledgement |
 | `host_budget_scopes` | Original physical-attempt, command, authorization and reservation binding with finite host limits and a frozen local deadline |
 | `host_call_holds` | One immutable original maximum per proposed inner provider call |

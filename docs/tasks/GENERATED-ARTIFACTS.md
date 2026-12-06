@@ -4441,6 +4441,20 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     library lint and the native broadcast replay case, and restart the exact
     clean checkpoint after the repair commit.
 
+- ID: `GENERATED-ARTIFACTS.6.28`
+  Status: `done` — both journal fixture conversions are removed and strict workspace lint passes.
+  Owner: REASONBRAID-REPAIR-1963, after clean `61c58b79`.
+  Reproduction: the second exact clean checkpoint passes the locked build
+    and reaches Node library test lint after the Server receipt repair.
+    Clippy reports two identity conversions of an existing UTC fixture instant
+    in the journal attempt lifecycle test.
+  Scope: collect the diagnostics from the failing Clippy stage across all
+    workspace targets with `--keep-going`. Repair the reported migration sites
+    and preserve each fixture's original behavior before another full restart.
+  Impact: strict all-target lint blocks starting Rust test execution.
+  Acceptance: resolve the scoped diagnostics and pass the normal strict lint
+    stage before the next complete clean checkpoint.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -4673,6 +4687,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xe | `GENERATED-ARTIFACTS.6.25` | `pending` | After publication and peer reminders, verify and repair verdict redelivery on reconnect. |
 | 1xf | `GENERATED-ARTIFACTS.6.26` | `pending` | After publication and peer reminders, improve timestamp census function attribution. |
 | 1xg | `GENERATED-ARTIFACTS.6.27` | `done` | Focused strict Server lint and native broadcast replay pass. |
+| 1xh | `GENERATED-ARTIFACTS.6.28` | `done` | Strict all-target workspace lint and the exact SQLite attempt lifecycle control pass. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -9084,3 +9099,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains the original scoped deliveries on replay, with each copy's receipt using the original send instant. The test cluster stopped and was removed.
 - [x] **LOCKSTEP** — The messages chapter identifies the source of each copy's receipt-state timestamp. The CI guide records the exact interrupted checkpoint and the focused repair.
 - Commit: REASONBRAID-REPAIR-1962 (leaf GENERATED-ARTIFACTS.6.27).
+
+## Change record — GENERATED-ARTIFACTS.6.28
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1963 | Use checked UTC directly in the Node journal lifecycle fixture
+- Behavior: pass the existing checked fixture instant directly to dispatch and completion writes.
+- Limits: Node journal test code. The complete clean publication checkpoint restarts after the commit.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The exact clean `61c58b79` checkpoint passes the build and stops in Node library test lint at `02-check`. Both calls still convert a fixture instant to its existing `UtcTimestamp` type.
+- [x] **ADDRESSED** — The strict workspace lint diagnostic run with `--keep-going` reports two distinct compiler error sites, both in the journal lifecycle test. Remove both conversions and retain the same dispatch and completion instant.
+- [x] **FOCUSED CHECK** — `cargo clippy --all-targets --all-features -- -D warnings` passes the failed verification boundary after the repair. `cargo test --locked --offline -p reasonbraid-node --lib -- --test-threads=1 --exact journal::tests::attempt_lifecycle_writes_the_boundary_ledger` passes the SQLite lifecycle test.
+- [x] **NO REGRESSION** — Dispatch and completion still produce two ordered transitions carrying the original checked UTC instant and exact stored text.
+- [x] **SOURCE REVIEW** — The guest-action guard names only the Node journal source. Compare the production portion up to the test module byte for byte with HEAD. The new authored review is for the test-only change and the two mailbox source reviews keep their existing scope.
+- [x] **LOCKSTEP** — The journal chapter records the transition timestamp format. The CI guide records the exact failed lint run and the passing strict rerun.
+- Commit: REASONBRAID-REPAIR-1963 (leaf GENERATED-ARTIFACTS.6.28).

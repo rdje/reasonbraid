@@ -105,8 +105,11 @@ On December 6, `5b8217cd` removes Chrono from the workspace. The normal
 dependency gate passes. The clean checkpoint at `52c11fdf` builds the
 workspace and stops in strict Clippy at a redundant UTC conversion in the
 broadcast receipt path. `GENERATED-ARTIFACTS.6.27` repairs that call and passes
-focused Server library lint. The complete checkpoint and serial schema export
-run again on the repaired clean revision.
+focused Server library lint. The next clean run at `61c58b79` passes the
+workspace build and stops in the Node journal lifecycle test's strict lint.
+`GENERATED-ARTIFACTS.6.28` removes the two fixture identity conversions
+reported across all targets. The strict workspace lint command passes again.
+The complete checkpoint and serial schema export run on the repaired clean revision.
 
 ## External dependency revalidation
 

@@ -2091,15 +2091,11 @@ mod tests {
         let t0 = now();
 
         journal
-            .record_dispatch(&attempt_id, Some("prv_abc"), t0.into())
+            .record_dispatch(&attempt_id, Some("prv_abc"), t0)
             .await
             .unwrap();
         journal
-            .record_completed(
-                &attempt_id,
-                Some(&serde_json::json!({ "ok": true })),
-                t0.into(),
-            )
+            .record_completed(&attempt_id, Some(&serde_json::json!({ "ok": true })), t0)
             .await
             .unwrap();
 

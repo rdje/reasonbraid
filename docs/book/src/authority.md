@@ -900,6 +900,8 @@ their guarded entry points.
 `AuthorizationOutcome::Allowed` carries the full evaluation time in its
 `UtcTimestamp` field `decided_at`. Reading its durable receipt returns the
 timestamp at PostgreSQL's microsecond precision.
+For example, reading a receipt for an evaluation at
+`2026-02-04T06:05:10.123456789Z` returns `2026-02-04T06:05:10.123456Z`.
 
 | Order | Result |
 | --- | --- |

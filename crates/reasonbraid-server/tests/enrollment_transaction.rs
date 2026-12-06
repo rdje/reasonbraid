@@ -7,9 +7,9 @@ mod pg_test_support;
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use chrono::Utc;
 use reasonbraid_core::{
     AgentRoleId, BoundaryStatus, EnrollmentAuthorityBoundary, GrantAction, RiskClass, TenantId,
+    UtcTimestamp,
 };
 use reasonbraid_server::{api_router, create_boundary, ui_router, PRINCIPAL_HEADER};
 use reqwest::{header, Method, StatusCode};
@@ -66,8 +66,12 @@ fn parent(tenant: TenantId) -> EnrollmentAuthorityBoundary {
         spend_ceiling: None,
         delegable: false,
         max_delegation_depth: 1,
-        valid_from: (Utc::now() - chrono::Duration::days(1)).into(),
-        expires_at: (Utc::now() + chrono::Duration::days(2)).into(),
+        valid_from: UtcTimestamp::now()
+            .checked_sub_duration(Duration::from_secs(86_400))
+            .unwrap(),
+        expires_at: UtcTimestamp::now()
+            .checked_add_duration(Duration::from_secs(2 * 86_400))
+            .unwrap(),
         charter_digest: "owned-issuance-charter".into(),
         policy_version: "owned-issuance-1".into(),
         status: BoundaryStatus::Active,

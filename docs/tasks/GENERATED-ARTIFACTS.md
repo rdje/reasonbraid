@@ -4143,13 +4143,23 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     storage scenarios through PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.168`
-  Status: `pending` — migrate command API, enrollment transaction and authority dates.
-  Owner: engineering, after the mailbox integration fixture commit.
+  Status: `done` — command API, enrollment transaction and authority fixture dates use Time and checked UTC.
+  Owner: REASONBRAID-REPAIR-1949, after clean `ba76c456`.
   Scope: replace Chrono in the public command and enrollment
     transaction observations and the authority grant clock and database
     fixtures. Preserve grant windows, precision, scoping and replay.
   Acceptance: check the affected native command receipts, enrollment
     recovery and grant rules through PostgreSQL.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.169`
+  Status: `pending` — migrate profile and card fixtures and their recruitment lock-wait observer.
+  Owner: engineering, after the command and authority integration fixture commit.
+  Scope: replace Chrono in profile and card recruitment dates, availability
+    windows, snapshot horizons and shared lock-wait observations. Preserve
+    request timestamp format, UTC clock boundaries and stored comparison
+    precision.
+  Acceptance: check the directly affected profile and card cases, including
+    post-lock eligibility, operating hours and persisted horizons.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4335,7 +4345,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.168` | `pending` | Migrate command API, enrollment transaction and authority dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.169` | `pending` | Migrate profile and card fixtures and their recruitment lock-wait observer. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4512,6 +4522,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzx | `GENERATED-ARTIFACTS.6.17.5.165` | `done` | Nine PostgreSQL cases, independent diagnostic readback and three source reconstruction controls pass. |
 | 1fzy | `GENERATED-ARTIFACTS.6.17.5.166` | `done` | Nine native cases cover Node work proof, revocation, reports and terminal accounting dates. |
 | 1fzz | `GENERATED-ARTIFACTS.6.17.5.167` | `done` | Five native mailbox cases cover real waits and scoped storage dates. |
+| 1g01 | `GENERATED-ARTIFACTS.6.17.5.168` | `done` | Seven native cases cover command and authority time precision and enrollment namespace isolation. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8748,3 +8759,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains the authorization and acknowledgement checks after real waits, rollback on failed acknowledgement commit, and original window boundaries for scoped root, lineage and command records. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The messages chapter describes the use of stored UTC dates in the storage checks.
 - Commit: REASONBRAID-REPAIR-1948 (leaf GENERATED-ARTIFACTS.6.17.5.167).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.168
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1949 | Migrate command and authority integration dates
+- Behavior: construct the command API, enrollment transaction and authority fixture timestamps through checked UTC and the Time PostgreSQL codec.
+- Limits: scoped test changes in three files. Grant windows retain the original date sampling and fractional precision cases.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — These integration tests still used Chrono for the grant and boundary setup, stored fractional precision, timeline date and before/after inspection observations.
+- [x] **ADDRESSED** — Use Time for storage reads and fixture clocks and checked UTC for grant and boundary dates and the exact date-time strings in API receipts. Retain the distinct submicrosecond inputs and exact PostgreSQL readback.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test authority --offline -- --test-threads=1 --exact` passed `a_grant_cannot_exceed_the_boundary`, `expired_and_revoked_grants_are_denied`, `newer_ineligible_grants_do_not_shadow_usable_authority_across_pages` and `record_readback_round_trips_through_the_core_type`. The same native runner passed `command_api::a_thread_records_what_it_is_expected_to_produce`, `command_api::administrative_inspections_commit_named_human_role_and_denial_receipts` and `enrollment_transaction::standalone_authority_namespace_cannot_implicitly_create_a_tenant_identity`.
+- [x] **NO REGRESSION** — Native PostgreSQL retains scope, pagination, expired and revoked refusal, exact date readback and committed inspection receipts bracketed by actual database observations. The enrollment test retains standalone namespace isolation. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The authority chapter gives a stored receipt precision example.
+- Commit: REASONBRAID-REPAIR-1949 (leaf GENERATED-ARTIFACTS.6.17.5.168).

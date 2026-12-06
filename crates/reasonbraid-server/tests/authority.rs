@@ -20,7 +20,6 @@ mod pg_cleanup;
 
 use std::sync::OnceLock;
 
-use chrono::{DateTime, Duration, Timelike, Utc};
 use reasonbraid_core::{
     boundary_active_at, policy_digest, AgentRoleId, AuthorityGrant, AuthorizationDecisionRecord,
     BoundaryStatus, Decision, EnrollmentAuthorityBoundary, GrantAction, GrantStatus, GrantSubject,
@@ -33,6 +32,7 @@ use reasonbraid_server::{
 };
 use serde_json::json;
 use sqlx::PgPool;
+use time::{Duration, OffsetDateTime};
 
 static AUTHORITY_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
 
@@ -90,6 +90,11 @@ async fn pool() -> Option<PgPool> {
     Some(pool)
 }
 
+fn fixture_timestamp(at: OffsetDateTime) -> UtcTimestamp {
+    UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond())
+        .expect("fixture timestamp is in range")
+}
+
 fn boundary(
     tenant: &str,
     permitted_actions: Vec<GrantAction>,
@@ -108,10 +113,10 @@ fn boundary(
         delegable,
         max_delegation_depth: 1,
         // Wide window on purpose: the boundary must span every grant fixture, even
-        // though each helper call reads its own `Utc::now()` (the subset checker is
+        // though each helper call reads the clock separately (the subset checker is
         // precise enough to catch microsecond-level window escapes).
-        valid_from: (Utc::now() - Duration::days(30)).into(),
-        expires_at: (Utc::now() + Duration::days(60)).into(),
+        valid_from: fixture_timestamp(OffsetDateTime::now_utc() - Duration::days(30)),
+        expires_at: fixture_timestamp(OffsetDateTime::now_utc() + Duration::days(60)),
         charter_digest: format!("charter-digest-{tenant}"),
         policy_version: "dev-authz-1".to_string(),
         status: BoundaryStatus::Active,
@@ -144,8 +149,8 @@ fn grant(
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: (Utc::now() - Duration::days(1)).into(),
-        expires_at: (Utc::now() + Duration::days(30)).into(),
+        valid_from: fixture_timestamp(OffsetDateTime::now_utc() - Duration::days(1)),
+        expires_at: fixture_timestamp(OffsetDateTime::now_utc() + Duration::days(30)),
         status: GrantStatus::Active,
     }
 }
@@ -757,7 +762,7 @@ async fn newer_ineligible_grants_do_not_shadow_usable_authority_across_pages() {
         false,
     );
     create_boundary(&pool, &b).await.unwrap();
-    let now = Utc::now();
+    let now = OffsetDateTime::now_utc();
     let mut usable = grant(
         &b.boundary_id,
         tenant,
@@ -765,31 +770,33 @@ async fn newer_ineligible_grants_do_not_shadow_usable_authority_across_pages() {
         vec![GrantAction::ThreadInspect],
         TargetSelector::TenantWide,
     );
-    usable.valid_from = (now - Duration::days(10))
-        .with_nanosecond(111_222_333)
-        .unwrap()
-        .into();
-    usable.expires_at = (now + Duration::days(20))
-        .with_nanosecond(444_555_666)
-        .unwrap()
-        .into();
+    usable.valid_from = fixture_timestamp(
+        (now - Duration::days(10))
+            .replace_nanosecond(111_222_333)
+            .unwrap(),
+    );
+    usable.expires_at = fixture_timestamp(
+        (now + Duration::days(20))
+            .replace_nanosecond(444_555_666)
+            .unwrap(),
+    );
     create_grant(&pool, &usable).await.unwrap();
-    let (valid_from, expires_at): (DateTime<Utc>, DateTime<Utc>) =
+    let (valid_from, expires_at): (OffsetDateTime, OffsetDateTime) =
         sqlx::query_as("SELECT valid_from, expires_at FROM authority_grants WHERE grant_id = $1")
             .bind(&usable.grant_id)
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(valid_from.timestamp_subsec_nanos(), 111_222_000);
-    assert_eq!(expires_at.timestamp_subsec_nanos(), 444_555_000);
+    assert_eq!(valid_from.nanosecond(), 111_222_000);
+    assert_eq!(expires_at.nanosecond(), 444_555_000);
     // More than two 32-row pages, with timestamp ties and distinct grant IDs.
     for index in 0..70 {
         let mut other = usable.clone();
         other.grant_id = format!("grt_shadow_{index:03}");
-        other.valid_from = (now - Duration::hours(1)).into();
+        other.valid_from = fixture_timestamp(now - Duration::hours(1));
         match index % 4 {
-            0 => other.valid_from = (now + Duration::hours(1)).into(),
-            1 => other.expires_at = (now - Duration::minutes(1)).into(),
+            0 => other.valid_from = fixture_timestamp(now + Duration::hours(1)),
+            1 => other.expires_at = fixture_timestamp(now - Duration::minutes(1)),
             2 => other.actions = vec![GrantAction::ThreadContribute],
             3 => other.selector = TargetSelector::Threads { threads: vec![] },
             _ => unreachable!(),
@@ -806,9 +813,10 @@ async fn newer_ineligible_grants_do_not_shadow_usable_authority_across_pages() {
         GrantAction::ThreadInspect,
         tenant_target(tenant),
     );
+    let now = fixture_timestamp(now);
     for _ in 0..2 {
         let AuthorizationOutcome::Allowed { record_id, .. } =
-            authorize(&pool, &context, now.into()).await.unwrap()
+            authorize(&pool, &context, now).await.unwrap()
         else {
             panic!("ineligible newer grants hid the usable grant");
         };
@@ -825,7 +833,7 @@ async fn newer_ineligible_grants_do_not_shadow_usable_authority_across_pages() {
         .await
         .unwrap();
     let AuthorizationOutcome::Allowed { record_id, .. } =
-        authorize(&pool, &context, now.into()).await.unwrap()
+        authorize(&pool, &context, now).await.unwrap()
     else {
         panic!("revoking the first usable grant hid the remaining tied grant");
     };
@@ -840,7 +848,7 @@ async fn newer_ineligible_grants_do_not_shadow_usable_authority_across_pages() {
         .await
         .unwrap();
     assert!(matches!(
-        authorize(&pool, &context, now.into()).await.unwrap(),
+        authorize(&pool, &context, now).await.unwrap(),
         AuthorizationOutcome::Denied { .. }
     ));
 }
@@ -1199,8 +1207,8 @@ async fn expired_and_revoked_grants_are_denied() {
         TargetSelector::TenantWide,
     );
     // Inside the boundary's window, but EXPIRED at evaluation time.
-    expired.valid_from = (Utc::now() - Duration::days(20)).into();
-    expired.expires_at = (Utc::now() - Duration::days(1)).into();
+    expired.valid_from = fixture_timestamp(OffsetDateTime::now_utc() - Duration::days(20));
+    expired.expires_at = fixture_timestamp(OffsetDateTime::now_utc() - Duration::days(1));
     create_grant(&pool, &expired).await.unwrap();
 
     let outcome = authorize(
@@ -1359,16 +1367,20 @@ async fn record_readback_round_trips_through_the_core_type() {
         thread_target(tenant, "thr_00000000-0000-7000-8000-000000000109")
     );
     assert_eq!(record.record_id.to_string(), record_id);
-    let stored: DateTime<Utc> =
+    let stored: OffsetDateTime =
         sqlx::query_scalar("SELECT decided_at FROM authorization_records WHERE record_id = $1")
             .bind(&record_id)
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(stored.timestamp_subsec_nanos(), 123_456_000);
-    assert_eq!(record.decided_at, UtcTimestamp::from(stored));
+    assert_eq!(stored.nanosecond(), 123_456_000);
+    let expected = fixture_timestamp(stored);
+    assert_eq!(record.decided_at, expected);
     let wire = serde_json::to_value(&record).unwrap();
-    assert_eq!(wire["decided_at"], json!(stored));
+    assert_eq!(
+        wire["decided_at"],
+        expected.to_rfc3339().replace("+00:00", "Z")
+    );
     assert_eq!(
         wire["evaluation"],
         json!({"kind":"boundary_checked"}),

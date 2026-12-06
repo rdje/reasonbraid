@@ -16,14 +16,14 @@ mod pg_cleanup;
 use std::net::SocketAddr;
 use std::sync::OnceLock;
 
-use chrono::{DateTime, Utc};
 use reasonbraid_core::{
-    AuthorityContext, ClientContext, CommandEnvelope, RequestId, TargetSelector,
+    AuthorityContext, ClientContext, CommandEnvelope, RequestId, TargetSelector, UtcTimestamp,
     PREVIOUS_PROTOCOL_VERSION, PROTOCOL_VERSION,
 };
 use reasonbraid_server::{api_router, PRINCIPAL_HEADER};
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 /// The API tests own the thread/authority/budget tables (like the channel tests own
 /// the inbox): tests never run concurrently against the same PG database.
@@ -1448,7 +1448,7 @@ async fn a_thread_records_what_it_is_expected_to_produce() {
     assert_eq!(stored, 0, "a refused create records nothing");
 
     // The create event carries it, so the thread's own history does too.
-    let (created_event, committed_at): (Value, DateTime<Utc>) = sqlx::query_as(
+    let (created_event, committed_at): (Value, OffsetDateTime) = sqlx::query_as(
         "SELECT body, committed_at FROM event_log
           WHERE tenant_id = $1 AND aggregate_id = $2 AND event_type = 'thread.created'",
     )
@@ -1470,7 +1470,13 @@ async fn a_thread_records_what_it_is_expected_to_produce() {
     .await;
     assert_eq!(status, 200, "{timeline}");
     assert_eq!(timeline["events"][0]["body"], created_event);
-    assert_eq!(timeline["events"][0]["committed_at"], json!(committed_at));
+    let expected =
+        UtcTimestamp::from_unix_parts(committed_at.unix_timestamp(), committed_at.nanosecond())
+            .expect("stored thread event date is in range");
+    assert_eq!(
+        timeline["events"][0]["committed_at"],
+        expected.to_rfc3339().replace("+00:00", "Z")
+    );
 }
 
 /// The typed create fields (`PHASE-1.1.3`): classification / workflow profile /
@@ -3592,11 +3598,10 @@ async fn administrative_inspections_commit_named_human_role_and_denial_receipts(
     ] {
         let principal = identity["principal_id"].as_str().unwrap();
         for route in TENANT_INSPECTION_ROUTES {
-            let before: chrono::DateTime<chrono::Utc> =
-                sqlx::query_scalar("SELECT clock_timestamp()")
-                    .fetch_one(&pool)
-                    .await
-                    .unwrap();
+            let before: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
+                .fetch_one(&pool)
+                .await
+                .unwrap();
             let (status, body, receipt) = get_with_inspection_receipt(
                 &client,
                 &base,
@@ -3627,12 +3632,14 @@ async fn administrative_inspections_commit_named_human_role_and_denial_receipts(
                 .await
                 .unwrap()
                 .expect("the response names a durable record");
-            let after: chrono::DateTime<chrono::Utc> =
-                sqlx::query_scalar("SELECT clock_timestamp()")
-                    .fetch_one(&pool)
-                    .await
-                    .unwrap();
-            assert!(record.decided_at >= before.into() && record.decided_at <= after.into());
+            let after: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+            assert!(
+                (before.unix_timestamp_nanos()..=after.unix_timestamp_nanos())
+                    .contains(&record.decided_at.unix_nanoseconds())
+            );
             assert_eq!(record.tenant_id.to_string(), tenant);
             assert_eq!(
                 record.decision == reasonbraid_core::Decision::Allowed,

@@ -50495,6 +50495,14 @@ silently promoted.
                   together and verify the reminder reaches the follower once.
                   Exercise the response, timeout, reconnect and inbox recovery
                   paths. Check the surrounding mailbox delivery and wake guards.
+              - ID: `PEER-COLLAB.4.6.2.6.8.4.5`
+                Status: `done` — activate the verified reminder server for peers.
+                Owner: REASONBRAID-REPAIR-1985, director priority after clean `ca53ca0a`.
+                Acceptance: prepare the tested server, confirm the live
+                  migration set and retained reload control, then replace the
+                  serving binary. Verify the served fingerprint, service
+                  health, existing mailbox access, and an unread reminder
+                  over a live continuous subscription. Notify eligible peers.
         - ID: `PEER-COLLAB.4.6.2.7`
           Status: `pending`
           Owner: engineering, local service continuity.
@@ -52183,7 +52191,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.3` | `active` | The owned native daemon proved wake with the frontend absent and after daemon restart. Next `.3.4` handles a proven terminal wake before later dispatch. |
+| 1 | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Resume `.3.4` after the completed server rollout. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
@@ -96779,3 +96787,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The owned provider received the baseline and exactly two fixed wake requests. The synthetic mailbox text stayed in the mailbox and no provider authorization header was sent. The reproduction uses an ignored worktree-local volume and joins its processes.
 - [x] **LOCKSTEP** — Document the verified lifecycle in the mdBook and schedule exact terminal receipt recovery under `.9.3.4`.
 - Commit: REASONBRAID-REPAIR-1984 (leaf PEER-COLLAB.7.3.1.9.3.3).
+
+## Change record — PEER-COLLAB.4.6.2.6.8.4.5
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1985 | Activate unread reminders on the live server
+- Behavior: the retained local service serves `rb-server` SHA-256 `3cae6dcfdd3022aa5d1e22e40ba71b78fc2d67a483aaabd5825054c9356e4d1a`. A continuous listener reconnected with its saved enrollment and received a live unread reminder.
+- Limits: host-local server activation. The reminder display requires a compatible continuous client. The shared CLI, native wake rollout and source publication retain separate verification.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The live service still served `97401bc0589d` from the guide rollout, while the verified reminder and subscription scope changes existed in the checkout.
+- [x] **FIX** — Verify no migration files changed from the recorded live revision. Match the candidate server and core source to the previously verified `eda6ac75`. Retain the exact previous binary on-volume under ignored `target/server-rollout-r1985/`, then use `make reload`.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo build --offline --locked -p reasonbraid-server --bin rb-server -j 1` passes. The prepared binary exposes the reminder setting. `make reload` confirms `3cae6dcfdd30` is serving with the same database and onboarding link. `/v1/health` reports `ok` and all dependencies are up. The original CLI enrollment file and three sampled inbox messages survive. The same listener reports disconnect, ready and `unread_reminder` with cutoff `2026-12-06T21:40:23.469399Z`.
+- [x] **NO REGRESSION** — The notice with key `server-reminders-3cae6dcfdd30-20261206` queues eleven with zero refusals. An exact replay recovers the same receipts. RGX confirms the guide in a linked reply. Ten confirmations remain pending against the per-recipient receipts under the same key.
+- [x] **LOCKSTEP** — Update the mdBook reminder section and the live qualification record. Resume the terminal wake receipt repair.
+- Commit: REASONBRAID-REPAIR-1985 (leaf PEER-COLLAB.4.6.2.6.8.4.5).

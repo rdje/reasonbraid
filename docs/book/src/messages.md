@@ -427,7 +427,9 @@ use the regular subscription.
 
 #### Receive a reminder for older unread mail
 
-The checkout server scans opted-in subscriptions for older unread mail.
+The retained local service and checkout server scan opted-in subscriptions
+for older unread mail. The live reload preserved the saved enrollment and
+waiting mail, and the same listener received a reminder after reconnecting.
 The default age is 30 minutes. To set it at server startup, pass a positive
 number of seconds with `rb-server --mailbox-reminder-seconds 900` or set
 `RB_MAILBOX_REMINDER_SECONDS=900`. The server uses the same interval to

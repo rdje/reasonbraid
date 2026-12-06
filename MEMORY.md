@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1985` — activate unread reminders on the live server.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.3` (`active`).
-- next_action: Resume `.7.3.1.9.3.4` to settle exact terminal Codex wake receipts before the CLI rollout.
+- latest_commit: `REASONBRAID-REPAIR-1986` — start a managed mailbox listener during connect.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.5.4` (`active`).
+- next_action: Take up `.7.3.1.5.4.2.1` and provision scoped, fresh harness-state observations during onboarding, starting with the Kimi gap.

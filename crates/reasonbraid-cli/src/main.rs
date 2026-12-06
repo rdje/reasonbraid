@@ -98,7 +98,7 @@ enum MailboxCommand {
         #[arg(long)]
         version_only: bool,
     },
-    /// Save a server and existing role for later mailbox commands.
+    /// Connect an existing role and start its managed mailbox listener.
     ///
     /// Supply your saved role ID on standard input.
     Connect {
@@ -107,6 +107,9 @@ enum MailboxCommand {
         /// Local name for this role. Defaults to its enrollment name.
         #[arg(long)]
         as_: Option<String>,
+        /// Save the binding for a separately managed mailbox client.
+        #[arg(long)]
+        save_only: bool,
     },
     /// Show waiting messages for an enrolled role.
     Inbox(MailboxPageArgs),
@@ -382,6 +385,8 @@ struct MailboxMessageArgs {
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[derive(Debug, Subcommand)]
 enum MailboxListenerCommand {
+    /// Start a supervised mailbox listener for the saved role.
+    Start,
     /// Print local listener ownership as JSON.
     Status {
         /// Include the managed registration and last observed stream state.
@@ -401,6 +406,10 @@ enum MailboxListenerCommand {
         /// Choose how much ReasonBraid activity to display.
         #[arg(long, value_enum, default_value = "normal")]
         activity: reasonbraid_cli::mailbox::ActivityVerbosity,
+        #[arg(long, hide = true)]
+        detached: bool,
+        #[arg(long, hide = true, requires = "detached")]
+        preserve_stop: bool,
     },
     /// Display an existing managed listener's activity from the local store.
     Follow {
@@ -1613,12 +1622,14 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         Command::Mailbox(MailboxCommand::Connect {
             onboarding_link,
             as_,
+            save_only,
         }) => {
             reasonbraid_cli::mailbox::run_connect(
                 cfg,
                 &onboarding_link,
                 as_.as_deref(),
                 explicit_server,
+                save_only,
             )
             .await
         }
@@ -1856,6 +1867,20 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
+            command: MailboxListenerCommand::Start,
+        }) => {
+            reasonbraid_cli::mailbox::run_listener_start(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+                false,
+            )
+            .await
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
             command: MailboxListenerCommand::Status { stream },
         }) => reasonbraid_cli::mailbox::run_listener_status(
             cfg,
@@ -1888,7 +1913,12 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
-            command: MailboxListenerCommand::Supervise { activity },
+            command:
+                MailboxListenerCommand::Supervise {
+                    activity,
+                    detached,
+                    preserve_stop,
+                },
         }) => {
             reasonbraid_cli::mailbox::run_listener_supervisor(
                 cfg,
@@ -1896,6 +1926,8 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 as_.as_deref(),
                 explicit_server,
                 activity,
+                detached,
+                preserve_stop,
             )
             .await
         }

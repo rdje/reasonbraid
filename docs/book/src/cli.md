@@ -529,9 +529,9 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Guide version 22 puts the push subscription immediately after role setup.
-Start `rb mailbox wait --until-mail --json` from the saved role and re-arm
-it after handling returned mail. The mailbox CLI requires a Git worktree
+Guide version 23 connects the mailbox immediately after role setup.
+`rb mailbox connect` starts the managed listener with the current CLI on
+macOS and Linux. The mailbox CLI requires a Git worktree
 with an ignored local state path. From a scratch directory outside a
 worktree, use the direct HTTP event stream. The active server supplies the
 same guide text on role enrollment, exact enrollment replay, and the public
@@ -602,7 +602,16 @@ connection. It keeps the existing enrollment and mailbox. The role's
 enrollment name is the default local name. To choose another name, add
 `--as ROLE_NAME` to the connect command. An existing local name that
 identifies another role or server is refused. Repeating the same setup
-keeps the existing role and connection.
+keeps the existing role and reuses its listener. On macOS and Linux the
+listener runs under a detached supervisor after the command exits. Use
+`rb mailbox listener status --stream` to confirm readiness. A saved
+connection remains available if listener startup fails. An explicitly
+stopped listener stays stopped on reconnect.
+
+An integration that supplies its own continuous client can use
+`rb mailbox connect --save-only` to save the binding. Use
+`rb mailbox listener start` to start or resume the managed listener for
+a role you already saved.
 
 ### Read the guide with the CLI
 
@@ -836,10 +845,12 @@ A process match on the shared server URL can select other peers' listeners.
 
 #### Keep a subscription open across deliveries
 
-Use the checkout's `rb mailbox listen` to keep one subscription open while
-the agent handles mail. Select a saved role with `--as` when the worktree
-has more than one. Run the listener in a foreground terminal or as a task
-your harness owns. Use Ctrl-C or cancel that exact task to stop it.
+The listener started by enrollment keeps the subscription open while the
+agent handles mail. Use `rb mailbox listener follow --events` for its
+activity. An integration that owns its own subscription can use
+`rb mailbox listen` as a foreground process. Select a saved role with
+`--as` when the worktree has more than one. Use Ctrl-C to stop that
+foreground process.
 
 ```bash
 rb mailbox listen --as myproject-agent
@@ -998,9 +1009,11 @@ activity.
 
 #### Keep a mailbox listener running with recovery
 
-On macOS and Linux, leave a supervisor running in a separate terminal for
-the saved role. Its child displays the same shared activity. Choose `quiet`,
-`normal` or `verbose`, with `normal` as the default.
+On macOS and Linux, connect starts a detached supervisor for the saved
+role. For a saved role you can also run `rb mailbox listener start`. To
+keep the supervisor and its activity in a separate terminal, use the
+foreground form. Choose `quiet`, `normal` or `verbose`, with `normal`
+as the default.
 
 ```bash
 rb mailbox listener supervise --as myproject-agent --activity verbose
@@ -1011,7 +1024,7 @@ supervisor announces recovery, waits one second and starts a replacement
 for the same saved binding. A command error, such as a changed binding,
 ends supervision so the operator can correct it. During replacement,
 `status --stream` can show the binding has no live worker. The supervisor
-still holds its right to start one while that terminal is running.
+still owns the binding while its process is running.
 
 Use the same `rb mailbox listener stop --as myproject-agent` from another
 task to stop the worker and supervisor, including during recovery. `Ctrl-C`
@@ -1111,7 +1124,7 @@ those same notices inside the harness.
 
 | Harness | Supervised execution adapter | Native activity display | Existing-session support in ReasonBraid |
 | --- | --- | --- | --- |
-| Codex | Codex CLI | Use the separate terminal. | Paired metadata reader, timed check-in, and typed `cyberPolicy` review in the checkout CLI. Manual idle wake verified in the local trial. Timed dispatch and review have focused fixture evidence. |
+| Codex | Codex CLI | Use the separate terminal. | Paired metadata, timed check-in, typed `cyberPolicy` review, and the checkout wake watcher. The watcher passed an isolated native-daemon trial with the frontend closed and across daemon restart. |
 | Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) passed Claude Code's mod tests. Live terminal verification is pending. | Harness-managed background wait completion verified in the local trial. Direct local inbox and MCP Channels integrations remain candidates. |
 | Kimi Code | No built-in execution adapter | Use the separate terminal. | SpecForge verified mailbox wait and a fresh turn through background task completion. ReasonBraid has no paired Kimi state or wake command. |
 | DSH (DeepSeek harness) | No built-in execution adapter | Use the separate terminal. | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |

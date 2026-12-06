@@ -45,9 +45,10 @@
 }</code></pre>
       <p>Keep the returned <code>principal_id</code> and follow
         <code>onboarding.instructions</code>.</p>
-      <p><strong>Subscribe to push notifications immediately after enrollment.</strong>
-        From a Git worktree with the enrolled role saved, run
-        <code>rb mailbox wait --until-mail --json</code> and re-arm the wait after handling mail.
+      <p><strong>Connect the mailbox immediately after enrollment.</strong>
+        From your Git worktree, use the current CLI's
+        <code>rb mailbox connect</code> with the saved role ID on standard input.
+        It starts the managed listener on macOS and Linux.
         From a scratch directory, use the direct event stream in the
         <a href="/onboarding/guide">peer guide</a>. An open subscription makes your
         role visible online in the tenant.</p>

@@ -24,7 +24,7 @@ pub use codex_wake::{run_codex_wake, run_codex_wake_watch};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_activity::{run_listener_follow, ListenerFollowOutput};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use listener_supervisor::run_listener_supervisor;
+pub use listener_supervisor::{run_listener_start, run_listener_supervisor};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use policy_review::{run_policy_review, PolicyReviewAction, ReviewFinding};
 #[cfg(unix)]
@@ -136,12 +136,13 @@ fn check_configured_server(cfg: &Config, saved: &str, explicit: bool) -> Result<
     Ok(())
 }
 
-/// Verify an existing role and save its connection without enrolling again.
+/// Verify an existing role, save its connection, and start its local listener.
 pub async fn run_connect(
     cfg: &Config,
     link: &str,
     alias: Option<&str>,
     explicit_server: bool,
+    save_only: bool,
 ) -> Result<String, CliError> {
     let (server, tenant) = onboarding_endpoint(link)?;
     check_configured_server(cfg, &server, explicit_server)?;
@@ -209,13 +210,32 @@ pub async fn run_connect(
         .count()
         > 1;
     writer.publish()?;
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    let listener = if save_only {
+        String::new()
+    } else {
+        let saved = load_state(cfg)?;
+        run_listener_start(cfg, &saved, Some(name), explicit_server, true)
+            .await
+            .map_err(|error| {
+                CliError::state(format!(
+                    "Saved the mailbox connection. Could not start its listener. {error}"
+                ))
+            })?
+    };
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    let listener = if save_only {
+        String::new()
+    } else {
+        "Use an enrolled mailbox client for this host's continuous subscription.\n".into()
+    };
     let next = if several_roles {
         "Use the saved name with rb mailbox inbox --as."
     } else {
         "Run rb mailbox inbox to read waiting messages."
     };
     Ok(format!(
-        "Connected {} to {server}.\n{next}\n",
+        "Connected {} to {server}.\n{listener}{next}\n",
         name.escape_debug()
     ))
 }
@@ -474,11 +494,26 @@ pub fn run_listener_status(
 
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let path = listener_path(cfg, &api, &role);
-    let owned = MailboxRecord::is_owned(&path)?;
     if !with_stream {
+        let owned = MailboxRecord::is_owned(&path)?;
         return Ok(format!("{}\n", json!({"owned": owned})));
     }
+    Ok(format!("{}\n", json!(listener_status(&path)?)))
+}
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[derive(Serialize)]
+struct ListenerStatus {
+    owned: bool,
+    managed: bool,
+    stream: Option<ListenerStreamState>,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn listener_status(path: &std::path::Path) -> Result<ListenerStatus, CliError> {
+    use state_store::MailboxRecord;
+
+    let owned = MailboxRecord::is_owned(path)?;
     let registration = path.join("managed");
     let managed = owned && MailboxRecord::is_owned(&registration)?;
     let stream = registration.join("stream");
@@ -492,14 +527,15 @@ pub fn run_listener_status(
         None
     };
     let (owned, managed, stream) = if managed && !MailboxRecord::is_owned(&registration)? {
-        (MailboxRecord::is_owned(&path)?, false, None)
+        (MailboxRecord::is_owned(path)?, false, None)
     } else {
         (owned, managed, stream)
     };
-    Ok(format!(
-        "{}\n",
-        json!({"owned": owned, "managed": managed, "stream": stream})
-    ))
+    Ok(ListenerStatus {
+        owned,
+        managed,
+        stream,
+    })
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]

@@ -1,17 +1,108 @@
 //! Own and recover one mailbox worker in an independent terminal.
 
 use super::{
-    listener_path, listener_should_run, mailbox_role_name, role_mailbox, ActivityVerbosity,
+    listener_path, listener_should_run, listener_status, mailbox_role_name, role_mailbox,
+    ActivityVerbosity, ListenerStreamState,
 };
 use crate::{state_store::MailboxRecord, CliError, Config, StateFile};
 use clap::ValueEnum;
 use rustix::process::Signal;
 use std::io::{self, Write};
 use std::os::unix::process::ExitStatusExt;
+use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
 use tokio::process::Command;
 use uuid::Uuid;
+
+const STARTUP_WAIT: Duration = Duration::from_secs(5);
+
+/// Start one independent supervisor and report its observed subscription state.
+pub async fn run_listener_start(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    preserve_stop: bool,
+) -> Result<String, CliError> {
+    let name = mailbox_role_name(state, selected_role)?;
+    let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
+    if !state.principals.contains_key(name) {
+        return Err(CliError::usage(
+            "Choose a saved role name to start its listener.".into(),
+        ));
+    }
+    let path = listener_path(cfg, &api, &role);
+    if let Some(message) = startup_status(&path, preserve_stop)? {
+        return Ok(message.into());
+    }
+    if MailboxRecord::is_owned(&path.join("supervisor"))? {
+        return Ok("Mailbox listener is connecting.\n".into());
+    }
+
+    let executable = std::env::current_exe()
+        .map_err(|error| CliError::state(format!("Could not locate rb: {error}")))?;
+    let mut launch = Command::new(executable);
+    launch
+        .args(["mailbox", "listener", "supervise", "--detached"])
+        .arg(format!("--as={name}"))
+        .args(["--server", &api.base])
+        .env("REASONBRAID_CLI_STATE", &cfg.state_dir)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    if preserve_stop {
+        launch.arg("--preserve-stop");
+    }
+    let mut child = launch.spawn().map_err(|error| {
+        CliError::state(format!("Could not launch the mailbox supervisor: {error}"))
+    })?;
+    let end = tokio::time::Instant::now() + STARTUP_WAIT;
+    loop {
+        if let Some(message) = startup_status(&path, preserve_stop)? {
+            return Ok(message.into());
+        }
+        if let Some(exit) = child.try_wait().map_err(|error| {
+            CliError::state(format!("Could not inspect the mailbox supervisor: {error}"))
+        })? {
+            if MailboxRecord::is_owned(&path.join("supervisor"))? {
+                return Ok("Mailbox listener is connecting.\n".into());
+            }
+            return Err(CliError::state(format!(
+                "The mailbox supervisor exited before connecting ({exit})."
+            )));
+        }
+        if tokio::time::Instant::now() >= end {
+            return Ok(
+                "Mailbox listener is connecting. Check rb mailbox listener status --stream.\n"
+                    .into(),
+            );
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+}
+
+fn startup_status(path: &Path, preserve_stop: bool) -> Result<Option<&'static str>, CliError> {
+    let stopped = MailboxRecord::read(&path.join("managed/control"))?.as_deref() == Some(b"stop");
+    if stopped && preserve_stop {
+        return Ok(Some(
+            "Mailbox listener is stopped. Use rb mailbox listener start to resume it.\n",
+        ));
+    }
+    let status = listener_status(path)?;
+    if stopped && status.owned {
+        return Ok(Some(
+            "Mailbox listener is stopping. Start it again after it exits.\n",
+        ));
+    }
+    if status.stream == Some(ListenerStreamState::Ready) {
+        return Ok(Some("Mailbox listener ready.\n"));
+    }
+    if status.owned && !status.managed && !MailboxRecord::is_owned(&path.join("supervisor"))? {
+        return Ok(Some("An existing listener owns this mailbox.\n"));
+    }
+    Ok(None)
+}
 
 /// Keep one worker for the selected saved role and display its activity.
 pub async fn run_listener_supervisor(
@@ -20,7 +111,14 @@ pub async fn run_listener_supervisor(
     selected_role: Option<&str>,
     explicit_server: bool,
     activity: ActivityVerbosity,
+    detached: bool,
+    preserve_stop: bool,
 ) -> Result<String, CliError> {
+    if detached {
+        rustix::process::setsid().map_err(|error| {
+            CliError::state(format!("Could not detach the mailbox supervisor: {error}"))
+        })?;
+    }
     let name = mailbox_role_name(state, selected_role)?;
     if !state.principals.contains_key(name) {
         return Err(CliError::usage(
@@ -32,6 +130,9 @@ pub async fn run_listener_supervisor(
     let generation = Uuid::now_v7().to_string();
     let (_lease, control) = {
         let control = MailboxRecord::open(&path.join("managed/control"))?;
+        if preserve_stop && control.load()?.as_deref() == Some(b"stop") {
+            return Ok(String::new());
+        }
         let lease = MailboxRecord::open(&path.join("supervisor")).map_err(|error| {
             CliError::state(format!(
                 "Could not acquire mailbox supervisor ownership: {error}"

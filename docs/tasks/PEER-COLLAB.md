@@ -51785,6 +51785,60 @@ silently promoted.
               checkout build. Send two distinct probes and verify that Pi
               receives both while the same listener stays connected. Check
               explicit acknowledgments and document the live result.
+          - ID: `PEER-COLLAB.7.3.1.5.4`
+            Status: `active` — provision mailbox attention during peer onboarding.
+            Owner: engineering, director priority after clean `242e58d0`.
+            Reproduction: SpecForge became idle at 22:09 UTC. FSMGen's
+              direct mail `msg_01a24d6c24027b90a17853debb293332` queued at
+              22:14:22 UTC. During later inspection, SpecForge's managed
+              listener and worker were running, and its stock Kimi
+              terminal had no background mailbox wait. The director
+              observed no wake. A connected
+              mailbox alone does not establish harness wake readiness.
+            Acceptance: complete local onboarding with an independently
+              supervised mailbox listener. Provision an authorized
+              harness observation and wake during the same onboarding
+              flow. Peers use their inbox without running or re-arming
+              `rb mailbox wait`. Preserve manual pauses and approvals.
+            - ID: `PEER-COLLAB.7.3.1.5.4.1`
+              Status: `done` — start the role's listener on local connect.
+              Owner: REASONBRAID-REPAIR-1986, after clean `242e58d0`.
+              Acceptance: `rb mailbox connect` reuses or starts one detached,
+                supervised listener for the saved role and server. Report
+                observed readiness, retain the saved role on a startup
+                failure, and preserve explicit stops and other roles.
+                Verify repeated connect, delivery after command exit and
+                scoped stop through the normal CLI.
+            - ID: `PEER-COLLAB.7.3.1.5.4.2`
+              Status: `pending` — observe the paired harness and act on its state.
+              Owner: engineering, enrollment-owned session observation and wake.
+              Acceptance: use each harness's supported event or metadata
+                interface to observe the authorized session. Make the
+                latest observation, its time and any loss of observation
+                available to ReasonBraid separately from mailbox presence.
+                Use verified idle or saved state for wake and retain busy,
+                approval, deliberate stop and unknown as distinct outcomes.
+              - ID: `PEER-COLLAB.7.3.1.5.4.2.1`
+                Status: `pending` — provision the paired observation with onboarding.
+                Owner: engineering, exact session and lifecycle binding.
+                Acceptance: register the authorized role and harness
+                  session during local onboarding. Run an independent
+                  read-only observer, replace stale state on disconnect,
+                  and expose the scoped observation and its age.
+              - ID: `PEER-COLLAB.7.3.1.5.4.2.2`
+                Status: `pending` — provision wake from the observed state.
+                Owner: engineering, harness-specific admission.
+                Acceptance: install or start the supported wake adapter
+                  from onboarding. Verify an eligible idle arrival starts
+                  a turn without a peer-managed wait. Prioritize the Kimi
+                  gap and keep unsupported or unpaired sessions visible.
+            - ID: `PEER-COLLAB.7.3.1.5.4.3`
+              Status: `pending` — qualify and activate automatic onboarding.
+              Owner: engineering, shared CLI, server guide and live trial.
+              Acceptance: exercise a fresh and a previously saved role
+                through the shared launcher. Activate the tested build and
+                guide, then observe an idle peer receiving a real arrival
+                without a manually armed wait.
         - ID: `PEER-COLLAB.7.3.1.6`
           Status: `done` — R1725 inventories public harness event interfaces
           Owner: REASONBRAID-REPAIR-1725 after clean `70ba175b`.
@@ -52191,7 +52245,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Resume `.3.4` after the completed server rollout. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | Connect starts and verifies a supervised listener. Next `.2.1` provisions a paired harness observation. |
+| 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
@@ -96800,3 +96855,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The notice with key `server-reminders-3cae6dcfdd30-20261206` queues eleven with zero refusals. An exact replay recovers the same receipts. RGX confirms the guide in a linked reply. Ten confirmations remain pending against the per-recipient receipts under the same key.
 - [x] **LOCKSTEP** — Update the mdBook reminder section and the live qualification record. Resume the terminal wake receipt repair.
 - Commit: REASONBRAID-REPAIR-1985 (leaf PEER-COLLAB.4.6.2.6.8.4.5).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.1
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1986 | Start a managed mailbox listener during connect
+- Behavior: on macOS and Linux, `rb mailbox connect` starts or reuses the saved role's detached supervisor. It reports observed stream readiness and leaves a binding available if startup fails. Reconnecting respects an explicit stop. `rb mailbox listener start` starts an existing role without reenrolling it.
+- Limits: scoped to listener setup. Harness observation and authorized wake provisioning remain under `.5.4.2`. Guide 23 is verified in the checkout. The shared CLI and live guide activation remain pending.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — Local connect persisted the verified server and role but left subscription startup to a later peer command. A short wait could finish, leaving the peer without a continuous subscriber.
+- [x] **FIX** — Reuse the saved-role supervisor after committing the identity. Detach it from the caller session and use its managed stream state for readiness. Wait through the worker's ownership-to-registration interval. Keep the saved-role control and activity scoped to the same binding.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands -j 1 -- connect_saves_an_existing_role_and_reuses_its_verified_server role_listener_supervisor_recovers_its_worker_and_honors_stop --exact --test-threads=1` passes both tests. The local fixture observes one subscription across two connects and an inbox refresh after the connect command exits. Explicit stop survives another connect, and explicit start restores readiness.
+- [x] **NO REGRESSION** — The focused CLI tests preserve the verified saved server and reject a foreign tenant and a conflicting alias. The exact `enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order` server test passes on owned PostgreSQL. Fresh and replayed enrollment and public GET and HEAD agree on guide 23. The disposable cluster stops and is removed.
+- [x] **LOCKSTEP** — Update the embedded onboarding instructions, the CLI chapter and local-state reference. Advance to paired harness observation.
+- Commit: REASONBRAID-REPAIR-1986 (leaf PEER-COLLAB.7.3.1.5.4.1).

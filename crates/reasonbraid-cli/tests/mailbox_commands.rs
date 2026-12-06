@@ -1801,17 +1801,72 @@ async fn mailbox_wake_receipt_reserves_once_and_recovers_across_invocations() {
 
 #[tokio::test]
 async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
+    use axum::body::Body;
+    use futures_util::{stream, StreamExt};
+    use tokio::{
+        sync::broadcast,
+        time::{sleep, timeout},
+    };
+
+    struct StopListener<'a> {
+        state: &'a std::path::Path,
+        server: &'a str,
+    }
+
+    impl Drop for StopListener<'_> {
+        fn drop(&mut self) {
+            let _ = std::process::Command::new(env!("CARGO_BIN_EXE_rb"))
+                .args(["mailbox", "listener", "stop", "--as", "myproject-agent"])
+                .env("REASONBRAID_CLI_STATE", self.state)
+                .env("REASONBRAID_SERVER", self.server)
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
+    }
+
     let fixture = Fixture::new();
     let human = HumanPrincipalId::new().to_string();
     let role = AgentRoleId::new().to_string();
     let tenant = TenantId::new().to_string();
     let requests: Requests = Arc::default();
     let identity_requests = requests.clone();
+    let event_requests = requests.clone();
+    let (arrivals, _) = broadcast::channel::<Bytes>(4);
+    let events = arrivals.clone();
     let identity_response =
         json!({"principal_id":role,"tenant_id":tenant,"name":"myproject-agent"});
     let router = Router::new()
         .route("/v1/messages", get(role_inbox))
         .with_state(requests.clone())
+        .route(
+            "/v1/messages/events",
+            get(move |OriginalUri(uri): OriginalUri, headers: HeaderMap| {
+                let arrivals = events.subscribe();
+                let requests = event_requests.clone();
+                async move {
+                    assert_eq!(uri.query(), Some("subscription_checks=true"));
+                    requests.lock().await.push((
+                        headers[reasonbraid_cli::PRINCIPAL_HEADER]
+                            .to_str()
+                            .unwrap()
+                            .to_owned(),
+                        json!("subscribe"),
+                    ));
+                    let ready =
+                        Ok::<_, std::io::Error>(Bytes::from_static(b"event: ready\ndata: {}\n\n"));
+                    let changed = stream::unfold(arrivals, |mut arrivals| async move {
+                        let event = arrivals.recv().await.ok()?;
+                        Some((Ok(event), arrivals))
+                    });
+                    (
+                        [(header::CONTENT_TYPE, "text/event-stream")],
+                        Body::from_stream(stream::once(async { ready }).chain(changed)),
+                    )
+                }
+            }),
+        )
         .route(
             "/v1/messages/identity",
             get(move |headers: HeaderMap| {
@@ -1833,6 +1888,10 @@ async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
     let base = format!("http://{}", listener.local_addr().unwrap());
     let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
     let original = fixture.0.join("state");
+    let _stop_listener = StopListener {
+        state: &original,
+        server: &base,
+    };
     let mut before = StateFile {
         version: 1,
         ..StateFile::default()
@@ -1873,6 +1932,7 @@ async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
     let (ok, out, err) = rb_with_input(&fixture, None, &args, Some(&input)).await;
     assert!(ok, "{err}");
     assert!(out.contains("Connected myproject-agent") && !out.contains(&role));
+    assert!(out.contains("Mailbox listener ready."), "{out}");
     let state = StateFile::load(&original).unwrap();
     assert_eq!(state.version, 3);
     assert_eq!(state.principals["alice"].kind, "human");
@@ -1912,12 +1972,66 @@ async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
     )
     .await;
     assert!(!ok && out.is_empty() && err.contains("already identifies another connection"));
-    let (ok, _, err) = rb_with_input(&fixture, None, &args, Some(&input)).await;
-    assert!(ok, "{err}");
+    let (ok, out, err) = rb_with_input(&fixture, None, &args, Some(&input)).await;
+    assert!(
+        ok && out.contains("Mailbox listener ready."),
+        "{out}: {err}"
+    );
     assert_eq!(
         std::fs::read(original.join("state.json")).unwrap(),
         attached
     );
+
+    arrivals
+        .send(Bytes::from_static(b"event: mailbox_changed\ndata: {}\n\n"))
+        .unwrap();
+    timeout(Duration::from_secs(5), async {
+        while requests
+            .lock()
+            .await
+            .iter()
+            .filter(|(_, event)| *event == "limit=20")
+            .count()
+            < 4
+        {
+            sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .unwrap();
+
+    let stop = async || {
+        let (ok, out, err) = rb(&fixture, &base, &["mailbox", "listener", "stop"]).await;
+        assert!(
+            ok && out.contains("\"stop_requested\":true"),
+            "{out}: {err}"
+        );
+        timeout(Duration::from_secs(5), async {
+            loop {
+                let (ok, out, err) = rb(&fixture, &base, &["mailbox", "listener", "stop"]).await;
+                assert!(ok, "{err}");
+                if serde_json::from_str::<Value>(&out).unwrap()["stop_requested"] == false {
+                    break;
+                }
+                sleep(Duration::from_millis(20)).await;
+            }
+        })
+        .await
+        .unwrap();
+    };
+    stop().await;
+    let (ok, out, err) = rb_with_input(&fixture, None, &args, Some(&input)).await;
+    assert!(
+        ok && out.contains("Mailbox listener is stopped."),
+        "{out}: {err}"
+    );
+    let (ok, out, err) = rb(&fixture, &base, &["mailbox", "listener", "start"]).await;
+    assert!(
+        ok && out.contains("Mailbox listener ready."),
+        "{out}: {err}"
+    );
+    stop().await;
+
     let mut ambiguous = StateFile::load(&original).unwrap();
     let mut duplicate_role = ambiguous.principals["myproject-agent"].clone();
     duplicate_role.server = Some("http://127.0.0.1:9".into());
@@ -1933,10 +2047,16 @@ async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
         [
             (role.clone(), json!("identity")),
             (role.clone(), json!("identity")),
+            (role.clone(), json!("subscribe")),
+            (role.clone(), json!("limit=20")),
             (role.clone(), json!("limit=20")),
             (role.clone(), json!("limit=20")),
             (role.clone(), json!("identity")),
-            (role, json!("identity")),
+            (role.clone(), json!("identity")),
+            (role.clone(), json!("limit=20")),
+            (role.clone(), json!("identity")),
+            (role.clone(), json!("subscribe")),
+            (role, json!("limit=20")),
         ]
     );
     server.abort();

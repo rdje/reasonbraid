@@ -103,6 +103,9 @@ its key and other writers refuse. Version-zero/version-one wire shapes remain un
 Version three can include a canonical `server` on a saved agent role.
 `rb mailbox connect` verifies the role and tenant with the selected server
 before it publishes the role and endpoint together under the same state lock.
+On macOS and Linux, it starts or reuses the saved role's supervisor after
+the binding has been published. Listener startup and its readiness state
+leave that saved binding available for a retry.
 Version three also retains any existing bootstrap recovery record. Use a CLI
 that supports version three after saving a mailbox connection.
 

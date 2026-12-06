@@ -4112,8 +4112,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and retention entry points through native PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.165`
-  Status: `pending` — migrate the prune-window compatibility oracle.
-  Owner: engineering, after the ordinary Node inbox integration fixture commit.
+  Status: `done` — the prune-window compatibility oracle uses Time and checked UTC.
+  Owner: REASONBRAID-REPAIR-1946, after clean `3c9c1068`.
   Scope: replace the prune-window fixture's Chrono queries, cutoff
     diagnostic arithmetic and original duration maximum. Keep the
     historical diagnostic decisions and JSON, PostgreSQL's date floor
@@ -4121,6 +4121,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Node inbox Chrono import when the compatibility module stops using it.
   Acceptance: run the current PostgreSQL window and binary codec cases
     and the focused historical source recipe controls.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.166`
+  Status: `pending` — migrate Node work admission, delivery and accounting dates.
+  Owner: engineering, after the prune-window compatibility oracle commit.
+  Scope: replace Chrono in the Node work reservation proof, original
+    admission, revocation and receipt ordering, and terminal budget and
+    quarantine timestamp fixtures. Preserve wire precision, absent
+    observations and the supplied before and after expiry instants.
+  Acceptance: check the affected live Node work, administration and
+    accounting cases through native PostgreSQL.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4306,7 +4316,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.165` | `pending` | Migrate the prune-window compatibility oracle. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.166` | `pending` | Migrate Node work admission, delivery and accounting dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4480,6 +4490,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzu | `GENERATED-ARTIFACTS.6.17.5.162` | `done` | Six focused cases cover signed context date readback and original task deadlines. |
 | 1fzv | `GENERATED-ARTIFACTS.6.17.5.163` | `done` | Eight PostgreSQL cases and one mutual TLS test cover Node identity and lifecycle dates. |
 | 1fzw | `GENERATED-ARTIFACTS.6.17.5.164` | `done` | Five native cases cover original stored inbox and quarantine timestamps. |
+| 1fzx | `GENERATED-ARTIFACTS.6.17.5.165` | `done` | Nine PostgreSQL cases, independent diagnostic readback and three source reconstruction controls pass. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8677,3 +8688,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains the first receipt and offer, the admission date, the conflict's existing UTC rendering and the quarantined row's original date and reason. The failed cluster stopped and retained its local evidence. The successful cluster stopped and was removed.
 - [x] **LOCKSTEP** — The Node channel chapter describes the retained quarantine facts.
 - Commit: REASONBRAID-REPAIR-1945 (leaf GENERATED-ARTIFACTS.6.17.5.164).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.165
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1946 | Migrate the prune-window compatibility oracle
+- Behavior: produce the current retention diagnostics and finite-floor readbacks through checked UTC and the Time PostgreSQL codec. Keep the historical duration limit for comparing old diagnostic results.
+- Limits: scoped test changes in two files. The historical source recipe reads its original Git inputs. Its original unfiltered-run validator still requires a full historical test population.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The current prune-window diagnostic still needed Chrono for the database clock, cutoff projection, historic duration maximum and finite-floor binary codec test.
+- [x] **ADDRESSED** — Use Time at database reads and binds, apply the legacy signed millisecond limit explicitly for diagnostics, and validate the resulting dates through checked UTC. Drop the inherited Chrono import from the inbox suite.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_inbox --offline -- --test-threads=1 --nocapture --exact` passed the nine `prune_window` cases from `a_negative` through `i_store_boundary_codec`. The focused result was nine passed with twelve filtered. `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_prune_window_recipe.py` passed three historical source reconstruction controls.
+- [x] **NO REGRESSION** — The initial supplemental readback used the historical full-run validator and was refused because this focused run intentionally filters twelve cases. Check the exact nine case names and actual focused summary directly, then reuse the existing independent JSON reader. It verifies all eight HTTP window, admission and recovery observations and the binary floor case, including SQLSTATE `22008` one microsecond below the floor. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The authority chapter describes the legacy diagnostic classification, checked UTC output and PostgreSQL floor.
+- Commit: REASONBRAID-REPAIR-1946 (leaf GENERATED-ARTIFACTS.6.17.5.165).

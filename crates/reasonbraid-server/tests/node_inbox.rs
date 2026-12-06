@@ -20,7 +20,6 @@ mod prune_window;
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 
-use chrono::Utc;
 use reasonbraid_core::UtcTimestamp;
 use reasonbraid_server::{
     api_router, ca::ensure_server_ca, node_router, NodeChannelState, CHANNEL_VERSION,

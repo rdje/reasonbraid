@@ -1,6 +1,13 @@
 //! Matched prune-window controls, promoted from DOC0302 for R0758.
 use super::*;
 
+// Keep the signed millisecond duration limit used by the original diagnostics.
+const LEGACY_DURATION_MAX_SECONDS: i64 = i64::MAX / 1_000;
+
+fn checked_utc(at: OffsetDateTime) -> Option<UtcTimestamp> {
+    UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond())
+}
+
 async fn snapshot(pool: &PgPool, tenant: &str, node: &str) -> Value {
     let mut result = serde_json::Map::new();
     // The table/column names are reviewed literals. Values stay bound parameters.
@@ -87,12 +94,17 @@ async fn window_case(case: &str, age: i64, desired_status: u16) {
     .execute(&pool)
     .await
     .unwrap();
-    let probe_at: chrono::DateTime<Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let probe_at: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(&pool)
         .await
         .unwrap();
-    let duration = chrono::Duration::try_seconds(age);
-    let cutoff = duration.and_then(|delta| probe_at.checked_sub_signed(delta));
+    let duration = (-LEGACY_DURATION_MAX_SECONDS..=LEGACY_DURATION_MAX_SECONDS)
+        .contains(&age)
+        .then(|| time::Duration::seconds(age));
+    let cutoff = duration
+        .and_then(|delta| probe_at.checked_sub(delta))
+        .and_then(checked_utc);
+    let probe_at = checked_utc(probe_at).expect("database clock in the supported UTC range");
     let backend: Value = sqlx::query_scalar(
         "SELECT jsonb_build_object('version', current_setting('server_version'), \
          'version_num', current_setting('server_version_num'), \
@@ -119,7 +131,7 @@ async fn window_case(case: &str, age: i64, desired_status: u16) {
     let observation = json!({"case": case, "request": body, "principal": principal,
             "probe_at": probe_at, "duration_supported": duration.is_some(),
             "date_supported": cutoff.is_some(), "probe_cutoff": cutoff,
-            "duration_max_seconds": chrono::Duration::MAX.num_seconds(),
+            "duration_max_seconds": LEGACY_DURATION_MAX_SECONDS,
             "backend": backend, "before": before, "reply": reply, "after": after,
             "recovery": recovery, "recovered": recovered});
     println!("PRUNE_WINDOW_JSON {observation}");
@@ -248,7 +260,7 @@ async fn e_duration_overflow() {
 
 #[tokio::test]
 async fn f_date_overflow() {
-    window_case("date_overflow", chrono::Duration::MAX.num_seconds(), 400).await;
+    window_case("date_overflow", LEGACY_DURATION_MAX_SECONDS, 400).await;
 }
 
 #[tokio::test]
@@ -272,14 +284,14 @@ async fn i_store_boundary_codec() {
     .await
     .unwrap();
     assert_eq!(floor_epoch, -210_866_803_200);
-    let floor = chrono::DateTime::<Utc>::from_timestamp(floor_epoch, 0).unwrap();
-    let bound: chrono::DateTime<Utc> = sqlx::query_scalar("SELECT $1::timestamptz")
+    let floor = OffsetDateTime::from_unix_timestamp(floor_epoch).unwrap();
+    let bound: OffsetDateTime = sqlx::query_scalar("SELECT $1::timestamptz")
         .bind(floor)
         .fetch_one(&pool)
         .await
         .expect("finite floor accepted through the binary timestamp codec");
-    let below = sqlx::query_scalar::<_, chrono::DateTime<Utc>>("SELECT $1::timestamptz")
-        .bind(floor - chrono::Duration::microseconds(1))
+    let below = sqlx::query_scalar::<_, OffsetDateTime>("SELECT $1::timestamptz")
+        .bind(floor - time::Duration::microseconds(1))
         .fetch_one(&pool)
         .await
         .expect_err("the preceding microsecond is outside PostgreSQL's finite range");
@@ -292,8 +304,8 @@ async fn i_store_boundary_codec() {
     println!(
         "PRUNE_WINDOW_CODEC_JSON {}",
         json!({
-            "floor_epoch": floor_epoch, "floor": floor.to_rfc3339(),
-            "bound": bound.to_rfc3339(), "below_error_code": code,
+            "floor_epoch": floor_epoch, "floor": checked_utc(floor).unwrap().to_rfc3339(),
+            "bound": checked_utc(bound).unwrap().to_rfc3339(), "below_error_code": code,
             "below_error_message": database_error.message(), "healthy_query": healthy
         })
     );

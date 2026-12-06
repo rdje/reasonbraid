@@ -2317,6 +2317,12 @@ tests with the same four default ignores and all 298 exact named outcomes. The
 new unit verifies the arithmetic edges, finite floor and both microsecond sides,
 plus BC formatting and roundtrip.
 
+The current integration diagnostics retain the original signed-millisecond
+duration limit for comparing historical results. They use checked UTC for
+date output and exercise PostgreSQL's finite floor through the Time binary
+codec. The public retention calculation applies its checked date and storage
+ranges to the requested age.
+
 The public PostgreSQL run passes all 136 tests: 21 inbox, 28 work and 87
 administrative-effect controls, with exact names and no failures, ignores,
 filters or warnings. Independent readers verify eight complete window/recovery

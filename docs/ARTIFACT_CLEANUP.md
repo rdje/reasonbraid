@@ -17,4 +17,4 @@ Future censuses include the launcher-declared intermediate root `target/cargo-bu
 as well as preserved legacy paths; the dated procedure remains a frozen historical
 operation, not authority to delete a new population.
 
-Last cleanup: 2026-12-06T06:10:22Z — removed eight duplicate mdBook success logs totaling 1,648 logical bytes. Censused both Rust artifact layouts and retained the publication evidence. Owner `GENERATED-ARTIFACTS.5.12`.
+Last cleanup: 2026-12-06T08:00:14Z — removed 101,162 unshared compiler files and 939 empty directories. Native allocation under `target/` fell by 196.44 GiB. Verified exact residue and protected evidence. Owner `GENERATED-ARTIFACTS.5.8.4`.

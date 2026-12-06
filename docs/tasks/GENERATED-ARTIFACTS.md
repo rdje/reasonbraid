@@ -1444,12 +1444,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Almost every regular file has multiple filesystem links. The first
     representative per root does not match the same name under the current
     intermediate root. Identifying the remaining links needs its own census.
+    The December 6 disk-backed preview finds 158,052 completely contained
+    object groups over 1,665,275 alias names, totaling 46.74 GiB allocated once
+    per inode. A further 94,968 groups require separate provenance checks.
   Acceptance: determine which producers and maintained paths own the existing
     links. Estimate allocated savings before proposing any further guarded
     retirement. Preserve active caches, cited data and repository boundaries.
 
 - ID: `GENERATED-ARTIFACTS.5.8.4`
-  Status: `active` — reclaim freshly verified unused compiler outputs.
+  Status: `done` — verify a 196.44 GiB decrease after retiring unused compiler output.
   Owner: REASONBRAID-CLEANUP-0032, after the R1964 clean boundary.
   Priority: the director explicitly asks on December 6 to reduce the large
     `target/`. Native `du -x -k -d 2 target/cargo-build` exits 0 and observes
@@ -1464,6 +1467,25 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and reviewed finite manifest, native quiescence, guarded retirement and
     exact residue plus protected-input comparison. Update the cleanup
     record and book. Resume the next eligible cleanup or `.6` after commit.
+
+- ID: `GENERATED-ARTIFACTS.5.8.5`
+  Status: `pending` — reduce the eligible PostgreSQL fixture payloads.
+  Owner: engineering, after the director-requested CI repair.
+  Evidence: the December 6 read-only public census selects 23 fixtures with
+    1,351,435,445 logical bytes of reproducible payload.
+  Acceptance: repeat current admission, use the public guarded reducer,
+    and verify exact surviving receipts, logs and residue.
+
+- ID: `GENERATED-ARTIFACTS.5.8.6`
+  Status: `pending` — qualify cache-local liveness for independent builds.
+  Owner: engineering, after the director-requested CI repair.
+  Evidence: the removal reached 815 MiB maximum resident memory. The old
+    host-wide compiler guard still required a shared gap even when ANVIL,
+    FSMGen and STITCHCAD confirmed repository-local outputs and the native
+    census found every ReasonBraid compiler parent closed.
+  Acceptance: qualify concurrent builds confined to independent repository
+    paths while retaining refusal for open candidate handles, uncertain
+    process scope or a compiler with access to the selected cache.
 
 - ID: `GENERATED-ARTIFACTS.5.9`
   Status: `done` — CLEANUP0028 reduced eight PostgreSQL payloads
@@ -4499,6 +4521,39 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     changes. The next complete checkpoint reruns the runtime cases and
     the remote run establishes the actual Linux verdict.
 
+- ID: `GENERATED-ARTIFACTS.6.30`
+  Status: `active` — correct Linux coverage of the Native-only mailbox fixture paths.
+  Owner: REASONBRAID-REPAIR-1965, after the verified compiler cleanup commit.
+  Reproduction: GitHub job 145976751307 for `e8c7e202` stops in Python before
+    PostgreSQL. It runs 2143 tests and reports 20 failures, three errors and
+    nine skips. The four stdin subcases refuse an unqualified monitored host.
+    Normal handoff readiness and actual TLS material also use that native
+    monitor, whose qualified profiles are macOS arm64.
+  Scope: retain actual Native positives on qualified hosts and portable
+    refusal checks on Linux. Preserve production admission.
+  Acceptance: run the selected Native and portable fixture checks and verify
+    explicit Linux coverage in the follow-up workflow.
+
+- ID: `GENERATED-ARTIFACTS.6.31`
+  Status: `pending` — stop the portable FIFO fixture drain at EOF.
+  Owner: engineering, after `.6.30`.
+  Reproduction: the same job times out after 25 seconds at
+    `test_actual_backpressure_does_not_renew_first_byte_cut`. The test drains
+    filler while the descriptor is select-readable. A native pipe probe
+    shows EOF remains readable and repeated reads return empty bytes.
+  Acceptance: finish the fixture drain on EOF and preserve the original
+    deadline, filler and no-write assertions.
+
+- ID: `GENERATED-ARTIFACTS.6.32`
+  Status: `pending` — isolate unavailable retained proof in cold test collection.
+  Owner: engineering, after `.6.31`.
+  Reproduction: the historical prune and window fixture classes fail setup in
+    the same job at `expected_registry_sources.checked_output`. They require
+    exact original proof stored under ignored local `target/` paths.
+  Acceptance: keep authored-source and CLI controls usable on a fresh checkout,
+    report unavailable retained proof precisely, and retain exact validation
+    of original evidence wherever it is available.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -4530,7 +4585,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.5.8.4` | `active` | Reclaim verified unused compiler output through the guarded six-root operation. |
+| 1 | `GENERATED-ARTIFACTS.6.30` | `active` | Repair the Linux workflow's use of Native-only mailbox positives. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4734,7 +4789,10 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1xh | `GENERATED-ARTIFACTS.6.28` | `done` | Strict all-target workspace lint and the exact SQLite attempt lifecycle control pass. |
 | 1xi | `GENERATED-ARTIFACTS.5.12` | `done` | Remove eight verified duplicate build-success logs, 1,648 logical bytes, and verify residue. |
 | 1xj | `GENERATED-ARTIFACTS.6.29` | `done` | Confine the JSON type to its macOS arm64 consumer and pass strict Node CLI lint. |
-| 1xl | `GENERATED-ARTIFACTS.6` | `active` | After requested cleanup, qualify the Linux fix and ordinary follow-up fast-forward. |
+| 1xl | `GENERATED-ARTIFACTS.6` | `active` | Verify focused CI repairs, the complete clean checkpoint and ordinary follow-up fast-forward. |
+| 1xm | `GENERATED-ARTIFACTS.5.8.4` | `done` | Guarded removal and exact readback verify 196.44 GiB reduction under target. |
+| 1xn | `GENERATED-ARTIFACTS.6.31` | `pending` | Finish the portable fixture drain when its read side reaches EOF. |
+| 1xo | `GENERATED-ARTIFACTS.6.32` | `pending` | Keep portable historical controls useful when original retained proof is unavailable. |
 | 1y | `GENERATED-ARTIFACTS.6.14` | `done` | Patched SDK passes the dependency bans and all eight focused MCP cases. |
 | 1z | `GENERATED-ARTIFACTS.6.15` | `done` | Fixed Heapless clears the gate's nine affected notices and Git controls pass. |
 | 1s | `GENERATED-ARTIFACTS.6.12` | `done` | Private custody round trip and populated broadcast transfer pass. |
@@ -9187,3 +9245,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **LOCKSTEP** — The building annex explains portable validation and the synthetic enrollment recorder. The CI guide records the exact failed job and the downloaded documentation and rollback verdicts. Resume the explicitly requested larger artifact cleanup after this normal clean commit.
 - Related book reproduction for `BOOK.11`: after `9b2f4221`, all twenty recent slots show December 6 repair records and omit the newer `REASONBRAID-CLEANUP-0031`. Its authored task and building annex remain current. The existing book leaf owns the same-day ordering fix.
 - Commit: REASONBRAID-REPAIR-1964 (leaf GENERATED-ARTIFACTS.6.29).
+
+## Change record — GENERATED-ARTIFACTS.5.8.4
+
+- Change record: 2026-12-06 | REASONBRAID-CLEANUP-0032 | Retire verified unused compiler output
+- Behavior: remove 101,162 compiler files and 939 empty directories, totaling 210,951,458,384 logical bytes. Native allocation under `target/` decreases by 196.44 GiB.
+- Limits: selected uncited single-link compiler output. Shared legacy objects, retained fixture and publication evidence, worktrees and live service files remain available. Native allocation and exclusive APFS recovery are separate measurements.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The director requests substantial artifact cleanup. A native size census finds 262.86 GiB in `target/cargo-build`, primarily debug deps and incremental state. Use the reviewed six-root procedure with fresh attempt 20261206 on clean `faed2bf0`. The full branch remains on the original verified source during removal.
+- [x] **FOCUSED CHECK** — `compiler_cleanup_2026_11_24.py controls --attempt 20261206` reports 27 tests and native exit 0. Freeze and review exit 0. The frozen manifest SHA-256 is `2a8b38571e53d76bcf428b23007a51d79dacf2e0d93bea6f34c292260ea1efb5`. It selects the stated file count and logical bytes and retains three live citation pins.
+- [x] **ACTUAL RETIREMENT** — The peers arrange the 07:40 UTC compiler-free gap. The process and open-handle check passes after all Cargo and compiler work exits. `retire --attempt 20261206 --confirm` returns native exit 0 in 461.0 seconds. The command reaches 854,343,680 bytes maximum resident memory and whole-host guarded use peaks at 87.79%. The removal count matches the frozen review and the peer window is released immediately.
+- [x] **NO REGRESSION / READBACK** — `residue --attempt 20261206` exits 0 and checks every selected absence and 4,260,802 retained entries. Before and after protection agree on 363,221 identities and 349,456 byte hashes. `qualify --attempt 20261206` exits 0 at 08:00:14 UTC. The prior publication checkpoint, schema manifest and GitHub observations remain available.
+- [x] **MEASUREMENT / LOCKSTEP** — Both `du -x -k -d 1 target` runs exit 0 with 1,455 rows. `target` goes from 556,404,416 to 350,423,740 KiB. `target/cargo-build` goes from 275,626,912 to 69,419,124 KiB. Legacy debug, the managed worktree and retained Native mailbox family keep their measured allocations. Update the latest-only record and building annex. Resume the requested CI repair before further cleanup.
+- Commit: REASONBRAID-CLEANUP-0032 (leaf GENERATED-ARTIFACTS.5.8.4).

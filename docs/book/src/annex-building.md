@@ -2278,10 +2278,19 @@ Review generated artifacts about once per day. Check `release`,
 layout and the legacy `target` layout. The latest sweep and its retained
 evidence are recorded in `docs/ARTIFACT_CLEANUP.md`.
 
-The December 6, 2026 review removed eight byte-identical mdBook success logs,
-totaling 1,648 logical bytes. The local checkpoint and schema manifest remain
-available for comparison with published CI output. The owning record is
-`GENERATED-ARTIFACTS.5.12`.
+The December 6, 2026 compiler review removed 101,162 unshared compiler files and
+939 empty directories, totaling 210.95 GB in logical file size. Identical
+native allocation measurements put `target/` at 530.63 GiB before and
+334.19 GiB afterward, a 196.44 GiB decrease. The verification checks every
+selected path's absence, 4,260,802 retained entries and the bytes of 349,456
+protected files. The local publication checkpoint and schema manifest
+remain available. The owning record is `GENERATED-ARTIFACTS.5.8.4`.
+
+The existing removal guard uses a shared compiler-free window for its final
+validation and unlink. Peers can continue other work and resume their compiler
+jobs as soon as removal exits. In the December 6 run, the process reached
+815 MiB maximum resident memory. Residue and allocation measurements continued
+after release.
 
 The November 24, 2026 director-requested compiler cleanup covers six declared
 legacy/current deps and incremental roots. It removes 40,593 uncited single-link

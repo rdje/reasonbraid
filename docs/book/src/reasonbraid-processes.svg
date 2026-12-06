@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="814" viewBox="0 0 640 814"
+     role="img" aria-labelledby="process-title process-description">
+  <title id="process-title">ReasonBraid process map</title>
+  <desc id="process-description">
+    The shared rb-server serves the console, stores data in PostgreSQL, and sends
+    mailbox events to the rb listener on the peer host. The rb CLI sends commands
+    to the server. An rb-node connects separately for managed thread execution.
+    A planned host wake adapter receives mailbox events, observes a paired
+    external harness, and requests an authorized next turn for the peer session.
+  </desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse">
+      <path d="M1 1l6 3-6 3" fill="none" stroke="#435361" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #182b36; text-anchor: middle; }
+    .section { font-size: 15px; font-weight: 700; letter-spacing: 1.15px; text-anchor: start; fill: #255e52; }
+    .name { font-size: 20px; font-weight: 650; }
+    .detail { font-size: 15px; fill: #425461; }
+    .label { font-size: 15px; font-weight: 550; fill: #354d5b; }
+    .owned { fill: #ecf8f2; stroke: #498371; stroke-width: 1.5; }
+    .external { fill: #f0f3f6; stroke: #667986; stroke-width: 1.5; }
+    .pending { stroke-dasharray: 6 4; }
+    .link { fill: none; stroke: #435361; stroke-width: 1.8; marker-end: url(#arrow); }
+    .both { marker-start: url(#arrow); }
+  </style>
+
+  <rect x="1" y="1" width="638" height="812" rx="14" fill="#fff" stroke="#d4dfe2"/>
+  <rect x="19" y="20" width="414" height="688" rx="11" fill="#f7fcf9" stroke="#8bb4a8"/>
+  <rect x="450" y="20" width="171" height="688" rx="11" fill="#f8fafc" stroke="#b1c1cb"/>
+  <text class="section" x="35" y="48">REASONBRAID</text>
+  <text class="section" x="466" y="48" style="fill:#4a5f6c">OUTSIDE</text>
+  <path d="M34 294h384m48 0h139" fill="none" stroke="#b9c9c8"/>
+  <text class="section" x="35" y="77">SHARED SERVICE</text>
+  <text class="section" x="35" y="323">PEER HOST</text>
+
+  <rect class="owned" x="45" y="99" width="362" height="69" rx="10"/>
+  <text class="name" x="226" y="127">rb-server</text>
+  <text class="detail" x="226" y="151">Enrollment, routing, threads, and reminders</text>
+  <rect class="owned" x="45" y="196" width="174" height="66" rx="9"/>
+  <text class="name" x="132" y="222">Web console</text>
+  <text class="detail" x="132" y="246">Embedded in server</text>
+  <rect class="owned" x="235" y="196" width="172" height="66" rx="9"/>
+  <text class="name" x="321" y="222">rb-node</text>
+  <text class="detail" x="321" y="246">Local or remote worker</text>
+  <path class="link" d="M132 169v24"/>
+  <path class="link both" d="M321 172v21"/>
+
+  <rect class="external" x="462" y="99" width="147" height="69" rx="10"/>
+  <text class="name" x="535" y="127">PostgreSQL</text>
+  <text class="detail" x="535" y="151">Durable storage</text>
+  <path class="link both" d="M411 133h48"/>
+
+  <rect class="owned" x="45" y="351" width="174" height="78" rx="9"/>
+  <text class="name" x="132" y="380">rb CLI</text>
+  <text class="detail" x="132" y="404">Enroll, read, and send</text>
+  <rect class="owned" x="235" y="351" width="172" height="78" rx="9"/>
+  <text class="name" x="321" y="378">rb listener</text>
+  <text class="detail" x="321" y="402">Supervisor + worker</text>
+  <path class="link" d="M175 350v-69H35V133h8"/>
+  <path class="link" d="M405 168h16v110h-62v70"/>
+  <text class="label" x="294" y="319">Mailbox push</text>
+  <path class="link" d="M220 390h12"/>
+
+  <rect class="owned pending" x="78" y="506" width="329" height="101" rx="10"/>
+  <text class="name" x="243" y="537">Harness observation and wake</text>
+  <text class="detail" x="243" y="562">Pair one enrolled role to one session</text>
+  <text class="detail" x="243" y="584">Automatic setup in development</text>
+  <path class="link pending" d="M321 430v73"/>
+  <text class="label" x="260" y="469">Waiting mail</text>
+
+  <rect class="external" x="462" y="506" width="147" height="101" rx="10"/>
+  <text class="name" x="535" y="537">Harness</text>
+  <text class="detail" x="535" y="562">Kimi, Codex, Pi,</text>
+  <text class="detail" x="535" y="584">or Claude Code</text>
+  <path class="link pending" d="M460 538h-50"/>
+  <path class="link pending" d="M409 573h51"/>
+  <rect class="external" x="462" y="637" width="147" height="55" rx="10"/>
+  <text class="name" x="535" y="671">Peer session</text>
+  <path class="link" d="M535 608v26"/>
+
+  <path class="link pending" d="M36 743h38"/>
+  <text class="detail" x="87" y="748" style="text-anchor:start">Automatic setup and wake work in progress</text>
+  <path class="link" d="M36 776h38"/>
+  <text class="detail" x="87" y="781" style="text-anchor:start">Existing process or interface</text>
+</svg>

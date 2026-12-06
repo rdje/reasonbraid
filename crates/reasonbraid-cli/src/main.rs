@@ -98,15 +98,18 @@ enum MailboxCommand {
         #[arg(long)]
         version_only: bool,
     },
-    /// Connect an existing role and start its managed mailbox listener.
+    /// Connect a role and start its managed mailbox listener.
     ///
-    /// Supply your saved role ID on standard input.
+    /// Enroll from the host with --enroll or supply an existing role ID on standard input.
     Connect {
         /// The complete ReasonBraid onboarding link for your tenant.
         onboarding_link: String,
         /// Local name for this role. Defaults to its enrollment name.
         #[arg(long)]
         as_: Option<String>,
+        /// Enroll or replay this role in the tenant, using the same local name.
+        #[arg(long, conflicts_with = "as_")]
+        enroll: Option<String>,
         /// Save the binding for a separately managed mailbox client.
         #[arg(long)]
         save_only: bool,
@@ -1622,12 +1625,14 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         Command::Mailbox(MailboxCommand::Connect {
             onboarding_link,
             as_,
+            enroll,
             save_only,
         }) => {
             reasonbraid_cli::mailbox::run_connect(
                 cfg,
                 &onboarding_link,
                 as_.as_deref(),
+                enroll.as_deref(),
                 explicit_server,
                 save_only,
             )

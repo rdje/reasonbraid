@@ -136,16 +136,7 @@ fn check_configured_server(cfg: &Config, saved: &str, explicit: bool) -> Result<
     Ok(())
 }
 
-/// Verify an existing role, save its connection, and start its local listener.
-pub async fn run_connect(
-    cfg: &Config,
-    link: &str,
-    alias: Option<&str>,
-    explicit_server: bool,
-    save_only: bool,
-) -> Result<String, CliError> {
-    let (server, tenant) = onboarding_endpoint(link)?;
-    check_configured_server(cfg, &server, explicit_server)?;
+fn read_connect_role() -> Result<String, CliError> {
     let stdin = io::stdin();
     if stdin.is_terminal() {
         return Err(CliError::usage("Provide your saved agent role ID on standard input. See the peer guide on your ReasonBraid server.".into()));
@@ -154,54 +145,111 @@ pub async fn run_connect(
     stdin.lock().take(128).read_line(&mut input).map_err(|_| {
         CliError::usage("Could not read the saved role ID from standard input.".into())
     })?;
-    let role = input
+    input
         .trim()
         .parse::<AgentRoleId>()
         .map_err(|_| {
             CliError::usage(
                 "Use the agent role ID from your existing enrollment on standard input.".into(),
             )
-        })?
-        .to_string();
-    let mut writer = state_store::Writer::open_mailbox(&cfg.state_dir)?;
-    let api = ApiClient::for_base(&server)?;
-    let identity = mailbox_identity(&api, &role).await?;
-    if identity.principal_id != role || identity.tenant_id != tenant.to_string() {
-        return Err(CliError::usage(
-            "The server did not verify this role in the tenant from the onboarding link.".into(),
-        ));
-    }
-    let name = alias.unwrap_or(&identity.name);
+        })
+        .map(|role| role.to_string())
+}
+
+fn validate_connect_name(name: &str) -> Result<(), CliError> {
     if name.trim().is_empty()
         || name.parse::<AgentRoleId>().is_ok()
         || name.parse::<HumanPrincipalId>().is_ok()
     {
-        return Err(CliError::usage(
-            "Choose a local role name with --as ROLE_NAME.".into(),
-        ));
+        return Err(CliError::usage("Choose a local role name.".into()));
     }
+    Ok(())
+}
+
+fn occupied_connect_name() -> CliError {
+    CliError::usage("That local name already identifies another connection.".into())
+}
+
+/// Enroll or verify a role, save its connection, and start its local listener.
+pub async fn run_connect(
+    cfg: &Config,
+    link: &str,
+    alias: Option<&str>,
+    enroll: Option<&str>,
+    explicit_server: bool,
+    save_only: bool,
+) -> Result<String, CliError> {
+    let (server, tenant) = onboarding_endpoint(link)?;
+    check_configured_server(cfg, &server, explicit_server)?;
+    let tenant = tenant.to_string();
+    let role = if enroll.is_none() {
+        Some(read_connect_role()?)
+    } else {
+        None
+    };
+    let mut writer = state_store::Writer::open_mailbox(&cfg.state_dir)?;
+    let api = ApiClient::for_base(&server)?;
     let state = writer.state_mut();
-    if state.principals.get(name).is_some_and(|existing| {
-        existing.kind != "role"
-            || existing.id != role
-            || existing.tenant != identity.tenant_id
-            || existing
+    let uses_connection = |existing: &StoredPrincipal| {
+        existing.kind == "role"
+            && existing.tenant == tenant
+            && existing
                 .server
                 .as_ref()
-                .is_some_and(|bound| bound != &server)
-    }) {
-        return Err(CliError::usage("That local name already identifies another connection. Choose a different --as ROLE_NAME.".into()));
+                .is_none_or(|bound| bound == &server)
+    };
+    let (name, mut principal) = if let Some(name) = enroll {
+        validate_connect_name(name)?;
+        if state
+            .principals
+            .get(name)
+            .is_some_and(|existing| !uses_connection(existing))
+        {
+            return Err(occupied_connect_name());
+        }
+        let response = api
+            .enroll(json!({
+                "kind": "role",
+                "name": name,
+                "tenant_id": tenant,
+                "actions": ["message_send"],
+            }))
+            .await?;
+        (
+            name.to_owned(),
+            crate::enrollment_binding(&response, "role", name, Some(&tenant))?,
+        )
+    } else {
+        let role = role.expect("existing connections read an enrolled role");
+        let identity = mailbox_identity(&api, &role).await?;
+        if identity.principal_id != role || identity.tenant_id != tenant {
+            return Err(CliError::usage(
+                "The server did not verify this role in the tenant from the onboarding link."
+                    .into(),
+            ));
+        }
+        let name = alias.unwrap_or(&identity.name);
+        validate_connect_name(name)?;
+        (
+            name.to_owned(),
+            StoredPrincipal {
+                kind: "role".into(),
+                id: role,
+                tenant: identity.tenant_id,
+                server: None,
+            },
+        )
+    };
+    if state
+        .principals
+        .get(&name)
+        .is_some_and(|existing| !uses_connection(existing) || existing.id != principal.id)
+    {
+        return Err(occupied_connect_name());
     }
+    principal.server = Some(server.clone());
     state.version = MAILBOX_CONNECTION_STATE_VERSION;
-    state.principals.insert(
-        name.to_owned(),
-        StoredPrincipal {
-            kind: "role".into(),
-            id: role,
-            tenant: identity.tenant_id,
-            server: Some(server.clone()),
-        },
-    );
+    state.principals.insert(name.clone(), principal);
     let several_roles = state
         .principals
         .values()
@@ -215,7 +263,7 @@ pub async fn run_connect(
         String::new()
     } else {
         let saved = load_state(cfg)?;
-        run_listener_start(cfg, &saved, Some(name), explicit_server, true)
+        run_listener_start(cfg, &saved, Some(&name), explicit_server, true)
             .await
             .map_err(|error| {
                 CliError::state(format!(

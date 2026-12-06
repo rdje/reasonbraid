@@ -1799,6 +1799,25 @@ async fn mailbox_wake_receipt_reserves_once_and_recovers_across_invocations() {
     assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
 }
 
+struct StopListener<'a> {
+    state: &'a std::path::Path,
+    server: &'a str,
+    role: &'a str,
+}
+
+impl Drop for StopListener<'_> {
+    fn drop(&mut self) {
+        let _ = std::process::Command::new(env!("CARGO_BIN_EXE_rb"))
+            .args(["mailbox", "listener", "stop", "--as", self.role])
+            .env("REASONBRAID_CLI_STATE", self.state)
+            .env("REASONBRAID_SERVER", self.server)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+}
+
 #[tokio::test]
 async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
     use axum::body::Body;
@@ -1807,24 +1826,6 @@ async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
         sync::broadcast,
         time::{sleep, timeout},
     };
-
-    struct StopListener<'a> {
-        state: &'a std::path::Path,
-        server: &'a str,
-    }
-
-    impl Drop for StopListener<'_> {
-        fn drop(&mut self) {
-            let _ = std::process::Command::new(env!("CARGO_BIN_EXE_rb"))
-                .args(["mailbox", "listener", "stop", "--as", "myproject-agent"])
-                .env("REASONBRAID_CLI_STATE", self.state)
-                .env("REASONBRAID_SERVER", self.server)
-                .stdin(Stdio::null())
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .status();
-        }
-    }
 
     let fixture = Fixture::new();
     let human = HumanPrincipalId::new().to_string();
@@ -1891,6 +1892,7 @@ async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
     let _stop_listener = StopListener {
         state: &original,
         server: &base,
+        role: "myproject-agent",
     };
     let mut before = StateFile {
         version: 1,
@@ -2061,6 +2063,122 @@ async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
     );
     server.abort();
     let _ = server.await;
+}
+
+#[tokio::test]
+async fn host_connect_enrolls_and_reuses_the_listener() {
+    use axum::response::sse::{Event, Sse};
+    use futures_util::{stream, StreamExt};
+
+    let fixture = Fixture::new();
+    let state_dir = fixture.0.join("state");
+    let role = AgentRoleId::new().to_string();
+    let tenant = TenantId::new().to_string();
+    let requests: Requests = Arc::default();
+    let enrollments = requests.clone();
+    let subscriptions = requests.clone();
+    let identity = json!({
+        "kind": "role", "name": "host-peer", "tenant_id": tenant, "principal_id": role,
+    });
+    let router = Router::new()
+        .route("/v1/messages", get(role_inbox))
+        .with_state(requests.clone())
+        .route(
+            "/v1/enrollments",
+            post(move |Json(body): Json<Value>| {
+                let requests = enrollments.clone();
+                let mut identity = identity.clone();
+                async move {
+                    let mut requests = requests.lock().await;
+                    identity["replayed"] = json!(requests.iter().any(|(op, _)| op == "enroll"));
+                    requests.push(("enroll".into(), body));
+                    Json(identity)
+                }
+            }),
+        )
+        .route(
+            "/v1/messages/events",
+            get(move |headers: HeaderMap| {
+                let requests = subscriptions.clone();
+                async move {
+                    let role = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap();
+                    requests
+                        .lock()
+                        .await
+                        .push((role.into(), json!("subscribe")));
+                    let ready = Ok::<_, std::convert::Infallible>(
+                        Event::default().event("ready").data("{}"),
+                    );
+                    Sse::new(stream::once(async { ready }).chain(stream::pending()))
+                }
+            }),
+        );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let _stop_listener = StopListener {
+        state: &state_dir,
+        server: &base,
+        role: "host-peer",
+    };
+    let link = format!("{base}/onboarding?tenant_id={tenant}");
+    let args = ["mailbox", "connect", &link, "--enroll", "host-peer"];
+
+    for _ in 0..2 {
+        let (ok, out, err) = rb_with_input(&fixture, None, &args, None).await;
+        assert!(
+            ok && out.contains("Mailbox listener ready."),
+            "{out}: {err}"
+        );
+        assert!(!out.contains(&role));
+    }
+    let saved = StateFile::load(&state_dir).unwrap();
+    assert_eq!(saved.principals["host-peer"].id, role);
+    assert_eq!(
+        saved.principals["host-peer"].server.as_deref(),
+        Some(base.as_str())
+    );
+    assert_eq!(saved.principals["host-peer"].tenant, tenant);
+
+    let wrong = format!("{base}/onboarding?tenant_id={}", TenantId::new());
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "connect", &wrong, "--enroll", "host-peer"],
+        None,
+    )
+    .await;
+    assert!(!ok && out.is_empty() && err.contains("already identifies another connection"));
+    let body =
+        json!({"kind":"role","name":"host-peer","tenant_id":tenant,"actions":["message_send"]});
+    assert_eq!(
+        *requests.lock().await,
+        [
+            ("enroll".into(), body.clone()),
+            (role.clone(), json!("subscribe")),
+            (role, json!("limit=20")),
+            ("enroll".into(), body),
+        ]
+    );
+
+    let (ok, out, err) = rb(&fixture, &base, &["mailbox", "listener", "stop"]).await;
+    assert!(
+        ok && out.contains("\"stop_requested\":true"),
+        "{out}: {err}"
+    );
+    tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            let (ok, out, err) = rb(&fixture, &base, &["mailbox", "listener", "stop"]).await;
+            assert!(ok, "{err}");
+            if serde_json::from_str::<Value>(&out).unwrap()["stop_requested"] == false {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .unwrap();
+    server.abort();
 }
 
 #[tokio::test]

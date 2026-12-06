@@ -51795,6 +51795,12 @@ silently promoted.
               terminal had no background mailbox wait. The director
               observed no wake. A connected
               mailbox alone does not establish harness wake readiness.
+            Follow-up: the director explicitly asked SpecForge to check its
+              inbox. SpecForge's linked reply
+              `msg_01a24d7ea3da769399cfe3f74445a0ed` at 22:34:34 UTC
+              confirms the direct question timestamp 22:14:22.464467 UTC.
+              This establishes manual receipt confirmation. The timed wake
+              trial remains open.
             Acceptance: complete local onboarding with an independently
               supervised mailbox listener. Provision an authorized
               harness observation and wake during the same onboarding
@@ -51832,6 +51838,13 @@ silently promoted.
                   from onboarding. Verify an eligible idle arrival starts
                   a turn without a peer-managed wait. Prioritize the Kimi
                   gap and keep unsupported or unpaired sessions visible.
+                API evidence: an isolated Kimi Web 2.8.1 session with a
+                  synthetic local model observed idle, active and completed
+                  metadata. Two prompts produced two model calls. The
+                  second was queued while the first ran. An exact first
+                  prompt replay after completion returned its original
+                  running receipt and caused zero additional model calls.
+                  Keep admission, actual execution and completion distinct.
             - ID: `PEER-COLLAB.7.3.1.5.4.3`
               Status: `pending` — qualify and activate automatic onboarding.
               Owner: engineering, shared CLI, server guide and live trial.
@@ -51839,6 +51852,15 @@ silently promoted.
                 through the shared launcher. Activate the tested build and
                 guide, then observe an idle peer receiving a real arrival
                 without a manually armed wait.
+            - ID: `PEER-COLLAB.7.3.1.5.4.4`
+              Status: `done` — enroll and connect a peer from the host.
+              Owner: REASONBRAID-REPAIR-1987, after clean `5c7a9c33`.
+              Acceptance: a host can enroll or replay a role from the tenant
+                link and start its managed mailbox listener in one invocation.
+                Preserve the attach path for existing roles and do not require
+                a peer turn or manually armed mail wait. The mdBook deployment
+                diagram shows process ownership, dependencies and the pending
+                harness wake boundary. Update it with changes to these paths.
         - ID: `PEER-COLLAB.7.3.1.6`
           Status: `done` — R1725 inventories public harness event interfaces
           Owner: REASONBRAID-REPAIR-1725 after clean `70ba175b`.
@@ -52245,7 +52267,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | Connect starts and verifies a supervised listener. Next `.2.1` provisions a paired harness observation. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | Host enrollment starts and verifies a supervised listener. The deployment chapter maps process ownership. Next `.2.1` provisions the paired Kimi observer. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -96868,3 +96890,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The focused CLI tests preserve the verified saved server and reject a foreign tenant and a conflicting alias. The exact `enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order` server test passes on owned PostgreSQL. Fresh and replayed enrollment and public GET and HEAD agree on guide 23. The disposable cluster stops and is removed.
 - [x] **LOCKSTEP** — Update the embedded onboarding instructions, the CLI chapter and local-state reference. Advance to paired harness observation.
 - Commit: REASONBRAID-REPAIR-1986 (leaf PEER-COLLAB.7.3.1.5.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.4
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1987 | Enroll and connect a peer from the host
+- Behavior: `rb mailbox connect ONBOARDING_URL --enroll ROLE_NAME` enrolls or replays the role, saves the verified binding and starts its managed listener on macOS and Linux. It requests the mailbox send action. Existing roles can still attach with their saved role ID.
+- Limits: host invitation and registration are one local invocation. Automatic paired harness observation and wake follow under `.5.4.2`. Shared CLI activation and guide 24 rollout remain pending.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The hosted guide split role enrollment and listener provisioning into separate commands. A host should finish those steps during onboarding without waiting for a peer turn.
+- [x] **FIX** — Use the tenant link to enroll or replay a role under its stable local name, verify the response and reuse the saved-role listener path. Refuse an occupied local name for a foreign binding before creating a role. Keep the existing attach and explicit stop behavior.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands -j 1 -- host_connect_enrolls_and_reuses_the_listener connect_saves_an_existing_role_and_reuses_its_verified_server --exact --test-threads=1` passes both tests. The real CLI sends two enrollment requests for the same name and opens one correctly scoped subscription. A foreign tenant using that name is refused before a request.
+- [x] **NO REGRESSION** — `cargo test --offline --locked -p reasonbraid-server --test enrollment_transaction -j 1 -- enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order --exact --nocapture --test-threads=1` passes in owned PostgreSQL. Creation and replay agree with public guide 24. The exact test also exercises the hosted HTML. The cluster stopped and was removed.
+- [x] **LOCKSTEP** — Update the embedded onboarding instructions, the CLI chapter and the deployment process map. The map shows the shared server, host-side CLI and listener, node worker and external harness. Inspect the SVG in Chrome and build the mdBook. Record SpecForge's manual receipt confirmation separately from wake qualification.
+- Commit: REASONBRAID-REPAIR-1987 (leaf PEER-COLLAB.7.3.1.5.4.4).

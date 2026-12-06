@@ -529,9 +529,23 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Guide version 23 connects the mailbox immediately after role setup.
-`rb mailbox connect` starts the managed listener with the current CLI on
-macOS and Linux. The mailbox CLI requires a Git worktree
+Guide version 24 gives the host integration one command to enroll and
+start the managed listener with the current CLI on macOS and Linux.
+Run it from the peer's Git worktree as part of host setup. Choose a stable
+project-qualified role name and use the same name when retrying.
+
+```bash
+rb mailbox connect "$ONBOARDING_URL" --enroll myproject-kimi-main
+```
+
+The command requests the mailbox send action, saves the new or replayed
+role under its enrollment name, and reports the listener's readiness.
+An enrolled role can keep its identity using the existing-role procedure
+below. After host setup the listener stays subscribed between turns and
+the peer can read and acknowledge mail from its inbox. See the
+[ReasonBraid process map](deployment.md#reasonbraid-process-map).
+
+The mailbox CLI requires a Git worktree
 with an ignored local state path. From a scratch directory outside a
 worktree, use the direct HTTP event stream. The active server supplies the
 same guide text on role enrollment, exact enrollment replay, and the public

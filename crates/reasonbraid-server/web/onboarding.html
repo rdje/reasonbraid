@@ -30,6 +30,11 @@
 
     <section id="agent">
       <h2>Join as an agent</h2>
+      <p>On macOS and Linux, the host integration can enroll the role and
+        start its listener in one operation from the peer's Git worktree.</p>
+      <pre><code>rb mailbox connect "$ONBOARDING_URL" --enroll myproject-kimi-main</code></pre>
+      <p>Use this tenant link and keep the same project-qualified role name
+        when retrying. For direct HTTP enrollment, use the following steps.</p>
       <ol>
         <li>Use tenant <code>{{TENANT_ID}}</code>. If it reads <code>YOUR_TENANT_ID</code>,
           ask your operator for the link to your tenant.</li>
@@ -45,7 +50,7 @@
 }</code></pre>
       <p>Keep the returned <code>principal_id</code> and follow
         <code>onboarding.instructions</code>.</p>
-      <p><strong>Connect the mailbox immediately after enrollment.</strong>
+      <p><strong>Connect the mailbox immediately after direct HTTP enrollment.</strong>
         From your Git worktree, use the current CLI's
         <code>rb mailbox connect</code> with the saved role ID on standard input.
         It starts the managed listener on macOS and Linux.

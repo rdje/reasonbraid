@@ -4101,8 +4101,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     mutual TLS, replacement and independent Node entry points.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.164`
-  Status: `pending` — migrate ordinary Node inbox and quarantine retention dates.
-  Owner: engineering, after the Node identity integration fixture commit.
+  Status: `done` — ordinary Node inbox and quarantine retention dates use Time and checked UTC.
+  Owner: REASONBRAID-REPAIR-1945, after clean `4b3e745a`.
   Scope: replace Chrono in the ordinary inbox date reads and quarantine
     retention fixtures. Preserve stored precision, absent timestamps, the
     first offer, receipts and the surviving quarantine evidence. The
@@ -4110,6 +4110,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     distinct timestamp contracts and remain under the migration parent.
   Acceptance: check the existing inbox administration, offer, receipt
     and retention entry points through native PostgreSQL.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.165`
+  Status: `pending` — migrate the prune-window compatibility oracle.
+  Owner: engineering, after the ordinary Node inbox integration fixture commit.
+  Scope: replace the prune-window fixture's Chrono queries, cutoff
+    diagnostic arithmetic and original duration maximum. Keep the
+    historical diagnostic decisions and JSON, PostgreSQL's date floor
+    and the R0758 source reconstruction contract. Remove the parent
+    Node inbox Chrono import when the compatibility module stops using it.
+  Acceptance: run the current PostgreSQL window and binary codec cases
+    and the focused historical source recipe controls.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4295,7 +4306,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.164` | `pending` | Migrate ordinary Node inbox and quarantine retention dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.165` | `pending` | Migrate the prune-window compatibility oracle. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4468,6 +4479,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1fzt | `GENERATED-ARTIFACTS.6.17.5.161` | `done` | Nine focused cases cover Node channel dates and signed delivery ordering. |
 | 1fzu | `GENERATED-ARTIFACTS.6.17.5.162` | `done` | Six focused cases cover signed context date readback and original task deadlines. |
 | 1fzv | `GENERATED-ARTIFACTS.6.17.5.163` | `done` | Eight PostgreSQL cases and one mutual TLS test cover Node identity and lifecycle dates. |
+| 1fzw | `GENERATED-ARTIFACTS.6.17.5.164` | `done` | Five native cases cover original stored inbox and quarantine timestamps. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8652,3 +8664,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native results retain the certificate overlap and clock bracket, one-hour token default, scoped refusal and replacement evidence. The independent Python Node rotates and remains leased beyond the original 60 seconds. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The Node channel chapter distinguishes signed certificate time at whole-second precision from the PostgreSQL enrollment record.
 - Commit: REASONBRAID-REPAIR-1944 (leaf GENERATED-ARTIFACTS.6.17.5.163).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.164
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1945 | Migrate Node inbox and quarantine retention fixtures
+- Behavior: construct the ordinary Node inbox and quarantine retention fixture dates through the Time PostgreSQL codec and compare the stored timestamps at microsecond precision.
+- Limits: scoped test changes in two files. The prune-window diagnostic still uses its legacy duration and date oracle pending the next slice.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — These integration fixtures still used Chrono for stored offer, receipt and quarantine dates and for the quarantine retention inputs.
+- [x] **ADDRESSED** — Use Time at fixture and database boundaries and check the exact surviving quarantine date and reason. The initial focused check caught the repeated-quarantine assertion using the new date type's default display. Render that expected conflict date in the established UTC format before comparing.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test node_inbox --offline -- --test-threads=1 --exact` passed `prune_deletes_only_delivered_rows_older_than_the_window`, `the_three_inbox_verbs_record_what_they_did`, `a_polled_row_reads_offered_and_the_instant_is_written_once` and `an_acknowledgement_receipts_what_was_offered_and_nothing_else` against native PostgreSQL. The same runner used `cargo test --locked -p reasonbraid-server --test quarantine --offline -- --test-threads=1 --exact the_retention_never_deletes_a_quarantined_row` and passed.
+- [x] **NO REGRESSION** — Native PostgreSQL retains the first receipt and offer, the admission date, the conflict's existing UTC rendering and the quarantined row's original date and reason. The failed cluster stopped and retained its local evidence. The successful cluster stopped and was removed.
+- [x] **LOCKSTEP** — The Node channel chapter describes the retained quarantine facts.
+- Commit: REASONBRAID-REPAIR-1945 (leaf GENERATED-ARTIFACTS.6.17.5.164).

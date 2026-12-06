@@ -27,6 +27,7 @@ use std::sync::OnceLock;
 use reasonbraid_server::{api_router, PRINCIPAL_HEADER};
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use time::{Duration, OffsetDateTime};
 
 static QUARANTINE_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
 
@@ -199,9 +200,12 @@ async fn the_retention_never_deletes_a_quarantined_row() {
     //    B: delivered 2h ago, never quarantined → the sweep's target;
     //    C: delivered 60s ago → inside the window.
     let node_id = "nod_seeded_evidence";
-    let old_ack = chrono::Utc::now() - chrono::Duration::hours(2);
-    let quarantine_at = chrono::Utc::now() - chrono::Duration::hours(1);
-    let recent_ack = chrono::Utc::now() - chrono::Duration::seconds(60);
+    let old_ack = OffsetDateTime::now_utc() - Duration::hours(2);
+    let quarantine_at = OffsetDateTime::now_utc() - Duration::hours(1);
+    let quarantine_at = quarantine_at
+        .replace_nanosecond(quarantine_at.nanosecond() / 1_000 * 1_000)
+        .expect("fixture timestamp at PostgreSQL precision");
+    let recent_ack = OffsetDateTime::now_utc() - Duration::seconds(60);
     sqlx::query(
         "INSERT INTO node_inbox \
          (node_id, cursor, command_id, tenant_id, thread_id, payload, acknowledged_at, \
@@ -256,20 +260,20 @@ async fn the_retention_never_deletes_a_quarantined_row() {
 
     // 4. The evidence survived the disposition: the quarantined row and its
     //    REASON are intact; the prunable row is gone; the recent row stays.
-    let quarantined: Option<(Option<chrono::DateTime<chrono::Utc>>, Option<String>)> =
-        sqlx::query_as(
-            "SELECT quarantined_at, quarantine_reason FROM node_inbox \
+    let quarantined: Option<(Option<OffsetDateTime>, Option<String>)> = sqlx::query_as(
+        "SELECT quarantined_at, quarantine_reason FROM node_inbox \
              WHERE node_id = $1 AND command_id = 'cmd-a'",
-        )
-        .bind(node_id)
-        .fetch_optional(&pool)
-        .await
-        .expect("read the quarantined row");
+    )
+    .bind(node_id)
+    .fetch_optional(&pool)
+    .await
+    .expect("read the quarantined row");
     let Some((at, reason)) = quarantined else {
         panic!("the quarantined row must SURVIVE the retention");
     };
-    assert!(
-        at.is_some(),
+    assert_eq!(
+        at,
+        Some(quarantine_at),
         "the quarantine fact is untouched by the disposition"
     );
     assert_eq!(

@@ -28,6 +28,7 @@ use reasonbraid_server::{
 };
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 /// The dev secret the seeded nodes share: the `node_keys` row a version-5
 /// enrolment leaves, read by nothing (mirrors `node_channel.rs`).
@@ -641,8 +642,8 @@ async fn prune_deletes_only_delivered_rows_older_than_the_window() {
     assert_eq!(state.acknowledge(node_id, 3, later).await.unwrap(), 0);
     let (fresh_receipt, delivery_state) = row_facts(&pool, "cmd_prune_3").await;
     let fresh_receipt = fresh_receipt.expect("the first acknowledgement remains on the row");
-    assert_eq!(fresh_receipt.timestamp(), observed.unix_seconds());
-    assert_eq!(fresh_receipt.timestamp_subsec_nanos(), 123_456_000);
+    assert_eq!(fresh_receipt.unix_timestamp(), observed.unix_seconds());
+    assert_eq!(fresh_receipt.nanosecond(), 123_456_000);
     assert_eq!(delivery_state, "transport_received");
     // Fast-forward rows 1 and 2 ten days; row 3's acknowledgement is fresh.
     sqlx::query(
@@ -787,7 +788,7 @@ async fn inbox_rows(pool: &PgPool, node_id: &str) -> i64 {
         .expect("count inbox rows")
 }
 
-async fn quarantined_at(pool: &PgPool, command_id: &str) -> Option<chrono::DateTime<Utc>> {
+async fn quarantined_at(pool: &PgPool, command_id: &str) -> Option<OffsetDateTime> {
     sqlx::query_scalar("SELECT quarantined_at FROM node_inbox WHERE command_id = $1")
         .bind(command_id)
         .fetch_one(pool)
@@ -981,7 +982,10 @@ async fn the_three_inbox_verbs_record_what_they_did() {
         .await
         .expect("the quarantine date");
     assert_eq!(effect.effected_at, admission.decided_at);
-    assert_eq!(effect.effected_at, UtcTimestamp::from(stored_at));
+    assert_eq!(
+        effect.effected_at.unix_nanoseconds(),
+        stored_at.unix_timestamp_nanos()
+    );
     assert_eq!(
         body["quarantined_at"].as_str().unwrap(),
         effect.effected_at.to_rfc3339(),
@@ -1000,9 +1004,15 @@ async fn the_three_inbox_verbs_record_what_they_did() {
     .await;
     assert_eq!(status, 409);
     assert_eq!(repeat["code"], "invalid_transition");
+    let original_date =
+        UtcTimestamp::from_unix_parts(stored_at.unix_timestamp(), stored_at.nanosecond())
+            .expect("stored quarantine date is in range")
+            .to_rfc3339()
+            .replace('T', " ")
+            .replace("+00:00", " UTC");
     assert_eq!(
         repeat["message"],
-        format!("the command is already quarantined ({stored_at})")
+        format!("the command is already quarantined ({original_date})")
     );
     let admission = reasonbraid_server::load_authorization_record(
         &pool,
@@ -1441,7 +1451,7 @@ async fn inspect_inbox(
 /// Assertion-only SQL, which this suite permits: the fact under test IS the
 /// derivation and the column it derives from, so reading both at their source
 /// is the honest measurement.
-async fn offer_facts(pool: &PgPool, command_id: &str) -> (Option<chrono::DateTime<Utc>>, String) {
+async fn offer_facts(pool: &PgPool, command_id: &str) -> (Option<OffsetDateTime>, String) {
     sqlx::query_as("SELECT offered_at, delivery_state FROM node_inbox_state WHERE command_id = $1")
         .bind(command_id)
         .fetch_one(pool)
@@ -1745,7 +1755,7 @@ async fn a_polled_row_reads_offered_and_the_instant_is_written_once() {
 
 /// One inbox row's raw columns, read as the operator's inspection surface
 /// returns them plus the derived state (`SIGNOFF-REPAIR.11.24.1.1.2.1`).
-async fn row_facts(pool: &PgPool, command_id: &str) -> (Option<chrono::DateTime<Utc>>, String) {
+async fn row_facts(pool: &PgPool, command_id: &str) -> (Option<OffsetDateTime>, String) {
     sqlx::query_as(
         "SELECT acknowledged_at, delivery_state FROM node_inbox_state WHERE command_id = $1",
     )

@@ -1585,7 +1585,8 @@ These operator actions harden the per-node inbox (on the control API,
   action: the response reports `before`/`deleted`/`after` and separate delivered,
   expired and revoked deletion counts. For example, `--min-age-seconds 3600`
   requires an eligible row's own clock to be at least an hour old; an old
-  quarantined row still survives. Pruning never moves the node's cursor: rows
+  quarantined row still survives with its original timestamp and reason.
+  Pruning never moves the node's cursor: rows
   enqueued or replayed afterwards are numbered above everything the node has
   acknowledged (`SIGNOFF-REPAIR.4.3.2`). Window validation checks duration,
   date and database timestamp ranges. An eligible invalid window returns

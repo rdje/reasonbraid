@@ -1,7 +1,10 @@
 //! Lightweight notices for the caller's durable mailbox.
 
 mod checks;
+mod notices;
 mod reminders;
+#[cfg(test)]
+mod tests;
 
 use std::{convert::Infallible, sync::Arc, time::Duration};
 
@@ -20,7 +23,7 @@ use sqlx::{
     PgPool,
 };
 use tokio::{
-    sync::{broadcast, watch, OnceCell, OwnedSemaphorePermit, Semaphore},
+    sync::{broadcast::error::RecvError, watch, OnceCell, OwnedSemaphorePermit, Semaphore},
     task::JoinHandle,
 };
 use uuid::Uuid;
@@ -93,7 +96,7 @@ impl PeerNameNotice {
 }
 
 pub(super) struct Hub {
-    notices: broadcast::Sender<Notice>,
+    notices: notices::Broker,
     relay: OnceCell<JoinHandle<()>>,
     subscriptions: Arc<Semaphore>,
     checks: checks::Registry,
@@ -103,7 +106,7 @@ pub(super) struct Hub {
 impl Default for Hub {
     fn default() -> Self {
         Self {
-            notices: broadcast::channel(256).0,
+            notices: notices::Broker::default(),
             relay: OnceCell::new(),
             subscriptions: Arc::new(Semaphore::new(MAX_SUBSCRIPTIONS)),
             checks: checks::Registry::default(),
@@ -121,8 +124,12 @@ impl Drop for Hub {
 }
 
 impl Hub {
-    async fn subscribe(&self, pool: &PgPool) -> Result<broadcast::Receiver<Notice>, sqlx::Error> {
-        let receiver = self.notices.subscribe();
+    async fn subscribe(
+        &self,
+        pool: &PgPool,
+        tenant: &str,
+        role: &str,
+    ) -> Result<notices::Subscription, ControlApiError> {
         self.relay
             .get_or_try_init(|| async {
                 let listener = listen(pool).await?;
@@ -133,7 +140,7 @@ impl Hub {
                 )))
             })
             .await?;
-        Ok(receiver)
+        self.notices.subscribe(tenant, role)
     }
 }
 
@@ -151,7 +158,7 @@ async fn listen(pool: &PgPool) -> Result<PgListener, sqlx::Error> {
     Ok(listener)
 }
 
-async fn relay(mut listener: PgListener, pool: PgPool, notices: broadcast::Sender<Notice>) {
+async fn relay(mut listener: PgListener, pool: PgPool, notices: notices::Broker) {
     loop {
         let notification = tokio::select! {
             _ = pool.close_event() => return,
@@ -188,7 +195,7 @@ async fn relay(mut listener: PgListener, pool: PgPool, notices: broadcast::Sende
                 Notice::Resync
             }
         };
-        let _ = notices.send(notice);
+        notices.publish(notice);
     }
 }
 
@@ -196,7 +203,7 @@ struct Subscription {
     tenant: String,
     role: String,
     pool: PgPool,
-    notices: broadcast::Receiver<Notice>,
+    notices: notices::Subscription,
     stopping: Option<watch::Receiver<bool>>,
     heartbeat: tokio::time::Interval,
     checks: Option<checks::Subscription>,
@@ -220,34 +227,26 @@ async fn next_event(mut subscription: Subscription) -> Option<(Event, Option<Sub
                 return Some((event("server_stopping"), None));
             }
             _ = subscription.heartbeat.tick() => (event("heartbeat"), false),
-            notice = subscription.notices.recv() => {
+            notice = subscription.notices.receiver.recv() => {
                 match notice {
-                    Ok(Notice::MailFor(role)) if role == subscription.role => (event("mailbox_changed"), false),
-                    Ok(Notice::ReadReceipt(receipt)) if receipt.sender_role == subscription.role => {
-                        (receipt.event(), true)
+                    Ok(Notice::MailFor(_)) => (event("mailbox_changed"), false),
+                    Ok(Notice::ReadReceipt(receipt)) => (receipt.event(), true),
+                    Ok(Notice::PeerNameChanged(peer)) => (peer.event(), false),
+                    Ok(Notice::SubscriptionCheck { check_id, .. })
+                        if subscription.checks.as_ref().is_some_and(|check| check.has_pending(check_id)) => {
+                        let data = json!({"check_id": check_id.to_string()});
+                        (Event::default().event("subscription_check").data(data.to_string()), false)
                     }
-                    Ok(Notice::PeerNameChanged(peer)) if peer.tenant_id == subscription.tenant => {
-                        (peer.event(), false)
+                    Ok(Notice::UnreadReminder { unopened_before, .. }) => {
+                        let data = json!({"unopened_before": unopened_before});
+                        (Event::default().event("unread_reminder").data(data.to_string()), false)
                     }
-                    Ok(Notice::SubscriptionCheck { connection_id, check_id })
-                        if subscription.checks.as_ref().is_some_and(|check| {
-                            check.id == connection_id && check.has_pending(check_id)
-                        }) => {
-                            let data = json!({"check_id": check_id.to_string()});
-                            (Event::default().event("subscription_check").data(data.to_string()), false)
-                        }
-                    Ok(Notice::UnreadReminder { connection_id, unopened_before })
-                        if subscription.checks.as_ref().is_some_and(|check| check.id == connection_id) => {
-                            let data = json!({"unopened_before": unopened_before});
-                            (Event::default().event("unread_reminder").data(data.to_string()), false)
-                        }
-                    Ok(Notice::MailFor(_) | Notice::ReadReceipt(_) | Notice::PeerNameChanged(_)
-                        | Notice::SubscriptionCheck { .. } | Notice::UnreadReminder { .. }) => continue,
-                    Ok(Notice::Resync) | Err(broadcast::error::RecvError::Lagged(_)) => {
+                    Ok(Notice::SubscriptionCheck { .. }) => continue,
+                    Ok(Notice::Resync) | Err(RecvError::Lagged(_)) => {
                         // Keep the event name used by older inbox clients.
                         (Event::default().event("mailbox_changed").data(r#"{"resync":true}"#), false)
                     }
-                    Err(broadcast::error::RecvError::Closed) => return None,
+                    Err(RecvError::Closed) => return None,
                 }
             }
         };
@@ -299,12 +298,20 @@ pub(super) async fn subscribe(
                 "All mailbox event connections are in use. Try again shortly.",
             )
         })?;
-    let notices = state.mailbox_events.subscribe(&state.pool).await?;
     let role = principal.id_string();
+    let notices = state
+        .mailbox_events
+        .subscribe(&state.pool, &tenant, &role)
+        .await?;
     let online = state.mailbox_peers.connect(tenant.clone(), &role)?;
     let checks = options
         .subscription_checks
-        .then(|| state.mailbox_events.checks.subscribe(&tenant, &role))
+        .then(|| {
+            state
+                .mailbox_events
+                .checks
+                .subscribe(notices.id, &tenant, &role)
+        })
         .transpose()?;
     if checks.is_some() {
         state.mailbox_events.reminders.start(
@@ -353,7 +360,7 @@ pub(super) async fn start_subscription_check(
 
 fn start_check(
     registry: &checks::Registry,
-    notices: &broadcast::Sender<Notice>,
+    notices: &notices::Broker,
     tenant: &str,
     role: &str,
 ) -> Result<checks::Start, ControlApiError> {
@@ -363,7 +370,7 @@ fn start_check(
             connection_id: check.connection,
             check_id: check.id,
         };
-        if notices.send(notice).is_err() {
+        if !notices.publish(notice) {
             return Ok(checks::Start::Unavailable);
         }
     }

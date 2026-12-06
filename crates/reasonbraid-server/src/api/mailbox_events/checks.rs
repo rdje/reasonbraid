@@ -33,7 +33,7 @@ struct Request {
 }
 
 pub(super) struct Subscription {
-    pub id: Uuid,
+    id: Uuid,
     registry: Registry,
 }
 
@@ -122,8 +122,12 @@ impl Registry {
         Ok(self.connections()?.contains_key(&id))
     }
 
-    pub fn subscribe(&self, tenant: &str, role: &str) -> Result<Subscription, ControlApiError> {
-        let id = Uuid::now_v7();
+    pub fn subscribe(
+        &self,
+        id: Uuid,
+        tenant: &str,
+        role: &str,
+    ) -> Result<Subscription, ControlApiError> {
         self.connections()?.insert(
             id,
             Connection {

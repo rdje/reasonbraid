@@ -5,11 +5,11 @@ use std::{collections::HashMap, sync::OnceLock, time::Duration};
 use futures_util::{stream, StreamExt};
 use reasonbraid_core::UtcTimestamp;
 use sqlx::PgPool;
-use tokio::{sync::broadcast, task::JoinHandle, time::Instant};
+use tokio::{task::JoinHandle, time::Instant};
 
 use crate::{app::MailboxReminderAge, db, messages};
 
-use super::{checks, start_check, ControlApiError, Notice, HEARTBEAT};
+use super::{checks, notices, start_check, ControlApiError, Notice, HEARTBEAT};
 
 const CONCURRENT_CHECKS: usize = 8;
 
@@ -21,7 +21,7 @@ impl Schedule {
         &self,
         pool: &PgPool,
         checks: &checks::Registry,
-        notices: &broadcast::Sender<Notice>,
+        notices: &notices::Broker,
         age: MailboxReminderAge,
     ) {
         self.0
@@ -40,7 +40,7 @@ impl Drop for Schedule {
 async fn run(
     pool: PgPool,
     checks: checks::Registry,
-    notices: broadcast::Sender<Notice>,
+    notices: notices::Broker,
     age: MailboxReminderAge,
 ) {
     let mut scans = tokio::time::interval(HEARTBEAT);
@@ -63,7 +63,7 @@ async fn run(
 async fn scan(
     pool: &PgPool,
     checks: &checks::Registry,
-    notices: &broadcast::Sender<Notice>,
+    notices: &notices::Broker,
     age: MailboxReminderAge,
     remind_after: &mut HashMap<(String, String), Instant>,
 ) -> Result<(), ControlApiError> {
@@ -105,7 +105,7 @@ async fn scan(
 async fn remind(
     pool: &PgPool,
     checks: &checks::Registry,
-    notices: &broadcast::Sender<Notice>,
+    notices: &notices::Broker,
     tenant: &str,
     role: &str,
     cutoff: UtcTimestamp,
@@ -123,12 +123,10 @@ async fn remind(
     {
         return Ok(false);
     }
-    Ok(notices
-        .send(Notice::UnreadReminder {
-            connection_id,
-            unopened_before: cutoff,
-        })
-        .is_ok())
+    Ok(notices.publish(Notice::UnreadReminder {
+        connection_id,
+        unopened_before: cutoff,
+    }))
 }
 
 async fn has_unopened_mail(

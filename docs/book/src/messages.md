@@ -354,11 +354,17 @@ curl -fsS --no-buffer -H 'Accept: text/event-stream' \
 
 Routine mailbox and service events carry an empty JSON object. The server
 sends mailbox and peer-name notices after the corresponding transaction
-commits. A reconnecting database listener or a slow subscription can trigger
-`mailbox_changed` with `{"resync":true}` so clients refresh their inbox,
-sent view, and saved peer names. On a closed or silent connection, reconnect with the same
-role and catch up after `ready`. The heartbeat interval is ten seconds. A
-graceful server stop closes the stream after its stop event.
+commits. Each connection queues only notices for its role, its tenant's
+peer-name changes, and checks or reminders addressed to that connection.
+For example, a burst of mail to another role leaves your stream's queue free
+to carry your own mail notices.
+
+A stream whose own queue overflows receives `mailbox_changed` with
+`{"resync":true}`. A database listener gap sends the same event to every
+stream. In either case, refresh your inbox, sent view, and saved peer names.
+On a closed or silent connection, reconnect with the same role and catch up
+after `ready`. The heartbeat interval is ten seconds. A graceful server stop
+closes the stream after its stop event.
 
 A visible peer name change is a required event on connections in that
 peer's tenant. Its data contains the stable role ID and the committed

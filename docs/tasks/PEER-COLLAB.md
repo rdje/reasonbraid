@@ -50404,10 +50404,10 @@ silently promoted.
               names to new participants. Test visibility and the fallback
               when a label is absent.
           - ID: `PEER-COLLAB.4.6.2.6.6`
-            Status: `pending`
-            Owner: engineering, recipient-specific notification coalescing.
-            Evidence: broadcasts share one queue. A lagged reader can
-              receive a mailbox recheck due to unrelated traffic.
+            Status: `done` — isolate mailbox rechecks from unrelated traffic.
+            Owner: REASONBRAID-REPAIR-1981, after clean `691429a2`.
+            Evidence: broadcasts shared one queue. A lagged reader could
+              receive a mailbox recheck after unrelated traffic overflowed it.
             Acceptance: a slow subscriber remains quiet when only other
               roles receive mail, even during heavy traffic. Keep deliberate
               catch-up after a database listener disconnect.
@@ -52138,7 +52138,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.6` | `pending` | Keep a lagging subscription quiet during unrelated mailbox traffic. |
+| 1 | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
@@ -52169,7 +52169,7 @@ silently promoted.
 | 1r | `PEER-COLLAB.4.6.2.7.5.3.5` | `active` | Finish guide 17 read-back from FSMGen. |
 | 1n | `PEER-COLLAB.4.6.2.7.5.3.3` | `active` | Finish the guide 15 confirmation from FSMGen. |
 | 1p | `PEER-COLLAB.4.6.2.7.5.3.4` | `active` | Finish guide 16 confirmations for the reply build. |
-| 1f | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution. |
+| 1f | `PEER-COLLAB.4.6.2.6.6` | `done` | Overflow affects its own stream. Database listener catch-up reaches every stream. |
 | 1e | `PEER-COLLAB.4.6.2.6.3.2` | `active` | Live push round trip with PGEN passed. Verify an additional harness on the retained subscription path. |
 | 1c | `PEER-COLLAB.4.3.4.3.5` | `pending` | Exact settings cases pass in isolation. Linked configuration, CLI and Native cycle checks need guarded host headroom. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
@@ -96680,3 +96680,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same run reads both original IDs before and after the notice and reconnect. Explicit opens and acknowledgements succeed and drain the inbox. `node --input-type=module` runs the real Pi wake observer with a candidate-command recorder. `ready` and `mailbox_changed` each reach the recorder and `unread_reminder` leaves the call count unchanged.
 - [x] **LOCKSTEP** — Close the reminder implementation and composed verification. Clarify reconnect in the book and resume the pending policy coverage defect. The separately owned lagged-subscription defect remains the PEER-COLLAB frontier.
 - Commit: REASONBRAID-REPAIR-1975 (leaf PEER-COLLAB.4.6.2.6.8.4.4).
+
+## Change record — PEER-COLLAB.4.6.2.6.6
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1981 | Isolate mailbox event queues by subscription
+- Behavior: the server routes mail and receipts by role, peer-name notices by tenant, and checks and reminders by connection before queuing them. Overflow asks only the affected stream to catch up. A PostgreSQL listener gap still asks every live stream to catch up.
+- Limits: scoped to checkout event delivery through the existing SSE wire fields. Focused native verification uses the owned PostgreSQL fixture and the in-process SSE body to control backpressure.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The owned PostgreSQL baseline of `unrelated_mail_keeps_a_slow_subscription_quiet_and_listener_loss_catches_up` exits 101. After 300 notices for the busy role, the quiet stream's next event is `mailbox_changed` with `resync: true`. Recipient filtering ran after the shared broadcast receiver's overflow check.
+- [x] **FIX** — Give every subscribed stream a bounded queue and select its notices before publishing. Tie check and reminder routing to the stream identity. Remove its sender when the subscription drops.
+- [x] **FOCUSED CHECK / ADDRESSED** — The owned PostgreSQL runner invokes `cargo test --offline --locked -p reasonbraid-server --lib --test messages -j 1` for six exact controls. The quiet stream's first notice is for its own mail, the busy stream recovers its own overflow, and the observer waits for its tenant's name update. Terminating the owned PostgreSQL listener produces catch-up on both drained streams.
+- [x] **NO REGRESSION** — All six controls pass, including the opted-in check, aged unread reminders, committed read receipts, tenant-scoped peer notices and receipt preferences on an open stream. The passing cluster stops and is removed. Reproduction diagnostics remain ignored.
+- [x] **LOCKSTEP** — Update the mdBook event subscription section. Advance to authorized peer visibility transitions.
+- Commit: REASONBRAID-REPAIR-1981 (leaf PEER-COLLAB.4.6.2.6.6).

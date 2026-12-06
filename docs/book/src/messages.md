@@ -11747,9 +11747,10 @@ escaped65536-byte synthetic Answer. Reply, quota, ACK and terminal receipt use
 the same actual service transaction. A real receipt-insert storage fault is
 checked for whole provisional rollback and sanitized error; exact replay retains
 its original metadata. Typed commit-error mapping is tested separately from a
-native commit fault. Actual commit/recovery fault qualification, host proof,
-provider execution, operator opt-in and production9 rollout remain their named
-later owners.
+native commit fault. The focused service cases qualify those transaction
+results. Full fault, host and provider qualification and the production9
+rollout remain separate. The supported local path uses the
+[explicit node CLI configuration](#select-mailbox-progress-in-the-node-cli).
 
 ## Explicit handling action
 
@@ -11770,8 +11771,9 @@ handling absent. Recognizing the new action never widens an old or new default
 boundary or its grants. Explicit [additional Handle grants and finite policies](authority.md#configuring-a-finite-mailbox-policy)
 have public administration workflows within an existing Handle-permitting
 parent. Those requests create no protected local opt-in or execution owner.
-Authenticated9 claim/completion dispatch is mounted; automatic Node/controller
-integration and protected operator opt-in remain separate work.
+Authenticated9 claim/completion dispatch is mounted. Operators enable
+the mailbox Worker separately on the supported host through the
+[explicit node CLI configuration](#select-mailbox-progress-in-the-node-cli).
 
 ## Recipient policy and allocation storage
 

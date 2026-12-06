@@ -54,9 +54,13 @@ remain separate evidence.
 The `check` job exports current and historical contracts with `make schemas`
 and uploads only the two schema directories as `reasonbraid-schemas`; missing
 output fails the upload. These are ignored generated files, outside Git. Select
-the artifact for the exact implementation revision. The cold local recipe
-recreates all 79 exports exactly; Linux generation/upload remains pending the
-next coordinated publication. Earlier remote runs did not include this step.
+the artifact for the exact implementation revision. The nine current writers
+produce 98 current and historical contract files, including all three
+channel-9 mailbox contracts in the root node-channel directory. The November 19
+cold regeneration recorded 79 files for that earlier revision. Separate
+recipes can add the three byte-identical version-9 aliases in a local checkout.
+Linux generation and upload remain pending the next coordinated publication.
+Earlier remote runs did not include this step.
 Before pushing, run `make schemas` on the same clean revision as the complete
 checkpoint, then consume the actual remote export and download as well.
 See `docs/runbooks/git-push-preparation.md` for the audited source-only history

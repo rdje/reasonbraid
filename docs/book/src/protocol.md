@@ -49,8 +49,9 @@ version it came in, so a server can be upgraded before its clients and nodes.
   then Rust nodes; saved8 reports stay8. The independent Python writer remains8
   and receives no mailbox commands. Focused publication and actual HTTP/PG checks
   are distinct from full verification, actual old-binary/rollback, issuer and
-  provider qualification. Automatic worker integration and operator opt-in remain
-  later work. See [the node channel](node-channel.md#versions-and-compatibility).
+  provider qualification. On Darwin arm64, operators can select the mailbox
+  Worker with the [explicit node CLI configuration](messages.md#select-mailbox-progress-in-the-node-cli).
+  See [the node channel](node-channel.md#versions-and-compatibility).
 
 **Command envelopes and typed request bodies are strict.** A field the server
 does not know is refused, so a misspelled field fails loudly.
@@ -153,7 +154,8 @@ schema controls use preserved authored contracts without exported JSON inputs.
 This storage change does not change a protocol
 version or its compatibility window.
 
-The Rust CI workflow also runs `make schemas` and uploads these directories as
+The nine `make schemas` writers produce 98 current and historical contract
+files. The Rust CI workflow runs the same writers and uploads these directories as
 `reasonbraid-schemas` after successful checks. Choose the artifact for the exact
 server revision you implement against; its operation catalogue points to the
 corresponding command body contracts. This upload is configured but has not yet
@@ -196,8 +198,9 @@ python3 -B scripts/project_env.py cargo test --release --locked -j1 \
 
 The ignored output is
 `crates/reasonbraid-server/schema/node-channel/9/mailbox-request.schema.json`.
-The existing `make schemas` current/historical set is unchanged; this prepared
-request is not yet a complete9 publication. Keep the generated JSON out of Git.
+This optional alias is byte-identical to the current request in the root
+`node-channel/` directory, which `make schemas` exports with both mailbox
+response contracts. Keep the generated JSON out of Git.
 
 The schema closes the five outer fields and every intent's fields, fixes the
 version to9, requires a positive lease epoch and publishes the existing finite

@@ -4258,7 +4258,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     independent formatter pass do not qualify the Native execution.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
-  Status: `pending` — correct the current schema inventory and alias guidance.
+  Status: `active` — the current schema inventory and mailbox guidance are corrected. Compare the published artifact under .6.18.2.
   Owner: engineering, before consuming the publication artifact.
   Reproduction: the November 19 archive records 79 outputs. The December 4
     preview rewrites 98 current and historical contract files, including all
@@ -4276,8 +4276,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     source writers.
 
 - ID: `GENERATED-ARTIFACTS.6.18.1`
-  Status: `pending` — reconcile schema inventory, aliases and current mailbox opt-in guidance.
-  Owner: engineering, after the last Chrono dependency commit.
+  Status: `done` — CI and the book identify the current schema inventory, optional aliases and explicit mailbox opt-in.
+  Owner: REASONBRAID-REPAIR-1960, after clean `5b8217cd`.
   Scope: distinguish the current nine schema writers and 98 output paths from
     the November 19 archive. Document the three explicit aliases and correct
     stale prepared-request and Worker opt-in wording in the protocol, CI and
@@ -4459,7 +4459,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.18.1` | `pending` | Reconcile schema inventory, aliases and current mailbox opt-in guidance. |
+| 1 | `GENERATED-ARTIFACTS.6.20` | `pending` | Explain which send and reply receipt modes contain private identifiers. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4651,9 +4651,9 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
-| 1x | `GENERATED-ARTIFACTS.6.18` | `pending` | Correct the inventory and consume the actual published schema artifact. |
+| 1x | `GENERATED-ARTIFACTS.6.18` | `active` | Guidance is current. The actual published schema artifact remains pending. |
 | 1x0 | `GENERATED-ARTIFACTS.6.18.2` | `pending` | Compare the published schema artifact with the clean local export. |
-| 1xa | `GENERATED-ARTIFACTS.6.20` | `pending` | Explain which send and reply receipt modes contain private identifiers. |
+| 1xa | `GENERATED-ARTIFACTS.6.18.1` | `done` | Nine writers, 98 canonical and historical outputs, three aliases and explicit opt-in are documented. |
 | 1xb | `GENERATED-ARTIFACTS.6.22` | `pending` | After publication and peer reminders, verify and repair completed policy review coverage. |
 | 1xc | `GENERATED-ARTIFACTS.6.23` | `pending` | After publication and peer reminders, verify and report failed derivation writes. |
 | 1xd | `GENERATED-ARTIFACTS.6.24` | `pending` | After publication and peer reminders, verify and repair partial snapshot and citation writes. |
@@ -9031,3 +9031,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **HISTORICAL SOURCE** — The first reviewed commit attempt fails POSITIONAL-REF on two historical Chrono release citations in `SIGNOFF-REPAIR.md` after the lock change. Verify the cited helper at line 717 of the cached Chrono 0.4.45 source. Keep the release, file and line as historical attribution. `python3 -B scripts/census_positional_refs.py --check` passes with 925 occurrences classified.
 - [x] **LOCKSTEP** — The building annex records the supported UTC construction, the PostgreSQL codec and the passing normal dependency gate. Separate the pre-push schema guidance from actual remote artifact inspection.
 - Commit: REASONBRAID-REPAIR-1959 (leaf GENERATED-ARTIFACTS.6.17.5.178).
+
+## Change record — GENERATED-ARTIFACTS.6.18.1
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1960 | Align schema inventory and mailbox opt-in guidance
+- Behavior: CI and operator guidance describe the current generation paths and supported explicit Node mailbox selection.
+- Limits: documentation alignment only. Exact clean-head regeneration and actual remote artifact inspection retain their separate owners.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The CI guide used the November 19 archive count as the live writer inventory. Protocol and messages sections retained earlier prepared-request and opt-in statuses.
+- [x] **ADDRESSED** — Publish the current root channel-9 request and response locations, the separate optional alias recipes, and the explicit Darwin arm64 CLI setting. Keep the 79-file archive observation tied to its date.
+- [x] **FOCUSED CHECK** — Count nine exact `make schemas` writers. Inspect 98 current and historical ignored files and three optional version-9 aliases. Compare each alias with its root export byte for byte and confirm all 101 local outputs are ignored. Match both alias recipe names and the CLI configuration against their authored source. Render both affected mdBook chapters.
+- [x] **NO REGRESSION** — The descriptions retain the existing protocol windows and qualification limits. This warm inventory check supplies local path and alias evidence. The clean checkpoint still owns the fresh export.
+- [x] **LOCKSTEP** — CI, protocol and messages describe the same current roots and entry points. The actual remote generation, upload and download stay tracked under .6.18.2.
+- Commit: REASONBRAID-REPAIR-1960 (leaf GENERATED-ARTIFACTS.6.18.1).

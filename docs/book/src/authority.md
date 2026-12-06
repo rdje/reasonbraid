@@ -3038,7 +3038,8 @@ Internal keys are `retirement-cleanup:{role}:{original-record}:{thread}`. Their
 hash uses the original principal, so another eligible administrator can trigger
 the same intent. Public HTTP/MCP commands cannot claim this reserved prefix.
 Legacy `retire:{role}:{thread}` keys, hashes, results and events remain unchanged,
-including denials. An older client could already have used the new prefix before
+including denials and the original creation times of their stored results.
+An older client could already have used the new prefix before
 this upgrade: a conflicting hash or result without the required causal metadata
 reports incomplete cleanup, rather than overwriting the row, skipping the
 failure or treating it as a causal replay. Causal replays revalidate their proof

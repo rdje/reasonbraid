@@ -210,8 +210,8 @@ async fn issue(pool: &PgPool, administered: &World, caller: AgentRoleId) -> Auth
     let (boundary_id, actions, starts, ends): (
         String,
         Value,
-        chrono::DateTime<chrono::Utc>,
-        chrono::DateTime<chrono::Utc>,
+        OffsetDateTime,
+        OffsetDateTime,
     ) = sqlx::query_as(
         "SELECT boundary_id,permitted_actions,valid_from,expires_at FROM enrollment_boundaries \
          WHERE tenant_id=$1 AND status='active'",
@@ -224,7 +224,7 @@ async fn issue(pool: &PgPool, administered: &World, caller: AgentRoleId) -> Auth
         actions.as_array().unwrap().contains(&json!("tenant_admin")),
         "actual enrollment parent must permit the privileged action: {actions}"
     );
-    let now: chrono::DateTime<chrono::Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+    let now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
         .fetch_one(pool)
         .await
         .unwrap();
@@ -242,15 +242,15 @@ async fn issue(pool: &PgPool, administered: &World, caller: AgentRoleId) -> Auth
         decision_rule_constraints: None,
         conditions: None,
         delegable: false,
-        valid_from: starts.max(now - chrono::Duration::milliseconds(1)).into(),
-        expires_at: ends.min(now + chrono::Duration::hours(1)).into(),
+        valid_from: fixture_timestamp(starts.max(now - time::Duration::milliseconds(1))),
+        expires_at: fixture_timestamp(ends.min(now + time::Duration::hours(1))),
         status: GrantStatus::Active,
     };
     assert!(
-        grant.valid_from >= starts.into()
-            && grant.expires_at <= ends.into()
-            && grant.valid_from <= now.into()
-            && grant.expires_at > now.into()
+        grant.valid_from >= fixture_timestamp(starts)
+            && grant.expires_at <= fixture_timestamp(ends)
+            && grant.valid_from <= fixture_timestamp(now)
+            && grant.expires_at > fixture_timestamp(now)
     );
     // Published TRUSTED Rust issuance; no untrusted HTTP issuance premise.
     reasonbraid_server::create_grant(pool, &grant)
@@ -272,8 +272,8 @@ struct Source {
     actions: Value,
     selector: Value,
     status: String,
-    starts: chrono::DateTime<chrono::Utc>,
-    ends: chrono::DateTime<chrono::Utc>,
+    starts: OffsetDateTime,
+    ends: OffsetDateTime,
 }
 
 #[derive(Debug)]
@@ -303,8 +303,8 @@ async fn snapshot(f: &Fixture<'_>) -> Result<Snapshot, sqlx::Error> {
         Value,
         Value,
         String,
-        chrono::DateTime<chrono::Utc>,
-        chrono::DateTime<chrono::Utc>,
+        OffsetDateTime,
+        OffsetDateTime,
     );
     let row: SourceRow = sqlx::query_as(
         "SELECT tenant_id,subject_kind,subject_id,boundary_id, \
@@ -403,8 +403,8 @@ async fn run(order: Order) {
     assert_eq!(before.source.boundary, grant.boundary_id);
     assert_eq!(before.source.actions, json!(["tenant_admin"]));
     assert_eq!(before.source.selector, json!({"kind":"tenant_wide"}));
-    assert_eq!(grant.valid_from, before.source.starts.into());
-    assert_eq!(grant.expires_at, before.source.ends.into());
+    assert_eq!(grant.valid_from, fixture_timestamp(before.source.starts));
+    assert_eq!(grant.expires_at, fixture_timestamp(before.source.ends));
     for t in [&administered.tenant, &identity.tenant] {
         assert!(before.local_grants.iter().any(|r| &r.0 == t));
     }

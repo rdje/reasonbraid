@@ -1,5 +1,6 @@
 use super::*;
 use reasonbraid_core::{AuthorityContext, TargetSelector};
+use time::OffsetDateTime;
 
 struct RemovalFixture {
     pool: PgPool,
@@ -188,8 +189,8 @@ async fn removal_requires_live_tenant_wide_administration() {
         String,
         Value,
         Value,
-        chrono::DateTime<chrono::Utc>,
-        chrono::DateTime<chrono::Utc>,
+        OffsetDateTime,
+        OffsetDateTime,
     ) = sqlx::query_as(
         "SELECT grant_id, boundary_id, actions, selector, valid_from, expires_at
          FROM authority_grants WHERE tenant_id = $1 AND subject_id = $2",
@@ -210,12 +211,12 @@ async fn removal_requires_live_tenant_wide_administration() {
         "revoked_boundary",
         "valid",
     ] {
-        let now: chrono::DateTime<chrono::Utc> = sqlx::query_scalar("SELECT clock_timestamp()")
+        let now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
             .fetch_one(&fixture.pool)
             .await
             .unwrap();
-        let expired_at = valid_from + chrono::Duration::microseconds(1);
-        assert!(expired_at < now && now + chrono::Duration::hours(1) < expires_at);
+        let expired_at = valid_from + time::Duration::microseconds(1);
+        assert!(expired_at < now && now + time::Duration::hours(1) < expires_at);
         sqlx::query(
             "UPDATE authority_grants SET actions=$1, selector=$2, status=$3, valid_from=$4, expires_at=$5
              WHERE grant_id=$6",
@@ -225,7 +226,7 @@ async fn removal_requires_live_tenant_wide_administration() {
             json!({ "kind": "threads", "threads": [fixture.thread] })
         } else { selector.clone() })
         .bind(if case == "revoked_grant" { "revoked" } else { "active" })
-        .bind(if case == "future_grant" { now + chrono::Duration::hours(1) } else { valid_from })
+        .bind(if case == "future_grant" { now + time::Duration::hours(1) } else { valid_from })
         .bind(if case == "expired_grant" { expired_at } else { expires_at })
         .bind(&grant)
         .execute(&fixture.pool).await.unwrap();

@@ -671,7 +671,7 @@ async fn m_legacy_denied_results_survive_causal_recovery_byte_for_byte() {
     }
     let legacy_sql = "SELECT idempotency_key,request_hash,response_result::text,created_at \
         FROM idempotency WHERE tenant_id=$1 AND idempotency_key LIKE 'retire:%' ORDER BY idempotency_key";
-    type Legacy = (String, String, String, chrono::DateTime<chrono::Utc>);
+    type Legacy = (String, String, String, OffsetDateTime);
     let before: Vec<Legacy> = sqlx::query_as(legacy_sql)
         .bind(&a.tenant)
         .fetch_all(&pool)
@@ -1136,7 +1136,7 @@ async fn occupied_namespace(same_hash: bool) {
     sqlx::query("INSERT INTO idempotency (tenant_id,idempotency_key,request_hash,response_result) VALUES ($1,$2,$3,$4)")
         .bind(&a.tenant).bind(&key).bind(&hash).bind(&noncausal).execute(&pool).await.unwrap();
     let retained_sql = "SELECT request_hash,response_result::text,created_at FROM idempotency WHERE tenant_id=$1 AND idempotency_key=$2";
-    type Retained = (String, String, chrono::DateTime<chrono::Utc>);
+    type Retained = (String, String, OffsetDateTime);
     let before: Retained = sqlx::query_as(retained_sql)
         .bind(&a.tenant)
         .bind(&key)

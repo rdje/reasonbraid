@@ -14,13 +14,20 @@ mod pg_cleanup;
 
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
+use std::time::Duration;
 
 use reasonbraid_core::UtcTimestamp;
 use reasonbraid_server::{api_router, ca::ensure_server_ca, node_router, PRINCIPAL_HEADER};
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 static RETIREMENT_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
+
+fn fixture_timestamp(at: OffsetDateTime) -> UtcTimestamp {
+    UtcTimestamp::from_unix_parts(at.unix_timestamp(), at.nanosecond())
+        .expect("fixture timestamp is in range")
+}
 
 async fn guard() -> tokio::sync::MutexGuard<'static, ()> {
     RETIREMENT_LOCK
@@ -279,26 +286,21 @@ async fn retiring_a_role_revokes_its_authority_and_its_machine() {
     );
     assert_eq!(retired["revoked_certificates"], 1, "{retired}");
 
-    let (retired_at, decided_at, effected_at): (
-        time::OffsetDateTime,
-        time::OffsetDateTime,
-        time::OffsetDateTime,
-    ) = sqlx::query_as(
-        "SELECT r.retired_at, a.decided_at, e.effected_at FROM role_retirements r \
+    let (retired_at, decided_at, effected_at): (OffsetDateTime, OffsetDateTime, OffsetDateTime) =
+        sqlx::query_as(
+            "SELECT r.retired_at, a.decided_at, e.effected_at FROM role_retirements r \
          JOIN authorization_records a USING (tenant_id, record_id) \
          JOIN administrative_effects e USING (tenant_id, record_id) \
          WHERE r.tenant_id = $1 AND r.role_id = $2",
-    )
-    .bind(&tenant)
-    .bind(&b)
-    .fetch_one(&pool)
-    .await
-    .expect("the committed retirement and its evidence");
+        )
+        .bind(&tenant)
+        .bind(&b)
+        .fetch_one(&pool)
+        .await
+        .expect("the committed retirement and its evidence");
     assert_eq!(retired_at, decided_at);
     assert_eq!(retired_at, effected_at);
-    let retired_at =
-        UtcTimestamp::from_unix_parts(retired_at.unix_timestamp(), retired_at.nanosecond())
-            .unwrap();
+    let retired_at = fixture_timestamp(retired_at);
     assert_eq!(retired["retired_at"], retired_at.to_rfc3339());
 
     assert_eq!(
@@ -845,8 +847,14 @@ async fn a_retired_role_is_neither_invited_nor_offered() {
         "{invited}"
     );
 
-    let deadline = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
-    let expiry = (chrono::Utc::now() + chrono::Duration::hours(2)).to_rfc3339();
+    let deadline = UtcTimestamp::now()
+        .checked_add_duration(Duration::from_secs(60 * 60))
+        .unwrap()
+        .to_rfc3339();
+    let expiry = UtcTimestamp::now()
+        .checked_add_duration(Duration::from_secs(2 * 60 * 60))
+        .unwrap()
+        .to_rfc3339();
     let (status, opened) = call(
         &client,
         reqwest::Method::POST,

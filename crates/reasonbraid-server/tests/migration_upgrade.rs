@@ -12,9 +12,10 @@ mod pg_test_support;
 
 use std::sync::OnceLock;
 
-use chrono::{DateTime, Utc};
+use reasonbraid_core::UtcTimestamp;
 use serde_json::{json, Value};
 use sqlx::migrate::Migrator;
+use time::{format_description::well_known::Rfc3339, OffsetDateTime, UtcOffset};
 
 static UPGRADE_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
 
@@ -909,10 +910,10 @@ async fn policy_lifecycle_tenant_upgrade_derives_by_lineage_and_leaves_the_rest_
 }
 
 /// RFC 3339 → the instant the fixture writes and the assertion compares against.
-fn instant(text: &str) -> DateTime<Utc> {
-    DateTime::parse_from_rfc3339(text)
+fn instant(text: &str) -> OffsetDateTime {
+    OffsetDateTime::parse(text, &Rfc3339)
         .expect("fixture instant")
-        .with_timezone(&Utc)
+        .to_offset(UtcOffset::UTC)
 }
 
 /// One `enrollment_boundaries` row in the PRE-`0077` shape — no `revoked_at`,
@@ -974,7 +975,7 @@ async fn seed_administrative_effect(
     tenant: &str,
     operation: Value,
     outcome: Value,
-    effected_at: DateTime<Utc>,
+    effected_at: OffsetDateTime,
 ) {
     sqlx::query(
         "INSERT INTO authorization_records \
@@ -1239,7 +1240,7 @@ async fn authority_revoked_at_upgrade_dates_only_what_an_applied_effect_dates() 
     through(77).run(&pool).await.unwrap();
 
     // ── WHAT THE BACKFILL DATED ─────────────────────────────────────────────
-    let grants: Vec<(String, Option<DateTime<Utc>>)> = sqlx::query_as(
+    let grants: Vec<(String, Option<OffsetDateTime>)> = sqlx::query_as(
         "SELECT grant_id, revoked_at FROM authority_grants ORDER BY grant_id COLLATE \"C\"",
     )
     .fetch_all(&pool)
@@ -1261,7 +1262,7 @@ async fn authority_revoked_at_upgrade_dates_only_what_an_applied_effect_dates() 
         "only an applied, same-tenant grant_revoke dates a revoked grant"
     );
 
-    let boundaries: Vec<(String, Option<DateTime<Utc>>)> = sqlx::query_as(
+    let boundaries: Vec<(String, Option<OffsetDateTime>)> = sqlx::query_as(
         "SELECT boundary_id, revoked_at FROM enrollment_boundaries \
          ORDER BY boundary_id COLLATE \"C\"",
     )
@@ -1409,7 +1410,7 @@ async fn node_inbox_offered_upgrade_adds_the_rung_and_invents_no_offer() {
 
     through(78).run(&pool).await.unwrap();
 
-    let states: Vec<(String, Option<DateTime<Utc>>, String)> = sqlx::query_as(
+    let states: Vec<(String, Option<OffsetDateTime>, String)> = sqlx::query_as(
         "SELECT command_id, offered_at, delivery_state FROM node_inbox_state \
          ORDER BY command_id COLLATE \"C\"",
     )
@@ -1695,7 +1696,7 @@ async fn freshness_upgrade_gives_every_citation_its_snapshots_horizon() {
     .execute(&pool)
     .await
     .unwrap();
-    let horizon: DateTime<Utc> = "2026-01-02T03:04:05.123456Z".parse().unwrap();
+    let horizon = instant("2026-01-02T03:04:05.123456Z");
     for (snapshot, payload, fresh_until) in [
         ("snp_dated", &b"legacy dated evidence"[..], Some(horizon)),
         ("snp_undated", &b"legacy undated evidence"[..], None),
@@ -1741,7 +1742,7 @@ async fn freshness_upgrade_gives_every_citation_its_snapshots_horizon() {
 
     migrator.run(&pool).await.unwrap();
 
-    let citations: Vec<(String, String, Option<DateTime<Utc>>)> = sqlx::query_as(
+    let citations: Vec<(String, String, Option<OffsetDateTime>)> = sqlx::query_as(
         "SELECT snapshot_id, tenant_id, fresh_until FROM evidence_citations \
          ORDER BY snapshot_id, tenant_id",
     )
@@ -2063,7 +2064,7 @@ async fn budget_exposure_upgrade_preserves_rows_and_backfills_only_bound_active_
     );
     let tenant = "ten_00000000-0000-7000-8000-000000000127";
     let other = "ten_00000000-0000-7000-8000-000000000128";
-    let offered_at = "2026-09-01T00:00:00Z".parse::<DateTime<Utc>>().unwrap();
+    let offered_at = instant("2026-09-01T00:00:00Z");
     for (label, status, offered, inbox_tenant, inbox_thread, kind, quarantined) in [
         (
             "offered",
@@ -2139,9 +2140,9 @@ async fn budget_exposure_upgrade_preserves_rows_and_backfills_only_bound_active_
         ),
     ] {
         let created_at = if label == "replaced" {
-            offered_at + chrono::Duration::minutes(2)
+            offered_at + time::Duration::minutes(2)
         } else {
-            offered_at - chrono::Duration::minutes(1)
+            offered_at - time::Duration::minutes(1)
         };
         let ceiling = format!("ceil_upgrade_{label}");
         let reservation = format!("res_upgrade_{label}");
@@ -2149,7 +2150,7 @@ async fn budget_exposure_upgrade_preserves_rows_and_backfills_only_bound_active_
             .bind(&ceiling).bind(tenant).execute(&pool).await.unwrap();
         sqlx::query("INSERT INTO budget_reservations (reservation_id, ceiling_id, tenant_id, thread_id, dimensions, status, created_at, expires_at) VALUES ($1, $2, $3, 'thr_upgrade', '{\"calls\":1}', $4, $5, $6)")
             .bind(&reservation).bind(&ceiling).bind(tenant).bind(status)
-            .bind(created_at).bind(created_at + chrono::Duration::minutes(2))
+            .bind(created_at).bind(created_at + time::Duration::minutes(2))
             .execute(&pool).await.unwrap();
         sqlx::query("INSERT INTO node_inbox (node_id, cursor, command_id, tenant_id, thread_id, payload, offered_at, quarantined_at) VALUES ($1, 1, $2, $3, $4, $5, $6, $7)")
             .bind(format!("nod_upgrade_{label}"))
@@ -2215,10 +2216,9 @@ async fn budget_exposure_upgrade_preserves_rows_and_backfills_only_bound_active_
             .unwrap();
         let id = old["reservation_id"].as_str().unwrap();
         if matches!(id, "res_upgrade_offered" | "res_upgrade_replaced") {
-            let created =
-                serde_json::from_value::<DateTime<Utc>>(old["created_at"].clone()).unwrap();
+            let created = instant(old["created_at"].as_str().unwrap());
             assert_eq!(
-                serde_json::from_value::<DateTime<Utc>>(mark).unwrap(),
+                instant(mark.as_str().unwrap()),
                 offered_at.max(created),
                 "conservative exposure cannot predate the current reservation"
             );
@@ -2247,7 +2247,9 @@ async fn budget_exposure_upgrade_preserves_rows_and_backfills_only_bound_active_
         calls: Some(1),
         ..Default::default()
     };
-    let now = offered_at + chrono::Duration::days(1);
+    let now = offered_at + time::Duration::days(1);
+    let now = UtcTimestamp::from_unix_parts(now.unix_timestamp(), now.nanosecond())
+        .expect("fixture decision time is in range");
     let held = reasonbraid_server::create_reservation(
         &pool,
         "ceil_upgrade_offered",
@@ -2255,7 +2257,7 @@ async fn budget_exposure_upgrade_preserves_rows_and_backfills_only_bound_active_
         "thr_upgrade",
         &dimensions,
         time::Duration::minutes(1),
-        now.into(),
+        now,
     )
     .await;
     assert!(matches!(
@@ -2269,7 +2271,7 @@ async fn budget_exposure_upgrade_preserves_rows_and_backfills_only_bound_active_
         "thr_upgrade",
         &dimensions,
         time::Duration::minutes(1),
-        now.into(),
+        now,
     )
     .await
     .expect("unoffered pre-upgrade expiry still frees its hold");
@@ -2280,7 +2282,7 @@ async fn budget_exposure_upgrade_preserves_rows_and_backfills_only_bound_active_
 // evidence and no application clock supplies the decision.
 async fn execution_expiry_probe(pool: &sqlx::PgPool) -> Option<String> {
     let mut tx = pool.begin().await.unwrap();
-    let deadline: DateTime<Utc> = sqlx::query_scalar(
+    let deadline: OffsetDateTime = sqlx::query_scalar(
         "UPDATE federation_agreements SET expires_at = clock_timestamp() + interval '500 milliseconds' WHERE agreement_id = 'fa_upgrade_forward' RETURNING expires_at",
     ).fetch_one(&mut *tx).await.unwrap();
     let initial: Option<String> = sqlx::query_scalar(

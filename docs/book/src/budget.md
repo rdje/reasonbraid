@@ -288,7 +288,10 @@ Possible-duplicate administration can replace a command's reservation without
 resetting its command-wide offer instant, so that backfill conservatively
 protects the current reference. It does not claim to date that reference's
 first delivery. The backfill timestamp is bounded below by the current
-reservation's creation, so it cannot predate that reservation. Missing historical
+reservation's creation. If work was offered at `2026-09-01T00:00:00Z` and
+its replacement reservation was created at `2026-09-01T00:02:00Z`, the
+backfill uses the latter instant. Reapplying the migration sequence retains
+that date and the pre-existing fields. Missing historical
 offer evidence is preserved: a pre-`0078` NULL is not proof of never having been
 offered. Backfill may reveal allowance already lent before upgrade;
 it retains the possible consumption rather than erasing it.

@@ -4209,12 +4209,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     through PostgreSQL, including sub-microsecond normalization and the lock wait.
 
 - ID: `GENERATED-ARTIFACTS.6.17.5.175`
-  Status: `pending` — migrate database upgrade fixture dates.
-  Owner: engineering, after the budget, MCP write and policy lifecycle fixture commit.
+  Status: `done` — the database upgrade fixture dates use Time and checked UTC.
+  Owner: REASONBRAID-REPAIR-1956, after clean `344c50d8`.
   Scope: replace Chrono in migration upgrade timestamp fixtures and PostgreSQL
     readbacks. Preserve historical revocation, inbox, evidence and reservation
     dates, including absent values and the actual in-transaction expiry probe.
   Acceptance: check the four affected native PostgreSQL upgrade cases.
+
+- ID: `GENERATED-ARTIFACTS.6.17.5.176`
+  Status: `pending` — migrate signed Native mailbox and CLI fixture dates.
+  Owner: engineering, after the database upgrade fixture commit.
+  Scope: replace Chrono in the signed request and policy fixture dates,
+    trusted site grant window and CLI Empty receipt comparison. Preserve the
+    exact six-digit UTC expiry rendering and the narrower fixture time windows.
+  Acceptance: check the wire fixture independently and compile the affected
+    signed Worker and CLI Native controls. Track any remaining platform
+    runtime verification with its pinned inputs and host admission.
 
 - ID: `GENERATED-ARTIFACTS.6.18`
   Status: `pending` — correct the current schema inventory and alias guidance.
@@ -4400,7 +4410,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6.17.5.175` | `pending` | Migrate database upgrade fixture dates. |
+| 1 | `GENERATED-ARTIFACTS.6.17.5.176` | `pending` | Migrate signed Native mailbox and CLI fixture dates. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -4584,6 +4594,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1g05 | `GENERATED-ARTIFACTS.6.17.5.172` | `done` | Eight native cases cover retirement, preserved causal cleanup history and fresh participant removal authority. |
 | 1g06 | `GENERATED-ARTIFACTS.6.17.5.173` | `done` | Seven native cases cover federation direction and site authority, including independent PostgreSQL date checks. |
 | 1g07 | `GENERATED-ARTIFACTS.6.17.5.174` | `done` | Five native cases cover the stored budget proof, MCP writes and policy authority and receipt dates. |
+| 1g08 | `GENERATED-ARTIFACTS.6.17.5.175` | `done` | Four native cases preserve historical grants, offered dates, evidence horizons and budget exposure. |
 | 1u | `GENERATED-ARTIFACTS.6.13` | `done` | The Rustix and URL notices clear with both focused tests passing. |
 | 1v | `GENERATED-ARTIFACTS.6` | `pending` | Run the complete clean checkpoint and schema export after the dependency fixes. |
 | 1w | `GENERATED-ARTIFACTS.6.16` | `done` | Patched SQLite builds and all 31 focused journal and PostgreSQL tests pass. |
@@ -8911,3 +8922,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Native PostgreSQL retains the ledger precision, permits distinct in-tenant MCP paths and refuses foreign targets, and records the deployment receipt after the assignment lock wait. The owned cluster stopped and was removed.
 - [x] **LOCKSTEP** — The budget example includes the original sub-microsecond input and the policy lifecycle chapter explains the queued receipt's write time.
 - Commit: REASONBRAID-REPAIR-1955 (leaf GENERATED-ARTIFACTS.6.17.5.174).
+
+## Change record — GENERATED-ARTIFACTS.6.17.5.175
+
+- Change record: 2026-12-06 | REASONBRAID-REPAIR-1956 | Migrate database upgrade fixture dates
+- Behavior: use Time for historical PostgreSQL reads and fixtures and checked UTC for the post-upgrade budget admission sample.
+- Limits: database upgrade test code only. The original source rows, migration SQL, absent dates and expected preserved dates still apply.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The upgrade suite still used Chrono to seed and compare historical timestamps, observe an in-transaction federation expiry and evaluate the budget hold after the upgrade.
+- [x] **ADDRESSED** — Parse fixture and PostgreSQL JSON dates through Time and use its PostgreSQL type for dates. Keep the original authority, offer, freshness and possible-exposure cases and the checked UTC budget decision input.
+- [x] **FOCUSED CHECK** — `cargo test --locked -p reasonbraid-server --test migration_upgrade --offline -- --test-threads=1 --exact` passed four selected controls for authority revocation backfill, the inbox offered rung, inherited citation horizons and conservative budget exposure.
+- [x] **NO REGRESSION** — Native PostgreSQL retains the expected historical fields and absent values. The budget upgrade preserves the actual expiry probe, the retained replacement timestamp, repeat migration results and the post-upgrade hold behavior. The owned cluster stopped and was removed.
+- [x] **LOCKSTEP** — The budget chapter gives the verified replacement reservation date and repeat-upgrade example.
+- Commit: REASONBRAID-REPAIR-1956 (leaf GENERATED-ARTIFACTS.6.17.5.175).

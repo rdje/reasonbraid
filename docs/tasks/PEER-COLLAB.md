@@ -52087,18 +52087,30 @@ silently promoted.
                   enrollment and a ready stream reproduce the
                   open-terminal gap.
               - ID: `PEER-COLLAB.7.3.1.5.4.3.6`
-                Status: `blocked` — verify one native wake in the open rb-debug Kimi CLI.
-                Owner: engineering, with the director operating the existing terminal.
-                Blocker: Computer Use denied access to iTerm2. The director
-                  has the prompt to arm the background task once without
-                  restarting the session. Wait for the helper's armed
-                  marker and confirmation that Kimi has returned to idle.
+                Status: `done` — verify one native wake in the open rb-debug Kimi CLI.
+                Owner: REASONBRAID-REPAIR-1997, after clean `db096bd8`,
+                  with the director operating the existing terminal.
+                Preparation: the director started the task in the open
+                  terminal. Its helper published the armed marker at
+                  07:37:40.779106 UTC on 2026-12-07. Kimi displayed
+                  that its background task was waiting. The native
+                  task ID was `bash-7f02fkwt`.
                 Acceptance: send one question to `rb-debug-kimi-main` ending in
                   `[rb-debug-kimi-r1996-wake]`. Correlate its message ID
                   with the task's completion and a linked reply from
                   rb-debug. Keep SpecForge and rb-debug's own listener
                   in place.
-                Resume: the helper and trial receipts are under ignored
+                Result: the marked probe
+                  `msg_01a24f71504271c2abc99afdc684270d` queued at
+                  07:39:15.904905 UTC, and the helper recorded its exact
+                  ID at 07:39:16.172300 UTC. The director saw the same
+                  Kimi terminal report a new arrival and say it would
+                  reply. Kimi opened it at 07:40:17.300715 UTC, replied
+                  with `12` in `msg_01a24f7240cd79a18c5a6daefe0de8cf`,
+                  then acknowledged the probe at 07:40:17.624058 UTC.
+                  The reply links to the marked question and the
+                  original terminal process was still present.
+                Evidence: the helper and trial receipts are under ignored
                   `target/rb-debug-kimi-r1996/`. The helper validated
                   its startup against the new listener from rb-debug's
                   own shell. It reads the exact role in the debug
@@ -52519,7 +52531,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The rb-debug Kimi mailbox and trial listener are verified. Next `PEER-COLLAB.7.3.1.5.4.3.6` checks a live one-shot wake once the director arms the task in its open terminal. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after the director armed a native Kimi task. Automatic arming and repeated live wake remain blocked. Next `PEER-COLLAB.7.3.1.5.4.3.2` covers the role-specific listener diagnostics. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97286,3 +97298,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK / ADDRESSED** — The exact new name appears online in the directory. `rb mailbox listener status --stream --harness` reports a managed ready stream and unpaired Kimi. The independent follower sees the exact trial worker's inbox count rise from zero to one after the baseline question. The native task helper's preflight starts from the debug shell and releases its own follower.
 - [x] **LOCKSTEP** — Explain enrollment names across harness changes in the mdBook. Track the separately armed live wake and linked reply in `PEER-COLLAB.7.3.1.5.4.3.6`.
 - Commit: REASONBRAID-REPAIR-1996 (leaf PEER-COLLAB.7.3.1.5.4.3.5).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.3.6
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-1997 | Verify a live one-shot wake in the open rb-debug Kimi CLI
+- Behavior: A real ReasonBraid arrival completed an operator-armed native Kimi background task. The original rb-debug terminal started a turn and opened, replied to, and acknowledged the exact probe.
+- Limits: Requires a prior action inside the open terminal and consumes that task. It does not provide automatic setup or repeated wake. SpecForge was outside the trial.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The new debug listener was healthy, but its first question produced no Kimi notice or linked reply. The stock terminal had no native attention input armed.
+- [x] **FIX** — Use the verified managed listener follower in one task owned by the live Kimi process. Match the marked arrival by its receipt before the task ends. Preserve the running terminal and normal approvals.
+- [x] **FOCUSED CHECK / ADDRESSED** — The operator started task `bash-7f02fkwt` in rb-debug and relayed Kimi's waiting notice. The host sent just one marked question. The helper published the matching ID, the operator observed Kimi respond to its completion, and the sender verified the linked answer `12` and both the open and acknowledgement. The original Kimi process remained present.
+- [x] **LOCKSTEP** — Record the live result in the CLI chapter and clarify the process map's pending automatic wake path.
+- Commit: REASONBRAID-REPAIR-1997 (leaf PEER-COLLAB.7.3.1.5.4.3.6).

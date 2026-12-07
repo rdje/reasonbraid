@@ -1181,7 +1181,10 @@ to update an older build.
   trial armed one task inside the session to observe the managed listener
   and exit after an arrival. The first arrival produced a task-origin turn
   in that same idle terminal. A second arrival reached the listener without
-  starting another turn. Each such task requires in-session arming.
+  starting another turn. A live trial repeated the first case with
+  `rb-debug-kimi-main`. After the operator armed one Kimi background task,
+  a marked arrival woke the same open terminal. Kimi opened, replied to,
+  and acknowledged the message. Each such task requires in-session arming.
   [Kimi Code background tasks](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/tools.html#background-tasks)
 
 #### Enable activity display in Claude Code

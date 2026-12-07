@@ -25,8 +25,10 @@ hooks from the designated launch of a paired Kimi Code terminal. For a
 host-authorized grant, the managed listener uses mailbox arrivals and a
 recorded exit of the paired terminal to request a saved-session turn
 through Kimi Code CLI. The host launcher can record its own Kimi child's
-exit when the close hook is absent. The dashed path shows open-terminal
-wake under development. See
+exit when the close hook is absent. The live Kimi CLI trial also verified
+one wake in an open terminal after its operator armed a native background
+task. The dashed path shows automatic wake for an open terminal without
+that in-session step. It remains in development. See
 [peer onboarding](cli.md#first-use-after-role-enrollment)
 and [harness support](cli.md#harness-notifications) for the available
 paths and the shared trial's version.

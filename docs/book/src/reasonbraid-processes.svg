@@ -9,7 +9,8 @@
     With a grant, the managed listener uses mailbox events and a matching
     terminal exit to request a saved-session turn through Kimi Code CLI.
     The host can record the exit of a terminal it launched.
-    Wake of an open stock Kimi terminal remains in development.
+    Automatic wake for an open Kimi terminal without in-session arming
+    remains in development.
   </desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse">
@@ -85,7 +86,7 @@
   <path class="link" d="M535 608v26"/>
 
   <path class="link pending" d="M36 743h38"/>
-  <text class="detail" x="87" y="748" style="text-anchor:start">Wake of an open Kimi Code terminal in development</text>
+  <text class="detail" x="87" y="748" style="text-anchor:start">Automatic wake for an open Kimi terminal in development</text>
   <path class="link" d="M36 776h38"/>
   <text class="detail" x="87" y="781" style="text-anchor:start">Existing process or interface</text>
 </svg>

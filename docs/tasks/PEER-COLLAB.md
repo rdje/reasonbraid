@@ -52154,7 +52154,7 @@ silently promoted.
                   workspace and records trial markers on the ReasonBraid
                   volume.
               - ID: `PEER-COLLAB.7.3.1.5.4.3.7`
-                Status: `active` — keep managed activity displays alive during publication.
+                Status: `done` — keep managed displays, status and stop working during publication.
                 Owner: engineering, after the December 7 cleanup.
                 - ID: `PEER-COLLAB.7.3.1.5.4.3.7.1`
                   Status: `done` — record the live exit and the snapshot replacement behavior.
@@ -52170,14 +52170,12 @@ silently promoted.
                     receives the next event once. Keep the owner, volume,
                     regular-file and hardlink refusals for named state.
                 - ID: `PEER-COLLAB.7.3.1.5.4.3.7.3`
-                  Status: `pending` — verify other managed mailbox reads during publication.
-                  Owner: engineering, after loaded-build registration in
-                    `PEER-COLLAB.7.3.1.5.4.3.2.2`, before managed listener rollout.
-                  Reproduction: the status and stop observers still use the
-                    strict snapshot read that refused the activity follower's
-                    detached descriptor. Exercise a stream-state transition
-                    during status and a stop request during the worker's
-                    control poll through their own entry points.
+                  Status: `done` — keep status and stop working during publication.
+                  Owner: REASONBRAID-REPAIR-2003, after clean `2cc10b34`.
+                  Reproduction: the previous status and stop observers used
+                    the strict snapshot read that refused the activity
+                    follower's detached descriptor. Force a stream update
+                    during status and a stop during the worker's control poll.
                   Acceptance: concurrent publication preserves a truthful status
                     and a normal stop. Keep the named-file checks and the
                     meaning of an absent registration or control record.
@@ -52596,7 +52594,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. Exact lock and loaded-worker diagnostics and focused follower replacement controls passed. Next `PEER-COLLAB.7.3.1.5.4.3.7.3` covers the status and stop observers during publication. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. Lock and loaded-worker diagnostics, follower replacement, and status and stop publication controls passed. Next `PEER-COLLAB.7.3.1.5.4.2.2.6` recovers eligible saved-session wakes from transient predispatch failures. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97443,3 +97441,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same real CLI test checks aliases, separate roles, stop, a free binding and legacy managed locks with a retained worker record. A read-only live check using the new checkout CLI reports the existing managed listener ready with its role lock and a null worker identity.
 - [x] **LOCKSTEP** — Update the CLI help and the mdBook's CLI and storage chapters. Continue with `PEER-COLLAB.7.3.1.5.4.3.7.3`.
 - Commit: REASONBRAID-REPAIR-2002 (leaf PEER-COLLAB.7.3.1.5.4.3.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.3.7.3
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2003 | Keep managed status and stop working during publication
+- Behavior: Stream status and stop observers reopen a snapshot detached by concurrent publication. They preserve the meaning of absent state and the validation of the replacement.
+- Limits: Focused native verification on macOS. A rapidly changing record can exhaust the bounded reopen attempts and return a local-state error. Shared activation and live harness qualification remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — `cargo test --offline --locked -j 1 -p reasonbraid-cli --lib mailbox::listener_tests::managed_listener_ -- --test-threads=1` on the prior reader exits 101. The real status entry point fails during the controlled stream update and the real managed run fails during its own accepted stop request.
+- [x] **ROOT CAUSE** — The fixtures replace each snapshot after its descriptor opens and observe the link count drop to zero. Stream status and control readers propagate the strict file-validation error from `state_store.rs`.
+- [x] **FIX** — Select the bounded reopen for local stream status and stop observers, including supervisor and managed-wake control reads. Ordinary state loading remains strict and the activity follower retains its polling behavior.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -j 1 -p reasonbraid-cli --lib -- mailbox::listener_tests::managed_listener_ managed_activity_follower_ state_store::unix::tests::oversized_reads_and_writes_are_bounded_without_erasing_state --test-threads=1` passes all five cases. Status reports the newly published ready snapshot and the worker exits normally after the accepted stop.
+- [x] **NO REGRESSION** — Status reports a missing stream snapshot as unknown and refuses a hardlinked named snapshot. The follower's event ordering and named-file refusal and the state-size bound pass.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and storage chapters. Continue with safe predispatch retries under `PEER-COLLAB.7.3.1.5.4.2.2.6` before reconciling uncertain native outcomes.
+- Commit: REASONBRAID-REPAIR-2003 (leaf PEER-COLLAB.7.3.1.5.4.3.7.3).

@@ -97,6 +97,11 @@ its managed registration, then publishes state changes atomically. The
 status command consults the live locks before reporting that record. A
 retained stream record alone gives no ready status after exit.
 
+Stream status and stop observers reopen a snapshot when publication has
+already replaced the file they opened. They validate the replacement
+before using it. If publication keeps replacing the opened file, the
+bounded retries end with a local-state error.
+
 `rb mailbox listener supervise` holds a per-binding supervisor lease during
 worker replacement. A generation stored with that lease binds the child to
 its owning supervisor and prevents a saved name from switching a replacement

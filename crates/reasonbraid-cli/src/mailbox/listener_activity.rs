@@ -152,48 +152,12 @@ fn write_activity(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{state_store::after_next_snapshot_open, StoredPrincipal};
-    use reasonbraid_core::{AgentRoleId, TenantId};
+    use crate::{mailbox::listener_tests::Fixture, state_store::after_next_snapshot_open};
     use std::fs;
     use std::os::unix::fs::MetadataExt;
-    use std::path::PathBuf;
     use std::rc::Rc;
 
-    struct Fixture {
-        cfg: Config,
-        state: StateFile,
-        managed: PathBuf,
-    }
-
     impl Fixture {
-        fn new() -> Self {
-            let cfg = Config {
-                server_base: "http://127.0.0.1:4310".into(),
-                state_dir: crate::state_store::mailbox_workspace_root()
-                    .unwrap()
-                    .join("target/cli-state-controls")
-                    .join(format!("follower-{}", Uuid::now_v7())),
-            };
-            fs::create_dir_all(&cfg.state_dir).unwrap();
-            let mut state = StateFile::default();
-            state.principals.insert(
-                "fixture".into(),
-                StoredPrincipal {
-                    kind: "role".into(),
-                    id: AgentRoleId::new().to_string(),
-                    tenant: TenantId::new().to_string(),
-                    server: Some(cfg.server_base.clone()),
-                },
-            );
-            let (api, role) = role_mailbox(&cfg, &state, Some("fixture"), false).unwrap();
-            let managed = listener_path(&cfg, &api, &role).join("managed");
-            Self {
-                cfg,
-                state,
-                managed,
-            }
-        }
-
         async fn follow(&self, output: &mut Vec<u8>) -> Result<(), CliError> {
             run_listener_follow(
                 &self.cfg,
@@ -208,15 +172,9 @@ mod tests {
         }
     }
 
-    impl Drop for Fixture {
-        fn drop(&mut self) {
-            fs::remove_dir_all(&self.cfg.state_dir).unwrap();
-        }
-    }
-
     #[tokio::test]
     async fn managed_activity_follower_survives_snapshot_replacement() {
-        let fixture = Fixture::new();
+        let fixture = Fixture::new("http://127.0.0.1:1".into());
         let _registration = MailboxRecord::open(&fixture.managed).unwrap();
         let activity = fixture.managed.join("activity");
         let mut writer = ActivityWriter::open(&activity).unwrap();
@@ -268,7 +226,7 @@ mod tests {
 
     #[tokio::test]
     async fn managed_activity_follower_refuses_hardlinked_snapshot() {
-        let fixture = Fixture::new();
+        let fixture = Fixture::new("http://127.0.0.1:1".into());
         let _registration = MailboxRecord::open(&fixture.managed).unwrap();
         let activity = fixture.managed.join("activity");
         let _writer = ActivityWriter::open(&activity).unwrap();

@@ -319,7 +319,7 @@ pub async fn run(
     }
     let path = listener_path(cfg, &api, &role);
     let stopped = || -> Result<bool, CliError> {
-        Ok(MailboxRecord::read(&path.join("managed/control"))?.as_deref() == Some(b"stop"))
+        Ok(MailboxRecord::read_current(&path.join("managed/control"))?.as_deref() == Some(b"stop"))
     };
     if stopped()? {
         return Ok(Status::InactiveGrant.json());

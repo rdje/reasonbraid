@@ -920,7 +920,9 @@ a stalled mailbox event stream, or a retryable failure to connect. A free
 binding or an ordinary listener reports `"managed":false,"stream":null`.
 A managed worker from an
 earlier build can report `"managed":true,"stream":null`. The status
-command reads local state and leaves the server untouched.
+command reads local state and leaves the server untouched. If the worker
+replaces its stream snapshot while status opens it, status tries the
+published file again.
 
 The listener prints one JSON record per line and flushes each record as it
 occurs. It reads a page of up to 20 waiting messages on connection and when
@@ -1024,8 +1026,9 @@ managed listener. Use `status` to confirm `{"owned":false}` after exit.
 A free role or one using ordinary `rb mailbox listen` returns
 `{"stop_requested":false}`. A second role's listener keeps its own
 connection. The stop request also works while a managed listener is
-reconnecting. Run the foreground command again to resume receiving
-activity.
+reconnecting. A worker reading the old control snapshot reopens it when
+that snapshot is replaced. Run the foreground command again to resume
+receiving activity.
 
 #### Keep a mailbox listener running with recovery
 

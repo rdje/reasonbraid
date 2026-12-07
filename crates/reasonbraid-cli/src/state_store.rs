@@ -551,6 +551,7 @@ mod unix {
     enum SnapshotRead {
         Strict,
         Polling,
+        Current,
     }
 
     impl Directory {
@@ -645,20 +646,33 @@ mod unix {
         }
 
         fn read_snapshot(&self, purpose: SnapshotRead) -> Result<Option<Vec<u8>>, CliError> {
-            let Some(file) = self.open_descriptor(STATE)? else {
-                return Ok(None);
+            // A live reader can retry a replacement without waiting on the writer.
+            let mut remaining_reopens = 2;
+            let (file, meta) = loop {
+                let Some(file) = self.open_descriptor(STATE)? else {
+                    return Ok(None);
+                };
+                #[cfg(test)]
+                if let Some(after_open) = AFTER_SNAPSHOT_OPEN.take() {
+                    after_open(&file);
+                }
+                let meta = owned_metadata(&file, self.device, false)?;
+                if meta.nlink() == 0 {
+                    match purpose {
+                        SnapshotRead::Polling => return Ok(None),
+                        SnapshotRead::Current if remaining_reopens > 0 => {
+                            remaining_reopens -= 1;
+                            continue;
+                        }
+                        SnapshotRead::Current => {
+                            return Err(invalid("local state changed repeatedly while being read"));
+                        }
+                        SnapshotRead::Strict => (),
+                    }
+                }
+                require_single_link(&meta)?;
+                break (file, meta);
             };
-            #[cfg(test)]
-            if let Some(after_open) = AFTER_SNAPSHOT_OPEN.take() {
-                after_open(&file);
-            }
-            let meta = owned_metadata(&file, self.device, false)?;
-            if matches!(purpose, SnapshotRead::Polling) && meta.nlink() == 0 {
-                // A concurrent rename can detach this descriptor before validation.
-                // The polling caller can read the next snapshot without using it.
-                return Ok(None);
-            }
-            require_single_link(&meta)?;
             if meta.len() > MAX_STATE_BYTES as u64 {
                 return Err(invalid("local state exceeds the 8 MiB limit"));
             }
@@ -881,6 +895,11 @@ mod unix {
             self.0.read_snapshot(SnapshotRead::Polling)
         }
 
+        /// Reopen a snapshot detached after opening while preserving real absence.
+        pub(crate) fn read_current(&self) -> Result<Option<Vec<u8>>, CliError> {
+            self.0.read_snapshot(SnapshotRead::Current)
+        }
+
         pub(crate) fn is_owned(&self) -> Result<bool, CliError> {
             Ok(self.held_lock()?.is_some())
         }
@@ -904,6 +923,10 @@ mod unix {
     impl MailboxRecord {
         pub(crate) fn read(path: &Path) -> Result<Option<Vec<u8>>, CliError> {
             Self::reader(path)?.map_or(Ok(None), |record| record.read())
+        }
+
+        pub(crate) fn read_current(path: &Path) -> Result<Option<Vec<u8>>, CliError> {
+            Self::reader(path)?.map_or(Ok(None), |record| record.read_current())
         }
 
         pub(crate) fn open(path: &Path) -> Result<Self, CliError> {

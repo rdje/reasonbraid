@@ -15,6 +15,8 @@ mod kimi_managed_wake;
 mod listener_activity;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_supervisor;
+#[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+mod listener_tests;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_worker;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -648,7 +650,7 @@ fn listener_status(path: &std::path::Path) -> Result<ListenerStatus, CliError> {
     let managed = owned && MailboxRecord::is_owned(&registration)?;
     let stream = registration.join("stream");
     let stream = if managed && MailboxRecord::is_owned(&stream)? {
-        MailboxRecord::read(&stream)?
+        MailboxRecord::read_current(&stream)?
             .as_deref()
             .map(serde_json::from_slice::<ListenerStreamState>)
             .transpose()
@@ -757,7 +759,7 @@ pub async fn run_managed_listener(
             }
             None => true,
         };
-        Ok(supervisor_alive && listener_should_run(control.read()?)?)
+        Ok(supervisor_alive && listener_should_run(control.read_current()?)?)
     };
     let stop = async {
         while running()? {

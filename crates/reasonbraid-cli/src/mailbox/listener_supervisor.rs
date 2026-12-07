@@ -83,7 +83,8 @@ pub async fn run_listener_start(
 }
 
 fn startup_status(path: &Path, preserve_stop: bool) -> Result<Option<&'static str>, CliError> {
-    let stopped = MailboxRecord::read(&path.join("managed/control"))?.as_deref() == Some(b"stop");
+    let stopped =
+        MailboxRecord::read_current(&path.join("managed/control"))?.as_deref() == Some(b"stop");
     if stopped && preserve_stop {
         return Ok(Some(
             "Mailbox listener is stopped. Use rb mailbox listener start to resume it.\n",
@@ -163,11 +164,11 @@ pub async fn run_listener_supervisor(
         .stdin(Stdio::null())
         .kill_on_drop(true);
 
-    while listener_should_run(control.read()?)? {
+    while listener_should_run(control.read_current()?)? {
         let exit = worker.status().await.map_err(|error| {
             CliError::state(format!("Could not run a managed mailbox worker: {error}"))
         })?;
-        if exit.success() || !listener_should_run(control.read()?)? {
+        if exit.success() || !listener_should_run(control.read_current()?)? {
             break;
         }
         let Some(signal) = exit.signal() else {

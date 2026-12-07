@@ -407,6 +407,9 @@ enum MailboxListenerCommand {
         /// Include the latest paired harness observation.
         #[arg(long)]
         harness: bool,
+        /// Include the exact held lock for the selected binding.
+        #[arg(long)]
+        owner: bool,
     },
     /// Accept a native Kimi Code lifecycle callback on standard input.
     KimiHook,
@@ -1926,7 +1929,12 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
-            command: MailboxListenerCommand::Status { stream, harness },
+            command:
+                MailboxListenerCommand::Status {
+                    stream,
+                    harness,
+                    owner,
+                },
         }) => reasonbraid_cli::mailbox::run_listener_status(
             cfg,
             &state,
@@ -1934,6 +1942,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             explicit_server,
             stream,
             harness,
+            owner,
         ),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {

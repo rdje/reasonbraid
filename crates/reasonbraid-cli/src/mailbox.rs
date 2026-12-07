@@ -574,17 +574,31 @@ pub fn run_listener_status(
     explicit_server: bool,
     with_stream: bool,
     with_harness: bool,
+    with_owner: bool,
 ) -> Result<String, CliError> {
     use state_store::MailboxRecord;
+    use std::os::unix::fs::MetadataExt;
 
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let path = listener_path(cfg, &api, &role);
-    let mut status = if with_stream {
-        json!(listener_status(&path)?)
+    let (mut status, lock) = if with_stream {
+        let observation = listener_status(&path)?;
+        (json!(&observation), observation.lock)
     } else {
-        let owned = MailboxRecord::is_owned(&path)?;
-        json!({"owned": owned})
+        let lock = MailboxRecord::held_lock(&path)?;
+        (json!({"owned": lock.is_some()}), lock)
     };
+    if with_owner {
+        status["owner"] = json!(lock.map(|lock| {
+            json!({
+                "binding": path.file_name().and_then(std::ffi::OsStr::to_str),
+                "lock": {
+                    "device": lock.dev().to_string(),
+                    "inode": lock.ino().to_string(),
+                },
+            })
+        }));
+    }
     if with_harness {
         status["harness"] = kimi_cli::status(&path)?;
         if let Some(wake) = kimi_managed_wake::status(&path)? {
@@ -616,13 +630,16 @@ struct ListenerStatus {
     owned: bool,
     managed: bool,
     stream: Option<ListenerStreamState>,
+    #[serde(skip)]
+    lock: Option<std::fs::Metadata>,
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 fn listener_status(path: &std::path::Path) -> Result<ListenerStatus, CliError> {
     use state_store::MailboxRecord;
 
-    let owned = MailboxRecord::is_owned(path)?;
+    let lock = MailboxRecord::held_lock(path)?;
+    let owned = lock.is_some();
     let registration = path.join("managed");
     let managed = owned && MailboxRecord::is_owned(&registration)?;
     let stream = registration.join("stream");
@@ -635,15 +652,16 @@ fn listener_status(path: &std::path::Path) -> Result<ListenerStatus, CliError> {
     } else {
         None
     };
-    let (owned, managed, stream) = if managed && !MailboxRecord::is_owned(&registration)? {
-        (MailboxRecord::is_owned(path)?, false, None)
+    let (lock, managed, stream) = if managed && !MailboxRecord::is_owned(&registration)? {
+        (MailboxRecord::held_lock(path)?, false, None)
     } else {
-        (owned, managed, stream)
+        (lock, managed, stream)
     };
     Ok(ListenerStatus {
-        owned,
+        owned: lock.is_some(),
         managed,
         stream,
+        lock,
     })
 }
 

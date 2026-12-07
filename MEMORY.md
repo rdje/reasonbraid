@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1997` — verify an armed one-shot wake in the live rb-debug Kimi terminal.
+- latest_commit: `REASONBRAID-REPAIR-1998` — diagnose the exact held mailbox lock for a saved role.
 - active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.5.4` (`active`).
-- next_action: Preserve the verified one-shot wake in the open rb-debug Kimi terminal. Automatic arming and repeated wake in a stock terminal remain blocked under `PEER-COLLAB.7.3.1.5.4.2.2.1`. Continue role-specific worker diagnostics under `PEER-COLLAB.7.3.1.5.4.3.2` when the external wake path is blocked.
+- next_action: Add the live managed worker's registration and loaded build identity under `PEER-COLLAB.7.3.1.5.4.3.2.2`. Continue debugging with `rb-debug-kimi-main` through the saved Codex mailbox. Automatic arming and repeated stock-terminal wake remain blocked under `.7.3.1.5.4.2.2.1`.

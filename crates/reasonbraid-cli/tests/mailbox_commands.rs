@@ -3054,6 +3054,7 @@ async fn assert_listener_notices(options: &[&str], expected: &[String]) {
 async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
     use axum::body::Body;
     use futures_util::{stream, StreamExt};
+    use std::os::unix::fs::MetadataExt;
     use tokio::io::{AsyncBufReadExt, BufReader};
     use tokio::sync::Notify;
 
@@ -3158,6 +3159,15 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
             json!({"owned": owned, "managed": managed, "stream": stream})
         );
     };
+    let owner_status = async |alias: &str, stream: bool| {
+        let mut args = vec!["mailbox", "listener", "status", "--owner", "--as", alias];
+        if stream {
+            args.push("--stream");
+        }
+        let (ok, out, err) = rb_with_input(&fixture, None, &args, None).await;
+        assert!(ok, "{err}");
+        serde_json::from_str::<Value>(&out).unwrap()
+    };
     let launch = |alias: &str, managed: bool| {
         let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
         if managed {
@@ -3203,6 +3213,10 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         .await
         .expect("local status should work before the server starts");
     assert_stream("primary", false, false, None).await;
+    assert_eq!(
+        owner_status("primary", false).await,
+        json!({"owned": false, "owner": null})
+    );
     assert_stop("primary", false).await;
     assert!(!directory.join("listeners").exists());
     let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
@@ -3211,6 +3225,22 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
     assert_stream("same-role", true, false, None).await;
     assert_ownership("same-role", true).await;
     assert_ownership("other", false).await;
+    let selected = owner_status("primary", false).await;
+    let held = &selected["owner"];
+    let binding = held["binding"].as_str().unwrap();
+    let metadata = directory
+        .join("listeners")
+        .join(binding)
+        .join("state.lock")
+        .metadata()
+        .unwrap();
+    assert_eq!(selected["owned"], true);
+    assert_eq!(held["lock"]["device"], metadata.dev().to_string());
+    assert_eq!(held["lock"]["inode"], metadata.ino().to_string());
+    let alias = owner_status("same-role", true).await;
+    assert_eq!(alias["owner"], *held);
+    assert_eq!(alias["managed"], false);
+    assert!(owner_status("other", true).await["owner"].is_null());
     let (ok, out, err) = tokio::time::timeout(
         Duration::from_secs(5),
         rb_with_input(
@@ -3250,8 +3280,12 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         .unwrap();
     assert!(ready.contains("ReasonBraid mailbox connected."));
     assert_stream("other", true, true, Some("ready")).await;
+    let independent_status = owner_status("other", true).await;
+    assert_ne!(independent_status["owner"]["binding"], binding);
+    assert_eq!(independent_status["stream"], "ready");
     owner.kill().await.unwrap();
     assert_ownership("primary", false).await;
+    assert!(owner_status("primary", false).await["owner"].is_null());
     assert_ownership("other", true).await;
     let (mut replacement, _replacement_notices) = start("same-role", true).await;
     assert_stop("primary", true).await;

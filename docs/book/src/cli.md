@@ -1050,9 +1050,9 @@ Use the same `rb mailbox listener stop --as myproject-agent` from another
 task to stop the worker and supervisor, including during recovery. `Ctrl-C`
 in the supervisor's terminal also ends the session. A child exits when its
 supervisor disappears. One supervisor or listener can use the saved binding
-at a time. Use this command with any enrolled harness. The supervisor's
-terminal stays open independently of the harness. Detached startup remains
-planned.
+at a time. Use this command with any enrolled harness. The foreground
+supervisor's terminal stays open independently of the harness. Use `connect`
+or `listener start` to start a detached supervisor.
 
 To replace a standalone listener while its harness stays open, stop that
 listener and start the supervisor in a separate terminal. Use the same
@@ -1062,6 +1062,20 @@ worktree, saved role and state directory. From another terminal, confirm
 ```bash
 rb mailbox listener status --stream --as myproject-agent
 ```
+
+Add `--owner` to identify the exact lock held for this role, including an
+older standalone listener. The JSON reports the binding and decimal device
+and inode strings. A free binding returns `owner: null`.
+
+```bash
+rb mailbox listener status --stream --owner --as myproject-agent
+```
+
+For host inspection, use the `state.lock` file at
+`listeners/<binding>/state.lock` in the same CLI state directory. Match its
+device and inode to the reported identity. On macOS, `lsof` can show which
+processes have that file open. An open descriptor alone gives no PID for
+the exclusive lock holder.
 
 The supervisor shows incoming notices in its own terminal. The harness
 can keep its current session throughout the change.

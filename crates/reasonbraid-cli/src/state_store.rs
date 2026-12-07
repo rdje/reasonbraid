@@ -664,7 +664,7 @@ mod unix {
             Ok(held)
         }
 
-        fn check_lock(&self, held: &File) -> Result<(), CliError> {
+        fn check_lock(&self, held: &File) -> Result<Metadata, CliError> {
             let current = self
                 .open_file(LOCK)?
                 .ok_or_else(|| invalid("local state lock was removed while held"))?;
@@ -675,8 +675,7 @@ mod unix {
             if (a.dev(), a.ino()) != (b.dev(), b.ino()) {
                 return Err(invalid("local state lock identity changed while held"));
             }
-            metadata(held, self.device, false)?;
-            Ok(())
+            metadata(held, self.device, false)
         }
 
         fn checkpoint(&self, point: Checkpoint) -> Result<(), CliError> {
@@ -823,8 +822,12 @@ mod unix {
         }
 
         pub(crate) fn is_owned(&self) -> Result<bool, CliError> {
+            Ok(self.held_lock()?.is_some())
+        }
+
+        pub(crate) fn held_lock(&self) -> Result<Option<Metadata>, CliError> {
             let Some(file) = self.0.open_file(LOCK)? else {
-                return Ok(false);
+                return Ok(None);
             };
             let owned = match rustix::io::retry_on_intr(|| {
                 fs::flock(&file, FlockOperation::NonBlockingLockShared)
@@ -833,8 +836,8 @@ mod unix {
                 Err(Errno::WOULDBLOCK) => true,
                 Err(error) => return Err(failure("lock observation failed", error)),
             };
-            self.0.check_lock(&file)?;
-            Ok(owned)
+            let metadata = self.0.check_lock(&file)?;
+            Ok(owned.then_some(metadata))
         }
     }
 
@@ -861,6 +864,10 @@ mod unix {
 
         pub(crate) fn is_owned(path: &Path) -> Result<bool, CliError> {
             Self::reader(path)?.map_or(Ok(false), |record| record.is_owned())
+        }
+
+        pub(crate) fn held_lock(path: &Path) -> Result<Option<Metadata>, CliError> {
+            Self::reader(path)?.map_or(Ok(None), |record| record.held_lock())
         }
 
         pub(crate) fn load(&self) -> Result<Option<Vec<u8>>, CliError> {

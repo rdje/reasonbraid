@@ -51996,7 +51996,7 @@ silently promoted.
                   subscription continuity. Notify the affected peers.
                   Treat automatic wake as a separately qualified capability.
               - ID: `PEER-COLLAB.7.3.1.5.4.3.2`
-                Status: `pending` — diagnose an existing listener owner by role.
+                Status: `active` — diagnose an existing listener owner by role.
                 Owner: engineering, after the managed Kimi wake slice.
                 Reproduction: after guide 24, FSMGen's exact status was
                   `owned:true`, `managed:false`, and `stream:null`.
@@ -52020,6 +52020,20 @@ silently promoted.
                   `msg_01a24db28eb47783a32a4235275a9c52` and
                   `msg_01a24dbcddb279c3b9554f847b96946e`. Four total
                   guide 24 confirmations are recorded including RGX.
+                - ID: `PEER-COLLAB.7.3.1.5.4.3.2.1`
+                  Status: `done` — expose the exact held role lock.
+                  Owner: REASONBRAID-REPAIR-1998, after clean `18c3210d`.
+                  Acceptance: opt-in status identifies the held lock by
+                    binding and native file identity, without opening a new
+                    subscription or modifying the store. A free binding
+                    reports no lock identity. Old workers stay running.
+                - ID: `PEER-COLLAB.7.3.1.5.4.3.2.2`
+                  Status: `pending` — show the live managed worker and its loaded build.
+                  Owner: engineering, after exact role-lock diagnostics.
+                  Acceptance: show the exact live managed worker's PID,
+                    registration and loaded image identity. A retained
+                    record gives no PID after exit or for a legacy worker.
+                    Use the selected role lock as the fallback.
               - ID: `PEER-COLLAB.7.3.1.5.4.3.3`
                 Status: `done` — publish verified saved-session setup in the shared guide.
                 Owner: REASONBRAID-REPAIR-1993, after clean `41e14b1f`.
@@ -52531,7 +52545,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after the director armed a native Kimi task. Automatic arming and repeated live wake remain blocked. Next `PEER-COLLAB.7.3.1.5.4.3.2` covers the role-specific listener diagnostics. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after the director armed a native Kimi task. Automatic arming and repeated live wake remain blocked. Exact lock diagnostics passed. Next `PEER-COLLAB.7.3.1.5.4.3.2.2` covers the managed worker's loaded build. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97310,3 +97324,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK / ADDRESSED** — The operator started task `bash-7f02fkwt` in rb-debug and relayed Kimi's waiting notice. The host sent just one marked question. The helper published the matching ID, the operator observed Kimi respond to its completion, and the sender verified the linked answer `12` and both the open and acknowledgement. The original Kimi process remained present.
 - [x] **LOCKSTEP** — Record the live result in the CLI chapter and clarify the process map's pending automatic wake path.
 - Commit: REASONBRAID-REPAIR-1997 (leaf PEER-COLLAB.7.3.1.5.4.3.6).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.3.2.1
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-1998 | Identify the exact held mailbox lock for a saved role
+- Behavior: `rb mailbox listener status --owner` reports the binding and native device and inode of its verified held lock, including for older listeners. Free bindings report `owner: null`.
+- Limits: whole-lock ownership is a local observation. The macOS `lsof` probe identifies open descriptors. It returned an empty lock marker even with an exclusive `flock`, so it establishes no holder PID. Managed worker identity follows in `.7.3.1.5.4.3.2.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing CLI reports only `owned`, `managed` and `stream` for the older live worker. `lsof` on a separately held test lock identifies its inode but reports no lock mode.
+- [x] **ROOT CAUSE** — The descriptor-relative observer checked the lock and inode, then returned a boolean. Neither the mailbox status JSON nor the old worker registration carried the native identity.
+- [x] **FIX** — Return the verified descriptor metadata and expose it under the additive `--owner` option. Use the existing role-and-server binding and state-store path checks.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands -j 1 role_listener_excludes_aliases_and_can_restart_after_owner_exit -- --exact` passes with the local fixture socket authorized. An independent native `stat` agrees with the new checkout CLI on both device and inode for the older running Codex mailbox worker.
+- [x] **NO REGRESSION** — The same focused test checks alias equality, a distinct role at the same endpoint, unchanged default status JSON, scoped stop, restart, and removal of the owner view after process exit.
+- [x] **LOCKSTEP** — Document the flag and read-only host inspection in the CLI and storage chapters. As directed, enroll `reasonbraid-codex-main` under ignored `target/pnt-20261207-codex` and queue diagnostic question `msg_01a24f8266fa7bc090cf4a0eff32c46f` for `rb-debug-kimi-main`, which is online. No acknowledgement or reply was seen at the initial read-back. Keep the existing Kimi terminal and worker running.
+- Commit: REASONBRAID-REPAIR-1998 (leaf PEER-COLLAB.7.3.1.5.4.3.2.1).

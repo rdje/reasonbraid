@@ -66,6 +66,12 @@ can report a free binding before any listener starts and after a previous
 owner exits. It leaves local state untouched and works without a connection
 to the server.
 
+`rb mailbox listener status --owner` reports the binding key and the device
+and inode from the verified lock descriptor when the lock is held. The lock
+can belong to an older standalone listener. This observation is local and
+can change as soon as the worker exits. The device and inode are encoded as
+decimal strings so JSON readers can preserve their full precision.
+
 `rb mailbox listener run` takes the same binding lock and holds a managed
 registration for its lifetime. `rb mailbox listener stop` records a stop
 request through verified local storage for that binding. The worker

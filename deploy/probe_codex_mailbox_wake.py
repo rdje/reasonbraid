@@ -5,6 +5,7 @@ import argparse
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from itertools import count
 import json
 import os
 from pathlib import Path
@@ -21,7 +22,7 @@ from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from probe_harness_startup import MODEL, provider_fixture
+from probe_harness_startup import MODEL, provider_fixture, response_stream
 from project_env import local_directory
 
 
@@ -49,12 +50,14 @@ def mailbox_fixture(role, sender):
     stopping = Event()
 
     def arrive():
+        message_id = f"msg_{uuid4()}"
         with lock:
             messages.insert(0, {
-                "message_id": f"msg_{uuid4()}", "sender_id": sender, "kind": "question",
+                "message_id": message_id, "sender_id": sender, "kind": "question",
                 "created_at": timestamp(), "body": PRIVATE_MAIL,
             })
         notices.put_nowait(b"event: mailbox_changed\ndata: {}\n\n")
+        return message_id
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -198,7 +201,7 @@ def isolate_codex(work, provider):
     }
 
 
-def probe(codex, rb, work, provider, requests, mailbox, arrive, role, sender):
+def prepare_probe(codex, work, provider, mailbox, role, sender):
     endpoint = work / "s"
     workspace = work / "workspace"
     workspace.mkdir(mode=0o700)
@@ -230,9 +233,65 @@ def probe(codex, rb, work, provider, requests, mailbox, arrive, role, sender):
             "role_id": role, "thread_id": thread, "workspace": str(workspace), "socket": str(endpoint),
         },
         "senders": [sender], "kinds": ["question"],
-        "since": timestamp(-60), "expires_at": timestamp(90),
+        "since": timestamp(-60), "expires_at": timestamp(120),
     }
-    watch_env = dict(env, REASONBRAID_CLI_STATE=str(state), REASONBRAID_SERVER=mailbox)
+    return grant, dict(env, REASONBRAID_CLI_STATE=str(state), REASONBRAID_SERVER=mailbox)
+
+
+def provider_posts(requests, expected_count):
+    posts = [row for row in requests if row["method"] == "POST"]
+    require(len(posts) == expected_count, f"Expected {expected_count} synthetic provider requests")
+    require(all(PRIVATE_MAIL not in row["body"] and not row["authorization_present"]
+                for row in posts), "Unexpected mailbox text or authentication in provider requests")
+    return posts
+
+
+@contextmanager
+def terminal_provider_fixture(responses):
+    requests = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_POST(self):
+            if self.path != "/v1/responses":
+                self.send_error(404)
+                return
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 2 * 1024 * 1024:
+                self.send_error(413)
+                return
+            requests.append({"method": "POST", "body": self.rfile.read(length).decode(),
+                             "authorization_present": "Authorization" in self.headers})
+            try:
+                respond = responses.get_nowait()
+            except Empty:
+                status, content_type, body = 200, "text/event-stream", response_stream()
+            else:
+                status, content_type, body = respond()
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            try:
+                self.end_headers()
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                # The controlled interruption can close the request first.
+                pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            yield server.server_port, requests
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+def probe(codex, rb, work, grant, watch_env, requests, arrive):
+    endpoint = Path(grant["pairing"]["socket"])
     args = [rb, "mailbox", "wake", "codex-watch", "--as", "wake-probe"]
     with process(args, watch_env, work / "watcher.log", interactive=True) as watcher:
         send(watcher, grant)
@@ -242,7 +301,7 @@ def probe(codex, rb, work, provider, requests, mailbox, arrive, role, sender):
             return read_until(watcher, lambda row: row.get("status") == status, status)
 
         observe("waiting_for_mail")
-        with app_server(codex, env, work, endpoint, "without-frontend"):
+        with app_server(codex, watch_env, work, endpoint, "without-frontend"):
             observed = subprocess.run(
                 [rb, "mailbox", "session-state", "wake-probe", "--as", "wake-probe", "--json"],
                 cwd=ROOT, env=watch_env, input=json.dumps(grant["pairing"]),
@@ -257,34 +316,144 @@ def probe(codex, rb, work, provider, requests, mailbox, arrive, role, sender):
 
         arrive()
         observe("daemon_unavailable")
-        with app_server(codex, env, work, endpoint, "recovered"):
+        with app_server(codex, watch_env, work, endpoint, "recovered"):
             observe("submitted")
             observe("waiting_for_mail")
 
-    posts = [row for row in requests if row["method"] == "POST"]
-    require(len(posts) == 3, "Expected exactly three synthetic provider requests")
+    posts = provider_posts(requests, expected_count=3)
     require(all(WAKE in row["body"] for row in posts[1:]), "Expected the fixed wake input")
-    require(all(PRIVATE_MAIL not in row["body"] and not row["authorization_present"]
-                for row in posts), "Unexpected mailbox text or authentication in provider requests")
     print("CODEX-MAILBOX-WAKE: unloaded thread and recovered daemon each ran one inbox check")
+
+
+@contextmanager
+def control_connection(binary, endpoint, env, work):
+    with process([binary, endpoint], env, work / "control.log", interactive=True) as control:
+        ids = count(1)
+
+        def call(method, params):
+            request_id = next(ids)
+            send(control, {"id": request_id, "method": method, "params": params})
+            reply = read_until(control, lambda row: row.get("id") == request_id, method)
+            require("result" in reply, f"App Server rejected {method}: {reply.get('error')}")
+            return reply["result"]
+
+        call("initialize", {"clientInfo": {"name": "reasonbraid_probe", "version": "1.0"},
+                            "capabilities": {"experimentalApi": True}})
+        send(control, {"method": "initialized"})
+        yield call
+
+
+def wait_for_turn(call, thread, status, match):
+    deadline = monotonic() + 10
+    while monotonic() < deadline:
+        page = call("thread/turns/list", {"threadId": thread, "itemsView": "summary", "limit": 20})
+        for turn in page["data"]:
+            if turn["status"] == status and match(turn):
+                return turn
+        sleep(0.05)
+    raise RuntimeError(f"Stock Codex history did not show the expected {status} turn")
+
+
+def terminal_probe(codex, rb, control, work, grant, env, requests, arrive, responses):
+    endpoint = Path(grant["pairing"]["socket"])
+    thread = grant["pairing"]["thread_id"]
+    state = Path(env["REASONBRAID_CLI_STATE"])
+
+    def observe(expected):
+        result = subprocess.run([rb, "mailbox", "wake", "codex-once", "--as", "wake-probe"],
+                                cwd=ROOT, env=env, input=json.dumps(grant), capture_output=True,
+                                text=True, timeout=15)
+        require(result.returncode == 0, f"Codex wake check failed: {result.stderr}")
+        actual = json.loads(result.stdout)["status"]
+        require(actual == expected, f"Expected wake status {expected}, saw {actual}")
+
+    def receipt():
+        (path,) = state.glob("listeners/*/wake-receipts/*/state.json")
+        return json.loads(path.read_text())
+
+    def wait_wake(call, status, message_id):
+        pending = receipt()["pending"]
+        require(pending["message_id"] == message_id, "Expected the exact pending mailbox message")
+
+        def matches(turn):
+            return any(item["type"] == "userMessage" and item.get("clientId") == pending["client_id"]
+                       for item in turn["items"])
+
+        return wait_for_turn(call, thread, status, matches)
+
+    with app_server(codex, env, work, endpoint, "terminal-outcomes"), control_connection(
+        control, endpoint, env, work
+    ) as call:
+        for status in ("interrupted", "failed"):
+            started, release = Event(), Event()
+
+            def paused_reply():
+                started.set()
+                release.wait(timeout=10)
+                return 200, "text/event-stream", response_stream()
+
+            def failed_reply():
+                body = json.dumps({"error": {"message": "Synthetic provider failure",
+                                             "type": "invalid_request_error"}}).encode()
+                return 400, "application/json", body
+
+            responses.put(paused_reply if status == "interrupted" else failed_reply)
+            original = arrive()
+            observe("submitted")
+            if status == "interrupted":
+                try:
+                    require(started.wait(timeout=5), "Expected the wake to reach the local provider")
+                    active = wait_for_turn(call, thread, "inProgress", lambda _: True)
+                    observe("pending")
+                    call("turn/interrupt", {"threadId": thread, "turnId": active["id"]})
+                    wait_wake(call, status, original)
+                finally:
+                    release.set()
+            else:
+                wait_wake(call, status, original)
+            observe("waiting_for_mail")
+            require(original in receipt()["settled"], "The original wake receipt remained outstanding")
+            later = arrive()
+            observe("thread_held")
+            ordinary = call("turn/start", {"threadId": thread, "input": [
+                {"type": "text", "text": "synthetic ordinary turn"},
+            ]})["turn"]["id"]
+            wait_for_turn(call, thread, "completed", lambda turn: turn["id"] == ordinary)
+            observe("submitted")
+            wait_wake(call, "completed", later)
+            observe("waiting_for_mail")
+
+    provider_posts(requests, expected_count=7)
+    print("CODEX-MAILBOX-WAKE: interrupted and failed wakes retired without replay on stock Codex")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rb", type=Path, default=ROOT / "target/debug/rb")
     parser.add_argument("--codex", default=shutil.which("codex"))
+    parser.add_argument("--terminal-control", type=Path,
+                        help="verify terminal receipts with the built codex_wake_probe_control example")
     args = parser.parse_args()
     require(args.codex is not None, "Install Codex or pass --codex")
     require(args.rb.is_file(), "Build the checkout rb binary first or pass --rb")
+    if args.terminal_control is not None:
+        require(args.terminal_control.is_file(), "Build the terminal probe control example first")
     scratch = local_directory(ROOT, "target")
     role, sender = f"rol_{uuid4()}", f"rol_{uuid4()}"
+    responses = Queue()
+    provider = terminal_provider_fixture(responses) if args.terminal_control else provider_fixture()
     with (
         TemporaryDirectory(dir=scratch, prefix="cw-") as directory,
-        provider_fixture() as (provider, requests),
+        provider as (port, requests),
         mailbox_fixture(role, sender) as (mailbox, arrive),
     ):
-        probe(Path(args.codex).resolve(), args.rb.resolve(), Path(directory),
-              provider, requests, mailbox, arrive, role, sender)
+        codex, rb, work = Path(args.codex).resolve(), args.rb.resolve(), Path(directory)
+        grant, env = prepare_probe(codex, work, port, mailbox, role, sender)
+        if args.terminal_control is None:
+            probe(codex, rb, work, grant, env, requests, arrive)
+        else:
+            terminal_probe(codex, rb, args.terminal_control.resolve(), work, grant, env, requests,
+                           arrive, responses)
 
 
 if __name__ == "__main__":

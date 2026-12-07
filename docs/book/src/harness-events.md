@@ -595,6 +595,20 @@ python3 -B scripts/project_env.py cargo build --offline --locked -p reasonbraid-
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py
 ~~~
 
+The terminal-outcome probe uses the same isolated setup. It interrupts one
+wake through the stock App Server and has the local provider fail another.
+It checks each queued input ID in the daemon's turn history and observes the
+receipt retire, the thread stay held, and a later wake after an ordinary turn.
+The provider receives seven synthetic requests across the two cases, including
+the initial turn. The fixture uses a private checkout-local socket and state.
+
+~~~bash
+python3 -B scripts/project_env.py cargo build --offline --locked -p reasonbraid-cli \
+  --bin rb --example codex_wake_probe_control -j 1
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py \
+  --terminal-control target/debug/examples/codex_wake_probe_control
+~~~
+
 ### Proposed mailbox wake
 
 Mailbox wake would let an independent ReasonBraid client request a short

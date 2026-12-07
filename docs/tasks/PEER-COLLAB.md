@@ -52443,7 +52443,7 @@ silently promoted.
               Blocker: no live role has supplied a grant for its exact Pi
                 session, approved sender and class, and finite time window.
           - ID: `PEER-COLLAB.7.3.1.9.3`
-            Status: `active` — wake a paired Codex peer on mailbox arrival.
+            Status: `done` — implement and qualify paired Codex wake on an isolated stock daemon.
             Owner: engineering, director request after clean `eda6ac75`.
             Acceptance: a watcher independent of the current turn can
               request one fixed inbox-check turn for an eligible arrival.
@@ -52488,8 +52488,8 @@ silently promoted.
                 thread hold. After an ordinary turn is restored, wake on later
                 eligible mail. Keep an unproven submission fenced.
             - ID: `PEER-COLLAB.7.3.1.9.3.5`
-              Status: `pending` — verify terminal receipt recovery on a stock daemon.
-              Owner: engineering, deferred native verification after the terminal receipt repair.
+              Status: `done` — verify terminal receipt recovery on a stock daemon.
+              Owner: REASONBRAID-REPAIR-2008, after clean `7029b150`.
               Acceptance: run the existing owned-daemon recipe with a local
                 synthetic provider and stock Codex. Observe exact interrupted
                 and failed wake input IDs in native history. Verify retirement
@@ -52602,9 +52602,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.3` | `active` | Focused CLI and watcher checks pass for terminal receipt recovery. Next `PEER-COLLAB.7.3.1.9.3.5` qualifies it against the isolated stock daemon. |
+| 1 | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution. |
 | 1uw | `PEER-COLLAB.7.3.1.5.4` | `active` | Managed Kimi owner-departure and saved-session recovery checks passed locally. The live rb-debug terminal woke once after explicit arming. Shared activation and a supported native wake in an open stock terminal remain pending. |
-| 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
+| 1uu | `PEER-COLLAB.7.3.1.9.3` | `done` | The stock daemon passed the saved-thread, daemon-restart and terminal-receipt probes. Shared activation remains separate. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
@@ -97519,3 +97519,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same cases keep exact in-progress outcomes outstanding. The existing controls preserve the hold for missing correlation, approval waits and queued user input, saved-thread resumption, successful receipt retirement and the continuous watcher flow.
 - [x] **LOCKSTEP** — Update the mdBook CLI and harness-event chapters. Continue with the deferred stock-daemon check under `PEER-COLLAB.7.3.1.9.3.5`.
 - Commit: REASONBRAID-REPAIR-2007 (leaf PEER-COLLAB.7.3.1.9.3.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.3.5
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2008 | Verify terminal Codex wake receipts on the stock daemon
+- Behavior: The native daemon persists exact queued input IDs for interrupted and failed turns. The public ReasonBraid command retires those receipts, holds a new wake while the stop is latest, and wakes on later eligible mail after an ordinary turn.
+- Limits: Stock Codex CLI 0.174.0 on macOS, with a private checkout-local Unix socket, state and synthetic provider. This checks native daemon behavior and durable receipts in those fixtures. Peer activation, real provider outcomes and broad CI remain pending.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The repaired CLI tests used simulated App Server history. Native interrupted and failed input retention and receipt recovery needed a check against the stock daemon.
+- [x] **FIX** — Extend the owned-daemon probe with a local control client and a dedicated provider for an interrupted response and a controlled error. Keep the reviewed startup provider and the original daemon-restart probe available.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo build --offline --locked -p reasonbraid-cli --bin rb --example codex_wake_probe_control -j 1` exits 0. `python3 -B deploy/probe_codex_mailbox_wake.py --terminal-control target/debug/examples/codex_wake_probe_control`, run with the project environment, prints `CODEX-MAILBOX-WAKE: interrupted and failed wakes retired without replay on stock Codex`. The probe sees pending during native execution, matches each exact input in terminal history, checks the settled receipt and thread hold, and confirms a later submission after each ordinary turn.
+- [x] **NO REGRESSION** — The existing saved-thread and daemon-restart probe passes. `python3 -B -m unittest discover -s scripts/tests -p test_harness_startup_probe.py` passes three controls. `python3 -B scripts/check_guest_action_premises.py` confirms the reviewed startup fixture is intact. The terminal probe counts exactly seven synthetic provider requests and observes neither mailbox bodies nor authorization headers at the synthetic provider.
+- [x] **LOCKSTEP** — Add reproducible commands and scope to the mdBook. Continue with the queued authorized peer visibility task under `PEER-COLLAB.4.6.2.6.4.2.2`.
+- Commit: REASONBRAID-REPAIR-2008 (leaf PEER-COLLAB.7.3.1.9.3.5).

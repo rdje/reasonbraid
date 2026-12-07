@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2007` — retire receipts for exact terminal Codex wakes.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.3` (`active`).
-- next_action: Verify terminal wake receipt recovery against the isolated stock Codex daemon under `PEER-COLLAB.7.3.1.9.3.5`.
+- latest_commit: `REASONBRAID-REPAIR-2008` — verify terminal Codex wake receipts on the stock daemon.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.6.4.2.2` (`pending`).
+- next_action: Trace authorized peer lookup and live presence transitions, then select the first bounded visibility repair under `PEER-COLLAB.4.6.2.6.4.2.2`.

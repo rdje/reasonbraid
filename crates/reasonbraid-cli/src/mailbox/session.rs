@@ -27,7 +27,7 @@ const MAX_PAIRING_BYTES: u64 = 16 * 1024;
 const MAX_MESSAGE_BYTES: usize = 256 * 1024;
 const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Pairing {
     pub(super) role_id: AgentRoleId,

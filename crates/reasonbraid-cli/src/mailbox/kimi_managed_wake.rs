@@ -147,6 +147,15 @@ pub fn configure(
         .strip_prefix(root)
         .map_err(|_| CliError::state("The Kimi work directory left its Git worktree.".into()))?
         .to_path_buf();
+    let _configuration = MailboxRecord::open(&path.join("managed-wake-config"))?;
+    if grant.reserves_binding(UtcTimestamp::now())
+        && super::codex_wake::managed::reserves_binding(&path)?
+    {
+        return Err(CliError::usage(
+            "Pause the existing managed Codex wake grant for this role before enabling Kimi wake."
+                .into(),
+        ));
+    }
     let managed = ManagedGrant {
         generation: Uuid::now_v7().to_string(),
         launch_id,
@@ -157,6 +166,11 @@ pub fn configure(
         .map_err(|_| CliError::state("Could not encode the managed Kimi wake grant.".into()))?;
     MailboxRecord::open(&path.join(GRANT))?.publish(&bytes)?;
     Ok(json!({"status":"configured"}).to_string())
+}
+
+pub(super) fn reserves_binding(path: &Path) -> Result<bool, CliError> {
+    Ok(ManagedGrant::read(path)?
+        .is_some_and(|managed| managed.grant.reserves_binding(UtcTimestamp::now())))
 }
 
 /// Record an explicit outcome from the owner of the saved wake grant.

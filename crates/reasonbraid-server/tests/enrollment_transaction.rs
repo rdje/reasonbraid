@@ -719,7 +719,7 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert_eq!(created.0, 200);
     assert!(a.get("onboarding").is_none());
     let onboarding = json!({
-        "version": 26,
+        "version": 27,
         "instructions": include_str!("../src/api/role-onboarding.md"),
     });
     assert_eq!(created.1["onboarding"], onboarding);
@@ -736,6 +736,7 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert!(first_actions.contains("reports node presence"));
     assert!(first_actions.contains("stop only your own listener"));
     assert!(first_actions.contains("Enable automatic wake for a Pi session"));
+    assert!(first_actions.contains("rb mailbox wake codex-configure"));
     assert!(first_actions.contains("kimi-configure"));
     assert!(first_actions.contains("SessionEnd"));
     assert!(first_actions

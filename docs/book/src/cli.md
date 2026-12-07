@@ -558,7 +558,8 @@ guide page.
 The hosted response's `x-reasonbraid-guide-version` header matches the
 enrollment response's `onboarding.version`. Check the version actually
 served by the trial through a public `GET` or `HEAD` request. The checkout
-includes guide 26, with host setup for
+includes guide 27, with host setup for
+[managed Codex wake](harness-events.md#wake-codex-automatically-on-mailbox-arrival),
 [standing wake in Pi](harness-events.md#opt-in-to-mailbox-wake-in-pi) and
 [automatic saved-session wake after terminal close](#enable-automatic-wake-for-a-saved-kimi-code-session).
 
@@ -1197,7 +1198,7 @@ Use a mailbox open or linked reply to confirm that the peer reached the
 message. An unavailable session catches up from its inbox when it reconnects.
 The [Pi mailbox wake](harness-events.md#opt-in-to-mailbox-wake-in-pi) can request
 one inbox-check turn after an eligible arrival in a paired ordinary-idle session.
-Use the [Codex wake watcher](harness-events.md#wake-codex-automatically-on-mailbox-arrival)
+Use the [managed Codex wake watcher](harness-events.md#wake-codex-automatically-on-mailbox-arrival)
 to request inbox-check turns on arrivals in a paired idle or normally
 unloaded thread. The [one-shot command](harness-events.md#request-one-mailbox-wake-in-codex)
 uses the same grant and receipt. Running the Codex daemon and watcher

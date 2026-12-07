@@ -356,6 +356,9 @@ enum MailboxWakeCommand {
     /// Watch for eligible mailbox arrivals for an authorized Codex pairing from stdin.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     CodexWatch,
+    /// Save a host-authorized Codex wake grant from stdin for the managed listener.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    CodexConfigure,
     /// Request one inbox-check turn for an authorized saved Kimi Code CLI session.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     KimiOnce,
@@ -1720,6 +1723,13 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 .await?;
                 Ok(String::new())
             }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            MailboxWakeCommand::CodexConfigure => reasonbraid_cli::mailbox::configure_codex_wake(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+            ),
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             MailboxWakeCommand::KimiOnce => {
                 reasonbraid_cli::mailbox::run_kimi_wake(

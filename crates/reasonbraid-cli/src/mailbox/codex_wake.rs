@@ -11,13 +11,20 @@ use reasonbraid_core::{AgentRoleId, MailboxMessageRef, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use std::{collections::HashSet, io, path::PathBuf, time::Duration};
+use std::{
+    collections::HashSet,
+    io,
+    path::{Path, PathBuf},
+    time::Duration,
+};
 use tokio::{sync::Notify, time};
 use uuid::Uuid;
 
 const WAKE_RECHECK: Duration = Duration::from_secs(2);
 
-#[derive(Deserialize)]
+pub(super) mod managed;
+
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Grant {
     pairing: Pairing,
@@ -55,7 +62,20 @@ impl Grant {
 
     fn active(&self) -> bool {
         let now = UtcTimestamp::now();
-        !self.paused && self.since <= now && now < self.expires_at
+        self.reserves_binding(now) && self.since <= now
+    }
+
+    fn reserves_binding(&self, now: UtcTimestamp) -> bool {
+        !self.paused && now < self.expires_at
+    }
+
+    fn validate_role(&self, role_id: &str) -> Result<(), CliError> {
+        if role_id != self.pairing.role_id.to_string() {
+            return Err(CliError::usage(
+                "The saved mailbox role differs from the authorized Codex pairing.".into(),
+            ));
+        }
+        Ok(())
     }
 }
 
@@ -130,7 +150,7 @@ async fn candidate(
     Ok(None)
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 enum Status {
     InactiveGrant,
@@ -141,6 +161,7 @@ enum Status {
     Unconfirmed,
     DaemonUnavailable,
     MailboxUnavailable,
+    DispatchUnavailable,
 }
 
 impl Status {
@@ -214,18 +235,8 @@ impl WakeTarget {
     ) -> Result<Self, CliError> {
         let grant = Grant::read()?;
         let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
-        if role.id != grant.pairing.role_id.to_string() {
-            return Err(CliError::usage(
-                "The saved mailbox role differs from the authorized Codex pairing.".into(),
-            ));
-        }
-        let scope = format!(
-            "{:x}",
-            Sha256::digest(json!(["codex", grant.pairing.thread_id]).to_string())
-        );
-        let receipt = listener_path(cfg, &api, &role)
-            .join("wake-receipts")
-            .join(scope);
+        grant.validate_role(&role.id)?;
+        let receipt = receipt_path(&listener_path(cfg, &api, &role), &grant);
         Ok(Self {
             api,
             role: role.id,
@@ -235,8 +246,21 @@ impl WakeTarget {
     }
 }
 
-async fn attempt(target: &WakeTarget, record: &MailboxRecord) -> Result<Status, CheckError> {
-    let grant = &target.grant;
+fn receipt_path(binding: &Path, grant: &Grant) -> PathBuf {
+    let scope = format!(
+        "{:x}",
+        Sha256::digest(json!(["codex", grant.pairing.thread_id]).to_string())
+    );
+    binding.join("wake-receipts").join(scope)
+}
+
+async fn attempt(
+    api: &ApiClient,
+    role: &str,
+    grant: &Grant,
+    record: &MailboxRecord,
+    admitted: impl Fn() -> Result<bool, CliError>,
+) -> Result<Status, CheckError> {
     if !grant.active() {
         return Ok(Status::InactiveGrant);
     }
@@ -253,17 +277,20 @@ async fn attempt(target: &WakeTarget, record: &MailboxRecord) -> Result<Status, 
         ledger.save(record)?;
     }
 
-    let message_id = candidate(&target.api, &target.role, grant, &ledger).await?;
+    let message_id = candidate(api, role, grant, &ledger).await?;
     if !grant.active() {
         return Ok(Status::InactiveGrant);
     }
     let Some(message_id) = message_id else {
         return Ok(Status::WaitingForMail);
     };
+    if !admitted()? {
+        return Ok(Status::InactiveGrant);
+    }
     let Some(prepared) = wake::prepare(&grant.pairing).await? else {
         return Ok(Status::ThreadHeld);
     };
-    if !grant.active() {
+    if !grant.active() || !admitted()? {
         return Ok(Status::InactiveGrant);
     }
 
@@ -309,10 +336,12 @@ pub async fn run_codex_wake(
         return Ok(Status::InactiveGrant.json());
     }
     let record = MailboxRecord::open(&target.receipt)?;
-    attempt(&target, &record)
-        .await
-        .map(Status::json)
-        .map_err(|error| error.into_cli(&target.api))
+    attempt(&target.api, &target.role, &target.grant, &record, || {
+        Ok(true)
+    })
+    .await
+    .map(Status::json)
+    .map_err(|error| error.into_cli(&target.api))
 }
 
 /// Keep one watcher and receipt writer for this saved role and paired thread.
@@ -372,7 +401,11 @@ async fn watch_wakes(
         if time::timeout(remaining, next_check).await.is_err() {
             break;
         }
-        let status = match attempt(target, record).await {
+        let status = match attempt(&target.api, &target.role, &target.grant, record, || {
+            Ok(true)
+        })
+        .await
+        {
             Ok(status) => status,
             Err(error) => error
                 .retry_status()

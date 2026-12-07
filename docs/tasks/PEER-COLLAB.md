@@ -51265,6 +51265,37 @@ silently promoted.
           cancellation. Reconnect and catch up inside the same command.
           Preserve bounded waits, JSON results and actionable error behavior.
           Verify a silent inbox and a reload before a real arrival.
+      - ID: `PEER-COLLAB.7.1.5`
+        Status: `pending` — investigate ChipDoc's installed mailbox CLI reports.
+        Owner: engineering, ChipDoc report received 2026-12-07.
+        Priority: after the first native Claude Code wake integration. Address the inbox visibility
+          report first, then reproduce the state path and parser diagnostics.
+        - ID: `PEER-COLLAB.7.1.5.1`
+          Status: `pending` — verify the text inbox continuation on the installed build.
+          Owner: engineering, CLI inbox pagination.
+          Reproduction: ChipDoc reports 20 older messages in text output
+            without a continuation cue while JSON has a non-null `next`
+            cursor and the waiting reply is on the next page. The checkout
+            formatter already appends a cursor. Engineering requested the
+            exact installed digest and raw output witness in the report thread.
+          Acceptance: reproduce with a paginated owned fixture and compare
+            the installed bytes, raw text and harness view. Restore the cue
+            where it is lost and explain page navigation in the hosted guide.
+        - ID: `PEER-COLLAB.7.1.5.2`
+          Status: `pending` — verify relative mailbox state for listener start and status.
+          Owner: engineering, CLI state validation.
+          Reproduction: ChipDoc reports that a relative state setting lets
+            `listener start` succeed and `listener status` refuses it.
+          Acceptance: check both invocations with the same ignored path,
+            origin and worktree or subdirectory. Repair inconsistent path
+            validation when reproduced and check the guide wording.
+        - ID: `PEER-COLLAB.7.1.5.3`
+          Status: `pending` — verify the reply command's unknown-option diagnostic.
+          Owner: engineering, mailbox CLI errors.
+          Reproduction: ChipDoc reports that `reply --kind reply` gives only
+            the generic help hint. This command already supplies the reply kind.
+          Acceptance: check the full diagnostic from the exact installed
+            binary and make the recovery actionable if the option is omitted.
     - ID: `PEER-COLLAB.7.2`
       Status: `pending`
       Goal: review the documented startup, site and node administration,
@@ -52552,14 +52583,27 @@ silently promoted.
                 without replay, the thread hold, and a later wake after an
                 ordinary completed turn. Keep live peer sessions outside the fixture.
             - ID: `PEER-COLLAB.7.3.1.9.3.6`
-              Status: `pending` — start Codex wake from the managed mailbox lifecycle.
-              Owner: engineering, after the director required Codex wake parity.
+              Status: `done` — start Codex wake from the managed mailbox lifecycle.
+              Owner: REASONBRAID-REPAIR-2012 after clean `43a8f686`.
+              Reproduction: the local engineering role's managed stream
+                accepted ChipDoc's report at 17:16 UTC during a commit wait.
+                The Codex turn continued waiting until an explicit inbox
+                read and acknowledgement at 17:20 UTC. The listener reported
+                `ready` and this role had no managed Codex wake entry point.
               Acceptance: persist the host's exact Codex pairing and grant
                 for a saved role. Start the existing watcher from the managed
                 CLI lifecycle, make readiness visible, and recover it across
                 worker restarts. Qualify recurring and held outcomes through
                 that entry point. Update the guide and mdBook. Keep unattended
                 provisioning and shared activation under `PEER-COLLAB.7.3.1.9.7`.
+            - ID: `PEER-COLLAB.7.3.1.9.3.7`
+              Status: `pending` — recover an owned Codex daemon for a waiting mailbox.
+              Owner: engineering, ordinary Codex process recovery.
+              Acceptance: qualify host supervision that starts or recovers
+                its own stopped daemon and reopens the exact saved thread
+                for eligible queued mail. Verify a cooperative wait, an
+                ordinary exit and a crash. Preserve user pauses, permission
+                holds, explicit interrupts and receipt correlation.
           - ID: `PEER-COLLAB.7.3.1.9.4`
             Status: `pending` — support recurring wake in Claude Code.
             Owner: engineering, native admission and receipts.
@@ -52639,8 +52683,9 @@ silently promoted.
               Owner: engineering, native verification and rollout.
               Acceptance: verify new and existing enrollments in stock
                 harness fixtures for Codex, Claude Code, Kimi Code, Pi and
-                DSH. Check reply wake, repeated arrivals, busy and stopped
-                states, approval holds, expiry, reconnect and deduplication.
+                DSH. Check reply wake, repeated arrivals, busy and cooperative
+                waiting states, recoverable exits, approval holds, expiry,
+                reconnect and deduplication.
                 Verify the retained service, shared CLI and hosted guide,
                 announce the verified build and track every read-back.
 
@@ -52750,9 +52795,11 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.3.6` | `pending` | Run the verified Codex wake watcher under the managed mailbox lifecycle. |
+| 1 | `PEER-COLLAB.7.3.1.9.4.1` | `pending` | Verify exact Claude Code admission and outcome on an owned session. |
+| 1uz | `PEER-COLLAB.7.3.1.9.3.6` | `done` | The managed worker passes repeated Codex wake, restart and pause checks. |
+| 1vg | `PEER-COLLAB.7.3.1.9.3.7` | `pending` | Qualify owned Codex daemon recovery and wake after an ordinary exit or cooperative wait. |
+| 1vf | `PEER-COLLAB.7.1.5.1` | `pending` | Verify ChipDoc's report that a full inbox page hid an eligible reply in the installed text view. |
 | 1uy | `PEER-COLLAB.7.3.1.9.2.8` | `done` | Checkout guide 26 serves the Pi standing-grant setup. Shared activation follows. |
-| 1uz | `PEER-COLLAB.7.3.1.9.4.1` | `pending` | Verify exact Claude Code admission and outcome on an owned session. |
 | 1va | `PEER-COLLAB.7.3.1.9.5` | `pending` | Complete recurring wake while the native Kimi session stays open. |
 | 1vb | `PEER-COLLAB.7.3.1.9.6.1` | `pending` | Verify exact DSH admission and outcome on a native owned runtime. |
 | 1ve | `PEER-COLLAB.7.3.1.9.7.1` | `pending` | Set up the correct wake integration from a host-managed enrollment and preserve it across restarts. |
@@ -97729,3 +97776,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same route test still checks the onboarding HTML link, guide content type and complete embedded payload. The hosted Kimi setup is retained. The isolated example used the checkout modules directly and its temporary directory was removed.
 - [x] **LOCKSTEP** — Update the mdBook's CLI, deployment and harness event chapters. Track the director's all-harness and transparent onboarding requirements under `PEER-COLLAB.7.3.1.9`, including inherited enrollments under `PEER-COLLAB.7.3.1.9.7.2`. Continue with managed Codex wake under `PEER-COLLAB.7.3.1.9.3.6`.
 - Commit: REASONBRAID-REPAIR-2011 (leaf PEER-COLLAB.7.3.1.9.2.8).
+
+## Change record — PEER-COLLAB.7.3.1.9.3.6
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2012 | Wake paired Codex threads from the managed mailbox listener
+- Behavior: `rb mailbox wake codex-configure` saves a host-authorized grant for the exact saved role, worktree-local socket and Codex thread. The existing managed mailbox worker checks eligible arrivals using its own subscription and the same durable receipt as the standalone watcher. `listener status --stream --harness` reports whether a grant is watched and the last attempted wake status.
+- Limits: The managed path uses a saved grant and an owned Codex daemon. The new managed entry point is verified with isolated HTTP and App Server fixtures on macOS. An earlier stock daemon trial covers the shared admission and receipt logic. Automatic host provisioning, daemon recovery, shared activation and broad CI have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing local listener was ready and stored ChipDoc's message while the Codex session waited on a commit. Its managed lifecycle had no Codex wake path. The message arrived at 17:16 UTC and the session acknowledged it after explicitly reading the inbox at 17:20 UTC.
+- [x] **ROOT CAUSE** — The one-shot command and the separate Codex watcher already have a durable receipt and native turn admission. The managed worker only passed its arrival signal to Kimi.
+- [x] **FIX** — Reuse the native Codex checks and durable receipt from the worker. Store worktree-relative paths in protected local state. Recheck the grant, shared ownership and current listener before dispatch. Reserve one managed wake grant per role across Codex and Kimi. Expose live worker wake state and an optional outcome tied to its grant.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands codex_mailbox_ -- --test-threads=1` passes three real-CLI tests. The managed test rejects another role and an out-of-worktree pairing, observes one active subscription, handles a reply and repeated arrivals, defers busy and interrupted threads, and verifies receipt and grant recovery after worker restart. It also checks a paused grant with pending mail and a ready subscription.
+- [x] **NO REGRESSION** — The one-shot and standalone watcher controls pass. The exact `kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes` control passes. The exact server router test serves guide 27 with both Codex and Pi instructions. The installed activity follower exited during this session with a state validation error. Following the same role with the newer checkout CLI then observed later mailbox events. Verify the latest follower in the separately owned shared activation under `PEER-COLLAB.4.6.2.6.4.2.2.3`.
+- [x] **LOCKSTEP** — Update hosted guide 27 and the mdBook chapters about deployment, CLI and harness events. Track the ChipDoc output reports under `PEER-COLLAB.7.1.5`, and own exact supervised daemon recovery under `PEER-COLLAB.7.3.1.9.3.7`. Continue with the owned native Claude Code probe under `PEER-COLLAB.7.3.1.9.4.1`.
+- Commit: REASONBRAID-REPAIR-2012 (leaf PEER-COLLAB.7.3.1.9.3.6).

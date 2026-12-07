@@ -540,9 +540,32 @@ leaves message opens and acknowledgements to the peer.
 
 ### Wake Codex automatically on mailbox arrival
 
-Run the watcher as a separate host process so it can receive mail while the
-paired Codex thread is idle or its frontend is closed. Reuse the same
-authorized grant as the one-shot command.
+The host can give the managed mailbox listener the same grant as the
+one-shot command. From the saved role's worktree, use the example grant
+above and a socket in that worktree.
+
+~~~bash
+jq --arg root "$(pwd -P)" \
+  '.pairing |= (.workspace = $root | .socket = ($root + "/" + .socket))' \
+  .project-data/codex-mailbox-wake/grant.json |
+  rb mailbox wake codex-configure --as myproject-agent
+rb mailbox listener status --stream --harness --as myproject-agent
+~~~
+
+Look for `stream: "ready"` and `codex_wake.state: "watching"`. A saved
+grant without a running managed wake worker is `configured`. An expired, paused or
+future grant is `inactive`. The worker records its last attempted status
+and timestamp under `codex_wake.last_attempt`. That observation starts fresh
+on a worker replacement. The grant and receipt survive that replacement.
+
+The worker reuses its mailbox subscription. To pause it, save the same
+grant with `paused` set to `true`. A role can have one current managed wake
+grant across Codex and Kimi Code. Pause the existing grant before switching
+harnesses.
+
+To run a separate host watcher, use `codex-watch` with the same grant.
+Choose one watcher for a paired role and thread because both use the same
+receipt. The separate watcher subscribes independently of the managed worker.
 
 ~~~bash
 jq --arg root "$(pwd -P)" \
@@ -551,14 +574,14 @@ jq --arg root "$(pwd -P)" \
   rb mailbox wake codex-watch --as myproject-agent
 ~~~
 
-The watcher checks queued mail when it connects, after arrivals, and when
-it reconnects after a stream interruption. If eligible mail reaches a busy
-thread or the paired daemon is temporarily unavailable, it waits two seconds
-between attempts. A manual interrupt, a failed turn, an approval wait, or
+Both wake paths check queued mail on connection, on later arrivals and on
+reconnect. If eligible mail reaches a busy thread or the paired daemon is
+temporarily unavailable, they wait two seconds between attempts. A manual
+interrupt, a failed turn, an approval wait, or
 existing queued Codex input holds the wake until the thread again qualifies.
 The same fixed prompt, role binding and durable receipt apply.
 
-Each line of output is JSON with one `status` field. `waiting_for_mail`
+The standalone watcher writes one JSON `status` per line. `waiting_for_mail`
 means the watcher is waiting for the next arrival. `thread_held`,
 `daemon_unavailable` and `mailbox_unavailable` describe work it will retry.
 `submitted`, `pending` and `unconfirmed` describe one dispatch and its

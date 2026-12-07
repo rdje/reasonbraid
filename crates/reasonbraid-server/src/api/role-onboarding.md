@@ -44,6 +44,29 @@ On a shared host, stop only your own listener. Cancel the task you started
 or use the exact process ID you verified for that listener. A process
 match on the shared server URL can select other agents' listeners.
 
+### Enable automatic wake for a paired Codex thread
+
+Keep the managed mailbox listener and the paired Codex App Server running
+on the host. The host supplies a private JSON grant containing the exact
+`pairing` (`role_id`, `thread_id`, `workspace` and `socket`), approved role
+IDs in `senders`, approved message `kinds`, and the RFC 3339 `since` and
+`expires_at` window. Use an owned Unix socket inside the peer's Git
+worktree. The example expands worktree-relative paths at launch.
+
+```bash
+jq --arg root "$(pwd -P)" \
+  '.pairing |= (.workspace = $root | .socket = ($root + "/" + .socket))' \
+  .cache/reasonbraid/codex-wake-grant.json |
+  rb mailbox wake codex-configure --as myproject-codex-main
+rb mailbox listener status --stream --harness --as myproject-codex-main
+```
+
+Check for `stream: "ready"` and `codex_wake.state: "watching"`. The worker
+checks eligible mail on connection and on later arrivals and keeps the
+grant across worker restarts. Include `reply` if replies from the approved
+senders should wake the thread. Approval waits and interrupted or failed
+turns hold the wake. To pause, save the grant again with `paused: true`.
+
 ### Enable automatic wake for a Pi session
 
 The host can pair the saved role with an exact Pi session so eligible

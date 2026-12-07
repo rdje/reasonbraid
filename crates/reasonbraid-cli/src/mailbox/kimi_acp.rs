@@ -75,11 +75,15 @@ impl Grant {
 
     pub(super) fn remaining(&self) -> Duration {
         let now = UtcTimestamp::now();
-        if self.paused || now < self.since || now >= self.expires_at {
+        if !self.reserves_binding(now) || now < self.since {
             return Duration::ZERO;
         }
         let millis = (self.expires_at.unix_millis() - now.unix_millis()) as u64;
         Duration::from_millis(millis).min(Duration::from_secs(MAX_TURN_SECONDS))
+    }
+
+    pub(super) fn reserves_binding(&self, now: UtcTimestamp) -> bool {
+        !self.paused && now < self.expires_at
     }
 }
 

@@ -32,6 +32,8 @@ mod wake_receipt;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use check_in::{run_check_in, CheckInAction};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use codex_wake::managed::configure as configure_codex_wake;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use codex_wake::{run_codex_wake, run_codex_wake_watch};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use kimi_acp::{run as run_kimi_wake, KimiReceiptAction, KimiReceiptOutcome};
@@ -615,6 +617,9 @@ pub fn run_listener_status(
         if let Some(wake) = kimi_managed_wake::status(&path)? {
             status["harness"]["wake"] = wake;
         }
+        if let Some(wake) = codex_wake::managed::status(&path)? {
+            status["codex_wake"] = wake;
+        }
     }
     Ok(format!("{status}\n"))
 }
@@ -732,7 +737,7 @@ pub async fn run_managed_listener(
     } else {
         None
     };
-    let (_registration, _worker, control, stream, mut activity_log) = {
+    let (_registration, _worker, control, stream, mut activity_log, codex_outcome) = {
         // A stop and a new registration observe the same serialization lock.
         let record = MailboxRecord::open(&managed.join("control"))?;
         if supervisor.is_some() && !listener_should_run(record.load()?)? {
@@ -743,6 +748,7 @@ pub async fn run_managed_listener(
         let initial_state = json!(ListenerStreamState::Connecting).to_string();
         stream.publish(initial_state.as_bytes())?;
         let activity_log = listener_activity::ActivityWriter::open(&managed.join("activity"))?;
+        let codex_outcome = codex_wake::managed::open_outcome(&path)?;
         let worker = listener_worker::publish(&managed)?;
         let registration = MailboxRecord::open_with_observers(&managed)?;
         if supervisor.is_none() {
@@ -754,6 +760,7 @@ pub async fn run_managed_listener(
             record.into_reader(),
             stream,
             activity_log,
+            codex_outcome,
         )
     };
 
@@ -796,7 +803,8 @@ pub async fn run_managed_listener(
     tokio::select! {
         result = stop => result,
         result = receive => result,
-        () = kimi_managed_wake::watch(cfg, &api, &role.id, &path, changes, running) => Ok(()),
+        () = kimi_managed_wake::watch(cfg, &api, &role.id, &path, changes.clone(), running) => Ok(()),
+        () = codex_wake::managed::watch(&api, &role.id, &path, &codex_outcome, changes, running) => Ok(()),
     }
 }
 

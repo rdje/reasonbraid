@@ -311,10 +311,11 @@ mod tests {
             "text/plain; charset=utf-8"
         );
         assert_eq!(guide.headers()[header::CACHE_CONTROL], "no-store");
-        assert_eq!(guide.headers()["x-reasonbraid-guide-version"], "26");
+        assert_eq!(guide.headers()["x-reasonbraid-guide-version"], "27");
         let guide = guide.text().await.unwrap();
         assert_eq!(guide, include_str!("api/role-onboarding.md"));
         assert!(guide.contains("Enable automatic wake for a Pi session"));
+        assert!(guide.contains("rb mailbox wake codex-configure"));
         assert!(guide.contains("kinds: [\"question\", \"reply\"]"));
         assert!(guide.contains("expiresAt:"));
         assert!(guide.contains("Run `/reload`"));

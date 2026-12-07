@@ -654,6 +654,17 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test]
 async fn codex_mailbox_watcher_catches_arrivals_and_waits_for_safe_admission() {
+    check_codex_mailbox_watcher(false).await;
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
+async fn managed_codex_mailbox_wake_owns_one_subscription_and_recovers() {
+    check_codex_mailbox_watcher(true).await;
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+async fn check_codex_mailbox_watcher(managed: bool) {
     use async_tungstenite::{tokio::accept_async, tungstenite::Message};
     use axum::body::Body;
     use futures_util::{stream, StreamExt};
@@ -702,6 +713,8 @@ async fn codex_mailbox_watcher_catches_arrivals_and_waits_for_safe_admission() {
     state.save(&fixture.0.join("state")).unwrap();
 
     let messages = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let subscriptions = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let origin_subscriptions = subscriptions.clone();
     let (events, _) = broadcast::channel::<Option<&'static str>>(8);
     let origin_messages = messages.clone();
     let origin_events = events.clone();
@@ -719,6 +732,7 @@ async fn codex_mailbox_watcher_catches_arrivals_and_waits_for_safe_admission() {
         .route(
             "/v1/messages/events",
             get(move |headers: HeaderMap| {
+                origin_subscriptions.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 let changes = origin_events.subscribe();
                 async move {
                     assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
@@ -742,39 +756,117 @@ async fn codex_mailbox_watcher_catches_arrivals_and_waits_for_safe_admission() {
     let now = UtcTimestamp::now();
     let grant = json!({
         "pairing":{"role_id":role,"thread_id":thread,"workspace":fixture.0,"socket":path},
-        "senders":[sender],"kinds":["question"],
+        "senders":[sender],"kinds":if managed { vec!["question", "reply"] } else { vec!["question"] },
         "since":now.checked_add_millis(-10_000).unwrap(),
-        "expires_at":now.checked_add_millis(18_000).unwrap(),
+        "expires_at":now.checked_add_millis(if managed { 90_000 } else { 18_000 }).unwrap(),
     });
-    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
-        .args(["mailbox", "wake", "codex-watch", "--as", "watch-peer"])
-        .env("REASONBRAID_SERVER", &base)
-        .env("REASONBRAID_CLI_STATE", fixture.0.join("state"))
-        .env("NO_PROXY", "127.0.0.1,localhost")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .kill_on_drop(true)
-        .spawn()
-        .unwrap();
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(grant.to_string().as_bytes())
+    let configure = async |grant: &Value| {
+        rb_with_input(
+            &fixture,
+            Some(&base),
+            &["mailbox", "wake", "codex-configure", "--as", "watch-peer"],
+            Some(&grant.to_string()),
+        )
         .await
-        .unwrap();
+    };
+    let status = async || {
+        let (ok, out, err) = rb(
+            &fixture,
+            &base,
+            &[
+                "mailbox",
+                "listener",
+                "status",
+                "--stream",
+                "--harness",
+                "--as",
+                "watch-peer",
+            ],
+        )
+        .await;
+        assert!(ok, "{err}");
+        serde_json::from_str::<Value>(&out).unwrap()
+    };
+    let stop = async |child: &mut tokio::process::Child| {
+        let (ok, _, err) = rb(
+            &fixture,
+            &base,
+            &["mailbox", "listener", "stop", "--as", "watch-peer"],
+        )
+        .await;
+        assert!(ok, "{err}");
+        assert!(timeout(Duration::from_secs(8), child.wait())
+            .await
+            .unwrap()
+            .unwrap()
+            .success());
+    };
+    let spawn = || {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        if managed {
+            command.args(["mailbox", "listener", "run"]);
+        } else {
+            command.args(["mailbox", "wake", "codex-watch"]);
+        }
+        command
+            .args(["--as", "watch-peer"])
+            .env("REASONBRAID_SERVER", &base)
+            .env("REASONBRAID_CLI_STATE", fixture.0.join("state"))
+            .env("NO_PROXY", "127.0.0.1,localhost")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .kill_on_drop(true)
+            .spawn()
+            .unwrap()
+    };
+    if managed {
+        let mut wrong_role = grant.clone();
+        wrong_role["pairing"]["role_id"] = json!(AgentRoleId::new());
+        let (ok, _, err) = configure(&wrong_role).await;
+        assert!(!ok && err.contains("differs"), "{err}");
+        let mut wrong_workspace = grant.clone();
+        wrong_workspace["pairing"]["workspace"] = json!(fixture.0.ancestors().nth(4).unwrap());
+        let (ok, _, err) = configure(&wrong_workspace).await;
+        assert!(!ok && err.contains("in this Git worktree"), "{err}");
+        let (ok, out, err) = configure(&grant).await;
+        assert!(ok && out.contains("configured"), "{out}: {err}");
+        assert_eq!(status().await["codex_wake"]["state"], "configured");
+    }
+    let mut child = spawn();
+    if !managed {
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(grant.to_string().as_bytes())
+            .await
+            .unwrap();
+    }
     let mut output = BufReader::new(child.stdout.take().unwrap()).lines();
-    let wait = async |output: &mut tokio::io::Lines<_>, status: &str| {
+    let wait = async |output: &mut tokio::io::Lines<_>, expected: &str| {
         timeout(Duration::from_secs(22), async {
+            if managed {
+                loop {
+                    let current = status().await;
+                    if (expected == "watching"
+                        && current["codex_wake"]["state"] == "watching"
+                        && current["stream"] == "ready")
+                        || current["codex_wake"]["last_attempt"]["status"] == expected
+                    {
+                        return;
+                    }
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                }
+            }
             while let Some(line) = output.next_line().await.unwrap() {
                 let value: Value = serde_json::from_str(&line).unwrap();
                 assert_eq!(value.as_object().unwrap().len(), 1);
-                if value["status"] == status {
+                if value["status"] == expected {
                     return;
                 }
-                assert_ne!(value["status"], "inactive_grant", "expected {status}");
+                assert_ne!(value["status"], "inactive_grant", "expected {expected}");
             }
-            panic!("watcher finished before reaching {status}");
+            panic!("watcher finished before reaching {expected}");
         })
         .await
         .unwrap();
@@ -785,13 +877,28 @@ async fn codex_mailbox_watcher_catches_arrivals_and_waits_for_safe_admission() {
     };
     let changed = Some("event: mailbox_changed\ndata: {}\n\n");
 
-    wait(&mut output, "waiting_for_mail").await;
+    wait(
+        &mut output,
+        if managed {
+            "watching"
+        } else {
+            "waiting_for_mail"
+        },
+    )
+    .await;
     messages.lock().await.push(incoming("other"));
     events.send(changed).unwrap();
-    assert!(timeout(Duration::from_millis(250), output.next_line())
+    if managed {
+        wait(&mut output, "waiting_for_mail").await;
+    } else {
+        assert!(timeout(Duration::from_millis(250), output.next_line())
+            .await
+            .is_err());
+    }
+    messages
+        .lock()
         .await
-        .is_err());
-    messages.lock().await.push(incoming("question"));
+        .push(incoming(if managed { "reply" } else { "question" }));
     events.send(changed).unwrap();
     wait(&mut output, "daemon_unavailable").await;
 
@@ -878,19 +985,48 @@ async fn codex_mailbox_watcher_catches_arrivals_and_waits_for_safe_admission() {
     history.lock().await[1].1 = true;
     wait(&mut output, "waiting_for_mail").await;
     assert_eq!(history.lock().await.len(), 2);
+    assert_eq!(subscriptions.load(std::sync::atomic::Ordering::Relaxed), 1);
 
     // At rest, only a new stream's ready event can surface this backlog.
-    events.send(None).unwrap();
+    if managed {
+        stop(&mut child).await;
+        assert_eq!(status().await["codex_wake"]["state"], "configured");
+        assert!(status().await["codex_wake"]["last_attempt"].is_null());
+    }
     *phase.lock().await = Phase::Interrupted;
     messages.lock().await.push(incoming("question"));
+    if managed {
+        child = spawn();
+        output = BufReader::new(child.stdout.take().unwrap()).lines();
+    } else {
+        events.send(None).unwrap();
+    }
     wait(&mut output, "thread_held").await;
-    wait(&mut output, "inactive_grant").await;
-    assert!(child.wait().await.unwrap().success());
     assert_eq!(history.lock().await.len(), 2);
 
     let mut paused = grant;
     paused["paused"] = json!(true);
     paused["expires_at"] = json!(UtcTimestamp::now().checked_add_millis(10_000).unwrap());
+    if managed {
+        *phase.lock().await = Phase::Idle;
+        wait(&mut output, "submitted").await;
+        assert_eq!(history.lock().await.len(), 3);
+        let (ok, _, err) = configure(&paused).await;
+        assert!(ok, "{err}");
+        assert_eq!(status().await["codex_wake"]["state"], "inactive");
+        assert_eq!(status().await["stream"], "ready");
+        history.lock().await[2].1 = true;
+        messages.lock().await.push(incoming("reply"));
+        events.send(changed).unwrap();
+        wait(&mut output, "inactive_grant").await;
+        assert_eq!(history.lock().await.len(), 3);
+        stop(&mut child).await;
+        app.abort();
+        server.abort();
+        return;
+    }
+    wait(&mut output, "inactive_grant").await;
+    assert!(child.wait().await.unwrap().success());
     let (ok, out, err) = rb_with_input(
         &fixture,
         Some(&base),

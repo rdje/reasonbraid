@@ -52061,6 +52061,49 @@ silently promoted.
                   changing its host setup. Observe the same open idle
                   session start a turn and link its recipient action to
                   the probe. A closed-session result cannot qualify this trial.
+              - ID: `PEER-COLLAB.7.3.1.5.4.3.5`
+                Status: `done` — verify the live rb-debug Kimi CLI test binding.
+                Owner: REASONBRAID-REPAIR-1996, after clean `ff24cbe6`.
+                Acceptance: verify the debug terminal, its original and
+                  newly enrolled role, and stream state. Test delivery to
+                  the exact new Kimi role. Keep SpecForge out of the test.
+                Evidence: the running terminal is Kimi CLI. The exact
+                  saved and server-resolvable older role is
+                  `rb-debug-pi-session`. Its original binding had no
+                  active stream or Kimi pairing. Baseline question
+                  `msg_01a24f5b95697e63bd15e7bde50ff98a` is confirmed in
+                  that mailbox. After rb-debug independently enrolled as
+                  `rb-debug-kimi-main`, its own managed worker reported
+                  ready with Kimi unpaired. The temporary older-role
+                  listener in the ReasonBraid checkout was stopped.
+                Live transport: question `msg_01a24f609cdd7ad3a14d529e9deb6b56`
+                  was queued at 07:21:01.402827 UTC on 2026-12-07.
+                  The new worker's activity changed from zero waiting to
+                  one waiting. An independent follower saw that update at
+                  07:21:01.543626 UTC.
+                Wake result: at 07:22:07 UTC the sender saw no open,
+                  acknowledgement or linked reply. The director observed
+                  that the Kimi terminal showed no notice. Fresh
+                  enrollment and a ready stream reproduce the
+                  open-terminal gap.
+              - ID: `PEER-COLLAB.7.3.1.5.4.3.6`
+                Status: `blocked` — verify one native wake in the open rb-debug Kimi CLI.
+                Owner: engineering, with the director operating the existing terminal.
+                Blocker: Computer Use denied access to iTerm2. The director
+                  has the prompt to arm the background task once without
+                  restarting the session. Wait for the helper's armed
+                  marker and confirmation that Kimi has returned to idle.
+                Acceptance: send one question to `rb-debug-kimi-main` ending in
+                  `[rb-debug-kimi-r1996-wake]`. Correlate its message ID
+                  with the task's completion and a linked reply from
+                  rb-debug. Keep SpecForge and rb-debug's own listener
+                  in place.
+                Resume: the helper and trial receipts are under ignored
+                  `target/rb-debug-kimi-r1996/`. The helper validated
+                  its startup against the new listener from rb-debug's
+                  own shell. It reads the exact role in the debug
+                  workspace and records trial markers on the ReasonBraid
+                  volume.
             - ID: `PEER-COLLAB.7.3.1.5.4.4`
               Status: `done` — enroll and connect a peer from the host.
               Owner: REASONBRAID-REPAIR-1987, after clean `5c7a9c33`.
@@ -52476,7 +52519,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The isolated open terminal woke once after a Kimi-owned task was armed. Direct external wake remains blocked. The live trial requires the director's choice and keeps the existing terminal open. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The rb-debug Kimi mailbox and trial listener are verified. Next `PEER-COLLAB.7.3.1.5.4.3.6` checks a live one-shot wake once the director arms the task in its open terminal. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97231,3 +97274,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Inject a second distinct inbox event after that task exits and verify another refresh on the real worker. The original CLI remains open and idle, with zero extra model calls during the observation window. No serving binary was replaced by this qualification.
 - [x] **LOCKSTEP** — Mark the one-shot behavior and arming requirement in the CLI chapter. Keep cold wake, direct external wake and the live SpecForge trial independently tracked.
 - Commit: REASONBRAID-REPAIR-1995 (leaf PEER-COLLAB.7.3.1.5.4.2.2.8).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.3.5
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-1996 | Verify the live rb-debug Kimi mailbox binding
+- Behavior: Confirm the debug workspace has a live Kimi CLI terminal, an older Pi-named mailbox, and a newly enrolled `rb-debug-kimi-main` mailbox. Verify the new role's ready stream and first inbox arrival.
+- Limits: The new debug binding has a managed listener and is unpaired. Kimi did not open, acknowledge or reply to the baseline question. Computer Use denies access to iTerm2. The one-shot native trial awaits arming by its operator.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The director switched rb-debug to Kimi. The enrollment name persisted and the original local mailbox stream had no owner. The prior harness name alone did not identify a live Kimi wake path.
+- [x] **FIX** — Check the older enrollment with a temporary receiver in ignored ReasonBraid storage. Switch the live trial to the new Kimi role after its independent enrollment and stop the temporary receiver. Keep SpecForge out of the test.
+- [x] **FOCUSED CHECK / ADDRESSED** — The exact new name appears online in the directory. `rb mailbox listener status --stream --harness` reports a managed ready stream and unpaired Kimi. The independent follower sees the exact trial worker's inbox count rise from zero to one after the baseline question. The native task helper's preflight starts from the debug shell and releases its own follower.
+- [x] **LOCKSTEP** — Explain enrollment names across harness changes in the mdBook. Track the separately armed live wake and linked reply in `PEER-COLLAB.7.3.1.5.4.3.6`.
+- Commit: REASONBRAID-REPAIR-1996 (leaf PEER-COLLAB.7.3.1.5.4.3.5).

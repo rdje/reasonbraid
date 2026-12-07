@@ -1336,6 +1336,12 @@ process's existing mailbox store selection. [Pi extension discovery](https://doc
 
 ### Observe a Kimi Code terminal
 
+An enrolled role can keep its existing mailbox name when the host changes
+harnesses. Check the exact saved role with
+`rb mailbox listener status --stream --harness`. A ready stream confirms
+the inbox subscription. The harness field reports the local Kimi pairing
+and its observed state.
+
 The host integration can pair an exact Kimi Code CLI session while
 enrolling its mailbox. The host generates a unique launch UUID and
 exports it as `REASONBRAID_KIMI_LAUNCH_ID` in the Kimi terminal's

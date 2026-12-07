@@ -52674,7 +52674,7 @@ silently promoted.
                 Build and run the actual Rust receipt commands under
                 `PEER-COLLAB.7.3.1.9.4.4` before shared activation.
             - ID: `PEER-COLLAB.7.3.1.9.4.3`
-              Status: `pending` — recover an ordinarily exited Claude Code session.
+              Status: `active` — recover an ordinarily exited Claude Code session.
               Owner: engineering, host-managed Claude Code launch and handoff.
               Acceptance: keep mailbox arrivals observable when the paired
                 Claude Code process is absent. Resume the exact authorized
@@ -52682,6 +52682,30 @@ silently promoted.
                 a live owner. Verify restart catch-up, repeated arrivals,
                 preservation of pending receipts and explicit holds, and
                 document the host's supported recovery path.
+              - ID: `PEER-COLLAB.7.3.1.9.4.3.1`
+                Status: `done` — qualify exact stock Claude Code resume and owner behavior.
+                Owner: REASONBRAID-REPAIR-2019 after clean `ba541e0f`.
+                Acceptance: use a dedicated worktree-local Claude configuration,
+                  the published exact UUID resume flag and an isolated provider.
+                  Measure whether a second launch can use an already open
+                  session. After normal exit, verify the same UUID and history,
+                  then receive mail queued while the first process was absent.
+                  Keep background resume that can fork the conversation out
+                  of the exact host recovery path.
+                Finding: stock Claude Code 2.1.335 admitted both processes
+                  to the same UUID and completed a turn in the newcomer
+                  while the original was alive. The same saved UUID and
+                  original conversation were available after ordinary exit.
+                  The installed host needs session ownership beyond UUID
+                  equality. [Claude Code sessions](https://code.claude.com/docs/en/sessions).
+              - ID: `PEER-COLLAB.7.3.1.9.4.3.2`
+                Status: `pending` — let the managed watcher recover its paired Claude Code process.
+                Owner: engineering, exclusive launch and durable holds.
+                Acceptance: acquire the exact host-managed owner before
+                  resuming. Preserve operator pause, approvals and pending
+                  receipts across process exit and restart. Refuse unknown
+                  ownership or a changed pairing. Qualify through real `rb`
+                  and stock Claude Code with repeated arrivals.
             - ID: `PEER-COLLAB.7.3.1.9.4.4`
               Status: `done` — verify Claude Code and Pi wake receipts through the real CLI.
               Owner: REASONBRAID-REPAIR-2017 after clean `76bc2de6`.
@@ -52878,7 +52902,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.4.3` | `pending` | Recover the exact authorized Claude Code session after its owned process exits normally. |
+| 1 | `PEER-COLLAB.7.3.1.9.4.3.2` | `pending` | Recover the exact Claude Code owner safely through the managed mailbox watcher. |
+| 1vk | `PEER-COLLAB.7.3.1.9.4.3.1` | `done` | Stock Claude Code resumed the same conversation and allowed a separate live process to open that UUID. |
 | 1vgb | `PEER-COLLAB.7.3.1.9.3.7.3` | `done` | The stock Codex tool wait returned the exact arrival to the original turn and preserved independent work. |
 | 1vgd | `PEER-COLLAB.7.3.1.9.4.4` | `done` | The real CLI passed Claude Code and Pi receipt isolation, release and settlement checks. |
 | 1vgc | `PEER-COLLAB.7.3.1.9.3.7.2` | `done` | The managed watcher launched the same Codex thread on the initial arrival and after an ordinary exit and a crash. |
@@ -97962,3 +97987,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The stock managed-daemon and terminal-outcome probes pass with the changed fixture. The exact prebuilt `role_wait_reconnects_and_reads_only_on_ready_and_new_mail` and `codex_mailbox_watcher_catches_arrivals_and_waits_for_safe_admission` cases pass on the same CLI build, covering reconnect and approval holds.
 - [x] **LOCKSTEP** — Document the supported waiting behavior, the verification command and its limits in the CLI and harness event chapters. Continue exact Claude Code recovery under `PEER-COLLAB.7.3.1.9.4.3`.
 - Commit: REASONBRAID-REPAIR-2018 (leaf PEER-COLLAB.7.3.1.9.3.7.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.4.3.1
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2019 | Qualify exact Claude Code resume and session ownership
+- Behavior: Stock Claude Code 2.1.335 accepts `--resume` for the exact saved UUID. A resumed mod handled an arrival queued after ordinary process exit and a second arrival through the same session and receipt route.
+- Limits: The proof runs the real Claude Code runtime and checkout mod with a synthetic provider and a fixture for the local mailbox and receipt commands. The host had to start the resumed process. The managed launcher and shared installation remain open.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — A stock `--resume` of a live print-mode session can admit a second process for the same saved UUID. The original process remained alive as the second produced a complete turn. The two processes can write the same transcript, with possible loss of conversation entries as the vendor documents.
+- [x] **ROOT CAUSE** — The resume flag selects the saved conversation. Possession of that UUID does not establish exclusive process ownership. The native background option can also create a copy if it cannot continue in place, which gives it different recovery semantics.
+- [x] **FIX** — Select exact UUID resume for the recovery transport and require a host-owned exclusion and durable holds before managed dispatch. Retain the native contract control outside live peer sessions. Schedule the managed ownership and launch in `PEER-COLLAB.7.3.1.9.4.3.2`.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py --resume-control` passes. It verifies both live processes, ordinary exit, the original UUID in the resumed result, earlier conversation in the provider request, and exact settlement for the queued and later arrivals.
+- [x] **NO REGRESSION** — The ordinary managed mod and native admission controls pass again, including busy, approval and interruption holds and late grant revocation. No real peer transcript or provider credential was used.
+- [x] **LOCKSTEP** — Record the stock behavior, reproducible control and need for an exclusive managed owner in the mdBook before wiring host recovery.
+- Commit: REASONBRAID-REPAIR-2019 (leaf PEER-COLLAB.7.3.1.9.4.3.1).

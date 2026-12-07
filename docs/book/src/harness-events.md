@@ -232,6 +232,27 @@ supervisor. [Claude Code turn hooks](https://code.claude.com/docs/en/plugins/mod
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py
 ```
 
+#### Resume the exact saved Claude Code conversation
+
+In the stock Claude Code 2.1.335 control, the first process exited normally.
+A new process used `claude --resume` with the full session UUID and the same
+worktree and private Claude configuration. The resumed session received a
+mailbox message queued during the exit, saw its earlier conversation, and
+handled a later arrival through the same mod. The test uses a local
+provider and a mailbox and receipt fixture.
+
+A separate control opened that UUID from a second process while the first
+was still alive. Both could write the same conversation. A managed recovery
+launcher needs exclusive ownership of the session. Background resume can
+create a new conversation if it cannot continue in place, so exact recovery
+uses the saved UUID and verifies continuity. Automatic host launch and
+shared qualification are pending. [Claude Code sessions](https://code.claude.com/docs/en/sessions),
+[background resume](https://code.claude.com/docs/en/agent-view#dispatch-an-agent-from-your-shell)
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py --resume-control
+```
+
 ## Kimi Code
 
 ### WebSocket

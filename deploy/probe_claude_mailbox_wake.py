@@ -121,7 +121,7 @@ def latest_user_input(messages):
 
 
 @contextmanager
-def provider_fixture():
+def provider_fixture(*, resumed_history=None):
     requests = Queue()
     resume_busy = Event()
     resume_interrupted = Event()
@@ -151,6 +151,11 @@ def provider_fixture():
                 requests.put("unrecognized fixture input")
                 self.send_error(400)
                 return
+            if resumed_history is not None and label == "wake" and any(
+                message["role"] == "user" and "Initial ordinary prompt" in json.dumps(message["content"])
+                for message in request["messages"]
+            ):
+                resumed_history.set()
             wait = {"busy": resume_busy, "interrupt": resume_interrupted}.get(label)
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
@@ -266,8 +271,7 @@ class Session:
         self.output.join()
 
 
-@contextmanager
-def claude_fixture(claude, work, port, configure=None):
+def prepare_claude_fixture(claude, work, port, configure=None):
     workspace = work / "workspace"
     state = work / "state"
     temporary = work / "tmp"
@@ -295,7 +299,12 @@ def claude_fixture(claude, work, port, configure=None):
         "--max-turns", "4", "--system-prompt", "Reply with a short fixture answer.",
         "--debug-file", str(work / "claude-debug.log"),
     ]
-    with (work / "stderr.log").open("wb") as stderr:
+    return command, workspace, environment, session_id
+
+
+@contextmanager
+def run_claude_fixture(command, workspace, environment, session_id, *, stderr_name="stderr.log"):
+    with (workspace.parent / stderr_name).open("wb") as stderr:
         process = subprocess.Popen(command, cwd=workspace, env=environment,
                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                    stderr=stderr, start_new_session=True)
@@ -304,6 +313,12 @@ def claude_fixture(claude, work, port, configure=None):
             yield session
         finally:
             session.close()
+
+
+@contextmanager
+def claude_fixture(claude, work, port, configure=None):
+    with run_claude_fixture(*prepare_claude_fixture(claude, work, port, configure)) as session:
+        yield session
 
 
 def provider_request(requests, expected):

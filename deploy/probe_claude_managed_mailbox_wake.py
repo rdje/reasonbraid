@@ -9,11 +9,12 @@ import shlex
 import shutil
 import sys
 from tempfile import TemporaryDirectory
+from threading import Event
 from time import sleep
 
 from probe_claude_mailbox_wake import (
-    ROOT, claude_fixture, local_directory, no_provider_request, provider_fixture,
-    provider_request, require,
+    ROOT, claude_fixture, local_directory, no_provider_request, prepare_claude_fixture,
+    provider_fixture, provider_request, require, run_claude_fixture,
 )
 
 
@@ -34,6 +35,11 @@ def write(path, value):
     temporary = path.with_suffix(".next")
     temporary.write_text(json.dumps(value))
     temporary.replace(path)
+
+
+def arrive(workspace, sequence, event, *messages):
+    write(workspace / "mailbox-event.json", {"sequence": sequence, "event": event,
+                                           "message_ids": messages})
 
 
 def rb_fixture(workspace, args):
@@ -114,44 +120,86 @@ def configure(plugin, workspace, session, environment, settings):
 
 
 def probe(session, requests, resume_busy):
-    def arrive(sequence, event, *messages):
-        write(session.work / "mailbox-event.json", {"sequence": sequence, "event": event,
-                                                    "message_ids": messages})
-
     session.control("initialize")
     require(session.witness("following"), "the checkout mod did not attach to the managed follower")
-    arrive(1, "ready", "msg_first")
+    arrive(session.work, 1, "ready", "msg_first")
     provider_request(requests, "wake")
     session.witness("settled-msg_first")
 
     session.prompt("Hold for message")
     provider_request(requests, "busy")
-    arrive(2, "mailbox_changed", "msg_first", "msg_second")
+    arrive(session.work, 2, "mailbox_changed", "msg_first", "msg_second")
     no_provider_request(requests)
     resume_busy.set()
     provider_request(requests, "wake")
     session.witness("settled-msg_second")
-    arrive(3, "ready", "msg_first", "msg_second")
+    arrive(session.work, 3, "ready", "msg_first", "msg_second")
     no_provider_request(requests)
 
     write(session.work / "probe-revoke.json", True)
-    arrive(4, "mailbox_changed", "msg_revoked")
+    arrive(session.work, 4, "mailbox_changed", "msg_revoked")
     session.witness("released-msg_revoked")
     no_provider_request(requests)
+
+
+def resume_probe(claude, work, port, requests, resumed_history):
+    command, workspace, environment, identity = prepare_claude_fixture(claude, work, port, configure)
+
+    def resume(stem):
+        resumed = command.copy()
+        resumed[resumed.index("--session-id")] = "--resume"
+        resumed[resumed.index("--debug-file") + 1] = str(work / f"{stem}-debug.log")
+        return run_claude_fixture(resumed, workspace, environment, identity, stderr_name=f"{stem}.log")
+
+    def complete(session, expected):
+        provider_request(requests, expected)
+        result = session.wait_frame(lambda item: item.get("type") == "result")
+        require(result.get("session_id") == identity and result.get("subtype") == "success",
+                "Claude did not finish in the exact saved session")
+
+    with run_claude_fixture(command, workspace, environment, identity) as original:
+        original.control("initialize")
+        original.prompt("Initial ordinary prompt")
+        complete(original, "ordinary")
+        with resume("duplicate") as duplicate:
+            duplicate.control("initialize")
+            duplicate.prompt("Ordinary recovery")
+            complete(duplicate, "ordinary")
+            require(original.process.poll() is None and duplicate.process.poll() is None,
+                    "Expected stock resume to leave both fixture owners open")
+    require(original.process.returncode == 0, "The original Claude Code process did not exit normally")
+
+    arrive(workspace, 1, "ready", "msg_after_exit")
+    no_provider_request(requests)
+    with resume("recovered") as recovered:
+        recovered.control("initialize")
+        complete(recovered, "wake")
+        require(resumed_history.is_set(), "Recovered Claude did not see its original conversation")
+        recovered.witness("settled-msg_after_exit")
+        arrive(workspace, 2, "mailbox_changed", "msg_after_exit", "msg_after_resume")
+        complete(recovered, "wake")
+        recovered.witness("settled-msg_after_resume")
+        no_provider_request(requests)
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--rb-fixture"]:
         rb_fixture(Path(sys.argv[2]), sys.argv[3:])
     else:
+        resume_control = sys.argv[1:] == ["--resume-control"]
+        require(resume_control or not sys.argv[1:], "Use --resume-control or omit arguments")
         claude = shutil.which("claude")
         require(claude, "claude must be available on PATH")
         with TemporaryDirectory(dir=local_directory(ROOT, "target/claude-managed-mailbox-probe")) as temporary:
-            with provider_fixture() as (port, requests, resume_busy, _):
+            resumed_history = Event() if resume_control else None
+            with provider_fixture(resumed_history=resumed_history) as (port, requests, resume_busy, _):
                 work = Path(temporary)
                 try:
-                    with claude_fixture(claude, work, port, configure) as session:
-                        probe(session, requests, resume_busy)
+                    if resume_control:
+                        resume_probe(claude, work, port, requests, resumed_history)
+                    else:
+                        with claude_fixture(claude, work, port, configure) as session:
+                            probe(session, requests, resume_busy)
                 except RuntimeError:
                     debug = work / "claude-debug.log"
                     if debug.exists():
@@ -159,4 +207,7 @@ if __name__ == "__main__":
                             if any(word in line for word in ("[mod", "ERROR", "sandbox", "ReasonBraid")):
                                 print(line[:700], file=sys.stderr)
                     raise
-        print("CLAUDE-MANAGED-MAILBOX-WAKE: catch-up, repeated arrivals, busy hold, exact receipts and revocation passed")
+        if resume_control:
+            print("CLAUDE-RESUME: stock duplicate shared the UUID, closed session resumed and caught up")
+        else:
+            print("CLAUDE-MANAGED-MAILBOX-WAKE: catch-up, repeated arrivals, busy hold, exact receipts and revocation passed")

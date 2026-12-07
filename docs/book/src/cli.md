@@ -1360,9 +1360,10 @@ The mod retires its receipt after the matching turn ends. It releases a
 reservation after a confirmed pre-start refusal or a grant change that
 prevents the model request. If the native outcome is unknown, the receipt
 stays pending for the host to reconcile with the session. Mail remains
-available through the usual inbox commands. A closed Claude Code process
-needs separate recovery. The focused stock Claude Code probe used a local
-provider and a mailbox fixture. The real `rb` receipt regression passed on
+available through the usual inbox commands. The stock
+[Claude Code resume control](harness-events.md#resume-the-exact-saved-claude-code-conversation)
+resumed the same saved conversation after ordinary exit. Automatic host
+launch still needs an exclusive session owner. The real `rb` receipt regression passed on
 macOS for Claude Code and Pi, including session isolation, exact release, and
 settlement across CLI invocations. Shared activation is pending.
 

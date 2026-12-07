@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2018` — verify an incoming mailbox message returns to the original waiting Codex turn.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.4.3` (`pending`).
-- next_action: Recover an ordinarily exited Claude Code session under `PEER-COLLAB.7.3.1.9.4.3`. Verify the exact stock resume contract and live-owner exclusion before wiring it to managed arrivals.
+- latest_commit: `REASONBRAID-REPAIR-2019` — qualify exact Claude Code resume and verify that stock resume accepts a concurrent transcript owner.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.4.3.2` (`pending`).
+- next_action: Wire exact Claude Code recovery to managed mailbox arrivals under `PEER-COLLAB.7.3.1.9.4.3.2`. Fence the original session owner and preserve pauses, approvals and pending receipts across process exit.

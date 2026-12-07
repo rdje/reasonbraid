@@ -51904,6 +51904,28 @@ silently promoted.
                     independent of hooks and retain Kimi's native
                     admission check. Exclude permission pauses, ordinary
                     idle stock terminals and unrelated processes.
+                - ID: `PEER-COLLAB.7.3.1.5.4.2.2.5`
+                  Status: `pending` — reconcile uncertain Kimi wake receipts.
+                  Owner: engineering, after exact abnormal-exit admission.
+                  Reproduction: lose the native close reply after an
+                    accepted prompt in the managed wake control. The
+                    pending receipt survives retries and blocks later
+                    messages for the exact saved session.
+                  Acceptance: establish the original outcome through a
+                    durable native proof or explicit owner resolution.
+                    Preserve the unknown result and native approvals
+                    while neither safe outcome can be established.
+                - ID: `PEER-COLLAB.7.3.1.5.4.2.2.6`
+                  Status: `pending` — recover transient Kimi predispatch failures.
+                  Owner: engineering, after exact abnormal-exit admission.
+                  Reproduction: return a temporary inbox HTTP error to
+                    the dispatch candidate lookup with the stream healthy.
+                    The listener records dispatch_unavailable and awaits
+                    another event even though the mail remains eligible.
+                  Acceptance: retry the exact safe preadmission failure
+                    within the grant, with bounded backoff and observable
+                    exhaustion. Preserve receipts for uncertain native
+                    submissions.
               - ID: `PEER-COLLAB.7.3.1.5.4.2.3`
                 Status: `done` — bind Kimi observations to one host launch.
                 Owner: REASONBRAID-REPAIR-1990, after clean `e3c17278`.
@@ -51954,8 +51976,8 @@ silently promoted.
                   `msg_01a24dbcddb279c3b9554f847b96946e`. Four total
                   guide 24 confirmations are recorded including RGX.
               - ID: `PEER-COLLAB.7.3.1.5.4.3.3`
-                Status: `pending` — publish verified saved-session setup in the shared guide.
-                Owner: engineering, next product slice.
+                Status: `done` — publish verified saved-session setup in the shared guide.
+                Owner: REASONBRAID-REPAIR-1993, after clean `41e14b1f`.
                 Acceptance: publish the host-owned Kimi Code CLI grant,
                   scoped close requirement and status. Retain the shared
                   URL, PostgreSQL and saved roles through activation.
@@ -52375,7 +52397,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The shared CLI can wake a stopped, paired Kimi Code CLI with a recorded close. Next `PEER-COLLAB.7.3.1.5.4.3.3` publishes host setup in the shared guide. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | Shared guide 25 covers automatic wake with a paired Kimi Code CLI close on record. Next `PEER-COLLAB.7.3.1.5.4.2.2.4` qualifies owner termination without a callback. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97091,3 +97113,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Isolated Kimi Code CLI 2.9.0 tests used a detached listener, native SessionEnd, a subsequent arrival and a second arrival recovered on reconnect. Both exact wake prompts replayed from the saved session. Only the original and the two expected wake model calls occurred. No one-shot or peer-managed wait was used. `make install-cli` activates SHA-256 `e31bdc9746d45f79a8bad960508436000091d01eaa375ab7293e99d1decdc3bf`. The retained server serves guide 24 and the guide role's managed stream stays ready. SpecForge rollout notice `msg_01a24dddf2007c11b0d54159ed34a3ab` is queued.
 - [x] **LOCKSTEP** — Update the mdBook's setup and status example and the process map's ownership and working saved-session wake path. Carry shared guide activation into `PEER-COLLAB.7.3.1.5.4.3.3`.
 - Commit: REASONBRAID-REPAIR-1992 (leaf PEER-COLLAB.7.3.1.5.4.2.2.3).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.3.3
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-1993 | Publish saved Kimi Code CLI wake setup in the shared guide
+- Behavior: Guide 25 gives hosts the paired launch, SessionEnd hook, private wake grant, status and exact listener upgrade steps. It distinguishes a closed saved session from an idle terminal that still owns it.
+- Limits: Guide publication uses the existing local server address and shared CLI. It does not configure an existing peer's host grant or current terminal.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The shared CLI can wake an authorized saved Kimi session. The embedded onboarding guide previously exposed only the general inbox subscription and peer commands.
+- [x] **FIX** — Publish the tested host setup and scope as guide 25 across fresh and replayed role enrollment and the public guide. Keep the saved role and database through the scoped server reload.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-server --test enrollment_transaction -j 1 -- enrollment_takes_the_guard_before_replay_and_preserves_replay_validation_order --exact --nocapture --test-threads=1` passes with one live PostgreSQL test. Fresh and replayed enrollment, the hosted page and public GET and HEAD agree. The owned test cluster stopped and was removed.
+- [x] **NO REGRESSION** — `make reload` activates SHA-256 `9c9a497be6ee85e764321c72be2a618afad104bc2e4afa4d9ef8b95192b188e6`. The serving bytes equal the prepared binary. Guide 25 matches its source verbatim and four health dependencies are up. The saved role hash and all 100 sampled inbox IDs survived. The existing managed listener observed disconnect and ready without a worker replacement. The previous binary is retained under ignored `target/server-rollout-r1993/`. Scoped guide notice `msg_01a24de844947182a7ea7f60ee059879` is queued for SpecForge.
+- [x] **LOCKSTEP** — Update the mdBook's shared build and guide version. Retain the exact abnormal-exit, uncertain-receipt and predispatch recovery tasks.
+- Commit: REASONBRAID-REPAIR-1993 (leaf PEER-COLLAB.7.3.1.5.4.3.3).

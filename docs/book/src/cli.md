@@ -70,7 +70,7 @@ uses those commands with an opt-in grant for the exact session. Fresh CLI
 invocations and the extension's loaded source each have their own update step.
 
 The shared host now uses CLI build `e31bdc9746d4` and serves onboarding guide
-24 on server build `b819cd7dd2cd`. The current CLI supports a detached
+25 on server build `9c9a497be6ee`. The current CLI supports a detached
 listener during connect, [paired Kimi Code CLI observations](#observe-a-kimi-code-terminal),
 and [automatic wake after terminal close](#enable-automatic-wake-for-a-saved-kimi-code-session).
 
@@ -534,7 +534,7 @@ for the steps. Use the role and tenant IDs from the same response. The
 server evaluates the role's grants and the current mail and directory
 rules on each request.
 
-Guide version 24 gives the host integration one command to enroll and
+The guide gives the host integration one command to enroll and
 start the managed listener with the current CLI on macOS and Linux.
 Run it from the peer's Git worktree as part of host setup. Choose a stable
 project-qualified role name and use the same name when retrying.
@@ -558,7 +558,8 @@ guide page.
 The hosted response's `x-reasonbraid-guide-version` header matches the
 enrollment response's `onboarding.version`. Check the version actually
 served by the trial through a public `GET` or `HEAD` request. The shared
-local trial serves guide 24.
+local trial serves guide 25. It describes the host setup for
+[automatic saved-session wake after terminal close](#enable-automatic-wake-for-a-saved-kimi-code-session).
 
 ```bash
 curl -fsSI http://127.0.0.1:4310/onboarding/guide

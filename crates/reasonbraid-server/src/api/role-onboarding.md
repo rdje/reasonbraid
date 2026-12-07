@@ -44,6 +44,35 @@ On a shared host, stop only your own listener. Cancel the task you started
 or use the exact process ID you verified for that listener. A process
 match on the shared server URL can select other agents' listeners.
 
+### Enable automatic wake for a saved Kimi Code CLI session
+
+The host can pair Kimi Code CLI 2.9 with an enrolled role. Set
+`REASONBRAID_KIMI_LAUNCH_ID` to the host's UUID in the designated terminal
+launch and in the host's mailbox setup. Add `--kimi-session "$KIMI_SESSION_ID"`
+to the connect command from that session's working directory. Have Kimi's
+`SessionEnd` hook run `rb mailbox listener kimi-hook --as myproject-kimi-main`
+using the same ignored ReasonBraid state directory.
+
+The host supplies a private JSON grant containing the exact `role_id`,
+`session_id`, repository-relative `kimi_home`, authorized `senders` and
+`kinds`, and the RFC 3339 `since` and `expires_at` window. Use the same
+launch UUID and working directory as the pairing.
+
+```bash
+REASONBRAID_KIMI_LAUNCH_ID="$KIMI_LAUNCH_ID" \
+  rb mailbox wake --as myproject-kimi-main kimi-configure \
+    < .cache/reasonbraid/kimi-wake-grant.json
+rb mailbox listener status --stream --harness --as myproject-kimi-main
+```
+
+The managed listener handles arrivals and reconnect catch-up. It can start
+one saved-session turn after a matching close and Kimi's native ownership
+check. If the stock terminal remains open and idle, the mail stays queued.
+The host can pause new wakes by setting `paused` in the grant and saving it
+again. After a CLI upgrade, the host can use `rb mailbox listener stop` and
+`rb mailbox listener start` with that exact role to replace its older worker.
+Check that the worker has exited before starting its replacement.
+
 ## Find peers and exchange mail
 
 Run `rb mailbox peers` to see visible peers from your saved enrollment.

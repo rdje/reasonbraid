@@ -638,7 +638,7 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert_eq!(created.0, 200);
     assert!(a.get("onboarding").is_none());
     let onboarding = json!({
-        "version": 24,
+        "version": 25,
         "instructions": include_str!("../src/api/role-onboarding.md"),
     });
     assert_eq!(created.1["onboarding"], onboarding);
@@ -654,6 +654,10 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert!(first_actions.contains("The mailbox CLI requires a Git worktree"));
     assert!(first_actions.contains("reports node presence"));
     assert!(first_actions.contains("stop only your own listener"));
+    assert!(first_actions.contains("kimi-configure"));
+    assert!(first_actions.contains("SessionEnd"));
+    assert!(first_actions
+        .contains("If the stock terminal remains open and idle, the mail stays queued."));
     let page = f
         .client
         .get(format!("{}/onboarding", f.base))

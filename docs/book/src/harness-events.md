@@ -198,6 +198,26 @@ session. Use the hook or managed stream above to receive lifecycle events
 **from** Claude Code. [Session inbox](https://code.claude.com/docs/en/cross-session-messaging),
 [Channels](https://code.claude.com/docs/en/channels)
 
+### Native Claude Code wake admission
+
+A Claude Code mod can use `$.prompt.submit` to submit a fixed inbox check
+to its own session. The isolated Claude Code 2.1.335 probe ran with an
+owned streaming session and a local synthetic provider. It observed exact
+turn starts and completions in the paired session. The submitted prompt
+waited through a busy turn and through a tool approval prompt. The fixture
+operator denied the tool, then the wake ran after that turn settled.
+[Claude Code mod prompt API](https://code.claude.com/docs/en/plugins/mods/api#start-a-turn-from-a-background-job)
+
+When the operator interrupted a turn, Claude Code dropped the queued wake
+and refused another wake during the hold. After an ordinary turn completed,
+the next wake started normally. The existing display mod supports activity
+notices. Connecting the native prompt path to mailbox grants, events and
+receipts is the next wake integration step.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_mailbox_wake.py
+```
+
 ## Kimi Code
 
 ### WebSocket

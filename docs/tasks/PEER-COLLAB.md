@@ -52610,8 +52610,8 @@ silently promoted.
             Acceptance: wake the authorized Claude Code session through its
               supported local interface with the common mailbox controls.
             - ID: `PEER-COLLAB.7.3.1.9.4.1`
-              Status: `pending` — prove Claude Code admission on an owned session.
-              Owner: engineering, Claude Code native lifecycle integration.
+              Status: `done` — prove Claude Code admission on an owned session.
+              Owner: REASONBRAID-REPAIR-2013 after clean `421e435d`.
               Candidate: the existing mod can use the documented
                 `$.prompt.submit` API under its session. The host queues the
                 call until idle and refuses it after a user interruption.
@@ -52628,7 +52628,9 @@ silently promoted.
               Acceptance: apply sender, class and time filters, durable
                 receipts and reconnect catch-up. Verify successive eligible
                 arrivals, refusal, expiry and uncertain dispatch at the
-                normal entry point. Document the host-managed setup.
+                normal entry point. Check the grant at native prompt
+                admission and correlate the admitted wake with its turn.
+                Document the host-managed setup.
           - ID: `PEER-COLLAB.7.3.1.9.5`
             Status: `pending` — complete native automatic wake for Kimi Code.
             Owner: engineering, Kimi wake parity.
@@ -52795,7 +52797,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.4.1` | `pending` | Verify exact Claude Code admission and outcome on an owned session. |
+| 1 | `PEER-COLLAB.7.3.1.9.4.2` | `pending` | Connect verified native Claude Code admission to scoped mailbox arrivals and receipts. |
+| 1vh | `PEER-COLLAB.7.3.1.9.4.1` | `done` | The stock Claude Code probe passed idle, busy, approval and interruption controls. |
 | 1uz | `PEER-COLLAB.7.3.1.9.3.6` | `done` | The managed worker passes repeated Codex wake, restart and pause checks. |
 | 1vg | `PEER-COLLAB.7.3.1.9.3.7` | `pending` | Qualify owned Codex daemon recovery and wake after an ordinary exit or cooperative wait. |
 | 1vf | `PEER-COLLAB.7.1.5.1` | `pending` | Verify ChipDoc's report that a full inbox page hid an eligible reply in the installed text view. |
@@ -97790,3 +97793,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The one-shot and standalone watcher controls pass. The exact `kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes` control passes. The exact server router test serves guide 27 with both Codex and Pi instructions. The installed activity follower exited during this session with a state validation error. Following the same role with the newer checkout CLI then observed later mailbox events. Verify the latest follower in the separately owned shared activation under `PEER-COLLAB.4.6.2.6.4.2.2.3`.
 - [x] **LOCKSTEP** — Update hosted guide 27 and the mdBook chapters about deployment, CLI and harness events. Track the ChipDoc output reports under `PEER-COLLAB.7.1.5`, and own exact supervised daemon recovery under `PEER-COLLAB.7.3.1.9.3.7`. Continue with the owned native Claude Code probe under `PEER-COLLAB.7.3.1.9.4.1`.
 - Commit: REASONBRAID-REPAIR-2012 (leaf PEER-COLLAB.7.3.1.9.3.6).
+
+## Change record — PEER-COLLAB.7.3.1.9.4.1
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2013 | Verify native Claude Code wake admission and holds
+- Behavior: An owned Claude Code session can start a separate inbox-check turn through the mod prompt API. Its ordinary busy and permission waits hold a queued request. An explicit interrupt drops a queued request and holds following requests until ordinary input resumes. The probe matches each observed turn start and completion in the same session.
+- Limits: The proof uses stock Claude Code 2.1.335 in streaming print mode with an owned session, a local synthetic provider and disposable checkout-local state. The production mod still provides activity display. Mailbox-driven Claude wake, live terminal verification and transparent activation have separate owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Claude Code's checkout mod displays notices and has no path to request a mailbox turn. The native documentation offers an in-session prompt API. Its idle, queued and interrupted outcomes needed an exact native probe before connecting it to a standing grant.
+- [x] **ROOT CAUSE** — The activity integration only sends text to the transcript. A new model turn needs native prompt admission and exact terminal evidence.
+- [x] **FIX** — Retain an owned loopback proof recipe for the published prompt API, native lifecycle events and SDK transport. Feed only fixed synthetic prompts and results. Classify the latest real input after any appended reminder or merged recovery prompt.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_mailbox_wake.py` exits 0. The native mod starts the fixed check while idle. Both the busy response and the pending permission decision stay held before release. A fixture denial completes the permission path before the next wake.
+- [x] **NO REGRESSION** — Native interruption drops an already queued wake. A second request while interrupted is refused. An ordinary recovery turn completes and allows a later wake. Each tested turn has the same ID at start and completion. The script reaps its owned process and removes temporary state.
+- [x] **LOCKSTEP** — Document the native proof and its scope in the mdBook. Continue with the mailbox grant, arrival and receipt integration under `PEER-COLLAB.7.3.1.9.4.2`.
+- Commit: REASONBRAID-REPAIR-2013 (leaf PEER-COLLAB.7.3.1.9.4.1).

@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2012` — wake paired Codex threads from the managed mailbox listener.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.4.1` (`pending`).
-- next_action: Verify native Claude Code wake through the existing mod and an owned session under `PEER-COLLAB.7.3.1.9.4.1`.
+- latest_commit: `REASONBRAID-REPAIR-2013` — verify native Claude Code wake admission and holds.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.4.2` (`pending`).
+- next_action: Connect the verified Claude Code prompt path to scoped mailbox arrivals and durable receipts under `PEER-COLLAB.7.3.1.9.4.2`.

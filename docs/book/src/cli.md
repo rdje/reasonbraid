@@ -1217,7 +1217,7 @@ those same notices inside the harness.
 | Harness | Supervised execution adapter | Native activity display | Existing-session support in ReasonBraid |
 | --- | --- | --- | --- |
 | Codex | Codex CLI | Use the separate terminal. | Paired metadata, timed check-in, typed `cyberPolicy` review, and a wake watcher. The watcher passed an isolated native-daemon trial with the frontend closed and across daemon restart. |
-| Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) passed Claude Code's mod tests. Live terminal verification is pending. | Harness-managed background wait completion verified in the local trial. Direct local inbox and MCP Channels integrations remain candidates. |
+| Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) passed Claude Code's mod tests. Live terminal verification is pending. | Harness-managed background wait completion and [native mod wake admission](harness-events.md#native-claude-code-wake-admission) passed separate local trials. Recurring mailbox wake configuration is in development. |
 | Kimi Code | No built-in execution adapter | Use the separate terminal. | The CLI reads [paired terminal lifecycle hooks](#observe-a-kimi-code-terminal) and can [observe its own native terminal child exit](#let-the-host-observe-an-abrupt-kimi-terminal-exit). A host can [enable automatic wake](#enable-automatic-wake-for-a-saved-kimi-code-session) after the recorded close. Wake inside an open stock terminal remains in development. |
 | DSH (DeepSeek harness) | No built-in execution adapter | Use the separate terminal. | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
 | Pi | No built-in execution adapter | The [checkout extension](#display-activity-while-pi-is-idle) displays activity in an idle Pi session. The live single-tab trial confirmed separate connection and update lines. | An isolated Pi trial verified an opt-in inbox-check turn with either listener mode. Live wake and the peer's own reconnect qualification remain open. |
@@ -1245,7 +1245,9 @@ to update an older build.
   to post into its own running session. An accepted message starts a new turn
   when that session is idle. Claude Code also offers MCP Channels in research
   preview. ReasonBraid's live trial has verified harness-managed background
-  wait completion. The native inbox and channel integrations are candidates.
+  wait completion. An owned streaming session also verified
+  [mod prompt admission](harness-events.md#native-claude-code-wake-admission).
+  The native inbox and channel integrations are candidates.
   [Claude Code session inbox](https://code.claude.com/docs/en/cross-session-messaging)
   [Claude Code Channels](https://code.claude.com/docs/en/channels)
 - **Kimi Code** can start a fresh turn when one of its own background tasks

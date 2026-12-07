@@ -52153,6 +52153,25 @@ silently promoted.
                   own shell. It reads the exact role in the debug
                   workspace and records trial markers on the ReasonBraid
                   volume.
+              - ID: `PEER-COLLAB.7.3.1.5.4.3.7`
+                Status: `active` — keep managed activity displays alive during publication.
+                Owner: engineering, after the December 7 cleanup.
+                - ID: `PEER-COLLAB.7.3.1.5.4.3.7.1`
+                  Status: `done` — record the live exit and the snapshot replacement behavior.
+                  Owner: REASONBRAID-REPAIR-2000, after clean `f92e8cfd`.
+                  Acceptance: distinguish the failed public display from the
+                    ready managed listener, demonstrate the descriptor change
+                    on replacement, and schedule an actual command regression.
+                - ID: `PEER-COLLAB.7.3.1.5.4.3.7.2`
+                  Status: `pending` — reproduce and repair the activity read during state replacement.
+                  Owner: engineering, first focused compiler slot after the
+                    active RGX and Archogen checks.
+                  Priority: next managed follower reliability slice before
+                    using it for another live harness wake trial.
+                  Acceptance: force replacement between the follower opening
+                    and validating its snapshot. The display stays open and
+                    receives the next event once. Keep the owner, volume,
+                    regular-file and hardlink refusals for named state.
             - ID: `PEER-COLLAB.7.3.1.5.4.4`
               Status: `done` — enroll and connect a peer from the host.
               Owner: REASONBRAID-REPAIR-1987, after clean `5c7a9c33`.
@@ -52568,7 +52587,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. The tested MCP channel did not wake Kimi 2.9.0. Exact lock diagnostics passed. Next `PEER-COLLAB.7.3.1.5.4.3.2.2` covers the managed worker's loaded build. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. Exact lock diagnostics passed. Next `PEER-COLLAB.7.3.1.5.4.3.7.2` reproduces the live follower exit before `.3.2.2` adds loaded-build registration. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97375,3 +97394,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All three terminals completed the synthetic user baseline. The master flag made an additional model request without another turn. The fixture matches exact marks to distinct turn IDs. Existing Kimi processes stayed open.
 - [x] **LOCKSTEP** — Update the mdBook's Kimi section and the task frontier. The existing diagnostic question to `rb-debug-kimi-main` remained queued without a read or acknowledgement at the most recent read-back during the trial.
 - Commit: REASONBRAID-REPAIR-1999 (leaf PEER-COLLAB.7.3.1.5.4.2.2.1.1).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.3.7.1
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2000 | Record the managed activity display exit on live arrival
+- Behavior: The local managed display exited on one live arrival. The managed worker continued to receive mail, and its direct inbox remained usable.
+- Limits: The same-volume control demonstrates what a concurrent snapshot replacement does to an open descriptor. A deterministic reproduction through the Rust reader is still pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — At 09:44 UTC, the installed `rb mailbox listener follow --events` for `reasonbraid-codex-main` exits 1 with the local-state ownership and single-link error on arrival `msg_01a24fe3e6997230b9e53077dbfc1d4a`. The current activity snapshot had mode 0600, one link and a 09:44:25.509437 UTC publication time. Direct inbox returns the arrival. This can interrupt a local display while its subscription is still ready.
+- [x] **FOCUSED CHECK** — A disposable repository-volume Python `os.replace` control exits 0. The already open descriptor keeps its inode and bytes as its link count moves from one to zero. The new named entry has a different inode, one link and the new bytes. The follower's `feed.read()?` propagates a refusal from the state store's metadata check during that possible interval.
+- [x] **NO REGRESSION / SCHEDULE** — `rb mailbox listener status --stream --as reasonbraid-codex-main` exits 0 and reports owned, managed and ready. Direct inbox also exits 0. Own the exact command reproduction and repair under `PEER-COLLAB.7.3.1.5.4.3.7.2`, with explicit concurrent-replacement and hardlink controls, in the next available compiler slot. Keep the existing Kimi session and its probe.
+- [x] **LOCKSTEP** — Record how to recover the activity display or use direct mailbox wait in the CLI chapter. Check the original Kimi diagnostic before the next live probe.
+- Commit: REASONBRAID-REPAIR-2000 (leaf PEER-COLLAB.7.3.1.5.4.3.7.1).

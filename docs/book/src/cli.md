@@ -1134,6 +1134,12 @@ when the selected verbosity has text to display. For example, an update with
 an empty inbox still emits `{"event":"mailbox_changed"}` at `quiet`.
 The display-only `--json` form keeps its existing output.
 
+If the display exits with a local-state error during an inbox update, check
+the managed worker with `rb mailbox listener status --stream`. With a ready
+worker, start the display again or run `rb mailbox wait` from the saved role
+to see waiting messages. The December 7 live observation confirmed that the
+inbox remained accessible after the display exited.
+
 ### Harness notifications
 
 ReasonBraid can keep messages in the mailbox while a harness receives a

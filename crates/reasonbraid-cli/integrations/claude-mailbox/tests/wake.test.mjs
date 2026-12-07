@@ -8,7 +8,7 @@ const root = "/owned/worktree";
 const grantPath = "target/wake.json";
 const prompt = "Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention.";
 
-async function fixture() {
+async function fixture(store) {
     const hooks = new Map();
     const calls = [];
     const prompts = [];
@@ -31,6 +31,8 @@ async function fixture() {
     });
     const $ = {
         clock: { now: async () => Date.now() },
+        env: { get: async (name) => store && (name === "CLAUDE_CODE_DISABLE_AGENT_VIEW" ? "1" : `${root}/target/profile`) },
+        store: { get: async (key) => store.get(key), set: async (key, value) => store.set(key, value) },
         session: { id: async () => id, cwd: async () => `${root}/src` },
         vcs: { detect: async () => ({ root, mainRoot: "/owned/main" }) },
         fs: { read: async (path) => {
@@ -51,6 +53,10 @@ async function fixture() {
             async run(argv, { cwd, sandbox }) {
                 assert.equal(cwd, root);
                 assert.equal(sandbox, true);
+                if (store && argv[2] === "listener") {
+                    assert.deepEqual(argv, ["rb", "mailbox", "listener", "status", "--harness", "--as", "reviewer"]);
+                    return response({ claude_terminal: { session_id: id, state: "running" } });
+                }
                 assert.deepEqual(argv.slice(0, 5), ["rb", "mailbox", "wake", "--as", "reviewer"]);
                 if (argv[5] === "candidates") {
                     assert.deepEqual(argv.slice(6), ["--since", grant.since, "--limit", "200",
@@ -102,7 +108,14 @@ async function fixture() {
             await setImmediate();
         },
         async finish(turnId, reason = "answer") {
-            emit("turn.complete", { turnId, reason, isAborted: reason === "aborted" });
+            await emit("turn.complete", { turnId, reason, isAborted: reason === "aborted" });
+            await setImmediate();
+        },
+        async ordinary(turnId) {
+            await emit("turn.start", { text: "Ordinary recovery", turnId });
+            const step = hooks.get("turn.step")($, { turnId, index: 0 }, async function* () {});
+            await step.next();
+            await emit("turn.complete", { turnId, reason: "answer", isAborted: false });
             await setImmediate();
         },
         close() { nextChunk(undefined); },
@@ -160,5 +173,31 @@ test("releases a revoked admission and leaves an uncertain submission pending", 
         assert.match(f.lines.at(-1), /could not finish the wake check/);
     } finally {
         f.close();
+    }
+});
+
+test("keeps an explicit Claude Code stop after reopening the exact managed session", async () => {
+    const store = new Map();
+    const first = await fixture(store);
+    try {
+        await first.arrival("ready", "msg_waiting");
+        assert.equal(first.prompts.length, 0);
+        await first.ordinary("first-ordinary");
+        assert.equal(first.prompts.length, 1);
+        await first.startWake("first-wake");
+        await first.finish("first-wake");
+        await first.emit("session.stop", { source: "user" });
+        assert.deepEqual([...store.values()], ["held"]);
+    } finally {
+        first.close();
+    }
+    const resumed = await fixture(store);
+    try {
+        await resumed.arrival("ready", "msg_after_stop");
+        assert.equal(resumed.prompts.length, 0);
+        await resumed.ordinary("resumed-ordinary");
+        assert.equal(resumed.prompts.length, 1);
+    } finally {
+        resumed.close();
     }
 });

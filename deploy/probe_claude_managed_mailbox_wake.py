@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shlex
 import shutil
+import signal
 import sys
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -43,6 +44,10 @@ def arrive(workspace, sequence, event, *messages):
 
 
 def rb_fixture(workspace, args):
+    if args == ["mailbox", "listener", "status", "--harness", "--as", ROLE]:
+        session = json.loads((workspace / "wake.json").read_text())["session"]
+        print(json.dumps({"claude_terminal": {"session_id": session, "state": "running"}}))
+        return
     if args == ["mailbox", "listener", "follow", "--events", "--activity", "normal", "--as", ROLE]:
         write(workspace / "probe-following.json", True)
         observed = None
@@ -182,12 +187,62 @@ def resume_probe(claude, work, port, requests, resumed_history):
         no_provider_request(requests)
 
 
+def hold_probe(claude, work, port, requests):
+    def configure_owned(plugin, workspace, session, environment, settings):
+        configure(plugin, workspace, session, environment, settings)
+        environment["CLAUDE_CODE_DISABLE_AGENT_VIEW"] = "1"
+
+    command, workspace, environment, identity = prepare_claude_fixture(claude, work, port, configure_owned)
+    with run_claude_fixture(command, workspace, environment, identity) as session:
+        session.control("initialize")
+        session.witness("following")
+        arrive(workspace, 1, "ready", "msg_initial")
+        no_provider_request(requests)
+        session.prompt("Initial ordinary prompt")
+        provider_request(requests, "ordinary")
+        provider_request(requests, "wake")
+        session.witness("settled-msg_initial")
+
+        session.prompt("Request approval")
+        provider_request(requests, "approval")
+        session.wait_frame(lambda item: item.get("request", {}).get("subtype") == "can_use_tool")
+        arrive(workspace, 2, "mailbox_changed", "msg_held_for_approval")
+        no_provider_request(requests)
+        os.killpg(session.process.pid, signal.SIGKILL)
+        session.process.wait(timeout=5)
+
+    command[command.index("--session-id")] = "--resume"
+    (workspace / "probe-following.json").unlink()
+    with run_claude_fixture(command, workspace, environment, identity) as session:
+        session.control("initialize")
+        session.witness("following")
+        no_provider_request(requests)
+        session.prompt("Ordinary recovery")
+        provider_request(requests, "ordinary")
+        provider_request(requests, "wake")
+        session.witness("settled-msg_held_for_approval")
+        no_provider_request(requests)
+
+    (workspace / "probe-following.json").unlink()
+    arrive(workspace, 3, "ready", "msg_arrived_while_closed")
+    with run_claude_fixture(command, workspace, environment, identity) as session:
+        session.control("initialize")
+        provider_request(requests, "wake")
+        session.witness("settled-msg_arrived_while_closed")
+        no_provider_request(requests)
+    store = Path(environment["CLAUDE_CONFIG_DIR"]) / "plugins/store"
+    require(any(path.is_file() for path in store.iterdir()) and store.stat().st_dev == work.stat().st_dev,
+            "The native admission store was not kept in the owned worktree profile")
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--rb-fixture"]:
         rb_fixture(Path(sys.argv[2]), sys.argv[3:])
     else:
         resume_control = sys.argv[1:] == ["--resume-control"]
-        require(resume_control or not sys.argv[1:], "Use --resume-control or omit arguments")
+        hold_control = sys.argv[1:] == ["--hold-control"]
+        require(resume_control or hold_control or not sys.argv[1:],
+                "Use --resume-control, --hold-control or omit arguments")
         claude = shutil.which("claude")
         require(claude, "claude must be available on PATH")
         with TemporaryDirectory(dir=local_directory(ROOT, "target/claude-managed-mailbox-probe")) as temporary:
@@ -197,6 +252,8 @@ if __name__ == "__main__":
                 try:
                     if resume_control:
                         resume_probe(claude, work, port, requests, resumed_history)
+                    elif hold_control:
+                        hold_probe(claude, work, port, requests)
                     else:
                         with claude_fixture(claude, work, port, configure) as session:
                             probe(session, requests, resume_busy)
@@ -209,5 +266,7 @@ if __name__ == "__main__":
                     raise
         if resume_control:
             print("CLAUDE-RESUME: stock duplicate shared the UUID, closed session resumed and caught up")
+        elif hold_control:
+            print("CLAUDE-HOLD: approval held after process loss, verified ordinary completion allowed catch-up")
         else:
             print("CLAUDE-MANAGED-MAILBOX-WAKE: catch-up, repeated arrivals, busy hold, exact receipts and revocation passed")

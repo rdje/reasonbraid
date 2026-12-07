@@ -52715,11 +52715,15 @@ silently promoted.
                     child across wrapper loss. Refuse concurrent and
                     uncertain owners and changes to the saved role or path.
                 - ID: `PEER-COLLAB.7.3.1.9.4.3.2.2`
-                  Status: `pending` — carry the Claude Code admission hold across process exit.
-                  Owner: engineering, durable mod state before host restart.
+                  Status: `done` — carry the Claude Code admission hold across process exit.
+                  Owner: REASONBRAID-REPAIR-2021 after clean `dcefdf75`.
                   Acceptance: persist deliberate and approval holds and the
                     last settled ordinary state for the owned session. Keep
                     unknown work and pending receipts from admitting wakes.
+                    Use the native mod storage contract only for the exact
+                    managed role and its worktree-local Claude profile.
+                    Qualify an ordinary completion and a held restart on
+                    stock Claude Code before enabling host relaunch.
                 - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3`
                   Status: `pending` — start Claude Code on an eligible managed arrival.
                   Owner: engineering, exact restart and recurring wake.
@@ -52923,7 +52927,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.2` | `pending` | Carry the exact Claude Code admission hold across process exit. |
+| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.3` | `pending` | Launch the exact eligible managed Claude Code session on arrival. |
+| 1vgf | `PEER-COLLAB.7.3.1.9.4.3.2.2` | `done` | The stock runtime retains an approval hold after exit and resumes wake after an ordinary completion. |
 | 1vge | `PEER-COLLAB.7.3.1.9.4.3.2.1` | `done` | The host launcher binds the exact Claude Code session and rejects duplicate ownership after wrapper loss. |
 | 1vk | `PEER-COLLAB.7.3.1.9.4.3.1` | `done` | Stock Claude Code resumed the same conversation and allowed a separate live process to open that UUID. |
 | 1vgb | `PEER-COLLAB.7.3.1.9.3.7.3` | `done` | The stock Codex tool wait returned the exact arrival to the original turn and preserved independent work. |
@@ -98037,3 +98042,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The final integration-test binary passes `kimi_host_terminal_records_its_abrupt_child_exit` after sharing the process identity module. The admitted one-worker run and monitor finished before RGX's window. Peak measured host memory was 79.7%. Final checkout CLI SHA-256 `044d0a11c8d81c9baa60462c75dce622537d6b00c5446c1dc85167c99d791875`.
 - [x] **LOCKSTEP** — Document the supported launcher, role ownership, native handoff limit, status output and later automatic recovery owner. Continue with the durable native admission hold.
 - Commit: REASONBRAID-REPAIR-2020 (leaf PEER-COLLAB.7.3.1.9.4.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.4.3.2.2
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2021 | Preserve managed Claude Code wake holds across process exit
+- Behavior: The mod verifies the exact saved role's managed terminal in its worktree-local profile. The native store records work before the first model step and saves the observed exact turn outcome. A stop, unfinished approval, interrupted turn or unknown state holds later wake across process restart. An ordinary completion restores eligibility.
+- Limits: The proof uses stock Claude Code 2.1.335 and its real persistent mod store. The mailbox, role status and receipt commands are fixture-controlled. The real host owner CLI was verified separately in REASONBRAID-REPAIR-2020. Launch on arrival and shared activation remain open.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The previous mod kept its ordinary-idle and stop state in memory. An exact native process resume could reconstruct the mod with its initial idle assumption after the previous process disappeared during an approval.
+- [x] **ROOT CAUSE** — The saved conversation and mailbox receipts carry neither the mod's active user wait nor its late stop observation. The exact owner needs a durable admission observation scoped to that role, session and private native profile.
+- [x] **FIX** — Reuse the published Claude Code mod store under the verified managed profile. Mark work before sending its first model request. Serialize updates and verify that the role is still paired before writing. Retain the hold until an ordinary turn completes.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py --hold-control` passes. It verifies an initial unknown state, an approval held after process loss, an ordinary completion admitting its queued arrival, a later ordinary restart catch-up, and native admission files on the worktree volume. Three focused `node --test` controls cover explicit stop persistence, expiry, revocation and receipts.
+- [x] **NO REGRESSION** — Native managed reopen and exact-resume controls pass. `claude plugin test crates/reasonbraid-cli/integrations/claude-mailbox` passes both native display cases with project-local configuration and temporary paths. A plain Node invocation lacks the native `claude-code/testing` module, so it is not the entry point for those two display cases.
+- [x] **LOCKSTEP** — Document the durable hold, local storage, checkout reproduction and pending host relaunch in the CLI and harness event chapters. Continue under `PEER-COLLAB.7.3.1.9.4.3.2.3`.
+- Commit: REASONBRAID-REPAIR-2021 (leaf PEER-COLLAB.7.3.1.9.4.3.2.2).

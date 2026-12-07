@@ -56,19 +56,25 @@ export function register(on, options) {
                 cwd: () => $.session.cwd(),
                 worktree: async (path) => (await $.vcs.detect({ path }))?.root,
                 read: (path) => $.fs.read(path),
+                managedProfile: async () => await $.env.get("CLAUDE_CODE_DISABLE_AGENT_VIEW") === "1"
+                    ? $.env.get("CLAUDE_CONFIG_DIR") : undefined,
+                readAdmission: (key) => $.store.get(key),
+                writeAdmission: (key, value) => $.store.set(key, value),
                 run: (argv, init) => $.process.run(argv, init),
                 submit: (prompt) => $.prompt.submit(prompt),
             };
-            void followMailbox(host, started.cwd, options, state, display);
+            const opening = state && startWake(host, state, options);
+            if (state) state.opening = opening;
+            void followMailbox(host, started.cwd, options, opening, display);
         }
         return started;
     });
 }
 
-async function followMailbox(host, cwd, options, state, display) {
+async function followMailbox(host, cwd, options, opening, display) {
     let wake;
     try {
-        if (state) wake = await startWake(host, state, options);
+        wake = await opening;
         // Claude Code owns the child until its stream ends or the mod unloads.
         await showMailboxActivity(host, wake?.root ?? cwd, options, wake, display);
     } catch {

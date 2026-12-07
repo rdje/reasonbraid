@@ -46,7 +46,8 @@ function receiptArgs(session, ...args) {
 }
 
 function isIdle(state, session) {
-    return state.current === session && state.ordinaryIdle && session.online && state.status === "idle";
+    return state.current === session && state.ordinaryIdle && session.online && state.status === "idle"
+        && (!session.admission || session.admission.idle);
 }
 
 async function paired(host, session) {
@@ -166,6 +167,45 @@ async function complete(host, state, session, event) {
     void check(host, state, session);
 }
 
+async function openAdmission(host, session) {
+    const profile = await host.managedProfile();
+    const prefix = `${session.root}/`;
+    if (typeof profile !== "string" || !profile.startsWith(prefix)
+        || !relativePath(profile.slice(prefix.length))) return undefined;
+
+    const result = await host.run(
+        ["rb", "mailbox", "listener", "status", "--harness", "--as", session.role],
+        { cwd: session.root, sandbox: true },
+    );
+    if (result.exitCode !== 0 || result.stdout.length > 128 * 1024) {
+        throw new Error("ReasonBraid could not verify the Claude Code terminal owner.");
+    }
+    const owner = JSON.parse(result.stdout).claude_terminal;
+    if (!owner) return undefined;
+    if (owner.session_id !== session.id || !["launching", "running"].includes(owner.state)) {
+        throw new Error("ReasonBraid could not verify this Claude Code session owner.");
+    }
+
+    const key = `mailbox-wake-admission:${JSON.stringify([session.role, session.id])}`;
+    let activeWrite = Promise.resolve();
+    const admission = {
+        idle: await host.readAdmission(key) === "idle",
+        async write(value) {
+            admission.idle = false;
+            const write = activeWrite.catch(() => {}).then(async () => {
+                if (!await paired(host, session)) {
+                    throw new Error("ReasonBraid could not save admission for a changed Claude Code session.");
+                }
+                await host.writeAdmission(key, value);
+            });
+            activeWrite = write;
+            await write;
+            if (activeWrite === write) admission.idle = value === "idle";
+        },
+    };
+    return admission;
+}
+
 export function registerWake(on, state) {
     on("turn.start", (_context, event, next) => {
         const session = state.current;
@@ -181,6 +221,10 @@ export function registerWake(on, state) {
         return next(event);
     });
     on("turn.step", async function* (_context, event, next) {
+        if (event.agentId === undefined && event.index === 0) {
+            await state.opening?.catch(() => undefined);
+            await state.current?.admission?.write("working");
+        }
         const session = state.current;
         const attempt = session?.pending;
         if (event.agentId !== undefined || event.index !== 0 || attempt?.turn !== event.turnId
@@ -196,11 +240,23 @@ export function registerWake(on, state) {
     on("turn.complete", (_context, event, next) => {
         const session = state.current;
         if (event.agentId === undefined) {
-            if (state.turn?.id === event.turnId) {
+            const exact = state.turn?.id === event.turnId;
+            if (exact) {
                 state.ordinaryIdle = event.reason === "answer" && !event.isAborted && !state.turn.stopped;
                 state.turn = undefined;
             }
-            if (session) void complete(session.host, state, session, event);
+            if (session) {
+                if (exact && session.admission) {
+                    const phase = state.ordinaryIdle ? "idle" : "held";
+                    return session.admission.write(phase).catch(() => {
+                        session.host.log("ReasonBraid kept Claude Code wake held because it could not save admission.");
+                    }).then(() => {
+                        void complete(session.host, state, session, event);
+                        return next(event);
+                    });
+                }
+                void complete(session.host, state, session, event);
+            }
         }
         return next(event);
     });
@@ -209,9 +265,11 @@ export function registerWake(on, state) {
         if (state.current && event.status === "idle") void check(state.current.host, state, state.current);
         return next(event);
     });
-    on("session.stop", (_context, event, next) => {
+    on("session.stop", async (_context, event, next) => {
         state.ordinaryIdle = false;
         if (state.turn) state.turn.stopped = true;
+        await state.opening?.catch(() => undefined);
+        await state.current?.admission?.write("held");
         return next(event);
     });
     on("session.end", (_context, event, next) => {
@@ -230,6 +288,7 @@ export async function startWake(host, state, options) {
     const binding = { cwd, root, id: await host.id(), role: options.role, path: options.wakeGrant };
     const grant = await readGrant(host, binding);
     const session = { ...binding, host, role: grant.role, online: false, dirty: false, checking: false };
+    session.admission = await openAdmission(host, session);
     state.current = session;
     return {
         root: session.root,

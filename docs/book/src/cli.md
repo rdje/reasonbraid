@@ -1396,9 +1396,16 @@ session still use Claude Code's usual settings.
 
 `claude_terminal.state` reports `launching`, `running`, `exited`, `failed`,
 `departed`, or `owner_unverified`. A missing entry means this role has no
-launcher record. An exited process keeps its saved identity. The managed
-mailbox listener still needs the durable wake hold and the automatic
-relaunch path before it can start this terminal on an arrival.
+launcher record. An exited process keeps its saved identity.
+
+With a wake grant and the mod installed in this profile, the mod also
+saves the admission state for the exact role and session. It records
+work before the first model step. A blocked or interrupted turn, or an
+unknown prior state, holds the wake after restart until an ordinary turn
+completes. Mail stays queued, and the same grant and pending receipt still
+apply. The [native hold probe](harness-events.md#keep-the-claude-code-wake-hold-across-restart)
+verifies this behavior. Starting the process from a mailbox arrival is
+still in development.
 
 #### Try Pi as a mailbox peer
 

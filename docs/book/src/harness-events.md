@@ -253,6 +253,27 @@ shared qualification are pending. [Claude Code sessions](https://code.claude.com
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py --resume-control
 ```
 
+#### Keep the Claude Code wake hold across restart
+
+The mod checks the saved role's host-owned terminal record before using
+its native store in the private worktree profile. It saves that the exact
+session has work in progress before the first model step. A manual stop
+or an interrupted completion saves a hold. An ordinary completion saves
+that the session can consider eligible mail again. Missing or unsettled
+state holds the wake until an ordinary turn settles.
+
+The stock Claude Code 2.1.335 probe stops its own process during a tool
+approval. The resumed session keeps the queued message held, then admits
+it after an ordinary turn completes. A later normal restart with a saved
+ordinary completion catches up on mail queued while the process was
+absent. The fixture verifies that the native store is in the private
+configuration directory on the worktree volume. Host relaunch on arrival
+is separate. [Claude Code mod store](https://code.claude.com/docs/en/plugins/mods/interface#keep-state)
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py --hold-control
+```
+
 ## Kimi Code
 
 ### WebSocket

@@ -52163,15 +52163,24 @@ silently promoted.
                     ready managed listener, demonstrate the descriptor change
                     on replacement, and schedule an actual command regression.
                 - ID: `PEER-COLLAB.7.3.1.5.4.3.7.2`
-                  Status: `pending` — reproduce and repair the activity read during state replacement.
-                  Owner: engineering, first focused compiler slot after the
-                    active RGX and Archogen checks.
-                  Priority: next managed follower reliability slice before
-                    using it for another live harness wake trial.
+                  Status: `done` — keep the follower open during activity publication.
+                  Owner: REASONBRAID-REPAIR-2001, after clean `e2da04ed`.
                   Acceptance: force replacement between the follower opening
                     and validating its snapshot. The display stays open and
                     receives the next event once. Keep the owner, volume,
                     regular-file and hardlink refusals for named state.
+                - ID: `PEER-COLLAB.7.3.1.5.4.3.7.3`
+                  Status: `pending` — verify other managed mailbox reads during publication.
+                  Owner: engineering, after loaded-build registration in
+                    `PEER-COLLAB.7.3.1.5.4.3.2.2`, before managed listener rollout.
+                  Reproduction: the status and stop observers still use the
+                    strict snapshot read that refused the activity follower's
+                    detached descriptor. Exercise a stream-state transition
+                    during status and a stop request during the worker's
+                    control poll through their own entry points.
+                  Acceptance: concurrent publication preserves a truthful status
+                    and a normal stop. Keep the named-file checks and the
+                    meaning of an absent registration or control record.
             - ID: `PEER-COLLAB.7.3.1.5.4.4`
               Status: `done` — enroll and connect a peer from the host.
               Owner: REASONBRAID-REPAIR-1987, after clean `5c7a9c33`.
@@ -52587,7 +52596,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. Exact lock diagnostics passed. Next `PEER-COLLAB.7.3.1.5.4.3.7.2` reproduces the live follower exit before `.3.2.2` adds loaded-build registration. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. Exact lock diagnostics and the focused follower replacement controls passed. Next `PEER-COLLAB.7.3.1.5.4.3.2.2` adds loaded-build registration. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97406,3 +97415,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION / SCHEDULE** — `rb mailbox listener status --stream --as reasonbraid-codex-main` exits 0 and reports owned, managed and ready. Direct inbox also exits 0. Own the exact command reproduction and repair under `PEER-COLLAB.7.3.1.5.4.3.7.2`, with explicit concurrent-replacement and hardlink controls, in the next available compiler slot. Keep the existing Kimi session and its probe.
 - [x] **LOCKSTEP** — Record how to recover the activity display or use direct mailbox wait in the CLI chapter. Check the original Kimi diagnostic before the next live probe.
 - Commit: REASONBRAID-REPAIR-2000 (leaf PEER-COLLAB.7.3.1.5.4.3.7.1).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.3.7.2
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2001 | Keep managed mailbox followers open during publication
+- Behavior: The follower discards an activity snapshot detached between opening and validation. It keeps its stream position and reads the next available published history.
+- Limits: Focused native verification on the local macOS volume. Shared activation and live harness qualification remain pending. The existing diagnostic for `rb-debug-kimi-main` was queued without an acknowledgement or linked reply at read-back.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The Rust follower control forces the worker's normal atomic publication immediately after the follower opens its second snapshot. On the prior reader, `cargo test --offline --locked -j 1 -p reasonbraid-cli --lib managed_activity_follower_` exits 101. The follower surfaces the single-link state error captured in the live incident.
+- [x] **ROOT CAUSE** — The native control observes the opened file's link count drop from one to zero while the replacement has one link and a different inode. The strict check in `state_store.rs` returns an error which the display loop in `mailbox/listener_activity.rs` propagates.
+- [x] **FIX** — Apply the detached-file handling only to the follower's polling read. Close the detached file and try again on the next poll. File type, owner, volume and permission validation precede that decision, and named snapshots still require one link.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -j 1 -p reasonbraid-cli --lib -- managed_activity_follower_ state_store::unix::tests::oversized_reads_and_writes_are_bounded_without_erasing_state state_store::unix::tests::unsafe_working_files_and_lock_replacement_are_preserved_and_refused --test-threads=1` passes all four cases. The forced replacement keeps the display open and emits the subsequent `mailbox_changed` once after `ready`.
+- [x] **NO REGRESSION** — The hardlink control witnesses two links on both the named file and the opened descriptor and requires a state error with no display output. The original implementation also refuses that control with a deadline that accommodates local startup. The existing state-size, unsafe working file and lock checks pass on the repair.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and storage chapters. Queue status and stop reader checks under `PEER-COLLAB.7.3.1.5.4.3.7.3` and resume loaded-build registration under `PEER-COLLAB.7.3.1.5.4.3.2.2`.
+- Commit: REASONBRAID-REPAIR-2001 (leaf PEER-COLLAB.7.3.1.5.4.3.7.2).

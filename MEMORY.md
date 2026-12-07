@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2000` — capture the managed follower exit on live arrival.
+- latest_commit: `REASONBRAID-REPAIR-2001` — keep managed followers open during snapshot publication.
 - active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.5.4` (`active`).
-- next_action: Check the linked `rb-debug-kimi-main` response. Reproduce the managed follower exit deterministically under `PEER-COLLAB.7.3.1.5.4.3.7.2` at the next available compiler slot, then resume managed worker registration under `PEER-COLLAB.7.3.1.5.4.3.2.2`.
+- next_action: Implement and verify the live managed worker's PID and loaded-build registration under `PEER-COLLAB.7.3.1.5.4.3.2.2`.

@@ -268,6 +268,9 @@ pub(crate) fn load_mailbox(path: &std::path::Path) -> Result<StateFile, CliError
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) use unix::{mailbox_workspace_root, MailboxRecord};
 
+#[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+pub(crate) use unix::after_next_snapshot_open;
+
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
 pub(super) fn load(_: &std::path::Path) -> Result<StateFile, CliError> {
     Err(invalid(
@@ -310,6 +313,20 @@ mod unix {
         .union(OFlags::NOFOLLOW)
         .union(OFlags::NONBLOCK);
 
+    #[cfg(test)]
+    type SnapshotOpen = Box<dyn FnOnce(&File)>;
+
+    #[cfg(test)]
+    thread_local! {
+        static AFTER_SNAPSHOT_OPEN: std::cell::Cell<Option<SnapshotOpen>> =
+            const { std::cell::Cell::new(None) };
+    }
+
+    #[cfg(test)]
+    pub(crate) fn after_next_snapshot_open(callback: impl FnOnce(&File) + 'static) {
+        AFTER_SNAPSHOT_OPEN.set(Some(Box::new(callback)));
+    }
+
     /// Own exclusion separately from the descriptor's reference count. Forked
     /// children can retain the open-file description before close-on-exec runs.
     struct StateLock {
@@ -336,21 +353,40 @@ mod unix {
         Ok(())
     }
 
-    fn metadata(file: &File, device: u64, directory: bool) -> Result<Metadata, CliError> {
+    fn unsafe_metadata() -> CliError {
+        invalid("local state requires owned, non-writable-by-others directories and single-link regular files on the repository volume")
+    }
+
+    fn owned_metadata(file: &File, device: u64, directory: bool) -> Result<Metadata, CliError> {
         let meta = file
             .metadata()
             .map_err(|error| failure("metadata failed", error))?;
         let correct_type = if directory {
             meta.is_dir()
         } else {
-            meta.is_file() && meta.nlink() == 1
+            meta.is_file()
         };
         if !correct_type
             || meta.dev() != device
             || meta.uid() != rustix::process::geteuid().as_raw()
             || meta.mode() & 0o022 != 0
         {
-            return Err(invalid("local state requires owned, non-writable-by-others directories and single-link regular files on the repository volume"));
+            return Err(unsafe_metadata());
+        }
+        Ok(meta)
+    }
+
+    fn require_single_link(meta: &Metadata) -> Result<(), CliError> {
+        if meta.nlink() != 1 {
+            return Err(unsafe_metadata());
+        }
+        Ok(())
+    }
+
+    fn metadata(file: &File, device: u64, directory: bool) -> Result<Metadata, CliError> {
+        let meta = owned_metadata(file, device, directory)?;
+        if !directory {
+            require_single_link(&meta)?;
         }
         Ok(meta)
     }
@@ -512,6 +548,11 @@ mod unix {
         fault: Option<Checkpoint>,
     }
 
+    enum SnapshotRead {
+        Strict,
+        Polling,
+    }
+
     impl Directory {
         fn open(path: &Path, create: bool, workspace: Workspace) -> Result<Option<Self>, CliError> {
             let cwd = std::env::current_dir()
@@ -578,16 +619,20 @@ mod unix {
             )
         }
 
-        fn open_file(&self, name: &str) -> Result<Option<File>, CliError> {
+        fn open_descriptor(&self, name: &str) -> Result<Option<File>, CliError> {
             match fs::openat(&self.file, name, READ_FILE, Mode::empty()) {
-                Ok(fd) => {
-                    let file = File::from(fd);
-                    metadata(&file, self.device, false)?;
-                    Ok(Some(file))
-                }
+                Ok(fd) => Ok(Some(File::from(fd))),
                 Err(Errno::NOENT) => Ok(None),
                 Err(error) => Err(failure("file open failed", error)),
             }
+        }
+
+        fn open_file(&self, name: &str) -> Result<Option<File>, CliError> {
+            let file = self.open_descriptor(name)?;
+            if let Some(file) = &file {
+                metadata(file, self.device, false)?;
+            }
+            Ok(file)
         }
 
         fn load(&self) -> Result<StateFile, CliError> {
@@ -596,15 +641,25 @@ mod unix {
         }
 
         fn read_bytes(&self) -> Result<Option<Vec<u8>>, CliError> {
-            let Some(file) = self.open_file(STATE)? else {
+            self.read_snapshot(SnapshotRead::Strict)
+        }
+
+        fn read_snapshot(&self, purpose: SnapshotRead) -> Result<Option<Vec<u8>>, CliError> {
+            let Some(file) = self.open_descriptor(STATE)? else {
                 return Ok(None);
             };
-            if file
-                .metadata()
-                .map_err(|error| failure("file size failed", error))?
-                .len()
-                > MAX_STATE_BYTES as u64
-            {
+            #[cfg(test)]
+            if let Some(after_open) = AFTER_SNAPSHOT_OPEN.take() {
+                after_open(&file);
+            }
+            let meta = owned_metadata(&file, self.device, false)?;
+            if matches!(purpose, SnapshotRead::Polling) && meta.nlink() == 0 {
+                // A concurrent rename can detach this descriptor before validation.
+                // The polling caller can read the next snapshot without using it.
+                return Ok(None);
+            }
+            require_single_link(&meta)?;
+            if meta.len() > MAX_STATE_BYTES as u64 {
                 return Err(invalid("local state exceeds the 8 MiB limit"));
             }
             let mut bytes = Vec::new();
@@ -819,6 +874,11 @@ mod unix {
     impl MailboxRecordReader {
         pub(crate) fn read(&self) -> Result<Option<Vec<u8>>, CliError> {
             self.0.read_bytes()
+        }
+
+        /// Read one published snapshot, skipping an inode detached after opening.
+        pub(crate) fn read_for_poll(&self) -> Result<Option<Vec<u8>>, CliError> {
+            self.0.read_snapshot(SnapshotRead::Polling)
         }
 
         pub(crate) fn is_owned(&self) -> Result<bool, CliError> {

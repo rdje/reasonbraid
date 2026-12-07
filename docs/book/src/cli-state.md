@@ -99,6 +99,10 @@ pagination. It contains no message IDs or bodies. `rb mailbox listener follow`
 reads the verified record and formats it at the display's chosen verbosity.
 Each worker starts a new generation, which lets a display follow a replacement
 using the same saved binding.
+If publication has already removed the directory entry for the file the
+display just opened, the display closes that file and tries again on its next
+poll. Each snapshot it reads must be an owned, single-link regular file on the
+repository volume and must disallow group and other write access.
 
 ## Valid snapshots
 

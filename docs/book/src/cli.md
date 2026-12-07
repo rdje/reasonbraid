@@ -1104,6 +1104,10 @@ behind the 32-notice history, it reports a gap and continues with the
 available notices. Press `Ctrl-C` to close that display. The worker keeps
 its subscription.
 
+The display keeps polling if the worker replaces the snapshot while it is
+being opened. It resumes from its last displayed position and skips notices
+it already showed in that worker generation.
+
 `--json` emits the display object for another client to render.
 
 ```jsonl
@@ -1134,11 +1138,10 @@ when the selected verbosity has text to display. For example, an update with
 an empty inbox still emits `{"event":"mailbox_changed"}` at `quiet`.
 The display-only `--json` form keeps its existing output.
 
-If the display exits with a local-state error during an inbox update, check
-the managed worker with `rb mailbox listener status --stream`. With a ready
-worker, start the display again or run `rb mailbox wait` from the saved role
-to see waiting messages. The December 7 live observation confirmed that the
-inbox remained accessible after the display exited.
+If the display reports a local-state error, check the managed worker with
+`rb mailbox listener status --stream`. With a ready worker, use
+`rb mailbox wait` from the saved role to see waiting messages while you check
+the display's local store.
 
 ### Harness notifications
 

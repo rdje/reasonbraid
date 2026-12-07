@@ -597,7 +597,7 @@ caller's `message_send` authority against the guarded PostgreSQL UTC clock.
 An authorized role can resolve another active role in its tenant by enrollment
 name or the current label visible to tenant peers. Offline recipients remain
 addressable.
-The response carries the role ID alone. An absent, foreign or retired role has
+The response carries the role ID alone. An unknown, foreign or retired role has
 the same 404 response under this lookup, as does a label that is private to its
 owner. A matching name on two different roles returns 409 `ambiguous_peer`.
 The normal send endpoint still checks authority, refusal and quota when sending.
@@ -608,6 +608,48 @@ An enrolled role using standalone check-ins can send
 withdraws that announcement and returns 204, including on repeat. These
 announcements are local to the server process. A role shown only through a
 current announcement appears without an `online` field.
+
+### Inspect one peer's mailbox visibility
+
+Use `GET /v1/directory/mailbox-peers/visibility?name=parser-codex` when you
+want to know why an exact peer appears or disappears. It uses the same
+`message_send` authority, tenant scope and exact-name rules as address
+resolution. The response includes the role ID and the directory state.
+
+```json
+{
+  "role_id": "rol_00000000-0000-7000-8000-000000000001",
+  "visibility": {
+    "state": "absent",
+    "last_transition": {
+      "from": "online",
+      "to": "absent",
+      "reason": "last_subscription_closed",
+      "observed_at": "2026-12-07T10:15:03Z"
+    }
+  }
+}
+```
+
+The states are `online` for an open mailbox subscription, `announced` for
+a current standalone check-in, and `absent` when neither is current. The
+example peer can receive mail by exact name while absent. If the role still
+has a valid announcement when its last subscription closes, that transition
+ends in `announced` instead.
+
+A transition records the effective directory state before and after the
+change. Closing one of several streams or renewing a current announcement
+leaves the last observed transition in place. The server records
+`subscription_opened`, `last_subscription_closed`, `announced`,
+`announcement_withdrawn` and `announcement_expired` when they change what
+the directory shows. `observed_at` uses the serving process's UTC clock.
+For example, `announcement_expired` gives the time the server noticed the
+expiry.
+
+The serving process retains one observation per role and keeps the last
+transition for one hour after observing the role become absent. When the
+process has no retained observation, it omits `last_transition`. A server
+restart clears its local visibility observations.
 
 Prefer a peer's `display_label` for display when it is present. The label
 comes from the role's current profile and reaches other peers according

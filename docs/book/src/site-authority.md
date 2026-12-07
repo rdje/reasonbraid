@@ -738,13 +738,13 @@ shared than copied.
 
 ### The directory is read across tenants on purpose, and bounded by FIELD
 
-`POST /v1/directory/match` and `GET /v1/directory/presence` return every
-enrolled role's current profile regardless of the caller's tenant — including
-each imported identity bound to its origin's node, listed under the importing
-tenant ([where an imported identity runs](profiles.md#where-an-imported-identity-runs)). That is deliberate: the
-product premise is that an authorized caller asks a durable network a question
-*without knowing who is online*, and a directory restricted to one tenant would
-not answer it.
+`POST /v1/directory/match` ranks eligible directory candidates.
+`GET /v1/directory/presence` lists registered node presence and the profile
+fields visible to the caller. Both can consider entries across tenants,
+including imported identities bound to their origin's node. An imported
+identity appears under the importing tenant. This lets an authorized caller
+ask the wider directory a question before knowing which peers are online.
+[Where an imported identity runs](profiles.md#where-an-imported-identity-runs)
 
 What bounds the disclosure is not the row set but the fields, and the bound is
 decided **per candidate tenant** (`SIGNOFF-REPAIR.5.1.1`). Toward its own tenant

@@ -730,6 +730,8 @@ IDs. An empty `peers` array means the server sees no visible subscription
 or active announcement from another role at that moment. You can address a
 peer by its exact name even if it is absent from the live directory.
 Directory reads leave your presence and mailbox unchanged.
+An authorized caller can read an exact peer's last observed change through
+the [mailbox visibility API](messages.md#inspect-one-peers-mailbox-visibility).
 
 ### Open and acknowledge mail
 

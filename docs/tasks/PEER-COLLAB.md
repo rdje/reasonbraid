@@ -50382,7 +50382,7 @@ silently promoted.
                   through PostgreSQL and the saved-role CLI through its
                   normal send command, including an older server.
               - ID: `PEER-COLLAB.4.6.2.6.4.2.2`
-                Status: `pending`
+                Status: `active` — explain the last observed live-directory transition.
                 Owner: engineering, visibility transition provenance.
                 Reproduction: after the guide 20 rollout, PGEN sees one
                   subscribed peer in `rb mailbox peers`. Two peers that
@@ -50392,6 +50392,22 @@ silently promoted.
                   different questions during handoff planning.
                 Acceptance: explain last known visibility transitions under
                   the applicable address visibility policy.
+                - ID: `PEER-COLLAB.4.6.2.6.4.2.2.1`
+                  Status: `done` — retain and expose one authorized directory observation.
+                  Owner: REASONBRAID-REPAIR-2009, after clean `3449191d`.
+                  Acceptance: observe the first subscription and last close,
+                    announcement, withdrawal and expiry in the server's
+                    existing directory state. Record only effective changes
+                    and bound retention for roles absent from the directory.
+                    Use the guarded exact-name address policy for one
+                    observation. Preserve current listing, address resolution
+                    and foreign, retired and ambiguous peer refusals.
+                - ID: `PEER-COLLAB.4.6.2.6.4.2.2.2`
+                  Status: `pending` — explain visibility via the saved-role CLI.
+                  Owner: engineering, after the authorized server observation.
+                  Acceptance: present the current directory state and last
+                    observed reason with a usable text and JSON view. Explain
+                    absent evidence and older server behavior in the mdBook.
           - ID: `PEER-COLLAB.4.6.2.6.5`
             Status: `done` — R1661 tenant-visible label alongside stable mailbox identity
             Owner: REASONBRAID-REPAIR-1661 after clean `df68339a`.
@@ -52602,7 +52618,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution. |
+| 1 | `PEER-COLLAB.4.6.2.6.4.2.2` | `active` | The visibility API and authorization checks pass. Present the observation in the mailbox CLI under `.4.6.2.6.4.2.2.2`. |
 | 1uw | `PEER-COLLAB.7.3.1.5.4` | `active` | Managed Kimi owner-departure and saved-session recovery checks passed locally. The live rb-debug terminal woke once after explicit arming. Shared activation and a supported native wake in an open stock terminal remain pending. |
 | 1uu | `PEER-COLLAB.7.3.1.9.3` | `done` | The stock daemon passed the saved-thread, daemon-restart and terminal-receipt probes. Shared activation remains separate. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97532,3 +97548,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The existing saved-thread and daemon-restart probe passes. `python3 -B -m unittest discover -s scripts/tests -p test_harness_startup_probe.py` passes three controls. `python3 -B scripts/check_guest_action_premises.py` confirms the reviewed startup fixture is intact. The terminal probe counts exactly seven synthetic provider requests and observes neither mailbox bodies nor authorization headers at the synthetic provider.
 - [x] **LOCKSTEP** — Add reproducible commands and scope to the mdBook. Continue with the queued authorized peer visibility task under `PEER-COLLAB.4.6.2.6.4.2.2`.
 - Commit: REASONBRAID-REPAIR-2008 (leaf PEER-COLLAB.7.3.1.9.3.5).
+
+## Change record — PEER-COLLAB.4.6.2.6.4.2.2.1
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2009 | Expose authorized mailbox visibility transitions
+- Behavior: An exact-name API read gives an addressable peer's current mailbox directory state and its latest effective visibility transition when retained. It uses existing message-send and profile visibility rules.
+- Limits: The serving process retains one observation per peer and ages out absent observations after one hour. Restart clears those observations. The tests use local PostgreSQL on macOS. The CLI view, shared activation and full CI stay pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — In the retained baseline binary's normal HTTP routes backed by a disposable local PostgreSQL cluster, an authorized same-tenant address returned 200. Its exact visibility route returned 404. The live directory listed only current subscriptions or announcements.
+- [x] **ROOT CAUSE** — The directory counted live streams and stored lease expiry. When the last source ended it discarded the state needed to explain the peer's disappearance.
+- [x] **FIX** — Retain effective subscription and announcement transitions in the serving directory. Both routes reuse the adjudicated `resolve` profile query and tenant guard. The visibility route adds the process-local observation to its non-cacheable response.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -j 1 -p reasonbraid-server --lib --test enrollment_transaction` with five exact mailbox filters in an owned PostgreSQL 16 cluster exits 0. Both directory unit tests pass for lease renewal, expiry, aging, overlapping streams and withdrawal. The three live `enrollment_transaction` cases pass for directory authorization, exact offline address matching and final stream departure. The runner stopped and removed the test cluster.
+- [x] **NO REGRESSION** — The selected HTTP controls preserve ordinary address lookup and reject foreign, self, retired, ambiguous, private-label and unauthorized observations. Reconnecting on the same enrollment remains compatible with existing subscription counts and direct sends. `python3 -B scripts/census_registry_read_reach.py --check` passes against the same 31-table reader census.
+- [x] **LOCKSTEP** — Update the mdBook mailbox and CLI sections and the onboarding API guide. Re-read all five directory routes for the book coverage check. The site-authority chapter had described both network reads as returning every enrolled profile. `directory_match` takes node-backed candidates and `rank_with_dependence` keeps eligible entries. `directory_presence` lists visible node entries. The corrected text distinguishes those results. Continue with the saved-role CLI view under `PEER-COLLAB.4.6.2.6.4.2.2.2`.
+- Commit: REASONBRAID-REPAIR-2009 (leaf PEER-COLLAB.4.6.2.6.4.2.2.1).

@@ -1,19 +1,20 @@
 //! Online mailbox subscriptions and short-lived announcements on one server.
 
 use std::{
-    collections::{hash_map::Entry, HashMap},
+    collections::HashMap,
     sync::{Arc, Mutex, MutexGuard},
     time::{Duration, Instant},
 };
 
 use axum::{
     extract::{Query, State},
-    http::{HeaderMap, StatusCode},
+    http::{header, HeaderMap, StatusCode},
+    response::IntoResponse,
     Json,
 };
 use futures_util::TryStreamExt;
 use reasonbraid_core::{
-    actor_handle_for_subject, GrantAction, GrantSubject, ResourceTarget, TenantId,
+    actor_handle_for_subject, GrantAction, GrantSubject, ResourceTarget, TenantId, UtcTimestamp,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -23,13 +24,110 @@ use crate::authority::{self, transaction::GuardMode, AuthorizationOutcome, Comma
 use crate::profiles::{filter_profile, AgentProfile, ReaderClass};
 
 const LEASE_DURATION: Duration = Duration::from_secs(600);
+const ABSENT_HISTORY_DURATION: Duration = Duration::from_secs(3600);
 
 type PeerKey = (String, String);
 
 #[derive(Default)]
 struct Presence {
-    announcements: HashMap<PeerKey, Instant>,
-    subscriptions: HashMap<PeerKey, usize>,
+    peers: HashMap<PeerKey, PeerPresence>,
+}
+
+impl Presence {
+    fn prune(&mut self, now: Instant) {
+        self.peers.retain(|_, peer| peer.retain(now));
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Visibility {
+    #[default]
+    Absent,
+    Announced,
+    Online,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum TransitionReason {
+    Announced,
+    AnnouncementWithdrawn,
+    AnnouncementExpired,
+    SubscriptionOpened,
+    LastSubscriptionClosed,
+}
+
+#[derive(Clone, Copy, Serialize)]
+struct Transition {
+    from: Visibility,
+    to: Visibility,
+    reason: TransitionReason,
+    observed_at: UtcTimestamp,
+    #[serde(skip)]
+    observed: Instant,
+}
+
+#[derive(Default, Serialize)]
+struct VisibilityObservation {
+    state: Visibility,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    last_transition: Option<Transition>,
+}
+
+#[derive(Default)]
+struct PeerPresence {
+    announcement: Option<Instant>,
+    subscriptions: usize,
+    last_transition: Option<Transition>,
+}
+
+impl PeerPresence {
+    fn visibility(&self) -> Visibility {
+        if self.subscriptions != 0 {
+            Visibility::Online
+        } else if self.announcement.is_some() {
+            Visibility::Announced
+        } else {
+            Visibility::Absent
+        }
+    }
+
+    fn observation(&self) -> VisibilityObservation {
+        VisibilityObservation {
+            state: self.visibility(),
+            last_transition: self.last_transition,
+        }
+    }
+
+    fn observe_change(&mut self, from: Visibility, reason: TransitionReason, now: Instant) {
+        let to = self.visibility();
+        if from != to {
+            self.last_transition = Some(Transition {
+                from,
+                to,
+                reason,
+                observed_at: UtcTimestamp::now(),
+                observed: now,
+            });
+        }
+    }
+
+    fn expire_announcement(&mut self, now: Instant) {
+        if self.announcement.is_some_and(|end| end <= now) {
+            let before = self.visibility();
+            self.announcement = None;
+            self.observe_change(before, TransitionReason::AnnouncementExpired, now);
+        }
+    }
+
+    fn retain(&mut self, now: Instant) -> bool {
+        self.expire_announcement(now);
+        self.visibility() != Visibility::Absent
+            || self.last_transition.is_some_and(|transition| {
+                now.duration_since(transition.observed) < ABSENT_HISTORY_DURATION
+            })
+    }
 }
 
 #[derive(Default)]
@@ -45,27 +143,41 @@ pub(super) struct OnlinePeer {
 impl Drop for OnlinePeer {
     fn drop(&mut self) {
         if let Ok(mut presence) = self.directory.lock() {
-            if let Entry::Occupied(mut count) = presence.subscriptions.entry(self.key.clone()) {
-                *count.get_mut() -= 1;
-                if *count.get() == 0 {
-                    count.remove();
-                }
+            if let Some(peer) = presence.peers.get_mut(&self.key) {
+                let now = Instant::now();
+                peer.expire_announcement(now);
+                let before = peer.visibility();
+                peer.subscriptions -= 1;
+                peer.observe_change(before, TransitionReason::LastSubscriptionClosed, now);
             }
         }
     }
 }
 
 impl Directory {
-    fn current(&self, now: Instant) -> Result<MutexGuard<'_, Presence>, ControlApiError> {
+    fn current(&self) -> Result<(MutexGuard<'_, Presence>, Instant), ControlApiError> {
         let mut presence = self.0.lock().map_err(|_| ControlApiError::internal())?;
-        presence.announcements.retain(|_, expiry| *expiry > now);
-        Ok(presence)
+        let now = Instant::now();
+        presence.prune(now);
+        Ok((presence, now))
     }
 
     fn renew(&self, tenant_id: String, role_id: String) -> Result<(), ControlApiError> {
-        self.current(Instant::now())?
-            .announcements
-            .insert((tenant_id, role_id), Instant::now() + LEASE_DURATION);
+        let (mut presence, now) = self.current()?;
+        let peer = presence.peers.entry((tenant_id, role_id)).or_default();
+        let before = peer.visibility();
+        peer.announcement = Some(now + LEASE_DURATION);
+        peer.observe_change(before, TransitionReason::Announced, now);
+        Ok(())
+    }
+
+    fn withdraw(&self, key: &PeerKey) -> Result<(), ControlApiError> {
+        let (mut presence, now) = self.current()?;
+        if let Some(peer) = presence.peers.get_mut(key) {
+            let before = peer.visibility();
+            peer.announcement = None;
+            peer.observe_change(before, TransitionReason::AnnouncementWithdrawn, now);
+        }
         Ok(())
     }
 
@@ -75,12 +187,24 @@ impl Directory {
         role: &str,
     ) -> Result<OnlinePeer, ControlApiError> {
         let key = (tenant, role.to_owned());
-        let mut presence = self.0.lock().map_err(|_| ControlApiError::internal())?;
-        *presence.subscriptions.entry(key.clone()).or_default() += 1;
+        let (mut presence, now) = self.current()?;
+        let peer = presence.peers.entry(key.clone()).or_default();
+        let before = peer.visibility();
+        peer.subscriptions += 1;
+        peer.observe_change(before, TransitionReason::SubscriptionOpened, now);
         Ok(OnlinePeer {
             directory: self.0.clone(),
             key,
         })
+    }
+
+    fn observation(&self, key: &PeerKey) -> Result<VisibilityObservation, ControlApiError> {
+        let (presence, _) = self.current()?;
+        Ok(presence
+            .peers
+            .get(key)
+            .map(PeerPresence::observation)
+            .unwrap_or_default())
     }
 }
 
@@ -127,11 +251,7 @@ pub(super) async fn withdraw(
     headers: HeaderMap,
 ) -> Result<StatusCode, ControlApiError> {
     let key = enrolled_role(&state, &headers).await?;
-    state
-        .mailbox_peers
-        .current(Instant::now())?
-        .announcements
-        .remove(&key);
+    state.mailbox_peers.withdraw(&key)?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -156,13 +276,14 @@ pub(super) async fn list(
 ) -> Result<Json<MailboxPeers>, ControlApiError> {
     let (tenant_id, role_id) = enrolled_role(&state, &headers).await?;
     let candidates: Vec<String> = {
-        let presence = state.mailbox_peers.current(Instant::now())?;
+        let (presence, _) = state.mailbox_peers.current()?;
         presence
-            .announcements
-            .keys()
-            .chain(presence.subscriptions.keys())
-            .filter(|(tenant, role)| tenant == &tenant_id && role != &role_id)
-            .map(|(_, role)| role.clone())
+            .peers
+            .iter()
+            .filter(|((tenant, role), peer)| {
+                tenant == &tenant_id && role != &role_id && peer.visibility() != Visibility::Absent
+            })
+            .map(|((_, role), _)| role.clone())
             .collect()
     };
     if candidates.is_empty() {
@@ -185,23 +306,23 @@ pub(super) async fn list(
 
     // A subscription or announcement can end while the database read waits.
     let visible: Vec<_> = {
-        let presence = state.mailbox_peers.current(Instant::now())?;
+        let (presence, _) = state.mailbox_peers.current()?;
         rows.into_iter()
             .filter_map(|(role_id, name, stored)| {
                 let key = (tenant_id.clone(), role_id.clone());
-                let online = presence.subscriptions.contains_key(&key);
-                (online || presence.announcements.contains_key(&key))
-                    .then_some((role_id, name, stored, online))
+                let peer = presence.peers.get(&key)?;
+                let visibility = peer.visibility();
+                (visibility != Visibility::Absent).then_some((role_id, name, stored, visibility))
             })
             .collect()
     };
     let peers = visible
         .into_iter()
-        .map(|(role_id, name, stored, online)| Peer {
+        .map(|(role_id, name, stored, visibility)| Peer {
             role_id,
             name,
             display_label: tenant_visible_label(stored),
-            online: online.then_some(true),
+            online: (visibility == Visibility::Online).then_some(true),
         })
         .collect();
     Ok(Json(MailboxPeers { peers }))
@@ -221,20 +342,43 @@ pub(super) struct PeerName {
 #[derive(Serialize)]
 pub(super) struct ResolvedPeer {
     role_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    visibility: Option<VisibilityObservation>,
 }
 
 /// Resolve one mailbox address without changing or disclosing its presence.
-pub(super) async fn resolve(
+pub(super) async fn resolve_address(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
     Query(input): Query<PeerName>,
 ) -> Result<Json<ResolvedPeer>, ControlApiError> {
-    if input.name.trim().is_empty() || input.name.contains('\0') {
+    resolve(&state, &headers, &input.name, false)
+        .await
+        .map(Json)
+}
+
+/// Explain the live directory state of one authorized address.
+pub(super) async fn visibility(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Query(input): Query<PeerName>,
+) -> Result<impl IntoResponse, ControlApiError> {
+    let peer = resolve(&state, &headers, &input.name, true).await?;
+    Ok(([(header::CACHE_CONTROL, "no-store")], Json(peer)))
+}
+
+async fn resolve(
+    state: &ApiState,
+    headers: &HeaderMap,
+    name: &str,
+    include_visibility: bool,
+) -> Result<ResolvedPeer, ControlApiError> {
+    if name.trim().is_empty() || name.contains('\0') {
         return Err(ControlApiError::invalid_command(
             "Supply an exact peer name.",
         ));
     }
-    let principal = resolve_principal(&headers)?;
+    let principal = resolve_principal(headers)?;
     let tenant = mailbox_owner(&state.pool, &principal).await?;
     let tenant_id: TenantId = tenant.parse().map_err(|_| {
         ControlApiError::internal_with_log(format!("stored tenant id `{tenant}` is malformed"))
@@ -272,16 +416,14 @@ pub(super) async fn resolve(
            AND NOT EXISTS (SELECT 1 FROM role_retirements WHERE role_id = r.role_id)
            AND (r.name = $3 OR v.profile ->> 'display_label' = $3)",
     )
-    .bind(tenant)
+    .bind(&tenant)
     .bind(sender)
-    .bind(&input.name)
+    .bind(name)
     .fetch(&mut *tx);
     let mut matched = None;
     let mut ambiguous = false;
-    while let Some((role_id, name, profile)) = rows.try_next().await? {
-        if name != input.name
-            && tenant_visible_label(profile).as_deref() != Some(input.name.as_str())
-        {
+    while let Some((role_id, enrollment_name, profile)) = rows.try_next().await? {
+        if enrollment_name != name && tenant_visible_label(profile).as_deref() != Some(name) {
             continue;
         }
         if matched.replace(role_id).is_some() {
@@ -290,18 +432,28 @@ pub(super) async fn resolve(
         }
     }
     drop(rows);
-    tx.commit().await?;
-    if ambiguous {
-        return Err(ControlApiError {
+    let resolved = if ambiguous {
+        Err(ControlApiError {
             status: StatusCode::CONFLICT,
             code: "ambiguous_peer",
             message: "More than one peer matches. Use the intended peer's exact enrollment name or role ID."
                 .into(),
-        });
-    }
-    let role_id =
-        matched.ok_or_else(|| ControlApiError::not_found("No addressable peer with that name."))?;
-    Ok(Json(ResolvedPeer { role_id }))
+        })
+    } else {
+        matched
+            .ok_or_else(|| ControlApiError::not_found("No addressable peer with that name."))
+            .and_then(|role_id| {
+                let visibility = include_visibility
+                    .then(|| state.mailbox_peers.observation(&(tenant, role_id.clone())))
+                    .transpose()?;
+                Ok(ResolvedPeer {
+                    role_id,
+                    visibility,
+                })
+            })
+    };
+    tx.commit().await?;
+    resolved
 }
 
 #[cfg(test)]
@@ -309,23 +461,98 @@ mod tests {
     use super::*;
 
     #[test]
-    fn renewal_replaces_the_lease_and_expiry_removes_it() {
+    fn renewal_extends_visibility_and_expiry_retains_one_observation() {
         let directory = Directory::default();
         let key = ("tenant".to_string(), "role".to_string());
         let now = Instant::now();
-        directory
-            .current(now)
+        directory.renew(key.0.clone(), key.1.clone()).unwrap();
+        let announced = directory
+            .observation(&key)
             .unwrap()
-            .announcements
-            .insert(key.clone(), now + Duration::from_secs(10));
+            .last_transition
+            .unwrap();
+        assert_eq!(announced.reason, TransitionReason::Announced);
+        assert_eq!(announced.from, Visibility::Absent);
+        assert_eq!(announced.to, Visibility::Announced);
+        directory
+            .0
+            .lock()
+            .unwrap()
+            .peers
+            .get_mut(&key)
+            .unwrap()
+            .announcement = Some(now + Duration::from_secs(10));
         directory.renew(key.0.clone(), key.1.clone()).unwrap();
 
-        let presence = directory.current(now).unwrap();
-        let leases = &presence.announcements;
-        assert_eq!(leases.len(), 1);
-        let expiry = leases[&key];
+        let mut presence = directory.0.lock().unwrap();
+        let peer = &presence.peers[&key];
+        assert_eq!(peer.last_transition.unwrap().observed, announced.observed);
+        let expiry = peer.announcement.unwrap();
         assert!(expiry >= now + LEASE_DURATION);
-        drop(presence);
-        assert!(directory.current(expiry).unwrap().announcements.is_empty());
+
+        presence.prune(expiry);
+        let peer = &presence.peers[&key];
+        let observation = peer.observation();
+        assert_eq!(observation.state, Visibility::Absent);
+        let expired = observation.last_transition.unwrap();
+        assert_eq!(expired.reason, TransitionReason::AnnouncementExpired);
+        assert_eq!(expired.from, Visibility::Announced);
+        assert_eq!(expired.to, Visibility::Absent);
+        presence.prune(expiry + ABSENT_HISTORY_DURATION - Duration::from_secs(1));
+        assert!(presence.peers.contains_key(&key));
+        presence.prune(expiry + ABSENT_HISTORY_DURATION);
+        assert!(presence.peers.is_empty());
+    }
+
+    #[test]
+    fn subscriptions_take_precedence_until_the_final_close() {
+        let directory = Directory::default();
+        let key = ("tenant".to_string(), "role".to_string());
+        directory.renew(key.0.clone(), key.1.clone()).unwrap();
+        let first = directory.connect(key.0.clone(), &key.1).unwrap();
+        let second = directory.connect(key.0.clone(), &key.1).unwrap();
+        let opened = directory
+            .observation(&key)
+            .unwrap()
+            .last_transition
+            .unwrap();
+        assert_eq!(opened.reason, TransitionReason::SubscriptionOpened);
+        assert_eq!(opened.from, Visibility::Announced);
+        assert_eq!(opened.to, Visibility::Online);
+
+        drop(first);
+        directory.renew(key.0.clone(), key.1.clone()).unwrap();
+        let still_online = directory.observation(&key).unwrap();
+        assert_eq!(still_online.state, Visibility::Online);
+        assert_eq!(
+            still_online.last_transition.unwrap().observed,
+            opened.observed
+        );
+
+        drop(second);
+        let announced = directory.observation(&key).unwrap();
+        assert_eq!(announced.state, Visibility::Announced);
+        let released = announced.last_transition.unwrap();
+        assert_eq!(released.reason, TransitionReason::LastSubscriptionClosed);
+        assert_eq!(released.from, Visibility::Online);
+        assert_eq!(released.to, Visibility::Announced);
+
+        directory.withdraw(&key).unwrap();
+        let absent = directory.observation(&key).unwrap();
+        assert_eq!(absent.state, Visibility::Absent);
+        let withdrawn = absent.last_transition.unwrap();
+        assert_eq!(withdrawn.reason, TransitionReason::AnnouncementWithdrawn);
+        assert_eq!(withdrawn.from, Visibility::Announced);
+        assert_eq!(withdrawn.to, Visibility::Absent);
+        directory.withdraw(&key).unwrap();
+        assert_eq!(
+            directory
+                .observation(&key)
+                .unwrap()
+                .last_transition
+                .unwrap()
+                .observed,
+            withdrawn.observed
+        );
     }
 }

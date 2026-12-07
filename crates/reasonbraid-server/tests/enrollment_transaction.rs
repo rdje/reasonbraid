@@ -307,10 +307,10 @@ async fn mailbox_name_resolution_reaches_offline_peers_within_send_scope() {
             .error_for_status()
             .unwrap();
     };
-    let lookup = async |actor: &str, name: &str| {
+    let peer = async |route: &str, actor: &str, name: &str| {
         let reply = f
             .client
-            .get(format!("{}/v1/directory/mailbox-peers/resolve", f.base))
+            .get(format!("{}/v1/directory/mailbox-peers/{route}", f.base))
             .header(PRINCIPAL_HEADER, actor)
             .query(&[("name", name)])
             .send()
@@ -318,6 +318,8 @@ async fn mailbox_name_resolution_reaches_offline_peers_within_send_scope() {
             .unwrap();
         (reply.status(), reply.json::<Value>().await.unwrap())
     };
+    let lookup = async |actor: &str, name: &str| peer("resolve", actor, name).await;
+    let visibility = async |actor: &str, name: &str| peer("visibility", actor, name).await;
     let visible = (StatusCode::OK, json!({"role_id":target}));
     let missing = lookup(&sender, "never-enrolled").await;
     assert_eq!(missing.0, StatusCode::NOT_FOUND);
@@ -329,15 +331,27 @@ async fn mailbox_name_resolution_reaches_offline_peers_within_send_scope() {
         assert_eq!(denied.0, StatusCode::FORBIDDEN, "{denied:?}");
         assert_eq!(denied.1["code"], "unauthorized");
     }
+    assert_eq!(
+        visibility(&restricted, "offline-target").await.0,
+        StatusCode::FORBIDDEN
+    );
     assert_eq!(lookup(&sender, "offline-target").await, visible);
     label(&target, alias, "tenant").await;
     label(&foreign, alias, "public").await;
     label(&duplicate, alias, "self_only").await;
     assert_eq!(lookup(&sender, alias).await, visible);
+    assert_eq!(
+        visibility(&sender, alias).await,
+        (
+            StatusCode::OK,
+            json!({"role_id":target,"visibility":{"state":"absent"}})
+        )
+    );
     label(&duplicate, alias, "tenant").await;
     let ambiguous = lookup(&sender, alias).await;
     assert_eq!(ambiguous.0, StatusCode::CONFLICT);
     assert_eq!(ambiguous.1["code"], "ambiguous_peer");
+    assert_eq!(visibility(&sender, alias).await, ambiguous);
     label(&duplicate, "offline-target", "tenant").await;
     assert_eq!(lookup(&sender, "offline-target").await, ambiguous);
     assert_eq!(lookup(&sender, alias).await, visible);
@@ -367,6 +381,7 @@ async fn mailbox_name_resolution_reaches_offline_peers_within_send_scope() {
 
     label(&target, alias, "self_only").await;
     assert_eq!(lookup(&sender, alias).await, missing);
+    assert_eq!(visibility(&sender, alias).await, missing);
     let retired = response(post(
         &f,
         &format!("/v1/admin/roles/{target}/retire"),
@@ -495,15 +510,64 @@ async fn subscriptions_show_peers_online_until_the_last_stream_closes() {
     };
     let empty = json!({"peers":[]});
     let online = json!({"peers":[{"name":"online-a","role_id":a,"online":true}]});
+    let visibility = async |actor: &str, name: &str| {
+        let response = f
+            .client
+            .get(format!("{}/v1/directory/mailbox-peers/visibility", f.base))
+            .header(PRINCIPAL_HEADER, actor)
+            .query(&[("name", name)])
+            .send()
+            .await
+            .unwrap();
+        let status = response.status();
+        if status.is_success() {
+            assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store");
+        }
+        let body = response.json::<Value>().await.unwrap_or(Value::Null);
+        (status, body)
+    };
     assert_eq!(directory(b).await, empty);
+    assert_eq!(
+        visibility(b, "online-a").await,
+        (
+            StatusCode::OK,
+            json!({"role_id":a,"visibility":{"state":"absent"}})
+        )
+    );
     let foreign_stream = mailbox_subscription(&f, outside).await;
+    let missing = visibility(b, "never-enrolled").await;
+    assert_eq!(missing.0, StatusCode::NOT_FOUND);
+    assert_eq!(visibility(b, "online-outside").await, missing);
+    assert_eq!(visibility(a, "online-a").await, missing);
+    let operator = owner["principal_id"].as_str().unwrap();
+    assert_eq!(
+        visibility(operator, "online-a").await.0,
+        StatusCode::FORBIDDEN
+    );
+
     let first = mailbox_subscription(&f, a).await;
     let second = mailbox_subscription(&f, a).await;
+    let started = visibility(b, "online-a").await;
+    assert_eq!(started.0, StatusCode::OK);
+    let observation = &started.1["visibility"];
+    assert_eq!(observation["state"], "online");
+    assert_eq!(observation["last_transition"]["from"], "absent");
+    assert_eq!(observation["last_transition"]["to"], "online");
+    assert_eq!(
+        observation["last_transition"]["reason"],
+        "subscription_opened"
+    );
+    let opened_at: UtcTimestamp = observation["last_transition"]["observed_at"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
     assert_eq!(directory(b).await, online);
     assert_eq!(directory(a).await, empty);
     assert_eq!(directory(outside).await, empty);
     drop(first);
     assert_eq!(directory(b).await, online);
+    assert_eq!(visibility(b, "online-a").await, started);
     drop(second);
     timeout(Duration::from_secs(3), async {
         while directory(b).await != empty {
@@ -512,6 +576,22 @@ async fn subscriptions_show_peers_online_until_the_last_stream_closes() {
     })
     .await
     .expect("offline after the final subscription closes");
+    let closed = visibility(b, "online-a").await;
+    assert_eq!(closed.0, StatusCode::OK);
+    let observation = &closed.1["visibility"];
+    assert_eq!(observation["state"], "absent");
+    assert_eq!(observation["last_transition"]["from"], "online");
+    assert_eq!(observation["last_transition"]["to"], "absent");
+    assert_eq!(
+        observation["last_transition"]["reason"],
+        "last_subscription_closed"
+    );
+    let closed_at: UtcTimestamp = observation["last_transition"]["observed_at"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!(closed_at >= opened_at);
 
     let accepted = f
         .client
@@ -537,6 +617,7 @@ async fn subscriptions_show_peers_online_until_the_last_stream_closes() {
     .await;
     assert_eq!(retired.0, 200, "{retired:?}");
     assert_eq!(directory(b).await, empty);
+    assert_eq!(visibility(b, "online-a").await, missing);
     drop(reconnected);
     drop(foreign_stream);
 }

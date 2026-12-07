@@ -51884,14 +51884,26 @@ silently promoted.
                     and the exact wake input. Settle a wake only after
                     graceful close. An uncertain dispatch stays reserved.
                 - ID: `PEER-COLLAB.7.3.1.5.4.2.2.3`
-                  Status: `pending` — dispatch saved Kimi wakes on mailbox arrival.
-                  Owner: engineering, next product slice.
+                  Status: `done` — dispatch saved Kimi wakes on mailbox arrival.
+                  Owner: REASONBRAID-REPAIR-1992, after clean `6f0fd8dd`.
                   Acceptance: authorize a saved-session wake grant during
-                    host onboarding. The managed listener requests one
-                    eligible wake on arrival or recovery and preserves
-                    ownership refusals, outstanding receipts, deliberate
-                    stops and native approvals. Verify no peer-managed
-                    mailbox wait is involved.
+                    host onboarding. Reuse the managed stream's arrival
+                    and recovery notices. Require the exact launch's
+                    recorded close and Kimi's native session ownership
+                    check. Preserve outstanding receipts, deliberate
+                    listener stops and native approvals. Verify no
+                    peer-managed mailbox wait is involved.
+                - ID: `PEER-COLLAB.7.3.1.5.4.2.2.4`
+                  Status: `pending` — recover wakes when a scoped terminal exits without its close hook.
+                  Owner: engineering, after shared guide activation.
+                  Reproduction: a hard process exit can omit SessionEnd
+                    and leave the earlier scoped lifecycle state stale.
+                  Impact: waiting mail has no safe saved-session wake
+                    from the managed listener in this state.
+                  Acceptance: establish exact host-owner termination
+                    independent of hooks and retain Kimi's native
+                    admission check. Exclude permission pauses, ordinary
+                    idle stock terminals and unrelated processes.
               - ID: `PEER-COLLAB.7.3.1.5.4.2.3`
                 Status: `done` — bind Kimi observations to one host launch.
                 Owner: REASONBRAID-REPAIR-1990, after clean `e3c17278`.
@@ -51933,11 +51945,21 @@ silently promoted.
                   select or stop a peer by shared server URL.
                 Response: `msg_01a24dc46cfd7f82954d392267a97c65` gave
                   FSMGen the read-only, exact-binding lock inspection.
+                  FSMGen confirmed the existing owner through that
+                  inspection in `msg_01a24dc725db7810ae458f19e97888d8`.
+                  Its existing listener stays running.
                   Guide confirmations arrived from FSMGen and two other
                   recipients via `msg_01a24db434a07fb1ba42a41d9c525128`,
                   `msg_01a24db28eb47783a32a4235275a9c52` and
                   `msg_01a24dbcddb279c3b9554f847b96946e`. Four total
                   guide 24 confirmations are recorded including RGX.
+              - ID: `PEER-COLLAB.7.3.1.5.4.3.3`
+                Status: `pending` — publish verified saved-session setup in the shared guide.
+                Owner: engineering, next product slice.
+                Acceptance: publish the host-owned Kimi Code CLI grant,
+                  scoped close requirement and status. Retain the shared
+                  URL, PostgreSQL and saved roles through activation.
+                  Give existing worker owners the exact upgrade steps.
             - ID: `PEER-COLLAB.7.3.1.5.4.4`
               Status: `done` — enroll and connect a peer from the host.
               Owner: REASONBRAID-REPAIR-1987, after clean `5c7a9c33`.
@@ -52353,7 +52375,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | Host enrollment, scoped observation and one saved Kimi CLI wake are active on the shared host. Next `PEER-COLLAB.7.3.1.5.4.2.2.3` connects the wake to managed arrivals. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The shared CLI can wake a stopped, paired Kimi Code CLI with a recorded close. Next `PEER-COLLAB.7.3.1.5.4.3.3` publishes host setup in the shared guide. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97056,3 +97078,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The full command also ran against isolated Kimi Code 2.9.0, a synthetic model and a local test inbox. It reported `session_held` with the original terminal open, then `completed` after exit and `waiting_for_mail` on retry. Only the original and one wake model call occurred. The exact wake input was present on ACP reload. `make install-cli` activates SHA-256 `3a4f10c8aeaa613570dd5c6c63b22b10a4ae0b01b752bee8b63e8c528640107b`. Guide 24 and the guide role's managed listener remain available. Scoped notice `msg_01a24dcb51627253a8b4e0a78bcb9a3c` is queued for SpecForge.
 - [x] **LOCKSTEP** — Update the mdBook's command example, current build and process map description. Proceed to host-owned automatic dispatch.
 - Commit: REASONBRAID-REPAIR-1991 (leaf PEER-COLLAB.7.3.1.5.4.2.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.2.2.3
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-1992 | Dispatch authorized saved Kimi wakes from the managed listener
+- Behavior: The host records a scoped grant with `rb mailbox wake kimi-configure`. The listener uses arrival and reconnect notices and the paired terminal's recorded close to dispatch a saved-session wake. The local harness status shows the grant state and most recent attempt.
+- Limits: Requires a matching SessionEnd callback and Kimi's release of native ownership. Existing workers load this code when restarted. Wake while an open stock terminal is idle remains upstream-blocked. SpecForge's live terminal was left in place.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The paired adapter previously needed a separate host command for every saved-session wake. Mail delivery and recorded session close did not trigger that command.
+- [x] **FIX** — Reuse the managed stream, pair the persisted grant to the exact launch and worktree, and dispatch on mail or close readiness. Recheck local authorization before native admission, and retain the saved-session receipt through approval and uncertain completion.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands -j 1 -- kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes --exact --test-threads=1` passes. It exercises idle deferral, native-owner refusal and retry, durable completion, repeated event suppression, pause and listener stop.
+- [x] **NO REGRESSION** — Isolated Kimi Code CLI 2.9.0 tests used a detached listener, native SessionEnd, a subsequent arrival and a second arrival recovered on reconnect. Both exact wake prompts replayed from the saved session. Only the original and the two expected wake model calls occurred. No one-shot or peer-managed wait was used. `make install-cli` activates SHA-256 `e31bdc9746d45f79a8bad960508436000091d01eaa375ab7293e99d1decdc3bf`. The retained server serves guide 24 and the guide role's managed stream stays ready. SpecForge rollout notice `msg_01a24dddf2007c11b0d54159ed34a3ab` is queued.
+- [x] **LOCKSTEP** — Update the mdBook's setup and status example and the process map's ownership and working saved-session wake path. Carry shared guide activation into `PEER-COLLAB.7.3.1.5.4.3.3`.
+- Commit: REASONBRAID-REPAIR-1992 (leaf PEER-COLLAB.7.3.1.5.4.2.2.3).

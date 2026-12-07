@@ -2288,7 +2288,9 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
 }
 
 #[tokio::test]
-async fn kimi_wake_checks_ownership_and_settles_after_graceful_close() {
+async fn kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes() {
+    use axum::response::sse::{Event, Sse};
+    use std::convert::Infallible;
     use std::os::unix::fs::PermissionsExt;
 
     let fixture = Fixture::new();
@@ -2299,6 +2301,8 @@ async fn kimi_wake_checks_ownership_and_settles_after_graceful_close() {
     let pending = Arc::new(Mutex::new("msg_kimi_first".to_owned()));
     let pending_msg = pending.clone();
     let approved_sender = sender.clone();
+    let (arrivals, _) = tokio::sync::watch::channel(0_u32);
+    let incoming = arrivals.clone();
     let identity = json!({"principal_id":owner,"tenant_id":tenant,"name":"kimi-peer"});
     let router = Router::new()
         .route(
@@ -2306,6 +2310,28 @@ async fn kimi_wake_checks_ownership_and_settles_after_graceful_close() {
             get(move || {
                 let identity = identity.clone();
                 async move { Json(identity) }
+            }),
+        )
+        .route(
+            "/v1/messages/events",
+            get(move || {
+                let incoming = incoming.subscribe();
+                async move {
+                    Sse::new(futures_util::stream::unfold(
+                        (incoming, true),
+                        |(mut incoming, ready)| async move {
+                            let name = if ready {
+                                "ready"
+                            } else {
+                                incoming.changed().await.ok()?;
+                                "mailbox_changed"
+                            };
+                            let event =
+                                Ok::<_, Infallible>(Event::default().event(name).data("{}"));
+                            Some((event, (incoming, false)))
+                        },
+                    ))
+                }
             }),
         )
         .route(
@@ -2364,7 +2390,7 @@ for line in sys.stdin:
     std::fs::set_permissions(&binary, std::fs::Permissions::from_mode(0o700)).unwrap();
     let state_dir = fixture.0.join("state");
     let launcher = uuid::Uuid::now_v7().to_string();
-    let invoke = async |args: &[&str], input: Option<&str>| {
+    let command = || {
         let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
         let mut path = vec![fixture.0.clone()];
         path.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap()));
@@ -2375,8 +2401,9 @@ for line in sys.stdin:
             .env("REASONBRAID_CLI_STATE", &state_dir)
             .env("REASONBRAID_KIMI_LAUNCH_ID", &launcher)
             .env("REASONBRAID_SERVER", &base);
-        run_rb(command, args, input).await
+        command
     };
+    let invoke = async |args: &[&str], input: Option<&str>| run_rb(command(), args, input).await;
     let link = format!("{base}/onboarding?tenant_id={tenant}");
     let role_input = format!("{owner}\n");
     let (ok, out, err) = invoke(
@@ -2428,13 +2455,106 @@ for line in sys.stdin:
     wake("waiting_for_mail").await;
     assert_eq!(std::fs::read_to_string(&methods).unwrap(), completed);
 
+    let (ok, out, err) = invoke(&["mailbox", "wake", "kimi-configure"], Some(&grant)).await;
+    assert!(ok && out.contains("configured"), "{out}: {err}");
+    let hook = async |event: &str| {
+        let body = json!({
+            "hook_event_name": event,
+            "client_type": "kimi_code_cli",
+            "session_id": "session_fixture",
+            "cwd": std::env::current_dir().unwrap(),
+            "turn_id": 1,
+            "finish_reason": "completed",
+        })
+        .to_string();
+        let (ok, _, err) = invoke(&["mailbox", "listener", "kimi-hook"], Some(&body)).await;
+        assert!(ok, "{err}");
+    };
+    hook("SessionStart").await;
+    hook("Stop").await;
+    let mut listener = command()
+        .args(["mailbox", "listener", "run"])
+        .env("NO_PROXY", "127.0.0.1,localhost")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+    let status = async || {
+        let (ok, out, err) = invoke(
+            &["mailbox", "listener", "status", "--harness", "--stream"],
+            None,
+        )
+        .await;
+        assert!(ok, "{err}");
+        serde_json::from_str::<Value>(&out).unwrap()
+    };
+    tokio::time::timeout(Duration::from_secs(8), async {
+        while status().await["stream"] != "ready" {
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+    })
+    .await
+    .unwrap();
+
     *pending.lock().await = "msg_kimi_second".into();
+    std::fs::write(&mode, "held").unwrap();
+    arrivals.send_replace(1);
+    let idle = status().await;
+    assert_eq!(idle["harness"]["state"], "idle");
+    assert_eq!(idle["harness"]["wake"]["state"], "awaiting_close");
+    assert!(idle["harness"]["wake"]["last_attempt"].is_null());
+    assert_eq!(std::fs::read_to_string(&methods).unwrap(), completed);
+
+    let wait_for_attempt = async |expected: &str| {
+        tokio::time::timeout(Duration::from_secs(9), async {
+            while status().await["harness"]["wake"]["last_attempt"]["status"] != expected {
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+        })
+        .await
+        .unwrap_or_else(|_| panic!("managed Kimi wake did not report {expected}"));
+    };
+    hook("SessionEnd").await;
+    wait_for_attempt("session_held").await;
+    std::fs::write(&mode, "finished").unwrap();
+    wait_for_attempt("completed").await;
+    let automatic = std::fs::read_to_string(&methods).unwrap();
+    assert_eq!(automatic.matches("session/prompt\n").count(), 2);
+    arrivals.send_replace(2);
+    wait_for_attempt("waiting_for_mail").await;
+    assert_eq!(std::fs::read_to_string(&methods).unwrap(), automatic);
+
+    let mut paused: Value = serde_json::from_str(&grant).unwrap();
+    paused["paused"] = json!(true);
+    let (ok, _, err) = invoke(
+        &["mailbox", "wake", "kimi-configure"],
+        Some(&paused.to_string()),
+    )
+    .await;
+    assert!(ok, "{err}");
+    assert_eq!(status().await["harness"]["wake"]["state"], "inactive");
+    *pending.lock().await = "msg_kimi_third".into();
     std::fs::write(&mode, "uncertain").unwrap();
     wake("unconfirmed").await;
     let uncertain = std::fs::read_to_string(&methods).unwrap();
     std::fs::write(&mode, "finished").unwrap();
     wake("unconfirmed").await;
     assert_eq!(std::fs::read_to_string(&methods).unwrap(), uncertain);
+    let (ok, out, err) = invoke(&["mailbox", "listener", "stop"], None).await;
+    assert!(
+        ok && out.contains("\"stop_requested\":true"),
+        "{out}: {err}"
+    );
+    assert!(
+        tokio::time::timeout(Duration::from_secs(8), listener.wait())
+            .await
+            .unwrap()
+            .unwrap()
+            .success()
+    );
+    wake("inactive_grant").await;
     server.abort();
 }
 

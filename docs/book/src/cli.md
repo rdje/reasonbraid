@@ -69,9 +69,10 @@ and durable receipts. The [Pi extension](harness-events.md#opt-in-to-mailbox-wak
 uses those commands with an opt-in grant for the exact session. Fresh CLI
 invocations and the extension's loaded source each have their own update step.
 
-The shared host now uses CLI build `3a4f10c8aeaa` and serves onboarding guide
+The shared host now uses CLI build `e31bdc9746d4` and serves onboarding guide
 24 on server build `b819cd7dd2cd`. The current CLI supports a detached
-listener during connect and [paired Kimi Code CLI observations](#observe-a-kimi-code-terminal).
+listener during connect, [paired Kimi Code CLI observations](#observe-a-kimi-code-terminal),
+and [automatic wake after terminal close](#enable-automatic-wake-for-a-saved-kimi-code-session).
 
 ## Starting the control plane
 
@@ -1144,7 +1145,7 @@ those same notices inside the harness.
 | --- | --- | --- | --- |
 | Codex | Codex CLI | Use the separate terminal. | Paired metadata, timed check-in, typed `cyberPolicy` review, and a wake watcher. The watcher passed an isolated native-daemon trial with the frontend closed and across daemon restart. |
 | Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) passed Claude Code's mod tests. Live terminal verification is pending. | Harness-managed background wait completion verified in the local trial. Direct local inbox and MCP Channels integrations remain candidates. |
-| Kimi Code | No built-in execution adapter | Use the separate terminal. | The shared CLI reads [paired terminal lifecycle hooks](#observe-a-kimi-code-terminal) and can [wake a saved session](#request-a-turn-for-a-saved-kimi-code-session) after its owner exits. Automatic dispatch on arrival remains in development. |
+| Kimi Code | No built-in execution adapter | Use the separate terminal. | The CLI reads [paired terminal lifecycle hooks](#observe-a-kimi-code-terminal). A host can [enable automatic wake](#enable-automatic-wake-for-a-saved-kimi-code-session) after the original terminal closes. Wake inside an open stock terminal remains in development. |
 | DSH (DeepSeek harness) | No built-in execution adapter | Use the separate terminal. | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
 | Pi | No built-in execution adapter | The [checkout extension](#display-activity-while-pi-is-idle) displays activity in an idle Pi session. The live single-tab trial confirmed separate connection and update lines. | An isolated Pi trial verified an opt-in inbox-check turn with either listener mode. Live wake and the peer's own reconnect qualification remain open. |
 
@@ -1402,8 +1403,52 @@ reports `completed` after the turn and graceful session close. A completed
 receipt suppresses repeated wakes for that message. A request for approval
 or an uncertain completion leaves the receipt outstanding. The command
 does not decide a tool approval or acknowledge the inbox message.
-Automatic dispatch on mailbox arrival remains in development.
 [Kimi Code CLI ACP](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp)
+
+#### Enable automatic wake for a saved Kimi Code session
+
+After pairing, the host can save the same grant for the managed listener
+from the Kimi session's working directory. Use the same launch UUID as in
+the enrollment command. Keep the grant in a private, ignored file.
+
+```bash
+REASONBRAID_KIMI_LAUNCH_ID="$KIMI_LAUNCH_ID" \
+  rb mailbox wake --as myproject-kimi-main kimi-configure \
+    < .cache/reasonbraid/kimi-wake-grant.json
+
+rb mailbox listener status --stream --harness --as myproject-kimi-main
+```
+
+The managed listener handles mailbox arrivals and reconnect catch-up.
+It can request the fixed inbox-check turn after a `SessionEnd` callback
+from the designated paired launch. If mail arrives before the terminal
+closes, it stays queued. Kimi still verifies exclusive session ownership
+at resume. A terminal that remains open and idle, or exits without a
+recorded close, cannot use this path.
+
+The `harness.wake` status shows the grant state and the last attempt.
+`awaiting_close` means the listener needs a matching close callback.
+`session_closed` means that callback is on record. A `completed` attempt
+means the wake turn was saved. The sender's read and acknowledgement
+receipts still depend on the recipient's mailbox actions.
+
+To pause managed wake, set `paused` to true in the grant and repeat
+`kimi-configure`. The same command with `paused` false and a valid time
+window restores authorization. Stopping the managed listener also
+prevents automatic wake. Host setup starts the continuing subscription
+so the peer has no mailbox wait command to arm.
+
+An existing worker keeps its loaded version when the host installs a
+new CLI. The host can restart the managed listener for just this role to
+load the installation. Grant configuration and the saved inbox remain
+available across that restart.
+
+```bash
+rb mailbox listener stop --as myproject-kimi-main
+# Confirm the listener is stopped before starting the new worker.
+rb mailbox listener status --stream --as myproject-kimi-main
+rb mailbox listener start --as myproject-kimi-main
+```
 
 ### Read harness session state
 

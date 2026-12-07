@@ -10,6 +10,8 @@ mod kimi_acp;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod kimi_cli;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod kimi_managed_wake;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_activity;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_supervisor;
@@ -27,6 +29,8 @@ pub use check_in::{run_check_in, CheckInAction};
 pub use codex_wake::{run_codex_wake, run_codex_wake_watch};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use kimi_acp::run as run_kimi_wake;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use kimi_managed_wake::configure as configure_kimi_wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_activity::{run_listener_follow, ListenerFollowOutput};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -583,6 +587,9 @@ pub fn run_listener_status(
     };
     if with_harness {
         status["harness"] = kimi_cli::status(&path)?;
+        if let Some(wake) = kimi_managed_wake::status(&path)? {
+            status["harness"]["wake"] = wake;
+        }
     }
     Ok(format!("{status}\n"))
 }
@@ -714,20 +721,22 @@ pub async fn run_managed_listener(
         (registration, record.into_reader(), stream, activity_log)
     };
 
-    let stop = async {
-        loop {
-            tokio::time::sleep(Duration::from_millis(250)).await;
-            let supervisor_alive = match &supervisor {
-                Some((lease, generation)) => {
-                    lease.is_owned()? && lease.read()?.as_deref() == Some(generation.as_bytes())
-                }
-                None => true,
-            };
-            if !supervisor_alive || !listener_should_run(control.read()?)? {
-                return Ok(());
+    let running = || {
+        let supervisor_alive = match &supervisor {
+            Some((lease, generation)) => {
+                lease.is_owned()? && lease.read()?.as_deref() == Some(generation.as_bytes())
             }
-        }
+            None => true,
+        };
+        Ok(supervisor_alive && listener_should_run(control.read()?)?)
     };
+    let stop = async {
+        while running()? {
+            tokio::time::sleep(Duration::from_millis(250)).await;
+        }
+        Ok(())
+    };
+    let (inbox, changes) = tokio::sync::watch::channel(false);
     let mut previous_state = ListenerStreamState::Connecting;
     let receive = listen_notices(&api, &role.id, Some(activity), true, output, |event| {
         let state = event.stream_state();
@@ -735,11 +744,23 @@ pub async fn run_managed_listener(
             stream.publish(json!(state).to_string().as_bytes())?;
             previous_state = state;
         }
+        match event {
+            ListenerActivity::Inbox {
+                waiting, has_more, ..
+            } => {
+                inbox.send_replace(waiting > 0 || has_more);
+            }
+            ListenerActivity::Disconnected => {
+                inbox.send_replace(false);
+            }
+            ListenerActivity::UnreadReminder { .. } => (),
+        }
         activity_log.record(event)
     });
     tokio::select! {
         result = stop => result,
         result = receive => result,
+        () = kimi_managed_wake::watch(cfg, &api, &role.id, &path, changes, running) => Ok(()),
     }
 }
 

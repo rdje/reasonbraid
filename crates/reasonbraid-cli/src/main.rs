@@ -357,6 +357,9 @@ enum MailboxWakeCommand {
     /// Request one inbox-check turn for an authorized saved Kimi Code CLI session.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     KimiOnce,
+    /// Save a host-authorized Kimi Code CLI wake grant from stdin.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    KimiConfigure,
     /// Reserve, inspect or settle a local Pi wake receipt.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     Receipt {
@@ -1701,6 +1704,13 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 )
                 .await
             }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            MailboxWakeCommand::KimiConfigure => reasonbraid_cli::mailbox::configure_kimi_wake(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+            ),
             MailboxWakeCommand::Candidates {
                 sender,
                 kind,

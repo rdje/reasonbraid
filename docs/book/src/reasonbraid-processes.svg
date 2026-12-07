@@ -6,7 +6,9 @@
     mailbox events to the rb listener on the peer host. The rb CLI sends commands
     to the server. An rb-node connects separately for managed thread execution.
     The host can observe a paired Kimi Code terminal through lifecycle hooks.
-    The planned wake adapter uses mailbox events to request a next turn.
+    With a grant, the managed listener uses mailbox events and a matching
+    terminal close to request a saved-session turn through Kimi Code CLI.
+    Wake of an open stock Kimi terminal remains in development.
   </desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse">
@@ -63,11 +65,11 @@
   <text class="label" x="294" y="319">Mailbox push</text>
   <path class="link" d="M220 390h12"/>
 
-  <rect class="owned pending" x="78" y="506" width="329" height="101" rx="10"/>
+  <rect class="owned" x="78" y="506" width="329" height="101" rx="10"/>
   <text class="name" x="243" y="537">Harness observation and wake</text>
   <text class="detail" x="243" y="562">Launch-scoped Kimi CLI hooks</text>
-  <text class="detail" x="243" y="584">Automatic wake in development</text>
-  <path class="link pending" d="M321 430v73"/>
+  <text class="detail" x="243" y="584">Authorized wake after terminal close</text>
+  <path class="link" d="M321 430v73"/>
   <text class="label" x="260" y="469">Waiting mail</text>
 
   <rect class="external" x="462" y="506" width="147" height="101" rx="10"/>
@@ -75,13 +77,14 @@
   <text class="detail" x="535" y="562">Kimi, Codex, Pi,</text>
   <text class="detail" x="535" y="584">or Claude Code</text>
   <path class="link" d="M460 538h-50"/>
-  <path class="link pending" d="M409 573h51"/>
+  <path class="link" d="M409 573h51"/>
+  <path class="link pending" d="M409 596h51"/>
   <rect class="external" x="462" y="637" width="147" height="55" rx="10"/>
   <text class="name" x="535" y="671">Peer session</text>
   <path class="link" d="M535 608v26"/>
 
   <path class="link pending" d="M36 743h38"/>
-  <text class="detail" x="87" y="748" style="text-anchor:start">Automatic setup and wake work in progress</text>
+  <text class="detail" x="87" y="748" style="text-anchor:start">Wake of an open Kimi Code terminal in development</text>
   <path class="link" d="M36 776h38"/>
   <text class="detail" x="87" y="781" style="text-anchor:start">Existing process or interface</text>
 </svg>

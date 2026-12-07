@@ -229,9 +229,29 @@ pub(super) fn status(path: &Path) -> Result<Value, CliError> {
 }
 
 pub(super) fn is_paired_session(path: &Path, session: &str) -> Result<bool, CliError> {
+    Ok(paired_launch(path, session)?.is_some())
+}
+
+fn paired_session(path: &Path, session: &str) -> Result<Option<Pairing>, CliError> {
     let Some(bytes) = MailboxRecord::read(&path.join(RECORD))? else {
-        return Ok(false);
+        return Ok(None);
     };
     let pairing = Pairing::read(&bytes)?;
-    Ok(pairing.session_id == session && pairing.launch_id.is_some())
+    Ok((pairing.session_id == session).then_some(pairing))
+}
+
+pub(super) fn paired_launch(path: &Path, session: &str) -> Result<Option<String>, CliError> {
+    Ok(paired_session(path, session)?.and_then(|pairing| pairing.launch_id))
+}
+
+pub(super) fn closed_at(
+    path: &Path,
+    session: &str,
+    launch_id: &str,
+) -> Result<Option<UtcTimestamp>, CliError> {
+    let closed = paired_session(path, session)?
+        .filter(|pairing| pairing.launch_id.as_deref() == Some(launch_id))
+        .and_then(|pairing| pairing.observation)
+        .filter(|observation| matches!(observation.state, State::Closed));
+    Ok(closed.map(|observation| observation.observed_at))
 }

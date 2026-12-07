@@ -165,6 +165,8 @@ pub(super) enum Status {
     SessionHeld,
     HarnessUnavailable,
     DispatchUnavailable,
+    DispatchRetrying,
+    DispatchRetryExhausted,
     ApprovalRequired,
     Unconfirmed,
     Completed,
@@ -173,6 +175,25 @@ pub(super) enum Status {
 impl Status {
     fn json(self) -> String {
         json!({"status":self}).to_string()
+    }
+}
+
+pub(super) enum DispatchError {
+    CandidateLookup(CliError),
+    Other(CliError),
+}
+
+impl DispatchError {
+    fn into_source(self) -> CliError {
+        match self {
+            Self::CandidateLookup(error) | Self::Other(error) => error,
+        }
+    }
+}
+
+impl From<CliError> for DispatchError {
+    fn from(error: CliError) -> Self {
+        Self::Other(error)
     }
 }
 
@@ -333,7 +354,8 @@ pub async fn run(
     let status = dispatch(cfg, &api, &path, &workspace, &grant, || {
         Ok(!stopped()? && kimi_cli::is_paired_session(&path, &grant.session_id)?)
     })
-    .await?;
+    .await
+    .map_err(DispatchError::into_source)?;
     Ok(status.json())
 }
 
@@ -352,7 +374,7 @@ pub(super) async fn dispatch(
     workspace: &Path,
     grant: &Grant,
     admitted: impl Fn() -> Result<bool, CliError>,
-) -> Result<Status, CliError> {
+) -> Result<Status, DispatchError> {
     if grant.remaining().is_zero() || !admitted()? {
         return Ok(Status::InactiveGrant);
     }
@@ -375,7 +397,8 @@ pub(super) async fn dispatch(
             200,
             cursor.as_deref(),
         )
-        .await?;
+        .await
+        .map_err(DispatchError::CandidateLookup)?;
         if grant.remaining().is_zero() {
             return Ok(Status::InactiveGrant);
         }
@@ -390,9 +413,7 @@ pub(super) async fn dispatch(
             return Ok(Status::WaitingForMail);
         };
         if !seen.insert(next.clone()) {
-            return Err(CliError::Malformed(
-                "Repeated Kimi wake candidate cursor.".into(),
-            ));
+            return Err(CliError::Malformed("Repeated Kimi wake candidate cursor.".into()).into());
         }
         cursor = Some(next);
     };

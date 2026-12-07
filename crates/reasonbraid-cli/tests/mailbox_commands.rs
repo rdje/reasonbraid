@@ -2289,9 +2289,14 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
 
 #[tokio::test]
 async fn kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes() {
-    use axum::response::sse::{Event, Sse};
+    use axum::response::{
+        sse::{Event, Sse},
+        IntoResponse,
+    };
+    use std::collections::VecDeque;
     use std::convert::Infallible;
     use std::os::unix::fs::PermissionsExt;
+    use std::time::Instant;
 
     let fixture = Fixture::new();
     let owner = AgentRoleId::new().to_string();
@@ -2300,6 +2305,10 @@ async fn kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes()
     let observed = reasonbraid_core::UtcTimestamp::now();
     let pending = Arc::new(Mutex::new("msg_kimi_first".to_owned()));
     let pending_msg = pending.clone();
+    let lookup_failures = Arc::new(Mutex::new(VecDeque::<StatusCode>::new()));
+    let failures = lookup_failures.clone();
+    let lookup_attempts = Arc::new(Mutex::new(Vec::new()));
+    let attempts = lookup_attempts.clone();
     let approved_sender = sender.clone();
     let (arrivals, _) = tokio::sync::watch::channel(0_u32);
     let incoming = arrivals.clone();
@@ -2336,14 +2345,30 @@ async fn kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes()
         )
         .route(
             "/v1/messages",
-            get(move || {
+            get(move |Query(query): Query<BTreeMap<String, String>>| {
                 let pending = pending_msg.clone();
                 let sender = approved_sender.clone();
+                let failures = failures.clone();
+                let attempts = attempts.clone();
                 async move {
-                    Json(json!({"messages":[{
-                  "message_id": *pending.lock().await, "sender_id": sender,
-                  "kind":"question","created_at":observed,"body":"private mock message"
-                }],"next":null}))
+                    if query.get("limit").is_some_and(|limit| limit == "200") {
+                        attempts.lock().await.push(Instant::now());
+                        if let Some(status) = failures.lock().await.pop_front() {
+                            let response = Json(json!({
+                                "code": "fixture_lookup",
+                                "message": "fixture lookup response",
+                            }));
+                            return (status, response).into_response();
+                        }
+                    }
+                    let message = json!({
+                        "message_id": *pending.lock().await,
+                        "sender_id": sender,
+                        "kind": "question",
+                        "created_at": observed,
+                        "body": "private mock message",
+                    });
+                    Json(json!({"messages": [message], "next": null})).into_response()
                 }
             }),
         );
@@ -2431,7 +2456,7 @@ for line in sys.stdin:
         "senders": [sender],
         "kinds": ["question"],
         "since": observed.checked_sub_duration(Duration::from_secs(60)).unwrap(),
-        "expires_at": observed.checked_add_duration(Duration::from_secs(60)).unwrap(),
+        "expires_at": observed.checked_add_duration(Duration::from_secs(120)).unwrap(),
     })
     .to_string();
     let wake = async |expected: &str| {
@@ -2507,23 +2532,63 @@ for line in sys.stdin:
     assert!(idle["harness"]["wake"]["last_attempt"].is_null());
     assert_eq!(std::fs::read_to_string(&methods).unwrap(), completed);
 
-    let wait_for_attempt = async |expected: &str| {
-        tokio::time::timeout(Duration::from_secs(9), async {
+    let wait_for_attempt = async |expected: &str, seconds| {
+        let last_attempt = tokio::time::timeout(Duration::from_secs(seconds), async {
             while status().await["harness"]["wake"]["last_attempt"]["status"] != expected {
                 tokio::time::sleep(Duration::from_millis(100)).await;
             }
         })
-        .await
-        .unwrap_or_else(|_| panic!("managed Kimi wake did not report {expected}"));
+        .await;
+        if last_attempt.is_err() {
+            let observed = status().await;
+            panic!(
+                "managed Kimi wake did not report {expected}, observed {}",
+                observed["harness"]["wake"]["last_attempt"]["status"]
+            );
+        }
     };
+    lookup_failures
+        .lock()
+        .await
+        .push_back(StatusCode::SERVICE_UNAVAILABLE);
     hook("SessionEnd").await;
-    wait_for_attempt("session_held").await;
+    wait_for_attempt("dispatch_retrying", 9).await;
+    assert_eq!(std::fs::read_to_string(&methods).unwrap(), completed);
+    wait_for_attempt("session_held", 9).await;
     std::fs::write(&mode, "finished").unwrap();
-    wait_for_attempt("completed").await;
+    wait_for_attempt("completed", 9).await;
     let automatic = std::fs::read_to_string(&methods).unwrap();
     assert_eq!(automatic.matches("session/prompt\n").count(), 2);
     arrivals.send_replace(2);
-    wait_for_attempt("waiting_for_mail").await;
+    wait_for_attempt("waiting_for_mail", 9).await;
+    assert_eq!(std::fs::read_to_string(&methods).unwrap(), automatic);
+
+    *pending.lock().await = "msg_kimi_third".into();
+    lookup_failures
+        .lock()
+        .await
+        .extend([StatusCode::SERVICE_UNAVAILABLE; 4]);
+    let before_exhaustion = lookup_attempts.lock().await.len();
+    arrivals.send_replace(3);
+    wait_for_attempt("dispatch_retry_exhausted", 19).await;
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    {
+        let attempts = lookup_attempts.lock().await;
+        assert_eq!(attempts.len(), before_exhaustion + 4);
+        for (pair, seconds) in attempts[before_exhaustion..].windows(2).zip([2, 4, 8]) {
+            assert!(pair[1].duration_since(pair[0]) >= Duration::from_secs(seconds));
+        }
+    }
+    assert_eq!(std::fs::read_to_string(&methods).unwrap(), automatic);
+
+    lookup_failures
+        .lock()
+        .await
+        .push_back(StatusCode::FORBIDDEN);
+    arrivals.send_replace(4);
+    wait_for_attempt("dispatch_unavailable", 9).await;
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    assert_eq!(lookup_attempts.lock().await.len(), before_exhaustion + 5);
     assert_eq!(std::fs::read_to_string(&methods).unwrap(), automatic);
 
     let mut paused: Value = serde_json::from_str(&grant).unwrap();

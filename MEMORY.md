@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2003` — keep managed status and stop working during publication.
+- latest_commit: `REASONBRAID-REPAIR-2004` — retry temporary saved-session wake lookups.
 - active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.5.4` (`active`).
-- next_action: Reproduce and repair transient saved-session wake predispatch failures under `PEER-COLLAB.7.3.1.5.4.2.2.6`.
+- next_action: Exercise and reconcile uncertain saved-session wake receipts under `PEER-COLLAB.7.3.1.5.4.2.2.5`.

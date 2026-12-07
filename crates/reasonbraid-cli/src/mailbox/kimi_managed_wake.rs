@@ -1,7 +1,8 @@
 //! Dispatch saved Kimi wakes from the managed mailbox subscription.
 
 use super::{
-    kimi_acp::{self, Grant, Status},
+    events::can_reconnect,
+    kimi_acp::{self, DispatchError, Grant, Status},
     kimi_cli, listener_path, role_mailbox,
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
@@ -14,14 +15,18 @@ use std::{
     process::Stdio,
     time::Duration,
 };
-use tokio::{process::Command, sync::watch, time::sleep};
+use tokio::{
+    process::Command,
+    sync::watch,
+    time::{sleep_until, Instant},
+};
 use uuid::Uuid;
 
 const GRANT: &str = "kimi-managed-wake";
 const OUTCOME: &str = "kimi-managed-wake-outcome";
 const TERMINAL_OWNER: &str = "kimi-terminal-owner";
 const OBSERVE_INTERVAL: Duration = Duration::from_secs(2);
-const MAX_OWNER_RETRIES: u8 = 3;
+const MAX_WAKE_RETRIES: u8 = 3;
 
 #[derive(Deserialize, Serialize)]
 struct ManagedGrant {
@@ -213,7 +218,12 @@ pub(super) async fn watch(
 ) {
     let mut previous = None;
     let mut retries = 0;
+    let mut candidate_retry_at: Option<Instant> = None;
     loop {
+        let now = Instant::now();
+        let observe_at = candidate_retry_at
+            .filter(|deadline| *deadline > now)
+            .unwrap_or(now + OBSERVE_INTERVAL);
         let changed = tokio::select! {
             change = inbox.changed() => {
                 if change.is_err() {
@@ -221,10 +231,11 @@ pub(super) async fn watch(
                 }
                 true
             },
-            _ = sleep(OBSERVE_INTERVAL), if *inbox.borrow() => false,
+            _ = sleep_until(observe_at), if *inbox.borrow() => false,
         };
         if !*inbox.borrow() {
             previous = None;
+            candidate_retry_at = None;
             continue;
         }
         let Ok(Some(managed)) = ManagedGrant::read(path) else {
@@ -232,23 +243,26 @@ pub(super) async fn watch(
         };
         let Ok(Some(closed_at)) = managed.closed_at(path) else {
             previous = None;
+            candidate_retry_at = None;
             continue;
         };
         if managed.grant.validate_role(role_id).is_err() || managed.grant.remaining().is_zero() {
             previous = None;
+            candidate_retry_at = None;
             continue;
         }
         let next = (&managed.generation, closed_at);
-        if changed
+        if (changed && candidate_retry_at.is_none())
             || previous
                 .as_ref()
                 .map(|(generation, close)| (generation, *close))
                 != Some(next)
         {
-            retries = MAX_OWNER_RETRIES + 1;
+            retries = MAX_WAKE_RETRIES + 1;
             previous = Some((managed.generation.clone(), closed_at));
+            candidate_retry_at = None;
         }
-        if retries == 0 {
+        if retries == 0 || candidate_retry_at.is_some_and(|deadline| Instant::now() < deadline) {
             continue;
         }
         let admitted = || {
@@ -258,19 +272,31 @@ pub(super) async fn watch(
                     .is_some_and(|grant| grant.generation == managed.generation)
                 && managed.closed_at(path)? == Some(closed_at))
         };
-        let status = match managed.workspace() {
+        let attempt = match managed.workspace() {
             Ok(workspace) => {
-                kimi_acp::dispatch(cfg, api, path, &workspace, &managed.grant, admitted)
-                    .await
-                    .unwrap_or(Status::DispatchUnavailable)
+                kimi_acp::dispatch(cfg, api, path, &workspace, &managed.grant, admitted).await
+            }
+            Err(error) => Err(DispatchError::Other(error)),
+        };
+        let status = match attempt {
+            Ok(status) => status,
+            Err(DispatchError::CandidateLookup(error)) if can_reconnect(&error) => {
+                if retries > 1 {
+                    Status::DispatchRetrying
+                } else {
+                    Status::DispatchRetryExhausted
+                }
             }
             Err(_) => Status::DispatchUnavailable,
         };
-        retries = if status == Status::SessionHeld {
+        candidate_retry_at = (status == Status::DispatchRetrying).then(|| {
+            let attempts_used = MAX_WAKE_RETRIES + 1 - retries;
+            Instant::now() + OBSERVE_INTERVAL * (1 << attempts_used)
+        });
+        retries = match status {
             // The close hook can arrive before Kimi releases its native lock.
-            retries - 1
-        } else {
-            0
+            Status::SessionHeld | Status::DispatchRetrying => retries - 1,
+            _ => 0,
         };
         let outcome = Outcome {
             generation: managed.generation,

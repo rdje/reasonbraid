@@ -1495,6 +1495,14 @@ A `completed` attempt
 means the wake turn was saved. The sender's read and acknowledgement
 receipts still depend on the recipient's mailbox actions.
 
+If the mailbox candidate lookup fails temporarily, `dispatch_retrying`
+signals a scheduled retry before a wake has been submitted. For successive
+lookup failures, the managed listener can retry after 2, 4 and 8 seconds
+while the grant remains valid. `dispatch_retry_exhausted` means the current
+attempt used that budget. A later mailbox event can trigger another attempt.
+For an uncertain submitted wake, the receipt stays outstanding and the
+listener leaves that wake pending.
+
 To pause managed wake, set `paused` to true in the grant and repeat
 `kimi-configure`. The same command with `paused` false and a valid time
 window restores authorization. Stopping the managed listener also

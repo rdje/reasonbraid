@@ -51949,8 +51949,8 @@ silently promoted.
                     Preserve the unknown result and native approvals
                     while neither safe outcome can be established.
                 - ID: `PEER-COLLAB.7.3.1.5.4.2.2.6`
-                  Status: `pending` — recover transient Kimi predispatch failures.
-                  Owner: engineering, after exact abnormal-exit admission.
+                  Status: `done` — recover transient Kimi predispatch failures.
+                  Owner: REASONBRAID-REPAIR-2004, after clean `6815dad6`.
                   Reproduction: return a temporary inbox HTTP error to
                     the dispatch candidate lookup with the stream healthy.
                     The listener records dispatch_unavailable and awaits
@@ -52594,7 +52594,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. Lock and loaded-worker diagnostics, follower replacement, and status and stop publication controls passed. Next `PEER-COLLAB.7.3.1.5.4.2.2.6` recovers eligible saved-session wakes from transient predispatch failures. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. Managed diagnostics, publication controls and safe predispatch retries passed their focused checks. Next `PEER-COLLAB.7.3.1.5.4.2.2.5` reconciles uncertain saved-session wake receipts. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97455,3 +97455,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Status reports a missing stream snapshot as unknown and refuses a hardlinked named snapshot. The follower's event ordering and named-file refusal and the state-size bound pass.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and storage chapters. Continue with safe predispatch retries under `PEER-COLLAB.7.3.1.5.4.2.2.6` before reconciling uncertain native outcomes.
 - Commit: REASONBRAID-REPAIR-2003 (leaf PEER-COLLAB.7.3.1.5.4.3.7.3).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.2.2.6
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2004 | Retry temporary saved-session wake lookups
+- Behavior: The managed listener retries a temporary candidate lookup failure before native admission. Retry and exhaustion are visible in wake status.
+- Limits: Real CLI verification on macOS with a fixture mailbox and simulated Kimi session. Shared activation and live harness qualification remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The managed listener fixture returns HTTP 503 for the first candidate lookup while the stream stays healthy. On the prior code, `cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes -- --exact` exits 101. Wake status stays at `dispatch_unavailable` without another mailbox event.
+- [x] **ROOT CAUSE** — The dispatch function returned the lookup failure through the same error path as later failures. The managed watcher reset its retry budget for every outcome except native session ownership contention.
+- [x] **FIX** — Retain the lookup stage on dispatch errors and use the mailbox transport's temporary-failure classification. Keep the existing wake retry budget and schedule bounded delays for temporary lookup failures. Each retry checks the grant, close observation and listener state before admission.
+- [x] **FOCUSED CHECK / ADDRESSED** — The same real CLI test exits 0. A single 503 recovers without another mailbox event. Persistent 503 responses use four total candidate requests with measured minimum gaps of 2, 4 and 8 seconds, report `dispatch_retry_exhausted`, and launch no native session.
+- [x] **NO REGRESSION** — The test checks a permanent 403 receives one attempt, keeps the native ownership retry, and shows an uncertain native close preserves its outstanding receipt and does not submit another prompt.
+- [x] **LOCKSTEP** — Update the mdBook's automatic-wake status contract. Continue with uncertain receipt reconciliation under `PEER-COLLAB.7.3.1.5.4.2.2.5`.
+- Commit: REASONBRAID-REPAIR-2004 (leaf PEER-COLLAB.7.3.1.5.4.2.2.6).

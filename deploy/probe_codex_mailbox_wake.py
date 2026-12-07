@@ -12,6 +12,7 @@ from pathlib import Path
 from queue import Empty, Queue
 from select import select
 import shutil
+import socket
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -153,16 +154,26 @@ def read_until(child, matches, description, timeout=15):
     raise RuntimeError(f"Timed out waiting for {description}")
 
 
+def accepts_connections(endpoint):
+    with socket.socket(socket.AF_UNIX) as client:
+        client.settimeout(0.1)
+        try:
+            client.connect(str(endpoint))
+        except (FileNotFoundError, ConnectionRefusedError, TimeoutError):
+            return False
+        return True
+
+
 @contextmanager
-def app_server(codex, env, work, endpoint, label):
-    if endpoint.is_socket():
+def app_server(codex, env, work, endpoint, label, *, clear_closed_socket=True):
+    if clear_closed_socket and endpoint.is_socket():
         endpoint.unlink()
     args = [codex, "app-server", "--listen", f"unix://{endpoint}"]
     with process(args, env, work / f"{label}.log", cwd=work / "workspace") as daemon:
         deadline = monotonic() + 10
-        while not endpoint.is_socket() and daemon.poll() is None and monotonic() < deadline:
+        while not accepts_connections(endpoint) and daemon.poll() is None and monotonic() < deadline:
             sleep(0.02)
-        require(endpoint.is_socket() and daemon.poll() is None, "Codex socket did not come up")
+        require(accepts_connections(endpoint) and daemon.poll() is None, "Codex socket did not come up")
         yield daemon
 
 
@@ -325,6 +336,53 @@ def probe(codex, rb, work, grant, watch_env, requests, arrive):
     print("CODEX-MAILBOX-WAKE: unloaded thread and recovered daemon each ran one inbox check")
 
 
+def daemon_restart_probe(codex, rb, work, grant, env, requests, arrive):
+    endpoint = Path(grant["pairing"]["socket"])
+    args = [rb, "mailbox", "wake", "codex-watch", "--as", "wake-probe"]
+    launched = [codex, "app-server", "--listen", f"unix://{endpoint}"]
+    with process(args, env, work / "restart-watcher.log", interactive=True) as watcher:
+        send(watcher, grant)
+        watcher.stdin.close()
+
+        def observe(status):
+            read_until(watcher, lambda row: row.get("status") == status, status)
+
+        def wake_and_settle():
+            observe("submitted")
+            observe("waiting_for_mail")
+
+        observe("waiting_for_mail")
+        with app_server(codex, env, work, endpoint, "before-normal-exit", clear_closed_socket=False) as daemon:
+            before = endpoint.stat()
+            duplicate = subprocess.run(launched, cwd=work / "workspace", env=env,
+                                       stdin=subprocess.DEVNULL, capture_output=True, timeout=8)
+            after = endpoint.stat()
+            require(duplicate.returncode != 0, "A second launch did not refuse the live socket")
+            require(daemon.poll() is None and (before.st_dev, before.st_ino) == (after.st_dev, after.st_ino),
+                    "A second launch replaced the live daemon or its socket")
+            arrive()
+            wake_and_settle()
+            daemon.terminate()
+            daemon.wait(timeout=5)
+
+        arrive()
+        observe("daemon_unavailable")
+        with app_server(codex, env, work, endpoint, "after-normal-exit", clear_closed_socket=False) as daemon:
+            wake_and_settle()
+            daemon.kill()
+            daemon.wait(timeout=5)
+
+        stale = endpoint.is_socket()
+        arrive()
+        observe("daemon_unavailable")
+        with app_server(codex, env, work, endpoint, "after-crash", clear_closed_socket=False):
+            wake_and_settle()
+
+    posts = provider_posts(requests, expected_count=4)
+    require(all(WAKE in row["body"] for row in posts[1:]), "Expected the fixed wake input")
+    print(f"CODEX-DAEMON-RESTART: live owner kept, normal exit and crash recovered (stale_socket={stale})")
+
+
 @contextmanager
 def control_connection(binary, endpoint, env, work):
     with process([binary, endpoint], env, work / "control.log", interactive=True) as control:
@@ -431,8 +489,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rb", type=Path, default=ROOT / "target/debug/rb")
     parser.add_argument("--codex", default=shutil.which("codex"))
-    parser.add_argument("--terminal-control", type=Path,
-                        help="verify terminal receipts with the built codex_wake_probe_control example")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--terminal-control", type=Path,
+                      help="verify terminal receipts with the built codex_wake_probe_control example")
+    mode.add_argument("--daemon-restart-control", action="store_true",
+                      help="verify native startup after an owned daemon exits or crashes")
     args = parser.parse_args()
     require(args.codex is not None, "Install Codex or pass --codex")
     require(args.rb.is_file(), "Build the checkout rb binary first or pass --rb")
@@ -449,11 +510,13 @@ def main():
     ):
         codex, rb, work = Path(args.codex).resolve(), args.rb.resolve(), Path(directory)
         grant, env = prepare_probe(codex, work, port, mailbox, role, sender)
-        if args.terminal_control is None:
-            probe(codex, rb, work, grant, env, requests, arrive)
-        else:
+        if args.terminal_control is not None:
             terminal_probe(codex, rb, args.terminal_control.resolve(), work, grant, env, requests,
                            arrive, responses)
+        elif args.daemon_restart_control:
+            daemon_restart_probe(codex, rb, work, grant, env, requests, arrive)
+        else:
+            probe(codex, rb, work, grant, env, requests, arrive)
 
 
 if __name__ == "__main__":

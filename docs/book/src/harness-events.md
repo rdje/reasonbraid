@@ -658,6 +658,19 @@ python3 -B scripts/project_env.py cargo build --offline --locked -p reasonbraid-
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py
 ~~~
 
+The restart control uses the same dedicated Codex state and private
+socket. The stock daemon declined a second launch while the first was
+listening. After an ordinary shutdown and after a forced process loss,
+the existing watcher found each new arrival waiting and then woke the
+same saved thread when the owner relaunched the daemon. The forced exit
+left a stale socket that the native launcher reclaimed. The fixture
+performed no socket cleanup between these launches. ReasonBraid's
+automatic launch of the paired daemon remains open.
+
+~~~bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py --daemon-restart-control
+~~~
+
 The terminal-outcome probe uses the same isolated setup. It interrupts one
 wake through the stock App Server and has the local provider fail another.
 It checks each queued input ID in the daemon's turn history and observes the

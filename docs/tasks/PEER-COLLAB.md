@@ -52623,14 +52623,35 @@ silently promoted.
                 published interface. Verify a busy session and an approval
                 hold remain held. Use an owned stock Claude Code fixture.
             - ID: `PEER-COLLAB.7.3.1.9.4.2`
-              Status: `pending` — wire Claude Code into the recurring mailbox watcher.
-              Owner: engineering, Claude Code recurring wake.
+              Status: `done` — connect and qualify the recurring native mod path.
+              Owner: REASONBRAID-REPAIR-2014 after clean `61f19395`.
               Acceptance: apply sender, class and time filters, durable
                 receipts and reconnect catch-up. Verify successive eligible
                 arrivals, refusal, expiry and uncertain dispatch at the
-                normal entry point. Check the grant at native prompt
-                admission and correlate the admitted wake with its turn.
+                normal entry point. Check the grant before the first native
+                model request and correlate the wake with its exact turn.
                 Document the host-managed setup.
+              Limits: the stock Claude Code and JavaScript checks passed.
+                Build and run the actual Rust receipt commands under
+                `PEER-COLLAB.7.3.1.9.4.4` before shared activation.
+            - ID: `PEER-COLLAB.7.3.1.9.4.3`
+              Status: `pending` — recover an ordinarily exited Claude Code session.
+              Owner: engineering, host-managed Claude Code launch and handoff.
+              Acceptance: keep mailbox arrivals observable when the paired
+                Claude Code process is absent. Resume the exact authorized
+                saved session after an ordinary exit without taking over
+                a live owner. Verify restart catch-up, repeated arrivals,
+                preservation of pending receipts and explicit holds, and
+                document the host's supported recovery path.
+            - ID: `PEER-COLLAB.7.3.1.9.4.4`
+              Status: `pending` — run the real Claude Code and Pi receipt CLI regression.
+              Owner: engineering, focused CLI verification for REASONBRAID-REPAIR-2014.
+              Trigger: the next shared-host single-worker compiler window.
+              Acceptance: run `mailbox_wake_receipt_reserves_once_and_recovers_across_invocations`
+                in the CLI integration test. Confirm harness isolation, exact
+                release and settlement, continuity across invocations, and
+                compatibility with the existing Pi command. Finish before
+                shared activation under `PEER-COLLAB.7.3.1.9.7.3`.
           - ID: `PEER-COLLAB.7.3.1.9.5`
             Status: `pending` — complete native automatic wake for Kimi Code.
             Owner: engineering, Kimi wake parity.
@@ -52690,6 +52711,23 @@ silently promoted.
                 reconnect and deduplication.
                 Verify the retained service, shared CLI and hosted guide,
                 announce the verified build and track every read-back.
+          - ID: `PEER-COLLAB.7.3.1.9.8`
+            Status: `pending` — keep recurring wake receipt storage usable over time.
+            Owner: engineering, persistent receipt lifecycle.
+            Priority: schedule before sustained shared-host qualification in
+              `PEER-COLLAB.7.3.1.9.7.3`.
+            Reproduction: populate a Pi or Claude wake receipt ledger with
+              enough valid settled entries to approach the local record's
+              8 MiB write limit, then reserve and settle another message.
+              Each settlement appends to the single snapshot and the state
+              store rejects snapshots beyond that limit. At 98 bytes per
+              representative entry including its separator, the limit is
+              reached at approximately 85,600 receipts.
+            Impact: a sufficiently active exact session eventually cannot
+              persist its next wake or retire a pending receipt.
+            Acceptance: verify a long-running case and a migration from the
+              existing ledger. Keep exact pending receipts and prevent replay
+              of previously settled eligible mail across reconnects and restarts.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -52797,10 +52835,12 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.4.2` | `pending` | Connect verified native Claude Code admission to scoped mailbox arrivals and receipts. |
+| 1 | `PEER-COLLAB.7.3.1.9.3.7` | `pending` | Qualify owned Codex daemon recovery and wake after an ordinary exit or cooperative wait. |
+| 1vi | `PEER-COLLAB.7.3.1.9.4.2` | `done` | The stock Claude Code mod passed recurring wake, busy hold and late revocation checks with fixtures. |
+| 1vj | `PEER-COLLAB.7.3.1.9.4.4` | `pending` | Run the exact Claude Code and Pi receipt CLI regression at the next compiler window. |
+| 1vk | `PEER-COLLAB.7.3.1.9.4.3` | `pending` | Recover the exact authorized Claude Code session after its owned process exits normally. |
 | 1vh | `PEER-COLLAB.7.3.1.9.4.1` | `done` | The stock Claude Code probe passed idle, busy, approval and interruption controls. |
 | 1uz | `PEER-COLLAB.7.3.1.9.3.6` | `done` | The managed worker passes repeated Codex wake, restart and pause checks. |
-| 1vg | `PEER-COLLAB.7.3.1.9.3.7` | `pending` | Qualify owned Codex daemon recovery and wake after an ordinary exit or cooperative wait. |
 | 1vf | `PEER-COLLAB.7.1.5.1` | `pending` | Verify ChipDoc's report that a full inbox page hid an eligible reply in the installed text view. |
 | 1uy | `PEER-COLLAB.7.3.1.9.2.8` | `done` | Checkout guide 26 serves the Pi standing-grant setup. Shared activation follows. |
 | 1va | `PEER-COLLAB.7.3.1.9.5` | `pending` | Complete recurring wake while the native Kimi session stays open. |
@@ -97807,3 +97847,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native interruption drops an already queued wake. A second request while interrupted is refused. An ordinary recovery turn completes and allows a later wake. Each tested turn has the same ID at start and completion. The script reaps its owned process and removes temporary state.
 - [x] **LOCKSTEP** — Document the native proof and its scope in the mdBook. Continue with the mailbox grant, arrival and receipt integration under `PEER-COLLAB.7.3.1.9.4.2`.
 - Commit: REASONBRAID-REPAIR-2013 (leaf PEER-COLLAB.7.3.1.9.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.4.2
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2014 | Connect recurring Claude Code wake to managed mailbox arrivals
+- Behavior: The checkout Claude Code mod follows one saved role's managed activity feed. When its paired session is ordinarily idle, it checks approved senders, message kinds and the grant window. It reserves a per-harness receipt, requests a fixed inbox check and correlates the native turn with its local reference. Confirmed terminal outcomes settle the receipt. A proven refusal or suppression releases it and an uncertain submission stays pending.
+- Limits: The stock Claude Code 2.1.335 probe uses an isolated server fixture and a stand-in for the `rb` process. The Rust CLI source is formatted and its exact subprocess regression is tracked in `PEER-COLLAB.7.3.1.9.4.4` for the next available compiler window. Live peer activation and recovery of an exited Claude Code process remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing mod renders text from the listener but has no route from arrivals to an inbox turn. The stock streaming session exercised its own prompt API in the previous slice.
+- [x] **ROOT CAUSE** — The mod needed a scoped grant, event follower and durable session receipt. In the native fixture its own `prompt.submit` hook did not observe the call. A `turn.start` cancellation still allowed a provider request. The matched first `turn.step` can complete locally without sending one.
+- [x] **FIX** — Reuse one typed activity feed. Scope receipts by harness, role and exact session. Recheck the grant immediately before handing the inbox check to the harness and before allowing the matching model step. Honor the ordinary-idle and stop signals. Preserve the existing Pi and display command forms.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py` passes on stock Claude Code 2.1.335. Verify initial catch-up, a later arrival while busy, both exact settlement calls, reconnect replay and a grant paused between preflight and native submission. The paused attempt releases its receipt and the local provider receives no request.
+- [x] **NO REGRESSION** — Both display modes pass `claude plugin test crates/reasonbraid-cli/integrations/claude-mailbox`. The two focused Node checks cover ordinary wait, disconnect, interrupted and unrelated turns, repeat delivery, expiry, explicit stop and uncertain admission. `rustfmt --check` accepts the changed Rust source. Its real CLI regression remains pending under the dedicated verification leaf.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and harness event chapters. Own Claude Code process recovery under `PEER-COLLAB.7.3.1.9.4.3` and the shared receipt growth defect under `PEER-COLLAB.7.3.1.9.8`. Continue with the Codex recovery path that affects the running collaboration under `PEER-COLLAB.7.3.1.9.3.7`.
+- Commit: REASONBRAID-REPAIR-2014 (leaf PEER-COLLAB.7.3.1.9.4.2).

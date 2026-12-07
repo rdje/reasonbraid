@@ -1,0 +1,164 @@
+import assert from "node:assert/strict";
+import { setImmediate } from "node:timers/promises";
+import { test } from "node:test";
+import { register } from "../hooks/register.js";
+
+const id = "e5662c04-b0bb-4b54-a133-ec4413b85563";
+const root = "/owned/worktree";
+const grantPath = "target/wake.json";
+const prompt = "Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention.";
+
+async function fixture() {
+    const hooks = new Map();
+    const calls = [];
+    const prompts = [];
+    const settled = new Set();
+    const lines = [];
+    const grant = {
+        role: "reviewer", session: id, senders: ["role_director"], kinds: ["question"],
+        since: new Date(Date.now() - 60000).toISOString(),
+        expiresAt: new Date(Date.now() + 60000).toISOString(),
+    };
+    let messages = [];
+    let pending;
+    let nextChunk;
+    let admission = "accept";
+    let serial = 0;
+    const response = (value) => ({ exitCode: 0, stdout: JSON.stringify(value) });
+    const emit = (name, event) => hooks.get(name)($, event, (value) => value);
+    const startWake = (turnId) => emit("turn.start", {
+        text: `The reasonbraid-mailbox plugin sent a message:\n${prompts.at(-1)}\n\nFixture framing.`, turnId,
+    });
+    const $ = {
+        clock: { now: async () => Date.now() },
+        session: { id: async () => id, cwd: async () => `${root}/src` },
+        vcs: { detect: async () => ({ root, mainRoot: "/owned/main" }) },
+        fs: { read: async (path) => {
+            assert.equal(path, `${root}/${grantPath}`);
+            return JSON.stringify(grant);
+        } },
+        ui: { log: (line) => lines.push(line) },
+        process: {
+            async *spawn(request) {
+                assert.deepEqual(request, { argv: ["rb", "mailbox", "listener", "follow", "--events",
+                    "--activity", "normal", "--as", "reviewer"], cwd: root, sandbox: true });
+                for (;;) {
+                    const chunk = await new Promise((resolve) => { nextChunk = resolve; });
+                    if (chunk === undefined) return;
+                    yield { stream: "stdout", text: chunk };
+                }
+            },
+            async run(argv, { cwd, sandbox }) {
+                assert.equal(cwd, root);
+                assert.equal(sandbox, true);
+                assert.deepEqual(argv.slice(0, 5), ["rb", "mailbox", "wake", "--as", "reviewer"]);
+                if (argv[5] === "candidates") {
+                    assert.deepEqual(argv.slice(6), ["--since", grant.since, "--limit", "200",
+                        "--sender", "role_director", "--kind", "question"]);
+                    return response({ message_ids: messages, next: null });
+                }
+                assert.deepEqual(argv.slice(5, 10), ["receipt", "--harness", "claude", "--session", id]);
+                const [action, value] = argv.slice(10);
+                calls.push([action, value]);
+                if (action === "reserve") {
+                    if (settled.has(value)) return response({ status: "settled" });
+                    if (pending) return response({ status: "pending", receipt: pending });
+                    pending = { id: `receipt-${++serial}`, message: value };
+                    return response({ status: "reserved", receipt: pending });
+                }
+                assert.equal(value, pending.id);
+                if (action === "settle") settled.add(pending.message);
+                pending = undefined;
+                return response({ status: action === "settle" ? "settled" : "idle" });
+            },
+        },
+        prompt: { async submit({ text }) {
+            assert.equal(text, `${prompt}\n\nReasonBraid wake reference ${pending.id}.`);
+            prompts.push(text);
+            if (admission === "uncertain") throw new Error("Unavailable result");
+            if (admission === "expire") {
+                grant.expiresAt = new Date(Date.now() - 1000).toISOString();
+                startWake("expired-wake");
+                const step = hooks.get("turn.step")($, { turnId: "expired-wake", index: 0 }, async function* () {
+                    assert.fail("An expired wake reached the model step");
+                });
+                const result = await step.next();
+                assert.match(result.value.text, /skipped the inbox check/);
+                for await (const chunk of step) assert.equal(chunk.stopReason, "end_turn");
+                emit("turn.complete", { turnId: "expired-wake", reason: "answer", isAborted: false });
+            }
+            return { text };
+        } },
+    };
+    register((name, handler) => hooks.set(name, handler), { wakeGrant: grantPath });
+    await emit("session.start", { cwd: root, isInteractive: false, surface: null });
+    await setImmediate();
+    return {
+        calls, emit, grant, lines, prompts, settled, startWake,
+        choose(value) { admission = value; },
+        async arrival(event, ...ids) {
+            messages = ids;
+            nextChunk(`${JSON.stringify({ event })}\n`);
+            await setImmediate();
+        },
+        async finish(turnId, reason = "answer") {
+            emit("turn.complete", { turnId, reason, isAborted: reason === "aborted" });
+            await setImmediate();
+        },
+        close() { nextChunk(undefined); },
+    };
+}
+
+test("wakes on ready and later arrivals, keeping holds and matching terminal receipts", async () => {
+    const f = await fixture();
+    try {
+        f.emit("session.state", { status: "waiting" });
+        await f.arrival("ready", "msg_first");
+        assert.equal(f.prompts.length, 0);
+        await f.arrival("disconnected", "msg_first");
+        f.emit("session.state", { status: "idle" });
+        await setImmediate();
+        assert.equal(f.prompts.length, 0);
+        await f.arrival("ready", "msg_first");
+        assert.equal(f.prompts.length, 1);
+        await f.startWake("wake-first");
+        await f.finish("unrelated");
+        assert.deepEqual([...f.settled], []);
+        await f.finish("wake-first", "aborted");
+        assert.deepEqual([...f.settled], ["msg_first"]);
+        await f.arrival("mailbox_changed", "msg_first", "msg_second");
+        assert.equal(f.prompts.length, 1);
+        f.emit("turn.start", { text: "Ordinary recovery", turnId: "ordinary-recovery" });
+        await f.finish("ordinary-recovery");
+        assert.equal(f.prompts.length, 2);
+        await f.startWake("wake-second");
+        await f.finish("wake-second");
+        await f.arrival("ready", "msg_first", "msg_second");
+        assert.equal(f.prompts.length, 2);
+        assert.deepEqual([...f.settled], ["msg_first", "msg_second"]);
+        f.emit("session.stop", { source: "user" });
+        await f.arrival("mailbox_changed", "msg_third");
+        assert.equal(f.prompts.length, 2);
+    } finally {
+        f.close();
+    }
+});
+
+test("releases a revoked admission and leaves an uncertain submission pending", async () => {
+    const f = await fixture();
+    try {
+        f.choose("expire");
+        await f.arrival("ready", "msg_first");
+        assert.deepEqual(f.calls, [["reserve", "msg_first"], ["release", "receipt-1"]]);
+        f.grant.expiresAt = new Date(Date.now() + 60000).toISOString();
+        f.choose("uncertain");
+        await f.arrival("mailbox_changed", "msg_first");
+        await f.arrival("ready", "msg_first");
+        assert.deepEqual(f.calls.at(-1), ["reserve", "msg_first"]);
+        assert.equal(f.calls.length, 3);
+        assert.equal(f.prompts.length, 2);
+        assert.match(f.lines.at(-1), /could not finish the wake check/);
+    } finally {
+        f.close();
+    }
+});

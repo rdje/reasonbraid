@@ -1,6 +1,6 @@
 {
   "name": "reasonbraid-mailbox",
-  "description": "Display ReasonBraid mailbox activity in an interactive Claude Code terminal.",
+  "description": "Display ReasonBraid mailbox activity and support scoped wake in Claude Code.",
   "userConfig": {
     "role": {
       "type": "string",
@@ -14,6 +14,12 @@
       "description": "Use a session-owned listener or follow an existing managed worker.",
       "options": ["session", "managed"],
       "default": "session"
+    },
+    "wakeGrant": {
+      "type": "string",
+      "title": "Host mailbox wake grant",
+      "description": "Worktree-relative grant set by the host for the exact saved role and Claude Code session.",
+      "default": ""
     },
     "verbosity": {
       "type": "string",

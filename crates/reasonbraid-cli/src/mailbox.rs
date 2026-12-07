@@ -52,7 +52,9 @@ pub use policy_review::{run_policy_review, PolicyReviewAction, ReviewFinding};
 pub use session::run_session_state;
 pub use wake::{run_wake_candidates, WakeCandidateQuery};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use wake_receipt::{run_wake_receipt, WakeReceiptAction};
+pub use wake_receipt::{
+    run_scoped_wake_receipt, run_wake_receipt, WakeReceiptAction, WakeReceiptSession,
+};
 
 use crate::{
     bootstrap_state::canonical_server, or_json, resolve_principal, state_store, ApiClient,

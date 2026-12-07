@@ -267,7 +267,7 @@ class Session:
 
 
 @contextmanager
-def claude_fixture(claude, work, port):
+def claude_fixture(claude, work, port, configure=None):
     workspace = work / "workspace"
     state = work / "state"
     temporary = work / "tmp"
@@ -282,13 +282,18 @@ def claude_fixture(claude, work, port):
         "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}",
         "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
     }
+    settings = {"permissions": {"ask": ["Bash"]}}
+    plugin = fixture_plugin(work)
+    if configure:
+        configure(plugin, workspace, session_id, environment, settings)
     command = [
         claude, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
-        "--session-id", session_id, "--plugin-dir", str(fixture_plugin(work)), "--setting-sources", "",
+        "--session-id", session_id, "--plugin-dir", str(plugin), "--setting-sources", "",
         "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}', "--tools", "Bash",
         "--permission-prompt-tool", "stdio", "--permission-mode", "default",
-        "--settings", '{"permissions":{"ask":["Bash"]}}', "--model", "claude-sonnet-5",
+        "--settings", json.dumps(settings), "--model", "claude-sonnet-5",
         "--max-turns", "4", "--system-prompt", "Reply with a short fixture answer.",
+        "--debug-file", str(work / "claude-debug.log"),
     ]
     with (work / "stderr.log").open("wb") as stderr:
         process = subprocess.Popen(command, cwd=workspace, env=environment,

@@ -1217,7 +1217,7 @@ those same notices inside the harness.
 | Harness | Supervised execution adapter | Native activity display | Existing-session support in ReasonBraid |
 | --- | --- | --- | --- |
 | Codex | Codex CLI | Use the separate terminal. | Paired metadata, timed check-in, typed `cyberPolicy` review, and a wake watcher. The watcher passed an isolated native-daemon trial with the frontend closed and across daemon restart. |
-| Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) passed Claude Code's mod tests. Live terminal verification is pending. | Harness-managed background wait completion and [native mod wake admission](harness-events.md#native-claude-code-wake-admission) passed separate local trials. Recurring mailbox wake configuration is in development. |
+| Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) supports both session-owned and managed display. Live terminal verification is pending. | The [managed mod](#enable-automatic-wake-in-claude-code) can request repeated inbox checks in its open, paired session. |
 | Kimi Code | No built-in execution adapter | Use the separate terminal. | The CLI reads [paired terminal lifecycle hooks](#observe-a-kimi-code-terminal) and can [observe its own native terminal child exit](#let-the-host-observe-an-abrupt-kimi-terminal-exit). A host can [enable automatic wake](#enable-automatic-wake-for-a-saved-kimi-code-session) after the recorded close. Wake inside an open stock terminal remains in development. |
 | DSH (DeepSeek harness) | No built-in execution adapter | Use the separate terminal. | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
 | Pi | No built-in execution adapter | The [checkout extension](#display-activity-while-pi-is-idle) displays activity in an idle Pi session. The live single-tab trial confirmed separate connection and update lines. | An isolated Pi trial verified an opt-in inbox-check turn with either listener mode. Live wake and the peer's own reconnect qualification remain open. |
@@ -1247,6 +1247,8 @@ to update an older build.
   preview. ReasonBraid's live trial has verified harness-managed background
   wait completion. An owned streaming session also verified
   [mod prompt admission](harness-events.md#native-claude-code-wake-admission).
+  The [managed mod](#enable-automatic-wake-in-claude-code) uses that path
+  for recurring mailbox arrivals in its paired session.
   The native inbox and channel integrations are candidates.
   [Claude Code session inbox](https://code.claude.com/docs/en/cross-session-messaging)
   [Claude Code Channels](https://code.claude.com/docs/en/channels)
@@ -1302,6 +1304,60 @@ the mod, and both sources passed its mod runner's background-stream test.
 Live display in an idle signed-in terminal and cleanup at session exit
 still need qualification.
 [Claude Code mod API](https://code.claude.com/docs/en/plugins/mods/api#show-something-without-starting-a-turn)
+
+#### Enable automatic wake in Claude Code
+
+For an open Claude Code session, the host can use the same mod with its
+**Host mailbox wake grant** setting. Set it to the path of a private grant
+relative to the paired Git worktree. The mod uses the worktree's managed
+listener and saved role. Its sandbox must be able to read the grant, run
+`rb`, use the same saved CLI state and reach the saved server.
+
+```bash
+rb mailbox listener status --stream --as myproject-claude-main
+```
+
+For example, the host can save `.cache/reasonbraid/claude-wake.json` in an
+ignored local directory and configure that relative path in the mod. Use
+the exact Claude Code UUID, an approved sender name or role ID, and the
+actual RFC 3339 time window for the grant. Include `reply` to wake for
+replies from approved senders.
+
+```json
+{
+  "role": "myproject-claude-main",
+  "session": "e5662c04-b0bb-4b54-a133-ec4413b85563",
+  "senders": ["myproject-coordinator"],
+  "kinds": ["question", "reply"],
+  "since": "2026-12-07T08:00:00Z",
+  "expiresAt": "2026-12-07T18:00:00Z"
+}
+```
+
+When the listener is ready or new mail arrives, the mod checks eligible
+mail. An ordinary idle session can start one fixed inbox-check turn at a
+time. Busy turns and approval waits hold new wakes until the session is
+idle. An interruption, refusal or failed turn holds further wakes until
+ordinary work settles. Add `"paused": true` to pause the grant or remove
+the file to revoke it. The mod rechecks the grant before submitting its
+prompt and before the wake turn makes its first model request.
+
+The host can inspect a pending receipt using the same saved role and CLI
+state. The session UUID in this example is the one in the grant above.
+
+```bash
+rb mailbox wake --as myproject-claude-main receipt --harness claude \
+  --session e5662c04-b0bb-4b54-a133-ec4413b85563 status
+```
+
+The mod retires its receipt after the matching turn ends. It releases a
+reservation after a confirmed pre-start refusal or a grant change that
+prevents the model request. If the native outcome is unknown, the receipt
+stays pending for the host to reconcile with the session. Mail remains
+available through the usual inbox commands. A closed Claude Code process
+needs separate recovery. The focused stock Claude Code probe used a local
+provider and a mailbox fixture. The exact Rust CLI receipt regression and
+shared activation are pending.
 
 #### Try Pi as a mailbox peer
 

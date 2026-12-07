@@ -371,15 +371,25 @@ enum MailboxWakeCommand {
         #[command(subcommand)]
         command: KimiReceiptCommand,
     },
-    /// Reserve, inspect or settle a local Pi wake receipt.
+    /// Reserve, inspect or resolve a local wake receipt.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     Receipt {
-        /// Exact Pi session ID configured by its owner.
+        /// Exact session ID configured by its owner.
         #[arg(long)]
         session: String,
+        /// Harness that owns the session ID.
+        #[arg(long, value_enum, default_value = "pi")]
+        harness: MailboxWakeReceiptHarness,
         #[command(subcommand)]
         command: MailboxWakeReceiptCommand,
     },
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[derive(Debug, Clone, Copy, clap::ValueEnum)]
+enum MailboxWakeReceiptHarness {
+    Pi,
+    Claude,
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -391,6 +401,8 @@ enum MailboxWakeReceiptCommand {
     Status,
     /// Retire the exact receipt after the client confirms the outcome.
     Settle { receipt_id: uuid::Uuid },
+    /// Release the exact reservation after the harness confirms it declined the wake.
+    Release { receipt_id: uuid::Uuid },
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1791,8 +1803,16 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 .await
             }
             #[cfg(any(target_os = "linux", target_os = "macos"))]
-            MailboxWakeCommand::Receipt { session, command } => {
-                use reasonbraid_cli::mailbox::WakeReceiptAction;
+            MailboxWakeCommand::Receipt {
+                session,
+                harness,
+                command,
+            } => {
+                use reasonbraid_cli::mailbox::{WakeReceiptAction, WakeReceiptSession};
+                let session = match harness {
+                    MailboxWakeReceiptHarness::Pi => WakeReceiptSession::Pi(&session),
+                    MailboxWakeReceiptHarness::Claude => WakeReceiptSession::Claude(&session),
+                };
                 let action = match command {
                     MailboxWakeReceiptCommand::Reserve { message_id } => {
                         let message_id = reasonbraid_core::MailboxMessageRef::new(message_id)
@@ -1803,12 +1823,15 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     MailboxWakeReceiptCommand::Settle { receipt_id } => {
                         WakeReceiptAction::Settle(receipt_id)
                     }
+                    MailboxWakeReceiptCommand::Release { receipt_id } => {
+                        WakeReceiptAction::Release(receipt_id)
+                    }
                 };
-                reasonbraid_cli::mailbox::run_wake_receipt(
+                reasonbraid_cli::mailbox::run_scoped_wake_receipt(
                     cfg,
                     &state,
                     as_.as_deref(),
-                    &session,
+                    session,
                     action,
                     explicit_server,
                 )

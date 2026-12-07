@@ -1908,7 +1908,7 @@ async fn mailbox_wake_receipt_reserves_once_and_recovers_across_invocations() {
         fixture: &Fixture,
         role: &str,
         session: &str,
-        action: &[&str],
+        receipt_args: &[&str],
     ) -> (bool, String, String) {
         let mut args = vec![
             "mailbox",
@@ -1919,7 +1919,7 @@ async fn mailbox_wake_receipt_reserves_once_and_recovers_across_invocations() {
             "--session",
             session,
         ];
-        args.extend_from_slice(action);
+        args.extend_from_slice(receipt_args);
         rb(fixture, "http://127.0.0.1:9", &args).await
     }
 
@@ -1927,6 +1927,12 @@ async fn mailbox_wake_receipt_reserves_once_and_recovers_across_invocations() {
         let (ok, out, err) = result;
         assert!(ok, "{err}");
         serde_json::from_str(&out).unwrap()
+    }
+
+    async fn claude(fixture: &Fixture, session: &str, action: &[&str]) -> (bool, String, String) {
+        let mut args = vec!["--harness", "claude"];
+        args.extend_from_slice(action);
+        call(fixture, "worker", session, &args).await
     }
 
     let session = "pi-session";
@@ -1993,6 +1999,50 @@ async fn mailbox_wake_receipt_reserves_once_and_recovers_across_invocations() {
         response(call(&fixture, "worker", session, &["reserve", other_message]).await)["status"],
         "reserved"
     );
+
+    let session = "e5662c04-b0bb-4b54-a133-ec4413b85563";
+    let reserved = response(claude(&fixture, session, &["reserve", "msg_first"]).await);
+    assert_eq!(reserved["status"], "reserved");
+    let id = reserved["receipt"]["id"].as_str().unwrap();
+    assert_eq!(
+        response(call(&fixture, "worker", session, &["status"]).await)["status"],
+        "idle"
+    );
+    let (ok, _, err) = claude(
+        &fixture,
+        session,
+        &["release", "f107b0fd-b559-4199-a19e-e9b16acc9df5"],
+    )
+    .await;
+    assert!(!ok && err.contains("No matching wake receipt"));
+    assert_eq!(
+        response(claude(&fixture, session, &["status"]).await),
+        json!({"status":"pending", "receipt":reserved["receipt"]})
+    );
+    for _ in 0..2 {
+        assert_eq!(
+            response(claude(&fixture, session, &["release", id]).await)["status"],
+            "idle"
+        );
+    }
+    let reserved = response(claude(&fixture, session, &["reserve", "msg_first"]).await);
+    assert_eq!(reserved["status"], "reserved");
+    let new_id = reserved["receipt"]["id"].as_str().unwrap();
+    assert_ne!(id, new_id);
+    assert_eq!(
+        response(claude(&fixture, session, &["settle", new_id]).await)["status"],
+        "settled"
+    );
+    assert_eq!(
+        response(claude(&fixture, session, &["release", new_id]).await)["status"],
+        "idle"
+    );
+    assert_eq!(
+        response(claude(&fixture, session, &["reserve", "msg_first"]).await)["status"],
+        "settled"
+    );
+    let (ok, _, err) = claude(&fixture, "another-harness", &["status"]).await;
+    assert!(!ok && err.contains("exact Claude Code session UUID"));
     assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
 }
 

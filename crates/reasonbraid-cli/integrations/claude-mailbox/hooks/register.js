@@ -1,13 +1,18 @@
-async function showMailboxActivity($, cwd, options) {
-    const managed = options.source === "managed";
+import { registerWake, startWake } from "./wake.js";
+
+async function showMailboxActivity(host, cwd, options, wake, display) {
+    const managed = options.source === "managed" || wake;
     const argv = managed ? ["rb", "mailbox", "listener", "follow"] : ["rb", "mailbox", "listen", "--text"];
+    if (wake) argv.push("--events");
     argv.push("--activity", options.verbosity ?? "normal");
-    if (options.role) {
-        argv.push("--as", options.role);
+    const role = wake?.role || options.role;
+    if (role) {
+        argv.push("--as", role);
     }
 
     let pending = "";
-    const child = $.process.spawn({ argv, cwd, sandbox: true });
+    const limit = wake ? 8192 : 240;
+    const child = host.spawn({ argv, cwd, sandbox: true });
     for await (const chunk of child) {
         if (chunk.stream !== "stdout") {
             continue;
@@ -18,28 +23,57 @@ async function showMailboxActivity($, cwd, options) {
             if (line.length === 0) {
                 continue;
             }
-            if (line.length > 240 || /\p{Cc}/u.test(line)) {
+            if (line.length > limit) throw new Error("Mailbox activity line exceeds the size limit");
+            const notice = wake ? JSON.parse(line) : undefined;
+            if (wake) wake.observe(notice.event);
+            const activity = wake ? notice.activity?.text : line;
+            if (typeof activity === "string" && activity.length <= 240 && !/\p{Cc}/u.test(activity)) {
+                if (display) host.log(activity);
+            } else if (activity !== undefined) {
                 throw new Error("Invalid mailbox activity text");
             }
-            $.ui.log(line);
         }
-        if (pending.length > 240) {
+        if (pending.length > limit) {
             throw new Error("Mailbox activity line exceeds the size limit");
         }
     }
     const component = managed ? "activity display" : "mailbox listener";
-    $.ui.log(`ReasonBraid ${component} exited. Check the saved mailbox and listener status.`);
+    if (display) host.log(`ReasonBraid ${component} exited. Check the saved mailbox and listener status.`);
 }
 
 export function register(on, options) {
+    const state = options.wakeGrant ? { current: undefined, ordinaryIdle: true, status: "idle" } : undefined;
+    if (state) registerWake(on, state);
     on("session.start", async ($, event, next) => {
         const started = await next(event);
-        if (event.isInteractive && event.surface === "terminal") {
-            // Claude Code owns the child until its stream ends or the mod unloads.
-            void showMailboxActivity($, started.cwd, options).catch(() => {
-                $.ui.log("ReasonBraid mailbox activity unavailable. Check rb and the saved mailbox.");
-            });
+        const display = event.isInteractive && event.surface === "terminal";
+        if (display || state) {
+            const host = {
+                spawn: (request) => $.process.spawn(request),
+                log: (line) => $.ui.log(line),
+                now: () => $.clock.now(),
+                id: () => $.session.id(),
+                cwd: () => $.session.cwd(),
+                worktree: async (path) => (await $.vcs.detect({ path }))?.root,
+                read: (path) => $.fs.read(path),
+                run: (argv, init) => $.process.run(argv, init),
+                submit: (prompt) => $.prompt.submit(prompt),
+            };
+            void followMailbox(host, started.cwd, options, state, display);
         }
         return started;
     });
+}
+
+async function followMailbox(host, cwd, options, state, display) {
+    let wake;
+    try {
+        if (state) wake = await startWake(host, state, options);
+        // Claude Code owns the child until its stream ends or the mod unloads.
+        await showMailboxActivity(host, wake?.root ?? cwd, options, wake, display);
+    } catch {
+        host.log("ReasonBraid mailbox activity unavailable. Check rb, the saved mailbox and its wake grant.");
+    } finally {
+        wake?.observe("disconnected");
+    }
 }

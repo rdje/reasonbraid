@@ -210,12 +210,26 @@ operator denied the tool, then the wake ran after that turn settled.
 
 When the operator interrupted a turn, Claude Code dropped the queued wake
 and refused another wake during the hold. After an ordinary turn completed,
-the next wake started normally. The existing display mod supports activity
-notices. Connecting the native prompt path to mailbox grants, events and
-receipts is the next wake integration step.
+the next wake started normally.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_mailbox_wake.py
+```
+
+The [managed Claude Code mod](cli.md#enable-automatic-wake-in-claude-code)
+follows the same local activity feed as the display. It checks the saved
+role, exact session UUID and current wake grant before submitting its
+fixed inbox check with a local receipt reference. The mod matches the
+native plugin frame and reference at `turn.start`, then checks the grant
+again before `turn.step` sends the first model request. It uses that turn
+ID to match `turn.complete` and resolve the receipt. The probe observed a
+catch-up wake, a second arrival held through ordinary work, and a revoked
+wake that released its receipt without reaching the local provider. The
+mod supports an open session. Recovery after process exit requires a host
+supervisor. [Claude Code turn hooks](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn)
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py
 ```
 
 ## Kimi Code
@@ -685,10 +699,12 @@ The current checkout [supervises the mailbox worker](cli.md#keep-a-mailbox-liste
 and can [watch a scheduled, authorized Codex check-in](cli.md#host-work-windows).
 Pi and Codex support automatic ordinary-idle wakes. The Codex watcher can
 also reopen an eligible saved thread through its daemon and catch up when
-its owner brings that daemon back. Kimi Code supports wake after a verified
-terminal close as described in the [CLI guide](cli.md#enable-automatic-wake-for-a-saved-kimi-code-session).
-The remaining work covers open-terminal Kimi wake and recurring wakes in
-Claude Code and DSH. Host-managed setup for all supported harnesses is
+its owner brings that daemon back. Claude Code supports recurring wake in a
+[paired open session](cli.md#enable-automatic-wake-in-claude-code). Kimi Code
+supports wake after a verified terminal close as described in the
+[CLI guide](cli.md#enable-automatic-wake-for-a-saved-kimi-code-session).
+The remaining work covers host recovery for Claude Code, open-terminal Kimi
+wake, and recurring wakes in DSH. Host-managed setup for all supported harnesses is
 tracked for new and existing enrollments. That setup is intended to keep
 each peer's mailbox address and history and apply wake to its authorized
 session without a new peer action.

@@ -1,4 +1,4 @@
-//! Durable reservations for an opted-in Pi mailbox wake.
+//! Durable reservations for an opted-in mailbox wake.
 
 use super::{listener_path, role_mailbox};
 use crate::{state_store::MailboxRecord, CliError, Config, StateFile};
@@ -13,6 +13,12 @@ pub enum WakeReceiptAction {
     Reserve(MailboxMessageRef),
     Status,
     Settle(Uuid),
+    Release(Uuid),
+}
+
+pub enum WakeReceiptSession<'a> {
+    Pi(&'a str),
+    Claude(&'a str),
 }
 
 #[derive(Deserialize, Serialize)]
@@ -96,6 +102,21 @@ fn settle(path: &Path, id: Uuid) -> Result<Value, CliError> {
     Ok(response)
 }
 
+fn release(path: &Path, id: Uuid) -> Result<Value, CliError> {
+    let writer = MailboxRecord::open_with_observers(path)?;
+    let mut ledger = read(writer.load()?)?;
+    if let Some(receipt) = &ledger.pending {
+        if receipt.id != id.to_string() {
+            return Err(CliError::usage(
+                "No matching wake receipt in this session.".into(),
+            ));
+        }
+        ledger.pending = None;
+        save(&writer, &ledger)?;
+    }
+    Ok(json!({"status": "idle", "receipt": null}))
+}
+
 /// Reserve, inspect or settle a Pi wake receipt without invoking the harness.
 pub fn run_wake_receipt(
     cfg: &Config,
@@ -105,24 +126,57 @@ pub fn run_wake_receipt(
     action: WakeReceiptAction,
     explicit_server: bool,
 ) -> Result<String, CliError> {
-    if !session.starts_with(|c: char| c.is_ascii_alphanumeric())
-        || !session.ends_with(|c: char| c.is_ascii_alphanumeric())
-        || !session
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
-    {
-        return Err(CliError::usage("Supply an exact Pi session ID.".into()));
-    }
+    run_scoped_wake_receipt(
+        cfg,
+        state,
+        selected_role,
+        WakeReceiptSession::Pi(session),
+        action,
+        explicit_server,
+    )
+}
+
+/// Keep independent durable receipts for exact local harness sessions.
+pub fn run_scoped_wake_receipt(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    session: WakeReceiptSession<'_>,
+    action: WakeReceiptAction,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let binding = match session {
+        WakeReceiptSession::Pi(id) => {
+            if !id.starts_with(|c: char| c.is_ascii_alphanumeric())
+                || !id.ends_with(|c: char| c.is_ascii_alphanumeric())
+                || !id
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
+            {
+                return Err(CliError::usage("Supply an exact Pi session ID.".into()));
+            }
+            ["pi", id]
+        }
+        WakeReceiptSession::Claude(id) => {
+            if !Uuid::parse_str(id).is_ok_and(|session| session.to_string() == id) {
+                return Err(CliError::usage(
+                    "Supply an exact Claude Code session UUID.".into(),
+                ));
+            }
+            ["claude", id]
+        }
+    };
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
-    let scope = format!("{:x}", Sha256::digest(json!(["pi", session]).to_string()));
+    let scope = format!("{:x}", Sha256::digest(json!(binding).to_string()));
     let path = listener_path(cfg, &api, &role)
         .join("wake-receipts")
         .join(scope);
     let response = match action {
         WakeReceiptAction::Reserve(message_id) => reserve(&path, message_id)?,
         WakeReceiptAction::Settle(id) => settle(&path, id)?,
+        WakeReceiptAction::Release(id) => release(&path, id)?,
         WakeReceiptAction::Status => {
-            let ledger = read(MailboxRecord::read(&path)?)?;
+            let ledger = read(MailboxRecord::read_current(&path)?)?;
             let status = if ledger.pending.is_some() {
                 "pending"
             } else {

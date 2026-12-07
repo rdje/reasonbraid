@@ -2317,6 +2317,12 @@ Review generated artifacts about once per day. Check `release`,
 layout and the legacy `target` layout. The latest sweep and its retained
 evidence are recorded in `docs/ARTIFACT_CLEANUP.md`.
 
+The December 7 sweep removed reproducible data from 32 stopped PostgreSQL
+fixtures, three pinned Chrome archive and runtime copies, and 141 duplicate
+mdBook success logs. The affected directories and files accounted for 3.53 GB
+less allocated space. The selected fixtures' retained evidence verified exactly.
+The next compiler sweep has a separate guard and task.
+
 The December 6, 2026 compiler review removed 101,162 unshared compiler files and
 939 empty directories, totaling 210.95 GB in logical file size. Identical
 native allocation measurements put `target/` at 530.63 GiB before and

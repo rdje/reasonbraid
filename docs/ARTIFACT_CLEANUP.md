@@ -17,4 +17,4 @@ Future censuses include the launcher-declared intermediate root `target/cargo-bu
 as well as preserved legacy paths; the dated procedure remains a frozen historical
 operation, not authority to delete a new population.
 
-Last cleanup: 2026-12-06T08:00:14Z — removed 101,162 unshared compiler files and 939 empty directories. Native allocation under `target/` fell by 196.44 GiB. Verified exact residue and protected evidence. Owner `GENERATED-ARTIFACTS.5.8.4`.
+Last cleanup: 2026-12-07T08:46:42Z — removed reproducible payloads from 32 PostgreSQL fixtures and three pinned Chrome workspaces, plus 141 duplicate mdBook logs. Observed 3.53 GB less allocated space across the selected scopes. Verified residue and protected evidence. Owner `GENERATED-ARTIFACTS.5.8.5`.

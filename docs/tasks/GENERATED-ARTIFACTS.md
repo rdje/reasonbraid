@@ -1470,12 +1470,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     record and book. Resume the next eligible cleanup or `.6` after commit.
 
 - ID: `GENERATED-ARTIFACTS.5.8.5`
-  Status: `pending` — reduce the eligible PostgreSQL fixture payloads.
-  Owner: engineering, after the director-requested CI repair.
+  Status: `done` — retire eligible fixture payloads and duplicate logs.
+  Owner: REASONBRAID-CLEANUP-0033, after clean `1f7ac753`.
+  Priority: the director requests immediate safe cleanup on 2026-12-07.
   Evidence: the December 6 read-only public census selects 23 fixtures with
-    1,351,435,445 logical bytes of reproducible payload.
-  Acceptance: repeat current admission, use the public guarded reducer,
-    and verify exact surviving receipts, logs and residue.
+    1,351,435,445 logical bytes of reproducible payload. The December 7
+    preview finds 32 eligible PostgreSQL payloads and aged identical book logs.
+  Acceptance: use the guarded PostgreSQL and pinned Chrome payload recipes.
+    Remove only ignored, uncited duplicate success logs with verified identity,
+    no open handles and one equivalent copy retained. Verify protected bytes,
+    exact residue and same-scope allocation. Keep the older large mutable or
+    shared populations under their existing owners.
 
 - ID: `GENERATED-ARTIFACTS.5.8.6`
   Status: `pending` — qualify cache-local liveness for independent builds.
@@ -1487,6 +1492,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: qualify concurrent builds confined to independent repository
     paths while retaining refusal for open candidate handles, uncertain
     process scope or a compiler with access to the selected cache.
+
+- ID: `GENERATED-ARTIFACTS.5.8.7`
+  Status: `pending` — retire the reviewed December 7 compiler output selection.
+  Owner: engineering, after the `REASONBRAID-CLEANUP-0033` clean boundary.
+  Evidence: native size observation reports 131,030,584 KiB under
+    `target/cargo-build`, including 69,412,952 KiB of debug incremental data
+    and 61,265,544 KiB of debug dependencies. The peer agreement provides
+    a ten-minute compiler-free interval after Semulith's OUT and before
+    PGEN's IN. Release it immediately after removal exits or the guard refuses.
+  Acceptance: use a fresh attempt of the reviewed six-root compiler recipe.
+    Review selected allocation, keep cited evidence and shared names, and
+    verify native quiescence, exact residue and unchanged protected inputs.
 
 - ID: `GENERATED-ARTIFACTS.5.9`
   Status: `done` — CLEANUP0028 reduced eight PostgreSQL payloads
@@ -4637,7 +4654,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `active` | Enrollment windows are checked at stored precision. Timestamp and write census follow-ups are queued after product work. |
+| 1 | `GENERATED-ARTIFACTS.5.8.7` | `pending` | The December 7 sweep removed verified fixture payloads and duplicate logs. Prepare the compiler selection for the agreed interval after Semulith's OUT. |
+| 1a0 | `GENERATED-ARTIFACTS.6` | `active` | Enrollment windows are checked at stored precision. Timestamp and write census follow-ups are queued after product work. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -9477,3 +9495,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **GATE REPAIR** — The timestamp census treated fixed error text containing `boundary` as returned data. Use the existing invalid-argument error as the final branch value. The same 80 sites and 78 adjudicated keys pass. Schedule the detector repair under `.6.37`.
 - [x] **LOCKSTEP** — Update the mdBook authority chapter. Resume `PEER-COLLAB.4.6.2.6.6` after commit and clean verification.
 - Commit: REASONBRAID-REPAIR-1980 (leaf GENERATED-ARTIFACTS.8).
+
+## Change record — GENERATED-ARTIFACTS.5.8.5
+
+- Change record: 2026-12-07 | REASONBRAID-CLEANUP-0033 | Retire verified fixture payloads and duplicate logs
+- Behavior: Remove 51,282 reproducible PostgreSQL files from 32 stopped fixtures, 1,056 pinned Chrome payload entries from three completed workspaces, and 141 duplicate mdBook success logs. The removed logical payload is 3,520,865,826 bytes.
+- Limits: PostgreSQL and Chrome retain their receipts, configuration and diagnostics. The log sweep covers only the directly contained, ignored, age-qualified exact-digest duplicates. A verified equivalent copy remains. Mutable VM evidence, compiler outputs and the registered mutation worktree are outside this selection.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The director requests urgent target cleanup. One native target traversal reports 413,441,536 allocated KiB. A separate exact `.log` walk observes 362,053,632 allocated bytes, while the largest individual families are Cargo output and writable VM disks. Select only admitted reproducible data and equivalent logs.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B scripts/census_retained_fixtures.py --population pg --retire --confirm` exits zero. It drops 1,820,738,199 bytes. The independent residue check confirms every removed data subtree is absent and all 394 protected file digests match. Native `du -sk target/pg-tests` reads 10,703,272 KiB before and 8,923,856 KiB after.
+- [x] **CHROME PAYLOAD / CHECK** — `browser_payload_2026_11_24.py` passes 10 controls. Its fresh attempt `20261207` re-extracts the exact pinned archive, admits three completed workspaces, retires their qualified payload, and verifies byte-identical kept evidence. `du -sk target/ci-browser` reads 6,423,968 KiB before and 4,760,372 KiB after. Twelve other payloads are retained by the guard.
+- [x] **LOG RESIDUE / NO REGRESSION** — All 141 chosen logs match the reviewed `7b125a0265e12a08a975adb69b72a901d5f5681053efb24b8f0c9daf14142c22` digest, remain unchanged through the open-file census, and are absent after unlink. A positive native `lsof` control witnesses the verification process's open descriptor. Retained `book_4_3_1.log` still has the same digest. The directly contained count falls from 2,617 to 2,476. The first open-file command refused before any deletion. The fresh full census passed.
+- [x] **MEASUREMENT / LOCKSTEP** — The two scoped native allocation drops and the allocated blocks of the deleted logs total 3,526,221,824 bytes. Update the latest cleanup entry and building annex. Continue with the compiler selection under `GENERATED-ARTIFACTS.5.8.7` in the agreed peer interval.
+- Commit: REASONBRAID-CLEANUP-0033 (leaf GENERATED-ARTIFACTS.5.8.5).

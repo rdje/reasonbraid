@@ -52615,12 +52615,27 @@ silently promoted.
                   owner. Reuse the exact mailbox watcher and report its
                   behavior on reconnect. Keep the tests off live sessions.
               - ID: `PEER-COLLAB.7.3.1.9.3.7.2`
-                Status: `pending` — supervise the exact host-owned Codex daemon.
-                Owner: engineering, managed daemon recovery implementation.
+                Status: `done` — supervise the exact host-owned Codex daemon.
+                Owner: REASONBRAID-REPAIR-2016 after clean `12e4d133`.
                 Acceptance: recover an ordinary exit or crash for a configured
                   saved role with eligible queued mail. Prove exclusive socket
                   and state ownership, keep the same thread, and preserve
                   pauses, approval and durable receipt boundaries.
+                Defect in the existing watcher: after the stock 0.174.0 daemon
+                  binds, its advertised worktree path is a symlink to its
+                  protected Unix socket in the OS runtime directory. The old
+                  managed local-socket check rejects the alias, while the
+                  exact standalone session-state command reads the saved
+                  thread through it. The managed watcher reports
+                  `dispatch_unavailable` and the provider sees no wake.
+                Fix in this leaf: recognize the owned native IPC alias, verify
+                  its runtime directory and endpoint type, and keep the logical
+                  path for starting the paired daemon. The macOS probe found
+                  the runtime volume differs from the worktree volume.
+                  This is a required stock-toolchain IPC dependency for Unix
+                  transport. The worktree holds all ReasonBraid state, Codex
+                  state, receipts and helper temporary files. Related report:
+                  [Codex issue 54893](https://github.com/openai/codex/issues/54893).
               - ID: `PEER-COLLAB.7.3.1.9.3.7.3`
                 Status: `pending` — wake the Codex peer during a cooperative wait.
                 Owner: engineering, cooperative wait integration.
@@ -52859,11 +52874,11 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.3.7.2` | `pending` | Launch an exact host-owned Codex daemon for eligible mail after an ordinary exit or crash. |
+| 1 | `PEER-COLLAB.7.3.1.9.4.4` | `pending` | Record the completed exact real-CLI Claude Code and Pi receipt regression. |
+| 1vgc | `PEER-COLLAB.7.3.1.9.3.7.2` | `done` | The managed watcher launched the same Codex thread on the initial arrival and after an ordinary exit and a crash. |
 | 1vga | `PEER-COLLAB.7.3.1.9.3.7.1` | `done` | Stock Codex refused a second live owner and recovered the same socket after shutdown and crash. |
 | 1vgb | `PEER-COLLAB.7.3.1.9.3.7.3` | `pending` | Deliver eligible mail during a ReasonBraid-managed cooperative wait. |
 | 1vi | `PEER-COLLAB.7.3.1.9.4.2` | `done` | The stock Claude Code mod passed recurring wake, busy hold and late revocation checks with fixtures. |
-| 1vj | `PEER-COLLAB.7.3.1.9.4.4` | `pending` | Run the exact Claude Code and Pi receipt CLI regression at the next compiler window. |
 | 1vk | `PEER-COLLAB.7.3.1.9.4.3` | `pending` | Recover the exact authorized Claude Code session after its owned process exits normally. |
 | 1vh | `PEER-COLLAB.7.3.1.9.4.1` | `done` | The stock Claude Code probe passed idle, busy, approval and interruption controls. |
 | 1uz | `PEER-COLLAB.7.3.1.9.3.6` | `done` | The managed worker passes repeated Codex wake, restart and pause checks. |
@@ -97901,3 +97916,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The earlier unloaded-thread and owner-restart probe passes unchanged from its normal entry point. The fixture stops its owned processes and removes local scratch. No live peer session was involved.
 - [x] **LOCKSTEP** — Add the restart control and its limits to the mdBook. Continue with automatic host launch under `PEER-COLLAB.7.3.1.9.3.7.2`.
 - Commit: REASONBRAID-REPAIR-2015 (leaf PEER-COLLAB.7.3.1.9.3.7.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.3.7.2
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2016 | Recover the host-owned Codex daemon from the managed mailbox watcher
+- Behavior: `rb mailbox wake codex-configure --daemon-state` authorizes the worker to start the exact paired daemon from a private worktree state directory. The watcher takes that path only when an eligible arrival or pending receipt needs the daemon and the native endpoint is absent. It reuses the saved thread, keeps active daemon ownership in place, and honors the grant and receipt controls. The daemon can remain available while its mailbox worker exits.
+- Limits: The tested stock Codex CLI 0.174.0 publishes a worktree link to an OS-managed Unix socket. The proof confirmed physically distinct worktree and native runtime volumes. This narrow toolchain dependency exists for the native Unix transport. ReasonBraid keeps its receipts, the native state and helper temporary files in the worktree and validates the owned native socket. The test is local and uses a synthetic provider. Live activation and managed cooperative waits remain open.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing watcher retries after `daemon_unavailable` and has no launch authority. The first managed fixture build did launch the daemon, but the worker then showed `dispatch_unavailable` with the exact native thread readable as `saved_only`. The provider received only the seed turn.
+- [x] **ROOT CAUSE** — The stock daemon created a link to a protected socket in its OS runtime directory, which the managed worktree socket validator rejected. A separate direct restart control still woke the exact thread with the same temporary-directory setting. Moving helper temporary files beside the state removes a native PATH-alias startup warning and keeps those files on the worktree volume.
+- [x] **FIX** — Accept only the owned stock runtime socket alias in addition to an ordinary worktree socket. Keep the worktree-relative advertised path, use the validated endpoint for IPC, and recheck declared ownership, the current grant and socket absence before launching. Reuse the stock launcher to recover its endpoint after a crash. Give it a private worktree-local state and helper temporary directory.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands managed_codex_mailbox_wake_owns_one_subscription_and_recovers -- --exact --test-threads=1` passes one test on the corrected build. `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py --managed-daemon-control` passes with the real `rb` and stock Codex CLI. Verify the paused grant, refusal of an unrelated socket link and out-of-worktree state, initial launch, ordinary and forced exit recovery, three exact wakes, and the daemon surviving its worker's stop.
+- [x] **NO REGRESSION** — All three focused pre-correction Codex CLI controls passed, and the exact managed CLI check passed again on the final build. The final checkout `rb` SHA-256 is `bbb73ed34de5369050435c64580ac82fb7ee8d6306bd0b72f6eb1836b1395473`. Both one-worker windows finished with their host memory trend below 74% and were released to the waiting peers. The owned fixture terminates its native processes.
+- [x] **LOCKSTEP** — Add the host configure option, native IPC dependency and managed recovery recipe to the mdBook. Record the completed receipt CLI qualification next under `PEER-COLLAB.7.3.1.9.4.4`, then handle cooperative waits under `PEER-COLLAB.7.3.1.9.3.7.3`.
+- Commit: REASONBRAID-REPAIR-2016 (leaf PEER-COLLAB.7.3.1.9.3.7.2).

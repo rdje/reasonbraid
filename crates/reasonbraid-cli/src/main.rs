@@ -358,7 +358,11 @@ enum MailboxWakeCommand {
     CodexWatch,
     /// Save a host-authorized Codex wake grant from stdin for the managed listener.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
-    CodexConfigure,
+    CodexConfigure {
+        /// Private worktree-relative Codex state directory for a host-owned daemon.
+        #[arg(long)]
+        daemon_state: Option<std::path::PathBuf>,
+    },
     /// Request one inbox-check turn for an authorized saved Kimi Code CLI session.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     KimiOnce,
@@ -1736,12 +1740,15 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 Ok(String::new())
             }
             #[cfg(any(target_os = "linux", target_os = "macos"))]
-            MailboxWakeCommand::CodexConfigure => reasonbraid_cli::mailbox::configure_codex_wake(
-                cfg,
-                &state,
-                as_.as_deref(),
-                explicit_server,
-            ),
+            MailboxWakeCommand::CodexConfigure { daemon_state } => {
+                reasonbraid_cli::mailbox::configure_codex_wake_with_daemon(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    explicit_server,
+                    daemon_state,
+                )
+            }
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             MailboxWakeCommand::KimiOnce => {
                 reasonbraid_cli::mailbox::run_kimi_wake(

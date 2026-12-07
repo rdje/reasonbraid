@@ -10,21 +10,33 @@ use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
+    ffi::OsString,
     fs, io,
-    os::unix::fs::{FileTypeExt, MetadataExt},
+    os::unix::fs::{DirBuilderExt, FileTypeExt, MetadataExt},
     path::{Component, Path, PathBuf},
+    process::Stdio,
+    time::Duration,
 };
-use tokio::{sync::watch, time};
+use tokio::{
+    net::UnixStream,
+    process::{Child, Command},
+    sync::watch,
+    time,
+};
 use uuid::Uuid;
 
 const CONFIG: &str = "codex-managed-wake";
 const OUTCOME: &str = "managed/codex-wake";
+const LAUNCH_RETRY: Duration = Duration::from_secs(5);
+const SOCKET_PROBE: Duration = Duration::from_millis(250);
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct ManagedGrant {
     revision: String,
     grant: Grant,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    daemon_state: Option<PathBuf>,
 }
 
 impl ManagedGrant {
@@ -78,14 +90,179 @@ fn directory(root: &Path, path: &Path) -> Result<PathBuf, CliError> {
     Ok(path)
 }
 
-fn socket(root: &Path, path: &Path) -> Result<PathBuf, CliError> {
+struct CodexSocket {
+    logical: PathBuf,
+    transport: PathBuf,
+}
+
+fn socket(root: &Path, path: &Path) -> Result<CodexSocket, CliError> {
     let parent = directory(root, path.parent().ok_or_else(invalid_paths)?)?;
     let device = parent.metadata().map_err(|_| invalid_paths())?.dev();
-    let path = parent.join(path.file_name().ok_or_else(invalid_paths)?);
-    match fs::symlink_metadata(&path) {
-        Ok(metadata) if metadata.file_type().is_socket() && metadata.dev() == device => Ok(path),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(path),
-        _ => Err(invalid_paths()),
+    let logical = parent.join(path.file_name().ok_or_else(invalid_paths)?);
+    let transport = match fs::symlink_metadata(&logical) {
+        Ok(metadata) if metadata.file_type().is_socket() && metadata.dev() == device => {
+            logical.clone()
+        }
+        Ok(metadata)
+            if metadata.is_symlink() && metadata.uid() == rustix::process::geteuid().as_raw() =>
+        {
+            private_directory(&parent)?;
+            codex_runtime_socket(&logical)?
+        }
+        Err(error) if error.kind() == io::ErrorKind::NotFound => logical.clone(),
+        _ => return Err(invalid_paths()),
+    };
+    Ok(CodexSocket { logical, transport })
+}
+
+fn private_directory(path: &Path) -> Result<(), CliError> {
+    let metadata = path.metadata().map_err(|_| invalid_paths())?;
+    if metadata.uid() != rustix::process::geteuid().as_raw() || metadata.mode() & 0o077 != 0 {
+        return Err(CliError::usage(
+            "Use private host-owned directories for the Codex daemon state and socket.".into(),
+        ));
+    }
+    Ok(())
+}
+
+fn private_socket(path: &Path) -> Result<(), CliError> {
+    private_directory(path.parent().ok_or_else(invalid_paths)?)?;
+    match fs::symlink_metadata(path) {
+        Ok(metadata)
+            if (metadata.file_type().is_socket() || metadata.is_symlink())
+                && metadata.uid() == rustix::process::geteuid().as_raw() =>
+        {
+            Ok(())
+        }
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+        _ => Err(CliError::usage(
+            "Use the host-owned Codex daemon socket.".into(),
+        )),
+    }
+}
+
+fn codex_runtime_socket(logical: &Path) -> Result<PathBuf, CliError> {
+    let invalid = || CliError::usage("Use the host-owned Codex daemon socket.".into());
+    let uid = rustix::process::geteuid().as_raw();
+    // Stock Codex binds its advertised Unix socket in this protected OS runtime directory.
+    let runtime = Path::new("/tmp")
+        .canonicalize()
+        .map_err(|_| invalid())?
+        .join(format!("codex-daemon-{uid}"));
+    let target = fs::read_link(logical).map_err(|_| invalid())?;
+    let named_socket = target
+        .file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| {
+            name.len() == 64
+                && name
+                    .bytes()
+                    .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+        });
+    if target.parent() != Some(runtime.as_path()) || !named_socket {
+        return Err(invalid());
+    }
+    match fs::symlink_metadata(&runtime) {
+        Ok(metadata)
+            if metadata.is_dir() && metadata.uid() == uid && metadata.mode() & 0o777 == 0o700 =>
+        {
+            ()
+        }
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(target),
+        _ => return Err(invalid()),
+    }
+    match fs::symlink_metadata(&target) {
+        Ok(metadata) if metadata.file_type().is_socket() && metadata.uid() == uid => Ok(target),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(target),
+        _ => Err(invalid()),
+    }
+}
+
+fn daemon_temporary(root: &Path, state: &Path) -> Result<PathBuf, CliError> {
+    let mut name = state.file_name().ok_or_else(invalid_paths)?.to_os_string();
+    name.push(".reasonbraid-tmp");
+    let path = state.with_file_name(name);
+    let relative_path = relative(root, &path)?;
+    match fs::DirBuilder::new().mode(0o700).create(&path) {
+        Ok(()) => (),
+        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => (),
+        Err(error) => {
+            return Err(CliError::state(format!(
+                "Could not prepare Codex temporary storage: {error}"
+            )))
+        }
+    }
+    let path = directory(root, &relative_path)?;
+    private_directory(&path)?;
+    Ok(path)
+}
+
+#[derive(Default)]
+struct Daemon {
+    child: Option<Child>,
+    retry_after: Option<time::Instant>,
+}
+
+impl Daemon {
+    async fn restore(
+        &mut self,
+        root: &Path,
+        state: &Path,
+        workspace: &Path,
+        configured_socket: &Path,
+        admitted: impl FnOnce() -> Result<bool, CliError>,
+    ) -> Result<(), CliError> {
+        if self
+            .child
+            .as_mut()
+            .is_some_and(|child| matches!(child.try_wait(), Ok(None)))
+            || self
+                .retry_after
+                .is_some_and(|retry_after| time::Instant::now() < retry_after)
+        {
+            return Ok(());
+        }
+        self.child = None;
+        let state = directory(root, state)?;
+        let endpoint = socket(root, configured_socket)?;
+        private_directory(&state)?;
+        private_socket(&endpoint.logical)?;
+        let absent =
+            match time::timeout(SOCKET_PROBE, UnixStream::connect(&endpoint.transport)).await {
+                Ok(Err(error)) => matches!(
+                    error.kind(),
+                    io::ErrorKind::NotFound | io::ErrorKind::ConnectionRefused
+                ),
+                _ => false,
+            };
+        if !absent || !admitted()? {
+            return Ok(());
+        }
+
+        self.retry_after = Some(time::Instant::now() + LAUNCH_RETRY);
+        let temporary = daemon_temporary(root, &state)?;
+        let mut listen = OsString::from("unix://");
+        listen.push(endpoint.logical);
+        let mut command = Command::new("codex");
+        command
+            .args(["app-server", "--listen"])
+            .arg(listen)
+            .current_dir(workspace)
+            .env("CODEX_HOME", &state)
+            .env("TMPDIR", &temporary)
+            .env("TMP", &temporary)
+            .env("TEMP", &temporary)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        // The native daemon owns its socket and survives a mailbox worker replacement.
+        command.process_group(0);
+        self.child = Some(command.spawn().map_err(|error| {
+            CliError::state(format!(
+                "Could not start the host-owned Codex daemon: {error}"
+            ))
+        })?);
+        Ok(())
     }
 }
 
@@ -101,6 +278,17 @@ pub fn configure(
     selected_role: Option<&str>,
     explicit_server: bool,
 ) -> Result<String, CliError> {
+    configure_with_daemon(cfg, state, selected_role, explicit_server, None)
+}
+
+/// Save a wake grant and optionally allow its worker to start the host's daemon.
+pub fn configure_with_daemon(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    daemon_state: Option<PathBuf>,
+) -> Result<String, CliError> {
     let mut grant = Grant::read()?;
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     grant.validate_role(&role.id)?;
@@ -108,7 +296,11 @@ pub fn configure(
     grant.pairing.workspace = relative(&root, &grant.pairing.workspace)?;
     grant.pairing.socket = relative(&root, &grant.pairing.socket)?;
     directory(&root, &grant.pairing.workspace)?;
-    socket(&root, &grant.pairing.socket)?;
+    let endpoint = socket(&root, &grant.pairing.socket)?;
+    if let Some(state) = daemon_state.as_deref() {
+        private_directory(&directory(&root, state)?)?;
+        private_socket(&endpoint.logical)?;
+    }
 
     let binding = listener_path(cfg, &api, &role);
     let _configuration = MailboxRecord::open(&binding.join("managed-wake-config"))?;
@@ -122,6 +314,7 @@ pub fn configure(
     let managed = ManagedGrant {
         revision: Uuid::now_v7().to_string(),
         grant,
+        daemon_state,
     };
     let bytes = serde_json::to_vec(&managed)
         .map_err(|_| CliError::state("Could not encode the managed Codex wake grant.".into()))?;
@@ -176,6 +369,8 @@ pub(in crate::mailbox) async fn watch(
         return;
     };
     let mut previous: Option<(String, Status)> = None;
+    let mut daemon = Daemon::default();
+    let mut daemon_revision = None;
     loop {
         let changed = tokio::select! {
             changed = inbox.changed() => {
@@ -199,13 +394,33 @@ pub(in crate::mailbox) async fn watch(
         {
             continue;
         }
-        let result = check(api, role, path, &root, &mut managed, || {
+        let admitted = || {
             Ok(*inbox.borrow()
                 && running()?
                 && !kimi_managed_wake::reserves_binding(path)?
                 && ManagedGrant::read(path)?.is_some_and(|saved| saved.revision == revision))
-        })
-        .await;
+        };
+        let configured_socket = managed.grant.pairing.socket.clone();
+        let mut result = check(api, role, path, &root, &mut managed, &admitted).await;
+        if let (Status::DaemonUnavailable, Some(state)) = (result, &managed.daemon_state) {
+            if daemon_revision.as_ref() != Some(&revision) {
+                daemon = Daemon::default();
+                daemon_revision = Some(revision.clone());
+            }
+            if daemon
+                .restore(
+                    &root,
+                    state,
+                    &managed.grant.pairing.workspace,
+                    &configured_socket,
+                    || Ok(managed.grant.active() && admitted()?),
+                )
+                .await
+                .is_err()
+            {
+                result = Status::DaemonLaunchUnavailable;
+            }
+        }
         if result != Status::Submitted
             && previous
                 .as_ref()
@@ -241,7 +456,7 @@ async fn check(
     let result = async {
         grant.validate_role(role)?;
         grant.pairing.workspace = directory(root, &grant.pairing.workspace)?;
-        grant.pairing.socket = socket(root, &grant.pairing.socket)?;
+        grant.pairing.socket = socket(root, &grant.pairing.socket)?.transport;
         let record = MailboxRecord::open(&receipt_path(path, grant))?;
         attempt(api, role, grant, &record, admitted).await
     }

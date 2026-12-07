@@ -11,7 +11,9 @@ import os
 from pathlib import Path
 from queue import Empty, Queue
 from select import select
+import shlex
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -383,6 +385,118 @@ def daemon_restart_probe(codex, rb, work, grant, env, requests, arrive):
     print(f"CODEX-DAEMON-RESTART: live owner kept, normal exit and crash recovered (stale_socket={stale})")
 
 
+def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive):
+    endpoint = Path(grant["pairing"]["socket"])
+    state = Path(env["CODEX_HOME"]).relative_to(ROOT)
+    binary_dir = work / "bin"
+    binary_dir.mkdir(mode=0o700)
+    launches = work / "daemon-pids"
+    daemon_log = work / "managed-daemon.log"
+    wrapper = binary_dir / "codex"
+    wrapper.write_text(f'#!/bin/sh\nprintf "%s\\n" "$$" >> {shlex.quote(str(launches))}\n'
+                       f'exec {shlex.quote(str(codex))} "$@" 2>> {shlex.quote(str(daemon_log))}\n')
+    wrapper.chmod(0o700)
+    env = dict(env, PATH=str(binary_dir) + os.pathsep + env["PATH"])
+    base = [rb, "mailbox"]
+    native_command = f"{codex} app-server --listen unix://{endpoint}"
+
+    def run(*args, input=None):
+        return subprocess.run(base + list(args) + ["--as", "wake-probe"], cwd=ROOT, env=env,
+                              input=input, text=True, capture_output=True, timeout=5)
+
+    def configure(paused, directory=state):
+        return run("wake", "codex-configure", "--daemon-state", str(directory),
+                   input=json.dumps(dict(grant, paused=paused)))
+
+    def observed_pids():
+        return [int(line) for line in launches.read_text().splitlines()] if launches.exists() else []
+
+    def is_daemon(pid):
+        result = subprocess.run(["ps", "-p", str(pid), "-o", "command="],
+                                text=True, capture_output=True, timeout=2)
+        return result.stdout.strip() == native_command
+
+    def signal_daemon(pid, how):
+        if is_daemon(pid):
+            os.kill(pid, how)
+            return True
+        return False
+
+    def wait_for(status_check, description):
+        deadline = monotonic() + 16
+        while monotonic() < deadline:
+            status = run("listener", "status", "--stream", "--harness")
+            require(status.returncode == 0, f"Could not read managed status: {status.stderr}")
+            if status_check(json.loads(status.stdout)):
+                return
+            sleep(0.1)
+        native_error = daemon_log.read_text(errors="replace")[-1600:] if daemon_log.exists() else ""
+        posts = len([row for row in requests if row["method"] == "POST"])
+        native_state = run("session-state", "wake-probe", "--json", input=json.dumps(grant["pairing"]))
+        raise RuntimeError(f"Timed out waiting for {description}. Last status: {status.stdout.strip()}. "
+                           f"Native state: {native_state.stdout.strip() or native_state.stderr.strip()}. "
+                           f"Fixture launches: {len(observed_pids())}. Provider requests: {posts}. {native_error}")
+
+    def settled(expected, after):
+        def exact(status):
+            attempt = status.get("codex_wake", {}).get("last_attempt") or {}
+            return (attempt.get("status") == "waiting_for_mail"
+                    and datetime.fromisoformat(attempt["at"]) > after
+                    and len([row for row in requests if row["method"] == "POST"]) == expected)
+        wait_for(exact, f"managed wake {expected - 1} settlement")
+
+    invalid = configure(False, Path(".."))
+    require(invalid.returncode != 0, "The host accepted a daemon state outside the worktree")
+    unrelated = work / "unrelated-socket"
+    unrelated.symlink_to(work / "unrelated-target")
+    malformed = dict(grant, pairing=dict(grant["pairing"], socket=str(unrelated)))
+    invalid = run("wake", "codex-configure", "--daemon-state", str(state), input=json.dumps(malformed))
+    require(invalid.returncode != 0, "The host accepted an unrelated socket link")
+    paused = configure(True)
+    require(paused.returncode == 0, f"Could not configure managed wake: {paused.stderr}")
+    args = base + ["listener", "run", "--as", "wake-probe"]
+    try:
+        with process(args, env, work / "managed-daemon-watcher.log"):
+            wait_for(lambda status: status.get("stream") == "ready", "ready managed listener")
+            arrive()
+            wait_for(lambda status: (status.get("codex_wake", {}).get("last_attempt") or {}).get("status")
+                     == "inactive_grant", "the paused grant")
+            require(not observed_pids(), "A paused grant started a daemon")
+            run_started = datetime.now(timezone.utc)
+            resumed = configure(False)
+            require(resumed.returncode == 0, f"Could not resume managed wake: {resumed.stderr}")
+            settled(2, run_started)
+            for expected, how in ((3, signal.SIGTERM), (4, signal.SIGKILL)):
+                previous = observed_pids()
+                require(len(previous) == expected - 2, "Managed wake launched more than one daemon")
+                require(signal_daemon(previous[-1], how), "Expected the exact owned daemon to be running")
+                deadline = monotonic() + 4
+                while accepts_connections(endpoint) and monotonic() < deadline:
+                    sleep(0.05)
+                require(not accepts_connections(endpoint), "The owned daemon did not exit")
+                run_started = datetime.now(timezone.utc)
+                arrive()
+                settled(expected, run_started)
+            require(len(observed_pids()) == 3, "Managed recovery launched an unexpected process")
+        require(accepts_connections(endpoint) and is_daemon(observed_pids()[-1]),
+                "Stopping the mailbox worker stopped its paired daemon")
+    finally:
+        for pid in observed_pids():
+            if signal_daemon(pid, signal.SIGTERM):
+                deadline = monotonic() + 4
+                while is_daemon(pid) and monotonic() < deadline:
+                    sleep(0.05)
+                if signal_daemon(pid, signal.SIGKILL):
+                    deadline = monotonic() + 4
+                    while is_daemon(pid) and monotonic() < deadline:
+                        sleep(0.05)
+                require(not is_daemon(pid), "The fixture's managed daemon did not exit")
+
+    posts = provider_posts(requests, expected_count=4)
+    require(all(WAKE in row["body"] for row in posts[1:]), "Expected the fixed wake input")
+    print("CODEX-MANAGED-DAEMON: paused grant held, three owned launches recovered exact mailbox wakes")
+
+
 @contextmanager
 def control_connection(binary, endpoint, env, work):
     with process([binary, endpoint], env, work / "control.log", interactive=True) as control:
@@ -494,6 +608,8 @@ def main():
                       help="verify terminal receipts with the built codex_wake_probe_control example")
     mode.add_argument("--daemon-restart-control", action="store_true",
                       help="verify native startup after an owned daemon exits or crashes")
+    mode.add_argument("--managed-daemon-control", action="store_true",
+                      help="verify an owned daemon automatically recovers through the managed mailbox worker")
     args = parser.parse_args()
     require(args.codex is not None, "Install Codex or pass --codex")
     require(args.rb.is_file(), "Build the checkout rb binary first or pass --rb")
@@ -515,6 +631,8 @@ def main():
                            arrive, responses)
         elif args.daemon_restart_control:
             daemon_restart_probe(codex, rb, work, grant, env, requests, arrive)
+        elif args.managed_daemon_control:
+            managed_daemon_probe(codex, rb, work, grant, env, requests, arrive)
         else:
             probe(codex, rb, work, grant, env, requests, arrive)
 

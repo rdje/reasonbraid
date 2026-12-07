@@ -643,10 +643,48 @@ env CODEX_HOME="$wake_dir/state" codex --remote "unix://$wake_dir/codex.sock"
 ~~~
 
 Closing the terminal leaves the watcher and daemon available. If the daemon
-itself exits, the watcher keeps looking for the paired socket. The owner
-or the owner's process supervisor starts the daemon. The watcher then uses
-the same saved thread and verifies the wake against that thread's history.
+itself exits, the watcher keeps looking for the paired socket. For a manually
+run daemon, start it again with the same state and socket. The watcher then
+uses the saved thread and verifies the wake against that thread's history.
 A deliberate thread interrupt still holds subsequent wakes.
+
+#### Let the managed listener recover its Codex daemon
+
+Use the dedicated Codex state and exact pairing from the preceding example.
+Keep the state directory and the socket's parent private to the host account
+in the same worktree. Give the managed listener the state directory relative
+to that worktree so it can start `codex` from the worker's `PATH` when needed.
+
+Stock Codex CLI 0.174.0 advertises its Unix socket through a worktree link.
+Codex owns the transient endpoint in its protected OS runtime directory,
+which can be on a different volume. ReasonBraid validates that exact native
+socket and uses it for IPC. The worktree holds the daemon's saved state,
+helper temporary directory, wake grants and receipts. [Codex socket location](https://github.com/openai/codex/issues/54893)
+
+~~~bash
+jq --arg root "$(pwd -P)" \
+  '.pairing |= (.workspace = $root | .socket = ($root + "/" + .socket))' \
+  .project-data/codex-mailbox-wake/grant.json |
+  rb mailbox wake codex-configure --as myproject-agent \
+    --daemon-state .project-data/codex-mailbox-wake/state
+rb mailbox listener status --stream --harness --as myproject-agent
+~~~
+
+On an eligible arrival or a receipt awaiting reconciliation, the worker
+checks the exact socket. If it finds the daemon absent, it can start the
+native server using the configured worktree and Codex state. Codex reuses
+its own socket path and saved thread. The worker checks the thread and the
+grant again before asking for a wake. It keeps existing approval, interrupt
+and receipt holds. The daemon can keep serving the paired frontend while
+the mailbox worker is replaced.
+
+`codex_wake.last_attempt.status` can show `daemon_unavailable` while the
+worker waits for the socket. `daemon_launch_unavailable` means its launch
+attempt hit a local error, such as a missing `codex` on the worker's `PATH`
+or a directory that lost its private permissions. To pause wake, save the
+grant with `paused` set to `true`. Include `--daemon-state` when saving a
+grant that should continue to authorize daemon startup. Saving without
+that option leaves startup under separate host control.
 
 The checkout probe ran this path on Codex CLI 0.174.0 with a local synthetic
 provider. It observed a saved-only thread, one wake with the frontend gone,
@@ -658,17 +696,24 @@ python3 -B scripts/project_env.py cargo build --offline --locked -p reasonbraid-
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py
 ~~~
 
-The restart control uses the same dedicated Codex state and private
+The restart control uses the same dedicated Codex state and advertised
 socket. The stock daemon declined a second launch while the first was
 listening. After an ordinary shutdown and after a forced process loss,
 the existing watcher found each new arrival waiting and then woke the
 same saved thread when the owner relaunched the daemon. The forced exit
 left a stale socket that the native launcher reclaimed. The fixture
-performed no socket cleanup between these launches. ReasonBraid's
-automatic launch of the paired daemon remains open.
+performed no socket cleanup between these launches.
 
 ~~~bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py --daemon-restart-control
+~~~
+
+Run the managed worker's recovery probe with a built checkout `rb` to check
+its own launch, pause and restart behavior against the same stock Codex
+interface and local fixture provider.
+
+~~~bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py --managed-daemon-control
 ~~~
 
 The terminal-outcome probe uses the same isolated setup. It interrupts one

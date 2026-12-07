@@ -160,6 +160,7 @@ enum Status {
     Pending,
     Unconfirmed,
     DaemonUnavailable,
+    DaemonLaunchUnavailable,
     MailboxUnavailable,
     DispatchUnavailable,
 }

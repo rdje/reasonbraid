@@ -32,7 +32,9 @@ mod wake_receipt;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use check_in::{run_check_in, CheckInAction};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use codex_wake::managed::configure as configure_codex_wake;
+pub use codex_wake::managed::{
+    configure as configure_codex_wake, configure_with_daemon as configure_codex_wake_with_daemon,
+};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use codex_wake::{run_codex_wake, run_codex_wake_watch};
 #[cfg(any(target_os = "linux", target_os = "macos"))]

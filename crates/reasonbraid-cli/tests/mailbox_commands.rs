@@ -372,8 +372,10 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
     let mature = completed("prior-turn");
     let empty_queue = || Some(json!({"data":[]}));
     let client_ids = Mutex::new(Vec::<uuid::Uuid>::new());
-    let captured = json!({"useCapturedClientId":true});
-    let history = || Some(captured.clone());
+    let captured_history = |status: &str, error: Value| {
+        Some(json!({"useCapturedClientId":true,"status":status,"error":error}))
+    };
+    let history = || captured_history("completed", Value::Null);
     let check = async |steps: Vec<(&str, Option<Value>)>| {
         let (stream, _) = daemon.accept().await.unwrap();
         let mut socket = accept_async(stream).await.unwrap();
@@ -421,10 +423,15 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
                     "summary"
                 };
                 assert_eq!(request["params"]["itemsView"], view);
-                if result.as_ref() == Some(&captured) {
+                if let Some(turn) = result
+                    .as_ref()
+                    .filter(|turn| turn["useCapturedClientId"] == true)
+                {
                     let ids = client_ids.lock().await;
-                    result = Some(json!({"data":[{"status":"completed","error":null,
-                        "items":[{"type":"userMessage","clientId":ids.last().unwrap().to_string()}]}]}));
+                    result = Some(
+                        json!({"data":[{"id":"wake-turn","status":turn["status"],"error":turn["error"],
+                        "items":[{"type":"userMessage","clientId":ids.last().unwrap().to_string()}]}]}),
+                    );
                 }
             }
             let Some(result) = result else { return };
@@ -453,6 +460,18 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
             serde_json::from_str::<Value>(&out).unwrap(),
             json!({"status":expected})
         );
+    };
+    let idle_wake = |turn_id, reply| {
+        vec![
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list", Some(completed(turn_id))),
+            ("thread/queue/list", empty_queue()),
+            ("thread/read", Some(idle.clone())),
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list", Some(completed(turn_id))),
+            ("thread/queue/list", empty_queue()),
+            ("thread/queue/add", reply),
+        ]
     };
     for (status, error) in [
         ("interrupted", Value::Null),
@@ -534,20 +553,7 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
     .await;
 
     *message.lock().await = EventId::new().to_string();
-    run_with(
-        vec![
-            ("thread/read", Some(idle.clone())),
-            ("thread/turns/list", Some(completed("wake-turn"))),
-            ("thread/queue/list", empty_queue()),
-            ("thread/read", Some(idle.clone())),
-            ("thread/read", Some(idle.clone())),
-            ("thread/turns/list", Some(completed("wake-turn"))),
-            ("thread/queue/list", empty_queue()),
-            ("thread/queue/add", Some(Value::Null)),
-        ],
-        "submitted",
-    )
-    .await;
+    run_with(idle_wake("wake-turn", Some(Value::Null)), "submitted").await;
     run_with(
         vec![
             ("thread/read", Some(idle.clone())),
@@ -557,20 +563,7 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
     )
     .await;
     *message.lock().await = EventId::new().to_string();
-    run_with(
-        vec![
-            ("thread/read", Some(idle.clone())),
-            ("thread/turns/list", Some(completed("second-wake"))),
-            ("thread/queue/list", empty_queue()),
-            ("thread/read", Some(idle.clone())),
-            ("thread/read", Some(idle.clone())),
-            ("thread/turns/list", Some(completed("second-wake"))),
-            ("thread/queue/list", empty_queue()),
-            ("thread/queue/add", None),
-        ],
-        "unconfirmed",
-    )
-    .await;
+    run_with(idle_wake("second-wake", None), "unconfirmed").await;
     run_with(
         vec![
             ("thread/read", Some(idle.clone())),
@@ -581,12 +574,79 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
     .await;
     run_with(
         vec![
-            ("thread/read", Some(idle)),
+            ("thread/read", Some(idle.clone())),
             ("thread/turns/list:summary", history()),
         ],
         "waiting_for_mail",
     )
     .await;
+
+    for (status, error, reply, dispatch, pending) in [
+        (
+            "interrupted",
+            Value::Null,
+            Some(Value::Null),
+            "submitted",
+            "pending",
+        ),
+        (
+            "failed",
+            json!({"message":"test failure"}),
+            None,
+            "unconfirmed",
+            "unconfirmed",
+        ),
+    ] {
+        *message.lock().await = EventId::new().to_string();
+        run_with(idle_wake("prior-completed-turn", reply), dispatch).await;
+        run_with(
+            vec![
+                ("thread/read", Some(idle.clone())),
+                (
+                    "thread/turns/list:summary",
+                    captured_history("inProgress", Value::Null),
+                ),
+            ],
+            pending,
+        )
+        .await;
+        run_with(
+            vec![
+                ("thread/read", Some(idle.clone())),
+                (
+                    "thread/turns/list:summary",
+                    captured_history(status, error.clone()),
+                ),
+            ],
+            "waiting_for_mail",
+        )
+        .await;
+        *message.lock().await = EventId::new().to_string();
+        run_with(
+            vec![
+                ("thread/read", Some(idle.clone())),
+                (
+                    "thread/turns/list",
+                    Some(json!({"data":[{"id":"wake-turn","status":status,"items":[],"error":error}]})),
+                ),
+            ],
+            "thread_held",
+        )
+        .await;
+        run_with(
+            idle_wake("ordinary-user-turn", Some(Value::Null)),
+            "submitted",
+        )
+        .await;
+        run_with(
+            vec![
+                ("thread/read", Some(idle.clone())),
+                ("thread/turns/list:summary", history()),
+            ],
+            "waiting_for_mail",
+        )
+        .await;
+    }
     server.abort();
 }
 

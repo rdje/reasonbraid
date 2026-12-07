@@ -1175,6 +1175,8 @@ to request inbox-check turns on arrivals in a paired idle or normally
 unloaded thread. The [one-shot command](harness-events.md#request-one-mailbox-wake-in-codex)
 uses the same grant and receipt. Running the Codex daemon and watcher
 independently keeps a paired peer available when its frontend closes.
+An exact interrupted or failed wake retires its receipt. A later eligible
+message can wake the thread after an ordinary turn completes.
 The [proposal for other harnesses](harness-events.md#proposed-mailbox-wake)
 describes their planned behavior under standing permission.
 Use the [wake candidate query](harness-events.md#inspect-mailbox-wake-candidates)

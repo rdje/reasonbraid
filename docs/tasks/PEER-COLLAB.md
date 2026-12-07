@@ -52477,8 +52477,8 @@ silently promoted.
                 daemon is also absent. Keep automatic start limited to an
                 explicitly owned harness lifecycle.
             - ID: `PEER-COLLAB.7.3.1.9.3.4`
-              Status: `pending` — recover later wakes after a known interrupted or failed wake.
-              Owner: engineering, next product repair after the owned daemon probe.
+              Status: `done` — recover later wakes after a known interrupted or failed wake.
+              Owner: REASONBRAID-REPAIR-2007, after clean `37e8ce58`.
               Reproduction: enqueue an eligible wake, then report that exact
                 correlated input in interrupted or failed turn history. The
                 receipt remains pending after a later ordinary user turn
@@ -52487,6 +52487,14 @@ silently promoted.
                 replaying its message. Preserve the interrupted or failed
                 thread hold. After an ordinary turn is restored, wake on later
                 eligible mail. Keep an unproven submission fenced.
+            - ID: `PEER-COLLAB.7.3.1.9.3.5`
+              Status: `pending` — verify terminal receipt recovery on a stock daemon.
+              Owner: engineering, deferred native verification after the terminal receipt repair.
+              Acceptance: run the existing owned-daemon recipe with a local
+                synthetic provider and stock Codex. Observe exact interrupted
+                and failed wake input IDs in native history. Verify retirement
+                without replay, the thread hold, and a later wake after an
+                ordinary completed turn. Keep live peer sessions outside the fixture.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -52594,7 +52602,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Next `PEER-COLLAB.7.3.1.9.3.4` repairs receipts for exact interrupted or failed Codex wakes. |
+| 1 | `PEER-COLLAB.7.3.1.9.3` | `active` | Focused CLI and watcher checks pass for terminal receipt recovery. Next `PEER-COLLAB.7.3.1.9.3.5` qualifies it against the isolated stock daemon. |
 | 1uw | `PEER-COLLAB.7.3.1.5.4` | `active` | Managed Kimi owner-departure and saved-session recovery checks passed locally. The live rb-debug terminal woke once after explicit arming. Shared activation and a supported native wake in an open stock terminal remain pending. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97497,3 +97505,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The real CLI managed-wake test `kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes` passes with the same production code. The launcher test retains the direct child-exit observation. An initial run selected the earlier launch's record and correctly remained pending. The final control waits for the exact replacement evidence.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and storage chapters. Continue with the Codex terminal receipt repair under `PEER-COLLAB.7.3.1.9.3.4`. Keep the stock Kimi live-terminal wake blocked until its native interface is supported.
 - Commit: REASONBRAID-REPAIR-2006 (leaf PEER-COLLAB.7.3.1.5.4.2.2.7).
+
+## Change record — PEER-COLLAB.7.3.1.9.3.4
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2007 | Retire receipts for exact terminal Codex wakes
+- Behavior: The matching interrupted or failed turn retires the original receipt without replaying the old wake. A later eligible message wakes the thread once an ordinary turn completes.
+- Limits: Real macOS CLI and watcher checks with a simulated App Server. Native terminal outcome confirmation is owned under `.7.3.1.9.3.5`. An outcome outside recent history or without exact correlation leaves the receipt outstanding. Shared activation and broad CI remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The exact one-shot test `cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns -- --exact` fails on the previous code. The receipt reports `pending` after the paired daemon fixture shows the original input in an interrupted turn.
+- [x] **ROOT CAUSE** — The receipt reused the successful completion requirement for turn admission. The App Server documents completed, interrupted and failed terminal outcomes in its [turn events](https://learn.chatgpt.com/docs/app-server#turn-events).
+- [x] **FIX** — Retire an exactly correlated terminal wake using the paired history check. Preserve ordinary-completion admission, the existing bounds and duplicate proof refusal, and the same receipt format.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands codex_mailbox_ -- --test-threads=1` passes both selected tests. Cases cover the interrupted acknowledged dispatch and the failed dispatch with a lost reply. Each retires without replay, holds while the stop is latest, and permits a later wake after an ordinary turn.
+- [x] **NO REGRESSION** — The same cases keep exact in-progress outcomes outstanding. The existing controls preserve the hold for missing correlation, approval waits and queued user input, saved-thread resumption, successful receipt retirement and the continuous watcher flow.
+- [x] **LOCKSTEP** — Update the mdBook CLI and harness-event chapters. Continue with the deferred stock-daemon check under `PEER-COLLAB.7.3.1.9.3.5`.
+- Commit: REASONBRAID-REPAIR-2007 (leaf PEER-COLLAB.7.3.1.9.3.4).

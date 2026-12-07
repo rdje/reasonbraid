@@ -212,7 +212,7 @@ impl PreparedWake {
     }
 }
 
-pub(in crate::mailbox) async fn confirmed(
+pub(in crate::mailbox) async fn has_terminal_turn(
     pairing: &Pairing,
     client_id: &str,
 ) -> Result<bool, Unavailable> {
@@ -238,13 +238,17 @@ pub(in crate::mailbox) async fn confirmed(
                 })
                 .map(move |_| turn)
         });
-        let outcome = matching
+        let terminal = matching
             .next()
-            .is_some_and(|turn| turn.status == "completed" && turn.error.is_none());
+            .is_some_and(|turn| match turn.status.as_str() {
+                "completed" => turn.error.is_none(),
+                "interrupted" | "failed" => true,
+                _ => false,
+            });
         if matching.next().is_some() {
             return Err(Unavailable::Protocol);
         }
-        Ok(outcome)
+        Ok(terminal)
     })
     .await
 }

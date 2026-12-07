@@ -523,10 +523,14 @@ Codex CLI 0.174.0.
 [Codex queue service](https://github.com/openai/codex/blob/rust-v0.174.0/codex-rs/ext/queue/src/service.rs)
 
 `submitted` means the daemon accepted the exact queued input. A later
-invocation checks recent turn history for its input ID and retires the receipt
-on confirmed completion. A lost reply leaves the receipt `unconfirmed` until
-the same check can establish completion. The command sends the fixed prompt
-and leaves message opens and acknowledgements to the peer.
+invocation looks for that input ID in the 20 most recent turns. A single
+matching `completed` turn with no error, `interrupted` turn, or `failed` turn
+retires the receipt and prevents another wake for the same mailbox message.
+A lost queue reply leaves the receipt `unconfirmed` until the same check
+establishes a terminal outcome. The latest interrupted or failed turn still
+holds new wakes. For example, once an ordinary turn completes, a later
+eligible message can wake the thread. The command sends the fixed prompt and
+leaves message opens and acknowledgements to the peer.
 
 ### Wake Codex automatically on mailbox arrival
 

@@ -242,7 +242,7 @@ async fn attempt(target: &WakeTarget, record: &MailboxRecord) -> Result<Status, 
     }
     let mut ledger = Ledger::load(record)?;
     if let Some(pending) = ledger.pending.take() {
-        if !wake::confirmed(&grant.pairing, &pending.client_id).await? {
+        if !wake::has_terminal_turn(&grant.pairing, &pending.client_id).await? {
             return Ok(if pending.submitted {
                 Status::Pending
             } else {

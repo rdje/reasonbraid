@@ -52725,12 +52725,37 @@ silently promoted.
                     Qualify an ordinary completion and a held restart on
                     stock Claude Code before enabling host relaunch.
                 - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3`
-                  Status: `pending` — start Claude Code on an eligible managed arrival.
+                  Status: `active` — start Claude Code on an eligible managed arrival.
                   Owner: engineering, exact restart and recurring wake.
                   Acceptance: require the host ownership and hold evidence,
                     recheck the grant and resume the exact saved UUID. Verify
                     delivery after exit and restart against real `rb` and the
                     stock runtime without displacing a live owner.
+                  - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.1`
+                    Status: `done` — implement reopening the exact owned Claude Code session without a prompt.
+                    Owner: REASONBRAID-REPAIR-2022 after clean `c344129c`.
+                    Acceptance: share the host terminal ownership lock and
+                      saved UUID. Initialize the native streaming process
+                      without model input and keep its stdin alive for the
+                      native mod. Refuse a fresh or uncertain owner. Record
+                      source and native transport evidence separately from
+                      real-binary qualification when the host compiler is
+                      reserved by another peer.
+                    Qualification: Rust type and runtime checks are pending
+                      under `PEER-COLLAB.7.3.1.9.4.3.2.3.3`.
+                  - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.2`
+                    Status: `pending` — connect headless recovery to managed arrivals.
+                    Owner: engineering, eligible mailbox notification and launch.
+                    Acceptance: validate the saved local grant, select a new
+                      eligible arrival, reuse the exact owner and keep the
+                      recovered runtime independent of listener restart.
+                  - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3`
+                    Status: `pending` — qualify the real Claude Code recovery path.
+                    Owner: engineering, shared-host focused CLI and native controls.
+                    Acceptance: use the actual checkout CLI and stock Claude
+                      Code to exercise explicit resume, arrival-driven
+                      activation, repeated mail, paused and approval holds,
+                      and refusal to displace a live owner.
             - ID: `PEER-COLLAB.7.3.1.9.4.4`
               Status: `done` — verify Claude Code and Pi wake receipts through the real CLI.
               Owner: REASONBRAID-REPAIR-2017 after clean `76bc2de6`.
@@ -52927,7 +52952,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.3` | `pending` | Launch the exact eligible managed Claude Code session on arrival. |
+| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.3.2` | `pending` | Connect headless Claude Code recovery to eligible managed arrivals. |
+| 1vgg | `PEER-COLLAB.7.3.1.9.4.3.2.3.1` | `done` | The headless command is implemented and formatted. Real-binary verification remains scheduled. |
 | 1vgf | `PEER-COLLAB.7.3.1.9.4.3.2.2` | `done` | The stock runtime retains an approval hold after exit and resumes wake after an ordinary completion. |
 | 1vge | `PEER-COLLAB.7.3.1.9.4.3.2.1` | `done` | The host launcher binds the exact Claude Code session and rejects duplicate ownership after wrapper loss. |
 | 1vk | `PEER-COLLAB.7.3.1.9.4.3.1` | `done` | Stock Claude Code resumed the same conversation and allowed a separate live process to open that UUID. |
@@ -98056,3 +98082,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native managed reopen and exact-resume controls pass. `claude plugin test crates/reasonbraid-cli/integrations/claude-mailbox` passes both native display cases with project-local configuration and temporary paths. A plain Node invocation lacks the native `claude-code/testing` module, so it is not the entry point for those two display cases.
 - [x] **LOCKSTEP** — Document the durable hold, local storage, checkout reproduction and pending host relaunch in the CLI and harness event chapters. Continue under `PEER-COLLAB.7.3.1.9.4.3.2.3`.
 - Commit: REASONBRAID-REPAIR-2021 (leaf PEER-COLLAB.7.3.1.9.4.3.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.4.3.2.3.1
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2022 | Implement headless Claude Code recovery without a model prompt
+- Behavior: The checkout command `rb mailbox listener claude-recover` reuses the saved configuration, exact Claude Code UUID and terminal owner lock. It opens native streaming input, writes only the initialization request, and keeps that stream open while the installed mod handles its own admission policy.
+- Limits: This is a local implementation-only slice. RGX held the host compiler window. Rust type and runtime validation of the new command are pending under `PEER-COLLAB.7.3.1.9.4.3.2.3.3`. The stock native control passes independently through its fixture. Nothing is deployed.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing host-owned terminal can resume by exact UUID but uses an interactive terminal. Supplying a prompt to begin a recovered turn would request model work before the saved native admission hold can be read.
+- [x] **ROOT CAUSE** — The supported streaming CLI separates initialization from user messages. Own the native session and initialize first so the mod can evaluate the role, grant, receipt and durable hold before producing a wake.
+- [x] **FIX** — Reuse the terminal lease and saved private profile. Admit only an existing exact owner eligible for native resume. Initialize the stream without a user message and retain it until the process exits. Add an exact CLI regression for initial refusal, same-UUID initialization and opposite-mode owner exclusion.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` passes as the implementation-only Rust syntax and formatting check. `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py --hold-control` passes the existing stock transport and durable hold control. The new real CLI test is scheduled under `PEER-COLLAB.7.3.1.9.4.3.2.3.3`.
+- [x] **NO REGRESSION** — The stock transport still allows later eligible wake after an ordinary completion. The previous real terminal owner test was green before this slice. Re-run the extended real CLI test before enabling shared recovery.
+- [x] **LOCKSTEP** — Record the checkout command and the remaining CLI and managed-arrival verification in the mdBook. Continue with `PEER-COLLAB.7.3.1.9.4.3.2.3.2`.
+- Commit: REASONBRAID-REPAIR-2022 (leaf PEER-COLLAB.7.3.1.9.4.3.2.3.1).

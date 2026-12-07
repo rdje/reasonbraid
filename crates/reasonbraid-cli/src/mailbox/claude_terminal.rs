@@ -9,10 +9,19 @@ use std::{
     path::{Component, Path, PathBuf},
     process::Stdio,
 };
-use tokio::process::Command;
+use tokio::{io::AsyncWriteExt, process::Command};
 use uuid::Uuid;
 
 const OWNER: &str = "claude-terminal-owner";
+const INITIALIZE: &[u8] = concat!(
+    r#"{"type":"control_request","request_id":"reasonbraid-initialize","request":{"subtype":"initialize"}}"#,
+    "\n"
+).as_bytes();
+
+enum Launch<'a> {
+    Terminal(&'a Path),
+    Recovery,
+}
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -100,6 +109,33 @@ pub async fn run(
     explicit_server: bool,
     config_dir: &Path,
 ) -> Result<String, CliError> {
+    launch(
+        cfg,
+        state,
+        selected_role,
+        explicit_server,
+        Launch::Terminal(config_dir),
+    )
+    .await
+}
+
+/// Reopen an owned conversation and give its existing mod the same lifecycle.
+pub async fn recover(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    launch(cfg, state, selected_role, explicit_server, Launch::Recovery).await
+}
+
+async fn launch(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    requested: Launch<'_>,
+) -> Result<String, CliError> {
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let root = state_store::mailbox_workspace_root()?;
     let workdir = std::env::current_dir().map_err(|error| {
@@ -110,15 +146,21 @@ pub async fn run(
     let workspace = workdir.strip_prefix(&root).map_err(|_| {
         CliError::usage("Run the Claude Code terminal from the authorized worktree.".into())
     })?;
-    let config = profile(&root, config_dir)?;
+    let recovery = matches!(&requested, Launch::Recovery);
+    let terminal_profile = match requested {
+        Launch::Terminal(config_dir) => Some((config_dir, profile(&root, config_dir)?)),
+        Launch::Recovery => None,
+    };
     let path = listener_path(cfg, &api, &role);
     let owner = MailboxRecord::open_with_observers(&path.join(OWNER))?;
     let previous = owner.load()?;
-    let (mut binding, session_flag) = match decode(previous.as_deref())? {
+    let (mut binding, session_flag, config) = match decode(previous.as_deref())? {
         Some(binding) => {
             if binding.role_id != role.id
                 || binding.workspace != workspace
-                || binding.config_dir != config_dir
+                || terminal_profile
+                    .as_ref()
+                    .is_some_and(|(path, _)| binding.config_dir != *path)
             {
                 return Err(CliError::usage(
                     "Use the saved Claude Code role, work directory and configuration directory."
@@ -135,25 +177,46 @@ pub async fn run(
                     ));
                 }
             }
-            (binding, "--resume")
+            let config = match terminal_profile {
+                Some((_, config)) => config,
+                None => profile(&root, &binding.config_dir)?,
+            };
+            (binding, "--resume", config)
         }
-        None => (
-            Binding {
-                role_id: role.id,
-                workspace: workspace.into(),
-                config_dir: config_dir.into(),
-                session_id: Uuid::now_v7().to_string(),
-                process: Process::Launching,
-            },
-            "--session-id",
-        ),
+        None => {
+            let (config_dir, config) = terminal_profile.ok_or_else(|| {
+                CliError::usage("This role has no host-owned Claude Code session to resume.".into())
+            })?;
+            (
+                Binding {
+                    role_id: role.id,
+                    workspace: workspace.into(),
+                    config_dir: config_dir.into(),
+                    session_id: Uuid::now_v7().to_string(),
+                    process: Process::Launching,
+                },
+                "--session-id",
+                config,
+            )
+        }
     };
     let temporary = root.join(&path).join("claude-terminal-temp");
     drop(MailboxRecord::open(&temporary)?);
 
     binding.process = Process::Launching;
     save(&owner, &binding)?;
-    let child = Command::new("claude")
+    let mut command = Command::new("claude");
+    if recovery {
+        command.args([
+            "--print",
+            "--input-format",
+            "stream-json",
+            "--output-format",
+            "stream-json",
+            "--verbose",
+        ]);
+    }
+    let child = command
         .arg(session_flag)
         .arg(&binding.session_id)
         .current_dir(workdir)
@@ -165,7 +228,11 @@ pub async fn run(
         .env("TEMP", &temporary)
         .env("REASONBRAID_CLI_STATE", root.join(&cfg.state_dir))
         .env("REASONBRAID_SERVER", &api.base)
-        .stdin(Stdio::inherit())
+        .stdin(if recovery {
+            Stdio::piped()
+        } else {
+            Stdio::inherit()
+        })
         .stdout(Stdio::inherit())
         .stderr(Stdio::inherit())
         .kill_on_drop(true)
@@ -186,11 +253,27 @@ pub async fn run(
     })?;
     binding.process = Process::Running { child: identity };
     save(&owner, &binding)?;
+    // Keep the stream open without sending a user message. The installed mod
+    // retains responsibility for admission, payloads and native wake receipts.
+    let stream = if recovery {
+        let mut input = child.stdin.take().ok_or_else(|| {
+            CliError::state("Could not open Claude Code's initialization input.".into())
+        })?;
+        input.write_all(INITIALIZE).await.map_err(|error| {
+            CliError::state(format!(
+                "Could not initialize the resumed Claude Code session: {error}"
+            ))
+        })?;
+        Some(input)
+    } else {
+        None
+    };
     let exit = child.wait().await.map_err(|error| {
         CliError::state(format!(
             "Could not observe the Claude Code process exit: {error}"
         ))
     })?;
+    drop(stream);
     binding.process = Process::Exited {
         successful: exit.success(),
     };

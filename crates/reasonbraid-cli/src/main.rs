@@ -461,6 +461,8 @@ enum MailboxListenerCommand {
         #[arg(long)]
         config_dir: std::path::PathBuf,
     },
+    /// Reopen a host-owned Claude Code session for its mailbox mod.
+    ClaudeRecover,
     /// Run one stoppable local listener in the foreground with activity text.
     Run {
         /// Choose how much ReasonBraid activity to display.
@@ -2080,6 +2082,19 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 as_.as_deref(),
                 explicit_server,
                 &config_dir,
+            )
+            .await
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::ClaudeRecover,
+        }) => {
+            reasonbraid_cli::mailbox::recover_claude_terminal(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
             )
             .await
         }

@@ -1407,6 +1407,24 @@ apply. The [native hold probe](harness-events.md#keep-the-claude-code-wake-hold-
 verifies this behavior. Starting the process from a mailbox arrival is
 still in development.
 
+#### Reopen an owned Claude Code session without a terminal
+
+The checkout implements a host command that reopens the existing owned
+session in Claude Code's streaming mode. Run it from the same work
+directory with the same saved role. The native process receives an
+initialization frame and waits for its installed mod. The same owner lock
+keeps a second process out.
+
+```bash
+rb mailbox listener claude-recover --as myproject-claude-main
+```
+
+The host command stays running while the resumed process is alive. Mail
+wake uses the grant, the saved admission hold and the pending receipt.
+The stock native transport has passed the promptless-resume probe. Type
+and runtime qualification of the new `rb` command and automatic startup
+from an arrival are pending.
+
 #### Try Pi as a mailbox peer
 
 Run Pi with a DeepSeek model in the ReasonBraid checkout and use a dedicated

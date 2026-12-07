@@ -319,12 +319,24 @@ async fn claude_terminal_owns_the_exact_session_across_launches() {
     let claude = bin.join("claude");
     std::fs::write(
         &claude,
-        concat!(
-            "#!/bin/sh\n",
-            "test \"$CLAUDE_CODE_DISABLE_AGENT_VIEW:$DISABLE_AUTOUPDATER\" = 1:1 || exit 1\n",
-            "printf '%s\\n' \"$1\" \"$2\" \"$CLAUDE_CONFIG_DIR\" \"$TMPDIR\"\n",
-            "IFS= read -r line && test \"$line\" = finish\n",
-        ),
+        r#"#!/bin/sh
+test "$CLAUDE_CODE_DISABLE_AGENT_VIEW:$DISABLE_AUTOUPDATER" = 1:1 || exit 1
+if [ "$1" = --print ]; then
+    test "$#" = 8 && test "$2 $3 $4 $5 $6 $7" = '--input-format stream-json --output-format stream-json --verbose --resume' || exit 1
+    IFS= read -r frame || exit 1
+    test "$frame" = '{"type":"control_request","request_id":"reasonbraid-initialize","request":{"subtype":"initialize"}}' || exit 1
+    printf '%s\n' initialized "$8"
+    checks=0
+    until [ -f "$CLAUDE_CONFIG_DIR/finish-headless" ]; do
+        [ "$checks" -lt 100 ] || exit 1
+        sleep .1
+        checks=$((checks + 1))
+    done
+else
+    printf '%s\n' "$1" "$2" "$CLAUDE_CONFIG_DIR" "$TMPDIR"
+    IFS= read -r line && test "$line" = finish
+fi
+"#,
     )
     .unwrap();
     std::fs::set_permissions(&claude, std::fs::Permissions::from_mode(0o700)).unwrap();
@@ -396,6 +408,12 @@ async fn claude_terminal_owns_the_exact_session_across_launches() {
             .spawn()
             .unwrap()
     };
+    let recover = ["mailbox", "listener", "claude-recover", "--as", "worker"];
+    let (ok, out, error) = run_rb(command(), &recover, None).await;
+    assert!(
+        !ok && out.is_empty() && error.contains("no host-owned"),
+        "{error}"
+    );
     let mut first = launch();
     let mut output = BufReader::new(first.stdout.take().unwrap()).lines();
     let opened = tokio::time::timeout(Duration::from_secs(8), async {
@@ -429,6 +447,33 @@ async fn claude_terminal_owns_the_exact_session_across_launches() {
     assert_eq!(
         terminal_status(command()).await,
         json!({"session_id": opened, "state": "exited"})
+    );
+
+    let mut headless = command()
+        .args(recover)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+    let mut output = BufReader::new(headless.stdout.take().unwrap()).lines();
+    tokio::time::timeout(Duration::from_secs(8), async {
+        assert_eq!(output.next_line().await.unwrap().unwrap(), "initialized");
+        assert_eq!(output.next_line().await.unwrap().unwrap(), opened);
+    })
+    .await
+    .unwrap();
+    assert_eq!(terminal_status(command()).await["state"], "running");
+    let (ok, out, error) = run_rb(command(), &arguments(&config_arg), None).await;
+    assert!(!ok && out.is_empty() && error.contains("lock"), "{error}");
+    std::fs::write(config.join("finish-headless"), b"").unwrap();
+    assert!(
+        tokio::time::timeout(Duration::from_secs(8), headless.wait())
+            .await
+            .unwrap()
+            .unwrap()
+            .success()
     );
 
     let (ok, out, error) = run_rb(command(), &arguments(&private(&alternate)), None).await;

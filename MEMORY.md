@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-CLEANUP-0033` — retire verified fixture payloads and duplicate logs.
-- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.5.8.7` (`pending`).
-- next_action: Prepare the fresh compiler output manifest and use the agreed interval after Semulith OUT and before PGEN IN. Release the peers immediately after the removal exits or the native guard refuses. After cleanup, resume `PEER-COLLAB.7.3.1.5.4.3.2.2` and check the linked `rb-debug-kimi-main` reply.
+- latest_commit: `REASONBRAID-CLEANUP-0034` — retire the reviewed December 7 compiler output.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.5.4` (`active`).
+- next_action: Check for the linked `rb-debug-kimi-main` response and record the managed follower failure observed on a live arrival. Resume exact managed worker registration under `PEER-COLLAB.7.3.1.5.4.3.2.2` after the cleanup.

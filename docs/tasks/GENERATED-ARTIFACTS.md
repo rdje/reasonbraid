@@ -1494,13 +1494,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     process scope or a compiler with access to the selected cache.
 
 - ID: `GENERATED-ARTIFACTS.5.8.7`
-  Status: `pending` — retire the reviewed December 7 compiler output selection.
-  Owner: engineering, after the `REASONBRAID-CLEANUP-0033` clean boundary.
+  Status: `done` — retire 58,340 reviewed December 7 compiler files and verify exact residue.
+  Owner: REASONBRAID-CLEANUP-0034, after clean `1ba65254`.
   Evidence: native size observation reports 131,030,584 KiB under
     `target/cargo-build`, including 69,412,952 KiB of debug incremental data
-    and 61,265,544 KiB of debug dependencies. The peer agreement provides
-    a ten-minute compiler-free interval after Semulith's OUT and before
-    PGEN's IN. Release it immediately after removal exits or the guard refuses.
+    and 61,265,544 KiB of debug dependencies. The peer agreement reserved
+    a compiler-free interval after Semulith's OUT and before PGEN's IN.
+  Execution: the published compiler commands used fresh attempt
+    `2026120701`. See the local manifest and protected-input snapshot under
+    `target/cleanup_2026-11-24/compiler-sweep/compiler-2026120701/`.
+    Tracked inputs and ReasonBraid compiler roots stayed stable from freeze
+    through qualification.
   Acceptance: use a fresh attempt of the reviewed six-root compiler recipe.
     Review selected allocation, keep cited evidence and shared names, and
     verify native quiescence, exact residue and unchanged protected inputs.
@@ -4654,8 +4658,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.5.8.7` | `pending` | The December 7 sweep removed verified fixture payloads and duplicate logs. Prepare the compiler selection for the agreed interval after Semulith's OUT. |
-| 1a0 | `GENERATED-ARTIFACTS.6` | `active` | Enrollment windows are checked at stored precision. Timestamp and write census follow-ups are queued after product work. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Enrollment windows are checked at stored precision. Timestamp and write census follow-ups are queued after product work. |
+| 1a0 | `GENERATED-ARTIFACTS.5.8.7` | `done` | The targeted compiler cleanup and protected-file verification pass. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -9508,3 +9512,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **LOG RESIDUE / NO REGRESSION** — All 141 chosen logs match the reviewed `7b125a0265e12a08a975adb69b72a901d5f5681053efb24b8f0c9daf14142c22` digest, remain unchanged through the open-file census, and are absent after unlink. A positive native `lsof` control witnesses the verification process's open descriptor. Retained `book_4_3_1.log` still has the same digest. The directly contained count falls from 2,617 to 2,476. The first open-file command refused before any deletion. The fresh full census passed.
 - [x] **MEASUREMENT / LOCKSTEP** — The two scoped native allocation drops and the allocated blocks of the deleted logs total 3,526,221,824 bytes. Update the latest cleanup entry and building annex. Continue with the compiler selection under `GENERATED-ARTIFACTS.5.8.7` in the agreed peer interval.
 - Commit: REASONBRAID-CLEANUP-0033 (leaf GENERATED-ARTIFACTS.5.8.5).
+
+## Change record — GENERATED-ARTIFACTS.5.8.7
+
+- Change record: 2026-12-07 | REASONBRAID-CLEANUP-0034 | Retire the reviewed December 7 compiler output
+- Behavior: Remove 58,340 single-link compiler files and 389 empty directories under `target/cargo-build/debug`. The removed files total 58,436,296,101 logical bytes. Native whole-target allocation falls 58.55 GB during this pass and 61.90 GB across both December 7 passes.
+- Limits: The selection covers reproducible, uncited outputs under the six established compiler roots. It retains shared files, protected evidence, mutable VM disks and the registered Git worktree. The allocated-size scans describe `target/` and include local receipt overhead. APFS volume space is shared with other workloads.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The director requests urgent disk relief. The current Cargo intermediate root occupies 131,030,584 KiB after the first cleanup. Qualify compiler outputs with the existing six-root recipe, on the repository volume, after the peer handoff.
+- [x] **FOCUSED CHECK / REVIEW** — `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/cleanup_2026_11_24/compiler_cleanup_2026_11_24.py controls --attempt 2026120701` exits 0 with 27 controls. Freeze, review and protect-before exit 0. The reviewed manifest SHA-256 is `798a73bd13fdd74dfe97b4d4846650c74a4fb00f3f14a46ad8db22ed22dc4702`. Selection is limited to 53,743 dependency files and 4,597 incremental files in the current debug tree. An earlier wrapper invocation refused before freeze or mutation when its native timing query lacked permission.
+- [x] **ACTUAL RETIREMENT** — The host reserved the gap after Semulith and before PGEN. The guard revalidates 4,428,870 entries and confirms native process and filesystem-handle visibility, with zero compilers and zero candidate handles before unlink. After 553.27 seconds the native retirement exits 0 at 10:35:56 UTC. The handoff finished after the initial ten-minute slot. The release was queued to both peers immediately after retirement. PGEN acknowledged the release and then started its run. The process peaks at 1,099,530,240 bytes resident.
+- [x] **NO REGRESSION / READBACK** — `residue`, `protect-after` and `qualify` for the same attempt exit 0. Every selected entry is absent, 4,370,141 retained entries match exactly, and 326,401 protected identities and 313,216 hashes agree.
+- [x] **MEASUREMENT / LOCKSTEP** — Both `du -x -k -d 1 target` runs exit 0, with 1,477 distinct rows each. `target/` goes from 410,173,744 to 352,994,976 KiB, `target/cargo-build` from 131,030,584 to 73,850,012 KiB, and `target/debug` remains 80,801,956 KiB. The initial pre-cleanup target scan was 413,441,536 KiB. Update the cleanup clock and building annex. Return to the managed worker and its exact role binding.
+- Commit: REASONBRAID-CLEANUP-0034 (leaf GENERATED-ARTIFACTS.5.8.7).

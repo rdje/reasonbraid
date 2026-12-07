@@ -2321,7 +2321,17 @@ The December 7 sweep removed reproducible data from 32 stopped PostgreSQL
 fixtures, three pinned Chrome archive and runtime copies, and 141 duplicate
 mdBook success logs. The affected directories and files accounted for 3.53 GB
 less allocated space. The selected fixtures' retained evidence verified exactly.
-The next compiler sweep has a separate guard and task.
+
+The same day, a separate guarded compiler sweep removed 58,340 files and 389
+empty directories from the current Cargo debug tree. The removed files total
+58.44 GB in logical size. Identical native allocation scans recorded 58.55 GB
+less space in `target/` during that pass. Across both passes, `target/` went
+from 423.36 GB to 361.47 GB of allocated space.
+
+The compiler sweep checked every selected path's absence, 4,370,141 retained
+entries and the bytes of 313,216 protected files. It kept the shared compiler
+files, mutable VM disks and registered worktree. The owning record is
+`GENERATED-ARTIFACTS.5.8.7`.
 
 The December 6, 2026 compiler review removed 101,162 unshared compiler files and
 939 empty directories, totaling 210.95 GB in logical file size. Identical

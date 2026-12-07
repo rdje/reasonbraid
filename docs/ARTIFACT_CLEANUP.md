@@ -17,4 +17,4 @@ Future censuses include the launcher-declared intermediate root `target/cargo-bu
 as well as preserved legacy paths; the dated procedure remains a frozen historical
 operation, not authority to delete a new population.
 
-Last cleanup: 2026-12-07T08:46:42Z — removed reproducible payloads from 32 PostgreSQL fixtures and three pinned Chrome workspaces, plus 141 duplicate mdBook logs. Observed 3.53 GB less allocated space across the selected scopes. Verified residue and protected evidence. Owner `GENERATED-ARTIFACTS.5.8.5`.
+Last cleanup: 2026-12-07T10:35:56Z — removed 58,340 reproducible Rust compiler files and 389 empty directories, with exact residue and protected files verified. Across both December 7 passes, `target/` occupied 61.90 GB less allocated space. Owner `GENERATED-ARTIFACTS.5.8.7`.

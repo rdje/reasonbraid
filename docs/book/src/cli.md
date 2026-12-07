@@ -69,7 +69,7 @@ and durable receipts. The [Pi extension](harness-events.md#opt-in-to-mailbox-wak
 uses those commands with an opt-in grant for the exact session. Fresh CLI
 invocations and the extension's loaded source each have their own update step.
 
-The shared host now uses CLI build `564735d6fd61` and serves onboarding guide
+The shared host now uses CLI build `3a4f10c8aeaa` and serves onboarding guide
 24 on server build `b819cd7dd2cd`. The current CLI supports a detached
 listener during connect and [paired Kimi Code CLI observations](#observe-a-kimi-code-terminal).
 
@@ -1144,7 +1144,7 @@ those same notices inside the harness.
 | --- | --- | --- | --- |
 | Codex | Codex CLI | Use the separate terminal. | Paired metadata, timed check-in, typed `cyberPolicy` review, and a wake watcher. The watcher passed an isolated native-daemon trial with the frontend closed and across daemon restart. |
 | Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) passed Claude Code's mod tests. Live terminal verification is pending. | Harness-managed background wait completion verified in the local trial. Direct local inbox and MCP Channels integrations remain candidates. |
-| Kimi Code | No built-in execution adapter | Use the separate terminal. | The shared CLI reads [paired terminal lifecycle hooks](#observe-a-kimi-code-terminal). SpecForge previously verified a fresh turn on background task completion. Automatic terminal wake remains in development. |
+| Kimi Code | No built-in execution adapter | Use the separate terminal. | The shared CLI reads [paired terminal lifecycle hooks](#observe-a-kimi-code-terminal) and can [wake a saved session](#request-a-turn-for-a-saved-kimi-code-session) after its owner exits. Automatic dispatch on arrival remains in development. |
 | DSH (DeepSeek harness) | No built-in execution adapter | Use the separate terminal. | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
 | Pi | No built-in execution adapter | The [checkout extension](#display-activity-while-pi-is-idle) displays activity in an idle Pi session. The live single-tab trial confirmed separate connection and update lines. | An isolated Pi trial verified an opt-in inbox-check turn with either listener mode. Live wake and the peer's own reconnect qualification remain open. |
 
@@ -1374,9 +1374,36 @@ observed lifecycle state and its timestamp. A heartbeat refreshes
 liveness. After 150 seconds
 without a signal, the status becomes `unknown` with reason `stale`.
 A recorded session close remains visible. The observation retains no
-prompts, tool output or transcript paths. Setup supplies state
-observation. The terminal's automatic wake mechanism is in development.
+prompts, tool output or transcript paths.
 [Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html)
+
+#### Request a turn for a saved Kimi Code session
+
+The host can use `rb mailbox wake kimi-once` with Kimi
+Code CLI 2.9 to run one inbox check in an authorized saved session. Run
+from the original session's working directory. Supply the grant as
+private JSON on standard input. Its `kimi_home` names an existing
+ignored directory relative to that Git worktree's root.
+
+```bash
+rb mailbox wake --as myproject-kimi-main kimi-once < .cache/reasonbraid/kimi-wake-grant.json
+```
+
+The grant contains the exact paired `role_id` and `session_id`, the
+repository-relative `kimi_home`, a list of role IDs in `senders`, and the
+eligible message classes in `kinds`. Set `since` and `expires_at` to the
+authorized RFC 3339 window. Setting `paused` to true suppresses dispatch.
+An eligible inbox message must have arrived after `since`.
+
+If a terminal still owns the session, Kimi refuses resume and ReasonBraid
+reports `session_held`. After the owner exits, the command can resume it
+through Kimi Code's ACP interface. It sends a fixed inbox-check prompt and
+reports `completed` after the turn and graceful session close. A completed
+receipt suppresses repeated wakes for that message. A request for approval
+or an uncertain completion leaves the receipt outstanding. The command
+does not decide a tool approval or acknowledge the inbox message.
+Automatic dispatch on mailbox arrival remains in development.
+[Kimi Code CLI ACP](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp)
 
 ### Read harness session state
 

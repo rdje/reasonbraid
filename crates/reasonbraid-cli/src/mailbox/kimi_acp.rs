@@ -1,0 +1,402 @@
+//! Request one scoped mailbox turn from a saved Kimi Code CLI session.
+
+use super::{kimi_cli, listener_path, role_mailbox, session::read_input, wake::candidate_page};
+use crate::{state_store::MailboxRecord, CliError, Config, StateFile};
+use reasonbraid_core::{AgentRoleId, MailboxMessageRef, UtcTimestamp};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::{
+    collections::HashSet,
+    os::unix::fs::MetadataExt,
+    path::{Component, Path, PathBuf},
+    process::Stdio,
+    time::Duration,
+};
+use tokio::{
+    io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader},
+    process::{Child, ChildStdin, ChildStdout, Command},
+    time::timeout,
+};
+
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(8);
+const MAX_TURN_SECONDS: u64 = 120;
+const MAX_FRAME: u64 = 4 * 1024 * 1024;
+const BUSY: &str = "Invalid request: another turn is already in progress";
+const IN_USE: &str = "This session is in use by another Kimi Code CLI instance.";
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Grant {
+    role_id: AgentRoleId,
+    session_id: String,
+    kimi_home: PathBuf,
+    senders: Vec<AgentRoleId>,
+    kinds: Vec<String>,
+    since: UtcTimestamp,
+    expires_at: UtcTimestamp,
+    #[serde(default)]
+    paused: bool,
+}
+
+impl Grant {
+    fn read() -> Result<Self, CliError> {
+        let invalid =
+            || CliError::usage("Supply a scoped Kimi Code CLI wake grant on stdin.".into());
+        let grant: Self = read_input(invalid)?;
+        kimi_cli::validate_session_id(&grant.session_id)?;
+        if grant.senders.is_empty()
+            || grant.kinds.is_empty()
+            || grant.since >= grant.expires_at
+            || grant.kinds.iter().any(|kind| {
+                !matches!(
+                    kind.as_str(),
+                    "other" | "question" | "bug_report" | "feature_request" | "reply"
+                )
+            })
+        {
+            return Err(invalid());
+        }
+        Ok(grant)
+    }
+
+    fn remaining(&self) -> Duration {
+        let now = UtcTimestamp::now();
+        if self.paused || now < self.since || now >= self.expires_at {
+            return Duration::ZERO;
+        }
+        let millis = (self.expires_at.unix_millis() - now.unix_millis()) as u64;
+        Duration::from_millis(millis).min(Duration::from_secs(MAX_TURN_SECONDS))
+    }
+}
+
+fn workspace_home(relative: &Path) -> Result<PathBuf, CliError> {
+    let invalid = || {
+        CliError::usage(
+            "Select an existing, ignored Kimi home directory on this worktree's volume.".into(),
+        )
+    };
+    if relative.as_os_str().is_empty()
+        || !relative
+            .components()
+            .all(|part| matches!(part, Component::Normal(_)))
+    {
+        return Err(invalid());
+    }
+    let root = crate::state_store::mailbox_workspace_root()?;
+    let home = root.join(relative).canonicalize().map_err(|_| invalid())?;
+    let metadata = home.metadata().map_err(|_| invalid())?;
+    if home != root.join(relative)
+        || !metadata.is_dir()
+        || metadata.dev() != root.metadata().map_err(|_| invalid())?.dev()
+        || metadata.uid() != rustix::process::geteuid().as_raw()
+        || metadata.mode() & 0o022 != 0
+        || home
+            .ancestors()
+            .take_while(|path| *path != root)
+            .any(|path| path.join(".git").symlink_metadata().is_ok())
+    {
+        return Err(invalid());
+    }
+    let mut git = std::process::Command::new("git");
+    git.current_dir(&root)
+        .args(["check-ignore", "-q", "--"])
+        .arg(relative);
+    for (name, _) in
+        std::env::vars_os().filter(|(name, _)| name.as_encoded_bytes().starts_with(b"GIT_"))
+    {
+        git.env_remove(name);
+    }
+    let ignored = git.status().map_err(|_| invalid())?;
+    if !ignored.success() {
+        return Err(invalid());
+    }
+    Ok(home)
+}
+
+#[derive(Default, Deserialize, Serialize)]
+struct Receipts {
+    pending: Option<MailboxMessageRef>,
+    settled: HashSet<MailboxMessageRef>,
+}
+
+impl Receipts {
+    fn read(record: &MailboxRecord) -> Result<Self, CliError> {
+        record
+            .load()?
+            .map(|bytes| {
+                serde_json::from_slice(&bytes)
+                    .map_err(|_| CliError::state("Invalid Kimi wake receipt record.".into()))
+            })
+            .transpose()
+            .map(Option::unwrap_or_default)
+    }
+
+    fn save(&self, record: &MailboxRecord) -> Result<(), CliError> {
+        let bytes = serde_json::to_vec(self)
+            .map_err(|_| CliError::state("Could not encode the Kimi wake receipts.".into()))?;
+        record.publish(&bytes)
+    }
+}
+
+struct Acp {
+    process: Child,
+    stdin: ChildStdin,
+    stdout: BufReader<ChildStdout>,
+}
+
+#[derive(Clone, Copy, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Status {
+    InactiveGrant,
+    WaitingForMail,
+    SessionHeld,
+    HarnessUnavailable,
+    ApprovalRequired,
+    Unconfirmed,
+    Completed,
+}
+
+impl Status {
+    fn json(self) -> String {
+        json!({"status":self}).to_string()
+    }
+}
+
+impl Acp {
+    fn launch(home: &Path, cfg: &Config, base: &str) -> Result<Self, Status> {
+        let mut process = Command::new("kimi")
+            .arg("acp")
+            .env("KIMI_CODE_HOME", home)
+            .env("KIMI_CODE_NO_AUTO_UPDATE", "1")
+            .env("REASONBRAID_CLI_STATE", &cfg.state_dir)
+            .env("REASONBRAID_SERVER", base)
+            .env_remove("REASONBRAID_KIMI_LAUNCH_ID")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .kill_on_drop(true)
+            .spawn()
+            .map_err(|_| Status::HarnessUnavailable)?;
+        let stdin = process.stdin.take().ok_or(Status::HarnessUnavailable)?;
+        let stdout = BufReader::new(process.stdout.take().ok_or(Status::HarnessUnavailable)?);
+        Ok(Self {
+            process,
+            stdin,
+            stdout,
+        })
+    }
+
+    async fn call(&mut self, id: u32, method: &str, params: Value) -> Result<Value, Status> {
+        let message = json!({"jsonrpc":"2.0","id":id,"method":method,"params":params}).to_string();
+        self.stdin
+            .write_all(message.as_bytes())
+            .await
+            .map_err(|_| Status::Unconfirmed)?;
+        self.stdin
+            .write_all(b"\n")
+            .await
+            .map_err(|_| Status::Unconfirmed)?;
+        loop {
+            let mut line = Vec::new();
+            let size = (&mut self.stdout)
+                .take(MAX_FRAME)
+                .read_until(b'\n', &mut line)
+                .await
+                .map_err(|_| Status::Unconfirmed)?;
+            if size == 0 || !line.ends_with(b"\n") {
+                return Err(Status::Unconfirmed);
+            }
+            let mut reply: Value =
+                serde_json::from_slice(&line).map_err(|_| Status::Unconfirmed)?;
+            if let Some(method) = reply["method"].as_str() {
+                if method == "session/request_permission" || method == "elicitation/create" {
+                    return Err(Status::ApprovalRequired);
+                }
+                if reply.get("id").is_some() {
+                    return Err(Status::Unconfirmed);
+                }
+                continue;
+            }
+            if reply["id"].as_u64() == Some(u64::from(id)) {
+                let error = &reply["error"];
+                if (error["code"].as_i64() == Some(-32600)
+                    && error["message"].as_str() == Some(BUSY))
+                    || (error["code"].as_i64() == Some(-32603)
+                        && error["data"]["details"]
+                            .as_str()
+                            .is_some_and(|details| details.starts_with(IN_USE)))
+                {
+                    return Err(Status::SessionHeld);
+                }
+                return reply
+                    .get_mut("result")
+                    .map(Value::take)
+                    .ok_or(Status::Unconfirmed);
+            }
+        }
+    }
+
+    async fn prepare(&mut self, session: &str, workspace: &Path) -> Result<(), Status> {
+        let result = self
+            .call(
+                1,
+                "initialize",
+                json!({
+                    "protocolVersion":1, "clientCapabilities":{},
+                    "clientInfo":{"name":"ReasonBraid","version":env!("CARGO_PKG_VERSION")}
+                }),
+            )
+            .await?;
+        if result["protocolVersion"] != 1
+            || result["agentInfo"]["name"] != "Kimi Code CLI"
+            || !result["agentInfo"]["version"]
+                .as_str()
+                .is_some_and(|version| version.starts_with("2.9."))
+        {
+            return Err(Status::HarnessUnavailable);
+        }
+        self.call(
+            2,
+            "session/resume",
+            json!({"sessionId":session,"cwd":workspace,"mcpServers":[]}),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    async fn prompt(&mut self, session: &str) -> Result<(), Status> {
+        let reply = self.call(3, "session/prompt", json!({
+            "sessionId":session,
+            "prompt":[{"type":"text","text":"ReasonBraid mail is waiting. Check your enrolled inbox."}],
+            "_meta":{"rejectIfBusy":true},
+        })).await?;
+        if reply["stopReason"] != "end_turn" {
+            return Err(Status::Unconfirmed);
+        }
+        Ok(())
+    }
+
+    async fn close(mut self, session: &str) -> Result<(), Status> {
+        self.call(4, "session/close", json!({"sessionId":session}))
+            .await?;
+        drop(self.stdin);
+        let exit = self.process.wait().await.map_err(|_| Status::Unconfirmed)?;
+        if exit.success() {
+            Ok(())
+        } else {
+            Err(Status::Unconfirmed)
+        }
+    }
+}
+
+/// Attempt one authorized wake for a saved Kimi Code CLI session.
+pub async fn run(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let grant = Grant::read()?;
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    if role.id != grant.role_id.to_string() {
+        return Err(CliError::usage(
+            "The wake grant identifies a different mailbox role.".into(),
+        ));
+    }
+    if grant.remaining().is_zero() {
+        return Ok(Status::InactiveGrant.json());
+    }
+    let path = listener_path(cfg, &api, &role);
+    let stopped = || -> Result<bool, CliError> {
+        Ok(MailboxRecord::read(&path.join("managed/control"))?.as_deref() == Some(b"stop"))
+    };
+    if stopped()? {
+        return Ok(Status::InactiveGrant.json());
+    }
+    if !kimi_cli::is_paired_session(&path, &grant.session_id)? {
+        return Err(CliError::usage(
+            "The Kimi session must be paired with this saved role.".into(),
+        ));
+    }
+    let record = MailboxRecord::open(&path.join("kimi-wake-receipts").join(&grant.session_id))?;
+    let mut receipts = Receipts::read(&record)?;
+    if receipts.pending.is_some() {
+        return Ok(Status::Unconfirmed.json());
+    }
+    let senders = grant.senders.iter().map(ToString::to_string).collect();
+    let mut cursor = None;
+    let mut seen = HashSet::new();
+    let message = loop {
+        let page = candidate_page(
+            &api,
+            &role.id,
+            &senders,
+            &grant.kinds,
+            grant.since,
+            200,
+            cursor.as_deref(),
+        )
+        .await?;
+        if grant.remaining().is_zero() {
+            return Ok(Status::InactiveGrant.json());
+        }
+        if let Some(message) = page
+            .message_ids
+            .into_iter()
+            .find(|id| !receipts.settled.contains(id))
+        {
+            break message;
+        }
+        let Some(next) = page.next else {
+            return Ok(Status::WaitingForMail.json());
+        };
+        if !seen.insert(next.clone()) {
+            return Err(CliError::Malformed(
+                "Repeated Kimi wake candidate cursor.".into(),
+            ));
+        }
+        cursor = Some(next);
+    };
+    let home = workspace_home(&grant.kimi_home)?;
+    let workspace = std::env::current_dir().map_err(|error| {
+        CliError::state(format!(
+            "Could not locate the Kimi session work directory: {error}"
+        ))
+    })?;
+    let mut acp = match Acp::launch(&home, cfg, &api.base) {
+        Ok(acp) => acp,
+        Err(status) => return Ok(status.json()),
+    };
+    match timeout(REQUEST_TIMEOUT, acp.prepare(&grant.session_id, &workspace)).await {
+        Ok(Ok(())) => (),
+        Ok(Err(Status::SessionHeld)) => return Ok(Status::SessionHeld.json()),
+        _ => return Ok(Status::HarnessUnavailable.json()),
+    }
+    if grant.remaining().is_zero()
+        || stopped()?
+        || !kimi_cli::is_paired_session(&path, &grant.session_id)?
+    {
+        return Ok(Status::InactiveGrant.json());
+    }
+    receipts.pending = Some(message.clone());
+    receipts.save(&record)?;
+    let status = match timeout(grant.remaining(), acp.prompt(&grant.session_id)).await {
+        Ok(Ok(())) => match timeout(REQUEST_TIMEOUT, acp.close(&grant.session_id)).await {
+            Ok(Ok(())) => {
+                receipts.pending = None;
+                receipts.settled.insert(message);
+                receipts.save(&record)?;
+                Status::Completed
+            }
+            _ => Status::Unconfirmed,
+        },
+        Ok(Err(Status::SessionHeld)) => {
+            receipts.pending = None;
+            receipts.save(&record)?;
+            Status::SessionHeld
+        }
+        Ok(Err(Status::ApprovalRequired)) => Status::ApprovalRequired,
+        _ => Status::Unconfirmed,
+    };
+    Ok(status.json())
+}

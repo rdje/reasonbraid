@@ -266,7 +266,7 @@ pub(crate) fn load_mailbox(path: &std::path::Path) -> Result<StateFile, CliError
 /// A separate mailbox record under the same descriptor-relative path and lock
 /// checks as the mailbox state. The caller owns its codec and transitions.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub(crate) use unix::MailboxRecord;
+pub(crate) use unix::{mailbox_workspace_root, MailboxRecord};
 
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
 pub(super) fn load(_: &std::path::Path) -> Result<StateFile, CliError> {
@@ -381,6 +381,12 @@ mod unix {
             }
         }
         repository(cwd).map_err(|_| invalid("run rb mailbox from within your Git worktree"))
+    }
+
+    pub(crate) fn mailbox_workspace_root() -> Result<std::path::PathBuf, CliError> {
+        let cwd = std::env::current_dir()
+            .map_err(|error| failure("current worktree lookup failed", error))?;
+        Ok(mailbox_repository(&cwd)?.to_path_buf())
     }
 
     fn require_ignored_state(root: &Path, relative: &Path) -> Result<(), CliError> {

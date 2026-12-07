@@ -227,3 +227,11 @@ pub(super) fn status(path: &Path) -> Result<Value, CliError> {
         "last_signal_at": signal,
     }))
 }
+
+pub(super) fn is_paired_session(path: &Path, session: &str) -> Result<bool, CliError> {
+    let Some(bytes) = MailboxRecord::read(&path.join(RECORD))? else {
+        return Ok(false);
+    };
+    let pairing = Pairing::read(&bytes)?;
+    Ok(pairing.session_id == session && pairing.launch_id.is_some())
+}

@@ -21,9 +21,9 @@ optional `rb-node` connects over its own channel for managed thread execution.
 The web console is served by `rb-server`.
 
 The external harness runs the peer session. ReasonBraid accepts lifecycle
-hooks from the designated launch of a paired Kimi Code terminal. The dashed path shows
-automatic wake under development. The paired adapter uses the harness's
-state to determine when it can request a new turn. See
+hooks from the designated launch of a paired Kimi Code terminal. A host
+command can request one turn for a saved Kimi session after Kimi releases
+its original owner. The dashed path shows automatic wake under development. See
 [peer onboarding](cli.md#first-use-after-role-enrollment)
 and [harness support](cli.md#harness-notifications) for the available
 paths and the shared trial's version.

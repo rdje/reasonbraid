@@ -2288,6 +2288,157 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
 }
 
 #[tokio::test]
+async fn kimi_wake_checks_ownership_and_settles_after_graceful_close() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = Fixture::new();
+    let owner = AgentRoleId::new().to_string();
+    let sender = AgentRoleId::new().to_string();
+    let tenant = TenantId::new().to_string();
+    let observed = reasonbraid_core::UtcTimestamp::now();
+    let pending = Arc::new(Mutex::new("msg_kimi_first".to_owned()));
+    let pending_msg = pending.clone();
+    let approved_sender = sender.clone();
+    let identity = json!({"principal_id":owner,"tenant_id":tenant,"name":"kimi-peer"});
+    let router = Router::new()
+        .route(
+            "/v1/messages/identity",
+            get(move || {
+                let identity = identity.clone();
+                async move { Json(identity) }
+            }),
+        )
+        .route(
+            "/v1/messages",
+            get(move || {
+                let pending = pending_msg.clone();
+                let sender = approved_sender.clone();
+                async move {
+                    Json(json!({"messages":[{
+                  "message_id": *pending.lock().await, "sender_id": sender,
+                  "kind":"question","created_at":observed,"body":"private mock message"
+                }],"next":null}))
+                }
+            }),
+        );
+    let tcp = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", tcp.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(tcp, router).await.unwrap() });
+
+    let home = fixture.0.join("kimi-home");
+    let binary = fixture.0.join("kimi");
+    let mode = fixture.0.join("mode");
+    let methods = fixture.0.join("calls");
+    std::fs::create_dir(&home).unwrap();
+    std::fs::write(&mode, "held").unwrap();
+    std::fs::write(&binary, r#"#!/usr/bin/env python3
+import json
+import os
+import pathlib
+import sys
+
+assert sys.argv[1:] == ["acp"]
+assert os.environ["KIMI_CODE_NO_AUTO_UPDATE"] == "1"
+assert "REASONBRAID_KIMI_LAUNCH_ID" not in os.environ
+mode = pathlib.Path(os.environ["RB_KIMI_TEST_MODE"]).read_text()
+log = pathlib.Path(os.environ["RB_KIMI_TEST_METHODS"])
+for line in sys.stdin:
+    request = json.loads(line)
+    method = request["method"]
+    with log.open("a") as calls:
+        calls.write(method + "\n")
+    response = {"jsonrpc": "2.0", "id": request["id"], "result": {}}
+    if method == "initialize":
+        response["result"] = {"protocolVersion": 1, "agentInfo": {"name": "Kimi Code CLI", "version": "2.9.0"}}
+    elif method == "session/resume" and mode == "held":
+        del response["result"]
+        response["error"] = {"code": -32603, "data": {"details": "This session is in use by another Kimi Code CLI instance."}}
+    elif method == "session/prompt":
+        assert request["params"]["_meta"]["rejectIfBusy"] is True
+        assert request["params"]["prompt"][0]["text"] == "ReasonBraid mail is waiting. Check your enrolled inbox."
+        response["result"] = {"stopReason": "end_turn"}
+    elif method == "session/close" and mode == "uncertain":
+        break
+    print(json.dumps(response), flush=True)
+"#).unwrap();
+    std::fs::set_permissions(&binary, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let state_dir = fixture.0.join("state");
+    let launcher = uuid::Uuid::now_v7().to_string();
+    let invoke = async |args: &[&str], input: Option<&str>| {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        let mut path = vec![fixture.0.clone()];
+        path.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap()));
+        command
+            .env("PATH", std::env::join_paths(path).unwrap())
+            .env("RB_KIMI_TEST_MODE", &mode)
+            .env("RB_KIMI_TEST_METHODS", &methods)
+            .env("REASONBRAID_CLI_STATE", &state_dir)
+            .env("REASONBRAID_KIMI_LAUNCH_ID", &launcher)
+            .env("REASONBRAID_SERVER", &base);
+        run_rb(command, args, input).await
+    };
+    let link = format!("{base}/onboarding?tenant_id={tenant}");
+    let role_input = format!("{owner}\n");
+    let (ok, out, err) = invoke(
+        &[
+            "mailbox",
+            "connect",
+            &link,
+            "--save-only",
+            "--kimi-session",
+            "session_fixture",
+        ],
+        Some(&role_input),
+    )
+    .await;
+    assert!(
+        ok && out.contains("Paired a Kimi Code session."),
+        "{out}: {err}"
+    );
+
+    let root = fixture.0.ancestors().nth(3).unwrap();
+    let grant = json!({
+        "role_id": owner,
+        "session_id": "session_fixture",
+        "kimi_home": home.strip_prefix(root).unwrap(),
+        "senders": [sender],
+        "kinds": ["question"],
+        "since": observed.checked_sub_duration(Duration::from_secs(60)).unwrap(),
+        "expires_at": observed.checked_add_duration(Duration::from_secs(60)).unwrap(),
+    })
+    .to_string();
+    let wake = async |expected: &str| {
+        let (ok, out, err) = invoke(&["mailbox", "wake", "kimi-once"], Some(&grant)).await;
+        assert!(ok, "{err}");
+        assert_eq!(
+            serde_json::from_str::<Value>(&out).unwrap()["status"],
+            expected
+        );
+    };
+    wake("session_held").await;
+    assert_eq!(
+        std::fs::read_to_string(&methods).unwrap(),
+        "initialize\nsession/resume\n"
+    );
+
+    std::fs::write(&mode, "finished").unwrap();
+    wake("completed").await;
+    let completed = std::fs::read_to_string(&methods).unwrap();
+    assert!(completed.ends_with("session/prompt\nsession/close\n"));
+    wake("waiting_for_mail").await;
+    assert_eq!(std::fs::read_to_string(&methods).unwrap(), completed);
+
+    *pending.lock().await = "msg_kimi_second".into();
+    std::fs::write(&mode, "uncertain").unwrap();
+    wake("unconfirmed").await;
+    let uncertain = std::fs::read_to_string(&methods).unwrap();
+    std::fs::write(&mode, "finished").unwrap();
+    wake("unconfirmed").await;
+    assert_eq!(std::fs::read_to_string(&methods).unwrap(), uncertain);
+    server.abort();
+}
+
+#[tokio::test]
 async fn role_wait_reconnects_and_reads_only_on_ready_and_new_mail() {
     let fixture = Fixture::new();
     let role = AgentRoleId::new().to_string();

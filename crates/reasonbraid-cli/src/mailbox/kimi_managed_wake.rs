@@ -3,9 +3,8 @@
 use super::{
     events::can_reconnect,
     kimi_acp::{self, DispatchError, Grant, KimiReceiptAction, Status},
-    kimi_cli,
-    kimi_terminal_process::ChildIdentity,
-    listener_path, role_mailbox,
+    kimi_cli, listener_path, role_mailbox,
+    terminal_process::ChildIdentity,
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
 use reasonbraid_core::UtcTimestamp;

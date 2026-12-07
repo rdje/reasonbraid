@@ -1,4 +1,4 @@
-//! Native identity of the specific child started by a Kimi terminal launcher.
+//! Native identity of a child started by a host-owned terminal launcher.
 
 use serde::{Deserialize, Serialize};
 use std::io;

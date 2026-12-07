@@ -455,6 +455,12 @@ enum MailboxListenerCommand {
     KimiHook,
     /// Run the paired Kimi Code CLI terminal and observe its process exit.
     KimiTerminal,
+    /// Run one host-owned Claude Code terminal for the saved role.
+    ClaudeTerminal {
+        /// Private, ignored Claude Code configuration directory in this worktree.
+        #[arg(long)]
+        config_dir: std::path::PathBuf,
+    },
     /// Run one stoppable local listener in the foreground with activity text.
     Run {
         /// Choose how much ReasonBraid activity to display.
@@ -2060,6 +2066,20 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 &state,
                 as_.as_deref(),
                 explicit_server,
+            )
+            .await
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::ClaudeTerminal { config_dir },
+        }) => {
+            reasonbraid_cli::mailbox::run_claude_terminal(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+                &config_dir,
             )
             .await
         }

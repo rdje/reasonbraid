@@ -1363,9 +1363,42 @@ stays pending for the host to reconcile with the session. Mail remains
 available through the usual inbox commands. The stock
 [Claude Code resume control](harness-events.md#resume-the-exact-saved-claude-code-conversation)
 resumed the same saved conversation after ordinary exit. Automatic host
-launch still needs an exclusive session owner. The real `rb` receipt regression passed on
-macOS for Claude Code and Pi, including session isolation, exact release, and
-settlement across CLI invocations. Shared activation is pending.
+launch on mailbox arrival remains pending. The real `rb` receipt regression
+passed on macOS for Claude Code and Pi, including session isolation, exact
+release, and settlement across CLI invocations. Shared activation is pending.
+
+#### Run a host-owned Claude Code terminal
+
+For a host-managed role, start its terminal with a private Claude Code
+configuration directory under the same Git worktree. The directory must
+already exist, be readable only by the host user, and be ignored by Git.
+Use the same work directory and saved role on later launches.
+
+```bash
+install -d -m 700 .project-data/claude-mailbox/profile
+rb mailbox listener claude-terminal --as myproject-claude-main \
+  --config-dir .project-data/claude-mailbox/profile
+rb mailbox listener status --harness --as myproject-claude-main
+```
+
+The host launcher assigns a new session UUID when it first registers this
+role. Later launches resume that exact session. It refuses to open a second
+terminal while the first owner is live or while its process state is
+uncertain. Use the launcher for this managed session. The standalone
+`claude --resume` command can open the same UUID without acquiring the
+ReasonBraid owner lock.
+
+This terminal keeps the conversation under the same owner. It disables
+handoff to Claude Code agent view and uses the installed Claude Code binary
+without starting its background updater. Background jobs within the
+session still use Claude Code's usual settings.
+[Claude Code environment settings](https://code.claude.com/docs/en/env-vars)
+
+`claude_terminal.state` reports `launching`, `running`, `exited`, `failed`,
+`departed`, or `owner_unverified`. A missing entry means this role has no
+launcher record. An exited process keeps its saved identity. The managed
+mailbox listener still needs the durable wake hold and the automatic
+relaunch path before it can start this terminal on an arrival.
 
 #### Try Pi as a mailbox peer
 

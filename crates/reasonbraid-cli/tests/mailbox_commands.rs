@@ -295,6 +295,180 @@ async fn paired_codex_session_state_uses_only_exact_metadata() {
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test]
+async fn claude_terminal_owns_the_exact_session_across_launches() {
+    use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+    use tokio::io::{AsyncBufReadExt, BufReader};
+
+    let fixture = Fixture::new();
+    let root = fixture.0.ancestors().nth(3).unwrap();
+    let config = fixture.0.join("claude-state");
+    let alternate = fixture.0.join("other-state");
+    for path in [&config, &alternate] {
+        std::fs::DirBuilder::new().mode(0o700).create(path).unwrap();
+    }
+    let private = |path: &std::path::Path| {
+        path.strip_prefix(root)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_owned()
+    };
+    let config_arg = private(&config);
+    let bin = fixture.0.join("bin");
+    std::fs::create_dir(&bin).unwrap();
+    let claude = bin.join("claude");
+    std::fs::write(
+        &claude,
+        concat!(
+            "#!/bin/sh\n",
+            "test \"$CLAUDE_CODE_DISABLE_AGENT_VIEW:$DISABLE_AUTOUPDATER\" = 1:1 || exit 1\n",
+            "printf '%s\\n' \"$1\" \"$2\" \"$CLAUDE_CONFIG_DIR\" \"$TMPDIR\"\n",
+            "IFS= read -r line && test \"$line\" = finish\n",
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(&claude, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let directory = fixture.0.join("state");
+    let mut state = StateFile {
+        version: 1,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "worker".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: AgentRoleId::new().to_string(),
+            tenant: TenantId::new().to_string(),
+            server: None,
+        },
+    );
+    state.save(&directory).unwrap();
+    let path = std::env::join_paths(std::iter::once(bin).chain(std::env::split_paths(
+        &std::env::var_os("PATH").unwrap_or_default(),
+    )))
+    .unwrap();
+    let command = || {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        command
+            .current_dir(root)
+            .env("PATH", &path)
+            .env("REASONBRAID_CLI_STATE", &directory)
+            .env("REASONBRAID_SERVER", "http://127.0.0.1:9");
+        command
+    };
+    fn arguments(config: &str) -> [&str; 7] {
+        [
+            "mailbox",
+            "listener",
+            "claude-terminal",
+            "--as",
+            "worker",
+            "--config-dir",
+            config,
+        ]
+    }
+
+    async fn terminal_status(command: tokio::process::Command) -> Value {
+        let (ok, out, error) = run_rb(
+            command,
+            &[
+                "mailbox",
+                "listener",
+                "status",
+                "--as",
+                "worker",
+                "--harness",
+            ],
+            None,
+        )
+        .await;
+        assert!(ok, "{error}");
+        serde_json::from_str::<Value>(&out).unwrap()["claude_terminal"].clone()
+    }
+
+    let launch = || {
+        command()
+            .args(arguments(&config_arg))
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .kill_on_drop(true)
+            .spawn()
+            .unwrap()
+    };
+    let mut first = launch();
+    let mut output = BufReader::new(first.stdout.take().unwrap()).lines();
+    let opened = tokio::time::timeout(Duration::from_secs(8), async {
+        assert_eq!(output.next_line().await.unwrap().unwrap(), "--session-id");
+        let id = output.next_line().await.unwrap().unwrap();
+        assert_eq!(uuid::Uuid::parse_str(&id).unwrap().to_string(), id);
+        assert_eq!(
+            std::path::Path::new(&output.next_line().await.unwrap().unwrap()),
+            config
+        );
+        let temporary = PathBuf::from(output.next_line().await.unwrap().unwrap());
+        assert!(temporary.starts_with(&directory) && temporary.is_dir());
+        id
+    })
+    .await
+    .unwrap();
+    let (ok, out, error) = run_rb(command(), &arguments(&config_arg), None).await;
+    assert!(!ok && out.is_empty() && error.contains("lock"), "{error}");
+    first
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"finish\n")
+        .await
+        .unwrap();
+    assert!(tokio::time::timeout(Duration::from_secs(8), first.wait())
+        .await
+        .unwrap()
+        .unwrap()
+        .success());
+    assert_eq!(
+        terminal_status(command()).await,
+        json!({"session_id": opened, "state": "exited"})
+    );
+
+    let (ok, out, error) = run_rb(command(), &arguments(&private(&alternate)), None).await;
+    assert!(
+        !ok && out.is_empty() && error.contains("configuration directory"),
+        "{error}"
+    );
+    let mut resumed = launch();
+    let mut input = resumed.stdin.take().unwrap();
+    let mut output = BufReader::new(resumed.stdout.take().unwrap()).lines();
+    tokio::time::timeout(Duration::from_secs(8), async {
+        assert_eq!(output.next_line().await.unwrap().unwrap(), "--resume");
+        assert_eq!(output.next_line().await.unwrap().unwrap(), opened);
+        while terminal_status(command()).await["state"] != "running" {
+            tokio::time::sleep(Duration::from_millis(25)).await;
+        }
+    })
+    .await
+    .unwrap();
+    resumed.kill().await.unwrap();
+    assert_eq!(
+        terminal_status(command()).await["state"],
+        "owner_unverified"
+    );
+    let (ok, out, error) = run_rb(command(), &arguments(&config_arg), None).await;
+    assert!(
+        !ok && out.is_empty() && error.contains("owner is still live"),
+        "{error}"
+    );
+    input.write_all(b"finish\n").await.unwrap();
+    drop(input);
+    tokio::time::timeout(Duration::from_secs(8), async {
+        while output.next_line().await.unwrap().is_some() {}
+    })
+    .await
+    .unwrap();
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
 async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
     use async_tungstenite::{tokio::accept_async, tungstenite::Message};
     use futures_util::StreamExt;

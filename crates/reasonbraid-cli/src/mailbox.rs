@@ -3,6 +3,8 @@
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod check_in;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod claude_terminal;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod codex_wake;
 mod events;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -11,8 +13,6 @@ mod kimi_acp;
 mod kimi_cli;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod kimi_managed_wake;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-mod kimi_terminal_process;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_activity;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -25,12 +25,16 @@ mod listener_worker;
 mod policy_review;
 #[cfg(unix)]
 mod session;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod terminal_process;
 mod wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod wake_receipt;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use check_in::{run_check_in, CheckInAction};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use claude_terminal::run as run_claude_terminal;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use codex_wake::managed::{
     configure as configure_codex_wake, configure_with_daemon as configure_codex_wake_with_daemon,
@@ -623,6 +627,9 @@ pub fn run_listener_status(
         }
         if let Some(wake) = codex_wake::managed::status(&path)? {
             status["codex_wake"] = wake;
+        }
+        if let Some(owner) = claude_terminal::status(&path)? {
+            status["claude_terminal"] = owner;
         }
     }
     Ok(format!("{status}\n"))

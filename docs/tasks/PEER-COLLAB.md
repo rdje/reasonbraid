@@ -52699,13 +52699,34 @@ silently promoted.
                   The installed host needs session ownership beyond UUID
                   equality. [Claude Code sessions](https://code.claude.com/docs/en/sessions).
               - ID: `PEER-COLLAB.7.3.1.9.4.3.2`
-                Status: `pending` — let the managed watcher recover its paired Claude Code process.
+                Status: `active` — let the managed watcher recover its paired Claude Code process.
                 Owner: engineering, exclusive launch and durable holds.
                 Acceptance: acquire the exact host-managed owner before
                   resuming. Preserve operator pause, approvals and pending
                   receipts across process exit and restart. Refuse unknown
                   ownership or a changed pairing. Qualify through real `rb`
                   and stock Claude Code with repeated arrivals.
+                - ID: `PEER-COLLAB.7.3.1.9.4.3.2.1`
+                  Status: `done` — establish the host-managed Claude Code session owner.
+                  Owner: REASONBRAID-REPAIR-2020 after clean `6fe08713`.
+                  Acceptance: start a fresh UUID once through the host's
+                    private worktree configuration. Save its exact binding
+                    and serialize later terminal launches. Record the native
+                    child across wrapper loss. Refuse concurrent and
+                    uncertain owners and changes to the saved role or path.
+                - ID: `PEER-COLLAB.7.3.1.9.4.3.2.2`
+                  Status: `pending` — carry the Claude Code admission hold across process exit.
+                  Owner: engineering, durable mod state before host restart.
+                  Acceptance: persist deliberate and approval holds and the
+                    last settled ordinary state for the owned session. Keep
+                    unknown work and pending receipts from admitting wakes.
+                - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3`
+                  Status: `pending` — start Claude Code on an eligible managed arrival.
+                  Owner: engineering, exact restart and recurring wake.
+                  Acceptance: require the host ownership and hold evidence,
+                    recheck the grant and resume the exact saved UUID. Verify
+                    delivery after exit and restart against real `rb` and the
+                    stock runtime without displacing a live owner.
             - ID: `PEER-COLLAB.7.3.1.9.4.4`
               Status: `done` — verify Claude Code and Pi wake receipts through the real CLI.
               Owner: REASONBRAID-REPAIR-2017 after clean `76bc2de6`.
@@ -52902,7 +52923,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.4.3.2` | `pending` | Recover the exact Claude Code owner safely through the managed mailbox watcher. |
+| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.2` | `pending` | Carry the exact Claude Code admission hold across process exit. |
+| 1vge | `PEER-COLLAB.7.3.1.9.4.3.2.1` | `done` | The host launcher binds the exact Claude Code session and rejects duplicate ownership after wrapper loss. |
 | 1vk | `PEER-COLLAB.7.3.1.9.4.3.1` | `done` | Stock Claude Code resumed the same conversation and allowed a separate live process to open that UUID. |
 | 1vgb | `PEER-COLLAB.7.3.1.9.3.7.3` | `done` | The stock Codex tool wait returned the exact arrival to the original turn and preserved independent work. |
 | 1vgd | `PEER-COLLAB.7.3.1.9.4.4` | `done` | The real CLI passed Claude Code and Pi receipt isolation, release and settlement checks. |
@@ -98001,3 +98023,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The ordinary managed mod and native admission controls pass again, including busy, approval and interruption holds and late grant revocation. No real peer transcript or provider credential was used.
 - [x] **LOCKSTEP** — Record the stock behavior, reproducible control and need for an exclusive managed owner in the mdBook before wiring host recovery.
 - Commit: REASONBRAID-REPAIR-2019 (leaf PEER-COLLAB.7.3.1.9.4.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.4.3.2.1
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2020 | Establish the host-owned Claude Code terminal
+- Behavior: `rb mailbox listener claude-terminal --config-dir DIR` allocates an exact session for the saved role and private worktree configuration. Later launches use that UUID and refuse a different workspace or configuration, a live owner, or an uncertain launch. The worker's exact native PID and start evidence survive wrapper loss. `listener status --harness` displays that owner by role.
+- Limits: The real CLI check uses an owned native command fixture for process state and signals. A separate stock Claude Code 2.1.335 control accepted the same host-generated UUID format. Launching from mailbox arrivals and preserving the mod's holds across exits remain owned by `PEER-COLLAB.7.3.1.9.4.3.2.2` and `PEER-COLLAB.7.3.1.9.4.3.2.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The stock duplicate-resume control in REASONBRAID-REPAIR-2019 admitted a second process to the same conversation. A simple wrapper lock cannot protect the native child after the wrapper is killed.
+- [x] **ROOT CAUSE** — The native resume flag selects a conversation, while process identity and exit are host lifecycle facts. Agent view can hand a conversation to a separate process, so the wrapper must retain ownership across its supported native surface. [Claude Code environment settings](https://code.claude.com/docs/en/env-vars).
+- [x] **FIX** — Hold the role-scoped record lock through launch and exit. Publish a launch fence before starting and reuse the exact child identity API already used by Kimi. Retain the fence when the exact child state is unknown. Use a private, ignored worktree configuration and temporary directory. Disable agent view handoff and background self-update for this host-owned terminal.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands claude_terminal_owns_the_exact_session_across_launches -- --exact --test-threads=1` passes on the final build. It checks a fresh UUID, same-ID resume, configuration mismatch, concurrent refusal, an orphaned live child and worktree-local native configuration and temporary paths. The stock probe substituted a UUIDv7 for the seed fixture's `--session-id` and observed an exact successful result for that UUID.
+- [x] **NO REGRESSION** — The final integration-test binary passes `kimi_host_terminal_records_its_abrupt_child_exit` after sharing the process identity module. The admitted one-worker run and monitor finished before RGX's window. Peak measured host memory was 79.7%. Final checkout CLI SHA-256 `044d0a11c8d81c9baa60462c75dce622537d6b00c5446c1dc85167c99d791875`.
+- [x] **LOCKSTEP** — Document the supported launcher, role ownership, native handoff limit, status output and later automatic recovery owner. Continue with the durable native admission hold.
+- Commit: REASONBRAID-REPAIR-2020 (leaf PEER-COLLAB.7.3.1.9.4.3.2.1).

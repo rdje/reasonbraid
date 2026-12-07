@@ -3237,6 +3237,7 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
     assert_eq!(selected["owned"], true);
     assert_eq!(held["lock"]["device"], metadata.dev().to_string());
     assert_eq!(held["lock"]["inode"], metadata.ino().to_string());
+    assert!(held["worker"].is_null());
     let alias = owner_status("same-role", true).await;
     assert_eq!(alias["owner"], *held);
     assert_eq!(alias["managed"], false);
@@ -3283,11 +3284,45 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
     let independent_status = owner_status("other", true).await;
     assert_ne!(independent_status["owner"]["binding"], binding);
     assert_eq!(independent_status["stream"], "ready");
+    let independent_worker = &independent_status["owner"]["worker"];
+    let independent_pid = independent.id().unwrap();
+    assert_eq!(independent_worker["pid"], independent_pid);
+    let independent_registration =
+        uuid::Uuid::parse_str(independent_worker["registration"].as_str().unwrap()).unwrap();
+    let image = &independent_worker["image"];
+    #[cfg(target_os = "linux")]
+    {
+        let mapped = std::fs::metadata(format!("/proc/{independent_pid}/exe")).unwrap();
+        assert_eq!(
+            *image,
+            json!({"kind": "executable_file", "device": mapped.dev().to_string(), "inode": mapped.ino().to_string()})
+        );
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let inspected = std::process::Command::new("dwarfdump")
+            .args(["--uuid", env!("CARGO_BIN_EXE_rb")])
+            .output()
+            .unwrap();
+        assert!(inspected.status.success());
+        assert_eq!(image["kind"], "mach_o_uuid");
+        let loaded = image["uuid"].as_str().unwrap();
+        assert!(String::from_utf8_lossy(&inspected.stdout)
+            .split_ascii_whitespace()
+            .any(|token| token.eq_ignore_ascii_case(loaded)));
+    }
     owner.kill().await.unwrap();
     assert_ownership("primary", false).await;
     assert!(owner_status("primary", false).await["owner"].is_null());
     assert_ownership("other", true).await;
     let (mut replacement, _replacement_notices) = start("same-role", true).await;
+    let replacement_status = owner_status("primary", false).await;
+    let replacement_worker = &replacement_status["owner"]["worker"];
+    assert_eq!(replacement_worker["pid"], replacement.id().unwrap());
+    assert_ne!(
+        replacement_worker["registration"],
+        independent_registration.to_string()
+    );
     assert_stop("primary", true).await;
     let stopped = tokio::time::timeout(Duration::from_secs(5), replacement.wait())
         .await
@@ -3297,10 +3332,35 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
     assert_stop("same-role", false).await;
     assert_ownership("primary", false).await;
     assert_stream("same-role", false, false, None).await;
+    assert!(owner_status("primary", false).await["owner"].is_null());
+    {
+        // Simulate the locks of a legacy managed listener taking over a
+        // binding whose previous worker left a registration snapshot behind.
+        use rustix::fs::{flock, FlockOperation};
+        let bound = directory.join("listeners").join(binding);
+        assert!(bound.join("managed/worker/state.json").is_file());
+        let _legacy_locks = ["state.lock", "managed/state.lock"].map(|name| {
+            let file = std::fs::File::open(bound.join(name)).unwrap();
+            flock(&file, FlockOperation::NonBlockingLockExclusive).unwrap();
+            file
+        });
+        let legacy = owner_status("primary", true).await;
+        assert_eq!(legacy["owned"], true);
+        assert_eq!(legacy["managed"], true);
+        assert_eq!(legacy["owner"]["lock"], held["lock"]);
+        assert!(legacy["owner"]["worker"].is_null());
+    }
     assert_ownership("other", true).await;
     assert!(independent.try_wait().unwrap().is_none());
     let (mut restarted, _restarted_notices) = start("primary", true).await;
     assert_stream("same-role", true, true, Some("ready")).await;
+    let restarted_status = owner_status("same-role", false).await;
+    let restarted_worker = &restarted_status["owner"]["worker"];
+    assert_eq!(restarted_worker["pid"], restarted.id().unwrap());
+    assert_ne!(
+        restarted_worker["registration"],
+        replacement_worker["registration"]
+    );
     restarted.kill().await.unwrap();
     assert_stop("primary", false).await;
     assert_stream("primary", false, false, None).await;

@@ -52019,7 +52019,7 @@ silently promoted.
                   subscription continuity. Notify the affected peers.
                   Treat automatic wake as a separately qualified capability.
               - ID: `PEER-COLLAB.7.3.1.5.4.3.2`
-                Status: `active` — diagnose an existing listener owner by role.
+                Status: `done` — diagnose a listener owner and its loaded worker by role.
                 Owner: engineering, after the managed Kimi wake slice.
                 Reproduction: after guide 24, FSMGen's exact status was
                   `owned:true`, `managed:false`, and `stream:null`.
@@ -52051,8 +52051,8 @@ silently promoted.
                     subscription or modifying the store. A free binding
                     reports no lock identity. Old workers stay running.
                 - ID: `PEER-COLLAB.7.3.1.5.4.3.2.2`
-                  Status: `pending` — show the live managed worker and its loaded build.
-                  Owner: engineering, after exact role-lock diagnostics.
+                  Status: `done` — show the live managed worker and its loaded build.
+                  Owner: REASONBRAID-REPAIR-2002, after clean `a94eb6f8`.
                   Acceptance: show the exact live managed worker's PID,
                     registration and loaded image identity. A retained
                     record gives no PID after exit or for a legacy worker.
@@ -52596,7 +52596,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. Exact lock diagnostics and the focused follower replacement controls passed. Next `PEER-COLLAB.7.3.1.5.4.3.2.2` adds loaded-build registration. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. Exact lock and loaded-worker diagnostics and focused follower replacement controls passed. Next `PEER-COLLAB.7.3.1.5.4.3.7.3` covers the status and stop observers during publication. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97429,3 +97429,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The hardlink control witnesses two links on both the named file and the opened descriptor and requires a state error with no display output. The original implementation also refuses that control with a deadline that accommodates local startup. The existing state-size, unsafe working file and lock checks pass on the repair.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and storage chapters. Queue status and stop reader checks under `PEER-COLLAB.7.3.1.5.4.3.7.3` and resume loaded-build registration under `PEER-COLLAB.7.3.1.5.4.3.2.2`.
 - Commit: REASONBRAID-REPAIR-2001 (leaf PEER-COLLAB.7.3.1.5.4.3.7.2).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.3.2.2
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2002 | Show the managed worker's loaded image
+- Behavior: `rb mailbox listener status --owner` reports the live managed worker's PID, registration ID and loaded image when available. It keeps reporting the role lock for older listeners.
+- Limits: The real CLI integration passed on macOS. Linux uses read-only executable file metadata from procfs and retains a platform-specific test assertion. Shared activation and live harness qualification are pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing checkout CLI's read-only status for `reasonbraid-codex-main` showed an owned, managed and ready binding plus its exact role lock. Its owner object contained no worker registration.
+- [x] **ROOT CAUSE** — The older status implementation serialized the role binding and lock identity. The managed run held a registration lock and published its stream and activity state without publishing process or image identity.
+- [x] **FIX** — Publish the worker identity before taking the managed registration lock. Hold its own record lock throughout the managed run. Status verifies the record across the live-lock checks so a retained record is insufficient to identify a live worker.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_listener_excludes_aliases_and_can_restart_after_owner_exit -- --exact` passes. It matches the PID to the fixture child, compares the loaded Mach-O UUID to `dwarfdump --uuid`, and verifies a fresh registration when the worker restarts.
+- [x] **NO REGRESSION** — The same real CLI test checks aliases, separate roles, stop, a free binding and legacy managed locks with a retained worker record. A read-only live check using the new checkout CLI reports the existing managed listener ready with its role lock and a null worker identity.
+- [x] **LOCKSTEP** — Update the CLI help and the mdBook's CLI and storage chapters. Continue with `PEER-COLLAB.7.3.1.5.4.3.7.3`.
+- Commit: REASONBRAID-REPAIR-2002 (leaf PEER-COLLAB.7.3.1.5.4.3.2.2).

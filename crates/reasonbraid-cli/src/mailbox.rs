@@ -16,6 +16,8 @@ mod listener_activity;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_supervisor;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod listener_worker;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod policy_review;
 #[cfg(unix)]
 mod session;
@@ -589,15 +591,17 @@ pub fn run_listener_status(
         (json!({"owned": lock.is_some()}), lock)
     };
     if with_owner {
-        status["owner"] = json!(lock.map(|lock| {
-            json!({
+        status["owner"] = match lock {
+            Some(lock) => json!({
                 "binding": path.file_name().and_then(std::ffi::OsStr::to_str),
                 "lock": {
                     "device": lock.dev().to_string(),
                     "inode": lock.ino().to_string(),
                 },
-            })
-        }));
+                "worker": listener_worker::observe(&path.join("managed"))?,
+            }),
+            None => Value::Null,
+        };
     }
     if with_harness {
         status["harness"] = kimi_cli::status(&path)?;
@@ -721,7 +725,7 @@ pub async fn run_managed_listener(
     } else {
         None
     };
-    let (_registration, control, stream, mut activity_log) = {
+    let (_registration, _worker, control, stream, mut activity_log) = {
         // A stop and a new registration observe the same serialization lock.
         let record = MailboxRecord::open(&managed.join("control"))?;
         if supervisor.is_some() && !listener_should_run(record.load()?)? {
@@ -732,11 +736,18 @@ pub async fn run_managed_listener(
         let initial_state = json!(ListenerStreamState::Connecting).to_string();
         stream.publish(initial_state.as_bytes())?;
         let activity_log = listener_activity::ActivityWriter::open(&managed.join("activity"))?;
+        let worker = listener_worker::publish(&managed)?;
         let registration = MailboxRecord::open_with_observers(&managed)?;
         if supervisor.is_none() {
             record.publish(b"running")?;
         }
-        (registration, record.into_reader(), stream, activity_log)
+        (
+            registration,
+            worker,
+            record.into_reader(),
+            stream,
+            activity_log,
+        )
     };
 
     let running = || {

@@ -72,6 +72,17 @@ can belong to an older standalone listener. This observation is local and
 can change as soon as the worker exits. The device and inode are encoded as
 decimal strings so JSON readers can preserve their full precision.
 
+For a current managed worker, the same command reports its PID, per-run
+registration ID and loaded image under `owner.worker`. The worker publishes
+that record before taking its managed registration lock. Status checks the
+live locks and verifies that the record still belongs to that registration.
+An older listener or an unavailable image gives a null worker field.
+
+On macOS, the worker obtains its Mach-O UUID from its own loaded image.
+On Linux, it reads the device and inode through the operating system's
+read-only `/proc/self/exe` view. The image identity stays tied to the
+running executable even when a new build is installed at the same path.
+
 `rb mailbox listener run` takes the same binding lock and holds a managed
 registration for its lifetime. `rb mailbox listener stop` records a stop
 request through verified local storage for that binding. The worker

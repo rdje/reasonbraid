@@ -407,7 +407,7 @@ enum MailboxListenerCommand {
         /// Include the latest paired harness observation.
         #[arg(long)]
         harness: bool,
-        /// Include the exact held lock for the selected binding.
+        /// Include the exact held lock and any live managed worker identity.
         #[arg(long)]
         owner: bool,
     },

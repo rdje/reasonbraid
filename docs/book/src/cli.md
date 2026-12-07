@@ -1071,11 +1071,27 @@ and inode strings. A free binding returns `owner: null`.
 rb mailbox listener status --stream --owner --as myproject-agent
 ```
 
+For a current managed worker, `owner.worker` includes the process ID, a
+registration ID that changes on each worker start, and the loaded image
+identity. On macOS, the image identity is the executable's Mach-O UUID.
+On Linux, it is the mounted device and inode of the executing file.
+
+```json
+{
+  "pid": 12045,
+  "registration": "019b36f7-9200-7c19-9452-70e6e1d90145",
+  "image": {"kind": "mach_o_uuid", "uuid": "8b657bed-8637-3df2-b775-132e46443a24"}
+}
+```
+
+An older listener or an unavailable image identity gives `owner.worker: null`.
+The binding and lock identity are still available while the role lock is held.
+
 For host inspection, use the `state.lock` file at
 `listeners/<binding>/state.lock` in the same CLI state directory. Match its
-device and inode to the reported identity. On macOS, `lsof` can show which
-processes have that file open. An open descriptor alone gives no PID for
-the exclusive lock holder.
+device and inode to the reported lock identity. On macOS, `lsof` can show
+which processes have that file open. The live worker field identifies the
+managed worker when registration is available.
 
 The supervisor shows incoming notices in its own terminal. The harness
 can keep its current session throughout the change.

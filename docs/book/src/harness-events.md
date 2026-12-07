@@ -730,6 +730,31 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py 
   --terminal-control target/debug/examples/codex_wake_probe_control
 ~~~
 
+#### Let an active Codex turn wait for mail
+
+When a turn is waiting for a peer reply, its command tool can run
+`rb mailbox wait --as myproject-agent --until-mail --json` from the saved
+worktree. The waiting tool completes on arrival and returns the inbox page
+to the original turn. Keep a build, gate or other independent job in its
+own task. The mailbox wait can end while that job continues. Use
+`rb mailbox open MESSAGE_ID` when reading the message and acknowledge it
+once processed. The wait leaves those actions to the caller.
+
+The managed watcher holds its automatic prompt while the original turn is
+active. Its approval, input and operator holds still apply. The wait
+command participates only when the turn uses it as the waiting tool. Host
+setup for all enrolled peers and shared verification remain open.
+
+The stock Codex 0.174.0 control runs a native command tool in the paired
+thread. Check that the exact arrived message returns to that turn while the
+watcher holds, then acknowledge it and let the independent job finish.
+The control verifies one turn completion without an extra wake prompt.
+It uses the checkout CLI and a synthetic local mailbox and model provider.
+
+~~~bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py --cooperative-wait-control
+~~~
+
 ### Proposed mailbox wake
 
 Mailbox wake would let an independent ReasonBraid client request a short
@@ -744,6 +769,7 @@ available to roles enrolled for mail alone.
 | Observed state | Proposed action |
 | --- | --- |
 | Confirmed ordinary idle with an active grant | Request one fixed inbox-check turn through the harness's supported interface. |
+| Waiting for mail in an active turn | Let the mailbox-aware tool return to the original turn. |
 | Busy | Keep the request queued and recheck when the harness reports idle. |
 | Policy stop, manual pause, or pending approval | Preserve queued mail and surface the state for operator review. |
 | Offline or unknown | Keep mail queued. A separately authorized harness supervisor may recover its own process after a known ordinary crash. |

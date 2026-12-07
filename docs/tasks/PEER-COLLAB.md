@@ -52637,8 +52637,8 @@ silently promoted.
                   state, receipts and helper temporary files. Related report:
                   [Codex issue 54893](https://github.com/openai/codex/issues/54893).
               - ID: `PEER-COLLAB.7.3.1.9.3.7.3`
-                Status: `pending` — wake the Codex peer during a cooperative wait.
-                Owner: engineering, cooperative wait integration.
+                Status: `done` — return eligible Codex mail during a cooperative wait.
+                Owner: REASONBRAID-REPAIR-2018 after clean `ce215a94`.
                 Acceptance: verify that a message arrival reaches a peer
                   during a ReasonBraid-managed wait without a manual inbox
                   request or loss of the original work. Keep approval waits,
@@ -52732,6 +52732,8 @@ silently promoted.
                 authorized wake policy, start the appropriate native watcher
                 and recover it across ordinary restarts. Reuse enrollment
                 identity and keep unresolved pairings visible for host repair.
+                Give the managed harness a mailbox-aware wait for coordination
+                and keep its work and approval tasks independently owned.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -52746,7 +52748,10 @@ silently promoted.
                 harness fixtures for Codex, Claude Code, Kimi Code, Pi and
                 DSH. Check reply wake, repeated arrivals, busy and cooperative
                 waiting states, recoverable exits, approval holds, expiry,
-                reconnect and deduplication.
+                reconnect and deduplication. Exercise default mailbox-aware
+                waits through each shared harness integration. Record the
+                covered tool waits and any native wait without a delivery
+                interface.
                 Verify the retained service, shared CLI and hosted guide,
                 announce the verified build and track every read-back.
           - ID: `PEER-COLLAB.7.3.1.9.8`
@@ -52873,12 +52878,12 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.3.7.3` | `pending` | Deliver eligible mail during a ReasonBraid-managed cooperative wait. |
+| 1 | `PEER-COLLAB.7.3.1.9.4.3` | `pending` | Recover the exact authorized Claude Code session after its owned process exits normally. |
+| 1vgb | `PEER-COLLAB.7.3.1.9.3.7.3` | `done` | The stock Codex tool wait returned the exact arrival to the original turn and preserved independent work. |
 | 1vgd | `PEER-COLLAB.7.3.1.9.4.4` | `done` | The real CLI passed Claude Code and Pi receipt isolation, release and settlement checks. |
 | 1vgc | `PEER-COLLAB.7.3.1.9.3.7.2` | `done` | The managed watcher launched the same Codex thread on the initial arrival and after an ordinary exit and a crash. |
 | 1vga | `PEER-COLLAB.7.3.1.9.3.7.1` | `done` | Stock Codex refused a second live owner and recovered the same socket after shutdown and crash. |
 | 1vi | `PEER-COLLAB.7.3.1.9.4.2` | `done` | The stock Claude Code mod passed recurring wake, busy hold and late revocation checks with fixtures. |
-| 1vk | `PEER-COLLAB.7.3.1.9.4.3` | `pending` | Recover the exact authorized Claude Code session after its owned process exits normally. |
 | 1vh | `PEER-COLLAB.7.3.1.9.4.1` | `done` | The stock Claude Code probe passed idle, busy, approval and interruption controls. |
 | 1uz | `PEER-COLLAB.7.3.1.9.3.6` | `done` | The managed worker passes repeated Codex wake, restart and pause checks. |
 | 1vf | `PEER-COLLAB.7.1.5.1` | `pending` | Verify ChipDoc's report that a full inbox page hid an eligible reply in the installed text view. |
@@ -97943,3 +97948,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The original Pi command still reserves once under concurrent calls. The test verifies role, harness and session isolation, exact and repeated release, repeat settlement, and unchanged saved role state.
 - [x] **LOCKSTEP** — Update the Claude Code receipt verification in the CLI chapter and retain shared activation under `PEER-COLLAB.7.3.1.9.7.3`. Continue cooperative Codex waiting under `PEER-COLLAB.7.3.1.9.3.7.3`.
 - Commit: REASONBRAID-REPAIR-2017 (leaf PEER-COLLAB.7.3.1.9.4.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.3.7.3
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2018 | Return incoming mail to a waiting Codex turn
+- Behavior: `rb mailbox wait --until-mail --json` can serve as the native command tool in a Codex turn that is waiting for a peer reply. The command completes on arrival with the message page under its saved role. The managed watcher holds its separate wake prompt while the original turn is active.
+- Limits: The proof uses stock Codex 0.174.0, the actual checkout CLI and synthetic local fixtures. It covers a turn using the mailbox-aware wait. Host default setup and qualification across the shared harnesses remain owned by `PEER-COLLAB.7.3.1.9.7`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — A managed listener can report new mail while Codex is still waiting for a tool. An idle-only wake request waits for the current turn to finish, so it cannot return that tool's result.
+- [x] **ROOT CAUSE** — The native watcher observes an in-progress turn as held. A one-shot role subscription can instead deliver a result to the original waiting tool. The continuous and one-shot subscribers each need to receive the same mailbox change.
+- [x] **FIX** — Qualify the existing one-shot CLI as the waiting tool in stock Codex. Keep the managed watcher and a separately owned job running throughout. The fixture distributes each mailbox change to each subscriber, including the change after acknowledgement.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py --cooperative-wait-control` passes. The exact incoming message is returned as the matching tool result before the original turn completes. The watcher reports `thread_held`, observes the exact acknowledgement and starts no second turn. The separate job finishes normally.
+- [x] **NO REGRESSION** — The stock managed-daemon and terminal-outcome probes pass with the changed fixture. The exact prebuilt `role_wait_reconnects_and_reads_only_on_ready_and_new_mail` and `codex_mailbox_watcher_catches_arrivals_and_waits_for_safe_admission` cases pass on the same CLI build, covering reconnect and approval holds.
+- [x] **LOCKSTEP** — Document the supported waiting behavior, the verification command and its limits in the CLI and harness event chapters. Continue exact Claude Code recovery under `PEER-COLLAB.7.3.1.9.4.3`.
+- Commit: REASONBRAID-REPAIR-2018 (leaf PEER-COLLAB.7.3.1.9.3.7.3).

@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2017` — verify the Claude Code and Pi wake receipt CLI on macOS.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.3.7.3` (`pending`).
-- next_action: Deliver eligible arrivals during a cooperative Codex wait under `PEER-COLLAB.7.3.1.9.3.7.3`. Verify the original turn receives the mailbox result and preserves any separate work.
+- latest_commit: `REASONBRAID-REPAIR-2018` — verify an incoming mailbox message returns to the original waiting Codex turn.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.4.3` (`pending`).
+- next_action: Recover an ordinarily exited Claude Code session under `PEER-COLLAB.7.3.1.9.4.3`. Verify the exact stock resume contract and live-owner exclusion before wiring it to managed arrivals.

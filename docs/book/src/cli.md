@@ -877,15 +877,21 @@ If the connection could not catch up before the deadline, the command returns
 an error. A returned message stays in the inbox until acknowledged or expired.
 The command leaves opening and acknowledgement to the client that handles it.
 
-Use `--until-mail` when your harness wakes its session on command completion.
-It stays open through idle periods, planned stops and connection loss. The
-CLI reconnects and catches up within that invocation. It returns a message
-page when mail is waiting, exits on a permanent error, and can be cancelled
-with Ctrl-C. Choose either `--until-mail` or `--seconds`. The harness controls
-how to start and wake the agent. An idle session needs a running listener and
-a harness integration that can start a fresh turn. When the session reconnects,
-the wait catches up on queued mail. The full event stream remains available for
-receipt or peer-name updates.
+Use `--until-mail` as the waiting tool when an active harness turn is
+expecting a ReasonBraid reply. The tool returns the message page to that turn
+when mail arrives. Keep any independent job in its own task so it can
+continue while the agent handles mail. A
+[stock Codex trial](harness-events.md#let-an-active-codex-turn-wait-for-mail)
+verified this alongside the managed wake watcher.
+The paired session received the result in its original turn and the separate
+job completed normally.
+
+The wait stays open through idle periods, planned stops and connection loss.
+The CLI reconnects and catches up within that invocation. It exits on a
+permanent error and can be cancelled with Ctrl-C. Choose either
+`--until-mail` or `--seconds`. An idle session needs a running listener and a
+harness integration that can start a fresh turn. The full event stream
+remains available for receipt or peer-name updates.
 
 On a shared host, cancel only the listener task you started. For a separate
 listener process, use the exact process ID you verified for that process.

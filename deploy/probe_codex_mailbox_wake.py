@@ -20,12 +20,13 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Event, Lock, Thread
 from time import monotonic, sleep
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from probe_harness_startup import MODEL, provider_fixture, response_stream
+from probe_harness_action_fixture import CALL_ID, function_response
 from project_env import local_directory
 
 
@@ -47,10 +48,11 @@ def timestamp(shift=0):
 
 @contextmanager
 def mailbox_fixture(role, sender):
-    notices = Queue()
+    subscribers = set()
     messages = []
     lock = Lock()
     stopping = Event()
+    one_shot_ready = Event()
 
     def arrive():
         message_id = f"msg_{uuid4()}"
@@ -59,8 +61,13 @@ def mailbox_fixture(role, sender):
                 "message_id": message_id, "sender_id": sender, "kind": "question",
                 "created_at": timestamp(), "body": PRIVATE_MAIL,
             })
-        notices.put_nowait(b"event: mailbox_changed\ndata: {}\n\n")
+            publish_change()
         return message_id
+
+    def publish_change():
+        # The caller holds the lock that serializes changes to the inbox.
+        for subscriber in subscribers:
+            subscriber.put_nowait(b"event: mailbox_changed\ndata: {}\n\n")
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -70,30 +77,56 @@ def mailbox_fixture(role, sender):
             if self.headers.get("x-reasonbraid-principal") != role:
                 self.send_error(403)
                 return
-            path = urlsplit(self.path).path
-            if path == "/v1/messages/events":
-                self.send_response(200)
-                self.send_header("Content-Type", "text/event-stream")
-                self.end_headers()
-                try:
-                    self.wfile.write(b"event: ready\ndata: {}\n\n")
-                    self.wfile.flush()
-                    while not stopping.is_set():
-                        try:
-                            notice = notices.get(timeout=0.1)
-                        except Empty:
-                            continue
-                        self.wfile.write(notice)
-                        self.wfile.flush()
-                except (BrokenPipeError, ConnectionResetError):
-                    return
-            elif path == "/v1/messages":
+            url = urlsplit(self.path)
+            if url.path == "/v1/messages/events":
+                self.stream("subscription_checks" not in parse_qs(url.query))
+            elif url.path == "/v1/messages":
                 with lock:
                     self.write_json({"messages": messages, "next": None})
-            elif path == "/v1/directory/mailbox-peers/resolve":
+            elif url.path == "/v1/directory/mailbox-peers/resolve":
                 self.write_json({"role_id": role})
             else:
                 self.send_error(404)
+
+        def stream(self, one_shot):
+            notices = Queue()
+            with lock:
+                subscribers.add(notices)
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+                self.wfile.write(b"event: ready\ndata: {}\n\n")
+                self.wfile.flush()
+                if one_shot:
+                    one_shot_ready.set()
+                while not stopping.is_set():
+                    try:
+                        notice = notices.get(timeout=0.1)
+                    except Empty:
+                        continue
+                    self.wfile.write(notice)
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                return
+            finally:
+                with lock:
+                    subscribers.remove(notices)
+
+        def do_POST(self):
+            if self.headers.get("x-reasonbraid-principal") != role:
+                self.send_error(403)
+                return
+            with lock:
+                for index, message in enumerate(messages):
+                    message_id = message["message_id"]
+                    if self.path == f"/v1/messages/{message_id}/ack":
+                        messages.pop(index)
+                        publish_change()
+                        self.write_json({"message_id": message_id, "state": "acknowledged",
+                                         "acknowledged_at": timestamp(), "replayed": False})
+                        return
+            self.send_error(404)
 
         def write_json(self, payload):
             body = json.dumps(payload).encode()
@@ -107,7 +140,7 @@ def mailbox_fixture(role, sender):
         thread = Thread(target=server.serve_forever)
         thread.start()
         try:
-            yield f"http://127.0.0.1:{server.server_port}", arrive
+            yield f"http://127.0.0.1:{server.server_port}", arrive, one_shot_ready
         finally:
             stopping.set()
             server.shutdown()
@@ -179,21 +212,25 @@ def app_server(codex, env, work, endpoint, label, *, clear_closed_socket=True):
         yield daemon
 
 
-def isolate_codex(work, provider):
+def isolate_codex(work, provider, *, cooperative_wait=False):
     state = work / "codex"
     temporary = work / "temporary"
     state.mkdir(mode=0o700)
     temporary.mkdir(mode=0o700)
+    # The cooperative fixture's native command must reach its loopback mailbox.
+    sandbox = "workspace-write" if cooperative_wait else "read-only"
+    network = '[sandbox_workspace_write]\nnetwork_access = true\n' if cooperative_wait else ""
     config = (
         f'model = "{MODEL}"\n'
         'model_provider = "reasonbraid-probe"\n'
         'approval_policy = "never"\n'
-        'sandbox_mode = "read-only"\n'
+        f'sandbox_mode = "{sandbox}"\n'
         'cli_auth_credentials_store = "file"\n'
         'web_search = "disabled"\n'
         'check_for_update_on_startup = false\n'
         'project_root_markers = []\n'
         'project_doc_max_bytes = 0\n'
+        f'{network}'
         '[analytics]\nenabled = false\n'
         '[feedback]\nenabled = false\n'
         '[features]\nhooks = false\napps = false\nplugins = false\n'
@@ -214,11 +251,11 @@ def isolate_codex(work, provider):
     }
 
 
-def prepare_probe(codex, work, provider, mailbox, role, sender):
+def prepare_probe(codex, work, provider, mailbox, role, sender, *, cooperative_wait=False):
     endpoint = work / "s"
     workspace = work / "workspace"
     workspace.mkdir(mode=0o700)
-    env = isolate_codex(work, provider)
+    env = isolate_codex(work, provider, cooperative_wait=cooperative_wait)
     with app_server(codex, env, work, endpoint, "baseline"):
         seed = subprocess.run(
             [codex, "exec", "--remote", f"unix://{endpoint}", "--json", "synthetic baseline"],
@@ -599,6 +636,94 @@ def terminal_probe(codex, rb, control, work, grant, env, requests, arrive, respo
     print("CODEX-MAILBOX-WAKE: interrupted and failed wakes retired without replay on stock Codex")
 
 
+def cooperative_wait_probe(codex, rb, work, grant, env, requests, arrive, wait_ready, responses):
+    endpoint = Path(grant["pairing"]["socket"])
+    thread = grant["pairing"]["thread_id"]
+    workspace = work / "workspace"
+    args = [str(rb), "mailbox"]
+    selected_role = ["--as", "wake-probe"]
+    saw_result, finish = Event(), Event()
+
+    def mailbox(*command, input=None):
+        result = subprocess.run(args + list(command) + selected_role, cwd=ROOT, env=env,
+                                input=input, text=True, capture_output=True, timeout=5)
+        require(result.returncode == 0, f"Fixture mailbox command failed: {result.stderr}")
+        return result.stdout
+
+    def await_status(matches, description):
+        deadline = monotonic() + 6
+        while monotonic() < deadline:
+            state = json.loads(mailbox("listener", "status", "--stream", "--harness"))
+            if matches(state):
+                return
+            sleep(0.05)
+        raise RuntimeError(f"Timed out waiting for {description}: {state}")
+
+    def attempt(state):
+        return (state.get("codex_wake", {}).get("last_attempt") or {}).get("status")
+
+    def tool_call():
+        command = shlex.join([
+            "env", f"REASONBRAID_CLI_STATE={env['REASONBRAID_CLI_STATE']}",
+            f"REASONBRAID_SERVER={env['REASONBRAID_SERVER']}",
+            *args, "wait", "--until-mail", "--json", *selected_role,
+        ])
+        arguments = json.dumps({"cmd": command, "yield_time_ms": 10_000, "max_output_tokens": 2048})
+        return 200, "text/event-stream", function_response("exec_command", arguments)
+
+    def complete_turn():
+        saw_result.set()
+        finish.wait(timeout=10)
+        return 200, "text/event-stream", response_stream(answer="synthetic work resumed after its wait")
+
+    mailbox("wake", "codex-configure", input=json.dumps(grant))
+    turn = [codex, "exec", "resume", "--remote", f"unix://{endpoint}", "--json", thread,
+            "synthetic work: wait for coordination mail and then continue"]
+    marker = b"synthetic independent job completed\n"
+    job = [sys.executable, "-B", "-c", "import sys; sys.stdin.readline(); print(sys.argv[1])",
+           marker.decode().strip()]
+    with (
+        app_server(codex, env, work, endpoint, "cooperative-wait"),
+        process([*args, "listener", "run", *selected_role], env, work / "wait-watcher.log"),
+        process(job, env, work / "independent-work.log", cwd=workspace, interactive=True) as background,
+    ):
+        await_status(lambda state: state.get("stream") == "ready", "ready managed listener")
+        responses.put(tool_call)
+        responses.put(complete_turn)
+        with process(turn, env, work / "original-turn.log", cwd=workspace, interactive=True) as original:
+            try:
+                require(wait_ready.wait(timeout=8) and original.poll() is None,
+                        "Expected a mailbox wait tool call in the active turn")
+                message_id = arrive()
+                require(saw_result.wait(timeout=5), "Incoming mail did not return the waiting tool")
+                await_status(lambda state: attempt(state) == "thread_held", "watcher holding the active turn")
+                provider_input = json.loads(requests[-1]["body"])["input"]
+                results = [item.get("output") for item in provider_input
+                           if item.get("type") == "function_call_output" and item.get("call_id") == CALL_ID]
+                require(len(results) == 1 and message_id in str(results[0]),
+                        "The original turn did not receive the exact arrived message")
+                require(background.poll() is None, "The mailbox wait stopped independent work")
+                mailbox("ack", message_id)
+                follow = [*args, "listener", "follow", "--events", "--activity", "quiet", *selected_role]
+                with process(follow, env, work / "empty-mailbox.log", interactive=True) as display:
+                    read_until(display, lambda row: row == {"event": "mailbox_changed"},
+                               "the worker observing the acknowledgement", timeout=5)
+            finally:
+                finish.set()
+            transcript, _ = original.communicate(timeout=10)
+            require(original.returncode == 0, "The original Codex turn failed")
+        events = [json.loads(line) for line in transcript.splitlines() if line.strip()]
+        require([event["thread_id"] for event in events if event["type"] == "thread.started"] == [thread]
+                and sum(event["type"] == "turn.completed" for event in events) == 1,
+                "The paired thread did not complete its original turn")
+        stdout, _ = background.communicate(input=b"continue\n", timeout=3)
+        require(background.returncode == 0 and stdout == marker, "The independent job did not finish")
+        posts = [row for row in requests if row["method"] == "POST"]
+        require(len(posts) == 3 and all(WAKE not in row["body"] and not row["authorization_present"]
+                                      for row in posts), "Unexpected extra wake or provider authentication")
+    print("CODEX-COOPERATIVE-WAIT: exact mailbox arrival resumed one turn and independent work finished")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rb", type=Path, default=ROOT / "target/debug/rb")
@@ -610,6 +735,8 @@ def main():
                       help="verify native startup after an owned daemon exits or crashes")
     mode.add_argument("--managed-daemon-control", action="store_true",
                       help="verify an owned daemon automatically recovers through the managed mailbox worker")
+    mode.add_argument("--cooperative-wait-control", action="store_true",
+                      help="verify mail returns to the original Codex turn during its mailbox-aware wait")
     args = parser.parse_args()
     require(args.codex is not None, "Install Codex or pass --codex")
     require(args.rb.is_file(), "Build the checkout rb binary first or pass --rb")
@@ -618,14 +745,16 @@ def main():
     scratch = local_directory(ROOT, "target")
     role, sender = f"rol_{uuid4()}", f"rol_{uuid4()}"
     responses = Queue()
-    provider = terminal_provider_fixture(responses) if args.terminal_control else provider_fixture()
+    scripted_provider = args.terminal_control or args.cooperative_wait_control
+    provider = terminal_provider_fixture(responses) if scripted_provider else provider_fixture()
     with (
         TemporaryDirectory(dir=scratch, prefix="cw-") as directory,
         provider as (port, requests),
-        mailbox_fixture(role, sender) as (mailbox, arrive),
+        mailbox_fixture(role, sender) as (mailbox, arrive, wait_ready),
     ):
         codex, rb, work = Path(args.codex).resolve(), args.rb.resolve(), Path(directory)
-        grant, env = prepare_probe(codex, work, port, mailbox, role, sender)
+        grant, env = prepare_probe(codex, work, port, mailbox, role, sender,
+                                   cooperative_wait=args.cooperative_wait_control)
         if args.terminal_control is not None:
             terminal_probe(codex, rb, args.terminal_control.resolve(), work, grant, env, requests,
                            arrive, responses)
@@ -633,6 +762,8 @@ def main():
             daemon_restart_probe(codex, rb, work, grant, env, requests, arrive)
         elif args.managed_daemon_control:
             managed_daemon_probe(codex, rb, work, grant, env, requests, arrive)
+        elif args.cooperative_wait_control:
+            cooperative_wait_probe(codex, rb, work, grant, env, requests, arrive, wait_ready, responses)
         else:
             probe(codex, rb, work, grant, env, requests, arrive)
 

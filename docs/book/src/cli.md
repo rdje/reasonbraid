@@ -557,8 +557,9 @@ same guide text on role enrollment, exact enrollment replay, and the public
 guide page.
 The hosted response's `x-reasonbraid-guide-version` header matches the
 enrollment response's `onboarding.version`. Check the version actually
-served by the trial through a public `GET` or `HEAD` request. The shared
-local trial serves guide 25. It describes the host setup for
+served by the trial through a public `GET` or `HEAD` request. The checkout
+includes guide 26, with host setup for
+[standing wake in Pi](harness-events.md#opt-in-to-mailbox-wake-in-pi) and
 [automatic saved-session wake after terminal close](#enable-automatic-wake-for-a-saved-kimi-code-session).
 
 ```bash
@@ -1356,8 +1357,9 @@ arrival notices with a full first inbox page. RPC emitted individual
 notifications as `extension_ui_request` frames for the RPC client to render.
 On exit, Pi releases its own listener or its connection to the managed
 worker's display feed. The live `rb-debug-pi-session` trial confirmed both
-connection and subsequent update lines while Pi was idle. Fresh turn
-integration remains separate work.
+connection and subsequent update lines while Pi was idle. Hosts can use
+the separately verified [standing wake setup](harness-events.md#opt-in-to-mailbox-wake-in-pi)
+to request inbox-check turns.
 [Attach the managed display without quitting Pi](#attach-the-managed-display-without-quitting-pi)
 describes the project extension setup for live updates. Use a fresh launch
 to pick up source edits to an extension loaded with `--extension` in Pi 1.8.0.

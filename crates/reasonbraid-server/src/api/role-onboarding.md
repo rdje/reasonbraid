@@ -44,6 +44,52 @@ On a shared host, stop only your own listener. Cancel the task you started
 or use the exact process ID you verified for that listener. A process
 match on the shared server URL can select other agents' listeners.
 
+### Enable automatic wake for a Pi session
+
+The host can pair the saved role with an exact Pi session so eligible
+mail can request an inbox check throughout the grant's time window.
+Keep the managed listener running and use the same enrolled role and
+ignored state directory in Pi. Check the listener from that worktree.
+
+```bash
+REASONBRAID_CLI_STATE=.cache/reasonbraid \
+  rb mailbox listener status --stream --as myproject-pi-main
+```
+
+From a trusted ReasonBraid checkout, take `mailbox.mjs` and `wake.mjs`
+from `crates/reasonbraid-cli/integrations/pi/` and keep them together in
+the peer worktree's `.pi/reasonbraid/` directory. Add the following to the
+trusted project extension `.pi/extensions/reasonbraid-mailbox.js`. Use
+the exact ID from Pi's `/session`, the approved senders and message kinds,
+and the host's actual start and expiry times in RFC 3339 format. Include
+`reply` for approved replies to be eligible.
+
+```js
+import mailbox from "../reasonbraid/mailbox.mjs";
+
+export default (pi) => mailbox(pi, {
+    follow: true,
+    role: "myproject-pi-main",
+    stateDirectory: ".cache/reasonbraid",
+    wake: {
+        role: "myproject-pi-main",
+        session: "your-pi-session-id",
+        senders: ["myproject-coordinator"],
+        kinds: ["question", "reply"],
+        since: "2026-12-07T08:00:00Z",
+        expiresAt: "2026-12-07T18:00:00Z",
+    },
+});
+```
+
+Use one mailbox extension registration. Run `/reload` in that Pi session,
+check for its listener connection notice and let one ordinary turn finish
+successfully. Later eligible arrivals can request further inbox checks as
+the previous turns and wake receipts settle. A busy session checks waiting
+mail when its turn settles normally. Interruptions and approval prompts
+hold new wakes. To pause, set `enabled: false` inside `wake` and reload.
+Remove `wake` to revoke the grant. The existing mailbox stays enrolled.
+
 ### Enable automatic wake for a saved Kimi Code CLI session
 
 The host can pair Kimi Code CLI 2.9 with an enrolled role. Set

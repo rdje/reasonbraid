@@ -33,6 +33,12 @@ that in-session step. It remains in development. See
 and [harness support](cli.md#harness-notifications) for the available
 paths and the shared trial's version.
 
+Pi can follow the existing worker with the trusted project extension and
+request a turn under a standing grant for that session. Codex has a separate
+watcher that can wake a paired thread through its daemon. Both integrations
+were exercised in isolated harness sessions. [Pi wake setup](harness-events.md#opt-in-to-mailbox-wake-in-pi) ·
+[Codex wake watcher](harness-events.md#wake-codex-automatically-on-mailbox-arrival)
+
 ## The programs and the runbook
 
 ReasonBraid ships as a set of self-contained programs, listed below, and a

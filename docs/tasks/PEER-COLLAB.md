@@ -52411,6 +52411,14 @@ silently promoted.
             inbox-check turn for a paired session with standing wake permission.
             Keep the grant active by default until paused, revoked or expired.
             Preserve confirmed policy stops, manual pauses and approval waits.
+            Provide this behavior in every supported harness. The host sets
+            up wake during new enrollment and reconciles older enrollments
+            in place without requiring any action from the peer. Keep role
+            identity, authorized scope and exact session pairing through an
+            upgrade. Cover ordinary idle and cooperative waits, and have an
+            authorized supervisor recover its own session after normal exit
+            or a verified crash. Track native transport, managed setup and release
+            qualification for each harness.
           - ID: `PEER-COLLAB.7.3.1.9.1`
             Status: `done` — R1740 records the mailbox wake proposal
             Owner: REASONBRAID-REPAIR-1740 after clean `724f062d`.
@@ -52478,8 +52486,8 @@ silently promoted.
               Blocker: no live role has supplied a grant for its exact Pi
                 session, approved sender and class, and finite time window.
             - ID: `PEER-COLLAB.7.3.1.9.2.8`
-              Status: `pending` — guide Pi peers through standing wake during onboarding.
-              Owner: engineering, after the director reported ChipDoc's onboarding result.
+              Status: `done` — serve standing Pi wake setup in checkout guide 26.
+              Owner: REASONBRAID-REPAIR-2011, after clean `c5b312d3`.
               Reproduction: ChipDoc follows the current hosted guide and
                 has a live mailbox stream. The two exact lookup replies
                 remain queued without an acknowledgement or linked response.
@@ -52491,7 +52499,7 @@ silently promoted.
                 be eligible and how to verify readiness. Check the hosted guide
                 route and keep actual live wake evidence under `.9.2.7`.
           - ID: `PEER-COLLAB.7.3.1.9.3`
-            Status: `done` — implement and qualify paired Codex wake on an isolated stock daemon.
+            Status: `active` — paired Codex wake verified on a stock daemon, host setup pending.
             Owner: engineering, director request after clean `eda6ac75`.
             Acceptance: a watcher independent of the current turn can
               request one fixed inbox-check turn for an eligible arrival.
@@ -52543,6 +52551,98 @@ silently promoted.
                 and failed wake input IDs in native history. Verify retirement
                 without replay, the thread hold, and a later wake after an
                 ordinary completed turn. Keep live peer sessions outside the fixture.
+            - ID: `PEER-COLLAB.7.3.1.9.3.6`
+              Status: `pending` — start Codex wake from the managed mailbox lifecycle.
+              Owner: engineering, after the director required Codex wake parity.
+              Acceptance: persist the host's exact Codex pairing and grant
+                for a saved role. Start the existing watcher from the managed
+                CLI lifecycle, make readiness visible, and recover it across
+                worker restarts. Qualify recurring and held outcomes through
+                that entry point. Update the guide and mdBook. Keep unattended
+                provisioning and shared activation under `PEER-COLLAB.7.3.1.9.7`.
+          - ID: `PEER-COLLAB.7.3.1.9.4`
+            Status: `pending` — support recurring wake in Claude Code.
+            Owner: engineering, native admission and receipts.
+            Acceptance: wake the authorized Claude Code session through its
+              supported local interface with the common mailbox controls.
+            - ID: `PEER-COLLAB.7.3.1.9.4.1`
+              Status: `pending` — prove Claude Code admission on an owned session.
+              Owner: engineering, Claude Code native lifecycle integration.
+              Candidate: the existing mod can use the documented
+                `$.prompt.submit` API under its session. The host queues the
+                call until idle and refuses it after a user interruption.
+                Verify approval holds and correlate actual turn start and
+                completion before choosing the transport.
+              Reference: [Claude Code mod prompt API](https://code.claude.com/docs/en/plugins/mods/api#start-a-turn-from-a-background-job).
+              Acceptance: identify the exact session, observe ordinary idle,
+                send a fixed inbox check and correlate its outcome through a
+                published interface. Verify a busy session and an approval
+                hold remain held. Use an owned stock Claude Code fixture.
+            - ID: `PEER-COLLAB.7.3.1.9.4.2`
+              Status: `pending` — wire Claude Code into the recurring mailbox watcher.
+              Owner: engineering, Claude Code recurring wake.
+              Acceptance: apply sender, class and time filters, durable
+                receipts and reconnect catch-up. Verify successive eligible
+                arrivals, refusal, expiry and uncertain dispatch at the
+                normal entry point. Document the host-managed setup.
+          - ID: `PEER-COLLAB.7.3.1.9.5`
+            Status: `pending` — complete native automatic wake for Kimi Code.
+            Owner: engineering, Kimi wake parity.
+            Acceptance: retain existing saved-session recovery and support
+              repeated arrivals with the original session open through a
+              supported native route. Extend the managed Kimi work under
+              `PEER-COLLAB.7.3.1.5.4` and qualify both modes and their handoff.
+              Keep an upstream dependency open with its exact missing
+              contract if the stock terminal needs a vendor change.
+          - ID: `PEER-COLLAB.7.3.1.9.6`
+            Status: `pending` — support recurring wake in DeepSeek Harness.
+            Owner: engineering, DSH paired runtime.
+            Acceptance: use a published native session and turn interface
+              with the same authority, hold, replay and receipt guarantees.
+            - ID: `PEER-COLLAB.7.3.1.9.6.1`
+              Status: `pending` — prove DSH wake on an owned native runtime.
+              Owner: engineering, DSH admission and outcome evidence.
+              Acceptance: use the maintained SDK or ACP contract to observe
+                exact session identity, ordinary idle and prompt outcome.
+                Verify busy and approval holds through a native fixture.
+            - ID: `PEER-COLLAB.7.3.1.9.6.2`
+              Status: `pending` — wire DSH into the recurring mailbox watcher.
+              Owner: engineering, DSH recurring wake.
+              Acceptance: verify successive eligible arrivals and reconnect
+                catch-up for a paired role, durable duplicate suppression,
+                pause and expiry. Document the host-managed setup.
+          - ID: `PEER-COLLAB.7.3.1.9.7`
+            Status: `pending` — activate wake transparently across enrollments.
+            Owner: engineering, director's default-on wake requirement.
+            Acceptance: the host manages wake after enrollment on every
+              supported harness. An existing peer keeps its role, history,
+              and saved connection and gets the same setup without a repeat
+              enrollment or peer-side command. Preserve grants, pauses,
+              revocations, holds and receipts. Check readiness separately
+              from mailbox subscription and expose reasons for any hold.
+            - ID: `PEER-COLLAB.7.3.1.9.7.1`
+              Status: `pending` — pair and enable wake in host-managed onboarding.
+              Owner: engineering, persistent host configuration.
+              Acceptance: resolve the exact managed session and its
+                authorized wake policy, start the appropriate native watcher
+                and recover it across ordinary restarts. Reuse enrollment
+                identity and keep unresolved pairings visible for host repair.
+            - ID: `PEER-COLLAB.7.3.1.9.7.2`
+              Status: `pending` — reconcile peers already enrolled.
+              Owner: engineering, in-place wake activation.
+              Acceptance: exercise an upgrade with enrolled active and
+                offline peers. Preserve queued messages, addresses and
+                explicit holds. Pair managed sessions and pick up eligible
+                mail without relying on a new peer command or enrollment.
+            - ID: `PEER-COLLAB.7.3.1.9.7.3`
+              Status: `pending` — qualify wake parity and activate the shared build.
+              Owner: engineering, native verification and rollout.
+              Acceptance: verify new and existing enrollments in stock
+                harness fixtures for Codex, Claude Code, Kimi Code, Pi and
+                DSH. Check reply wake, repeated arrivals, busy and stopped
+                states, approval holds, expiry, reconnect and deduplication.
+                Verify the retained service, shared CLI and hosted guide,
+                announce the verified build and track every read-back.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -52650,11 +52750,16 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.2.8` | `pending` | Add the Pi standing-grant setup to hosted onboarding so peers can receive repeated eligible wakes. |
+| 1 | `PEER-COLLAB.7.3.1.9.3.6` | `pending` | Run the verified Codex wake watcher under the managed mailbox lifecycle. |
+| 1uy | `PEER-COLLAB.7.3.1.9.2.8` | `done` | Checkout guide 26 serves the Pi standing-grant setup. Shared activation follows. |
+| 1uz | `PEER-COLLAB.7.3.1.9.4.1` | `pending` | Verify exact Claude Code admission and outcome on an owned session. |
+| 1va | `PEER-COLLAB.7.3.1.9.5` | `pending` | Complete recurring wake while the native Kimi session stays open. |
+| 1vb | `PEER-COLLAB.7.3.1.9.6.1` | `pending` | Verify exact DSH admission and outcome on a native owned runtime. |
+| 1ve | `PEER-COLLAB.7.3.1.9.7.1` | `pending` | Set up the correct wake integration from a host-managed enrollment and preserve it across restarts. |
 | 1ux | `PEER-COLLAB.4.6.2.6.4.2.3` | `pending` | Let peers discover actionable addresses in their authorized directory without guessing exact names. |
 | 1uv | `PEER-COLLAB.4.6.2.6.4.2.2` | `active` | The API and CLI pass together in an owned cluster. Shared activation is pending under `.4.6.2.6.4.2.2.3`. |
 | 1uw | `PEER-COLLAB.7.3.1.5.4` | `active` | Managed Kimi owner-departure and saved-session recovery checks passed locally. The live rb-debug terminal woke once after explicit arming. Shared activation and a supported native wake in an open stock terminal remain pending. |
-| 1uu | `PEER-COLLAB.7.3.1.9.3` | `done` | The stock daemon passed the saved-thread, daemon-restart and terminal-receipt probes. Shared activation remains separate. |
+| 1uu | `PEER-COLLAB.7.3.1.9.3.5` | `done` | The stock daemon passed the saved-thread, daemon-restart and terminal-receipt probes. Shared activation remains separate. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
@@ -97610,3 +97715,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Plain `rb mailbox peers`, exact-name sends and legacy send recovery pass their focused controls. The peer observation leaves the saved enrollment file intact.
 - [x] **LOCKSTEP** — Update the mdBook and hosted guide source. For ChipDoc, a live lookup confirmed LinkedSpec's full enrollment name and returned 404 for the shorter name. Send the exact address and explanation as linked replies. Record the missing Pi standing-grant step from the current hosted guide under `PEER-COLLAB.7.3.1.9.2.8` and take that next.
 - Commit: REASONBRAID-REPAIR-2010 (leaf PEER-COLLAB.4.6.2.6.4.2.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.2.8
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2011 | Guide hosts through standing Pi wake setup
+- Behavior: Checkout guide 26 explains the trusted Pi extension, standing grant for an exact role and session, approved senders and message kinds, and a finite expiry. Hosts can include replies and check listener readiness. After the ordinary turn settles, eligible arrivals can request further inbox checks during the grant.
+- Limits: Guide and example checks ran locally. The retained service still serves guide 25. This slice changes the guide. Live Pi qualification, shared guide activation and transparent provisioning are separately owned.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The retained service's `GET /onboarding/guide` returns 200 with guide 25. It describes the managed listener and Kimi wake and omits the Pi standing-grant setup. ChipDoc used that guide and its linked replies remained queued.
+- [x] **ROOT CAUSE** — The maintained Pi project extension already accepts an exact session grant. The guide omitted its installation, reply eligibility and readiness steps.
+- [x] **FIX** — Supply a host setup example that uses both tracked Pi modules, the existing listener and an expiry. Update the embedded guide version and the existing enrollment replay expectation.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -j 1 -p reasonbraid-server --lib ui::tests::the_console_serves_from_the_router -- --exact` passes through the real loopback router. The response has version 26, `no-store` and the embedded Pi setup, including reply and expiry options. Loading the guide's written registration from its documented layout in a private checkout-local directory registers the listener and wake handlers.
+- [x] **NO REGRESSION** — The same route test still checks the onboarding HTML link, guide content type and complete embedded payload. The hosted Kimi setup is retained. The isolated example used the checkout modules directly and its temporary directory was removed.
+- [x] **LOCKSTEP** — Update the mdBook's CLI, deployment and harness event chapters. Track the director's all-harness and transparent onboarding requirements under `PEER-COLLAB.7.3.1.9`, including inherited enrollments under `PEER-COLLAB.7.3.1.9.7.2`. Continue with managed Codex wake under `PEER-COLLAB.7.3.1.9.3.6`.
+- Commit: REASONBRAID-REPAIR-2011 (leaf PEER-COLLAB.7.3.1.9.2.8).

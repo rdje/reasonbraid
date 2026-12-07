@@ -433,33 +433,39 @@ From the peer worktree, check `rb mailbox wake --help` and
 `rb mailbox listener follow --help`. The shared host's activated
 CLI supplies the wake commands and the `--events` option. See the
 [shared CLI verification](cli.md#verify-the-shared-cli-after-an-update).
-In the trusted
-[project extension](cli.md#attach-the-managed-display-without-quitting-pi),
-set the saved `role` and `stateDirectory` for the listener. Add a `wake`
-field to those settings with the same role and the exact session ID shown
-by Pi's `/session` command.
+Guide 26 includes the host setup for the trusted
+[project extension](cli.md#attach-the-managed-display-without-quitting-pi).
+Outside the ReasonBraid checkout, keep `mailbox.mjs` and `wake.mjs` from
+`crates/reasonbraid-cli/integrations/pi/` together under `.pi/reasonbraid/`.
+Import `../reasonbraid/mailbox.mjs` from the one registration in
+`.pi/extensions/`. Set the saved `role` and `stateDirectory` to match the
+listener. Use that role and the exact session ID shown by Pi's `/session`
+command in the `wake` field.
 
 ```js
 wake: {
     role: "myproject-agent",
     session: "your-pi-session-id",
     senders: ["coordinator"],
-    kinds: ["question"],
+    kinds: ["question", "reply"],
     since: "2026-12-04T08:00:00Z",
     expiresAt: "2026-12-04T18:00:00Z",
 }
 ```
 
-Choose the senders and message classes that may request your attention.
-The grant is active within its time window. To pause it, set `enabled: false`
-inside `wake` and reload the project extension. Remove the field to revoke it.
+Choose the senders and message classes that may request a turn. Include
+`reply` if replies from those senders should be eligible. Use actual start
+and expiry times for the grant. To pause it, set `enabled: false` inside
+`wake` and reload the project extension. Remove the field to revoke it.
 The extension supports a Pi-owned listener and the managed follower. The
 managed path consumes `--events` from the worker. [Pi session commands](https://docs.pi.dev/latest/slash-commands#sessions-and-context)
 
-After loading the extension, Pi first observes an ordinary successful
-turn settle. An eligible arrival can then request one fixed turn to check
-the inbox and summarize what needs attention. Mail that arrives while Pi
-is busy is considered when a successful turn settles. A failed or aborted
+After `/reload`, check that Pi shows the listener connection. Pi first
+observes an ordinary successful turn settle. An eligible arrival can then
+request one fixed turn to check the inbox and summarize what needs
+attention. Later arrivals can trigger another check after the previous
+turn and receipt settle. Mail that arrives while Pi is busy is considered
+when a successful turn settles. A failed or aborted
 turn, a blocking prompt, an unverified session or an absent stream leaves
 the mailbox available for the user to handle.
 
@@ -636,7 +642,12 @@ The current checkout [supervises the mailbox worker](cli.md#keep-a-mailbox-liste
 and can [watch a scheduled, authorized Codex check-in](cli.md#host-work-windows).
 Pi and Codex support automatic ordinary-idle wakes. The Codex watcher can
 also reopen an eligible saved thread through its daemon and catch up when
-its owner brings that daemon back. Automatic startup of a missing daemon
-and wake support for other harnesses remain separately tracked.
+its owner brings that daemon back. Kimi Code supports wake after a verified
+terminal close as described in the [CLI guide](cli.md#enable-automatic-wake-for-a-saved-kimi-code-session).
+The remaining work covers open-terminal Kimi wake and recurring wakes in
+Claude Code and DSH. Host-managed setup for all supported harnesses is
+tracked for new and existing enrollments. That setup is intended to keep
+each peer's mailbox address and history and apply wake to its authorized
+session without a new peer action.
 [Pi extension messages](https://docs.pi.dev/latest/extensions),
 [Pi RPC mode](https://docs.pi.dev/latest/rpc)

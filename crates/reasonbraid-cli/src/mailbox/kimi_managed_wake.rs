@@ -11,13 +11,15 @@ use serde_json::{json, Value};
 use std::{
     os::unix::fs::MetadataExt,
     path::{Component, Path, PathBuf},
+    process::Stdio,
     time::Duration,
 };
-use tokio::{sync::watch, time::sleep};
+use tokio::{process::Command, sync::watch, time::sleep};
 use uuid::Uuid;
 
 const GRANT: &str = "kimi-managed-wake";
 const OUTCOME: &str = "kimi-managed-wake-outcome";
+const TERMINAL_OWNER: &str = "kimi-terminal-owner";
 const OBSERVE_INTERVAL: Duration = Duration::from_secs(2);
 const MAX_OWNER_RETRIES: u8 = 3;
 
@@ -44,7 +46,11 @@ impl ManagedGrant {
     }
 
     fn closed_at(&self, path: &Path) -> Result<Option<UtcTimestamp>, CliError> {
-        kimi_cli::closed_at(path, &self.grant.session_id, &self.launch_id)
+        let closed = kimi_cli::closed_at(path, &self.grant.session_id, &self.launch_id)?;
+        if closed.is_some() && MailboxRecord::is_owned(&path.join(TERMINAL_OWNER))? {
+            return Ok(None);
+        }
+        Ok(closed)
     }
 
     fn workspace(&self) -> Result<PathBuf, CliError> {
@@ -111,6 +117,68 @@ pub fn configure(
         .map_err(|_| CliError::state("Could not encode the managed Kimi wake grant.".into()))?;
     MailboxRecord::open(&path.join(GRANT))?.publish(&bytes)?;
     Ok(json!({"status":"configured"}).to_string())
+}
+
+/// Run the designated interactive Kimi terminal and observe its exact child exit.
+pub async fn run_terminal(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let path = listener_path(cfg, &api, &role);
+    let managed = ManagedGrant::read(&path)?.ok_or_else(|| {
+        CliError::usage("Configure the host's saved Kimi wake grant before launching.".into())
+    })?;
+    managed.grant.validate_role(&role.id)?;
+    let session = &managed.grant.session_id;
+    let launch = &managed.launch_id;
+    let owner = MailboxRecord::open(&path.join(TERMINAL_OWNER))?;
+    let previous = owner.load()?;
+    if previous.as_deref() == Some(launch.as_bytes())
+        || !kimi_cli::awaiting_first_signal(&path, session, launch)?
+    {
+        return Err(CliError::usage(
+            "Pair and configure a fresh host launch UUID for this terminal.".into(),
+        ));
+    }
+
+    let home = managed.grant.home()?;
+    let workspace = managed.workspace()?;
+    owner.publish(launch.as_bytes())?;
+    let child = Command::new("kimi")
+        .args(["--session", session])
+        .current_dir(workspace)
+        .env("KIMI_CODE_HOME", home)
+        .env("KIMI_CODE_NO_AUTO_UPDATE", "1")
+        .env("REASONBRAID_CLI_STATE", &cfg.state_dir)
+        .env("REASONBRAID_SERVER", &api.base)
+        .env("REASONBRAID_KIMI_LAUNCH_ID", launch)
+        .stdin(Stdio::inherit())
+        .stdout(Stdio::inherit())
+        .stderr(Stdio::inherit())
+        .spawn();
+    let mut child = match child {
+        Ok(child) => child,
+        Err(error) => {
+            owner.publish(previous.as_deref().unwrap_or_default())?;
+            return Err(CliError::state(format!(
+                "Could not launch Kimi Code CLI: {error}"
+            )));
+        }
+    };
+    let exit = child.wait().await.map_err(|error| {
+        CliError::state(format!("Could not observe the Kimi Code CLI exit: {error}"))
+    })?;
+    kimi_cli::record_process_exit(&path, session, launch)?;
+    if exit.success() {
+        Ok(String::new())
+    } else {
+        Err(CliError::state(format!(
+            "Kimi Code CLI exited with {exit}."
+        )))
+    }
 }
 
 pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {

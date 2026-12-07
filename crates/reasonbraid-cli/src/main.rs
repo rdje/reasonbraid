@@ -410,6 +410,8 @@ enum MailboxListenerCommand {
     },
     /// Accept a native Kimi Code lifecycle callback on standard input.
     KimiHook,
+    /// Run the paired Kimi Code CLI terminal and observe its process exit.
+    KimiTerminal,
     /// Run one stoppable local listener in the foreground with activity text.
     Run {
         /// Choose how much ReasonBraid activity to display.
@@ -1938,6 +1940,19 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             as_,
             command: MailboxListenerCommand::KimiHook,
         }) => reasonbraid_cli::mailbox::run_kimi_hook(cfg, as_.as_deref(), explicit_server),
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::KimiTerminal,
+        }) => {
+            reasonbraid_cli::mailbox::run_kimi_terminal(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+            )
+            .await
+        }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

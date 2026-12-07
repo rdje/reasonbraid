@@ -7,7 +7,8 @@
     to the server. An rb-node connects separately for managed thread execution.
     The host can observe a paired Kimi Code terminal through lifecycle hooks.
     With a grant, the managed listener uses mailbox events and a matching
-    terminal close to request a saved-session turn through Kimi Code CLI.
+    terminal exit to request a saved-session turn through Kimi Code CLI.
+    The host can record the exit of a terminal it launched.
     Wake of an open stock Kimi terminal remains in development.
   </desc>
   <defs>
@@ -67,8 +68,8 @@
 
   <rect class="owned" x="78" y="506" width="329" height="101" rx="10"/>
   <text class="name" x="243" y="537">Harness observation and wake</text>
-  <text class="detail" x="243" y="562">Launch-scoped Kimi CLI hooks</text>
-  <text class="detail" x="243" y="584">Authorized wake after terminal close</text>
+  <text class="detail" x="243" y="562">Kimi CLI hooks and host exit observation</text>
+  <text class="detail" x="243" y="584">Authorized wake after terminal exit</text>
   <path class="link" d="M321 430v73"/>
   <text class="label" x="260" y="469">Waiting mail</text>
 

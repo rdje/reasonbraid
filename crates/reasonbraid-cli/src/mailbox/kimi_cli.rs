@@ -50,6 +50,14 @@ struct Observation {
     state: State,
     observed_at: UtcTimestamp,
     turn_id: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    source: Option<ObservationSource>,
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum ObservationSource {
+    HostProcessExit,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -102,6 +110,7 @@ impl Pairing {
             state,
             observed_at: at,
             turn_id,
+            source: None,
         });
     }
 
@@ -220,12 +229,16 @@ pub(super) fn status(path: &Path) -> Result<Value, CliError> {
             "last_signal_at": signal,
         }));
     }
-    Ok(json!({
+    let mut status = json!({
         "kind": "kimi_code_cli",
         "state": observed.state,
         "observed_at": observed.observed_at,
         "last_signal_at": signal,
-    }))
+    });
+    if let Some(source) = observed.source {
+        status["source"] = json!(source);
+    }
+    Ok(status)
 }
 
 pub(super) fn is_paired_session(path: &Path, session: &str) -> Result<bool, CliError> {
@@ -242,6 +255,47 @@ fn paired_session(path: &Path, session: &str) -> Result<Option<Pairing>, CliErro
 
 pub(super) fn paired_launch(path: &Path, session: &str) -> Result<Option<String>, CliError> {
     Ok(paired_session(path, session)?.and_then(|pairing| pairing.launch_id))
+}
+
+pub(super) fn awaiting_first_signal(
+    path: &Path,
+    session: &str,
+    launch_id: &str,
+) -> Result<bool, CliError> {
+    Ok(paired_session(path, session)?.is_some_and(|pairing| {
+        pairing.launch_id.as_deref() == Some(launch_id) && pairing.last_signal_at.is_none()
+    }))
+}
+
+pub(super) fn record_process_exit(
+    path: &Path,
+    session: &str,
+    launch_id: &str,
+) -> Result<(), CliError> {
+    let record = MailboxRecord::open_with_observers(&path.join(RECORD))?;
+    let Some(bytes) = record.load()? else {
+        return Ok(());
+    };
+    let mut pairing = Pairing::read(&bytes)?;
+    if pairing.session_id != session || pairing.launch_id.as_deref() != Some(launch_id) {
+        return Ok(());
+    }
+    if pairing
+        .observation
+        .as_ref()
+        .is_some_and(|prior| matches!(prior.state, State::Closed))
+    {
+        return Ok(());
+    }
+    let at = UtcTimestamp::now();
+    pairing.last_signal_at = Some(at);
+    pairing.observation = Some(Observation {
+        state: State::Closed,
+        observed_at: at,
+        turn_id: pairing.observation.and_then(|prior| prior.turn_id),
+        source: Some(ObservationSource::HostProcessExit),
+    });
+    pairing.publish(&record)
 }
 
 pub(super) fn closed_at(

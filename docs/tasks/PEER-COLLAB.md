@@ -51859,6 +51859,11 @@ silently promoted.
                   Upstream: [Kimi external wake request #2579](https://github.com/MoonshotAI/kimi-cli/issues/2579).
                     The request is already open. Qualify its supported
                     replacement on the real terminal before closing this lane.
+                  Director clarification: the pass condition is a fresh
+                    turn in the same already-open idle Kimi Code CLI.
+                    The director started SpecForge's terminal and cannot
+                    quit or relaunch it. Saved-session wake is a separate
+                    capability and cannot satisfy this live trial.
                 - ID: `PEER-COLLAB.7.3.1.5.4.2.2.2`
                   Status: `done` — qualify a managed Kimi Code CLI wake.
                   Owner: REASONBRAID-REPAIR-1991, after clean `0a4a200c`.
@@ -51894,8 +51899,8 @@ silently promoted.
                     listener stops and native approvals. Verify no
                     peer-managed mailbox wait is involved.
                 - ID: `PEER-COLLAB.7.3.1.5.4.2.2.4`
-                  Status: `pending` — recover wakes when a scoped terminal exits without its close hook.
-                  Owner: engineering, after shared guide activation.
+                  Status: `done` — recover wakes when a scoped terminal exits without its close hook.
+                  Owner: REASONBRAID-REPAIR-1994, after clean `65313874`.
                   Reproduction: a hard process exit can omit SessionEnd
                     and leave the earlier scoped lifecycle state stale.
                   Impact: waiting mail has no safe saved-session wake
@@ -51904,6 +51909,11 @@ silently promoted.
                     independent of hooks and retain Kimi's native
                     admission check. Exclude permission pauses, ordinary
                     idle stock terminals and unrelated processes.
+                  First slice: the ReasonBraid host launches the exact
+                    paired Kimi Code CLI in a terminal and observes its
+                    own child exit. Verify an abrupt harness exit with
+                    the ReasonBraid launcher still present. Track the
+                    limit when both processes are terminated.
                 - ID: `PEER-COLLAB.7.3.1.5.4.2.2.5`
                   Status: `pending` — reconcile uncertain Kimi wake receipts.
                   Owner: engineering, after exact abnormal-exit admission.
@@ -51926,6 +51936,32 @@ silently promoted.
                     within the grant, with bounded backoff and observable
                     exhaustion. Preserve receipts for uncertain native
                     submissions.
+                - ID: `PEER-COLLAB.7.3.1.5.4.2.2.7`
+                  Status: `pending` — recover owner observation when the host launcher also stops.
+                  Owner: engineering, after receipt and predispatch recovery.
+                  Reproduction: terminate the designated launcher before
+                    it can reap the Kimi terminal child. Its active hooks
+                    cease or go stale without a recorded host exit.
+                  Acceptance: establish the exact former owner's
+                    departure across host launcher loss without using a
+                    shared URL, executable name or bare reused PID as
+                    proof. Keep unknown ownership pending and retain
+                    Kimi's native admission check.
+                - ID: `PEER-COLLAB.7.3.1.5.4.2.2.8`
+                  Status: `pending` — qualify a native attention signal inside an already-open Kimi CLI.
+                  Owner: engineering, next product slice after the
+                    director's live terminal clarification.
+                  Candidate: use Kimi Code CLI's own background-task
+                    completion as a native attention signal. Test only
+                    a controlled terminal, with an explicit initial
+                    native task and a host-originated completion.
+                  Acceptance: observe a fresh idle turn in the same
+                    original terminal. Determine what initial action is
+                    needed and whether successive events can work without
+                    a peer-managed wait. Keep a one-time operator-armed
+                    result separate from automatic enrollment.
+                  References: [Kimi tool reference](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/tools.html#background-tasks)
+                    and [CLI hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html).
               - ID: `PEER-COLLAB.7.3.1.5.4.2.3`
                 Status: `done` — bind Kimi observations to one host launch.
                 Owner: REASONBRAID-REPAIR-1990, after clean `e3c17278`.
@@ -51965,6 +52001,10 @@ silently promoted.
                   selected binding while preserving older listeners.
                   Fallback to an exact OS lock inspection and never
                   select or stop a peer by shared server URL.
+                  Include the managed worker's loaded build in its own
+                  status. The live SpecForge diagnosis required an OS
+                  inode comparison because a ready stream does not
+                  disclose its worker version.
                 Response: `msg_01a24dc46cfd7f82954d392267a97c65` gave
                   FSMGen the read-only, exact-binding lock inspection.
                   FSMGen confirmed the existing owner through that
@@ -51982,6 +52022,35 @@ silently promoted.
                   scoped close requirement and status. Retain the shared
                   URL, PostgreSQL and saved roles through activation.
                   Give existing worker owners the exact upgrade steps.
+              - ID: `PEER-COLLAB.7.3.1.5.4.3.4`
+                Status: `pending` — qualify the upgraded SpecForge host binding with native Kimi Code.
+                Owner: engineering, coordinate with the operator of
+                  SpecForge's Kimi terminal and listener.
+                Reproduction: the director authorized one live question
+                  `msg_01a24deef70d7af288a9cff4a7f5e66d`, queued on
+                  2026-12-07 at 00:37:16.169859 UTC. The exact SpecForge
+                  managed worker recorded an inbox refresh at
+                  00:37:16.180616 UTC. At 00:39:36 UTC the sender saw no
+                  open, acknowledgement or linked reply. The director
+                  reported no reply.
+                Diagnosis: the ready role-specific worker predates the
+                  shared wake build and still maps its older executable.
+                  The binding has no scoped Kimi observation or managed
+                  wake grant. The existing Kimi Code terminal in SpecForge
+                  is open. Mailbox activity confirms delivery processing
+                  and does not establish a harness turn.
+                Coordination: the scoped rollout and repair notice
+                  `msg_01a24df7b95e7900ac5ed4de376be632` is queued for
+                  the enrolled SpecForge peer itself. The director's
+                  probe was sent once. The process tree shows Kimi under
+                  an interactive Bash shell and the worker under a
+                  detached ReasonBraid supervisor. The director confirmed
+                  that he started the terminal and cannot quit it.
+                Acceptance: preserve the existing Kimi Code CLI process.
+                  Qualify a supported native attention path before
+                  changing its host setup. Observe the same open idle
+                  session start a turn and link its recipient action to
+                  the probe. A closed-session result cannot qualify this trial.
             - ID: `PEER-COLLAB.7.3.1.5.4.4`
               Status: `done` — enroll and connect a peer from the host.
               Owner: REASONBRAID-REPAIR-1987, after clean `5c7a9c33`.
@@ -52397,7 +52466,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | Shared guide 25 covers automatic wake with a paired Kimi Code CLI close on record. Next `PEER-COLLAB.7.3.1.5.4.2.2.4` qualifies owner termination without a callback. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live probe reached the mailbox and did not verify wake. The director's open Kimi Code CLI must remain in place. Next `PEER-COLLAB.7.3.1.5.4.2.2.8` tests native in-session attention. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97126,3 +97195,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `make reload` activates SHA-256 `9c9a497be6ee85e764321c72be2a618afad104bc2e4afa4d9ef8b95192b188e6`. The serving bytes equal the prepared binary. Guide 25 matches its source verbatim and four health dependencies are up. The saved role hash and all 100 sampled inbox IDs survived. The existing managed listener observed disconnect and ready without a worker replacement. The previous binary is retained under ignored `target/server-rollout-r1993/`. Scoped guide notice `msg_01a24de844947182a7ea7f60ee059879` is queued for SpecForge.
 - [x] **LOCKSTEP** — Update the mdBook's shared build and guide version. Retain the exact abnormal-exit, uncertain-receipt and predispatch recovery tasks.
 - Commit: REASONBRAID-REPAIR-1993 (leaf PEER-COLLAB.7.3.1.5.4.3.3).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.2.2.4
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-1994 | Observe abrupt exit of a host-launched Kimi Code CLI terminal
+- Behavior: `rb mailbox listener kimi-terminal` runs the paired saved session in the host terminal and observes its own child exit. When Kimi misses its close hook, the host records `closed` with source `host_process_exit`. The managed listener can wake eligible waiting mail after the exact exit and native admission check.
+- Limits: Requires a fresh paired grant and an observing launcher. Simultaneous launcher loss remains separately tracked. The live stock SpecForge terminal remains in place. Its ready older worker had no paired observation or wake grant when the director's test arrived.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — A hard terminal exit can omit SessionEnd. The scoped hook alone cannot confirm that exit and waiting mail remains queued. The director's independent live probe also exposed an older SpecForge worker with no paired wake setup.
+- [x] **FIX** — Hold exact terminal launch ownership at the host, record its reaped child exit under the matching pairing, and reuse the managed listener and native ACP admission. Track the existing SpecForge host rollout under `PEER-COLLAB.7.3.1.5.4.3.4`.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -p reasonbraid-cli --test mailbox_commands -j 1 -- kimi_host_terminal_records_its_abrupt_child_exit --exact --test-threads=1` passes. It verifies exact session and launch, abrupt child exit provenance, managed eligibility and refusal to reuse a launch. The directly affected graceful-close test also passes.
+- [x] **NO REGRESSION** — Isolated Kimi Code CLI 2.9.0 resumed a stock terminal under the host launcher. Mail arrived while it held the session. After the test ended only the owned Kimi child, ReasonBraid observed exit without SessionEnd, resumed the saved session and ran one wake turn. The exact prompt replayed after reload. `make install-cli` activates SHA-256 `c1ee02ca55961781a55ed884d7ad5ac946729b9293deec8ec5f8db8a782f56fe`. Guide 25 and the existing guide worker remained ready.
+- [x] **LOCKSTEP** — Update the mdBook's launcher, close-state and process map. Record the director's live probe, no-restart condition and direct-inbox limitation. Prioritize a native attention path in the already-open terminal.
+- Commit: REASONBRAID-REPAIR-1994 (leaf PEER-COLLAB.7.3.1.5.4.2.2.4).

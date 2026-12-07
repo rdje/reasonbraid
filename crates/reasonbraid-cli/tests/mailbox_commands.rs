@@ -2559,6 +2559,98 @@ for line in sys.stdin:
 }
 
 #[tokio::test]
+async fn kimi_host_terminal_records_its_abrupt_child_exit() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = Fixture::new();
+    let owner = AgentRoleId::new().to_string();
+    let sender = AgentRoleId::new().to_string();
+    let tenant = TenantId::new().to_string();
+    let identity = json!({"principal_id":owner,"tenant_id":tenant,"name":"kimi-peer"});
+    let router = Router::new().route(
+        "/v1/messages/identity",
+        get(move || {
+            let identity = identity.clone();
+            async move { Json(identity) }
+        }),
+    );
+    let tcp = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", tcp.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(tcp, router).await.unwrap() });
+
+    let home = fixture.0.join("kimi-home");
+    let binary = fixture.0.join("kimi");
+    std::fs::create_dir(&home).unwrap();
+    std::fs::write(
+        &binary,
+        concat!(
+            "#!/bin/sh\n",
+            "test \"$1\" = --session && test \"$2\" = session_fixture || exit 99\n",
+            "test \"$REASONBRAID_KIMI_LAUNCH_ID\" = \"$RB_TEST_KIMI_LAUNCH_ID\" || exit 99\n",
+            "kill -KILL \"$$\"\n",
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(&binary, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let launch = uuid::Uuid::now_v7().to_string();
+    let invoke = async |args: &[&str], input: Option<&str>| {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        let mut path = vec![fixture.0.clone()];
+        path.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap()));
+        command
+            .env("PATH", std::env::join_paths(path).unwrap())
+            .env("RB_TEST_KIMI_LAUNCH_ID", &launch)
+            .env("REASONBRAID_KIMI_LAUNCH_ID", &launch)
+            .env("REASONBRAID_CLI_STATE", fixture.0.join("state"))
+            .env("REASONBRAID_SERVER", &base);
+        run_rb(command, args, input).await
+    };
+    let link = format!("{base}/onboarding?tenant_id={tenant}");
+    let role_input = format!("{owner}\n");
+    let (ok, _, err) = invoke(
+        &[
+            "mailbox",
+            "connect",
+            &link,
+            "--save-only",
+            "--kimi-session",
+            "session_fixture",
+        ],
+        Some(&role_input),
+    )
+    .await;
+    assert!(ok, "{err}");
+
+    let now = reasonbraid_core::UtcTimestamp::now();
+    let root = fixture.0.ancestors().nth(3).unwrap();
+    let grant = json!({
+        "role_id": owner,
+        "session_id": "session_fixture",
+        "kimi_home": home.strip_prefix(root).unwrap(),
+        "senders": [sender],
+        "kinds": ["question"],
+        "since": now.checked_sub_duration(Duration::from_secs(60)).unwrap(),
+        "expires_at": now.checked_add_duration(Duration::from_secs(60)).unwrap(),
+    })
+    .to_string();
+    let (ok, _, err) = invoke(&["mailbox", "wake", "kimi-configure"], Some(&grant)).await;
+    assert!(ok, "{err}");
+    let terminal = ["mailbox", "listener", "kimi-terminal"];
+    let (ok, _, err) = invoke(&terminal, None).await;
+    assert!(!ok && err.contains("SIGKILL"), "{err}");
+    let (ok, out, err) = invoke(&["mailbox", "listener", "status", "--harness"], None).await;
+    assert!(ok, "{err}");
+    let status: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(status["harness"]["state"], "closed");
+    assert_eq!(status["harness"]["source"], "host_process_exit");
+    assert_eq!(status["harness"]["wake"]["state"], "session_closed");
+
+    let (ok, _, err) = invoke(&terminal, None).await;
+    assert!(!ok && err.contains("fresh host launch UUID"), "{err}");
+    server.abort();
+}
+
+#[tokio::test]
 async fn role_wait_reconnects_and_reads_only_on_ready_and_new_mail() {
     let fixture = Fixture::new();
     let role = AgentRoleId::new().to_string();

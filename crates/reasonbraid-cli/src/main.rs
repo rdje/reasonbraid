@@ -360,6 +360,12 @@ enum MailboxWakeCommand {
     /// Save a host-authorized Kimi Code CLI wake grant from stdin.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     KimiConfigure,
+    /// Prepare or resolve an uncertain wake for a paired saved Kimi session.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    KimiReceipt {
+        #[command(subcommand)]
+        command: KimiReceiptCommand,
+    },
     /// Reserve, inspect or settle a local Pi wake receipt.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     Receipt {
@@ -380,6 +386,19 @@ enum MailboxWakeReceiptCommand {
     Status,
     /// Retire the exact receipt after the client confirms the outcome.
     Settle { receipt_id: uuid::Uuid },
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[derive(Debug, Subcommand)]
+enum KimiReceiptCommand {
+    /// Identify the pending wake and assign an ID to an older receipt if needed.
+    Prepare,
+    /// Record the owner's confirmed outcome for the exact pending receipt.
+    Resolve {
+        receipt_id: uuid::Uuid,
+        #[arg(value_enum)]
+        outcome: reasonbraid_cli::mailbox::KimiReceiptOutcome,
+    },
 }
 
 #[derive(Args, Debug)]
@@ -1716,6 +1735,27 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 as_.as_deref(),
                 explicit_server,
             ),
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            MailboxWakeCommand::KimiReceipt { command } => {
+                use reasonbraid_cli::mailbox::KimiReceiptAction;
+                let action = match command {
+                    KimiReceiptCommand::Prepare => KimiReceiptAction::Prepare,
+                    KimiReceiptCommand::Resolve {
+                        receipt_id,
+                        outcome,
+                    } => KimiReceiptAction::Resolve {
+                        id: receipt_id,
+                        outcome,
+                    },
+                };
+                reasonbraid_cli::mailbox::reconcile_kimi_receipt(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    explicit_server,
+                    action,
+                )
+            }
             MailboxWakeCommand::Candidates {
                 sender,
                 kind,

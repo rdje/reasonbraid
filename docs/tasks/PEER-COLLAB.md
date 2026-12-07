@@ -51938,8 +51938,8 @@ silently promoted.
                     the ReasonBraid launcher still present. Track the
                     limit when both processes are terminated.
                 - ID: `PEER-COLLAB.7.3.1.5.4.2.2.5`
-                  Status: `pending` — reconcile uncertain Kimi wake receipts.
-                  Owner: engineering, after exact abnormal-exit admission.
+                  Status: `done` — let the configured host reconcile an exact uncertain wake receipt.
+                  Owner: REASONBRAID-REPAIR-2005, after clean `1fb27d99`.
                   Reproduction: lose the native close reply after an
                     accepted prompt in the managed wake control. The
                     pending receipt survives retries and blocks later
@@ -52594,7 +52594,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. Managed diagnostics, publication controls and safe predispatch retries passed their focused checks. Next `PEER-COLLAB.7.3.1.5.4.2.2.5` reconciles uncertain saved-session wake receipts. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. Managed diagnostics, publication controls, predispatch retries and scoped receipt resolution passed their focused checks. Next `PEER-COLLAB.7.3.1.5.4.2.2.7` investigates exact owner departure after launcher loss. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97469,3 +97469,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The test checks a permanent 403 receives one attempt, keeps the native ownership retry, and shows an uncertain native close preserves its outstanding receipt and does not submit another prompt.
 - [x] **LOCKSTEP** — Update the mdBook's automatic-wake status contract. Continue with uncertain receipt reconciliation under `PEER-COLLAB.7.3.1.5.4.2.2.5`.
 - Commit: REASONBRAID-REPAIR-2004 (leaf PEER-COLLAB.7.3.1.5.4.2.2.6).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.2.2.5
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2005 | Resolve exact uncertain saved-session wake receipts
+- Behavior: The configured host can prepare a pending receipt and record a confirmed completed or never-submitted outcome for that receipt ID. Resolution changes local state only.
+- Limits: The owner supplies the outcome. Missing evidence leaves the receipt pending. The real CLI test uses a simulated native session on macOS. Shared activation and live harness qualification remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The controlled close reply is lost. Subsequent exact wake requests report `unconfirmed` and send no new native prompt. The baseline `cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes -- --exact` fails at the pending-receipt command because the prior CLI has no resolution entry point.
+- [x] **ROOT CAUSE** — The local receipt records a pending message with no operator decision or independent completion proof. The managed and one-shot dispatch paths correctly leave it alone, so the exact session cannot dispatch later messages until the pending state is reconciled.
+- [x] **FIX** — Use the existing configured role, launch, work directory and recorded close as the scope for resolution. Assign an exact ID to each pending receipt, including older receipts on explicit preparation. Atomically store the owner outcome and update pending and settled state.
+- [x] **FOCUSED CHECK / ADDRESSED** — The same real CLI test exits 0. It follows the original uncertain-close path, verifies an exact completed decision suppresses another wake, and verifies a confirmed never-submitted decision permits a later wake. It exercises preparation for a retained older receipt.
+- [x] **NO REGRESSION** — The same test refuses a different launch, a different receipt ID and a conflicting repeat. Repeating a previous resolution leaves a newer receipt for the same message pending. Resolution emits no native command and the unresolved path still sends no repeat prompt.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and storage chapters. Continue with exact owner observation after launcher loss under `PEER-COLLAB.7.3.1.5.4.2.2.7`.
+- Commit: REASONBRAID-REPAIR-2005 (leaf PEER-COLLAB.7.3.1.5.4.2.2.5).

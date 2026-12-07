@@ -17,6 +17,7 @@ use tokio::{
     process::{Child, ChildStdin, ChildStdout, Command},
     time::timeout,
 };
+use uuid::Uuid;
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(8);
 const MAX_TURN_SECONDS: u64 = 120;
@@ -130,24 +131,143 @@ fn workspace_home(relative: &Path) -> Result<PathBuf, CliError> {
 struct Receipts {
     pending: Option<MailboxMessageRef>,
     settled: HashSet<MailboxMessageRef>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pending_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    last_resolution: Option<ResolvedReceipt>,
 }
 
 impl Receipts {
     fn read(record: &MailboxRecord) -> Result<Self, CliError> {
-        record
+        let receipts: Self = record
             .load()?
             .map(|bytes| {
                 serde_json::from_slice(&bytes)
                     .map_err(|_| CliError::state("Invalid Kimi wake receipt record.".into()))
             })
             .transpose()
-            .map(Option::unwrap_or_default)
+            .map(Option::unwrap_or_default)?;
+        if receipts.pending_id.as_ref().is_some_and(|id| {
+            receipts.pending.is_none()
+                || !Uuid::parse_str(id).is_ok_and(|parsed| parsed.to_string() == *id)
+        }) {
+            return Err(CliError::state(
+                "Invalid pending Kimi wake receipt ID.".into(),
+            ));
+        }
+        Ok(receipts)
     }
 
     fn save(&self, record: &MailboxRecord) -> Result<(), CliError> {
         let bytes = serde_json::to_vec(self)
             .map_err(|_| CliError::state("Could not encode the Kimi wake receipts.".into()))?;
         record.publish(&bytes)
+    }
+
+    fn clear_pending(&mut self) {
+        self.pending = None;
+        self.pending_id = None;
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize, clap::ValueEnum)]
+#[serde(rename_all = "snake_case")]
+pub enum KimiReceiptOutcome {
+    Completed,
+    NotSubmitted,
+}
+
+pub enum KimiReceiptAction {
+    Prepare,
+    Resolve {
+        id: Uuid,
+        outcome: KimiReceiptOutcome,
+    },
+}
+
+#[derive(Deserialize, Serialize)]
+struct ResolvedReceipt {
+    receipt_id: String,
+    message_id: MailboxMessageRef,
+    outcome: KimiReceiptOutcome,
+    resolved_at: UtcTimestamp,
+}
+
+impl ResolvedReceipt {
+    fn response(&self) -> String {
+        json!({
+            "status": "resolved",
+            "receipt_id": self.receipt_id,
+            "message_id": self.message_id,
+            "outcome": self.outcome,
+            "resolved_at": self.resolved_at,
+        })
+        .to_string()
+    }
+}
+
+fn receipt_path(path: &Path, session: &str) -> PathBuf {
+    path.join("kimi-wake-receipts").join(session)
+}
+
+pub(super) fn reconcile(
+    path: &Path,
+    session: &str,
+    action: KimiReceiptAction,
+    authorize: impl Fn() -> Result<(), CliError>,
+) -> Result<String, CliError> {
+    let record = MailboxRecord::open_with_observers(&receipt_path(path, session))?;
+    authorize()?;
+    let mut receipts = Receipts::read(&record)?;
+    match action {
+        KimiReceiptAction::Prepare => {
+            let Some(message) = &receipts.pending else {
+                return Ok(json!({"status":"idle"}).to_string());
+            };
+            if receipts.pending_id.is_none() {
+                receipts.pending_id = Some(Uuid::now_v7().to_string());
+                receipts.save(&record)?;
+            }
+            Ok(json!({
+                "status": "pending",
+                "receipt_id": receipts.pending_id,
+                "message_id": message,
+            })
+            .to_string())
+        }
+        KimiReceiptAction::Resolve { id, outcome } => {
+            let id = id.to_string();
+            if let Some(previous) = &receipts.last_resolution {
+                if previous.receipt_id == id {
+                    if previous.outcome != outcome {
+                        return Err(CliError::usage(
+                            "This receipt already has a different outcome.".into(),
+                        ));
+                    }
+                    return Ok(previous.response());
+                }
+            }
+            let matching =
+                || CliError::usage("No matching pending wake receipt in this session.".into());
+            if receipts.pending_id.as_deref() != Some(id.as_str()) {
+                return Err(matching());
+            }
+            let message_id = receipts.pending.take().ok_or_else(matching)?;
+            receipts.pending_id = None;
+            if outcome == KimiReceiptOutcome::Completed {
+                receipts.settled.insert(message_id.clone());
+            }
+            let resolved = ResolvedReceipt {
+                receipt_id: id,
+                message_id,
+                outcome,
+                resolved_at: UtcTimestamp::now(),
+            };
+            let response = resolved.response();
+            receipts.last_resolution = Some(resolved);
+            receipts.save(&record)?;
+            Ok(response)
+        }
     }
 }
 
@@ -378,7 +498,7 @@ pub(super) async fn dispatch(
     if grant.remaining().is_zero() || !admitted()? {
         return Ok(Status::InactiveGrant);
     }
-    let record = MailboxRecord::open(&path.join("kimi-wake-receipts").join(&grant.session_id))?;
+    let record = MailboxRecord::open(&receipt_path(path, &grant.session_id))?;
     let mut receipts = Receipts::read(&record)?;
     if receipts.pending.is_some() {
         return Ok(Status::Unconfirmed);
@@ -434,11 +554,12 @@ pub(super) async fn dispatch(
         return Ok(Status::InactiveGrant);
     }
     receipts.pending = Some(message.clone());
+    receipts.pending_id = Some(Uuid::now_v7().to_string());
     receipts.save(&record)?;
     let status = match timeout(grant.remaining(), acp.prompt(&grant.session_id)).await {
         Ok(Ok(())) => match timeout(REQUEST_TIMEOUT, acp.close(&grant.session_id)).await {
             Ok(Ok(())) => {
-                receipts.pending = None;
+                receipts.clear_pending();
                 receipts.settled.insert(message);
                 receipts.save(&record)?;
                 Status::Completed
@@ -446,7 +567,7 @@ pub(super) async fn dispatch(
             _ => Status::Unconfirmed,
         },
         Ok(Err(Status::SessionHeld)) => {
-            receipts.pending = None;
+            receipts.clear_pending();
             receipts.save(&record)?;
             Status::SessionHeld
         }

@@ -2404,6 +2404,8 @@ for line in sys.stdin:
     elif method == "session/resume" and mode == "held":
         del response["result"]
         response["error"] = {"code": -32603, "data": {"details": "This session is in use by another Kimi Code CLI instance."}}
+    elif method == "session/prompt" and mode == "unsubmitted":
+        break
     elif method == "session/prompt":
         assert request["params"]["_meta"]["rejectIfBusy"] is True
         assert request["params"]["prompt"][0]["text"] == "ReasonBraid mail is waiting. Check your enrolled inbox."
@@ -2607,6 +2609,119 @@ for line in sys.stdin:
     std::fs::write(&mode, "finished").unwrap();
     wake("unconfirmed").await;
     assert_eq!(std::fs::read_to_string(&methods).unwrap(), uncertain);
+    let prepare = ["mailbox", "wake", "kimi-receipt", "prepare"];
+    let (ok, out, err) = invoke(&prepare, None).await;
+    assert!(ok, "{err}");
+    let pending_receipt: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(pending_receipt["status"], "pending");
+    assert_eq!(pending_receipt["message_id"], "msg_kimi_third");
+    let receipt_id = pending_receipt["receipt_id"].as_str().unwrap();
+    assert!(uuid::Uuid::parse_str(receipt_id).is_ok());
+    let resolve = async |receipt: &str, outcome: &str| {
+        invoke(
+            &[
+                "mailbox",
+                "wake",
+                "kimi-receipt",
+                "resolve",
+                receipt,
+                outcome,
+            ],
+            None,
+        )
+        .await
+    };
+    let wrong = uuid::Uuid::now_v7().to_string();
+    let (ok, _, err) = resolve(&wrong, "completed").await;
+    assert!(!ok && err.contains("matching"), "{err}");
+
+    let mut unauthorized = command();
+    unauthorized.env("REASONBRAID_KIMI_LAUNCH_ID", &wrong);
+    let (ok, _, err) = run_rb(
+        unauthorized,
+        &[
+            "mailbox",
+            "wake",
+            "kimi-receipt",
+            "resolve",
+            receipt_id,
+            "completed",
+        ],
+        None,
+    )
+    .await;
+    assert!(!ok && err.contains("launch"), "{err}");
+    assert_eq!(std::fs::read_to_string(&methods).unwrap(), uncertain);
+
+    let (ok, out, err) = resolve(receipt_id, "completed").await;
+    assert!(ok, "{err}");
+    let completed_resolution: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(completed_resolution["status"], "resolved");
+    assert_eq!(completed_resolution["receipt_id"], receipt_id);
+    assert_eq!(completed_resolution["outcome"], "completed");
+    let (ok, out, err) = resolve(receipt_id, "completed").await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        completed_resolution
+    );
+    let (ok, _, err) = resolve(receipt_id, "not-submitted").await;
+    assert!(!ok && err.contains("outcome"), "{err}");
+    wake("waiting_for_mail").await;
+
+    *pending.lock().await = "msg_kimi_fourth".into();
+    std::fs::write(&mode, "unsubmitted").unwrap();
+    wake("unconfirmed").await;
+    let unconfirmed = std::fs::read_to_string(&methods).unwrap();
+    let (ok, out, err) = invoke(&["mailbox", "listener", "status", "--owner"], None).await;
+    assert!(ok, "{err}");
+    let lock: Value = serde_json::from_str(&out).unwrap();
+    let binding = lock["owner"]["binding"].as_str().unwrap();
+    let receipt_file = state_dir
+        .join("listeners")
+        .join(binding)
+        .join("kimi-wake-receipts/session_fixture/state.json");
+    let mut old_receipt: Value =
+        serde_json::from_slice(&std::fs::read(&receipt_file).unwrap()).unwrap();
+    old_receipt.as_object_mut().unwrap().remove("pending_id");
+    std::fs::write(&receipt_file, serde_json::to_vec(&old_receipt).unwrap()).unwrap();
+
+    let (ok, out, err) = invoke(&prepare, None).await;
+    assert!(ok, "{err}");
+    let legacy: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(legacy["message_id"], "msg_kimi_fourth");
+    let legacy_id = legacy["receipt_id"].as_str().unwrap();
+    assert_ne!(legacy_id, receipt_id);
+    let (ok, repeated, err) = invoke(&prepare, None).await;
+    assert!(ok, "{err}");
+    assert_eq!(serde_json::from_str::<Value>(&repeated).unwrap(), legacy);
+    assert_eq!(std::fs::read_to_string(&methods).unwrap(), unconfirmed);
+    let (ok, out, err) = resolve(legacy_id, "not-submitted").await;
+    assert!(ok, "{err}");
+    let retry_resolution: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(retry_resolution["outcome"], "not_submitted");
+    assert_eq!(std::fs::read_to_string(&methods).unwrap(), unconfirmed);
+
+    wake("unconfirmed").await;
+    let (ok, out, err) = invoke(&prepare, None).await;
+    assert!(ok, "{err}");
+    let newer: Value = serde_json::from_str(&out).unwrap();
+    let newer_id = newer["receipt_id"].as_str().unwrap();
+    assert_ne!(newer_id, legacy_id);
+    let (ok, out, err) = resolve(legacy_id, "not-submitted").await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        retry_resolution
+    );
+    std::fs::write(&mode, "finished").unwrap();
+    wake("unconfirmed").await;
+    let (ok, _, err) = resolve(newer_id, "not-submitted").await;
+    assert!(ok, "{err}");
+    wake("completed").await;
+    let completed_fourth = std::fs::read_to_string(&methods).unwrap();
+    wake("waiting_for_mail").await;
+    assert_eq!(std::fs::read_to_string(&methods).unwrap(), completed_fourth);
     let (ok, out, err) = invoke(&["mailbox", "listener", "stop"], None).await;
     assert!(
         ok && out.contains("\"stop_requested\":true"),

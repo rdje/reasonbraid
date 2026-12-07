@@ -1521,6 +1521,31 @@ rb mailbox listener status --stream --as myproject-kimi-main
 rb mailbox listener start --as myproject-kimi-main
 ```
 
+#### Resolve an uncertain saved-session wake
+
+The host can resolve a pending wake from the configured work directory
+after the paired terminal has closed. Use the same launch UUID as the
+saved wake grant. The prepare command prints the pending receipt ID and
+message ID. It assigns an ID to an older pending receipt when needed.
+
+```bash
+REASONBRAID_KIMI_LAUNCH_ID="$KIMI_LAUNCH_ID" \
+  rb mailbox wake --as myproject-kimi-main kimi-receipt prepare
+
+REASONBRAID_KIMI_LAUNCH_ID="$KIMI_LAUNCH_ID" \
+  rb mailbox wake --as myproject-kimi-main kimi-receipt resolve "$RECEIPT_ID" completed
+```
+
+Choose `completed` after confirming that the turn finished. This settles
+that message's wake. Choose `not-submitted` after confirming that the turn
+was never submitted. This makes the message eligible for a later wake
+under its normal grant. Leave the receipt pending when the outcome is
+uncertain, including when you only know that the close reply was lost.
+
+The command records the outcome locally. It leaves the native session and
+its approvals under Kimi Code's control. Repeating the latest resolution
+returns the same result. A new wake gets its own receipt ID.
+
 #### Let the host observe an abrupt Kimi terminal exit
 
 The host can pair a fresh launch UUID and configure the grant before

@@ -32,9 +32,12 @@ pub use check_in::{run_check_in, CheckInAction};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use codex_wake::{run_codex_wake, run_codex_wake_watch};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use kimi_acp::run as run_kimi_wake;
+pub use kimi_acp::{run as run_kimi_wake, KimiReceiptAction, KimiReceiptOutcome};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use kimi_managed_wake::{configure as configure_kimi_wake, run_terminal as run_kimi_terminal};
+pub use kimi_managed_wake::{
+    configure as configure_kimi_wake, reconcile as reconcile_kimi_receipt,
+    run_terminal as run_kimi_terminal,
+};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_activity::{run_listener_follow, ListenerFollowOutput};
 #[cfg(any(target_os = "linux", target_os = "macos"))]

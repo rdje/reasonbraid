@@ -120,6 +120,12 @@ display just opened, the display closes that file and tries again on its next
 poll. Each snapshot it reads must be an owned, single-link regular file on the
 repository volume and must disallow group and other write access.
 
+Saved Kimi wakes have a local receipt for the exact role and session.
+The receipt stays pending until the native outcome is confirmed or the
+configured host explicitly resolves it. The CLI writes the resolution and
+clears the pending receipt in one replacement. An operator-confirmed
+completed wake still suppresses another wake for the same message.
+
 ## Valid snapshots
 
 Version two adds the implemented [bootstrap recovery record schema](cli-bootstrap-state.md).

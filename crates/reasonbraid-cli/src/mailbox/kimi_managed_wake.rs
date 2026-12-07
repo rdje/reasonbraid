@@ -2,7 +2,7 @@
 
 use super::{
     events::can_reconnect,
-    kimi_acp::{self, DispatchError, Grant, Status},
+    kimi_acp::{self, DispatchError, Grant, KimiReceiptAction, Status},
     kimi_cli, listener_path, role_mailbox,
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
@@ -122,6 +122,52 @@ pub fn configure(
         .map_err(|_| CliError::state("Could not encode the managed Kimi wake grant.".into()))?;
     MailboxRecord::open(&path.join(GRANT))?.publish(&bytes)?;
     Ok(json!({"status":"configured"}).to_string())
+}
+
+/// Record an explicit outcome from the owner of the saved wake grant.
+pub fn reconcile(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    action: KimiReceiptAction,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let path = listener_path(cfg, &api, &role);
+    let managed = ManagedGrant::read(&path)?.ok_or_else(|| {
+        CliError::usage(
+            "Configure the host's saved Kimi wake grant before resolving a receipt.".into(),
+        )
+    })?;
+    managed.grant.validate_role(&role.id)?;
+    let authorize = || {
+        let launch = Some(managed.launch_id.as_str());
+        if kimi_cli::launch_id()?.as_deref() != launch
+            || kimi_cli::paired_launch(&path, &managed.grant.session_id)?.as_deref() != launch
+        {
+            return Err(CliError::usage(
+                "Use the launch UUID of the paired Kimi session.".into(),
+            ));
+        }
+        if !ManagedGrant::read(&path)?
+            .is_some_and(|current| current.generation == managed.generation)
+        {
+            return Err(CliError::state(
+                "The configured Kimi wake grant changed during receipt resolution.".into(),
+            ));
+        }
+        if managed.workspace()? != kimi_acp::current_workspace()?
+            || managed.closed_at(&path)?.is_none()
+        {
+            return Err(CliError::usage(
+                "Resolve the wake from the configured work directory after the paired terminal closes."
+                    .into(),
+            ));
+        }
+        Ok(())
+    };
+    authorize()?;
+    kimi_acp::reconcile(&path, &managed.grant.session_id, action, authorize)
 }
 
 /// Run the designated interactive Kimi terminal and observe its exact child exit.

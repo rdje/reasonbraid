@@ -51948,9 +51948,8 @@ silently promoted.
                     proof. Keep unknown ownership pending and retain
                     Kimi's native admission check.
                 - ID: `PEER-COLLAB.7.3.1.5.4.2.2.8`
-                  Status: `pending` — qualify a native attention signal inside an already-open Kimi CLI.
-                  Owner: engineering, next product slice after the
-                    director's live terminal clarification.
+                  Status: `done` — qualify a native attention signal inside an already-open Kimi CLI.
+                  Owner: REASONBRAID-REPAIR-1995, after clean `dcccc3a2`.
                   Candidate: use Kimi Code CLI's own background-task
                     completion as a native attention signal. Test only
                     a controlled terminal, with an explicit initial
@@ -51962,6 +51961,12 @@ silently promoted.
                     result separate from automatic enrollment.
                   References: [Kimi tool reference](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/tools.html#background-tasks)
                     and [CLI hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html).
+                  Result: an explicit initial Bash background task
+                    followed the detached managed listener. The first
+                    arrival completed the task and Kimi emitted
+                    TurnStarted with task origin in the same open TUI.
+                    The listener recorded a second arrival with the task
+                    already finished. Kimi stayed idle.
               - ID: `PEER-COLLAB.7.3.1.5.4.2.3`
                 Status: `done` — bind Kimi observations to one host launch.
                 Owner: REASONBRAID-REPAIR-1990, after clean `e3c17278`.
@@ -52046,6 +52051,11 @@ silently promoted.
                   an interactive Bash shell and the worker under a
                   detached ReasonBraid supervisor. The director confirmed
                   that he started the terminal and cannot quit it.
+                  After the director reported it idle again, the original
+                  question remained queued without a linked receipt at
+                  00:55:06 UTC. The isolated one-shot fallback was offered
+                  as an operator-armed trial. Its live setup remains
+                  subject to the director's explicit choice.
                 Acceptance: preserve the existing Kimi Code CLI process.
                   Qualify a supported native attention path before
                   changing its host setup. Observe the same open idle
@@ -52466,7 +52476,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live probe reached the mailbox and did not verify wake. The director's open Kimi Code CLI must remain in place. Next `PEER-COLLAB.7.3.1.5.4.2.2.8` tests native in-session attention. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The isolated open terminal woke once after a Kimi-owned task was armed. Direct external wake remains blocked. The live trial requires the director's choice and keeps the existing terminal open. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97208,3 +97218,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Isolated Kimi Code CLI 2.9.0 resumed a stock terminal under the host launcher. Mail arrived while it held the session. After the test ended only the owned Kimi child, ReasonBraid observed exit without SessionEnd, resumed the saved session and ran one wake turn. The exact prompt replayed after reload. `make install-cli` activates SHA-256 `c1ee02ca55961781a55ed884d7ad5ac946729b9293deec8ec5f8db8a782f56fe`. Guide 25 and the existing guide worker remained ready.
 - [x] **LOCKSTEP** — Update the mdBook's launcher, close-state and process map. Record the director's live probe, no-restart condition and direct-inbox limitation. Prioritize a native attention path in the already-open terminal.
 - Commit: REASONBRAID-REPAIR-1994 (leaf PEER-COLLAB.7.3.1.5.4.2.2.4).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.2.2.8
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-1995 | Qualify one pre-armed native Kimi CLI attention turn
+- Behavior: Document how a managed mailbox arrival can complete a native Kimi background task and trigger a turn in an already-open CLI. Record the observed one-shot boundary and the separate live constraint.
+- Limits: Requires an initial action in the running Kimi session. The qualification does not provide external arming or persistent wake after the task completes. The director's existing stock terminal was left in place.
+- Documentation: current
+- [x] **ISSUE / ROOT CAUSE** — The director's live terminal must stay open. Verified closed-session dispatch cannot admit a turn there. Installed Kimi Code CLI 2.9.0 has no documented external prompt command for its running stock terminal.
+- [x] **FIX** — Qualify native background completion as a limited existing-session attention path. Keep its explicit in-session arming distinct from the pending external wake capability.
+- [x] **FOCUSED CHECK / ADDRESSED** — The repository-local isolated proof `python3 -B target/kimi-cli-contract-r1988/probe-stock-kimi-native-notice.py` used Kimi Code CLI 2.9.0, a local synthetic model and a real detached ReasonBraid listener. Arm one native Bash task inside the original TUI, wait for its first turn to end, then deliver one event. The task exited and a fresh task-origin turn completed with the same session and still-open terminal. No further terminal input was sent during the test.
+- [x] **NO REGRESSION** — Inject a second distinct inbox event after that task exits and verify another refresh on the real worker. The original CLI remains open and idle, with zero extra model calls during the observation window. No serving binary was replaced by this qualification.
+- [x] **LOCKSTEP** — Mark the one-shot behavior and arming requirement in the CLI chapter. Keep cold wake, direct external wake and the live SpecForge trial independently tracked.
+- Commit: REASONBRAID-REPAIR-1995 (leaf PEER-COLLAB.7.3.1.5.4.2.2.8).

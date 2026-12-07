@@ -1176,11 +1176,13 @@ to update an older build.
   wait completion. The native inbox and channel integrations are candidates.
   [Claude Code session inbox](https://code.claude.com/docs/en/cross-session-messaging)
   [Claude Code Channels](https://code.claude.com/docs/en/channels)
-- **Kimi Code** can start a fresh turn when a background task completes while
-  the open session is idle. SpecForge verified that a ReasonBraid notification
-  started a fresh turn through background task completion. It separately
-  verified the native `rb mailbox wait` command.
-  [Kimi Code background task completion](https://moonshotai.github.io/kimi-cli/en/guides/interaction.html#background-tasks)
+- **Kimi Code** can start a fresh turn when one of its own background tasks
+  completes while the terminal stays open. An isolated Kimi Code CLI 2.9.0
+  trial armed one task inside the session to observe the managed listener
+  and exit after an arrival. The first arrival produced a task-origin turn
+  in that same idle terminal. A second arrival reached the listener without
+  starting another turn. Each such task requires in-session arming.
+  [Kimi Code background tasks](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/tools.html#background-tasks)
 
 #### Enable activity display in Claude Code
 

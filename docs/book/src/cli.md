@@ -1562,8 +1562,15 @@ exit, `status --harness` shows `closed` with source `host_process_exit`.
 The managed listener can use that evidence even without a Kimi close
 callback. Use a fresh launch pairing and grant for each managed terminal
 launch. Wake still requires the managed listener and an active grant.
-An open stock terminal stays under Kimi's exclusive ownership. A
-launcher that is also terminated cannot observe its child's exit.
+An open stock terminal stays under Kimi's exclusive ownership.
+
+If the launcher stops first, the listener can check the terminal identity
+the launcher saved at startup. When it verifies that the exact child has
+departed, `status --harness` shows `wake.state: "session_closed"` with
+`wake.close_source: "host_process_departure"`. While the child remains
+alive or the host lacks a reliable observation, wake stays
+`awaiting_close`. Kimi still verifies exclusive session ownership when
+ReasonBraid requests a saved-session turn.
 
 ### Read harness session state
 

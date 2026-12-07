@@ -126,6 +126,14 @@ configured host explicitly resolves it. The CLI writes the resolution and
 clears the pending receipt in one replacement. An operator-confirmed
 completed wake still suppresses another wake for the same message.
 
+The managed Kimi launcher records the exact child's native start identity
+alongside the paired launch and session. An observer checks the same boot
+identity before accepting the child's departure. On macOS this uses
+`libproc` and the system boot-session UUID. On Linux it uses read-only procfs
+metadata and the current PID namespace. If the launcher stops before
+saving the child identity or if the platform cannot supply that evidence,
+the listener waits for a verified close.
+
 ## Valid snapshots
 
 Version two adds the implemented [bootstrap recovery record schema](cli-bootstrap-state.md).

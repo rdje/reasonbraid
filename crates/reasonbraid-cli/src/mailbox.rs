@@ -12,6 +12,8 @@ mod kimi_cli;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod kimi_managed_wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod kimi_terminal_process;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_activity;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_supervisor;

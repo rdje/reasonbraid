@@ -51960,8 +51960,8 @@ silently promoted.
                     exhaustion. Preserve receipts for uncertain native
                     submissions.
                 - ID: `PEER-COLLAB.7.3.1.5.4.2.2.7`
-                  Status: `pending` — recover owner observation when the host launcher also stops.
-                  Owner: engineering, after receipt and predispatch recovery.
+                  Status: `done` — observe the exact terminal departure after launcher loss.
+                  Owner: REASONBRAID-REPAIR-2006, after clean `292904fa`.
                   Reproduction: terminate the designated launcher before
                     it can reap the Kimi terminal child. Its active hooks
                     cease or go stale without a recorded host exit.
@@ -52594,8 +52594,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. Managed diagnostics, publication controls, predispatch retries and scoped receipt resolution passed their focused checks. Next `PEER-COLLAB.7.3.1.5.4.2.2.7` investigates exact owner departure after launcher loss. |
-| 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
+| 1 | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Next `PEER-COLLAB.7.3.1.9.3.4` repairs receipts for exact interrupted or failed Codex wakes. |
+| 1uw | `PEER-COLLAB.7.3.1.5.4` | `active` | Managed Kimi owner-departure and saved-session recovery checks passed locally. The live rb-debug terminal woke once after explicit arming. Shared activation and a supported native wake in an open stock terminal remain pending. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
 | 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
@@ -97483,3 +97483,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same test refuses a different launch, a different receipt ID and a conflicting repeat. Repeating a previous resolution leaves a newer receipt for the same message pending. Resolution emits no native command and the unresolved path still sends no repeat prompt.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and storage chapters. Continue with exact owner observation after launcher loss under `PEER-COLLAB.7.3.1.5.4.2.2.7`.
 - Commit: REASONBRAID-REPAIR-2005 (leaf PEER-COLLAB.7.3.1.5.4.2.2.5).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.2.2.7
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2006 | Observe exact terminal departure after launcher loss
+- Behavior: The managed launcher records its child's native start identity. A worker can establish departure after launcher loss using that record and a native observation in the same process scope.
+- Limits: Real CLI verification on macOS with a simulated terminal. The Linux proof uses boot and PID namespace metadata and has no local execution result. Missing capture or inaccessible process evidence leaves the wake pending. Shared activation and native open-terminal qualification remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — `cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands kimi_host_terminal_records_its_abrupt_child_exit -- --exact` on the prior code exits 101. The fixture stops its own launcher, observes that its terminal remains alive, and releases the terminal. Status never moves past awaiting close.
+- [x] **ROOT CAUSE** — The launcher recorded only its launch ID and could record an exact exit only if it lived to reap the child. An independent native control on macOS reads stable start-time evidence for an owned child, observes the same boot scope, and receives ESRCH after the child is reaped.
+- [x] **FIX** — Retain child identity for the exact paired launch and session. Accept departure evidence only under the matching boot and process scope, with the original launcher lock released and its pairing still current. Recheck that evidence before dispatch and preserve Kimi's native resume admission.
+- [x] **FOCUSED CHECK / ADDRESSED** — The same real CLI launcher test exits 0. Status stays awaiting close while the recorded child is alive after launcher loss, then reports `host_process_departure` after that child exits. Its final fixture waits for the exact new launch's published record before stopping the launcher.
+- [x] **NO REGRESSION** — The real CLI managed-wake test `kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes` passes with the same production code. The launcher test retains the direct child-exit observation. An initial run selected the earlier launch's record and correctly remained pending. The final control waits for the exact replacement evidence.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and storage chapters. Continue with the Codex terminal receipt repair under `PEER-COLLAB.7.3.1.9.3.4`. Keep the stock Kimi live-terminal wake blocked until its native interface is supported.
+- Commit: REASONBRAID-REPAIR-2006 (leaf PEER-COLLAB.7.3.1.5.4.2.2.7).

@@ -2767,24 +2767,37 @@ async fn kimi_host_terminal_records_its_abrupt_child_exit() {
             "#!/bin/sh\n",
             "test \"$1\" = --session && test \"$2\" = session_fixture || exit 99\n",
             "test \"$REASONBRAID_KIMI_LAUNCH_ID\" = \"$RB_TEST_KIMI_LAUNCH_ID\" || exit 99\n",
+            "if test -n \"$RB_TEST_KIMI_RELEASE\"; then\n",
+            "    : > \"$RB_TEST_KIMI_STARTED\"\n",
+            "    count=0\n",
+            "    while test ! -f \"$RB_TEST_KIMI_RELEASE\" && test -d \"${RB_TEST_KIMI_RELEASE%/*}\" && test \"$count\" -lt 600; do\n",
+            "        count=$((count + 1))\n",
+            "        sleep 0.05\n",
+            "    done\n",
+            "    exit 0\n",
+            "fi\n",
             "kill -KILL \"$$\"\n",
         ),
     )
     .unwrap();
     std::fs::set_permissions(&binary, std::fs::Permissions::from_mode(0o700)).unwrap();
     let launch = uuid::Uuid::now_v7().to_string();
-    let invoke = async |args: &[&str], input: Option<&str>| {
+    let command = |launch: &str| {
         let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
         let mut path = vec![fixture.0.clone()];
         path.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap()));
         command
             .env("PATH", std::env::join_paths(path).unwrap())
-            .env("RB_TEST_KIMI_LAUNCH_ID", &launch)
-            .env("REASONBRAID_KIMI_LAUNCH_ID", &launch)
+            .env("RB_TEST_KIMI_LAUNCH_ID", launch)
+            .env("REASONBRAID_KIMI_LAUNCH_ID", launch)
             .env("REASONBRAID_CLI_STATE", fixture.0.join("state"))
-            .env("REASONBRAID_SERVER", &base);
-        run_rb(command, args, input).await
+            .env("REASONBRAID_SERVER", &base)
+            .env_remove("RB_TEST_KIMI_RELEASE")
+            .env_remove("RB_TEST_KIMI_STARTED");
+        command
     };
+    let invoke =
+        async |args: &[&str], input: Option<&str>| run_rb(command(&launch), args, input).await;
     let link = format!("{base}/onboarding?tenant_id={tenant}");
     let role_input = format!("{owner}\n");
     let (ok, _, err) = invoke(
@@ -2827,6 +2840,94 @@ async fn kimi_host_terminal_records_its_abrupt_child_exit() {
 
     let (ok, _, err) = invoke(&terminal, None).await;
     assert!(!ok && err.contains("fresh host launch UUID"), "{err}");
+
+    let second_launch = uuid::Uuid::now_v7().to_string();
+    let (ok, _, err) = run_rb(
+        command(&second_launch),
+        &[
+            "mailbox",
+            "connect",
+            &link,
+            "--save-only",
+            "--kimi-session",
+            "session_fixture",
+        ],
+        Some(&role_input),
+    )
+    .await;
+    assert!(ok, "{err}");
+    let (ok, _, err) = run_rb(
+        command(&second_launch),
+        &["mailbox", "wake", "kimi-configure"],
+        Some(&grant),
+    )
+    .await;
+    assert!(ok, "{err}");
+    let started = fixture.0.join("child-started");
+    let release = fixture.0.join("release-child");
+    let mut launcher = command(&second_launch)
+        .args(terminal)
+        .env("RB_TEST_KIMI_STARTED", &started)
+        .env("RB_TEST_KIMI_RELEASE", &release)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+    tokio::time::timeout(Duration::from_secs(8), async {
+        while !started.is_file() {
+            tokio::time::sleep(Duration::from_millis(25)).await;
+        }
+    })
+    .await
+    .expect("fixture terminal did not start");
+    let binding = std::fs::read_dir(fixture.0.join("state/listeners"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let identity = binding.join("kimi-terminal-child/state.json");
+    let captured = tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            let record = std::fs::read(&identity)
+                .ok()
+                .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+            if record.is_some_and(|record| record["launch_id"] == second_launch) {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(25)).await;
+        }
+    })
+    .await;
+    launcher.kill().await.unwrap();
+
+    let wake_status = async || {
+        let (ok, out, err) = run_rb(
+            command(&second_launch),
+            &["mailbox", "listener", "status", "--harness"],
+            None,
+        )
+        .await;
+        assert!(ok, "{err}");
+        serde_json::from_str::<Value>(&out).unwrap()["harness"]["wake"].clone()
+    };
+    assert_eq!(wake_status().await["state"], "awaiting_close");
+    std::fs::write(&release, "").unwrap();
+    let departed = tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            let wake = wake_status().await;
+            if wake["state"] == "session_closed" {
+                return wake;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    })
+    .await
+    .expect("the exact terminal departure should be visible after launcher loss");
+    assert!(captured.is_ok(), "launcher did not publish child identity");
+    assert_eq!(departed["close_source"], "host_process_departure");
     server.abort();
 }
 

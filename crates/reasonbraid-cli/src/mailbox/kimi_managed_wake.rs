@@ -3,7 +3,9 @@
 use super::{
     events::can_reconnect,
     kimi_acp::{self, DispatchError, Grant, KimiReceiptAction, Status},
-    kimi_cli, listener_path, role_mailbox,
+    kimi_cli,
+    kimi_terminal_process::ChildIdentity,
+    listener_path, role_mailbox,
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
 use reasonbraid_core::UtcTimestamp;
@@ -25,6 +27,7 @@ use uuid::Uuid;
 const GRANT: &str = "kimi-managed-wake";
 const OUTCOME: &str = "kimi-managed-wake-outcome";
 const TERMINAL_OWNER: &str = "kimi-terminal-owner";
+const TERMINAL_CHILD: &str = "kimi-terminal-child";
 const OBSERVE_INTERVAL: Duration = Duration::from_secs(2);
 const MAX_WAKE_RETRIES: u8 = 3;
 
@@ -34,6 +37,20 @@ struct ManagedGrant {
     launch_id: String,
     workspace: PathBuf,
     grant: Grant,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct TerminalChild {
+    launch_id: String,
+    session_id: String,
+    identity: ChildIdentity,
+}
+
+#[derive(Clone, Eq, PartialEq)]
+enum CloseEvidence {
+    Recorded(UtcTimestamp),
+    ProcessDeparture(ChildIdentity),
 }
 
 impl ManagedGrant {
@@ -50,12 +67,30 @@ impl ManagedGrant {
             .transpose()
     }
 
-    fn closed_at(&self, path: &Path) -> Result<Option<UtcTimestamp>, CliError> {
-        let closed = kimi_cli::closed_at(path, &self.grant.session_id, &self.launch_id)?;
-        if closed.is_some() && MailboxRecord::is_owned(&path.join(TERMINAL_OWNER))? {
+    fn close_evidence(&self, path: &Path) -> Result<Option<CloseEvidence>, CliError> {
+        let owner = path.join(TERMINAL_OWNER);
+        if MailboxRecord::is_owned(&owner)? {
             return Ok(None);
         }
-        Ok(closed)
+        if let Some(at) = kimi_cli::closed_at(path, &self.grant.session_id, &self.launch_id)? {
+            return Ok(Some(CloseEvidence::Recorded(at)));
+        }
+        let Some(bytes) = MailboxRecord::read_current(&path.join(TERMINAL_CHILD))? else {
+            return Ok(None);
+        };
+        let child: TerminalChild = serde_json::from_slice(&bytes)
+            .map_err(|_| CliError::state("Invalid managed Kimi child identity.".into()))?;
+        if child.session_id != self.grant.session_id
+            || child.launch_id != self.launch_id
+            || !child.identity.departed()
+            || MailboxRecord::read_current(&owner)?.as_deref() != Some(self.launch_id.as_bytes())
+            || MailboxRecord::is_owned(&owner)?
+            || kimi_cli::paired_launch(path, &self.grant.session_id)?.as_deref()
+                != Some(self.launch_id.as_str())
+        {
+            return Ok(None);
+        }
+        Ok(Some(CloseEvidence::ProcessDeparture(child.identity)))
     }
 
     fn workspace(&self) -> Result<PathBuf, CliError> {
@@ -157,7 +192,7 @@ pub fn reconcile(
             ));
         }
         if managed.workspace()? != kimi_acp::current_workspace()?
-            || managed.closed_at(&path)?.is_none()
+            || managed.close_evidence(&path)?.is_none()
         {
             return Err(CliError::usage(
                 "Resolve the wake from the configured work directory after the paired terminal closes."
@@ -219,6 +254,18 @@ pub async fn run_terminal(
             )));
         }
     };
+    if let Some(identity) = child.id().and_then(ChildIdentity::capture) {
+        let evidence = TerminalChild {
+            launch_id: launch.clone(),
+            session_id: session.clone(),
+            identity,
+        };
+        let publication = MailboxRecord::open(&path.join(TERMINAL_CHILD))
+            .and_then(|record| record.publish(json!(evidence).to_string().as_bytes()));
+        if let Err(error) = publication {
+            eprintln!("ReasonBraid could not record the Kimi terminal child: {error}");
+        }
+    }
     let exit = child.wait().await.map_err(|error| {
         CliError::state(format!("Could not observe the Kimi Code CLI exit: {error}"))
     })?;
@@ -244,14 +291,20 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
         .transpose()?
         .filter(|outcome| outcome.generation == managed.generation)
         .map(|outcome| json!({"status": outcome.status, "at": outcome.at}));
-    let state = if managed.grant.remaining().is_zero() {
-        "inactive"
-    } else if managed.closed_at(path)?.is_some() {
+    if managed.grant.remaining().is_zero() {
+        return Ok(Some(json!({"state": "inactive", "last_attempt": last})));
+    }
+    let close = managed.close_evidence(path)?;
+    let state = if close.is_some() {
         "session_closed"
     } else {
         "awaiting_close"
     };
-    Ok(Some(json!({"state": state, "last_attempt": last})))
+    let mut status = json!({"state": state, "last_attempt": last});
+    if matches!(close, Some(CloseEvidence::ProcessDeparture(_))) {
+        status["close_source"] = json!("host_process_departure");
+    }
+    Ok(Some(status))
 }
 
 pub(super) async fn watch(
@@ -287,7 +340,7 @@ pub(super) async fn watch(
         let Ok(Some(managed)) = ManagedGrant::read(path) else {
             continue;
         };
-        let Ok(Some(closed_at)) = managed.closed_at(path) else {
+        let Ok(Some(close)) = managed.close_evidence(path) else {
             previous = None;
             candidate_retry_at = None;
             continue;
@@ -297,15 +350,15 @@ pub(super) async fn watch(
             candidate_retry_at = None;
             continue;
         }
-        let next = (&managed.generation, closed_at);
+        let next = (&managed.generation, &close);
         if (changed && candidate_retry_at.is_none())
             || previous
                 .as_ref()
-                .map(|(generation, close)| (generation, *close))
+                .map(|(generation, close)| (generation, close))
                 != Some(next)
         {
             retries = MAX_WAKE_RETRIES + 1;
-            previous = Some((managed.generation.clone(), closed_at));
+            previous = Some((managed.generation.clone(), close.clone()));
             candidate_retry_at = None;
         }
         if retries == 0 || candidate_retry_at.is_some_and(|deadline| Instant::now() < deadline) {
@@ -316,7 +369,7 @@ pub(super) async fn watch(
                 && running()?
                 && ManagedGrant::read(path)?
                     .is_some_and(|grant| grant.generation == managed.generation)
-                && managed.closed_at(path)? == Some(closed_at))
+                && managed.close_evidence(path)?.as_ref() == Some(&close))
         };
         let attempt = match managed.workspace() {
             Ok(workspace) => {

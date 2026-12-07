@@ -1356,8 +1356,9 @@ prevents the model request. If the native outcome is unknown, the receipt
 stays pending for the host to reconcile with the session. Mail remains
 available through the usual inbox commands. A closed Claude Code process
 needs separate recovery. The focused stock Claude Code probe used a local
-provider and a mailbox fixture. The exact Rust CLI receipt regression and
-shared activation are pending.
+provider and a mailbox fixture. The real `rb` receipt regression passed on
+macOS for Claude Code and Pi, including session isolation, exact release, and
+settlement across CLI invocations. Shared activation is pending.
 
 #### Try Pi as a mailbox peer
 

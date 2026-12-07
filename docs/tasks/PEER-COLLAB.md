@@ -52683,9 +52683,8 @@ silently promoted.
                 preservation of pending receipts and explicit holds, and
                 document the host's supported recovery path.
             - ID: `PEER-COLLAB.7.3.1.9.4.4`
-              Status: `pending` — run the real Claude Code and Pi receipt CLI regression.
-              Owner: engineering, focused CLI verification for REASONBRAID-REPAIR-2014.
-              Trigger: the next shared-host single-worker compiler window.
+              Status: `done` — verify Claude Code and Pi wake receipts through the real CLI.
+              Owner: REASONBRAID-REPAIR-2017 after clean `76bc2de6`.
               Acceptance: run `mailbox_wake_receipt_reserves_once_and_recovers_across_invocations`
                 in the CLI integration test. Confirm harness isolation, exact
                 release and settlement, continuity across invocations, and
@@ -52874,10 +52873,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.4.4` | `pending` | Record the completed exact real-CLI Claude Code and Pi receipt regression. |
+| 1 | `PEER-COLLAB.7.3.1.9.3.7.3` | `pending` | Deliver eligible mail during a ReasonBraid-managed cooperative wait. |
+| 1vgd | `PEER-COLLAB.7.3.1.9.4.4` | `done` | The real CLI passed Claude Code and Pi receipt isolation, release and settlement checks. |
 | 1vgc | `PEER-COLLAB.7.3.1.9.3.7.2` | `done` | The managed watcher launched the same Codex thread on the initial arrival and after an ordinary exit and a crash. |
 | 1vga | `PEER-COLLAB.7.3.1.9.3.7.1` | `done` | Stock Codex refused a second live owner and recovered the same socket after shutdown and crash. |
-| 1vgb | `PEER-COLLAB.7.3.1.9.3.7.3` | `pending` | Deliver eligible mail during a ReasonBraid-managed cooperative wait. |
 | 1vi | `PEER-COLLAB.7.3.1.9.4.2` | `done` | The stock Claude Code mod passed recurring wake, busy hold and late revocation checks with fixtures. |
 | 1vk | `PEER-COLLAB.7.3.1.9.4.3` | `pending` | Recover the exact authorized Claude Code session after its owned process exits normally. |
 | 1vh | `PEER-COLLAB.7.3.1.9.4.1` | `done` | The stock Claude Code probe passed idle, busy, approval and interruption controls. |
@@ -97930,3 +97929,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All three focused pre-correction Codex CLI controls passed, and the exact managed CLI check passed again on the final build. The final checkout `rb` SHA-256 is `bbb73ed34de5369050435c64580ac82fb7ee8d6306bd0b72f6eb1836b1395473`. Both one-worker windows finished with their host memory trend below 74% and were released to the waiting peers. The owned fixture terminates its native processes.
 - [x] **LOCKSTEP** — Add the host configure option, native IPC dependency and managed recovery recipe to the mdBook. Record the completed receipt CLI qualification next under `PEER-COLLAB.7.3.1.9.4.4`, then handle cooperative waits under `PEER-COLLAB.7.3.1.9.3.7.3`.
 - Commit: REASONBRAID-REPAIR-2016 (leaf PEER-COLLAB.7.3.1.9.3.7.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.4.4
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2017 | Verify the Claude Code and Pi wake receipt CLI
+- Behavior: The real CLI preserves pending receipts across invocations. Claude Code requires an exact session UUID and uses an independent receipt scope. A matching release permits a new reservation. A settled arrival cannot reserve another wake.
+- Limits: The checks used a local macOS fixture and the real CLI. Recovery of an exited Claude Code process and shared activation remain open.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The stock Claude Code mod probe used a receipt command stand-in. Its outcome did not verify the actual Rust receipt scope or compatibility with existing Pi callers.
+- [x] **ROOT CAUSE** — The mod probe and the CLI subprocess test use different entry points. The latter was deferred to a coordinated compiler window.
+- [x] **FIX** — Run the existing CLI subprocess regression during the coordinated window and repeat it against the final checkout build.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands mailbox_wake_receipt_reserves_once_and_recovers_across_invocations -- --exact --test-threads=1` passes one test. After the final build in REASONBRAID-REPAIR-2016, the same exact test passed again through its integration test binary in 2.28 seconds. The final CLI SHA-256 is `bbb73ed34de5369050435c64580ac82fb7ee8d6306bd0b72f6eb1836b1395473`.
+- [x] **NO REGRESSION** — The original Pi command still reserves once under concurrent calls. The test verifies role, harness and session isolation, exact and repeated release, repeat settlement, and unchanged saved role state.
+- [x] **LOCKSTEP** — Update the Claude Code receipt verification in the CLI chapter and retain shared activation under `PEER-COLLAB.7.3.1.9.7.3`. Continue cooperative Codex waiting under `PEER-COLLAB.7.3.1.9.3.7.3`.
+- Commit: REASONBRAID-REPAIR-2017 (leaf PEER-COLLAB.7.3.1.9.4.4).

@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1998` — diagnose the exact held mailbox lock for a saved role.
+- latest_commit: `REASONBRAID-REPAIR-1999` — qualify the installed Kimi CLI's experimental MCP wake candidate.
 - active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.5.4` (`active`).
-- next_action: Add the live managed worker's registration and loaded build identity under `PEER-COLLAB.7.3.1.5.4.3.2.2`. Continue debugging with `rb-debug-kimi-main` through the saved Codex mailbox. Automatic arming and repeated stock-terminal wake remain blocked under `.7.3.1.5.4.2.2.1`.
+- next_action: Prioritize the director's December 7 request to remove safely disposable `target/` logs and artifacts under `GENERATED-ARTIFACTS.5.8`. After cleanup, continue with the managed worker's live registration and loaded build identity under `PEER-COLLAB.7.3.1.5.4.3.2.2` and check for the linked `rb-debug-kimi-main` reply.

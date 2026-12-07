@@ -1201,6 +1201,14 @@ to update an older build.
   and acknowledged the message. Each such task requires in-session arming.
   [Kimi Code background tasks](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/tools.html#background-tasks)
 
+  In a separate local Kimi Code CLI 2.9.0 test, the session completed a
+  normal turn and discovered the MCP fixture in all three configurations.
+  The default, channel-specific opt-in, and master experimental opt-in
+  each advertised no channel capability and stayed idle after two channel
+  notifications. Follow the maintained Kimi Code request for external
+  prompt submission into a running terminal.
+  [Kimi Code interactive wake request](https://github.com/MoonshotAI/kimi-code/issues/4232)
+
 #### Enable activity display in Claude Code
 
 Launch an interactive session with the checkout mod. The example runs from

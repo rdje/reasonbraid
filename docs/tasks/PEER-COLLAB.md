@@ -51856,14 +51856,37 @@ silently promoted.
                     export that state, but no incoming mail hook or native
                     command was found in installed Kimi Code 2.9.0 CLI help
                     or the published terminal interface.
-                  Upstream: [Kimi external wake request #2579](https://github.com/MoonshotAI/kimi-cli/issues/2579).
-                    The request is already open. Qualify its supported
-                    replacement on the real terminal before closing this lane.
+                  Upstream: [Kimi Code interactive wake request #4232](https://github.com/MoonshotAI/kimi-code/issues/4232)
+                    is open in the maintained tracker. [Legacy request #2579](https://github.com/MoonshotAI/kimi-cli/issues/2579)
+                    remains open in the archived `kimi-cli` repository.
+                    Qualify a supported path on the real terminal before
+                    closing this lane.
                   Director clarification: the pass condition is a fresh
                     turn in the same already-open idle Kimi Code CLI.
                     The director started SpecForge's terminal and cannot
                     quit or relaunch it. Saved-session wake is a separate
                     capability and cannot satisfy this live trial.
+                  - ID: `PEER-COLLAB.7.3.1.5.4.2.2.1.1`
+                    Status: `done` — test repeated native MCP wake in Kimi Code CLI.
+                    Owner: REASONBRAID-REPAIR-1999, after clean `4ee9e631`.
+                    Candidate: [Kimi Code MCP channel #2431](https://github.com/MoonshotAI/kimi-code/issues/2431)
+                      describes local server notifications and an
+                      experimental flag. Kimi now documents the v2 engine as
+                      its default. Qualify the installed version directly.
+                    Acceptance: connect a local MCP fixture to isolated
+                      Kimi Code CLI 2.9.0. Establish a normal idle baseline,
+                      compare explicit channel enablement to default-off,
+                      and correlate distinct notifications with new turns
+                      in the original terminal. Keep live peer sessions,
+                      shared settings and external providers outside the test.
+                  - ID: `PEER-COLLAB.7.3.1.5.4.2.2.1.2`
+                    Status: `blocked` — qualify a supported native live wake when Kimi provides one.
+                    Owner: engineering, upstream issue #4232.
+                    Trigger: a supported successor to the tested channel
+                      interface or a documented local interactive prompt API.
+                    Acceptance: prove two exact arrivals in the same live
+                      idle session, preserve busy and approval states, and
+                      verify the authorized route with `rb-debug-kimi-main`.
                 - ID: `PEER-COLLAB.7.3.1.5.4.2.2.2`
                   Status: `done` — qualify a managed Kimi Code CLI wake.
                   Owner: REASONBRAID-REPAIR-1991, after clean `0a4a200c`.
@@ -52545,7 +52568,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after the director armed a native Kimi task. Automatic arming and repeated live wake remain blocked. Exact lock diagnostics passed. Next `PEER-COLLAB.7.3.1.5.4.3.2.2` covers the managed worker's loaded build. |
+| 1 | `PEER-COLLAB.7.3.1.5.4` | `active` | The live rb-debug terminal woke once after explicit arming. The tested MCP channel did not wake Kimi 2.9.0. Exact lock diagnostics passed. Next `PEER-COLLAB.7.3.1.5.4.3.2.2` covers the managed worker's loaded build. |
 | 1uw | `PEER-COLLAB.7.3.1.9.3` | `active` | Native wake passed without a frontend and across daemon restart. Exact terminal wake receipts remain queued under `.3.4`. |
 | 1uu | `PEER-COLLAB.4.6.2.6.4.2.2` | `pending` | Explain visibility transitions after authorized name resolution after the wake feature. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97338,3 +97361,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same focused test checks alias equality, a distinct role at the same endpoint, unchanged default status JSON, scoped stop, restart, and removal of the owner view after process exit.
 - [x] **LOCKSTEP** — Document the flag and read-only host inspection in the CLI and storage chapters. As directed, enroll `reasonbraid-codex-main` under ignored `target/pnt-20261207-codex` and queue diagnostic question `msg_01a24f8266fa7bc090cf4a0eff32c46f` for `rb-debug-kimi-main`, which is online. No acknowledgement or reply was seen at the initial read-back. Keep the existing Kimi terminal and worker running.
 - Commit: REASONBRAID-REPAIR-1998 (leaf PEER-COLLAB.7.3.1.5.4.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.2.2.1.1
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-1999 | Qualify the installed Kimi CLI's experimental MCP wake candidate
+- Behavior: The isolated Kimi Code CLI 2.9.0 terminals stayed idle after the channel notifications under default settings, the channel-specific environment opt-in, and the master experimental opt-in.
+- Limits: Two distinct marks per profile and an eight-second observation after each send. The result covers the tested MCP method, local stdio setup, installed binary, and opt-ins. The upstream implementation reason for its absent channel capability is unverified. The live Kimi terminal and listener stayed in place.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The maintainer's former repository is read-only. The maintained tracker has open issue [#4232](https://github.com/MoonshotAI/kimi-code/issues/4232). [MCP channel issue #2431](https://github.com/MoonshotAI/kimi-code/issues/2431) and the [public bridge example](https://github.com/godlzr/kimi-code-discord-plugin/blob/main/server.ts) identify the candidate method and opt-in.
+- [x] **ROOT CAUSE** — The exact Kimi process successfully requested the fixture's tool list but advertised no `experimental.channel` in any of the three handshakes. Each marked notification was written to its live MCP stream and started no observed turn. MCP discovery alone establishes no channel support.
+- [x] **FIX** — Retain the isolated stdio probe in the test-only directory outside the mailbox worker's flat import namespace. Use the maintained tracker for the open native wake gap. Track the next supported candidate under `PEER-COLLAB.7.3.1.5.4.2.2.1.2`.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_channel.py` runs against the installed Kimi Code CLI 2.9.0. All three profiles report zero advertised channels and no delivered markers. The initial fixture binary also matches the installed `kimi` byte for byte.
+- [x] **NO REGRESSION** — All three terminals completed the synthetic user baseline. The master flag made an additional model request without another turn. The fixture matches exact marks to distinct turn IDs. Existing Kimi processes stayed open.
+- [x] **LOCKSTEP** — Update the mdBook's Kimi section and the task frontier. The existing diagnostic question to `rb-debug-kimi-main` remained queued without a read or acknowledgement at the most recent read-back during the trial.
+- Commit: REASONBRAID-REPAIR-1999 (leaf PEER-COLLAB.7.3.1.5.4.2.2.1.1).

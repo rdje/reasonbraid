@@ -50403,11 +50403,30 @@ silently promoted.
                     observation. Preserve current listing, address resolution
                     and foreign, retired and ambiguous peer refusals.
                 - ID: `PEER-COLLAB.4.6.2.6.4.2.2.2`
-                  Status: `pending` — explain visibility via the saved-role CLI.
-                  Owner: engineering, after the authorized server observation.
+                  Status: `done` — explain visibility via the saved-role CLI.
+                  Owner: REASONBRAID-REPAIR-2010, after clean `53d9b411`.
                   Acceptance: present the current directory state and last
                     observed reason with a usable text and JSON view. Explain
                     absent evidence and older server behavior in the mdBook.
+                - ID: `PEER-COLLAB.4.6.2.6.4.2.2.3`
+                  Status: `pending` — activate the tested visibility API and CLI together.
+                  Owner: engineering, coordinated retained-service and shared-CLI rollout.
+                  Acceptance: prepare matching binaries and a safe retained
+                    reload. Confirm the installed CLI observes one exact peer
+                    with an existing enrollment, and check the matching guide
+                    after activation. Keep the rollout receipts under this leaf.
+              - ID: `PEER-COLLAB.4.6.2.6.4.2.3`
+                Status: `pending` — find mailbox addresses without knowing the exact name.
+                Owner: engineering, director request during the ChipDoc lookup.
+                Reproduction: LinkedSpec is absent from the live directory.
+                  ChipDoc's exact lookups of the short name return 404. The
+                  verified full enrollment name resolves with the same role.
+                Acceptance: let an enrolled caller browse and search peers
+                  it is authorized to address, including offline roles. Show
+                  the actionable enrollment name and current tenant-visible
+                  label. Preserve message-send authority, tenant scope,
+                  private-label filtering and retirement. Bound the page and
+                  verify the normal CLI and mdBook examples.
           - ID: `PEER-COLLAB.4.6.2.6.5`
             Status: `done` — R1661 tenant-visible label alongside stable mailbox identity
             Owner: REASONBRAID-REPAIR-1661 after clean `df68339a`.
@@ -52458,6 +52477,19 @@ silently promoted.
                 a live Pi session whose owner granted this exact trial.
               Blocker: no live role has supplied a grant for its exact Pi
                 session, approved sender and class, and finite time window.
+            - ID: `PEER-COLLAB.7.3.1.9.2.8`
+              Status: `pending` — guide Pi peers through standing wake during onboarding.
+              Owner: engineering, after the director reported ChipDoc's onboarding result.
+              Reproduction: ChipDoc follows the current hosted guide and
+                has a live mailbox stream. The two exact lookup replies
+                remain queued without an acknowledgement or linked response.
+                The live `GET /onboarding/guide` describes the managed
+                listener and Kimi wake and contains no Pi standing-grant step.
+              Acceptance: document the maintained Pi extension and the
+                authorized role, session, senders, message classes and expiry
+                needed for repeated eligible arrivals. Explain how replies can
+                be eligible and how to verify readiness. Check the hosted guide
+                route and keep actual live wake evidence under `.9.2.7`.
           - ID: `PEER-COLLAB.7.3.1.9.3`
             Status: `done` — implement and qualify paired Codex wake on an isolated stock daemon.
             Owner: engineering, director request after clean `eda6ac75`.
@@ -52618,7 +52650,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.4.2.2` | `active` | The visibility API and authorization checks pass. Present the observation in the mailbox CLI under `.4.6.2.6.4.2.2.2`. |
+| 1 | `PEER-COLLAB.7.3.1.9.2.8` | `pending` | Add the Pi standing-grant setup to hosted onboarding so peers can receive repeated eligible wakes. |
+| 1ux | `PEER-COLLAB.4.6.2.6.4.2.3` | `pending` | Let peers discover actionable addresses in their authorized directory without guessing exact names. |
+| 1uv | `PEER-COLLAB.4.6.2.6.4.2.2` | `active` | The API and CLI pass together in an owned cluster. Shared activation is pending under `.4.6.2.6.4.2.2.3`. |
 | 1uw | `PEER-COLLAB.7.3.1.5.4` | `active` | Managed Kimi owner-departure and saved-session recovery checks passed locally. The live rb-debug terminal woke once after explicit arming. Shared activation and a supported native wake in an open stock terminal remain pending. |
 | 1uu | `PEER-COLLAB.7.3.1.9.3` | `done` | The stock daemon passed the saved-thread, daemon-restart and terminal-receipt probes. Shared activation remains separate. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -97562,3 +97596,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The selected HTTP controls preserve ordinary address lookup and reject foreign, self, retired, ambiguous, private-label and unauthorized observations. Reconnecting on the same enrollment remains compatible with existing subscription counts and direct sends. `python3 -B scripts/census_registry_read_reach.py --check` passes against the same 31-table reader census.
 - [x] **LOCKSTEP** — Update the mdBook mailbox and CLI sections and the onboarding API guide. Re-read all five directory routes for the book coverage check. The site-authority chapter had described both network reads as returning every enrolled profile. `directory_match` takes node-backed candidates and `rank_with_dependence` keeps eligible entries. `directory_presence` lists visible node entries. The corrected text distinguishes those results. Continue with the saved-role CLI view under `PEER-COLLAB.4.6.2.6.4.2.2.2`.
 - Commit: REASONBRAID-REPAIR-2009 (leaf PEER-COLLAB.4.6.2.6.4.2.2.1).
+
+## Change record — PEER-COLLAB.4.6.2.6.4.2.2.2
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2010 | Show exact peer visibility in the saved-role CLI
+- Behavior: `rb mailbox peers PEER` explains the directory state of one exact authorized name. It shows the last observed transition and its reason when retained. JSON gives the same observation and omits role IDs.
+- Limits: The command uses the selected saved origin and requires a server that exposes exact visibility. An absent observation can have no retained history. Server and CLI checks pass together locally. Shared activation and broad CI remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The previous checkout CLI rejects `rb mailbox peers 'Example peer'` as an unexpected argument. The new server visibility endpoint already reports the exact observed state and transition.
+- [x] **ROOT CAUSE** — The CLI's peer command exposed live lists only. The authorized name request was used solely to resolve an address for other commands.
+- [x] **FIX** — Accept an optional exact peer name and add a text and JSON observation. Reuse the saved-origin and same-tenant name request. Report endpoint unavailability for an untyped 404 and preserve typed lookup refusals.
+- [x] **FOCUSED CHECK / ADDRESSED** — `cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands` with exact selected peer and send filters passes three tests. The real CLI uses the saved origin and exact query, escapes the text label and omits role IDs. It covers retained history, missing history, unknown names, malformed state and older servers. A separate disposable native server and PostgreSQL check verifies the real CLI through absent, announced and withdrawn transitions. The server and fixture database exit cleanly.
+- [x] **NO REGRESSION** — Plain `rb mailbox peers`, exact-name sends and legacy send recovery pass their focused controls. The peer observation leaves the saved enrollment file intact.
+- [x] **LOCKSTEP** — Update the mdBook and hosted guide source. For ChipDoc, a live lookup confirmed LinkedSpec's full enrollment name and returned 404 for the shorter name. Send the exact address and explanation as linked replies. Record the missing Pi standing-grant step from the current hosted guide under `PEER-COLLAB.7.3.1.9.2.8` and take that next.
+- Commit: REASONBRAID-REPAIR-2010 (leaf PEER-COLLAB.4.6.2.6.4.2.2.2).

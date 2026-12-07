@@ -65,7 +65,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
-use std::fmt::Write;
+use std::fmt::{self, Write};
 use std::io::{self, BufRead, IsTerminal, Read};
 use std::num::NonZeroU32;
 use std::time::Duration;
@@ -1290,6 +1290,92 @@ pub async fn run_peers(
     Ok(output)
 }
 
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum PeerVisibilityState {
+    Absent,
+    Announced,
+    Online,
+}
+
+impl fmt::Display for PeerVisibilityState {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::Absent => "absent",
+            Self::Announced => "announced",
+            Self::Online => "online",
+        })
+    }
+}
+
+#[derive(Deserialize, Serialize)]
+struct PeerVisibilityTransition {
+    from: PeerVisibilityState,
+    to: PeerVisibilityState,
+    reason: String,
+    observed_at: UtcTimestamp,
+}
+
+#[derive(Deserialize, Serialize)]
+struct PeerVisibility {
+    state: PeerVisibilityState,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    last_transition: Option<PeerVisibilityTransition>,
+}
+
+#[derive(Deserialize)]
+struct PeerVisibilityReply {
+    visibility: PeerVisibility,
+}
+
+/// Explain the saved role's authorized visibility lookup for an exact name.
+pub async fn run_peer_visibility(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    name: &str,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    if name.trim().is_empty() {
+        return Err(CliError::usage("Supply an exact peer name.".into()));
+    }
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let body = match lookup_named_peer(&api, &role.id, "visibility", name).await {
+        Err(CliError::Server {
+            status: 404, code, ..
+        }) if code == "unknown" => {
+            return Err(CliError::usage(
+                "Peer visibility is unavailable on this server.".into(),
+            ));
+        }
+        result => result?,
+    };
+    let reply: PeerVisibilityReply = serde_json::from_value(body)
+        .map_err(|error| CliError::Malformed(format!("peer visibility: {error}")))?;
+    let visibility = reply.visibility;
+    if json_out {
+        return serde_json::to_string_pretty(&visibility)
+            .map_err(|error| CliError::Malformed(format!("peer visibility: {error}")));
+    }
+    let mut output = format!("{}\t{}\n", visibility.state, name.escape_debug());
+    if let Some(change) = visibility.last_transition {
+        let reason = change.reason.replace('_', " ");
+        writeln!(
+            output,
+            "Last observed change was from {} to {} at {} ({}).",
+            change.from,
+            change.to,
+            change.observed_at,
+            reason.escape_debug(),
+        )
+        .expect("a String accepts writes");
+    } else {
+        output.push_str("No retained visibility transition.\n");
+    }
+    Ok(output)
+}
+
 #[derive(Deserialize)]
 struct ResolvedPeer {
     role_id: AgentRoleId,
@@ -1314,14 +1400,7 @@ async fn resolve_mailbox_peer_name(
     if input.trim().is_empty() {
         return Err(CliError::usage("Supply a peer name or role ID.".into()));
     }
-    let response = api
-        .http
-        .get(format!("{}/v1/directory/mailbox-peers/resolve", api.base))
-        .header(crate::PRINCIPAL_HEADER, &sender.id)
-        .query(&[("name", input)])
-        .send()
-        .await?;
-    match api.parse(response).await {
+    match lookup_named_peer(api, &sender.id, "resolve", input).await {
         Ok(body) => {
             let peer: ResolvedPeer = serde_json::from_value(body)
                 .map_err(|error| CliError::Malformed(format!("peer address: {error}")))?;
@@ -1354,6 +1433,25 @@ async fn resolve_mailbox_peer_name(
     peer.role_id
         .parse()
         .map_err(|_| CliError::Malformed("the selected peer has an invalid role ID".into()))
+}
+
+async fn lookup_named_peer(
+    api: &ApiClient,
+    role_id: &str,
+    operation: &str,
+    name: &str,
+) -> Result<Value, CliError> {
+    let response = api
+        .http
+        .get(format!(
+            "{}/v1/directory/mailbox-peers/{operation}",
+            api.base
+        ))
+        .header(crate::PRINCIPAL_HEADER, role_id)
+        .query(&[("name", name)])
+        .send()
+        .await?;
+    api.parse(response).await
 }
 
 /// A new message, addressed by an exact visible peer name or a known role ID.

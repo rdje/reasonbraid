@@ -4,6 +4,7 @@ use axum::{
     body::Bytes,
     extract::{OriginalUri, Path, Query, State},
     http::{header, HeaderMap, Method, StatusCode},
+    response::IntoResponse,
     routing::{get, post},
     Json, Router,
 };
@@ -4661,9 +4662,12 @@ async fn mailbox_sent_reads_saved_role_receipts_without_exposing_role_ids() {
 
 #[tokio::test]
 async fn mailbox_peers_uses_the_saved_origin_and_keeps_role_ids_private() {
+    const LABEL: &str = "Parser\nAgent + Node?";
+    const OBSERVED_AT: &str = "2026-12-07T10:15:03Z";
     let fixture = Fixture::new();
     let caller = AgentRoleId::new().to_string();
     let connected = AgentRoleId::new().to_string();
+    let inspected = connected.clone();
     let announced = AgentRoleId::new().to_string();
     let requests: Requests = Arc::default();
     let router = Router::new()
@@ -4683,6 +4687,31 @@ async fn mailbox_peers_uses_the_saved_origin_and_keeps_role_ids_private() {
                         ]}))
                     } else {
                         Json(json!({"peers":[]}))
+                    }
+                }
+            }),
+        )
+        .route(
+            "/v1/directory/mailbox-peers/visibility",
+            get(move |State(requests): State<Requests>, headers: HeaderMap, Query(query): Query<BTreeMap<String, String>>| {
+                let inspected = inspected.clone();
+                async move {
+                    let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap();
+                    assert_eq!(query.len(), 1);
+                    let name = &query["name"];
+                    requests.lock().await.push((sender.into(), json!(name)));
+                    match name.as_str() {
+                        LABEL => Json(json!({"role_id":inspected,"visibility":{
+                            "state":"absent", "last_transition":{"from":"online","to":"absent",
+                            "reason":"last_subscription_closed","observed_at":OBSERVED_AT}
+                        }})).into_response(),
+                        "quiet-peer" => Json(json!({"role_id":inspected,
+                            "visibility":{"state":"absent"}})).into_response(),
+                        "unknown-name" => (StatusCode::NOT_FOUND, Json(json!({
+                            "code":"not_found","message":"No addressable peer with that name."
+                        }))).into_response(),
+                        "older-server" => StatusCode::NOT_FOUND.into_response(),
+                        _ => Json(json!({"role_id":inspected,"visibility":{"state":"unexpected"}})).into_response(),
                     }
                 }
             }),
@@ -4740,8 +4769,64 @@ async fn mailbox_peers_uses_the_saved_origin_and_keeps_role_ids_private() {
     let (ok, out, err) = rb_with_input(&fixture, None, &["mailbox", "peers"], None).await;
     assert!(ok, "{err}");
     assert_eq!(out, "No visible mailbox peers.\n");
+
+    let inspect = async |args: &[&str]| rb_with_input(&fixture, None, args, None).await;
+    let (ok, out, err) = inspect(&["mailbox", "peers", LABEL]).await;
+    assert!(ok, "{err}");
+    assert_eq!(out, concat!(
+        "absent\tParser\\nAgent + Node?\n",
+        "Last observed change was from online to absent at 2026-12-07 10:15:03 UTC (last subscription closed).\n"
+    ));
+    let (ok, out, err) = inspect(&["mailbox", "peers", LABEL, "--as", "caller", "--json"]).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({
+            "state":"absent","last_transition":{"from":"online","to":"absent",
+            "reason":"last_subscription_closed","observed_at":OBSERVED_AT}
+        })
+    );
+    let (ok, out, err) = inspect(&["mailbox", "peers", "quiet-peer"]).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        out,
+        "absent\tquiet-peer\nNo retained visibility transition.\n"
+    );
+    let (ok, out, err) = inspect(&["mailbox", "peers", "quiet-peer", "--json"]).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({"state":"absent"})
+    );
+    for (name, message) in [
+        ("unknown-name", "No addressable peer with that name."),
+        (
+            "older-server",
+            "Peer visibility is unavailable on this server.",
+        ),
+        (
+            "invalid-observation",
+            "malformed server response: peer visibility:",
+        ),
+    ] {
+        let (ok, out, err) = inspect(&["mailbox", "peers", name]).await;
+        assert!(!ok && out.is_empty() && err.contains(message), "{err}");
+    }
     assert_eq!(std::fs::read(state_dir.join("state.json")).unwrap(), before);
-    assert_eq!(*requests.lock().await, vec![(caller, Value::Null); 3]);
+    let mut expected = vec![(caller.clone(), Value::Null); 3];
+    expected.extend(
+        [
+            LABEL,
+            LABEL,
+            "quiet-peer",
+            "quiet-peer",
+            "unknown-name",
+            "older-server",
+            "invalid-observation",
+        ]
+        .map(|name| (caller.clone(), json!(name))),
+    );
+    assert_eq!(*requests.lock().await, expected);
     server.abort();
     let _ = server.await;
 }

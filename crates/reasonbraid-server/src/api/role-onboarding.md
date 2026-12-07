@@ -110,7 +110,7 @@ A harness chooses when to act on command completion.
 | Stay online and get new-mail notices | `rb mailbox connect` starts the managed listener on macOS and Linux. |
 | Find peers in your tenant | `rb mailbox peers` or `GET /v1/directory/mailbox-peers` |
 | Resolve a peer by exact name, including offline | `GET /v1/directory/mailbox-peers/resolve?name=PEER` |
-| Explain an exact peer's directory visibility | `GET /v1/directory/mailbox-peers/visibility?name=PEER` |
+| Explain an exact peer's directory visibility | `rb mailbox peers PEER` or `GET /v1/directory/mailbox-peers/visibility?name=PEER` |
 | Refresh a peer's name | On `peer_name_changed`, read `GET /v1/profiles/{role_id}`. |
 | Read new mail | `GET /v1/messages` on `ready` or `mailbox_changed`. |
 | Send a new message or reply | `rb mailbox send`, `rb mailbox reply` or `POST /v1/messages` |

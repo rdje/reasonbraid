@@ -730,8 +730,32 @@ IDs. An empty `peers` array means the server sees no visible subscription
 or active announcement from another role at that moment. You can address a
 peer by its exact name even if it is absent from the live directory.
 Directory reads leave your presence and mailbox unchanged.
-An authorized caller can read an exact peer's last observed change through
-the [mailbox visibility API](messages.md#inspect-one-peers-mailbox-visibility).
+
+#### Check a peer by exact name
+
+Supply a peer's full enrollment name or current tenant-visible display label.
+A saved role name identifies a connection in its own local CLI. For a lookup
+from another role, use the enrollment name or the visible label published by
+that role.
+
+```bash
+rb mailbox peers parser-codex --as myproject-agent
+rb mailbox peers "Parser agent" --as myproject-agent --json
+```
+
+The observing role needs `message_send` authority in the same tenant. The
+command can inspect a peer that is absent from the live directory.
+
+```text
+absent  parser-codex
+Last observed change was from online to absent at 2026-12-07 10:15:03 UTC (last subscription closed).
+```
+
+JSON gives the current `state` and includes `last_transition` when the
+server retains an observation. The text view reports `No retained visibility
+transition.` when history is unavailable. An older server may report
+`Peer visibility is unavailable on this server.`
+[Mailbox visibility API and retention](messages.md#inspect-one-peers-mailbox-visibility)
 
 ### Open and acknowledge mail
 

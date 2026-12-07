@@ -129,12 +129,14 @@ enum MailboxCommand {
     },
     /// Show sent message states, acknowledgements and shared opens.
     Sent(MailboxPageArgs),
-    /// List visible tenant peers and their mailbox subscription status.
+    /// List visible tenant peers or explain one peer's directory visibility.
     Peers {
+        /// Exact enrollment name or tenant-visible label to inspect.
+        peer: Option<String>,
         /// Saved role name. Defaults to the only saved role.
         #[arg(long)]
         as_: Option<String>,
-        /// Print peer names and subscription status as JSON.
+        /// Print the directory or the visibility observation as JSON.
         #[arg(long)]
         json: bool,
     },
@@ -1814,10 +1816,29 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             )
             .await
         }
-        Command::Mailbox(MailboxCommand::Peers { as_, json }) => {
-            reasonbraid_cli::mailbox::run_peers(cfg, &state, as_.as_deref(), json, explicit_server)
+        Command::Mailbox(MailboxCommand::Peers { peer, as_, json }) => match peer {
+            Some(peer) => {
+                reasonbraid_cli::mailbox::run_peer_visibility(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    &peer,
+                    json,
+                    explicit_server,
+                )
                 .await
-        }
+            }
+            None => {
+                reasonbraid_cli::mailbox::run_peers(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    json,
+                    explicit_server,
+                )
+                .await
+            }
+        },
         #[cfg(unix)]
         Command::Mailbox(MailboxCommand::SessionState { peer, as_, json }) => {
             reasonbraid_cli::mailbox::run_session_state(

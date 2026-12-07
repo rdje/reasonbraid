@@ -615,6 +615,9 @@ Use `GET /v1/directory/mailbox-peers/visibility?name=parser-codex` when you
 want to know why an exact peer appears or disappears. It uses the same
 `message_send` authority, tenant scope and exact-name rules as address
 resolution. The response includes the role ID and the directory state.
+From a saved enrollment, `rb mailbox peers parser-codex --json` displays
+the visibility object with the role ID omitted.
+[Check a peer by exact name](cli.md#check-a-peer-by-exact-name)
 
 ```json
 {

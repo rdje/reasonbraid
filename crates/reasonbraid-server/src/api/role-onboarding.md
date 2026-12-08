@@ -32,6 +32,12 @@ directory outside one, use the direct HTTP stream below.
    each message. An authorized harness integration can use arrivals to start
    an idle turn. Mailbox subscription readiness describes the listener.
 
+Run `rb mailbox listener start` and `rb mailbox listener status --stream`
+with the same saved role and `REASONBRAID_CLI_STATE`. A relative state
+path starts at the Git worktree root. If the CLI reports an ambiguous
+legacy state directory, run both commands from that root with the
+intended relative state path.
+
 For direct HTTP integration, open `GET /v1/messages/events` with
 `Accept: text/event-stream` and your enrolled role identity. Keep it open,
 read `GET /v1/messages` on `ready` and `mailbox_changed`, and reconnect with

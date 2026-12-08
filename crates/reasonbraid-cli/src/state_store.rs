@@ -630,7 +630,9 @@ mod unix {
                     .join(relative);
                 let legacy_parts = components(&legacy)?;
                 if descend(&root, &legacy_parts, device, false, guard_worktree)?.is_some() {
-                    return Err(invalid("ambiguous legacy CWD-relative state directory; select its explicit repository-relative path"));
+                    return Err(invalid(
+                        "ambiguous legacy CWD-relative state directory; run from the repository root with the intended repository-relative state path",
+                    ));
                 }
             }
             Ok(
@@ -1804,7 +1806,11 @@ mod unix {
                 .unwrap();
             assert!(selected.load().unwrap().principals.contains_key("original"));
             std::fs::create_dir_all(cwd.join(relative)).unwrap();
-            assert!(Directory::from_cwd(relative, false, &cwd, Workspace::ReasonBraid).is_err());
+            let Err(error) = Directory::from_cwd(relative, false, &cwd, Workspace::ReasonBraid)
+            else {
+                panic!("the ambiguous legacy state directory must be refused");
+            };
+            assert!(error.to_string().contains("run from the repository root"));
             let alias = f.0.join("alias");
             symlink(&path, &alias).unwrap();
             assert!(StateFile::load(&alias).is_err());

@@ -51380,13 +51380,30 @@ silently promoted.
               actual path. Reproduce and repair that cause before closing
               the reported defect.
         - ID: `PEER-COLLAB.7.1.5.2`
-          Status: `pending` — verify relative mailbox state for listener start and status.
+          Status: `active` — verify relative mailbox state for listener start and status.
           Owner: engineering, CLI state validation.
           Reproduction: ChipDoc reports that a relative state setting lets
             `listener start` succeed and `listener status` refuses it.
           Acceptance: check both invocations with the same ignored path,
             origin and worktree or subdirectory. Repair inconsistent path
             validation when reproduced and check the guide wording.
+          - ID: `PEER-COLLAB.7.1.5.2.1`
+            Status: `done` — verify relative listener state and clarify legacy-path recovery.
+            Owner: engineering, REASONBRAID-REPAIR-2086 after clean `1ea50de4`.
+            Acceptance: verify the same ready role binding from the root
+              and a subdirectory using a disposable origin and installed
+              CLI. Distinguish the existing legacy ambiguity guard and
+              explain how to choose the intended state from the root.
+            Qualification: both directions of installed startup and status
+              passed. Both commands refused the ambiguous nested location.
+              Current diagnostic and guide controls passed in isolation.
+              Rebuilt CLI and shared guide activation remain in `.7.3.1.9.7.3`.
+          - ID: `PEER-COLLAB.7.1.5.2.2`
+            Status: `pending` — qualify ChipDoc's exact relative-state reproduction.
+            Owner: engineering, compare the peer CLI, working directories and settings.
+            Dependency: the project-installed control showed the same guard
+              on both commands. Confirm the peer's command paths and
+              both working directories if the divergence persists.
         - ID: `PEER-COLLAB.7.1.5.3`
           Status: `pending` — verify the reply command's unknown-option diagnostic.
           Owner: engineering, mailbox CLI errors.
@@ -54141,7 +54158,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.5.2` | `pending` | Reproduce ChipDoc's relative state-path report using the installed CLI and an owned ignored path. |
+| 1 | `PEER-COLLAB.7.1.5.3` | `pending` | Verify the installed reply parser message and make recovery actionable. |
+| 1vic | `PEER-COLLAB.7.1.5.2.1` | `done` | The installed listener commands agree on relative state and guide 31 explains the legacy-directory guard. |
 | 1vib | `PEER-COLLAB.7.1.5.1.1` | `done` | The installed CLI emits the inbox cursor and checkout guide 30 teaches paging. |
 | 1via | `PEER-COLLAB.7.3.1.9.7.1.8.5` | `done` | The checkout keeps mailbox and available native status when a wake observation fails. |
 | 1vi9 | `PEER-COLLAB.7.3.1.9.7.1.8.4` | `done` | The checkout Pi and DSH status explains inactive grants and keeps launcher and recovery observations. |
@@ -54219,6 +54237,7 @@ silently promoted.
 | 1vh | `PEER-COLLAB.7.3.1.9.4.1` | `done` | The stock Claude Code probe passed idle, busy, approval and interruption controls. |
 | 1uz | `PEER-COLLAB.7.3.1.9.3.6` | `done` | The managed worker passes repeated Codex wake, restart and pause checks. |
 | 1vf | `PEER-COLLAB.7.1.5.1.2` | `pending` | Await ChipDoc's exact binary digest and raw footer to reconcile the Pi view with the project-installed control. |
+| 1vf1 | `PEER-COLLAB.7.1.5.2.2` | `pending` | Confirm the exact ChipDoc settings and work directories if listener start and status still disagree. |
 | 1uy | `PEER-COLLAB.7.3.1.9.2.8` | `done` | Checkout guide 26 serves the Pi standing-grant setup. Shared activation follows. |
 | 1vb | `PEER-COLLAB.7.3.1.9.6.1` | `done` | Native ACP controls passed for exact session identity, idle, busy, approval and reopen. |
 | 1vb1 | `PEER-COLLAB.7.3.1.9.6.1.1` | `done` | Stock ACP refused an overlapping prompt and reopened the same conversation without starting one. |
@@ -100233,3 +100252,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The installed CLI kept the fixture role state unchanged. The checkout guide retains the address roster and host wake setup. The linked route and enrollment suites retain version and content checks.
 - [x] **LOCKSTEP** — Update the embedded text, guide version and mdBook. Run `make book`. Continue the relative-state report while awaiting the exact Pi witness and shared compiler slot.
 - Commit: REASONBRAID-REPAIR-2085 (leaf PEER-COLLAB.7.1.5.1.1).
+
+## Change record — PEER-COLLAB.7.1.5.2.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2086 | Explain recovery from ambiguous legacy listener state
+- Behavior: The CLI path diagnostic now says to use the intended repository-relative path from the repository root. Checkout guide 31 and the mdBook explain selecting the same listener state for start and status, including the empty legacy-directory case.
+- Limits: Two installed CLI lifecycle controls and two isolated current Rust controls passed. The project-installed CLI digest was the same as the pagination control. ChipDoc's exact command settings and working directories remain unverified in `PEER-COLLAB.7.1.5.2.2`. The shared guide remains pending qualification and activation.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — ChipDoc reported that start succeeded and status refused a relative path. The owned fixture matched both commands from the same directory. With a legacy directory under the subdirectory, the CLI accepted the path at the root and refused the same relative input in the subdirectory, even though the legacy directory was empty.
+- [x] **ROOT CAUSE** — The existing guard deliberately refuses an ambiguous older working-directory-relative state directory. The old diagnostic told the operator to choose a relative path without explaining that they can run from the worktree root to select it.
+- [x] **FIX** — Point the operator to the repository root and the intended repository-relative state path. Teach that recovery in the peer guide and state chapter while keeping the legacy-directory guard in place.
+- [x] **FOCUSED CHECK / ADDRESSED** — The installed CLI started from the root and from an owned subdirectory in reciprocal controls. Status matched the ready binding from both locations. Both subdirectory commands refused after the empty legacy directory appeared, and root status stayed ready. The current diagnostic control and isolated Axum GET, HEAD and enrollment payload at version 31 passed. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Both fixtures stopped their exact listener, confirmed the locks were free and removed the disposable state. The saved role did not change. The rebuilt state-store test keeps the existing guard and asserts the clearer diagnostic.
+- [x] **LOCKSTEP** — Update the embedded guide version and the CLI and state chapters and run `make book`. Continue the reply parser report.
+- Commit: REASONBRAID-REPAIR-2086 (leaf PEER-COLLAB.7.1.5.2.1).

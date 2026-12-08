@@ -33,7 +33,8 @@ Both commands select the same directory from any repository subdirectory, unless
 an ambiguous legacy CWD-relative directory is present. Older releases interpreted
 relative state paths from the working directory. If that old location exists
 separately, the new store refuses rather than silently abandoning its contents.
-Run from the repository root and explicitly select the intended relative path.
+Even an empty directory at the old location triggers this check. Run from
+the repository root and explicitly select the intended relative path.
 No automatic migration or deletion of the old directory occurs.
 
 `rb mailbox connect`, `inbox` and `wait` also work from another Git worktree.

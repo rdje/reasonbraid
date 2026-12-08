@@ -70,18 +70,16 @@ pub(super) async fn first_unsettled_candidate(
     senders: &HashSet<String>,
     kinds: &[String],
     since: UtcTimestamp,
-    settled: &HashSet<MailboxMessageRef>,
+    settled: &super::wake_receipt::SettledReceipts,
 ) -> Result<Option<MailboxMessageRef>, CliError> {
     let mut seen = HashSet::new();
     let mut after = None;
     loop {
         let page = candidate_page(api, role, senders, kinds, since, 200, after.as_deref()).await?;
-        if let Some(message) = page
-            .message_ids
-            .into_iter()
-            .find(|id| !settled.contains(id))
-        {
-            return Ok(Some(message));
+        for message in page.message_ids {
+            if !settled.contains(&message)? {
+                return Ok(Some(message));
+            }
         }
         let Some(next) = page.next else {
             return Ok(None);

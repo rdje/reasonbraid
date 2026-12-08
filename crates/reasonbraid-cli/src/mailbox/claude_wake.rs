@@ -4,7 +4,7 @@ use super::{
     claude_terminal::{profile, recovery_target, work_directory, AdmissionPhase},
     codex_wake, kimi_managed_wake, listener_path, resolve_mailbox_recipient, role_mailbox,
     wake::first_unsettled_candidate,
-    wake_receipt::settled_messages,
+    wake_receipt::settled_receipts,
 };
 use crate::{
     bootstrap_state::canonical_server,
@@ -361,7 +361,7 @@ pub(super) fn authorize_launch(
         || competing(path)?
         || !grant.active()
         || setup.revision(&grant)? != revision
-        || settled_messages(path, ["claude", session])?.is_none()
+        || settled_receipts(path, ["claude", session])?.is_none()
     {
         return Err(inactive());
     }
@@ -392,7 +392,7 @@ async fn candidate(
     path: &Path,
     grant: &Grant,
 ) -> Result<Option<MailboxMessageRef>, CliError> {
-    let Some(settled) = settled_messages(path, ["claude", &grant.session])? else {
+    let Some(settled) = settled_receipts(path, ["claude", &grant.session])? else {
         return Ok(None);
     };
     let mut senders = HashSet::new();

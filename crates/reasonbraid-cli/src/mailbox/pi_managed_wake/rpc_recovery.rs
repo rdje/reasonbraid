@@ -6,7 +6,7 @@ use crate::{
         terminal_process::ChildIdentity,
         wake::first_unsettled_candidate,
         wake_launcher_health::{LaunchFailure, LaunchState, Reporter},
-        wake_receipt::settled_messages,
+        wake_receipt::settled_receipts,
     },
     state_store::{mailbox_workspace_root, MailboxRecord},
     ApiClient, CliError, Config, PrincipalRef,
@@ -182,7 +182,7 @@ async fn candidate(
     listener: &Path,
     grant: &Grant,
 ) -> Result<Option<MailboxMessageRef>, CliError> {
-    let Some(settled) = settled_messages(listener, ["pi", &grant.session])? else {
+    let Some(settled) = settled_receipts(listener, ["pi", &grant.session])? else {
         return Ok(None);
     };
     let senders = grant.senders.iter().map(ToString::to_string).collect();

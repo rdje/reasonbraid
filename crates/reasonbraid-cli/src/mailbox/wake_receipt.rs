@@ -7,10 +7,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
-    collections::HashSet,
+    collections::{BTreeMap, HashSet},
     path::{Path, PathBuf},
 };
 use uuid::Uuid;
+
+pub(super) mod index;
 
 pub enum WakeReceiptAction {
     Reserve(MailboxMessageRef),
@@ -35,7 +37,7 @@ struct Ledger {
     settled: Vec<Receipt>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Receipt {
     id: String,
@@ -48,14 +50,14 @@ struct Receipt {
 fn read(raw: Option<Vec<u8>>) -> Result<Ledger, CliError> {
     let Some(raw) = raw else {
         return Ok(Ledger {
-            version: 1,
+            version: 2,
             pending: None,
             settled: Vec::new(),
         });
     };
     let invalid = || CliError::state("Invalid mailbox wake receipt ledger.".into());
     let ledger: Ledger = serde_json::from_slice(&raw).map_err(|_| invalid())?;
-    if ledger.version != 1 {
+    if ledger.version != 1 && (ledger.version != 2 || !ledger.settled.is_empty()) {
         return Err(invalid());
     }
     Ok(ledger)
@@ -72,30 +74,98 @@ fn receipt_path(listener: &Path, binding: [&str; 2]) -> PathBuf {
     listener.join("wake-receipts").join(scope)
 }
 
-/// Settled messages for the exact harness session, or no eligibility while a receipt is pending.
-pub(super) fn settled_messages(
+fn messages(path: &Path) -> PathBuf {
+    path.join("settled-v2/messages")
+}
+
+fn receipt_ids(path: &Path) -> PathBuf {
+    path.join("settled-v2/receipts")
+}
+
+fn pending_settlement(path: &Path, ledger: &Ledger) -> Result<Option<Receipt>, CliError> {
+    let Some(pending) = ledger.pending.as_ref().filter(|_| ledger.version == 2) else {
+        return Ok(None);
+    };
+    let recorded = index::get::<Receipt>(&receipt_ids(path), &pending.id)?;
+    if recorded.as_ref().is_some_and(|receipt| receipt != pending) {
+        return Err(CliError::state(
+            "Conflicting pending wake settlement.".into(),
+        ));
+    }
+    Ok(recorded)
+}
+
+fn open_writer(path: &Path) -> Result<(MailboxRecord, Ledger), CliError> {
+    let writer = MailboxRecord::open_with_observers(path)?;
+    let mut ledger = read(writer.load()?)?;
+    if ledger.version == 1 {
+        let mut by_message = BTreeMap::new();
+        let mut by_receipt = BTreeMap::new();
+        for receipt in std::mem::take(&mut ledger.settled) {
+            by_message
+                .entry(receipt.message_id.as_str().to_owned())
+                .or_insert_with(|| receipt.clone());
+            by_receipt.entry(receipt.id.clone()).or_insert(receipt);
+        }
+        index::import(&messages(path), by_message)?;
+        index::import(&receipt_ids(path), by_receipt)?;
+        ledger.version = 2;
+        save(&writer, &ledger)?;
+    }
+    if let Some(intent) = pending_settlement(path, &ledger)? {
+        // A durable receipt ID is the settlement intent. Publish the message
+        // key before releasing the pending slot.
+        index::insert(&messages(path), intent.message_id.as_str(), intent.clone())?;
+        ledger.pending = None;
+        save(&writer, &ledger)?;
+    }
+    Ok((writer, ledger))
+}
+
+fn read_current(path: &Path) -> Result<Ledger, CliError> {
+    let ledger = read(MailboxRecord::read_current(path)?)?;
+    if pending_settlement(path, &ledger)?.is_some() {
+        return open_writer(path).map(|(_, ledger)| ledger);
+    }
+    Ok(ledger)
+}
+
+pub(super) enum SettledReceipts {
+    Inline(HashSet<MailboxMessageRef>),
+    Indexed(PathBuf),
+}
+
+impl SettledReceipts {
+    pub(super) fn contains(&self, message: &MailboxMessageRef) -> Result<bool, CliError> {
+        match self {
+            Self::Inline(legacy) => Ok(legacy.contains(message)),
+            Self::Indexed(path) => Ok(index::get::<Receipt>(path, message.as_str())?.is_some()),
+        }
+    }
+}
+
+/// Read the exact session's settled receipts when no dispatch remains pending.
+pub(super) fn settled_receipts(
     listener: &Path,
     binding: [&str; 2],
-) -> Result<Option<HashSet<MailboxMessageRef>>, CliError> {
+) -> Result<Option<SettledReceipts>, CliError> {
     let path = receipt_path(listener, binding);
-    let ledger = read(MailboxRecord::read_current(&path)?)?;
-    Ok(ledger.pending.is_none().then(|| {
-        ledger
-            .settled
-            .into_iter()
-            .map(|receipt| receipt.message_id)
-            .collect()
+    let ledger = read_current(&path)?;
+    Ok(ledger.pending.is_none().then(|| match ledger.version {
+        1 => SettledReceipts::Inline(
+            ledger
+                .settled
+                .into_iter()
+                .map(|receipt| receipt.message_id)
+                .collect(),
+        ),
+        _ => SettledReceipts::Indexed(messages(&path)),
     }))
 }
 
 fn reserve(path: &Path, message_id: MailboxMessageRef, dsh: bool) -> Result<Value, CliError> {
-    let writer = MailboxRecord::open_with_observers(path)?;
-    let mut ledger = read(writer.load()?)?;
-    if let Some(receipt) = ledger
-        .settled
-        .iter()
-        .find(|receipt| receipt.message_id == message_id)
-    {
+    let (writer, mut ledger) = open_writer(path)?;
+    if let Some(receipt) = index::get::<Receipt>(&messages(path), message_id.as_str())? {
         return Ok(json!({"status": "settled", "receipt": receipt}));
     }
     if let Some(receipt) = &ledger.pending {
@@ -117,8 +187,7 @@ fn reserve(path: &Path, message_id: MailboxMessageRef, dsh: bool) -> Result<Valu
 
 fn start_dispatch(path: &Path, id: Uuid) -> Result<Value, CliError> {
     let id = id.to_string();
-    let writer = MailboxRecord::open_with_observers(path)?;
-    let mut ledger = read(writer.load()?)?;
+    let (writer, mut ledger) = open_writer(path)?;
     let receipt = ledger
         .pending
         .as_mut()
@@ -137,9 +206,8 @@ fn start_dispatch(path: &Path, id: Uuid) -> Result<Value, CliError> {
 
 fn settle(path: &Path, id: Uuid) -> Result<Value, CliError> {
     let id = id.to_string();
-    let writer = MailboxRecord::open_with_observers(path)?;
-    let mut ledger = read(writer.load()?)?;
-    if let Some(receipt) = ledger.settled.iter().find(|receipt| receipt.id == id) {
+    let (writer, mut ledger) = open_writer(path)?;
+    if let Some(receipt) = index::get::<Receipt>(&receipt_ids(path), &id)? {
         return Ok(json!({"status": "settled", "receipt": receipt}));
     }
     let receipt = ledger
@@ -153,14 +221,18 @@ fn settle(path: &Path, id: Uuid) -> Result<Value, CliError> {
         ));
     }
     let response = json!({"status": "settled", "receipt": receipt});
-    ledger.settled.push(receipt);
+    index::insert(&receipt_ids(path), &id, receipt.clone())?;
+    index::insert(
+        &messages(path),
+        receipt.message_id.as_str(),
+        receipt.clone(),
+    )?;
     save(&writer, &ledger)?;
     Ok(response)
 }
 
 fn release(path: &Path, id: Uuid, only_unused: bool) -> Result<Value, CliError> {
-    let writer = MailboxRecord::open_with_observers(path)?;
-    let mut ledger = read(writer.load()?)?;
+    let (writer, mut ledger) = open_writer(path)?;
     if let Some(receipt) = &ledger.pending {
         if receipt.id != id.to_string() {
             return Err(CliError::usage(
@@ -255,7 +327,7 @@ pub fn run_scoped_wake_receipt(
         WakeReceiptAction::Release(id) => release(&path, id, false)?,
         WakeReceiptAction::ReleaseUnused(id) => release(&path, id, true)?,
         WakeReceiptAction::Status => {
-            let ledger = read(MailboxRecord::read_current(&path)?)?;
+            let ledger = read_current(&path)?;
             let status = if ledger.pending.is_some() {
                 "pending"
             } else {
@@ -265,4 +337,83 @@ pub fn run_scoped_wake_receipt(
         }
     };
     Ok(response.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Fixture(PathBuf);
+
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            if !std::thread::panicking() {
+                std::fs::remove_dir_all(&self.0).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn wake_receipts_import_a_full_legacy_ledger_and_finish_partial_settlement() {
+        let root = crate::state_store::mailbox_workspace_root().unwrap();
+        let fixture = Fixture(
+            root.join("target/cli-wake-receipt-tests")
+                .join(Uuid::now_v7().to_string()),
+        );
+        let path = &fixture.0;
+        let legacy_receipt = |sequence: usize| Receipt {
+            id: Uuid::from_u128(0x00000000000070008000000000000000 | sequence as u128).to_string(),
+            message_id: MailboxMessageRef::new(format!("msg_{sequence:08x}{}", "x".repeat(1012)))
+                .unwrap(),
+            dispatch_started: None,
+        };
+        let expected = legacy_receipt(0);
+        let mut legacy = Ledger {
+            version: 1,
+            pending: None,
+            settled: Vec::new(),
+        };
+        let max_record_bytes = 8 * 1024 * 1024;
+        let header_bytes = serde_json::to_vec(&legacy).unwrap().len();
+        let entry_bytes = serde_json::to_vec(&expected).unwrap().len() + 1;
+        let count = (max_record_bytes - header_bytes) / entry_bytes;
+        legacy.settled.extend((0..count).map(legacy_receipt));
+        let writer = MailboxRecord::open(path).unwrap();
+        let bytes = serde_json::to_vec(&legacy).unwrap();
+        assert!(bytes.len() <= max_record_bytes && bytes.len() + entry_bytes > max_record_bytes);
+        writer.publish(&bytes).unwrap();
+        drop(writer);
+
+        let restored = json!({"status":"settled", "receipt":expected});
+        assert_eq!(
+            reserve(path, expected.message_id.clone(), false).unwrap(),
+            restored
+        );
+        assert_eq!(
+            settle(path, Uuid::parse_str(&expected.id).unwrap()).unwrap(),
+            restored
+        );
+
+        let message = MailboxMessageRef::new("msg_after_migration").unwrap();
+        let new = reserve(path, message.clone(), true).unwrap();
+        assert_eq!(new["status"], "reserved");
+        let id = Uuid::parse_str(new["receipt"]["id"].as_str().unwrap()).unwrap();
+        start_dispatch(path, id).unwrap();
+        let (writer, ledger) = open_writer(path).unwrap();
+        let pending = ledger.pending.unwrap();
+        index::insert(&receipt_ids(path), &pending.id, pending.clone()).unwrap();
+        drop(writer);
+
+        let resumed = read_current(path).unwrap();
+        assert_eq!(resumed.version, 2);
+        assert!(resumed.pending.is_none() && resumed.settled.is_empty());
+        assert!(MailboxRecord::read_current(path).unwrap().unwrap().len() < 1024);
+        let settled = json!({"status":"settled", "receipt":pending});
+        assert_eq!(reserve(path, message, true).unwrap(), settled);
+        assert_eq!(settle(path, id).unwrap(), settled);
+        assert_eq!(
+            settle(path, Uuid::parse_str(&expected.id).unwrap()).unwrap(),
+            restored
+        );
+    }
 }

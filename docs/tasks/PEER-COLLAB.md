@@ -53611,7 +53611,7 @@ silently promoted.
                   with the rebuilt binary. Verify arrival-triggered startup,
                   exact native ownership, explicit stop and queued replay.
           - ID: `PEER-COLLAB.7.3.1.9.8`
-            Status: `pending` — keep recurring wake receipt storage usable over time.
+            Status: `active` — keep recurring wake receipt storage usable over time.
             Owner: engineering, persistent receipt lifecycle.
             Priority: schedule before sustained shared-host qualification in
               `PEER-COLLAB.7.3.1.9.7.3`.
@@ -53627,6 +53627,35 @@ silently promoted.
             Acceptance: verify a long-running case and a migration from the
               existing ledger. Keep exact pending receipts and prevent replay
               of previously settled eligible mail across reconnects and restarts.
+            - ID: `PEER-COLLAB.7.3.1.9.8.1`
+              Status: `done` — bound the shared Pi, Claude Code and DSH ledger in the checkout.
+              Owner: engineering, REASONBRAID-REPAIR-2067 after clean `d28346c7`.
+              Acceptance: keep the current receipt and dispatch flag in the
+                existing role/session lock scope. Preserve exact lookup by
+                message and receipt ID and recover a partially stored
+                settlement. Import the old format before switching the
+                ledger version. Keep candidate selection within that scope.
+              Qualification: isolated Rust module controls covered a
+                nearly full legacy snapshot, a full index leaf and an
+                interrupted settlement. Run the linked CLI and actual
+                state-store controls in `PEER-COLLAB.7.3.1.9.8.4`.
+            - ID: `PEER-COLLAB.7.3.1.9.8.2`
+              Status: `pending` — bound Codex settlements.
+              Owner: engineering, exact Codex retry and migration.
+              Acceptance: retain pending native correlation, quota recovery
+                and retry scope. Preserve all old deduplication and record
+                future completions without filling the pending snapshot.
+            - ID: `PEER-COLLAB.7.3.1.9.8.3`
+              Status: `pending` — bound Kimi settlements.
+              Owner: engineering, native Kimi receipt migration.
+              Acceptance: preserve pending and resolved receipt semantics,
+                retain all settled message IDs, and qualify downgrade holds.
+            - ID: `PEER-COLLAB.7.3.1.9.8.4`
+              Status: `pending` — verify bounded storage on the rebuilt CLI.
+              Owner: engineering, coordinated compiler window.
+              Acceptance: run focused legacy, partial publication,
+                repeated settlement, native continuation and sustained-size
+                controls for the changed ledgers before shared activation.
           - ID: `PEER-COLLAB.7.3.1.9.9`
             Status: `pending` — surface overdue host handoffs when a reserved slot goes silent.
             Owner: engineering, host coordination after wake rollout.
@@ -53802,7 +53831,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.8` | `pending` | Bound recurring wake receipt storage and preserve exact settled IDs from old records. |
+| 1 | `PEER-COLLAB.7.3.1.9.8.2` | `pending` | Bound Codex settlements while preserving exact native correlation and quota recovery. |
+| 1vht | `PEER-COLLAB.7.3.1.9.8.1` | `done` | The checkout keeps exact Pi, Claude Code and DSH receipts in bounded indexes and recovers partial settlement. |
 | 1vhs | `PEER-COLLAB.7.3.1.2.6.3.3.3.1` | `done` | The old ledger cannot link a settled mailbox message to its native turn without independent evidence. |
 | 1vhr | `PEER-COLLAB.7.3.1.2.6.3.3.3` | `blocked` | The project role has no exact historical receipt linking a mailbox ID to a quota-only native turn. |
 | 1vhq | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.3` | `done` | The checkout displays a fresh local Codex quota reason and known reset and marks stale evidence unknown. |
@@ -99609,3 +99639,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Layout and dispatch behavior stay unchanged. No ledger was edited and no historical message was dispatched. Verify the manual inbox procedure against the CLI help and source.
 - [x] **LOCKSTEP** — Update the mdBook's Codex wake recovery guidance and run `make book`. Continue at `PEER-COLLAB.7.3.1.9.8` for bounded receipt storage.
 - Commit: REASONBRAID-REPAIR-2066 (leaf PEER-COLLAB.7.3.1.2.6.3.3.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.8.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2067 | Bound local Pi, Claude Code and DSH wake receipts
+- Behavior: The checkout stores settled wakes in bounded local indexes under the existing role and native session. It preserves lookup by mailbox message and receipt ID. The first receipt write imports the old format. Status and eligibility can finish publishing an interrupted settlement that has been recorded under its receipt ID.
+- Limits: Two isolated Rust module controls passed against a disposable record adapter with the 8 MiB boundary. They did not exercise the rebuilt CLI's actual locking or state-store durability. Those checks remain under `PEER-COLLAB.7.3.1.9.8.4`. Codex and Kimi use separate ledgers owned by the next two leaves.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The previous Pi, Claude Code and DSH ledger appended each settlement to one limited record. A nearly full version 1 ledger made the next pending receipt or settlement exceed the 8 MiB ceiling.
+- [x] **ROOT CAUSE** — The record also carried the live pending slot. Exact lookup by message and receipt ID depended on retaining and rewriting every historical settlement in that same snapshot.
+- [x] **FIX** — Move settled keys into bounded records indexed on the exact message and receipt ID. Copy both indexes before upgrading the snapshot version. Keep the original root writer lock and the pending reservation. A recorded settlement takes effect by message before the pending slot clears, and lookups retain earlier CLI responses.
+- [x] **FOCUSED CHECK / ADDRESSED** — The same Rust modules passed an isolated `rustc --test` control against a disposable capped record adapter. It exercised lookup after the first insert into a full 128-entry index, importing a nearly full v1 record, retaining the original receipt, and recovering after publishing only the settlement by receipt ID. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — The state retains exact role and session scope, DSH dispatch flags, repeated settlements, and the original source through migration until both indexes are published. The linked integration checks are scheduled before shared activation.
+- [x] **LOCKSTEP** — Update Pi, DSH and Claude Code receipt guidance in the mdBook and run `make book`. Continue at `PEER-COLLAB.7.3.1.9.8.2` for Codex.
+- Commit: REASONBRAID-REPAIR-2067 (leaf PEER-COLLAB.7.3.1.9.8.1).

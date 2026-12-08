@@ -562,6 +562,9 @@ rb mailbox wake --as myproject-dsh-main receipt --harness dsh \
   --session "$dsh_session_id" status
 ```
 
+DSH shares the bounded receipt storage used by Pi and Claude Code.
+[Keep one durable wake receipt per Pi session](#keep-one-durable-wake-receipt-per-pi-session)
+
 ### Route mailbox arrivals into the live DSH session
 
 In a private, worktree-local `DSH_HOME`, the host can add `grant` to the
@@ -805,6 +808,17 @@ session. If dispatch is uncertain, keep its receipt pending for review.
 
 Receipt commands update the local ledger only. The client must confirm its
 standing grant and the harness's ordinary idle state before dispatch.
+
+Pi, Claude Code and DSH use the same local receipt format, with separate
+storage for each saved role and native session. In the checkout, the first
+receipt write imports the old settled entries into bounded index files.
+The pending receipt and its native dispatch state stay with the same
+session. The CLI can recover an interrupted settlement once it has saved
+the settlement under its receipt ID. Keep the whole receipt directory when
+preserving local state. An earlier CLI rejects the upgraded format. The existing
+`reserve`, `status` and `settle` examples apply after migration, including
+returning the original receipt for a repeated settlement. Rebuilt CLI
+verification of this storage change is pending.
 
 ### Opt in to mailbox wake in Pi
 

@@ -1444,6 +1444,9 @@ macOS for Claude Code and Pi, including session isolation, exact release
 and settlement across CLI invocations. The combined arrival-driven host
 recovery check and shared activation are pending.
 
+Claude Code shares Pi and DSH's bounded storage for settled receipts.
+[Local receipt storage and migration](harness-events.md#keep-one-durable-wake-receipt-per-pi-session)
+
 #### Run a host-owned Claude Code terminal
 
 For a host-managed role, start its terminal with a private Claude Code

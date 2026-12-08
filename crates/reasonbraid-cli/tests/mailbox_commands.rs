@@ -2714,6 +2714,7 @@ async fn host_connect_binds_the_first_claude_owner_and_preserves_revocation() {
                 relative("onboarding.json"),
             )
             .env_remove("REASONBRAID_CODEX_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_KIMI_ONBOARDING_PROFILE")
             .env_remove("REASONBRAID_SERVER");
         run_rb(command, args, None).await
     };
@@ -2839,6 +2840,7 @@ async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
                 profile_path.strip_prefix(root).unwrap(),
             )
             .env_remove("REASONBRAID_CLAUDE_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_KIMI_ONBOARDING_PROFILE")
             .env_remove("REASONBRAID_SERVER");
         run_rb(command, args, None).await
     };
@@ -3137,6 +3139,129 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
     .await
     .unwrap();
     server.abort();
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
+async fn host_connect_installs_a_kimi_grant_and_preserves_a_pause() {
+    use axum::response::sse::{Event, Sse};
+    use futures_util::{stream, StreamExt};
+    use reasonbraid_core::UtcTimestamp;
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = Fixture::new();
+    let root = fixture.0.ancestors().nth(3).unwrap();
+    let state_dir = fixture.0.join("state");
+    let home = fixture.0.join("kimi-home");
+    let profile_path = fixture.0.join("onboarding.json");
+    std::fs::create_dir(&home).unwrap();
+    let role = AgentRoleId::new();
+    let tenant = TenantId::new();
+    let launch = uuid::Uuid::now_v7().to_string();
+    let origin = Router::new()
+        .route("/v1/enrollments", post(move |Json(body): Json<Value>| async move {
+            assert_eq!(body["name"], "host-kimi");
+            assert_eq!(body["tenant_id"], json!(tenant));
+            Json(json!({"kind":"role", "name":"host-kimi", "tenant_id":tenant, "principal_id":role}))
+        }))
+        .route("/v1/messages", get(move |headers: HeaderMap| async move {
+            assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+            Json(json!({"next":null, "messages":[]}))
+        }))
+        .route("/v1/messages/events", get(move |headers: HeaderMap| async move {
+            assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+            let ready = Ok::<_, std::convert::Infallible>(Event::default().event("ready").data("{}"));
+            Sse::new(stream::once(async { ready }).chain(stream::pending()))
+        }));
+    let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", socket.local_addr().unwrap());
+    let origin = tokio::spawn(async move { axum::serve(socket, origin).await.unwrap() });
+    let _stop_listener = StopListener {
+        state: &state_dir,
+        server: &base,
+        role: "host-kimi",
+    };
+
+    let now = UtcTimestamp::now();
+    let grant = json!({
+        "session_id":"session_fixture", "kimi_home":home.strip_prefix(root).unwrap(),
+        "senders":[AgentRoleId::new()], "kinds":["question", "reply"],
+        "since":now.checked_add_millis(-5_000).unwrap(),
+        "expires_at":now.checked_add_millis(300_000).unwrap(),
+    });
+    let mut profile = json!({
+        "server":base, "tenant_id":tenant, "role":"host-kimi", "launch_id":launch, "grant":grant,
+    });
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+    std::fs::set_permissions(&profile_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+    let invoke = async |args: &[&str], input: Option<&str>| {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        command
+            .current_dir(root)
+            .env("REASONBRAID_CLI_STATE", &state_dir)
+            .env(
+                "REASONBRAID_KIMI_ONBOARDING_PROFILE",
+                profile_path.strip_prefix(root).unwrap(),
+            )
+            .env("REASONBRAID_KIMI_LAUNCH_ID", &launch)
+            .env_remove("REASONBRAID_CODEX_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_CLAUDE_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_SERVER");
+        run_rb(command, args, input).await
+    };
+    let link = format!("{base}/onboarding?tenant_id={tenant}");
+    let connect = ["mailbox", "connect", &link, "--enroll", "host-kimi"];
+    let (ok, out, err) = invoke(&connect, None).await;
+    assert!(
+        ok && out.contains("Saved the host Kimi Code wake grant"),
+        "{out}: {err}"
+    );
+    let status = async || {
+        let (ok, out, err) = invoke(
+            &["mailbox", "listener", "status", "--stream", "--harness"],
+            None,
+        )
+        .await;
+        assert!(ok, "{err}");
+        serde_json::from_str::<Value>(&out).unwrap()
+    };
+    let waiting = status().await;
+    assert_eq!(waiting["stream"], "ready");
+    assert_eq!(waiting["harness"]["reason"], "awaiting_hook");
+    assert_eq!(waiting["harness"]["wake"]["state"], "awaiting_close");
+    let signal = json!({
+        "hook_event_name":"SessionStart", "client_type":"kimi_code_cli",
+        "session_id":"session_fixture", "cwd":root,
+    });
+    let (ok, _, err) = invoke(
+        &["mailbox", "listener", "kimi-hook"],
+        Some(&signal.to_string()),
+    )
+    .await;
+    assert!(ok, "{err}");
+    assert_eq!(status().await["harness"]["state"], "starting");
+
+    let mut pause = grant;
+    pause["role_id"] = json!(role);
+    pause["paused"] = json!(true);
+    let (ok, _, err) = invoke(
+        &["mailbox", "wake", "kimi-configure"],
+        Some(&pause.to_string()),
+    )
+    .await;
+    assert!(ok, "{err}");
+    profile["launch_id"] = json!(uuid::Uuid::now_v7().to_string());
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+    let (ok, out, err) = invoke(&connect, None).await;
+    assert!(
+        ok && out.contains("Kept the current Kimi Code wake grant"),
+        "{out}: {err}"
+    );
+    let replayed = status().await;
+    assert_eq!(replayed["harness"]["state"], "starting");
+    assert_eq!(replayed["harness"]["wake"]["state"], "inactive");
+    origin.abort();
+    let _ = origin.await;
 }
 
 #[tokio::test]

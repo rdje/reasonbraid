@@ -6,8 +6,12 @@ use super::{
     kimi_cli, listener_path, role_mailbox,
     terminal_process::ChildIdentity,
 };
-use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
-use reasonbraid_core::UtcTimestamp;
+use crate::{
+    bootstrap_state::canonical_server,
+    state_store::{mailbox_workspace_root, read_mailbox_host_profile, MailboxRecord},
+    ApiClient, CliError, Config, PrincipalRef, StateFile,
+};
+use reasonbraid_core::{AgentRoleId, TenantId, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -38,6 +42,67 @@ struct ManagedGrant {
     grant: Grant,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct EnrollmentProfile {
+    server: String,
+    tenant_id: TenantId,
+    role: String,
+    launch_id: String,
+    grant: Grant<Option<AgentRoleId>>,
+}
+
+impl EnrollmentProfile {
+    pub(super) fn from_host(
+        server: &str,
+        tenant: TenantId,
+        role: &str,
+    ) -> Result<Option<Self>, CliError> {
+        let Some(path) = std::env::var_os("REASONBRAID_KIMI_ONBOARDING_PROFILE") else {
+            return Ok(None);
+        };
+        let invalid = || CliError::usage("Invalid host Kimi Code onboarding profile.".into());
+        let mut profile: Self =
+            serde_json::from_slice(&read_mailbox_host_profile(Path::new(&path))?)
+                .map_err(|_| invalid())?;
+        if canonical_server(&profile.server)? != server
+            || profile.tenant_id != tenant
+            || profile.role != role
+        {
+            return Err(CliError::usage(
+                "The host Kimi Code onboarding profile identifies a different mailbox enrollment."
+                    .into(),
+            ));
+        }
+        let launch_id = Uuid::parse_str(&profile.launch_id).map_err(|_| invalid())?;
+        if launch_id.is_nil() {
+            return Err(invalid());
+        }
+        profile.launch_id = launch_id.to_string();
+        profile.grant.validate()?;
+        Ok(Some(profile))
+    }
+
+    pub(super) fn install(
+        self,
+        cfg: &Config,
+        api: &ApiClient,
+        role: &PrincipalRef,
+    ) -> Result<bool, CliError> {
+        let path = listener_path(cfg, api, role);
+        let _configuration = MailboxRecord::open(&path.join("managed-wake-config"))?;
+        if ManagedGrant::read(&path)?.is_some() {
+            return Ok(false);
+        }
+        let grant = self.grant.bind(&role.id)?;
+        check_conflicts(&path, &grant)?;
+        let managed = ManagedGrant::prepare(grant, self.launch_id)?;
+        kimi_cli::pair_for_enrollment(&path, &managed.grant.session_id, managed.launch_id.clone())?;
+        managed.publish(&path)?;
+        Ok(true)
+    }
+}
+
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct TerminalChild {
@@ -64,6 +129,28 @@ impl ManagedGrant {
                     .map_err(|_| CliError::state("Invalid managed Kimi wake grant.".into()))
             })
             .transpose()
+    }
+
+    fn prepare(grant: Grant, launch_id: String) -> Result<Self, CliError> {
+        grant.home()?;
+        let root = mailbox_workspace_root()?;
+        let workspace = kimi_acp::current_workspace()?;
+        let workspace = workspace
+            .strip_prefix(root)
+            .map_err(|_| CliError::state("The Kimi work directory left its Git worktree.".into()))?
+            .to_path_buf();
+        Ok(Self {
+            generation: Uuid::now_v7().to_string(),
+            launch_id,
+            workspace,
+            grant,
+        })
+    }
+
+    fn publish(&self, path: &Path) -> Result<(), CliError> {
+        let bytes = serde_json::to_vec(self)
+            .map_err(|_| CliError::state("Could not encode the managed Kimi wake grant.".into()))?;
+        MailboxRecord::open(&path.join(GRANT))?.publish(&bytes)
     }
 
     fn close_evidence(&self, path: &Path) -> Result<Option<CloseEvidence>, CliError> {
@@ -136,40 +223,32 @@ pub fn configure(
     let invalid_launch =
         || CliError::usage("Supply the launch UUID of the paired Kimi Code CLI session.".into());
     let launch_id = kimi_cli::launch_id()?.ok_or_else(invalid_launch)?;
+    let _configuration = MailboxRecord::open(&path.join("managed-wake-config"))?;
     if kimi_cli::paired_launch(&path, &grant.session_id)?.as_deref() != Some(launch_id.as_str()) {
         return Err(invalid_launch());
     }
-    grant.home()?;
-    let root = crate::state_store::mailbox_workspace_root()?;
-    let workspace = kimi_acp::current_workspace()?;
-    let workspace = workspace
-        .strip_prefix(root)
-        .map_err(|_| CliError::state("The Kimi work directory left its Git worktree.".into()))?
-        .to_path_buf();
-    let _configuration = MailboxRecord::open(&path.join("managed-wake-config"))?;
-    if grant.reserves_binding(UtcTimestamp::now())
-        && super::codex_wake::managed::reserves_binding(&path)?
-    {
+    let managed = ManagedGrant::prepare(grant, launch_id)?;
+    check_conflicts(&path, &managed.grant)?;
+    managed.publish(&path)?;
+    Ok(json!({"status":"configured"}).to_string())
+}
+
+fn check_conflicts(path: &Path, grant: &Grant) -> Result<(), CliError> {
+    if !grant.reserves_binding(UtcTimestamp::now()) {
+        return Ok(());
+    }
+    if super::codex_wake::managed::reserves_binding(path)? {
         return Err(CliError::usage(
             "Pause the existing managed Codex wake grant for this role before enabling Kimi wake."
                 .into(),
         ));
     }
-    if grant.reserves_binding(UtcTimestamp::now()) && super::claude_wake::reserves_binding(&path)? {
+    if super::claude_wake::reserves_binding(path)? {
         return Err(CliError::usage(
             "Pause the existing managed Claude Code wake grant for this role before enabling Kimi wake.".into(),
         ));
     }
-    let managed = ManagedGrant {
-        generation: Uuid::now_v7().to_string(),
-        launch_id,
-        workspace,
-        grant,
-    };
-    let bytes = serde_json::to_vec(&managed)
-        .map_err(|_| CliError::state("Could not encode the managed Kimi wake grant.".into()))?;
-    MailboxRecord::open(&path.join(GRANT))?.publish(&bytes)?;
-    Ok(json!({"status":"configured"}).to_string())
+    Ok(())
 }
 
 pub(super) fn reserves_binding(path: &Path) -> Result<bool, CliError> {

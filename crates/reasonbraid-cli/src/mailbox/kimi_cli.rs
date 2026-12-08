@@ -159,6 +159,23 @@ pub(super) fn launch_id() -> Result<Option<String>, CliError> {
 }
 
 pub(super) fn pair(path: &Path, session_id: &str, launch_id: String) -> Result<(), CliError> {
+    save_pairing(path, session_id, launch_id, false)
+}
+
+pub(super) fn pair_for_enrollment(
+    path: &Path,
+    session_id: &str,
+    launch_id: String,
+) -> Result<(), CliError> {
+    save_pairing(path, session_id, launch_id, true)
+}
+
+fn save_pairing(
+    path: &Path,
+    session_id: &str,
+    launch_id: String,
+    preserve_existing: bool,
+) -> Result<(), CliError> {
     let record = MailboxRecord::open_with_observers(&path.join(RECORD))?;
     if let Some(bytes) = record.load()? {
         let pairing = Pairing::read(&bytes)?;
@@ -166,6 +183,12 @@ pub(super) fn pair(path: &Path, session_id: &str, launch_id: String) -> Result<(
             && pairing.launch_id.as_deref() == Some(launch_id.as_str())
         {
             return Ok(());
+        }
+        if preserve_existing {
+            return Err(CliError::usage(
+                "The host Kimi onboarding profile differs from this role's current lifecycle pairing."
+                    .into(),
+            ));
         }
     }
     Pairing {

@@ -27,8 +27,8 @@ const IN_USE: &str = "This session is in use by another Kimi Code CLI instance."
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Grant {
-    role_id: AgentRoleId,
+pub(super) struct Grant<Role = AgentRoleId> {
+    role_id: Role,
     pub(super) session_id: String,
     kimi_home: PathBuf,
     senders: Vec<AgentRoleId>,
@@ -44,19 +44,7 @@ impl Grant {
         let invalid =
             || CliError::usage("Supply a scoped Kimi Code CLI wake grant on stdin.".into());
         let grant: Self = read_input(invalid)?;
-        kimi_cli::validate_session_id(&grant.session_id)?;
-        if grant.senders.is_empty()
-            || grant.kinds.is_empty()
-            || grant.since >= grant.expires_at
-            || grant.kinds.iter().any(|kind| {
-                !matches!(
-                    kind.as_str(),
-                    "other" | "question" | "bug_report" | "feature_request" | "reply"
-                )
-            })
-        {
-            return Err(invalid());
-        }
+        grant.validate()?;
         Ok(grant)
     }
 
@@ -84,6 +72,50 @@ impl Grant {
 
     pub(super) fn reserves_binding(&self, now: UtcTimestamp) -> bool {
         !self.paused && now < self.expires_at
+    }
+}
+
+impl<Role> Grant<Role> {
+    pub(super) fn validate(&self) -> Result<(), CliError> {
+        kimi_cli::validate_session_id(&self.session_id)?;
+        if self.senders.is_empty()
+            || self.kinds.is_empty()
+            || self.since >= self.expires_at
+            || self.kinds.iter().any(|kind| {
+                !matches!(
+                    kind.as_str(),
+                    "other" | "question" | "bug_report" | "feature_request" | "reply"
+                )
+            })
+        {
+            return Err(CliError::usage(
+                "Supply a scoped Kimi Code CLI wake grant on stdin.".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+impl Grant<Option<AgentRoleId>> {
+    pub(super) fn bind(self, role: &str) -> Result<Grant, CliError> {
+        let role_id = role.parse().map_err(|_| {
+            CliError::state("The saved Kimi enrollment has an invalid role ID.".into())
+        })?;
+        if self.role_id.is_some_and(|expected| expected != role_id) {
+            return Err(CliError::usage(
+                "The wake grant identifies a different mailbox role.".into(),
+            ));
+        }
+        Ok(Grant {
+            role_id,
+            session_id: self.session_id,
+            kimi_home: self.kimi_home,
+            senders: self.senders,
+            kinds: self.kinds,
+            since: self.since,
+            expires_at: self.expires_at,
+            paused: self.paused,
+        })
     }
 }
 

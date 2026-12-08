@@ -398,6 +398,11 @@ a turn. Host provisioning of supported cooperative waits is tracked
 separately. External input to an already-idle stock terminal remains in
 the upstream request. [Kimi Code hook events](https://moonshotai.github.io/kimi-code/en/customization/hooks#event-reference), [Kimi Code issue #4232](https://github.com/MoonshotAI/kimi-code/issues/4232)
 
+The [host enrollment profile](cli.md#enable-automatic-wake-for-a-saved-kimi-code-session)
+can install the lifecycle pairing and the grant for saved-session wake.
+That worker still waits for the exact terminal's close evidence before it
+attempts native resume.
+
 ## Pi
 
 ### JSON and RPC modes

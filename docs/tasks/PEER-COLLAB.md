@@ -53073,13 +53073,33 @@ silently promoted.
                 Qualification: source and formatting complete. The rebuilt
                   binary and linked host control are owned by `.9.7.3.2`.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.3`
-                Status: `pending` — provision supported Kimi Code wake during host setup.
-                Owner: engineering, exact managed Kimi enrollment.
+                Status: `done` — provision supported Kimi Code wake during host setup.
+                Owner: REASONBRAID-REPAIR-2041 after clean `70399d5b`.
                 Acceptance: bind the host's exact supported Kimi Code
                   owner and wake grant during normal setup. Preserve
                   lifecycle pairing, existing holds and the stock native
                   wait boundary. Keep fully idle standalone Kimi push
                   blocked on the published native contract under `.9.5`.
+                Scope: install the first saved-session grant and native
+                  lifecycle pairing in ordinary connect. Keep a conflicting
+                  established pairing or grant safe on replay. A partial
+                  pairing preserves mailbox delivery and admits no wake.
+                Qualification: source and formatting complete. The rebuilt
+                  binary and linked host control are owned by `.9.7.3.3`.
+              - ID: `PEER-COLLAB.7.3.1.9.7.1.4`
+                Status: `pending` — provision the exact Pi wake integration during host setup.
+                Owner: engineering, Pi enrollment and standing wake.
+                Acceptance: the host supplies the exact Pi session and
+                  grant to the normal installed extension without a peer
+                  arming step. Preserve existing pause, revocation and
+                  receipt behavior and expose readiness separately.
+              - ID: `PEER-COLLAB.7.3.1.9.7.1.5`
+                Status: `pending` — provision the exact DSH supervisor during host setup.
+                Owner: engineering, DSH enrollment and recovery.
+                Acceptance: enable the existing native supervisor for the
+                  exact host-managed session and authorized policy during
+                  normal setup. Verify in a stock fixture even when the
+                  shared host has no active DSH peers.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -53122,6 +53142,10 @@ silently promoted.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
+              Director confirmation on December 8 (`DBIQNP`): Codex,
+                Claude Code, Kimi Code, Pi and DSH form the five-harness
+                feature and diagnostic scope. DSH had no active peer at
+                the time. Its enrollment and stock checks stay in scope.
               Acceptance: verify new and existing enrollments in stock
                 harness fixtures for Codex, Claude Code, Kimi Code, Pi and
                 DSH. Check reply wake, repeated arrivals, busy and cooperative
@@ -53148,6 +53172,13 @@ silently promoted.
                   owner, independent readiness, wrong profile refusal, and
                   revocation preservation. Deliver an eligible arrival in
                   a stock session paired through initial enrollment.
+              - ID: `PEER-COLLAB.7.3.1.9.7.3.3`
+                Status: `pending` — qualify the rebuilt Kimi Code enrollment path.
+                Owner: engineering, coordinated compiler window.
+                Acceptance: run `host_connect_installs_a_kimi_grant_and_preserves_a_pause`
+                  from the rebuilt CLI. Prove exact launch scoping,
+                  separate mailbox readiness, pause preservation, and an
+                  eligible stock saved-session wake after managed exit.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `pending` — keep recurring wake receipt storage usable over time.
             Owner: engineering, persistent receipt lifecycle.
@@ -53299,7 +53330,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.3` | `pending` | Provision supported Kimi Code wake during host-managed enrollment. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.4` | `pending` | Provision the exact Pi wake integration during host-managed enrollment. |
+| 1vh0 | `PEER-COLLAB.7.3.1.9.7.1.3` | `done` | The checkout installs the Kimi lifecycle pairing and post-close wake grant at enrollment. Rebuilt-binary qualification remains queued. |
 | 1vgz | `PEER-COLLAB.7.3.1.9.7.1.2` | `done` | The checkout binds the first managed Claude Code launch and grant during host enrollment. Rebuilt-binary qualification remains queued. |
 | 1vgy | `PEER-COLLAB.7.3.1.9.7.1.1` | `done` | The checkout can install a host Codex grant during normal enrollment while preserving a pause. Rebuilt-binary qualification remains queued. |
 | 1vgx | `PEER-COLLAB.7.3.1.9.5.1` | `done` | Stock Kimi continued its native Stop wait on real mail, and a later arrival at the idle prompt stayed queued. |
@@ -98713,3 +98745,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Add a real-binary control for awaiting-owner status, an exact first launch, wrong configuration refusal and grant revocation across replay. Execution remains pending in the separately owned binary window.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and native harness chapters. `make book` passed. Record the director's diagnostic and sender-notice discussion in the existing diagnostics task, and own the source-identified Codex quota-recovery gap without changing the wake enrollment frontier. Continue with Kimi Code enrollment.
 - Commit: REASONBRAID-REPAIR-2040 (leaf PEER-COLLAB.7.3.1.9.7.1.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.3
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2041 | Bind the supported Kimi Code wake path during host enrollment
+- Behavior: The host's private Kimi Code profile installs the exact lifecycle pairing and first saved-session grant during ordinary enrollment. It binds the actual server role and keeps an existing grant, pause and observation on retry. Native wake still requires verified close evidence. A failed native setup leaves the mailbox connection available.
+- Limits: The host configures the terminal hooks in the isolated Kimi home. Rebuilt-binary and initial stock enrollment verification remain pending in `PEER-COLLAB.7.3.1.9.7.3.3`. This slice leaves the bounded cooperative wait and fully idle standalone Kimi contract under their existing owners.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing host enrollment could pair an exact Kimi terminal for lifecycle hooks. Enabling saved-session wake required a separate command carrying that same launch and resolved role.
+- [x] **ROOT CAUSE** — The initial connection had no private host grant bound to the identity returned by enrollment. Grant setup was available only through the dedicated configure command.
+- [x] **FIX** — Accept the host's scoped profile during regular connect. Reuse typed grant validation, verify the existing lifecycle pairing without replacing it, and publish the grant after the exact pair is available. Preserve existing grants and the close-based admission path.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. This is an implementation-only check with the coordinated compiler window held by peers.
+- [x] **NO REGRESSION** — Add a real-binary control for exact lifecycle admission, independent stream readiness and preservation of a pause despite a changed replay profile. Execution remains queued with stock qualification.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and native harness chapters, and record the director's confirmed five-harness scope. `make book` passed. Continue with Pi enrollment under `PEER-COLLAB.7.3.1.9.7.1.4`, with DSH separately owned next.
+- Commit: REASONBRAID-REPAIR-2041 (leaf PEER-COLLAB.7.3.1.9.7.1.3).

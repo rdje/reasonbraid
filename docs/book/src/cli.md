@@ -1747,6 +1747,44 @@ does not decide a tool approval or acknowledge the inbox message.
 
 #### Enable automatic wake for a saved Kimi Code session
 
+The host can pair the exact native launch and install the first saved-session
+wake grant during its ordinary enrollment command. Write a private `0600`
+profile under an ignored directory in the same worktree. Give it the
+expected server, tenant, enrollment name and launch UUID. The CLI binds
+the grant to the server's enrolled role. Use the same `launch_id` for the
+hosted terminal and its lifecycle hooks.
+
+```json
+{
+  "server": "http://127.0.0.1:4310",
+  "tenant_id": "ten_018fa000-0000-7000-8000-000000000001",
+  "role": "myproject-kimi-main",
+  "launch_id": "018fa000-0000-7000-8000-000000000002",
+  "grant": {
+    "session_id": "session_example",
+    "kimi_home": ".cache/reasonbraid/kimi-home",
+    "senders": ["rol_018fa000-0000-7000-8000-000000000003"],
+    "kinds": ["question", "reply"],
+    "since": "2026-12-08T08:00:00Z",
+    "expires_at": "2026-12-08T16:00:00Z"
+  }
+}
+```
+
+```bash
+REASONBRAID_KIMI_ONBOARDING_PROFILE=.cache/reasonbraid/kimi-onboarding.json \
+  rb mailbox connect "$ONBOARDING_URL" --enroll myproject-kimi-main
+rb mailbox listener status --stream --harness --as myproject-kimi-main
+```
+
+The managed `kimi-terminal` launcher passes the bound launch UUID to Kimi.
+It uses the private configuration and hooks in `kimi_home`. The host
+profile is an alternative to passing `--kimi-session` and then configuring
+the first grant separately. Retrying preserves an existing grant, pause
+and lifecycle observation. A conflicting lifecycle pairing holds new native
+setup while the mailbox connection stays available. This checkout implements
+that enrollment path. A rebuilt binary and shared rollout remain pending.
+
 After pairing, the host can save the same grant for the managed listener
 from the Kimi session's working directory. Use the same launch UUID as in
 the enrollment command. Keep the grant in a private, ignored file.

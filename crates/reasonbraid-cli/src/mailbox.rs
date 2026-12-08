@@ -210,21 +210,27 @@ fn occupied_connect_name() -> CliError {
 enum HostWakeProfile {
     Codex(codex_wake::managed::EnrollmentProfile),
     Claude(claude_wake::EnrollmentProfile),
+    Kimi(kimi_managed_wake::EnrollmentProfile),
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 impl HostWakeProfile {
     fn read(server: &str, tenant: TenantId, role: &str) -> Result<Option<Self>, CliError> {
-        let codex = codex_wake::managed::EnrollmentProfile::from_host(server, tenant, role)?;
-        let claude = claude_wake::EnrollmentProfile::from_host(server, tenant, role)?;
-        match (codex, claude) {
-            (Some(_), Some(_)) => Err(CliError::usage(
+        let mut profiles = [
+            codex_wake::managed::EnrollmentProfile::from_host(server, tenant, role)?
+                .map(Self::Codex),
+            claude_wake::EnrollmentProfile::from_host(server, tenant, role)?.map(Self::Claude),
+            kimi_managed_wake::EnrollmentProfile::from_host(server, tenant, role)?.map(Self::Kimi),
+        ]
+        .into_iter()
+        .flatten();
+        let profile = profiles.next();
+        if profiles.next().is_some() {
+            return Err(CliError::usage(
                 "Choose one host harness pairing for this enrollment.".into(),
-            )),
-            (Some(profile), None) => Ok(Some(Self::Codex(profile))),
-            (None, Some(profile)) => Ok(Some(Self::Claude(profile))),
-            (None, None) => Ok(None),
+            ));
         }
+        Ok(profile)
     }
 
     fn install(
@@ -236,6 +242,7 @@ impl HostWakeProfile {
         let (harness, result) = match self {
             Self::Codex(profile) => ("Codex", profile.install(cfg, api, role)),
             Self::Claude(profile) => ("Claude Code", profile.install(cfg, api, role)),
+            Self::Kimi(profile) => ("Kimi Code", profile.install(cfg, api, role)),
         };
         let installed = result.map_err(|error| {
             CliError::state(format!(

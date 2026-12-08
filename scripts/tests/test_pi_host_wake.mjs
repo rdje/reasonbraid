@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { delimiter, join } from "node:path";
@@ -28,6 +29,10 @@ const statePath = process.env.RB_PI_HOST_CONTROL_STATE;
 const state = JSON.parse(fs.readFileSync(statePath));
 const command = args.includes("--as") ? args.slice(4) : args.slice(2);
 if (args[1] === "listener") {
+    if (args[2] === "status") {
+        console.log(JSON.stringify({pi_wake: state.recovery ? {retained_phase: "held"} : null}));
+        return;
+    }
     if (args[2] !== "follow" || !args.includes("--events")) {
         process.exit(1);
     }
@@ -44,6 +49,25 @@ if (args[1] === "listener") {
 }
 fs.appendFileSync(process.env.RB_PI_HOST_CONTROL_LOG, JSON.stringify(command) + "\n");
 switch (command[0]) {
+    case "pi-owner": {
+        const reply = (state) => console.log(JSON.stringify({state}));
+        if (!state.recovery || command[2] !== state.grant.session || command[4] !== state.recovery
+            || command[6] !== String(process.ppid)) {
+            process.exitCode = 1;
+            break;
+        }
+        const ownerFile = statePath + ".pi-owner";
+        try {
+            fs.writeFileSync(ownerFile, String(process.ppid), {flag: "wx"});
+            reply("held");
+            process.stdin.resume();
+            process.stdin.once("end", () => fs.unlinkSync(ownerFile));
+        } catch (error) {
+            if (error.code !== "EEXIST") throw error;
+            reply("busy");
+        }
+        break;
+    }
     case "pi-grant": {
         const reply = () => process.stdout.write(JSON.stringify(state.grant));
         if (state.pauseGrantQuery) setTimeout(reply, 2000);
@@ -209,7 +233,7 @@ test("Pi records ordinary closure while cancelling a read-only mailbox lookup", 
     assert.deepEqual(phases.map((entry) => entry.phase), ["open", "closed_idle"]);
 });
 
-test("stock Pi follows two arrivals, records closure and invalidates it on reopen", {
+test("stock Pi follows arrivals and excludes a second managed native owner", {
     skip: process.env.REASONBRAID_TEST_STOCK_PI !== "1",
     timeout: 30000,
 }, async (t) => {
@@ -252,7 +276,7 @@ test("stock Pi follows two arrivals, records closure and invalidates it on reope
         provider.listen(0, "127.0.0.1", resolve);
     });
     const agentDir = join(directory, "agent");
-    await mkdir(agentDir);
+    await mkdir(agentDir, { mode: 0o700 });
     await writeFile(join(agentDir, "models.json"), JSON.stringify({
         providers: {
             "rb-fixture": {
@@ -267,10 +291,8 @@ test("stock Pi follows two arrivals, records closure and invalidates it on reope
 
     const records = [];
     let stderr = "";
-    function startPi(selection) {
-        records.length = 0;
-        stderr = "";
-        child = spawn("pi", ["--mode", "rpc", "--offline", "--approve", "--no-extensions", "--no-mcp",
+    function launchPi(selection) {
+        return spawn("pi", ["--mode", "rpc", "--offline", "--approve", "--no-extensions", "--no-mcp",
             "--no-tools", "--no-context-files", "--provider", "rb-fixture", "--model", "fixture",
             "--thinking", "off", ...selection, "--extension", extension], {
             cwd: directory,
@@ -288,6 +310,11 @@ test("stock Pi follows two arrivals, records closure and invalidates it on reope
             },
             stdio: ["pipe", "pipe", "pipe"],
         });
+    }
+    function startPi(selection) {
+        records.length = 0;
+        stderr = "";
+        child = launchPi(selection);
         child.stderr.setEncoding("utf8").on("data", (text) => { stderr += text; });
         const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
         lines.on("line", (line) => records.push(JSON.parse(line)));
@@ -332,14 +359,44 @@ test("stock Pi follows two arrivals, records closure and invalidates it on reope
     child = undefined;
     assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "closed_idle" }, stderr);
 
+    await publish({ grant, version: 3, recovery: sessionFile });
+    const ownerFile = env.RB_PI_HOST_CONTROL_STATE + ".pi-owner";
     startPi(["--session", sessionFile]);
     rpc("identity", "get_state");
     await waitForPi(identity);
     assert.equal(identity().data?.sessionId, session, stderr);
+    await waitForPi(async () => (await phases()).at(-1)?.ownerLease === true);
+    assert.equal(await readFile(ownerFile, "utf8"), String(child.pid));
+
+    const contender = launchPi(["--session", sessionFile]);
+    contender.stdout.resume();
+    contender.stderr.resume();
+    contender.stdin.on("error", () => {});
+    const rejected = new Promise((resolve) => contender.once("close", resolve));
+    const forced = setTimeout(() => contender.kill("SIGKILL"), 8000);
+    try {
+        contender.stdin.write(JSON.stringify({ id: "competing", type: "prompt", message: "Competing prompt." }) + "\n");
+        assert.equal(await rejected, 0, "The contender did not shut down on the lease refusal");
+    } finally {
+        clearTimeout(forced);
+    }
+    assert.equal(requests.length, 3, "The contender started a provider turn");
+    assert.equal(await readFile(ownerFile, "utf8"), String(child.pid));
+
+    rpc("owned-turn", "prompt", { message: "Ordinary turn with the managed lease." });
+    await waitForPi(() => records.some((record) => record.type === "agent_settled"));
+    child.stdin.end();
+    assert.equal(await exited, 0, stderr);
+    child = undefined;
+    assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "closed_idle", ownerLease: true }, stderr);
+    assert.equal(existsSync(ownerFile), false);
+
+    startPi(["--session", sessionFile]);
     await waitForPi(async () => (await phases()).at(-1)?.phase === "open");
     child.kill("SIGKILL");
     await exited;
     child = undefined;
-    assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "open" }, stderr);
-    assert.equal(requests.length, 3, stderr);
+    await waitFor(() => !existsSync(ownerFile));
+    assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "open", ownerLease: true }, stderr);
+    assert.equal(requests.length, 4, stderr);
 });

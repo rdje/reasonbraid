@@ -58,13 +58,12 @@ async function currentGrant(session) {
     }
 }
 
-function recordSessionPhase(pi, session, phase) {
-    const { ctx, id } = session;
-    if (session.inlineGrant || !ctx.isProjectTrusted() || ctx.sessionManager.getSessionId() !== id) {
-        return;
+export function recordSessionPhase(pi, ctx, id, phase, ownerLease = false) {
+    if (!ctx.isProjectTrusted() || ctx.sessionManager.getSessionId() !== id) {
+        return false;
     }
     const file = ctx.sessionManager.getSessionFile();
-    if (!file || !isAbsolute(file)) return;
+    if (!file || !isAbsolute(file)) return false;
     try {
         const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
         const git = (cwd, args) => execFileSync("git", args, {
@@ -74,18 +73,22 @@ function recordSessionPhase(pi, session, phase) {
         const path = relative(root, file);
         if (!path || isAbsolute(path) || path.split(sep).some((part) => part === ".." || part === ".git")
             || realpathSync(file) !== file) {
-            return;
+            return false;
         }
         const metadata = statSync(file);
         if (!metadata.isFile()
             || metadata.uid !== process.getuid() || metadata.dev !== statSync(root).dev
             || git(dirname(file), ["rev-parse", "--show-toplevel"]) !== root) {
-            return;
+            return false;
         }
         git(root, ["check-ignore", "-q", "--", path]);
-        pi.appendEntry(SESSION_PHASE, { version: 1, session: id, phase });
+        const data = { version: 1, session: id, phase };
+        if (ownerLease) data.ownerLease = true;
+        pi.appendEntry(SESSION_PHASE, data);
+        return true;
     } catch {
         // A missing, non-local or unavailable native session supplies no close evidence.
+        return false;
     }
 }
 
@@ -254,7 +257,7 @@ export function createMailboxWake(pi, inlineGrant) {
     });
 
     return {
-        start(ctx, role, env, follow) {
+        start(ctx, role, env, follow, ownerLease = false) {
             if (inlineGrant === undefined && (!follow || !ctx.isProjectTrusted())) {
                 return false;
             }
@@ -272,6 +275,7 @@ export function createMailboxWake(pi, inlineGrant) {
                 role,
                 id: ctx.sessionManager.getSessionId(),
                 inlineGrant: parsed,
+                ownerLease,
                 abort: new AbortController(),
                 online: false,
                 ordinaryIdle: false,
@@ -281,7 +285,7 @@ export function createMailboxWake(pi, inlineGrant) {
                 checking: false,
                 reserving: false,
             };
-            recordSessionPhase(pi, active, "open");
+            if (!parsed && !ownerLease) recordSessionPhase(pi, ctx, active.id, "open");
             return true;
         },
         observe(event) {
@@ -300,10 +304,10 @@ export function createMailboxWake(pi, inlineGrant) {
             const session = active;
             active = undefined;
             session?.abort.abort();
-            if (reason === "quit" && session?.ordinaryIdle && !session.uiBlocked
+            if (reason === "quit" && session?.ordinaryIdle && !session.inlineGrant && !session.uiBlocked
                 && !session.reserving && !session.receipt
                 && session.ctx.isIdle() && !session.ctx.hasPendingMessages()) {
-                recordSessionPhase(pi, session, "closed_idle");
+                recordSessionPhase(pi, session.ctx, session.id, "closed_idle", session.ownerLease);
             }
         },
     };

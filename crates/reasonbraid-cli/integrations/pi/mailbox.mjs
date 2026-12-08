@@ -1,6 +1,7 @@
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { createMailboxWake } from "./wake.mjs";
+import { promisify } from "node:util";
+import { createMailboxWake, recordSessionPhase } from "./wake.mjs";
 
 const WIDGET_KEY = "reasonbraid-mailbox";
 const RECENT_NOTICE_LIMIT = 4;
@@ -26,6 +27,83 @@ function readNotice(line) {
     return { event, activity };
 }
 
+const exec = promisify(execFile);
+
+async function recoveryConfigured(cwd, env, roleArgs) {
+    try {
+        const { stdout } = await exec("rb", ["mailbox", "listener", "status", "--harness", ...roleArgs], {
+            cwd, env, timeout: 3000, maxBuffer: 16 * 1024,
+        });
+        const wake = JSON.parse(stdout).pi_wake;
+        return wake != null && Object.hasOwn(wake, "retained_phase");
+    } catch {
+        // Existing followers using a CLI without a recovery binding retain their normal path.
+        return false;
+    }
+}
+
+function readClaim(child) {
+    const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
+    return new Promise((resolve) => {
+        const timeout = setTimeout(() => finish("unavailable"), 5000);
+        function finish(state) {
+            clearTimeout(timeout);
+            lines.close();
+            resolve(state);
+        }
+        child.once("error", () => finish("unavailable"));
+        child.once("close", () => finish("unavailable"));
+        lines.once("line", (line) => {
+            try {
+                const { state } = line.length <= 1024 ? JSON.parse(line) : {};
+                finish(["held", "busy", "unconfigured"].includes(state) ? state : "unavailable");
+            } catch {
+                finish("unavailable");
+            }
+        });
+    });
+}
+
+async function acquireOwner(ctx, role, env, onLost) {
+    const file = ctx.sessionManager.getSessionFile();
+    const session = ctx.sessionManager.getSessionId();
+    const roleArgs = role ? ["--as", role] : [];
+    if (!file || !await recoveryConfigured(ctx.cwd, env, roleArgs)) {
+        return { state: "unconfigured" };
+    }
+
+    const child = spawn("rb", ["mailbox", "wake", ...roleArgs, "pi-owner",
+        "--session", session, "--session-file", file, "--owner-pid", String(process.pid)], {
+        cwd: ctx.cwd, env, stdio: ["pipe", "pipe", "ignore"],
+    });
+    let held = false;
+    let stopping = false;
+    child.stdin.on("error", () => {});
+    const closed = new Promise((resolve) => child.once("close", () => {
+        resolve();
+        if (held && !stopping) onLost();
+    }));
+    const release = async () => {
+        stopping = true;
+        child.stdin.end();
+        const timeout = setTimeout(() => child.kill("SIGKILL"), 1500);
+        try {
+            await closed;
+        } finally {
+            clearTimeout(timeout);
+        }
+    };
+
+    const state = await readClaim(child);
+    if (state === "held" && child.exitCode === null && child.signalCode === null
+        && ctx.sessionManager.getSessionId() === session && ctx.sessionManager.getSessionFile() === file) {
+        held = true;
+        return { state, release };
+    }
+    await release();
+    return { state: state === "held" ? "unavailable" : state };
+}
+
 export default function reasonBraidMailbox(pi, settings = {}) {
     pi.registerFlag("reasonbraid-role", {
         type: "string",
@@ -44,7 +122,8 @@ export default function reasonBraidMailbox(pi, settings = {}) {
 
     const wake = createMailboxWake(pi, settings.wake);
     let active;
-    pi.on("session_start", (_event, ctx) => {
+    let nativeOwner;
+    pi.on("session_start", async (_event, ctx) => {
         if (!ctx.hasUI || active) {
             return;
         }
@@ -54,7 +133,30 @@ export default function reasonBraidMailbox(pi, settings = {}) {
         const env = settings.stateDirectory === undefined
             ? undefined
             : { ...process.env, REASONBRAID_CLI_STATE: settings.stateDirectory };
-        const wakeEnabled = wake?.start(ctx, role, env, follow);
+        if (follow && ctx.isProjectTrusted()) {
+            const owner = await acquireOwner(ctx, role, env, () => {
+                wake?.stop();
+                ctx.ui.notify("Pi lost its managed ReasonBraid session lease.", "warning");
+                ctx.shutdown();
+            });
+            if (owner.state === "held") {
+                const session = ctx.sessionManager.getSessionId();
+                if (!recordSessionPhase(pi, ctx, session, "open", true)) {
+                    await owner.release();
+                    ctx.ui.notify("ReasonBraid could not record the managed Pi session's open state.", "warning");
+                    ctx.shutdown();
+                    return;
+                }
+                nativeOwner = owner;
+            } else if (owner.state !== "unconfigured") {
+                ctx.ui.notify(owner.state === "busy"
+                    ? "Another managed Pi process owns this session."
+                    : "ReasonBraid could not acquire the managed Pi session lease.", "warning");
+                ctx.shutdown();
+                return;
+            }
+        }
+        const wakeEnabled = wake?.start(ctx, role, env, follow, nativeOwner !== undefined);
         const args = follow
             ? ["mailbox", "listener", "follow", wakeEnabled ? "--events" : "--json"]
             : ["mailbox", "listen"];
@@ -124,23 +226,26 @@ export default function reasonBraidMailbox(pi, settings = {}) {
 
     pi.on("session_shutdown", async (event, ctx) => {
         const listener = active;
+        const owner = nativeOwner;
         active = undefined;
+        nativeOwner = undefined;
         wake?.stop(event.reason);
         if (ctx.mode === "tui") {
             ctx.ui.setWidget(WIDGET_KEY, undefined);
         }
-        if (!listener) {
-            return;
-        }
-        listener.lines.close();
-        if (listener.child.pid !== undefined) {
-            listener.child.kill("SIGTERM");
-        }
-        const deadline = setTimeout(() => listener.child.kill("SIGKILL"), 1500);
         try {
-            await listener.closed;
+            if (listener) {
+                listener.lines.close();
+                if (listener.child.pid !== undefined) listener.child.kill("SIGTERM");
+                const deadline = setTimeout(() => listener.child.kill("SIGKILL"), 1500);
+                try {
+                    await listener.closed;
+                } finally {
+                    clearTimeout(deadline);
+                }
+            }
         } finally {
-            clearTimeout(deadline);
+            await owner?.release();
         }
     });
 }

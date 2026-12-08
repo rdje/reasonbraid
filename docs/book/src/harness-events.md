@@ -895,13 +895,20 @@ native parent identity. Another claimant sees `busy` while that process can
 still own the session, even if the helper's lock has been released. The identity
 includes the process start time and local boot, so a reused process ID
 does not recreate ownership. In the local store a new host boot replaces
-the previous boot's witness. The installed Pi follower's use of the lease
-is still pending.
+the previous boot's owner record.
 [Pi exact session selection](https://docs.pi.dev/latest/cli#sessions)
 
+The installed managed follower acquires the lease on startup for an exact
+recovery binding. The session records its open state before doing work.
+If the lease is busy, the contender closes without starting an agent
+turn. On ordinary shutdown the follower records closure before releasing
+its lease. Existing followers without a recovery binding retain their
+open-session behavior. Stock Pi passed the two-process check using a
+synthetic lease CLI and loopback provider. The contender's queued prompt
+reached no provider turn.
+
 If Pi exits, mail stays queued until the saved session opens again.
-Host-owned recovery and the rebuilt CLI checks for the retained phase
-and lease remain pending.
+Host-owned recovery and verification with the rebuilt CLI remain pending.
 
 #### Configure the trusted Pi extension with an inline grant
 

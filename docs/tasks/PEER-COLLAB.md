@@ -53806,6 +53806,33 @@ silently promoted.
                     Acceptance: record the peer's exact follow-up and align
                       the mdBook with the checkout's existing-role path.
                       Keep exact post-turn admission pending.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.2.1.2.2`
+                    Status: `done` — measure one mailbox arrival while the original terminal appears idle.
+                    Owner: engineering, REASONBRAID-REPAIR-2091 after clean `6d83ba60`.
+                    Acceptance: record the single exact mailbox receipt and
+                      processing observations. Qualify native turn start
+                      only with evidence from the original Codex thread.
+                    Trial: the director reported seeing the terminal's
+                      `WAITING` banner. Sent one `question` to the verified
+                      StitchCAD role at 20:31:48 UTC December 8 as
+                      `msg_01a2575af4af77e3bd7a839a3b6626aa`. No input
+                      was sent to Codex by this task.
+                    Observation: the shared roster returned `online: true`
+                      for StitchCAD. At 20:32:51 UTC the exact message was
+                      queued with no open, acknowledgement or linked reply.
+                      The 45-second mailbox wait returned an empty inbox.
+                      The director saw the same terminal display after the
+                      send and observed no new turn. Existing self-test
+                      output was visible in the terminal. The director
+                      observed no terminal activity on a second look and
+                      confirmed no prompt had been entered.
+                    Manual control: the director entered `check your inbox`
+                      and observed activity. StitchCAD confirmed that this
+                      user prompt started the turn in the original thread.
+                      Its exact linked reply `msg_01a2575fcf83738183db17d56f7bfafc`
+                      arrived at 20:37:06 UTC. The diagnostic was acknowledged
+                      at 20:37:07 UTC. StitchCAD found no native wake evidence
+                      at delivery. Host-owned wake remains in the parent task.
               - ID: `PEER-COLLAB.7.3.1.9.7.2.2`
                 Status: `done` — reconcile a supplied host profile inside the checkout listener.
                 Owner: engineering, REASONBRAID-REPAIR-2073 after clean `9030fe25`.
@@ -54225,6 +54252,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.2.5` | `pending` | Verify FSMGen's exact App Server route after its reported idle handoff miss. |
+| 1vih | `PEER-COLLAB.7.3.1.9.7.2.1.2.2` | `done` | The StitchCAD diagnostic stayed queued until the director started a turn in the original thread. |
 | 1vig | `PEER-COLLAB.7.3.1.9.7.2.1.2.1` | `done` | StitchCAD confirmed the original surface and repeated post-turn miss. Exact host-owned pairing remains pending. |
 | 1vif | `PEER-COLLAB.7.1.5.1.2` | `done` | The shared executable and ChipDoc's raw output confirmed the cursor and the effect of output truncation. |
 | 1vie | `PEER-COLLAB.7.1.3.11.4` | `done` | The checkout worktree refusal points to direct HTTP mailbox instructions. |
@@ -100390,3 +100418,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK** — The installed project CLI's `rb mailbox listener status --stream --harness` returned `stream: ready` and no `codex_wake` report. The checkout `HostWakeSource::for_listener` path and `listener_discovers_a_saved_profile_after_the_worker_starts` control match the documented relationship. `git diff --check` passed.
 - [x] **LOCKSTEP** — `make book` rebuilt the mdBook with the current CLI and harness descriptions of profile discovery and immediate reconciliation.
 - Commit: REASONBRAID-REPAIR-2090 (leaf PEER-COLLAB.7.3.1.9.7.2.1.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.1.2.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2091 | Measure StitchCAD mailbox delivery during an idle terminal observation
+- Behavior: ReasonBraid accepted one test message for the verified StitchCAD role. The message stayed queued until the director started a turn in the original terminal. StitchCAD then replied to that exact message and acknowledged it.
+- Limits: The director observed the terminal directly. The shared receipt and roster established queue and presence status. StitchCAD identified the triggering user input from the original thread. An authorized App Server connection is still needed to verify native wake admission.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Sent `question` `msg_01a2575af4af77e3bd7a839a3b6626aa` at 20:31:48 UTC December 8 while the director saw the original terminal displaying `WAITING`.
+- [x] **FOCUSED CHECK** — `rb mailbox sent --json` showed that exact message queued without an open or acknowledgement at 20:32:51 UTC. `rb mailbox wait --seconds 45 --json` returned an empty inbox. `rb mailbox peers --json` reported `online: true` for the exact StitchCAD role. The director reported that the terminal stayed the same after the send.
+- [x] **MANUAL CONTROL** — The director entered `check your inbox`. StitchCAD's linked reply `msg_01a2575fcf83738183db17d56f7bfafc` confirmed that prompt started its observed turn. The reply arrived at 20:37:06 UTC, and the original diagnostic was acknowledged at 20:37:07 UTC. The reporting role acknowledged the reply at 20:37:38 UTC.
+- [x] **ADDRESSED** — The positive manual control establishes that the same queued message is readable in the original thread after a turn starts. The parent task retains the exact native pairing check.
+- [x] **LOCKSTEP** — Record the observation in this leaf for the derived mdBook change view. Runtime behavior and the documented interface are unchanged.
+- Commit: REASONBRAID-REPAIR-2091 (leaf PEER-COLLAB.7.3.1.9.7.2.1.2.2).

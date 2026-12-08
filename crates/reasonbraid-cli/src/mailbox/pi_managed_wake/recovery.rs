@@ -34,11 +34,11 @@ pub(super) struct LaunchTarget {
 }
 
 #[derive(Deserialize)]
-struct SessionHeader {
+pub(super) struct SessionHeader {
     #[serde(rename = "type")]
     kind: String,
-    id: String,
-    cwd: PathBuf,
+    pub(super) id: String,
+    pub(super) cwd: PathBuf,
 }
 
 impl Recovery {
@@ -126,50 +126,31 @@ impl Recovery {
         workspace: &Path,
         session: &str,
     ) -> Result<Option<String>, CliError> {
-        Ok(self
-            .read_closure(workspace, session)?
-            .filter(|entry| entry["data"]["ownerLease"] == true)
-            .and_then(|entry| {
-                entry["id"]
-                    .as_str()
-                    .filter(|id| !id.is_empty() && id.len() <= 128)
-                    .map(str::to_owned)
-            }))
+        owned_close(&mut self.open(workspace, session)?, session)
     }
 
     fn read_closure(&self, workspace: &Path, session: &str) -> Result<Option<Value>, CliError> {
-        let mut file = self.open(workspace, session)?;
-        let bytes = file.seek(SeekFrom::End(0)).map_err(read_error)?;
-        let window = bytes.min(MAX_ENTRY_BYTES);
-        file.seek(SeekFrom::Start(bytes - window))
-            .map_err(read_error)?;
-        let mut tail = Vec::new();
-        file.take(window)
-            .read_to_end(&mut tail)
-            .map_err(read_error)?;
-        let Some(line) = tail.strip_suffix(b"\n") else {
-            return Ok(None);
-        };
-        let last = match line.iter().rposition(|byte| *byte == b'\n') {
-            Some(start) => &line[start + 1..],
-            None if bytes <= window => line,
-            None => return Ok(None),
-        };
-        Ok(serde_json::from_slice::<Value>(last).ok().filter(|entry| {
-            entry["type"] == "custom"
-                && entry["customType"] == PHASE_ENTRY
-                && entry["data"]["version"] == 1
-                && entry["data"]["session"] == session
-                && entry["data"]["phase"] == "closed_idle"
-        }))
+        read_closure(&mut self.open(workspace, session)?, session)
     }
 
     fn open(&self, workspace: &Path, session: &str) -> Result<File, CliError> {
-        let invalid = || {
-            CliError::usage(
-                "Supply the exact saved Pi session in a private ignored agent directory.".into(),
-            )
-        };
+        let root = mailbox_workspace_root()?;
+        let (file, header, _) = self.open_bound_file(&root, session)?;
+        if header.cwd != root.join(workspace) {
+            return Err(invalid_session());
+        }
+        Ok(file)
+    }
+
+    pub(super) fn session_file(&self) -> &Path {
+        &self.session_file
+    }
+
+    pub(super) fn open_bound_file(
+        &self,
+        root: &Path,
+        session: &str,
+    ) -> Result<(File, SessionHeader, u64), CliError> {
         if self.agent_directory.as_os_str().is_empty()
             || !self.session_file.starts_with(&self.agent_directory)
             || ![&self.agent_directory, &self.session_file]
@@ -179,33 +160,27 @@ impl Recovery {
                         .all(|part| matches!(part, Component::Normal(name) if name != ".git"))
                 })
         {
-            return Err(invalid());
+            return Err(invalid_session());
         }
         if self.session_file.parent() == Some(self.agent_directory.as_path()) {
             return Err(CliError::usage(
                 "Use a session subdirectory. Pi moves sessions placed at its agent directory root during startup.".into(),
             ));
         }
-        let root = mailbox_workspace_root()?;
         let home = root.join(&self.agent_directory);
         if MailboxRecord::reader(&home)?.is_none()
             || home.symlink_metadata().map_err(read_error)?.mode() & 0o077 != 0
-            || !self.is_ignored(&root)?
+            || !self.is_ignored(root)?
         {
-            return Err(invalid());
+            return Err(invalid_session());
         }
-        let mut file = open_mailbox_worktree_input(&self.session_file)?.ok_or_else(invalid)?;
-        let mut header = Vec::new();
-        BufReader::new((&mut file).take(MAX_ENTRY_BYTES))
-            .read_until(b'\n', &mut header)
-            .map_err(read_error)?;
-        let header: SessionHeader =
-            serde_json::from_slice(header.strip_suffix(b"\n").ok_or_else(invalid)?)
-                .map_err(|_| invalid())?;
-        if header.kind != "session" || header.id != session || header.cwd != root.join(workspace) {
-            return Err(invalid());
+        let mut file =
+            open_mailbox_worktree_input(&self.session_file)?.ok_or_else(invalid_session)?;
+        let (header, bytes) = session_header(&mut file)?;
+        if header.id != session {
+            return Err(invalid_session());
         }
-        Ok(file)
+        Ok((file, header, bytes))
     }
 
     fn is_ignored(&self, root: &Path) -> Result<bool, CliError> {
@@ -223,6 +198,64 @@ impl Recovery {
         }
         Ok(true)
     }
+}
+
+pub(super) fn session_header(file: &mut File) -> Result<(SessionHeader, u64), CliError> {
+    file.rewind().map_err(read_error)?;
+    let mut bytes = Vec::new();
+    BufReader::new(file.take(MAX_ENTRY_BYTES))
+        .read_until(b'\n', &mut bytes)
+        .map_err(read_error)?;
+    let header: SessionHeader =
+        serde_json::from_slice(bytes.strip_suffix(b"\n").ok_or_else(invalid_session)?)
+            .map_err(|_| invalid_session())?;
+    if header.kind != "session" || !header.cwd.is_absolute() {
+        return Err(invalid_session());
+    }
+    Ok((header, bytes.len() as u64))
+}
+
+pub(super) fn owned_close(file: &mut File, session: &str) -> Result<Option<String>, CliError> {
+    Ok(read_closure(file, session)?
+        .filter(|entry| entry["data"]["ownerLease"] == true)
+        .and_then(|entry| {
+            entry["id"]
+                .as_str()
+                .filter(|id| !id.is_empty() && id.len() <= 128)
+                .map(str::to_owned)
+        }))
+}
+
+fn read_closure(file: &mut File, session: &str) -> Result<Option<Value>, CliError> {
+    let bytes = file.seek(SeekFrom::End(0)).map_err(read_error)?;
+    let window = bytes.min(MAX_ENTRY_BYTES);
+    file.seek(SeekFrom::Start(bytes - window))
+        .map_err(read_error)?;
+    let mut tail = Vec::new();
+    file.take(window)
+        .read_to_end(&mut tail)
+        .map_err(read_error)?;
+    let Some(line) = tail.strip_suffix(b"\n") else {
+        return Ok(None);
+    };
+    let last = match line.iter().rposition(|byte| *byte == b'\n') {
+        Some(start) => &line[start + 1..],
+        None if bytes <= window => line,
+        None => return Ok(None),
+    };
+    Ok(serde_json::from_slice::<Value>(last).ok().filter(|entry| {
+        entry["type"] == "custom"
+            && entry["customType"] == PHASE_ENTRY
+            && entry["data"]["version"] == 1
+            && entry["data"]["session"] == session
+            && entry["data"]["phase"] == "closed_idle"
+    }))
+}
+
+fn invalid_session() -> CliError {
+    CliError::usage(
+        "Supply the exact saved Pi session in a private ignored agent directory.".into(),
+    )
 }
 
 fn git_at(directory: &Path) -> Command {

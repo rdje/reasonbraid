@@ -66,7 +66,10 @@ pub use listener_activity::{run_listener_follow, ListenerFollowOutput};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_supervisor::{run_listener_start, run_listener_supervisor};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use pi_managed_wake::{hold_owner as hold_pi_owner, read_grant as read_pi_wake_grant};
+pub use pi_managed_wake::{
+    hold_owner as hold_pi_owner, prepare_relocation as prepare_pi_relocation,
+    read_grant as read_pi_wake_grant,
+};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use policy_review::{run_policy_review, PolicyReviewAction, ReviewFinding};
 #[cfg(unix)]

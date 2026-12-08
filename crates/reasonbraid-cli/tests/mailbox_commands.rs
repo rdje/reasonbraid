@@ -3579,6 +3579,28 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     );
     assert_eq!(status().await["stream"], "ready");
 
+    let prepare = ["mailbox", "wake", "pi-relocate-prepare"];
+    let (ok, _, err) = invoke(root, &prepare).await;
+    assert!(
+        !ok && err.contains("already uses this work directory"),
+        "{err}"
+    );
+
+    let original = std::fs::read_to_string(&native_session).unwrap();
+    let (header, history) = original.split_once('\n').unwrap();
+    let mut previous: Value = serde_json::from_str(header).unwrap();
+    previous["cwd"] = json!(fixture.0.join("former-worktree"));
+    let moved = format!("{previous}\n{history}");
+    std::fs::write(&native_session, &moved).unwrap();
+    let (ok, _, err) = invoke(root, &prepare).await;
+    assert!(
+        !ok && err.contains("Could not start Pi for relocation"),
+        "{err}"
+    );
+    assert_eq!(std::fs::read_to_string(&native_session).unwrap(), moved);
+    assert_eq!(status().await["pi_wake"]["retained_phase"], "unavailable");
+    std::fs::write(&native_session, original).unwrap();
+
     arrive.send_replace(true);
     let failed = tokio::time::timeout(Duration::from_secs(12), async {
         loop {

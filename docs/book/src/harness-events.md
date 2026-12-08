@@ -904,8 +904,23 @@ differ, and mail stays queued. In the stock control, ordinary RPC resumption
 failed when the original directory was absent. Pi's documented `--fork`
 and `--session-id` options created a durable copy in the current directory
 with the original ID, full history, and owned close. The source stayed
-byte-for-byte intact. ReasonBraid's managed relocation remains in
-development. [Pi session options](https://docs.pi.dev/latest/cli#sessions)
+byte-for-byte intact. [Pi session options](https://docs.pi.dev/latest/cli#sessions)
+
+In the checkout, the host can prepare a verified copy from the enrolled
+working directory after a move.
+
+```bash
+rb mailbox wake pi-relocate-prepare --as reasonbraid-pi
+```
+
+Preparation requires the exact saved role and an owned ordinary close.
+The command refuses while the source's local native lease has an owner.
+It forks the session into private worktree storage and checks the new working
+directory, exact session ID, history digest, and owned close against the
+source. It returns `state: "prepared"` and the worktree-relative
+`session_file`. The original file stays available and managed wake
+continues to use the enrolled binding. Adoption of the verified copy
+is a separate step in development. Rebuilt CLI verification is pending.
 
 The host can replay connect from the original work directory to add this
 record to an existing matching enrollment. A later replay preserves the

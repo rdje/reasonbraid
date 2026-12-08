@@ -1,8 +1,10 @@
 //! Bind a host-managed wake grant to the exact enrolled Pi session.
 
 mod recovery;
+mod relocation;
 mod rpc_recovery;
 
+pub use relocation::prepare as prepare_relocation;
 pub(super) use rpc_recovery::Supervisor;
 
 use super::{

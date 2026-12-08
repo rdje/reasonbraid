@@ -53312,13 +53312,18 @@ silently promoted.
                         Both original-directory cases kept the source hash unchanged.
                         Checkout enrollment rejects the unstable root layout.
                     - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.4.2`
-                      Status: `pending` — prepare and verify an exact native Pi relocation.
-                      Owner: engineering, private same-volume preparation and exact fork.
+                      Status: `done` — prepare and verify an exact native Pi relocation.
+                      Owner: REASONBRAID-REPAIR-2057 after clean `b959286f`.
                       Acceptance: prove the saved worktree binding and ordinary close
                         before forking. Reuse the exact role and native session ID.
                         Preserve the source while staging a candidate, and verify
                         the candidate's new working directory and byte-identical
                         history before making it available for adoption.
+                      Qualification: stock Pi confirmed the headless fork via
+                        `get_state`, then exited normally. Both original-directory
+                        cases preserved the complete tree and source SHA-256 on disk.
+                        Checkout command type and runtime checks remain under
+                        `PEER-COLLAB.7.3.1.9.7.3.4`.
                     - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.4.3`
                       Status: `pending` — adopt the verified Pi session without losing wake state.
                       Owner: engineering, host relocation and original native lease custody.
@@ -53456,7 +53461,9 @@ silently promoted.
                   receipt, an abrupt exit, and listener stop through that path.
                   Verify missing executable and unclaimed-child diagnostics
                   from the current worker. Only the exact native lease qualifies
-                  an owner observation.
+                  an owner observation. Run the relocation preparation command
+                  with the stock fork and check the verified candidate and
+                  original session before adoption.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.5`
                 Status: `pending` — qualify the rebuilt DSH enrollment path.
                 Owner: engineering, coordinated compiler window and stock ACP control.
@@ -53660,7 +53667,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.2` | `pending` | Prepare and verify an exact moved Pi session while preserving the original. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.3` | `pending` | Adopt the verified moved Pi session with its original closure and receipts. |
+| 1vhh | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.2` | `done` | The checkout prepares and verifies a private Pi relocation candidate while preserving the enrolled source file. |
 | 1vhg | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.1` | `done` | Stock Pi fork preserved exact history and exposed an unstable native agent-root layout. |
 | 1vhf | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.3` | `done` | Pi reports process start, exact native owner and launch failure separately from grant and stream. |
 | 1vhe | `PEER-COLLAB.7.3.1.9.7.1.5.3` | `done` | DSH status distinguishes the current worker's native launch from its mailbox stream and grant. |
@@ -99315,3 +99323,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native exact selection preserved the original directory, ID, both history branches, and closure in the ordinary nested layout. The rebuilt integration control now exercises rejection at the agent root and preserves the exact nested recovery in the same fixture.
 - [x] **LOCKSTEP** — Update the mdBook with the stable storage requirement and the stock relocation result. `make book` passed. Continue with the private, verified relocation candidate and later adoption.
 - Commit: REASONBRAID-REPAIR-2056 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.4.3.4.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2057 | Prepare a verified relocated Pi session
+- Behavior: From the enrolled working directory after a move, the host can use `rb mailbox wake pi-relocate-prepare` to prepare a private copy under the exact local ownership locks. The command checks the source, complete history, session ID, and owned close and publishes a relative path for a verified candidate.
+- Limits: The stock test uses an independent loopback fixture and the same headless fork and RPC exchange. The actual checkout command and enlarged CLI integration control remain queued under `PEER-COLLAB.7.3.1.9.7.3.4`. Binding adoption and cross-worktree custody are owned by `PEER-COLLAB.7.3.1.9.7.1.4.3.4.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Move an enrolled worktree or operate on a private copy. Pi's saved header still names the previous directory, so managed wake keeps the native session unavailable. The verified native fork needs a role-scoped host entry point.
+- [x] **ROOT CAUSE** — The stock fork creates the correct conversation copy, while the managed listener only knows how to open the existing enrolled path.
+- [x] **FIX** — Hold the native launcher and session locks, prove an owned ordinary close, and fork under a private worktree directory and isolated Pi configuration. Verify the destination header, byte-equivalent history, close, and unchanged source digest before publishing a candidate.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. The stock Pi 1.8.0 control exercised the exact headless `--fork` invocation, `get_state`, and orderly EOF with and without the previous directory. Both cases preserved all eight history entries, the ID and owned close on disk, the source SHA-256, and the expected new directory. Neither preparation fork used the provider.
+- [x] **NO REGRESSION** — Native exact resumption still selected the original directory when available. The added rebuilt CLI control covers a source already bound to the current worktree and a missing executable, with the original file preserved in each case.
+- [x] **LOCKSTEP** — Update the mdBook with the preparation command, validation and pending adoption. `make book` passed. Continue with adopting the verified copy and preserving receipt custody.
+- Commit: REASONBRAID-REPAIR-2057 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.4.2).

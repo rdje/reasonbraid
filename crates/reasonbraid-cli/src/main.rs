@@ -384,6 +384,9 @@ enum MailboxWakeCommand {
         #[arg(long)]
         session: String,
     },
+    /// Prepare a verified copy of the enrolled Pi session in a moved worktree.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    PiRelocatePrepare,
     /// Hold a private lease for the exact enrolled Pi session until stdin closes.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     #[command(hide = true)]
@@ -1838,6 +1841,16 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     &session,
                     explicit_server,
                 )
+            }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            MailboxWakeCommand::PiRelocatePrepare => {
+                reasonbraid_cli::mailbox::prepare_pi_relocation(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    explicit_server,
+                )
+                .await
             }
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             MailboxWakeCommand::PiOwner {

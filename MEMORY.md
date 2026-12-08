@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2026` — require exact durable ordinary idle before automatic Claude Code restart.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.4.3.2.3.3.2.2` (`pending`).
-- next_action: In the coordinated compiler window, run the focused Rust CLI controls, then `deploy/probe_claude_cli_mailbox_wake.py` against the new binary under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`. The mod checks and older-CLI approval compatibility passed. Qualify the exact admission record, wake after ordinary exit, and the absence of a headless owner during an approval hold.
+- latest_commit: `REASONBRAID-REPAIR-2027` — verify stock DSH ACP idle admission, busy refusal, settlement and exact session reopen.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.6.1.2` (`pending`).
+- next_action: Verify a real DSH permission hold in `PEER-COLLAB.7.3.1.9.6.1.2`. When Semulith releases the shared compiler window, finish the clean DSH slice and run the focused Rust CLI and combined Claude Code control under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` before yielding the host to Archogen.

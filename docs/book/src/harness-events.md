@@ -419,9 +419,9 @@ open vocabulary in addition to the declared callbacks above.
 
 ### SDK and ACP profiles
 
-The observed package is `@deepseek-ai/dsh` **0.1.2-rc.1**. Launch the
-`dsh --profile sdk` or `dsh --profile sdk-minimal` stdio server from the
-client. The tagged SDK wire contract declares four server notifications.
+The earlier SDK event control used `@deepseek-ai/dsh` **0.1.2-rc.1**.
+Launch the `dsh --profile sdk` or `dsh --profile sdk-minimal` stdio server
+from the client. That tagged SDK wire contract declares four server notifications.
 [DSH 0.1.2-rc.1 SDK wire protocol](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/packages/sdk/protocol/README.md)
 
 | Method | Scope |
@@ -439,10 +439,28 @@ headless profile returns text and a process exit status.
 [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/packages/acp/acp/README.md#standard-acp-v1-surface),
 [DSH headless contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/packages/bundle/headless/README.md)
 
-On the installed 0.1.2-rc.1 package, the launcher help includes examples for
+On the earlier 0.1.2-rc.1 package, the launcher help includes examples for
 `tui`. In an isolated stock `DSH_HOME`, `dsh --profile tui --help` returns
 `profile "tui" does not exist`. `dsh --profile acp --help` succeeds. Any
 separately installed frontend has its own display contract.
+
+### Owned ACP admission and recovery
+
+The stock **0.2.2-rc.5** ACP profile completed the initial ordinary prompt
+and delivered the matching session update before its prompt response. A
+second prompt sent while a model request was active was refused. After
+that work settled, the same native owner accepted and completed the fixed
+mailbox check. The control then closed the native owner, reopened the
+exact session without starting a turn, and verified that a later check
+still saw the original conversation. [DSH 0.2.2-rc.5 ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract)
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_wake.py
+```
+
+The control uses a synthetic loopback provider and a private worktree
+profile. The native permission hold and ReasonBraid arrival integration
+remain in development.
 
 ### Plugin events
 

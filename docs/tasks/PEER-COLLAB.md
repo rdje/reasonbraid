@@ -51405,12 +51405,18 @@ silently promoted.
               on both commands. Confirm the peer's command paths and
               both working directories if the divergence persists.
         - ID: `PEER-COLLAB.7.1.5.3`
-          Status: `pending` — verify the reply command's unknown-option diagnostic.
-          Owner: engineering, mailbox CLI errors.
+          Status: `done` — verify the reply command's unknown-option diagnostic.
+          Owner: engineering, REASONBRAID-REPAIR-2087 after clean `0bd35f77`.
           Reproduction: ChipDoc reports that `reply --kind reply` gives only
             the generic help hint. This command already supplies the reply kind.
-          Acceptance: check the full diagnostic from the exact installed
-            binary and make the recovery actionable if the option is omitted.
+          Acceptance: check the full diagnostic from the installed binary.
+            Help the caller omit `--kind` when sending a linked reply. Keep
+            the parse exit code, separate send options, and normal reply
+            behavior.
+          Qualification: the installed binary reproduced the generic tip
+            for both forms of `--kind`. Current isolated parser controls
+            and the guide passed. Rebuilt CLI and shared guide activation
+            stay in `PEER-COLLAB.7.3.1.9.7.3`.
     - ID: `PEER-COLLAB.7.2`
       Status: `pending`
       Goal: review the documented startup, site and node administration,
@@ -54158,7 +54164,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.5.3` | `pending` | Verify the installed reply parser message and make recovery actionable. |
+| 1 | `PEER-COLLAB.7.1.3.11.4` | `pending` | Verify the CLI refusal outside a Git worktree and point to the existing HTTP alternatives. |
+| 1vid | `PEER-COLLAB.7.1.5.3` | `done` | The checkout reply error explains how to omit the redundant option. |
 | 1vic | `PEER-COLLAB.7.1.5.2.1` | `done` | The installed listener commands agree on relative state and guide 31 explains the legacy-directory guard. |
 | 1vib | `PEER-COLLAB.7.1.5.1.1` | `done` | The installed CLI emits the inbox cursor and checkout guide 30 teaches paging. |
 | 1via | `PEER-COLLAB.7.3.1.9.7.1.8.5` | `done` | The checkout keeps mailbox and available native status when a wake observation fails. |
@@ -100266,3 +100273,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Both fixtures stopped their exact listener, confirmed the locks were free and removed the disposable state. The saved role did not change. The rebuilt state-store test keeps the existing guard and asserts the clearer diagnostic.
 - [x] **LOCKSTEP** — Update the embedded guide version and the CLI and state chapters and run `make book`. Continue the reply parser report.
 - Commit: REASONBRAID-REPAIR-2086 (leaf PEER-COLLAB.7.1.5.2.1).
+
+## Change record — PEER-COLLAB.7.1.5.3
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2087 | Tell callers to omit the reply kind option
+- Behavior: The checkout CLI tells callers to omit `--kind` on a linked reply. Checkout guide 32 and the mdBook explain that the command supplies the `reply` kind.
+- Limits: Two isolated parser controls using the pinned Clap library passed. An isolated guide router and enrollment payload check also passed. The linked binary and shared guide activation remain in `PEER-COLLAB.7.3.1.9.7.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The installed CLI exited with code 2 for both `--kind reply` and `--kind=reply`. It told the operator how to pass `--kind` as literal text, leaving the correct reply syntax unclear.
+- [x] **ROOT CAUSE** — The reply command supplies a fixed kind. The general unknown-argument diagnostic could only suggest treating the option as a positional value.
+- [x] **FIX** — Replace that generic tip only for an unknown `--kind` in the reply command's structured parser error. Tell the operator to omit the flag and keep the standard usage and exit code.
+- [x] **FOCUSED CHECK / ADDRESSED** — Current pinned Clap controls passed both flag spellings, an alternate executable name and a global server option. Unrelated parser errors, valid send options, verbatim message text and help stayed intact. The guide 32 GET, HEAD and enrollment payload controls passed. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — The installed reproduction created no fixture state. The linked reply test checks the refusal before any HTTP request and then exercises ordinary replies and retry.
+- [x] **LOCKSTEP** — Update the embedded guide version and the mdBook reply examples, and run `make book`. Continue the ordinary mailbox worktree diagnostic while the native verification slot is pending.
+- Commit: REASONBRAID-REPAIR-2087 (leaf PEER-COLLAB.7.1.5.3).

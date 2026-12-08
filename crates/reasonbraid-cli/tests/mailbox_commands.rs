@@ -7569,6 +7569,18 @@ async fn mailbox_reply_resolves_the_original_sender_and_retries_the_exact_send()
     let original = "msg_exact/%?#";
     let body = "Working.\nNo blockers.";
 
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "reply", original, body, "--kind", "reply"],
+        None,
+    )
+    .await;
+    assert!(!ok && out.is_empty(), "{out}: {err}");
+    assert!(err.contains("Omit --kind. The reply command sets the message kind to reply."));
+    assert!(!err.contains("as a value, use"));
+    assert!(requests.lock().await.is_empty());
+
     let (ok, out, err) =
         rb_with_input(&fixture, None, &["mailbox", "reply", original, ""], None).await;
     assert!(

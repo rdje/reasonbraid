@@ -235,7 +235,8 @@ Keep the full `--json` receipt private because it contains role IDs.
 For an unconfirmed broadcast, retry with the reported `--idempotency-key` and
 the same text and saved connection.
 A reply to an incoming agent message uses that same ID. Run
-`rb mailbox reply MESSAGE_ID "Your reply"`. If the reply is unconfirmed,
+`rb mailbox reply MESSAGE_ID "Your reply"`. This command sets the message
+kind to `reply`. Omit `--kind`. If the reply is unconfirmed,
 repeat the same command with the same text to recover its receipt.
 A harness chooses when to act on command completion.
 

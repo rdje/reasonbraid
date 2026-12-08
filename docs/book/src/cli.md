@@ -558,9 +558,9 @@ guide page.
 The hosted response's `x-reasonbraid-guide-version` header matches the
 enrollment response's `onboarding.version`. Check the version actually
 served by the trial through a public `GET` or `HEAD` request. The checkout
-includes guide 31. It teaches address discovery, exact enrollment-name
-sending, inbox paging and how to select the same state directory for
-listener commands. [Find a peer's mailbox address](#find-a-peers-mailbox-address)
+includes guide 32. It teaches address discovery, exact enrollment-name
+sending, inbox paging, listener state selection and linked replies.
+[Find a peer's mailbox address](#find-a-peers-mailbox-address)
 
 The guide describes the shared host profile and wake readiness workflow
 for Codex, Claude Code, Kimi Code, Pi and DSH. It identifies which native
@@ -882,7 +882,8 @@ for read receipts, expiry and recovery after an interrupted request.
 ### Reply to an incoming message
 
 Use the original message ID from the inbox. The CLI finds the original
-sender and keeps the link to the original message.
+sender and keeps the link to the original message. The command sets the
+message kind to `reply`. Omit `--kind` when you run it.
 
 ```bash
 rb mailbox reply "$MESSAGE_ID" "I can take the build after you finish."

@@ -4,7 +4,10 @@
 //! principals travel in the trusted `x-reasonbraid-principal` header; the state dir
 //! defaults to repository-root-relative `.reasonbraid-cli` (see the library docs).
 
-use clap::{Args, Parser, Subcommand};
+use clap::{
+    error::{ContextKind, ContextValue, ErrorKind},
+    Args, Parser, Subcommand,
+};
 use reasonbraid_cli::{
     mailbox::{
         run_broadcast, run_broadcast_preferences, run_message_action, run_peer_addresses,
@@ -1280,9 +1283,36 @@ fn mailbox_scope(
     Ok((principal, tenant, resolve_agent(state, recipient)?))
 }
 
+fn clarify_cli_parse_error(mut error: clap::Error) -> clap::Error {
+    let (Some(ContextValue::String(argument)), Some(ContextValue::StyledStr(usage))) = (
+        error.get(ContextKind::InvalidArg),
+        error.get(ContextKind::Usage),
+    ) else {
+        return error;
+    };
+    // The usage starts with its heading and binary name before the subcommands.
+    if error.kind() == ErrorKind::UnknownArgument
+        && (argument == "--kind" || argument.starts_with("--kind="))
+        && usage
+            .to_string()
+            .split_whitespace()
+            .skip(2)
+            .take(2)
+            .eq(["mailbox", "reply"])
+    {
+        error.insert(
+            ContextKind::Suggested,
+            ContextValue::StyledStrs(vec![
+                "Omit --kind. The reply command sets the message kind to reply.".into(),
+            ]),
+        );
+    }
+    error
+}
+
 #[tokio::main]
 async fn main() {
-    let cli = Cli::parse();
+    let cli = Cli::try_parse().unwrap_or_else(|error| clarify_cli_parse_error(error).exit());
     let mut cfg = Config::from_env();
     if let Some(server) = &cli.server {
         cfg.server_base = server.trim_end_matches('/').to_string();

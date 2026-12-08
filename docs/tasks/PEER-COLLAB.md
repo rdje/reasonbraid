@@ -53608,10 +53608,21 @@ silently promoted.
                     admission. The linked revocation, stream readiness and
                     native owner controls stay in `PEER-COLLAB.7.3.1.9.7.3.2`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.1.8.3`
-                  Status: `pending` — explain inactive Kimi Code grants.
-                  Owner: engineering, Kimi grant and saved owner status.
+                  Status: `done` — explain inactive Kimi Code grants.
+                  Owner: engineering, REASONBRAID-REPAIR-2082 after clean `c4bdd55e`.
                   Acceptance: use the same local grant reason vocabulary and
-                    preserve closed-session and lifecycle observations.
+                    preserve closed-session and lifecycle observations. Use
+                    the grant's exact expiry for the remaining turn budget.
+                    After persisting a pending receipt, confirm the grant is
+                    still active before submitting the prompt.
+                  Reproduction: the original Kimi remaining-time calculation
+                    returns zero with 600 microseconds left inside one
+                    millisecond. The pinned Tokio runtime can poll and complete
+                    a prompt under a zero timeout. If receipt persistence
+                    crosses expiry, the old dispatch still polls the prompt.
+                  Qualification: isolated current exact window, status and
+                    post-persistence dispatch controls passed. Linked tests
+                    remain in `PEER-COLLAB.7.3.1.9.7.3.3`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.1.8.4`
                   Status: `pending` — explain inactive Pi and DSH grants.
                   Owner: engineering, host-owned Pi and DSH policy observation.
@@ -53775,7 +53786,8 @@ silently promoted.
                 Status: `pending` — qualify the rebuilt Kimi Code enrollment path.
                 Owner: engineering, coordinated compiler window.
                 Acceptance: run `host_connect_installs_a_kimi_grant_and_preserves_a_pause`
-                  from the rebuilt CLI. Prove exact launch scoping,
+                  from the rebuilt CLI and run
+                  `kimi_grant_preserves_a_submillisecond_turn_budget`. Prove exact launch scoping,
                   separate mailbox readiness, pause preservation, and an
                   eligible stock saved-session wake after managed exit.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.4`
@@ -54073,7 +54085,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.8.3` | `pending` | Explain an inactive Kimi Code grant and preserve native close evidence. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.8.4` | `pending` | Explain the Pi and DSH grant states and keep their launcher and retained phase observations. |
+| 1vi8 | `PEER-COLLAB.7.3.1.9.7.1.8.3` | `done` | Kimi Code reports the grant hold and rechecks the exact budget before submitting a prompt. |
 | 1vi7 | `PEER-COLLAB.7.3.1.9.7.1.8.2` | `done` | The checkout Claude Code status distinguishes policy, unavailable and competing grants. |
 | 1vi6 | `PEER-COLLAB.7.3.1.9.7.1.8.1` | `done` | The checkout Codex status explains why a saved grant is inactive. |
 | 1vi5 | `PEER-COLLAB.7.3.1.9.7.1.7` | `done` | The checkout guide explains host wake profiles and readiness for all five harnesses. |
@@ -100105,3 +100118,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native holds, grant eligibility and the existing status states preserve their behavior. The linked normal-onboarding control checks revocation, unavailable grant diagnostics and stream readiness with a malformed grant.
 - [x] **LOCKSTEP** — Update the mdBook's Claude Code recovery status and run `make book`. Continue with Kimi Code grant diagnostics.
 - Commit: REASONBRAID-REPAIR-2081 (leaf PEER-COLLAB.7.3.1.9.7.1.8.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.8.3
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2082 | Explain Kimi Code wake holds and honor exact expiry
+- Behavior: `harness.wake.hold_reason` reports pause, expiry or an unopened grant window. The status preserves the last attempt and recorded close source. When receipt persistence crosses expiry, the listener clears the unsent receipt before returning `inactive_grant`.
+- Limits: Two baseline probes and three isolated current Rust controls passed with fixture mailbox records and ACP. Rebuilt CLI and native enrollment verification remain in `PEER-COLLAB.7.3.1.9.7.3.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The old budget returned zero with 600 microseconds of valid time remaining. An expired grant could pass a zero timeout to the prompt after saving a pending receipt. The pinned runtime probe confirmed a zero timeout can poll the prompt.
+- [x] **ROOT CAUSE** — The grant budget subtracted truncated Unix milliseconds. Dispatch recalculated the remaining time after reserving the receipt but passed zero directly to Tokio.
+- [x] **FIX** — Expose a shared grant-window result with the exact UTC duration and existing duration cap. Sample it again after receipt persistence and clear only the locally reserved unsent receipt when the window has closed.
+- [x] **FOCUSED CHECK / ADDRESSED** — Current Rust window, status and post-persistence dispatch controls passed. They covered precise bounds, the duration cap, saved attempts, close-source precedence, and zero prompt polls for an expired grant. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — The active path still submits and completes the prompt. The normal enrollment test checks that replay preserves a pause and reports its reason. The pending linked runtime batch owns both the CLI and the exact boundary check.
+- [x] **LOCKSTEP** — Update the mdBook's managed Kimi Code wake status and expiry behavior and run `make book`. Continue with Pi and DSH diagnostics.
+- Commit: REASONBRAID-REPAIR-2082 (leaf PEER-COLLAB.7.3.1.9.7.1.8.3).

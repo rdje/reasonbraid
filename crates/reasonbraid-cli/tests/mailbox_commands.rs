@@ -4602,6 +4602,7 @@ async fn host_connect_installs_a_kimi_grant_and_preserves_a_pause() {
     let replayed = status().await;
     assert_eq!(replayed["harness"]["state"], "starting");
     assert_eq!(replayed["harness"]["wake"]["state"], "inactive");
+    assert_eq!(replayed["harness"]["wake"]["hold_reason"], "paused");
     origin.abort();
     let _ = origin.await;
 }

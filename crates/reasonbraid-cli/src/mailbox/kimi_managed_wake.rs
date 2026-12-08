@@ -399,8 +399,12 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
         .transpose()?
         .filter(|outcome| outcome.generation == managed.generation)
         .map(|outcome| json!({"status": outcome.status, "at": outcome.at}));
-    if managed.grant.remaining().is_zero() {
-        return Ok(Some(json!({"state": "inactive", "last_attempt": last})));
+    if let Err(reason) = managed.grant.remaining_at(UtcTimestamp::now()) {
+        return Ok(Some(json!({
+            "state": "inactive",
+            "hold_reason": reason,
+            "last_attempt": last,
+        })));
     }
     let close = managed.close_evidence(path)?;
     let state = if close.is_some() {

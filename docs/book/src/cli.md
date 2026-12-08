@@ -1938,6 +1938,11 @@ still verifies exclusive session ownership at resume.
 The `harness.wake` status shows the grant state and the last attempt.
 `awaiting_close` means the listener is still waiting for the paired
 terminal to close. `session_closed` means the close is on record.
+An `inactive` grant reports `harness.wake.hold_reason` as `paused`,
+`expired` or `not_yet_active`. The grant window includes its start and
+ends at its exact expiry. If the grant expires while the listener saves
+a pending wake receipt, the listener clears the unsent receipt and
+leaves the message in the inbox.
 A `completed` attempt
 means the wake turn was saved. The sender's read and acknowledgement
 receipts still depend on the recipient's mailbox actions.

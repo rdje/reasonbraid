@@ -3,7 +3,7 @@
 use super::{
     kimi_cli, listener_path, role_mailbox,
     session::read_input,
-    wake::candidate_page,
+    wake::{candidate_page, WakeGrantHold},
     wake_receipt::index::{Index, SettledMessages},
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
@@ -67,12 +67,20 @@ impl Grant {
     }
 
     pub(super) fn remaining(&self) -> Duration {
-        let now = UtcTimestamp::now();
-        if !self.reserves_binding(now) || now < self.since {
-            return Duration::ZERO;
+        self.remaining_at(UtcTimestamp::now()).unwrap_or_default()
+    }
+
+    pub(super) fn remaining_at(&self, now: UtcTimestamp) -> Result<Duration, WakeGrantHold> {
+        if let Some(reason) =
+            WakeGrantHold::for_window(self.paused, self.since, self.expires_at, now)
+        {
+            return Err(reason);
         }
-        let millis = (self.expires_at.unix_millis() - now.unix_millis()) as u64;
-        Duration::from_millis(millis).min(Duration::from_secs(MAX_TURN_SECONDS))
+        let remaining = self
+            .expires_at
+            .checked_duration_since(now)
+            .ok_or(WakeGrantHold::Expired)?;
+        Ok(remaining.min(Duration::from_secs(MAX_TURN_SECONDS)))
     }
 
     pub(super) fn reserves_binding(&self, now: UtcTimestamp) -> bool {
@@ -721,7 +729,12 @@ pub(super) async fn dispatch(
     receipts.pending = Some(message.clone());
     receipts.pending_id = Some(Uuid::now_v7().to_string());
     receipts.save(&record)?;
-    let status = match timeout(grant.remaining(), acp.prompt(&grant.session_id)).await {
+    let Ok(remaining) = grant.remaining_at(UtcTimestamp::now()) else {
+        receipts.clear_pending();
+        receipts.save(&record)?;
+        return Ok(Status::InactiveGrant);
+    };
+    let status = match timeout(remaining, acp.prompt(&grant.session_id)).await {
         Ok(Ok(())) => match timeout(REQUEST_TIMEOUT, acp.close(&grant.session_id)).await {
             Ok(Ok(())) => {
                 receipts.complete(&record)?;
@@ -738,4 +751,30 @@ pub(super) async fn dispatch(
         _ => Status::Unconfirmed,
     };
     Ok(status)
+}
+
+#[cfg(test)]
+mod grant_tests {
+    use super::*;
+
+    #[test]
+    fn kimi_grant_preserves_a_submillisecond_turn_budget() {
+        let start = UtcTimestamp::from_unix_parts(1_785_000_000, 250_000).unwrap();
+        let budget = Duration::from_micros(600);
+        let grant = Grant {
+            role_id: AgentRoleId::new(),
+            session_id: "session_fixture".into(),
+            kimi_home: "fixture".into(),
+            senders: vec![AgentRoleId::new()],
+            kinds: vec!["question".into()],
+            since: start,
+            expires_at: start.checked_add_duration(budget).unwrap(),
+            paused: false,
+        };
+        assert_eq!(grant.remaining_at(start), Ok(budget));
+        assert_eq!(
+            grant.remaining_at(grant.expires_at),
+            Err(WakeGrantHold::Expired)
+        );
+    }
 }

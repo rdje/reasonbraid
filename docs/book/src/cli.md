@@ -1317,7 +1317,10 @@ For an open Claude Code session, the host can use the same mod with its
 **Host mailbox wake grant** setting. Set it to the path of a private grant
 relative to the paired Git worktree. The mod uses the worktree's managed
 listener and saved role. Its sandbox must be able to read the grant, run
-`rb`, use the same saved CLI state and reach the saved server.
+`rb`, write the saved CLI state needed by the receipt, and reach the saved
+server. Use a private state directory inside the sandbox's writable
+workspace, or authorize that exact directory in the host profile.
+[Claude Code sandbox settings](https://code.claude.com/docs/en/sandboxing)
 
 ```bash
 rb mailbox listener status --stream --as myproject-claude-main
@@ -1362,10 +1365,12 @@ prevents the model request. If the native outcome is unknown, the receipt
 stays pending for the host to reconcile with the session. Mail remains
 available through the usual inbox commands. The stock
 [Claude Code resume control](harness-events.md#resume-the-exact-saved-claude-code-conversation)
-resumed the same saved conversation after ordinary exit. Automatic host
-launch on mailbox arrival remains pending. The real `rb` receipt regression
-passed on macOS for Claude Code and Pi, including session isolation, exact
-release, and settlement across CLI invocations. Shared activation is pending.
+resumed the same saved conversation after ordinary exit. The stock native
+mod also woke an open owned session through the actual managed listener
+and settled the exact `rb` receipt. The CLI receipt regression passed on
+macOS for Claude Code and Pi, including session isolation, exact release
+and settlement across CLI invocations. The combined arrival-driven host
+recovery check and shared activation are pending.
 
 #### Run a host-owned Claude Code terminal
 

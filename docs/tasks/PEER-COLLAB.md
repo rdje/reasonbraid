@@ -52754,12 +52754,27 @@ silently promoted.
                     Qualification: Rust type and runtime checks remain with
                       `PEER-COLLAB.7.3.1.9.4.3.2.3.3`.
                   - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3`
-                    Status: `pending` — qualify the real Claude Code recovery path.
+                    Status: `active` — qualify the real Claude Code recovery path.
                     Owner: engineering, shared-host focused CLI and native controls.
                     Acceptance: use the actual checkout CLI and stock Claude
                       Code to exercise explicit resume, arrival-driven
                       activation, repeated mail, paused and approval holds,
                       and refusal to displace a live owner.
+                    - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3.1`
+                      Status: `done` — connect a stock native fixture to the real CLI and mailbox worker.
+                      Owner: REASONBRAID-REPAIR-2024 after clean `caba393c`.
+                      Acceptance: exercise an idle wake in the open owner
+                        through the compiled stock path and exact real CLI
+                        receipt. Keep the fixture provider, grant, profile,
+                        and writable mailbox state isolated on the worktree volume.
+                    - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2`
+                      Status: `pending` — run the combined recovery control with the new CLI.
+                      Owner: engineering, coordinated single-worker compiler window.
+                      Acceptance: run the current Rust owner and affected
+                        Codex and Kimi checks, then qualify the new Claude Code
+                        commands and arrival watcher together. Cover live
+                        ownership, paused and settled mail, repeated wake,
+                        listener restart and retention of an approval hold.
             - ID: `PEER-COLLAB.7.3.1.9.4.4`
               Status: `done` — verify Claude Code and Pi wake receipts through the real CLI.
               Owner: REASONBRAID-REPAIR-2017 after clean `76bc2de6`.
@@ -52956,7 +52971,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.3.3` | `pending` | Qualify actual CLI and native Claude Code recovery together. |
+| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2` | `pending` | Qualify actual CLI and native Claude Code recovery together. |
+| 1vgi | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.1` | `done` | The stock sandboxed mod wakes the open native owner and settles the exact actual CLI receipt. |
 | 1vgh | `PEER-COLLAB.7.3.1.9.4.3.2.3.2` | `done` | The checkout watcher is wired to eligible Claude Code arrivals. Runtime qualification is pending. |
 | 1vgg | `PEER-COLLAB.7.3.1.9.4.3.2.3.1` | `done` | The headless command is implemented and formatted. Real-binary verification remains scheduled. |
 | 1vgf | `PEER-COLLAB.7.3.1.9.4.3.2.2` | `done` | The stock runtime retains an approval hold after exit and resumes wake after an ordinary completion. |
@@ -98115,3 +98131,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The existing Pi and Claude receipt path key uses the same role and session digest after reuse by the new watcher. The cross-harness checks retain the existing Codex and Kimi conflict handling and add the Claude grant to it. These are source checks. Run affected binary controls in the reserved verification leaf.
 - [x] **LOCKSTEP** — Document the private grant attachment, exact process recovery, pause, listener independence and verification limits in the mdBook. Continue under `PEER-COLLAB.7.3.1.9.4.3.2.3.3`.
 - Commit: REASONBRAID-REPAIR-2023 (leaf PEER-COLLAB.7.3.1.9.4.3.2.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.4.3.2.3.3.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2024 | Verify native Claude Code idle wake through the real CLI
+- Behavior: `deploy/probe_claude_cli_mailbox_wake.py --open-control` starts the actual managed listener, launches an owned stock Claude Code session, delivers an eligible message over the test mailbox subscription and checks the exact settled receipt. Without the flag the recipe also exercises the checkout recovery command, a paused grant, a settled message, duplicate ownership and another arrival after listener restart.
+- Limits: The open-owner check used Claude Code 2.1.335 and the compiled CLI with the R2020 owner on macOS. The full command and runtime checks for R2022 and R2023 remain with `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2`. The control uses a synthetic loopback provider and exercises no shared runtime or peer mailbox.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The stock native managed-mod fixture modeled the `rb` listener, candidate, and receipt commands. It did not establish that the real CLI and sandboxed mod could reach the same mailbox and complete an exact receipt.
+- [x] **ROOT CAUSE** — The earlier native probe supplied simulated CLI responses. The initial combined fixture also placed diagnostic and receipt state outside the sandboxed working directory, where sandboxed CLI children could not write.
+- [x] **FIX** — Reuse the stock native provider and loopback mailbox fixtures with a real managed `rb` owner, stream and grant. Place the private CLI state inside the owned working directory. Authorize the single synthetic mailbox port through the fixture profile's sandbox proxy.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wake.py --open-control` passed. A completed ordinary turn was followed by an automatic wake and settlement of the exact message in the real CLI ledger.
+- [x] **NO REGRESSION** — The same run used the existing terminal launcher and real listener, retained the exact session UUID, and saw no extra provider request after settlement. No live profile settings changed.
+- [x] **LOCKSTEP** — Document the real open-owner result, writable-state constraint, reproducible command and pending recovery qualification. Continue under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2`.
+- Commit: REASONBRAID-REPAIR-2024 (leaf PEER-COLLAB.7.3.1.9.4.3.2.3.3.1).

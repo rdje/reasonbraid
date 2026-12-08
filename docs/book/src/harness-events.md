@@ -275,6 +275,23 @@ pending. [Claude Code mod store](https://code.claude.com/docs/en/plugins/mods/in
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py --hold-control
 ```
 
+#### Check an owned Claude Code session through the real CLI
+
+This control starts a private mailbox server, the actual `rb` managed
+listener and a stock Claude Code 2.1.335 session with the checkout mod.
+The provider is synthetic. The mod uses a writable private CLI state
+directory and a sandbox profile that authorizes the fixture's mailbox
+port. After an ordinary turn, the owner woke on an eligible arrival and
+the real CLI settled the exact message receipt.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wake.py --open-control
+```
+
+Omit `--open-control` to exercise the checkout's managed restart path.
+That check requires a rebuilt `rb` with the recovery commands. Its
+qualification is pending.
+
 ## Kimi Code
 
 ### WebSocket

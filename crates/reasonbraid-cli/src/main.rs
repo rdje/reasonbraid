@@ -392,6 +392,8 @@ enum MailboxWakeCommand {
         session: String,
         #[arg(long)]
         session_file: std::path::PathBuf,
+        #[arg(long)]
+        owner_pid: u32,
     },
     /// Read or record admission for the mod running under the exact Claude Code owner.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1841,6 +1843,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             MailboxWakeCommand::PiOwner {
                 session,
                 session_file,
+                owner_pid,
             } => reasonbraid_cli::mailbox::hold_pi_owner(
                 cfg,
                 &state,
@@ -1848,6 +1851,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 explicit_server,
                 &session,
                 &session_file,
+                owner_pid,
             ),
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             MailboxWakeCommand::ClaudeAdmission {

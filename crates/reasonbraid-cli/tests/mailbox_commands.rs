@@ -3403,31 +3403,45 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
         "--session-file",
     ];
     let mut wrong_file = ownership.to_vec();
-    wrong_file.push("wrong-file.jsonl");
+    let owner_pid = std::process::id().to_string();
+    wrong_file.extend(["wrong-file.jsonl", "--owner-pid", owner_pid.as_str()]);
     let (ok, _, err) = invoke(root, &wrong_file).await;
     assert!(
         !ok && err.contains("does not match the enrolled recovery file"),
         "{err}"
     );
-    let mut owner = ownership.to_vec();
-    owner.push(native_session.to_str().unwrap());
-    let mut first = command(root)
-        .args(&owner)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .kill_on_drop(true)
-        .spawn()
-        .unwrap();
-    let mut reply = BufReader::new(first.stdout.take().unwrap()).lines();
-    let held = tokio::time::timeout(Duration::from_secs(8), reply.next_line())
-        .await
-        .unwrap()
-        .unwrap()
-        .unwrap();
-    assert_eq!(
-        serde_json::from_str::<Value>(&held).unwrap()["state"],
-        "held"
+    let mut selection = ownership.to_vec();
+    selection.push(native_session.to_str().unwrap());
+    let mut wrong_parent = selection.clone();
+    wrong_parent.extend(["--owner-pid", "0"]);
+    let (ok, _, err) = invoke(root, &wrong_parent).await;
+    assert!(
+        !ok && err.contains("Could not verify the native Pi parent process"),
+        "{err}"
     );
+    let mut owner = selection.clone();
+    owner.extend(["--owner-pid", owner_pid.as_str()]);
+    let claim = async || {
+        let mut child = command(root)
+            .args(&owner)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .kill_on_drop(true)
+            .spawn()
+            .unwrap();
+        let mut reply = BufReader::new(child.stdout.take().unwrap()).lines();
+        let held = tokio::time::timeout(Duration::from_secs(8), reply.next_line())
+            .await
+            .unwrap()
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            serde_json::from_str::<Value>(&held).unwrap()["state"],
+            "held"
+        );
+        child
+    };
+    let mut first = claim().await;
     let (ok, out, err) = invoke(root, &owner).await;
     assert!(ok, "{err}");
     assert_eq!(
@@ -3440,6 +3454,34 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
         .unwrap()
         .unwrap()
         .success());
+    let (ok, out, err) = invoke(root, &owner).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap()["state"],
+        "held"
+    );
+    let mut interrupted = claim().await;
+    interrupted.kill().await.unwrap();
+    // Keep this test process alive as the original parent while a different
+    // direct parent attempts the same lease through a supervised shell.
+    let mut contender = tokio::process::Command::new("/bin/sh");
+    contender
+        .current_dir(root)
+        .env("REASONBRAID_CLI_STATE", &state_dir)
+        .env_remove("REASONBRAID_SERVER")
+        .args([
+            "-c",
+            "\"$@\" --owner-pid \"$$\" & wait \"$!\"",
+            "pi-owner-contender",
+            env!("CARGO_BIN_EXE_rb"),
+        ])
+        .args(&selection);
+    let (ok, out, err) = run_rb(contender, &[], None).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap()["state"],
+        "busy"
+    );
     let (ok, out, err) = invoke(root, &owner).await;
     assert!(ok, "{err}");
     assert_eq!(

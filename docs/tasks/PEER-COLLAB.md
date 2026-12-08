@@ -53180,11 +53180,27 @@ silently promoted.
                         Qualification: Rust formatting passed. The two-client rebuilt
                           CLI control remains under `PEER-COLLAB.7.3.1.9.7.3.4`.
                       - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2`
-                        Status: `pending` — require the lease in the installed Pi follower.
+                        Status: `active` — require the lease in the installed Pi follower.
                         Owner: engineering, interactive and RPC Pi startup admission.
                         Acceptance: acquire before the configured session can admit work,
                           hold through the native runtime and refuse a conflicting owner.
                           Keep an unrelated or legacy session usable.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2.1`
+                          Status: `done` — retain the exact Pi process on helper loss in source.
+                          Owner: REASONBRAID-REPAIR-2049 after clean `1b61f46c`.
+                          Acceptance: distinguish the helper lifetime from its native
+                            parent. If only the helper exits, a different live process
+                            cannot take the session lease. Retire a known departed
+                            owner without mistaking a reused PID for that owner.
+                          Qualification: the isolated helper-loss mechanism was
+                            reproduced. Rust formatting passed. The rebuilt CLI
+                            check remains under `PEER-COLLAB.7.3.1.9.7.3.4`.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2.2`
+                          Status: `pending` — acquire the exact lease in the Pi follower.
+                          Owner: engineering, stock Pi startup and owner-pipe lifecycle.
+                          Acceptance: acquire before managed admission, persist closure
+                            before releasing the pipe, and exercise refusal of a second
+                            stock process while preserving the legacy open-session path.
                   - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.3`
                     Status: `pending` — reopen the authorized Pi session on arrival.
                     Owner: engineering, stock Pi RPC recovery and receipt replay.
@@ -53489,7 +53505,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2` | `pending` | Acquire and retain the Pi owner's lease in the installed follower. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2.2` | `pending` | Acquire the exact Pi owner lease in the installed follower. |
+| 1vh8 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2.1` | `done` | The checkout CLI retains the native parent's identity after helper loss. Rebuilt-binary evaluation remains queued. |
 | 1vh7 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.1` | `done` | The checkout CLI holds a native-file lease through the owner pipe. Rebuilt-binary evaluation remains queued. |
 | 1vh6 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.1` | `done` | The checkout binds a private Pi session file and reads its retained phase. The rebuilt CLI check remains queued. |
 | 1vh5 | `PEER-COLLAB.7.3.1.9.7.1.4.3.1` | `done` | Stock Pi recorded a verified ordinary quit and held recovery after fresh ownership and abrupt exit. |
@@ -99023,3 +99040,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Add a rebuilt CLI control for wrong-file refusal, exclusive claims, release on EOF, and continued mailbox stream readiness. The current CLI rebuild was deferred.
 - [x] **LOCKSTEP** — Update the mdBook's Pi usage and harness chapters with the lease and its pending integration. `make book` passed. Continue with acquiring the lease in the installed follower.
 - Commit: REASONBRAID-REPAIR-2048 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2049 | Keep the exact native Pi owner when its helper exits
+- Behavior: The Pi lease helper verifies and durably records its native parent before reporting ownership. Normal EOF clears the record. Abrupt helper loss leaves the original native owner recorded until the same owner reconnects, its departure can be established, or the local boot changes.
+- Limits: CLI source and formatting only. The isolated test demonstrated the OS helper-loss mechanism. Rust type and runtime checks remain under `PEER-COLLAB.7.3.1.9.7.3.4`. The installed follower uses this contract in `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — In the isolated worktree probe, a disposable child held `flock(LOCK_EX)` on a fixture. Killing only that child made a fresh `LOCK_EX | LOCK_NB` succeed while the parent was still alive. The original CLI lease could admit another process after the same kind of helper loss.
+- [x] **ROOT CAUSE** — The lock file descriptor belongs to the CLI helper. Its death releases the lock independently of the native owner's lifetime.
+- [x] **FIX** — Capture the expected direct parent, persist its native identity inside the lease, and refuse a different claimant when prior ownership is still live or unresolved in the current boot. Clear the record on normal pipe EOF.
+- [x] **FOCUSED CHECK / ADDRESSED** — The isolated helper-loss mechanism was reproduced on the host. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Extend the rebuilt CLI control with wrong-parent refusal, refusal after killing only the helper, and reclaim by the same live parent. The existing normal EOF reacquisition and stream checks remain in the control.
+- [x] **LOCKSTEP** — Update the mdBook with the native-owner behavior and pending follower integration. `make book` passed. Continue with acquiring the exact owner lease in stock Pi.
+- Commit: REASONBRAID-REPAIR-2049 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2.1).

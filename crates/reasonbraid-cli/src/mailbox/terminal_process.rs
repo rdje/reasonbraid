@@ -1,4 +1,4 @@
-//! Native identity of a child started by a host-owned terminal launcher.
+//! Native process identity for host-managed terminal sessions.
 
 use serde::{Deserialize, Serialize};
 use std::io;
@@ -37,6 +37,34 @@ impl ChildIdentity {
         let scope = process_scope()?;
         let start = process_start(pid).ok().flatten()?;
         (process_scope().as_ref() == Some(&scope)).then_some(Self { pid, scope, start })
+    }
+
+    pub(super) fn capture_parent(expected: u32) -> Option<Self> {
+        let parent = || {
+            let pid = rustix::process::getppid()?;
+            u32::try_from(pid.as_raw_nonzero().get()).ok()
+        };
+        if parent()? != expected {
+            return None;
+        }
+        let identity = Self::capture(expected)?;
+        (parent() == Some(expected)).then_some(identity)
+    }
+
+    /// The caller holds a lease in a local store confined to this host.
+    pub(super) fn relinquished_to(&self, claimant: &Self) -> bool {
+        if self == claimant {
+            return true;
+        }
+        let different_boot = match (&self.scope, &claimant.scope) {
+            (ProcessScope::Macos { boot: previous }, ProcessScope::Macos { boot: current })
+            | (
+                ProcessScope::Linux { boot: previous, .. },
+                ProcessScope::Linux { boot: current, .. },
+            ) => previous != current,
+            _ => false,
+        };
+        different_boot || self.departed()
     }
 
     pub(super) fn departed(&self) -> bool {

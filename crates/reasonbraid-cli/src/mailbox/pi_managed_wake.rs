@@ -4,7 +4,7 @@ mod recovery;
 
 use super::{
     claude_wake, codex_wake, kimi_managed_wake, listener_path, role_mailbox,
-    wake_receipt::valid_session_name,
+    terminal_process::ChildIdentity, wake_receipt::valid_session_name,
 };
 use crate::{
     bootstrap_state::canonical_server,
@@ -292,6 +292,7 @@ pub fn hold_owner(
     explicit_server: bool,
     session: &str,
     session_file: &Path,
+    owner_pid: u32,
 ) -> Result<String, CliError> {
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let path = listener_path(cfg, &api, &role);
@@ -307,13 +308,25 @@ pub fn hold_owner(
     }
     let owner_path = recovery.owner_path(session_file, &setup.session)?;
     recovery.verify(&setup.workspace, &setup.session)?;
-    let _owner = match MailboxRecord::open(&owner_path) {
+    let identity = ChildIdentity::capture_parent(owner_pid)
+        .ok_or_else(|| CliError::state("Could not verify the native Pi parent process.".into()))?;
+    let busy = || format!("{}\n", json!({"state":"busy"}));
+    let owner = match MailboxRecord::open(&owner_path) {
         Ok(owner) => owner,
-        Err(_) if MailboxRecord::is_owned(&owner_path)? => {
-            return Ok(format!("{}\n", json!({"state":"busy"})));
-        }
+        Err(_) if MailboxRecord::is_owned(&owner_path)? => return Ok(busy()),
         Err(error) => return Err(error),
     };
+    if let Some(record) = owner.load()? {
+        let previous: Option<ChildIdentity> = serde_json::from_slice(&record)
+            .map_err(|_| CliError::state("Invalid retained Pi owner identity.".into()))?;
+        if previous.is_some_and(|previous| !previous.relinquished_to(&identity)) {
+            return Ok(busy());
+        }
+    }
+    let bytes = serde_json::to_vec(&identity)
+        .map_err(|_| CliError::state("Could not encode the native Pi owner identity.".into()))?;
+    // Retain the native process witness if only this helper is killed.
+    owner.publish(&bytes)?;
     {
         let mut output = io::stdout().lock();
         writeln!(output, "{}", json!({"state":"held"}))
@@ -321,6 +334,7 @@ pub fn hold_owner(
             .map_err(owner_pipe_error)?;
     }
     io::copy(&mut io::stdin().lock(), &mut io::sink()).map_err(owner_pipe_error)?;
+    owner.publish(b"null")?;
     Ok(String::new())
 }
 

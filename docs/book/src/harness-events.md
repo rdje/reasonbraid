@@ -888,10 +888,15 @@ entry cannot establish closure, or `unavailable` when the saved file or
 header cannot be verified. This is a read of the saved session. Stock Pi
 allowed two RPC clients to select the same exact file at once. The
 checkout CLI supplies a local lease for the exact enrolled session file.
-The first claimant holds it while its control pipe stays open. Another
-claimant sees `busy`, even if it uses a different mailbox state directory
-for the same file. Closing the pipe releases the lease. The installed
-Pi follower's use of the lease is still pending.
+The first claimant holds it while its control pipe stays open. Local
+bindings for the same file share the lease. Closing the pipe normally
+releases it. If the helper exits unexpectedly, the CLI retains the verified
+native parent identity. Another claimant sees `busy` while that process can
+still own the session, even if the helper's lock has been released. The identity
+includes the process start time and local boot, so a reused process ID
+does not recreate ownership. In the local store a new host boot replaces
+the previous boot's witness. The installed Pi follower's use of the lease
+is still pending.
 [Pi exact session selection](https://docs.pi.dev/latest/cli#sessions)
 
 If Pi exits, mail stays queued until the saved session opens again.

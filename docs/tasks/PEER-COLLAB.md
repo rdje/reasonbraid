@@ -52853,8 +52853,8 @@ silently promoted.
                 catch-up for a paired role, durable duplicate suppression,
                 pause and expiry. Document the host-managed setup.
               - ID: `PEER-COLLAB.7.3.1.9.6.2.1`
-                Status: `pending` — pair an exact DSH session through its owning runtime.
-                Owner: engineering, native DSH pairing and admission.
+                Status: `done` — pair an exact DSH session through its owning runtime.
+                Owner: REASONBRAID-REPAIR-2029 after clean `12b6ed89`.
                 Acceptance: bind only the authorized role and saved native
                   session in a private host-owned profile. Use the published
                   interface to observe idle, busy and approval, and preserve
@@ -53027,7 +53027,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.6.2.1` | `pending` | Bind the exact authorized DSH runtime session while the compiler is reserved. |
+| 1 | `PEER-COLLAB.7.3.1.9.6.2.2` | `pending` | Connect scoped receipts and mailbox arrivals to the verified DSH pairing. |
+| 1vgo | `PEER-COLLAB.7.3.1.9.6.2.1` | `done` | The stock DSH plugin submitted a fixed wake with its exact receipt into the paired idle conversation. |
 | 1vgn | `PEER-COLLAB.7.3.1.9.6.1.2` | `done` | Stock ACP refused inbox admission during an actual pending approval until its independent rejection and settlement. |
 | 1vgm | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` | `pending` | Qualify both Claude Code recovery paths in the next coordinated compiler window. |
 | 1vgl | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.3` | `done` | The checkout requires an exact saved ordinary-idle record before headless recovery. |
@@ -98262,3 +98263,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The native DSH check still passed busy refusal and promptless reopen. `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wake.py --approval-control` passed with the extended shared provider fixture.
 - [x] **LOCKSTEP** — Record the stock approval result and test policy in the mdBook. Continue with the exact DSH pairing under `PEER-COLLAB.7.3.1.9.6.2.1` while the compiler is reserved.
 - Commit: REASONBRAID-REPAIR-2028 (leaf PEER-COLLAB.7.3.1.9.6.1.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.6.2.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2029 | Pair the exact DSH mailbox session in its native owner
+- Behavior: The DSH pairing plugin exposes the authorized role and live session within the owning Cordis profile. It reports native busy, pending approval, unpaired and held states. A trusted controller can submit the fixed inbox check and its exact receipt ID when ordinary idle is confirmed. Native messages and approvals remain under the DSH owner.
+- Limits: The stock 0.2.2-rc.5 control mounted the pairing in a private ACP profile and used a synthetic loopback provider. It does not activate the integration in enrolled profiles. The actual mailbox subscription, receipt settlement and restart policy remain with `PEER-COLLAB.7.3.1.9.6.2.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The stock ACP control proved admission through an owning client, but ReasonBraid had no native pairing in a running DSH profile. Reopen an exact session, retain another live session in the same profile, and submit requests for each scope.
+- [x] **ROOT CAUSE** — ACP request success proves what its client controls. The wake adapter also needs to select the same live Agent from the published owning registry and preserve its status and independent approval.
+- [x] **FIX** — Mount the pairing against the exact saved role, DSH session and physical directory. Use the public session events to distinguish pending approval and ordinary completion. Recheck the live owner and inbox synchronously before one fixed `Agent.followup()` with the supplied receipt as the message ID.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_pairing.py` passed. A reopened owner stayed held before ordinary work. The native provider saw one inbox check in the exact conversation after idle and the stock session recorded the exact receipt ID.
+- [x] **NO REGRESSION** — The same control refused an unrelated live session, a wrong role, ordinary busy, approval and a disposed owner. The prior fixture's independent rejection and no-tool-execution checks still passed on the same connection.
+- [x] **LOCKSTEP** — Document the mounted pairing and its current integration limits in the mdBook. Continue with the actual listener and durable receipt scope.
+- Commit: REASONBRAID-REPAIR-2029 (leaf PEER-COLLAB.7.3.1.9.6.2.1).

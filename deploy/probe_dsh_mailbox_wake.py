@@ -110,7 +110,7 @@ def acp(binary, work, env, patch, label):
         require(child.wait(timeout=8) == 0, "DSH did not shut down the owned ACP runtime")
 
 
-def approval_hold(client, work, requests):
+def approval_hold(client, work, requests, observe=None):
     pending = client.prompt("Request approval")
     provider_request(requests, "approval")
     frame = client.wait(lambda item: item.get("method") == "session/request_permission",
@@ -119,6 +119,8 @@ def approval_hold(client, work, requests):
     options = frame["params"]["options"]
     reject = next((option["optionId"] for option in options if option["kind"] == "reject_once"), None)
     require(reject, "The native permission request offered no one-time denial")
+    if observe is not None:
+        observe()
     overlap = client.response(client.prompt(WAKE))
     require("error" in overlap and pending not in client.replies,
             "The native approval hold settled or admitted a second turn")

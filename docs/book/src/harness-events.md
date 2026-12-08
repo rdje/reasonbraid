@@ -490,6 +490,26 @@ may activate a stored session when following it. The installed package's
 stock SDK contract above is the baseline for this reference.
 [DSH Session Remote reference](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/session.md)
 
+### Pair the live DSH mailbox session
+
+The checkout pairing plugin binds one enrolled role to one exact native
+session and a Git worktree-relative directory. It uses the public
+`ctx.agents.get()` registry in the owning profile and sends an ordinary
+`Agent.followup()` only to that agent. The prompt contains the fixed
+inbox check and its receipt reference. The plugin reports busy and
+approval waits separately and leaves a reopened session held until it
+observes an ordinary completed turn. [DSH 0.2.2-rc.5 Agent API](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/core/agent/README.md#drive-an-agents-conversation)
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_pairing.py
+```
+
+On stock DSH 0.2.2-rc.5, the control refused the wrong role and an
+unrelated live session, preserved the native approval, and found the
+exact wake receipt ID in the paired conversation. This verifies native
+submission. The managed mailbox listener, receipt settlement and host
+onboarding still need to be connected to the pairing.
+
 ## Choosing subscriptions
 
 Start the review with the facts ReasonBraid needs to coordinate work. The

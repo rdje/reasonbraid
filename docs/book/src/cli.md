@@ -1208,6 +1208,9 @@ For a current managed worker, `owner.worker` includes the process ID, a
 registration ID that changes on each worker start, and the loaded image
 identity. On macOS, the image identity is the executable's Mach-O UUID.
 On Linux, it is the mounted device and inode of the executing file.
+If the worker registration cannot be read, `owner.worker` reports
+`state: unavailable` and `reason: status_unavailable`. The report still
+includes the observed owner lock and mailbox stream.
 
 ```json
 {
@@ -1285,6 +1288,21 @@ while work is pending. `installed` means the worker saved the grant.
 `preserved` means it kept the existing grant, including any hold. The
 harness-specific status shows whether that grant can wake its native
 session. The linked worker and stock harness checks are pending.
+
+The report keeps the mailbox stream and other harness observations
+visible when a native status cannot be read. An unreadable native status
+record reports `state: unavailable` and `reason: status_unavailable`.
+Kimi's terminal lifecycle reports `unknown` with the same reason.
+An unreadable automatic setup observation reports
+`automatic_wake: status_unavailable`. For example, a ready mailbox can
+show these fields when its saved DSH wake setup cannot be read.
+
+```json
+{
+  "stream": "ready",
+  "dsh_wake": {"state": "unavailable", "reason": "status_unavailable"}
+}
+```
 
 Use `reconcile` from the saved role's worktree and state to attempt
 installation immediately. It can read the saved reference or a single
@@ -1664,6 +1682,9 @@ or invalid grant also reports `grant_unavailable`, with
 `claude_wake.state` set to `unavailable`. The report still includes the
 mailbox stream state and the last confirmed native admission. A
 `competing_grant` reason means another managed grant holds the binding.
+`binding_unavailable` means a check of the binding could not finish.
+Claude Code reports `unavailable` and still includes known native
+admission in that case.
 Use one managed wake grant per saved role.
 
 The rebuilt CLI passed the stock Claude Code 2.1.335 recovery control with

@@ -702,7 +702,9 @@ An inactive grant includes `dsh_wake.hold_reason` as `paused`, `expired`,
 mismatched grant reports `grant_unavailable`. An unreadable or invalid
 grant also reports `grant_unavailable`, with `dsh_wake.state` set to
 `unavailable`. `competing_grant` means another managed grant holds the
-binding. Any current launcher observation stays visible.
+binding. If the competing binding cannot be checked, DSH reports
+`unavailable` with `hold_reason: binding_unavailable`. Any current
+launcher observation stays visible.
 
 `process_started` means the worker spawned DSH and wrote the ACP
 initialization request. An `exited` observation includes whether the
@@ -1050,8 +1052,11 @@ saved session. An inactive grant includes `pi_wake.hold_reason` as
 `competing_grant`. A missing or mismatched profile reports
 `grant_unavailable`. An unreadable or invalid profile also reports
 `grant_unavailable`, with `pi_wake.state` set to `unavailable`.
-`competing_grant` means another managed grant holds the binding. The
-rebuilt listener's end-to-end startup and shared activation remain pending.
+`competing_grant` means another managed grant holds the binding. If the
+competing binding cannot be checked, Pi reports `unavailable` with
+`hold_reason: binding_unavailable` and still reports its retained phase
+and any launcher observation. The rebuilt listener's end-to-end startup
+and shared activation remain pending.
 
 #### Configure the trusted Pi extension with an inline grant
 

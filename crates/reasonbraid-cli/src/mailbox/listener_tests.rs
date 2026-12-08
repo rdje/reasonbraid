@@ -100,6 +100,58 @@ fn managed_listener_status_reads_a_concurrent_stream_update() {
 }
 
 #[test]
+fn listener_status_keeps_ready_stream_when_native_records_are_invalid() {
+    let fixture = Fixture::new("http://127.0.0.1:1".into());
+    let _binding = MailboxRecord::open(&fixture.binding).unwrap();
+    let _worker = MailboxRecord::open(&fixture.managed).unwrap();
+    let stream = MailboxRecord::open(&fixture.managed.join("stream")).unwrap();
+    stream.publish(br#""ready""#).unwrap();
+    let dsh = MailboxRecord::open(&fixture.binding.join("dsh-managed-wake")).unwrap();
+    dsh.publish(b"{").unwrap();
+    let reconcile = MailboxRecord::open(&fixture.managed.join("wake-reconcile")).unwrap();
+    reconcile.publish(br#""verifying""#).unwrap();
+    let observe = || {
+        let report = run_listener_status(
+            &fixture.cfg,
+            &fixture.state,
+            Some("fixture"),
+            false,
+            true,
+            true,
+            true,
+        )
+        .unwrap();
+        serde_json::from_str::<Value>(&report).unwrap()
+    };
+    let partial = observe();
+    assert_eq!(partial["stream"], "ready");
+    assert_eq!(partial["harness"]["reason"], "unpaired");
+    assert_eq!(partial["automatic_wake"], "verifying");
+    assert_eq!(
+        partial["dsh_wake"],
+        json!({"state": "unavailable", "reason": "status_unavailable"})
+    );
+    assert!(partial.get("pi_wake").is_none());
+
+    let kimi = MailboxRecord::open(&fixture.binding.join("kimi-cli-observation")).unwrap();
+    kimi.publish(b"{").unwrap();
+    reconcile.publish(b"{").unwrap();
+    let registration = MailboxRecord::open_with_observers(&fixture.managed.join("worker")).unwrap();
+    registration.publish(b"{").unwrap();
+    let partial = observe();
+    assert_eq!(partial["stream"], "ready");
+    assert_eq!(partial["harness"]["state"], "unknown");
+    assert_eq!(partial["harness"]["reason"], "status_unavailable");
+    assert_eq!(partial["automatic_wake"], "status_unavailable");
+    assert_eq!(partial["dsh_wake"]["state"], "unavailable");
+    assert_eq!(
+        partial["owner"]["worker"],
+        json!({"state": "unavailable", "reason": "status_unavailable"})
+    );
+    assert!(partial["owner"]["lock"]["inode"].is_string());
+}
+
+#[test]
 fn wake_status_reports_missing_profile_only_for_a_live_unconfigured_worker() {
     let fixture = Fixture::new("http://127.0.0.1:1".into());
     let worker = MailboxRecord::open(&fixture.managed).unwrap();

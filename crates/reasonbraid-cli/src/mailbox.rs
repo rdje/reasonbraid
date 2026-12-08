@@ -998,46 +998,63 @@ pub fn run_listener_status(
     };
     if with_owner {
         status["owner"] = match lock {
-            Some(lock) => json!({
-                "binding": path.file_name().and_then(std::ffi::OsStr::to_str),
-                "lock": {
-                    "device": lock.dev().to_string(),
-                    "inode": lock.ino().to_string(),
-                },
-                "worker": listener_worker::observe(&path.join("managed"))?,
-            }),
+            Some(lock) => {
+                let worker = match listener_worker::observe(&path.join("managed")) {
+                    Ok(worker) => json!(worker),
+                    Err(_) => json!({"state": "unavailable", "reason": "status_unavailable"}),
+                };
+                json!({
+                    "binding": path.file_name().and_then(std::ffi::OsStr::to_str),
+                    "lock": {
+                        "device": lock.dev().to_string(),
+                        "inode": lock.ino().to_string(),
+                    },
+                    "worker": worker,
+                })
+            }
             None => Value::Null,
         };
     }
     if with_harness {
-        status["harness"] = kimi_cli::status(&path)?;
-        if let Some(wake) = kimi_managed_wake::status(&path)? {
-            status["harness"]["wake"] = wake;
-        }
-        if let Some(wake) = codex_wake::managed::status(&path)? {
-            status["codex_wake"] = wake;
-        }
-        if let Some(owner) = claude_terminal::status(&path)? {
-            status["claude_terminal"] = owner;
-        }
-        if let Some(wake) = claude_wake::status(&path)? {
-            status["claude_wake"] = wake;
-        }
-        if let Some(wake) = pi_managed_wake::status(&path)? {
-            status["pi_wake"] = wake;
-        }
-        if let Some(wake) = dsh_managed_wake::status(&path)? {
-            status["dsh_wake"] = wake;
-        }
-        let configured = status["harness"].get("wake").is_some()
-            || ["codex_wake", "claude_wake", "pi_wake", "dsh_wake"]
-                .into_iter()
-                .any(|field| status.get(field).is_some());
-        if let Some(observation) = automatic_wake_status(&path, configured)? {
-            status["automatic_wake"] = json!(observation);
-        }
+        append_harness_status(&path, &mut status);
     }
     Ok(format!("{status}\n"))
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn append_harness_status(path: &std::path::Path, status: &mut Value) {
+    status["harness"] = kimi_cli::status(path).unwrap_or_else(
+        |_| json!({"kind": "kimi_code_cli", "state": "unknown", "reason": "status_unavailable"}),
+    );
+    if let Some(wake) = native_status(kimi_managed_wake::status(path)) {
+        status["harness"]["wake"] = wake;
+    }
+    for (field, observation) in [
+        ("codex_wake", codex_wake::managed::status(path)),
+        ("claude_terminal", claude_terminal::status(path)),
+        ("claude_wake", claude_wake::status(path)),
+        ("pi_wake", pi_managed_wake::status(path)),
+        ("dsh_wake", dsh_managed_wake::status(path)),
+    ] {
+        if let Some(observation) = native_status(observation) {
+            status[field] = observation;
+        }
+    }
+    let configured = status["harness"].get("wake").is_some()
+        || ["codex_wake", "claude_wake", "pi_wake", "dsh_wake"]
+            .into_iter()
+            .any(|field| status.get(field).is_some());
+    match automatic_wake_status(path, configured) {
+        Ok(Some(observation)) => status["automatic_wake"] = json!(observation),
+        Ok(None) => (),
+        Err(_) => status["automatic_wake"] = json!("status_unavailable"),
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn native_status(observation: Result<Option<Value>, CliError>) -> Option<Value> {
+    observation
+        .unwrap_or_else(|_| Some(json!({"state": "unavailable", "reason": "status_unavailable"})))
 }
 
 /// Record one native lifecycle callback for an explicitly paired Kimi Code role.

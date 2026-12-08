@@ -53577,12 +53577,12 @@ silently promoted.
                   verified version 29. Linked enrollment and shared guide
                   activation stay in `PEER-COLLAB.7.3.1.9.7.3`.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.8`
-                Status: `active` — explain why a known wake grant is inactive.
+                Status: `done` — explain why a known wake grant is inactive.
                 Owner: engineering, per-harness wake status before rollout.
-                Evidence: the current managed status reports `inactive` for
-                  different grant conditions in Codex, Claude Code, Kimi Code,
-                  Pi and DSH. It does not consistently distinguish a pause,
-                  expiry or the grant's not-yet-active window.
+                Evidence: the checkout managed status distinguishes pause,
+                  expiry and a grant's not-yet-active window across Codex,
+                  Claude Code, Kimi Code, Pi and DSH. Linked qualification
+                  continues in `PEER-COLLAB.7.3.1.9.7.3`.
                 Acceptance: an authorized local status reader can distinguish
                   policy holds from missing setup while retaining the existing
                   state field, native readiness observations and eligibility.
@@ -53635,8 +53635,8 @@ silently promoted.
                     remain in `PEER-COLLAB.7.3.1.9.7.3.4` and
                     `PEER-COLLAB.7.3.1.9.7.3.5`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.1.8.5`
-                  Status: `pending` — preserve mailbox status when a native observer fails.
-                  Owner: engineering, next work before wake qualification.
+                  Status: `done` — preserve mailbox status when a native observer fails.
+                  Owner: engineering, REASONBRAID-REPAIR-2084 after clean `23cce1e6`.
                   Reproduction: save a paused DSH profile and an active Pi
                     profile for the same role. A disposable Rust fixture
                     using both current grant readers and binding checks saw
@@ -53649,8 +53649,15 @@ silently promoted.
                     profile or native record becomes unreadable.
                   Acceptance: report the unavailable native status safely,
                     keep independent stream and harness observations visible,
-                    and preserve fail-closed wake admission for an unknown
-                    competing binding.
+                    preserve the observed binding lock when its worker
+                    registration cannot be read,
+                    and distinguish an unreadable competing binding from a
+                    confirmed competing grant. Preserve fail-closed wake
+                    admission for an unknown competing binding.
+                  Qualification: current Pi and DSH binding checks, Claude
+                    Code admission projection and the CLI status collector
+                    passed isolated recovery controls. Linked report control
+                    remains in `PEER-COLLAB.7.3.1.9.7.3.1`.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -53794,6 +53801,8 @@ silently promoted.
                   `listener_automatically_reconciles_an_existing_role_without_blocking_its_stream`
                   plus `listener_discovers_a_saved_profile_after_the_worker_starts`
                   for the ordinary managed worker upgrade. Run
+                  `listener_status_keeps_ready_stream_when_native_records_are_invalid`
+                  for native observation error isolation. Run
                   `codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns`
                   for quota receipt and partial-turn controls. Qualify an
                   arrival in a stock Codex thread paired at enrollment.
@@ -54108,7 +54117,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.8.5` | `pending` | Keep stream and other harness observations when a native status cannot be read. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.1` | `pending` | Prepare the rebuilt CLI wake controls and exact Codex pairing qualification for the coordinated compiler window. |
+| 1via | `PEER-COLLAB.7.3.1.9.7.1.8.5` | `done` | The checkout keeps mailbox and available native status when a wake observation fails. |
 | 1vi9 | `PEER-COLLAB.7.3.1.9.7.1.8.4` | `done` | The checkout Pi and DSH status explains inactive grants and keeps launcher and recovery observations. |
 | 1vi8 | `PEER-COLLAB.7.3.1.9.7.1.8.3` | `done` | Kimi Code reports the grant hold and rechecks the exact budget before submitting a prompt. |
 | 1vi7 | `PEER-COLLAB.7.3.1.9.7.1.8.2` | `done` | The checkout Claude Code status distinguishes policy, unavailable and competing grants. |
@@ -100170,3 +100180,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native admission uses the same grant boundaries and reservation behavior. Normal enrollment tests check expiry, pause, revoked Pi status and DSH mismatch without losing the live stream.
 - [x] **LOCKSTEP** — Update Pi and DSH status in the mdBook and run `make book`. Continue with independent status reporting after a native read error.
 - Commit: REASONBRAID-REPAIR-2083 (leaf PEER-COLLAB.7.3.1.9.7.1.8.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.8.5
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2084 | Keep mailbox status when native observations fail
+- Behavior: The harness status report keeps its stream and other readable observations when a native record cannot be read. An unreadable binding reports `binding_unavailable` in Claude Code, Pi and DSH. Their available admission, recovery and launcher fields remain visible. The observed owner lock stays visible when its worker registration cannot be read. Missing optional observations stay absent.
+- Limits: Two focused isolated suites passed against the current collector and native bindings, with disposable observation adapters. The rebuilt CLI and stock session checks remain in `PEER-COLLAB.7.3.1.9.7.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — A malformed saved DSH grant made Pi's competing-binding status fail for the same role. The CLI discarded the stream and remaining observations. Invalid native, automatic setup and worker registration records could cause the same failure.
+- [x] **ROOT CAUSE** — The native status collector and owner report propagated local read errors to the command. Claude Code, Pi and DSH propagated competing-binding read errors before reporting their independent native fields.
+- [x] **FIX** — Emit a local read-failure status and carry the other observations through. Distinguish an unavailable competing binding from a confirmed competing grant. Keep the reservation checks in actual wake admission.
+- [x] **FOCUSED CHECK / ADDRESSED** — Current Pi and DSH controls covered paused-grant corruption and the reverse case. The collection control preserved stream readiness, other harness fields and the Pi retained phase. The normal status formatter with the worker registration reader preserved the exact observed binding lock after a malformed registration. A Claude Code control preserved native admission when binding verification failed. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Native admission still fails closed when another binding cannot be checked. Healthy and absent observations keep their previous format. The linked report control covers live stream status and invalid native and setup records.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and harness diagnostics and run `make book`. Continue coordinated linked verification.
+- Commit: REASONBRAID-REPAIR-2084 (leaf PEER-COLLAB.7.3.1.9.7.1.8.5).

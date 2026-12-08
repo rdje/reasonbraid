@@ -256,8 +256,11 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     let (state, hold_reason) = match setup.grant() {
         Ok(Some(grant)) => match grant.hold_reason(UtcTimestamp::now()) {
             Some(reason) => ("inactive", Some(reason)),
-            None if competing(path)? => ("inactive", Some(WakeGrantHold::CompetingGrant)),
-            None => ("configured", None),
+            None => match competing(path) {
+                Ok(true) => ("inactive", Some(WakeGrantHold::CompetingGrant)),
+                Ok(false) => ("configured", None),
+                Err(_) => ("unavailable", Some(WakeGrantHold::BindingUnavailable)),
+            },
         },
         Ok(None) => ("inactive", Some(WakeGrantHold::GrantUnavailable)),
         Err(_) => ("unavailable", Some(WakeGrantHold::GrantUnavailable)),

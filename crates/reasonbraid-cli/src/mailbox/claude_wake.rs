@@ -377,22 +377,20 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
         return Ok(None);
     };
     let target = recovery_target(path)?;
-    let (mut hold_reason, unavailable) = match setup.grant() {
-        Ok(Some(grant)) => (grant.hold_reason(UtcTimestamp::now()), false),
-        Ok(None) => (Some(WakeGrantHold::GrantUnavailable), false),
-        Err(_) => (Some(WakeGrantHold::GrantUnavailable), true),
-    };
-    if hold_reason.is_none() && competing(path)? {
-        hold_reason = Some(WakeGrantHold::CompetingGrant);
-    }
-    let state = if unavailable {
-        "unavailable"
-    } else if hold_reason.is_some() {
-        "inactive"
-    } else if target.is_none() && setup.first_launch.is_some() {
-        "awaiting_owner"
-    } else {
-        "configured"
+    let (state, hold_reason) = match setup.grant() {
+        Ok(Some(grant)) => match grant.hold_reason(UtcTimestamp::now()) {
+            Some(reason) => ("inactive", Some(reason)),
+            None => match competing(path) {
+                Ok(true) => ("inactive", Some(WakeGrantHold::CompetingGrant)),
+                Ok(false) if target.is_none() && setup.first_launch.is_some() => {
+                    ("awaiting_owner", None)
+                }
+                Ok(false) => ("configured", None),
+                Err(_) => ("unavailable", Some(WakeGrantHold::BindingUnavailable)),
+            },
+        },
+        Ok(None) => ("inactive", Some(WakeGrantHold::GrantUnavailable)),
+        Err(_) => ("unavailable", Some(WakeGrantHold::GrantUnavailable)),
     };
     let admission = target
         .filter(|target| target.session_id == setup.session_id)

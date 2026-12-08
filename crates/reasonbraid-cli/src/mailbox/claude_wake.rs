@@ -65,15 +65,13 @@ pub(super) struct EnrollmentProfile {
 impl EnrollmentProfile {
     pub(super) const ENVIRONMENT: &str = "REASONBRAID_CLAUDE_ONBOARDING_PROFILE";
 
-    pub(super) fn from_host(
+    pub(super) fn from_path(
+        path: &Path,
         server: &str,
         tenant: TenantId,
         role: &str,
-    ) -> Result<Option<Self>, CliError> {
-        let Some(path) = std::env::var_os(Self::ENVIRONMENT) else {
-            return Ok(None);
-        };
-        let input: Self = serde_json::from_slice(&read_mailbox_host_profile(Path::new(&path))?)
+    ) -> Result<Self, CliError> {
+        let input: Self = serde_json::from_slice(&read_mailbox_host_profile(path)?)
             .map_err(|_| CliError::usage("Invalid host Claude Code onboarding profile.".into()))?;
         if canonical_server(&input.server)? != server
             || input.tenant_id != tenant
@@ -84,7 +82,7 @@ impl EnrollmentProfile {
                     .into(),
             ));
         }
-        Ok(Some(input))
+        Ok(input)
     }
 
     pub(super) fn install(

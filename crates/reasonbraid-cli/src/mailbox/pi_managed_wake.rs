@@ -94,15 +94,13 @@ pub(super) struct EnrollmentProfile {
 impl EnrollmentProfile {
     pub(super) const ENVIRONMENT: &str = "REASONBRAID_PI_ONBOARDING_PROFILE";
 
-    pub(super) fn from_host(
+    pub(super) fn from_path(
+        source: &Path,
         server: &str,
         tenant: TenantId,
         role: &str,
-    ) -> Result<Option<Self>, CliError> {
-        let Some(source) = std::env::var_os(Self::ENVIRONMENT).map(PathBuf::from) else {
-            return Ok(None);
-        };
-        let profile = Profile::read(&source)?.ok_or_else(|| {
+    ) -> Result<Self, CliError> {
+        let profile = Profile::read(source)?.ok_or_else(|| {
             CliError::usage("The private Pi onboarding profile was not found.".into())
         })?;
         if profile.server != server || profile.tenant_id != tenant || profile.role != role {
@@ -110,7 +108,10 @@ impl EnrollmentProfile {
                 "The host Pi onboarding profile identifies a different mailbox enrollment.".into(),
             ));
         }
-        Ok(Some(Self { source, profile }))
+        Ok(Self {
+            source: source.to_owned(),
+            profile,
+        })
     }
 
     pub(super) fn install(

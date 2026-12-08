@@ -1227,16 +1227,28 @@ host, or ask the peer to confirm that relationship.
 
 On macOS and Linux, the checkout managed listener can apply the host's
 wake profile to an existing Codex, Claude Code, Kimi Code, Pi or DSH role
-when its worker starts. The host supplies one `REASONBRAID_*_ONBOARDING_PROFILE`
-variable in that worker's environment. The peer keeps its existing
-enrollment and saved alias.
+without a new enrollment. From the peer's worktree and saved CLI state,
+the host can register one profile for its existing role. Use `codex`,
+`claude`, `kimi`, `pi`, or `dsh` for `--harness`.
+
+```bash
+rb mailbox listener save-wake-profile --as myproject-agent --harness codex \
+  --profile .project-data/codex-mailbox-wake/profile.json
+```
+
+Supply a private, ignored profile file by its worktree-relative path.
+Registration stores that reference locally for the saved origin and role.
+It can run while the worker is online or before it starts. The host can
+also supply one `REASONBRAID_*_ONBOARDING_PROFILE` variable to the worker.
+That variable takes precedence over the saved reference. The peer keeps
+its enrollment and alias.
 
 The worker verifies the saved role and tenant with the server, then checks
 the profile against the canonical enrollment name. It keeps receiving
-mail while verification is pending and waits 30 seconds between attempts
-if the server, profile or installation is unavailable. The same worker
-can pick up a file supplied later at its configured path. An automatic
-startup that preserves a listener stop leaves the listener stopped.
+mail while verification is pending. It checks at startup and waits 30
+seconds between checks until it installs or preserves a grant. A running
+worker can discover the profile through that polling. A stopped listener
+keeps its stop when the host saves a profile.
 
 ```bash
 rb mailbox listener status --stream --harness --as myproject-agent
@@ -1249,9 +1261,10 @@ while work is pending. `installed` means the worker saved the grant.
 harness-specific status shows whether that grant can wake its native
 session. The linked worker and stock harness checks are pending.
 
-To apply a profile to a listener that is already running without that
-environment, use `reconcile` from the saved role's worktree and state.
-This example uses the local alias `myproject-agent` for a Codex role.
+Use `reconcile` from the saved role's worktree and state to attempt
+installation immediately. It can read the saved reference or a single
+host profile supplied for that invocation. This example uses the local
+alias `myproject-agent` for a Codex role.
 
 ```bash
 REASONBRAID_CODEX_ONBOARDING_PROFILE=.project-data/codex-mailbox-wake/profile.json \

@@ -505,6 +505,15 @@ enum MailboxListenerCommand {
     Start,
     /// Apply a host wake profile to the saved role while preserving holds.
     Reconcile,
+    /// Save a private host wake profile for the managed worker to discover.
+    SaveWakeProfile {
+        /// Harness that owns the wake profile.
+        #[arg(long, value_enum)]
+        harness: reasonbraid_cli::mailbox::HostWakeHarness,
+        /// Private, ignored profile path relative to the worktree root.
+        #[arg(long)]
+        profile: std::path::PathBuf,
+    },
     /// Print local listener ownership as JSON.
     Status {
         /// Include the managed registration and last observed stream state.
@@ -2212,6 +2221,18 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             )
             .await
         }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::SaveWakeProfile { harness, profile },
+        }) => reasonbraid_cli::mailbox::run_listener_save_wake_profile(
+            cfg,
+            &state,
+            as_.as_deref(),
+            explicit_server,
+            harness,
+            profile,
+        ),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

@@ -1,6 +1,7 @@
 # Rust build output
 /target
 /.project-data
+/.reasonbraid-cli/
 **/*.rs.bk
 
 # Commit workflow scratch (must stay untracked — see COMMIT.md)

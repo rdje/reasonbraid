@@ -15,6 +15,8 @@ the complete index, including forced additions, with
 `python3 -B .githooks/check_generated_artifacts.py`. Review the staged diff before
 every commit. A passing checker covers its declared destinations and recognizable
 output formats; authors still classify outputs by their producers and consumers.
+The default `.reasonbraid-cli/` worktree store is local state and is excluded in
+full, including listener records and saved wake profile references.
 
 The pre-push hook checks the outgoing commit range for generated path/blob
 pairs, including additions later removed from the tip. It uses the proposed

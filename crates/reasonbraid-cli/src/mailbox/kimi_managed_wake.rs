@@ -55,18 +55,15 @@ pub(super) struct EnrollmentProfile {
 impl EnrollmentProfile {
     pub(super) const ENVIRONMENT: &str = "REASONBRAID_KIMI_ONBOARDING_PROFILE";
 
-    pub(super) fn from_host(
+    pub(super) fn from_path(
+        path: &Path,
         server: &str,
         tenant: TenantId,
         role: &str,
-    ) -> Result<Option<Self>, CliError> {
-        let Some(path) = std::env::var_os(Self::ENVIRONMENT) else {
-            return Ok(None);
-        };
+    ) -> Result<Self, CliError> {
         let invalid = || CliError::usage("Invalid host Kimi Code onboarding profile.".into());
         let mut profile: Self =
-            serde_json::from_slice(&read_mailbox_host_profile(Path::new(&path))?)
-                .map_err(|_| invalid())?;
+            serde_json::from_slice(&read_mailbox_host_profile(path)?).map_err(|_| invalid())?;
         if canonical_server(&profile.server)? != server
             || profile.tenant_id != tenant
             || profile.role != role
@@ -82,7 +79,7 @@ impl EnrollmentProfile {
         }
         profile.launch_id = launch_id.to_string();
         profile.grant.validate()?;
-        Ok(Some(profile))
+        Ok(profile)
     }
 
     pub(super) fn install(

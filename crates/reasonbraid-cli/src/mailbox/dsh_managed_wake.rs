@@ -95,17 +95,14 @@ impl Grant {
 impl EnrollmentProfile {
     pub(super) const ENVIRONMENT: &str = "REASONBRAID_DSH_ONBOARDING_PROFILE";
 
-    pub(super) fn from_host(
+    pub(super) fn from_path(
+        path: &Path,
         server: &str,
         tenant: TenantId,
         role: &str,
-    ) -> Result<Option<Self>, CliError> {
-        let Some(path) = std::env::var_os(Self::ENVIRONMENT) else {
-            return Ok(None);
-        };
-        let profile: Self =
-            serde_json::from_slice(&read_mailbox_host_profile(Path::new(&path))?)
-                .map_err(|_| CliError::usage("Invalid host DSH onboarding profile.".into()))?;
+    ) -> Result<Self, CliError> {
+        let profile: Self = serde_json::from_slice(&read_mailbox_host_profile(path)?)
+            .map_err(|_| CliError::usage("Invalid host DSH onboarding profile.".into()))?;
         if canonical_server(&profile.server)? != server
             || profile.tenant_id != tenant
             || profile.role != role
@@ -117,7 +114,7 @@ impl EnrollmentProfile {
         if profile.session.len() > 256 || !valid_session_name(&profile.session) {
             return Err(CliError::usage("Supply an exact DSH session ID.".into()));
         }
-        Ok(Some(profile))
+        Ok(profile)
     }
 
     pub(super) fn install(

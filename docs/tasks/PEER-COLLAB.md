@@ -53592,13 +53592,38 @@ silently promoted.
                   storage logic passed with disposable adapter controls. The
                   linked worker remains in `PEER-COLLAB.7.3.1.9.7.3.1`.
               - ID: `PEER-COLLAB.7.3.1.9.7.2.3`
-                Status: `pending` — discover a host-managed profile for a saved role.
-                Owner: engineering, stable profile delivery across upgrades.
+                Status: `done` — discover a host-managed profile for a saved role.
+                Owner: engineering, REASONBRAID-REPAIR-2074 after clean `3cbd2ac8`.
                 Acceptance: the normal saved-role listener recognizes a host
                   profile provisioned for its exact worktree and binding,
                   including one supplied after the worker starts. Enrolled
                   peers keep their existing aliases and sessions. No global
                   process scan or changes outside the authorized worktree.
+                Blocking defect: `git check-ignore --no-index` returned 1 for
+                  `.reasonbraid-cli/state.json` and a synthetic listener source
+                  record. Neither path matched the artifact gate's generated
+                  path classifier. The default CLI worktree state directory
+                  was missing from `.gitignore`. A Git path and reachable
+                  history check found no existing tracked state there.
+                  The project ignore covers the default directory. The
+                  artifact gate rejected a synthetic forced path in an
+                  alternate index, and the real index stayed free of state.
+                Qualification: isolated current discovery, source replacement
+                  and local storage passed. The linked worker stays in
+                  `PEER-COLLAB.7.3.1.9.7.3.1`.
+                Signoff check: registration and installation of a saved
+                  source require the profile file itself to be untracked
+                  and ignored, in addition to private storage. The existing
+                  profile reader also supports source checkout fixtures and
+                  validates their file privacy separately.
+              - ID: `PEER-COLLAB.7.3.1.9.7.2.4`
+                Status: `pending` — retain a host profile source during ordinary onboarding.
+                Owner: engineering, normal host connect and restart recovery.
+                Acceptance: a host-supplied profile for an enrolled or newly
+                  enrolled role survives worker and supervisor replacement.
+                  The worker can retry the exact source even after the
+                  original launcher environment is gone. Keep exact
+                  identity checks, saved holds, and `--save-only` behavior.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -53626,6 +53651,7 @@ silently promoted.
                   `listener_reconcile_uses_the_canonical_role_and_preserves_a_stop`
                   for explicit reconciliation and
                   `listener_automatically_reconciles_an_existing_role_without_blocking_its_stream`
+                  plus `listener_discovers_a_saved_profile_after_the_worker_starts`
                   for the ordinary managed worker upgrade. Run
                   `codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns`
                   for quota receipt and partial-turn controls. Qualify an
@@ -53929,7 +53955,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.3` | `pending` | Discover a host-provisioned wake profile for the exact saved binding. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.2.4` | `pending` | Retain the host profile in normal onboarding so the listener can retry it across restarts. |
+| 1vi0 | `PEER-COLLAB.7.3.1.9.7.2.3` | `done` | The checkout worker discovers a host profile saved for its exact binding. |
 | 1vhz | `PEER-COLLAB.7.3.1.9.7.2.2` | `done` | The checkout managed listener reconciles a supplied profile alongside mailbox delivery. |
 | 1vhy | `PEER-COLLAB.4.6.2.6.4.2.3.2` | `done` | The checkout CLI browses and searches authorized addresses and sends to an explicit enrollment name. |
 | 1vhx | `PEER-COLLAB.4.6.2.6.4.2.3.1` | `done` | The checkout browses authorized offline addresses and resolves a selected enrollment name directly. |
@@ -99841,3 +99868,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — User-invoked reconcile retains its identity and local hold checks. Neither path writes enrollment state. The new worker fixture checks a delayed identity response, stream continuity, preserved worker identity and unchanged saved role.
 - [x] **LOCKSTEP** — Update the mdBook's reconciliation and harness reference, including status and qualification limits, and run `make book`. Continue with automatic profile discovery.
 - Commit: REASONBRAID-REPAIR-2073 (leaf PEER-COLLAB.7.3.1.9.7.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.3
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2074 | Discover a saved host wake profile from an existing listener
+- Behavior: `rb mailbox listener save-wake-profile` registers a private worktree-relative file for one saved binding. The worker discovers it at startup or while running, verifies the server identity and applies the current source for any of the five harnesses. One explicit host environment profile takes precedence. Saving the source preserves the role and listener state.
+- Limits: Requires a host-provisioned profile for the intended native session. Ordinary onboarding persistence belongs to `PEER-COLLAB.7.3.1.9.7.2.4`. Isolated current discovery, client identity and state storage passed with harness fixture adapters. The rebuilt listener and stock harness checks remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — A running worker without a profile in its original process environment could not pick up a host profile on its own. The default CLI state directory also fell outside the repository ignore rules.
+- [x] **ROOT CAUSE** — The worker read only onboarding variables. There was no persistent, binding-scoped profile reference. The CLI's default `.reasonbraid-cli/` path had no project ignore rule or artifact classifier match.
+- [x] **FIX** — Record a relative profile path and harness in protected local state. Poll for the source, verify the saved identity, then read the current source under its writer lock before installation. Ignore the default CLI store. Keep explicit environment and reconcile behavior.
+- [x] **FOCUSED CHECK / ADDRESSED** — The isolated current loader, registration, worker discovery, client identity and state store accepted a relative private profile, confined it to the exact binding, discovered it after worker start and picked up a replacement during pending identity verification. It checked Git ignore enforcement for the profile itself, absolute path refusal, environment precedence and ambiguous environment refusal. `git check-ignore --no-index` matched the default state, and the actual artifact gate declined a synthetic forced entry in an alternate index. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Registering a source leaves enrollment state and listener ownership intact. Both explicit and saved sources still use their harness's canonical identity and existing grant installer. Verified there are no tracked default state paths in the real index or reachable history.
+- [x] **LOCKSTEP** — Update the mdBook's setup, status and local storage chapters and run `make book`. Continue with retaining the source during normal onboarding.
+- Commit: REASONBRAID-REPAIR-2074 (leaf PEER-COLLAB.7.3.1.9.7.2.3).

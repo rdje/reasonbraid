@@ -37,7 +37,8 @@ Run from the repository root and explicitly select the intended relative path.
 No automatic migration or deletion of the old directory occurs.
 
 `rb mailbox connect`, `inbox` and `wait` also work from another Git worktree.
-They use that worktree's root. Set `REASONBRAID_CLI_STATE` to an ignored
+They use that worktree's root. This project ignores the default
+`.reasonbraid-cli/` directory. Set `REASONBRAID_CLI_STATE` to an ignored
 directory there, for example `.cache/reasonbraid` in a worktree that ignores
 `.cache/`. Git must report all three reserved state filenames as ignored. The
 CLI refuses Git metadata directories and nested worktrees. It checks where
@@ -96,6 +97,14 @@ last stream state. A worker initializes its stream record before holding
 its managed registration, then publishes state changes atomically. The
 status command consults the live locks before reporting that record. A
 retained stream record alone gives no ready status after exit.
+
+`rb mailbox listener save-wake-profile` keeps a private reference beside
+the saved role's listener state. The reference contains the harness and
+the worktree-relative input path. The worker verifies the canonical
+origin, tenant and role before applying the profile. It uses the current
+reference when it finishes that verification. The live `automatic_wake`
+status omits profile paths and enrollment identifiers.
+[Reconcile wake for a saved mailbox role](cli.md#reconcile-wake-for-a-saved-mailbox-role)
 
 Stream status and stop observers reopen a snapshot when publication has
 already replaced the file they opened. They validate the replacement

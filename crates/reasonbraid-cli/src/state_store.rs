@@ -268,7 +268,8 @@ pub(crate) fn load_mailbox(path: &std::path::Path) -> Result<StateFile, CliError
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) use unix::{
     mailbox_workspace_root, open_mailbox_worktree_input, read_mailbox_host_profile,
-    read_optional_mailbox_host_profile, MailboxRecord, MailboxRecordReader, MailboxRecordScope,
+    read_optional_mailbox_host_profile, require_ignored_mailbox_host_profile, MailboxRecord,
+    MailboxRecordReader, MailboxRecordScope,
 };
 
 #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
@@ -428,20 +429,21 @@ mod unix {
         Ok(mailbox_repository(&cwd)?.to_path_buf())
     }
 
-    fn require_ignored_state(root: &Path, relative: &Path) -> Result<(), CliError> {
+    fn worktree_git(root: &Path) -> Command {
         // A harness may inherit Git variables for a different checkout. Git
         // should validate only the caller's worktree and its ignore rules.
-        let git = || {
-            let mut git = Command::new("git");
-            git.current_dir(root);
-            for (name, _) in
-                std::env::vars_os().filter(|(name, _)| name.as_bytes().starts_with(b"GIT_"))
-            {
-                git.env_remove(name);
-            }
-            git
-        };
-        let worktree = git()
+        let mut git = Command::new("git");
+        git.current_dir(root);
+        for (name, _) in
+            std::env::vars_os().filter(|(name, _)| name.as_bytes().starts_with(b"GIT_"))
+        {
+            git.env_remove(name);
+        }
+        git
+    }
+
+    fn require_git_worktree(root: &Path) -> Result<(), CliError> {
+        let worktree = worktree_git(root)
             .args(["rev-parse", "--show-toplevel"])
             .output()
             .map_err(|error| failure("could not locate the Git worktree", error))?;
@@ -450,7 +452,12 @@ mod unix {
         {
             return Err(invalid("run rb mailbox from within your Git worktree"));
         }
-        let result = git()
+        Ok(())
+    }
+
+    fn require_ignored_state(root: &Path, relative: &Path) -> Result<(), CliError> {
+        require_git_worktree(root)?;
+        let result = worktree_git(root)
             .args(["check-ignore", "--"])
             .args([STATE, LOCK, NEXT].map(|name| Path::new(".").join(relative).join(name)))
             .output()
@@ -963,6 +970,27 @@ mod unix {
     pub(crate) fn read_mailbox_host_profile(path: &Path) -> Result<Vec<u8>, CliError> {
         read_optional_mailbox_host_profile(path)?
             .ok_or_else(|| invalid("use a private host profile in the current Git worktree"))
+    }
+
+    pub(crate) fn require_ignored_mailbox_host_profile(path: &Path) -> Result<(), CliError> {
+        if path.as_os_str().is_empty()
+            || path
+                .components()
+                .any(|part| !matches!(part, Component::Normal(name) if name != ".git"))
+        {
+            return Err(invalid("use an ignored host profile file in this worktree"));
+        }
+        let root = mailbox_workspace_root()?;
+        require_git_worktree(&root)?;
+        let result = worktree_git(&root)
+            .args(["check-ignore", "--quiet", "--"])
+            .arg(Path::new(".").join(path))
+            .output()
+            .map_err(|error| failure("could not check Git ignore rules", error))?;
+        if !result.status.success() {
+            return Err(invalid("use an ignored host profile file in this worktree"));
+        }
+        Ok(())
     }
 
     pub(crate) fn read_optional_mailbox_host_profile(

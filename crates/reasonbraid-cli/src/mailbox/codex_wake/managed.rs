@@ -76,17 +76,15 @@ struct EnrollmentPairing {
 impl EnrollmentProfile {
     pub(in crate::mailbox) const ENVIRONMENT: &str = "REASONBRAID_CODEX_ONBOARDING_PROFILE";
 
-    pub(in crate::mailbox) fn from_host(
+    pub(in crate::mailbox) fn from_path(
+        path: &Path,
         server: &str,
         tenant: TenantId,
         role: &str,
-    ) -> Result<Option<Self>, CliError> {
-        let Some(path) = std::env::var_os(Self::ENVIRONMENT) else {
-            return Ok(None);
-        };
+    ) -> Result<Self, CliError> {
         let invalid = || CliError::usage("Invalid host Codex onboarding profile.".into());
-        let profile: Self = serde_json::from_slice(&read_mailbox_host_profile(Path::new(&path))?)
-            .map_err(|_| invalid())?;
+        let profile: Self =
+            serde_json::from_slice(&read_mailbox_host_profile(path)?).map_err(|_| invalid())?;
         if canonical_server(&profile.server)? != server
             || profile.tenant_id != tenant
             || profile.role != role
@@ -109,7 +107,7 @@ impl EnrollmentProfile {
         {
             return Err(invalid());
         }
-        Ok(Some(profile))
+        Ok(profile)
     }
 
     pub(in crate::mailbox) fn install(

@@ -3349,6 +3349,17 @@ async fn listener_reconcile_uses_the_canonical_role_and_preserves_a_stop() {
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test]
 async fn listener_automatically_reconciles_an_existing_role_without_blocking_its_stream() {
+    check_automatic_listener_reconciliation(true).await;
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
+async fn listener_discovers_a_saved_profile_after_the_worker_starts() {
+    check_automatic_listener_reconciliation(false).await;
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+async fn check_automatic_listener_reconciliation(use_environment: bool) {
     use axum::response::sse::{Event, Sse};
     use futures_util::{stream, StreamExt};
     use reasonbraid_core::UtcTimestamp;
@@ -3432,18 +3443,19 @@ async fn listener_automatically_reconciles_an_existing_role_without_blocking_its
     });
     std::fs::write(&profile_path, profile.to_string()).unwrap();
     std::fs::set_permissions(&profile_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+    let relative_profile = profile_path.strip_prefix(root).unwrap();
     let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
     command
         .env("REASONBRAID_CLI_STATE", &state_dir)
-        .env(
-            "REASONBRAID_CODEX_ONBOARDING_PROFILE",
-            profile_path.strip_prefix(root).unwrap(),
-        )
+        .env_remove("REASONBRAID_CODEX_ONBOARDING_PROFILE")
         .env_remove("REASONBRAID_CLAUDE_ONBOARDING_PROFILE")
         .env_remove("REASONBRAID_DSH_ONBOARDING_PROFILE")
         .env_remove("REASONBRAID_KIMI_ONBOARDING_PROFILE")
         .env_remove("REASONBRAID_PI_ONBOARDING_PROFILE")
         .env_remove("REASONBRAID_SERVER");
+    if use_environment {
+        command.env("REASONBRAID_CODEX_ONBOARDING_PROFILE", relative_profile);
+    }
     let (ok, out, err) = run_rb(
         command,
         &["mailbox", "listener", "start", "--as", alias],
@@ -3470,7 +3482,36 @@ async fn listener_automatically_reconciles_an_existing_role_without_blocking_its
         assert!(ok, "{err}");
         serde_json::from_str::<Value>(&out).unwrap()
     };
-    timeout(Duration::from_secs(5), checking.notified())
+    let profile_wait = if use_environment {
+        Duration::from_secs(5)
+    } else {
+        let before = status().await;
+        assert_eq!(before["stream"], "ready");
+        assert!(before.get("automatic_wake").is_none());
+        let (ok, out, err) = rb(
+            &fixture,
+            &base,
+            &[
+                "mailbox",
+                "listener",
+                "save-wake-profile",
+                "--harness",
+                "codex",
+                "--profile",
+                relative_profile.to_str().unwrap(),
+                "--as",
+                alias,
+            ],
+        )
+        .await;
+        assert!(
+            ok && out.contains("Saved the host wake profile location"),
+            "{out}: {err}"
+        );
+        assert_eq!(status().await["owner"], before["owner"]);
+        Duration::from_secs(40)
+    };
+    timeout(profile_wait, checking.notified())
         .await
         .expect("the worker did not verify the saved role");
     let verifying = status().await;

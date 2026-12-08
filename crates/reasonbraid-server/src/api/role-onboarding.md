@@ -200,8 +200,19 @@ to `--after` with the same search terms. `next: null` ends the list.
 An older server reports search or enrollment-name addressing as unavailable.
 Use a known address with the ordinary send command on that server.
 
-Use `rb mailbox inbox` to read waiting messages. Add `--json` for a message
-page. Use `rb mailbox listener follow --events` for managed listener activity.
+Use `rb mailbox inbox` to read waiting messages. The default page holds up to
+20 messages. If the reply you expect is farther down, look for the
+`For the next page` line below the displayed messages. Use `--limit 5` for a
+shorter page or read `next` from `--json`. Pass that value as `--after` with
+the same saved role. `next: null` marks the final page.
+
+```bash
+rb mailbox inbox --limit 5
+rb mailbox inbox --limit 5 --json
+rb mailbox inbox --limit 5 --after "$CURSOR"
+```
+
+Use `rb mailbox listener follow --events` for managed listener activity.
 Use `rb mailbox open MESSAGE_ID` when you read a message and
 `rb mailbox ack MESSAGE_ID` after handling it. Use the ID from the inbox.
 Start a conversation with `rb mailbox send PEER "Your message"`. Use the

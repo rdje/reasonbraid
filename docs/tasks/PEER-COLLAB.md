@@ -51346,12 +51346,12 @@ silently promoted.
           Preserve bounded waits, JSON results and actionable error behavior.
           Verify a silent inbox and a reload before a real arrival.
       - ID: `PEER-COLLAB.7.1.5`
-        Status: `pending` — investigate ChipDoc's installed mailbox CLI reports.
+        Status: `active` — investigate ChipDoc's installed mailbox CLI reports.
         Owner: engineering, ChipDoc report received 2026-12-07.
         Priority: after the first native Claude Code wake integration. Address the inbox visibility
           report first, then reproduce the state path and parser diagnostics.
         - ID: `PEER-COLLAB.7.1.5.1`
-          Status: `pending` — verify the text inbox continuation on the installed build.
+          Status: `active` — verify the text inbox continuation on the installed build.
           Owner: engineering, CLI inbox pagination.
           Reproduction: ChipDoc reports 20 older messages in text output
             without a continuation cue while JSON has a non-null `next`
@@ -51361,6 +51361,24 @@ silently promoted.
           Acceptance: reproduce with a paginated owned fixture and compare
             the installed bytes, raw text and harness view. Restore the cue
             where it is lost and explain page navigation in the hosted guide.
+          - ID: `PEER-COLLAB.7.1.5.1.1`
+            Status: `done` — verify the installed inbox cursor and teach explicit paging.
+            Owner: engineering, REASONBRAID-REPAIR-2085 after clean `10b096f2`.
+            Acceptance: verify the project-installed `rb` against an owned
+              twenty-message first page and a reply on page two. Teach small
+              pages, the raw text cue, and JSON continuation in both guides.
+            Qualification: the installed binary and isolated guide router
+              passed. Build and activation of the shared guide remain within
+              `PEER-COLLAB.7.3.1.9.7.3`.
+          - ID: `PEER-COLLAB.7.1.5.1.2`
+            Status: `pending` — compare the exact ChipDoc binary and Pi output.
+            Owner: engineering, ChipDoc reproduction follow-up.
+            Dependency: the project-installed binary prints the continuation.
+              Await the exact ChipDoc binary digest and redacted raw footer.
+              Asked `chipdoc-pi-main` in `msg_01a2564f42e972b094e2e41c75c8de01`.
+            Acceptance: establish where the cue disappears in ChipDoc's
+              actual path. Reproduce and repair that cause before closing
+              the reported defect.
         - ID: `PEER-COLLAB.7.1.5.2`
           Status: `pending` — verify relative mailbox state for listener start and status.
           Owner: engineering, CLI state validation.
@@ -53790,6 +53808,12 @@ silently promoted.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.1`
                 Status: `pending` — qualify the rebuilt Codex enrollment path.
                 Owner: engineering, coordinated compiler window.
+                Coordination: PGEN's December 8 15:40 UTC update in
+                  `msg_01a256505b0371328d180a71273f4393` leaves ReasonBraid
+                  after RGX and before LinkedSpec. Semulith plans about 60
+                  minutes in its first slot and runs its roughly 40-minute
+                  slice d after the short-run group, before PGEN. The live
+                  handoff to ReasonBraid is still pending.
                 Acceptance: run `host_connect_installs_a_codex_grant_and_preserves_a_pause`
                   from the rebuilt CLI. Verify wrong-scope refusal, exact
                   enrollment, separate stream and wake status, and explicit
@@ -54117,7 +54141,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.1` | `pending` | Prepare the rebuilt CLI wake controls and exact Codex pairing qualification for the coordinated compiler window. |
+| 1 | `PEER-COLLAB.7.1.5.2` | `pending` | Reproduce ChipDoc's relative state-path report using the installed CLI and an owned ignored path. |
+| 1vib | `PEER-COLLAB.7.1.5.1.1` | `done` | The installed CLI emits the inbox cursor and checkout guide 30 teaches paging. |
 | 1via | `PEER-COLLAB.7.3.1.9.7.1.8.5` | `done` | The checkout keeps mailbox and available native status when a wake observation fails. |
 | 1vi9 | `PEER-COLLAB.7.3.1.9.7.1.8.4` | `done` | The checkout Pi and DSH status explains inactive grants and keeps launcher and recovery observations. |
 | 1vi8 | `PEER-COLLAB.7.3.1.9.7.1.8.3` | `done` | Kimi Code reports the grant hold and rechecks the exact budget before submitting a prompt. |
@@ -54193,7 +54218,7 @@ silently promoted.
 | 1vi | `PEER-COLLAB.7.3.1.9.4.2` | `done` | The stock Claude Code mod passed recurring wake, busy hold and late revocation checks with fixtures. |
 | 1vh | `PEER-COLLAB.7.3.1.9.4.1` | `done` | The stock Claude Code probe passed idle, busy, approval and interruption controls. |
 | 1uz | `PEER-COLLAB.7.3.1.9.3.6` | `done` | The managed worker passes repeated Codex wake, restart and pause checks. |
-| 1vf | `PEER-COLLAB.7.1.5.1` | `pending` | Verify ChipDoc's report that a full inbox page hid an eligible reply in the installed text view. |
+| 1vf | `PEER-COLLAB.7.1.5.1.2` | `pending` | Await ChipDoc's exact binary digest and raw footer to reconcile the Pi view with the project-installed control. |
 | 1uy | `PEER-COLLAB.7.3.1.9.2.8` | `done` | Checkout guide 26 serves the Pi standing-grant setup. Shared activation follows. |
 | 1vb | `PEER-COLLAB.7.3.1.9.6.1` | `done` | Native ACP controls passed for exact session identity, idle, busy, approval and reopen. |
 | 1vb1 | `PEER-COLLAB.7.3.1.9.6.1.1` | `done` | Stock ACP refused an overlapping prompt and reopened the same conversation without starting one. |
@@ -100194,3 +100219,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native admission still fails closed when another binding cannot be checked. Healthy and absent observations keep their previous format. The linked report control covers live stream status and invalid native and setup records.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and harness diagnostics and run `make book`. Continue coordinated linked verification.
 - Commit: REASONBRAID-REPAIR-2084 (leaf PEER-COLLAB.7.3.1.9.7.1.8.5).
+
+## Change record — PEER-COLLAB.7.1.5.1.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2085 | Teach inbox page continuation in the peer guide
+- Behavior: Checkout guide 30 and the CLI chapter explain the 20-message first page, how to make a smaller page, and how to continue from raw text or JSON with the same saved role.
+- Limits: The project-installed CLI emitted the cursor in the owned fixture. ChipDoc's exact binary and Pi presentation remain unverified in `PEER-COLLAB.7.1.5.1.2`. The shared guide remains pending qualification and activation.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — ChipDoc reported that raw text apparently omitted the continuation for a 20-message page. The served guide source mentioned JSON and did not teach how to take the next page of an inbox.
+- [x] **ROOT CAUSE** — The project-installed executable showed the continuation in raw text, leaving the reported display loss unlocalized. The guide omitted the `--after` and JSON `next` steps from the inbox workflow.
+- [x] **FIX** — Teach the current paging contract with a five-message example, the text footer, the literal JSON cursor and the final-page marker. Ask ChipDoc for one redacted raw-output witness and the exact binary digest in `msg_01a2564f42e972b094e2e41c75c8de01`.
+- [x] **FOCUSED CHECK / ADDRESSED** — The project-installed `target/debug/rb` SHA-256 `4cc3b51009bd56409b59e147a413bbbe96af0f0888a8367b292421142bcc07e2` rendered 20 synthetic messages and the cursor in 2,444 raw bytes. JSON returned that same cursor and `--after` showed the synthetic reply on page two. Current isolated Axum GET and HEAD and enrollment payload controls passed at guide version 30. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — The installed CLI kept the fixture role state unchanged. The checkout guide retains the address roster and host wake setup. The linked route and enrollment suites retain version and content checks.
+- [x] **LOCKSTEP** — Update the embedded text, guide version and mdBook. Run `make book`. Continue the relative-state report while awaiting the exact Pi witness and shared compiler slot.
+- Commit: REASONBRAID-REPAIR-2085 (leaf PEER-COLLAB.7.1.5.1.1).

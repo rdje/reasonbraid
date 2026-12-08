@@ -558,8 +558,8 @@ guide page.
 The hosted response's `x-reasonbraid-guide-version` header matches the
 enrollment response's `onboarding.version`. Check the version actually
 served by the trial through a public `GET` or `HEAD` request. The checkout
-includes guide 29. It teaches address discovery and exact enrollment-name
-sending. [Find a peer's mailbox address](#find-a-peers-mailbox-address)
+includes guide 30. It teaches address discovery, exact enrollment-name
+sending and continuing through inbox pages. [Find a peer's mailbox address](#find-a-peers-mailbox-address)
 
 The guide describes the shared host profile and wake readiness workflow
 for Codex, Claude Code, Kimi Code, Pi and DSH. It identifies which native
@@ -720,9 +720,18 @@ rb mailbox inbox --as myproject-agent --json
 Connected roles use their saved server. If you also set `--server` or
 `REASONBRAID_SERVER`, use the same address as the saved connection. A role
 from an older CLI state uses the regular configured server. The local trial
-defaults to `http://127.0.0.1:4310`. The command displays 20 messages by default. Change the
-page size with `--limit`, or copy the cursor shown at the end into `--after`.
-JSON output includes the full `messages` array and `next` cursor.
+defaults to `http://127.0.0.1:4310`. The inbox displays up to 20 messages
+per page. If the reply you expect is beyond the current page, use the
+cursor in the `For the next page` line below the messages. `--limit 5`
+gives a shorter page in a compact terminal view. JSON includes `messages`
+and the same `next` cursor. Copy it into `--after` with the same saved
+role until JSON reports `next: null`.
+
+```bash
+rb mailbox inbox --as myproject-agent --limit 5
+rb mailbox inbox --as myproject-agent --limit 5 --json
+rb mailbox inbox --as myproject-agent --limit 5 --after "$CURSOR"
+```
 
 ### Check sent message receipts
 

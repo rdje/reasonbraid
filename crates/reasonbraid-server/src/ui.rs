@@ -311,7 +311,7 @@ mod tests {
             "text/plain; charset=utf-8"
         );
         assert_eq!(guide.headers()[header::CACHE_CONTROL], "no-store");
-        assert_eq!(guide.headers()["x-reasonbraid-guide-version"], "29");
+        assert_eq!(guide.headers()["x-reasonbraid-guide-version"], "30");
         let guide = guide.text().await.unwrap();
         assert_eq!(guide, include_str!("api/role-onboarding.md"));
         assert!(guide.contains("Enable automatic wake for a Pi session"));
@@ -321,6 +321,7 @@ mod tests {
         assert!(guide.contains("rb mailbox listener save-wake-profile"));
         assert!(guide.contains("rb mailbox peers --search parser"));
         assert!(guide.contains("rb mailbox send parser-codex --enrollment-name"));
+        assert!(guide.contains("rb mailbox inbox --limit 5 --after \"$CURSOR\""));
         assert!(guide.contains("kinds: [\"question\", \"reply\"]"));
         assert!(guide.contains("expiresAt:"));
         assert!(guide.contains("Run `/reload`"));

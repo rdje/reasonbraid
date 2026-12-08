@@ -51590,7 +51590,7 @@ silently promoted.
                           `public_quota_observation_expires_and_excludes_the_account`
                           with the rebuilt checks in `PEER-COLLAB.7.3.1.9.7.3.1`.
                 - ID: `PEER-COLLAB.7.3.1.2.6.3.3.3`
-                  Status: `pending` — repair proven legacy quota settlements.
+                  Status: `blocked` — repair requires an independently retained pre-settlement link.
                   Owner: engineering, existing Codex receipt migration before shared activation.
                   Reproduction: the baseline CLI stored the mailbox ID in
                     `settled` and removed the exact native correlation ID
@@ -51601,6 +51601,18 @@ silently promoted.
                     authorized evidence and repair a proven false settlement
                     without allowing repeat dispatch of a completed wake.
                     Document the remedy for records without exact proof.
+                  Resume when an authorized pre-settlement receipt ties an
+                    exact mailbox ID to a native client input in the same
+                    role and thread. Verify the original grant and complete
+                    saved quota-only turn before planning any replay. The
+                    project role has no matching receipt or grant. Legacy
+                    rows of unknown outcome keep their deduplication.
+                  - ID: `PEER-COLLAB.7.3.1.2.6.3.3.3.1`
+                    Status: `done` — verify which legacy settlements can be recovered.
+                    Owner: REASONBRAID-REPAIR-2066 after clean `35a67c09`.
+                    Acceptance: compare the historical writer and native
+                      input, check the project role for exact retained
+                      evidence, and document mailbox access without replay.
               - ID: `PEER-COLLAB.7.3.1.2.6.3.4`
                 Status: `proposed` — DBIQNP sender notices for unavailable recipients.
                 Owner: engineering, availability visibility after wake rollout.
@@ -53790,7 +53802,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.2.6.3.3.3` | `pending` | Handle a proven legacy quota settlement without replaying completed wakes. |
+| 1 | `PEER-COLLAB.7.3.1.9.8` | `pending` | Bound recurring wake receipt storage and preserve exact settled IDs from old records. |
+| 1vhs | `PEER-COLLAB.7.3.1.2.6.3.3.3.1` | `done` | The old ledger cannot link a settled mailbox message to its native turn without independent evidence. |
+| 1vhr | `PEER-COLLAB.7.3.1.2.6.3.3.3` | `blocked` | The project role has no exact historical receipt linking a mailbox ID to a quota-only native turn. |
 | 1vhq | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.3` | `done` | The checkout displays a fresh local Codex quota reason and known reset and marks stale evidence unknown. |
 | 1vhp | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.2` | `done` | The checkout admits one exact retry on fresh same-account permission and rechecks it before enqueue. |
 | 1vho | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.1` | `done` | The checkout stores the native account denial and available timed window evidence with the pending wake. |
@@ -99581,3 +99595,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Existing managed wake status fields remain compatible and the new quota field is conditional on a current hold. Older saved observations default to unconfirmed and keep their recovery correlation.
 - [x] **LOCKSTEP** — Document the field, UTC reset and unknown states in the mdBook. Continue at `PEER-COLLAB.7.3.1.2.6.3.3.3` after the scheduled artifact cleanup is due.
 - Commit: REASONBRAID-REPAIR-2065 (leaf PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.3).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.3.3.3.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2066 | Verify recovery evidence for legacy Codex settlements
+- Behavior: Legacy settled IDs keep their deduplication. Messages still queued by the server remain available through the normal inbox. The operator guide shows how to read and acknowledge them.
+- Limits: The project role's local listener has no saved Codex grant or wake receipt. This check covers the project role and the controlled false-settlement reproduction in R2060. An actual historical repair is blocked pending independently retained authorized evidence under `PEER-COLLAB.7.3.1.2.6.3.3.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — R2060 reproduced a false settlement while the original message was unread.
+- [x] **ROOT CAUSE** — The historical writer in `3f03c4fb` accepts both a completed native input and a typed quota failure through `has_terminal_turn`. It replaces the pending receipt with only the mailbox ID in either case. The saved native input contains a fixed inbox check and client UUID. Neither unread state nor native turn order recovers the discarded link.
+- [x] **FIX** — Retain all legacy deduplication. Document how to process a still-queued message through the inbox, and require an independent exact pending receipt plus matching role, thread, grant and saved native evidence before attempting a repair.
+- [x] **FOCUSED CHECK / ADDRESSED** — Read the historical terminal classifier and settlement writer at `3f03c4fb`, the current fixed native enqueue input, and the local snapshot publication contract. The installed CLI reported a ready stream without a `codex_wake` object for the project role. A directory census of that role's private listener storage found zero Codex grant or wake receipt directories.
+- [x] **NO REGRESSION** — Layout and dispatch behavior stay unchanged. No ledger was edited and no historical message was dispatched. Verify the manual inbox procedure against the CLI help and source.
+- [x] **LOCKSTEP** — Update the mdBook's Codex wake recovery guidance and run `make book`. Continue at `PEER-COLLAB.7.3.1.9.8` for bounded receipt storage.
+- Commit: REASONBRAID-REPAIR-2066 (leaf PEER-COLLAB.7.3.1.2.6.3.3.3.1).

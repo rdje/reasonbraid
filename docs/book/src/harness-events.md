@@ -1148,8 +1148,21 @@ The paired thread can still be in `systemError` for that same rejected
 turn. A different account, missing permission or a newer failed turn
 keeps the original wake held.
 
-Earlier builds saved only the mailbox ID after settlement. Recovering a
-previously settled wake requires evidence tying it to the native turn.
+Earlier builds saved only the mailbox ID after settlement. An unread
+message can still have a settled wake. The listener keeps that wake's
+deduplication when the old record lacks a link to the exact native turn.
+An independent pre-settlement receipt for the same role and thread is
+needed to prove a quota-only rejection. Leave the local receipt intact.
+If the message is still queued, select the saved mailbox role and copy its
+ID from the inbox into `MESSAGE_ID`. Open the message and acknowledge it
+after processing it.
+
+```bash
+rb mailbox inbox --as myproject-agent
+rb mailbox open "$MESSAGE_ID" --as myproject-agent
+rb mailbox ack "$MESSAGE_ID" --as myproject-agent
+```
+
 A lost queue reply leaves the receipt `unconfirmed` until the same check
 establishes a terminal outcome. The latest interrupted or failed turn still
 holds new wakes. For example, once an ordinary turn completes, a later

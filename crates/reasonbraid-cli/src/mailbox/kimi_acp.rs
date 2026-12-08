@@ -1,6 +1,11 @@
 //! Request one scoped mailbox turn from a saved Kimi Code CLI session.
 
-use super::{kimi_cli, listener_path, role_mailbox, session::read_input, wake::candidate_page};
+use super::{
+    kimi_cli, listener_path, role_mailbox,
+    session::read_input,
+    wake::candidate_page,
+    wake_receipt::index::{Index, SettledMessages},
+};
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
 use reasonbraid_core::{AgentRoleId, MailboxMessageRef, UtcTimestamp};
 use serde::{Deserialize, Serialize};
@@ -166,16 +171,18 @@ fn workspace_home(relative: &Path) -> Result<PathBuf, CliError> {
 #[derive(Default, Deserialize, Serialize)]
 struct Receipts {
     pending: Option<MailboxMessageRef>,
-    settled: HashSet<MailboxMessageRef>,
+    settled: SettledMessages,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pending_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     last_resolution: Option<ResolvedReceipt>,
+    #[serde(default)]
+    completing: bool,
 }
 
 impl Receipts {
     fn read(record: &MailboxRecord) -> Result<Self, CliError> {
-        let receipts: Self = record
+        let mut receipts: Self = record
             .load()?
             .map(|bytes| {
                 serde_json::from_slice(&bytes)
@@ -191,6 +198,12 @@ impl Receipts {
                 "Invalid pending Kimi wake receipt ID.".into(),
             ));
         }
+        let migrated = receipts.settled.migrate(settled_index(record))?;
+        if receipts.completing {
+            receipts.finish_completion(record)?;
+        } else if migrated {
+            receipts.save(record)?;
+        }
         Ok(receipts)
     }
 
@@ -203,7 +216,30 @@ impl Receipts {
     fn clear_pending(&mut self) {
         self.pending = None;
         self.pending_id = None;
+        self.completing = false;
     }
+
+    fn complete(&mut self, record: &MailboxRecord) -> Result<(), CliError> {
+        // Keep the pending ID and any manual resolution until the exact
+        // message key has been recorded. A restart can finish this write.
+        self.completing = true;
+        self.save(record)?;
+        self.finish_completion(record)
+    }
+
+    fn finish_completion(&mut self, record: &MailboxRecord) -> Result<(), CliError> {
+        let message = self
+            .pending
+            .as_ref()
+            .ok_or_else(|| CliError::state("No pending Kimi wake to complete.".into()))?;
+        settled_index(record).record_message(message)?;
+        self.clear_pending();
+        self.save(record)
+    }
+}
+
+fn settled_index(record: &MailboxRecord) -> Index<'_> {
+    Index::new(record.scope(), "settled-index")
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize, clap::ValueEnum)]
@@ -288,11 +324,7 @@ pub(super) fn reconcile(
             if receipts.pending_id.as_deref() != Some(id.as_str()) {
                 return Err(matching());
             }
-            let message_id = receipts.pending.take().ok_or_else(matching)?;
-            receipts.pending_id = None;
-            if outcome == KimiReceiptOutcome::Completed {
-                receipts.settled.insert(message_id.clone());
-            }
+            let message_id = receipts.pending.clone().ok_or_else(matching)?;
             let resolved = ResolvedReceipt {
                 receipt_id: id,
                 message_id,
@@ -301,9 +333,108 @@ pub(super) fn reconcile(
             };
             let response = resolved.response();
             receipts.last_resolution = Some(resolved);
-            receipts.save(&record)?;
+            if outcome == KimiReceiptOutcome::Completed {
+                receipts.complete(&record)?;
+            } else {
+                receipts.clear_pending();
+                receipts.save(&record)?;
+            }
             Ok(response)
         }
+    }
+}
+
+#[cfg(test)]
+mod receipt_tests {
+    use super::*;
+
+    #[test]
+    fn kimi_receipt_migration_finishes_saved_resolution_and_preserves_retry() {
+        let path = crate::state_store::mailbox_workspace_root()
+            .unwrap()
+            .join("target/cli-wake-receipt-tests")
+            .join(Uuid::now_v7().to_string());
+        let session = "fixture";
+        let receipt_path = receipt_path(&path, session);
+        let old = MailboxMessageRef::new("msg_kimi_settled_legacy").unwrap();
+        let pending = MailboxMessageRef::new("msg_kimi_pending").unwrap();
+        let receipt_id = Uuid::now_v7();
+        let record = MailboxRecord::open(&receipt_path).unwrap();
+        record
+            .publish(
+                &serde_json::to_vec(&json!({
+                    "pending": pending,
+                    "pending_id": receipt_id.to_string(),
+                    "settled": [old],
+                }))
+                .unwrap(),
+            )
+            .unwrap();
+        let mut receipts = Receipts::read(&record).unwrap();
+        assert_eq!(receipts.pending.as_ref(), Some(&pending));
+        assert_eq!(receipts.pending_id, Some(receipt_id.to_string()));
+        assert!(settled_index(&record).contains_message(&old).unwrap());
+        assert!(!settled_index(&record).contains_message(&pending).unwrap());
+        let version = serde_json::to_value(&receipts.settled).unwrap();
+        assert!(serde_json::from_value::<HashSet<MailboxMessageRef>>(version).is_err());
+
+        let resolved = ResolvedReceipt {
+            receipt_id: receipt_id.to_string(),
+            message_id: pending.clone(),
+            outcome: KimiReceiptOutcome::Completed,
+            resolved_at: UtcTimestamp::now(),
+        };
+        let expected = resolved.response();
+        receipts.last_resolution = Some(resolved);
+        receipts.completing = true;
+        receipts.save(&record).unwrap();
+        drop(record);
+
+        let resolve = |id, outcome| {
+            reconcile(
+                &path,
+                session,
+                KimiReceiptAction::Resolve { id, outcome },
+                || Ok(()),
+            )
+        };
+        assert_eq!(
+            resolve(receipt_id, KimiReceiptOutcome::Completed).unwrap(),
+            expected
+        );
+        assert!(resolve(receipt_id, KimiReceiptOutcome::NotSubmitted).is_err());
+
+        let record = MailboxRecord::open(&receipt_path).unwrap();
+        let mut receipts = Receipts::read(&record).unwrap();
+        assert!(receipts.pending.is_none() && !receipts.completing);
+        assert!(settled_index(&record).contains_message(&pending).unwrap());
+        let automatic = MailboxMessageRef::new("msg_kimi_automatic").unwrap();
+        receipts.pending = Some(automatic.clone());
+        receipts.pending_id = Some(Uuid::now_v7().to_string());
+        receipts.complete(&record).unwrap();
+        assert_eq!(
+            receipts.last_resolution.as_ref().unwrap().response(),
+            expected
+        );
+
+        let retry = MailboxMessageRef::new("msg_kimi_retry").unwrap();
+        let retry_id = Uuid::now_v7();
+        receipts.pending = Some(retry.clone());
+        receipts.pending_id = Some(retry_id.to_string());
+        receipts.save(&record).unwrap();
+        drop(record);
+        let retried = resolve(retry_id, KimiReceiptOutcome::NotSubmitted).unwrap();
+        assert_eq!(
+            resolve(retry_id, KimiReceiptOutcome::NotSubmitted).unwrap(),
+            retried
+        );
+
+        let record = MailboxRecord::open(&receipt_path).unwrap();
+        assert!(Receipts::read(&record).unwrap().pending.is_none());
+        assert!(settled_index(&record).contains_message(&automatic).unwrap());
+        assert!(!settled_index(&record).contains_message(&retry).unwrap());
+        drop(record);
+        std::fs::remove_dir_all(path).unwrap();
     }
 }
 
@@ -543,7 +674,7 @@ pub(super) async fn dispatch(
     let senders = grant.senders.iter().map(ToString::to_string).collect();
     let mut cursor = None;
     let mut seen = HashSet::new();
-    let message = loop {
+    let message = 'lookup: loop {
         let page = candidate_page(
             api,
             &role_id,
@@ -558,12 +689,10 @@ pub(super) async fn dispatch(
         if grant.remaining().is_zero() {
             return Ok(Status::InactiveGrant);
         }
-        if let Some(message) = page
-            .message_ids
-            .into_iter()
-            .find(|id| !receipts.settled.contains(id))
-        {
-            break message;
+        for message in page.message_ids {
+            if !settled_index(&record).contains_message(&message)? {
+                break 'lookup message;
+            }
         }
         let Some(next) = page.next else {
             return Ok(Status::WaitingForMail);
@@ -595,9 +724,7 @@ pub(super) async fn dispatch(
     let status = match timeout(grant.remaining(), acp.prompt(&grant.session_id)).await {
         Ok(Ok(())) => match timeout(REQUEST_TIMEOUT, acp.close(&grant.session_id)).await {
             Ok(Ok(())) => {
-                receipts.clear_pending();
-                receipts.settled.insert(message);
-                receipts.save(&record)?;
+                receipts.complete(&record)?;
                 Status::Completed
             }
             _ => Status::Unconfirmed,

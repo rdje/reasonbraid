@@ -1893,6 +1893,14 @@ The command records the outcome locally. It leaves the native session and
 its approvals under Kimi Code's control. Repeating the latest resolution
 returns the same result. A new wake gets its own receipt ID.
 
+The checkout converts earlier settled messages to a bounded local index
+at the first active wake check or authorized receipt command. If the CLI
+stops after saving a completed resolution, the next check finishes that
+settlement and retains the original receipt ID and resolution time. A
+`not-submitted` resolution still leaves that message eligible. Keep the
+whole receipt directory when saving local state. Earlier builds reject
+the indexed format. Rebuilt CLI verification is pending.
+
 #### Let the host observe an abrupt Kimi terminal exit
 
 The host can pair a fresh launch UUID and configure the grant before

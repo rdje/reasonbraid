@@ -53651,10 +53651,16 @@ silently promoted.
                 migration and incomplete settlement. Run the linked store
                 control with the actual record in `PEER-COLLAB.7.3.1.9.8.4`.
             - ID: `PEER-COLLAB.7.3.1.9.8.3`
-              Status: `pending` — bound Kimi settlements.
-              Owner: engineering, native Kimi receipt migration.
+              Status: `done` — bound Kimi settlements in the checkout.
+              Owner: engineering, REASONBRAID-REPAIR-2070 after clean `52b97cb6`.
               Acceptance: preserve pending and resolved receipt semantics,
                 retain all settled message IDs, and qualify downgrade holds.
+                Preserve the exact manual outcome and timestamp when a
+                completion is interrupted, and allow a confirmed unsubmitted
+                arrival to remain eligible.
+              Qualification: the isolated state-store control passed.
+                Run the linked Kimi and native session checks in
+                `PEER-COLLAB.7.3.1.9.8.4`.
             - ID: `PEER-COLLAB.7.3.1.9.8.4`
               Status: `pending` — verify bounded storage on the rebuilt CLI.
               Owner: engineering, coordinated compiler window.
@@ -53663,6 +53669,11 @@ silently promoted.
                 controls for the changed ledgers before shared activation.
                 Run `wake_receipts_import_a_full_legacy_ledger_and_finish_partial_settlement`
                 against the actual store at the supported depth.
+                Run `codex_receipt_migration_preserves_quota_hold_and_recovers_settlement`
+                and `kimi_receipt_migration_finishes_saved_resolution_and_preserves_retry`
+                in the rebuilt CLI library. Follow with the existing
+                harness receipt integration entry points. Activation waits
+                for the coordinated build slot after RGX.
             - ID: `PEER-COLLAB.7.3.1.9.8.5`
               Status: `done` — preserve supported receipt directory depth in the checkout.
               Owner: engineering, REASONBRAID-REPAIR-2069 after clean `f862ba63`.
@@ -53857,7 +53868,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.8.3` | `pending` | Bound Kimi settlements while preserving pending and resolved receipt semantics. |
+| 1 | `PEER-COLLAB.4.6.2.6.4.2.3` | `pending` | Make mailbox addresses discoverable for authorized senders, including offline peers. |
+| 1vhw | `PEER-COLLAB.7.3.1.9.8.3` | `done` | The checkout bounds Kimi settlements and preserves exact manual recovery and retry eligibility. |
 | 1vhv | `PEER-COLLAB.7.3.1.9.8.5` | `done` | The actual state-store control opened the index beneath the existing maximum receipt path depth. |
 | 1vhu | `PEER-COLLAB.7.3.1.9.8.2` | `done` | The checkout bounds Codex settled storage and preserves exact quota and retry state. |
 | 1vht | `PEER-COLLAB.7.3.1.9.8.1` | `done` | The checkout keeps exact Pi, Claude Code and DSH receipts in bounded indexes and recovers partial settlement. |
@@ -53922,7 +53934,6 @@ silently promoted.
 | 1uy | `PEER-COLLAB.7.3.1.9.2.8` | `done` | Checkout guide 26 serves the Pi standing-grant setup. Shared activation follows. |
 | 1vb | `PEER-COLLAB.7.3.1.9.6.1` | `done` | Native ACP controls passed for exact session identity, idle, busy, approval and reopen. |
 | 1vb1 | `PEER-COLLAB.7.3.1.9.6.1.1` | `done` | Stock ACP refused an overlapping prompt and reopened the same conversation without starting one. |
-| 1ux | `PEER-COLLAB.4.6.2.6.4.2.3` | `pending` | Let peers discover actionable addresses in their authorized directory without guessing exact names. |
 | 1uv | `PEER-COLLAB.4.6.2.6.4.2.2` | `active` | The API and CLI pass together in an owned cluster. Shared activation is pending under `.4.6.2.6.4.2.2.3`. |
 | 1uw | `PEER-COLLAB.7.3.1.5.4` | `active` | Managed Kimi owner-departure and saved-session recovery checks passed locally. The live rb-debug terminal woke once after explicit arming. Shared activation and a supported native wake in an open stock terminal remain pending. |
 | 1uu | `PEER-COLLAB.7.3.1.9.3.5` | `done` | The stock daemon passed the saved-thread, daemon-restart and terminal-receipt probes. Shared activation remains separate. |
@@ -99709,3 +99720,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Under the existing writer lease the state store retains its lock, same-volume checks, atomic replacement and durable directory publication. The linked regression exercises a full legacy ledger and an interrupted settlement at the supported depth.
 - [x] **LOCKSTEP** — Update the mdBook's Pi, Claude Code, DSH and Codex receipt storage qualification, then run `make book`. Continue at `PEER-COLLAB.7.3.1.9.8.3` for Kimi.
 - Commit: REASONBRAID-REPAIR-2069 (leaf PEER-COLLAB.7.3.1.9.8.5).
+
+## Change record — PEER-COLLAB.7.3.1.9.8.3
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2070 | Bound Kimi wake settlements and preserve exact resolution
+- Behavior: The checkout stores exact settled Kimi mailbox IDs in bounded records under the existing session scope. It keeps older pending receipts and replays the exact completed resolution if the write was interrupted. Confirmed unsubmitted wakes remain eligible. Automatic completion preserves the latest existing manual resolution.
+- Limits: An isolated control linked the current Kimi receipt code, index and actual state store with cached dependencies. Linked CLI and stock Kimi verification remain under `PEER-COLLAB.7.3.1.9.8.4`. This slice addresses receipt storage for the existing saved-session path.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Kimi adds every completed message to the same limited record that holds its pending turn and most recent manual resolution.
+- [x] **ROOT CAUSE** — The historical settled set and current dispatch and reconciliation receipt share one snapshot. Moving completion to a second record requires persisting the exact manual outcome before clearing the pending ID.
+- [x] **FIX** — Import old settled keys under the owning writer lock. Record completion intent and any manual resolution in the live ledger. Publish the exact settled key, then clear the pending slot. A later check finishes an interrupted completion while retaining its original receipt and timestamp.
+- [x] **FOCUSED CHECK / ADDRESSED** — The isolated `kimi_receipt_migration_finishes_saved_resolution_and_preserves_retry` control passed with the actual state store. It checks legacy IDs, pending correlation, refusal by the old reader, saved manual completion across reopen, repeated and conflicting resolutions, automatic completion and confirmed unsubmitted eligibility. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Native dispatch admission, approvals and held states stay in their existing session scope. The rebuilt integration checks for all five harnesses are scheduled before shared activation.
+- [x] **LOCKSTEP** — Update the mdBook's Kimi resolution guidance and run `make book`. Continue at `PEER-COLLAB.4.6.2.6.4.2.3` for authorized peer address discovery while the coordinated build checks wait.
+- Commit: REASONBRAID-REPAIR-2070 (leaf PEER-COLLAB.7.3.1.9.8.3).

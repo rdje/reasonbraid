@@ -262,9 +262,7 @@ impl HostWakeProfile {
             Self::Dsh(profile) => ("DSH", profile.install(cfg, api, role)),
         };
         let installed = result.map_err(|error| {
-            CliError::state(format!(
-                "Saved the mailbox connection. Could not configure {harness} wake. {error}"
-            ))
+            CliError::state(format!("Could not configure {harness} wake. {error}"))
         })?;
         let action = if installed {
             "Saved the host"
@@ -398,7 +396,14 @@ pub async fn run_connect(
         Ok("Paired a Kimi Code session. Check rb mailbox listener status --harness.\n".to_owned())
     } else if let Some(profile) = wake_profile {
         let role = resolve_principal(writer.state(), &name)?;
-        profile.install(cfg, &api, &role)
+        profile
+            .install(cfg, &api, &role)
+            .map_err(|error| match error {
+                CliError::State(detail) => {
+                    CliError::state(format!("Saved the mailbox connection. {detail}"))
+                }
+                other => other,
+            })
     } else {
         Ok(String::new())
     };
@@ -435,6 +440,43 @@ pub async fn run_connect(
         "Connected {} to {server}.\n{listener}{harness}{next}\n",
         name.escape_debug()
     ))
+}
+
+/// Apply a host wake profile to an existing saved mailbox connection.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub async fn run_listener_reconcile(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let name = mailbox_role_name(state, selected_role)?;
+    let saved = state
+        .principals
+        .get(name)
+        .filter(|principal| principal.kind == "role")
+        .ok_or_else(|| {
+            CliError::usage("Choose a saved role name to reconcile its listener.".into())
+        })?;
+    let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
+    let identity = mailbox_identity(&api, &role.id).await?;
+    if identity.principal_id != saved.id || identity.tenant_id != saved.tenant {
+        return Err(CliError::state(
+            "The server did not verify the saved mailbox role and tenant.".into(),
+        ));
+    }
+    let tenant = identity
+        .tenant_id
+        .parse()
+        .map_err(|_| CliError::Malformed("the server returned an invalid mailbox tenant".into()))?;
+    let profile = HostWakeProfile::read(&api.base, tenant, &identity.name)?.ok_or_else(|| {
+        CliError::usage("Provide a host wake profile for this mailbox role.".into())
+    })?;
+    let harness = profile.install(cfg, &api, &role)?;
+    let listener = run_listener_start(cfg, state, Some(name), explicit_server, true)
+        .await
+        .map_err(|error| CliError::state(format!("Applied the host wake profile. {error}")))?;
+    Ok(format!("{listener}{harness}"))
 }
 
 fn mailbox_role_name<'a>(

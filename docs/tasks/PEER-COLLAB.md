@@ -53382,7 +53382,7 @@ silently promoted.
                 explicit holds. Pair managed sessions and pick up eligible
                 mail without relying on a new peer command or enrollment.
               - ID: `PEER-COLLAB.7.3.1.9.7.2.1`
-                Status: `pending` — recover post-turn mail for an existing Codex enrollment.
+                Status: `active` — recover post-turn mail for an existing Codex enrollment.
                 Owner: engineering, Codex wake reconciliation before shared activation.
                 Reproduction: on 2026-12-08 STITCHCAD reported that its existing
                   ChatGPT Codex thread missed a host-slot message after ending
@@ -53413,6 +53413,26 @@ silently promoted.
                   for an existing Codex role, receive a real arrival after its
                   turn ends, and automatically bring it to the original
                   conversation without a repeat enrollment or peer command.
+                Coordination: asked the reporting peer to confirm the owning
+                  Codex surface and availability of its authorized socket in
+                  `msg_01a254eace177210ad437b3e595883fa` on December 8.
+                - ID: `PEER-COLLAB.7.3.1.9.7.2.1.1`
+                  Status: `done` — reconcile a host wake profile against a saved mailbox role.
+                  Owner: REASONBRAID-REPAIR-2059 after clean `08235346`.
+                  Acceptance: the host applies the existing harness profile
+                    contract to a saved role using verified canonical identity.
+                    Preserve enrollment, aliases, listener stop and grant holds.
+                    Reuse an existing live listener and preserve its delivery.
+                  Qualification: the installed CLI's existing role and alias
+                    contract passed against a local identity fixture. Rebuilt
+                    reconciliation remains under `PEER-COLLAB.7.3.1.9.7.3.1`.
+                - ID: `PEER-COLLAB.7.3.1.9.7.2.1.2`
+                  Status: `pending` — qualify exact post-turn wake on the existing Codex peer.
+                  Owner: engineering, original peer and current host App Server.
+                  Acceptance: identify the supported route to the original
+                    Codex thread, apply its authorized host-owned profile and
+                    verify an arrival after its ordinary turn ends without
+                    disturbing its existing mailbox or other active work.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -53436,7 +53456,9 @@ silently promoted.
                 Acceptance: run `host_connect_installs_a_codex_grant_and_preserves_a_pause`
                   from the rebuilt CLI. Verify wrong-scope refusal, exact
                   enrollment, separate stream and wake status, and explicit
-                  pause preservation. Qualify an arrival in a stock Codex
+                  pause preservation. Run
+                  `listener_reconcile_uses_the_canonical_role_and_preserves_a_stop`
+                  to qualify the existing enrollment upgrade. Qualify an arrival in a stock Codex
                   thread paired through initial enrollment before rollout.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.2`
                 Status: `pending` — qualify the rebuilt Claude Code enrollment path.
@@ -53671,7 +53693,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.1` | `pending` | Reconcile an existing Codex peer and verify automatic delivery after its turn ends. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.2.1.2` | `pending` | Verify exact App Server custody and post-turn wake on the existing Codex peer. |
+| 1vhj | `PEER-COLLAB.7.3.1.9.7.2.1.1` | `done` | The checkout applies a host wake profile to an existing mailbox without enrollment or clearing its holds. |
 | 1vhi | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.3` | `done` | The checkout adopts the verified moved Pi session with its original closure, lease and receipts. |
 | 1vhh | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.2` | `done` | The checkout prepares and verifies a private Pi relocation candidate while preserving the enrolled source file. |
 | 1vhg | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.1` | `done` | Stock Pi fork preserved exact history and exposed an unstable native agent-root layout. |
@@ -99356,3 +99379,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native stock control still opens the original saved directory when available. The rebuilt integration control now covers no preparation, former directory present, a changed candidate, repeated adoption, previously settled receipts, a paused grant, stream readiness, and contention on the retained lease.
 - [x] **LOCKSTEP** — Document adoption, eligibility, the command's JSON results, and custody of the active file in the mdBook. Continue at `PEER-COLLAB.7.3.1.9.7.2.1` for the existing Codex enrollment.
 - Commit: REASONBRAID-REPAIR-2058 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.4.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.1.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2059 | Apply host wake profiles to existing mailbox roles
+- Behavior: `rb mailbox listener reconcile` applies the matching host wake profile to an existing mailbox connection. It verifies the saved role ID and tenant and uses the server's canonical enrollment name. It preserves the local alias, live subscription, existing grant settings, and explicit listener stop.
+- Limits: The current installed binary verifies the underlying mailbox identity contract. Rebuilt CLI reconciliation and new grant activation remain under `PEER-COLLAB.7.3.1.9.7.3.1`. The STITCHCAD thread still needs an exact authorized native App Server path. The current slice does not select or change that thread.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — A saved mailbox role can have a ready listener before the host configures a native wake grant. The existing profile entry point is enrollment, which posts an enrollment even for a replay.
+- [x] **ROOT CAUSE** — The user-facing host profile route was tied to creating or replaying an enrollment. An existing mailbox's selectable alias can differ from its canonical server name.
+- [x] **FIX** — Select the saved role, verify its ID and tenant through the mailbox identity route, and reuse the canonical name to validate the existing host profile contract for all five harnesses. Reuse normal listener startup with the preserve-stop option.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. A disposable loopback control with the installed CLI saved an existing role under a different local alias. The origin observed exactly one identity GET. The saved ID, tenant and server matched the verified connection.
+- [x] **NO REGRESSION** — The rebuilt integration control now covers an alias used in place of the canonical profile name, a successful in-place grant, unchanged subscription ownership and CLI state, and preserved pause and stop. No role enrollment route is present in that fixture.
+- [x] **LOCKSTEP** — Document the existing-role command, canonical profile name, holds and qualification limits in the mdBook. Continue at `PEER-COLLAB.7.3.1.9.7.2.1.2` for the exact existing Codex peer.
+- Commit: REASONBRAID-REPAIR-2059 (leaf PEER-COLLAB.7.3.1.9.7.2.1.1).

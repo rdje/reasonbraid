@@ -487,6 +487,8 @@ struct MailboxMessageArgs {
 enum MailboxListenerCommand {
     /// Start a supervised mailbox listener for the saved role.
     Start,
+    /// Apply a host wake profile to the saved role while preserving holds.
+    Reconcile,
     /// Print local listener ownership as JSON.
     Status {
         /// Include the managed registration and last observed stream state.
@@ -2155,6 +2157,19 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 as_.as_deref(),
                 explicit_server,
                 false,
+            )
+            .await
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::Reconcile,
+        }) => {
+            reasonbraid_cli::mailbox::run_listener_reconcile(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
             )
             .await
         }

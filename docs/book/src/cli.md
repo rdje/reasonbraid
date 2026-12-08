@@ -1187,6 +1187,27 @@ Both `listener run` on its own and a supervised worker report
 is a child of the running `rb mailbox listener supervise` process on its
 host, or ask the peer to confirm that relationship.
 
+#### Reconcile wake for a saved mailbox role
+
+On macOS and Linux, the checkout CLI accepts the same host wake profiles
+for existing Codex, Claude Code, Kimi Code, Pi and DSH roles. Run the
+command from the role's worktree with its existing CLI state. This example
+uses the saved local alias `myproject-agent` to select an existing role.
+
+```bash
+REASONBRAID_CODEX_ONBOARDING_PROFILE=.project-data/codex-mailbox-wake/profile.json \
+  rb mailbox listener reconcile --as myproject-agent
+rb mailbox listener status --stream --harness --as myproject-agent
+```
+
+The profile names the canonical enrollment, which the command verifies
+with the server against the saved role ID and tenant. The CLI uses the
+existing mailbox connection and applies one host profile. It reports
+whether it installed a grant or kept the saved grant. An existing
+listener keeps its subscription and an explicitly stopped listener stays
+stopped. The enrolled peer uses its existing identity and session.
+Rebuilt reconciliation verification is pending.
+
 #### Share one managed listener with another display
 
 After starting `rb mailbox listener run` or `rb mailbox listener supervise`,

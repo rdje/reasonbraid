@@ -818,8 +818,9 @@ the settlement under its receipt ID. Keep the whole receipt directory when
 preserving local state. An earlier CLI rejects the upgraded format. The existing
 `reserve`, `status` and `settle` examples apply after migration, including
 returning the original receipt for a repeated settlement. Rebuilt CLI
-verification of this storage change is pending, including compatibility
-for existing directories near the state path's maximum depth.
+verification of this storage change is pending. An isolated state-store
+check verified that the indexes work beneath the deepest existing
+supported receipt directory.
 
 ### Opt in to mailbox wake in Pi
 
@@ -1184,8 +1185,9 @@ quota observation and retry limit in the original role and thread scope.
 If the worker stops after recording settlement, the next active check
 finishes clearing the pending receipt before considering more mail. Keep
 the entire receipt directory when saving local state. Earlier builds reject
-the updated format. Rebuilt CLI verification and compatibility for existing
-directories near the state path's maximum depth are pending.
+the updated format. The index opens beneath the verified receipt directory,
+so an existing supported state path still works. Rebuilt CLI verification
+is pending.
 
 A lost queue reply leaves the receipt `unconfirmed` until the same check
 establishes a terminal outcome. The latest interrupted or failed turn still

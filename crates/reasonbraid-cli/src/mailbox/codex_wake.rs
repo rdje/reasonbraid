@@ -5,7 +5,7 @@ use super::{
     listener_path, mailbox_read_error, role_mailbox,
     session::{read_input, wake, Pairing, Unavailable},
     wake::candidate_page,
-    wake_receipt::index::SettledMessages,
+    wake_receipt::index::{Index, SettledMessages},
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
 use reasonbraid_core::{AgentRoleId, MailboxMessageRef, UtcTimestamp};
@@ -217,7 +217,7 @@ mod tests {
         let version = serde_json::to_value(&loaded.settled).unwrap();
         assert_eq!(version, "indexed_v1");
         assert!(serde_json::from_value::<Vec<MailboxMessageRef>>(version).is_err());
-        SettledMessages::record(&receipt.settled, &current).unwrap();
+        receipt.settled().record_message(&current).unwrap();
         drop(receipt);
 
         let receipt = ReceiptStore::open(&path).unwrap();
@@ -232,15 +232,17 @@ mod tests {
 
 struct ReceiptStore {
     record: MailboxRecord,
-    settled: PathBuf,
 }
 
 impl ReceiptStore {
     fn open(path: &Path) -> Result<Self, CliError> {
         Ok(Self {
             record: MailboxRecord::open(path)?,
-            settled: path.join("settled-index"),
         })
+    }
+
+    fn settled(&self) -> Index<'_> {
+        Index::new(self.record.scope(), "settled-index")
     }
 
     fn load(&self) -> Result<Ledger, CliError> {
@@ -253,7 +255,7 @@ impl ReceiptStore {
             })
             .transpose()?
             .unwrap_or_default();
-        let migrated = ledger.settled.migrate(&self.settled)?;
+        let migrated = ledger.settled.migrate(self.settled())?;
         let completed = ledger
             .pending
             .as_ref()
@@ -277,12 +279,12 @@ impl ReceiptStore {
     }
 
     fn contains(&self, message: &MailboxMessageRef) -> Result<bool, CliError> {
-        SettledMessages::contains(&self.settled, message)
+        self.settled().contains_message(message)
     }
 
     fn settle(&self, ledger: &Ledger, message: &MailboxMessageRef) -> Result<(), CliError> {
         // A restart can clear the pending slot from this durable settlement.
-        SettledMessages::record(&self.settled, message)?;
+        self.settled().record_message(message)?;
         self.save(ledger)
     }
 }

@@ -53661,9 +53661,11 @@ silently promoted.
               Acceptance: run focused legacy, partial publication,
                 repeated settlement, native continuation and sustained-size
                 controls for the changed ledgers before shared activation.
+                Run `wake_receipts_import_a_full_legacy_ledger_and_finish_partial_settlement`
+                against the actual store at the supported depth.
             - ID: `PEER-COLLAB.7.3.1.9.8.5`
-              Status: `pending` — preserve supported receipt directory depth.
-              Owner: engineering, indexed-storage compatibility before Kimi adoption.
+              Status: `done` — preserve supported receipt directory depth in the checkout.
+              Owner: engineering, REASONBRAID-REPAIR-2069 after clean `f862ba63`.
               Reproduction: the installed CLI reserved and settled a
                 disposable Pi message with a 60-component state root and a
                 64-component exact receipt directory. The new shared
@@ -53677,6 +53679,9 @@ silently promoted.
                 directory using the same private, same-volume, no-symlink
                 traversal. Verify the supported baseline depth and preserve
                 existing writer lock and durable publication rules.
+              Qualification: the actual state-store control migrated and
+                reopened the exact index beneath a 64-component scope.
+                Rebuilt CLI verification stays in `PEER-COLLAB.7.3.1.9.8.4`.
           - ID: `PEER-COLLAB.7.3.1.9.9`
             Status: `pending` — surface overdue host handoffs when a reserved slot goes silent.
             Owner: engineering, host coordination after wake rollout.
@@ -53852,7 +53857,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.8.5` | `pending` | Preserve indexed receipt storage at the existing supported state depth before extending the format to Kimi. |
+| 1 | `PEER-COLLAB.7.3.1.9.8.3` | `pending` | Bound Kimi settlements while preserving pending and resolved receipt semantics. |
+| 1vhv | `PEER-COLLAB.7.3.1.9.8.5` | `done` | The actual state-store control opened the index beneath the existing maximum receipt path depth. |
 | 1vhu | `PEER-COLLAB.7.3.1.9.8.2` | `done` | The checkout bounds Codex settled storage and preserves exact quota and retry state. |
 | 1vht | `PEER-COLLAB.7.3.1.9.8.1` | `done` | The checkout keeps exact Pi, Claude Code and DSH receipts in bounded indexes and recovers partial settlement. |
 | 1vhs | `PEER-COLLAB.7.3.1.2.6.3.3.3.1` | `done` | The old ledger cannot link a settled mailbox message to its native turn without independent evidence. |
@@ -99689,3 +99695,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All standalone and managed paths use the original role/thread receipt scope and write lock. Existing dispatch and quota policy stay in place. The native quota fixture coverage is scheduled against the rebuilt CLI.
 - [x] **LOCKSTEP** — Update the mdBook's Codex receipt lifecycle and upgrade guidance and run `make book`. Continue at `PEER-COLLAB.7.3.1.9.8.5` for receipt-directory depth before Kimi.
 - Commit: REASONBRAID-REPAIR-2068 (leaf PEER-COLLAB.7.3.1.9.8.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.8.5
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2069 | Preserve supported depth for indexed wake receipts
+- Behavior: The indexed receipt store opens its files beneath the verified role and native session directory. This preserves existing supported receipt paths while retaining the original limit on caller-selected state paths. Child writes require the owning receipt writer.
+- Limits: An isolated control linked the current state-store and index source with cached dependencies. It exercised the actual file, lock, and path handling. The full rebuilt CLI and stock native coverage remain in `PEER-COLLAB.7.3.1.9.8.4`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The installed CLI reserved and settled a disposable Pi receipt at 64 directory components. The same scope's new shared index needs two local child components. The regular repository-relative opener rejects that full indexed path.
+- [x] **ROOT CAUSE** — The initial index used independent repository-relative lookup for each file. The same operand included both the validated caller scope and the index's internal descendants.
+- [x] **FIX** — Retain the verified directory while reading its index. Walk bounded relative descendants on the same descriptor and volume, preserve worktree and ignore checks, and require the owning scope's active writer lock for publication. Codex and the shared Pi, Claude Code and DSH ledger use the same path handling.
+- [x] **FOCUSED CHECK / ADDRESSED** — The isolated current state store migrated old IDs and reopened settled entries in a 66-component index beneath a 64-component receipt scope. It refused the same full path at the public root opener and rejected traversal, `.git`, symlinks and writes from a read-only scope. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Under the existing writer lease the state store retains its lock, same-volume checks, atomic replacement and durable directory publication. The linked regression exercises a full legacy ledger and an interrupted settlement at the supported depth.
+- [x] **LOCKSTEP** — Update the mdBook's Pi, Claude Code, DSH and Codex receipt storage qualification, then run `make book`. Continue at `PEER-COLLAB.7.3.1.9.8.3` for Kimi.
+- Commit: REASONBRAID-REPAIR-2069 (leaf PEER-COLLAB.7.3.1.9.8.5).

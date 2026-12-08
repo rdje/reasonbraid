@@ -268,7 +268,7 @@ pub(crate) fn load_mailbox(path: &std::path::Path) -> Result<StateFile, CliError
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) use unix::{
     mailbox_workspace_root, open_mailbox_worktree_input, read_mailbox_host_profile,
-    read_optional_mailbox_host_profile, MailboxRecord,
+    read_optional_mailbox_host_profile, MailboxRecord, MailboxRecordReader, MailboxRecordScope,
 };
 
 #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
@@ -295,7 +295,7 @@ mod unix {
     use std::io::{Read, Write};
     use std::os::unix::ffi::OsStrExt;
     use std::os::unix::fs::MetadataExt;
-    use std::path::{Component, Path};
+    use std::path::{Component, Path, PathBuf};
     use std::process::Command;
 
     use rustix::fs::{self, AtFlags, FlockOperation, Mode, OFlags};
@@ -495,6 +495,15 @@ mod unix {
         Ok(parts)
     }
 
+    fn check_mailbox_components(parts: &[OsString]) -> Result<(), CliError> {
+        if parts.iter().any(|part| part == ".git") {
+            return Err(invalid(
+                "select a local state directory outside Git metadata",
+            ));
+        }
+        Ok(())
+    }
+
     fn descend(
         root: &File,
         parts: &[OsString],
@@ -547,8 +556,14 @@ mod unix {
     struct Directory {
         file: File,
         device: u64,
+        mailbox: Option<MailboxLocation>,
         #[cfg(test)]
         fault: Option<Checkpoint>,
+    }
+
+    struct MailboxLocation {
+        root: PathBuf,
+        relative: PathBuf,
     }
 
     enum SnapshotRead {
@@ -584,13 +599,11 @@ mod unix {
                 path
             };
             let parts = components(relative)?;
-            if guard_worktree && parts.iter().any(|part| part == ".git") {
-                return Err(invalid(
-                    "select a local state directory outside Git metadata",
-                ));
-            }
-            if guard_worktree && !reasonbraid_source(root_path) {
-                require_ignored_state(root_path, relative)?;
+            if guard_worktree {
+                check_mailbox_components(&parts)?;
+                if !reasonbraid_source(root_path) {
+                    require_ignored_state(root_path, relative)?;
+                }
             }
             let root = File::from(
                 fs::open(root_path, DIRECTORY, Mode::empty())
@@ -617,6 +630,35 @@ mod unix {
                 descend(&root, &parts, device, create, guard_worktree)?.map(|file| Self {
                     file,
                     device,
+                    mailbox: guard_worktree.then(|| MailboxLocation {
+                        root: root_path.to_owned(),
+                        relative: relative.to_owned(),
+                    }),
+                    #[cfg(test)]
+                    fault: None,
+                }),
+            )
+        }
+
+        fn mailbox_descendant(&self, path: &Path, create: bool) -> Result<Option<Self>, CliError> {
+            let location = self
+                .mailbox
+                .as_ref()
+                .ok_or_else(|| invalid("missing mailbox state location"))?;
+            let parts = components(path)?;
+            check_mailbox_components(&parts)?;
+            let relative = location.relative.join(path);
+            if !reasonbraid_source(&location.root) {
+                require_ignored_state(&location.root, &relative)?;
+            }
+            Ok(
+                descend(&self.file, &parts, self.device, create, true)?.map(|file| Self {
+                    file,
+                    device: self.device,
+                    mailbox: Some(MailboxLocation {
+                        root: location.root.clone(),
+                        relative,
+                    }),
                     #[cfg(test)]
                     fault: None,
                 }),
@@ -888,6 +930,36 @@ mod unix {
 
     pub(crate) struct MailboxRecordReader(Directory);
 
+    /// A mailbox record's verified directory, with optional writer ownership.
+    #[derive(Clone, Copy)]
+    pub(crate) struct MailboxRecordScope<'a> {
+        directory: &'a Directory,
+        lock: Option<&'a File>,
+    }
+
+    impl MailboxRecordScope<'_> {
+        pub(crate) fn read_child(self, path: &Path) -> Result<Option<Vec<u8>>, CliError> {
+            self.directory
+                .mailbox_descendant(path, false)?
+                .map_or(Ok(None), |directory| {
+                    directory.read_snapshot(SnapshotRead::Current)
+                })
+        }
+
+        pub(crate) fn open_child(self, path: &Path) -> Result<MailboxRecord, CliError> {
+            let parent_lock = self
+                .lock
+                .ok_or_else(|| invalid("mailbox descendants require an owned writer"))?;
+            self.directory.check_lock(parent_lock)?;
+            let directory = self
+                .directory
+                .mailbox_descendant(path, true)?
+                .ok_or_else(|| invalid("local state directory is missing"))?;
+            let lock = directory.lock()?;
+            Ok(MailboxRecord(Publication { directory, lock }))
+        }
+    }
+
     pub(crate) fn read_mailbox_host_profile(path: &Path) -> Result<Vec<u8>, CliError> {
         read_optional_mailbox_host_profile(path)?
             .ok_or_else(|| invalid("use a private host profile in the current Git worktree"))
@@ -935,6 +1007,13 @@ mod unix {
     }
 
     impl MailboxRecordReader {
+        pub(crate) fn scope(&self) -> MailboxRecordScope<'_> {
+            MailboxRecordScope {
+                directory: &self.0,
+                lock: None,
+            }
+        }
+
         pub(crate) fn read(&self) -> Result<Option<Vec<u8>>, CliError> {
             self.0.read_bytes()
         }
@@ -970,6 +1049,13 @@ mod unix {
     }
 
     impl MailboxRecord {
+        pub(crate) fn scope(&self) -> MailboxRecordScope<'_> {
+            MailboxRecordScope {
+                directory: &self.0.directory,
+                lock: Some(&self.0.lock.file),
+            }
+        }
+
         pub(crate) fn read(path: &Path) -> Result<Option<Vec<u8>>, CliError> {
             Self::reader(path)?.map_or(Ok(None), |record| record.read())
         }

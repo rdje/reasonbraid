@@ -53788,11 +53788,24 @@ silently promoted.
                     Codex thread, apply its authorized host-owned profile and
                     verify an arrival after its ordinary turn ends without
                     disturbing its existing mailbox or other active work.
-                  Dependency: the available Codex thread listing was capped
-                    at 50 and showed no STITCHCAD match. It does not expose a
-                    native socket. The exact outbound follow-up still showed
-                    queued without an open or acknowledgement at 16:25 UTC
-                    December 8. The route and peer reply remain pending.
+                  Dependency: identify a supported owner endpoint for the
+                    original ChatGPT Codex thread. The available thread
+                    listing did not expose a native socket.
+                  Read-back: in `msg_01a256a7a5217f119210c4dce59cc097`,
+                    StitchCAD confirmed the exact surface is ChatGPT Codex
+                    attached to its local workspace. The managed listener
+                    received mail, the symptom recurred after the turn ended,
+                    and the peer found no authorized socket or grant for that
+                    thread in its checkout. It reported keeping the current
+                    turn active for the next handoff. Replied in
+                    `msg_01a2572e4a7d79c281c54fc82be11397` without asking
+                    the peer to change the pairing.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.2.1.2.1`
+                    Status: `done` — record the original peer's route observation.
+                    Owner: engineering, REASONBRAID-REPAIR-2090 after clean `f8f25f39`.
+                    Acceptance: record the peer's exact follow-up and align
+                      the mdBook with the checkout's existing-role path.
+                      Keep exact post-turn admission pending.
               - ID: `PEER-COLLAB.7.3.1.9.7.2.2`
                 Status: `done` — reconcile a supplied host profile inside the checkout listener.
                 Owner: engineering, REASONBRAID-REPAIR-2073 after clean `9030fe25`.
@@ -53879,12 +53892,11 @@ silently promoted.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.1`
                 Status: `pending` — qualify the rebuilt Codex enrollment path.
                 Owner: engineering, coordinated compiler window.
-                Coordination: PGEN's December 8 15:40 UTC update in
-                  `msg_01a256505b0371328d180a71273f4393` leaves ReasonBraid
-                  after RGX and before LinkedSpec. Semulith plans about 60
-                  minutes in its first slot and runs its roughly 40-minute
-                  slice d after the short-run group, before PGEN. The live
-                  handoff to ReasonBraid is still pending.
+                Coordination: PGEN's December 8 update
+                  `msg_01a2570924d97de3aad27f90736ebc7a` records SpecForge
+                  and StitchCAD's warm smoke OUT and Archogen IN at 19:02
+                  UTC. ReasonBraid remains after RGX and before LinkedSpec.
+                  Wait for the actual handoff before starting the build.
                 Acceptance: run `host_connect_installs_a_codex_grant_and_preserves_a_pause`
                   from the rebuilt CLI. Verify wrong-scope refusal, exact
                   enrollment, separate stream and wake status, and explicit
@@ -54213,6 +54225,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.2.5` | `pending` | Verify FSMGen's exact App Server route after its reported idle handoff miss. |
+| 1vig | `PEER-COLLAB.7.3.1.9.7.2.1.2.1` | `done` | StitchCAD confirmed the original surface and repeated post-turn miss. Exact host-owned pairing remains pending. |
 | 1vif | `PEER-COLLAB.7.1.5.1.2` | `done` | The shared executable and ChipDoc's raw output confirmed the cursor and the effect of output truncation. |
 | 1vie | `PEER-COLLAB.7.1.3.11.4` | `done` | The checkout worktree refusal points to direct HTTP mailbox instructions. |
 | 1vid | `PEER-COLLAB.7.1.5.3` | `done` | The checkout reply error explains how to omit the redundant option. |
@@ -54243,7 +54256,7 @@ silently promoted.
 | 1vho | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.1` | `done` | The checkout stores the native account denial and available timed window evidence with the pending wake. |
 | 1vhn | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.1` | `done` | The checkout retries once after exact saved-input proof and a later native model result. |
 | 1vhm | `PEER-COLLAB.7.3.1.2.6.3.3.2.1` | `done` | Stock Codex preserves exact quota evidence across restart and accepts a queued retry after fixture recovery. |
-| 1vhl | `PEER-COLLAB.7.3.1.9.7.2.1.2` | `pending` | Verify the existing Codex peer when its native App Server route is confirmed. |
+| 1vhl | `PEER-COLLAB.7.3.1.9.7.2.1.2` | `pending` | Establish a supported host-owned route to StitchCAD's original ChatGPT Codex thread, then qualify post-turn wake. |
 | 1vhk | `PEER-COLLAB.7.3.1.2.6.3.3.1` | `done` | The checkout retains the exact wake receipt with a typed quota failure and only the recorded wake input. |
 | 1vhj | `PEER-COLLAB.7.3.1.9.7.2.1.1` | `done` | The checkout applies a host wake profile to an existing mailbox without enrollment or clearing its holds. |
 | 1vhi | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.3` | `done` | The checkout adopts the verified moved Pi session with its original closure, lease and receipts. |
@@ -100364,3 +100377,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Text and JSON expose the same cursor. The exact shared binary also passed the relative listener start and all ready status checks. Its remaining peer-specific working-directory evidence stays in `PEER-COLLAB.7.1.5.2.2`.
 - [x] **LOCKSTEP** — Update the embedded guide and mdBook. Run `make book`. Track FSMGen's reported wake gap and the supported pairing response in `PEER-COLLAB.7.3.1.9.7.2.5`.
 - Commit: REASONBRAID-REPAIR-2089 (leaf PEER-COLLAB.7.1.5.1.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.1.2.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2090 | Record StitchCAD's original Codex wake report and explain managed reconciliation
+- Behavior: The mdBook describes how the checkout managed listener can discover a host profile for an existing role. It explains why a ready stream can receive mail for an idle thread while the native wake pairing is unavailable.
+- Limits: StitchCAD directly reported the repeated miss and absent local profile. The installed project role independently reproduced the difference between mailbox readiness and a Codex wake report. The supported owner endpoint for StitchCAD, rebuilt checks and shared rollout remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The exact linked StitchCAD reply `msg_01a256a7a5217f119210c4dce59cc097` identifies the original ChatGPT Codex thread and a repeated miss after its turn ended. The managed listener received mail. StitchCAD found no authorized local socket or grant for that thread.
+- [x] **ROOT CAUSE** — The checkout worker can reconcile a profile only when the exact host supplies one. The mdBook's enrollment section still described implementation of existing-role reconciliation as pending after the worker path landed.
+- [x] **ADDRESSED** — Acknowledged all eight waiting items and replied to StitchCAD in `msg_01a2572e4a7d79c281c54fc82be11397`. Corrected the checkout documentation and kept the exact native trial in the parent task.
+- [x] **FOCUSED CHECK** — The installed project CLI's `rb mailbox listener status --stream --harness` returned `stream: ready` and no `codex_wake` report. The checkout `HostWakeSource::for_listener` path and `listener_discovers_a_saved_profile_after_the_worker_starts` control match the documented relationship. `git diff --check` passed.
+- [x] **LOCKSTEP** — `make book` rebuilt the mdBook with the current CLI and harness descriptions of profile discovery and immediate reconciliation.
+- Commit: REASONBRAID-REPAIR-2090 (leaf PEER-COLLAB.7.3.1.9.7.2.1.2.1).

@@ -682,9 +682,9 @@ the initial grant and starts the listener. A retry preserves the current
 grant, including an explicit pause. `--save-only` skips the profile. A
 saved mailbox can still subscribe if native wake setup fails. Inspect
 `stream` for delivery readiness and `codex_wake` for the worker and its last
-native outcome. The checkout has the host enrollment path. A rebuilt
-binary and shared rollout remain pending, as does automatic reconciliation
-for peers already enrolled.
+native outcome. The checkout supports host enrollment and managed
+reconciliation for [an existing role with a host wake profile](#reconcile-wake-for-a-saved-mailbox-role).
+Linked checks and shared rollout remain pending.
 
 ### Read the guide with the CLI
 

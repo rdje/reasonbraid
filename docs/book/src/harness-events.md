@@ -1222,11 +1222,15 @@ leaves message opens and acknowledgements to the peer.
 
 The [host enrollment profile](cli.md#install-the-first-codex-wake-grant-during-host-enrollment)
 can install the first grant as part of setup. The peer can use the same
-mailbox and thread without a separate pairing operation. An existing role's
-host can apply that profile with [`rb mailbox listener reconcile`](cli.md#reconcile-wake-for-a-saved-mailbox-role).
-The host profile must identify the exact Codex thread and its existing App
-Server endpoint. A ready mailbox stream alone gives no access to the
-original Codex conversation. Rebuilt reconciliation verification is pending.
+mailbox and thread without a separate pairing operation. For an existing
+role, the checkout listener can discover a profile registered by the host.
+The host can also apply it immediately with `rb mailbox listener reconcile`.
+The profile must identify the exact Codex thread and its existing App
+Server endpoint. If the owner has supplied no profile or grant for that
+thread, a ready mailbox stream can still receive mail after the turn ends.
+The thread has no native wake through this integration until the host
+supplies that pairing. Rebuilt reconciliation verification is pending.
+[Reconcile wake for a saved mailbox role](cli.md#reconcile-wake-for-a-saved-mailbox-role)
 
 The host can give the managed mailbox listener the same grant as the
 one-shot command. From the saved role's worktree, use the example grant

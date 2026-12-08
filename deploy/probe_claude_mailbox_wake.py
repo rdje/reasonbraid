@@ -25,6 +25,7 @@ WAKE = (
     "Check the ReasonBraid mailbox for newly arrived coordination messages "
     "and summarize what needs attention."
 )
+APPROVAL_CALL_ID = "toolu_rb_approval_fixture"
 INPUT_LABELS = (
     (WAKE, "wake"),
     ("Hold for message", "busy"),
@@ -79,15 +80,17 @@ def require(condition, detail):
         raise RuntimeError(detail)
 
 
-def response_frames(model, tool=False):
+def response_frames(model, tool=False, approval_call=None):
     message = {
         "type": "message", "role": "assistant", "id": f"msg_{uuid4().hex}",
         "model": model, "content": [], "stop_reason": None, "stop_sequence": None,
         "usage": {"input_tokens": 20, "output_tokens": 1},
     }
     if tool:
-        block = {"type": "tool_use", "id": "toolu_rb_approval_fixture", "name": "Bash", "input": {}}
-        arguments = {"command": "printf reasonbraid-fixture", "description": "ReasonBraid approval fixture"}
+        name, arguments = approval_call or ("Bash", {
+            "command": "printf reasonbraid-fixture", "description": "ReasonBraid approval fixture",
+        })
+        block = {"type": "tool_use", "id": APPROVAL_CALL_ID, "name": name, "input": {}}
         delta = {"type": "input_json_delta", "partial_json": json.dumps(arguments)}
     else:
         block = {"type": "text", "text": ""}
@@ -121,7 +124,7 @@ def latest_user_input(messages):
 
 
 @contextmanager
-def provider_fixture(*, resumed_history=None):
+def provider_fixture(*, resumed_history=None, approval_call=None):
     requests = Queue()
     resume_busy = Event()
     resume_interrupted = Event()
@@ -147,6 +150,12 @@ def provider_fixture(*, resumed_history=None):
             content = latest_user_input(request["messages"])
             # A resumed Claude turn can merge consecutive user blocks.
             position, label = max((content.rfind(marker), label) for marker, label in INPUT_LABELS)
+            last_content = request["messages"][-1]["content"]
+            if approval_call and isinstance(last_content, list) and any(
+                block.get("type") == "tool_result" and block.get("tool_use_id") == APPROVAL_CALL_ID
+                for block in last_content
+            ):
+                position, label = 0, "approval-result"
             if position < 0:
                 requests.put("unrecognized fixture input")
                 self.send_error(400)
@@ -164,7 +173,7 @@ def provider_fixture(*, resumed_history=None):
             if wait is not None and not wait.wait(18):
                 return
             with suppress(BrokenPipeError, ConnectionResetError):
-                for frame in response_frames(request["model"], tool=label == "approval"):
+                for frame in response_frames(request["model"], tool=label == "approval", approval_call=approval_call):
                     self.wfile.write(frame)
                 self.wfile.flush()
 

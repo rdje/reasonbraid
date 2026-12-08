@@ -52827,7 +52827,7 @@ silently promoted.
             Acceptance: use a published native session and turn interface
               with the same authority, hold, replay and receipt guarantees.
             - ID: `PEER-COLLAB.7.3.1.9.6.1`
-              Status: `active` — prove DSH wake on an owned native runtime.
+              Status: `done` — prove wake admission on an owned native DSH runtime.
               Owner: engineering, DSH admission and outcome evidence.
               Acceptance: use the maintained SDK or ACP contract to observe
                 exact session identity, ordinary idle and prompt outcome.
@@ -52841,8 +52841,8 @@ silently promoted.
                   turn. Qualify an approval hold independently under
                   `PEER-COLLAB.7.3.1.9.6.1.2`.
               - ID: `PEER-COLLAB.7.3.1.9.6.1.2`
-                Status: `pending` — qualify the native DSH approval hold.
-                Owner: engineering, exact permission request and held prompt.
+                Status: `done` — qualify the native DSH approval hold.
+                Owner: REASONBRAID-REPAIR-2028 after clean `55aa5926`.
                 Acceptance: keep the original turn and permission request
                   pending, refuse a concurrent inbox turn, and preserve the
                   separate authority required to clear the hold.
@@ -52852,6 +52852,19 @@ silently promoted.
               Acceptance: verify successive eligible arrivals and reconnect
                 catch-up for a paired role, durable duplicate suppression,
                 pause and expiry. Document the host-managed setup.
+              - ID: `PEER-COLLAB.7.3.1.9.6.2.1`
+                Status: `pending` — pair an exact DSH session through its owning runtime.
+                Owner: engineering, native DSH pairing and admission.
+                Acceptance: bind only the authorized role and saved native
+                  session in a private host-owned profile. Use the published
+                  interface to observe idle, busy and approval, and preserve
+                  the existing user's control of the native session.
+              - ID: `PEER-COLLAB.7.3.1.9.6.2.2`
+                Status: `pending` — route eligible arrivals through the paired DSH owner.
+                Owner: engineering, repeated DSH wake and restart.
+                Acceptance: exercise actual mailbox arrivals in the exact
+                  native role, including ordinary idle and restart, preserve
+                  approvals and pauses, and settle each exact durable receipt.
           - ID: `PEER-COLLAB.7.3.1.9.7`
             Status: `pending` — activate wake transparently across enrollments.
             Owner: engineering, director's default-on wake requirement.
@@ -53014,7 +53027,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.6.1.2` | `pending` | Verify a native DSH permission hold while the compiler is reserved. |
+| 1 | `PEER-COLLAB.7.3.1.9.6.2.1` | `pending` | Bind the exact authorized DSH runtime session while the compiler is reserved. |
+| 1vgn | `PEER-COLLAB.7.3.1.9.6.1.2` | `done` | Stock ACP refused inbox admission during an actual pending approval until its independent rejection and settlement. |
 | 1vgm | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` | `pending` | Qualify both Claude Code recovery paths in the next coordinated compiler window. |
 | 1vgl | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.3` | `done` | The checkout requires an exact saved ordinary-idle record before headless recovery. |
 | 1vgj | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.1` | `done` | The stock terminal resumed with the real approval hold and picked up the exact saved mail after ordinary work. |
@@ -53034,7 +53048,7 @@ silently promoted.
 | 1vf | `PEER-COLLAB.7.1.5.1` | `pending` | Verify ChipDoc's report that a full inbox page hid an eligible reply in the installed text view. |
 | 1uy | `PEER-COLLAB.7.3.1.9.2.8` | `done` | Checkout guide 26 serves the Pi standing-grant setup. Shared activation follows. |
 | 1va | `PEER-COLLAB.7.3.1.9.5` | `pending` | Complete recurring wake while the native Kimi session stays open. |
-| 1vb | `PEER-COLLAB.7.3.1.9.6.1` | `active` | Verify exact DSH admission and outcome on a native owned runtime. |
+| 1vb | `PEER-COLLAB.7.3.1.9.6.1` | `done` | Native ACP controls passed for exact session identity, idle, busy, approval and reopen. |
 | 1vb1 | `PEER-COLLAB.7.3.1.9.6.1.1` | `done` | Stock ACP refused an overlapping prompt and reopened the same conversation without starting one. |
 | 1ve | `PEER-COLLAB.7.3.1.9.7.1` | `pending` | Set up the correct wake integration from a host-managed enrollment and preserve it across restarts. |
 | 1ux | `PEER-COLLAB.4.6.2.6.4.2.3` | `pending` | Let peers discover actionable addresses in their authorized directory without guessing exact names. |
@@ -98234,3 +98248,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The original ordinary turn and exact conversation were retained. No shared harness profile, provider credential or peer mailbox was used.
 - [x] **LOCKSTEP** — Keep the older SDK result labeled and document the new ACP control with its observed version. Continue with the permission hold while the compiler is reserved and return to the Claude Code binary check when available.
 - Commit: REASONBRAID-REPAIR-2027 (leaf PEER-COLLAB.7.3.1.9.6.1.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.6.1.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2028 | Verify native DSH approval holds and independent permission decisions
+- Behavior: The stock DSH ACP control uses the published tool policy event to ask before one synthetic workspace action. The original prompt remains pending after DSH refuses an overlapping inbox check. The fixture client sends the exact native one-time rejection, confirms the tool did not execute, and observes the original prompt settle before the exact session accepts a later wake.
+- Limits: DSH 0.2.2-rc.5 passed with a private test-only policy and synthetic loopback provider. ReasonBraid arrival integration and live cohort activation remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The previous native fixture proved a model-call hold. It did not establish whether the same ACP ownership also rejects a second prompt while the model awaits a distinct tool approval.
+- [x] **ROOT CAUSE** — A native permission request is an independent server request on the owning connection. A prompt's normal terminal result and permission request are separate events and must be kept distinct.
+- [x] **FIX** — Mount a fixture-only decision policy using the public `tools/pre-execute` event. Keep the original request outstanding, verify an overlapping inbox check reaches no model, select the exact offered rejection, and assert the local marker remains absent.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_wake.py` passed. The permission request identified the same session. The active prompt did not settle during the refused overlap. After independent rejection, the original completed and the same session accepted the fixed inbox check.
+- [x] **NO REGRESSION** — The native DSH check still passed busy refusal and promptless reopen. `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wake.py --approval-control` passed with the extended shared provider fixture.
+- [x] **LOCKSTEP** — Record the stock approval result and test policy in the mdBook. Continue with the exact DSH pairing under `PEER-COLLAB.7.3.1.9.6.2.1` while the compiler is reserved.
+- Commit: REASONBRAID-REPAIR-2028 (leaf PEER-COLLAB.7.3.1.9.6.1.2).

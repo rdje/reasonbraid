@@ -459,8 +459,13 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_wake.py
 ```
 
 The control uses a synthetic loopback provider and a private worktree
-profile. The native permission hold and ReasonBraid arrival integration
-remain in development.
+profile. Its fixture policy asks for a real ACP approval on a harmless
+workspace tool call. While the permission request is pending, the native
+owner refuses a second inbox-check prompt and leaves the original turn
+active. The fixture operator selects the offered one-time rejection and
+the tool remains unexecuted. The original turn settles and a later check
+can start in the same session. ReasonBraid arrival integration is pending.
+[DSH tool pre-execution policy](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/docs/subsystems/tools.md#toolspre-execute--waterfall)
 
 ### Plugin events
 

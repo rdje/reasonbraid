@@ -66,6 +66,30 @@ impl Recovery {
         workspace: &Path,
         session: &str,
     ) -> Result<&'static str, CliError> {
+        Ok(if self.read_closure(workspace, session)?.is_some() {
+            "closed_idle"
+        } else {
+            "held"
+        })
+    }
+
+    pub(super) fn owned_close_entry(
+        &self,
+        workspace: &Path,
+        session: &str,
+    ) -> Result<Option<String>, CliError> {
+        Ok(self
+            .read_closure(workspace, session)?
+            .filter(|entry| entry["data"]["ownerLease"] == true)
+            .and_then(|entry| {
+                entry["id"]
+                    .as_str()
+                    .filter(|id| !id.is_empty() && id.len() <= 128)
+                    .map(str::to_owned)
+            }))
+    }
+
+    fn read_closure(&self, workspace: &Path, session: &str) -> Result<Option<Value>, CliError> {
         let mut file = self.open(workspace, session)?;
         let bytes = file.seek(SeekFrom::End(0)).map_err(read_error)?;
         let window = bytes.min(MAX_ENTRY_BYTES);
@@ -76,21 +100,20 @@ impl Recovery {
             .read_to_end(&mut tail)
             .map_err(read_error)?;
         let Some(line) = tail.strip_suffix(b"\n") else {
-            return Ok("held");
+            return Ok(None);
         };
         let last = match line.iter().rposition(|byte| *byte == b'\n') {
             Some(start) => &line[start + 1..],
             None if bytes <= window => line,
-            None => return Ok("held"),
+            None => return Ok(None),
         };
-        let closed = serde_json::from_slice::<Value>(last).is_ok_and(|entry| {
+        Ok(serde_json::from_slice::<Value>(last).ok().filter(|entry| {
             entry["type"] == "custom"
                 && entry["customType"] == PHASE_ENTRY
                 && entry["data"]["version"] == 1
                 && entry["data"]["session"] == session
                 && entry["data"]["phase"] == "closed_idle"
-        });
-        Ok(if closed { "closed_idle" } else { "held" })
+        }))
     }
 
     fn open(&self, workspace: &Path, session: &str) -> Result<File, CliError> {

@@ -327,11 +327,19 @@ pub fn hold_owner(
         .map_err(|_| CliError::state("Could not encode the native Pi owner identity.".into()))?;
     // Retain the native process witness if only this helper is killed.
     owner.publish(&bytes)?;
+    // Read the saved closure under the lease before Pi changes its native branch.
+    let closed_entry = recovery
+        .owned_close_entry(&setup.workspace, &setup.session)
+        .unwrap_or_default();
     {
         let mut output = io::stdout().lock();
-        writeln!(output, "{}", json!({"state":"held"}))
-            .and_then(|_| output.flush())
-            .map_err(owner_pipe_error)?;
+        writeln!(
+            output,
+            "{}",
+            json!({"state":"held", "closed_entry":closed_entry})
+        )
+        .and_then(|_| output.flush())
+        .map_err(owner_pipe_error)?;
     }
     io::copy(&mut io::stdin().lock(), &mut io::sink()).map_err(owner_pipe_error)?;
     owner.publish(b"null")?;

@@ -53205,11 +53205,28 @@ silently promoted.
                             process with a synthetic lease CLI and loopback provider.
                             The rebuilt CLI remains under `PEER-COLLAB.7.3.1.9.7.3.4`.
                   - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.3`
-                    Status: `pending` — reopen the authorized Pi session on arrival.
+                    Status: `active` — reopen the authorized Pi session on arrival.
                     Owner: engineering, stock Pi RPC recovery and receipt replay.
                     Acceptance: launch the exact authorized session from the
                       managed mailbox lifecycle, exercise a stock no-peer-action
                       restart and preserve grant, receipt and stop behavior.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.3.1`
+                      Status: `done` — restore ordinary readiness in the exact leased Pi session.
+                      Owner: REASONBRAID-REPAIR-2051 after clean `0e88cd67`.
+                      Acceptance: tie the current on-disk owned closure to the
+                        reopened native branch while holding the lease. Admit
+                        one eligible queued wake without a manual prompt and
+                        keep interrupted or stale evidence held.
+                      Qualification: stock Pi 1.8.0 with a synthetic lease
+                        CLI woke the reopened session from its owned close and
+                        retained a later abrupt-exit hold. The rebuilt CLI
+                        remains under `PEER-COLLAB.7.3.1.9.7.3.4`.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2`
+                      Status: `pending` — launch the exact Pi session from the managed listener.
+                      Owner: engineering, private stock Pi RPC recovery and process lifecycle.
+                      Acceptance: start the enrolled native Pi session on an
+                        eligible arrival when its owned closure remains valid
+                        and no conflicting owner or pending receipt exists.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.5`
                 Status: `active` — provision the exact DSH supervisor during host setup.
                 Owner: engineering, DSH enrollment and recovery.
@@ -53508,7 +53525,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.3` | `pending` | Launch the authorized saved Pi conversation from a managed mailbox arrival. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2` | `pending` | Launch the exact Pi session from the managed mailbox lifecycle. |
+| 1vha | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.1` | `done` | Stock Pi woke after reopening the exact owned close and kept a later abrupt-exit arrival held. |
 | 1vh9 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2.2` | `done` | Stock Pi preserved the lease, recorded ordinary close and refused a competing process before model work. |
 | 1vh8 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2.1` | `done` | The checkout CLI retains the native parent's identity after helper loss. Rebuilt-binary evaluation remains queued. |
 | 1vh7 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.1` | `done` | The checkout CLI holds a native-file lease through the owner pipe. Rebuilt-binary evaluation remains queued. |
@@ -99072,3 +99090,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The legacy stock follower still completed two wakes. The managed owner recorded ordinary closure and released on EOF. A later abrupt exit retained open evidence. Both modules passed `node --check`.
 - [x] **LOCKSTEP** — Update the mdBook's Pi usage and harness chapters with the lease, proof scope and pending host launch. `make book` passed. Continue with the exact native host launcher.
 - Commit: REASONBRAID-REPAIR-2050 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.4.3.3.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2051 | Restore ordinary readiness in the exact reopened Pi owner
+- Behavior: The Pi lease helper reads the latest complete owned close entry under the native lease. The installed follower restores ordinary readiness when the same entry is the reopened Pi session's current branch. A queued eligible arrival can then wake the original conversation without another prompt. An abrupt exit or stale entry stays held.
+- Limits: The stock test used a synthetic lease CLI and loopback provider. Rust type and runtime checks remain under `PEER-COLLAB.7.3.1.9.7.3.4`. Starting the Pi process from the managed listener is owned by `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The exact Pi process could reopen after an ordinary quit, but the follower started held and required another manual prompt before considering eligible queued mail.
+- [x] **ROOT CAUSE** — The follower initialized native readiness from events in the new runtime and did not connect the saved owned close to the exact reopened branch.
+- [x] **FIX** — Return the bounded close entry read under the lease. Require the exact native branch entry, owned close phase, and current session. Continue applying the live grant, mailbox receipt and native idle checks.
+- [x] **FOCUSED CHECK / ADDRESSED** — `REASONBRAID_TEST_STOCK_PI=1 python3 -B scripts/project_env.py node --test scripts/tests/test_pi_host_wake.mjs` passed seven focused tests. The stock fixture woke the reopened session without a prompt and verified its original history. `python3 -B scripts/project_env.py cargo fmt --all -- --check`, both module syntax checks and `git diff --check` passed. Rust type and runtime checks remain queued.
+- [x] **NO REGRESSION** — The controls rejected a stale branch and retained a queued arrival after abrupt native exit. The stock two-process control still rejected a contender without a model turn.
+- [x] **LOCKSTEP** — Update the mdBook's Pi usage and harness chapters with exact restore and pending host startup. `make book` passed. Continue with the managed listener launcher.
+- Commit: REASONBRAID-REPAIR-2051 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.3.1).

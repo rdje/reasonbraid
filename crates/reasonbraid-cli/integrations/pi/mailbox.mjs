@@ -1,7 +1,7 @@
 import { execFile, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { promisify } from "node:util";
-import { createMailboxWake, recordSessionPhase } from "./wake.mjs";
+import { createMailboxWake, recordSessionPhase, retainedOrdinaryIdle } from "./wake.mjs";
 
 const WIDGET_KEY = "reasonbraid-mailbox";
 const RECENT_NOTICE_LIMIT = 4;
@@ -45,20 +45,21 @@ async function recoveryConfigured(cwd, env, roleArgs) {
 function readClaim(child) {
     const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
     return new Promise((resolve) => {
-        const timeout = setTimeout(() => finish("unavailable"), 5000);
-        function finish(state) {
+        const timeout = setTimeout(() => finish({ state: "unavailable" }), 5000);
+        function finish(claim) {
             clearTimeout(timeout);
             lines.close();
-            resolve(state);
+            resolve(claim);
         }
-        child.once("error", () => finish("unavailable"));
-        child.once("close", () => finish("unavailable"));
+        child.once("error", () => finish({ state: "unavailable" }));
+        child.once("close", () => finish({ state: "unavailable" }));
         lines.once("line", (line) => {
             try {
-                const { state } = line.length <= 1024 ? JSON.parse(line) : {};
-                finish(["held", "busy", "unconfigured"].includes(state) ? state : "unavailable");
+                const { state, closed_entry: closedEntry } = line.length <= 1024 ? JSON.parse(line) : {};
+                finish(["held", "busy", "unconfigured"].includes(state)
+                    ? { state, closedEntry } : { state: "unavailable" });
             } catch {
-                finish("unavailable");
+                finish({ state: "unavailable" });
             }
         });
     });
@@ -94,11 +95,11 @@ async function acquireOwner(ctx, role, env, onLost) {
         }
     };
 
-    const state = await readClaim(child);
+    const { state, closedEntry } = await readClaim(child);
     if (state === "held" && child.exitCode === null && child.signalCode === null
         && ctx.sessionManager.getSessionId() === session && ctx.sessionManager.getSessionFile() === file) {
         held = true;
-        return { state, release };
+        return { state, closedEntry, release };
     }
     await release();
     return { state: state === "held" ? "unavailable" : state };
@@ -133,6 +134,7 @@ export default function reasonBraidMailbox(pi, settings = {}) {
         const env = settings.stateDirectory === undefined
             ? undefined
             : { ...process.env, REASONBRAID_CLI_STATE: settings.stateDirectory };
+        let retainedIdle = false;
         if (follow && ctx.isProjectTrusted()) {
             const owner = await acquireOwner(ctx, role, env, () => {
                 wake?.stop();
@@ -141,6 +143,7 @@ export default function reasonBraidMailbox(pi, settings = {}) {
             });
             if (owner.state === "held") {
                 const session = ctx.sessionManager.getSessionId();
+                retainedIdle = retainedOrdinaryIdle(ctx, owner.closedEntry);
                 if (!recordSessionPhase(pi, ctx, session, "open", true)) {
                     await owner.release();
                     ctx.ui.notify("ReasonBraid could not record the managed Pi session's open state.", "warning");
@@ -156,7 +159,9 @@ export default function reasonBraidMailbox(pi, settings = {}) {
                 return;
             }
         }
-        const wakeEnabled = wake?.start(ctx, role, env, follow, nativeOwner !== undefined);
+        const wakeEnabled = wake?.start(ctx, role, env, follow, {
+            ownerLease: nativeOwner !== undefined, retainedIdle,
+        });
         const args = follow
             ? ["mailbox", "listener", "follow", wakeEnabled ? "--events" : "--json"]
             : ["mailbox", "listen"];

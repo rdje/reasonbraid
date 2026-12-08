@@ -3366,8 +3366,8 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     let native_session = home.join("session.jsonl");
     let write_session = |header_id: &str, phase: &str| {
         let header = json!({"type":"session", "version":3, "id":header_id, "cwd":root});
-        let entry = json!({"type":"custom", "customType":"reasonbraid-mailbox-session-phase",
-                           "data":{"version":1, "session":session, "phase":phase}});
+        let entry = json!({"type":"custom", "id":"pi-owner-proof", "customType":"reasonbraid-mailbox-session-phase",
+                           "data":{"version":1, "session":session, "phase":phase, "ownerLease":true}});
         std::fs::write(&native_session, format!("{header}\n{entry}\n")).unwrap();
     };
     profile["recovery"] = json!({
@@ -3421,6 +3421,7 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     );
     let mut owner = selection.clone();
     owner.extend(["--owner-pid", owner_pid.as_str()]);
+    write_session(&session, "closed_idle");
     let claim = async || {
         let mut child = command(root)
             .args(&owner)
@@ -3435,10 +3436,9 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
             .unwrap()
             .unwrap()
             .unwrap();
-        assert_eq!(
-            serde_json::from_str::<Value>(&held).unwrap()["state"],
-            "held"
-        );
+        let result: Value = serde_json::from_str(&held).unwrap();
+        assert_eq!(result["state"], "held");
+        assert_eq!(result["closed_entry"], "pi-owner-proof");
         child
     };
     let mut first = claim().await;

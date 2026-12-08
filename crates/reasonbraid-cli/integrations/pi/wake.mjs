@@ -58,6 +58,14 @@ async function currentGrant(session) {
     }
 }
 
+export function retainedOrdinaryIdle(ctx, closedEntry) {
+    if (typeof closedEntry !== "string") return false;
+    const current = ctx.sessionManager.getLeafEntry();
+    return current?.id === closedEntry && current.type === "custom" && current.customType === SESSION_PHASE
+        && current.data?.version === 1 && current.data.session === ctx.sessionManager.getSessionId()
+        && current.data.phase === "closed_idle" && current.data.ownerLease === true;
+}
+
 export function recordSessionPhase(pi, ctx, id, phase, ownerLease = false) {
     if (!ctx.isProjectTrusted() || ctx.sessionManager.getSessionId() !== id) {
         return false;
@@ -257,7 +265,7 @@ export function createMailboxWake(pi, inlineGrant) {
     });
 
     return {
-        start(ctx, role, env, follow, ownerLease = false) {
+        start(ctx, role, env, follow, { ownerLease = false, retainedIdle = false } = {}) {
             if (inlineGrant === undefined && (!follow || !ctx.isProjectTrusted())) {
                 return false;
             }
@@ -278,7 +286,7 @@ export function createMailboxWake(pi, inlineGrant) {
                 ownerLease,
                 abort: new AbortController(),
                 online: false,
-                ordinaryIdle: false,
+                ordinaryIdle: ownerLease && retainedIdle && !parsed,
                 turnCompleted: false,
                 uiBlocked: false,
                 dirty: false,

@@ -8,7 +8,7 @@ import { createInterface } from "node:readline";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { createMailboxWake } from "../../crates/reasonbraid-cli/integrations/pi/wake.mjs";
+import { createMailboxWake, retainedOrdinaryIdle } from "../../crates/reasonbraid-cli/integrations/pi/wake.mjs";
 
 const root = fileURLToPath(new URL("../../target/pi-host-wake-controls/", import.meta.url));
 const role = "host-pi";
@@ -37,6 +37,7 @@ if (args[1] === "listener") {
         process.exit(1);
     }
     let version = state.version;
+    fs.appendFileSync(process.env.RB_PI_HOST_CONTROL_LOG, JSON.stringify(["follower-ready", version]) + "\n");
     console.log(JSON.stringify({event: "ready"}));
     setInterval(() => {
         const next = JSON.parse(fs.readFileSync(statePath));
@@ -50,7 +51,7 @@ if (args[1] === "listener") {
 fs.appendFileSync(process.env.RB_PI_HOST_CONTROL_LOG, JSON.stringify(command) + "\n");
 switch (command[0]) {
     case "pi-owner": {
-        const reply = (state) => console.log(JSON.stringify({state}));
+        const reply = (state, closed_entry) => console.log(JSON.stringify({state, closed_entry}));
         if (!state.recovery || command[2] !== state.grant.session || command[4] !== state.recovery
             || command[6] !== String(process.ppid)) {
             process.exitCode = 1;
@@ -59,7 +60,11 @@ switch (command[0]) {
         const ownerFile = statePath + ".pi-owner";
         try {
             fs.writeFileSync(ownerFile, String(process.ppid), {flag: "wx"});
-            reply("held");
+            const last = JSON.parse(fs.readFileSync(state.recovery, "utf8").trimEnd().split("\n").at(-1));
+            const closedEntry = last.type === "custom" && last.customType === "reasonbraid-mailbox-session-phase"
+                && last.data?.session === state.grant.session && last.data.phase === "closed_idle"
+                && last.data.ownerLease === true ? last.id : undefined;
+            reply("held", closedEntry);
             process.stdin.resume();
             process.stdin.once("end", () => fs.unlinkSync(ownerFile));
         } catch (error) {
@@ -233,6 +238,16 @@ test("Pi records ordinary closure while cancelling a read-only mailbox lookup", 
     assert.deepEqual(phases.map((entry) => entry.phase), ["open", "closed_idle"]);
 });
 
+test("Pi restores readiness only from the same owned close entry", () => {
+    const leaf = { id: "close-id", type: "custom", customType: "reasonbraid-mailbox-session-phase",
+        data: { version: 1, session, phase: "closed_idle", ownerLease: true } };
+    const ctx = { sessionManager: { getLeafEntry: () => leaf, getSessionId: () => session } };
+    assert.equal(retainedOrdinaryIdle(ctx, leaf.id), true);
+    assert.equal(retainedOrdinaryIdle(ctx, "earlier-branch"), false);
+    leaf.data.ownerLease = false;
+    assert.equal(retainedOrdinaryIdle(ctx, leaf.id), false);
+});
+
 test("stock Pi follows arrivals and excludes a second managed native owner", {
     skip: process.env.REASONBRAID_TEST_STOCK_PI !== "1",
     timeout: 30000,
@@ -391,12 +406,25 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
     assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "closed_idle", ownerLease: true }, stderr);
     assert.equal(existsSync(ownerFile), false);
 
+    await publish({ grant, message: "third", version: 4, recovery: sessionFile });
     startPi(["--session", sessionFile]);
-    await waitForPi(async () => (await phases()).at(-1)?.phase === "open");
+    await waitForPi(async () => (await calls()).some((args) => args[3] === "settle" && args[4] === "receipt-third"));
+    assert.equal(requests.length, 5, stderr);
+    assert.match(JSON.stringify(requests.at(-1)), /Check the ReasonBraid mailbox/);
+    assert.match(JSON.stringify(requests.at(-1)), /Ordinary turn with the managed lease/);
     child.kill("SIGKILL");
     await exited;
     child = undefined;
     await waitFor(() => !existsSync(ownerFile));
     assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "open", ownerLease: true }, stderr);
-    assert.equal(requests.length, 4, stderr);
+
+    await publish({ grant, message: "held", version: 5, recovery: sessionFile });
+    startPi(["--session", sessionFile]);
+    await waitForPi(async () => (await calls()).some(([action, version]) => action === "follower-ready" && version === 5));
+    await delay(250);
+    child.stdin.end();
+    assert.equal(await exited, 0, stderr);
+    child = undefined;
+    assert.equal(requests.length, 5, "An open record did not prove ordinary closure");
+    assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "open", ownerLease: true }, stderr);
 });

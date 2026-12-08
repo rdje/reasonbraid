@@ -907,8 +907,17 @@ open-session behavior. Stock Pi passed the two-process check using a
 synthetic lease CLI and loopback provider. The contender's queued prompt
 reached no provider turn.
 
+On reopen, the lease helper reads the saved close while it holds the
+lease. Pi restores ordinary readiness only if that exact owned close
+entry matches the native session's current branch. A queued eligible
+arrival can then wake the original conversation without an intervening
+manual prompt. Stock Pi exercised this with the original history and a
+loopback provider. After an abrupt exit instead of an ordinary close,
+the next queued arrival remained held.
+
 If Pi exits, mail stays queued until the saved session opens again.
-Host-owned recovery and verification with the rebuilt CLI remain pending.
+Starting the Pi process from the managed mailbox listener and verifying
+the rebuilt CLI remain pending.
 
 #### Configure the trusted Pi extension with an inline grant
 

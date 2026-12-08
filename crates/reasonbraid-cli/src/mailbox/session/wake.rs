@@ -14,7 +14,7 @@ const INBOX_CHECK: &str = "Check the ReasonBraid mailbox for newly arrived coord
 
 pub(in crate::mailbox) struct PreparedWake {
     socket: Socket,
-    previous_turn: Option<String>,
+    previous_turn: Option<RetryProof>,
 }
 
 pub(in crate::mailbox) enum Submission {
@@ -28,7 +28,27 @@ pub(in crate::mailbox) enum ReceiptOutcome {
     Settled,
     QuotaHeld,
     QuotaObserved(Option<QuotaDenial>),
-    RetryAfter(String),
+    Retry(RetryProof),
+}
+
+#[derive(Clone)]
+pub(in crate::mailbox) enum RetryProof {
+    Completion(String),
+    Quota {
+        turn_id: String,
+        account_digest: String,
+    },
+}
+
+impl RetryProof {
+    fn matches(&self, turn: &TurnMetadata) -> bool {
+        match self {
+            Self::Completion(id) => &turn.id == id && completed(turn),
+            Self::Quota { turn_id, .. } => {
+                &turn.id == turn_id && turn.status == "failed" && usage_limit(turn.error.as_ref())
+            }
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -116,11 +136,21 @@ struct LimitWindow {
 
 impl AccountRateLimits {
     fn denial(&self) -> Option<QuotaDenial> {
-        let account_id = self.account_id.as_deref().filter(|id| !id.is_empty())?;
+        let account_digest = self.account_digest()?;
         (self.ordinary_usage_allowed == Some(false)).then(|| QuotaDenial {
-            account_digest: format!("{:x}", Sha256::digest(account_id.as_bytes())),
+            account_digest,
             window_reset_at: self.window_reset_at(),
         })
+    }
+
+    fn allows(&self, expected: &str) -> bool {
+        self.ordinary_usage_allowed == Some(true)
+            && self.account_digest().as_deref() == Some(expected)
+    }
+
+    fn account_digest(&self) -> Option<String> {
+        let account_id = self.account_id.as_deref().filter(|id| !id.is_empty())?;
+        Some(format!("{:x}", Sha256::digest(account_id.as_bytes())))
     }
 
     fn window_reset_at(&self) -> Option<i64> {
@@ -182,6 +212,21 @@ fn completed(turn: &TurnMetadata) -> bool {
     turn.status == "completed" && turn.error.is_none()
 }
 
+fn usage_limit(error: Option<&TurnFailure>) -> bool {
+    error
+        .and_then(|error| error.codex_error_info.as_ref())
+        .and_then(Value::as_str)
+        == Some("usageLimitExceeded")
+}
+
+fn can_enqueue(status: &CodexStatus, proof: Option<&RetryProof>) -> bool {
+    matches!(status, CodexStatus::Idle)
+        || matches!(
+            (status, proof),
+            (CodexStatus::SystemError, Some(RetryProof::Quota { .. }))
+        )
+}
+
 async fn queue_is_empty(
     socket: &mut Socket,
     pairing: &Pairing,
@@ -199,21 +244,20 @@ async fn queue_is_empty(
 
 pub(in crate::mailbox) async fn prepare(
     pairing: &Pairing,
-    expected_turn: Option<&str>,
+    retry: Option<&RetryProof>,
 ) -> Result<Option<PreparedWake>, Unavailable> {
     bounded(async {
         let mut socket = connect_codex_with(pairing, true).await?;
         let state = read_thread(&mut socket, pairing, 2).await?.status()?;
         let is_saved = matches!(state, CodexStatus::NotLoaded);
-        if !is_saved && !matches!(state, CodexStatus::Idle) {
+        if !is_saved && !can_enqueue(&state, retry) {
             return Ok(None);
         }
         let latest = turns(&mut socket, pairing, 3, 1).await?;
-        let previous_turn = match latest.into_iter().next() {
-            Some(turn) if completed(&turn) && expected_turn.is_none_or(|id| id == turn.id) => {
-                Some(turn.id)
-            }
-            None if !is_saved && expected_turn.is_none() => None,
+        let previous_turn = match (latest.into_iter().next(), retry) {
+            (Some(turn), Some(proof)) if proof.matches(&turn) => Some(proof.clone()),
+            (Some(turn), None) if completed(&turn) => Some(RetryProof::Completion(turn.id)),
+            (None, None) if !is_saved => None,
             _ => return Ok(None),
         };
         if !queue_is_empty(&mut socket, pairing, 4).await? {
@@ -277,18 +321,24 @@ impl PreparedWake {
                 )
                 .await?;
             }
-            CodexStatus::Idle => (),
+            status if can_enqueue(&status, self.previous_turn.as_ref()) => (),
             _ => return Ok(false),
         }
-        if !matches!(
-            read_thread(&mut self.socket, pairing, 8).await?.status()?,
-            CodexStatus::Idle
-        ) {
+        let status = read_thread(&mut self.socket, pairing, 8).await?.status()?;
+        if !can_enqueue(&status, self.previous_turn.as_ref()) {
             return Ok(false);
         }
         let latest = turns(&mut self.socket, pairing, 9, 1).await?;
         if !self.matches_previous(&latest) {
             return Ok(false);
+        }
+        if let Some(RetryProof::Quota { account_digest, .. }) = &self.previous_turn {
+            if !read_account_limits(&mut self.socket, 12)
+                .await?
+                .is_some_and(|limits| limits.allows(account_digest))
+            {
+                return Ok(false);
+            }
         }
         queue_is_empty(&mut self.socket, pairing, 10).await
     }
@@ -296,7 +346,7 @@ impl PreparedWake {
     fn matches_previous(&self, latest: &[TurnMetadata]) -> bool {
         match (self.previous_turn.as_ref(), latest.first()) {
             (None, None) => true,
-            (Some(id), Some(turn)) => id == &turn.id && completed(turn),
+            (Some(proof), Some(turn)) => proof.matches(turn),
             _ => false,
         }
     }
@@ -307,6 +357,7 @@ pub(in crate::mailbox) async fn receipt_outcome(
     client_id: &str,
     allow_retry: bool,
     observe_quota: bool,
+    previous_denial: Option<&QuotaDenial>,
 ) -> Result<ReceiptOutcome, Unavailable> {
     bounded(async {
         let mut socket = connect_codex(pairing).await?;
@@ -337,14 +388,8 @@ pub(in crate::mailbox) async fn receipt_outcome(
         if matching.next().is_some() {
             return Err(Unavailable::Protocol);
         }
-        let quota = turn
-            .error
-            .as_ref()
-            .and_then(|error| error.codex_error_info.as_ref())
-            .and_then(Value::as_str)
-            == Some("usageLimitExceeded");
         Ok(match turn.status.as_str() {
-            "failed" if quota && turn.items.len() == 1 => {
+            "failed" if usage_limit(turn.error.as_ref()) && turn.items.len() == 1 => {
                 let later = latest.data.first().filter(|later| {
                     later.id != turn.id
                         && !later.id.is_empty()
@@ -354,11 +399,29 @@ pub(in crate::mailbox) async fn receipt_outcome(
                 });
                 if let Some(later) = later.filter(|_| allow_retry && !turn.id.is_empty()) {
                     if only_saved_input(&mut socket, pairing, &turn.id, client_id).await? {
-                        return Ok(ReceiptOutcome::RetryAfter(later.id.clone()));
+                        return Ok(ReceiptOutcome::Retry(RetryProof::Completion(
+                            later.id.clone(),
+                        )));
                     }
                 } else if observe_quota {
+                    let limits = read_account_limits(&mut socket, 4).await?;
+                    if let Some((denial, limits)) = previous_denial.zip(limits.as_ref()) {
+                        if !turn.id.is_empty()
+                            && latest
+                                .data
+                                .first()
+                                .is_some_and(|newest| std::ptr::eq(newest, turn))
+                            && limits.allows(&denial.account_digest)
+                            && only_saved_input(&mut socket, pairing, &turn.id, client_id).await?
+                        {
+                            return Ok(ReceiptOutcome::Retry(RetryProof::Quota {
+                                turn_id: turn.id.clone(),
+                                account_digest: denial.account_digest.clone(),
+                            }));
+                        }
+                    }
                     return Ok(ReceiptOutcome::QuotaObserved(
-                        observe_quota_denial(&mut socket).await?,
+                        limits.and_then(|sample| sample.denial()),
                     ));
                 }
                 ReceiptOutcome::QuotaHeld
@@ -371,9 +434,12 @@ pub(in crate::mailbox) async fn receipt_outcome(
     .await
 }
 
-async fn observe_quota_denial(socket: &mut Socket) -> Result<Option<QuotaDenial>, Unavailable> {
-    match request::<AccountRateLimits>(socket, 4, "account/rateLimits/read", Value::Null).await {
-        Ok(limits) => Ok(limits.denial()),
+async fn read_account_limits(
+    socket: &mut Socket,
+    id: u32,
+) -> Result<Option<AccountRateLimits>, Unavailable> {
+    match request(socket, id, "account/rateLimits/read", Value::Null).await {
+        Ok(limits) => Ok(Some(limits)),
         Err(Unavailable::Protocol) => Ok(None),
         Err(error) => Err(error),
     }
@@ -387,7 +453,7 @@ async fn only_saved_input(
 ) -> Result<bool, Unavailable> {
     let items = request::<SavedItems>(
         socket,
-        4,
+        5,
         "thread/items/list",
         json!({"threadId": pairing.thread_id, "turnId": turn_id, "limit": 2}),
     )

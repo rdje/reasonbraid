@@ -1133,15 +1133,20 @@ checks the rejected turn's full saved item page, the original grant and
 the message's eligibility. It saves the retry receipt before asking Codex
 to enqueue. Grant changes or another quota rejection keep the receipt
 held. Pending receipts saved without the original grant scope stay held.
-Rebuilt verification and recovery before a newer ordinary turn are pending.
+Rebuilt CLI verification is pending.
 
 When Codex returns an account identity and explicitly denies ordinary
 usage, the checkout records that evidence with the pending receipt. It
 keeps an account digest and can save the native window reset time for
 an unambiguous timed limit. Unknown account or permission observations
 leave the receipt held. The backend's explicit permission controls proof
-of account recovery. A reset timestamp describes the window. Automatic
-retry based on account recovery is in development.
+of account recovery. A reset timestamp describes the window. Before a
+newer ordinary turn, the checkout can admit the same retry when Codex
+explicitly restores ordinary usage for the recorded account. It checks
+the exact saved wake and reads the permission again just before enqueue.
+The paired thread can still be in `systemError` for that same rejected
+turn. A different account, missing permission or a newer failed turn
+keeps the original wake held.
 
 Earlier builds saved only the mailbox ID after settlement. Recovering a
 previously settled wake requires evidence tying it to the native turn.
@@ -1331,8 +1336,8 @@ Once the fixture provider recovers, the native queue accepts the exact new
 input ID and completes it in the same conversation. A separate rejected
 turn retains the typed error and its single input in the saved item page
 after daemon restart. A later ordinary completion also survives restart.
-These are native controls. ReasonBraid's account-limit recovery path is
-in development.
+These are native controls. Rebuilt CLI verification of ReasonBraid's
+account-limit recovery is pending.
 
 ~~~bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py \

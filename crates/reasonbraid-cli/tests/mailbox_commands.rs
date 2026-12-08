@@ -1006,7 +1006,7 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
         .unwrap()
         .path()
         .join("state.json");
-    let saved = std::fs::read_to_string(ledger).unwrap();
+    let saved = std::fs::read_to_string(&ledger).unwrap();
     assert!(!saved.contains(account));
     let saved: Value = serde_json::from_str(&saved).unwrap();
     let denial = &saved["pending"]["quota_observation"]["denial"];
@@ -1016,7 +1016,7 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
                               "window_reset_at":reset_at})
     );
 
-    let mut recovered = captured_history("failed", quota).unwrap();
+    let mut recovered = captured_history("failed", quota.clone()).unwrap();
     recovered["laterTurn"] = json!({"id":"quota-recovered", "status":"completed", "error":null,
                                     "items":[{"type":"agentMessage"}]});
     let mut changed_grant = grant.clone();
@@ -1080,7 +1080,87 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
     run_with(
         vec![
             ("thread/read", Some(idle.clone())),
-            ("thread/turns/list:summary", Some(recovered)),
+            ("thread/turns/list:summary", history()),
+        ],
+        "waiting_for_mail",
+    )
+    .await;
+    assert_eq!(client_ids.lock().await.len(), previous_count + 1);
+
+    *message.lock().await = EventId::new().to_string();
+    run_with(
+        idle_wake("after-completed-turn", Some(Value::Null)),
+        "submitted",
+    )
+    .await;
+    let native_error = read(json!({"type":"systemError"}));
+    let usage = |id: &str, allowed| {
+        Some(json!({
+            "accountId":id, "ordinaryUsageAllowed":allowed, "rateLimits":bucket,
+            "rateLimitsByLimitId":{"codex":bucket},
+        }))
+    };
+    let limits = |reply| {
+        vec![
+            ("thread/read", Some(native_error.clone())),
+            (
+                "thread/turns/list:summary",
+                captured_history("failed", quota.clone()),
+            ),
+            ("account/rateLimits/read", reply),
+        ]
+    };
+    run_with(limits(usage(account, Some(false))), "quota_held").await;
+
+    let mark_due = || {
+        let mut saved: Value = serde_json::from_slice(&std::fs::read(&ledger).unwrap()).unwrap();
+        saved["pending"]["quota_observation"]["checked_at"] = json!("2026-01-03T00:00:00Z");
+        std::fs::write(&ledger, saved.to_string()).unwrap();
+    };
+    for sample in [usage(account, None), usage("different-account", Some(true))] {
+        mark_due();
+        run_with(limits(sample), "quota_held").await;
+    }
+
+    let proof = || {
+        let mut steps = limits(usage(account, Some(true)));
+        steps.push(("thread/items/list", Some(Value::Null)));
+        steps
+    };
+    let failed = || {
+        Some(json!({"data":[{"id":"wake-turn","status":"failed",
+                                        "error":quota,"items":[]}]}))
+    };
+    let prepare_retry = |allowed| {
+        vec![
+            ("thread/read", Some(native_error.clone())),
+            ("thread/turns/list", failed()),
+            ("thread/queue/list", empty_queue()),
+            ("thread/read", Some(native_error.clone())),
+            ("thread/read", Some(native_error.clone())),
+            ("thread/turns/list", failed()),
+            ("account/rateLimits/read", usage(account, Some(allowed))),
+        ]
+    };
+    mark_due();
+    run_with_connections(vec![proof(), prepare_retry(false)], "thread_held").await;
+
+    mark_due();
+    let previous_count = client_ids.lock().await.len();
+    let mut enqueue = prepare_retry(true);
+    enqueue.extend([
+        ("thread/queue/list", empty_queue()),
+        ("thread/queue/add", Some(Value::Null)),
+    ]);
+    run_with_connections(vec![proof(), enqueue], "submitted").await;
+    assert_eq!(client_ids.lock().await.len(), previous_count + 1);
+    run_with(
+        vec![
+            ("thread/read", Some(native_error)),
+            (
+                "thread/turns/list:summary",
+                captured_history("failed", quota),
+            ),
         ],
         "quota_held",
     )

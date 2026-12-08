@@ -304,17 +304,21 @@ async fn attempt(
             !pending.retried && pending.retry_scope.as_deref() == Some(scope.as_str());
         let observe_quota = allow_retry
             && pending.quota_observation.as_ref().is_none_or(|observed| {
-                observed.denial.is_none()
-                    && observed
-                        .checked_at
-                        .checked_add_millis(QUOTA_OBSERVATION_RECHECK_MS)
-                        .is_some_and(|next| next <= UtcTimestamp::now())
+                observed
+                    .checked_at
+                    .checked_add_millis(QUOTA_OBSERVATION_RECHECK_MS)
+                    .is_some_and(|next| next <= UtcTimestamp::now())
             });
+        let previous_denial = pending
+            .quota_observation
+            .as_ref()
+            .and_then(|observation| observation.denial.as_ref());
         match wake::receipt_outcome(
             &grant.pairing,
             &pending.client_id,
             allow_retry,
             observe_quota,
+            previous_denial,
         )
         .await?
         {
@@ -322,15 +326,29 @@ async fn attempt(
             wake::ReceiptOutcome::Unfinished => return Ok(Status::Unconfirmed),
             wake::ReceiptOutcome::QuotaHeld => return Ok(Status::QuotaHeld),
             wake::ReceiptOutcome::QuotaObserved(denial) => {
+                let previous = pending
+                    .quota_observation
+                    .take()
+                    .and_then(|observed| observed.denial);
                 pending.quota_observation = Some(QuotaObservation {
                     checked_at: UtcTimestamp::now(),
-                    denial,
+                    denial: previous.or(denial),
                 });
                 ledger.pending = Some(pending);
                 ledger.save(record)?;
                 return Ok(Status::QuotaHeld);
             }
-            wake::ReceiptOutcome::RetryAfter(turn) => retry = Some((pending, turn)),
+            wake::ReceiptOutcome::Retry(proof) => {
+                if matches!(&proof, wake::RetryProof::Quota { .. }) {
+                    if let Some(observation) = pending.quota_observation.as_mut() {
+                        observation.checked_at = UtcTimestamp::now();
+                    }
+                    ledger.pending = Some(pending);
+                    ledger.save(record)?;
+                    pending = ledger.pending.take().expect("the saved quota hold");
+                }
+                retry = Some((pending, proof));
+            }
             wake::ReceiptOutcome::Settled => {
                 ledger.settled.push(pending.message_id);
                 ledger.save(record)?;
@@ -357,8 +375,8 @@ async fn attempt(
     if !grant.active() || !admitted()? {
         return Ok(Status::InactiveGrant);
     }
-    let expected_turn = retry.as_ref().map(|(_, turn)| turn.as_str());
-    let Some(prepared) = wake::prepare(&grant.pairing, expected_turn).await? else {
+    let proof = retry.as_ref().map(|(_, proof)| proof);
+    let Some(prepared) = wake::prepare(&grant.pairing, proof).await? else {
         return Ok(Status::ThreadHeld);
     };
     if !grant.active() || !admitted()? {

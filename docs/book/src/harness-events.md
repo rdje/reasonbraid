@@ -864,8 +864,35 @@ abrupt termination after reopening kept the session held.
 [Pi extension session events](https://docs.pi.dev/latest/extensions#session_shutdown),
 [Pi saved custom entries](https://docs.pi.dev/latest/session-format#customentry)
 
+The host can add a `recovery` object to the onboarding profile. The
+agent directory must be ignored, mode `0700`, and on the worktree volume.
+The profile paths are relative to the worktree. The exact existing Pi
+session file must be inside that directory and its native header must
+match the bound session and work directory.
+
+```json
+{
+  "recovery": {
+    "agent_directory": ".project-data/pi/agent",
+    "session_file": ".project-data/pi/agent/sessions/my-session.jsonl"
+  }
+}
+```
+
+The host can replay connect from the original work directory to add this
+record to an existing matching enrollment. A later replay preserves the
+stored file and the existing live grant policy. `rb mailbox listener
+status --stream --harness` reports `pi_wake.retained_phase` as `closed_idle`
+when the final complete native entry confirms closure, `held` when that
+entry cannot establish closure, or `unavailable` when the saved file or
+header cannot be verified. This is a read of the saved session. Stock Pi
+allowed two RPC clients to select the same exact file at once, so the
+host still needs a separate owner lease before it can launch recovery.
+[Pi exact session selection](https://docs.pi.dev/latest/cli#sessions)
+
 If Pi exits, mail stays queued until the saved session opens again.
-Host-owned recovery using the saved closure remains pending.
+Host-owned recovery and the rebuilt CLI check for the retained phase
+remain pending.
 
 #### Configure the trusted Pi extension with an inline grant
 

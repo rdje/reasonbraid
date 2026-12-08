@@ -1,5 +1,7 @@
 //! Bind a host-managed wake grant to the exact enrolled Pi session.
 
+mod recovery;
+
 use super::{
     claude_wake, codex_wake, kimi_managed_wake, listener_path, role_mailbox,
     wake_receipt::valid_session_name,
@@ -10,6 +12,7 @@ use crate::{
     ApiClient, CliError, Config, PrincipalRef, StateFile,
 };
 use reasonbraid_core::{AgentRoleId, TenantId, UtcTimestamp};
+use recovery::Recovery;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -23,6 +26,7 @@ struct Profile {
     tenant_id: TenantId,
     role: String,
     grant: Grant,
+    recovery: Option<Recovery>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -107,14 +111,7 @@ impl EnrollmentProfile {
     ) -> Result<bool, CliError> {
         let path = listener_path(cfg, api, role);
         let _configuration = MailboxRecord::open(&path.join("managed-wake-config"))?;
-        if Setup::read(&path)?.is_some() {
-            return Ok(false);
-        }
-        if self.profile.grant.reserves_binding(UtcTimestamp::now()) && competing(&path)? {
-            return Err(CliError::usage(
-                "Pause the other managed wake grant before configuring this role for Pi.".into(),
-            ));
-        }
+        let reserves_binding = self.profile.grant.reserves_binding(UtcTimestamp::now());
         let setup = Setup {
             source: self.source,
             workspace: current_workspace()?,
@@ -123,7 +120,23 @@ impl EnrollmentProfile {
             role: self.profile.role,
             role_id: role.id.clone(),
             session: self.profile.grant.session,
+            recovery: self.profile.recovery,
         };
+        if let Some(previous) = Setup::read(&path)? {
+            if previous.recovery.is_some()
+                || !previous.same_scope(&setup)
+                || setup.recovery.is_none()
+            {
+                return Ok(false);
+            }
+        } else if reserves_binding && competing(&path)? {
+            return Err(CliError::usage(
+                "Pause the other managed wake grant before configuring this role for Pi.".into(),
+            ));
+        }
+        if let Some(recovery) = &setup.recovery {
+            recovery.verify(&setup.workspace, &setup.session)?;
+        }
         let bytes = serde_json::to_vec(&setup)
             .map_err(|_| CliError::state("Could not encode the managed Pi wake setup.".into()))?;
         MailboxRecord::open(&path.join(CONFIG))?.publish(&bytes)?;
@@ -141,9 +154,21 @@ struct Setup {
     role: String,
     role_id: String,
     session: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    recovery: Option<Recovery>,
 }
 
 impl Setup {
+    fn same_scope(&self, other: &Self) -> bool {
+        self.source == other.source
+            && self.workspace == other.workspace
+            && self.server == other.server
+            && self.tenant_id == other.tenant_id
+            && self.role == other.role
+            && self.role_id == other.role_id
+            && self.session == other.session
+    }
+
     fn read(path: &Path) -> Result<Option<Self>, CliError> {
         MailboxRecord::read_current(&path.join(CONFIG))?
             .map(|bytes| {
@@ -200,7 +225,14 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
         Ok(_) => "inactive",
         Err(_) => "unavailable",
     };
-    Ok(Some(json!({"state":state})))
+    let mut observation = json!({"state":state});
+    if let Some(recovery) = &setup.recovery {
+        let retained = recovery
+            .retained_phase(&setup.workspace, &setup.session)
+            .unwrap_or("unavailable");
+        observation["retained_phase"] = json!(retained);
+    }
+    Ok(Some(observation))
 }
 
 /// Return an installed grant only to the exact Pi session in the saved work directory.

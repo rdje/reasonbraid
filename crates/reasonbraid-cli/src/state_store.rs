@@ -267,8 +267,8 @@ pub(crate) fn load_mailbox(path: &std::path::Path) -> Result<StateFile, CliError
 /// checks as the mailbox state. The caller owns its codec and transitions.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) use unix::{
-    mailbox_workspace_root, read_mailbox_host_profile, read_optional_mailbox_host_profile,
-    MailboxRecord,
+    mailbox_workspace_root, open_mailbox_worktree_input, read_mailbox_host_profile,
+    read_optional_mailbox_host_profile, MailboxRecord,
 };
 
 #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
@@ -898,21 +898,7 @@ mod unix {
     ) -> Result<Option<Vec<u8>>, CliError> {
         const MAX_PROFILE_BYTES: u64 = 16 * 1024;
         let invalid_profile = || invalid("use a private host profile in the current Git worktree");
-        if path
-            .components()
-            .any(|part| !matches!(part, Component::Normal(_)))
-        {
-            return Err(invalid_profile());
-        }
-        let name = path
-            .file_name()
-            .and_then(|name| name.to_str())
-            .ok_or_else(invalid_profile)?;
-        let parent = path.parent().ok_or_else(invalid_profile)?;
-        let Some(directory) = Directory::open(parent, false, Workspace::MailboxCaller)? else {
-            return Ok(None);
-        };
-        let Some(file) = directory.open_file(name)? else {
+        let Some(file) = open_mailbox_worktree_input(path)? else {
             return Ok(None);
         };
         if file.metadata().map_err(|_| invalid_profile())?.mode() & 0o077 != 0 {
@@ -926,6 +912,26 @@ mod unix {
             return Err(invalid("host profile exceeds the 16 KiB limit"));
         }
         Ok(Some(bytes))
+    }
+
+    pub(crate) fn open_mailbox_worktree_input(path: &Path) -> Result<Option<File>, CliError> {
+        let invalid_path = || invalid("use a private host profile in the current Git worktree");
+        if path
+            .components()
+            .any(|part| !matches!(part, Component::Normal(_)))
+        {
+            return Err(invalid_path());
+        }
+        let name = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .filter(|name| *name != ".git")
+            .ok_or_else(invalid_path)?;
+        let parent = path.parent().ok_or_else(invalid_path)?;
+        let Some(directory) = Directory::open(parent, false, Workspace::MailboxCaller)? else {
+            return Ok(None);
+        };
+        directory.open_file(name)
     }
 
     impl MailboxRecordReader {

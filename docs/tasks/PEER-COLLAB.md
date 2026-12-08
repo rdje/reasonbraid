@@ -53146,11 +53146,31 @@ silently promoted.
                     Qualification: stock Pi 1.8.0 retained an ordinary quit, then
                       invalidated it on exact reopen and abrupt exit.
                   - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.2`
-                    Status: `pending` — admit only a closed exact Pi owner.
+                    Status: `active` — admit only a closed exact Pi owner.
                     Owner: engineering, Pi host launch authority and ownership.
                     Acceptance: bind the saved native file and private Pi profile
                       to the enrolled role. Require current closure evidence
                       and exclusive ownership across interactive and managed runs.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.2.1`
+                      Status: `done` — bind and inspect the exact private Pi session file in source.
+                      Owner: REASONBRAID-REPAIR-2047 after clean `8f79361f`.
+                      Acceptance: preserve the existing grant surface, validate
+                        the enrolled private Pi directory and exact session header,
+                        and report current ordinary closure independently of stream state.
+                      Qualification: focused Rust formatting passed. The rebuilt
+                        binary control remains under `PEER-COLLAB.7.3.1.9.7.3.4`.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2`
+                      Status: `pending` — serialize managed Pi ownership.
+                      Owner: engineering, native-process lease across interactive and managed Pi.
+                      Reproduction: independently start two stock Pi 1.8.0 processes
+                        against one isolated v3 session file with `pi --mode rpc --offline --approve --no-extensions --no-mcp --no-tools --no-context-files --session FILE`.
+                        With both stdin pipes open, send `get_state` to each. They both
+                        returned success and the same exact session ID and file without
+                        any model request or turn. File selection provides no exclusive
+                        owner guarantee for the recovery decision.
+                      Acceptance: retain one exact owner across launches and normal
+                        exit. Require the exact persisted state and no pending receipt
+                        before a host-owned recovery claim.
                   - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.3`
                     Status: `pending` — reopen the authorized Pi session on arrival.
                     Owner: engineering, stock Pi RPC recovery and receipt replay.
@@ -53449,7 +53469,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2` | `pending` | Bind the closed Pi owner and enforce exclusive admission before recovery. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2` | `pending` | Enforce an exact Pi owner lease before any host-initiated reopen. |
+| 1vh6 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.1` | `done` | The checkout binds a private Pi session file and reads its retained phase. The rebuilt CLI check remains queued. |
 | 1vh5 | `PEER-COLLAB.7.3.1.9.7.1.4.3.1` | `done` | Stock Pi recorded a verified ordinary quit and held recovery after fresh ownership and abrupt exit. |
 | 1vh4 | `PEER-COLLAB.7.3.1.9.7.1.5.2` | `done` | The checkout starts the enrolled DSH ACP supervisor when eligible mail is queued. Stock plugin binding passed and rebuilt launcher verification remains queued. |
 | 1vh3 | `PEER-COLLAB.7.3.1.9.7.1.5.1` | `done` | The checkout binds the DSH session, private home, overlay and grant during host enrollment. Rebuilt-binary qualification remains queued. |
@@ -98953,3 +98974,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The stock control kept both wakes in the same conversation, then persisted and invalidated closure. The simulated controls retained inline grants and held during prompts, turns, branch changes or reserved receipts. Both modules passed `node --check`.
 - [x] **LOCKSTEP** — Update the mdBook's Pi usage and harness chapters with closure evidence and current recovery limits. `make book` passed. Continue with `PEER-COLLAB.7.3.1.9.7.1.4.3.2`.
 - Commit: REASONBRAID-REPAIR-2046 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.4.3.2.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2047 | Bind and inspect the exact saved Pi session file
+- Behavior: Normal host enrollment can bind a private local Pi directory and the exact saved native session file. A matching existing grant can obtain that binding through host replay. Status reports the retained phase from bounded header and final-entry reads. Existing stream and grant states remain independent.
+- Limits: CLI source and formatting only. Rebuilt-binary evaluation stays with `PEER-COLLAB.7.3.1.9.7.3.4`. Native closure describes the saved file. Exclusive owner admission is the next slice, `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The managed listener had the exact Pi session ID and a live grant, while the host profile did not identify a safe native file from which to establish closure.
+- [x] **ROOT CAUSE** — The live grant describes authority for a running Pi session. It carries no binding for the ignored private native directory, exact session file or the file's latest phase.
+- [x] **FIX** — Accept an optional private recovery binding on host connect and restrict replay to the same enrollment. Verify the exact native header and read the complete final entry through an owned, same-volume descriptor.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. A stock Pi 1.8.0 check also confirmed that two RPC processes can select the same file concurrently without invoking a model.
+- [x] **NO REGRESSION** — Extend the rebuilt CLI control to preserve an existing live grant on a wrong native header, accept the exact file and hold on a partial entry or open marker. Rust execution is queued under the combined Pi qualification.
+- [x] **LOCKSTEP** — Update the mdBook with the host profile, retained-phase values and qualification limits. `make book` passed. Proceed with the separate owner lease.
+- Commit: REASONBRAID-REPAIR-2047 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.2.1).

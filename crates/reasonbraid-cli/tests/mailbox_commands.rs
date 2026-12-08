@@ -3354,6 +3354,41 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     assert_eq!(active["session"], session);
     assert!(read(root, "another-session").await.is_null());
     assert!(read(&fixture.0, &session).await.is_null());
+    assert!(initial["pi_wake"].get("retained_phase").is_none());
+
+    let home = fixture.0.join("pi-agent");
+    std::fs::create_dir(&home).unwrap();
+    std::fs::set_permissions(&home, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let native_session = home.join("session.jsonl");
+    let write_session = |header_id: &str, phase: &str| {
+        let header = json!({"type":"session", "version":3, "id":header_id, "cwd":root});
+        let entry = json!({"type":"custom", "customType":"reasonbraid-mailbox-session-phase",
+                           "data":{"version":1, "session":session, "phase":phase}});
+        std::fs::write(&native_session, format!("{header}\n{entry}\n")).unwrap();
+    };
+    profile["recovery"] = json!({
+        "agent_directory": home.strip_prefix(root).unwrap(),
+        "session_file": native_session.strip_prefix(root).unwrap(),
+    });
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+    write_session("different-session", "closed_idle");
+    let (ok, _, err) = invoke(root, &connect).await;
+    assert!(!ok && err.contains("Could not configure Pi wake"), "{err}");
+    assert_eq!(status().await["stream"], "ready");
+    assert_eq!(read(root, &session).await["session"], session);
+
+    write_session(&session, "closed_idle");
+    let (ok, out, err) = invoke(root, &connect).await;
+    assert!(
+        ok && out.contains("Saved the host Pi wake grant"),
+        "{out}: {err}"
+    );
+    assert_eq!(status().await["pi_wake"]["retained_phase"], "closed_idle");
+    let intact = std::fs::read_to_string(&native_session).unwrap();
+    std::fs::write(&native_session, format!("{intact}{{")).unwrap();
+    assert_eq!(status().await["pi_wake"]["retained_phase"], "held");
+    write_session(&session, "open");
+    assert_eq!(status().await["pi_wake"]["retained_phase"], "held");
 
     let expires_at = profile["grant"]["expiresAt"].clone();
     profile["grant"]["expiresAt"] = json!(now.checked_add_millis(-1).unwrap());

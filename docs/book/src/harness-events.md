@@ -1310,6 +1310,11 @@ expires or when launched with a paused grant. To revoke a running grant
 early, stop that watcher. Keep one wake command per paired role and thread
 at a time because they share the receipt lock.
 
+A shared-host trial on December 8 verified one arrival on StitchCAD's
+existing idle Codex thread. The standalone watcher submitted the wake and
+the original thread replied, acknowledged the message, and returned to
+idle. Host-managed setup for existing enrollments remains in qualification.
+
 For an owned terminal peer, run the Codex daemon independently of its
 frontend. From the worktree root, the following commands start a daemon on
 the socket used in the example grant and attach a terminal in another shell.

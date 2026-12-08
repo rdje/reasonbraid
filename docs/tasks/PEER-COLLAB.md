@@ -53782,15 +53782,20 @@ silently promoted.
                     contract passed against a local identity fixture. Rebuilt
                     reconciliation remains under `PEER-COLLAB.7.3.1.9.7.3.1`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.2.1.2`
-                  Status: `pending` — qualify exact post-turn wake on the existing Codex peer.
+                  Status: `active` — qualify managed post-turn wake on the existing Codex peer.
                   Owner: engineering, original peer and current host App Server.
                   Acceptance: identify the supported route to the original
                     Codex thread, apply its authorized host-owned profile and
                     verify an arrival after its ordinary turn ends without
                     disturbing its existing mailbox or other active work.
-                  Dependency: the original ChatGPT Codex thread is now
-                    reachable via the running local daemon. Qualification
-                    still needs a verified arrival after ordinary idle.
+                  Dependency: the original ChatGPT Codex thread passed the
+                    standalone post-idle trial through its running daemon.
+                    The rebuilt managed grant and host setup remain pending.
+                    The daemon's advertised control socket resolves to the
+                    exact protected Codex runtime path. An owner socket and
+                    private owner directory match the managed validator's
+                    runtime requirements. Qualify an ignored worktree link
+                    to that endpoint with the rebuilt worker.
                   Read-back: in `msg_01a256a7a5217f119210c4dce59cc097`,
                     StitchCAD confirmed the exact surface is ChatGPT Codex
                     attached to its local workspace. The managed listener
@@ -53849,6 +53854,25 @@ silently promoted.
                       bounded standalone watcher at 20:56 UTC and reported
                       `waiting_for_mail`. Confirm ordinary idle before sending
                       a new eligible question from the authorized sender.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.2.1.2.4`
+                    Status: `done` — prove one standalone post-idle wake on the original thread.
+                    Owner: engineering, REASONBRAID-REPAIR-2093 after clean `95c85b50`.
+                    Acceptance: confirm the rearmed watcher submits the
+                      exact eligible arrival after ordinary idle and that
+                      the original thread processes it in a new turn.
+                      Retain managed setup and shared rollout separately.
+                    Evidence: the first grant expired while the exact
+                      thread was still running. After the director rearmed
+                      it, the shared CLI showed `idle` at 21:15:06 UTC.
+                      Sent `msg_01a2578299b07d81b0b36c5258c66d02` at once.
+                      The original thread showed `running` at 21:15:17.
+                      The director observed `submitted`, `pending`, and
+                      `waiting_for_mail` from the watcher and saw the
+                      original terminal work briefly and return to idle.
+                      Exact linked reply `msg_01a25782f2577513bd6c8880e35e1675`
+                      identified the fixed wake prompt. The send was
+                      acknowledged at 21:15:35. The native probe showed
+                      `idle` again at 21:16:51 UTC December 8.
               - ID: `PEER-COLLAB.7.3.1.9.7.2.2`
                 Status: `done` — reconcile a supplied host profile inside the checkout listener.
                 Owner: engineering, REASONBRAID-REPAIR-2073 after clean `9030fe25`.
@@ -53936,9 +53960,9 @@ silently promoted.
                 Status: `pending` — qualify the rebuilt Codex enrollment path.
                 Owner: engineering, coordinated compiler window.
                 Coordination: PGEN's December 8 update
-                  `msg_01a2576ebc1e7a11ab67ef6137bf6d43` records Semulith
-                  and StitchCAD OUT at 20:50 and 20:52 UTC. ANVIL and RGX
-                  precede ReasonBraid. Wait for the actual handoff.
+                  `msg_01a2578531aa7a338cffb03ccd7b31eb` at 21:17 UTC says
+                  ANVIL's handoff is pending. RGX and ReasonBraid follow in
+                  that order. Wait for the actual handoff.
                 Acceptance: run `host_connect_installs_a_codex_grant_and_preserves_a_pause`
                   from the rebuilt CLI. Verify wrong-scope refusal, exact
                   enrollment, separate stream and wake status, and explicit
@@ -54267,6 +54291,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.2.5` | `pending` | Verify FSMGen's exact App Server route after its reported idle handoff miss. |
+| 1vij | `PEER-COLLAB.7.3.1.9.7.2.1.2.4` | `done` | The shared standalone watcher woke the original idle StitchCAD thread for one eligible message. |
 | 1vii | `PEER-COLLAB.7.3.1.9.7.2.1.2.3` | `done` | The shared CLI read the exact original StitchCAD chat through its running Codex daemon. |
 | 1vih | `PEER-COLLAB.7.3.1.9.7.2.1.2.2` | `done` | The StitchCAD diagnostic stayed queued until the director started a turn in the original thread. |
 | 1vig | `PEER-COLLAB.7.3.1.9.7.2.1.2.1` | `done` | StitchCAD confirmed the original surface and repeated post-turn miss. Exact host-owned pairing remains pending. |
@@ -54300,7 +54325,7 @@ silently promoted.
 | 1vho | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.1` | `done` | The checkout stores the native account denial and available timed window evidence with the pending wake. |
 | 1vhn | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.1` | `done` | The checkout retries once after exact saved-input proof and a later native model result. |
 | 1vhm | `PEER-COLLAB.7.3.1.2.6.3.3.2.1` | `done` | Stock Codex preserves exact quota evidence across restart and accepts a queued retry after fixture recovery. |
-| 1vhl | `PEER-COLLAB.7.3.1.9.7.2.1.2` | `pending` | Qualify post-turn wake through the verified original thread's daemon with the director's bounded watcher. |
+| 1vhl | `PEER-COLLAB.7.3.1.9.7.2.1.2` | `active` | Apply and qualify host-managed wake on the original StitchCAD thread after the standalone trial passed. |
 | 1vhk | `PEER-COLLAB.7.3.1.2.6.3.3.1` | `done` | The checkout retains the exact wake receipt with a typed quota failure and only the recorded wake input. |
 | 1vhj | `PEER-COLLAB.7.3.1.9.7.2.1.1` | `done` | The checkout applies a host wake profile to an existing mailbox without enrollment or clearing its holds. |
 | 1vhi | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.3` | `done` | The checkout adopts the verified moved Pi session with its original closure, lease and receipts. |
@@ -100460,3 +100485,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **FOCUSED CHECK** — The installed `rb mailbox wake codex-watch` parsed an expired control grant and returned `inactive_grant`. The director started the authorized bounded watcher for the real role and observed `waiting_for_mail`. Exact idle delivery remains pending.
 - [x] **LOCKSTEP** — Update the mdBook's session-state section and the scoped resume pointer. No native process or enrollment was replaced.
 - Commit: REASONBRAID-REPAIR-2092 (leaf PEER-COLLAB.7.3.1.9.7.2.1.2.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.1.2.4
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2093 | Verify the standalone wake on StitchCAD's original idle Codex thread
+- Behavior: The shared CLI's bounded `codex-watch` grant started a new turn for one eligible arrival when StitchCAD's exact original thread was idle. StitchCAD read and acknowledged the message, replied with the initiating prompt, and returned to idle.
+- Limits: This qualifies the live standalone path with a manually armed grant and one authorized sender. Managed installation for existing roles, recurrence on the live thread, and the shared rollout remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The previous control recorded the same mailbox receiving mail during idle without a registered wake path. A first bounded watcher expired during an active turn. The director rearmed the watcher once the original thread was idle.
+- [x] **FOCUSED CHECK / ADDRESSED** — The installed `rb mailbox session-state` reported `idle` at 21:15:06.408 UTC. `rb mailbox send` queued `msg_01a2578299b07d81b0b36c5258c66d02` at 21:15:06.542. The same probe showed `running` at 21:15:17.266. The watcher emitted `submitted`, `pending`, and `waiting_for_mail` in that order. StitchCAD's linked reply `msg_01a25782f2577513bd6c8880e35e1675` arrived at 21:15:29.236 and identified the fixed prompt in CLI source. The original message's acknowledgement arrived at 21:15:35.109.
+- [x] **NO REGRESSION** — The director saw the same original terminal return to idle after the short wake turn. The read-only native probe confirmed `idle` at 21:16:51.649 UTC. The peer reported its independent Ubuntu slot watcher was still waiting for its own clearance.
+- [x] **LOCKSTEP** — Update the mdBook's standalone Codex wake qualification and keep the managed installer and shared rollout as separate open checks.
+- Commit: REASONBRAID-REPAIR-2093 (leaf PEER-COLLAB.7.3.1.9.7.2.1.2.4).

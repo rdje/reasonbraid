@@ -41,7 +41,7 @@ function pairing(config) {
     return { role, session, cwd, root };
 }
 
-async function retainedOrdinaryIdle(ctx, session) {
+async function* retainedEvents(ctx, session) {
     let end = session.seq;
     await ctx.sessions.flush(session);
     const log = await ctx.sessionPersistence.open(session.id, "read");
@@ -50,18 +50,47 @@ async function retainedOrdinaryIdle(ctx, session) {
         while (end > inherited) {
             const start = Math.max(inherited, end - 64);
             const { events } = await log.read(start, end - start);
-            if (events.length !== end - start) return false;
+            if (events.length !== end - start) throw new Error("DSH did not return the full durable event range.");
             for (let index = events.length - 1; index >= 0; index -= 1) {
-                const event = events[index];
-                if (event.type === "turn/end") return event.data.reason.kind === "completed";
-                if (event.type === "turn/start" || event.type === "approval/asked") return false;
+                yield events[index];
             }
             end = start;
         }
-        return false;
     } finally {
         await log.close();
     }
+}
+
+async function retainedOrdinaryIdle(ctx, session) {
+    for await (const event of retainedEvents(ctx, session)) {
+        if (event.type === "turn/end") return event.data.reason.kind === "completed";
+        if (event.type === "turn/start" || event.type === "approval/asked") return false;
+    }
+    return false;
+}
+
+async function retainedWakeCompleted(ctx, session, receipt) {
+    let end;
+    let matched = false;
+    for await (const event of retainedEvents(ctx, session)) {
+        switch (event.type) {
+        case "turn/end":
+            if (matched) return false;
+            end = event.data;
+            break;
+        case "user/message":
+            if (event.data.id === receipt && event.data.source?.kind === "reasonbraid-mailbox") {
+                if (end?.reason.kind !== "completed") return false;
+                matched = true;
+            }
+            break;
+        case "turn/start":
+            if (matched) return end.turn === event.data.turn;
+            end = undefined;
+            break;
+        }
+    }
+    return false;
 }
 
 export function apply(ctx, config) {
@@ -164,9 +193,17 @@ export function apply(ctx, config) {
         },
         async outcome(role, session, receipt) {
             const phase = state(role, session);
-            if (phase === "unpaired" || !wake || wake.receipt !== receipt) return "unconfirmed";
+            if (phase === "unpaired" || typeof receipt !== "string" || !RECEIPT_ID.test(receipt)
+                || (wake && wake.receipt !== receipt)) return "unconfirmed";
             if (phase === "busy" || phase === "approval") return "pending";
+            if (!wake) {
+                const agent = owner;
+                const completed = await retainedWakeCompleted(ctx, agent.session, receipt);
+                if (!completed || owner !== agent || wake || state(role, session) === "unpaired") return "unconfirmed";
+                wake = { receipt, outcome: "completed", durable: true };
+            }
             if (wake.outcome !== "completed") return "unconfirmed";
+            if (wake.durable) return "completed";
 
             const recorded = wake;
             await ctx.sessions.flush(owner.session);

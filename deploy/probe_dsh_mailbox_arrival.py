@@ -31,6 +31,8 @@ def prepare_client(work, rb, env, mailbox, role, compatibility):
     launcher = commands / "rb"
     binary = shlex.quote(str(rb))
     marker = shlex.quote(str(work / "candidate-retry"))
+    block_settlement = shlex.quote(str(work / "block-settlement"))
+    settlement_observed = shlex.quote(str(work / "settlement-observed"))
     receipt_scope = f'''
 if [ "$1:$2:$3:$5:$6:$7" = 'mailbox:wake:--as:receipt:--harness:dsh' ]; then
     role=$4
@@ -40,6 +42,10 @@ fi
 ''' if compatibility else ""
     launcher.write_text(f'''#!/bin/sh
 if [ "$1:$2:$5" = 'mailbox:wake:candidates' ] && (set -C; : > {marker}) 2>/dev/null; then
+    exit 75
+fi
+if [ "$1:$2:$5:${{10}}" = 'mailbox:wake:receipt:settle' ] && [ -f {block_settlement} ]; then
+    : > {settlement_observed}
     exit 75
 fi
 {receipt_scope}exec {binary} "$@"
@@ -85,19 +91,21 @@ def exercise(binary, rb, work, env, mailbox, role, sender, requests, arrive, his
         require(result.returncode == 0, f"The fixture CLI {parts[:2]} failed: {result.stderr[-1200:]}")
         return result.stdout
 
-    def receive(message_id):
-        def exact():
-            records = list((work / "mailbox" / "listeners").glob("*/wake-receipts/*/state.json"))
-            require(len(records) <= 1, "The DSH fixture created more than one receipt scope")
-            if not records:
-                return False
-            data = json.loads(records[0].read_text())
-            return data.get("pending") is None and any(
-                item["message_id"] == message_id for item in data["settled"]
-            )
+    def ledger():
+        records = list((work / "mailbox" / "listeners").glob("*/wake-receipts/*/state.json"))
+        require(len(records) <= 1, "The DSH fixture created more than one receipt scope")
+        return json.loads(records[0].read_text()) if records else {"pending": None, "settled": []}
 
+    def settled(message_id, receipt_id=None):
+        data = ledger()
+        return data["pending"] is None and any(
+            item["message_id"] == message_id and (receipt_id is None or item["id"] == receipt_id)
+            for item in data["settled"]
+        )
+
+    def receive(message_id):
         provider_request(requests, "wake")
-        wait_for(exact, "the exact mailbox receipt to settle")
+        wait_for(lambda: settled(message_id), "the exact mailbox receipt to settle")
         no_provider_request(requests)
 
     @contextmanager
@@ -160,6 +168,25 @@ def exercise(binary, rb, work, env, mailbox, role, sender, requests, arrive, his
             receive(fourth)
             native.call("session/close", {"sessionId": identity})
 
+        cut = work / "block-settlement"
+        cut.touch(mode=0o600)
+        with acp(binary, work, env, patch, "before-settlement", exit_status=-signal.SIGKILL) as native:
+            resume(native)
+            fifth = arrive()
+            provider_request(requests, "wake")
+            wait_for((work / "settlement-observed").is_file, "the completed native wake to reach settlement")
+            pending = ledger()["pending"]
+            require(pending and pending["message_id"] == fifth, "The fifth wake lost its pending receipt")
+            native.child.kill()
+        cut.unlink()
+
+        with acp(binary, work, env, patch, "replayed-settlement") as native:
+            resume(native)
+            wait_for(lambda: settled(fifth, pending["id"]), "the same retained wake receipt to settle")
+            no_request_during_recheck(requests)
+            receive(arrive())
+            native.call("session/close", {"sessionId": identity})
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -181,7 +208,7 @@ def main():
         exercise(binary, rb, work, dsh_environment(work, port), mailbox, role, sender, requests,
                  arrive, history, args.receipt_compatibility)
     scope = "older CLI with isolated compatible receipts" if args.receipt_compatibility else "exact DSH CLI receipts"
-    print(f"DSH MAILBOX ARRIVAL: four wakes settled across pause, restart and approval ({scope})")
+    print(f"DSH MAILBOX ARRIVAL: six wakes settled across pause, restart, approval and receipt replay ({scope})")
 
 
 if __name__ == "__main__":

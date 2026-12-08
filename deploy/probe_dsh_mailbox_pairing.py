@@ -103,6 +103,7 @@ def probe(binary, work, env, requests, release_busy):
         while command(work, "state", ROLE, identity) == "held" and monotonic() < deadline:
             sleep(0.05)
         expect("idle")
+        expect("unconfirmed", "outcome", receipt=str(uuid4()))
         no_provider_request(requests)
 
         busy = client.prompt("Hold for message")

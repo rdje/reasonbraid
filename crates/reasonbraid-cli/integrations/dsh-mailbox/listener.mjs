@@ -103,19 +103,23 @@ export function watchMailbox(ctx, binding, pairing, grantPath) {
         } while (after);
     }
 
+    async function settleWake(id) {
+        const result = await receipt("settle", id);
+        if (result.status !== "settled" || result.receipt?.id !== id) {
+            throw new Error("Could not confirm the DSH wake settlement.");
+        }
+        pairing.confirmSettlement(role, session, id);
+        pending = undefined;
+        dirty = true;
+    }
+
     async function check() {
         if (checking || abort.signal.aborted) return;
         checking = true;
         try {
             if (pending) {
                 if (await pairing.outcome(role, session, pending) !== "completed") return;
-                const result = await receipt("settle", pending);
-                if (result.status !== "settled" || result.receipt?.id !== pending) {
-                    throw new Error("Could not confirm the DSH wake settlement.");
-                }
-                pairing.confirmSettlement(role, session, pending);
-                pending = undefined;
-                dirty = true;
+                await settleWake(pending);
             }
             if (!online || pairing.state(role, session) !== "idle") return;
             const grant = readGrant(binding, path);
@@ -125,6 +129,17 @@ export function watchMailbox(ctx, binding, pairing, grantPath) {
             }
             if (!dirty || !isActive(grant)) return;
             dirty = false;
+            const stored = await receipt("status");
+            if (stored.status === "pending") {
+                const id = stored.receipt?.id;
+                if (typeof id !== "string") throw new Error("Invalid outstanding DSH wake receipt.");
+                if (await pairing.outcome(role, session, id) !== "completed") return;
+                pending = id;
+                await settleWake(id);
+                if (!online || pairing.state(role, session) !== "idle") return;
+            } else if (stored.status !== "idle") {
+                throw new Error("Invalid DSH wake receipt status.");
+            }
             const reserved = await reserve(grant);
             warned = false;
             if (!reserved) return;

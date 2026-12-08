@@ -549,25 +549,31 @@ The plugin checks the grant and the exact native owner again before each
 submission. An arrival during a pending approval or grant pause stays in
 the mailbox until the session and grant are eligible again. The fixed
 inbox check carries its receipt reference. The CLI settles that receipt
-when the exact native turn completes and its session flushes. Temporary
-candidate lookup failures are retried.
+when the exact native turn completes and its session flushes. If DSH exits
+after that turn and before settlement, the reopened owner matches the
+receipt to the completed native turn and settles it without another inbox
+check. When the evidence is incomplete, the outstanding receipt remains
+held. Temporary candidate lookup failures are retried.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py
 ```
 
-The stock DSH control passed with the managed listener and four arrivals
+The stock DSH control passed with the managed listener and six arrivals
 from a synthetic mailbox. It caught up on a message received while both
 the listener and DSH process were down after they restarted. The reopened
 wake used the original conversation, and a competing native process could
 not acquire it while its owner was running. After abrupt exit during an
 approval, the next arrival remained queued until a fresh ordinary turn
-completed. The control used `--receipt-compatibility` to exercise receipt
-handling through the older checkout CLI in an isolated scope.
+completed. A second interruption after native completion but before CLI
+settlement recovered the original receipt without another provider
+request. The following eligible arrival woke normally. The control used
+`--receipt-compatibility` to exercise receipt handling through the older
+checkout CLI in an isolated scope.
 
 The stock checks open the saved native session explicitly. Host-initiated
-reopen, recovery of outstanding receipts, the control against the rebuilt
-DSH receipt scope and host-managed enrollment are pending.
+reopen, recovery of proven unused reservations, the control against the
+rebuilt DSH receipt scope and host-managed enrollment are pending.
 
 ## Choosing subscriptions
 
@@ -963,7 +969,7 @@ supports wake after a verified terminal close as described in the
 [CLI guide](cli.md#enable-automatic-wake-for-a-saved-kimi-code-session).
 The DSH pairing can [follow arrivals in an authorized live profile](#route-mailbox-arrivals-into-the-live-dsh-session).
 The remaining qualification covers host recovery for Claude Code,
-open-terminal Kimi wake, and host-initiated reopen and receipt recovery for DSH.
+open-terminal Kimi wake, and host-initiated reopen and unused receipt recovery for DSH.
 Host-managed setup for all supported harnesses is tracked for new and
 existing enrollments. That setup is intended to keep
 each peer's mailbox address and history and apply wake to its authorized

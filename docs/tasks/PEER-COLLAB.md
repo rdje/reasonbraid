@@ -52901,11 +52901,27 @@ silently promoted.
                       four-arrival restart control with isolated older CLI
                       receipts. The rebuilt receipt control remains pending.
                   - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.2`
-                    Status: `pending` — reconcile an outstanding receipt at native restart.
+                    Status: `active` — reconcile an outstanding receipt at native restart.
                     Owner: engineering, DSH receipt replay.
                     Acceptance: recover the exact already-completed receipt
                       without repeating its turn, retry proven unused
                       reservations and preserve ambiguous or held outcomes.
+                    - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.2.1`
+                      Status: `done` — settle an exact completed wake after native restart.
+                      Owner: REASONBRAID-REPAIR-2033 after clean `2ce5bc09`.
+                      Acceptance: recover the pending CLI receipt from its
+                        exact owner-local DSH message and completed turn.
+                        Preserve unresolved receipts and refuse replay.
+                      Qualification: stock DSH passed the cut after native
+                        completion and before receipt settlement, using the
+                        isolated older CLI receipt mode.
+                    - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.2.2`
+                      Status: `pending` — distinguish unused wake reservations after exit.
+                      Owner: engineering, DSH durable dispatch boundary.
+                      Acceptance: use durable handoff evidence to recover
+                        a proven unused reservation. A process could have
+                        admitted a wake before its native message was flushed,
+                        so missing native evidence alone cannot permit replay.
                   - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.3`
                     Status: `pending` — start an authorized saved DSH session on eligible mail.
                     Owner: engineering, DSH host recovery.
@@ -53074,7 +53090,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.6.2.2.3.2` | `pending` | Reconcile an outstanding receipt against exact native DSH evidence after restart. |
+| 1 | `PEER-COLLAB.7.3.1.9.6.2.2.3.2.2` | `pending` | Record the DSH dispatch boundary and recover a proven unused reservation. |
+| 1vgs | `PEER-COLLAB.7.3.1.9.6.2.2.3.2.1` | `done` | After abrupt native exit, the stock control settled the same completed receipt without another provider request. |
 | 1vgr | `PEER-COLLAB.7.3.1.9.6.2.2.3.1` | `done` | The stock runtime restored the exact ordinarily closed session and held the interrupted approval after process exit. |
 | 1vgq | `PEER-COLLAB.7.3.1.9.6.2.2.2` | `done` | The stock DSH listener settled two eligible arrivals across a held session, grant pause and native approval. |
 | 1vgp | `PEER-COLLAB.7.3.1.9.6.2.2.1` | `done` | The stock pairing confirms an exact flushed turn, and the DSH CLI receipt scope is implemented. |
@@ -98369,3 +98386,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same control refused a competing native process, held a fourth message after abrupt exit during actual approval, then settled it after a distinct ordinary turn. The permission canary stayed absent, and no extra provider requests followed settlement. The stock pairing control and `deploy/probe_claude_cli_mailbox_wake.py --approval-control` also passed. `node --check` and `git diff --check` passed.
 - [x] **LOCKSTEP** — Update the mdBook with recovered ordinary readiness, preserved holds and remaining host and receipt work. Correct the CLI table's obsolete claim that the checkout lacks a DSH wake integration. Continue under `PEER-COLLAB.7.3.1.9.6.2.2.3.2`.
 - Commit: REASONBRAID-REPAIR-2032 (leaf PEER-COLLAB.7.3.1.9.6.2.2.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.6.2.2.3.2.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2033 | Recover the exact completed DSH wake receipt across process exit
+- Behavior: Before claiming new mail, the eligible DSH owner checks the scoped CLI receipt. For an outstanding receipt, it can read the durable owner-local DSH events in bounded pages, match the exact inbox message to both boundaries of its completed turn, and settle the original CLI receipt without submitting again.
+- Limits: DSH 0.2.2-rc.5 passed with the managed listener, synthetic mailbox and provider, and older CLI receipt compatibility mode. Work under `PEER-COLLAB.7.3.1.9.6.2.2.3.2.2` owns distinguishing a proven unused reservation from an uncertain dispatch. Host-initiated reopen and the rebuilt DSH CLI check remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Interruption after exact native completion and before CLI settlement left an outstanding receipt across restart. The next eligible mailbox arrival could not proceed.
+- [x] **ROOT CAUSE** — The CLI retained the pending receipt, but the live DSH pairing remembered the exact wake only in its process. New pairing instances needed to recover the result from the native durable session.
+- [x] **FIX** — Reuse the bounded reader and verify the receipt source, message ID, enclosing turn start and normal end before settling the exact pending ID. A missing, incomplete or mismatched native event leaves the reservation unresolved.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py --receipt-compatibility` passed six arrivals. The fixture blocks the fifth CLI settlement after the exact native turn flushes, kills the owned DSH runtime, and observes the same receipt settle after reopening without an additional provider request. The sixth arrival wakes normally.
+- [x] **NO REGRESSION** — The same focused control retains grant pause, listener restart, native ownership, approval and interrupted approval checks. `deploy/probe_dsh_mailbox_pairing.py` additionally found no retained completion for an unrelated receipt. `node --check` passes for both changed modules.
+- [x] **LOCKSTEP** — Document exact replay, retained holds and remaining dispatch evidence in the mdBook. Continue under `PEER-COLLAB.7.3.1.9.6.2.2.3.2.2`.
+- Commit: REASONBRAID-REPAIR-2033 (leaf PEER-COLLAB.7.3.1.9.6.2.2.3.2.1).

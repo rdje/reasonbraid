@@ -53266,6 +53266,28 @@ silently promoted.
                         exact native ownership. Exercise a missing executable and
                         untrusted or missing project follower through the rebuilt
                         worker without exposing profile data or mailbox contents.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.4`
+                    Status: `pending` — preserve Pi recovery when the enrolled worktree moves.
+                    Owner: engineering, Pi native session relocation after launcher diagnostics.
+                    Priority: before shared wake rollout.
+                    Reproduction: make an ignored copy of a stock Pi session with a
+                      native header naming its original directory. Start Pi RPC in
+                      a different directory using the exact copied file with
+                      `--session`. Observe `ctx.cwd` and the session ID through a
+                      synthetic lifecycle extension. Stock Pi 1.8.0 retained the
+                      original directory and session ID in both runs. The copied
+                      file was byte-for-byte identical and no prompt was sent.
+                    Root cause: Pi's format keeps an absolute `cwd` in the session
+                      header. The ReasonBraid profile is relative. Recovery refuses
+                      when the canonical worktree and native header diverge.
+                    Impact: mail remains queued after a move. Following the old
+                      native path could run a wake in an earlier checkout.
+                    Acceptance: prove a supported, scoped relocation that preserves
+                      the original history, exact matching grant and wake receipts.
+                      Keep the source intact until the destination is verified and
+                      refuse simultaneous native owners. Exercise both an absent
+                      origin and an origin that still exists. Do not silently use it.
+                      [Pi session header contract](https://docs.pi.dev/latest/session-format#sessionheader)
               - ID: `PEER-COLLAB.7.3.1.9.7.1.5`
                 Status: `active` — provision the exact DSH supervisor during host setup.
                 Owner: engineering, DSH enrollment and recovery.
@@ -53292,8 +53314,8 @@ silently promoted.
                   Qualification: stock plugin binding verified. Rebuilt
                     CLI startup and restart remain under `PEER-COLLAB.7.3.1.9.7.3.5`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.1.5.3`
-                  Status: `pending` — expose managed DSH launcher health.
-                  Owner: engineering, DSH listener diagnostics before shared rollout.
+                  Status: `done` — expose managed DSH launcher health.
+                  Owner: REASONBRAID-REPAIR-2054 after clean `df3755b1`.
                   Priority: after Pi recovery, before DSH enrollment qualification.
                   Source reproduction: with an enrolled DSH grant and unread role
                     mail, remove `dsh` from the worker's permitted executable path.
@@ -53302,6 +53324,9 @@ silently promoted.
                   Acceptance: exercise a failing startup and distinguish it from
                     policy configuration and verified native readiness without
                     exposing profile contents or holding mailbox delivery.
+                  Qualification: typed status and worker provenance are implemented.
+                    The exact failing executable and early-exit cases are added
+                    to the rebuilt control under `PEER-COLLAB.7.3.1.9.7.3.5`.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -53396,7 +53421,9 @@ silently promoted.
                 Owner: engineering, coordinated compiler window and stock ACP control.
                 Acceptance: run `host_connect_binds_only_the_exact_private_dsh_profile`
                   from the rebuilt CLI. Verify overlay privacy, separate
-                  mailbox readiness and grant binding after replay. Run
+                  mailbox readiness and grant binding after replay. Exercise
+                  missing-executable, early-exit and stopped-worker
+                  diagnostics against the rebuilt worker. Run
                   `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --enrolled`
                   with the rebuilt binary. Verify arrival-triggered startup,
                   exact native ownership, explicit stop and queued replay.
@@ -53452,6 +53479,8 @@ silently promoted.
               took the repair window at 07:10 UTC with an expected `OUT` about
               08:40 UTC (`msg_01a2547baa767541b827eb384b38acda`). ReasonBraid
               confirmed its place after the proposed mirror retry.
+              FSMGen reported its serial run OUT and the PGEN prerequisite clear
+              at 07:52 UTC (`msg_01a254a4288f78d08712af88b6515383`).
             Acceptance: retain an agreed expected end and make overdue
               state observable after reconnect. Preserve the current
               owner's authority and use only explicitly approved release
@@ -53584,9 +53613,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.5.3` | `pending` | Expose managed DSH launcher health before shared rollout. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.3` | `pending` | Expose managed Pi launcher health before shared rollout. |
+| 1vhe | `PEER-COLLAB.7.3.1.9.7.1.5.3` | `done` | DSH status distinguishes the current worker's native launch from its mailbox stream and grant. |
+| 1vhf | `PEER-COLLAB.7.3.1.9.7.1.4.3.4` | `pending` | Preserve exact Pi recovery when the worktree moves. |
 | 1vhc | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2.2` | `done` | The checkout binds exact Pi launch to an eligible arrival. Stock invocation honored project trust and exited after follower loss. |
-| 1vhd | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.3` | `pending` | Expose Pi launcher failure separately from the grant and mailbox stream. |
 | 1vhb | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2.1` | `done` | Stock Pi performed the scoped wake, rejected an unrelated arrival and released its temporary lease. |
 | 1vha | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.1` | `done` | Stock Pi woke after reopening the exact owned close and kept a later abrupt-exit arrival held. |
 | 1vh9 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2.2` | `done` | Stock Pi preserved the lease, recorded ordinary close and refused a competing process before model work. |
@@ -99195,3 +99225,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - Commit integrity: the first gate caught a new basename colliding with existing archived Node supervisor citations. The Pi module uses the distinct `rpc_recovery.rs` name.
 - [x] **LOCKSTEP** — Update the mdBook Pi CLI and harness chapters with the checkout launcher, trust requirements, known startup behavior and pending rebuilt verification. `make book` passed. Continue with managed DSH launcher health.
 - Commit: REASONBRAID-REPAIR-2053 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.3.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.5.3
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2054 | Expose managed DSH launcher health
+- Behavior: The current managed worker reports native DSH spawn failures, successful ACP initialization writes, and child exits in `dsh_wake.launcher`. The grant and mailbox stream keep their independent status. A worker generation ties the observation to the live listener.
+- Limits: The host fixture exercised the process boundary. The combined CLI check and stock permission and receipt controls remain queued under `PEER-COLLAB.7.3.1.9.7.3.5`. A successful initialization write establishes process startup. Native wake still requires the exact settled receipt.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — With waiting mail and a valid DSH grant, a worker lacking DSH on its executable path could report a healthy mailbox stream without a native failure indicator.
+- [x] **ROOT CAUSE** — The worker discarded the spawn error and observed child exit only to permit another launch.
+- [x] **FIX** — Publish bounded typed startup and exit observations across the existing status path. Check live worker custody before presenting a record. Preserve quiet retries and ordinary shutdown without exposing platform error text or mailbox contents.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. A worktree-local process fixture confirmed ENOENT when the executable was absent and exit code 1 after the test executable read the initialization line. The rebuilt integration control is authored and remains queued.
+- [x] **NO REGRESSION** — The integration control checks that the grant remains configured and the stream stays ready across both launch failures and that stopped-worker status omits the prior launcher observation. The checkout CLI for that control still needs a rebuild.
+- [x] **LOCKSTEP** — Update the mdBook with DSH launcher states and the reproduced Pi worktree relocation limit. `make book` passed. Pi launcher health is next and verified relocation is owned by `PEER-COLLAB.7.3.1.9.7.1.4.3.4`.
+- Commit: REASONBRAID-REPAIR-2054 (leaf PEER-COLLAB.7.3.1.9.7.1.5.3).

@@ -35,6 +35,8 @@ mod session;
 mod terminal_process;
 mod wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod wake_launcher_health;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod wake_receipt;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]

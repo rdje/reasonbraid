@@ -3164,7 +3164,7 @@ async fn host_connect_binds_only_the_exact_private_dsh_profile() {
         }))
         .route("/v1/messages", get(move |headers: HeaderMap| async move {
             assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
-            Json(json!({"next":null, "messages":[]}))
+            Json(json!({"next":null, "messages":[{"message_id":"dsh-launch-fixture"}]}))
         }))
         .route("/v1/messages/events", get(move |headers: HeaderMap| async move {
             assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
@@ -3188,7 +3188,6 @@ async fn host_connect_binds_only_the_exact_private_dsh_profile() {
     let home = root.join(relative("home"));
     std::fs::create_dir(&home).unwrap();
     std::fs::set_permissions(&home, std::fs::Permissions::from_mode(0o700)).unwrap();
-    write("dsh", "#!/bin/sh\nexit 1\n", 0o700);
     write("overlay.yml", "[]\n", 0o644);
     let now = UtcTimestamp::now();
     let mut grant = json!({
@@ -3202,15 +3201,20 @@ async fn host_connect_binds_only_the_exact_private_dsh_profile() {
         "dsh_home":relative("home"), "grant":relative("grant.json"), "patch":relative("overlay.yml"),
     }).to_string(), 0o600);
 
-    let path = std::env::join_paths(std::iter::once(fixture.0.clone()).chain(
-        std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()),
-    ))
-    .unwrap();
+    let executable_path = std::env::var_os("PATH").unwrap_or_default();
+    let git = std::env::split_paths(&executable_path)
+        .map(|dir| dir.join("git"))
+        .find(|path| path.is_file())
+        .expect("Git is required for mailbox workspace verification");
+    let git = std::fs::canonicalize(git).unwrap();
+    std::os::unix::fs::symlink(git, fixture.0.join("git")).unwrap();
+    // Keep the worker's executable lookup independent of any stock DSH installed on the host.
+    let path = &fixture.0;
     let invoke = async |args: &[&str]| {
         let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
         command
             .current_dir(root)
-            .env("PATH", &path)
+            .env("PATH", path)
             .env("REASONBRAID_CLI_STATE", &state_dir)
             .env(
                 "REASONBRAID_DSH_ONBOARDING_PROFILE",
@@ -3248,6 +3252,36 @@ async fn host_connect_binds_only_the_exact_private_dsh_profile() {
     );
     assert_eq!(status().await["dsh_wake"]["state"], "configured");
 
+    let wait_for_launch = async |state: &str| {
+        tokio::time::timeout(Duration::from_secs(15), async {
+            loop {
+                let report = status().await;
+                if report["dsh_wake"]["launcher"]["state"] == state {
+                    break report;
+                }
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+        })
+        .await
+        .expect("did not observe the managed DSH launcher state")
+    };
+    let failed = wait_for_launch("failed").await;
+    assert_eq!(
+        failed["dsh_wake"]["launcher"]["reason"],
+        "executable_unavailable"
+    );
+    assert_eq!(failed["stream"], "ready");
+    assert_eq!(failed["dsh_wake"]["state"], "configured");
+
+    write(
+        "dsh",
+        "#!/bin/sh\nIFS= read -r line || exit 2\nexit 1\n",
+        0o700,
+    );
+    let exited = wait_for_launch("exited").await;
+    assert_eq!(exited["dsh_wake"]["launcher"]["successful"], false);
+    assert_eq!(exited["stream"], "ready");
+
     grant["session"] = json!("other-dsh-session");
     write("grant.json", &grant.to_string(), 0o600);
     let (ok, out, err) = invoke(&connect).await;
@@ -3256,6 +3290,19 @@ async fn host_connect_binds_only_the_exact_private_dsh_profile() {
         "{out}: {err}"
     );
     assert_eq!(status().await["dsh_wake"]["state"], "inactive");
+    let (ok, _, err) = invoke(&["mailbox", "listener", "stop"]).await;
+    assert!(ok, "{err}");
+    tokio::time::timeout(Duration::from_secs(10), async {
+        while status().await["owned"]
+            .as_bool()
+            .expect("listener ownership status")
+        {
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+    })
+    .await
+    .unwrap();
+    assert!(status().await["dsh_wake"]["launcher"].is_null());
     server.abort();
     let _ = server.await;
 }

@@ -16,6 +16,12 @@ pub(super) struct WorkerRegistration {
     image: LoadedImage,
 }
 
+impl WorkerRegistration {
+    pub(super) fn registration_id(&self) -> &str {
+        &self.registration
+    }
+}
+
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum LoadedImage {

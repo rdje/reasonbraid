@@ -675,12 +675,27 @@ the listener's CLI, server and canonical role ID. The listener closes the
 ACP connection on stop and keeps its temporary and XDG directories on
 the worktree volume.
 
-`configured` describes the policy. To verify a wake, check the exact
-native turn and its settled receipt. A missing DSH executable or a failed
-native launch leaves messages queued and the mailbox stream available.
-The listener can retry while mail remains queued. An explicitly stopped
-mailbox listener stays stopped on connect replay. `rb mailbox listener
-start --as myproject-dsh-main` resumes it.
+`configured` describes the policy. The checkout reports the current
+worker's latest native launch result under `dsh_wake.launcher`. For
+example, a worker that cannot start the executable reports this result
+while its mailbox stream can still be `ready`.
+
+```json
+{
+  "at": "2026-12-08T07:50:00Z",
+  "state": "failed",
+  "reason": "executable_unavailable"
+}
+```
+
+`process_started` means the worker spawned DSH and wrote the ACP
+initialization request. An `exited` observation includes whether the
+child exited successfully. After the worker stops, its launch observation
+is no longer current. To verify an inbox wake, check the exact native
+turn and its settled receipt. Unprocessed messages stay queued while
+startup fails, and the listener can retry. An explicitly stopped mailbox
+listener stays stopped on connect replay. `rb mailbox listener start --as
+myproject-dsh-main` resumes it. [ACP initialization](https://agentclientprotocol.com/protocol/v1/initialization)
 
 The plugin binding passed with stock DSH and a test-launched ACP process.
 Verification of launcher startup from enrollment with the rebuilt CLI
@@ -878,6 +893,13 @@ match the bound session and work directory.
   }
 }
 ```
+
+Pi's native session file stores an absolute working directory. Opening a
+copy from a new path in stock Pi preserved the original working directory
+and session ID. After a worktree move, ReasonBraid reports
+`retained_phase: "unavailable"` when the saved and current directories
+differ, and mail stays queued. Recovery of a moved worktree remains in
+development. [Pi native session header](https://docs.pi.dev/latest/session-format#sessionheader)
 
 The host can replay connect from the original work directory to add this
 record to an existing matching enrollment. A later replay preserves the

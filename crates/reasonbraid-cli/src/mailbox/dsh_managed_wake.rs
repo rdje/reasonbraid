@@ -2,6 +2,7 @@
 
 use super::{
     claude_wake, codex_wake, kimi_managed_wake, listener_path, pi_managed_wake,
+    wake_launcher_health::{self, LaunchFailure, LaunchState, Reporter},
     wake_receipt::valid_session_name,
 };
 use crate::{
@@ -29,6 +30,7 @@ use tokio::{
 };
 
 const CONFIG: &str = "dsh-managed-wake";
+const HEALTH: &str = "dsh-launcher";
 const RECHECK: Duration = Duration::from_secs(5);
 const SHUTDOWN: Duration = Duration::from_secs(5);
 const INITIALIZE: &[u8] = b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":1,\"clientCapabilities\":{}}}\n";
@@ -257,12 +259,17 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
         Ok(_) => "inactive",
         Err(_) => "unavailable",
     };
-    Ok(Some(json!({"state":state})))
+    let mut observation = json!({"state":state});
+    if let Ok(Some(launch)) = wake_launcher_health::observe(path, HEALTH) {
+        observation["launcher"] = json!(launch);
+    }
+    Ok(Some(observation))
 }
 
 #[derive(Default)]
 pub(super) struct Supervisor {
     child: Option<Child>,
+    health: Option<Reporter>,
 }
 
 impl Supervisor {
@@ -284,11 +291,29 @@ impl Supervisor {
                 _ = tokio::time::sleep(RECHECK), if *inbox.borrow() || self.child.is_some() => (),
             }
             if let Some(child) = &mut self.child {
-                if matches!(child.try_wait(), Ok(Some(_))) {
-                    self.child = None;
-                } else {
-                    continue;
+                match child.try_wait() {
+                    Ok(None) => continue,
+                    Ok(Some(exit)) => {
+                        self.child = None;
+                        self.report(
+                            path,
+                            LaunchState::Exited {
+                                successful: exit.success(),
+                            },
+                        );
+                    }
+                    Err(_) => {
+                        self.stop().await;
+                        self.report(
+                            path,
+                            LaunchState::Failed {
+                                reason: LaunchFailure::ProcessObservation,
+                            },
+                        );
+                    }
                 }
+                next_attempt = Instant::now() + RECHECK;
+                continue;
             }
             if !*inbox.borrow() || Instant::now() < next_attempt || !running().unwrap_or(false) {
                 continue;
@@ -305,17 +330,50 @@ impl Supervisor {
             {
                 continue;
             }
-            if let Ok(child) = Self::launch(cfg, api, path, &setup) {
-                self.child = Some(child);
-                if let Some(input) = self.child.as_mut().and_then(|child| child.stdin.as_mut()) {
-                    if !tokio::time::timeout(RECHECK, input.write_all(INITIALIZE))
-                        .await
-                        .is_ok_and(|result| result.is_ok())
-                    {
-                        self.stop().await;
-                    }
-                }
+            self.start(cfg, api, path, &setup).await;
+        }
+    }
+
+    async fn start(&mut self, cfg: &Config, api: &ApiClient, path: &Path, setup: &Setup) {
+        let spawn = Self::command(cfg, api, path, setup)
+            .map_err(|_| LaunchFailure::InvalidInputs)
+            .and_then(|mut command| {
+                command
+                    .spawn()
+                    .map_err(|error| LaunchFailure::spawn(&error))
+            });
+        match spawn {
+            Ok(child) => self.child = Some(child),
+            Err(reason) => {
+                self.report(path, LaunchState::Failed { reason });
+                return;
             }
+        }
+        let request_written = match self.child.as_mut().and_then(|child| child.stdin.as_mut()) {
+            Some(input) => tokio::time::timeout(RECHECK, input.write_all(INITIALIZE))
+                .await
+                .is_ok_and(|result| result.is_ok()),
+            None => false,
+        };
+        if request_written {
+            self.report(path, LaunchState::ProcessStarted);
+        } else {
+            self.stop().await;
+            self.report(
+                path,
+                LaunchState::Failed {
+                    reason: LaunchFailure::InitializationWrite,
+                },
+            );
+        }
+    }
+
+    fn report(&mut self, path: &Path, state: LaunchState) {
+        if self.health.is_none() {
+            self.health = Reporter::open(path, HEALTH).ok().flatten();
+        }
+        if let Some(health) = &self.health {
+            let _ = health.write(state);
         }
     }
 
@@ -332,12 +390,12 @@ impl Supervisor {
         }
     }
 
-    fn launch(
+    fn command(
         cfg: &Config,
         api: &ApiClient,
         path: &Path,
         setup: &Setup,
-    ) -> Result<Child, CliError> {
+    ) -> Result<AsyncCommand, CliError> {
         let root = mailbox_workspace_root()?;
         validate_home(&root, &setup.dsh_home)?;
         read_mailbox_host_profile(&setup.patch)?;
@@ -386,7 +444,8 @@ impl Supervisor {
             MailboxRecord::open(&runtime.join(directory))?;
         }
         let temporary = runtime.join("tmp");
-        AsyncCommand::new("dsh")
+        let mut command = AsyncCommand::new("dsh");
+        command
             .args(["--profile", "acp", "--patch"])
             .arg(root.join(&setup.patch))
             .current_dir(cwd)
@@ -403,10 +462,7 @@ impl Supervisor {
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
-            .kill_on_drop(true)
-            .spawn()
-            .map_err(|error| {
-                CliError::state(format!("Could not start the DSH supervisor: {error}"))
-            })
+            .kill_on_drop(true);
+        Ok(command)
     }
 }

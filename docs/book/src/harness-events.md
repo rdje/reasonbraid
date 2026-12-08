@@ -582,8 +582,24 @@ An interruption after native completion recovered the original receipt
 without another provider request. An unused reservation was recovered
 and dispatched once. An uncertain dispatch remained held.
 
-The stock checks open the saved native session explicitly. Host-initiated
-reopen and host-managed enrollment are pending.
+The stock arrival checks open the saved native session explicitly.
+Arrival-triggered reopen and host-managed enrollment are pending.
+
+### Acquire a saved DSH session without a prompt
+
+In the same private worktree profile, `managedRecovery: true` lets a host
+controller call `reopen(role, session)` on the `reasonbraidMailboxPairing`
+service. DSH takes its native write lease before checking the saved
+workspace, latest ordinary turn and both native input queues. The controller
+receives `opened` only after DSH publishes the exact session. An interrupted
+turn or queued native input leaves it held.
+
+`release(role, session)` yields a temporary owner that this controller
+acquired. Keep the owner while a wake or native turn is still in progress.
+On stock DSH 0.2.2-rc.5, the pairing control acquired and released an
+ordinary session without a model request. It also verified a competing
+process, an interrupted approval, and retained input in the saved native
+queue. [DSH 0.2.2-rc.5 agent ownership contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/docs/subsystems/core.md#the-agent-handle)
 
 ## Choosing subscriptions
 
@@ -979,7 +995,7 @@ its owner brings that daemon back. Claude Code supports recurring wake in a
 Kimi Code supports wake after a verified terminal close as described in the
 [CLI guide](cli.md#enable-automatic-wake-for-a-saved-kimi-code-session).
 The DSH pairing can [follow arrivals in an authorized live profile](#route-mailbox-arrivals-into-the-live-dsh-session).
-The remaining work includes open-terminal Kimi wake and host-initiated
+The remaining work includes open-terminal Kimi wake and arrival-triggered
 reopen for DSH.
 Host-managed setup for all supported harnesses is tracked for new and
 existing enrollments. That setup is intended to keep

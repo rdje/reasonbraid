@@ -4,6 +4,7 @@
 import json
 from pathlib import Path
 import shutil
+import signal
 from tempfile import TemporaryDirectory
 from threading import Event
 from time import monotonic, sleep
@@ -12,7 +13,9 @@ from uuid import uuid4
 from probe_claude_mailbox_wake import (
     ROOT, local_directory, no_provider_request, provider_fixture, provider_request, require,
 )
-from probe_dsh_mailbox_wake import APPROVAL_CALL, acp, approval_hold, approval_policy, dsh_environment
+from probe_dsh_mailbox_wake import (
+    APPROVAL_CALL, acp, approval_hold, approval_policy, dsh_environment, request_approval,
+)
 
 
 PAIRING = ROOT / "crates/reasonbraid-cli/integrations/dsh-mailbox/index.mjs"
@@ -24,11 +27,11 @@ def pairing_patch(work, identity):
     client = work / "pairing-client.mjs"
     client.write_text('''import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-export const inject = ["reasonbraidMailboxPairing"];
+export const inject = ["reasonbraidMailboxPairing", "agents", "sessions"];
 export function apply(ctx, { directory }) {
     const request = join(directory, "request.json");
     const result = join(directory, "result.json");
-    let seen;
+    let seen = existsSync(request) ? JSON.parse(readFileSync(request)).serial : undefined;
     ctx.on("session/event", (session, event) => {
         if (event.type === "user/message" && event.data.source?.kind === "reasonbraid-mailbox") {
             writeFileSync(join(directory, "native-wake.json"), JSON.stringify({
@@ -44,6 +47,18 @@ export function apply(ctx, { directory }) {
         const service = ctx.reasonbraidMailboxPairing;
         let status;
         switch (operation) {
+        case "reopen": status = await service.reopen(role, session); break;
+        case "release": status = await service.release(role, session); break;
+        case "queue-native": {
+            const agent = ctx.agents.get(session);
+            agent.inbox.append("next-turn", {
+                id: receipt, role: "user", source: { kind: "reasonbraid-fixture" },
+                content: [{ type: "text", text: "Queued native fixture" }],
+            });
+            await ctx.sessions.flush(agent.session);
+            status = "queued";
+            break;
+        }
         case "submit": status = service.submit(role, session, receipt); break;
         case "outcome": status = await service.outcome(role, session, receipt); break;
         case "confirm": status = service.confirmSettlement(role, session, receipt); break;
@@ -55,7 +70,8 @@ export function apply(ctx, { directory }) {
     ctx.effect(() => () => clearInterval(timer));
 }
 ''')
-    paired = {"role": ROLE, "session": identity, "workspace": str((work / "workspace").relative_to(ROOT))}
+    paired = {"role": ROLE, "session": identity, "managedRecovery": True,
+              "workspace": str((work / "workspace").relative_to(ROOT))}
     with patch.open("a") as output:
         output.write(f"    - id: rb-dsh-pairing\n      name: {json.dumps(PAIRING.as_uri())}\n"
                      f"      config: {json.dumps(paired)}\n"
@@ -95,14 +111,28 @@ def probe(binary, work, env, requests, release_busy):
         actual = command(work, operation, role, session, receipt)
         require(actual == phase, f"Expected DSH pairing to report {phase}, got {actual}")
 
-    with acp(binary, work, env, pairing_patch(work, identity), "paired") as client:
-        client.session = identity
-        expect("unpaired")
-        client.call("session/resume", {**scope, "sessionId": identity})
+    patch = pairing_patch(work, identity)
+
+    def wait_idle():
         deadline = monotonic() + 8
         while command(work, "state", ROLE, identity) == "held" and monotonic() < deadline:
             sleep(0.05)
         expect("idle")
+
+    with acp(binary, work, env, patch, "paired") as client:
+        client.session = identity
+        expect("unpaired")
+        expect("unpaired", "reopen", role="other-role")
+        expect("opened", "reopen")
+        wait_idle()
+        expect("owned", "reopen")
+        no_provider_request(requests)
+        expect("released", "release")
+        expect("unpaired")
+
+        client.call("session/resume", {**scope, "sessionId": identity})
+        wait_idle()
+        expect("unpaired", "release")
         expect("unconfirmed", "outcome", receipt=str(uuid4()))
         no_provider_request(requests)
 
@@ -139,6 +169,34 @@ def probe(binary, work, env, requests, release_busy):
         expect("unpaired", "submit")
         client.call("session/close", {"sessionId": other})
 
+    with acp(binary, work, env, approval_policy(work), "native-approval", exit_status=-signal.SIGKILL) as native:
+        native.session = identity
+        native.call("session/resume", {**scope, "sessionId": identity})
+        with acp(binary, work, env, pairing_patch(work, identity), "competing-recovery"):
+            expect("unavailable", "reopen")
+            expect("unpaired")
+            no_provider_request(requests)
+        request_approval(native, requests)
+        native.child.kill()
+
+    with acp(binary, work, env, patch, "native-queue", exit_status=-signal.SIGKILL) as native:
+        expect("held", "reopen")
+        expect("unpaired")
+        no_provider_request(requests)
+        native.session = identity
+        native.call("session/resume", {**scope, "sessionId": identity})
+        ordinary = native.prompt("Ordinary recovery")
+        provider_request(requests, "ordinary")
+        native.completed(ordinary)
+        expect("queued", "queue-native")
+        no_provider_request(requests)
+        native.child.kill()
+
+    with acp(binary, work, env, patch, "retained-queue"):
+        expect("held", "reopen")
+        expect("unpaired")
+        no_provider_request(requests)
+
 
 def main():
     binary = shutil.which("dsh")
@@ -150,7 +208,7 @@ def main():
         work = Path(scratch)
         probe(binary, work, dsh_environment(work, port), requests, release_busy)
         require(history.is_set(), "The fixed inbox check lost the paired DSH conversation")
-    print("DSH MAILBOX PAIRING: held or unrelated sessions stayed untouched and the exact idle owner woke")
+    print("DSH MAILBOX PAIRING: exact wake and promptless reopen passed; native lease, approval and queue were preserved")
 
 
 if __name__ == "__main__":

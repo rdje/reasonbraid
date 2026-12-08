@@ -42,14 +42,6 @@ function isActive(grant) {
 }
 
 export function watchMailbox(ctx, binding, pairing, grantPath) {
-    const home = process.env.DSH_HOME;
-    const physical = home && realpathSync(home);
-    const profile = physical && statSync(physical);
-    if (!profile || !physical.startsWith(`${binding.root}/`) || !profile.isDirectory()
-        || profile.dev !== statSync(binding.root).dev || profile.uid !== process.getuid()
-        || (profile.mode & 0o077) !== 0) {
-        throw new Error("Use a private worktree DSH profile for automatic mailbox wake.");
-    }
     const path = resolve(binding.root, grantPath);
     const abort = new AbortController();
     const logger = ctx.logger("reasonbraid-mailbox");

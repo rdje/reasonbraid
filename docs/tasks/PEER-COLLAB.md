@@ -52931,7 +52931,7 @@ silently promoted.
                       Qualification: real-CLI dispatch checks and stock
                         arrival cuts passed under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
                   - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.3`
-                    Status: `pending` — start an authorized saved DSH session on eligible mail.
+                    Status: `active` — start an authorized saved DSH session on eligible mail.
                     Owner: engineering, DSH host recovery.
                     Acceptance: catch up through the managed listener, reopen
                       the exact independently eligible saved session, honor the
@@ -52939,6 +52939,23 @@ silently promoted.
                       Verify the restored native inbox and the last ordinary
                       boundary while holding native ownership before agent
                       publication. Queued native input can itself start work.
+                    - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.3.1`
+                      Status: `done` — acquire and release the exact eligible native DSH owner.
+                      Owner: REASONBRAID-REPAIR-2036 after clean `267ae79a`.
+                      Acceptance: prove promptless acquisition and release on
+                        stock DSH. Reject a competing runtime, wrong role,
+                        retained native input or unfinished native turn
+                        before publishing a managed owner.
+                      Qualification: stock DSH passed promptless acquisition
+                        and release, refusal of a competing owner, and
+                        preservation of both restored approval and native input.
+                    - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.3.2`
+                      Status: `pending` — trigger promptless DSH reopen from eligible mail.
+                      Owner: engineering, managed mailbox orchestration.
+                      Acceptance: reopen only for a matching candidate or
+                        outstanding exact receipt, submit at most one wake,
+                        and yield native ownership without losing receipt
+                        or hold information.
           - ID: `PEER-COLLAB.7.3.1.9.7`
             Status: `pending` — activate wake transparently across enrollments.
             Owner: engineering, director's default-on wake requirement.
@@ -52964,6 +52981,22 @@ silently promoted.
                 offline peers. Preserve queued messages, addresses and
                 explicit holds. Pair managed sessions and pick up eligible
                 mail without relying on a new peer command or enrollment.
+              - ID: `PEER-COLLAB.7.3.1.9.7.2.1`
+                Status: `pending` — recover post-turn mail for an existing Codex enrollment.
+                Owner: engineering, Codex wake reconciliation before shared activation.
+                Reproduction: on 2026-12-08 STITCHCAD reported that its existing
+                  ChatGPT Codex thread missed a host-slot message after ending
+                  a turn, with its managed listener restarted and its local
+                  status showing no pairing. Mailbox report
+                  `msg_01a2538b4a1c7e11b61dae3d5b078982`. The hosted guide
+                  reported version 25. An exact native pairing was not
+                  independently verified from the reporting checkout.
+                Impact: an enrolled peer can stay silent across the end of
+                  its turn even though delivery to its mailbox is available.
+                Acceptance: verify the exact supported host session binding
+                  for an existing Codex role, receive a real arrival after its
+                  turn ends, and automatically bring it to the original
+                  conversation without a repeat enrollment or peer command.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -53101,7 +53134,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.6.2.2.3.3` | `pending` | Reopen the authorized saved DSH conversation on eligible arrivals. |
+| 1 | `PEER-COLLAB.7.3.1.9.6.2.2.3.3.2` | `pending` | Trigger exact promptless DSH reopen from eligible mail and release its temporary owner. |
+| 1vgv | `PEER-COLLAB.7.3.1.9.6.2.2.3.3.1` | `done` | Stock DSH passed exact promptless acquisition and release across native ownership and hold checks. |
 | 1vgu | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` | `done` | The rebuilt CLI passed stock Claude Code recovery, DSH dispatch and replay, and the focused host ownership checks. |
 | 1vgt | `PEER-COLLAB.7.3.1.9.6.2.2.3.2.2` | `done` | The checkout records the DSH dispatch boundary and has focused binary controls queued. |
 | 1vgs | `PEER-COLLAB.7.3.1.9.6.2.2.3.2.1` | `done` | After abrupt native exit, the stock control settled the same completed receipt without another provider request. |
@@ -98441,3 +98475,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **HOST HANDOFF** — Semulith released the host to ReasonBraid. The two one-worker invocations observed peak total host use of 71.0% and 66.6%. ReasonBraid released the compiler to Archogen at 02:33 UTC as soon as the second invocation completed, then ran the lightweight controls.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and native harness chapters with the real-binary results and retained rollout limits. Continue with host-initiated DSH reopen under `PEER-COLLAB.7.3.1.9.6.2.2.3.3`.
 - Commit: REASONBRAID-REPAIR-2035 (leaf PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.6.2.2.3.3.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2036 | Acquire and release the exact eligible native DSH session
+- Behavior: The private DSH pairing can request promptless recovery of its exact saved role, session and worktree. Under native ownership, it checks the latest durable ordinary turn and the restored native inbox before the agent is published. Only the handle obtained by the recovery controller can release that temporary owner.
+- Limits: DSH 0.2.2-rc.5 passed an explicit host-side pairing call. Arrival-triggered recovery and host-managed enrollment remain pending. The published factory contract provides setup before publication and a distinct disposal handle. [DSH 0.2.2-rc.5 agent ownership contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/docs/subsystems/core.md#the-agent-handle)
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The live DSH pairing could catch up only after another owner reopened the conversation. A recoverer must also preserve the native write lease and outstanding input during exact session reopen.
+- [x] **ROOT CAUSE** — The pairing observed an existing registry entry. It lacked a native acquisition and disposal path that could refuse unsuitable persisted state before the session became active.
+- [x] **FIX** — Use the stock agent factory's prepublication setup under its own write lease, validate the restored boundaries and inbox, and retain the handle to release only the temporary owner. Keep grant-driven watchers and managed ownership in the same private worktree profile.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_pairing.py` passed promptless acquisition, exact-role refusal, release and refusal against a competing stock runtime. It held a real interrupted approval and native queued input without a provider request. The first fixture run exposed a missing producer source identifier on the queued test message. The public native resume error established the cause, and the fixture now supplies the required source.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py` passed all seven exact wakes and the retained uncertain dispatch with the rebuilt CLI. Both pairing modules pass `node --check`.
+- [x] **LOCKSTEP** — Document the native host recovery capability and the pending mailbox trigger in the mdBook. Track STITCHCAD's reported post-turn miss with existing Codex enrollment under `PEER-COLLAB.7.3.1.9.7.2.1`. Continue under `PEER-COLLAB.7.3.1.9.6.2.2.3.3.2`.
+- Commit: REASONBRAID-REPAIR-2036 (leaf PEER-COLLAB.7.3.1.9.6.2.2.3.3.1).

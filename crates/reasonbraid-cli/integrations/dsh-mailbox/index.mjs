@@ -41,6 +41,17 @@ function pairing(config) {
     return { role, session, cwd, root };
 }
 
+function requirePrivateProfile(binding) {
+    const home = process.env.DSH_HOME;
+    const physical = home && realpathSync(home);
+    const profile = physical && statSync(physical);
+    if (!profile || !physical.startsWith(`${binding.root}/`) || !profile.isDirectory()
+        || profile.dev !== statSync(binding.root).dev || profile.uid !== process.getuid()
+        || (profile.mode & 0o077) !== 0 || workspaceRoot(physical) !== binding.root) {
+        throw new Error("Use a private worktree DSH profile for automatic mailbox wake.");
+    }
+}
+
 async function* retainedEvents(ctx, session) {
     let end = session.seq;
     await ctx.sessions.flush(session);
@@ -95,20 +106,26 @@ async function retainedWakeCompleted(ctx, session, receipt) {
 
 export function apply(ctx, config) {
     const binding = pairing(config);
+    const recover = config.managedRecovery ?? false;
+    if (typeof recover !== "boolean") throw new Error("The DSH managedRecovery setting must be a boolean.");
+    if (recover || config.grant !== undefined) requirePrivateProfile(binding);
     const logger = ctx.logger("reasonbraid-mailbox");
     let owner;
+    let managedOwner;
+    let opening = false;
     let approvals = 0;
     let admissionRevision = 0;
     let ordinaryIdle = false;
     let turn;
     let wake;
 
+    function matchesAgent(agent) {
+        return agent?.id === binding.session && agent.session.id === binding.session
+            && agent.session.header.cwd === binding.cwd && agent.session.header.origin !== "subagent";
+    }
+
     function attach(agent, source) {
-        if (agent?.id !== binding.session || agent.session.id !== binding.session
-            || agent.session.header.cwd !== binding.cwd || agent.session.header.origin === "subagent"
-            || agent === owner) {
-            return;
-        }
+        if (!matchesAgent(agent) || agent === owner) return;
         owner = agent;
         approvals = 0;
         ordinaryIdle = source === "startup" && !agent.session.header.isSeeded;
@@ -141,6 +158,7 @@ export function apply(ctx, config) {
     });
     ctx.on("agent/disposed", ({ agent }) => {
         if (owner === agent) owner = undefined;
+        if (managedOwner?.agent === agent) managedOwner = undefined;
     });
     ctx.on("session/event", (session, event) => {
         if (session !== owner?.session) return;
@@ -176,6 +194,43 @@ export function apply(ctx, config) {
 
     const service = Object.freeze({
         state,
+        async reopen(role, session) {
+            if (!recover || role !== binding.role || session !== binding.session) return "unpaired";
+            if (ctx.agents.get(session)) return "owned";
+            if (opening || managedOwner) return "pending";
+
+            opening = true;
+            let refusal = "unavailable";
+            try {
+                managedOwner = await ctx.agents.resume({
+                    resumeSessionId: session,
+                    async setup(_agentCtx, agent) {
+                        if (!matchesAgent(agent)) {
+                            refusal = "unpaired";
+                            throw new Error("The saved DSH session no longer matches the pairing.");
+                        }
+                        if (!await retainedOrdinaryIdle(ctx, agent.session)
+                            || agent.inbox.nextTurn.length || agent.inbox.nextStep.length) {
+                            refusal = "held";
+                            throw new Error("The saved DSH session is waiting on native work.");
+                        }
+                    },
+                });
+                return "opened";
+            } catch {
+                return refusal;
+            } finally {
+                opening = false;
+            }
+        },
+        async release(role, session) {
+            if (!managedOwner || managedOwner.agent !== owner) return "unpaired";
+            const phase = state(role, session);
+            if (phase === "unpaired" || phase === "busy" || phase === "approval") return phase;
+            if (wake) return "receipt_pending";
+            await managedOwner.dispose();
+            return "released";
+        },
         submit(role, session, receipt) {
             if (typeof receipt !== "string" || !RECEIPT_ID.test(receipt)) return "invalid_receipt";
             const phase = state(role, session);
@@ -222,9 +277,6 @@ export function apply(ctx, config) {
     ctx.provide("reasonbraidMailboxPairing", service);
     if (config.grant !== undefined) {
         if (!relativePath(config.grant)) throw new Error("Supply a worktree-relative DSH wake grant path.");
-        if (!process.env.DSH_HOME || workspaceRoot(process.env.DSH_HOME) !== binding.root) {
-            throw new Error("Use a private worktree DSH profile for automatic mailbox wake.");
-        }
         watchMailbox(ctx, binding, service, config.grant);
     }
 }

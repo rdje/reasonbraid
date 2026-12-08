@@ -311,6 +311,13 @@ pub fn configure_with_daemon(
                 .into(),
         ));
     }
+    if grant.reserves_binding(UtcTimestamp::now())
+        && crate::mailbox::claude_wake::reserves_binding(&binding)?
+    {
+        return Err(CliError::usage(
+            "Pause the existing managed Claude Code wake grant for this role before enabling Codex wake.".into(),
+        ));
+    }
     let managed = ManagedGrant {
         revision: Uuid::now_v7().to_string(),
         grant,
@@ -398,6 +405,7 @@ pub(in crate::mailbox) async fn watch(
             Ok(*inbox.borrow()
                 && running()?
                 && !kimi_managed_wake::reserves_binding(path)?
+                && !crate::mailbox::claude_wake::reserves_binding(path)?
                 && ManagedGrant::read(path)?.is_some_and(|saved| saved.revision == revision))
         };
         let configured_socket = managed.grant.pairing.socket.clone();

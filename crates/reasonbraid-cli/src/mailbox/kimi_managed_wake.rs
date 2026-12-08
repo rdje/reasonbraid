@@ -155,6 +155,11 @@ pub fn configure(
                 .into(),
         ));
     }
+    if grant.reserves_binding(UtcTimestamp::now()) && super::claude_wake::reserves_binding(&path)? {
+        return Err(CliError::usage(
+            "Pause the existing managed Claude Code wake grant for this role before enabling Kimi wake.".into(),
+        ));
+    }
     let managed = ManagedGrant {
         generation: Uuid::now_v7().to_string(),
         launch_id,
@@ -380,6 +385,7 @@ pub(super) async fn watch(
         let admitted = || {
             Ok(*inbox.borrow()
                 && running()?
+                && !super::claude_wake::reserves_binding(path)?
                 && ManagedGrant::read(path)?
                     .is_some_and(|grant| grant.generation == managed.generation)
                 && managed.close_evidence(path)?.as_ref() == Some(&close))

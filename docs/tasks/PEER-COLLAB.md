@@ -52744,11 +52744,15 @@ silently promoted.
                     Qualification: Rust type and runtime checks are pending
                       under `PEER-COLLAB.7.3.1.9.4.3.2.3.3`.
                   - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.2`
-                    Status: `pending` — connect headless recovery to managed arrivals.
-                    Owner: engineering, eligible mailbox notification and launch.
+                    Status: `done` — implement headless recovery from managed arrivals.
+                    Owner: REASONBRAID-REPAIR-2023 after clean `f1107dfe`.
                     Acceptance: validate the saved local grant, select a new
                       eligible arrival, reuse the exact owner and keep the
                       recovered runtime independent of listener restart.
+                    Refuse competing managed bindings, pending or settled
+                    receipts, stale grant revisions and live owners.
+                    Qualification: Rust type and runtime checks remain with
+                      `PEER-COLLAB.7.3.1.9.4.3.2.3.3`.
                   - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3`
                     Status: `pending` — qualify the real Claude Code recovery path.
                     Owner: engineering, shared-host focused CLI and native controls.
@@ -52952,7 +52956,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.3.2` | `pending` | Connect headless Claude Code recovery to eligible managed arrivals. |
+| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.3.3` | `pending` | Qualify actual CLI and native Claude Code recovery together. |
+| 1vgh | `PEER-COLLAB.7.3.1.9.4.3.2.3.2` | `done` | The checkout watcher is wired to eligible Claude Code arrivals. Runtime qualification is pending. |
 | 1vgg | `PEER-COLLAB.7.3.1.9.4.3.2.3.1` | `done` | The headless command is implemented and formatted. Real-binary verification remains scheduled. |
 | 1vgf | `PEER-COLLAB.7.3.1.9.4.3.2.2` | `done` | The stock runtime retains an approval hold after exit and resumes wake after an ordinary completion. |
 | 1vge | `PEER-COLLAB.7.3.1.9.4.3.2.1` | `done` | The host launcher binds the exact Claude Code session and rejects duplicate ownership after wrapper loss. |
@@ -98096,3 +98101,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The stock transport still allows later eligible wake after an ordinary completion. The previous real terminal owner test was green before this slice. Re-run the extended real CLI test before enabling shared recovery.
 - [x] **LOCKSTEP** — Record the checkout command and the remaining CLI and managed-arrival verification in the mdBook. Continue with `PEER-COLLAB.7.3.1.9.4.3.2.3.2`.
 - Commit: REASONBRAID-REPAIR-2022 (leaf PEER-COLLAB.7.3.1.9.4.3.2.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.4.3.2.3.2
+
+- Change record: 2026-12-07 | REASONBRAID-REPAIR-2023 | Connect Claude Code recovery to eligible managed arrivals
+- Behavior: `rb mailbox wake claude-configure --grant PATH` binds the managed listener to the exact role, owned Claude Code session and private grant used by the mod. On a new eligible arrival the worker selects an unsettled candidate, checks the prior native owner, and starts an independent headless owner. The new owner rechecks the grant revision and pending receipt before sending initialization only.
+- Limits: This is an implementation-only commit while the shared host compiler is reserved. Type and runtime qualification for the new watcher and retained Codex and Kimi paths is pending under `PEER-COLLAB.7.3.1.9.4.3.2.3.3`. This checkout is not deployed.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The promptless CLI path is available in source, but the normal mailbox subscription supplies no Claude Code arrival trigger. A separately started runtime stays absent until a host invokes recovery.
+- [x] **ROOT CAUSE** — The managed worker routes wake only to Codex and Kimi. The Claude Code mod consumes the queue once its exact native process exists, so the host must authorize the process independently of prompt admission.
+- [x] **FIX** — Select through the existing candidate query and scoped wake receipts. Reuse the per-role configuration and native process locks. Filter the authorized senders, kinds and time window. Recheck the grant revision and absence of an outstanding receipt in the new owner, then initialize the saved native session without a prompt. Keep the recovered owner independent of worker exit.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` passes the implementation-only Rust syntax and formatting check. The real-binary arrival control and retained-harness regressions are explicitly scheduled before shared activation.
+- [x] **NO REGRESSION** — The existing Pi and Claude receipt path key uses the same role and session digest after reuse by the new watcher. The cross-harness checks retain the existing Codex and Kimi conflict handling and add the Claude grant to it. These are source checks. Run affected binary controls in the reserved verification leaf.
+- [x] **LOCKSTEP** — Document the private grant attachment, exact process recovery, pause, listener independence and verification limits in the mdBook. Continue under `PEER-COLLAB.7.3.1.9.4.3.2.3.3`.
+- Commit: REASONBRAID-REPAIR-2023 (leaf PEER-COLLAB.7.3.1.9.4.3.2.3.2).

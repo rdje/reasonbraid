@@ -6,7 +6,10 @@ use reasonbraid_core::MailboxMessageRef;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::path::Path;
+use std::{
+    collections::HashSet,
+    path::{Path, PathBuf},
+};
 use uuid::Uuid;
 
 pub enum WakeReceiptAction {
@@ -56,6 +59,27 @@ fn save(writer: &MailboxRecord, ledger: &Ledger) -> Result<(), CliError> {
     let bytes = serde_json::to_vec(ledger)
         .map_err(|_| CliError::state("Could not encode the wake receipt ledger.".into()))?;
     writer.publish(&bytes)
+}
+
+fn receipt_path(listener: &Path, binding: [&str; 2]) -> PathBuf {
+    let scope = format!("{:x}", Sha256::digest(json!(binding).to_string()));
+    listener.join("wake-receipts").join(scope)
+}
+
+/// Settled messages for this Claude session, or no eligibility while a receipt is pending.
+pub(super) fn claude_settled(
+    listener: &Path,
+    session: &str,
+) -> Result<Option<HashSet<MailboxMessageRef>>, CliError> {
+    let path = receipt_path(listener, ["claude", session]);
+    let ledger = read(MailboxRecord::read_current(&path)?)?;
+    Ok(ledger.pending.is_none().then(|| {
+        ledger
+            .settled
+            .into_iter()
+            .map(|receipt| receipt.message_id)
+            .collect()
+    }))
 }
 
 fn reserve(path: &Path, message_id: MailboxMessageRef) -> Result<Value, CliError> {
@@ -167,10 +191,7 @@ pub fn run_scoped_wake_receipt(
         }
     };
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
-    let scope = format!("{:x}", Sha256::digest(json!(binding).to_string()));
-    let path = listener_path(cfg, &api, &role)
-        .join("wake-receipts")
-        .join(scope);
+    let path = receipt_path(&listener_path(cfg, &api, &role), binding);
     let response = match action {
         WakeReceiptAction::Reserve(message_id) => reserve(&path, message_id)?,
         WakeReceiptAction::Settle(id) => settle(&path, id)?,

@@ -5,6 +5,8 @@ mod check_in;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod claude_terminal;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod claude_wake;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod codex_wake;
 mod events;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -35,6 +37,8 @@ mod wake_receipt;
 pub use check_in::{run_check_in, CheckInAction};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use claude_terminal::{recover as recover_claude_terminal, run as run_claude_terminal};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use claude_wake::configure as configure_claude_wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use codex_wake::managed::{
     configure as configure_codex_wake, configure_with_daemon as configure_codex_wake_with_daemon,
@@ -631,6 +635,9 @@ pub fn run_listener_status(
         if let Some(owner) = claude_terminal::status(&path)? {
             status["claude_terminal"] = owner;
         }
+        if let Some(wake) = claude_wake::status(&path)? {
+            status["claude_wake"] = wake;
+        }
     }
     Ok(format!("{status}\n"))
 }
@@ -814,6 +821,7 @@ pub async fn run_managed_listener(
     tokio::select! {
         result = stop => result,
         result = receive => result,
+        () = claude_wake::watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
         () = kimi_managed_wake::watch(cfg, &api, &role.id, &path, changes.clone(), running) => Ok(()),
         () = codex_wake::managed::watch(&api, &role.id, &path, &codex_outcome, changes, running) => Ok(()),
     }

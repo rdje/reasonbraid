@@ -268,7 +268,8 @@ it after an ordinary turn completes. A later normal restart with a saved
 ordinary completion catches up on mail queued while the process was
 absent. The fixture verifies that the native store is in the private
 configuration directory on the worktree volume. Host relaunch on arrival
-is separate. [Claude Code mod store](https://code.claude.com/docs/en/plugins/mods/interface#keep-state)
+uses that hold after native startup. Its combined CLI and native check is
+pending. [Claude Code mod store](https://code.claude.com/docs/en/plugins/mods/interface#keep-state)
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py --hold-control

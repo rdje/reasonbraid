@@ -369,6 +369,13 @@ enum MailboxWakeCommand {
     /// Save a host-authorized Kimi Code CLI wake grant from stdin.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     KimiConfigure,
+    /// Configure Claude Code recovery from an existing private wake grant.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    ClaudeConfigure {
+        /// Worktree-relative path of the grant used by the installed Claude Code mod.
+        #[arg(long)]
+        grant: std::path::PathBuf,
+    },
     /// Prepare or resolve an uncertain wake for a paired saved Kimi session.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     KimiReceipt {
@@ -462,7 +469,10 @@ enum MailboxListenerCommand {
         config_dir: std::path::PathBuf,
     },
     /// Reopen a host-owned Claude Code session for its mailbox mod.
-    ClaudeRecover,
+    ClaudeRecover {
+        #[arg(long, hide = true)]
+        managed_grant: Option<String>,
+    },
     /// Run one stoppable local listener in the foreground with activity text.
     Run {
         /// Choose how much ReasonBraid activity to display.
@@ -1775,6 +1785,16 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 explicit_server,
             ),
             #[cfg(any(target_os = "linux", target_os = "macos"))]
+            MailboxWakeCommand::ClaudeConfigure { grant } => {
+                reasonbraid_cli::mailbox::configure_claude_wake(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    explicit_server,
+                    &grant,
+                )
+            }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
             MailboxWakeCommand::KimiReceipt { command } => {
                 use reasonbraid_cli::mailbox::KimiReceiptAction;
                 let action = match command {
@@ -2088,13 +2108,14 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
-            command: MailboxListenerCommand::ClaudeRecover,
+            command: MailboxListenerCommand::ClaudeRecover { managed_grant },
         }) => {
             reasonbraid_cli::mailbox::recover_claude_terminal(
                 cfg,
                 &state,
                 as_.as_deref(),
                 explicit_server,
+                managed_grant.as_deref(),
             )
             .await
         }

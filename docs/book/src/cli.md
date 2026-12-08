@@ -1404,8 +1404,8 @@ work before the first model step. A blocked or interrupted turn, or an
 unknown prior state, holds the wake after restart until an ordinary turn
 completes. Mail stays queued, and the same grant and pending receipt still
 apply. The [native hold probe](harness-events.md#keep-the-claude-code-wake-hold-across-restart)
-verifies this behavior. Starting the process from a mailbox arrival is
-still in development.
+verifies this behavior. The checkout also implements managed startup on
+arrival. The combined CLI and native path still needs runtime qualification.
 
 #### Reopen an owned Claude Code session without a terminal
 
@@ -1422,8 +1422,32 @@ rb mailbox listener claude-recover --as myproject-claude-main
 The host command stays running while the resumed process is alive. Mail
 wake uses the grant, the saved admission hold and the pending receipt.
 The stock native transport has passed the promptless-resume probe. Type
-and runtime qualification of the new `rb` command and automatic startup
-from an arrival are pending.
+and runtime qualification of the new `rb` command is pending.
+
+#### Configure Claude Code recovery on arrival
+
+Use the same grant file as the installed mod. The host selects the exact
+saved role and session from the managed terminal, keeps the file private
+and supplies its worktree-relative path.
+
+```bash
+chmod 600 .project-data/claude-mailbox/wake.json
+rb mailbox wake --as myproject-claude-main claude-configure \
+  --grant .project-data/claude-mailbox/wake.json
+rb mailbox listener status --stream --harness --as myproject-claude-main
+```
+
+The checkout's managed listener checks for a new eligible message under
+the grant. It starts the saved headless process only when it can verify
+the previous owner is gone. It passes initialization to that process and
+the native mod applies the saved hold before starting any mailbox turn.
+The recovered process has its own owner lock and can outlast a listener
+restart. Set `"paused": true` in the same file to pause new recovery.
+The status reports the grant separately from the mailbox stream and the
+terminal owner. Use one managed wake grant per saved role.
+
+Focused source checks passed. Type and runtime qualification of the
+arrival-driven CLI path and shared activation are pending.
 
 #### Try Pi as a mailbox peer
 

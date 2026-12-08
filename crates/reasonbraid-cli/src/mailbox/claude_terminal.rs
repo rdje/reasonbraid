@@ -20,7 +20,7 @@ const INITIALIZE: &[u8] = concat!(
 
 enum Launch<'a> {
     Terminal(&'a Path),
-    Recovery,
+    Recovery { managed_grant: Option<&'a str> },
 }
 
 #[derive(Deserialize, Serialize)]
@@ -31,6 +31,37 @@ struct Binding {
     config_dir: PathBuf,
     session_id: String,
     process: Process,
+}
+
+impl Binding {
+    fn can_resume(&self) -> bool {
+        match &self.process {
+            Process::Exited { .. } => true,
+            Process::Running { child } => child.departed(),
+            Process::Launching => false,
+        }
+    }
+}
+
+pub(super) struct RecoveryTarget {
+    pub session_id: String,
+    pub workspace: PathBuf,
+    pub available: bool,
+}
+
+pub(super) fn recovery_target(path: &Path) -> Result<Option<RecoveryTarget>, CliError> {
+    let Some(record) = MailboxRecord::reader(&path.join(OWNER))? else {
+        return Ok(None);
+    };
+    let Some(binding) = decode(record.read_current()?.as_deref())? else {
+        return Ok(None);
+    };
+    let available = !record.is_owned()? && binding.can_resume();
+    Ok(Some(RecoveryTarget {
+        session_id: binding.session_id,
+        workspace: binding.workspace,
+        available,
+    }))
 }
 
 #[derive(Deserialize, Serialize)]
@@ -125,8 +156,16 @@ pub async fn recover(
     state: &StateFile,
     selected_role: Option<&str>,
     explicit_server: bool,
+    managed_grant: Option<&str>,
 ) -> Result<String, CliError> {
-    launch(cfg, state, selected_role, explicit_server, Launch::Recovery).await
+    launch(
+        cfg,
+        state,
+        selected_role,
+        explicit_server,
+        Launch::Recovery { managed_grant },
+    )
+    .await
 }
 
 async fn launch(
@@ -146,10 +185,10 @@ async fn launch(
     let workspace = workdir.strip_prefix(&root).map_err(|_| {
         CliError::usage("Run the Claude Code terminal from the authorized worktree.".into())
     })?;
-    let recovery = matches!(&requested, Launch::Recovery);
-    let terminal_profile = match requested {
-        Launch::Terminal(config_dir) => Some((config_dir, profile(&root, config_dir)?)),
-        Launch::Recovery => None,
+    let recovery = matches!(&requested, Launch::Recovery { .. });
+    let (terminal_profile, managed_grant) = match requested {
+        Launch::Terminal(config_dir) => (Some((config_dir, profile(&root, config_dir)?)), None),
+        Launch::Recovery { managed_grant } => (None, managed_grant),
     };
     let path = listener_path(cfg, &api, &role);
     let owner = MailboxRecord::open_with_observers(&path.join(OWNER))?;
@@ -167,15 +206,10 @@ async fn launch(
                         .into(),
                 ));
             }
-            match &binding.process {
-                Process::Exited { .. } => (),
-                Process::Running { child } if child.departed() => (),
-                _ => {
-                    return Err(CliError::state(
-                        "The previous Claude Code owner is still live or could not be verified."
-                            .into(),
-                    ));
-                }
+            if !binding.can_resume() {
+                return Err(CliError::state(
+                    "The previous Claude Code owner is still live or could not be verified.".into(),
+                ));
             }
             let config = match terminal_profile {
                 Some((_, config)) => config,
@@ -202,6 +236,9 @@ async fn launch(
     };
     let temporary = root.join(&path).join("claude-terminal-temp");
     drop(MailboxRecord::open(&temporary)?);
+    if let Some(revision) = managed_grant {
+        super::claude_wake::authorize_launch(&path, &role.id, &binding.session_id, revision)?;
+    }
 
     binding.process = Process::Launching;
     save(&owner, &binding)?;

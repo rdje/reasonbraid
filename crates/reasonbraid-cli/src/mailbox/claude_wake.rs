@@ -1,0 +1,390 @@
+//! Start the exact host-owned Claude Code session for an eligible mailbox arrival.
+
+use super::{
+    claude_terminal::recovery_target, codex_wake, kimi_managed_wake, listener_path,
+    resolve_mailbox_recipient, role_mailbox, wake::candidate_page, wake_receipt::claude_settled,
+};
+use crate::{
+    state_store::{mailbox_workspace_root, MailboxRecord},
+    ApiClient, CliError, Config, PrincipalRef, StateFile,
+};
+use reasonbraid_core::{MailboxMessageRef, UtcTimestamp};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::{
+    collections::HashSet,
+    fs::OpenOptions,
+    io::Read,
+    os::unix::fs::{MetadataExt, OpenOptionsExt},
+    path::{Component, Path, PathBuf},
+    process::Stdio,
+    time::Duration,
+};
+use tokio::{
+    process::{Child, Command},
+    sync::watch,
+};
+
+const CONFIG: &str = "claude-managed-wake";
+const RECHECK: Duration = Duration::from_secs(2);
+const MAX_GRANT_BYTES: u64 = 16 * 1024;
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Setup {
+    grant: PathBuf,
+    role: String,
+    role_id: String,
+    session_id: String,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Grant {
+    role: String,
+    session: String,
+    senders: Vec<String>,
+    kinds: Vec<String>,
+    since: UtcTimestamp,
+    expires_at: UtcTimestamp,
+    #[serde(default)]
+    paused: bool,
+}
+
+impl Grant {
+    fn read(path: &Path) -> Result<Option<Self>, CliError> {
+        let invalid = || {
+            CliError::usage("Supply a private Claude Code wake grant in this Git worktree.".into())
+        };
+        if path.as_os_str().is_empty()
+            || path
+                .components()
+                .any(|part| !matches!(part, Component::Normal(name) if name != ".git"))
+        {
+            return Err(invalid());
+        }
+        let root = mailbox_workspace_root()?;
+        let full = root.join(path);
+        let parent = full.parent().ok_or_else(invalid)?;
+        let canonical = match parent.canonicalize() {
+            Ok(path) => path,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(_) => return Err(invalid()),
+        };
+        if canonical != parent
+            || parent
+                .ancestors()
+                .take_while(|ancestor| *ancestor != root)
+                .any(|ancestor| ancestor.join(".git").symlink_metadata().is_ok())
+        {
+            return Err(invalid());
+        }
+        let file = match OpenOptions::new()
+            .read(true)
+            .custom_flags(
+                (rustix::fs::OFlags::NOFOLLOW | rustix::fs::OFlags::NONBLOCK).bits() as i32,
+            )
+            .open(&full)
+        {
+            Ok(file) => file,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(_) => return Err(invalid()),
+        };
+        let metadata = file.metadata().map_err(|_| invalid())?;
+        if !metadata.is_file()
+            || metadata.mode() & 0o077 != 0
+            || metadata.uid() != rustix::process::geteuid().as_raw()
+            || metadata.dev() != root.metadata().map_err(|_| invalid())?.dev()
+        {
+            return Err(invalid());
+        }
+        let mut bytes = Vec::new();
+        file.take(MAX_GRANT_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|_| invalid())?;
+        if bytes.len() as u64 > MAX_GRANT_BYTES {
+            return Err(invalid());
+        }
+        let grant: Self = serde_json::from_slice(&bytes).map_err(|_| invalid())?;
+        if grant.since >= grant.expires_at
+            || grant.senders.is_empty()
+            || grant.kinds.is_empty()
+            || grant.senders.iter().any(|sender| sender.trim().is_empty())
+            || grant.kinds.iter().any(|kind| {
+                !matches!(
+                    kind.as_str(),
+                    "question" | "bug_report" | "feature_request" | "reply" | "other"
+                )
+            })
+        {
+            return Err(invalid());
+        }
+        Ok(Some(grant))
+    }
+
+    fn reserves(&self) -> bool {
+        !self.paused && UtcTimestamp::now() < self.expires_at
+    }
+
+    fn active(&self) -> bool {
+        self.reserves() && UtcTimestamp::now() >= self.since
+    }
+}
+
+impl Setup {
+    fn read(path: &Path) -> Result<Option<Self>, CliError> {
+        MailboxRecord::read_current(&path.join(CONFIG))?
+            .map(|bytes| {
+                serde_json::from_slice(&bytes)
+                    .map_err(|_| CliError::state("Invalid managed Claude Code wake setup.".into()))
+            })
+            .transpose()
+    }
+
+    fn grant(&self) -> Result<Option<Grant>, CliError> {
+        let grant = Grant::read(&self.grant)?;
+        Ok(grant.filter(|grant| grant.role == self.role && grant.session == self.session_id))
+    }
+
+    fn revision(&self, grant: &Grant) -> Result<String, CliError> {
+        let data = serde_json::to_vec(&(self, grant)).map_err(|_| {
+            CliError::state("Could not encode the managed Claude Code wake grant.".into())
+        })?;
+        Ok(format!("{:x}", Sha256::digest(data)))
+    }
+}
+
+fn competing(path: &Path) -> Result<bool, CliError> {
+    Ok(codex_wake::managed::reserves_binding(path)? || kimi_managed_wake::reserves_binding(path)?)
+}
+
+pub(super) fn reserves_binding(path: &Path) -> Result<bool, CliError> {
+    let Some(setup) = Setup::read(path)? else {
+        return Ok(false);
+    };
+    Ok(setup.grant()?.is_some_and(|grant| grant.reserves()))
+}
+
+/// Bind recovery to the same private grant consumed by the installed Claude Code mod.
+pub fn configure(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    grant_path: &Path,
+) -> Result<String, CliError> {
+    let grant = Grant::read(grant_path)?.ok_or_else(|| {
+        CliError::usage("The private Claude Code wake grant was not found.".into())
+    })?;
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let (grant_api, grant_role) = role_mailbox(cfg, state, Some(&grant.role), explicit_server)?;
+    let path = listener_path(cfg, &api, &role);
+    let _configuration = MailboxRecord::open(&path.join("managed-wake-config"))?;
+    let exact = recovery_target(&path)?.is_some_and(|target| target.session_id == grant.session);
+    if grant_role.id != role.id || grant_api.base != api.base || !exact {
+        return Err(CliError::usage(
+            "The Claude Code wake grant must match this saved role and its owned session.".into(),
+        ));
+    }
+    if grant.reserves() && competing(&path)? {
+        return Err(CliError::usage(
+            "Pause the other managed wake grant before configuring this role for Claude Code."
+                .into(),
+        ));
+    }
+    let setup = Setup {
+        grant: grant_path.into(),
+        role: grant.role,
+        role_id: role.id,
+        session_id: grant.session,
+    };
+    let data = serde_json::to_vec(&setup).map_err(|_| {
+        CliError::state("Could not encode the managed Claude Code wake setup.".into())
+    })?;
+    MailboxRecord::open(&path.join(CONFIG))?.publish(&data)?;
+    Ok(json!({"status":"configured"}).to_string())
+}
+
+pub(super) fn authorize_launch(
+    path: &Path,
+    role: &str,
+    session: &str,
+    revision: &str,
+) -> Result<(), CliError> {
+    let inactive = || {
+        CliError::usage(
+            "The managed Claude Code wake grant is inactive or its pairing changed.".into(),
+        )
+    };
+    let setup = Setup::read(path)?.ok_or_else(inactive)?;
+    let grant = setup.grant()?.ok_or_else(inactive)?;
+    if setup.role_id != role
+        || setup.session_id != session
+        || competing(path)?
+        || !grant.active()
+        || setup.revision(&grant)? != revision
+        || claude_settled(path, session)?.is_none()
+    {
+        return Err(inactive());
+    }
+    Ok(())
+}
+
+pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
+    let Some(setup) = Setup::read(path)? else {
+        return Ok(None);
+    };
+    let state = if setup.grant()?.is_some_and(|grant| grant.active()) && !competing(path)? {
+        "configured"
+    } else {
+        "inactive"
+    };
+    Ok(Some(json!({"state": state})))
+}
+
+async fn candidate(
+    api: &ApiClient,
+    role: &PrincipalRef,
+    path: &Path,
+    grant: &Grant,
+) -> Result<Option<MailboxMessageRef>, CliError> {
+    let Some(settled) = claude_settled(path, &grant.session)? else {
+        return Ok(None);
+    };
+    let mut senders = HashSet::new();
+    for sender in &grant.senders {
+        senders.insert(
+            resolve_mailbox_recipient(api, role, sender)
+                .await?
+                .to_string(),
+        );
+    }
+    let mut seen = HashSet::new();
+    let mut after = None;
+    loop {
+        let page = candidate_page(
+            api,
+            &role.id,
+            &senders,
+            &grant.kinds,
+            grant.since,
+            200,
+            after.as_deref(),
+        )
+        .await?;
+        if let Some(message) = page
+            .message_ids
+            .into_iter()
+            .find(|message| !settled.contains(message))
+        {
+            return Ok(Some(message));
+        }
+        let Some(next) = page.next else {
+            return Ok(None);
+        };
+        if !seen.insert(next.clone()) {
+            return Err(CliError::Malformed(
+                "Repeated Claude Code wake candidate cursor.".into(),
+            ));
+        }
+        after = Some(next);
+    }
+}
+
+pub(super) async fn watch(
+    cfg: &Config,
+    api: &ApiClient,
+    role: &PrincipalRef,
+    path: &Path,
+    mut inbox: watch::Receiver<bool>,
+    running: impl Fn() -> Result<bool, CliError>,
+) {
+    let root = mailbox_workspace_root().ok();
+    let executable = std::env::current_exe().ok();
+    let mut launched: Option<Child> = None;
+    let mut last_attempt = None;
+    loop {
+        tokio::select! {
+            change = inbox.changed() => {
+                if change.is_err() { return; }
+                last_attempt = None;
+            },
+            _ = tokio::time::sleep(RECHECK), if *inbox.borrow() || launched.is_some() => (),
+        }
+        if let Some(child) = &mut launched {
+            if matches!(child.try_wait(), Ok(Some(_))) {
+                launched = None;
+            } else {
+                continue;
+            }
+        }
+        if !*inbox.borrow() {
+            last_attempt = None;
+            continue;
+        }
+        let (Some(root), Some(executable)) = (&root, &executable) else {
+            continue;
+        };
+        let Ok(Some(setup)) = Setup::read(path) else {
+            continue;
+        };
+        let Ok(Some(target)) = recovery_target(path) else {
+            continue;
+        };
+        if !target.available
+            || setup.session_id != target.session_id
+            || setup.role_id != role.id
+            || competing(path).unwrap_or(true)
+        {
+            continue;
+        }
+        let Ok(Some(grant)) = setup.grant() else {
+            continue;
+        };
+        if !grant.active() {
+            continue;
+        }
+        let Ok(Some(message)) = candidate(api, role, path, &grant).await else {
+            continue;
+        };
+        if last_attempt.as_ref() == Some(&message)
+            || !*inbox.borrow()
+            || !running().unwrap_or(false)
+        {
+            continue;
+        }
+        let cwd = root.join(&target.workspace);
+        if !cwd.canonicalize().is_ok_and(|canonical| canonical == cwd) {
+            continue;
+        }
+        let Ok(revision) = setup.revision(&grant) else {
+            continue;
+        };
+        // The detached owner rechecks its grant and holds the terminal lock.
+        // A replaced listener must not close the native session's input.
+        let child = Command::new(executable)
+            .args([
+                "mailbox",
+                "listener",
+                "claude-recover",
+                "--managed-grant",
+                &revision,
+                "--as",
+                &setup.role,
+            ])
+            .current_dir(cwd)
+            .env("REASONBRAID_CLI_STATE", root.join(&cfg.state_dir))
+            .env("REASONBRAID_SERVER", &api.base)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .process_group(0)
+            .kill_on_drop(false)
+            .spawn();
+        if let Ok(child) = child {
+            last_attempt = Some(message);
+            launched = Some(child);
+        }
+    }
+}

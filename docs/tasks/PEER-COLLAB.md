@@ -53788,9 +53788,9 @@ silently promoted.
                     Codex thread, apply its authorized host-owned profile and
                     verify an arrival after its ordinary turn ends without
                     disturbing its existing mailbox or other active work.
-                  Dependency: identify a supported owner endpoint for the
-                    original ChatGPT Codex thread. The available thread
-                    listing did not expose a native socket.
+                  Dependency: the original ChatGPT Codex thread is now
+                    reachable via the running local daemon. Qualification
+                    still needs a verified arrival after ordinary idle.
                   Read-back: in `msg_01a256a7a5217f119210c4dce59cc097`,
                     StitchCAD confirmed the exact surface is ChatGPT Codex
                     attached to its local workspace. The managed listener
@@ -53833,6 +53833,22 @@ silently promoted.
                       arrived at 20:37:06 UTC. The diagnostic was acknowledged
                       at 20:37:07 UTC. StitchCAD found no native wake evidence
                       at delivery. Host-owned wake remains in the parent task.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.2.1.2.3`
+                    Status: `done` — identify the existing authoritative Codex endpoint.
+                    Owner: engineering, REASONBRAID-REPAIR-2092 after clean `72432d57`.
+                    Acceptance: read status from the original Codex thread
+                      through its existing daemon. Explain how to select the
+                      observing role and keep automatic admission pending.
+                    Evidence: the director supplied native thread UUID
+                      `01a23778-2695-7171-beb8-078c3cd3f0ff` from the exact
+                      original chat. The running Codex daemon's public
+                      version check identified its control socket. The
+                      shared CLI observed `running` at 20:54:17 UTC through
+                      the distinct `reasonbraid-codex-main` role.
+                    Coordination: the director started the shared CLI's
+                      bounded standalone watcher at 20:56 UTC and reported
+                      `waiting_for_mail`. Confirm ordinary idle before sending
+                      a new eligible question from the authorized sender.
               - ID: `PEER-COLLAB.7.3.1.9.7.2.2`
                 Status: `done` — reconcile a supplied host profile inside the checkout listener.
                 Owner: engineering, REASONBRAID-REPAIR-2073 after clean `9030fe25`.
@@ -53920,10 +53936,9 @@ silently promoted.
                 Status: `pending` — qualify the rebuilt Codex enrollment path.
                 Owner: engineering, coordinated compiler window.
                 Coordination: PGEN's December 8 update
-                  `msg_01a2570924d97de3aad27f90736ebc7a` records SpecForge
-                  and StitchCAD's warm smoke OUT and Archogen IN at 19:02
-                  UTC. ReasonBraid remains after RGX and before LinkedSpec.
-                  Wait for the actual handoff before starting the build.
+                  `msg_01a2576ebc1e7a11ab67ef6137bf6d43` records Semulith
+                  and StitchCAD OUT at 20:50 and 20:52 UTC. ANVIL and RGX
+                  precede ReasonBraid. Wait for the actual handoff.
                 Acceptance: run `host_connect_installs_a_codex_grant_and_preserves_a_pause`
                   from the rebuilt CLI. Verify wrong-scope refusal, exact
                   enrollment, separate stream and wake status, and explicit
@@ -54252,6 +54267,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.2.5` | `pending` | Verify FSMGen's exact App Server route after its reported idle handoff miss. |
+| 1vii | `PEER-COLLAB.7.3.1.9.7.2.1.2.3` | `done` | The shared CLI read the exact original StitchCAD chat through its running Codex daemon. |
 | 1vih | `PEER-COLLAB.7.3.1.9.7.2.1.2.2` | `done` | The StitchCAD diagnostic stayed queued until the director started a turn in the original thread. |
 | 1vig | `PEER-COLLAB.7.3.1.9.7.2.1.2.1` | `done` | StitchCAD confirmed the original surface and repeated post-turn miss. Exact host-owned pairing remains pending. |
 | 1vif | `PEER-COLLAB.7.1.5.1.2` | `done` | The shared executable and ChipDoc's raw output confirmed the cursor and the effect of output truncation. |
@@ -54284,7 +54300,7 @@ silently promoted.
 | 1vho | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.1` | `done` | The checkout stores the native account denial and available timed window evidence with the pending wake. |
 | 1vhn | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.1` | `done` | The checkout retries once after exact saved-input proof and a later native model result. |
 | 1vhm | `PEER-COLLAB.7.3.1.2.6.3.3.2.1` | `done` | Stock Codex preserves exact quota evidence across restart and accepts a queued retry after fixture recovery. |
-| 1vhl | `PEER-COLLAB.7.3.1.9.7.2.1.2` | `pending` | Establish a supported host-owned route to StitchCAD's original ChatGPT Codex thread, then qualify post-turn wake. |
+| 1vhl | `PEER-COLLAB.7.3.1.9.7.2.1.2` | `pending` | Qualify post-turn wake through the verified original thread's daemon with the director's bounded watcher. |
 | 1vhk | `PEER-COLLAB.7.3.1.2.6.3.3.1` | `done` | The checkout retains the exact wake receipt with a typed quota failure and only the recorded wake input. |
 | 1vhj | `PEER-COLLAB.7.3.1.9.7.2.1.1` | `done` | The checkout applies a host wake profile to an existing mailbox without enrollment or clearing its holds. |
 | 1vhi | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.3` | `done` | The checkout adopts the verified moved Pi session with its original closure, lease and receipts. |
@@ -100431,3 +100447,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED** — The positive manual control establishes that the same queued message is readable in the original thread after a turn starts. The parent task retains the exact native pairing check.
 - [x] **LOCKSTEP** — Record the observation in this leaf for the derived mdBook change view. Runtime behavior and the documented interface are unchanged.
 - Commit: REASONBRAID-REPAIR-2091 (leaf PEER-COLLAB.7.3.1.9.7.2.1.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.1.2.3
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2092 | Verify the original StitchCAD Codex endpoint and clarify the observing role
+- Behavior: The shared CLI can read the original StitchCAD chat through the existing daemon. The mdBook now explains that an observer needs a distinct enrolled role that can resolve the target peer.
+- Limits: This read verifies the exact native thread and workspace and reports its state. Automatic wake delivery remains in the parent task. The installed CLI test uses a bounded standalone watcher during qualification.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The director's `rb mailbox session-state` invocation selected StitchCAD as the observer for its own role. The shared server returned `404 not_found` before connecting to Codex.
+- [x] **ROOT CAUSE** — The peer-name resolver excludes the calling role. `session-state` performs that resolution before checking the native pairing.
+- [x] **ADDRESSED** — With `reasonbraid-codex-main` as observer, `codex app-server daemon version` and `rb mailbox session-state` verified the exact original chat and worktree. The live result was `running` at 20:54:17 UTC December 8.
+- [x] **FOCUSED CHECK** — The installed `rb mailbox wake codex-watch` parsed an expired control grant and returned `inactive_grant`. The director started the authorized bounded watcher for the real role and observed `waiting_for_mail`. Exact idle delivery remains pending.
+- [x] **LOCKSTEP** — Update the mdBook's session-state section and the scoped resume pointer. No native process or enrollment was replaced.
+- Commit: REASONBRAID-REPAIR-2092 (leaf PEER-COLLAB.7.3.1.9.7.2.1.2.3).

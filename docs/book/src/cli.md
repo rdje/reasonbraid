@@ -2095,9 +2095,10 @@ served by that daemon.
 
 On Unix hosts, `rb mailbox session-state PEER --as OBSERVER --json` reads
 one Codex session after the peer owner or authorized operator supplies an
-explicit pairing. Use the observing role's saved mailbox connection and the
-peer's exact enrollment name. The observing role needs `message_send`
-authority for ReasonBraid's peer-name lookup. Supply the pairing as JSON on
+explicit pairing. Select another saved role in the same tenant as `OBSERVER`
+and the paired peer's exact enrollment name as `PEER`. The observer needs
+`message_send` authority for ReasonBraid's peer-name lookup. That lookup
+excludes the observer's own enrollment. Supply the pairing as JSON on
 standard input from the authorized host process. The socket and workspace
 are absolute paths supplied at runtime. Use the exact workspace that the
 paired thread reports.

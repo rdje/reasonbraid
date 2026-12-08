@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2091` — the StitchCAD diagnostic stayed queued for over five minutes while its roster entry was online. The director's manual prompt started the original Codex thread, which replied to the same diagnostic and acknowledged it.
+- latest_commit: `REASONBRAID-REPAIR-2092` — the live Codex daemon reported `running` for the original StitchCAD chat through the shared CLI. The mdBook clarifies that the target and observing ReasonBraid roles must differ.
 - active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.7.2.5` (`pending`).
-- next_action: Establish the host-owned native route for StitchCAD without re-enrollment and verify a single eligible arrival after ordinary idle. Await FSMGen's original route and the compiler handoff after RGX. PGEN's December 8 update `msg_01a25740c4047993b90c9151ada6d01a` records Archogen OUT and Semulith IN at 20:03 UTC. The short runs start after Semulith. Private group chat remains parked in `.6.5`.
+- next_action: Qualify the exact StitchCAD chat after ordinary idle. The director armed the bounded standalone watcher at 20:56 UTC December 8. The rebuilt managed rollout and FSMGen's original route remain pending. PGEN's update `msg_01a2576ebc1e7a11ab67ef6137bf6d43` records Semulith and StitchCAD OUT and puts ANVIL and RGX before ReasonBraid. Private group chat remains parked in `.6.5`.

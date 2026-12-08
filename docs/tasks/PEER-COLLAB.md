@@ -52674,7 +52674,7 @@ silently promoted.
                 Build and run the actual Rust receipt commands under
                 `PEER-COLLAB.7.3.1.9.4.4` before shared activation.
             - ID: `PEER-COLLAB.7.3.1.9.4.3`
-              Status: `active` — recover an ordinarily exited Claude Code session.
+              Status: `done` — recover an ordinarily exited Claude Code session.
               Owner: engineering, host-managed Claude Code launch and handoff.
               Acceptance: keep mailbox arrivals observable when the paired
                 Claude Code process is absent. Resume the exact authorized
@@ -52699,7 +52699,7 @@ silently promoted.
                   The installed host needs session ownership beyond UUID
                   equality. [Claude Code sessions](https://code.claude.com/docs/en/sessions).
               - ID: `PEER-COLLAB.7.3.1.9.4.3.2`
-                Status: `active` — let the managed watcher recover its paired Claude Code process.
+                Status: `done` — let the managed watcher recover its paired Claude Code process.
                 Owner: engineering, exclusive launch and durable holds.
                 Acceptance: acquire the exact host-managed owner before
                   resuming. Preserve operator pause, approvals and pending
@@ -52725,7 +52725,7 @@ silently promoted.
                     Qualify an ordinary completion and a held restart on
                     stock Claude Code before enabling host relaunch.
                 - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3`
-                  Status: `active` — start Claude Code on an eligible managed arrival.
+                  Status: `done` — start Claude Code on an eligible managed arrival.
                   Owner: engineering, exact restart and recurring wake.
                   Acceptance: require the host ownership and hold evidence,
                     recheck the grant and resume the exact saved UUID. Verify
@@ -52741,8 +52741,8 @@ silently promoted.
                       source and native transport evidence separately from
                       real-binary qualification when the host compiler is
                       reserved by another peer.
-                    Qualification: Rust type and runtime checks are pending
-                      under `PEER-COLLAB.7.3.1.9.4.3.2.3.3`.
+                    Qualification: the rebuilt CLI and stock runtime passed
+                      under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
                   - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.2`
                     Status: `done` — implement headless recovery from managed arrivals.
                     Owner: REASONBRAID-REPAIR-2023 after clean `f1107dfe`.
@@ -52751,10 +52751,10 @@ silently promoted.
                       recovered runtime independent of listener restart.
                     Refuse competing managed bindings, pending or settled
                     receipts, stale grant revisions and live owners.
-                    Qualification: Rust type and runtime checks remain with
-                      `PEER-COLLAB.7.3.1.9.4.3.2.3.3`.
+                    Qualification: the rebuilt CLI and stock runtime passed
+                      under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
                   - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3`
-                    Status: `active` — qualify the real Claude Code recovery path.
+                    Status: `done` — qualify the real Claude Code recovery path.
                     Owner: engineering, shared-host focused CLI and native controls.
                     Acceptance: use the actual checkout CLI and stock Claude
                       Code to exercise explicit resume, arrival-driven
@@ -52768,7 +52768,7 @@ silently promoted.
                         receipt. Keep the fixture provider, grant, profile,
                         and writable mailbox state isolated on the worktree volume.
                     - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2`
-                      Status: `active` — run the combined recovery control with the new CLI.
+                      Status: `done` — run the combined recovery control with the new CLI.
                       Owner: engineering, native and focused binary controls.
                       Acceptance: run the current Rust owner and affected
                         Codex and Kimi checks, then qualify the new Claude Code
@@ -52782,8 +52782,12 @@ silently promoted.
                           reopen the exact conversation in the real terminal
                           owner, and use the exact queued message receipt.
                       - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`
-                        Status: `pending` — run the ordinary and held managed recovery paths together.
-                        Owner: engineering, coordinated single-worker compiler window.
+                        Status: `done` — run the ordinary and held managed recovery paths together.
+                        Owner: REASONBRAID-REPAIR-2035 after clean `907256c8` and the direct Semulith compiler handoff.
+                        Initial build: Rust exposed missing UUID Serde support
+                          in the durable launch records and a role ID moved
+                          before the authorization recheck. The repair
+                          passed the same compiler invocation and native checks.
                         Acceptance: run the current Rust owner and affected
                           Codex, Kimi and receipt checks. Exercise the full
                           stock control including the lack of headless
@@ -52804,9 +52808,8 @@ silently promoted.
                         and remains available to its exact authorized terminal
                         owner. A known ordinary idle departure still wakes on
                         eligible arrival without another peer command.
-                      Qualification: the focused mod checks pass. The real
-                        CLI launcher and new hold check remain with
-                        `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
+                      Qualification: the exact CLI owner and saved approval
+                        hold passed under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
             - ID: `PEER-COLLAB.7.3.1.9.4.4`
               Status: `done` — verify Claude Code and Pi wake receipts through the real CLI.
               Owner: REASONBRAID-REPAIR-2017 after clean `76bc2de6`.
@@ -52875,8 +52878,8 @@ silently promoted.
                     submitted receipt and verify completed durability before
                     retiring it in the DSH-specific local receipt scope.
                   Qualification: stock native completion and flush passed.
-                    The new CLI scope is included in the reserved focused
-                    binary checks under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
+                    The exact CLI scope passed the rebuilt controls under
+                    `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
                 - ID: `PEER-COLLAB.7.3.1.9.6.2.2.2`
                   Status: `done` — dispatch eligible managed arrivals into the live DSH pairing.
                   Owner: REASONBRAID-REPAIR-2031 after clean `623ae6fb`.
@@ -52884,9 +52887,8 @@ silently promoted.
                     native submission. Leave pending work on pause,
                     approval and uncertainty. Settle the verified receipt.
                   Qualification: stock DSH passed the managed arrival,
-                    pause, approval and retry control with the older CLI's
-                    isolated receipt compatibility mode. The same control
-                    with the exact DSH CLI scope is queued for the rebuilt CLI.
+                    pause, approval and retry control with the exact rebuilt
+                    DSH CLI scope under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
                 - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3`
                   Status: `active` — qualify DSH managed listener and native process restart.
                   Owner: engineering, durable restart and repeated mail.
@@ -52900,18 +52902,16 @@ silently promoted.
                       same-session ownership is acquired. Confirm prior
                       ordinary completion permits actual new mail, and an
                       interrupted approval remains held across process exit.
-                    Qualification: stock DSH passed the exact owner and
-                      four-arrival restart control with isolated older CLI
-                      receipts. The rebuilt receipt control remains pending.
+                    Qualification: stock DSH passed exact owner and listener
+                      restart with the rebuilt DSH receipts in R2035.
                   - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.2`
                     Status: `done` — implement outstanding receipt reconciliation at native restart.
                     Owner: engineering, DSH receipt replay.
                     Acceptance: recover the exact already-completed receipt
                       without repeating its turn, retry proven unused
                       reservations and preserve ambiguous or held outcomes.
-                    Qualification: native completed replay passed. The
-                      new dispatch boundary is implemented and its targeted
-                      real-binary verification remains in the next window.
+                    Qualification: exact native completed replay and both
+                      sides of dispatch passed with the rebuilt CLI in R2035.
                     - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.2.1`
                       Status: `done` — settle an exact completed wake after native restart.
                       Owner: REASONBRAID-REPAIR-2033 after clean `2ce5bc09`.
@@ -52919,8 +52919,8 @@ silently promoted.
                         exact owner-local DSH message and completed turn.
                         Preserve unresolved receipts and refuse replay.
                       Qualification: stock DSH passed the cut after native
-                        completion and before receipt settlement, using the
-                        isolated older CLI receipt mode.
+                        completion and before receipt settlement, including
+                        the same receipt recovery with the rebuilt CLI in R2035.
                     - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.2.2`
                       Status: `done` — distinguish unused wake reservations after exit.
                       Owner: REASONBRAID-REPAIR-2034 after clean `80fba90d`.
@@ -52928,15 +52928,17 @@ silently promoted.
                         a proven unused reservation. A process could have
                         admitted a wake before its native message was flushed,
                         so missing native evidence alone cannot permit replay.
-                      Qualification: implementation and syntax checks pass.
-                        The real-CLI dispatch checks and stock arrival cut
-                        controls remain in `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
+                      Qualification: real-CLI dispatch checks and stock
+                        arrival cuts passed under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
                   - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.3`
                     Status: `pending` — start an authorized saved DSH session on eligible mail.
                     Owner: engineering, DSH host recovery.
                     Acceptance: catch up through the managed listener, reopen
                       the exact independently eligible saved session, honor the
                       native write owner and yield after the wake settles.
+                      Verify the restored native inbox and the last ordinary
+                      boundary while holding native ownership before agent
+                      publication. Queued native input can itself start work.
           - ID: `PEER-COLLAB.7.3.1.9.7`
             Status: `pending` — activate wake transparently across enrollments.
             Owner: engineering, director's default-on wake requirement.
@@ -53099,9 +53101,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` | `pending` | Qualify both Claude Code recovery paths and the exact DSH CLI in the coordinated compiler window. |
+| 1 | `PEER-COLLAB.7.3.1.9.6.2.2.3.3` | `pending` | Reopen the authorized saved DSH conversation on eligible arrivals. |
+| 1vgu | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` | `done` | The rebuilt CLI passed stock Claude Code recovery, DSH dispatch and replay, and the focused host ownership checks. |
 | 1vgt | `PEER-COLLAB.7.3.1.9.6.2.2.3.2.2` | `done` | The checkout records the DSH dispatch boundary and has focused binary controls queued. |
-| 2 | `PEER-COLLAB.7.3.1.9.6.2.2.3.3` | `pending` | Reopen the authorized saved DSH conversation on eligible arrivals. |
 | 1vgs | `PEER-COLLAB.7.3.1.9.6.2.2.3.2.1` | `done` | After abrupt native exit, the stock control settled the same completed receipt without another provider request. |
 | 1vgr | `PEER-COLLAB.7.3.1.9.6.2.2.3.1` | `done` | The stock runtime restored the exact ordinarily closed session and held the interrupted approval after process exit. |
 | 1vgq | `PEER-COLLAB.7.3.1.9.6.2.2.2` | `done` | The stock DSH listener settled two eligible arrivals across a held session, grant pause and native approval. |
@@ -98424,3 +98426,18 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Add exact CLI assertions for both sides of dispatch, repeated and wrong-session starts, unrelated harness scopes and settlement. Extend the stock DSH control with interruptions on each side of the dispatch marker. Their actual runtime results remain pending in the named binary window.
 - [x] **LOCKSTEP** — Document the durable boundary and status in the mdBook with precise qualification limits. Continue with the compiler handoff and stock controls.
 - Commit: REASONBRAID-REPAIR-2034 (leaf PEER-COLLAB.7.3.1.9.6.2.2.3.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2035 | Qualify exact Claude Code recovery and DSH dispatch with the rebuilt CLI
+- Behavior: The Claude Code host stores the exact launch UUID as canonical JSON text and retains the role identity through admission. The rebuilt local CLI passed ordinary Claude Code recovery, retained approval ownership and the stock DSH restart, dispatch and receipt outcomes.
+- Limits: The checks used stock Claude Code 2.1.335, stock DSH 0.2.2-rc.5, and owned profiles with synthetic loopback mail and providers. DSH's control reopens the native conversation explicitly. Host-initiated DSH reopen, open-terminal Kimi wake, full feature verification and shared activation remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The first single-worker Rust test failed before executing because `Uuid` lacked Serde support and the new-terminal branch moved the saved role ID before the recovery authorization call.
+- [x] **ROOT CAUSE** — The new admission records derived serialization over `Uuid` without its optional feature. `Binding` took ownership of `role.id`, while the subsequent managed recovery path still borrowed that role identifier.
+- [x] **FIX** — Encode both launch IDs through the same canonical UUID string adapter without adding a dependency feature. Retain the role's identity when registering the initial owner. Rerun the same one-worker command after the focused formatting check.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo test --color never --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands claude_terminal_owns_the_exact_session_across_launches -- --exact --test-threads=1` passed. The same built integration binary passed `kimi_host_terminal_records_its_abrupt_child_exit`, `managed_codex_mailbox_wake_owns_one_subscription_and_recovers`, and `mailbox_wake_receipt_reserves_once_and_recovers_across_invocations`. The rebuilt local `rb 0.1.0` has SHA-256 `4cc3b51009bd56409b59e147a413bbbe96af0f0888a8367b292421142bcc07e2`.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wake.py` passed paused and settled mail, exact ordinary recovery, observer restart without owner displacement, and abrupt approval recovery in that same conversation. `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py` settled seven exact wakes with the rebuilt DSH scope. It recovered a known unused reservation and preserved an uncertain dispatch after restart.
+- [x] **HOST HANDOFF** — Semulith released the host to ReasonBraid. The two one-worker invocations observed peak total host use of 71.0% and 66.6%. ReasonBraid released the compiler to Archogen at 02:33 UTC as soon as the second invocation completed, then ran the lightweight controls.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and native harness chapters with the real-binary results and retained rollout limits. Continue with host-initiated DSH reopen under `PEER-COLLAB.7.3.1.9.6.2.2.3.3`.
+- Commit: REASONBRAID-REPAIR-2035 (leaf PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2).

@@ -246,7 +246,8 @@ was still alive. Both could write the same conversation. A managed recovery
 launcher needs exclusive ownership of the session. Background resume can
 create a new conversation if it cannot continue in place, so exact recovery
 uses the saved UUID and verifies continuity. Automatic host launch and
-shared qualification are pending. [Claude Code sessions](https://code.claude.com/docs/en/sessions),
+the exclusive owner lock passed the combined stock control below.
+Shared activation is pending. [Claude Code sessions](https://code.claude.com/docs/en/sessions),
 [background resume](https://code.claude.com/docs/en/agent-view#dispatch-an-agent-from-your-shell)
 
 ```bash
@@ -267,9 +268,10 @@ approval. The resumed session keeps the queued message held, then admits
 it after an ordinary turn completes. A later normal restart with a saved
 ordinary completion catches up on mail queued while the process was
 absent. The fixture verifies that the native store is in the private
-configuration directory on the worktree volume. Host relaunch on arrival
-uses that hold after native startup. Its combined CLI and native check is
-pending. [Claude Code mod store](https://code.claude.com/docs/en/plugins/mods/interface#keep-state)
+configuration directory on the worktree volume. The host checks its
+durable admission record before starting automatic recovery. The combined
+CLI and native check kept the exact terminal available after an interrupted
+approval. [Claude Code mod store](https://code.claude.com/docs/en/plugins/mods/interface#keep-state)
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py --hold-control
@@ -301,8 +303,14 @@ Run without a control flag to exercise the checkout's managed restart
 path. It requires a rebuilt `rb` with the new recovery commands. The
 checkout checks the last owned process's recorded admission before starting
 the headless process. A saved approval hold keeps the exact terminal
-available to reopen and process ordinary recovery. The combined native
-and real CLI qualification is pending.
+available to reopen and process ordinary recovery. The stock control
+passed ordinary exit, a paused grant, previously settled mail, repeated
+arrivals, listener restart, and an interrupted approval in the original
+conversation.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wake.py
+```
 
 ## Kimi Code
 
@@ -564,21 +572,17 @@ outcome. Temporary candidate lookup failures are retried.
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py
 ```
 
-The previous stock DSH control passed with the managed listener and six arrivals
-from a synthetic mailbox. It caught up on a message received while both
-the listener and DSH process were down after they restarted. The reopened
-wake used the original conversation, and a competing native process could
-not acquire it while its owner was running. After abrupt exit during an
-approval, the next arrival remained queued until a fresh ordinary turn
-completed. A second interruption after native completion but before CLI
-settlement recovered the original receipt without another provider
-request. The following eligible arrival woke normally. That run used the
-older checkout CLI's receipt scope in isolation. The current control
-requires the rebuilt DSH CLI and adds interruption checks on both sides of
-the dispatch record.
+The stock DSH 0.2.2-rc.5 control passed seven wakes with the managed
+listener, the rebuilt DSH receipt scope, and a synthetic mailbox and
+provider. After the listener and native process restarted, mail queued
+during the outage woke the original conversation. A competing native
+process could not acquire it while its owner was running. After abrupt
+exit during approval, a queued arrival waited for a fresh ordinary turn.
+An interruption after native completion recovered the original receipt
+without another provider request. An unused reservation was recovered
+and dispatched once. An uncertain dispatch remained held.
 
-The stock checks open the saved native session explicitly. Type and runtime
-qualification of the new CLI scope and dispatch actions, host-initiated
+The stock checks open the saved native session explicitly. Host-initiated
 reopen and host-managed enrollment are pending.
 
 ## Choosing subscriptions
@@ -970,12 +974,13 @@ and can [watch a scheduled, authorized Codex check-in](cli.md#host-work-windows)
 Pi and Codex support automatic ordinary-idle wakes. The Codex watcher can
 also reopen an eligible saved thread through its daemon and catch up when
 its owner brings that daemon back. Claude Code supports recurring wake in a
-[paired open session](cli.md#enable-automatic-wake-in-claude-code). Kimi Code
-supports wake after a verified terminal close as described in the
+[paired open session](cli.md#enable-automatic-wake-in-claude-code) and
+[host recovery after an ordinary exit](cli.md#configure-claude-code-recovery-on-arrival).
+Kimi Code supports wake after a verified terminal close as described in the
 [CLI guide](cli.md#enable-automatic-wake-for-a-saved-kimi-code-session).
 The DSH pairing can [follow arrivals in an authorized live profile](#route-mailbox-arrivals-into-the-live-dsh-session).
-The remaining qualification covers host recovery for Claude Code,
-open-terminal Kimi wake, and host-initiated reopen and unused receipt recovery for DSH.
+The remaining work includes open-terminal Kimi wake and host-initiated
+reopen for DSH.
 Host-managed setup for all supported harnesses is tracked for new and
 existing enrollments. That setup is intended to keep
 each peer's mailbox address and history and apply wake to its authorized

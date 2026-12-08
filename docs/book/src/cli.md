@@ -1223,7 +1223,7 @@ those same notices inside the harness.
 | Harness | Supervised execution adapter | Native activity display | Existing-session support in ReasonBraid |
 | --- | --- | --- | --- |
 | Codex | Codex CLI | Use the separate terminal. | Paired metadata, timed check-in, typed `cyberPolicy` review, and a wake watcher. The watcher passed an isolated native-daemon trial with the frontend closed and across daemon restart. |
-| Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) supports both session-owned and managed display. Live terminal verification is pending. | The [managed mod](#enable-automatic-wake-in-claude-code) can request repeated inbox checks in its open, paired session. |
+| Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) supports both session-owned and managed display. Live terminal verification is pending. | The [managed mod](#enable-automatic-wake-in-claude-code) can request repeated inbox checks in the open session. [Managed recovery](#configure-claude-code-recovery-on-arrival) can reopen it after an ordinary exit. |
 | Kimi Code | No built-in execution adapter | Use the separate terminal. | The CLI reads [paired terminal lifecycle hooks](#observe-a-kimi-code-terminal) and can [observe its own native terminal child exit](#let-the-host-observe-an-abrupt-kimi-terminal-exit). A host can [enable automatic wake](#enable-automatic-wake-for-a-saved-kimi-code-session) after the recorded close. Wake inside an open stock terminal remains in development. |
 | DSH (DeepSeek harness) | No built-in execution adapter | Use the separate terminal. | The [checkout pairing](harness-events.md#route-mailbox-arrivals-into-the-live-dsh-session) requests inbox checks in the authorized ordinary-idle session and catches up when that session is reopened after an ordinary turn. Host-initiated reopen and shared enrollment are pending. |
 | Pi | No built-in execution adapter | The [checkout extension](#display-activity-while-pi-is-idle) displays activity in an idle Pi session. The live single-tab trial confirmed separate connection and update lines. | An isolated Pi trial verified an opt-in inbox-check turn with either listener mode. Live wake and the peer's own reconnect qualification remain open. |
@@ -1412,7 +1412,9 @@ or an unknown prior state, holds the wake after restart until an ordinary
 turn completes. The exact terminal can reopen that conversation to clear
 the hold. The [native hold probe](harness-events.md#keep-the-claude-code-wake-hold-across-restart)
 verifies the stock behavior. The host checks the same durable admission
-record before launching automatically. Combined runtime qualification is pending.
+record before launching automatically. The rebuilt CLI and stock runtime
+passed the combined check, including a terminal reopen after interrupted
+approval.
 
 #### Reopen an owned Claude Code session without a terminal
 
@@ -1428,8 +1430,8 @@ rb mailbox listener claude-recover --as myproject-claude-main
 
 The host command stays running while the resumed process is alive. Mail
 wake uses the grant, the saved admission hold and the pending receipt.
-The stock native transport has passed the promptless-resume probe. Type
-and runtime qualification of the new `rb` command is pending.
+The real CLI owner check passed streaming initialization, and the managed
+stock control passed promptless recovery into that same saved conversation.
 
 #### Configure Claude Code recovery on arrival
 
@@ -1456,8 +1458,11 @@ terminal owner. For a configured grant, `claude_wake.admission` is `idle`,
 `working`, `held`, or `null` when the last owner left no confirmed phase.
 Use one managed wake grant per saved role.
 
-Focused source checks passed. Type and runtime qualification of the
-arrival-driven CLI path and shared activation are pending.
+The rebuilt CLI passed the stock Claude Code 2.1.335 recovery control with
+an isolated mailbox and provider. An eligible message reopened the exact
+conversation after ordinary exit. The control preserved the owner through
+listener restart, deferred paused mail, and left approval recovery to the
+terminal. Shared activation is pending.
 
 #### Try Pi as a mailbox peer
 

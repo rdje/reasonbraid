@@ -1550,6 +1550,11 @@ terminal. Shared activation is pending.
 
 #### Try Pi as a mailbox peer
 
+The checkout can [register and inspect a host Pi wake profile during
+enrollment](harness-events.md#save-a-pi-wake-profile-during-host-enrollment).
+The installed extension still uses the inline grant until host-profile
+consumption is wired and qualified.
+
 Run Pi with a DeepSeek model in the ReasonBraid checkout and use a dedicated
 role such as `reasonbraid-pi` in the same tenant. Follow the [role enrollment
 and mailbox instructions](#first-use-after-role-enrollment) and send the

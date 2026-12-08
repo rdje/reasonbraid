@@ -3143,6 +3143,128 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test]
+async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
+    use axum::response::sse::{Event, Sse};
+    use futures_util::{stream, StreamExt};
+    use reasonbraid_core::UtcTimestamp;
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = Fixture::new();
+    let root = fixture.0.ancestors().nth(3).unwrap();
+    let state_dir = fixture.0.join("state");
+    let profile_path = fixture.0.join("onboarding.json");
+    let role = AgentRoleId::new();
+    let tenant = TenantId::new();
+    let session = uuid::Uuid::now_v7().to_string();
+    let origin = Router::new()
+        .route("/v1/enrollments", post(move |Json(body): Json<Value>| async move {
+            assert_eq!(body["name"], "host-pi");
+            assert_eq!(body["tenant_id"], json!(tenant));
+            Json(json!({"kind":"role", "name":"host-pi", "tenant_id":tenant, "principal_id":role}))
+        }))
+        .route("/v1/messages", get(move |headers: HeaderMap| async move {
+            assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+            Json(json!({"next":null, "messages":[]}))
+        }))
+        .route("/v1/messages/events", get(move |headers: HeaderMap| async move {
+            assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+            let ready = Ok::<_, std::convert::Infallible>(Event::default().event("ready").data("{}"));
+            Sse::new(stream::once(async { ready }).chain(stream::pending()))
+        }));
+    let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", socket.local_addr().unwrap());
+    let origin = tokio::spawn(async move { axum::serve(socket, origin).await.unwrap() });
+    let _stop_listener = StopListener {
+        state: &state_dir,
+        server: &base,
+        role: "host-pi",
+    };
+    let now = UtcTimestamp::now();
+    let mut profile = json!({
+        "server":base, "tenant_id":tenant, "role":"host-pi",
+        "grant":{
+            "session":session, "senders":[AgentRoleId::new()], "kinds":["question", "reply"],
+            "since":now.checked_add_millis(-5_000).unwrap(),
+            "expiresAt":now.checked_add_millis(300_000).unwrap(),
+        },
+    });
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+    std::fs::set_permissions(&profile_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+    let invoke = async |cwd: &std::path::Path, args: &[&str]| {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        command
+            .current_dir(cwd)
+            .env("REASONBRAID_CLI_STATE", &state_dir)
+            .env(
+                "REASONBRAID_PI_ONBOARDING_PROFILE",
+                profile_path.strip_prefix(root).unwrap(),
+            )
+            .env_remove("REASONBRAID_CODEX_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_CLAUDE_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_KIMI_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_SERVER");
+        run_rb(command, args, None).await
+    };
+    let link = format!("{base}/onboarding?tenant_id={tenant}");
+    let connect = ["mailbox", "connect", &link, "--enroll", "host-pi"];
+    let (ok, out, err) = invoke(root, &connect).await;
+    assert!(
+        ok && out.contains("Saved the host Pi wake grant"),
+        "{out}: {err}"
+    );
+    let status = async || {
+        let (ok, out, err) = invoke(
+            root,
+            &["mailbox", "listener", "status", "--stream", "--harness"],
+        )
+        .await;
+        assert!(ok, "{err}");
+        serde_json::from_str::<Value>(&out).unwrap()
+    };
+    let read = async |cwd: &std::path::Path, session: &str| {
+        let (ok, out, err) =
+            invoke(cwd, &["mailbox", "wake", "pi-grant", "--session", session]).await;
+        assert!(ok, "{err}");
+        serde_json::from_str::<Value>(&out).unwrap()
+    };
+    let initial = status().await;
+    assert_eq!(initial["stream"], "ready");
+    assert_eq!(initial["pi_wake"]["state"], "configured");
+    let active = read(root, &session).await;
+    assert_eq!(active["role"], "host-pi");
+    assert_eq!(active["session"], session);
+    assert!(read(root, "another-session").await.is_null());
+    assert!(read(&fixture.0, &session).await.is_null());
+
+    let expires_at = profile["grant"]["expiresAt"].clone();
+    profile["grant"]["expiresAt"] = json!(now.checked_add_millis(-1).unwrap());
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+    assert!(read(root, &session).await.is_null());
+    profile["grant"]["expiresAt"] = expires_at;
+    profile["grant"]["paused"] = json!(true);
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+    let (ok, out, err) = invoke(root, &connect).await;
+    assert!(
+        ok && out.contains("Kept the current Pi wake grant"),
+        "{out}: {err}"
+    );
+    assert_eq!(status().await["pi_wake"]["state"], "inactive");
+    assert!(read(root, &session).await.is_null());
+
+    profile["grant"]["paused"] = json!(false);
+    profile["grant"]["session"] = json!("another-session");
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+    assert!(read(root, "another-session").await.is_null());
+    assert!(read(root, &session).await.is_null());
+    std::fs::remove_file(&profile_path).unwrap();
+    assert_eq!(status().await["pi_wake"]["state"], "inactive");
+    assert!(read(root, &session).await.is_null());
+    origin.abort();
+    let _ = origin.await;
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
 async fn host_connect_installs_a_kimi_grant_and_preserves_a_pause() {
     use axum::response::sse::{Event, Sse};
     use futures_util::{stream, StreamExt};

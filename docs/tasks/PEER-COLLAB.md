@@ -53087,12 +53087,30 @@ silently promoted.
                 Qualification: source and formatting complete. The rebuilt
                   binary and linked host control are owned by `.9.7.3.3`.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.4`
-                Status: `pending` — provision the exact Pi wake integration during host setup.
+                Status: `active` — provision the exact Pi wake integration during host setup.
                 Owner: engineering, Pi enrollment and standing wake.
                 Acceptance: the host supplies the exact Pi session and
                   grant to the normal installed extension without a peer
                   arming step. Preserve existing pause, revocation and
                   receipt behavior and expose readiness separately.
+                - ID: `PEER-COLLAB.7.3.1.9.7.1.4.1`
+                  Status: `done` — store and read the authorized host Pi profile.
+                  Owner: REASONBRAID-REPAIR-2042 after clean `5a0a00c7`.
+                  Acceptance: ordinary host connect binds the verified
+                    role and native Pi session to a private profile. Read
+                    it through the normal CLI only for the exact saved
+                    role, work directory and session. A pause, expiry or
+                    removal stops admission. Enrollment replay preserves
+                    the binding. Stream status stays independent.
+                  Qualification: source and formatting complete. The
+                    rebuilt CLI and stock runtime are owned by `.9.7.3.4`.
+                - ID: `PEER-COLLAB.7.3.1.9.7.1.4.2`
+                  Status: `pending` — consume the host grant in the shipped Pi extension.
+                  Owner: engineering, installed Pi admission and launch.
+                  Acceptance: automatically observe the host profile on
+                    trusted session start and before native admission.
+                    Preserve inline grant compatibility and exact pending
+                    receipts. Qualify actual stock idle and repeated wakes.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.5`
                 Status: `pending` — provision the exact DSH supervisor during host setup.
                 Owner: engineering, DSH enrollment and recovery.
@@ -53179,6 +53197,14 @@ silently promoted.
                   from the rebuilt CLI. Prove exact launch scoping,
                   separate mailbox readiness, pause preservation, and an
                   eligible stock saved-session wake after managed exit.
+              - ID: `PEER-COLLAB.7.3.1.9.7.3.4`
+                Status: `pending` — qualify the rebuilt Pi enrollment path.
+                Owner: engineering, coordinated compiler window and stock Pi verification.
+                Acceptance: run `host_connect_installs_a_pi_grant_for_only_the_exact_session`
+                  from the rebuilt CLI. Verify work-directory and session
+                  isolation, expiry, pause and revocation without replayed
+                  enrollment. Verify native receipt and eligible arrival
+                  with the actual installed Pi adapter after `.9.7.1.4.2`.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `pending` — keep recurring wake receipt storage usable over time.
             Owner: engineering, persistent receipt lifecycle.
@@ -53209,6 +53235,15 @@ silently promoted.
               PGEN. It is separate from the STITCHCAD wake pairing gap.
             Impact: participants have no shared indication when the expected
               end passes and the owner cannot publish its `OUT`.
+            Follow-up on December 8: Archogen's `OUT` at 04:25:15 UTC is
+              `msg_01a253e60bfc761194c3cf8727143a47`. ReasonBraid sent a
+              direct notice to STITCHCAD at 04:28:48 UTC as
+              `msg_01a253e94f9e72c39aaaa62995c406f4`. RGX reported
+              its `IN` at 04:31 after the agreed five-minute fallback
+              with no STITCHCAD `IN`, in
+              `msg_01a253eba75275c09731c55a5de0f7ea`. This establishes
+              the handoff and absence of an `IN` as reported. Recipient
+              read and native admission remain unverified.
             Acceptance: retain an agreed expected end and make overdue
               state observable after reconnect. Preserve the current
               owner's authority and use only explicitly approved release
@@ -53330,7 +53365,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.4` | `pending` | Provision the exact Pi wake integration during host-managed enrollment. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.2` | `pending` | Connect the installed Pi extension to its exact host enrollment grant. |
+| 1vh1 | `PEER-COLLAB.7.3.1.9.7.1.4.1` | `done` | The checkout binds a private Pi profile at enrollment and exposes an exact live grant lookup. Rebuilt-binary qualification remains queued. |
 | 1vh0 | `PEER-COLLAB.7.3.1.9.7.1.3` | `done` | The checkout installs the Kimi lifecycle pairing and post-close wake grant at enrollment. Rebuilt-binary qualification remains queued. |
 | 1vgz | `PEER-COLLAB.7.3.1.9.7.1.2` | `done` | The checkout binds the first managed Claude Code launch and grant during host enrollment. Rebuilt-binary qualification remains queued. |
 | 1vgy | `PEER-COLLAB.7.3.1.9.7.1.1` | `done` | The checkout can install a host Codex grant during normal enrollment while preserving a pause. Rebuilt-binary qualification remains queued. |
@@ -98759,3 +98795,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Add a real-binary control for exact lifecycle admission, independent stream readiness and preservation of a pause despite a changed replay profile. Execution remains queued with stock qualification.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and native harness chapters, and record the director's confirmed five-harness scope. `make book` passed. Continue with Pi enrollment under `PEER-COLLAB.7.3.1.9.7.1.4`, with DSH separately owned next.
 - Commit: REASONBRAID-REPAIR-2041 (leaf PEER-COLLAB.7.3.1.9.7.1.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.4.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2042 | Bind and expose the exact host Pi wake profile
+- Behavior: Normal host enrollment can bind a private Pi profile to the verified role, work directory and session. The scoped CLI lookup returns that exact active grant and honors a pause, expiry, removal or changed binding. Listener delivery and native grant configuration have separate status. Replay preserves the original binding.
+- Limits: CLI source and formatting only. The installed extension still uses an inline grant until `PEER-COLLAB.7.3.1.9.7.1.4.2` consumes the host profile. Rebuilt and stock verification are queued under `PEER-COLLAB.7.3.1.9.7.3.4`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The trusted Pi extension can accept an exact inline grant, but normal host connect had no way to bind and return the authorized profile to the intended session.
+- [x] **ROOT CAUSE** — The managed listener reported subscription readiness while Pi's grant existed only in a separate project extension setting.
+- [x] **FIX** — Reuse the protected host profile reader and saved mailbox identity. Expose a private exact Pi grant lookup, report independent grant readiness, and keep the active profile in the managed wake conflict checks.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. This is an implementation-only check with the coordinated compiler window held by peers.
+- [x] **NO REGRESSION** — Add a real-binary control for native work-directory and session matching, replay, pause, removal and separate listener state. Actual execution remains pending in the named binary window.
+- [x] **LOCKSTEP** — Update the mdBook's Pi CLI and native harness chapters. `make book` passed. Record the observed host handoff with its native observation limits. Continue with the shipped Pi extension in `PEER-COLLAB.7.3.1.9.7.1.4.2`.
+- Commit: REASONBRAID-REPAIR-2042 (leaf PEER-COLLAB.7.3.1.9.7.1.4.1).

@@ -266,7 +266,10 @@ pub(crate) fn load_mailbox(path: &std::path::Path) -> Result<StateFile, CliError
 /// A separate mailbox record under the same descriptor-relative path and lock
 /// checks as the mailbox state. The caller owns its codec and transitions.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub(crate) use unix::{mailbox_workspace_root, read_mailbox_host_profile, MailboxRecord};
+pub(crate) use unix::{
+    mailbox_workspace_root, read_mailbox_host_profile, read_optional_mailbox_host_profile,
+    MailboxRecord,
+};
 
 #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
 pub(crate) use unix::after_next_snapshot_open;
@@ -886,6 +889,13 @@ mod unix {
     pub(crate) struct MailboxRecordReader(Directory);
 
     pub(crate) fn read_mailbox_host_profile(path: &Path) -> Result<Vec<u8>, CliError> {
+        read_optional_mailbox_host_profile(path)?
+            .ok_or_else(|| invalid("use a private host profile in the current Git worktree"))
+    }
+
+    pub(crate) fn read_optional_mailbox_host_profile(
+        path: &Path,
+    ) -> Result<Option<Vec<u8>>, CliError> {
         const MAX_PROFILE_BYTES: u64 = 16 * 1024;
         let invalid_profile = || invalid("use a private host profile in the current Git worktree");
         if path
@@ -899,9 +909,12 @@ mod unix {
             .and_then(|name| name.to_str())
             .ok_or_else(invalid_profile)?;
         let parent = path.parent().ok_or_else(invalid_profile)?;
-        let directory = Directory::open(parent, false, Workspace::MailboxCaller)?
-            .ok_or_else(invalid_profile)?;
-        let file = directory.open_file(name)?.ok_or_else(invalid_profile)?;
+        let Some(directory) = Directory::open(parent, false, Workspace::MailboxCaller)? else {
+            return Ok(None);
+        };
+        let Some(file) = directory.open_file(name)? else {
+            return Ok(None);
+        };
         if file.metadata().map_err(|_| invalid_profile())?.mode() & 0o077 != 0 {
             return Err(invalid_profile());
         }
@@ -912,7 +925,7 @@ mod unix {
         if bytes.len() as u64 > MAX_PROFILE_BYTES {
             return Err(invalid("host profile exceeds the 16 KiB limit"));
         }
-        Ok(bytes)
+        Ok(Some(bytes))
     }
 
     impl MailboxRecordReader {

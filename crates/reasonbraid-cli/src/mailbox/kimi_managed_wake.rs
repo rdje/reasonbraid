@@ -248,6 +248,12 @@ fn check_conflicts(path: &Path, grant: &Grant) -> Result<(), CliError> {
             "Pause the existing managed Claude Code wake grant for this role before enabling Kimi wake.".into(),
         ));
     }
+    if super::pi_managed_wake::reserves_binding(path)? {
+        return Err(CliError::usage(
+            "Pause the existing managed Pi wake grant for this role before enabling Kimi wake."
+                .into(),
+        ));
+    }
     Ok(())
 }
 
@@ -465,6 +471,7 @@ pub(super) async fn watch(
             Ok(*inbox.borrow()
                 && running()?
                 && !super::claude_wake::reserves_binding(path)?
+                && !super::pi_managed_wake::reserves_binding(path)?
                 && ManagedGrant::read(path)?
                     .is_some_and(|grant| grant.generation == managed.generation)
                 && managed.close_evidence(path)?.as_ref() == Some(&close))

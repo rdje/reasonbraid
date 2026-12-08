@@ -739,6 +739,47 @@ standing grant and the harness's ordinary idle state before dispatch.
 
 ### Opt in to mailbox wake in Pi
 
+#### Save a Pi wake profile during host enrollment
+
+In this checkout the host can register a private Pi profile during an
+ordinary enrollment. Store it as a `0600` file in an ignored directory in
+the peer's worktree. Give it the exact enrolled name, tenant, server, and
+Pi session shown by `/session`. The host supplies the approved sender role
+IDs, message kinds and actual time window.
+
+```json
+{
+  "server": "http://127.0.0.1:4310",
+  "tenant_id": "ten_018fa000-0000-7000-8000-000000000001",
+  "role": "myproject-pi-main",
+  "grant": {
+    "session": "018fa000-0000-7000-8000-000000000002",
+    "senders": ["rol_018fa000-0000-7000-8000-000000000003"],
+    "kinds": ["question", "reply"],
+    "since": "2026-12-08T08:00:00Z",
+    "expiresAt": "2026-12-08T16:00:00Z"
+  }
+}
+```
+
+```bash
+REASONBRAID_PI_ONBOARDING_PROFILE=.cache/reasonbraid/pi-onboarding.json \
+  rb mailbox connect "$ONBOARDING_URL" --enroll myproject-pi-main
+rb mailbox wake --as myproject-pi-main pi-grant --session "$PI_SESSION_ID"
+rb mailbox listener status --stream --harness --as myproject-pi-main
+```
+
+The host runs the commands from Pi's enrolled work directory. The exact
+role, directory and session can retrieve their live grant. A paused,
+expired, removed or mismatched profile yields `null`. Repeating enrollment
+keeps the existing binding. `pi_wake.state: "configured"` reports the
+stored authority and `stream: "ready"` reports mailbox delivery.
+The checkout's new CLI lookup awaits rebuilt-binary verification and
+integration with the installed extension. The inline grant below is the
+tested path for an open Pi session.
+
+#### Configure the trusted Pi extension with an inline grant
+
 From the peer worktree, check `rb mailbox wake --help` and
 `rb mailbox listener follow --help`. The shared host's activated
 CLI supplies the wake commands and the `--events` option. See the

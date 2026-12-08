@@ -195,6 +195,15 @@ pub fn run_wake_receipt(
     )
 }
 
+/// Validate a native session name used by the Pi and DSH ledgers.
+pub(super) fn valid_session_name(id: &str) -> bool {
+    id.starts_with(|c: char| c.is_ascii_alphanumeric())
+        && id.ends_with(|c: char| c.is_ascii_alphanumeric())
+        && id
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
+}
+
 /// Keep independent durable receipts for exact local harness sessions.
 pub fn run_scoped_wake_receipt(
     cfg: &Config,
@@ -204,14 +213,6 @@ pub fn run_scoped_wake_receipt(
     action: WakeReceiptAction,
     explicit_server: bool,
 ) -> Result<String, CliError> {
-    fn valid_session_name(id: &str) -> bool {
-        id.starts_with(|c: char| c.is_ascii_alphanumeric())
-            && id.ends_with(|c: char| c.is_ascii_alphanumeric())
-            && id
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
-    }
-
     let dsh = matches!(&session, WakeReceiptSession::Dsh(_));
     if !dsh
         && matches!(

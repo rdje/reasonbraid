@@ -101,7 +101,7 @@ enum MailboxCommand {
     /// Connect a role and start its managed mailbox listener.
     ///
     /// Enroll from the host with --enroll or supply an existing role ID on standard input.
-    /// Host launchers can supply a private Codex, Claude Code, or Kimi Code
+    /// Host launchers can supply a private Codex, Claude Code, Kimi Code, or Pi
     /// onboarding profile for --enroll. See the CLI chapter for the environment variables.
     Connect {
         /// The complete ReasonBraid onboarding link for your tenant.
@@ -377,6 +377,12 @@ enum MailboxWakeCommand {
         /// Worktree-relative path of the grant used by the installed Claude Code mod.
         #[arg(long)]
         grant: std::path::PathBuf,
+    },
+    /// Return the current host grant for the exact saved Pi session as JSON.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    PiGrant {
+        #[arg(long)]
+        session: String,
     },
     /// Read or record admission for the mod running under the exact Claude Code owner.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1810,6 +1816,16 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     as_.as_deref(),
                     explicit_server,
                     &grant,
+                )
+            }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            MailboxWakeCommand::PiGrant { session } => {
+                reasonbraid_cli::mailbox::read_pi_wake_grant(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    &session,
+                    explicit_server,
                 )
             }
             #[cfg(any(target_os = "linux", target_os = "macos"))]

@@ -9,7 +9,7 @@ use super::{
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
 use reasonbraid_core::{AgentRoleId, MailboxMessageRef, UtcTimestamp};
 use serde::{Deserialize, Serialize};
-use serde_json::json;
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
     collections::HashSet,
@@ -22,6 +22,7 @@ use uuid::Uuid;
 
 const WAKE_RECHECK: Duration = Duration::from_secs(2);
 const QUOTA_OBSERVATION_RECHECK_MS: i64 = 30_000;
+const QUOTA_STATUS_FRESHNESS_MS: i64 = 60_000;
 
 pub(super) mod managed;
 
@@ -121,6 +122,60 @@ struct Wake {
 struct QuotaObservation {
     checked_at: UtcTimestamp,
     denial: Option<wake::QuotaDenial>,
+    #[serde(default)]
+    current_denial: bool,
+}
+
+impl QuotaObservation {
+    fn public_view(&self, now: UtcTimestamp) -> Option<Value> {
+        let fresh = self.checked_at <= now
+            && self
+                .checked_at
+                .checked_add_millis(QUOTA_STATUS_FRESHNESS_MS)
+                .is_some_and(|expires| now < expires);
+        let denial = self
+            .denial
+            .as_ref()
+            .filter(|_| self.current_denial && fresh)?;
+        Some(json!({
+            "state": "observed",
+            "reason": "usage_limit_exceeded",
+            "observed_at": self.checked_at,
+            "window_reset_at": denial.window_reset(),
+        }))
+    }
+}
+
+#[cfg(test)]
+mod quota_status_tests {
+    use super::*;
+
+    #[test]
+    fn public_quota_observation_expires_and_excludes_the_account() {
+        let now: UtcTimestamp = "2026-12-08T10:30:00Z".parse().unwrap();
+        let reset = now.checked_add_millis(120_000).unwrap();
+        let mut observed: QuotaObservation = serde_json::from_value(json!({
+            "checked_at": now,
+            "current_denial": true,
+            "denial": {"account_digest":"private-digest", "window_reset_at":reset.unix_seconds()},
+        }))
+        .unwrap();
+        assert_eq!(
+            observed.public_view(now).unwrap(),
+            json!({
+                "state":"observed", "reason":"usage_limit_exceeded", "observed_at":now,
+                "window_reset_at":reset,
+            })
+        );
+        assert!(observed
+            .public_view(now.checked_add_millis(QUOTA_STATUS_FRESHNESS_MS).unwrap())
+            .is_none());
+        assert!(observed
+            .public_view(now.checked_add_millis(-1).unwrap())
+            .is_none());
+        observed.current_denial = false;
+        assert!(observed.public_view(now).is_none());
+    }
 }
 
 impl Ledger {
@@ -286,6 +341,18 @@ fn receipt_path(binding: &Path, grant: &Grant) -> PathBuf {
     binding.join("wake-receipts").join(scope)
 }
 
+fn quota_status(binding: &Path, grant: &Grant, now: UtcTimestamp) -> Option<Value> {
+    let bytes = MailboxRecord::read_current(&receipt_path(binding, grant))
+        .ok()
+        .flatten()?;
+    let pending = serde_json::from_slice::<Ledger>(&bytes).ok()?.pending?;
+    let scope = grant.retry_scope();
+    if pending.retry_scope.as_deref() != Some(scope.as_str()) {
+        return None;
+    }
+    pending.quota_observation?.public_view(now)
+}
+
 async fn attempt(
     api: &ApiClient,
     role: &str,
@@ -330,9 +397,15 @@ async fn attempt(
                     .quota_observation
                     .take()
                     .and_then(|observed| observed.denial);
+                let current_denial = denial.as_ref().is_some_and(|latest| {
+                    previous
+                        .as_ref()
+                        .is_none_or(|prior| prior.same_account(latest))
+                });
                 pending.quota_observation = Some(QuotaObservation {
                     checked_at: UtcTimestamp::now(),
-                    denial: previous.or(denial),
+                    denial: if current_denial { denial } else { previous },
+                    current_denial,
                 });
                 ledger.pending = Some(pending);
                 ledger.save(record)?;
@@ -342,6 +415,7 @@ async fn attempt(
                 if matches!(&proof, wake::RetryProof::Quota { .. }) {
                     if let Some(observation) = pending.quota_observation.as_mut() {
                         observation.checked_at = UtcTimestamp::now();
+                        observation.current_denial = false;
                     }
                     ledger.pending = Some(pending);
                     ledger.save(record)?;

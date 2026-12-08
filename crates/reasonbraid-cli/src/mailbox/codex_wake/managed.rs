@@ -1,9 +1,11 @@
 //! Run authorized Codex wake checks on the managed mailbox stream.
 
-use super::{attempt, receipt_path, Grant, Pairing, Status, WAKE_RECHECK};
+use super::{attempt, quota_status, receipt_path, Grant, Pairing, Status, WAKE_RECHECK};
 use crate::{
     bootstrap_state::canonical_server,
-    mailbox::{kimi_managed_wake, listener_path, role_mailbox},
+    mailbox::{
+        kimi_managed_wake, listener_path, listener_status, role_mailbox, ListenerStreamState,
+    },
     state_store::{mailbox_workspace_root, read_mailbox_host_profile, MailboxRecord},
     ApiClient, CliError, Config, PrincipalRef, StateFile,
 };
@@ -478,8 +480,7 @@ pub(in crate::mailbox) fn status(path: &Path) -> Result<Option<Value>, CliError>
                 .transpose()
                 .map_err(|_| CliError::state("Invalid managed Codex wake status.".into()))?
                 .flatten()
-                .filter(|outcome| outcome.revision == managed.revision)
-                .map(|outcome| json!({"status": outcome.status, "at": outcome.at}));
+                .filter(|outcome| outcome.revision == managed.revision);
         }
     }
     let state = if !managed.grant.active() {
@@ -489,7 +490,25 @@ pub(in crate::mailbox) fn status(path: &Path) -> Result<Option<Value>, CliError>
     } else {
         "configured"
     };
-    Ok(Some(json!({"state": state, "last_attempt": last_attempt})))
+    let quota_held = state == "watching"
+        && last_attempt
+            .as_ref()
+            .is_some_and(|outcome| outcome.status == Status::QuotaHeld);
+    let mut observation = json!({
+        "state": state,
+        "last_attempt": last_attempt.map(|outcome| json!({"status": outcome.status, "at": outcome.at})),
+    });
+    if quota_held {
+        let quota = if listener_status(path)
+            .is_ok_and(|listener| listener.stream == Some(ListenerStreamState::Ready))
+        {
+            quota_status(path, &managed.grant, UtcTimestamp::now())
+        } else {
+            None
+        };
+        observation["quota"] = quota.unwrap_or_else(|| json!({"state":"unknown"}));
+    }
+    Ok(Some(observation))
 }
 
 pub(in crate::mailbox) fn open_outcome(path: &Path) -> Result<MailboxRecord, CliError> {

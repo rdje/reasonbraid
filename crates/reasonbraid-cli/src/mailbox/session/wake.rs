@@ -109,6 +109,17 @@ pub(in crate::mailbox) struct QuotaDenial {
     window_reset_at: Option<i64>,
 }
 
+impl QuotaDenial {
+    pub(in crate::mailbox) fn same_account(&self, other: &Self) -> bool {
+        self.account_digest == other.account_digest
+    }
+
+    pub(in crate::mailbox) fn window_reset(&self) -> Option<UtcTimestamp> {
+        self.window_reset_at
+            .and_then(|seconds| UtcTimestamp::from_unix_parts(seconds, 0))
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct AccountRateLimits {

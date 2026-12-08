@@ -51521,7 +51521,7 @@ silently promoted.
                     mailbox message remained unread. The rebuilt hold and
                     partial-work controls stay under `PEER-COLLAB.7.3.1.9.7.3.1`.
                 - ID: `PEER-COLLAB.7.3.1.2.6.3.3.2`
-                  Status: `active` — verify recovery evidence and retry the exact eligible receipt.
+                  Status: `done` — verify recovery evidence and retry the exact eligible receipt in the checkout.
                   Owner: engineering, native quota observation and bounded dispatch.
                   Acceptance: require positive evidence of recovery and of
                     no prior work before allowing a bounded retry for the
@@ -51537,7 +51537,7 @@ silently promoted.
                       accepts the exact queued input after the fixture provider
                       recovers, and retains later completion across restart.
                   - ID: `PEER-COLLAB.7.3.1.2.6.3.3.2.2`
-                    Status: `active` — retry the same unread wake after verified recovery.
+                    Status: `done` — retry the same unread wake after verified recovery in the checkout.
                     Owner: engineering, exact policy and one bounded replay.
                     Acceptance: prove the original dispatch had no completed
                       work, apply the same grant, confirm the message remains
@@ -51554,7 +51554,7 @@ silently promoted.
                         Server connection. Rebuilt CLI controls stay under
                         `PEER-COLLAB.7.3.1.9.7.3.1`.
                     - ID: `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2`
-                      Status: `active` — use verified quota recovery before another native turn.
+                      Status: `done` — use verified quota recovery before another native turn in the checkout.
                       Owner: engineering, scoped native account quota observation.
                       Acceptance: verify the same quota window or limit bucket
                         with read-only structured evidence. Expose a known
@@ -51580,12 +51580,15 @@ silently promoted.
                           Rebuilt same-account and native queue controls stay
                           under `PEER-COLLAB.7.3.1.9.7.3.1`.
                       - ID: `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.3`
-                        Status: `pending` — show an observed quota reason and reset with freshness.
-                        Owner: engineering, local Codex harness diagnosis surface.
+                        Status: `done` — show an observed quota reason and reset with freshness.
+                        Owner: REASONBRAID-REPAIR-2065 after clean `629e771c`.
                         Acceptance: show a supported reset for a currently
                           observed hold and expire its observation when the
                           worker or account signal becomes unavailable.
                           Keep its account identity out of the report.
+                        Qualification: source and formatting pass. Run
+                          `public_quota_observation_expires_and_excludes_the_account`
+                          with the rebuilt checks in `PEER-COLLAB.7.3.1.9.7.3.1`.
                 - ID: `PEER-COLLAB.7.3.1.2.6.3.3.3`
                   Status: `pending` — repair proven legacy quota settlements.
                   Owner: engineering, existing Codex receipt migration before shared activation.
@@ -53787,7 +53790,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.3` | `pending` | Show the verified quota reason and reset while the local observation is fresh. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.3.3.3` | `pending` | Handle a proven legacy quota settlement without replaying completed wakes. |
+| 1vhq | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.3` | `done` | The checkout displays a fresh local Codex quota reason and known reset and marks stale evidence unknown. |
 | 1vhp | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.2` | `done` | The checkout admits one exact retry on fresh same-account permission and rechecks it before enqueue. |
 | 1vho | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.1` | `done` | The checkout stores the native account denial and available timed window evidence with the pending wake. |
 | 1vhn | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.1` | `done` | The checkout retries once after exact saved-input proof and a later native model result. |
@@ -99563,3 +99567,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The rebuilt integration control now covers missing permission, permission for a different account, permission lost before enqueue, one accepted retry from the exact native error state, and preserved retry bounds after a second quota rejection.
 - [x] **LOCKSTEP** — Document same-account permission, the exact typed native error, and rebuilt verification limits. Continue at `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.3` for freshness and operator display.
 - Commit: REASONBRAID-REPAIR-2064 (leaf PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.3
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2065 | Report fresh local Codex quota evidence
+- Behavior: During a current managed Codex quota hold, listener status shows an observed denial, its time, and an available native window reset. A disconnected stream, stale sample, or unconfirmed account observation reports unknown. Account identity stays outside the projection.
+- Limits: CLI freshness, privacy and linked status controls stay in `PEER-COLLAB.7.3.1.9.7.3.1`. This local observation does not add any sender-facing quota notice. Legacy settlement repair remains under `.7.3.1.2.6.3.3.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The exact quota hold can retain a native account denial while `listener status --harness` gives the operator only the generic hold. A previously confirmed denial can become stale or be replaced by an unavailable reading.
+- [x] **ROOT CAUSE** — The watcher retained the first account correlation for recovery and kept a deduplicated wake outcome. Neither record by itself represents the freshness of the current native account observation.
+- [x] **FIX** — Retain confirmation for the latest same-account denial separately from the durable correlation. Recheck stream, current watcher revision and grant scope. Expose bounded UTC timing for the confirmed denial and fall back to unknown when evidence is stale or unavailable.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. The focused Rust control asserts the exact public projection, its 60-second expiration, an observation timestamp in the future, and the absence of an account identifier in the projection. Its linked execution remains queued.
+- [x] **NO REGRESSION** — Existing managed wake status fields remain compatible and the new quota field is conditional on a current hold. Older saved observations default to unconfirmed and keep their recovery correlation.
+- [x] **LOCKSTEP** — Document the field, UTC reset and unknown states in the mdBook. Continue at `PEER-COLLAB.7.3.1.2.6.3.3.3` after the scheduled artifact cleanup is due.
+- Commit: REASONBRAID-REPAIR-2065 (leaf PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.3).

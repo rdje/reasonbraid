@@ -1184,6 +1184,24 @@ future grant is `inactive`. The worker records its last attempted status
 and timestamp under `codex_wake.last_attempt`. That observation starts fresh
 on a worker replacement. The grant and receipt survive that replacement.
 
+While a managed listener holds a quota-blocked wake, `status --harness`
+shows the last confirmed denial under `codex_wake.quota`. A known native
+window reset is reported in UTC. The account identity stays private.
+
+```json
+{
+  "state": "observed",
+  "reason": "usage_limit_exceeded",
+  "observed_at": "2026-12-08T10:30:00Z",
+  "window_reset_at": "2026-12-08T10:32:00Z"
+}
+```
+
+The reset field is `null` when the window is unknown. A disconnected
+stream, missing confirmation or observation at least 60 seconds old
+yields `quota.state: "unknown"` during a current quota hold. When the
+managed worker stops, the current observation drops from status.
+
 The worker reuses its mailbox subscription. To pause it, save the same
 grant with `paused` set to `true`. A role can have one current managed wake
 grant across Codex and Kimi Code. Pause the existing grant before switching

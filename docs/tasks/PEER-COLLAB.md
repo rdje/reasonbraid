@@ -53640,11 +53640,16 @@ silently promoted.
                 interrupted settlement. Run the linked CLI and actual
                 state-store controls in `PEER-COLLAB.7.3.1.9.8.4`.
             - ID: `PEER-COLLAB.7.3.1.9.8.2`
-              Status: `pending` — bound Codex settlements.
-              Owner: engineering, exact Codex retry and migration.
+              Status: `done` — bound Codex settlements in the checkout.
+              Owner: engineering, REASONBRAID-REPAIR-2068 after clean `c87e6116`.
               Acceptance: retain pending native correlation, quota recovery
                 and retry scope. Preserve all old deduplication and record
                 future completions without filling the pending snapshot.
+                Hold the existing role and thread writer lock across the
+                migration and settlement, including interrupted writes.
+              Qualification: the isolated Codex store control exercised
+                migration and incomplete settlement. Run the linked store
+                control with the actual record in `PEER-COLLAB.7.3.1.9.8.4`.
             - ID: `PEER-COLLAB.7.3.1.9.8.3`
               Status: `pending` — bound Kimi settlements.
               Owner: engineering, native Kimi receipt migration.
@@ -53656,6 +53661,22 @@ silently promoted.
               Acceptance: run focused legacy, partial publication,
                 repeated settlement, native continuation and sustained-size
                 controls for the changed ledgers before shared activation.
+            - ID: `PEER-COLLAB.7.3.1.9.8.5`
+              Status: `pending` — preserve supported receipt directory depth.
+              Owner: engineering, indexed-storage compatibility before Kimi adoption.
+              Reproduction: the installed CLI reserved and settled a
+                disposable Pi message with a 60-component state root and a
+                64-component exact receipt directory. The new shared
+                index adds two components and the Codex index adds one.
+                The state-store root traversal refuses those descendants
+                even though the same enclosing receipt scope is supported.
+              Impact: an existing deeply nested role could fail to settle
+                or admit a wake after migrating to the indexed checkout.
+              Acceptance: keep the original limit on caller-selected paths.
+                Open internal index descendants under the validated receipt
+                directory using the same private, same-volume, no-symlink
+                traversal. Verify the supported baseline depth and preserve
+                existing writer lock and durable publication rules.
           - ID: `PEER-COLLAB.7.3.1.9.9`
             Status: `pending` — surface overdue host handoffs when a reserved slot goes silent.
             Owner: engineering, host coordination after wake rollout.
@@ -53831,7 +53852,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.8.2` | `pending` | Bound Codex settlements while preserving exact native correlation and quota recovery. |
+| 1 | `PEER-COLLAB.7.3.1.9.8.5` | `pending` | Preserve indexed receipt storage at the existing supported state depth before extending the format to Kimi. |
+| 1vhu | `PEER-COLLAB.7.3.1.9.8.2` | `done` | The checkout bounds Codex settled storage and preserves exact quota and retry state. |
 | 1vht | `PEER-COLLAB.7.3.1.9.8.1` | `done` | The checkout keeps exact Pi, Claude Code and DSH receipts in bounded indexes and recovers partial settlement. |
 | 1vhs | `PEER-COLLAB.7.3.1.2.6.3.3.3.1` | `done` | The old ledger cannot link a settled mailbox message to its native turn without independent evidence. |
 | 1vhr | `PEER-COLLAB.7.3.1.2.6.3.3.3` | `blocked` | The project role has no exact historical receipt linking a mailbox ID to a quota-only native turn. |
@@ -99653,3 +99675,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The state retains exact role and session scope, DSH dispatch flags, repeated settlements, and the original source through migration until both indexes are published. The linked integration checks are scheduled before shared activation.
 - [x] **LOCKSTEP** — Update Pi, DSH and Claude Code receipt guidance in the mdBook and run `make book`. Continue at `PEER-COLLAB.7.3.1.9.8.2` for Codex.
 - Commit: REASONBRAID-REPAIR-2067 (leaf PEER-COLLAB.7.3.1.9.8.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.8.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2068 | Bound local Codex wake settlements
+- Behavior: The checkout stores exact settled mailbox IDs in bounded records for the paired role and thread. It migrates an older inline ledger without replacing its pending native correlation, quota observation or retry budget. A subsequent active check can recover after a settlement was recorded before the pending slot cleared.
+- Limits: The Codex store and index passed an isolated compile and focused test against a disposable record adapter. The rebuilt integration, actual writer lock and native behavior remain in `PEER-COLLAB.7.3.1.9.8.4` and `PEER-COLLAB.7.3.1.9.7.3.1`. Historical false settlements without evidence keep their prior deduplication. The supported depth regression found during signoff is scheduled under `PEER-COLLAB.7.3.1.9.8.5` before adopting the format for Kimi.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Codex grows its `settled` array in the same record as the only pending native receipt. An active thread can eventually reach the 8 MiB state-store boundary.
+- [x] **ROOT CAUSE** — The pending correlation and the entire exact deduplication history were stored and rewritten together, including during quota holds and retries.
+- [x] **FIX** — Import old IDs while holding the existing writer lock, then publish the indexed format. Publish an exact settlement before clearing pending. On a subsequent active check, clear the matching pending slot from that durable settlement without another native enqueue. Use exact indexed lookup for ordinary and retry candidates.
+- [x] **FOCUSED CHECK / ADDRESSED** — The isolated `codex_receipt_migration_preserves_quota_hold_and_recovers_settlement` test passed using the current store implementation and a capped record adapter. It checks an original quota observation and retry budget, continued deduplication of old IDs, refusal by the old array reader, and recovery after settlement publication. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — All standalone and managed paths use the original role/thread receipt scope and write lock. Existing dispatch and quota policy stay in place. The native quota fixture coverage is scheduled against the rebuilt CLI.
+- [x] **LOCKSTEP** — Update the mdBook's Codex receipt lifecycle and upgrade guidance and run `make book`. Continue at `PEER-COLLAB.7.3.1.9.8.5` for receipt-directory depth before Kimi.
+- Commit: REASONBRAID-REPAIR-2068 (leaf PEER-COLLAB.7.3.1.9.8.2).

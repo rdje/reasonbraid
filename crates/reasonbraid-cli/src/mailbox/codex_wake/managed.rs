@@ -1,6 +1,8 @@
 //! Run authorized Codex wake checks on the managed mailbox stream.
 
-use super::{attempt, quota_status, receipt_path, Grant, Pairing, Status, WAKE_RECHECK};
+use super::{
+    attempt, quota_status, receipt_path, Grant, Pairing, ReceiptStore, Status, WAKE_RECHECK,
+};
 use crate::{
     bootstrap_state::canonical_server,
     mailbox::{
@@ -620,8 +622,8 @@ async fn check(
         grant.validate_role(role)?;
         grant.pairing.workspace = directory(root, &grant.pairing.workspace)?;
         grant.pairing.socket = socket(root, &grant.pairing.socket)?.transport;
-        let record = MailboxRecord::open(&receipt_path(path, grant))?;
-        attempt(api, role, grant, &record, admitted).await
+        let receipts = ReceiptStore::open(&receipt_path(path, grant))?;
+        attempt(api, role, grant, &receipts, admitted).await
     }
     .await;
     match result {

@@ -5,6 +5,7 @@ use super::{
     listener_path, mailbox_read_error, role_mailbox,
     session::{read_input, wake, Pairing, Unavailable},
     wake::candidate_page,
+    wake_receipt::index::SettledMessages,
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
 use reasonbraid_core::{AgentRoleId, MailboxMessageRef, UtcTimestamp};
@@ -100,7 +101,7 @@ impl<P> Grant<P> {
 #[serde(deny_unknown_fields)]
 struct Ledger {
     pending: Option<Wake>,
-    settled: Vec<MailboxMessageRef>,
+    settled: SettledMessages,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -147,7 +148,7 @@ impl QuotaObservation {
 }
 
 #[cfg(test)]
-mod quota_status_tests {
+mod tests {
     use super::*;
 
     #[test]
@@ -176,25 +177,113 @@ mod quota_status_tests {
         observed.current_denial = false;
         assert!(observed.public_view(now).is_none());
     }
+
+    #[test]
+    fn codex_receipt_migration_preserves_quota_hold_and_recovers_settlement() {
+        let path = crate::state_store::mailbox_workspace_root()
+            .unwrap()
+            .join("target/cli-wake-receipt-tests")
+            .join(Uuid::now_v7().to_string());
+        let old = MailboxMessageRef::new("msg_legacy_settled").unwrap();
+        let current = MailboxMessageRef::new("msg_quota_held").unwrap();
+        let pending = json!({
+            "message_id": current,
+            "client_id": Uuid::now_v7().to_string(),
+            "submitted": true,
+            "retry_scope": "a".repeat(64),
+            "retried": true,
+            "quota_observation": {
+                "checked_at": "2026-12-08T10:00:00Z",
+                "denial": { "account_digest": "b".repeat(64), "window_reset_at": null },
+                "current_denial": true,
+            },
+        });
+        let receipt = ReceiptStore::open(&path).unwrap();
+        receipt
+            .record
+            .publish(
+                &serde_json::to_vec(&json!({
+                    "pending": pending,
+                    "settled": [old],
+                }))
+                .unwrap(),
+            )
+            .unwrap();
+
+        let loaded = receipt.load().unwrap();
+        assert_eq!(serde_json::to_value(&loaded.pending).unwrap(), pending);
+        assert!(receipt.contains(&old).unwrap());
+        assert!(!receipt.contains(&current).unwrap());
+        let version = serde_json::to_value(&loaded.settled).unwrap();
+        assert_eq!(version, "indexed_v1");
+        assert!(serde_json::from_value::<Vec<MailboxMessageRef>>(version).is_err());
+        SettledMessages::record(&receipt.settled, &current).unwrap();
+        drop(receipt);
+
+        let receipt = ReceiptStore::open(&path).unwrap();
+        assert!(receipt.load().unwrap().pending.is_none());
+        assert!(receipt.contains(&old).unwrap());
+        assert!(receipt.contains(&current).unwrap());
+        assert!(receipt.load().unwrap().pending.is_none());
+        drop(receipt);
+        std::fs::remove_dir_all(path).unwrap();
+    }
 }
 
-impl Ledger {
-    fn load(record: &MailboxRecord) -> Result<Self, CliError> {
-        record
+struct ReceiptStore {
+    record: MailboxRecord,
+    settled: PathBuf,
+}
+
+impl ReceiptStore {
+    fn open(path: &Path) -> Result<Self, CliError> {
+        Ok(Self {
+            record: MailboxRecord::open(path)?,
+            settled: path.join("settled-index"),
+        })
+    }
+
+    fn load(&self) -> Result<Ledger, CliError> {
+        let mut ledger: Ledger = self
+            .record
             .load()?
             .map(|bytes| {
                 serde_json::from_slice(&bytes)
                     .map_err(|_| CliError::state("Invalid Codex wake receipt ledger.".into()))
             })
-            .transpose()
-            .map(Option::unwrap_or_default)
+            .transpose()?
+            .unwrap_or_default();
+        let migrated = ledger.settled.migrate(&self.settled)?;
+        let completed = ledger
+            .pending
+            .as_ref()
+            .map(|pending| self.contains(&pending.message_id))
+            .transpose()?
+            .unwrap_or(false);
+        if completed {
+            ledger.pending = None;
+        }
+        if migrated || completed {
+            self.save(&ledger)?;
+        }
+        Ok(ledger)
     }
 
-    fn save(&self, record: &MailboxRecord) -> Result<(), CliError> {
-        let bytes = serde_json::to_vec(self).map_err(|_| {
+    fn save(&self, ledger: &Ledger) -> Result<(), CliError> {
+        let bytes = serde_json::to_vec(ledger).map_err(|_| {
             CliError::state("Could not encode the Codex wake receipt ledger.".into())
         })?;
-        record.publish(&bytes)
+        self.record.publish(&bytes)
+    }
+
+    fn contains(&self, message: &MailboxMessageRef) -> Result<bool, CliError> {
+        SettledMessages::contains(&self.settled, message)
+    }
+
+    fn settle(&self, ledger: &Ledger, message: &MailboxMessageRef) -> Result<(), CliError> {
+        // A restart can clear the pending slot from this durable settlement.
+        SettledMessages::record(&self.settled, message)?;
+        self.save(ledger)
     }
 }
 
@@ -202,7 +291,7 @@ async fn candidate(
     api: &ApiClient,
     role: &str,
     grant: &Grant,
-    ledger: &Ledger,
+    receipts: &ReceiptStore,
     wanted: Option<&MailboxMessageRef>,
 ) -> Result<Option<MailboxMessageRef>, CliError> {
     let senders = grant.senders.iter().map(ToString::to_string).collect();
@@ -219,12 +308,10 @@ async fn candidate(
             after.as_deref(),
         )
         .await?;
-        if let Some(message) = page
-            .message_ids
-            .into_iter()
-            .find(|id| wanted.is_none_or(|wanted| wanted == id) && !ledger.settled.contains(id))
-        {
-            return Ok(Some(message));
+        for message in page.message_ids {
+            if wanted.is_none_or(|wanted| wanted == &message) && !receipts.contains(&message)? {
+                return Ok(Some(message));
+            }
         }
         let Some(next) = page.next else { break };
         if !seen.insert(next.clone()) {
@@ -357,13 +444,13 @@ async fn attempt(
     api: &ApiClient,
     role: &str,
     grant: &Grant,
-    record: &MailboxRecord,
+    receipts: &ReceiptStore,
     admitted: impl Fn() -> Result<bool, CliError>,
 ) -> Result<Status, CheckError> {
     if !grant.active() {
         return Ok(Status::InactiveGrant);
     }
-    let mut ledger = Ledger::load(record)?;
+    let mut ledger = receipts.load()?;
     let scope = grant.retry_scope();
     let mut retry = None;
     if let Some(mut pending) = ledger.pending.take() {
@@ -408,7 +495,7 @@ async fn attempt(
                     current_denial,
                 });
                 ledger.pending = Some(pending);
-                ledger.save(record)?;
+                receipts.save(&ledger)?;
                 return Ok(Status::QuotaHeld);
             }
             wake::ReceiptOutcome::Retry(proof) => {
@@ -418,20 +505,19 @@ async fn attempt(
                         observation.current_denial = false;
                     }
                     ledger.pending = Some(pending);
-                    ledger.save(record)?;
+                    receipts.save(&ledger)?;
                     pending = ledger.pending.take().expect("the saved quota hold");
                 }
                 retry = Some((pending, proof));
             }
             wake::ReceiptOutcome::Settled => {
-                ledger.settled.push(pending.message_id);
-                ledger.save(record)?;
+                receipts.settle(&ledger, &pending.message_id)?;
             }
         }
     }
 
     let wanted = retry.as_ref().map(|(pending, _)| &pending.message_id);
-    let mut message_id = candidate(api, role, grant, &ledger, wanted).await?;
+    let mut message_id = candidate(api, role, grant, receipts, wanted).await?;
     if !grant.active() {
         return Ok(Status::InactiveGrant);
     }
@@ -439,9 +525,8 @@ async fn attempt(
         if !admitted()? {
             return Ok(Status::InactiveGrant);
         }
-        ledger.settled.push(retired.message_id);
-        ledger.save(record)?;
-        message_id = candidate(api, role, grant, &ledger, None).await?;
+        receipts.settle(&ledger, &retired.message_id)?;
+        message_id = candidate(api, role, grant, receipts, None).await?;
     }
     let Some(message_id) = message_id else {
         return Ok(Status::WaitingForMail);
@@ -468,25 +553,25 @@ async fn attempt(
         retried: previous.is_some(),
         quota_observation: None,
     });
-    ledger.save(record)?;
+    receipts.save(&ledger)?;
     match prepared
         .enqueue(&grant.pairing, grant.expires_at, &client_id)
         .await
     {
         Ok(wake::Submission::Submitted) => {
             ledger.pending.as_mut().expect("the saved wake").submitted = true;
-            ledger.save(record)?;
+            receipts.save(&ledger)?;
             Ok(Status::Submitted)
         }
         Ok(wake::Submission::Held) => {
             ledger.pending = previous;
-            ledger.save(record)?;
+            receipts.save(&ledger)?;
             Ok(Status::ThreadHeld)
         }
         Ok(wake::Submission::Unconfirmed) => Ok(Status::Unconfirmed),
         Err(error) => {
             ledger.pending = previous;
-            ledger.save(record)?;
+            receipts.save(&ledger)?;
             Err(error.into())
         }
     }
@@ -502,8 +587,8 @@ pub async fn run_codex_wake(
     if !target.grant.active() {
         return Ok(Status::InactiveGrant.json());
     }
-    let record = MailboxRecord::open(&target.receipt)?;
-    attempt(&target.api, &target.role, &target.grant, &record, || {
+    let receipts = ReceiptStore::open(&target.receipt)?;
+    attempt(&target.api, &target.role, &target.grant, &receipts, || {
         Ok(true)
     })
     .await
@@ -523,7 +608,7 @@ pub async fn run_codex_wake_watch(
     if !target.grant.active() {
         return Status::InactiveGrant.write(output);
     }
-    let record = MailboxRecord::open(&target.receipt)?;
+    let receipts = ReceiptStore::open(&target.receipt)?;
     let arrivals = Notify::new();
     let stream = receive_mail(
         &target.api,
@@ -542,13 +627,13 @@ pub async fn run_codex_wake_watch(
             result?;
             Err(CliError::state("Codex wake mailbox subscription ended unexpectedly.".into()))
         }
-        result = watch_wakes(&target, &record, &arrivals, output) => result,
+        result = watch_wakes(&target, &receipts, &arrivals, output) => result,
     }
 }
 
 async fn watch_wakes(
     target: &WakeTarget,
-    record: &MailboxRecord,
+    receipts: &ReceiptStore,
     arrivals: &Notify,
     output: &mut impl io::Write,
 ) -> Result<(), CliError> {
@@ -568,7 +653,7 @@ async fn watch_wakes(
         if time::timeout(remaining, next_check).await.is_err() {
             break;
         }
-        let status = match attempt(&target.api, &target.role, &target.grant, record, || {
+        let status = match attempt(&target.api, &target.role, &target.grant, receipts, || {
             Ok(true)
         })
         .await

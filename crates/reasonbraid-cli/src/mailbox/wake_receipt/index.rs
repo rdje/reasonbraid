@@ -1,11 +1,67 @@
 //! Bounded exact-key indexes for settled wake receipts.
 
 use crate::{state_store::MailboxRecord, CliError};
+use reasonbraid_core::MailboxMessageRef;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, path::Path};
 
 const LEAF_CAPACITY: usize = 128;
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum IndexLayout {
+    IndexedV1,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(untagged)]
+enum Settlements {
+    Inline(Vec<MailboxMessageRef>),
+    Indexed(IndexLayout),
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(transparent)]
+pub(in crate::mailbox) struct SettledMessages(Settlements);
+
+impl Default for SettledMessages {
+    fn default() -> Self {
+        Self(Settlements::Indexed(IndexLayout::IndexedV1))
+    }
+}
+
+impl SettledMessages {
+    /// Keep the old inline snapshot until its owner publishes the updated ledger.
+    pub(in crate::mailbox) fn migrate(&mut self, root: &Path) -> Result<bool, CliError> {
+        let Settlements::Inline(messages) = &self.0 else {
+            return Ok(false);
+        };
+        import(
+            root,
+            messages
+                .iter()
+                .map(|message| (message.as_str().to_owned(), ()))
+                .collect(),
+        )?;
+        *self = Self::default();
+        Ok(true)
+    }
+
+    pub(in crate::mailbox) fn contains(
+        root: &Path,
+        message: &MailboxMessageRef,
+    ) -> Result<bool, CliError> {
+        Ok(get::<()>(root, message.as_str())?.is_some())
+    }
+
+    pub(in crate::mailbox) fn record(
+        root: &Path,
+        message: &MailboxMessageRef,
+    ) -> Result<(), CliError> {
+        insert(root, message.as_str(), ())
+    }
+}
 
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]

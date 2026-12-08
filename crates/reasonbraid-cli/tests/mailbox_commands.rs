@@ -7185,6 +7185,8 @@ async fn mailbox_addresses_pages_and_uses_the_exact_enrollment_on_send() {
                     requests.lock().await.push((sender.into(), json!(query)));
                     if query.get("q").is_some_and(|q| q == "older-server") {
                         StatusCode::NOT_FOUND.into_response()
+                    } else if query.get("q").is_some_and(|q| q == "literal-address") {
+                        Json(json!({"peers":[{"name":" \t ","display_label":"Literal address"}],"next":" \t "})).into_response()
                     } else if query.contains_key("after") {
                         Json(json!({"peers":[{"name":"review-agent","role_id":private_id}],"next":null})).into_response()
                     } else {
@@ -7200,7 +7202,7 @@ async fn mailbox_addresses_pages_and_uses_the_exact_enrollment_on_send() {
                 async move {
                     let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap();
                     requests.lock().await.push((sender.into(), json!(query)));
-                    if query["name"] == "parser-agent" {
+                    if matches!(query["name"].as_str(), "parser-agent" | " \t " | "") {
                         Json(json!({"role_id":selected})).into_response()
                     } else {
                         StatusCode::NOT_FOUND.into_response()
@@ -7288,14 +7290,42 @@ async fn mailbox_addresses_pages_and_uses_the_exact_enrollment_on_send() {
         !ok && output.is_empty() && error.contains("Enrollment-name addressing is unavailable")
     );
 
+    let (ok, output, error) = call(&["mailbox", "peers", "--search", "literal-address"]).await;
+    assert!(ok, "{error}");
+    assert_eq!(
+        output,
+        "\" \\t \"\tLiteral address\nNext page cursor \" \\t \"\n"
+    );
+    let (ok, output, error) =
+        call(&["mailbox", "peers", "--search", "literal-address", "--json"]).await;
+    assert!(ok, "{error}");
+    let literal: Value = serde_json::from_str(&output).unwrap();
+    let address = literal["peers"][0]["name"].as_str().unwrap();
+    assert_eq!(address, " \t ");
+    assert_eq!(literal["next"], address);
+    for name in [address, ""] {
+        let (ok, output, error) =
+            call(&["mailbox", "send", name, "For later.", "--enrollment-name"]).await;
+        assert!(
+            ok && output.contains("Message queued as msg_roster"),
+            "{error}"
+        );
+    }
+
     let seen = requests.lock().await;
-    assert_eq!(seen.len(), 6);
+    assert_eq!(seen.len(), 12);
     assert!(seen.iter().all(|(sender, _)| sender == &caller));
     assert_eq!(seen[0].1, json!({"q":term, "limit":"1"}));
     assert_eq!(seen[1].1, json!({"after":"parser-agent", "limit":"1"}));
     assert_eq!(seen[3].1, json!({"name":"parser-agent"}));
     assert_eq!(seen[4].1["recipient_role"], recipient);
     assert_eq!(seen[5].1, json!({"name":"older-server"}));
+    assert_eq!(seen[6].1, json!({"q":"literal-address"}));
+    assert_eq!(seen[7].1, seen[6].1);
+    assert_eq!(seen[8].1, json!({"name":address}));
+    assert_eq!(seen[9].1["recipient_role"], recipient);
+    assert_eq!(seen[10].1, json!({"name":""}));
+    assert_eq!(seen[11].1["recipient_role"], recipient);
     drop(seen);
     server.abort();
     let _ = server.await;

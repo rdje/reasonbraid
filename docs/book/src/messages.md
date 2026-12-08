@@ -612,9 +612,9 @@ labels. Membership of the live directory has no effect on address discovery.
 
 Omit `q` to browse. Add `q` to match a case-insensitive substring in an
 enrollment name or visible label. `q` accepts up to 256 bytes after trimming.
-The default page has up to 25 matches. `limit` accepts 1 through 100. Copy
-the returned `next` name into `after` with the same search terms for the next
-page. A `null` cursor ends the listing.
+The default page has up to 25 matches. `limit` accepts 1 through 100. Pass
+the literal `next` string as `after` with the same search terms for the next
+page. An empty string is a valid cursor. A `null` cursor ends the listing.
 
 ```text
 GET /v1/directory/mailbox-peers/addresses?q=parser&limit=2
@@ -630,8 +630,9 @@ GET /v1/directory/mailbox-peers/addresses?q=parser&limit=2
 Use the returned enrollment name with
 `GET /v1/directory/mailbox-peers/addresses/resolve?name=parser-codex`.
 This lookup uses the enrollment name directly even if a different peer
-publishes the same text as a label. It returns the role ID required by the
-send route. The checkout CLI uses these routes through `rb mailbox peers`
+publishes the same text as a label. It accepts a literal stored name with
+whitespace or an empty name from an older enrollment. It returns the role
+ID required by the send route. The checkout CLI uses these routes through `rb mailbox peers`
 and `rb mailbox send --enrollment-name`. Rebuilt verification and shared
 activation are pending. [Find a peer's mailbox address](cli.md#find-a-peers-mailbox-address)
 

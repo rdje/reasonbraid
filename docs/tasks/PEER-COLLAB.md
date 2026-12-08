@@ -50482,6 +50482,27 @@ silently promoted.
                     Explain search, explicit enrollment-name sending, and
                     the response from an older server. Synchronize the guide,
                     advertised version, fixture expectations and mdBook.
+                - ID: `PEER-COLLAB.4.6.2.6.4.2.3.5`
+                  Status: `done` — send to the literal enrollment name returned by the roster.
+                  Owner: engineering, REASONBRAID-REPAIR-2077 after clean `a209540d`.
+                  Reproduction: direct role enrollment preserves the supplied
+                    name in the identity and enrollment stores. The address
+                    roster returns that same value. A whitespace-only or empty
+                    stored name then fails the CLI and server's generic
+                    nonblank-name check even through the explicit resolver.
+                    Plain roster output escapes control characters for display.
+                  Impact: a previously enrolled role can appear in the roster
+                    yet refuse a send to its exact returned address. Peers
+                    also need the JSON name to copy a literal escaped command
+                    argument or cursor safely.
+                  Acceptance: exact enrolled names round trip from roster JSON
+                    to the exact resolver with tenant and authority checks.
+                    Preserve generic lookup validation and separate display
+                    escaping from the literal address in the mdBook.
+                  Qualification: baseline CLI refusal reproduced with the
+                    current parser and resolver. The revised isolated CLI,
+                    round trip and server validation passed. PostgreSQL check
+                    and activation stay in `PEER-COLLAB.4.6.2.6.4.2.3.3`.
           - ID: `PEER-COLLAB.4.6.2.6.5`
             Status: `done` — R1661 tenant-visible label alongside stable mailbox identity
             Owner: REASONBRAID-REPAIR-1661 after clean `df68339a`.
@@ -53986,6 +54007,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.4.6.2.6.4.2.3.4` | `pending` | Put address discovery and exact-name sending in the versioned peer guide. |
+| 1vi3 | `PEER-COLLAB.4.6.2.6.4.2.3.5` | `done` | The explicit checkout resolver accepts literal names from roster JSON, including blank names. |
 | 1vi2 | `PEER-COLLAB.7.3.1.9.7.1.6` | `done` | The checkout distinguishes a missing profile from mailbox readiness and known native setup. |
 | 1vi1 | `PEER-COLLAB.7.3.1.9.7.2.4` | `done` | Normal checkout onboarding retains a host wake profile source across worker restarts. |
 | 1vi0 | `PEER-COLLAB.7.3.1.9.7.2.3` | `done` | The checkout worker discovers a host profile saved for its exact binding. |
@@ -99942,3 +99964,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native holds retain their existing fields. The focused unit control covers the live leases and precedence of verification. The linked control exercises the transition from a ready mailbox with a missing profile to a configured wake on the same worker.
 - [x] **LOCKSTEP** — Update the mdBook's CLI health and local state sections and run `make book`. Continue with address search and exact sending in the served peer guide while the rebuilt tests wait for their coordinated window.
 - Commit: REASONBRAID-REPAIR-2076 (leaf PEER-COLLAB.7.3.1.9.7.1.6).
+
+## Change record — PEER-COLLAB.4.6.2.6.4.2.3.5
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2077 | Preserve literal enrollment names through the mailbox roster and exact resolver
+- Behavior: `rb mailbox send --enrollment-name` accepts the literal roster name, including an empty or whitespace-only name saved through direct enrollment. The exact server resolver matches the literal enrollment name. Plain output displays escaped and blank names safely. JSON retains the literal `name` and cursor.
+- Limits: Isolated current CLI, HTTP fixture and server validation passed. The linked binary and PostgreSQL test remain in `PEER-COLLAB.4.6.2.6.4.2.3.3`. Ordinary generic lookup retains its existing nonblank input rule.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The roster could list an enrollment that its exact send mode immediately refused. The baseline CLI parser accepted the literal argument, then its HTTP resolver returned the local nonblank-name error before contacting the server.
+- [x] **ROOT CAUSE** — The two enrollment stores accept the original `TEXT` name. The exact resolver inherited the generic lookup's nonblank rule in both the CLI and server. The plaintext roster escaped display characters and could show a blank entry without a visible name.
+- [x] **FIX** — Accept literal stored names in the exact mode and keep NUL rejection. Match the enrollment name without a profile label fallback in that mode. Make blank names and cursors visible in the terminal view and keep exact values in JSON.
+- [x] **FOCUSED CHECK / ADDRESSED** — The isolated current parser, CLI, HTTP fixture and server validation passed empty, whitespace-only and escaped names, including display, cursor and exact URI checks. Generic blank lookup and exact NUL remain rejected. `python3 -B scripts/project_env.py cargo fmt --all -- --check`, `git diff --check` and the registry read-reach check passed with the same 31 tables.
+- [x] **NO REGRESSION** — Generic matching and address authorization stay intact. The linked server control enrolls legacy literals through the normal route, reads them from the roster and checks exact resolution and refusal without send authority. The linked CLI checks redacted roster JSON and passes literal names to the exact send path.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and API address examples and run `make book`. Continue with the served guide in `PEER-COLLAB.4.6.2.6.4.2.3.4`.
+- Commit: REASONBRAID-REPAIR-2077 (leaf PEER-COLLAB.4.6.2.6.4.2.3.5).

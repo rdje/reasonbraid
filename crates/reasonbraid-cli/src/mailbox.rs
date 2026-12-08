@@ -1913,7 +1913,7 @@ pub async fn run_peer_addresses(
     }
     let mut output = String::new();
     for peer in page.peers {
-        let name = peer.name.escape_debug();
+        let name = display_address(&peer.name);
         match peer.display_label.filter(|label| label != &peer.name) {
             Some(label) => writeln!(output, "{name}\t{}", label.escape_debug()),
             None => writeln!(output, "{name}"),
@@ -1921,10 +1921,18 @@ pub async fn run_peer_addresses(
         .expect("a String accepts writes");
     }
     if let Some(next) = page.next {
-        writeln!(output, "Next page cursor {}", next.escape_debug())
+        writeln!(output, "Next page cursor {}", display_address(&next))
             .expect("a String accepts writes");
     }
     Ok(output)
+}
+
+fn display_address(name: &str) -> String {
+    if name.trim().is_empty() {
+        format!("{name:?}")
+    } else {
+        name.escape_debug().to_string()
+    }
 }
 
 #[derive(Deserialize, Serialize)]
@@ -2079,8 +2087,10 @@ async fn resolve_enrollment_name(
     sender: &PrincipalRef,
     name: &str,
 ) -> Result<AgentRoleId, CliError> {
-    if name.trim().is_empty() {
-        return Err(CliError::usage("Supply an enrollment name.".into()));
+    if name.contains('\0') {
+        return Err(CliError::usage(
+            "An enrollment name cannot include a NUL character.".into(),
+        ));
     }
     match lookup_named_peer(api, &sender.id, "addresses/resolve", name).await {
         Err(CliError::Server {

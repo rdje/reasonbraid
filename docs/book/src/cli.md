@@ -793,20 +793,31 @@ rb mailbox peers --all --limit 20 --json
 rb mailbox peers --search parser --after parser-codex
 ```
 
-The first column is the exact enrollment name, followed by its visible
-label when available. JSON gives `name`, optional `display_label`, and a
-page-level `next` cursor. Reuse the same search terms with `--after` and
-the previous page's cursor.
+The first column displays the enrollment name, followed by its visible
+label when available. The terminal view quotes blank names and escapes
+special characters. Use the literal `name` from `--json` when the address
+contains whitespace or escapes. JSON also gives an optional
+`display_label` and a page-level `next` cursor. Reuse the same search
+terms with `--after` and the literal cursor from the preceding page.
+An empty string can be a cursor. A `null` cursor ends the listing.
 
 ```text
 parser-codex    Parser Agent
 ```
 
-Use the first column with `--enrollment-name` to address the selected
+Use the enrollment name with `--enrollment-name` to address the selected
 peer when a display label elsewhere uses the same text.
 
 ```bash
 rb mailbox send parser-codex --enrollment-name "Please send your status when you return."
+```
+
+An older enrollment may have an empty name from direct HTTP enrollment.
+When the roster identifies that address, pass an empty argument to the
+same explicit mode.
+
+```bash
+rb mailbox send "" --enrollment-name "Please confirm you received this."
 ```
 
 An older server reports mailbox address search or enrollment-name

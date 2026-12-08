@@ -531,7 +531,8 @@ async fn resolve(
     name: &str,
     lookup: Lookup,
 ) -> Result<ResolvedPeer, ControlApiError> {
-    if name.trim().is_empty() || name.contains('\0') {
+    let enrollment_only = matches!(lookup, Lookup::Enrollment);
+    if name.contains('\0') || (!enrollment_only && name.trim().is_empty()) {
         return Err(ControlApiError::invalid_command(
             "Supply an exact peer name.",
         ));
@@ -548,12 +549,14 @@ async fn resolve(
     .bind(&tenant)
     .bind(sender)
     .bind(name)
-    .bind(matches!(lookup, Lookup::Enrollment))
+    .bind(enrollment_only)
     .fetch(&mut *tx);
     let mut matched = None;
     let mut ambiguous = false;
     while let Some((role_id, enrollment_name, profile)) = rows.try_next().await? {
-        if enrollment_name != name && tenant_visible_label(profile).as_deref() != Some(name) {
+        if enrollment_name != name
+            && (enrollment_only || tenant_visible_label(profile).as_deref() != Some(name))
+        {
             continue;
         }
         if matched.replace(role_id).is_some() {

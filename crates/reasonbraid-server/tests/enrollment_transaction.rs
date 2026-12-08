@@ -452,6 +452,29 @@ async fn mailbox_name_resolution_reaches_offline_peers_within_send_scope() {
         missing
     );
     assert_eq!(addresses(&sender, &[("q", "offline-target")]).await, empty);
+
+    for name in ["", " \t ", "legacy\\role\n"] {
+        let recipient = enroll(&owner, json!({"name":name})).await;
+        let (status, page) = addresses(&sender, &[]).await;
+        assert_eq!(status, StatusCode::OK);
+        let returned = page["peers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find_map(|row| row["name"].as_str().filter(|stored| *stored == name))
+            .expect("the roster retains the literal enrollment name");
+        assert_eq!(
+            peer("addresses/resolve", &sender, returned).await,
+            (StatusCode::OK, json!({"role_id":recipient}))
+        );
+        if name.trim().is_empty() {
+            assert_eq!(lookup(&sender, returned).await.0, StatusCode::BAD_REQUEST);
+        }
+    }
+    assert_eq!(
+        peer("addresses/resolve", &restricted, " \t ").await.0,
+        StatusCode::FORBIDDEN
+    );
 }
 
 #[tokio::test]

@@ -7,6 +7,35 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::HashSet;
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum WakeGrantHold {
+    Paused,
+    Expired,
+    NotYetActive,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+impl WakeGrantHold {
+    pub(super) fn for_window(
+        paused: bool,
+        since: UtcTimestamp,
+        expires_at: UtcTimestamp,
+        now: UtcTimestamp,
+    ) -> Option<Self> {
+        if paused {
+            Some(Self::Paused)
+        } else if now >= expires_at {
+            Some(Self::Expired)
+        } else if now < since {
+            Some(Self::NotYetActive)
+        } else {
+            None
+        }
+    }
+}
+
 pub struct WakeCandidateQuery<'a> {
     pub senders: &'a [String],
     pub kinds: &'a [String],
@@ -120,4 +149,22 @@ pub async fn run_wake_candidates(
     .await
     .map_err(|error| mailbox_read_error(&api, error))?;
     Ok(json!(page).to_string())
+}
+
+#[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wake_grant_hold_matches_the_inclusive_start_and_exclusive_expiry() {
+        let before = UtcTimestamp::now();
+        let since = before.checked_add_millis(1).unwrap();
+        let expires_at = since.checked_add_millis(2).unwrap();
+        let reason = |paused, now| WakeGrantHold::for_window(paused, since, expires_at, now);
+        assert_eq!(reason(false, before), Some(WakeGrantHold::NotYetActive));
+        assert_eq!(reason(false, since), None);
+        assert_eq!(reason(false, since.checked_add_millis(1).unwrap()), None);
+        assert_eq!(reason(false, expires_at), Some(WakeGrantHold::Expired));
+        assert_eq!(reason(true, expires_at), Some(WakeGrantHold::Paused));
+    }
 }

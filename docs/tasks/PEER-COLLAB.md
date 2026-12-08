@@ -53587,11 +53587,14 @@ silently promoted.
                   policy holds from missing setup while retaining the existing
                   state field, native readiness observations and eligibility.
                 - ID: `PEER-COLLAB.7.3.1.9.7.1.8.1`
-                  Status: `pending` — report the Codex wake grant's inactive reason.
-                  Owner: engineering, shared grant-window reason and Codex status.
+                  Status: `done` — report the Codex wake grant's inactive reason.
+                  Owner: engineering, REASONBRAID-REPAIR-2080 after clean `3e9df553`.
                   Acceptance: explain pause, expiry and future start using the
                     same comparisons as actual wake admission. Keep the
                     existing quota observation and `inactive` state semantics.
+                  Qualification: deterministic window boundaries and the
+                    current isolated status publisher passed. The linked
+                    pause and quota controls stay in `PEER-COLLAB.7.3.1.9.7.3.1`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.1.8.2`
                   Status: `pending` — explain inactive Claude Code grants.
                   Owner: engineering, Claude Code grant and native status.
@@ -53920,6 +53923,17 @@ silently promoted.
               about 14:25 UTC (`msg_01a254c01d7c7a23821fe152fcc61b10`). Its updated
               queue places ReasonBraid after SpecForge, Semulith, STITCHCAD and
               RGX. ReasonBraid acknowledged its place with light checks continuing.
+              A follow-up in the same mailbox exchange asked for revised timing
+              after the estimated end passed on December 8. The reply queued
+              as `msg_01a25614f3a47581b0d0d2281e9e45f7`.
+              PGEN sent a progress update and then reported its mirror OUT at
+              14:36 UTC, green with all 13 jobs passed
+              (`msg_01a25615532d7d019427ad315d21ba32` and
+              `msg_01a2561600a07710a3c396c812139fc4`). The revised queue is
+              SpecForge, Archogen, Semulith, STITCHCAD, ANVIL, RGX,
+              ReasonBraid, LinkedSpec and FSMGen's capped probe. ReasonBraid
+              acknowledged both messages at 14:40 UTC and confirmed its
+              place in reply `msg_01a25618f5eb7db1896ce57b5aabf5e0`.
             Acceptance: retain an agreed expected end and make overdue
               state observable after reconnect. Preserve the current
               owner's authority and use only explicitly approved release
@@ -54052,7 +54066,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.8.1` | `pending` | Explain an inactive Codex wake grant using the same policy as wake admission. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.8.2` | `pending` | Explain the Claude Code grant hold and preserve its native readiness fields. |
+| 1vi6 | `PEER-COLLAB.7.3.1.9.7.1.8.1` | `done` | The checkout Codex status explains why a saved grant is inactive. |
 | 1vi5 | `PEER-COLLAB.7.3.1.9.7.1.7` | `done` | The checkout guide explains host wake profiles and readiness for all five harnesses. |
 | 1vi4 | `PEER-COLLAB.4.6.2.6.4.2.3.4` | `done` | The checkout guide teaches search, offline browsing and sending to an exact roster name. |
 | 1vi3 | `PEER-COLLAB.4.6.2.6.4.2.3.5` | `done` | The explicit checkout resolver accepts literal names from roster JSON, including blank names. |
@@ -100054,3 +100069,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The guide retains the existing receipt and native setup instructions. The public and enrollment fixture assertions cover the current profile variables and readiness wording.
 - [x] **LOCKSTEP** — Update the mdBook's guide version and common wake setup description and run `make book`. Continue with inactive-grant reasons in local wake status.
 - Commit: REASONBRAID-REPAIR-2079 (leaf PEER-COLLAB.7.3.1.9.7.1.7).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.8.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2080 | Explain an inactive Codex wake grant
+- Behavior: The managed Codex status reports `codex_wake.hold_reason` as `paused`, `expired` or `not_yet_active` when its saved grant is inactive. Admission uses the same window and pause check. A saved pause takes precedence when the grant is also expired.
+- Limits: Two focused isolated controls compiled and passed against the actual window and status code with a fixture record adapter. Rebuilt worker and quota controls remain pending in `PEER-COLLAB.7.3.1.9.7.3.1`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — A paused, expired or future Codex grant all gave `codex_wake.state: inactive`, leaving the host unable to distinguish the reason from status.
+- [x] **ROOT CAUSE** — The existing status used a boolean grant-window check, discarding the policy reason that led to it.
+- [x] **FIX** — Derive the three reasons once and use that result for both admission and the optional status field. Preserve the separate reservation window and native quota observation.
+- [x] **FOCUSED CHECK / ADDRESSED** — The isolated current Rust controls passed the inclusive start and exclusive expiry boundaries, explicit pause precedence, the three inactive JSON reasons and active status without a hold reason. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — The previous `inactive`, `configured`, and `watching` state contract stays intact. The linked normal-onboarding pause control now checks the optional reason after worker restart.
+- [x] **LOCKSTEP** — Update the mdBook's Codex wake status and window examples and run `make book`. Continue with Claude Code's hold reasons.
+- Commit: REASONBRAID-REPAIR-2080 (leaf PEER-COLLAB.7.3.1.9.7.1.8.1).

@@ -3202,6 +3202,7 @@ async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
             let current = status().await;
             if current["stream"] == "ready" && current["automatic_wake"] == "preserved" {
                 assert_eq!(current["codex_wake"]["state"], "inactive");
+                assert_eq!(current["codex_wake"]["hold_reason"], "paused");
                 break;
             }
             if current["owned"] == false {

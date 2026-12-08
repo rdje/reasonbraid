@@ -1224,10 +1224,13 @@ rb mailbox listener status --stream --harness --as myproject-agent
 ~~~
 
 Look for `stream: "ready"` and `codex_wake.state: "watching"`. A saved
-grant without a running managed wake worker is `configured`. An expired, paused or
-future grant is `inactive`. The worker records its last attempted status
-and timestamp under `codex_wake.last_attempt`. That observation starts fresh
-on a worker replacement. The grant and receipt survive that replacement.
+grant without a running managed wake worker is `configured`. An inactive
+grant reports `codex_wake.hold_reason` as `paused`, `expired` or
+`not_yet_active`. The grant window includes its start and ends at expiry.
+A saved pause takes precedence when the window has also expired. The
+worker records its last attempted status and timestamp under
+`codex_wake.last_attempt`. That observation starts fresh on a worker
+replacement. The grant and receipt survive that replacement.
 
 While a managed listener holds a quota-blocked wake, `status --harness`
 shows the last confirmed denial under `codex_wake.quota`. A known native

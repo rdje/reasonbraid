@@ -4,7 +4,7 @@ use super::{
     events::{can_reconnect, receive_mail, SubscriptionEvent, SubscriptionMode},
     listener_path, mailbox_read_error, role_mailbox,
     session::{read_input, wake, Pairing, Unavailable},
-    wake::candidate_page,
+    wake::{candidate_page, WakeGrantHold},
     wake_receipt::index::{Index, SettledMessages},
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
@@ -53,8 +53,11 @@ impl Grant {
     }
 
     fn active(&self) -> bool {
-        let now = UtcTimestamp::now();
-        self.reserves_binding(now) && self.since <= now
+        self.hold_reason(UtcTimestamp::now()).is_none()
+    }
+
+    fn hold_reason(&self, now: UtcTimestamp) -> Option<WakeGrantHold> {
+        WakeGrantHold::for_window(self.paused, self.since, self.expires_at, now)
     }
 
     fn reserves_binding(&self, now: UtcTimestamp) -> bool {

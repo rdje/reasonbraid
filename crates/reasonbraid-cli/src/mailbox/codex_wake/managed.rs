@@ -485,7 +485,8 @@ pub(in crate::mailbox) fn status(path: &Path) -> Result<Option<Value>, CliError>
                 .filter(|outcome| outcome.revision == managed.revision);
         }
     }
-    let state = if !managed.grant.active() {
+    let hold_reason = managed.grant.hold_reason(UtcTimestamp::now());
+    let state = if hold_reason.is_some() {
         "inactive"
     } else if watching {
         "watching"
@@ -500,6 +501,9 @@ pub(in crate::mailbox) fn status(path: &Path) -> Result<Option<Value>, CliError>
         "state": state,
         "last_attempt": last_attempt.map(|outcome| json!({"status": outcome.status, "at": outcome.at})),
     });
+    if let Some(reason) = hold_reason {
+        observation["hold_reason"] = json!(reason);
+    }
     if quota_held {
         let quota = if listener_status(path)
             .is_ok_and(|listener| listener.stream == Some(ListenerStreamState::Ready))

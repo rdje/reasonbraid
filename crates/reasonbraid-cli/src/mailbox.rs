@@ -218,6 +218,19 @@ pub async fn run_connect(
 ) -> Result<String, CliError> {
     let (server, tenant) = onboarding_endpoint(link)?;
     check_configured_server(cfg, &server, explicit_server)?;
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    let codex_profile = match enroll {
+        Some(name) if !save_only => {
+            codex_wake::managed::EnrollmentProfile::from_host(&server, tenant, name)?
+        }
+        _ => None,
+    };
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    if codex_profile.is_some() && kimi_session.is_some() {
+        return Err(CliError::usage(
+            "Choose one host harness pairing for this enrollment.".into(),
+        ));
+    }
     let tenant = tenant.to_string();
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     let kimi_pairing = kimi_session.map(|session_id| {
@@ -313,9 +326,22 @@ pub async fn run_connect(
     let harness = if let Some((session_id, launch_id)) = kimi_pairing {
         let role = resolve_principal(writer.state(), &name)?;
         kimi_cli::pair(&listener_path(cfg, &api, &role), session_id, launch_id)?;
-        "Paired a Kimi Code session. Check rb mailbox listener status --harness.\n"
+        Ok("Paired a Kimi Code session. Check rb mailbox listener status --harness.\n")
+    } else if let Some(profile) = codex_profile {
+        let role = resolve_principal(writer.state(), &name)?;
+        profile.install(cfg, &api, &role).map(|installed| {
+            if installed {
+                "Saved the host Codex wake grant. Check rb mailbox listener status --harness.\n"
+            } else {
+                "Kept the current Codex wake grant. Check rb mailbox listener status --harness.\n"
+            }
+        }).map_err(|error| {
+            CliError::state(format!(
+                "Saved the mailbox connection. Could not configure Codex wake. {error}"
+            ))
+        })
     } else {
-        ""
+        Ok("")
     };
     #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     let harness = "";
@@ -339,6 +365,8 @@ pub async fn run_connect(
     } else {
         "Use an enrolled mailbox client for this host's continuous subscription.\n".into()
     };
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    let harness = harness?;
     let next = if several_roles {
         "Use the saved name with rb mailbox inbox --as."
     } else {

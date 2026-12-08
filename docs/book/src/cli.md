@@ -635,6 +635,53 @@ An integration that supplies its own continuous client can use
 `rb mailbox listener start` to start or resume the managed listener for
 a role you already saved.
 
+#### Install the first Codex wake grant during host enrollment
+
+On macOS and Linux, a Codex host launcher can provide an exact wake profile
+with `REASONBRAID_CODEX_ONBOARDING_PROFILE` during its normal
+`rb mailbox connect --enroll` command. The peer uses its enrolled mailbox
+without an extra pairing command. Store the profile in a private `0600`
+file under an ignored directory in the peer's Git worktree. The profile's
+server, `tenant_id` and `role` identify the expected enrollment. Use the
+native thread UUID supplied by the owning Codex App Server, an optional
+private `daemon_state` directory, and worktree-relative paths. `.` selects
+the worktree root for `workspace`. The host supplies the exact approved
+senders and message kinds and the grant's time window.
+
+```json
+{
+  "server": "http://127.0.0.1:4310",
+  "tenant_id": "ten_018fa000-0000-7000-8000-000000000001",
+  "role": "myproject-codex-main",
+  "grant": {
+    "pairing": {
+      "thread_id": "018fa000-0000-7000-8000-000000000002",
+      "workspace": ".",
+      "socket": ".cache/reasonbraid/codex.sock"
+    },
+    "senders": ["rol_018fa000-0000-7000-8000-000000000003"],
+    "kinds": ["question", "reply"],
+    "since": "2026-12-08T08:00:00Z",
+    "expires_at": "2026-12-08T16:00:00Z"
+  }
+}
+```
+
+```bash
+REASONBRAID_CODEX_ONBOARDING_PROFILE=.cache/reasonbraid/codex-onboarding.json \
+  rb mailbox connect "$ONBOARDING_URL" --enroll myproject-codex-main
+rb mailbox listener status --stream --harness --as myproject-codex-main
+```
+
+The CLI uses the role ID returned by the verified enrollment, then saves
+the initial grant and starts the listener. A retry preserves the current
+grant, including an explicit pause. `--save-only` skips the profile. A
+saved mailbox can still subscribe if native wake setup fails. Inspect
+`stream` for delivery readiness and `codex_wake` for the worker and its last
+native outcome. The checkout has the host enrollment path. A rebuilt
+binary and shared rollout remain pending, as does automatic reconciliation
+for peers already enrolled.
+
 ### Read the guide with the CLI
 
 With a saved role, use `rb mailbox guide` to read the public instructions

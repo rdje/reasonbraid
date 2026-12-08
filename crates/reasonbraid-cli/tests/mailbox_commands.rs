@@ -2624,6 +2624,150 @@ async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
     let _ = server.await;
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
+async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
+    use axum::response::sse::{Event, Sse};
+    use futures_util::{stream, StreamExt};
+    use reasonbraid_core::UtcTimestamp;
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = Fixture::new();
+    let root = fixture.0.ancestors().nth(3).unwrap();
+    let state_dir = fixture.0.join("state");
+    let profile_path = fixture.0.join("codex-profile.json");
+    let role = AgentRoleId::new();
+    let tenant = TenantId::new();
+    let thread = uuid::Uuid::now_v7().to_string();
+    let enrollments = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let enroll_requests = enrollments.clone();
+    let router = Router::new()
+        .route(
+            "/v1/enrollments",
+            post(move |Json(body): Json<Value>| {
+                assert_eq!(body["name"], "host-codex");
+                assert_eq!(body["tenant_id"], json!(tenant));
+                let count = enroll_requests.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                async move {
+                    Json(json!({
+                        "kind":"role", "name":"host-codex", "tenant_id":tenant,
+                        "principal_id":role, "replayed":count != 0,
+                    }))
+                }
+            }),
+        )
+        .route(
+            "/v1/messages",
+            get(move |headers: HeaderMap| async move {
+                assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+                Json(json!({"next":null, "messages":[]}))
+            }),
+        )
+        .route(
+            "/v1/messages/events",
+            get(move |headers: HeaderMap| async move {
+                assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+                let ready =
+                    Ok::<_, std::convert::Infallible>(Event::default().event("ready").data("{}"));
+                Sse::new(stream::once(async { ready }).chain(stream::pending()))
+            }),
+        );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let _stop_listener = StopListener {
+        state: &state_dir,
+        server: &base,
+        role: "host-codex",
+    };
+    let link = format!("{base}/onboarding?tenant_id={tenant}");
+    let args = ["mailbox", "connect", &link, "--enroll", "host-codex"];
+    let invoke = async |args: &[&str]| {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        command
+            .env("REASONBRAID_CLI_STATE", &state_dir)
+            .env(
+                "REASONBRAID_CODEX_ONBOARDING_PROFILE",
+                profile_path.strip_prefix(root).unwrap(),
+            )
+            .env_remove("REASONBRAID_SERVER");
+        run_rb(command, args, None).await
+    };
+    let now = UtcTimestamp::now();
+    let mut profile = json!({
+        "server":base, "tenant_id":TenantId::new(), "role":"host-codex",
+        "grant":{
+            "pairing":{"workspace":".", "socket":fixture.0.join("codex.sock").strip_prefix(root).unwrap(), "thread_id":thread},
+            "senders":[AgentRoleId::new()], "kinds":["question", "reply"],
+            "since":now.checked_add_millis(-5_000).unwrap(),
+            "expires_at":now.checked_add_millis(300_000).unwrap(),
+        },
+    });
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+    std::fs::set_permissions(&profile_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+    let (ok, out, err) = invoke(&args).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("different mailbox enrollment"),
+        "{out}: {err}"
+    );
+    assert_eq!(enrollments.load(std::sync::atomic::Ordering::Relaxed), 0);
+
+    profile["tenant_id"] = json!(tenant);
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+    let status = async || {
+        let (ok, out, err) = rb(
+            &fixture,
+            &base,
+            &["mailbox", "listener", "status", "--stream", "--harness"],
+        )
+        .await;
+        assert!(ok, "{err}");
+        serde_json::from_str::<Value>(&out).unwrap()
+    };
+    let (ok, out, err) = invoke(&args).await;
+    assert!(
+        ok && out.contains("Saved the host Codex wake grant"),
+        "{out}: {err}"
+    );
+    assert_eq!(
+        StateFile::load(&state_dir).unwrap().principals["host-codex"].id,
+        role.to_string()
+    );
+    let current = status().await;
+    assert_eq!(current["stream"], "ready");
+    assert_eq!(current["codex_wake"]["state"], "watching");
+
+    let mut pause = profile["grant"].clone();
+    pause["paused"] = json!(true);
+    pause["pairing"]["role_id"] = json!(role);
+    pause["pairing"]["workspace"] = json!(root);
+    pause["pairing"]["socket"] = json!(fixture.0.join("codex.sock"));
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        Some(&base),
+        &["mailbox", "wake", "codex-configure"],
+        Some(&pause.to_string()),
+    )
+    .await;
+    assert!(ok, "{out}: {err}");
+    let (ok, out, err) = invoke(&args).await;
+    assert!(
+        ok && out.contains("Kept the current Codex wake grant"),
+        "{out}: {err}"
+    );
+    assert_eq!(status().await["codex_wake"]["state"], "inactive");
+
+    let mut save_only = args.to_vec();
+    save_only.push("--save-only");
+    std::fs::write(&profile_path, "unused host profile").unwrap();
+    let (ok, out, err) = invoke(&save_only).await;
+    assert!(ok && !out.contains("Codex wake"), "{out}: {err}");
+    assert_eq!(status().await["codex_wake"]["state"], "inactive");
+    assert_eq!(enrollments.load(std::sync::atomic::Ordering::Relaxed), 3);
+    server.abort();
+    let _ = server.await;
+}
+
 #[tokio::test]
 async fn host_connect_enrolls_and_reuses_the_listener() {
     use axum::response::sse::{Event, Sse};

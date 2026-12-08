@@ -1,12 +1,13 @@
 //! Run authorized Codex wake checks on the managed mailbox stream.
 
-use super::{attempt, receipt_path, Grant, Status, WAKE_RECHECK};
+use super::{attempt, receipt_path, Grant, Pairing, Status, WAKE_RECHECK};
 use crate::{
+    bootstrap_state::canonical_server,
     mailbox::{kimi_managed_wake, listener_path, role_mailbox},
-    state_store::{mailbox_workspace_root, MailboxRecord},
-    ApiClient, CliError, Config, StateFile,
+    state_store::{mailbox_workspace_root, read_mailbox_host_profile, MailboxRecord},
+    ApiClient, CliError, Config, PrincipalRef, StateFile,
 };
-use reasonbraid_core::UtcTimestamp;
+use reasonbraid_core::{TenantId, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -48,6 +49,108 @@ impl ManagedGrant {
             })
             .transpose()
     }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(in crate::mailbox) struct EnrollmentProfile {
+    server: String,
+    tenant_id: TenantId,
+    role: String,
+    grant: Grant<EnrollmentPairing>,
+    daemon_state: Option<PathBuf>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EnrollmentPairing {
+    thread_id: String,
+    workspace: PathBuf,
+    socket: PathBuf,
+}
+
+impl EnrollmentProfile {
+    pub(in crate::mailbox) fn from_host(
+        server: &str,
+        tenant: TenantId,
+        role: &str,
+    ) -> Result<Option<Self>, CliError> {
+        let Some(path) = std::env::var_os("REASONBRAID_CODEX_ONBOARDING_PROFILE") else {
+            return Ok(None);
+        };
+        let invalid = || CliError::usage("Invalid host Codex onboarding profile.".into());
+        let profile: Self = serde_json::from_slice(&read_mailbox_host_profile(Path::new(&path))?)
+            .map_err(|_| invalid())?;
+        if canonical_server(&profile.server)? != server
+            || profile.tenant_id != tenant
+            || profile.role != role
+        {
+            return Err(CliError::usage(
+                "The host Codex onboarding profile identifies a different mailbox enrollment."
+                    .into(),
+            ));
+        }
+        let pairing = &profile.grant.pairing;
+        if !profile.grant.valid_policy()
+            || !Uuid::parse_str(&pairing.thread_id)
+                .is_ok_and(|id| id.to_string() == pairing.thread_id)
+            || !profile_path(&pairing.workspace, true)
+            || !profile_path(&pairing.socket, false)
+            || !profile
+                .daemon_state
+                .as_deref()
+                .is_none_or(|path| profile_path(path, false))
+        {
+            return Err(invalid());
+        }
+        Ok(Some(profile))
+    }
+
+    pub(in crate::mailbox) fn install(
+        self,
+        cfg: &Config,
+        api: &ApiClient,
+        role: &PrincipalRef,
+    ) -> Result<bool, CliError> {
+        let root = mailbox_workspace_root()?;
+        let Grant {
+            pairing,
+            senders,
+            kinds,
+            since,
+            expires_at,
+            paused,
+        } = self.grant;
+        let grant = Grant {
+            pairing: Pairing {
+                role_id: role.id.parse().map_err(|_| {
+                    CliError::state("The saved Codex enrollment has an invalid role ID.".into())
+                })?,
+                thread_id: pairing.thread_id,
+                workspace: root.join(pairing.workspace),
+                socket: root.join(pairing.socket),
+            },
+            senders,
+            kinds,
+            since,
+            expires_at,
+            paused,
+        };
+        save_grant(
+            &listener_path(cfg, api, role),
+            grant,
+            self.daemon_state,
+            true,
+        )
+    }
+}
+
+fn profile_path(path: &Path, allow_root: bool) -> bool {
+    (allow_root && path == Path::new("."))
+        || (!path.as_os_str().is_empty()
+            && path
+                .components()
+                .all(|part| matches!(part, Component::Normal(name) if name != ".git")))
 }
 
 #[derive(Deserialize, Serialize)]
@@ -289,9 +392,22 @@ pub fn configure_with_daemon(
     explicit_server: bool,
     daemon_state: Option<PathBuf>,
 ) -> Result<String, CliError> {
-    let mut grant = Grant::read()?;
+    let grant = Grant::read()?;
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     grant.validate_role(&role.id)?;
+    save_grant(&listener_path(cfg, &api, &role), grant, daemon_state, false)?;
+    Ok(json!({"status":"configured"}).to_string())
+}
+
+fn save_grant(
+    binding: &Path,
+    mut grant: Grant,
+    daemon_state: Option<PathBuf>,
+    preserve_existing: bool,
+) -> Result<bool, CliError> {
+    if preserve_existing && ManagedGrant::read(binding)?.is_some() {
+        return Ok(false);
+    }
     let root = mailbox_workspace_root()?;
     grant.pairing.workspace = relative(&root, &grant.pairing.workspace)?;
     grant.pairing.socket = relative(&root, &grant.pairing.socket)?;
@@ -302,9 +418,11 @@ pub fn configure_with_daemon(
         private_socket(&endpoint.logical)?;
     }
 
-    let binding = listener_path(cfg, &api, &role);
     let _configuration = MailboxRecord::open(&binding.join("managed-wake-config"))?;
-    if grant.reserves_binding(UtcTimestamp::now()) && kimi_managed_wake::reserves_binding(&binding)?
+    if preserve_existing && ManagedGrant::read(binding)?.is_some() {
+        return Ok(false);
+    }
+    if grant.reserves_binding(UtcTimestamp::now()) && kimi_managed_wake::reserves_binding(binding)?
     {
         return Err(CliError::usage(
             "Pause the existing managed Kimi wake grant for this role before enabling Codex wake."
@@ -312,7 +430,7 @@ pub fn configure_with_daemon(
         ));
     }
     if grant.reserves_binding(UtcTimestamp::now())
-        && crate::mailbox::claude_wake::reserves_binding(&binding)?
+        && crate::mailbox::claude_wake::reserves_binding(binding)?
     {
         return Err(CliError::usage(
             "Pause the existing managed Claude Code wake grant for this role before enabling Codex wake.".into(),
@@ -326,7 +444,7 @@ pub fn configure_with_daemon(
     let bytes = serde_json::to_vec(&managed)
         .map_err(|_| CliError::state("Could not encode the managed Codex wake grant.".into()))?;
     MailboxRecord::open(&binding.join(CONFIG))?.publish(&bytes)?;
-    Ok(json!({"status":"configured"}).to_string())
+    Ok(true)
 }
 
 pub(in crate::mailbox) fn status(path: &Path) -> Result<Option<Value>, CliError> {

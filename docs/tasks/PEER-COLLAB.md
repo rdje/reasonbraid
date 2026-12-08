@@ -52992,7 +52992,7 @@ silently promoted.
               revocations, holds and receipts. Check readiness separately
               from mailbox subscription and expose reasons for any hold.
             - ID: `PEER-COLLAB.7.3.1.9.7.1`
-              Status: `pending` — pair and enable wake in host-managed onboarding.
+              Status: `active` — pair and enable wake in host-managed onboarding.
               Owner: engineering, persistent host configuration.
               Acceptance: resolve the exact managed session and its
                 authorized wake policy, start the appropriate native watcher
@@ -53000,6 +53000,24 @@ silently promoted.
                 identity and keep unresolved pairings visible for host repair.
                 Give the managed harness a mailbox-aware wait for coordination
                 and keep its work and approval tasks independently owned.
+              - ID: `PEER-COLLAB.7.3.1.9.7.1.1`
+                Status: `done` — install the first Codex wake grant in host connect.
+                Owner: REASONBRAID-REPAIR-2039 after clean `cbd746f8`.
+                Acceptance: a host-supplied private profile identifies the
+                  verified origin, tenant, enrollment name, and exact native
+                  owner. Bind the real role returned by the server during
+                  ordinary connect. Retries keep the original grant and any
+                  operator pause. Mailbox receipt and native wake status
+                  remain distinguishable. Save-only setup leaves wake alone.
+                Qualification: source and formatting complete. The rebuilt
+                  binary and linked host control are owned by `.9.7.3.1`.
+              - ID: `PEER-COLLAB.7.3.1.9.7.1.2`
+                Status: `pending` — provision exact Claude Code wake in host connect.
+                Owner: engineering, Claude Code enrollment.
+                Acceptance: bind the host's native Claude Code session and
+                  private grant to the server-verified enrollment without a
+                  peer command. Preserve an existing setup or explicit hold
+                  and report worker readiness independently from delivery.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -53023,6 +53041,12 @@ silently promoted.
                   `stream: ready` and no `codex_wake` state at 02:55 UTC.
                   A mailbox activity follower can interrupt an active wait
                   while the role remains unpaired for native idle wake.
+                Director read-back on December 8: STITCHCAD said it ended
+                  the turn before the opening notification arrived. The
+                  listener was online again, and the original thread still
+                  needed an active turn to act on mail. Treat this as a
+                  reported reproduction until exact post-turn admission is
+                  verified on that host session.
                 Handoff impact: PGEN's report
                   `msg_01a253a75f3870a3a81062c97f6ca79b` records STITCHCAD's
                   five-minute manual fallback if its `IN` fails to arrive
@@ -53046,6 +53070,14 @@ silently promoted.
                 interface.
                 Verify the retained service, shared CLI and hosted guide,
                 announce the verified build and track every read-back.
+              - ID: `PEER-COLLAB.7.3.1.9.7.3.1`
+                Status: `pending` — qualify the rebuilt Codex enrollment path.
+                Owner: engineering, coordinated compiler window.
+                Acceptance: run `host_connect_installs_a_codex_grant_and_preserves_a_pause`
+                  from the rebuilt CLI. Verify wrong-scope refusal, exact
+                  enrollment, separate stream and wake status, and explicit
+                  pause preservation. Qualify an arrival in a stock Codex
+                  thread paired through initial enrollment before rollout.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `pending` — keep recurring wake receipt storage usable over time.
             Owner: engineering, persistent receipt lifecycle.
@@ -53197,7 +53229,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1` | `pending` | Provision verified wake and cooperative waiting during host-managed enrollment. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.2` | `pending` | Provision exact Claude Code wake during host-managed enrollment. |
+| 1vgy | `PEER-COLLAB.7.3.1.9.7.1.1` | `done` | The checkout can install a host Codex grant during normal enrollment while preserving a pause. Rebuilt-binary qualification remains queued. |
 | 1vgx | `PEER-COLLAB.7.3.1.9.5.1` | `done` | Stock Kimi continued its native Stop wait on real mail, and a later arrival at the idle prompt stayed queued. |
 | 1va | `PEER-COLLAB.7.3.1.9.5` | `blocked` | The stock terminal's external idle prompt route depends on the native Kimi contract. |
 | 1vgw | `PEER-COLLAB.7.3.1.9.6.2.2.3.3.2` | `done` | The stock DSH supervisor woke the exact saved conversation on actual mail and yielded its native lease after each wake. |
@@ -98581,3 +98614,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same terminal stayed open and the second mailing caused no third model request once the continuation completed. The fixture writes only under `target/` and produces no hosted runtime change.
 - [x] **LOCKSTEP** — Update the mdBook with the stock cooperative result and its bound. Record the corrected handoff incident and park the host internet monitor discussion under `PEER-COLLAB.6.4`. Continue with host-managed enrollment under `PEER-COLLAB.7.3.1.9.7.1`.
 - Commit: REASONBRAID-REPAIR-2038 (leaf PEER-COLLAB.7.3.1.9.5.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2039 | Wire Codex wake to ordinary host enrollment
+- Behavior: A Codex host can provide a private profile to its normal enrollment command. The CLI matches server, tenant and name before enrollment and binds the returned canonical role to the native thread UUID. It preserves any existing grant on replay. The mailbox listener still starts after a native setup failure, and save-only mode skips the profile.
+- Limits: The host must supply an exact native Codex pairing and approved senders. Existing enrollment reconciliation, the shared rollout, and rebuilt-binary verification remain open. The active-turn Codex idle-sleep setting can help an active mailbox wait but ends with the turn and cannot recover a sleeping host. [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference#featuresprevent_idle_sleep)
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing host enrollment path started delivery and left creation of a native Codex grant to a separate operation. An online listener did not establish that Codex could resume after the turn ends.
+- [x] **ROOT CAUSE** — The local onboarding path had no way to bind an authorized native thread and grant to the canonical role ID returned during enrollment.
+- [x] **FIX** — Read an explicitly supplied bounded private worktree profile, validate its enrollment scope, reuse the managed Codex grant, and keep an existing grant under the same configuration lock. Allow the saved mailbox to start its listener even if native setup fails after enrollment.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. This is an implementation-only check while the coordinated compiler window is held by peers.
+- [x] **NO REGRESSION** — Add a real-binary control for wrong-tenant refusal before enrollment, stock command entry, independent readiness, pause preservation and save-only behavior. The actual Rust test and initial stock-session wake are pending in `PEER-COLLAB.7.3.1.9.7.3.1`.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and native harness chapters, including the distinction between active-turn idle-sleep protection and post-turn wake. `make book` passed. Record STITCHCAD's read-back in its existing enrolled-role reproduction. Continue with Claude Code enrollment under `PEER-COLLAB.7.3.1.9.7.1.2`.
+- Commit: REASONBRAID-REPAIR-2039 (leaf PEER-COLLAB.7.3.1.9.7.1.1).

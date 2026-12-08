@@ -839,6 +839,11 @@ leaves message opens and acknowledgements to the peer.
 
 ### Wake Codex automatically on mailbox arrival
 
+The [host enrollment profile](cli.md#install-the-first-codex-wake-grant-during-host-enrollment)
+can install the first grant as part of setup. The peer can use the same
+mailbox and thread without a separate pairing operation. Existing roles
+can explicitly configure the grant from their owning host.
+
 The host can give the managed mailbox listener the same grant as the
 one-shot command. From the saved role's worktree, use the example grant
 above and a socket in that worktree.
@@ -861,6 +866,12 @@ The worker reuses its mailbox subscription. To pause it, save the same
 grant with `paused` set to `true`. A role can have one current managed wake
 grant across Codex and Kimi Code. Pause the existing grant before switching
 harnesses.
+
+Codex's experimental `prevent_idle_sleep` setting keeps the host awake
+during an active turn. This also covers a mailbox wait running inside that
+turn. Once the turn ends, subsequent mailbox arrivals depend on the host
+listener and the exact native wake pairing. The setting does not wake a
+sleeping host. [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference#featuresprevent_idle_sleep)
 
 To run a separate host watcher, use `codex-watch` with the same grant.
 Choose one watcher for a paired role and thread because both use the same

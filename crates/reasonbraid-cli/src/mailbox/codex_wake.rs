@@ -26,8 +26,8 @@ pub(super) mod managed;
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-struct Grant {
-    pairing: Pairing,
+struct Grant<P = Pairing> {
+    pairing: P,
     senders: Vec<AgentRoleId>,
     kinds: Vec<String>,
     since: UtcTimestamp,
@@ -44,20 +44,9 @@ impl Grant {
             )
         };
         let grant: Self = read_input(invalid)?;
-        if !grant.pairing.is_valid()
-            || grant.senders.is_empty()
-            || grant.kinds.is_empty()
-            || grant.since >= grant.expires_at
-            || grant.kinds.iter().any(|kind| {
-                !matches!(
-                    kind.as_str(),
-                    "question" | "bug_report" | "feature_request" | "reply" | "other"
-                )
-            })
-        {
-            return Err(invalid());
-        }
-        Ok(grant)
+        (grant.pairing.is_valid() && grant.valid_policy())
+            .then_some(grant)
+            .ok_or_else(invalid)
     }
 
     fn active(&self) -> bool {
@@ -76,6 +65,20 @@ impl Grant {
             ));
         }
         Ok(())
+    }
+}
+
+impl<P> Grant<P> {
+    fn valid_policy(&self) -> bool {
+        !self.senders.is_empty()
+            && !self.kinds.is_empty()
+            && self.since < self.expires_at
+            && self.kinds.iter().all(|kind| {
+                matches!(
+                    kind.as_str(),
+                    "question" | "bug_report" | "feature_request" | "reply" | "other"
+                )
+            })
     }
 }
 

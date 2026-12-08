@@ -266,7 +266,7 @@ pub(crate) fn load_mailbox(path: &std::path::Path) -> Result<StateFile, CliError
 /// A separate mailbox record under the same descriptor-relative path and lock
 /// checks as the mailbox state. The caller owns its codec and transitions.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub(crate) use unix::{mailbox_workspace_root, MailboxRecord};
+pub(crate) use unix::{mailbox_workspace_root, read_mailbox_host_profile, MailboxRecord};
 
 #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
 pub(crate) use unix::after_next_snapshot_open;
@@ -884,6 +884,36 @@ mod unix {
     pub(crate) struct MailboxRecord(Publication);
 
     pub(crate) struct MailboxRecordReader(Directory);
+
+    pub(crate) fn read_mailbox_host_profile(path: &Path) -> Result<Vec<u8>, CliError> {
+        const MAX_PROFILE_BYTES: u64 = 16 * 1024;
+        let invalid_profile = || invalid("use a private host profile in the current Git worktree");
+        if path
+            .components()
+            .any(|part| !matches!(part, Component::Normal(_)))
+        {
+            return Err(invalid_profile());
+        }
+        let name = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .ok_or_else(invalid_profile)?;
+        let parent = path.parent().ok_or_else(invalid_profile)?;
+        let directory = Directory::open(parent, false, Workspace::MailboxCaller)?
+            .ok_or_else(invalid_profile)?;
+        let file = directory.open_file(name)?.ok_or_else(invalid_profile)?;
+        if file.metadata().map_err(|_| invalid_profile())?.mode() & 0o077 != 0 {
+            return Err(invalid_profile());
+        }
+        let mut bytes = Vec::new();
+        file.take(MAX_PROFILE_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|_| invalid_profile())?;
+        if bytes.len() as u64 > MAX_PROFILE_BYTES {
+            return Err(invalid("host profile exceeds the 16 KiB limit"));
+        }
+        Ok(bytes)
+    }
 
     impl MailboxRecordReader {
         pub(crate) fn read(&self) -> Result<Option<Vec<u8>>, CliError> {

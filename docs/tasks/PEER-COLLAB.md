@@ -51489,7 +51489,7 @@ silently promoted.
                   and qualify explicit exhaustion separately from rate-limit
                   and other turn failures using supported signals.
               - ID: `PEER-COLLAB.7.3.1.2.6.3.3`
-                Status: `pending` — preserve automatic wake eligibility across a confirmed quota rejection.
+                Status: `active` — preserve automatic wake eligibility across a confirmed quota rejection.
                 Owner: engineering, Codex wake receipt and typed provider diagnosis.
                 Priority: after transparent enrollment implementation and
                   before shared wake activation in `.9.7.3`.
@@ -51510,6 +51510,34 @@ silently promoted.
                   deduplication for partial, unknown and ordinary turns.
                   Emit an observed quota reason and reset only when the
                   harness supplies them. A stale observer reports unknown.
+                - ID: `PEER-COLLAB.7.3.1.2.6.3.3.1`
+                  Status: `done` — hold the original receipt on a typed quota rejection.
+                  Owner: REASONBRAID-REPAIR-2060 after clean `3f03c4fb`.
+                  Acceptance: keep the exact receipt when the failed turn
+                    matches its UUID, carries Codex usage-limit metadata and
+                    shows only the retained input. Preserve the existing
+                    deduplication for partial and other terminal turns.
+                  Qualification: baseline CLI lost the correlation while the
+                    mailbox message remained unread. The rebuilt hold and
+                    partial-work controls stay under `PEER-COLLAB.7.3.1.9.7.3.1`.
+                - ID: `PEER-COLLAB.7.3.1.2.6.3.3.2`
+                  Status: `pending` — verify recovery evidence and retry the exact eligible receipt.
+                  Owner: engineering, native quota observation and bounded dispatch.
+                  Acceptance: require positive evidence of recovery and of
+                    no prior work before allowing a bounded retry for the
+                    same unread message. Keep the original grant and holds.
+                - ID: `PEER-COLLAB.7.3.1.2.6.3.3.3`
+                  Status: `pending` — repair proven legacy quota settlements.
+                  Owner: engineering, existing Codex receipt migration before shared activation.
+                  Reproduction: the baseline CLI stored the mailbox ID in
+                    `settled` and removed the exact native correlation ID
+                    after a controlled usage-limit rejection. The mailbox
+                    message remained unread. A legacy settled ID alone
+                    cannot distinguish this case from a completed wake.
+                  Acceptance: exercise a legacy ledger against retained,
+                    authorized evidence and repair a proven false settlement
+                    without allowing repeat dispatch of a completed wake.
+                    Document the remedy for records without exact proof.
               - ID: `PEER-COLLAB.7.3.1.2.6.3.4`
                 Status: `proposed` — DBIQNP sender notices for unavailable recipients.
                 Owner: engineering, availability visibility after wake rollout.
@@ -53433,6 +53461,10 @@ silently promoted.
                     Codex thread, apply its authorized host-owned profile and
                     verify an arrival after its ordinary turn ends without
                     disturbing its existing mailbox or other active work.
+                  Dependency: the available Codex thread listing was capped
+                    at 50 and showed no STITCHCAD match. It does not expose a
+                    native socket. The peer follow-up is pending. Continue
+                    queued Codex quota work while the exact route is unknown.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -53458,8 +53490,10 @@ silently promoted.
                   enrollment, separate stream and wake status, and explicit
                   pause preservation. Run
                   `listener_reconcile_uses_the_canonical_role_and_preserves_a_stop`
-                  to qualify the existing enrollment upgrade. Qualify an arrival in a stock Codex
-                  thread paired through initial enrollment before rollout.
+                  to qualify the existing enrollment upgrade and
+                  `codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns`
+                  for quota receipt and partial-turn controls. Qualify an
+                  arrival in a stock Codex thread paired at enrollment.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.2`
                 Status: `pending` — qualify the rebuilt Claude Code enrollment path.
                 Owner: engineering, coordinated compiler window.
@@ -53693,7 +53727,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.1.2` | `pending` | Verify exact App Server custody and post-turn wake on the existing Codex peer. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.3.3.2` | `pending` | Require exact recovery evidence and retry the original eligible Codex wake. |
+| 1vhl | `PEER-COLLAB.7.3.1.9.7.2.1.2` | `pending` | Verify the existing Codex peer when its native App Server route is confirmed. |
+| 1vhk | `PEER-COLLAB.7.3.1.2.6.3.3.1` | `done` | The checkout retains the exact wake receipt with a typed quota failure and only the recorded wake input. |
 | 1vhj | `PEER-COLLAB.7.3.1.9.7.2.1.1` | `done` | The checkout applies a host wake profile to an existing mailbox without enrollment or clearing its holds. |
 | 1vhi | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.3` | `done` | The checkout adopts the verified moved Pi session with its original closure, lease and receipts. |
 | 1vhh | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.2` | `done` | The checkout prepares and verifies a private Pi relocation candidate while preserving the enrolled source file. |
@@ -99393,3 +99429,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The rebuilt integration control now covers an alias used in place of the canonical profile name, a successful in-place grant, unchanged subscription ownership and CLI state, and preserved pause and stop. No role enrollment route is present in that fixture.
 - [x] **LOCKSTEP** — Document the existing-role command, canonical profile name, holds and qualification limits in the mdBook. Continue at `PEER-COLLAB.7.3.1.9.7.2.1.2` for the exact existing Codex peer.
 - Commit: REASONBRAID-REPAIR-2059 (leaf PEER-COLLAB.7.3.1.9.7.2.1.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.3.3.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2060 | Preserve Codex wake receipts on typed quota rejection
+- Behavior: `quota_held` keeps the exact pending wake when the matching failed Codex turn reports `usageLimitExceeded` and its saved summary contains only the wake input. Failed turns with additional recorded work retain their existing deduplication behavior.
+- Limits: A controlled baseline daemon and mailbox reproduced the false settlement with the installed CLI. Rebuilt classification verification stays under `PEER-COLLAB.7.3.1.9.7.3.1`. Checking for quota recovery and replaying safely are owned by `PEER-COLLAB.7.3.1.2.6.3.3.2`. Old settled records lack the native correlation ID. Their evidence and repair are owned by `PEER-COLLAB.7.3.1.2.6.3.3.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Submit an authorized wake for unread mail. Return the matching failed turn with `usageLimitExceeded` and only the correlated user item. The baseline CLI reports `waiting_for_mail`, then its receipt file shows the unread message in the settled set.
+- [x] **ROOT CAUSE** — The exact correlation check classified failed turns as terminal without using their native failure reason. Settlement removed the correlation needed to distinguish a quota rejection later.
+- [x] **FIX** — Use the verified thread's typed error and matching sole item to identify a quota hold before settlement. Report the hold while leaving the exact pending receipt intact and withholding another enqueue.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. A disposable loopback mailbox and local App Server fixture exercised the installed CLI and confirmed that the baseline retired the exact still-unread receipt. The fixture used no provider account or model calls.
+- [x] **NO REGRESSION** — The rebuilt integration control now checks two consecutive quota holds without a second enqueue and checks settlement when the same typed error includes additional work. Existing ordinary, partial and uncertain turn controls remain in the test.
+- [x] **LOCKSTEP** — Document `quota_held`, what produces it, and pending rebuild and retry qualification in the mdBook. Continue at `PEER-COLLAB.7.3.1.2.6.3.3.2`.
+- Commit: REASONBRAID-REPAIR-2060 (leaf PEER-COLLAB.7.3.1.2.6.3.3.1).

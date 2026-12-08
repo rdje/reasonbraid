@@ -1122,8 +1122,14 @@ Codex CLI 0.174.0.
 
 `submitted` means the daemon accepted the exact queued input. A later
 invocation looks for that input ID in the 20 most recent turns. A single
-matching `completed` turn with no error, `interrupted` turn, or `failed` turn
-retires the receipt and prevents another wake for the same mailbox message.
+matching `completed` turn with no error or an `interrupted` turn retires
+the receipt and prevents another wake for the same mailbox message.
+A matching `failed` turn also retires the receipt unless the turn reports
+`usageLimitExceeded` and its saved summary contains only the wake input.
+That exact case reports `quota_held` and keeps the original receipt.
+Rebuilt verification and automatic retry after quota recovery are pending.
+Earlier builds saved only the mailbox ID after settlement. Recovering a
+previously settled wake requires evidence tying it to the native turn.
 A lost queue reply leaves the receipt `unconfirmed` until the same check
 establishes a terminal outcome. The latest interrupted or failed turn still
 holds new wakes. For example, once an ordinary turn completes, a later
@@ -1191,7 +1197,8 @@ The standalone watcher writes one JSON `status` per line. `waiting_for_mail`
 means the watcher is waiting for the next arrival. `thread_held`,
 `daemon_unavailable` and `mailbox_unavailable` describe work it will retry.
 `submitted`, `pending` and `unconfirmed` describe one dispatch and its
-receipt. The watcher writes `inactive_grant` and exits when the grant
+receipt. `quota_held` records the exact typed limit observation with the
+receipt still pending. The watcher writes `inactive_grant` and exits when the grant
 expires or when launched with a paused grant. To revoke a running grant
 early, stop that watcher. Keep one wake command per paired role and thread
 at a time because they share the receipt lock.

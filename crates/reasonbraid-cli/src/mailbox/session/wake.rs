@@ -2,7 +2,7 @@
 
 use super::{
     connect_codex, connect_codex_with, read_thread, request, CodexStatus, Pairing, Socket,
-    TurnMetadata, TurnPage, Unavailable, PROBE_TIMEOUT,
+    TurnFailure, TurnMetadata, TurnPage, Unavailable, PROBE_TIMEOUT,
 };
 use reasonbraid_core::UtcTimestamp;
 use serde::{de::IgnoredAny, Deserialize};
@@ -20,6 +20,12 @@ pub(in crate::mailbox) enum Submission {
     Held,
     Submitted,
     Unconfirmed,
+}
+
+pub(in crate::mailbox) enum ReceiptOutcome {
+    Unfinished,
+    Settled,
+    QuotaHeld,
 }
 
 #[derive(Deserialize)]
@@ -47,7 +53,7 @@ struct WakeHistory {
 #[derive(Deserialize)]
 struct WakeTurn {
     status: String,
-    error: Option<IgnoredAny>,
+    error: Option<TurnFailure>,
     items: Vec<WakeItem>,
 }
 
@@ -212,10 +218,10 @@ impl PreparedWake {
     }
 }
 
-pub(in crate::mailbox) async fn has_terminal_turn(
+pub(in crate::mailbox) async fn receipt_outcome(
     pairing: &Pairing,
     client_id: &str,
-) -> Result<bool, Unavailable> {
+) -> Result<ReceiptOutcome, Unavailable> {
     bounded(async {
         let mut socket = connect_codex(pairing).await?;
         read_thread(&mut socket, pairing, 2).await?;
@@ -238,17 +244,24 @@ pub(in crate::mailbox) async fn has_terminal_turn(
                 })
                 .map(move |_| turn)
         });
-        let terminal = matching
-            .next()
-            .is_some_and(|turn| match turn.status.as_str() {
-                "completed" => turn.error.is_none(),
-                "interrupted" | "failed" => true,
-                _ => false,
-            });
+        let Some(turn) = matching.next() else {
+            return Ok(ReceiptOutcome::Unfinished);
+        };
         if matching.next().is_some() {
             return Err(Unavailable::Protocol);
         }
-        Ok(terminal)
+        let quota = turn
+            .error
+            .as_ref()
+            .and_then(|error| error.codex_error_info.as_ref())
+            .and_then(Value::as_str)
+            == Some("usageLimitExceeded");
+        Ok(match turn.status.as_str() {
+            "failed" if quota && turn.items.len() == 1 => ReceiptOutcome::QuotaHeld,
+            "completed" if turn.error.is_none() => ReceiptOutcome::Settled,
+            "interrupted" | "failed" => ReceiptOutcome::Settled,
+            _ => ReceiptOutcome::Unfinished,
+        })
     })
     .await
 }

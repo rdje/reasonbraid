@@ -698,9 +698,15 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
                     .filter(|turn| turn["useCapturedClientId"] == true)
                 {
                     let ids = client_ids.lock().await;
+                    let mut items = vec![
+                        json!({"type":"userMessage","clientId":ids.last().unwrap().to_string()}),
+                    ];
+                    if let Some(extra) = turn.get("extraItem") {
+                        items.push(extra.clone());
+                    }
                     result = Some(
                         json!({"data":[{"id":"wake-turn","status":turn["status"],"error":turn["error"],
-                        "items":[{"type":"userMessage","clientId":ids.last().unwrap().to_string()}]}]}),
+                        "items":items}]}),
                     );
                 }
             }
@@ -914,6 +920,44 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
                 ("thread/turns/list:summary", history()),
             ],
             "waiting_for_mail",
+        )
+        .await;
+    }
+
+    let quota = json!({"codexErrorInfo":"usageLimitExceeded"});
+    *message.lock().await = EventId::new().to_string();
+    run_with(
+        idle_wake("after-completed-turn", Some(Value::Null)),
+        "submitted",
+    )
+    .await;
+    let mut partial = captured_history("failed", quota.clone()).unwrap();
+    partial["extraItem"] = json!({"type":"commandExecution"});
+    run_with(
+        vec![
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list:summary", Some(partial)),
+        ],
+        "waiting_for_mail",
+    )
+    .await;
+
+    *message.lock().await = EventId::new().to_string();
+    run_with(
+        idle_wake("after-completed-turn", Some(Value::Null)),
+        "submitted",
+    )
+    .await;
+    for _ in 0..2 {
+        run_with(
+            vec![
+                ("thread/read", Some(idle.clone())),
+                (
+                    "thread/turns/list:summary",
+                    captured_history("failed", quota.clone()),
+                ),
+            ],
+            "quota_held",
         )
         .await;
     }

@@ -162,6 +162,7 @@ enum Status {
     Submitted,
     Pending,
     Unconfirmed,
+    QuotaHeld,
     DaemonUnavailable,
     DaemonLaunchUnavailable,
     MailboxUnavailable,
@@ -270,12 +271,11 @@ async fn attempt(
     }
     let mut ledger = Ledger::load(record)?;
     if let Some(pending) = ledger.pending.take() {
-        if !wake::has_terminal_turn(&grant.pairing, &pending.client_id).await? {
-            return Ok(if pending.submitted {
-                Status::Pending
-            } else {
-                Status::Unconfirmed
-            });
+        match wake::receipt_outcome(&grant.pairing, &pending.client_id).await? {
+            wake::ReceiptOutcome::Unfinished if pending.submitted => return Ok(Status::Pending),
+            wake::ReceiptOutcome::Unfinished => return Ok(Status::Unconfirmed),
+            wake::ReceiptOutcome::QuotaHeld => return Ok(Status::QuotaHeld),
+            wake::ReceiptOutcome::Settled => (),
         }
         ledger.settled.push(pending.message_id);
         ledger.save(record)?;

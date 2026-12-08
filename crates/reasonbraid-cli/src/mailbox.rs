@@ -206,6 +206,53 @@ fn occupied_connect_name() -> CliError {
     CliError::usage("That local name already identifies another connection.".into())
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+enum HostWakeProfile {
+    Codex(codex_wake::managed::EnrollmentProfile),
+    Claude(claude_wake::EnrollmentProfile),
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+impl HostWakeProfile {
+    fn read(server: &str, tenant: TenantId, role: &str) -> Result<Option<Self>, CliError> {
+        let codex = codex_wake::managed::EnrollmentProfile::from_host(server, tenant, role)?;
+        let claude = claude_wake::EnrollmentProfile::from_host(server, tenant, role)?;
+        match (codex, claude) {
+            (Some(_), Some(_)) => Err(CliError::usage(
+                "Choose one host harness pairing for this enrollment.".into(),
+            )),
+            (Some(profile), None) => Ok(Some(Self::Codex(profile))),
+            (None, Some(profile)) => Ok(Some(Self::Claude(profile))),
+            (None, None) => Ok(None),
+        }
+    }
+
+    fn install(
+        self,
+        cfg: &Config,
+        api: &ApiClient,
+        role: &PrincipalRef,
+    ) -> Result<String, CliError> {
+        let (harness, result) = match self {
+            Self::Codex(profile) => ("Codex", profile.install(cfg, api, role)),
+            Self::Claude(profile) => ("Claude Code", profile.install(cfg, api, role)),
+        };
+        let installed = result.map_err(|error| {
+            CliError::state(format!(
+                "Saved the mailbox connection. Could not configure {harness} wake. {error}"
+            ))
+        })?;
+        let action = if installed {
+            "Saved the host"
+        } else {
+            "Kept the current"
+        };
+        Ok(format!(
+            "{action} {harness} wake grant. Check rb mailbox listener status --harness.\n"
+        ))
+    }
+}
+
 /// Enroll or verify a role, save its connection, and start its local listener.
 pub async fn run_connect(
     cfg: &Config,
@@ -219,14 +266,12 @@ pub async fn run_connect(
     let (server, tenant) = onboarding_endpoint(link)?;
     check_configured_server(cfg, &server, explicit_server)?;
     #[cfg(any(target_os = "linux", target_os = "macos"))]
-    let codex_profile = match enroll {
-        Some(name) if !save_only => {
-            codex_wake::managed::EnrollmentProfile::from_host(&server, tenant, name)?
-        }
+    let wake_profile = match enroll {
+        Some(name) if !save_only => HostWakeProfile::read(&server, tenant, name)?,
         _ => None,
     };
     #[cfg(any(target_os = "linux", target_os = "macos"))]
-    if codex_profile.is_some() && kimi_session.is_some() {
+    if wake_profile.is_some() && kimi_session.is_some() {
         return Err(CliError::usage(
             "Choose one host harness pairing for this enrollment.".into(),
         ));
@@ -326,22 +371,12 @@ pub async fn run_connect(
     let harness = if let Some((session_id, launch_id)) = kimi_pairing {
         let role = resolve_principal(writer.state(), &name)?;
         kimi_cli::pair(&listener_path(cfg, &api, &role), session_id, launch_id)?;
-        Ok("Paired a Kimi Code session. Check rb mailbox listener status --harness.\n")
-    } else if let Some(profile) = codex_profile {
+        Ok("Paired a Kimi Code session. Check rb mailbox listener status --harness.\n".to_owned())
+    } else if let Some(profile) = wake_profile {
         let role = resolve_principal(writer.state(), &name)?;
-        profile.install(cfg, &api, &role).map(|installed| {
-            if installed {
-                "Saved the host Codex wake grant. Check rb mailbox listener status --harness.\n"
-            } else {
-                "Kept the current Codex wake grant. Check rb mailbox listener status --harness.\n"
-            }
-        }).map_err(|error| {
-            CliError::state(format!(
-                "Saved the mailbox connection. Could not configure Codex wake. {error}"
-            ))
-        })
+        profile.install(cfg, &api, &role)
     } else {
-        Ok("")
+        Ok(String::new())
     };
     #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     let harness = "";

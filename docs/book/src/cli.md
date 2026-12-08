@@ -1438,7 +1438,8 @@ rb mailbox listener status --harness --as myproject-claude-main
 ```
 
 The host launcher assigns a new session UUID when it first registers this
-role. Later launches resume that exact session. It refuses to open a second
+role, or uses the UUID bound by host enrollment below. Later launches
+resume that exact session. It refuses to open a second
 terminal while the first owner is live or while its process state is
 uncertain. Use the launcher for this managed session. The standalone
 `claude --resume` command can open the same UUID without acquiring the
@@ -1485,6 +1486,38 @@ The real CLI owner check passed streaming initialization, and the managed
 stock control passed promptless recovery into that same saved conversation.
 
 #### Configure Claude Code recovery on arrival
+
+During a new host enrollment, the launcher can supply a private `0600`
+onboarding profile under an ignored directory. Put the exact Claude Code
+UUID in the private wake grant shown above and use the same grant in the
+installed mod. The onboarding profile refers to that file and the private
+Claude Code configuration directory. Both paths are relative to the
+worktree.
+
+```json
+{
+  "server": "http://127.0.0.1:4310",
+  "tenant_id": "ten_018fa000-0000-7000-8000-000000000001",
+  "role": "myproject-claude-main",
+  "grant": ".project-data/claude-mailbox/wake.json",
+  "config_dir": ".project-data/claude-mailbox/profile"
+}
+```
+
+```bash
+REASONBRAID_CLAUDE_ONBOARDING_PROFILE=.project-data/claude-mailbox/onboarding.json \
+  rb mailbox connect "$ONBOARDING_URL" --enroll myproject-claude-main
+rb mailbox listener claude-terminal --as myproject-claude-main \
+  --config-dir .project-data/claude-mailbox/profile
+```
+
+Run both host commands from the same work directory. The listener can be
+ready before the terminal starts. In that case an active grant reports
+`claude_wake.state: "awaiting_owner"`. The first managed launch uses the
+enrolled UUID and configuration. It records admission through the installed
+mod. Enrollment replay preserves the existing setup and any grant pause or
+revocation. The checkout has this enrollment path. A rebuilt binary and
+shared rollout remain pending.
 
 Use the same grant file as the installed mod. The host selects the exact
 saved role and session from the managed terminal, keeps the file private
@@ -1898,6 +1931,14 @@ allowance each need their own evidence. Report unknown when a harness gives
 no conclusive reason, and include the observed time and any reported reset
 time. Keep mail queued and pause new wake attempts while a usage block is
 confirmed. The diagnostic itself uses no model turn.
+
+Sender notices are a proposed use of that evidence. An authorized sender
+could see that a message is queued while the recipient is unavailable,
+along with a recovery time when known. A stale observer would report
+availability unknown with its last observation time. Immediate delivery
+of such a notice requires a reachable sender-facing ReasonBraid service.
+Receiving the notice would leave the original message in the recipient's
+mailbox for recovery.
 
 A Claude Code process may still be visible on the host after it exhausts
 its allowance. Its mailbox remains reachable for future reads. Check for

@@ -156,6 +156,7 @@ pub fn admission(
 pub(super) struct RecoveryTarget {
     pub session_id: String,
     pub workspace: PathBuf,
+    pub config_dir: PathBuf,
     pub available: bool,
     pub admission: Option<AdmissionPhase>,
 }
@@ -172,6 +173,7 @@ pub(super) fn recovery_target(path: &Path) -> Result<Option<RecoveryTarget>, Cli
     Ok(Some(RecoveryTarget {
         session_id: binding.session_id,
         workspace: binding.workspace,
+        config_dir: binding.config_dir,
         available,
         admission,
     }))
@@ -206,7 +208,7 @@ fn save(record: &MailboxRecord, binding: &Binding) -> Result<(), CliError> {
     record.publish(&bytes)
 }
 
-fn profile(root: &Path, relative: &Path) -> Result<PathBuf, CliError> {
+pub(super) fn profile(root: &Path, relative: &Path) -> Result<PathBuf, CliError> {
     let invalid = || {
         CliError::usage(
             "Supply an existing private, ignored Claude Code configuration directory in this worktree.".into(),
@@ -243,6 +245,21 @@ fn profile(root: &Path, relative: &Path) -> Result<PathBuf, CliError> {
         return Err(invalid());
     }
     Ok(path)
+}
+
+pub(super) fn work_directory(root: &Path) -> Result<(PathBuf, PathBuf), CliError> {
+    let directory = std::env::current_dir().map_err(|error| {
+        CliError::state(format!(
+            "Could not resolve the Claude Code work directory: {error}"
+        ))
+    })?;
+    let workspace = directory
+        .strip_prefix(root)
+        .map_err(|_| {
+            CliError::usage("Run the Claude Code terminal from the authorized worktree.".into())
+        })?
+        .to_path_buf();
+    Ok((directory, workspace))
 }
 
 /// Start or resume the exact session registered by this launcher for the saved role.
@@ -290,14 +307,7 @@ async fn launch(
 ) -> Result<String, CliError> {
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let root = state_store::mailbox_workspace_root()?;
-    let workdir = std::env::current_dir().map_err(|error| {
-        CliError::state(format!(
-            "Could not resolve the Claude Code work directory: {error}"
-        ))
-    })?;
-    let workspace = workdir.strip_prefix(&root).map_err(|_| {
-        CliError::usage("Run the Claude Code terminal from the authorized worktree.".into())
-    })?;
+    let (workdir, workspace) = work_directory(&root)?;
     let recovery = matches!(&requested, Launch::Recovery { .. });
     let (terminal_profile, managed_grant) = match requested {
         Launch::Terminal(config_dir) => (Some((config_dir, profile(&root, config_dir)?)), None),
@@ -306,7 +316,11 @@ async fn launch(
     let path = listener_path(cfg, &api, &role);
     let owner = MailboxRecord::open_with_observers(&path.join(OWNER))?;
     let previous = owner.load()?;
-    let (mut binding, session_flag, config) = match decode(previous.as_deref())? {
+    let existing = decode(previous.as_deref())?;
+    let first_configuration = (existing.is_none() && !recovery)
+        .then(|| super::claude_wake::configuration_lock(&path))
+        .transpose()?;
+    let (mut binding, session_flag, config) = match existing {
         Some(binding) => {
             if binding.role_id != role.id
                 || binding.workspace != workspace
@@ -334,12 +348,15 @@ async fn launch(
             let (config_dir, config) = terminal_profile.ok_or_else(|| {
                 CliError::usage("This role has no host-owned Claude Code session to resume.".into())
             })?;
+            let session_id =
+                super::claude_wake::first_session(&path, &role.id, &workspace, config_dir)?
+                    .unwrap_or_else(|| Uuid::now_v7().to_string());
             (
                 Binding {
                     role_id: role.id.clone(),
-                    workspace: workspace.into(),
+                    workspace,
                     config_dir: config_dir.into(),
-                    session_id: Uuid::now_v7().to_string(),
+                    session_id,
                     admission_owner: None,
                     process: Process::Launching,
                 },
@@ -373,6 +390,7 @@ async fn launch(
     });
     binding.process = Process::Launching;
     save(&owner, &binding)?;
+    drop(first_configuration);
     drop(admission);
     let mut command = Command::new("claude");
     if recovery {

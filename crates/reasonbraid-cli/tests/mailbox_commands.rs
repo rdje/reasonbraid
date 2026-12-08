@@ -2626,6 +2626,154 @@ async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test]
+async fn host_connect_binds_the_first_claude_owner_and_preserves_revocation() {
+    use axum::response::sse::{Event, Sse};
+    use futures_util::{stream, StreamExt};
+    use reasonbraid_core::UtcTimestamp;
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = Fixture::new();
+    let root = fixture.0.ancestors().nth(3).unwrap();
+    let relative = |name| fixture.0.strip_prefix(root).unwrap().join(name);
+    let state_dir = fixture.0.join("state");
+    let role = AgentRoleId::new();
+    let tenant = TenantId::new();
+    let session = uuid::Uuid::now_v7().to_string();
+    let router = Router::new()
+        .route("/v1/enrollments", post(move |Json(body): Json<Value>| async move {
+            assert_eq!(body["name"], "host-claude");
+            assert_eq!(body["tenant_id"], json!(tenant));
+            Json(json!({"kind":"role", "name":"host-claude", "tenant_id":tenant, "principal_id":role}))
+        }))
+        .route("/v1/messages", get(move |headers: HeaderMap| async move {
+            assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+            Json(json!({"next":null, "messages":[]}))
+        }))
+        .route("/v1/messages/events", get(move |headers: HeaderMap| async move {
+            assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+            let ready = Ok::<_, std::convert::Infallible>(Event::default().event("ready").data("{}"));
+            Sse::new(stream::once(async { ready }).chain(stream::pending()))
+        }));
+    let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", socket.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(socket, router).await.unwrap() });
+    let _stop_listener = StopListener {
+        state: &state_dir,
+        server: &base,
+        role: "host-claude",
+    };
+
+    let write_private = |name, contents: &str, mode| {
+        let path = root.join(relative(name));
+        std::fs::write(&path, contents).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(mode)).unwrap();
+    };
+    for name in ["config", "other-config"] {
+        let directory = root.join(relative(name));
+        std::fs::create_dir(&directory).unwrap();
+        std::fs::set_permissions(&directory, std::fs::Permissions::from_mode(0o700)).unwrap();
+    }
+    write_private(
+        "claude",
+        "#!/bin/sh\nprintf '%s\\n' \"$1\" \"$2\"\n/bin/sleep 1\n",
+        0o700,
+    );
+    let now = UtcTimestamp::now();
+    write_private(
+        "grant.json",
+        &json!({
+            "role":"host-claude", "session":session, "senders":[AgentRoleId::new()],
+            "kinds":["question", "reply"], "since":now.checked_add_millis(-5_000).unwrap(),
+            "expiresAt":now.checked_add_millis(300_000).unwrap(),
+        })
+        .to_string(),
+        0o600,
+    );
+    write_private(
+        "onboarding.json",
+        &json!({
+            "server":base, "tenant_id":tenant, "role":"host-claude",
+            "grant":relative("grant.json"), "config_dir":relative("config"),
+        })
+        .to_string(),
+        0o600,
+    );
+
+    let path = std::env::join_paths(std::iter::once(fixture.0.clone()).chain(
+        std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()),
+    ))
+    .unwrap();
+    let invoke = async |args: &[&str]| {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        command
+            .current_dir(root)
+            .env("PATH", &path)
+            .env("REASONBRAID_CLI_STATE", &state_dir)
+            .env(
+                "REASONBRAID_CLAUDE_ONBOARDING_PROFILE",
+                relative("onboarding.json"),
+            )
+            .env_remove("REASONBRAID_CODEX_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_SERVER");
+        run_rb(command, args, None).await
+    };
+    let link = format!("{base}/onboarding?tenant_id={tenant}");
+    let connect = ["mailbox", "connect", &link, "--enroll", "host-claude"];
+    let (ok, out, err) = invoke(&connect).await;
+    assert!(
+        ok && out.contains("Saved the host Claude Code wake grant"),
+        "{out}: {err}"
+    );
+    let status = async || {
+        let (ok, out, err) =
+            invoke(&["mailbox", "listener", "status", "--stream", "--harness"]).await;
+        assert!(ok, "{err}");
+        serde_json::from_str::<Value>(&out).unwrap()
+    };
+    let waiting = status().await;
+    assert_eq!(waiting["stream"], "ready");
+    assert_eq!(waiting["claude_wake"]["state"], "awaiting_owner");
+    assert!(waiting["claude_terminal"].is_null());
+
+    let wrong = relative("other-config");
+    let (ok, out, err) = invoke(&[
+        "mailbox",
+        "listener",
+        "claude-terminal",
+        "--config-dir",
+        wrong.to_str().unwrap(),
+    ])
+    .await;
+    assert!(
+        !ok && out.is_empty() && err.contains("bound during enrollment"),
+        "{out}: {err}"
+    );
+    let config = relative("config");
+    let (ok, out, err) = invoke(&[
+        "mailbox",
+        "listener",
+        "claude-terminal",
+        "--config-dir",
+        config.to_str().unwrap(),
+    ])
+    .await;
+    assert!(ok, "{out}: {err}");
+    assert_eq!(out, format!("--session-id\n{session}\n"));
+    assert_eq!(status().await["claude_terminal"]["session_id"], session);
+
+    std::fs::remove_file(root.join(relative("grant.json"))).unwrap();
+    let (ok, out, err) = invoke(&connect).await;
+    assert!(
+        ok && out.contains("Kept the current Claude Code wake grant"),
+        "{out}: {err}"
+    );
+    assert_eq!(status().await["claude_wake"]["state"], "inactive");
+    server.abort();
+    let _ = server.await;
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
 async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
     use axum::response::sse::{Event, Sse};
     use futures_util::{stream, StreamExt};
@@ -2690,6 +2838,7 @@ async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
                 "REASONBRAID_CODEX_ONBOARDING_PROFILE",
                 profile_path.strip_prefix(root).unwrap(),
             )
+            .env_remove("REASONBRAID_CLAUDE_ONBOARDING_PROFILE")
             .env_remove("REASONBRAID_SERVER");
         run_rb(command, args, None).await
     };

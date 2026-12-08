@@ -228,6 +228,11 @@ wake that released its receipt without reaching the local provider. The
 mod supports an open session. Recovery after process exit requires a host
 supervisor. [Claude Code turn hooks](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn)
 
+The [host enrollment profile](cli.md#configure-claude-code-recovery-on-arrival)
+can bind the private grant before the first managed owner starts. The
+launcher uses that exact session UUID. Delivery readiness and the native
+owner's admission are reported independently.
+
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py
 ```
@@ -673,6 +678,7 @@ recovers after reconnecting.
 | Turn settled | Codex `turn/completed`, Claude Code `Stop` or `StopFailure`, Kimi `turn.ended`, Pi `agent_settled`, DSH `turn/end` within `session.event` | Record the outcome with its observed session. A failed turn can leave the harness running. |
 | Idle or waiting | Codex `thread/status/changed`, Claude Code `Notification`, Kimi `agent`, Pi `agent_settled`, DSH `session.status` | Correlate with approval or queue state where available. A plan to wait for a host window still needs an explicit agreement from the peer. |
 | Listener disconnected | Connection closure or process exit | Update observability and reconnect. Keep the last observed harness state timestamped. |
+| Inference blocked | Codex typed `usageLimitExceeded` and account rate-limit updates, Claude Code `StopFailure` | A limit can affect peers sharing the same provider quota. Confirm its scope and any reset time from the source. Keep a missing or stale observation unknown. |
 
 For coordination, the useful projection is a role and session identity, a
 state or outcome, and a timestamp or sequence. Text, reasoning, full tool

@@ -1,16 +1,17 @@
 //! Start the exact host-owned Claude Code session for an eligible mailbox arrival.
 
 use super::{
-    claude_terminal::{recovery_target, AdmissionPhase},
+    claude_terminal::{profile, recovery_target, work_directory, AdmissionPhase},
     codex_wake, kimi_managed_wake, listener_path, resolve_mailbox_recipient, role_mailbox,
     wake::candidate_page,
     wake_receipt::claude_settled,
 };
 use crate::{
-    state_store::{mailbox_workspace_root, MailboxRecord},
+    bootstrap_state::canonical_server,
+    state_store::{mailbox_workspace_root, read_mailbox_host_profile, MailboxRecord},
     ApiClient, CliError, Config, PrincipalRef, StateFile,
 };
-use reasonbraid_core::{MailboxMessageRef, UtcTimestamp};
+use reasonbraid_core::{MailboxMessageRef, TenantId, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -27,6 +28,7 @@ use tokio::{
     process::{Child, Command},
     sync::watch,
 };
+use uuid::Uuid;
 
 const CONFIG: &str = "claude-managed-wake";
 const RECHECK: Duration = Duration::from_secs(2);
@@ -39,6 +41,116 @@ struct Setup {
     role: String,
     role_id: String,
     session_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    first_launch: Option<FirstLaunch>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct FirstLaunch {
+    workspace: PathBuf,
+    config_dir: PathBuf,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct EnrollmentProfile {
+    server: String,
+    tenant_id: TenantId,
+    role: String,
+    grant: PathBuf,
+    config_dir: PathBuf,
+}
+
+impl EnrollmentProfile {
+    pub(super) fn from_host(
+        server: &str,
+        tenant: TenantId,
+        role: &str,
+    ) -> Result<Option<Self>, CliError> {
+        let Some(path) = std::env::var_os("REASONBRAID_CLAUDE_ONBOARDING_PROFILE") else {
+            return Ok(None);
+        };
+        let input: Self = serde_json::from_slice(&read_mailbox_host_profile(Path::new(&path))?)
+            .map_err(|_| CliError::usage("Invalid host Claude Code onboarding profile.".into()))?;
+        if canonical_server(&input.server)? != server
+            || input.tenant_id != tenant
+            || input.role != role
+        {
+            return Err(CliError::usage(
+                "The host Claude Code onboarding profile identifies a different mailbox enrollment."
+                    .into(),
+            ));
+        }
+        Ok(Some(input))
+    }
+
+    pub(super) fn install(
+        self,
+        cfg: &Config,
+        api: &ApiClient,
+        role: &PrincipalRef,
+    ) -> Result<bool, CliError> {
+        let path = listener_path(cfg, api, role);
+        let _configuration = configuration_lock(&path)?;
+        if Setup::read(&path)?.is_some() {
+            return Ok(false);
+        }
+        let grant = require_grant(&self.grant)?;
+        if grant.role != self.role || !canonical_session(&grant.session) {
+            return Err(CliError::usage(
+                "The Claude Code wake grant must name this enrollment and a canonical session UUID."
+                    .into(),
+            ));
+        }
+        let root = mailbox_workspace_root()?;
+        let (_, workspace) = work_directory(&root)?;
+        profile(&root, &self.config_dir)?;
+        let first_launch = FirstLaunch {
+            workspace,
+            config_dir: self.config_dir,
+        };
+        if recovery_target(&path)?.is_some_and(|target| {
+            target.session_id != grant.session
+                || target.workspace != first_launch.workspace
+                || target.config_dir != first_launch.config_dir
+        }) {
+            return Err(CliError::usage(
+                "The host Claude Code onboarding profile differs from this role's native owner."
+                    .into(),
+            ));
+        }
+        publish_setup(&path, &role.id, self.grant, grant, Some(first_launch))?;
+        Ok(true)
+    }
+}
+
+fn canonical_session(session: &str) -> bool {
+    Uuid::parse_str(session).is_ok_and(|id| id.to_string() == session)
+}
+
+pub(super) fn first_session(
+    path: &Path,
+    role: &str,
+    workspace: &Path,
+    config_dir: &Path,
+) -> Result<Option<String>, CliError> {
+    let Some(setup) = Setup::read(path)? else {
+        return Ok(None);
+    };
+    let Some(first) = setup.first_launch else {
+        return Ok(None);
+    };
+    if setup.role_id != role
+        || first.workspace != workspace
+        || first.config_dir != config_dir
+        || !canonical_session(&setup.session_id)
+    {
+        return Err(CliError::usage(
+            "Use the Claude Code work directory and configuration bound during enrollment.".into(),
+        ));
+    }
+    Ok(Some(setup.session_id))
 }
 
 #[derive(Deserialize, Serialize)]
@@ -161,6 +273,15 @@ fn competing(path: &Path) -> Result<bool, CliError> {
     Ok(codex_wake::managed::reserves_binding(path)? || kimi_managed_wake::reserves_binding(path)?)
 }
 
+pub(super) fn configuration_lock(path: &Path) -> Result<MailboxRecord, CliError> {
+    MailboxRecord::open(&path.join("managed-wake-config"))
+}
+
+fn require_grant(path: &Path) -> Result<Grant, CliError> {
+    Grant::read(path)?
+        .ok_or_else(|| CliError::usage("The private Claude Code wake grant was not found.".into()))
+}
+
 pub(super) fn reserves_binding(path: &Path) -> Result<bool, CliError> {
     let Some(setup) = Setup::read(path)? else {
         return Ok(false);
@@ -176,36 +297,45 @@ pub fn configure(
     explicit_server: bool,
     grant_path: &Path,
 ) -> Result<String, CliError> {
-    let grant = Grant::read(grant_path)?.ok_or_else(|| {
-        CliError::usage("The private Claude Code wake grant was not found.".into())
-    })?;
+    let grant = require_grant(grant_path)?;
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let (grant_api, grant_role) = role_mailbox(cfg, state, Some(&grant.role), explicit_server)?;
     let path = listener_path(cfg, &api, &role);
-    let _configuration = MailboxRecord::open(&path.join("managed-wake-config"))?;
+    let _configuration = configuration_lock(&path)?;
     let exact = recovery_target(&path)?.is_some_and(|target| target.session_id == grant.session);
     if grant_role.id != role.id || grant_api.base != api.base || !exact {
         return Err(CliError::usage(
             "The Claude Code wake grant must match this saved role and its owned session.".into(),
         ));
     }
-    if grant.reserves() && competing(&path)? {
+    publish_setup(&path, &role.id, grant_path.to_owned(), grant, None)?;
+    Ok(json!({"status":"configured"}).to_string())
+}
+
+fn publish_setup(
+    path: &Path,
+    role_id: &str,
+    grant_path: PathBuf,
+    grant: Grant,
+    first_launch: Option<FirstLaunch>,
+) -> Result<(), CliError> {
+    if grant.reserves() && competing(path)? {
         return Err(CliError::usage(
             "Pause the other managed wake grant before configuring this role for Claude Code."
                 .into(),
         ));
     }
     let setup = Setup {
-        grant: grant_path.into(),
+        grant: grant_path,
         role: grant.role,
-        role_id: role.id,
+        role_id: role_id.into(),
         session_id: grant.session,
+        first_launch,
     };
     let data = serde_json::to_vec(&setup).map_err(|_| {
         CliError::state("Could not encode the managed Claude Code wake setup.".into())
     })?;
-    MailboxRecord::open(&path.join(CONFIG))?.publish(&data)?;
-    Ok(json!({"status":"configured"}).to_string())
+    MailboxRecord::open(&path.join(CONFIG))?.publish(&data)
 }
 
 pub(super) fn authorize_launch(
@@ -239,12 +369,15 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     let Some(setup) = Setup::read(path)? else {
         return Ok(None);
     };
-    let state = if setup.grant()?.is_some_and(|grant| grant.active()) && !competing(path)? {
-        "configured"
-    } else {
+    let target = recovery_target(path)?;
+    let state = if !setup.grant()?.is_some_and(|grant| grant.active()) || competing(path)? {
         "inactive"
+    } else if target.is_none() && setup.first_launch.is_some() {
+        "awaiting_owner"
+    } else {
+        "configured"
     };
-    let admission = recovery_target(path)?
+    let admission = target
         .filter(|target| target.session_id == setup.session_id)
         .and_then(|target| target.admission);
     Ok(Some(json!({"state": state, "admission": admission})))

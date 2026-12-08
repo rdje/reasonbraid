@@ -51466,6 +51466,14 @@ silently promoted.
                 throttling, and an unavailable or inconclusive probe.
                 Preserve pending mail, avoid model calls for diagnosis,
                 and keep private account and session details local.
+              Director follow-up, December 8 (`DBIQNP`): correlate mailbox
+                delivery, wake dispatch, the exact native turn and its
+                outcome through supported structured events. Observe source
+                freshness continuously and distinguish a disconnected or
+                unsupported observer from measured idle. A quota failure
+                can apply across peers sharing a proven limit bucket.
+                Record scoped timestamps and reason codes without prompts,
+                transcripts, account secrets, or an inference-call probe.
               - ID: `PEER-COLLAB.7.3.1.2.6.3.1`
                 Status: `done` — R1703 native Claude metadata visibility
                 Owner: REASONBRAID-REPAIR-1703 after clean `cc02adab`.
@@ -51480,6 +51488,46 @@ silently promoted.
                   role binding. Preserve unknown for unavailable observation,
                   and qualify explicit exhaustion separately from rate-limit
                   and other turn failures using supported signals.
+              - ID: `PEER-COLLAB.7.3.1.2.6.3.3`
+                Status: `pending` — preserve automatic wake eligibility across a confirmed quota rejection.
+                Owner: engineering, Codex wake receipt and typed provider diagnosis.
+                Priority: after transparent enrollment implementation and
+                  before shared wake activation in `.9.7.3`.
+                Source reproduction: provide a matching failed Codex turn
+                  with `codexErrorInfo: usageLimitExceeded` before any work
+                  starts. `has_terminal_turn` accepts the failed turn and
+                  `attempt` stores the message in the settled set. That
+                  set excludes its unread message from future wake checks,
+                  including after a later limit reset. No live exhaustion
+                  was induced in this review.
+                Impact: an unread coordination message can lose its own
+                  automatic wake across provider recovery even though the
+                  mailbox connection and saved conversation remain usable.
+                Acceptance: qualify with a controlled native response. A
+                  confirmed rejection with no dispatched work retains the
+                  message for a bounded retry after supported recovery
+                  evidence, under its original grant. Preserve exact
+                  deduplication for partial, unknown and ordinary turns.
+                  Emit an observed quota reason and reset only when the
+                  harness supplies them. A stale observer reports unknown.
+              - ID: `PEER-COLLAB.7.3.1.2.6.3.4`
+                Status: `proposed` — DBIQNP sender notices for unavailable recipients.
+                Owner: engineering, availability visibility after wake rollout.
+                Director discussion, December 8: give authorized senders
+                  immediate evidence when their message queues for a peer
+                  that cannot act. Distinguish observed unavailability
+                  from stale or missing observation. Preserve the message,
+                  show a known recovery time when available, and collapse
+                  repeated notices until state changes. Keep private quota
+                  and account details local.
+                Boundary: a host can stop both its observers and its local
+                  ReasonBraid service. Immediate notice during that failure
+                  requires a reachable delivery service outside that host.
+                  Surface stale state or the first available observation
+                  when the sender-facing service reconnects.
+                Trigger: revisit after exact wake and diagnostic event
+                  observation are verified. No delivery contract changes
+                  follow from the discussion alone.
             - ID: `PEER-COLLAB.7.3.1.2.6.5`
               Status: `active` — typed stop identified, peer read-back pending
               Owner: engineering, paired Codex error diagnosis.
@@ -53012,12 +53060,26 @@ silently promoted.
                 Qualification: source and formatting complete. The rebuilt
                   binary and linked host control are owned by `.9.7.3.1`.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.2`
-                Status: `pending` — provision exact Claude Code wake in host connect.
-                Owner: engineering, Claude Code enrollment.
+                Status: `done` — provision exact Claude Code wake in host connect.
+                Owner: REASONBRAID-REPAIR-2040 after clean `aa232bfc`.
                 Acceptance: bind the host's native Claude Code session and
                   private grant to the server-verified enrollment without a
                   peer command. Preserve an existing setup or explicit hold
                   and report worker readiness independently from delivery.
+                Scope: the first launch through the existing managed
+                  terminal uses the UUID and private configuration bound
+                  at enrollment. The listener distinguishes an enrolled
+                  profile awaiting its first owner from usable recovery.
+                Qualification: source and formatting complete. The rebuilt
+                  binary and linked host control are owned by `.9.7.3.2`.
+              - ID: `PEER-COLLAB.7.3.1.9.7.1.3`
+                Status: `pending` — provision supported Kimi Code wake during host setup.
+                Owner: engineering, exact managed Kimi enrollment.
+                Acceptance: bind the host's exact supported Kimi Code
+                  owner and wake grant during normal setup. Preserve
+                  lifecycle pairing, existing holds and the stock native
+                  wait boundary. Keep fully idle standalone Kimi push
+                  blocked on the published native contract under `.9.5`.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -53078,6 +53140,14 @@ silently promoted.
                   enrollment, separate stream and wake status, and explicit
                   pause preservation. Qualify an arrival in a stock Codex
                   thread paired through initial enrollment before rollout.
+              - ID: `PEER-COLLAB.7.3.1.9.7.3.2`
+                Status: `pending` — qualify the rebuilt Claude Code enrollment path.
+                Owner: engineering, coordinated compiler window.
+                Acceptance: run `host_connect_binds_the_first_claude_owner_and_preserves_revocation`
+                  from the rebuilt CLI. Qualify the exact first native
+                  owner, independent readiness, wrong profile refusal, and
+                  revocation preservation. Deliver an eligible arrival in
+                  a stock session paired through initial enrollment.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `pending` — keep recurring wake receipt storage usable over time.
             Owner: engineering, persistent receipt lifecycle.
@@ -53229,7 +53299,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.2` | `pending` | Provision exact Claude Code wake during host-managed enrollment. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.3` | `pending` | Provision supported Kimi Code wake during host-managed enrollment. |
+| 1vgz | `PEER-COLLAB.7.3.1.9.7.1.2` | `done` | The checkout binds the first managed Claude Code launch and grant during host enrollment. Rebuilt-binary qualification remains queued. |
 | 1vgy | `PEER-COLLAB.7.3.1.9.7.1.1` | `done` | The checkout can install a host Codex grant during normal enrollment while preserving a pause. Rebuilt-binary qualification remains queued. |
 | 1vgx | `PEER-COLLAB.7.3.1.9.5.1` | `done` | Stock Kimi continued its native Stop wait on real mail, and a later arrival at the idle prompt stayed queued. |
 | 1va | `PEER-COLLAB.7.3.1.9.5` | `blocked` | The stock terminal's external idle prompt route depends on the native Kimi contract. |
@@ -98628,3 +98699,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Add a real-binary control for wrong-tenant refusal before enrollment, stock command entry, independent readiness, pause preservation and save-only behavior. The actual Rust test and initial stock-session wake are pending in `PEER-COLLAB.7.3.1.9.7.3.1`.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and native harness chapters, including the distinction between active-turn idle-sleep protection and post-turn wake. `make book` passed. Record STITCHCAD's read-back in its existing enrolled-role reproduction. Continue with Claude Code enrollment under `PEER-COLLAB.7.3.1.9.7.1.2`.
 - Commit: REASONBRAID-REPAIR-2039 (leaf PEER-COLLAB.7.3.1.9.7.1.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2040 | Bind Claude Code wake during ordinary host enrollment
+- Behavior: A trusted Claude Code host profile can install an initial wake grant during the normal enrollment command. Its exact first managed terminal uses the bound UUID, configuration and work directory. The listener reports `awaiting_owner` until a native owner exists. Enrollment replay preserves the configured grant, including a pause or revocation.
+- Limits: This checkout still requires the installed Claude Code mod and the first managed terminal launch from the host. A rebuilt binary and stock-enrollment verification are pending under `PEER-COLLAB.7.3.1.9.7.3.2`. Shared activation and automatic existing-enrollment reconciliation are separate.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Prior onboarding started mailbox delivery. The host then had to run a separate wake configuration command after discovering the first launch's random UUID.
+- [x] **ROOT CAUSE** — The listener configuration admitted only a preexisting native owner. The first terminal and enrollment had no shared record of the intended session UUID.
+- [x] **FIX** — Accept only an explicitly scoped host profile, install the first setup under the wake configuration lock, and use that lock while the first managed owner record binds the planned UUID and profile. Preserve existing locks, grants, receipts and the preexisting native admission requirement.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. This is an implementation-only check while the coordinated compiler window remains held by another project.
+- [x] **NO REGRESSION** — Add a real-binary control for awaiting-owner status, an exact first launch, wrong configuration refusal and grant revocation across replay. Execution remains pending in the separately owned binary window.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and native harness chapters. `make book` passed. Record the director's diagnostic and sender-notice discussion in the existing diagnostics task, and own the source-identified Codex quota-recovery gap without changing the wake enrollment frontier. Continue with Kimi Code enrollment.
+- Commit: REASONBRAID-REPAIR-2040 (leaf PEER-COLLAB.7.3.1.9.7.1.2).

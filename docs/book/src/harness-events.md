@@ -922,9 +922,23 @@ ordinary close and releases the temporary lease. Stock Pi exercised
 that sequence in the isolated fixture. A mismatched launch and an
 unrelated queued arrival both completed without a provider request.
 
-If Pi exits, mail stays queued until the saved session opens again.
-Starting the Pi process from the managed mailbox listener and verifying
-the rebuilt CLI remain pending.
+After an ordinary exit, the checkout's managed listener can select an
+eligible arrival and start a temporary Pi RPC process using the enrolled
+agent directory and exact session file. It uses Pi's existing project trust
+decision and the installed project follower. A live native owner, an
+unresolved wake receipt, or missing owned closure evidence keeps mail
+queued. Stopping the listener closes the RPC input and gives Pi time to
+record ordinary closure before reaping the child.
+[Pi project trust](https://docs.pi.dev/latest/security#project-trust-without-an-interactive-prompt)
+[Pi RPC shutdown](https://docs.pi.dev/latest/rpc#shutdown)
+
+The stock fixture exercised the same RPC invocation and trusted project
+extension discovery with a synthetic mailbox and loopback provider.
+Without project trust it made no provider request. When the follower
+exited before dispatch, Pi released its lease and retained ordinary
+closure. The rebuilt listener's end-to-end startup and shared activation
+remain pending. The current `pi_wake.state` still reports grant
+configuration. Native launcher diagnostics are tracked separately.
 
 #### Configure the trusted Pi extension with an inline grant
 

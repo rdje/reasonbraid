@@ -3,8 +3,8 @@
 use super::{
     claude_terminal::{profile, recovery_target, work_directory, AdmissionPhase},
     codex_wake, kimi_managed_wake, listener_path, resolve_mailbox_recipient, role_mailbox,
-    wake::candidate_page,
-    wake_receipt::claude_settled,
+    wake::first_unsettled_candidate,
+    wake_receipt::settled_messages,
 };
 use crate::{
     bootstrap_state::canonical_server,
@@ -361,7 +361,7 @@ pub(super) fn authorize_launch(
         || competing(path)?
         || !grant.active()
         || setup.revision(&grant)? != revision
-        || claude_settled(path, session)?.is_none()
+        || settled_messages(path, ["claude", session])?.is_none()
     {
         return Err(inactive());
     }
@@ -392,7 +392,7 @@ async fn candidate(
     path: &Path,
     grant: &Grant,
 ) -> Result<Option<MailboxMessageRef>, CliError> {
-    let Some(settled) = claude_settled(path, &grant.session)? else {
+    let Some(settled) = settled_messages(path, ["claude", &grant.session])? else {
         return Ok(None);
     };
     let mut senders = HashSet::new();
@@ -403,36 +403,7 @@ async fn candidate(
                 .to_string(),
         );
     }
-    let mut seen = HashSet::new();
-    let mut after = None;
-    loop {
-        let page = candidate_page(
-            api,
-            &role.id,
-            &senders,
-            &grant.kinds,
-            grant.since,
-            200,
-            after.as_deref(),
-        )
-        .await?;
-        if let Some(message) = page
-            .message_ids
-            .into_iter()
-            .find(|message| !settled.contains(message))
-        {
-            return Ok(Some(message));
-        }
-        let Some(next) = page.next else {
-            return Ok(None);
-        };
-        if !seen.insert(next.clone()) {
-            return Err(CliError::Malformed(
-                "Repeated Claude Code wake candidate cursor.".into(),
-            ));
-        }
-        after = Some(next);
-    }
+    first_unsettled_candidate(api, &role.id, &senders, &grant.kinds, grant.since, &settled).await
 }
 
 pub(super) async fn watch(

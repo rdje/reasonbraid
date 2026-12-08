@@ -63,6 +63,38 @@ pub(super) async fn candidate_page(
     })
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) async fn first_unsettled_candidate(
+    api: &ApiClient,
+    role: &str,
+    senders: &HashSet<String>,
+    kinds: &[String],
+    since: UtcTimestamp,
+    settled: &HashSet<MailboxMessageRef>,
+) -> Result<Option<MailboxMessageRef>, CliError> {
+    let mut seen = HashSet::new();
+    let mut after = None;
+    loop {
+        let page = candidate_page(api, role, senders, kinds, since, 200, after.as_deref()).await?;
+        if let Some(message) = page
+            .message_ids
+            .into_iter()
+            .find(|id| !settled.contains(id))
+        {
+            return Ok(Some(message));
+        }
+        let Some(next) = page.next else {
+            return Ok(None);
+        };
+        if !seen.insert(next.clone()) {
+            return Err(CliError::Malformed(
+                "Repeated mailbox wake candidate cursor.".into(),
+            ));
+        }
+        after = Some(next);
+    }
+}
+
 /// Project the queued message IDs matching one explicit candidate filter.
 pub async fn run_wake_candidates(
     cfg: &Config,

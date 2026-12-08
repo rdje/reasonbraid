@@ -1,6 +1,9 @@
 //! Bind a host-managed wake grant to the exact enrolled Pi session.
 
 mod recovery;
+mod rpc_recovery;
+
+pub(super) use rpc_recovery::Supervisor;
 
 use super::{
     claude_wake, codex_wake, kimi_managed_wake, listener_path, role_mailbox,
@@ -32,7 +35,7 @@ struct Profile {
     recovery: Option<Recovery>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Grant {
     session: String,
@@ -187,11 +190,15 @@ impl Setup {
         role: &PrincipalRef,
         session: &str,
     ) -> Result<bool, CliError> {
-        Ok(self.role_id == role.id
-            && role.tenant.as_deref().and_then(|value| value.parse().ok()) == Some(self.tenant_id)
-            && self.server == api.base
+        Ok(self.matches_binding(api, role)
             && self.session == session
             && self.workspace == current_workspace()?)
+    }
+
+    fn matches_binding(&self, api: &ApiClient, role: &PrincipalRef) -> bool {
+        self.role_id == role.id
+            && role.tenant.as_deref().and_then(|value| value.parse().ok()) == Some(self.tenant_id)
+            && self.server == api.base
     }
 
     fn grant(&self) -> Result<Option<Grant>, CliError> {
@@ -316,12 +323,8 @@ pub fn hold_owner(
         Err(_) if MailboxRecord::is_owned(&owner_path)? => return Ok(busy()),
         Err(error) => return Err(error),
     };
-    if let Some(record) = owner.load()? {
-        let previous: Option<ChildIdentity> = serde_json::from_slice(&record)
-            .map_err(|_| CliError::state("Invalid retained Pi owner identity.".into()))?;
-        if previous.is_some_and(|previous| !previous.relinquished_to(&identity)) {
-            return Ok(busy());
-        }
+    if retained_owner(owner.load()?)?.is_some_and(|previous| !previous.relinquished_to(&identity)) {
+        return Ok(busy());
     }
     let bytes = serde_json::to_vec(&identity)
         .map_err(|_| CliError::state("Could not encode the native Pi owner identity.".into()))?;
@@ -344,6 +347,14 @@ pub fn hold_owner(
     io::copy(&mut io::stdin().lock(), &mut io::sink()).map_err(owner_pipe_error)?;
     owner.publish(b"null")?;
     Ok(String::new())
+}
+
+fn retained_owner(bytes: Option<Vec<u8>>) -> Result<Option<ChildIdentity>, CliError> {
+    match bytes {
+        Some(bytes) => serde_json::from_slice(&bytes)
+            .map_err(|_| CliError::state("Invalid retained Pi owner identity.".into())),
+        None => Ok(None),
+    }
 }
 
 fn owner_pipe_error(error: io::Error) -> CliError {

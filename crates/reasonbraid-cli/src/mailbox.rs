@@ -910,15 +910,17 @@ pub async fn run_managed_listener(
         activity_log.record(event)
     });
     let mut dsh = dsh_managed_wake::Supervisor::default();
+    let mut pi = pi_managed_wake::Supervisor::default();
     let result = tokio::select! {
         result = stop => result,
         result = receive => result,
         () = claude_wake::watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
         () = kimi_managed_wake::watch(cfg, &api, &role.id, &path, changes.clone(), running) => Ok(()),
         () = dsh.watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
+        () = pi.watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
         () = codex_wake::managed::watch(&api, &role.id, &path, &codex_outcome, changes, running) => Ok(()),
     };
-    dsh.stop().await;
+    tokio::join!(dsh.stop(), pi.stop());
     result
 }
 

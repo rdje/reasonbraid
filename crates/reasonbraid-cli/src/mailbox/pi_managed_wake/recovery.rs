@@ -25,6 +25,14 @@ pub(super) struct Recovery {
     session_file: PathBuf,
 }
 
+pub(super) struct LaunchTarget {
+    pub(super) cwd: PathBuf,
+    pub(super) agent_directory: PathBuf,
+    pub(super) session_file: PathBuf,
+    pub(super) owner_path: PathBuf,
+    pub(super) closed_entry: String,
+}
+
 #[derive(Deserialize)]
 struct SessionHeader {
     #[serde(rename = "type")]
@@ -36,6 +44,46 @@ struct SessionHeader {
 impl Recovery {
     pub(super) fn verify(&self, workspace: &Path, session: &str) -> Result<(), CliError> {
         self.open(workspace, session).map(drop)
+    }
+
+    pub(super) fn launch_target(
+        &self,
+        workspace: &Path,
+        session: &str,
+    ) -> Result<Option<LaunchTarget>, CliError> {
+        let Some(closed_entry) = self.owned_close_entry(workspace, session)? else {
+            return Ok(None);
+        };
+        let root = mailbox_workspace_root()?;
+        let cwd = root.join(workspace);
+        let device = root.metadata().map_err(read_error)?.dev();
+        let valid = workspace
+            .components()
+            .all(|part| matches!(part, Component::Normal(name) if name != ".git"))
+            && cwd.canonicalize().is_ok_and(|canonical| canonical == cwd)
+            && cwd
+                .metadata()
+                .is_ok_and(|metadata| metadata.is_dir() && metadata.dev() == device)
+            && git_at(&cwd)
+                .args(["rev-parse", "--show-toplevel"])
+                .output()
+                .is_ok_and(|result| {
+                    use std::os::unix::ffi::OsStrExt;
+                    result.status.success()
+                        && result.stdout.strip_suffix(b"\n") == Some(root.as_os_str().as_bytes())
+                });
+        if !valid {
+            return Err(CliError::state(
+                "The enrolled Pi work directory moved.".into(),
+            ));
+        }
+        Ok(Some(LaunchTarget {
+            cwd,
+            agent_directory: root.join(&self.agent_directory),
+            session_file: root.join(&self.session_file),
+            owner_path: self.owner_path(&self.session_file, session)?,
+            closed_entry,
+        }))
     }
 
     pub(super) fn owner_path(
@@ -157,21 +205,30 @@ impl Recovery {
 
     fn is_ignored(&self, root: &Path) -> Result<bool, CliError> {
         for path in [&self.agent_directory, &self.session_file] {
-            let mut git = Command::new("git");
-            git.current_dir(root)
+            if !git_at(root)
                 .args(["check-ignore", "-q", "--"])
-                .arg(path);
-            for (name, _) in
-                std::env::vars_os().filter(|(name, _)| name.to_string_lossy().starts_with("GIT_"))
+                .arg(path)
+                .output()
+                .map_err(read_error)?
+                .status
+                .success()
             {
-                git.env_remove(name);
-            }
-            if !git.output().map_err(read_error)?.status.success() {
                 return Ok(false);
             }
         }
         Ok(true)
     }
+}
+
+fn git_at(directory: &Path) -> Command {
+    let mut git = Command::new("git");
+    git.current_dir(directory);
+    for (name, _) in
+        std::env::vars_os().filter(|(name, _)| name.to_string_lossy().starts_with("GIT_"))
+    {
+        git.env_remove(name);
+    }
+    git
 }
 
 fn read_error(error: std::io::Error) -> CliError {

@@ -258,7 +258,12 @@ export default function reasonBraidMailbox(pi, settings = {}) {
         child.once("close", () => {
             if (active?.child === child) {
                 active = undefined;
-                wake?.stop();
+                if (launch) {
+                    wake?.observe("unavailable");
+                    ctx.shutdown();
+                } else {
+                    wake?.stop();
+                }
                 if (child.pid !== undefined) {
                     ctx.ui.notify(`ReasonBraid ${component} exited. Check the saved mailbox and listener status.`, "warning");
                 }

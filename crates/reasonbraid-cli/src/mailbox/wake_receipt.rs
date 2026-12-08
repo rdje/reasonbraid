@@ -72,12 +72,12 @@ fn receipt_path(listener: &Path, binding: [&str; 2]) -> PathBuf {
     listener.join("wake-receipts").join(scope)
 }
 
-/// Settled messages for this Claude session, or no eligibility while a receipt is pending.
-pub(super) fn claude_settled(
+/// Settled messages for the exact harness session, or no eligibility while a receipt is pending.
+pub(super) fn settled_messages(
     listener: &Path,
-    session: &str,
+    binding: [&str; 2],
 ) -> Result<Option<HashSet<MailboxMessageRef>>, CliError> {
-    let path = receipt_path(listener, ["claude", session]);
+    let path = receipt_path(listener, binding);
     let ledger = read(MailboxRecord::read_current(&path)?)?;
     Ok(ledger.pending.is_none().then(|| {
         ledger

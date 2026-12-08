@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 const exec = promisify(execFile);
 const WAKE_TYPE = "reasonbraid-inbox-check";
 const SESSION_PHASE = "reasonbraid-mailbox-session-phase";
+const MANAGED_START_WAIT_MS = 30000;
 const INBOX_CHECK =
     "Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention.";
 
@@ -229,6 +230,7 @@ export function createMailboxWake(pi, inlineGrant) {
         if (active) {
             active.startedReceipt = event.messageType === "custom" && event.message?.customType === WAKE_TYPE
                 && event.message.details?.receipt === active.receipt;
+            if (active.startedReceipt) clearTimeout(active.startupDeadline);
         }
     });
     pi.on("agent_start", () => {
@@ -313,6 +315,11 @@ export function createMailboxWake(pi, inlineGrant) {
                 reserving: false,
                 finishing: false,
             };
+            const session = active;
+            if (launch) {
+                session.startupDeadline = setTimeout(() => finishManaged(session), MANAGED_START_WAIT_MS);
+                session.startupDeadline.unref();
+            }
             if (!parsed && !ownerLease) recordSessionPhase(pi, ctx, active.id, "open");
             return true;
         },
@@ -331,6 +338,7 @@ export function createMailboxWake(pi, inlineGrant) {
         stop(reason) {
             const session = active;
             active = undefined;
+            clearTimeout(session?.startupDeadline);
             session?.abort.abort();
             if (reason === "quit" && session?.ordinaryIdle && !session.inlineGrant && !session.uiBlocked
                 && !session.reserving && !session.receipt

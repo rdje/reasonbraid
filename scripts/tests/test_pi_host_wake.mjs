@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import { delimiter, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
@@ -33,7 +33,7 @@ if (args[1] === "listener") {
         console.log(JSON.stringify({pi_wake: state.recovery ? {retained_phase: "held"} : null}));
         return;
     }
-    if (args[2] !== "follow" || !args.includes("--events")) {
+    if (args[2] !== "follow" || !args.includes("--events") || state.exitFollower) {
         process.exit(1);
     }
     let version = state.version;
@@ -300,16 +300,25 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
             },
         },
     }));
-    const extension = join(directory, "extension.mjs");
+    const extensions = join(directory, ".pi", "extensions");
+    await mkdir(extensions, { recursive: true });
+    const extension = join(extensions, "reasonbraid-mailbox.js");
     const mailbox = fileURLToPath(new URL("../../crates/reasonbraid-cli/integrations/pi/mailbox.mjs", import.meta.url));
     await writeFile(extension, `import mailbox from ${JSON.stringify(mailbox)};\nexport default (pi) => mailbox(pi, { role: ${JSON.stringify(role)}, follow: true });\n`);
+    const settings = { defaultProvider: "rb-fixture", defaultModel: "fixture", defaultThinkingLevel: "off" };
+    const projectTrust = (defaultProjectTrust) => writeFile(join(agentDir, "settings.json"),
+        JSON.stringify({ ...settings, defaultProjectTrust }));
+    await projectTrust("always");
 
     const records = [];
     let stderr = "";
     function launchPi(selection, binding) {
-        return spawn("pi", ["--mode", "rpc", "--offline", "--approve", "--no-extensions", "--no-mcp",
-            "--no-tools", "--no-context-files", "--provider", "rb-fixture", "--model", "fixture",
-            "--thinking", "off", ...selection, "--extension", extension], {
+        const startup = binding
+            ? ["--agent-dir", agentDir, "--session-dir", dirname(selection.at(-1)), ...selection]
+            : ["--approve", "--no-extensions", "--no-mcp", "--no-tools", "--no-context-files",
+                "--provider", "rb-fixture", "--model", "fixture", "--thinking", "off", ...selection,
+                "--extension", extension];
+        return spawn("pi", ["--mode", "rpc", "--offline", ...startup], {
             cwd: directory,
             env: {
                 PATH: env.PATH,
@@ -416,6 +425,19 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
     assert.equal(existsSync(ownerFile), false);
 
     await publish({ grant, message: "third", version: 4, recovery: sessionFile });
+    await projectTrust("ask");
+    const withheldTrust = await managedLaunch("third");
+    startPi(["--session", sessionFile], withheldTrust);
+    rpc("identity", "get_state");
+    await waitForPi(identity);
+    child.stdin.end();
+    assert.equal(await exited, 0, stderr);
+    child = undefined;
+    assert.equal(requests.length, 4, "A launch without a project trust decision admitted model work");
+    assert.equal(existsSync(ownerFile), false);
+    assert.equal((await sessionEntries()).at(-1).id, withheldTrust.closedEntry, stderr);
+
+    await projectTrust("always");
     startPi(["--session", sessionFile], await managedLaunch("third"));
     await waitFor(async () => (await calls()).some((args) => args[3] === "settle" && args[4] === "receipt-third"));
     assert.equal(await exited, 0, stderr);
@@ -440,6 +462,14 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
     child = undefined;
     assert.equal(requests.length, 5, "A different arrival displaced the scoped target");
     assert.equal(existsSync(ownerFile), false);
+
+    await publish({ grant, message: "lost-follower", version: 5, recovery: sessionFile, exitFollower: true });
+    startPi(["--session", sessionFile], await managedLaunch("lost-follower"));
+    assert.equal(await exited, 0, stderr);
+    child = undefined;
+    assert.equal(requests.length, 5, "An unavailable follower admitted model work");
+    assert.equal(existsSync(ownerFile), false);
+    assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "closed_idle", ownerLease: true }, stderr);
 
     await publish({ grant, version: 6, recovery: sessionFile });
     startPi(["--session", sessionFile]);

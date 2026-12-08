@@ -507,8 +507,20 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_pairing.py
 On stock DSH 0.2.2-rc.5, the control refused the wrong role and an
 unrelated live session, preserved the native approval, and found the
 exact wake receipt ID in the paired conversation. This verifies native
-submission. The managed mailbox listener, receipt settlement and host
-onboarding still need to be connected to the pairing.
+submission. The pairing also matches the receipt ID to the completed
+native turn and flushes that session before reporting completion. It holds
+further wakes until the caller confirms settlement of that exact receipt.
+
+The checkout reserves an independent CLI receipt scope for DSH. The host
+can inspect it with a rebuilt CLI and the exact enrolled session ID.
+
+```bash
+rb mailbox wake --as myproject-dsh-main receipt --harness dsh \
+  --session "$dsh_session_id" status
+```
+
+Native completion and flush passed the stock control. Qualification of the
+new CLI scope, the managed arrival stream and host onboarding is pending.
 
 ## Choosing subscriptions
 

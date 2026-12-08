@@ -22,6 +22,7 @@ pub enum WakeReceiptAction {
 pub enum WakeReceiptSession<'a> {
     Pi(&'a str),
     Claude(&'a str),
+    Dsh(&'a str),
 }
 
 #[derive(Deserialize, Serialize)]
@@ -169,14 +170,17 @@ pub fn run_scoped_wake_receipt(
     action: WakeReceiptAction,
     explicit_server: bool,
 ) -> Result<String, CliError> {
+    fn valid_session_name(id: &str) -> bool {
+        id.starts_with(|c: char| c.is_ascii_alphanumeric())
+            && id.ends_with(|c: char| c.is_ascii_alphanumeric())
+            && id
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
+    }
+
     let binding = match session {
         WakeReceiptSession::Pi(id) => {
-            if !id.starts_with(|c: char| c.is_ascii_alphanumeric())
-                || !id.ends_with(|c: char| c.is_ascii_alphanumeric())
-                || !id
-                    .bytes()
-                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
-            {
+            if !valid_session_name(id) {
                 return Err(CliError::usage("Supply an exact Pi session ID.".into()));
             }
             ["pi", id]
@@ -188,6 +192,12 @@ pub fn run_scoped_wake_receipt(
                 ));
             }
             ["claude", id]
+        }
+        WakeReceiptSession::Dsh(id) => {
+            if id.len() > 256 || !valid_session_name(id) {
+                return Err(CliError::usage("Supply an exact DSH session ID.".into()));
+            }
+            ["dsh", id]
         }
     };
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;

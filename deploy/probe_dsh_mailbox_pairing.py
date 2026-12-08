@@ -36,13 +36,19 @@ export function apply(ctx, { directory }) {
             }));
         }
     });
-    const timer = setInterval(() => {
+    const timer = setInterval(async () => {
         if (!existsSync(request)) return;
         const { serial, operation, role, session, receipt } = JSON.parse(readFileSync(request));
         if (serial === seen) return;
         seen = serial;
         const service = ctx.reasonbraidMailboxPairing;
-        const status = operation === "submit" ? service.submit(role, session, receipt) : service.state(role, session);
+        let status;
+        switch (operation) {
+        case "submit": status = service.submit(role, session, receipt); break;
+        case "outcome": status = await service.outcome(role, session, receipt); break;
+        case "confirm": status = service.confirmSettlement(role, session, receipt); break;
+        default: status = service.state(role, session);
+        }
         writeFileSync(`${result}.next`, JSON.stringify({ serial, status }));
         renameSync(`${result}.next`, result);
     }, 25);
@@ -119,6 +125,11 @@ def probe(binary, work, env, requests, release_busy):
         expect("idle")
         witness = json.loads((work / "native-wake.json").read_text())
         require(witness == {"session": identity, "receipt": receipt}, "DSH lost the exact wake receipt identity")
+        expect("unconfirmed", "confirm", receipt=receipt)
+        expect("unconfirmed", "outcome", receipt=str(uuid4()))
+        expect("completed", "outcome", receipt=receipt)
+        expect("receipt_pending", "submit")
+        expect("settled", "confirm", receipt=receipt)
         no_provider_request(requests)
         client.call("session/close", {"sessionId": identity})
         expect("unpaired", "submit")

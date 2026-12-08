@@ -52860,11 +52860,32 @@ silently promoted.
                   interface to observe idle, busy and approval, and preserve
                   the existing user's control of the native session.
               - ID: `PEER-COLLAB.7.3.1.9.6.2.2`
-                Status: `pending` — route eligible arrivals through the paired DSH owner.
+                Status: `active` — route eligible arrivals through the paired DSH owner.
                 Owner: engineering, repeated DSH wake and restart.
                 Acceptance: exercise actual mailbox arrivals in the exact
                   native role, including ordinary idle and restart, preserve
                   approvals and pauses, and settle each exact durable receipt.
+                - ID: `PEER-COLLAB.7.3.1.9.6.2.2.1`
+                  Status: `done` — verify exact DSH wake outcome and implement the CLI receipt scope.
+                  Owner: REASONBRAID-REPAIR-2030 after clean `5ac076ac`.
+                  Acceptance: identify the admitted native turn by the
+                    submitted receipt and verify completed durability before
+                    retiring it in the DSH-specific local receipt scope.
+                  Qualification: stock native completion and flush passed.
+                    The new CLI scope is included in the reserved focused
+                    binary checks under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
+                - ID: `PEER-COLLAB.7.3.1.9.6.2.2.2`
+                  Status: `pending` — dispatch eligible managed arrivals into the live DSH pairing.
+                  Owner: engineering, DSH mailbox follower and wake grant.
+                  Acceptance: recheck the grant and exact idle owner before
+                    native submission. Leave pending work on pause,
+                    approval and uncertainty. Settle the verified receipt.
+                - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3`
+                  Status: `pending` — qualify DSH managed listener and native process restart.
+                  Owner: engineering, durable restart and repeated mail.
+                  Acceptance: reopen only its exact retained session,
+                    preserve the native hold, and qualify actual mailbox
+                    arrivals and duplicate suppression before activation.
           - ID: `PEER-COLLAB.7.3.1.9.7`
             Status: `pending` — activate wake transparently across enrollments.
             Owner: engineering, director's default-on wake requirement.
@@ -53027,7 +53048,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.6.2.2` | `pending` | Connect scoped receipts and mailbox arrivals to the verified DSH pairing. |
+| 1 | `PEER-COLLAB.7.3.1.9.6.2.2.2` | `pending` | Connect an authorized DSH listener to eligible arrivals and exact receipt outcomes. |
+| 1vgp | `PEER-COLLAB.7.3.1.9.6.2.2.1` | `done` | The stock pairing confirms an exact flushed turn, and the DSH CLI receipt scope is implemented. |
 | 1vgo | `PEER-COLLAB.7.3.1.9.6.2.1` | `done` | The stock DSH plugin submitted a fixed wake with its exact receipt into the paired idle conversation. |
 | 1vgn | `PEER-COLLAB.7.3.1.9.6.1.2` | `done` | Stock ACP refused inbox admission during an actual pending approval until its independent rejection and settlement. |
 | 1vgm | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` | `pending` | Qualify both Claude Code recovery paths in the next coordinated compiler window. |
@@ -98277,3 +98299,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same control refused an unrelated live session, a wrong role, ordinary busy, approval and a disposed owner. The prior fixture's independent rejection and no-tool-execution checks still passed on the same connection.
 - [x] **LOCKSTEP** — Document the mounted pairing and its current integration limits in the mdBook. Continue with the actual listener and durable receipt scope.
 - Commit: REASONBRAID-REPAIR-2029 (leaf PEER-COLLAB.7.3.1.9.6.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.6.2.2.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2030 | Match DSH wake completion to the exact durable turn
+- Behavior: The DSH pairing matches its submitted receipt to the native user message and the containing turn. It confirms completion only after that exact turn ends normally and its session flushes. Another submission waits until the caller confirms settlement. The checkout CLI reserves an independent `--harness dsh` receipt namespace.
+- Limits: The stock native control verified completion and flush. Rust type and runtime checks for the DSH receipt scope remain with `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` while the host compiler is reserved. The mailbox follower and restart controller are pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The stock pairing could submit with an exact receipt, but a transition to idle alone could not prove that the matched turn completed or reached durable session storage.
+- [x] **ROOT CAUSE** — The public native follow-up method queues input independently of its later exact `user/message`, `turn/end` and session flush events. The CLI receipt path had no separate DSH scope.
+- [x] **FIX** — Tie the local pending receipt to the admitted native message and turn. Verify normal completion and flush the exact session before the caller can confirm settlement. Add the separate DSH receipt namespace without changing the existing Pi or Claude scope keys.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_pairing.py` passed in stock DSH. It rejects a wrong receipt and confirmation before the flush, confirms the exact completed turn, and refuses another submission until settlement. `python3 -B scripts/project_env.py cargo fmt --all -- --check` passes the implementation-only Rust check.
+- [x] **NO REGRESSION** — The native check still preserves the exact role and session, live busy and approval holds, and the independent rejection outcome. The focused real-CLI receipt test adds a cross-harness collision control and remains queued for the rebuilt binary.
+- [x] **LOCKSTEP** — Document native completion, the scoped host diagnostic and the remaining CLI and arrival qualification in the mdBook. Continue under `PEER-COLLAB.7.3.1.9.6.2.2.2`.
+- Commit: REASONBRAID-REPAIR-2030 (leaf PEER-COLLAB.7.3.1.9.6.2.2.1).

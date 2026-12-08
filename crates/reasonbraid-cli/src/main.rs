@@ -412,6 +412,7 @@ enum MailboxWakeCommand {
 enum MailboxWakeReceiptHarness {
     Pi,
     Claude,
+    Dsh,
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1872,6 +1873,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 let session = match harness {
                     MailboxWakeReceiptHarness::Pi => WakeReceiptSession::Pi(&session),
                     MailboxWakeReceiptHarness::Claude => WakeReceiptSession::Claude(&session),
+                    MailboxWakeReceiptHarness::Dsh => WakeReceiptSession::Dsh(&session),
                 };
                 let action = match command {
                     MailboxWakeReceiptCommand::Reserve { message_id } => {

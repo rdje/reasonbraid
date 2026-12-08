@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { realpathSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
-export const inject = ["agents"];
+export const inject = ["agents", "sessions"];
 
 const INBOX_CHECK =
     "Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention.";
@@ -41,6 +41,8 @@ export function apply(ctx, config) {
     let owner;
     let approvals = 0;
     let ordinaryIdle = false;
+    let turn;
+    let wake;
 
     function attach(agent, source) {
         if (agent?.id !== binding.session || agent.session.id !== binding.session
@@ -51,6 +53,8 @@ export function apply(ctx, config) {
         owner = agent;
         approvals = 0;
         ordinaryIdle = source === "startup" && !agent.session.header.isSeeded;
+        turn = undefined;
+        wake = undefined;
     }
 
     function state(role, session) {
@@ -74,10 +78,18 @@ export function apply(ctx, config) {
         switch (event.type) {
         case "turn/start":
             ordinaryIdle = false;
+            turn = event.data.turn;
+            break;
+        case "user/message":
+            if (wake && event.data.id === wake.receipt && event.data.source?.kind === "reasonbraid-mailbox") {
+                wake.turn = turn;
+            }
             break;
         case "turn/end":
             approvals = 0;
             ordinaryIdle = event.data.reason.kind === "completed";
+            if (wake && wake.turn === event.data.turn) wake.outcome = event.data.reason.kind;
+            turn = undefined;
             break;
         case "approval/asked":
             approvals += 1;
@@ -95,7 +107,9 @@ export function apply(ctx, config) {
             if (typeof receipt !== "string" || !RECEIPT_ID.test(receipt)) return "invalid_receipt";
             const phase = state(role, session);
             if (phase !== "idle") return phase;
+            if (wake) return "receipt_pending";
             ordinaryIdle = false;
+            wake = { receipt };
             owner.followup({
                 id: receipt,
                 role: "user",
@@ -103,6 +117,25 @@ export function apply(ctx, config) {
                 content: [{ type: "text", text: `${INBOX_CHECK}\n\nReasonBraid wake reference ${receipt}.` }],
             });
             return "submitted";
+        },
+        async outcome(role, session, receipt) {
+            const phase = state(role, session);
+            if (phase === "unpaired" || !wake || wake.receipt !== receipt) return "unconfirmed";
+            if (phase === "busy" || phase === "approval") return "pending";
+            if (wake.outcome !== "completed") return "unconfirmed";
+
+            const recorded = wake;
+            await ctx.sessions.flush(owner.session);
+            if (wake !== recorded || state(role, session) === "unpaired") return "unconfirmed";
+            recorded.durable = true;
+            return "completed";
+        },
+        confirmSettlement(role, session, receipt) {
+            if (state(role, session) === "unpaired" || !wake || wake.receipt !== receipt || !wake.durable) {
+                return "unconfirmed";
+            }
+            wake = undefined;
+            return "settled";
         },
     }));
 }

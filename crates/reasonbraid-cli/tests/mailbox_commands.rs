@@ -2300,6 +2300,44 @@ async fn mailbox_wake_receipt_reserves_once_and_recovers_across_invocations() {
     );
     let (ok, _, err) = claude(&fixture, "another-harness", &["status"]).await;
     assert!(!ok && err.contains("exact Claude Code session UUID"));
+
+    let dsh = response(
+        call(
+            &fixture,
+            "worker",
+            session,
+            &["--harness", "dsh", "reserve", "msg_first"],
+        )
+        .await,
+    );
+    assert_eq!(dsh["status"], "reserved");
+    let dsh_id = dsh["receipt"]["id"].as_str().unwrap();
+    let (ok, _, err) = claude(&fixture, session, &["settle", dsh_id]).await;
+    assert!(!ok && err.contains("No matching wake receipt"));
+    assert_eq!(
+        response(
+            call(
+                &fixture,
+                "worker",
+                session,
+                &["--harness", "dsh", "settle", dsh_id]
+            )
+            .await
+        )["status"],
+        "settled"
+    );
+    assert_eq!(
+        response(
+            call(
+                &fixture,
+                "worker",
+                session,
+                &["--harness", "dsh", "reserve", "msg_first"]
+            )
+            .await
+        )["status"],
+        "settled"
+    );
     assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
 }
 

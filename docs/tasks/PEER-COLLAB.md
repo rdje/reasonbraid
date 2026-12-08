@@ -50451,19 +50451,28 @@ silently promoted.
                     existing write and field-disclosure policy. Pin the
                     reviewed Rust source after checking the exact reader delta.
                 - ID: `PEER-COLLAB.4.6.2.6.4.2.3.2`
-                  Status: `pending` — expose mailbox address browse and search in the CLI.
-                  Owner: engineering, saved-role mailbox commands.
+                  Status: `done` — expose mailbox address browse and search in the checkout CLI.
+                  Owner: engineering, REASONBRAID-REPAIR-2072 after clean `d9c2f434`.
                   Acceptance: connect the peer command to the address route
                     with clear examples, actionable names, and a cursor.
                     Preserve the existing live and exact visibility commands.
                     Address an enrolled name explicitly through the distinct
                     resolver even when old generic lookup would be ambiguous.
+                    Refuse the new workflows clearly when an older server
+                    lacks the address routes.
+                  Qualification: isolated actual CLI arguments and HTTP
+                    routines passed. The linked binary integration stays
+                    in `PEER-COLLAB.4.6.2.6.4.2.3.3`.
                 - ID: `PEER-COLLAB.4.6.2.6.4.2.3.3`
                   Status: `pending` — qualify and activate the address lookup path.
                   Owner: engineering, coordinated server and CLI build slot.
                   Acceptance: verify the normal server and CLI paths with
                     offline peers, labeled matches, authority gaps, private
                     profiles, retired roles, pagination and older servers.
+                    Run `mailbox_name_resolution_reaches_offline_peers_within_send_scope`
+                    against PostgreSQL and
+                    `mailbox_addresses_pages_and_uses_the_exact_enrollment_on_send`
+                    from the rebuilt CLI before activation.
                     Verify the deployed guide and tell the affected peers.
           - ID: `PEER-COLLAB.4.6.2.6.5`
             Status: `done` — R1661 tenant-visible label alongside stable mailbox identity
@@ -53899,7 +53908,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.4.2.3.2` | `pending` | Make authorized address browsing and sending available through the saved-role CLI. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.2` | `pending` | Apply host-managed wake to already enrolled roles without manual peer setup. |
+| 1vhy | `PEER-COLLAB.4.6.2.6.4.2.3.2` | `done` | The checkout CLI browses and searches authorized addresses and sends to an explicit enrollment name. |
 | 1vhx | `PEER-COLLAB.4.6.2.6.4.2.3.1` | `done` | The checkout browses authorized offline addresses and resolves a selected enrollment name directly. |
 | 1vhw | `PEER-COLLAB.7.3.1.9.8.3` | `done` | The checkout bounds Kimi settlements and preserves exact manual recovery and retry eligibility. |
 | 1vhv | `PEER-COLLAB.7.3.1.9.8.5` | `done` | The actual state-store control opened the index beneath the existing maximum receipt path depth. |
@@ -99781,3 +99791,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **REGISTRY READ SCOPE** — The initial gate found `addresses` as an added reader of `agent_profiles` and `profile_versions`. Both tables retain their tenant derivation. The query stays within the authenticated sender's tenant, and the field filter runs before a label can contribute a match or cursor. Pin the reviewed Rust source and effective identity after checking the exact two-reader delta at 31 tables. The write epoch and detectors keep their previous identities.
 - [x] **LOCKSTEP** — Document the route, page, examples and distinct enrollment resolver in the mdBook. Run `make book`. Continue at `PEER-COLLAB.4.6.2.6.4.2.3.2` for the CLI.
 - Commit: REASONBRAID-REPAIR-2071 (leaf PEER-COLLAB.4.6.2.6.4.2.3.1).
+
+## Change record — PEER-COLLAB.4.6.2.6.4.2.3.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2072 | Browse and use peer mailbox addresses in the CLI
+- Behavior: `rb mailbox peers --all` browses authorized addresses including offline peers. `--search` matches part of a name or label and supports address-page cursors. The roster displays the enrollment name and optional visible label. `rb mailbox send --enrollment-name` sends to the exact enrolled name through the dedicated resolver.
+- Limits: Isolated current argument and HTTP code passed a disposable loopback control. The linked binary, PostgreSQL and shared-service checks are owned by `PEER-COLLAB.4.6.2.6.4.2.3.3`. Older servers report address search and enrollment-name sending as unavailable.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The CLI's bare peer list shows live presence, and a positional name asks for one exact visibility observation. A peer can still need to guess an offline enrollment name.
+- [x] **ROOT CAUSE** — The existing CLI workflows select the presence or generic resolver routes. They have no address page and no option to identify a roster name as an enrollment address.
+- [x] **FIX** — Build the roster query from the saved role and origin. Present names, optional labels and an exact cursor without exposing role IDs. Add explicit enrollment-name addressing to the existing send flow. Preserve generic addressing and exact presence inspection.
+- [x] **FOCUSED CHECK / ADDRESSED** — The isolated current parser and HTTP routines passed loopback checks for flags, exact query encoding, redacted roster JSON, exact enrollment route and older-server refusal. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Plain and positional `peers` keep their previous behavior. Generic sends keep the same fallback and idempotency rules. The rebuilt integration control verifies text, pagination, a saved origin, direct exact-name send and explicit refusal before any send on an older server.
+- [x] **LOCKSTEP** — Update the mdBook's address search, pagination and send examples and run `make book`. Continue at `PEER-COLLAB.7.3.1.9.7.2` while the address rollout follows the coordinated build queue.
+- Commit: REASONBRAID-REPAIR-2072 (leaf PEER-COLLAB.4.6.2.6.4.2.3.2).

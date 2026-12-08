@@ -6892,6 +6892,140 @@ async fn mailbox_send_uses_the_saved_role_to_resolve_an_offline_peer() {
 }
 
 #[tokio::test]
+async fn mailbox_addresses_pages_and_uses_the_exact_enrollment_on_send() {
+    let fixture = Fixture::new();
+    let caller = AgentRoleId::new().to_string();
+    let recipient = AgentRoleId::new().to_string();
+    let selected = recipient.clone();
+    let private_id = recipient.clone();
+    let requests: Requests = Arc::default();
+    let router = Router::new()
+        .route(
+            "/v1/directory/mailbox-peers/addresses",
+            get(move |State(requests): State<Requests>, headers: HeaderMap, Query(query): Query<BTreeMap<String, String>>| {
+                let private_id = private_id.clone();
+                async move {
+                    let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap();
+                    requests.lock().await.push((sender.into(), json!(query)));
+                    if query.get("q").is_some_and(|q| q == "older-server") {
+                        StatusCode::NOT_FOUND.into_response()
+                    } else if query.contains_key("after") {
+                        Json(json!({"peers":[{"name":"review-agent","role_id":private_id}],"next":null})).into_response()
+                    } else {
+                        Json(json!({"peers":[{"name":"parser-agent","display_label":"Parser Agent","role_id":private_id}],"next":"parser-agent"})).into_response()
+                    }
+                }
+            }),
+        )
+        .route(
+            "/v1/directory/mailbox-peers/addresses/resolve",
+            get(move |State(requests): State<Requests>, headers: HeaderMap, Query(query): Query<BTreeMap<String, String>>| {
+                let selected = selected.clone();
+                async move {
+                    let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap();
+                    requests.lock().await.push((sender.into(), json!(query)));
+                    if query["name"] == "parser-agent" {
+                        Json(json!({"role_id":selected})).into_response()
+                    } else {
+                        StatusCode::NOT_FOUND.into_response()
+                    }
+                }
+            }),
+        )
+        .route(
+            "/v1/messages",
+            post(|State(requests): State<Requests>, headers: HeaderMap, Json(body): Json<Value>| async move {
+                let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap();
+                requests.lock().await.push((sender.into(), body.clone()));
+                (StatusCode::CREATED, Json(json!({
+                    "message_id":"msg_roster","sender_id":sender,"recipient_role":body["recipient_role"],
+                    "kind":body["kind"],"reply_to":null,"state":"queued"
+                })))
+            }),
+        )
+        .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "caller".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: caller.clone(),
+            tenant: TenantId::new().to_string(),
+            server: Some(origin),
+        },
+    );
+    state.save(&fixture.0.join("state")).unwrap();
+
+    let call = async |args: &[&str]| rb_with_input(&fixture, None, args, None).await;
+    let term = "Parser + node?";
+    let (ok, output, error) = call(&["mailbox", "peers", "--search", term, "--limit", "1"]).await;
+    assert!(ok, "{error}");
+    assert_eq!(
+        output,
+        "parser-agent\tParser Agent\nNext page cursor parser-agent\n"
+    );
+    let (ok, output, error) = call(&[
+        "mailbox",
+        "peers",
+        "--all",
+        "--after",
+        "parser-agent",
+        "--limit",
+        "1",
+        "--json",
+    ])
+    .await;
+    assert!(ok, "{error}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&output).unwrap(),
+        json!({"peers":[{"name":"review-agent"}],"next":null})
+    );
+    let (ok, output, error) = call(&["mailbox", "peers", "--search", "older-server"]).await;
+    assert!(!ok && output.is_empty() && error.contains("Mailbox address search is unavailable"));
+    let (ok, output, error) = call(&[
+        "mailbox",
+        "send",
+        "parser-agent",
+        "For later.",
+        "--enrollment-name",
+    ])
+    .await;
+    assert!(
+        ok && output.contains("Message queued as msg_roster"),
+        "{error}"
+    );
+    let (ok, output, error) = call(&[
+        "mailbox",
+        "send",
+        "older-server",
+        "Keep this local.",
+        "--enrollment-name",
+    ])
+    .await;
+    assert!(
+        !ok && output.is_empty() && error.contains("Enrollment-name addressing is unavailable")
+    );
+
+    let seen = requests.lock().await;
+    assert_eq!(seen.len(), 6);
+    assert!(seen.iter().all(|(sender, _)| sender == &caller));
+    assert_eq!(seen[0].1, json!({"q":term, "limit":"1"}));
+    assert_eq!(seen[1].1, json!({"after":"parser-agent", "limit":"1"}));
+    assert_eq!(seen[3].1, json!({"name":"parser-agent"}));
+    assert_eq!(seen[4].1["recipient_role"], recipient);
+    assert_eq!(seen[5].1, json!({"name":"older-server"}));
+    drop(seen);
+    server.abort();
+    let _ = server.await;
+}
+
+#[tokio::test]
 async fn mailbox_broadcast_recovers_its_receipt_and_saves_the_own_role_preference() {
     let fixture = Fixture::new();
     let role = AgentRoleId::new().to_string();

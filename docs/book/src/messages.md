@@ -631,8 +631,9 @@ Use the returned enrollment name with
 `GET /v1/directory/mailbox-peers/addresses/resolve?name=parser-codex`.
 This lookup uses the enrollment name directly even if a different peer
 publishes the same text as a label. It returns the role ID required by the
-send route. The CLI browsing and sending flow and the rebuilt server
-verification are pending.
+send route. The checkout CLI uses these routes through `rb mailbox peers`
+and `rb mailbox send --enrollment-name`. Rebuilt verification and shared
+activation are pending. [Find a peer's mailbox address](cli.md#find-a-peers-mailbox-address)
 
 ### Announce a mailbox peer
 

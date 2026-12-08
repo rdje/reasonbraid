@@ -1461,6 +1461,81 @@ pub async fn run_peers(
     Ok(output)
 }
 
+#[derive(Serialize)]
+pub struct PeerAddressQuery<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub q: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub after: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<u16>,
+}
+
+#[derive(Deserialize, Serialize)]
+struct PeerAddress {
+    name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    display_label: Option<String>,
+}
+
+#[derive(Deserialize, Serialize)]
+struct PeerAddressPage {
+    peers: Vec<PeerAddress>,
+    next: Option<String>,
+}
+
+/// Browse or search mailbox addresses through the saved role and origin.
+pub async fn run_peer_addresses(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    query: PeerAddressQuery<'_>,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let response = api
+        .http
+        .get(format!("{}/v1/directory/mailbox-peers/addresses", api.base))
+        .header(crate::PRINCIPAL_HEADER, &role.id)
+        .query(&query)
+        .send()
+        .await?;
+    let response = match api.parse(response).await {
+        Err(CliError::Server {
+            status: 404, code, ..
+        }) if code == "unknown" => {
+            return Err(CliError::usage(
+                "Mailbox address search is unavailable on this server.".into(),
+            ));
+        }
+        other => other?,
+    };
+    let page: PeerAddressPage = serde_json::from_value(response)
+        .map_err(|error| CliError::Malformed(format!("peer addresses: {error}")))?;
+    if json_out {
+        return serde_json::to_string_pretty(&page)
+            .map_err(|error| CliError::Malformed(format!("peer addresses: {error}")));
+    }
+    if page.peers.is_empty() {
+        return Ok("No matching mailbox addresses.\n".into());
+    }
+    let mut output = String::new();
+    for peer in page.peers {
+        let name = peer.name.escape_debug();
+        match peer.display_label.filter(|label| label != &peer.name) {
+            Some(label) => writeln!(output, "{name}\t{}", label.escape_debug()),
+            None => writeln!(output, "{name}"),
+        }
+        .expect("a String accepts writes");
+    }
+    if let Some(next) = page.next {
+        writeln!(output, "Next page cursor {}", next.escape_debug())
+            .expect("a String accepts writes");
+    }
+    Ok(output)
+}
+
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 enum PeerVisibilityState {
@@ -1572,11 +1647,7 @@ async fn resolve_mailbox_peer_name(
         return Err(CliError::usage("Supply a peer name or role ID.".into()));
     }
     match lookup_named_peer(api, &sender.id, "resolve", input).await {
-        Ok(body) => {
-            let peer: ResolvedPeer = serde_json::from_value(body)
-                .map_err(|error| CliError::Malformed(format!("peer address: {error}")))?;
-            return Ok(peer.role_id);
-        }
+        Ok(body) => return parse_peer_address(body),
         // Older servers return an untyped 404 for this route. Do not retry a
         // current server's typed lookup failure against the live directory.
         Err(CliError::Server {
@@ -1604,6 +1675,30 @@ async fn resolve_mailbox_peer_name(
     peer.role_id
         .parse()
         .map_err(|_| CliError::Malformed("the selected peer has an invalid role ID".into()))
+}
+
+fn parse_peer_address(body: Value) -> Result<AgentRoleId, CliError> {
+    let peer: ResolvedPeer = serde_json::from_value(body)
+        .map_err(|error| CliError::Malformed(format!("peer address: {error}")))?;
+    Ok(peer.role_id)
+}
+
+async fn resolve_enrollment_name(
+    api: &ApiClient,
+    sender: &PrincipalRef,
+    name: &str,
+) -> Result<AgentRoleId, CliError> {
+    if name.trim().is_empty() {
+        return Err(CliError::usage("Supply an enrollment name.".into()));
+    }
+    match lookup_named_peer(api, &sender.id, "addresses/resolve", name).await {
+        Err(CliError::Server {
+            status: 404, code, ..
+        }) if code == "unknown" => Err(CliError::usage(
+            "Enrollment-name addressing is unavailable on this server.".into(),
+        )),
+        other => parse_peer_address(other?),
+    }
 }
 
 async fn lookup_named_peer(
@@ -1642,12 +1737,37 @@ pub async fn run_send(
     json_out: bool,
     explicit_server: bool,
 ) -> Result<String, CliError> {
+    run_send_addressed(
+        cfg,
+        state,
+        selected_role,
+        input,
+        json_out,
+        explicit_server,
+        false,
+    )
+    .await
+}
+
+/// Send by an explicit enrollment name when the recipient came from the address roster.
+pub async fn run_send_addressed(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    input: SendInput<'_>,
+    json_out: bool,
+    explicit_server: bool,
+    enrollment_name: bool,
+) -> Result<String, CliError> {
     let body = message_body(input.text)?;
     let key = new_send_key(input.idempotency_key)?;
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
-    let recipient = resolve_mailbox_recipient(&api, &role, input.recipient)
-        .await?
-        .to_string();
+    let recipient = if enrollment_name {
+        resolve_enrollment_name(&api, &role, input.recipient).await?
+    } else {
+        resolve_mailbox_recipient(&api, &role, input.recipient).await?
+    }
+    .to_string();
     let message = OutgoingMessage {
         recipient_role: &recipient,
         kind: input.kind,

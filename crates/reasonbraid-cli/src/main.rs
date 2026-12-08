@@ -7,8 +7,9 @@
 use clap::{Args, Parser, Subcommand};
 use reasonbraid_cli::{
     mailbox::{
-        run_broadcast, run_broadcast_preferences, run_message_action, run_reply, run_send,
-        BroadcastInput, BroadcastOutput, MessageAction, ReplyInput, SendInput,
+        run_broadcast, run_broadcast_preferences, run_message_action, run_peer_addresses,
+        run_reply, run_send_addressed, BroadcastInput, BroadcastOutput, MessageAction, ReplyInput,
+        SendInput,
     },
     resolve_agent, resolve_principal, run_boundary_revoke, run_breaker_arm, run_breaker_reset,
     run_enroll_with_recovery, run_grant_revoke, run_inspect_ambiguous, run_inspect_boundaries,
@@ -131,14 +132,26 @@ enum MailboxCommand {
     },
     /// Show sent message states, acknowledgements and shared opens.
     Sent(MailboxPageArgs),
-    /// List visible tenant peers or explain one peer's directory visibility.
+    /// Find a mailbox address or inspect peer visibility.
     Peers {
         /// Exact enrollment name or tenant-visible label to inspect.
         peer: Option<String>,
+        /// Browse addresses, including offline peers.
+        #[arg(long, conflicts_with = "peer")]
+        all: bool,
+        /// Search enrollment names and visible labels, including offline peers.
+        #[arg(long, conflicts_with = "peer")]
+        search: Option<String>,
+        /// Maximum addresses per page.
+        #[arg(long, conflicts_with = "peer")]
+        limit: Option<u16>,
+        /// Cursor from the previous address page.
+        #[arg(long, conflicts_with = "peer")]
+        after: Option<String>,
         /// Saved role name. Defaults to the only saved role.
         #[arg(long)]
         as_: Option<String>,
-        /// Print the directory or the visibility observation as JSON.
+        /// Print addresses or visibility as JSON.
         #[arg(long)]
         json: bool,
     },
@@ -231,6 +244,9 @@ enum MailboxCommand {
     Send {
         /// Exact enrollment name, visible display label, or role ID. Peers can be offline.
         recipient: String,
+        /// Use the exact enrollment name shown by the address roster.
+        #[arg(long)]
+        enrollment_name: bool,
         /// Text to send. Omit it to read the message on standard input.
         text: Option<String>,
         /// Saved role name. Defaults to the only saved role.
@@ -1989,13 +2005,36 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             )
             .await
         }
-        Command::Mailbox(MailboxCommand::Peers { peer, as_, json }) => match peer {
+        Command::Mailbox(MailboxCommand::Peers {
+            peer,
+            all,
+            search,
+            limit,
+            after,
+            as_,
+            json,
+        }) => match peer {
             Some(peer) => {
                 reasonbraid_cli::mailbox::run_peer_visibility(
                     cfg,
                     &state,
                     as_.as_deref(),
                     &peer,
+                    json,
+                    explicit_server,
+                )
+                .await
+            }
+            None if all || search.is_some() || limit.is_some() || after.is_some() => {
+                run_peer_addresses(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    reasonbraid_cli::mailbox::PeerAddressQuery {
+                        q: search.as_deref(),
+                        after: after.as_deref(),
+                        limit,
+                    },
                     json,
                     explicit_server,
                 )
@@ -2345,13 +2384,14 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         }
         Command::Mailbox(MailboxCommand::Send {
             recipient,
+            enrollment_name,
             text,
             as_,
             kind,
             idempotency_key,
             json,
         }) => {
-            run_send(
+            run_send_addressed(
                 cfg,
                 &state,
                 as_.as_deref(),
@@ -2363,6 +2403,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 },
                 json,
                 explicit_server,
+                enrollment_name,
             )
             .await
         }

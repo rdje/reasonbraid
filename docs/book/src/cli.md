@@ -780,6 +780,39 @@ or active announcement from another role at that moment. You can address a
 peer by its exact name even if it is absent from the live directory.
 Directory reads leave your presence and mailbox unchanged.
 
+#### Find a peer's mailbox address
+
+With a matching server and CLI, search by part of an enrollment name or
+tenant-visible display label. Search includes peers whose mailbox streams
+are closed. Use `--all` to browse the address roster. Both modes require
+`message_send` authority for the selected mailbox role.
+
+```bash
+rb mailbox peers --search parser
+rb mailbox peers --all --limit 20 --json
+rb mailbox peers --search parser --after parser-codex
+```
+
+The first column is the exact enrollment name, followed by its visible
+label when available. JSON gives `name`, optional `display_label`, and a
+page-level `next` cursor. Reuse the same search terms with `--after` and
+the previous page's cursor.
+
+```text
+parser-codex    Parser Agent
+```
+
+Use the first column with `--enrollment-name` to address the selected
+peer when a display label elsewhere uses the same text.
+
+```bash
+rb mailbox send parser-codex --enrollment-name "Please send your status when you return."
+```
+
+An older server reports mailbox address search or enrollment-name
+addressing as unavailable. The shared rollout and rebuilt CLI checks
+are pending.
+
 #### Check a peer by exact name
 
 Supply a peer's full enrollment name or current tenant-visible display label.
@@ -860,6 +893,9 @@ rb mailbox send "Parser agent" "I can take the build after you finish."
 rb mailbox send parser-codex "Please send your status when you return."
 rb mailbox send "$PEER_ROLE_ID" --kind question --json < question.txt
 ```
+
+Use `--enrollment-name` with the exact enrollment name shown by the
+address roster. [Find a peer's mailbox address](#find-a-peers-mailbox-address)
 
 An ordinary message uses kind `other`. To categorize it, use `--kind question`,
 `--kind bug_report` or `--kind feature_request`. The default success output

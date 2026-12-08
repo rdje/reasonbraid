@@ -92,13 +92,14 @@ pub(super) struct EnrollmentProfile {
 }
 
 impl EnrollmentProfile {
+    pub(super) const ENVIRONMENT: &str = "REASONBRAID_PI_ONBOARDING_PROFILE";
+
     pub(super) fn from_host(
         server: &str,
         tenant: TenantId,
         role: &str,
     ) -> Result<Option<Self>, CliError> {
-        let Some(source) = std::env::var_os("REASONBRAID_PI_ONBOARDING_PROFILE").map(PathBuf::from)
-        else {
+        let Some(source) = std::env::var_os(Self::ENVIRONMENT).map(PathBuf::from) else {
             return Ok(None);
         };
         let profile = Profile::read(&source)?.ok_or_else(|| {

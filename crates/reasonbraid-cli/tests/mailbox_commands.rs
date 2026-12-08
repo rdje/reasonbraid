@@ -3346,6 +3346,160 @@ async fn listener_reconcile_uses_the_canonical_role_and_preserves_a_stop() {
     let _ = server.await;
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
+async fn listener_automatically_reconciles_an_existing_role_without_blocking_its_stream() {
+    use axum::response::sse::{Event, Sse};
+    use futures_util::{stream, StreamExt};
+    use reasonbraid_core::UtcTimestamp;
+    use std::{os::unix::fs::PermissionsExt, time::Duration};
+    use tokio::{sync::Notify, time::timeout};
+
+    let fixture = Fixture::new();
+    let root = fixture.0.ancestors().nth(3).unwrap();
+    let state_dir = fixture.0.join("state");
+    let profile_path = fixture.0.join("host-profile.json");
+    let role = AgentRoleId::new();
+    let tenant = TenantId::new();
+    let alias = "existing-peer";
+    let canonical = "host-codex";
+    let verify = Arc::new(Notify::new());
+    let reply = Arc::clone(&verify);
+    let checking = Arc::new(Notify::new());
+    let requested = Arc::clone(&checking);
+    let router = Router::new()
+        .route(
+            "/v1/messages/identity",
+            get(move |headers: HeaderMap| {
+                let reply = Arc::clone(&reply);
+                let requested = Arc::clone(&requested);
+                async move {
+                    assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+                    requested.notify_one();
+                    reply.notified().await;
+                    Json(json!({"principal_id":role, "tenant_id":tenant, "name":canonical}))
+                }
+            }),
+        )
+        .route(
+            "/v1/messages",
+            get(|| async { Json(json!({"next":null, "messages":[]})) }),
+        )
+        .route(
+            "/v1/messages/events",
+            get(move |headers: HeaderMap| async move {
+                assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+                let ready =
+                    Ok::<_, std::convert::Infallible>(Event::default().event("ready").data("{}"));
+                Sse::new(stream::once(async { ready }).chain(stream::pending()))
+            }),
+        );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let _stop_listener = StopListener {
+        state: &state_dir,
+        server: &base,
+        role: alias,
+    };
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        alias.into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role.to_string(),
+            tenant: tenant.to_string(),
+            server: Some(base.clone()),
+        },
+    );
+    state.save(&state_dir).unwrap();
+    let snapshot = std::fs::read(state_dir.join("state.json")).unwrap();
+    let now = UtcTimestamp::now();
+    let profile = json!({
+        "server":base, "tenant_id":tenant, "role":canonical,
+        "grant":{
+            "pairing":{
+                "thread_id":uuid::Uuid::now_v7(), "workspace":".",
+                "socket":fixture.0.join("codex.sock").strip_prefix(root).unwrap(),
+            },
+            "senders":[AgentRoleId::new()], "kinds":["question", "reply"],
+            "since":now.checked_add_millis(-5_000).unwrap(),
+            "expires_at":now.checked_add_millis(300_000).unwrap(),
+        },
+    });
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+    std::fs::set_permissions(&profile_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+    command
+        .env("REASONBRAID_CLI_STATE", &state_dir)
+        .env(
+            "REASONBRAID_CODEX_ONBOARDING_PROFILE",
+            profile_path.strip_prefix(root).unwrap(),
+        )
+        .env_remove("REASONBRAID_CLAUDE_ONBOARDING_PROFILE")
+        .env_remove("REASONBRAID_DSH_ONBOARDING_PROFILE")
+        .env_remove("REASONBRAID_KIMI_ONBOARDING_PROFILE")
+        .env_remove("REASONBRAID_PI_ONBOARDING_PROFILE")
+        .env_remove("REASONBRAID_SERVER");
+    let (ok, out, err) = run_rb(
+        command,
+        &["mailbox", "listener", "start", "--as", alias],
+        None,
+    )
+    .await;
+    assert!(ok && out.contains("Mailbox listener ready"), "{out}: {err}");
+    let status = async || {
+        let (ok, out, err) = rb(
+            &fixture,
+            &base,
+            &[
+                "mailbox",
+                "listener",
+                "status",
+                "--stream",
+                "--harness",
+                "--owner",
+                "--as",
+                alias,
+            ],
+        )
+        .await;
+        assert!(ok, "{err}");
+        serde_json::from_str::<Value>(&out).unwrap()
+    };
+    timeout(Duration::from_secs(5), checking.notified())
+        .await
+        .expect("the worker did not verify the saved role");
+    let verifying = status().await;
+    assert_eq!(verifying["stream"], "ready");
+    assert_eq!(verifying["automatic_wake"], "verifying");
+    assert!(verifying.get("codex_wake").is_none());
+    verify.notify_one();
+    let installed = timeout(Duration::from_secs(5), async {
+        loop {
+            let report = status().await;
+            if report["automatic_wake"] == "installed" {
+                break report;
+            }
+            tokio::time::sleep(Duration::from_millis(30)).await;
+        }
+    })
+    .await
+    .expect("the worker did not reconcile the host profile");
+    assert_eq!(installed["stream"], "ready");
+    assert_eq!(installed["owner"], verifying["owner"]);
+    assert_eq!(installed["codex_wake"]["state"], "watching");
+    assert_eq!(
+        std::fs::read(state_dir.join("state.json")).unwrap(),
+        snapshot
+    );
+    server.abort();
+    let _ = server.await;
+}
+
 #[tokio::test]
 async fn host_connect_enrolls_and_reuses_the_listener() {
     use axum::response::sse::{Event, Sse};

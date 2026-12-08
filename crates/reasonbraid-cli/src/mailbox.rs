@@ -228,6 +228,18 @@ enum HostWakeProfile {
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 impl HostWakeProfile {
+    fn configured() -> bool {
+        [
+            codex_wake::managed::EnrollmentProfile::ENVIRONMENT,
+            claude_wake::EnrollmentProfile::ENVIRONMENT,
+            kimi_managed_wake::EnrollmentProfile::ENVIRONMENT,
+            pi_managed_wake::EnrollmentProfile::ENVIRONMENT,
+            dsh_managed_wake::EnrollmentProfile::ENVIRONMENT,
+        ]
+        .into_iter()
+        .any(|name| std::env::var_os(name).is_some())
+    }
+
     fn read(server: &str, tenant: TenantId, role: &str) -> Result<Option<Self>, CliError> {
         let mut profiles = [
             codex_wake::managed::EnrollmentProfile::from_host(server, tenant, role)?
@@ -253,7 +265,7 @@ impl HostWakeProfile {
         cfg: &Config,
         api: &ApiClient,
         role: &PrincipalRef,
-    ) -> Result<String, CliError> {
+    ) -> Result<HostWakeInstallation, CliError> {
         let (harness, result) = match self {
             Self::Codex(profile) => ("Codex", profile.install(cfg, api, role)),
             Self::Claude(profile) => ("Claude Code", profile.install(cfg, api, role)),
@@ -264,14 +276,28 @@ impl HostWakeProfile {
         let installed = result.map_err(|error| {
             CliError::state(format!("Could not configure {harness} wake. {error}"))
         })?;
-        let action = if installed {
+        Ok(HostWakeInstallation { harness, installed })
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+struct HostWakeInstallation {
+    harness: &'static str,
+    installed: bool,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+impl HostWakeInstallation {
+    fn describe(&self) -> String {
+        let action = if self.installed {
             "Saved the host"
         } else {
             "Kept the current"
         };
-        Ok(format!(
-            "{action} {harness} wake grant. Check rb mailbox listener status --harness.\n"
-        ))
+        format!(
+            "{action} {} wake grant. Check rb mailbox listener status --harness.\n",
+            self.harness
+        )
     }
 }
 
@@ -398,6 +424,7 @@ pub async fn run_connect(
         let role = resolve_principal(writer.state(), &name)?;
         profile
             .install(cfg, &api, &role)
+            .map(|installation| installation.describe())
             .map_err(|error| match error {
                 CliError::State(detail) => {
                     CliError::state(format!("Saved the mailbox connection. {detail}"))
@@ -459,8 +486,28 @@ pub async fn run_listener_reconcile(
             CliError::usage("Choose a saved role name to reconcile its listener.".into())
         })?;
     let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
-    let identity = mailbox_identity(&api, &role.id).await?;
-    if identity.principal_id != saved.id || identity.tenant_id != saved.tenant {
+    let (tenant, canonical_name) = verified_mailbox_enrollment(&api, &role, saved).await?;
+    let profile = HostWakeProfile::read(&api.base, tenant, &canonical_name)?.ok_or_else(|| {
+        CliError::usage("Provide a host wake profile for this mailbox role.".into())
+    })?;
+    let harness = profile.install(cfg, &api, &role)?.describe();
+    let listener = run_listener_start(cfg, state, Some(name), explicit_server, true)
+        .await
+        .map_err(|error| CliError::state(format!("Applied the host wake profile. {error}")))?;
+    Ok(format!("{listener}{harness}"))
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+async fn verified_mailbox_enrollment(
+    api: &ApiClient,
+    role: &PrincipalRef,
+    saved: &StoredPrincipal,
+) -> Result<(TenantId, String), CliError> {
+    let identity = mailbox_identity(api, &role.id).await?;
+    if identity.principal_id != saved.id
+        || role.id != saved.id
+        || identity.tenant_id != saved.tenant
+    {
         return Err(CliError::state(
             "The server did not verify the saved mailbox role and tenant.".into(),
         ));
@@ -469,14 +516,7 @@ pub async fn run_listener_reconcile(
         .tenant_id
         .parse()
         .map_err(|_| CliError::Malformed("the server returned an invalid mailbox tenant".into()))?;
-    let profile = HostWakeProfile::read(&api.base, tenant, &identity.name)?.ok_or_else(|| {
-        CliError::usage("Provide a host wake profile for this mailbox role.".into())
-    })?;
-    let harness = profile.install(cfg, &api, &role)?;
-    let listener = run_listener_start(cfg, state, Some(name), explicit_server, true)
-        .await
-        .map_err(|error| CliError::state(format!("Applied the host wake profile. {error}")))?;
-    Ok(format!("{listener}{harness}"))
+    Ok((tenant, identity.name))
 }
 
 fn mailbox_role_name<'a>(
@@ -757,6 +797,14 @@ pub fn run_listener_status(
         };
     }
     if with_harness {
+        let automatic = path.join("managed/wake-reconcile");
+        if MailboxRecord::is_owned(&automatic)? {
+            if let Some(bytes) = MailboxRecord::read_current(&automatic)? {
+                let observation: WakeReconcileStatus = serde_json::from_slice(&bytes)
+                    .map_err(|_| CliError::state("Invalid automatic wake status.".into()))?;
+                status["automatic_wake"] = json!(observation);
+            }
+        }
         status["harness"] = kimi_cli::status(&path)?;
         if let Some(wake) = kimi_managed_wake::status(&path)? {
             status["harness"]["wake"] = wake;
@@ -866,6 +914,71 @@ fn listener_should_run(control: Option<Vec<u8>>) -> Result<bool, CliError> {
     }
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[derive(Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum WakeReconcileStatus {
+    Verifying,
+    IdentityUnavailable,
+    ProfileUnavailable,
+    InstallationPending,
+    Installed,
+    Preserved,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+async fn watch_host_wake_profile(
+    cfg: &Config,
+    api: &ApiClient,
+    role: &PrincipalRef,
+    saved: Option<&StoredPrincipal>,
+    managed: &std::path::Path,
+    running: impl Fn() -> Result<bool, CliError>,
+) {
+    use WakeReconcileStatus::*;
+
+    let Some(saved) = saved.filter(|_| HostWakeProfile::configured()) else {
+        return std::future::pending().await;
+    };
+    let record =
+        state_store::MailboxRecord::open_with_observers(&managed.join("wake-reconcile")).ok();
+    let publish = |status| {
+        if let Some(record) = &record {
+            let _ = record.publish(json!(status).to_string().as_bytes());
+        }
+    };
+    let mut previous = Verifying;
+    publish(previous);
+    while running().unwrap_or(false) {
+        let enrollment = verified_mailbox_enrollment(api, role, saved).await;
+        if !running().unwrap_or(false) {
+            break;
+        }
+        let status = match enrollment {
+            Ok((tenant, name)) => match HostWakeProfile::read(&api.base, tenant, &name) {
+                Ok(Some(profile)) => match profile.install(cfg, api, role) {
+                    Ok(installation) if installation.installed => Installed,
+                    Ok(_) => Preserved,
+                    Err(_) => InstallationPending,
+                },
+                Ok(None) | Err(_) => ProfileUnavailable,
+            },
+            Err(_) => IdentityUnavailable,
+        };
+        if previous != status {
+            publish(status);
+            previous = status;
+        }
+        if matches!(status, Installed | Preserved) {
+            break;
+        }
+        tokio::time::sleep(Duration::from_secs(30)).await;
+    }
+    // Keep this run's status observable until the worker stops.
+    std::future::pending::<()>().await;
+    drop(record);
+}
+
 /// Observe a saved role in the foreground with a local, role-scoped stop request.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub async fn run_managed_listener(
@@ -879,7 +992,12 @@ pub async fn run_managed_listener(
 ) -> Result<(), CliError> {
     use state_store::MailboxRecord;
 
-    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let name = mailbox_role_name(state, selected_role)?;
+    let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
+    let saved = state
+        .principals
+        .get(name)
+        .filter(|saved| saved.id == role.id && saved.kind == "role");
     let path = listener_path(cfg, &api, &role);
     let _ownership = claim_listener(&path, supervised_by.is_some())?;
     let managed = path.join("managed");
@@ -961,6 +1079,7 @@ pub async fn run_managed_listener(
     let result = tokio::select! {
         result = stop => result,
         result = receive => result,
+        () = watch_host_wake_profile(cfg, &api, &role, saved, &managed, running) => Ok(()),
         () = claude_wake::watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
         () = kimi_managed_wake::watch(cfg, &api, &role.id, &path, changes.clone(), running) => Ok(()),
         () = dsh.watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),

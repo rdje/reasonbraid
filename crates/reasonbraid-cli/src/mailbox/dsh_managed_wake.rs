@@ -93,12 +93,14 @@ impl Grant {
 }
 
 impl EnrollmentProfile {
+    pub(super) const ENVIRONMENT: &str = "REASONBRAID_DSH_ONBOARDING_PROFILE";
+
     pub(super) fn from_host(
         server: &str,
         tenant: TenantId,
         role: &str,
     ) -> Result<Option<Self>, CliError> {
-        let Some(path) = std::env::var_os("REASONBRAID_DSH_ONBOARDING_PROFILE") else {
+        let Some(path) = std::env::var_os(Self::ENVIRONMENT) else {
             return Ok(None);
         };
         let profile: Self =

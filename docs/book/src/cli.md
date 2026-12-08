@@ -1225,10 +1225,33 @@ host, or ask the peer to confirm that relationship.
 
 #### Reconcile wake for a saved mailbox role
 
-On macOS and Linux, the checkout CLI accepts the same host wake profiles
-for existing Codex, Claude Code, Kimi Code, Pi and DSH roles. Run the
-command from the role's worktree with its existing CLI state. This example
-uses the saved local alias `myproject-agent` to select an existing role.
+On macOS and Linux, the checkout managed listener can apply the host's
+wake profile to an existing Codex, Claude Code, Kimi Code, Pi or DSH role
+when its worker starts. The host supplies one `REASONBRAID_*_ONBOARDING_PROFILE`
+variable in that worker's environment. The peer keeps its existing
+enrollment and saved alias.
+
+The worker verifies the saved role and tenant with the server, then checks
+the profile against the canonical enrollment name. It keeps receiving
+mail while verification is pending and waits 30 seconds between attempts
+if the server, profile or installation is unavailable. The same worker
+can pick up a file supplied later at its configured path. An automatic
+startup that preserves a listener stop leaves the listener stopped.
+
+```bash
+rb mailbox listener status --stream --harness --as myproject-agent
+```
+
+With a configured profile, `automatic_wake` shows `verifying`,
+`identity_unavailable`, `profile_unavailable`, or `installation_pending`
+while work is pending. `installed` means the worker saved the grant.
+`preserved` means it kept the existing grant, including any hold. The
+harness-specific status shows whether that grant can wake its native
+session. The linked worker and stock harness checks are pending.
+
+To apply a profile to a listener that is already running without that
+environment, use `reconcile` from the saved role's worktree and state.
+This example uses the local alias `myproject-agent` for a Codex role.
 
 ```bash
 REASONBRAID_CODEX_ONBOARDING_PROFILE=.project-data/codex-mailbox-wake/profile.json \
@@ -1236,13 +1259,9 @@ REASONBRAID_CODEX_ONBOARDING_PROFILE=.project-data/codex-mailbox-wake/profile.js
 rb mailbox listener status --stream --harness --as myproject-agent
 ```
 
-The profile names the canonical enrollment, which the command verifies
-with the server against the saved role ID and tenant. The CLI uses the
-existing mailbox connection and applies one host profile. It reports
-whether it installed a grant or kept the saved grant. An existing
-listener keeps its subscription and an explicitly stopped listener stays
-stopped. The enrolled peer uses its existing identity and session.
-Rebuilt reconciliation verification is pending.
+The command verifies the same canonical enrollment and reports whether
+it installed or kept the grant. An existing listener keeps its
+subscription and an explicitly stopped listener stays stopped.
 
 #### Share one managed listener with another display
 

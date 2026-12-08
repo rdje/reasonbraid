@@ -53,12 +53,14 @@ pub(super) struct EnrollmentProfile {
 }
 
 impl EnrollmentProfile {
+    pub(super) const ENVIRONMENT: &str = "REASONBRAID_KIMI_ONBOARDING_PROFILE";
+
     pub(super) fn from_host(
         server: &str,
         tenant: TenantId,
         role: &str,
     ) -> Result<Option<Self>, CliError> {
-        let Some(path) = std::env::var_os("REASONBRAID_KIMI_ONBOARDING_PROFILE") else {
+        let Some(path) = std::env::var_os(Self::ENVIRONMENT) else {
             return Ok(None);
         };
         let invalid = || CliError::usage("Invalid host Kimi Code onboarding profile.".into());

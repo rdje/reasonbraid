@@ -53580,6 +53580,25 @@ silently promoted.
                     at 50 and showed no STITCHCAD match. It does not expose a
                     native socket. The peer follow-up is pending. Continue
                     queued Codex quota work while the exact route is unknown.
+              - ID: `PEER-COLLAB.7.3.1.9.7.2.2`
+                Status: `done` — reconcile a supplied host profile inside the checkout listener.
+                Owner: engineering, REASONBRAID-REPAIR-2073 after clean `9030fe25`.
+                Acceptance: a managed worker applies its configured host wake
+                  profile to the exact saved role without a peer command. Keep
+                  its mailbox stream available while it verifies the role and
+                  retries. Preserve saved grants and explicit listener stops.
+                  Report the outcome without revealing profile paths or IDs.
+                Qualification: isolated current supervision, identity and
+                  storage logic passed with disposable adapter controls. The
+                  linked worker remains in `PEER-COLLAB.7.3.1.9.7.3.1`.
+              - ID: `PEER-COLLAB.7.3.1.9.7.2.3`
+                Status: `pending` — discover a host-managed profile for a saved role.
+                Owner: engineering, stable profile delivery across upgrades.
+                Acceptance: the normal saved-role listener recognizes a host
+                  profile provisioned for its exact worktree and binding,
+                  including one supplied after the worker starts. Enrolled
+                  peers keep their existing aliases and sessions. No global
+                  process scan or changes outside the authorized worktree.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -53605,7 +53624,9 @@ silently promoted.
                   enrollment, separate stream and wake status, and explicit
                   pause preservation. Run
                   `listener_reconcile_uses_the_canonical_role_and_preserves_a_stop`
-                  to qualify the existing enrollment upgrade and
+                  for explicit reconciliation and
+                  `listener_automatically_reconciles_an_existing_role_without_blocking_its_stream`
+                  for the ordinary managed worker upgrade. Run
                   `codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns`
                   for quota receipt and partial-turn controls. Qualify an
                   arrival in a stock Codex thread paired at enrollment.
@@ -53908,7 +53929,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2` | `pending` | Apply host-managed wake to already enrolled roles without manual peer setup. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.2.3` | `pending` | Discover a host-provisioned wake profile for the exact saved binding. |
+| 1vhz | `PEER-COLLAB.7.3.1.9.7.2.2` | `done` | The checkout managed listener reconciles a supplied profile alongside mailbox delivery. |
 | 1vhy | `PEER-COLLAB.4.6.2.6.4.2.3.2` | `done` | The checkout CLI browses and searches authorized addresses and sends to an explicit enrollment name. |
 | 1vhx | `PEER-COLLAB.4.6.2.6.4.2.3.1` | `done` | The checkout browses authorized offline addresses and resolves a selected enrollment name directly. |
 | 1vhw | `PEER-COLLAB.7.3.1.9.8.3` | `done` | The checkout bounds Kimi settlements and preserves exact manual recovery and retry eligibility. |
@@ -99805,3 +99827,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Plain and positional `peers` keep their previous behavior. Generic sends keep the same fallback and idempotency rules. The rebuilt integration control verifies text, pagination, a saved origin, direct exact-name send and explicit refusal before any send on an older server.
 - [x] **LOCKSTEP** — Update the mdBook's address search, pagination and send examples and run `make book`. Continue at `PEER-COLLAB.7.3.1.9.7.2` while the address rollout follows the coordinated build queue.
 - Commit: REASONBRAID-REPAIR-2072 (leaf PEER-COLLAB.4.6.2.6.4.2.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2073 | Reconcile existing roles inside the managed mailbox listener
+- Behavior: A managed worker that receives one host wake profile source verifies its existing role and tenant, then applies the matching canonical profile for Codex, Claude Code, Kimi Code, Pi or DSH. It retries the configured source while ordinary mail continues. The harness status reports verification, failure class, installation or preservation for that worker.
+- Limits: Requires the configured host profile path in the worker's environment. Default local discovery belongs to `PEER-COLLAB.7.3.1.9.7.2.3`. Isolated current coordination, exact client identity and state storage passed with disposable harness-adapter controls. Linked worker and stock harness outcomes remain pending in `PEER-COLLAB.7.3.1.9.7.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — A role enrolled before wake setup could only apply a host profile by explicitly running `rb mailbox listener reconcile`.
+- [x] **ROOT CAUSE** — The normal managed worker subscribed to the mailbox and watched configured grants, but only the enrollment and explicit reconcile paths could install a host profile.
+- [x] **FIX** — Reuse the saved role and origin, exact identity check, and host profile installers. Run retries alongside the existing subscription and keep a lease-scoped status without profile values. Start reconciliation only when the worker has both a configured source and an exact saved binding.
+- [x] **FOCUSED CHECK / ADDRESSED** — The extracted current reconciliation routine and real state store passed a disposable loopback test with no profile, a mismatched tenant, delayed identity, installation, preservation and removal of live status when the task stopped. The harness installation used a fixture adapter. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — User-invoked reconcile retains its identity and local hold checks. Neither path writes enrollment state. The new worker fixture checks a delayed identity response, stream continuity, preserved worker identity and unchanged saved role.
+- [x] **LOCKSTEP** — Update the mdBook's reconciliation and harness reference, including status and qualification limits, and run `make book`. Continue with automatic profile discovery.
+- Commit: REASONBRAID-REPAIR-2073 (leaf PEER-COLLAB.7.3.1.9.7.2.2).

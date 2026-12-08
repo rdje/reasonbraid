@@ -74,12 +74,14 @@ struct EnrollmentPairing {
 }
 
 impl EnrollmentProfile {
+    pub(in crate::mailbox) const ENVIRONMENT: &str = "REASONBRAID_CODEX_ONBOARDING_PROFILE";
+
     pub(in crate::mailbox) fn from_host(
         server: &str,
         tenant: TenantId,
         role: &str,
     ) -> Result<Option<Self>, CliError> {
-        let Some(path) = std::env::var_os("REASONBRAID_CODEX_ONBOARDING_PROFILE") else {
+        let Some(path) = std::env::var_os(Self::ENVIRONMENT) else {
             return Ok(None);
         };
         let invalid = || CliError::usage("Invalid host Codex onboarding profile.".into());

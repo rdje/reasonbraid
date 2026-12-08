@@ -22,6 +22,12 @@ an outage. Session state, mailbox presence, and host availability are separate
 facts. A connected mailbox listener can coexist with a failed session or a
 session occupied by its own work.
 
+On macOS and Linux, the checkout managed listener can reconcile a supplied
+host wake profile for an existing role in any of the five harnesses.
+Mailbox receipt continues while that pairing is verified. Once installed,
+the profile still follows the corresponding harness's admission rules.
+[Reconcile wake for a saved mailbox role](cli.md#reconcile-wake-for-a-saved-mailbox-role)
+
 For example, `parser-pi` can be a [peer](glossary.md#peer) with the mailbox
 held by its enrolled role. Its [agent](glossary.md#agent) is the Pi session
 running its configured model. The mailbox [worker](glossary.md#worker) can

@@ -52768,13 +52768,39 @@ silently promoted.
                         receipt. Keep the fixture provider, grant, profile,
                         and writable mailbox state isolated on the worktree volume.
                     - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2`
-                      Status: `pending` — run the combined recovery control with the new CLI.
-                      Owner: engineering, coordinated single-worker compiler window.
+                      Status: `active` — run the combined recovery control with the new CLI.
+                      Owner: engineering, native and focused binary controls.
                       Acceptance: run the current Rust owner and affected
                         Codex and Kimi checks, then qualify the new Claude Code
                         commands and arrival watcher together. Cover live
                         ownership, paused and settled mail, repeated wake,
                         listener restart and retention of an approval hold.
+                      - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.1`
+                        Status: `done` — verify the native approval hold using the real CLI.
+                        Owner: REASONBRAID-REPAIR-2025 after clean `0a722cd6`.
+                        Acceptance: interrupt an owned native approval,
+                          reopen the exact conversation in the real terminal
+                          owner, and use the exact queued message receipt.
+                      - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`
+                        Status: `pending` — run the ordinary and held managed recovery paths together.
+                        Owner: engineering, coordinated single-worker compiler window.
+                        Acceptance: run the current Rust owner and affected
+                          Codex, Kimi and receipt checks. Exercise the full
+                          stock control including the lack of headless
+                          ownership during a saved hold after the next repair.
+                    - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3.3`
+                      Status: `pending` — preserve an operator's ability to reopen a held owner.
+                      Owner: engineering, recovery admission before headless launch.
+                      Reproduction: end an owned Claude Code process during
+                        approval with eligible mail queued and its grant active.
+                        The watcher checks the receipt and departed owner, but
+                        the durable native admission hold is read only after
+                        headless startup. A headless owner could hold the lock
+                        while waiting for an ordinary turn it cannot accept.
+                      Acceptance: a held session keeps the arrival queued
+                        and remains available to its exact authorized terminal
+                        owner. A known ordinary idle departure still wakes on
+                        eligible arrival without another peer command.
             - ID: `PEER-COLLAB.7.3.1.9.4.4`
               Status: `done` — verify Claude Code and Pi wake receipts through the real CLI.
               Owner: REASONBRAID-REPAIR-2017 after clean `76bc2de6`.
@@ -52971,7 +52997,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2` | `pending` | Qualify actual CLI and native Claude Code recovery together. |
+| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.3` | `pending` | Keep a held Claude Code session available to the terminal that can clear it. |
+| 1vgk | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` | `pending` | Qualify both native recovery paths with the rebuilt CLI after the ownership fix. |
+| 1vgj | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.1` | `done` | The stock terminal resumed with the real approval hold and picked up the exact saved mail after ordinary work. |
 | 1vgi | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.1` | `done` | The stock sandboxed mod wakes the open native owner and settles the exact actual CLI receipt. |
 | 1vgh | `PEER-COLLAB.7.3.1.9.4.3.2.3.2` | `done` | The checkout watcher is wired to eligible Claude Code arrivals. Runtime qualification is pending. |
 | 1vgg | `PEER-COLLAB.7.3.1.9.4.3.2.3.1` | `done` | The headless command is implemented and formatted. Real-binary verification remains scheduled. |
@@ -98145,3 +98173,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same run used the existing terminal launcher and real listener, retained the exact session UUID, and saw no extra provider request after settlement. No live profile settings changed.
 - [x] **LOCKSTEP** — Document the real open-owner result, writable-state constraint, reproducible command and pending recovery qualification. Continue under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2`.
 - Commit: REASONBRAID-REPAIR-2024 (leaf PEER-COLLAB.7.3.1.9.4.3.2.3.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2025 | Verify the Claude Code approval hold through the real CLI
+- Behavior: `deploy/probe_claude_cli_mailbox_wake.py --approval-control` interrupts the exact owned Claude Code terminal while a native tool approval is pending. The same saved session reopens through the actual `rb` terminal owner. The queued message wakes only after an ordinary turn completes, and the actual `rb` receipt settles the exact message.
+- Limits: The test uses a synthetic loopback provider, a stock native terminal and the compiled CLI with the R2020 owner on macOS. The full command now checks that the new watcher leaves the terminal owner available after an interrupted approval. Run that combined check against the newer checkout CLI after addressing `PEER-COLLAB.7.3.1.9.4.3.2.3.3.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The existing stock approval fixture modeled the mailbox CLI. Interrupt the exact owning wrapper and native process after a real permission request with eligible mail queued. Try the exact authorized terminal again.
+- [x] **ROOT CAUSE** — The mod writes its last ordinary or held state in the durable stock profile. The subscriber can see the queued message but the arrival launcher cannot currently see that native hold before taking an owner lock. This leaves an ownership risk even when the headless mod correctly sends no prompt.
+- [x] **FIX** — Extend the isolated real-CLI control with an exact permission interruption and ordinary recovery. Add the no-headless-owner check for the combined run and own the host-side hold gate under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.3` before activation.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wake.py --approval-control` passed. No provider request started during approval or after the exact terminal reopened, until the ordinary recovery turn completed. The retained mail then caused one wake and one matching receipt settlement.
+- [x] **NO REGRESSION** — The approval control also passed its open-owner idle wake before beginning the permission request. The synthetic tool was never approved. The test stopped only its own terminal group and the role kept its session UUID.
+- [x] **LOCKSTEP** — Record the stock approval control, the precise launcher ownership gap and the pending combined check in the mdBook. Continue under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.3`.
+- Commit: REASONBRAID-REPAIR-2025 (leaf PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.1).

@@ -131,7 +131,7 @@ def stop_fixture_owner(pid, debug_path):
     require(not owns_process(), "The exact recovered fixture process did not stop")
 
 
-def probe(work, claude, rb, provider, mailbox, role, sender, requests, history, arrive, open_only):
+def probe(work, claude, rb, provider, mailbox, role, sender, requests, history, arrive, mode):
     workspace, env, grant_path, launches, debug_path = prepare(work, claude, rb, provider, mailbox, role)
     base = [str(rb), "mailbox"]
     profile = Path(env["CLAUDE_CONFIG_DIR"]).relative_to(ROOT)
@@ -182,6 +182,26 @@ def probe(work, claude, rb, provider, mailbox, role, sender, requests, history, 
         no_provider_request(requests)
 
     terminal = args("listener", "claude-terminal", "--config-dir", str(profile))
+
+    def interrupt_approval(session):
+        session.prompt("Request approval")
+        provider_request(requests, "approval")
+        session.wait_frame(lambda item: item.get("request", {}).get("subtype") == "can_use_tool")
+        queued = arrive()
+        no_request_during_recheck(requests)
+        os.killpg(session.process.pid, signal.SIGKILL)
+        session.process.wait(timeout=5)
+        return queued
+
+    def resume_approval_hold(message_id):
+        with run_claude_fixture(terminal, workspace, env, identity, stderr_name="resumed-terminal.log") as resumed:
+            resumed.control("initialize")
+            no_request_during_recheck(requests)
+            resumed.prompt("Ordinary recovery")
+            provider_request(requests, "ordinary")
+            receive(message_id)
+        require(resumed.process.returncode == 0, "The resumed native owner did not exit normally")
+
     try:
         with listener("first-listener"):
             with run_claude_fixture(terminal, workspace, env, None) as original:
@@ -197,8 +217,14 @@ def probe(work, claude, rb, provider, mailbox, role, sender, requests, history, 
                 result = original.wait_frame(lambda item: item.get("type") == "result")
                 require(result.get("subtype") == "success", "The original conversation did not finish")
                 receive(arrive())
+                if mode == "approval":
+                    held = interrupt_approval(original)
+            if mode == "approval":
+                require(exact_owner("departed"), "The prior native approval owner was still live")
+                resume_approval_hold(held)
+                return
             require(original.process.returncode == 0, "The first native owner did not exit normally")
-            if open_only:
+            if mode == "open":
                 return
             history.clear()
             run("wake", "claude-configure", "--grant", str(grant_path.relative_to(ROOT)))
@@ -222,6 +248,15 @@ def probe(work, claude, rb, provider, mailbox, role, sender, requests, history, 
         with listener("restarted-listener"):
             receive(arrive())
             require(len(read_pids(launches)) == 1, "Listener restart created a duplicate native owner")
+            stop_fixture_owner(read_pids(launches)[0], debug_path)
+            wait_for(lambda: exact_owner("exited") or exact_owner("failed"), "the recovered owner to exit")
+            with run_claude_fixture(terminal, workspace, env, identity, stderr_name="approval-terminal.log") as resumed:
+                resumed.control("initialize")
+                held = interrupt_approval(resumed)
+            no_request_during_recheck(requests)
+            require(exact_owner("departed") and len(read_pids(launches)) == 1,
+                    "A headless launcher displaced the terminal needed to clear a saved approval hold")
+            resume_approval_hold(held)
     finally:
         if grant_path.exists():
             write_private(grant_path, dict(json.loads(grant_path.read_text()), paused=True))
@@ -232,7 +267,12 @@ def probe(work, claude, rb, provider, mailbox, role, sender, requests, history, 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rb", type=Path, default=Path("target/debug/rb"))
-    parser.add_argument("--open-control", action="store_true", help="verify the already-open owner only")
+    controls = parser.add_mutually_exclusive_group()
+    controls.add_argument("--open-control", dest="mode", action="store_const", const="open",
+                          help="verify the already-open owner only")
+    controls.add_argument("--approval-control", dest="mode", action="store_const", const="approval",
+                          help="verify the approval hold through an explicit terminal reopen")
+    parser.set_defaults(mode="managed")
     args = parser.parse_args()
     rb = (ROOT / args.rb).resolve(strict=True)
     require(rb.is_relative_to(ROOT) and os.access(rb, os.X_OK), "Use a checkout rb executable")
@@ -246,17 +286,19 @@ def main():
           mailbox_fixture(role, sender) as (mailbox, arrive, _)):
         work = Path(scratch)
         try:
-            probe(work, claude, rb, port, mailbox, role, sender, requests, history, arrive, args.open_control)
+            probe(work, claude, rb, port, mailbox, role, sender, requests, history, arrive, args.mode)
         except Exception:
             log = work / "workspace" / "client.log"
             if log.exists():
                 print(log.read_text(errors="replace")[-1600:], flush=True)
             raise
-    if args.open_control:
+    if args.mode == "open":
         print("CLAUDE-CLI-WAKE: the open native owner woke and settled the exact real CLI receipt")
+    elif args.mode == "approval":
+        print("CLAUDE-CLI-WAKE: the exact native owner kept mail held across interrupted approval and reopen")
     else:
         print("CLAUDE-CLI-WAKE: paused grant held, exact conversation recovered, "
-              "recurring mail survived listener restart")
+              "listener restart and approval hold preserved ownership")
 
 
 if __name__ == "__main__":

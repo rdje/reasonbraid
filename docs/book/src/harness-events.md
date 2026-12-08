@@ -288,9 +288,21 @@ the real CLI settled the exact message receipt.
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wake.py --open-control
 ```
 
-Omit `--open-control` to exercise the checkout's managed restart path.
-That check requires a rebuilt `rb` with the recovery commands. Its
-qualification is pending.
+Run the approval control to interrupt the actual terminal owner during a
+stock native permission request. The original conversation keeps its
+queued message when the exact terminal reopens. In the control, the next
+ordinary turn completes, then wake settles the exact message receipt.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wake.py --approval-control
+```
+
+Run without a control flag to exercise the checkout's managed restart
+path. It requires a rebuilt `rb` with the new recovery commands. The
+combined check also verifies that a saved approval hold keeps the exact
+terminal available to reopen. The current arrival launcher can take the
+owner lock before the mod reads that hold. The host-side hold gate and
+the combined runtime qualification are pending.
 
 ## Kimi Code
 

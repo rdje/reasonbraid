@@ -201,6 +201,7 @@ export function apply(ctx, config) {
 
             opening = true;
             let refusal = "unavailable";
+            const revision = admissionRevision;
             try {
                 managedOwner = await ctx.agents.resume({
                     resumeSessionId: session,
@@ -216,6 +217,7 @@ export function apply(ctx, config) {
                         }
                     },
                 });
+                if (owner === managedOwner.agent && revision === admissionRevision) ordinaryIdle = true;
                 return "opened";
             } catch {
                 return refusal;
@@ -227,7 +229,7 @@ export function apply(ctx, config) {
             if (!managedOwner || managedOwner.agent !== owner) return "unpaired";
             const phase = state(role, session);
             if (phase === "unpaired" || phase === "busy" || phase === "approval") return phase;
-            if (wake) return "receipt_pending";
+            if (wake && (!wake.outcome || wake.outcome === "completed")) return "receipt_pending";
             await managedOwner.dispose();
             return "released";
         },
@@ -277,6 +279,6 @@ export function apply(ctx, config) {
     ctx.provide("reasonbraidMailboxPairing", service);
     if (config.grant !== undefined) {
         if (!relativePath(config.grant)) throw new Error("Supply a worktree-relative DSH wake grant path.");
-        watchMailbox(ctx, binding, service, config.grant);
+        watchMailbox(ctx, binding, service, config.grant, recover);
     }
 }

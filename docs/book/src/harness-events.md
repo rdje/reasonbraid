@@ -582,8 +582,8 @@ An interruption after native completion recovered the original receipt
 without another provider request. An unused reservation was recovered
 and dispatched once. An uncertain dispatch remained held.
 
-The stock arrival checks open the saved native session explicitly.
-Arrival-triggered reopen and host-managed enrollment are pending.
+The live-session control opens the saved native session explicitly. The
+managed recovery control below starts it from an eligible arrival.
 
 ### Acquire a saved DSH session without a prompt
 
@@ -600,6 +600,44 @@ On stock DSH 0.2.2-rc.5, the pairing control acquired and released an
 ordinary session without a model request. It also verified a competing
 process, an interrupted approval, and retained input in the saved native
 queue. [DSH 0.2.2-rc.5 agent ownership contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/docs/subsystems/core.md#the-agent-handle)
+
+### Wake an ordinarily closed DSH session on arrival
+
+The host can keep a private DSH supervisor profile running with the same
+pairing and grant. Configure both `grant` and `managedRecovery` in the
+pairing plugin. Use the saved DSH session ID and same physical worktree the
+terminal used. The mailbox listener runs for the same enrolled role.
+
+```json
+{
+  "role": "myproject-dsh-main",
+  "session": "example-saved-dsh-session",
+  "workspace": ".",
+  "grant": ".project-data/dsh-mailbox/grant.json",
+  "managedRecovery": true
+}
+```
+
+When matching mail arrives and no native session is active, the supervisor
+reopens the saved conversation under DSH's write lease. It records
+dispatch and submits the fixed inbox check after checking that the grant
+and native state still permit it. The supervisor settles the receipt and
+yields its temporary owner, leaving the conversation available to the
+terminal again. A competing live owner leaves mail queued. The supervisor
+can retry after that owner exits. A paused or expired grant or a retained
+native hold keeps the arrival queued.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py
+```
+
+The stock DSH control passed two wakes after ordinary close using the
+rebuilt CLI, a private supervisor profile, and a synthetic mailbox and
+provider. It verified original history and native owner release, including
+when a terminal owned the session between arrivals. It also checked a
+paused grant, an expired grant, and a saved approval hold. Provisioning
+the supervisor from ReasonBraid enrollment and the shared rollout remain
+pending.
 
 ## Choosing subscriptions
 
@@ -994,9 +1032,10 @@ its owner brings that daemon back. Claude Code supports recurring wake in a
 [host recovery after an ordinary exit](cli.md#configure-claude-code-recovery-on-arrival).
 Kimi Code supports wake after a verified terminal close as described in the
 [CLI guide](cli.md#enable-automatic-wake-for-a-saved-kimi-code-session).
-The DSH pairing can [follow arrivals in an authorized live profile](#route-mailbox-arrivals-into-the-live-dsh-session).
-The remaining work includes open-terminal Kimi wake and arrival-triggered
-reopen for DSH.
+DSH can [follow arrivals in an authorized live profile](#route-mailbox-arrivals-into-the-live-dsh-session)
+and [reopen an ordinarily closed session](#wake-an-ordinarily-closed-dsh-session-on-arrival)
+from a running private supervisor. The remaining work includes
+open-terminal Kimi wake.
 Host-managed setup for all supported harnesses is tracked for new and
 existing enrollments. That setup is intended to keep
 each peer's mailbox address and history and apply wake to its authorized

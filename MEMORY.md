@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2036` — acquire and release the exact eligible native DSH owner without a prompt.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.6.2.2.3.3.2` (`pending`).
-- next_action: Wire the authorized DSH native reopen and release to eligible managed mailbox arrivals under `PEER-COLLAB.7.3.1.9.6.2.2.3.3.2`. Preserve scoped receipts and native holds, then qualify real arrivals while the saved conversation has no live owner. Archogen has the compiler window, followed by PGEN with peer-coordinated overlap. The rebuilt local `rb` runs the exact stock controls without compiling.
+- latest_commit: `REASONBRAID-REPAIR-2037` — wake the saved DSH conversation on arrival and yield native ownership after settlement.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.5` (`pending`).
+- next_action: Complete Kimi Code open-session wake under `PEER-COLLAB.7.3.1.9.5`. Read the existing Kimi saved-session and stock terminal qualification under `PEER-COLLAB.7.3.1.5.4`, verify the current native input contract, and exercise an exact managed Kimi session through its published ACP route wherever available. Keep the already-open stock terminal criterion and upstream dependency visible. Archogen and the following peers hold the compiler. The rebuilt local `rb` can run stock focused controls without compiling.

@@ -52828,7 +52828,7 @@ silently promoted.
               Keep an upstream dependency open with its exact missing
               contract if the stock terminal needs a vendor change.
           - ID: `PEER-COLLAB.7.3.1.9.6`
-            Status: `pending` — support recurring wake in DeepSeek Harness.
+            Status: `done` — support recurring wake in DeepSeek Harness.
             Owner: engineering, DSH paired runtime.
             Acceptance: use a published native session and turn interface
               with the same authority, hold, replay and receipt guarantees.
@@ -52853,7 +52853,7 @@ silently promoted.
                   pending, refuse a concurrent inbox turn, and preserve the
                   separate authority required to clear the hold.
             - ID: `PEER-COLLAB.7.3.1.9.6.2`
-              Status: `pending` — wire DSH into the recurring mailbox watcher.
+              Status: `done` — wire DSH into the recurring mailbox watcher.
               Owner: engineering, DSH recurring wake.
               Acceptance: verify successive eligible arrivals and reconnect
                 catch-up for a paired role, durable duplicate suppression,
@@ -52866,7 +52866,7 @@ silently promoted.
                   interface to observe idle, busy and approval, and preserve
                   the existing user's control of the native session.
               - ID: `PEER-COLLAB.7.3.1.9.6.2.2`
-                Status: `active` — route eligible arrivals through the paired DSH owner.
+                Status: `done` — route eligible arrivals through the paired DSH owner.
                 Owner: engineering, repeated DSH wake and restart.
                 Acceptance: exercise actual mailbox arrivals in the exact
                   native role, including ordinary idle and restart, preserve
@@ -52890,7 +52890,7 @@ silently promoted.
                     pause, approval and retry control with the exact rebuilt
                     DSH CLI scope under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
                 - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3`
-                  Status: `active` — qualify DSH managed listener and native process restart.
+                  Status: `done` — qualify DSH managed listener and native process restart.
                   Owner: engineering, durable restart and repeated mail.
                   Acceptance: reopen only its exact retained session,
                     preserve the native hold, and qualify actual mailbox
@@ -52931,7 +52931,7 @@ silently promoted.
                       Qualification: real-CLI dispatch checks and stock
                         arrival cuts passed under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
                   - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.3`
-                    Status: `active` — start an authorized saved DSH session on eligible mail.
+                    Status: `done` — start an authorized saved DSH session on eligible mail.
                     Owner: engineering, DSH host recovery.
                     Acceptance: catch up through the managed listener, reopen
                       the exact independently eligible saved session, honor the
@@ -52950,12 +52950,16 @@ silently promoted.
                         and release, refusal of a competing owner, and
                         preservation of both restored approval and native input.
                     - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.3.2`
-                      Status: `pending` — trigger promptless DSH reopen from eligible mail.
-                      Owner: engineering, managed mailbox orchestration.
+                      Status: `done` — trigger promptless DSH reopen from eligible mail.
+                      Owner: REASONBRAID-REPAIR-2037 after clean `77f7d565`.
                       Acceptance: reopen only for a matching candidate or
                         outstanding exact receipt, submit at most one wake,
                         and yield native ownership without losing receipt
                         or hold information.
+                      Qualification: stock DSH passed two actual wakes in
+                        the same saved conversation with no live session
+                        at admission. Paused and expired grants, a live
+                        owner and retained approval held their arrivals.
           - ID: `PEER-COLLAB.7.3.1.9.7`
             Status: `pending` — activate wake transparently across enrollments.
             Owner: engineering, director's default-on wake requirement.
@@ -52993,6 +52997,10 @@ silently promoted.
                   independently verified from the reporting checkout.
                 Impact: an enrolled peer can stay silent across the end of
                   its turn even though delivery to its mailbox is available.
+                Cross-check: the working ReasonBraid Codex role reported
+                  `stream: ready` and no `codex_wake` state at 02:55 UTC.
+                  A mailbox activity follower can interrupt an active wait
+                  while the role remains unpaired for native idle wake.
                 Acceptance: verify the exact supported host session binding
                   for an existing Codex role, receive a real arrival after its
                   turn ends, and automatically bring it to the original
@@ -53134,7 +53142,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.6.2.2.3.3.2` | `pending` | Trigger exact promptless DSH reopen from eligible mail and release its temporary owner. |
+| 1 | `PEER-COLLAB.7.3.1.9.5` | `pending` | Complete the supported Kimi Code open-session wake path and preserve the stock terminal qualification. |
+| 1vgw | `PEER-COLLAB.7.3.1.9.6.2.2.3.3.2` | `done` | The stock DSH supervisor woke the exact saved conversation on actual mail and yielded its native lease after each wake. |
 | 1vgv | `PEER-COLLAB.7.3.1.9.6.2.2.3.3.1` | `done` | Stock DSH passed exact promptless acquisition and release across native ownership and hold checks. |
 | 1vgu | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` | `done` | The rebuilt CLI passed stock Claude Code recovery, DSH dispatch and replay, and the focused host ownership checks. |
 | 1vgt | `PEER-COLLAB.7.3.1.9.6.2.2.3.2.2` | `done` | The checkout records the DSH dispatch boundary and has focused binary controls queued. |
@@ -53161,7 +53170,6 @@ silently promoted.
 | 1uz | `PEER-COLLAB.7.3.1.9.3.6` | `done` | The managed worker passes repeated Codex wake, restart and pause checks. |
 | 1vf | `PEER-COLLAB.7.1.5.1` | `pending` | Verify ChipDoc's report that a full inbox page hid an eligible reply in the installed text view. |
 | 1uy | `PEER-COLLAB.7.3.1.9.2.8` | `done` | Checkout guide 26 serves the Pi standing-grant setup. Shared activation follows. |
-| 1va | `PEER-COLLAB.7.3.1.9.5` | `pending` | Complete recurring wake while the native Kimi session stays open. |
 | 1vb | `PEER-COLLAB.7.3.1.9.6.1` | `done` | Native ACP controls passed for exact session identity, idle, busy, approval and reopen. |
 | 1vb1 | `PEER-COLLAB.7.3.1.9.6.1.1` | `done` | Stock ACP refused an overlapping prompt and reopened the same conversation without starting one. |
 | 1ve | `PEER-COLLAB.7.3.1.9.7.1` | `pending` | Set up the correct wake integration from a host-managed enrollment and preserve it across restarts. |
@@ -98489,3 +98497,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py` passed all seven exact wakes and the retained uncertain dispatch with the rebuilt CLI. Both pairing modules pass `node --check`.
 - [x] **LOCKSTEP** — Document the native host recovery capability and the pending mailbox trigger in the mdBook. Track STITCHCAD's reported post-turn miss with existing Codex enrollment under `PEER-COLLAB.7.3.1.9.7.2.1`. Continue under `PEER-COLLAB.7.3.1.9.6.2.2.3.3.2`.
 - Commit: REASONBRAID-REPAIR-2036 (leaf PEER-COLLAB.7.3.1.9.6.2.2.3.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.6.2.2.3.3.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2037 | Wake the saved DSH conversation on arrival
+- Behavior: A private profile configured for managed recovery can acquire its exact absent DSH session after a granted arrival. It records dispatch only after the native lease and ordinary admission are confirmed. The supervisor settles the exact receipt and yields the temporary owner. If a separate native process owns the session, the arrival stays queued and the supervisor periodically retries ownership.
+- Limits: DSH 0.2.2-rc.5 passed with a running private supervisor profile, an isolated mailbox and provider, and the rebuilt DSH CLI. Provisioning that supervisor from host enrollment, activation for existing peers, and the complete feature verification remain under `PEER-COLLAB.7.3.1.9.7`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The promptless recovery method was available to the exact host controller, but the live watcher skipped a mailbox arrival when the native registry contained no paired agent.
+- [x] **ROOT CAUSE** — The watcher required an already idle in-process owner before checking eligible arrivals and had no way to acquire or release a temporary owner as part of the receipt lifecycle.
+- [x] **FIX** — Select granted unread mail, acquire the verified native owner, recheck grant and admission, and submit one fixed inbox check. Yield after exact settlement and whenever a temporary owner is unused. Preserve the receipt across an unresolved outcome and retry unavailable native ownership while the mail remains eligible.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py` passed two actual wakes after ordinary close. It verified original conversation history, owner release, a paused and expired grant, an intervening live terminal, and a later retained native approval with no wake or tool execution.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py` passed the seven exact live and reopened wakes, dispatch replay and the preserved uncertain dispatch. Both JavaScript modules pass `node --check`.
+- [x] **LOCKSTEP** — Document how to use the private DSH supervisor and the exact native coverage in the mdBook. Continue with Kimi Code open-session wake under `PEER-COLLAB.7.3.1.9.5`.
+- Commit: REASONBRAID-REPAIR-2037 (leaf PEER-COLLAB.7.3.1.9.6.2.2.3.3.2).

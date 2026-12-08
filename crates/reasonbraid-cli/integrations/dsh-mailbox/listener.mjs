@@ -41,7 +41,7 @@ function isActive(grant) {
     return grant && !grant.paused && grant.since <= now && now < grant.expires;
 }
 
-export function watchMailbox(ctx, binding, pairing, grantPath) {
+export function watchMailbox(ctx, binding, pairing, grantPath, recover) {
     const path = resolve(binding.root, grantPath);
     const abort = new AbortController();
     const logger = ctx.logger("reasonbraid-mailbox");
@@ -61,11 +61,40 @@ export function watchMailbox(ctx, binding, pairing, grantPath) {
     let pending;
     let follower;
     let warned = false;
+    let temporaryOwner = false;
+    let reopenAfter = 0;
 
-    function eligible(grant) {
+    function matchingGrant(grant) {
         const fresh = readGrant(binding, path);
-        return online && !abort.signal.aborted && isActive(fresh) && fresh.raw === grant.raw
-            && pairing.state(role, session) === "idle";
+        return online && !abort.signal.aborted && isActive(fresh) && fresh.raw === grant.raw;
+    }
+
+    function canSelect() {
+        const phase = pairing.state(role, session);
+        return phase === "idle" || (recover && phase === "unpaired" && Date.now() >= reopenAfter);
+    }
+
+    async function acquireIdle(grant) {
+        if (!matchingGrant(grant)) return false;
+        const phase = pairing.state(role, session);
+        if (phase === "idle") return true;
+        if (!recover || phase !== "unpaired") return false;
+
+        const result = await pairing.reopen(role, session);
+        if (result === "opened") temporaryOwner = true;
+        if (result === "unavailable") {
+            reopenAfter = Date.now() + 2000;
+            dirty = true;
+        }
+        return matchingGrant(grant) && pairing.state(role, session) === "idle";
+    }
+
+    async function yieldOwner() {
+        if (!temporaryOwner) return false;
+        const result = await pairing.release(role, session);
+        if (result !== "released" && result !== "unpaired") return false;
+        temporaryOwner = false;
+        return true;
     }
 
     async function reserve(grant) {
@@ -77,7 +106,7 @@ export function watchMailbox(ctx, binding, pairing, grantPath) {
         do {
             const page = await wake(after ? [...query, "--after", after] : query);
             for (const message of page.message_ids) {
-                if (!eligible(grant)) {
+                if (!matchingGrant(grant) || !canSelect()) {
                     dirty = true;
                     return;
                 }
@@ -107,15 +136,17 @@ export function watchMailbox(ctx, binding, pairing, grantPath) {
         pairing.confirmSettlement(role, session, id);
         pending = undefined;
         dirty = true;
+        await yieldOwner();
     }
 
-    async function prepareNextWake() {
+    async function prepareNextWake(grant) {
         const stored = await receipt("status");
         if (stored.status === "idle") return true;
         const id = stored.receipt?.id;
         if (stored.status !== "pending" || typeof id !== "string") {
             throw new Error("Invalid outstanding DSH wake receipt.");
         }
+        if (!await acquireIdle(grant)) return false;
         if (stored.receipt.dispatch_started === false) {
             const released = await receipt("release-unused", id);
             return released.status === "idle";
@@ -126,40 +157,49 @@ export function watchMailbox(ctx, binding, pairing, grantPath) {
         return true;
     }
 
+    async function checkMail() {
+        if (pending) {
+            const outcome = await pairing.outcome(role, session, pending);
+            if (outcome !== "completed") {
+                if (outcome === "unconfirmed" && await yieldOwner()) pending = undefined;
+                return;
+            }
+            await settleWake(pending);
+        }
+        if (!online || !canSelect()) return;
+        const grant = readGrant(binding, path);
+        if (grant?.raw !== revision) {
+            revision = grant?.raw;
+            dirty = true;
+        }
+        if (!dirty || !isActive(grant)) return;
+        dirty = false;
+        if (!await prepareNextWake(grant)) return;
+        const reserved = await reserve(grant);
+        warned = false;
+        if (!reserved) return;
+        if (await acquireIdle(grant)) {
+            const started = await receipt("start-dispatch", reserved);
+            if (started.status !== "started" || started.receipt?.id !== reserved
+                || started.receipt.dispatch_started !== true) {
+                throw new Error("Could not record the DSH wake dispatch.");
+            }
+            if (matchingGrant(grant) && pairing.submit(role, session, reserved) === "submitted") {
+                pending = reserved;
+                return;
+            }
+        }
+        const result = await receipt("release", reserved);
+        if (result.status !== "idle") throw new Error("Could not release the unused DSH wake receipt.");
+    }
+
     async function check() {
         if (checking || abort.signal.aborted) return;
         checking = true;
         try {
-            if (pending) {
-                if (await pairing.outcome(role, session, pending) !== "completed") return;
-                await settleWake(pending);
-            }
-            if (!online || pairing.state(role, session) !== "idle") return;
-            const grant = readGrant(binding, path);
-            if (grant?.raw !== revision) {
-                revision = grant?.raw;
-                dirty = true;
-            }
-            if (!dirty || !isActive(grant)) return;
-            dirty = false;
-            if (!await prepareNextWake()) return;
-            const reserved = await reserve(grant);
-            warned = false;
-            if (!reserved) return;
-            if (eligible(grant)) {
-                const started = await receipt("start-dispatch", reserved);
-                if (started.status !== "started" || started.receipt?.id !== reserved
-                    || started.receipt.dispatch_started !== true) {
-                    throw new Error("Could not record the DSH wake dispatch.");
-                }
-                if (eligible(grant) && pairing.submit(role, session, reserved) === "submitted") {
-                    pending = reserved;
-                    return;
-                }
-            }
-            const result = await receipt("release", reserved);
-            if (result.status !== "idle") throw new Error("Could not release the unused DSH wake receipt.");
-            dirty = true;
+            await checkMail().finally(async () => {
+                if (!pending) await yieldOwner();
+            });
         } catch {
             dirty = true;
             if (!abort.signal.aborted && !warned) {
@@ -203,7 +243,10 @@ export function watchMailbox(ctx, binding, pairing, grantPath) {
     }
 
     ctx.on("agent/status", ({ agent, status }) => {
-        if (agent.id === session && status === "idle") void check();
+        if (agent.id === session && status === "idle") {
+            dirty = true;
+            void check();
+        }
     });
     ctx.effect(() => {
         connect();

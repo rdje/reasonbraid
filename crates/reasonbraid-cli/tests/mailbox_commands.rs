@@ -3143,6 +3143,125 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test]
+async fn host_connect_binds_only_the_exact_private_dsh_profile() {
+    use axum::response::sse::{Event, Sse};
+    use futures_util::{stream, StreamExt};
+    use reasonbraid_core::UtcTimestamp;
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = Fixture::new();
+    let root = fixture.0.ancestors().nth(3).unwrap();
+    let relative = |name| fixture.0.strip_prefix(root).unwrap().join(name);
+    let state_dir = fixture.0.join("state");
+    let role = AgentRoleId::new();
+    let tenant = TenantId::new();
+    let session = "fixture-dsh-session";
+    let router = Router::new()
+        .route("/v1/enrollments", post(move |Json(body): Json<Value>| async move {
+            assert_eq!(body["name"], "host-dsh");
+            assert_eq!(body["tenant_id"], json!(tenant));
+            Json(json!({"kind":"role", "name":"host-dsh", "tenant_id":tenant, "principal_id":role}))
+        }))
+        .route("/v1/messages", get(move |headers: HeaderMap| async move {
+            assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+            Json(json!({"next":null, "messages":[]}))
+        }))
+        .route("/v1/messages/events", get(move |headers: HeaderMap| async move {
+            assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+            let ready = Ok::<_, std::convert::Infallible>(Event::default().event("ready").data("{}"));
+            Sse::new(stream::once(async { ready }).chain(stream::pending()))
+        }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let _stop_listener = StopListener {
+        state: &state_dir,
+        server: &base,
+        role: "host-dsh",
+    };
+
+    let write = |name, contents: &str, mode| {
+        let path = root.join(relative(name));
+        std::fs::write(&path, contents).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(mode)).unwrap();
+    };
+    let home = root.join(relative("home"));
+    std::fs::create_dir(&home).unwrap();
+    std::fs::set_permissions(&home, std::fs::Permissions::from_mode(0o700)).unwrap();
+    write("dsh", "#!/bin/sh\nexit 1\n", 0o700);
+    write("overlay.yml", "[]\n", 0o644);
+    let now = UtcTimestamp::now();
+    let mut grant = json!({
+        "role":"host-dsh", "session":session, "senders":[AgentRoleId::new()],
+        "kinds":["question", "reply"], "since":now.checked_add_millis(-5_000).unwrap(),
+        "expiresAt":now.checked_add_millis(300_000).unwrap(),
+    });
+    write("grant.json", &grant.to_string(), 0o600);
+    write("onboarding.json", &json!({
+        "server":base, "tenant_id":tenant, "role":"host-dsh", "session":session,
+        "dsh_home":relative("home"), "grant":relative("grant.json"), "patch":relative("overlay.yml"),
+    }).to_string(), 0o600);
+
+    let path = std::env::join_paths(std::iter::once(fixture.0.clone()).chain(
+        std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()),
+    ))
+    .unwrap();
+    let invoke = async |args: &[&str]| {
+        let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+        command
+            .current_dir(root)
+            .env("PATH", &path)
+            .env("REASONBRAID_CLI_STATE", &state_dir)
+            .env(
+                "REASONBRAID_DSH_ONBOARDING_PROFILE",
+                relative("onboarding.json"),
+            )
+            .env_remove("REASONBRAID_CODEX_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_CLAUDE_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_KIMI_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_PI_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_SERVER");
+        run_rb(command, args, None).await
+    };
+    let link = format!("{base}/onboarding?tenant_id={tenant}");
+    let connect = ["mailbox", "connect", &link, "--enroll", "host-dsh"];
+    let (ok, out, err) = invoke(&connect).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("Could not configure DSH wake"),
+        "{out}: {err}"
+    );
+    let status = async || {
+        let (ok, out, err) =
+            invoke(&["mailbox", "listener", "status", "--stream", "--harness"]).await;
+        assert!(ok, "{err}");
+        serde_json::from_str::<Value>(&out).unwrap()
+    };
+    let initial = status().await;
+    assert_eq!(initial["stream"], "ready");
+    assert!(initial["dsh_wake"].is_null());
+
+    write("overlay.yml", "[]\n", 0o600);
+    let (ok, out, err) = invoke(&connect).await;
+    assert!(
+        ok && out.contains("Saved the host DSH wake grant"),
+        "{out}: {err}"
+    );
+    assert_eq!(status().await["dsh_wake"]["state"], "configured");
+
+    grant["session"] = json!("other-dsh-session");
+    write("grant.json", &grant.to_string(), 0o600);
+    let (ok, out, err) = invoke(&connect).await;
+    assert!(
+        ok && out.contains("Kept the current DSH wake grant"),
+        "{out}: {err}"
+    );
+    assert_eq!(status().await["dsh_wake"]["state"], "inactive");
+    server.abort();
+    let _ = server.await;
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
 async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     use axum::response::sse::{Event, Sse};
     use futures_util::{stream, StreamExt};

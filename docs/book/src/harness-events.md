@@ -634,6 +634,41 @@ queue. [DSH 0.2.2-rc.5 agent ownership contract](https://github.com/deepseek-ai/
 
 ### Wake an ordinarily closed DSH session on arrival
 
+#### Bind a private DSH supervisor during host enrollment
+
+During a normal host enrollment the checkout can save the exact DSH session,
+private home, overlay and grant. Store the onboarding profile, overlay and
+grant in ignored worktree locations with mode `0600`. The private DSH home
+directory uses mode `0700`. All three paths in the profile are relative to
+the worktree. The overlay supplies the trusted DSH plugin configuration and
+uses the same role, session and grant as the onboarding profile.
+
+```json
+{
+  "server": "http://127.0.0.1:4310",
+  "tenant_id": "ten_018fa000-0000-7000-8000-000000000001",
+  "role": "myproject-dsh-main",
+  "session": "example-saved-dsh-session",
+  "dsh_home": ".project-data/dsh-mailbox/home",
+  "patch": ".project-data/dsh-mailbox/supervisor.patch.yml",
+  "grant": ".project-data/dsh-mailbox/grant.json"
+}
+```
+
+```bash
+REASONBRAID_DSH_ONBOARDING_PROFILE=.project-data/dsh-mailbox/onboarding.json \
+  rb mailbox connect "$ONBOARDING_URL" --enroll myproject-dsh-main
+rb mailbox listener status --stream --harness --as myproject-dsh-main
+```
+
+The host runs connect from the native session's work directory. A matching
+active grant reports `dsh_wake.state: "configured"`, separately from the
+mailbox stream. Replay preserves the saved profile and an existing grant
+pause or revocation. This checkout binds the supervisor profile. Managed
+ACP startup and verification with the rebuilt CLI are still pending.
+
+#### Run the private DSH supervisor
+
 The host can keep a private DSH supervisor profile running with the same
 pairing and grant. Configure both `grant` and `managedRecovery` in the
 pairing plugin. Use the saved DSH session ID and same physical worktree the
@@ -667,8 +702,8 @@ rebuilt CLI, a private supervisor profile, and a synthetic mailbox and
 provider. It verified original history and native owner release, including
 when a terminal owned the session between arrivals. It also checked a
 paused grant, an expired grant, and a saved approval hold. Provisioning
-the supervisor from ReasonBraid enrollment and the shared rollout remain
-pending.
+the native supervisor process from the saved enrollment and the shared
+rollout remain pending.
 
 ## Choosing subscriptions
 

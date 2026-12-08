@@ -8,6 +8,8 @@ mod claude_terminal;
 mod claude_wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod codex_wake;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod dsh_managed_wake;
 mod events;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod kimi_acp;
@@ -216,6 +218,7 @@ enum HostWakeProfile {
     Claude(claude_wake::EnrollmentProfile),
     Kimi(kimi_managed_wake::EnrollmentProfile),
     Pi(pi_managed_wake::EnrollmentProfile),
+    Dsh(dsh_managed_wake::EnrollmentProfile),
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -227,6 +230,7 @@ impl HostWakeProfile {
             claude_wake::EnrollmentProfile::from_host(server, tenant, role)?.map(Self::Claude),
             kimi_managed_wake::EnrollmentProfile::from_host(server, tenant, role)?.map(Self::Kimi),
             pi_managed_wake::EnrollmentProfile::from_host(server, tenant, role)?.map(Self::Pi),
+            dsh_managed_wake::EnrollmentProfile::from_host(server, tenant, role)?.map(Self::Dsh),
         ]
         .into_iter()
         .flatten();
@@ -250,6 +254,7 @@ impl HostWakeProfile {
             Self::Claude(profile) => ("Claude Code", profile.install(cfg, api, role)),
             Self::Kimi(profile) => ("Kimi Code", profile.install(cfg, api, role)),
             Self::Pi(profile) => ("Pi", profile.install(cfg, api, role)),
+            Self::Dsh(profile) => ("DSH", profile.install(cfg, api, role)),
         };
         let installed = result.map_err(|error| {
             CliError::state(format!(
@@ -720,6 +725,9 @@ pub fn run_listener_status(
         }
         if let Some(wake) = pi_managed_wake::status(&path)? {
             status["pi_wake"] = wake;
+        }
+        if let Some(wake) = dsh_managed_wake::status(&path)? {
+            status["dsh_wake"] = wake;
         }
     }
     Ok(format!("{status}\n"))

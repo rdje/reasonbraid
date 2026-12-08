@@ -101,7 +101,7 @@ enum MailboxCommand {
     /// Connect a role and start its managed mailbox listener.
     ///
     /// Enroll from the host with --enroll or supply an existing role ID on standard input.
-    /// Host launchers can supply a private Codex, Claude Code, Kimi Code, or Pi
+    /// Host launchers can supply a private Codex, Claude Code, Kimi Code, Pi, or DSH
     /// onboarding profile for --enroll. See the CLI chapter for the environment variables.
     Connect {
         /// The complete ReasonBraid onboarding link for your tenant.

@@ -53137,12 +53137,29 @@ silently promoted.
                     approval or interruption holds, exclusive ownership,
                     pending receipts and host grant revocation.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.5`
-                Status: `pending` — provision the exact DSH supervisor during host setup.
+                Status: `active` — provision the exact DSH supervisor during host setup.
                 Owner: engineering, DSH enrollment and recovery.
                 Acceptance: enable the existing native supervisor for the
                   exact host-managed session and authorized policy during
                   normal setup. Verify in a stock fixture even when the
                   shared host has no active DSH peers.
+                - ID: `PEER-COLLAB.7.3.1.9.7.1.5.1`
+                  Status: `done` — bind the exact private DSH supervisor profile.
+                  Owner: REASONBRAID-REPAIR-2044 after clean `b2a84f48`.
+                  Acceptance: ordinary host connect binds the verified
+                    role, native session, work directory, private DSH
+                    home, patch and live grant. Preserve existing explicit
+                    holds and keep subscription readiness independent.
+                  Qualification: source and formatting complete. The
+                    rebuilt CLI check remains under `PEER-COLLAB.7.3.1.9.7.3.5`.
+                - ID: `PEER-COLLAB.7.3.1.9.7.1.5.2`
+                  Status: `pending` — run the enrolled DSH supervisor with the managed listener.
+                  Owner: engineering, private ACP process and restart lifecycle.
+                  Acceptance: start one stock ACP process with the exact
+                    enrolled plugin binding. Preserve native admission,
+                    ownership and cancellation across mailbox worker
+                    replacement and stopped-listener replay. Qualify an
+                    eligible arrival without a manual DSH supervisor.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -53230,6 +53247,14 @@ silently promoted.
                   isolation, expiry, pause and revocation without replayed
                   enrollment. Verify native receipt and eligible arrival
                   with the actual installed Pi adapter after `.9.7.1.4.2`.
+              - ID: `PEER-COLLAB.7.3.1.9.7.3.5`
+                Status: `pending` — qualify the rebuilt DSH enrollment path.
+                Owner: engineering, coordinated compiler window and stock ACP control.
+                Acceptance: run `host_connect_binds_only_the_exact_private_dsh_profile`
+                  from the rebuilt CLI. Verify overlay privacy, separate
+                  mailbox readiness and grant binding after replay. Run
+                  the stock enrolled supervisor with a synthetic provider
+                  to qualify an eligible saved-session wake.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `pending` — keep recurring wake receipt storage usable over time.
             Owner: engineering, persistent receipt lifecycle.
@@ -53390,7 +53415,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.5` | `pending` | Provision the exact DSH supervisor during host-managed enrollment. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.5.2` | `pending` | Start the enrolled DSH supervisor through the managed mailbox lifecycle. |
+| 1vh3 | `PEER-COLLAB.7.3.1.9.7.1.5.1` | `done` | The checkout binds the DSH session, private home, overlay and grant during host enrollment. Rebuilt-binary qualification remains queued. |
 | 1vh2 | `PEER-COLLAB.7.3.1.9.7.1.4.2` | `done` | Stock Pi completed two arrival-triggered turns in the same session through the host-profile extension path. The rebuilt CLI and absent-session recovery remain owned separately. |
 | 1vh1 | `PEER-COLLAB.7.3.1.9.7.1.4.1` | `done` | The checkout binds a private Pi profile at enrollment and exposes an exact live grant lookup. Rebuilt-binary qualification remains queued. |
 | 1vh0 | `PEER-COLLAB.7.3.1.9.7.1.3` | `done` | The checkout installs the Kimi lifecycle pairing and post-close wake grant at enrollment. Rebuilt-binary qualification remains queued. |
@@ -98849,3 +98875,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The focused controls preserve an inline grant and release an unused receipt after injected revocation, then admit a later message after the grant is restored. The stock fixture uses a private agent directory, a synthetic provider key and loopback transport.
 - [x] **LOCKSTEP** — Update the mdBook's Pi CLI and harness chapters with the managed path, examples and verification scope. `make book` passed. Track the absent-session gap and continue with DSH enrollment in `PEER-COLLAB.7.3.1.9.7.1.5`.
 - Commit: REASONBRAID-REPAIR-2043 (leaf PEER-COLLAB.7.3.1.9.7.1.4.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.5.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2044 | Bind the exact private DSH supervisor profile at enrollment
+- Behavior: Normal host connect records the exact DSH session, work directory, private home, overlay and grant for the verified mailbox role. A mismatched or revoked grant becomes inactive, and a profile failure preserves the mailbox connection. Repeating connect preserves the enrolled binding.
+- Limits: CLI source and formatting only. Starting the native ACP supervisor from this saved setup is owned by `PEER-COLLAB.7.3.1.9.7.1.5.2`. The rebuilt CLI and stock enrollment checks remain under `PEER-COLLAB.7.3.1.9.7.3.5`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The stock private DSH supervisor could recover a saved native session, while the normal enrollment command had no way to bind the required profile to the role it enrolled.
+- [x] **ROOT CAUSE** — The native DSH pairing and the managed delivery listener had separate host setup. The listener had no durable authority identifying the intended DSH supervisor.
+- [x] **FIX** — Scope the private profile to its server, tenant and enrolled name. Validate the private DSH home, overlay and matching grant in the same worktree. Keep delivery state and DSH grant status separate and enforce managed harness exclusivity.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. This is an implementation-only check with the coordinated compiler window held by peers.
+- [x] **NO REGRESSION** — Add a real-binary control for private overlay refusal, delivery while native setup fails, active binding and the original session's authority after retry. The actual Rust execution remains queued.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and native harness chapters with the private binding and separate startup scope. `make book` passed. Continue with the enrolled native supervisor in `PEER-COLLAB.7.3.1.9.7.1.5.2`.
+- Commit: REASONBRAID-REPAIR-2044 (leaf PEER-COLLAB.7.3.1.9.7.1.5.1).

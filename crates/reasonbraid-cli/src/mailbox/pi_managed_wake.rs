@@ -178,7 +178,8 @@ fn current_workspace() -> Result<PathBuf, CliError> {
 fn competing(path: &Path) -> Result<bool, CliError> {
     Ok(codex_wake::managed::reserves_binding(path)?
         || claude_wake::reserves_binding(path)?
-        || kimi_managed_wake::reserves_binding(path)?)
+        || kimi_managed_wake::reserves_binding(path)?
+        || super::dsh_managed_wake::reserves_binding(path)?)
 }
 
 pub(super) fn reserves_binding(path: &Path) -> Result<bool, CliError> {

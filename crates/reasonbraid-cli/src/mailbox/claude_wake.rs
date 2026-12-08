@@ -272,7 +272,8 @@ impl Setup {
 fn competing(path: &Path) -> Result<bool, CliError> {
     Ok(codex_wake::managed::reserves_binding(path)?
         || kimi_managed_wake::reserves_binding(path)?
-        || super::pi_managed_wake::reserves_binding(path)?)
+        || super::pi_managed_wake::reserves_binding(path)?
+        || super::dsh_managed_wake::reserves_binding(path)?)
 }
 
 pub(super) fn configuration_lock(path: &Path) -> Result<MailboxRecord, CliError> {

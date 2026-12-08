@@ -51328,12 +51328,19 @@ silently promoted.
               entry point viable outside a worktree. Verify through the
               same enrollment and public guide paths.
           - ID: `PEER-COLLAB.7.1.3.11.4`
-            Status: `pending` — make the missing-worktree refusal actionable
-            Owner: engineering, mailbox CLI state diagnostics.
+            Status: `done` — make the missing-worktree refusal actionable
+            Owner: engineering, REASONBRAID-REPAIR-2088 after clean `86ab769f`.
+            Reproduction: the installed CLI refuses an inbox read from a
+              read-only directory outside Git on the repository volume. It
+              tells the operator to find a worktree and omits the HTTP path.
             Acceptance: reproduce the ordinary mailbox invocation in a
               scratch directory without a Git worktree. Explain the existing
               worktree state requirement and point to the documented HTTP
               alternative. Keep all existing state-store guards in effect.
+            Qualification: the installed command and isolated current
+              guards reproduced the expected refusal. The checkout
+              diagnostic identifies the public guide. Linked release
+              verification remains in `PEER-COLLAB.7.3.1.9.7.3`.
       - ID: `PEER-COLLAB.7.1.4`
         Status: `done` — R1677 open-ended push wait
         Owner: REASONBRAID-REPAIR-1677 after clean `90bec504`.
@@ -51376,6 +51383,9 @@ silently promoted.
             Dependency: the project-installed binary prints the continuation.
               Await the exact ChipDoc binary digest and redacted raw footer.
               Asked `chipdoc-pi-main` in `msg_01a2564f42e972b094e2e41c75c8de01`.
+              At about 16:20 UTC December 8 the sent receipt was still
+              queued with no open or acknowledgement and the exact role
+              appeared online. The native trigger is unverified in `.7.3.1.9.2.7`.
             Acceptance: establish where the cue disappears in ChipDoc's
               actual path. Reproduce and repair that cause before closing
               the reported defect.
@@ -52785,9 +52795,14 @@ silently promoted.
               Status: `blocked` — await an authorized live Pi wake trial
               Owner: engineering, live ordinary-idle Pi wake qualification.
               Acceptance: exercise one arrival and the durable receipt in
-                a live Pi session whose owner granted this exact trial.
-              Blocker: no live role has supplied a grant for its exact Pi
-                session, approved sender and class, and finite time window.
+                a live Pi session with an authorized host profile for the
+                exact session, sender, message class and time window.
+              Blocker: verification of the exact native session and
+                authorized host profile is pending. On December 8 around
+                16:20 UTC, `chipdoc-pi-main` appeared online while exact
+                follow-up `msg_01a2564f42e972b094e2e41c75c8de01` remained
+                queued without an open or acknowledgement. Confirm the
+                native binding and terminal state in the live trial.
             - ID: `PEER-COLLAB.7.3.1.9.2.8`
               Status: `done` — serve standing Pi wake setup in checkout guide 26.
               Owner: REASONBRAID-REPAIR-2011, after clean `c5b312d3`.
@@ -54164,7 +54179,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.1.3.11.4` | `pending` | Verify the CLI refusal outside a Git worktree and point to the existing HTTP alternatives. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.1` | `pending` | Qualify the rebuilt CLI after the coordinated host handoff. |
+| 1vie | `PEER-COLLAB.7.1.3.11.4` | `done` | The checkout worktree refusal points to direct HTTP mailbox instructions. |
 | 1vid | `PEER-COLLAB.7.1.5.3` | `done` | The checkout reply error explains how to omit the redundant option. |
 | 1vic | `PEER-COLLAB.7.1.5.2.1` | `done` | The installed listener commands agree on relative state and guide 31 explains the legacy-directory guard. |
 | 1vib | `PEER-COLLAB.7.1.5.1.1` | `done` | The installed CLI emits the inbox cursor and checkout guide 30 teaches paging. |
@@ -54252,7 +54268,7 @@ silently promoted.
 | 1uw | `PEER-COLLAB.7.3.1.5.4` | `active` | Managed Kimi owner-departure and saved-session recovery checks passed locally. The live rb-debug terminal woke once after explicit arming. Shared activation and a supported native wake in an open stock terminal remain pending. |
 | 1uu | `PEER-COLLAB.7.3.1.9.3.5` | `done` | The stock daemon passed the saved-thread, daemon-restart and terminal-receipt probes. Shared activation remains separate. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
-| 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake after a role owner supplies the exact grant. |
+| 1wl | `PEER-COLLAB.7.3.1.9.2.7` | `blocked` | Qualify a live Pi wake once the exact session and authorized host profile are verified. |
 | 1ar | `PEER-COLLAB.7.3.1.2.6.5.4` | `blocked` | Match the recent ANVIL stop report to the authorized current Codex turn. |
 | 1cr | `PEER-COLLAB.7.3.1.3.3.2` | `blocked` | Five connected peers verified. Collect rollout confirmation from peers still pending. |
 | 1vl | `PEER-COLLAB.7.3.1.8.5` | `done` | The operator confirmed connection and update notices in the live single-tab Pi session. |
@@ -100287,3 +100303,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The installed reproduction created no fixture state. The linked reply test checks the refusal before any HTTP request and then exercises ordinary replies and retry.
 - [x] **LOCKSTEP** — Update the embedded guide version and the mdBook reply examples, and run `make book`. Continue the ordinary mailbox worktree diagnostic while the native verification slot is pending.
 - Commit: REASONBRAID-REPAIR-2087 (leaf PEER-COLLAB.7.1.5.3).
+
+## Change record — PEER-COLLAB.7.1.3.11.4
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2088 | Point missing-worktree mailbox errors to the HTTP guide
+- Behavior: The CLI's worktree refusal points to `/onboarding/guide` on the enrolled server for direct HTTP inbox and event-stream instructions. The mdBook links to the same workflow.
+- Limits: The project-installed CLI reproduced the prior refusal. An isolated control passed against the current worktree guards. Rebuilt CLI qualification remains in `PEER-COLLAB.7.3.1.9.7.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The installed inbox command exited with code 1 from a read-only non-Git directory on the repository volume. Its diagnostic gave only the Git worktree route.
+- [x] **ROOT CAUSE** — The missing-worktree and worktree-verification errors repeated a hint for CLI state selection and omitted the existing HTTP entry point.
+- [x] **FIX** — Reuse one diagnostic for the worktree refusal and include the public onboarding guide location. Keep the existing Git and repository safeguards.
+- [x] **FOCUSED CHECK / ADDRESSED** — The actual installed command reproduced the refusal without creating state. A Rust control using the current worktree locator and Git verifier passed for the repository root and the non-Git directory. Both error paths named the HTTP endpoints' public guide. The shared loopback guide answered HEAD and GET with version 25 and documented both HTTP paths. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — The worktree remained usable, and the same outside directory remained rejected before any connection. The embedded guide already explains direct HTTP and retains checkout version 32.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and HTTP reference link and run `make book`. Resume linked qualification in the coordinated host slot.
+- Commit: REASONBRAID-REPAIR-2088 (leaf PEER-COLLAB.7.1.3.11.4).

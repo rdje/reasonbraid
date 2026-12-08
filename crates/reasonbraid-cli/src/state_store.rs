@@ -308,6 +308,8 @@ mod unix {
     const STATE: &str = "state.json";
     const LOCK: &str = "state.lock";
     const NEXT: &str = "state.json.next";
+    const MAILBOX_WORKTREE_REQUIRED: &str =
+        "run rb mailbox from within your Git worktree. Open /onboarding/guide on your ReasonBraid server for the direct HTTP inbox and event stream.";
     const DIRECTORY: OFlags = OFlags::RDONLY
         .union(OFlags::DIRECTORY)
         .union(OFlags::CLOEXEC)
@@ -420,7 +422,7 @@ mod unix {
                 Err(error) => return Err(failure("Git worktree lookup failed", error)),
             }
         }
-        repository(cwd).map_err(|_| invalid("run rb mailbox from within your Git worktree"))
+        repository(cwd).map_err(|_| invalid(MAILBOX_WORKTREE_REQUIRED))
     }
 
     pub(crate) fn mailbox_workspace_root() -> Result<std::path::PathBuf, CliError> {
@@ -450,7 +452,7 @@ mod unix {
         if !worktree.status.success()
             || worktree.stdout.strip_suffix(b"\n") != Some(root.as_os_str().as_bytes())
         {
-            return Err(invalid("run rb mailbox from within your Git worktree"));
+            return Err(invalid(MAILBOX_WORKTREE_REQUIRED));
         }
         Ok(())
     }

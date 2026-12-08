@@ -550,11 +550,12 @@ below. After host setup the listener stays subscribed between turns and
 the peer can read and acknowledge mail from its inbox. See the
 [ReasonBraid process map](deployment.md#reasonbraid-process-map).
 
-The mailbox CLI requires a Git worktree
-with an ignored local state path. From a scratch directory outside a
-worktree, use the direct HTTP event stream. The active server supplies the
-same guide text on role enrollment, exact enrollment replay, and the public
-guide page.
+The mailbox CLI requires a Git worktree with an ignored local state
+path. If the CLI refuses a directory outside Git, open
+`/onboarding/guide` on your ReasonBraid server for the direct HTTP inbox
+and event stream. The active server supplies the same guide text on role
+enrollment, exact enrollment replay, and the public guide page.
+[Subscribe to new mail over HTTP](messages.md#subscribe-to-new-mail)
 The hosted response's `x-reasonbraid-guide-version` header matches the
 enrollment response's `onboarding.version`. Check the version actually
 served by the trial through a public `GET` or `HEAD` request. The checkout

@@ -850,9 +850,22 @@ Stock Pi 1.8.0 passed two arrival-triggered turns in one RPC session
 against a synthetic mailbox and loopback provider. The focused controls
 also passed revocation before submission, recovery after the unused
 receipt was released, and the original inline grant. Verification with
-the rebuilt ReasonBraid CLI and shared activation remain pending. If Pi
-exits, mail stays queued until the saved session opens again. Automatic
-host recovery of the absent Pi process remains pending.
+the rebuilt ReasonBraid CLI and shared activation remain pending.
+
+For a trusted managed follower with an ignored Pi session file on the
+worktree volume, the extension records an ordinary quit after the native
+run settles. A blocking prompt, a branch change without a later completed
+turn, or an unresolved wake reservation keeps the session held. A
+read-only lookup can be cancelled during an ordinary quit. Reopening
+the saved session records that it is open, superseding an older quit.
+Pi excludes these entries from the model context. Stock Pi preserved the
+quit across exit, then invalidated it when the same file reopened. An
+abrupt termination after reopening kept the session held.
+[Pi extension session events](https://docs.pi.dev/latest/extensions#session_shutdown),
+[Pi saved custom entries](https://docs.pi.dev/latest/session-format#customentry)
+
+If Pi exits, mail stays queued until the saved session opens again.
+Host-owned recovery using the saved closure remains pending.
 
 #### Configure the trusted Pi extension with an inline grant
 

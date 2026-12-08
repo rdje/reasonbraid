@@ -53120,7 +53120,7 @@ silently promoted.
                     and loopback provider. A focused control passed grant
                     revocation and release of an unused exact receipt.
                 - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3`
-                  Status: `pending` — recover an exact enrolled Pi session after ordinary exit.
+                  Status: `active` — recover an exact enrolled Pi session after ordinary exit.
                   Owner: engineering, Pi managed owner and saved-session recovery.
                   Priority: after DSH enrollment and before the combined
                     five-harness wake rollout.
@@ -53136,6 +53136,27 @@ silently promoted.
                     workspace, and finish the exact wake. Preserve native
                     approval or interruption holds, exclusive ownership,
                     pending receipts and host grant revocation.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.1`
+                    Status: `done` — retain Pi's exact native closure evidence.
+                    Owner: REASONBRAID-REPAIR-2046 after clean `21756392`.
+                    Acceptance: persist an ordinary quit after native settlement in
+                      the exact local saved session. A later owner invalidates the
+                      old closure. Preserve pending receipts, native holds and
+                      behavior for the inline grant and out-of-worktree session files.
+                    Qualification: stock Pi 1.8.0 retained an ordinary quit, then
+                      invalidated it on exact reopen and abrupt exit.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.2`
+                    Status: `pending` — admit only a closed exact Pi owner.
+                    Owner: engineering, Pi host launch authority and ownership.
+                    Acceptance: bind the saved native file and private Pi profile
+                      to the enrolled role. Require current closure evidence
+                      and exclusive ownership across interactive and managed runs.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.3`
+                    Status: `pending` — reopen the authorized Pi session on arrival.
+                    Owner: engineering, stock Pi RPC recovery and receipt replay.
+                    Acceptance: launch the exact authorized session from the
+                      managed mailbox lifecycle, exercise a stock no-peer-action
+                      restart and preserve grant, receipt and stop behavior.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.5`
                 Status: `active` — provision the exact DSH supervisor during host setup.
                 Owner: engineering, DSH enrollment and recovery.
@@ -53161,6 +53182,17 @@ silently promoted.
                     replacement and stopped-listener replay.
                   Qualification: stock plugin binding verified. Rebuilt
                     CLI startup and restart remain under `PEER-COLLAB.7.3.1.9.7.3.5`.
+                - ID: `PEER-COLLAB.7.3.1.9.7.1.5.3`
+                  Status: `pending` — expose managed DSH launcher health.
+                  Owner: engineering, DSH listener diagnostics before shared rollout.
+                  Priority: after Pi recovery, before DSH enrollment qualification.
+                  Source reproduction: with an enrolled DSH grant and unread role
+                    mail, remove `dsh` from the worker's permitted executable path.
+                    The launcher error leaves the stream usable and the binding
+                    `configured`, with no native failure indicator.
+                  Acceptance: exercise a failing startup and distinguish it from
+                    policy configuration and verified native readiness without
+                    exposing profile contents or holding mailbox delivery.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -53417,7 +53449,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3` | `pending` | Recover the exact enrolled Pi session when its process is absent. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2` | `pending` | Bind the closed Pi owner and enforce exclusive admission before recovery. |
+| 1vh5 | `PEER-COLLAB.7.3.1.9.7.1.4.3.1` | `done` | Stock Pi recorded a verified ordinary quit and held recovery after fresh ownership and abrupt exit. |
 | 1vh4 | `PEER-COLLAB.7.3.1.9.7.1.5.2` | `done` | The checkout starts the enrolled DSH ACP supervisor when eligible mail is queued. Stock plugin binding passed and rebuilt launcher verification remains queued. |
 | 1vh3 | `PEER-COLLAB.7.3.1.9.7.1.5.1` | `done` | The checkout binds the DSH session, private home, overlay and grant during host enrollment. Rebuilt-binary qualification remains queued. |
 | 1vh2 | `PEER-COLLAB.7.3.1.9.7.1.4.2` | `done` | Stock Pi completed two arrival-triggered turns in the same session through the host-profile extension path. The rebuilt CLI and absent-session recovery remain owned separately. |
@@ -98906,3 +98939,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The stock control held pause, expiry and native approval. The enrolled variant is authored for later execution with the rebuilt CLI.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and native harness chapters with startup, operator examples and qualification limits. `make book` passed. Continue with `PEER-COLLAB.7.3.1.9.7.1.4.3`.
 - Commit: REASONBRAID-REPAIR-2045 (leaf PEER-COLLAB.7.3.1.9.7.1.5.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.4.3.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2046 | Retain exact Pi session closure evidence
+- Behavior: The trusted managed Pi follower writes native closure evidence after a settled ordinary quit in the ignored worktree session file. A later owner writes open evidence. Blocking prompts, changed branches, unresolved wake receipts and pending native work hold closure. An active read-only mailbox lookup can be cancelled without discarding ordinary closure.
+- Limits: Closure evidence is now available in the stock native file. Exclusive owner admission and launching the saved session remain under `PEER-COLLAB.7.3.1.9.7.1.4.3.2` and `PEER-COLLAB.7.3.1.9.7.1.4.3.3`. This is a private stock control with a synthetic mailbox and provider. Shared activation and rebuilt CLI qualification remain pending.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — After an enrolled Pi exits, ReasonBraid lacked durable evidence that the exact native session ended in ordinary idle. The first stock test also reproduced a quit with no close evidence during a read-only mailbox query.
+- [x] **ROOT CAUSE** — The native follower discarded its in-memory admission state at shutdown. A single checking flag could not distinguish a read from a reservation that might have reached disk.
+- [x] **FIX** — Record the phase through Pi's public session entry API for exact worktree-local sessions. Invalidate older closure on open, distinguish read-only cancellation from a possibly durable reservation and clear ordinary readiness on branch moves.
+- [x] **FOCUSED CHECK / ADDRESSED** — `REASONBRAID_TEST_STOCK_PI=1 python3 -B scripts/project_env.py node --test scripts/tests/test_pi_host_wake.mjs` passed six tests. The stock control passed three more focused repetitions after the read-only quit fix.
+- [x] **NO REGRESSION** — The stock control kept both wakes in the same conversation, then persisted and invalidated closure. The simulated controls retained inline grants and held during prompts, turns, branch changes or reserved receipts. Both modules passed `node --check`.
+- [x] **LOCKSTEP** — Update the mdBook's Pi usage and harness chapters with closure evidence and current recovery limits. `make book` passed. Continue with `PEER-COLLAB.7.3.1.9.7.1.4.3.2`.
+- Commit: REASONBRAID-REPAIR-2046 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.1).

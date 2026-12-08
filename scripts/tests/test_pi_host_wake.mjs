@@ -44,12 +44,18 @@ if (args[1] === "listener") {
 }
 fs.appendFileSync(process.env.RB_PI_HOST_CONTROL_LOG, JSON.stringify(command) + "\n");
 switch (command[0]) {
-    case "pi-grant":
-        process.stdout.write(JSON.stringify(state.grant));
+    case "pi-grant": {
+        const reply = () => process.stdout.write(JSON.stringify(state.grant));
+        if (state.pauseGrantQuery) setTimeout(reply, 2000);
+        else reply();
         break;
-    case "candidates":
-        process.stdout.write(JSON.stringify({message_ids: state.message ? [state.message] : [], next: null}));
+    }
+    case "candidates": {
+        const calls = fs.readFileSync(process.env.RB_PI_HOST_CONTROL_LOG, "utf8").trim().split("\n").map(JSON.parse);
+        const settled = calls.some((args) => args[3] === "settle" && args[4] === "receipt-" + state.message);
+        process.stdout.write(JSON.stringify({message_ids: state.message && !settled ? [state.message] : [], next: null}));
         break;
+    }
     case "receipt": {
         const action = command[3];
         if (action === "reserve" && state.revokeOnReserve) {
@@ -96,16 +102,20 @@ async function fixture(t, state, inlineGrant) {
     const events = new Map();
     const messages = [];
     const notices = [];
+    const phases = [];
+    const sessionFile = join(directory, "session.jsonl");
+    await writeFile(sessionFile, "", { mode: 0o600 });
     const pi = {
         on: (event, handler) => events.set(event, handler),
         sendMessage: (message, options) => messages.push({ message, options }),
+        appendEntry: (type, data) => phases.push({ type, ...data }),
     };
     const ctx = {
         cwd: directory,
         isProjectTrusted: () => true,
         isIdle: () => true,
         hasPendingMessages: () => false,
-        sessionManager: { getSessionId: () => session },
+        sessionManager: { getSessionId: () => session, getSessionFile: () => sessionFile },
         ui: { notify: (message) => notices.push(message) },
     };
     const wake = createMailboxWake(pi, inlineGrant);
@@ -122,7 +132,7 @@ async function fixture(t, state, inlineGrant) {
         events.get("turn_end")({ outcome: "completed", message: { stopReason: "stop" } });
         await events.get("agent_settled")({ aborted: false });
     };
-    return { wake, messages, notices, calls, settle, publish };
+    return { wake, events, messages, notices, calls, phases, settle, publish };
 }
 
 async function waitFor(condition, timeout = 5000) {
@@ -167,15 +177,41 @@ test("Pi releases an unused reservation when the host revokes the grant", async 
 });
 
 test("a trusted inline Pi grant retains its own wake path", async (t) => {
-    const { wake, messages, calls, settle } = await fixture(t, { grant: null, message: "first" }, grant);
+    const { wake, messages, calls, phases, settle } = await fixture(t, { grant: null, message: "first" }, grant);
     wake.observe("ready");
     await settle();
     await waitFor(() => messages.length === 1);
     assert.deepEqual((await calls()).map(([command]) => command), ["candidates", "receipt"]);
+    assert.deepEqual(phases, []);
 });
 
-test("stock Pi follows two arrivals in the same native session", {
+test("Pi keeps closure evidence held during prompts, turns and unresolved receipts", async (t) => {
+    for (const hold of ["ui_prompt_start", "agent_start", "session_tree", "receipt"]) {
+        const { wake, events, messages, phases, settle } = await fixture(t, { grant, message: "first" });
+        await settle();
+        if (hold === "receipt") {
+            wake.observe("ready");
+            await waitFor(() => messages.length === 1);
+        } else {
+            events.get(hold)();
+        }
+        wake.stop("quit");
+        assert.deepEqual(phases.map((entry) => entry.phase), ["open"], hold);
+    }
+});
+
+test("Pi records ordinary closure while cancelling a read-only mailbox lookup", async (t) => {
+    const { wake, calls, phases, settle } = await fixture(t, { grant, pauseGrantQuery: true });
+    await settle();
+    wake.observe("ready");
+    await waitFor(async () => (await calls()).some(([action]) => action === "pi-grant"));
+    wake.stop("quit");
+    assert.deepEqual(phases.map((entry) => entry.phase), ["open", "closed_idle"]);
+});
+
+test("stock Pi follows two arrivals, records closure and invalidates it on reopen", {
     skip: process.env.REASONBRAID_TEST_STOCK_PI !== "1",
+    timeout: 30000,
 }, async (t) => {
     const { directory, env, calls, publish } = await mailboxFixture({ grant, version: 0 });
     const requests = [];
@@ -229,39 +265,44 @@ test("stock Pi follows two arrivals in the same native session", {
     const mailbox = fileURLToPath(new URL("../../crates/reasonbraid-cli/integrations/pi/mailbox.mjs", import.meta.url));
     await writeFile(extension, `import mailbox from ${JSON.stringify(mailbox)};\nexport default (pi) => mailbox(pi, { role: ${JSON.stringify(role)}, follow: true });\n`);
 
-    child = spawn("pi", ["--mode", "rpc", "--offline", "--approve", "--no-extensions", "--no-mcp",
-        "--no-tools", "--no-context-files", "--provider", "rb-fixture", "--model", "fixture",
-        "--thinking", "off", "--session-id", session, "--extension", extension], {
-        cwd: directory,
-        env: {
-            PATH: env.PATH,
-            RB_PI_HOST_CONTROL_STATE: env.RB_PI_HOST_CONTROL_STATE,
-            RB_PI_HOST_CONTROL_LOG: env.RB_PI_HOST_CONTROL_LOG,
-            PI_CODING_AGENT_DIR: agentDir,
-            TMPDIR: directory,
-            TMP: directory,
-            TEMP: directory,
-            BUN_INSTALL_CACHE_DIR: join(directory, "bun-cache"),
-            XDG_CACHE_HOME: join(directory, "cache"),
-            NO_PROXY: "localhost,127.0.0.1",
-        },
-        stdio: ["pipe", "pipe", "pipe"],
-    });
     const records = [];
     let stderr = "";
-    child.stderr.setEncoding("utf8").on("data", (text) => { stderr += text; });
-    const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
-    lines.on("line", (line) => records.push(JSON.parse(line)));
-    exited = new Promise((resolve) => {
-        child.once("error", (error) => { stderr += error.message; resolve(); });
-        child.once("exit", resolve);
-    });
+    function startPi(selection) {
+        records.length = 0;
+        stderr = "";
+        child = spawn("pi", ["--mode", "rpc", "--offline", "--approve", "--no-extensions", "--no-mcp",
+            "--no-tools", "--no-context-files", "--provider", "rb-fixture", "--model", "fixture",
+            "--thinking", "off", ...selection, "--extension", extension], {
+            cwd: directory,
+            env: {
+                PATH: env.PATH,
+                RB_PI_HOST_CONTROL_STATE: env.RB_PI_HOST_CONTROL_STATE,
+                RB_PI_HOST_CONTROL_LOG: env.RB_PI_HOST_CONTROL_LOG,
+                PI_CODING_AGENT_DIR: agentDir,
+                TMPDIR: directory,
+                TMP: directory,
+                TEMP: directory,
+                BUN_INSTALL_CACHE_DIR: join(directory, "bun-cache"),
+                XDG_CACHE_HOME: join(directory, "cache"),
+                NO_PROXY: "localhost,127.0.0.1",
+            },
+            stdio: ["pipe", "pipe", "pipe"],
+        });
+        child.stderr.setEncoding("utf8").on("data", (text) => { stderr += text; });
+        const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
+        lines.on("line", (line) => records.push(JSON.parse(line)));
+        exited = new Promise((resolve) => {
+            child.once("error", (error) => { stderr += error.message; resolve(); });
+            child.once("close", resolve);
+        });
+    }
     const waitForPi = (condition) => waitFor(() => {
         assert.equal(child.exitCode, null, stderr);
         return condition();
     }, 10000);
     const rpc = (id, type, fields = {}) => child.stdin.write(JSON.stringify({ id, type, ...fields }) + "\n");
     const identity = () => records.find((record) => record.id === "identity");
+    startPi(["--session-id", session]);
     rpc("identity", "get_state");
     await waitForPi(identity);
     assert.equal(identity().data?.sessionId, session, stderr);
@@ -278,4 +319,27 @@ test("stock Pi follows two arrivals in the same native session", {
     rpc("end", "get_state");
     await waitForPi(() => records.some((record) => record.id === "end"));
     assert.equal(records.find((record) => record.id === "end").data?.sessionId, session, stderr);
+
+    const sessionFile = identity().data.sessionFile;
+    async function phases() {
+        const text = await readFile(sessionFile, "utf8");
+        return text.trim().split("\n").map(JSON.parse)
+            .filter((entry) => entry.customType === "reasonbraid-mailbox-session-phase")
+            .map((entry) => entry.data);
+    }
+    child.stdin.end();
+    assert.equal(await exited, 0, stderr);
+    child = undefined;
+    assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "closed_idle" }, stderr);
+
+    startPi(["--session", sessionFile]);
+    rpc("identity", "get_state");
+    await waitForPi(identity);
+    assert.equal(identity().data?.sessionId, session, stderr);
+    await waitForPi(async () => (await phases()).at(-1)?.phase === "open");
+    child.kill("SIGKILL");
+    await exited;
+    child = undefined;
+    assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "open" }, stderr);
+    assert.equal(requests.length, 3, stderr);
 });

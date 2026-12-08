@@ -1,8 +1,11 @@
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
+import { realpathSync, statSync } from "node:fs";
+import { dirname, isAbsolute, relative, sep } from "node:path";
 import { promisify } from "node:util";
 
 const exec = promisify(execFile);
 const WAKE_TYPE = "reasonbraid-inbox-check";
+const SESSION_PHASE = "reasonbraid-mailbox-session-phase";
 const INBOX_CHECK =
     "Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention.";
 
@@ -52,6 +55,37 @@ async function currentGrant(session) {
     } catch {
         // An older CLI or a missing host profile leaves the display usable.
         return undefined;
+    }
+}
+
+function recordSessionPhase(pi, session, phase) {
+    const { ctx, id } = session;
+    if (session.inlineGrant || !ctx.isProjectTrusted() || ctx.sessionManager.getSessionId() !== id) {
+        return;
+    }
+    const file = ctx.sessionManager.getSessionFile();
+    if (!file || !isAbsolute(file)) return;
+    try {
+        const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
+        const git = (cwd, args) => execFileSync("git", args, {
+            cwd, env, encoding: "utf8", timeout: 3000, maxBuffer: 4096, stdio: ["ignore", "pipe", "ignore"],
+        }).trimEnd();
+        const root = git(ctx.cwd, ["rev-parse", "--show-toplevel"]);
+        const path = relative(root, file);
+        if (!path || isAbsolute(path) || path.split(sep).some((part) => part === ".." || part === ".git")
+            || realpathSync(file) !== file) {
+            return;
+        }
+        const metadata = statSync(file);
+        if (!metadata.isFile()
+            || metadata.uid !== process.getuid() || metadata.dev !== statSync(root).dev
+            || git(dirname(file), ["rev-parse", "--show-toplevel"]) !== root) {
+            return;
+        }
+        git(root, ["check-ignore", "-q", "--", path]);
+        pi.appendEntry(SESSION_PHASE, { version: 1, session: id, phase });
+    } catch {
+        // A missing, non-local or unavailable native session supplies no close evidence.
     }
 }
 
@@ -105,7 +139,10 @@ export function createMailboxWake(pi, inlineGrant) {
                         session.dirty = true;
                         return;
                     }
+                    session.reserving = true;
                     const result = await mailboxWake(session, [...receiptArgs(session), "reserve", message]);
+                    // Pending, busy and uncertain replies can all leave a durable reservation.
+                    session.reserving = result.status !== "settled";
                     if (result.status === "settled") {
                         continue;
                     }
@@ -116,6 +153,7 @@ export function createMailboxWake(pi, inlineGrant) {
                         && JSON.stringify(await currentGrant(session)) !== JSON.stringify(grant)) {
                         if (active === session) {
                             session.receipt = result.receipt.id;
+                            session.reserving = false;
                             const released = await mailboxWake(session, [...receiptArgs(session), "release", session.receipt]);
                             if (released.status === "idle") {
                                 session.receipt = undefined;
@@ -126,6 +164,7 @@ export function createMailboxWake(pi, inlineGrant) {
                     if (!mayRequest(session, grant)) {
                         if (active === session) {
                             session.receipt = result.receipt.id;
+                            session.reserving = false;
                             session.ctx.ui.notify(
                                 "ReasonBraid kept a pending wake receipt after Pi's state changed.",
                                 "warning",
@@ -134,6 +173,7 @@ export function createMailboxWake(pi, inlineGrant) {
                         return;
                     }
                     session.receipt = result.receipt.id;
+                    session.reserving = false;
                     await pi.sendMessage({
                         customType: WAKE_TYPE,
                         content: INBOX_CHECK,
@@ -167,6 +207,12 @@ export function createMailboxWake(pi, inlineGrant) {
         }
     });
     pi.on("agent_start", () => {
+        if (active) {
+            active.ordinaryIdle = false;
+            active.turnCompleted = false;
+        }
+    });
+    pi.on("session_tree", () => {
         if (active) {
             active.ordinaryIdle = false;
             active.turnCompleted = false;
@@ -233,7 +279,9 @@ export function createMailboxWake(pi, inlineGrant) {
                 uiBlocked: false,
                 dirty: false,
                 checking: false,
+                reserving: false,
             };
+            recordSessionPhase(pi, active, "open");
             return true;
         },
         observe(event) {
@@ -248,10 +296,15 @@ export function createMailboxWake(pi, inlineGrant) {
                 void check(active);
             }
         },
-        stop() {
+        stop(reason) {
             const session = active;
             active = undefined;
             session?.abort.abort();
+            if (reason === "quit" && session?.ordinaryIdle && !session.uiBlocked
+                && !session.reserving && !session.receipt
+                && session.ctx.isIdle() && !session.ctx.hasPendingMessages()) {
+                recordSessionPhase(pi, session, "closed_idle");
+            }
         },
     };
 }

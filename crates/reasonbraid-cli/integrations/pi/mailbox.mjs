@@ -122,10 +122,10 @@ export default function reasonBraidMailbox(pi, settings = {}) {
         });
     });
 
-    pi.on("session_shutdown", async (_event, ctx) => {
+    pi.on("session_shutdown", async (event, ctx) => {
         const listener = active;
         active = undefined;
-        wake?.stop();
+        wake?.stop(event.reason);
         if (ctx.mode === "tui") {
             ctx.ui.setWidget(WIDGET_KEY, undefined);
         }

@@ -3335,7 +3335,10 @@ async fn listener_reconcile_uses_the_canonical_role_and_preserves_a_stop() {
     };
     let (ok, _, err) = reconcile().await;
     assert!(!ok && err.contains("different mailbox enrollment"), "{err}");
-    assert_eq!(status().await, initial);
+    let declined = status().await;
+    assert_eq!(declined["stream"], initial["stream"]);
+    assert_eq!(declined["owner"], initial["owner"]);
+    assert!(declined.get("codex_wake").is_none());
 
     profile["role"] = json!(canonical);
     std::fs::write(&profile_path, profile.to_string()).unwrap();
@@ -3348,6 +3351,7 @@ async fn listener_reconcile_uses_the_canonical_role_and_preserves_a_stop() {
     assert_eq!(active["stream"], "ready");
     assert_eq!(active["owner"], initial["owner"]);
     assert_eq!(active["codex_wake"]["state"], "watching");
+    assert_ne!(active["automatic_wake"], "profile_required");
 
     let mut pause = profile["grant"].clone();
     pause["paused"] = json!(true);
@@ -3553,9 +3557,18 @@ async fn check_automatic_listener_reconciliation(use_environment: bool) {
     let profile_wait = if use_environment {
         Duration::from_secs(5)
     } else {
-        let before = status().await;
+        let before = timeout(Duration::from_secs(5), async {
+            loop {
+                let report = status().await;
+                if report["automatic_wake"] == "profile_required" {
+                    break report;
+                }
+                tokio::time::sleep(Duration::from_millis(30)).await;
+            }
+        })
+        .await
+        .expect("the worker did not report its missing host wake profile");
         assert_eq!(before["stream"], "ready");
-        assert!(before.get("automatic_wake").is_none());
         let (ok, out, err) = rb(
             &fixture,
             &base,

@@ -107,7 +107,10 @@ to install the first grant, so a failed grant install can be retried after
 the worker is replaced. The worker verifies the canonical
 origin, tenant and role before applying the profile. It uses the current
 reference when it finishes that verification. The live `automatic_wake`
-status omits profile paths and enrollment identifiers.
+status omits profile paths and enrollment identifiers. The worker holds
+a separate lease to signal a missing profile. The status command reads
+that lease while the managed worker is registered and gives precedence
+to a reconciliation result or an existing harness wake setup.
 [Reconcile wake for a saved mailbox role](cli.md#reconcile-wake-for-a-saved-mailbox-role)
 
 Stream status and stop observers reopen a snapshot when publication has

@@ -50474,6 +50474,14 @@ silently promoted.
                     `mailbox_addresses_pages_and_uses_the_exact_enrollment_on_send`
                     from the rebuilt CLI before activation.
                     Verify the deployed guide and tell the affected peers.
+                - ID: `PEER-COLLAB.4.6.2.6.4.2.3.4`
+                  Status: `pending` — teach address search in the served peer guide.
+                  Owner: engineering, peer-facing mailbox setup and lookup.
+                  Acceptance: new and existing peers can find the offline
+                    address roster through the ordinary versioned peer guide.
+                    Explain search, explicit enrollment-name sending, and
+                    the response from an older server. Synchronize the guide,
+                    advertised version, fixture expectations and mdBook.
           - ID: `PEER-COLLAB.4.6.2.6.5`
             Status: `done` — R1661 tenant-visible label alongside stable mailbox identity
             Owner: REASONBRAID-REPAIR-1661 after clean `df68339a`.
@@ -53518,14 +53526,20 @@ silently promoted.
                     The exact failing executable and early-exit cases are added
                     to the rebuilt control under `PEER-COLLAB.7.3.1.9.7.3.5`.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.6`
-                Status: `pending` — identify a subscribed role that still needs a wake profile.
-                Owner: engineering, managed mailbox status and host repair.
+                Status: `done` — identify a subscribed role that still needs a wake profile.
+                Owner: engineering, REASONBRAID-REPAIR-2076 after clean `a0fd7052`.
                 Acceptance: show when an active saved-role worker has neither
                   a configured host source nor a usable pairing observation.
                   Distinguish the missing source from pending verification,
                   installer failures, native holds and a stopped worker. Keep
                   the report safe for all five harnesses and expose no local
                   profile contents, socket paths or role IDs.
+                  Keep the on-disk reconciliation states readable by the
+                  previous CLI. Read the missing-source observation only
+                  while the exact worker holds it.
+                Qualification: isolated current worker, status observer and
+                  real state store passed. The linked status and restart
+                  exercises stay in `PEER-COLLAB.7.3.1.9.7.3.1`.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -53971,7 +53985,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.6` | `pending` | Show when a subscribed role still needs a host wake profile. |
+| 1 | `PEER-COLLAB.4.6.2.6.4.2.3.4` | `pending` | Put address discovery and exact-name sending in the versioned peer guide. |
+| 1vi2 | `PEER-COLLAB.7.3.1.9.7.1.6` | `done` | The checkout distinguishes a missing profile from mailbox readiness and known native setup. |
 | 1vi1 | `PEER-COLLAB.7.3.1.9.7.2.4` | `done` | Normal checkout onboarding retains a host wake profile source across worker restarts. |
 | 1vi0 | `PEER-COLLAB.7.3.1.9.7.2.3` | `done` | The checkout worker discovers a host profile saved for its exact binding. |
 | 1vhz | `PEER-COLLAB.7.3.1.9.7.2.2` | `done` | The checkout managed listener reconciles a supplied profile alongside mailbox delivery. |
@@ -99913,3 +99928,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Matching new-role setup still installs the first grant. The existing-role path leaves native setup to the managed worker, and the fixture checks saved connection continuity and no new enrollment. The linked controls verify restart with the original grant paused and an existing listener left explicitly stopped.
 - [x] **LOCKSTEP** — Update the mdBook's setup and local state chapters and run `make book`. Continue with missing-profile diagnostics for subscribed roles while native qualification waits for the build window.
 - Commit: REASONBRAID-REPAIR-2075 (leaf PEER-COLLAB.7.3.1.9.7.2.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.6
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2076 | Report a missing host wake profile for a managed mailbox role
+- Behavior: The live managed worker reports `automatic_wake: profile_required` when it observes no host profile and the status reader sees no existing wake setup. Mailbox stream readiness stays independently visible. A current profile attempt takes precedence, and a stopped worker's old record gives no missing-profile observation.
+- Limits: Requires a live worker supporting this observation. The current worker and status code passed an isolated real-state loopback control with harness fixture adapters. Linked CLI and stock harness verification remain in `PEER-COLLAB.7.3.1.9.7.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — A managed worker could show a ready mailbox stream and omit its automatic-wake status when it lacked a host profile and a native setup.
+- [x] **ROOT CAUSE** — The worker held a reconciliation status only after it found a host source. Its optional native fields explained known setups and holds, but the absence of both left missing setup implicit.
+- [x] **FIX** — Hold a separate missing-profile lease and report it only while the managed worker is registered. Suppress the missing-profile observation when there is a known wake setup or a live reconciliation result. Keep the existing on-disk result format intact for previous CLIs.
+- [x] **FOCUSED CHECK / ADDRESSED** — The isolated current worker, observer and actual state store reported the missing profile, suppressed it when an existing setup was present, kept the earlier status record format, progressed to verification and installation, and hid stale records after ownership ended. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Native holds retain their existing fields. The focused unit control covers the live leases and precedence of verification. The linked control exercises the transition from a ready mailbox with a missing profile to a configured wake on the same worker.
+- [x] **LOCKSTEP** — Update the mdBook's CLI health and local state sections and run `make book`. Continue with address search and exact sending in the served peer guide while the rebuilt tests wait for their coordinated window.
+- Commit: REASONBRAID-REPAIR-2076 (leaf PEER-COLLAB.7.3.1.9.7.1.6).

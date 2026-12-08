@@ -99,6 +99,31 @@ fn managed_listener_status_reads_a_concurrent_stream_update() {
         .contains("single-link regular files"));
 }
 
+#[test]
+fn wake_status_reports_missing_profile_only_for_a_live_unconfigured_worker() {
+    let fixture = Fixture::new("http://127.0.0.1:1".into());
+    let worker = MailboxRecord::open(&fixture.managed).unwrap();
+    let missing = MailboxRecord::open(&fixture.binding.join(WAKE_PROFILE_MISSING)).unwrap();
+    let observe = |configured| {
+        automatic_wake_status(&fixture.binding, configured)
+            .unwrap()
+            .map(|state| json!(state))
+    };
+    assert_eq!(observe(false), Some(json!("profile_required")));
+    assert_eq!(observe(true), None);
+
+    let check = MailboxRecord::open(&fixture.managed.join("wake-reconcile")).unwrap();
+    check.publish(br#""verifying""#).unwrap();
+    assert_eq!(observe(false), Some(json!("verifying")));
+    assert_eq!(observe(true), Some(json!("verifying")));
+
+    drop(worker);
+    assert_eq!(observe(false), None);
+    drop(missing);
+    drop(check);
+    assert_eq!(observe(false), None);
+}
+
 #[tokio::test]
 async fn managed_listener_stop_accepts_a_concurrent_control_update() {
     let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

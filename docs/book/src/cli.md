@@ -1261,6 +1261,11 @@ keeps its stop when the host saves a profile.
 rb mailbox listener status --stream --harness --as myproject-agent
 ```
 
+`automatic_wake: profile_required` means the managed worker found neither
+a host profile nor an existing wake setup. The mailbox can still show
+`stream: ready`. The host can register a profile while that worker runs.
+A saved wake setup, including a paused grant, has its own harness status.
+
 With a configured profile, `automatic_wake` shows `verifying`,
 `identity_unavailable`, `profile_unavailable`, or `installation_pending`
 while work is pending. `installed` means the worker saved the grant.

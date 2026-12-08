@@ -1010,14 +1010,6 @@ pub fn run_listener_status(
         };
     }
     if with_harness {
-        let automatic = path.join("managed/wake-reconcile");
-        if MailboxRecord::is_owned(&automatic)? {
-            if let Some(bytes) = MailboxRecord::read_current(&automatic)? {
-                let observation: WakeReconcileStatus = serde_json::from_slice(&bytes)
-                    .map_err(|_| CliError::state("Invalid automatic wake status.".into()))?;
-                status["automatic_wake"] = json!(observation);
-            }
-        }
         status["harness"] = kimi_cli::status(&path)?;
         if let Some(wake) = kimi_managed_wake::status(&path)? {
             status["harness"]["wake"] = wake;
@@ -1036,6 +1028,13 @@ pub fn run_listener_status(
         }
         if let Some(wake) = dsh_managed_wake::status(&path)? {
             status["dsh_wake"] = wake;
+        }
+        let configured = status["harness"].get("wake").is_some()
+            || ["codex_wake", "claude_wake", "pi_wake", "dsh_wake"]
+                .into_iter()
+                .any(|field| status.get(field).is_some());
+        if let Some(observation) = automatic_wake_status(&path, configured)? {
+            status["automatic_wake"] = json!(observation);
         }
     }
     Ok(format!("{status}\n"))
@@ -1131,12 +1130,43 @@ fn listener_should_run(control: Option<Vec<u8>>) -> Result<bool, CliError> {
 #[derive(Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 enum WakeReconcileStatus {
+    ProfileRequired,
     Verifying,
     IdentityUnavailable,
     ProfileUnavailable,
     InstallationPending,
     Installed,
     Preserved,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+const WAKE_PROFILE_MISSING: &str = "managed/wake-profile-needed";
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn automatic_wake_status(
+    path: &std::path::Path,
+    configured: bool,
+) -> Result<Option<WakeReconcileStatus>, CliError> {
+    use state_store::MailboxRecord;
+
+    let managed = path.join("managed");
+    if !MailboxRecord::is_owned(&managed)? {
+        return Ok(None);
+    }
+    if let Some(report) = MailboxRecord::reader(&managed.join("wake-reconcile"))? {
+        if report.is_owned()? {
+            return report
+                .read_current()?
+                .as_deref()
+                .map(serde_json::from_slice)
+                .transpose()
+                .map_err(|_| CliError::state("Invalid automatic wake status.".into()));
+        }
+    }
+    if !configured && MailboxRecord::is_owned(&path.join(WAKE_PROFILE_MISSING))? {
+        return Ok(Some(WakeReconcileStatus::ProfileRequired));
+    }
+    Ok(None)
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1155,13 +1185,22 @@ async fn watch_host_wake_profile(
     };
     let retry = Duration::from_secs(30);
     let mut report = None;
+    let mut missing_profile = None;
     while running().unwrap_or(false) {
         let source = HostWakeSource::for_listener(path);
         if matches!(source, Ok(None)) {
             report = None;
+            if missing_profile.is_none() {
+                // A separate lease keeps the existing reconciliation record readable by older CLIs.
+                missing_profile = state_store::MailboxRecord::open_with_observers(
+                    &path.join(WAKE_PROFILE_MISSING),
+                )
+                .ok();
+            }
             tokio::time::sleep(retry).await;
             continue;
         }
+        drop(missing_profile.take());
         let (record, previous) = report.get_or_insert_with(|| {
             let record = state_store::MailboxRecord::open_with_observers(
                 &path.join("managed/wake-reconcile"),
@@ -1208,6 +1247,7 @@ async fn watch_host_wake_profile(
     }
     // Keep this run's status observable until the worker stops.
     std::future::pending::<()>().await;
+    drop(missing_profile);
     drop(report);
 }
 

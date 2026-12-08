@@ -14,6 +14,8 @@ pub(super) enum WakeGrantHold {
     Paused,
     Expired,
     NotYetActive,
+    GrantUnavailable,
+    CompetingGrant,
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]

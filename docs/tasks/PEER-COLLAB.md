@@ -53596,10 +53596,17 @@ silently promoted.
                     current isolated status publisher passed. The linked
                     pause and quota controls stay in `PEER-COLLAB.7.3.1.9.7.3.1`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.1.8.2`
-                  Status: `pending` — explain inactive Claude Code grants.
-                  Owner: engineering, Claude Code grant and native status.
+                  Status: `done` — explain inactive Claude Code grants.
+                  Owner: engineering, REASONBRAID-REPAIR-2081 after clean `034f7883`.
                   Acceptance: apply the same reason vocabulary to the local
                     policy and distinguish the missing and competing setups.
+                    Preserve mailbox readiness when the private grant is
+                    malformed or unreadable. The old status propagated the
+                    grant reader error and omitted the entire status response.
+                  Qualification: isolated current window, grant match and
+                    status projection cover malformed grant data and native
+                    admission. The linked revocation, stream readiness and
+                    native owner controls stay in `PEER-COLLAB.7.3.1.9.7.3.2`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.1.8.3`
                   Status: `pending` — explain inactive Kimi Code grants.
                   Owner: engineering, Kimi grant and saved owner status.
@@ -54066,7 +54073,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.8.2` | `pending` | Explain the Claude Code grant hold and preserve its native readiness fields. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.8.3` | `pending` | Explain an inactive Kimi Code grant and preserve native close evidence. |
+| 1vi7 | `PEER-COLLAB.7.3.1.9.7.1.8.2` | `done` | The checkout Claude Code status distinguishes policy, unavailable and competing grants. |
 | 1vi6 | `PEER-COLLAB.7.3.1.9.7.1.8.1` | `done` | The checkout Codex status explains why a saved grant is inactive. |
 | 1vi5 | `PEER-COLLAB.7.3.1.9.7.1.7` | `done` | The checkout guide explains host wake profiles and readiness for all five harnesses. |
 | 1vi4 | `PEER-COLLAB.4.6.2.6.4.2.3.4` | `done` | The checkout guide teaches search, offline browsing and sending to an exact roster name. |
@@ -100083,3 +100091,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The previous `inactive`, `configured`, and `watching` state contract stays intact. The linked normal-onboarding pause control now checks the optional reason after worker restart.
 - [x] **LOCKSTEP** — Update the mdBook's Codex wake status and window examples and run `make book`. Continue with Claude Code's hold reasons.
 - Commit: REASONBRAID-REPAIR-2080 (leaf PEER-COLLAB.7.3.1.9.7.1.8.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.8.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2081 | Explain an inactive Claude Code wake grant
+- Behavior: `claude_wake.hold_reason` distinguishes pause, expiry, an unopened grant window, a missing or mismatched private grant, and another managed grant holding the binding. An invalid or unreadable grant reports `unavailable` without losing the mailbox stream or native admission.
+- Limits: Two focused isolated controls passed against current policy, grant matching and status with fixture file and native owner adapters. The rebuilt revocation and native owner checks stay in `PEER-COLLAB.7.3.1.9.7.3.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Claude Code used the same `inactive` status for policy holds, revoked or mismatched grants, and competing managed grants. Invalid grant JSON suppressed the entire harness and stream status.
+- [x] **ROOT CAUSE** — The status combined grant availability, active window and competing binding into one boolean. It propagated grant read errors before reporting the live mailbox or the native owner.
+- [x] **FIX** — Reuse the common grant-window check, preserve native admission and report a typed hold reason. Render an unreadable or malformed grant as a per-harness `unavailable` state.
+- [x] **FOCUSED CHECK / ADDRESSED** — The isolated current Rust controls passed policy-window boundaries, paused, expired and future grants, missing, mismatched, malformed and competing grants, `awaiting_owner`, and preservation of native approval admission. The first disposable fixture link hit its time limit. Removing its unused CLI link dependency let the focused controls complete, and no expired fixture process remained. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Native holds, grant eligibility and the existing status states preserve their behavior. The linked normal-onboarding control checks revocation, unavailable grant diagnostics and stream readiness with a malformed grant.
+- [x] **LOCKSTEP** — Update the mdBook's Claude Code recovery status and run `make book`. Continue with Kimi Code grant diagnostics.
+- Commit: REASONBRAID-REPAIR-2081 (leaf PEER-COLLAB.7.3.1.9.7.1.8.2).

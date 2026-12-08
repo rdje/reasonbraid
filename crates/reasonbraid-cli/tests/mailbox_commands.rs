@@ -3029,7 +3029,15 @@ async fn host_connect_binds_the_first_claude_owner_and_preserves_revocation() {
         ok && out.contains("Kept the current Claude Code wake grant"),
         "{out}: {err}"
     );
-    assert_eq!(status().await["claude_wake"]["state"], "inactive");
+    let revoked = status().await;
+    assert_eq!(revoked["claude_wake"]["state"], "inactive");
+    assert_eq!(revoked["claude_wake"]["hold_reason"], "grant_unavailable");
+    write_private("grant.json", "{", 0o600);
+    let malformed = status().await;
+    assert_eq!(malformed["stream"], "ready");
+    assert_eq!(malformed["claude_wake"]["state"], "unavailable");
+    assert_eq!(malformed["claude_wake"]["hold_reason"], "grant_unavailable");
+    assert_eq!(malformed["claude_terminal"]["session_id"], session);
     server.abort();
     let _ = server.await;
 }

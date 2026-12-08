@@ -3,7 +3,7 @@
 use super::{
     claude_terminal::{profile, recovery_target, work_directory, AdmissionPhase},
     codex_wake, kimi_managed_wake, listener_path, resolve_mailbox_recipient, role_mailbox,
-    wake::first_unsettled_candidate,
+    wake::{first_unsettled_candidate, WakeGrantHold},
     wake_receipt::settled_receipts,
 };
 use crate::{
@@ -242,7 +242,11 @@ impl Grant {
     }
 
     fn active(&self) -> bool {
-        self.reserves() && UtcTimestamp::now() >= self.since
+        self.hold_reason(UtcTimestamp::now()).is_none()
+    }
+
+    fn hold_reason(&self, now: UtcTimestamp) -> Option<WakeGrantHold> {
+        WakeGrantHold::for_window(self.paused, self.since, self.expires_at, now)
     }
 }
 
@@ -373,7 +377,17 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
         return Ok(None);
     };
     let target = recovery_target(path)?;
-    let state = if !setup.grant()?.is_some_and(|grant| grant.active()) || competing(path)? {
+    let (mut hold_reason, unavailable) = match setup.grant() {
+        Ok(Some(grant)) => (grant.hold_reason(UtcTimestamp::now()), false),
+        Ok(None) => (Some(WakeGrantHold::GrantUnavailable), false),
+        Err(_) => (Some(WakeGrantHold::GrantUnavailable), true),
+    };
+    if hold_reason.is_none() && competing(path)? {
+        hold_reason = Some(WakeGrantHold::CompetingGrant);
+    }
+    let state = if unavailable {
+        "unavailable"
+    } else if hold_reason.is_some() {
         "inactive"
     } else if target.is_none() && setup.first_launch.is_some() {
         "awaiting_owner"
@@ -383,7 +397,11 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     let admission = target
         .filter(|target| target.session_id == setup.session_id)
         .and_then(|target| target.admission);
-    Ok(Some(json!({"state": state, "admission": admission})))
+    let mut observation = json!({"state": state, "admission": admission});
+    if let Some(reason) = hold_reason {
+        observation["hold_reason"] = json!(reason);
+    }
+    Ok(Some(observation))
 }
 
 async fn candidate(

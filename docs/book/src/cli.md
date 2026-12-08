@@ -1657,6 +1657,13 @@ restart. Set `"paused": true` in the same file to pause new recovery.
 The status reports the grant separately from the mailbox stream and the
 terminal owner. For a configured grant, `claude_wake.admission` is `idle`,
 `working`, `held`, or `null` when the last owner left no confirmed phase.
+When the grant is inactive, `claude_wake.hold_reason` can be `paused`,
+`expired` or `not_yet_active`. It is `grant_unavailable` when the private
+grant is missing or does not match the saved role and session. An unreadable
+or invalid grant also reports `grant_unavailable`, with
+`claude_wake.state` set to `unavailable`. The report still includes the
+mailbox stream state and the last confirmed native admission. A
+`competing_grant` reason means another managed grant holds the binding.
 Use one managed wake grant per saved role.
 
 The rebuilt CLI passed the stock Claude Code 2.1.335 recovery control with

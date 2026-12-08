@@ -571,6 +571,78 @@ def wait_for_turn(call, thread, status, match):
     raise RuntimeError(f"Stock Codex history did not show the expected {status} turn")
 
 
+def quota_probe(codex, control, work, grant, env, requests, responses):
+    endpoint = Path(grant["pairing"]["socket"])
+    thread = grant["pairing"]["thread_id"]
+
+    def quota_reply():
+        error = {"type": "usage_limit_reached", "message": "Synthetic limited window",
+                 "resets_at": int(datetime.now(timezone.utc).timestamp()) + 30, "plan_type": "plus"}
+        return 429, "application/json", json.dumps({"error": error}).encode()
+
+    def status(call):
+        reply = call("thread/read", {"threadId": thread, "includeTurns": False})
+        return reply["thread"]["status"]["type"]
+
+    def queue_turn(call, outcome):
+        client_id = str(uuid4())
+        result = call("thread/queue/add", {"threadId": thread, "clientUserMessageId": client_id,
+                                          "input": [{"type": "text", "text": WAKE}]})
+        require(result["queuedSubmission"]["clientUserMessageId"] == client_id,
+                "Codex did not accept the exact correlated input")
+        turn = wait_for_turn(call, thread, outcome, lambda row: any(
+            item["type"] == "userMessage" and item.get("clientId") == client_id for item in row["items"]
+        ))
+        return turn, client_id
+
+    def check_rejection(call, turn, client_id):
+        require(turn["status"] == "failed" and turn["error"]["codexErrorInfo"] == "usageLimitExceeded",
+                "Codex did not retain the typed usage limit")
+        require([(item["type"], item.get("clientId")) for item in turn["items"]]
+                == [("userMessage", client_id)], "The quota turn recorded work beyond its input")
+        result = call("thread/items/list", {"threadId": thread, "turnId": turn["id"], "limit": 2})
+        require(result["nextCursor"] is None and len(result["data"]) == 1,
+                "Expected one complete saved item in the quota turn")
+        entry = result["data"][0]
+        require(entry["turnId"] == turn["id"] and entry["item"]["type"] == "userMessage"
+                and entry["item"].get("clientId") == client_id,
+                "Saved item identity differs from the rejected wake")
+
+    with app_server(codex, env, work, endpoint, "quota"), control_connection(control, endpoint, env, work) as call:
+        call("thread/resume", {"threadId": thread, "excludeTurns": True})
+        responses.put(quota_reply)
+        rejected, original_id = queue_turn(call, "failed")
+        check_rejection(call, rejected, original_id)
+        require(status(call) == "systemError", "Expected the live native quota state")
+        call("thread/resume", {"threadId": thread, "excludeTurns": True})
+        require(status(call) == "systemError", "Resuming changed the live native quota state")
+        recovered, _ = queue_turn(call, "completed")
+        require(recovered["id"] != rejected["id"], "Recovery must have a distinct native turn")
+        responses.put(quota_reply)
+        saved, saved_id = queue_turn(call, "failed")
+        check_rejection(call, saved, saved_id)
+
+    with app_server(codex, env, work, endpoint, "quota-retained"), control_connection(control, endpoint, env, work) as call:
+        require(status(call) == "notLoaded", "Expected the session to remain saved after restart")
+        retained = wait_for_turn(call, thread, "failed", lambda turn: turn["id"] == saved["id"])
+        check_rejection(call, retained, saved_id)
+        call("thread/resume", {"threadId": thread, "excludeTurns": True})
+        require(status(call) == "idle", "Expected the reopened thread to be idle")
+        ordinary = call("turn/start", {"threadId": thread, "input": [
+            {"type": "text", "text": "Synthetic resumed work"},
+        ]})["turn"]["id"]
+        wait_for_turn(call, thread, "completed", lambda turn: turn["id"] == ordinary)
+
+    with app_server(codex, env, work, endpoint, "quota-resumed"), control_connection(control, endpoint, env, work) as call:
+        recent = call("thread/turns/list", {"threadId": thread, "itemsView": "notLoaded",
+                                             "sortDirection": "desc", "limit": 2})["data"]
+        require([turn["id"] for turn in recent] == [ordinary, saved["id"]],
+                "The newer completion and exact rejection did not survive restart")
+
+    provider_posts(requests, expected_count=5)
+    print("CODEX-QUOTA: the exact rejection and its single input survived restart, and stock Codex completed the queued recovery")
+
+
 def terminal_probe(codex, rb, control, work, grant, env, requests, arrive, responses):
     endpoint = Path(grant["pairing"]["socket"])
     thread = grant["pairing"]["thread_id"]
@@ -739,6 +811,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--terminal-control", type=Path,
                       help="verify terminal receipts with the built codex_wake_probe_control example")
+    mode.add_argument("--quota-recovery-control", type=Path,
+                      help="verify native quota status and recovery with the built Codex control example")
     mode.add_argument("--daemon-restart-control", action="store_true",
                       help="verify native startup after an owned daemon exits or crashes")
     mode.add_argument("--managed-daemon-control", action="store_true",
@@ -748,12 +822,13 @@ def main():
     args = parser.parse_args()
     require(args.codex is not None, "Install Codex or pass --codex")
     require(args.rb.is_file(), "Build the checkout rb binary first or pass --rb")
-    if args.terminal_control is not None:
-        require(args.terminal_control.is_file(), "Build the terminal probe control example first")
+    native_control = args.terminal_control or args.quota_recovery_control
+    if native_control is not None:
+        require(native_control.is_file(), "Build the terminal probe control example first")
     scratch = local_directory(ROOT, "target")
     role, sender = f"rol_{uuid4()}", f"rol_{uuid4()}"
     responses = Queue()
-    scripted_provider = args.terminal_control or args.cooperative_wait_control
+    scripted_provider = native_control is not None or args.cooperative_wait_control
     provider = terminal_provider_fixture(responses) if scripted_provider else provider_fixture()
     with (
         TemporaryDirectory(dir=scratch, prefix="cw-") as directory,
@@ -766,6 +841,8 @@ def main():
         if args.terminal_control is not None:
             terminal_probe(codex, rb, args.terminal_control.resolve(), work, grant, env, requests,
                            arrive, responses)
+        elif args.quota_recovery_control is not None:
+            quota_probe(codex, args.quota_recovery_control.resolve(), work, grant, env, requests, responses)
         elif args.daemon_restart_control:
             daemon_restart_probe(codex, rb, work, grant, env, requests, arrive)
         elif args.managed_daemon_control:

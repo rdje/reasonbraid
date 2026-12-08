@@ -1309,6 +1309,20 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py 
   --terminal-control target/debug/examples/codex_wake_probe_control
 ~~~
 
+The quota recovery probe uses the same isolated setup and a local provider
+that returns a typed usage-limit failure. Stock Codex 0.174.0 keeps the live
+thread in `systemError` after that failure and after `thread/resume`.
+Once the fixture provider recovers, the native queue accepts the exact new
+input ID and completes it in the same conversation. A separate rejected
+turn retains the typed error and its single input in the saved item page
+after daemon restart. A later ordinary completion also survives restart.
+These are native controls. The ReasonBraid retry path is in development.
+
+~~~bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py \
+  --quota-recovery-control target/debug/examples/codex_wake_probe_control
+~~~
+
 #### Let an active Codex turn wait for mail
 
 When a turn is waiting for a peer reply, its command tool can run

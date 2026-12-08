@@ -919,8 +919,24 @@ It forks the session into private worktree storage and checks the new working
 directory, exact session ID, history digest, and owned close against the
 source. It returns `state: "prepared"` and the worktree-relative
 `session_file`. The original file stays available and managed wake
-continues to use the enrolled binding. Adoption of the verified copy
-is a separate step in development. Rebuilt CLI verification is pending.
+continues to use the enrolled binding until the host adopts the copy.
+
+Once the former working directory is gone, adopt the prepared file from
+the enrolled working directory.
+
+```bash
+rb mailbox wake pi-relocate-adopt --as reasonbraid-pi
+```
+
+Adoption checks that the original file and verified copy still agree,
+and checks that the native launcher and session lease are free. The
+normal session trust requirement applies on the next launch. A successful
+command returns `state: "adopted"` and the worktree-relative file that
+Pi will use. Repeating the command returns `state: "already_current"`.
+The role, session ID, wake receipts, pause policy and original lease carry
+forward. The original conversation file is preserved. Keep the newly
+enrolled file in its private relocation directory. It now stores the live
+conversation and may receive new entries. Rebuilt CLI verification is pending.
 
 The host can replay connect from the original work directory to add this
 record to an existing matching enrollment. A later replay preserves the

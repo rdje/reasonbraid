@@ -103,6 +103,9 @@ impl Recovery {
         })?;
         // All roles and state stores referring to this file use the same local lease.
         let identity = format!("{:x}", Sha256::digest(session.as_bytes()));
+        if let Some(anchor) = super::relocation::lease_anchor(relative, &identity) {
+            return Ok(root.join(anchor));
+        }
         Ok(root
             .join(parent)
             .join(".reasonbraid-pi-owner")
@@ -144,6 +147,13 @@ impl Recovery {
 
     pub(super) fn session_file(&self) -> &Path {
         &self.session_file
+    }
+
+    pub(super) fn with_session_file(&self, session_file: PathBuf) -> Self {
+        Self {
+            agent_directory: self.agent_directory.clone(),
+            session_file,
+        }
     }
 
     pub(super) fn open_bound_file(

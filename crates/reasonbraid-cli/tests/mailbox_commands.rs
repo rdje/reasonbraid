@@ -3318,7 +3318,8 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     use axum::response::sse::{Event, Sse};
     use futures_util::{stream, StreamExt};
     use reasonbraid_core::UtcTimestamp;
-    use std::os::unix::fs::PermissionsExt;
+    use sha2::{Digest, Sha256};
+    use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
     use tokio::io::{AsyncBufReadExt, BufReader};
 
     let fixture = Fixture::new();
@@ -3599,7 +3600,7 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     );
     assert_eq!(std::fs::read_to_string(&native_session).unwrap(), moved);
     assert_eq!(status().await["pi_wake"]["retained_phase"], "unavailable");
-    std::fs::write(&native_session, original).unwrap();
+    std::fs::write(&native_session, &original).unwrap();
 
     arrive.send_replace(true);
     let failed = tokio::time::timeout(Duration::from_secs(12), async {
@@ -3636,7 +3637,141 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     assert_eq!(status().await["pi_wake"]["state"], "inactive");
     assert!(read(root, &session).await.is_null());
 
+    let receipt_prefix = ["mailbox", "wake", "receipt", "--session", session.as_str()];
+    let receipt = async |action: &[&str]| {
+        let args = [&receipt_prefix[..], action].concat();
+        let (ok, out, err) = invoke(root, &args).await;
+        assert!(ok, "{err}");
+        serde_json::from_str::<Value>(&out).unwrap()
+    };
+    let settled_message = "msg_pi_before_relocation";
+    let reserved = receipt(&["reserve", settled_message]).await;
+    assert_eq!(reserved["status"], "reserved");
+    let receipt_id = reserved["receipt"]["id"].as_str().unwrap();
+    assert_eq!(receipt(&["settle", receipt_id]).await["status"], "settled");
+
+    let adopt = ["mailbox", "wake", "pi-relocate-adopt"];
+    std::fs::write(&native_session, &moved).unwrap();
+    let (ok, _, err) = invoke(root, &adopt).await;
+    assert!(
+        !ok && err.contains("Prepare a verified Pi relocation"),
+        "{err}"
+    );
+    let identity = format!("{:x}", Sha256::digest(session.as_bytes()));
+    let lease = native_session
+        .parent()
+        .unwrap()
+        .join(".reasonbraid-pi-owner")
+        .join(identity);
+    let relocation = lease.join("relocation");
+    let sessions = relocation
+        .join(uuid::Uuid::now_v7().to_string())
+        .join("sessions");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .recursive(true)
+        .create(&sessions)
+        .unwrap();
+    let candidate = sessions.join("relocated.jsonl");
+    let relative = candidate.strip_prefix(root).unwrap();
+    std::fs::write(&candidate, &original).unwrap();
+    let manifest = relocation.join("state.json");
+    std::fs::write(
+        &manifest,
+        json!({
+            "session":session,
+            "source_file":native_session.strip_prefix(root).unwrap(),
+            "prepared_file":relative,
+            "source_sha256":format!("{:x}", Sha256::digest(moved.as_bytes())),
+            "closed_entry":"pi-owner-proof",
+        })
+        .to_string(),
+    )
+    .unwrap();
+    std::fs::set_permissions(&manifest, std::fs::Permissions::from_mode(0o600)).unwrap();
+
+    let former = fixture.0.join("former-worktree");
+    std::fs::create_dir(&former).unwrap();
+    let (ok, _, err) = invoke(root, &adopt).await;
+    assert!(
+        !ok && err.contains("former Pi work directory still exists"),
+        "{err}"
+    );
+    std::fs::remove_dir(&former).unwrap();
+    std::fs::write(&candidate, format!("{original}{{")).unwrap();
+    let (ok, _, err) = invoke(root, &adopt).await;
+    assert!(
+        !ok && err.contains("did not preserve the exact history and close"),
+        "{err}"
+    );
+    assert_eq!(status().await["pi_wake"]["state"], "inactive");
+    std::fs::write(&candidate, &original).unwrap();
+    for expected in ["adopted", "already_current"] {
+        let (ok, out, err) = invoke(root, &adopt).await;
+        assert!(ok, "{err}");
+        assert_eq!(
+            serde_json::from_str::<Value>(&out).unwrap(),
+            json!({
+                "state":expected, "session_file":relative,
+            })
+        );
+    }
+    assert_eq!(std::fs::read_to_string(&native_session).unwrap(), moved);
+    assert_eq!(std::fs::read_to_string(&candidate).unwrap(), original);
+    let current = status().await;
+    assert_eq!(current["stream"], "ready");
+    assert_eq!(current["pi_wake"]["state"], "inactive");
+    assert_eq!(
+        receipt(&["reserve", settled_message]).await["status"],
+        "settled"
+    );
+
+    let (ok, _, err) = invoke(root, &owner).await;
+    assert!(
+        !ok && err.contains("does not match the enrolled recovery file"),
+        "{err}"
+    );
+    let mut relocated_owner = ownership.to_vec();
+    relocated_owner.extend([
+        candidate.to_str().unwrap(),
+        "--owner-pid",
+        owner_pid.as_str(),
+    ]);
+    let previous_lease = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(lease.join("state.lock"))
+        .unwrap();
+    rustix::fs::flock(
+        &previous_lease,
+        rustix::fs::FlockOperation::NonBlockingLockExclusive,
+    )
+    .unwrap();
+    let (ok, out, err) = invoke(root, &relocated_owner).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap()["state"],
+        "busy"
+    );
+    drop(previous_lease);
+    let (ok, out, err) = invoke(root, &relocated_owner).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({
+            "state":"held", "closed_entry":"pi-owner-proof",
+        })
+    );
+
+    let (ok, out, err) = invoke(root, &connect).await;
+    assert!(
+        ok && out.contains("Kept the current Pi wake grant"),
+        "{out}: {err}"
+    );
     profile["grant"]["paused"] = json!(false);
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+    assert_eq!(status().await["pi_wake"]["retained_phase"], "closed_idle");
+
     profile["grant"]["session"] = json!("another-session");
     std::fs::write(&profile_path, profile.to_string()).unwrap();
     assert!(read(root, "another-session").await.is_null());

@@ -3436,7 +3436,9 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     let home = fixture.0.join("pi-agent");
     std::fs::create_dir(&home).unwrap();
     std::fs::set_permissions(&home, std::fs::Permissions::from_mode(0o700)).unwrap();
-    let native_session = home.join("session.jsonl");
+    let sessions = home.join("sessions");
+    std::fs::create_dir(&sessions).unwrap();
+    let native_session = sessions.join("session.jsonl");
     let write_session = |header_id: &str, phase: &str| {
         let header = json!({"type":"session", "version":3, "id":header_id, "cwd":root});
         let entry = json!({"type":"custom", "id":"pi-owner-proof", "customType":"reasonbraid-mailbox-session-phase",
@@ -3447,6 +3449,20 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
         "agent_directory": home.strip_prefix(root).unwrap(),
         "session_file": native_session.strip_prefix(root).unwrap(),
     });
+    write_session(&session, "closed_idle");
+    let root_session = home.join("agent-root.jsonl");
+    std::fs::copy(&native_session, &root_session).unwrap();
+    profile["recovery"]["session_file"] = json!(root_session.strip_prefix(root).unwrap());
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+    let (ok, _, err) = invoke(root, &connect).await;
+    assert!(!ok && err.contains("Use a session subdirectory"), "{err}");
+    assert_eq!(status().await["stream"], "ready");
+    assert!(
+        root_session.is_file(),
+        "The rejected enrollment moved the session"
+    );
+
+    profile["recovery"]["session_file"] = json!(native_session.strip_prefix(root).unwrap());
     std::fs::write(&profile_path, profile.to_string()).unwrap();
     write_session("different-session", "closed_idle");
     let (ok, _, err) = invoke(root, &connect).await;

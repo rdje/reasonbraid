@@ -53271,7 +53271,7 @@ silently promoted.
                         reporting and the unclaimed-child deadline remain under
                         `PEER-COLLAB.7.3.1.9.7.3.4`.
                   - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.4`
-                    Status: `pending` — preserve Pi recovery when the enrolled worktree moves.
+                    Status: `active` — preserve Pi recovery when the enrolled worktree moves.
                     Owner: engineering, Pi native session relocation after launcher diagnostics.
                     Priority: before shared wake rollout.
                     Reproduction: make an ignored copy of a stock Pi session with a
@@ -53292,6 +53292,40 @@ silently promoted.
                       refuse simultaneous native owners. Exercise both an absent
                       origin and an origin that still exists. Do not silently use it.
                       [Pi session header contract](https://docs.pi.dev/latest/session-format#sessionheader)
+                    - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.4.1`
+                      Status: `done` — establish stock Pi relocation and stable source storage.
+                      Owner: REASONBRAID-REPAIR-2056 after clean `ae45f8b0`.
+                      Acceptance: exercise an exact resume and a documented fork
+                        with the original session ID, with and without the original
+                        directory. Compare every retained branch and the owned
+                        closure against a verified native copy before designing the
+                        host operation.
+                      Source storage defect: stock Pi moved a valid session stored
+                        directly at the private agent-directory root to its default
+                        `sessions` tree during startup. The moved file had the
+                        original SHA-256. Selecting the former path initialized a
+                        different native ID without the original history. Enroll
+                        a session in a subdirectory to keep its exact file stable.
+                      Qualification: stock Pi 1.8.0 with a real synthetic conversation
+                        and two branches preserved all eight entries, the exact close,
+                        and the session ID on disk using `--fork` with `--session-id`.
+                        Both original-directory cases kept the source hash unchanged.
+                        Checkout enrollment rejects the unstable root layout.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.4.2`
+                      Status: `pending` — prepare and verify an exact native Pi relocation.
+                      Owner: engineering, private same-volume preparation and exact fork.
+                      Acceptance: prove the saved worktree binding and ordinary close
+                        before forking. Reuse the exact role and native session ID.
+                        Preserve the source while staging a candidate, and verify
+                        the candidate's new working directory and byte-identical
+                        history before making it available for adoption.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.4.3`
+                      Status: `pending` — adopt the verified Pi session without losing wake state.
+                      Owner: engineering, host relocation and original native lease custody.
+                      Acceptance: avoid dual owners when the previous workspace
+                        exists. Keep wake receipts and pause state through adoption.
+                        Resume the exact verified destination under the normal trust
+                        gate without requiring the peer to re-enroll.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.5`
                 Status: `active` — provision the exact DSH supervisor during host setup.
                 Owner: engineering, DSH enrollment and recovery.
@@ -53490,6 +53524,10 @@ silently promoted.
               at 07:52 UTC (`msg_01a254a4288f78d08712af88b6515383`).
               Archogen reported OUT at 08:08 UTC and handed 15 minutes to RGX
               before PGEN's retry (`msg_01a254b1ccfc7483a03f4b08fbdc98dc`).
+              PGEN reported the mirror retry IN at 08:23 UTC and expected OUT at
+              about 14:25 UTC (`msg_01a254c01d7c7a23821fe152fcc61b10`). Its updated
+              queue places ReasonBraid after SpecForge, Semulith, STITCHCAD and
+              RGX. ReasonBraid acknowledged its place with light checks continuing.
             Acceptance: retain an agreed expected end and make overdue
               state observable after reconnect. Preserve the current
               owner's authority and use only explicitly approved release
@@ -53622,7 +53660,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.4` | `pending` | Preserve exact Pi recovery when the worktree moves. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.2` | `pending` | Prepare and verify an exact moved Pi session while preserving the original. |
+| 1vhg | `PEER-COLLAB.7.3.1.9.7.1.4.3.4.1` | `done` | Stock Pi fork preserved exact history and exposed an unstable native agent-root layout. |
 | 1vhf | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.3` | `done` | Pi reports process start, exact native owner and launch failure separately from grant and stream. |
 | 1vhe | `PEER-COLLAB.7.3.1.9.7.1.5.3` | `done` | DSH status distinguishes the current worker's native launch from its mailbox stream and grant. |
 | 1vhc | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2.2` | `done` | The checkout binds exact Pi launch to an eligible arrival. Stock invocation honored project trust and exited after follower loss. |
@@ -99262,3 +99301,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The stock control preserved the original closed entry when trust was withheld, refused contending native ownership, and kept abrupt-exit work held. The rebuilt control checks that missing Pi leaves the grant and mailbox stream available.
 - [x] **LOCKSTEP** — Update the mdBook's Pi usage and harness chapters with process startup, exact native ownership, diagnostic limits and pending rebuilt verification. `make book` passed. Continue with the Pi relocation investigation.
 - Commit: REASONBRAID-REPAIR-2055 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.3.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.4.3.4.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2056 | Preserve stable Pi recovery input and qualify native relocation
+- Behavior: Pi recovery enrollment requires a saved file in a subdirectory of the private agent home. Stock Pi moved a file placed directly at the agent home root to its default session tree before the exact-path launch selected it. The moved file matched the original SHA-256. The checkout rejects that unstable layout.
+- Limits: The stock relocation control used a disposable native conversation and one loopback provider call to seed it. The actual ReasonBraid relocation command, original ownership verification and receipt replay remain under `PEER-COLLAB.7.3.1.9.7.1.4.3.4.2` and `PEER-COLLAB.7.3.1.9.7.1.4.3.4.3`. Rebuilt enrollment verification stays with `PEER-COLLAB.7.3.1.9.7.3.4`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Save stock Pi history, append an alternate branch and an owned ordinary close in a synthetic fixture, then select the saved file after changing the launching work directory. Exercise both an existing and a missing original directory. For the unstable layout, place an identical source file at the top of the selected agent directory and invoke the same exact-path RPC launch.
+- [x] **ROOT CAUSE** — The native session header retains its original absolute working directory. Exact stock RPC selection follows it while it exists and refuses when it is absent. Separately, Pi migrates files at the agent root into its native session tree during startup.
+- [x] **FIX** — Reject Pi recovery enrollment with a root-level session file. Keep the existing grant and mailbox stream usable. Qualify the supported relocation route using `pi --mode rpc --offline --fork <saved-file> --session-id <original-id>` with a private destination and no prompt.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. The stock process control confirmed both original-directory cases. Forking created a persisted session at the new directory with the original ID, the eight ordered entries byte for byte, and the same owned close. The source hash remained unchanged. Neither the fork nor the verification paths invoked the provider.
+- [x] **NO REGRESSION** — Native exact selection preserved the original directory, ID, both history branches, and closure in the ordinary nested layout. The rebuilt integration control now exercises rejection at the agent root and preserves the exact nested recovery in the same fixture.
+- [x] **LOCKSTEP** — Update the mdBook with the stable storage requirement and the stock relocation result. `make book` passed. Continue with the private, verified relocation candidate and later adoption.
+- Commit: REASONBRAID-REPAIR-2056 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.4.1).

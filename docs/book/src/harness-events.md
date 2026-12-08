@@ -882,8 +882,10 @@ abrupt termination after reopening kept the session held.
 The host can add a `recovery` object to the onboarding profile. The
 agent directory must be ignored, mode `0700`, and on the worktree volume.
 The profile paths are relative to the worktree. The exact existing Pi
-session file must be inside that directory and its native header must
-match the bound session and work directory.
+session file must be in a subdirectory of that agent directory. Its
+native header must match the bound session and work directory. Stock
+Pi moved a root-level file to its `sessions` tree during startup,
+so ReasonBraid refuses enrollment for that layout.
 
 ```json
 {
@@ -898,8 +900,12 @@ Pi's native session file stores an absolute working directory. Opening a
 copy from a new path in stock Pi preserved the original working directory
 and session ID. After a worktree move, ReasonBraid reports
 `retained_phase: "unavailable"` when the saved and current directories
-differ, and mail stays queued. Recovery of a moved worktree remains in
-development. [Pi native session header](https://docs.pi.dev/latest/session-format#sessionheader)
+differ, and mail stays queued. In the stock control, ordinary RPC resumption
+failed when the original directory was absent. Pi's documented `--fork`
+and `--session-id` options created a durable copy in the current directory
+with the original ID, full history, and owned close. The source stayed
+byte-for-byte intact. ReasonBraid's managed relocation remains in
+development. [Pi session options](https://docs.pi.dev/latest/cli#sessions)
 
 The host can replay connect from the original work directory to add this
 record to an existing matching enrollment. A later replay preserves the

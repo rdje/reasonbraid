@@ -181,6 +181,11 @@ impl Recovery {
         {
             return Err(invalid());
         }
+        if self.session_file.parent() == Some(self.agent_directory.as_path()) {
+            return Err(CliError::usage(
+                "Use a session subdirectory. Pi moves sessions placed at its agent directory root during startup.".into(),
+            ));
+        }
         let root = mailbox_workspace_root()?;
         let home = root.join(&self.agent_directory);
         if MailboxRecord::reader(&home)?.is_none()

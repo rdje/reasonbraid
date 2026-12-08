@@ -27,16 +27,16 @@ PROFILES = {
         'subject': 'REASONBRAID-REPAIR-1486 (leaf PEER-COLLAB.4.4.7.2):',
         'base_sources_sha256': '7c03491f5c42cfe98800979049c41eb53de734c90bc3e2931fd938264e1e4bdf',
         # R1487 adjudicates the own-session protocol metadata reader.
-        # R1661 and R1687 adjudicate mailbox profile-label discovery and exact lookup.
+        # R2071 includes the reviewed mailbox roster and both earlier label readers.
         'overlays': (
             ('crates/reasonbraid-server/src/node_channel.rs', '100644',
              '7519db19c2f61b9bf1eb405a2c3bca3a37474dff'),
             ('migrations/0145_node_handshake_protocol.sql', '100644',
              '1a8c2ec8074a461499565db993e837dc08f26127'),
             ('crates/reasonbraid-server/src/api/mailbox_peers.rs', '100644',
-             '993231674e80bc742da76a1bfeba1b9313e9a78f'),
+             '25a427cd914423e52d180d19f6b500f1af3167b0'),
         ),
-        'sources_sha256': '55f1f699796d723cc9cc87d11dcbf37e3cc7774848435d54ba0df17760f04437',
+        'sources_sha256': '419fac5ddd21c612e114636222cc76c282da72f86ad3ac6afcaf1fa417c4c085',
     },
     'write': {
         'subject': 'REASONBRAID-REPAIR-1119 (leaf PEER-COLLAB.4.4.3.7.4.1):',

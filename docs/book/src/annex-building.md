@@ -668,11 +668,11 @@ closures and all review instruments remain unchanged. Both actual source guards
 pass; this grants no native or runtime qualification.
 
 Both registry read/write baseline TSVs are now removed/ignored. Their default
-drift gates reconstruct all31 read rows from R1130 and44 write rows from R1119,
-using complete authenticated Rust/SQL membership and bytes plus six pinned
-current detector sources. The candidate is compared with those fixed epochs;
-it never supplies its own baseline. Historical Python, TSV blobs and worktree
-data are not reconstruction inputs. Missing, ambiguous, shallow or changed
+drift gates reconstruct 31 read rows from R1486 with the reviewed R1487 and
+R2071 overlays, and 44 write rows from R1119. They use complete authenticated
+Rust and SQL membership and bytes plus six pinned current detector sources.
+Each check compares changes against those fixed inputs. Historical Python,
+TSV blobs and worktree data are not reconstruction inputs. Missing, ambiguous, shallow or changed
 source refuses. Added, removed and same-count changed rows still refuse.
 The shared-write default also refuses unavailable baseline input; explicit
 programmatic comparison controls remain available and are labelled as such.

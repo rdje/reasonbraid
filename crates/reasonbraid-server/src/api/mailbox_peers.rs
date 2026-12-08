@@ -18,6 +18,7 @@ use reasonbraid_core::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use sqlx::{Postgres, Transaction};
 
 use super::{mailbox_owner, resolve_principal, ApiState, ControlApiError};
 use crate::authority::{self, transaction::GuardMode, AuthorizationOutcome, CommandAuthz};
@@ -25,6 +26,9 @@ use crate::profiles::{filter_profile, AgentProfile, ReaderClass};
 
 const LEASE_DURATION: Duration = Duration::from_secs(600);
 const ABSENT_HISTORY_DURATION: Duration = Duration::from_secs(3600);
+const DEFAULT_ADDRESS_PAGE: u16 = 25;
+const MAX_ADDRESS_PAGE: u16 = 100;
+const MAX_ADDRESS_QUERY_BYTES: usize = 256;
 
 type PeerKey = (String, String);
 
@@ -335,6 +339,108 @@ fn tenant_visible_label(stored: Option<Value>) -> Option<String> {
 }
 
 #[derive(Deserialize)]
+pub(super) struct AddressQuery {
+    q: Option<String>,
+    after: Option<String>,
+    limit: Option<u16>,
+}
+
+#[derive(Serialize)]
+struct MailboxAddress {
+    name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    display_label: Option<String>,
+}
+
+impl MailboxAddress {
+    fn matching(name: String, stored: Option<Value>, query: Option<&str>) -> Option<Self> {
+        let display_label = tenant_visible_label(stored);
+        query
+            .is_none_or(|query| {
+                name.to_lowercase().contains(query)
+                    || display_label
+                        .as_ref()
+                        .is_some_and(|label| label.to_lowercase().contains(query))
+            })
+            .then_some(Self {
+                name,
+                display_label,
+            })
+    }
+}
+
+#[derive(Serialize)]
+struct MailboxAddresses {
+    peers: Vec<MailboxAddress>,
+    next: Option<String>,
+}
+
+/// Browse or search names within the same tenant's authorized address scope.
+pub(super) async fn addresses(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Query(input): Query<AddressQuery>,
+) -> Result<impl IntoResponse, ControlApiError> {
+    let limit = input.limit.unwrap_or(DEFAULT_ADDRESS_PAGE);
+    if !(1..=MAX_ADDRESS_PAGE).contains(&limit) {
+        return Err(ControlApiError::invalid_command(
+            "Address page limit must be from 1 to 100.",
+        ));
+    }
+    let query = input.q.as_deref().map(str::trim);
+    if query.is_some_and(|query| {
+        query.is_empty() || query.len() > MAX_ADDRESS_QUERY_BYTES || query.contains('\0')
+    }) || input
+        .after
+        .as_ref()
+        .is_some_and(|after| after.contains('\0'))
+    {
+        return Err(ControlApiError::invalid_command(
+            "Supply a valid address search or page cursor.",
+        ));
+    }
+    let query = query.map(str::to_lowercase);
+    let (mut tx, tenant, sender) = authorize_address_lookup(&state, &headers).await?;
+    // Apply the shared label filter before matching or counting rows. Private
+    // labels cannot add a hit or change whether a page gets a next cursor.
+    let mut rows = sqlx::query_as::<_, (String, Option<Value>)>(
+        "SELECT r.name, v.profile FROM agent_roles r
+         LEFT JOIN agent_profiles p ON p.role_id = r.role_id
+         LEFT JOIN profile_versions v ON v.role_id = p.role_id AND v.version = p.current_version
+         WHERE r.tenant_id = $1 AND r.role_id <> $2
+           AND ($3::text IS NULL OR r.name > $3)
+           AND NOT EXISTS (SELECT 1 FROM role_retirements WHERE role_id = r.role_id)
+         ORDER BY r.name",
+    )
+    .bind(tenant)
+    .bind(sender)
+    .bind(input.after)
+    .fetch(&mut *tx);
+    let limit = usize::from(limit);
+    let mut peers = Vec::with_capacity(limit + 1);
+    while let Some((name, profile)) = rows.try_next().await? {
+        if let Some(address) = MailboxAddress::matching(name, profile, query.as_deref()) {
+            peers.push(address);
+            if peers.len() > limit {
+                break;
+            }
+        }
+    }
+    drop(rows);
+    let next = if peers.len() > limit {
+        peers.pop();
+        peers.last().map(|peer| peer.name.clone())
+    } else {
+        None
+    };
+    tx.commit().await?;
+    Ok((
+        [(header::CACHE_CONTROL, "no-store")],
+        Json(MailboxAddresses { peers, next }),
+    ))
+}
+
+#[derive(Deserialize)]
 pub(super) struct PeerName {
     name: String,
 }
@@ -346,15 +452,31 @@ pub(super) struct ResolvedPeer {
     visibility: Option<VisibilityObservation>,
 }
 
+enum Lookup {
+    Address,
+    Enrollment,
+    Visibility,
+}
+
 /// Resolve one mailbox address without changing or disclosing its presence.
 pub(super) async fn resolve_address(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
     Query(input): Query<PeerName>,
 ) -> Result<Json<ResolvedPeer>, ControlApiError> {
-    resolve(&state, &headers, &input.name, false)
+    resolve(&state, &headers, &input.name, Lookup::Address)
         .await
         .map(Json)
+}
+
+/// Resolve the enrollment name from the address roster without interpreting it as a label.
+pub(super) async fn resolve_enrollment(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Query(input): Query<PeerName>,
+) -> Result<impl IntoResponse, ControlApiError> {
+    let peer = resolve(&state, &headers, &input.name, Lookup::Enrollment).await?;
+    Ok(([(header::CACHE_CONTROL, "no-store")], Json(peer)))
 }
 
 /// Explain the live directory state of one authorized address.
@@ -363,21 +485,14 @@ pub(super) async fn visibility(
     headers: HeaderMap,
     Query(input): Query<PeerName>,
 ) -> Result<impl IntoResponse, ControlApiError> {
-    let peer = resolve(&state, &headers, &input.name, true).await?;
+    let peer = resolve(&state, &headers, &input.name, Lookup::Visibility).await?;
     Ok(([(header::CACHE_CONTROL, "no-store")], Json(peer)))
 }
 
-async fn resolve(
+async fn authorize_address_lookup(
     state: &ApiState,
     headers: &HeaderMap,
-    name: &str,
-    include_visibility: bool,
-) -> Result<ResolvedPeer, ControlApiError> {
-    if name.trim().is_empty() || name.contains('\0') {
-        return Err(ControlApiError::invalid_command(
-            "Supply an exact peer name.",
-        ));
-    }
+) -> Result<(Transaction<'static, Postgres>, String, String), ControlApiError> {
     let principal = resolve_principal(headers)?;
     let tenant = mailbox_owner(&state.pool, &principal).await?;
     let tenant_id: TenantId = tenant.parse().map_err(|_| {
@@ -407,18 +522,33 @@ async fn resolve(
             "authorization denied ({record_id}): {reason}"
         )));
     }
+    Ok((tx, tenant, sender))
+}
 
+async fn resolve(
+    state: &ApiState,
+    headers: &HeaderMap,
+    name: &str,
+    lookup: Lookup,
+) -> Result<ResolvedPeer, ControlApiError> {
+    if name.trim().is_empty() || name.contains('\0') {
+        return Err(ControlApiError::invalid_command(
+            "Supply an exact peer name.",
+        ));
+    }
+    let (mut tx, tenant, sender) = authorize_address_lookup(state, headers).await?;
     let mut rows = sqlx::query_as::<_, (String, String, Option<Value>)>(
         "SELECT r.role_id, r.name, v.profile FROM agent_roles r
          LEFT JOIN agent_profiles p ON p.role_id = r.role_id
          LEFT JOIN profile_versions v ON v.role_id = p.role_id AND v.version = p.current_version
          WHERE r.tenant_id = $1 AND r.role_id <> $2
            AND NOT EXISTS (SELECT 1 FROM role_retirements WHERE role_id = r.role_id)
-           AND (r.name = $3 OR v.profile ->> 'display_label' = $3)",
+           AND (r.name = $3 OR (NOT $4 AND v.profile ->> 'display_label' = $3))",
     )
     .bind(&tenant)
     .bind(sender)
     .bind(name)
+    .bind(matches!(lookup, Lookup::Enrollment))
     .fetch(&mut *tx);
     let mut matched = None;
     let mut ambiguous = false;
@@ -443,7 +573,7 @@ async fn resolve(
         matched
             .ok_or_else(|| ControlApiError::not_found("No addressable peer with that name."))
             .and_then(|role_id| {
-                let visibility = include_visibility
+                let visibility = matches!(lookup, Lookup::Visibility)
                     .then(|| state.mailbox_peers.observation(&(tenant, role_id.clone())))
                     .transpose()?;
                 Ok(ResolvedPeer {

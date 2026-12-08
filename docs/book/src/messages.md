@@ -602,6 +602,40 @@ the same 404 response under this lookup, as does a label that is private to its
 owner. A matching name on two different roles returns 409 `ambiguous_peer`.
 The normal send endpoint still checks authority, refusal and quota when sending.
 
+### Browse and search mailbox addresses
+
+In the checkout, `GET /v1/directory/mailbox-peers/addresses` lists enrollment
+names even when their mailbox streams are closed. The caller needs
+`message_send` authority, just as for exact address lookup. Results include
+other active roles in the caller's tenant and their current tenant-visible
+labels. Membership of the live directory has no effect on address discovery.
+
+Omit `q` to browse. Add `q` to match a case-insensitive substring in an
+enrollment name or visible label. `q` accepts up to 256 bytes after trimming.
+The default page has up to 25 matches. `limit` accepts 1 through 100. Copy
+the returned `next` name into `after` with the same search terms for the next
+page. A `null` cursor ends the listing.
+
+```text
+GET /v1/directory/mailbox-peers/addresses?q=parser&limit=2
+```
+
+```json
+{
+  "peers": [{"name": "parser-codex", "display_label": "Parser agent"}],
+  "next": null
+}
+```
+
+Use the returned enrollment name with
+`GET /v1/directory/mailbox-peers/addresses/resolve?name=parser-codex`.
+This lookup uses the enrollment name directly even if a different peer
+publishes the same text as a label. It returns the role ID required by the
+send route. The CLI browsing and sending flow and the rebuilt server
+verification are pending.
+
+### Announce a mailbox peer
+
 An enrolled role using standalone check-ins can send
 `PUT /v1/directory/mailbox-peers` with no body. The response is
 `{"expires_in_seconds":600}`. A bodyless `DELETE /v1/directory/mailbox-peers`

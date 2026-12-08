@@ -40,7 +40,7 @@ route-family	assessments	covered	1:-	-	every route carries a contract line
 route-family	claims	covered	1:-	-	every route carries a contract line
 route-family	deployment-targets	covered	1:-	-	every route carries a contract line
 route-family	derivations	covered	1:-	-	every route carries a contract line
-route-family	directory	covered	5:-	-	site-authority.md covers eligible matching and visible node presence. messages.md covers mailbox discovery, announcement, withdrawal, exact-name address lookup and the authorized visibility observation with its retention limits.
+route-family	directory	covered	7:-	-	site-authority.md covers matching and node presence. messages.md covers mailbox presence, announcements, exact lookup, visibility history, paginated address search and exact enrollment resolution.
 route-family	enrollments	covered	1:-	-	every route carries a contract line
 route-family	policy-approvals	covered	1:-	-	every route carries a contract line
 route-family	policy-corrections	covered	1:-	-	every route carries a contract line

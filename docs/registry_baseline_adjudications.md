@@ -6,8 +6,8 @@ canonical home. Mechanical TSV rows are regenerated locally and never tracked.
 The dated counts below describe their original revisions; they are not new
 runtime evidence or a claim that every older measurement has been replayed.
 
-The R1486 read epoch includes the reviewed R1487 and R1687 overlays.
-R1687 updates the previously reviewed R1661 mailbox profile reader.
+The R1486 read epoch includes the reviewed R1487 and R2071 overlays.
+R2071 extends the R1661 and R1687 mailbox profile reviews.
 R1119 remains the write epoch. `scripts/registry_baseline_source.py`
 pins source membership, base and effective identities, and six detectors.
 Only fixed authored inputs are read: no historical Python/TSV or candidate

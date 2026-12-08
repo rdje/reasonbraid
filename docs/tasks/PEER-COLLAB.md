@@ -50416,7 +50416,7 @@ silently promoted.
                     with an existing enrollment, and check the matching guide
                     after activation. Keep the rollout receipts under this leaf.
               - ID: `PEER-COLLAB.4.6.2.6.4.2.3`
-                Status: `pending` — find mailbox addresses without knowing the exact name.
+                Status: `active` — find mailbox addresses without knowing the exact name.
                 Owner: engineering, director request during the ChipDoc lookup.
                 Reproduction: LinkedSpec is absent from the live directory.
                   ChipDoc's exact lookups of the short name return 404. The
@@ -50434,6 +50434,37 @@ silently promoted.
                   label. Preserve message-send authority, tenant scope,
                   private-label filtering and retirement. Bound the page and
                   verify the normal CLI and mdBook examples.
+                - ID: `PEER-COLLAB.4.6.2.6.4.2.3.1`
+                  Status: `done` — expose authorized mailbox address pages in the checkout.
+                  Owner: engineering, REASONBRAID-REPAIR-2071 after clean `7fd63b6d`.
+                  Acceptance: authorize each page like exact address lookup.
+                    Browse and search active same-tenant enrollment names or
+                    tenant-visible labels regardless of live presence. Keep
+                    private labels and role IDs out of the roster response.
+                    Page by enrollment name with a bounded response.
+                    Resolve an enrollment from the roster even when a
+                    different role publishes that name as its label.
+                  Qualification: isolated Axum route and actual profile
+                    projection checks passed. Linked PostgreSQL verification
+                    stays in `PEER-COLLAB.4.6.2.6.4.2.3.3`.
+                  Registry review: same-tenant profile reads retain the
+                    existing write and field-disclosure policy. Pin the
+                    reviewed Rust source after checking the exact reader delta.
+                - ID: `PEER-COLLAB.4.6.2.6.4.2.3.2`
+                  Status: `pending` — expose mailbox address browse and search in the CLI.
+                  Owner: engineering, saved-role mailbox commands.
+                  Acceptance: connect the peer command to the address route
+                    with clear examples, actionable names, and a cursor.
+                    Preserve the existing live and exact visibility commands.
+                    Address an enrolled name explicitly through the distinct
+                    resolver even when old generic lookup would be ambiguous.
+                - ID: `PEER-COLLAB.4.6.2.6.4.2.3.3`
+                  Status: `pending` — qualify and activate the address lookup path.
+                  Owner: engineering, coordinated server and CLI build slot.
+                  Acceptance: verify the normal server and CLI paths with
+                    offline peers, labeled matches, authority gaps, private
+                    profiles, retired roles, pagination and older servers.
+                    Verify the deployed guide and tell the affected peers.
           - ID: `PEER-COLLAB.4.6.2.6.5`
             Status: `done` — R1661 tenant-visible label alongside stable mailbox identity
             Owner: REASONBRAID-REPAIR-1661 after clean `df68339a`.
@@ -53868,7 +53899,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.4.2.3` | `pending` | Make mailbox addresses discoverable for authorized senders, including offline peers. |
+| 1 | `PEER-COLLAB.4.6.2.6.4.2.3.2` | `pending` | Make authorized address browsing and sending available through the saved-role CLI. |
+| 1vhx | `PEER-COLLAB.4.6.2.6.4.2.3.1` | `done` | The checkout browses authorized offline addresses and resolves a selected enrollment name directly. |
 | 1vhw | `PEER-COLLAB.7.3.1.9.8.3` | `done` | The checkout bounds Kimi settlements and preserves exact manual recovery and retry eligibility. |
 | 1vhv | `PEER-COLLAB.7.3.1.9.8.5` | `done` | The actual state-store control opened the index beneath the existing maximum receipt path depth. |
 | 1vhu | `PEER-COLLAB.7.3.1.9.8.2` | `done` | The checkout bounds Codex settled storage and preserves exact quota and retry state. |
@@ -99734,3 +99766,18 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native dispatch admission, approvals and held states stay in their existing session scope. The rebuilt integration checks for all five harnesses are scheduled before shared activation.
 - [x] **LOCKSTEP** — Update the mdBook's Kimi resolution guidance and run `make book`. Continue at `PEER-COLLAB.4.6.2.6.4.2.3` for authorized peer address discovery while the coordinated build checks wait.
 - Commit: REASONBRAID-REPAIR-2070 (leaf PEER-COLLAB.7.3.1.9.8.3).
+
+## Change record — PEER-COLLAB.4.6.2.6.4.2.3.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2071 | Expose authorized mailbox address browse and search
+- Behavior: The checkout's `/v1/directory/mailbox-peers/addresses` route returns a bounded page of actionable enrollment names and visible labels for an authorized same-tenant sender. It includes offline roles. Its enrollment resolver selects a returned name even if a different role uses the same text as a display label.
+- Limits: The isolated control compiled the actual Axum handlers and tested the actual tenant profile projection. The PostgreSQL authorization, paging and retirement control is authored and runs in `PEER-COLLAB.4.6.2.6.4.2.3.3`. CLI integration remains in `PEER-COLLAB.4.6.2.6.4.2.3.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The live directory omits offline roles. An enrolled caller needs the exact name before using the existing resolution route. A different role's visible label can also collide with that exact name.
+- [x] **ROOT CAUSE** — The live directory represents presence, and the exact resolver interprets the input as either an enrollment name or a visible label. Neither gives a searchable roster of active authorized addresses.
+- [x] **FIX** — Reuse guarded `message_send` authorization for browse, search and enrollment resolution. Restrict results to the active same-tenant roster and filter labels before counting page matches. Return canonical enrollment names, optional visible labels and a cursor. Resolve a roster choice at the distinct enrollment endpoint.
+- [x] **FOCUSED CHECK / ADDRESSED** — An isolated control type-checked the new and existing Axum mailbox routes and ran the actual profile filter. It verified a partial Unicode label, a hidden label, a visible enrollment name with a private label, and literal query text. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Generic address and visibility lookups retain their existing ambiguity behavior. The live directory is unchanged. The linked route test covers missing send authority, retired and foreign roles, offline matches, filtered labels, page boundaries and a canonical name that collides with a visible label.
+- [x] **REGISTRY READ SCOPE** — The initial gate found `addresses` as an added reader of `agent_profiles` and `profile_versions`. Both tables retain their tenant derivation. The query stays within the authenticated sender's tenant, and the field filter runs before a label can contribute a match or cursor. Pin the reviewed Rust source and effective identity after checking the exact two-reader delta at 31 tables. The write epoch and detectors keep their previous identities.
+- [x] **LOCKSTEP** — Document the route, page, examples and distinct enrollment resolver in the mdBook. Run `make book`. Continue at `PEER-COLLAB.4.6.2.6.4.2.3.2` for the CLI.
+- Commit: REASONBRAID-REPAIR-2071 (leaf PEER-COLLAB.4.6.2.6.4.2.3.1).

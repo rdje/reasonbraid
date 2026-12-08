@@ -1013,6 +1013,14 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
             get(mailbox_peers::resolve_address),
         )
         .route(
+            "/v1/directory/mailbox-peers/addresses",
+            get(mailbox_peers::addresses),
+        )
+        .route(
+            "/v1/directory/mailbox-peers/addresses/resolve",
+            get(mailbox_peers::resolve_enrollment),
+        )
+        .route(
             "/v1/directory/mailbox-peers/visibility",
             get(mailbox_peers::visibility),
         )

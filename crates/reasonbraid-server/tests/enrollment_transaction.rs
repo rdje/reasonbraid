@@ -320,6 +320,21 @@ async fn mailbox_name_resolution_reaches_offline_peers_within_send_scope() {
     };
     let lookup = async |actor: &str, name: &str| peer("resolve", actor, name).await;
     let visibility = async |actor: &str, name: &str| peer("visibility", actor, name).await;
+    let addresses = async |actor: &str, query: &[(&str, &str)]| {
+        let reply = f
+            .client
+            .get(format!("{}/v1/directory/mailbox-peers/addresses", f.base))
+            .header(PRINCIPAL_HEADER, actor)
+            .query(query)
+            .send()
+            .await
+            .unwrap();
+        let status = reply.status();
+        if status.is_success() {
+            assert_eq!(reply.headers()[header::CACHE_CONTROL], "no-store");
+        }
+        (status, reply.json::<Value>().await.unwrap())
+    };
     let visible = (StatusCode::OK, json!({"role_id":target}));
     let missing = lookup(&sender, "never-enrolled").await;
     assert_eq!(missing.0, StatusCode::NOT_FOUND);
@@ -330,6 +345,9 @@ async fn mailbox_name_resolution_reaches_offline_peers_within_send_scope() {
         let denied = lookup(actor, "offline-target").await;
         assert_eq!(denied.0, StatusCode::FORBIDDEN, "{denied:?}");
         assert_eq!(denied.1["code"], "unauthorized");
+        let roster = addresses(actor, &[]).await;
+        assert_eq!(roster.0, StatusCode::FORBIDDEN, "{roster:?}");
+        assert_eq!(roster.1["code"], "unauthorized");
     }
     assert_eq!(
         visibility(&restricted, "offline-target").await.0,
@@ -340,6 +358,32 @@ async fn mailbox_name_resolution_reaches_offline_peers_within_send_scope() {
     label(&foreign, alias, "public").await;
     label(&duplicate, alias, "self_only").await;
     assert_eq!(lookup(&sender, alias).await, visible);
+    assert_eq!(
+        addresses(&sender, &[("q", "  RÉSUMÉ + Agent  "), ("limit", "1")]).await,
+        (
+            StatusCode::OK,
+            json!({"peers":[{"name":"offline-target","display_label":alias}],"next":null})
+        )
+    );
+    assert_eq!(
+        addresses(&sender, &[("limit", "1")]).await,
+        (
+            StatusCode::OK,
+            json!({"peers":[{"name":"offline-collision"}],"next":"offline-collision"})
+        )
+    );
+    assert_eq!(
+        addresses(&sender, &[("after", "offline-collision"), ("limit", "2")]).await,
+        (
+            StatusCode::OK,
+            json!({"peers":[{"name":"offline-no-send"},{"name":"offline-target","display_label":alias}],"next":null})
+        )
+    );
+    assert_eq!(
+        addresses(&sender, &[("limit", "101")]).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(peer("addresses/resolve", &sender, alias).await, missing);
     assert_eq!(
         visibility(&sender, alias).await,
         (
@@ -354,6 +398,10 @@ async fn mailbox_name_resolution_reaches_offline_peers_within_send_scope() {
     assert_eq!(visibility(&sender, alias).await, ambiguous);
     label(&duplicate, "offline-target", "tenant").await;
     assert_eq!(lookup(&sender, "offline-target").await, ambiguous);
+    assert_eq!(
+        peer("addresses/resolve", &sender, "offline-target").await,
+        visible
+    );
     assert_eq!(lookup(&sender, alias).await, visible);
 
     let accepted = response(post(
@@ -382,6 +430,8 @@ async fn mailbox_name_resolution_reaches_offline_peers_within_send_scope() {
     label(&target, alias, "self_only").await;
     assert_eq!(lookup(&sender, alias).await, missing);
     assert_eq!(visibility(&sender, alias).await, missing);
+    let empty = (StatusCode::OK, json!({"peers":[], "next":null}));
+    assert_eq!(addresses(&sender, &[("q", alias)]).await, empty);
     let retired = response(post(
         &f,
         &format!("/v1/admin/roles/{target}/retire"),
@@ -397,6 +447,11 @@ async fn mailbox_name_resolution_reaches_offline_peers_within_send_scope() {
     );
     label(&duplicate, "offline-collision", "tenant").await;
     assert_eq!(lookup(&sender, "offline-target").await, missing);
+    assert_eq!(
+        peer("addresses/resolve", &sender, "offline-target").await,
+        missing
+    );
+    assert_eq!(addresses(&sender, &[("q", "offline-target")]).await, empty);
 }
 
 #[tokio::test]

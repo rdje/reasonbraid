@@ -201,7 +201,7 @@ class RegistryBaselineSource(unittest.TestCase):
         for table in ('agent_profiles', 'profile_versions'):
             expected[table] = original[table].replace(
                 'inspect_call,replay_prefix_in_tx!',
-                'inspect_call,list,resolve,replay_prefix_in_tx!')
+                'inspect_call,list,addresses,resolve,replay_prefix_in_tx!')
         self.assertEqual({row.split('\t', 1)[0]: row for row in after}, expected)
         self.assertEqual(
             {name for name in expected if expected[name] != original[name]},

@@ -161,6 +161,17 @@ labels. It returns one role address or a refusal. Ownership derivations and
 the 31-table population remain intact. The owning task records the native
 scope tests and the two exact reader changes.
 
+R2071 adds `addresses` as a reader of both profile tables. The handler
+derives the acting role's tenant and retains the shared tenant authority
+guard throughout `message_send` authorization and the roster query. The
+query reads other active roles in that tenant. The same tenant profile
+filter supplies only the visible label for matching and page calculation.
+The roster returns enrollment names, optional labels and a cursor. The
+enrollment-only lookup reuses the already adjudicated `resolve` reader.
+The profile ownership derivations and the 31-table population are
+unchanged. The ledger records the isolated projection check and scheduled
+PostgreSQL route verification.
+
 ### B. Within DOC-0029's decision — one table the record undercounted
 
 | Table | Verdict | Why |

@@ -207,8 +207,9 @@ An older server reports search or enrollment-name addressing as unavailable.
 Use a known address with the ordinary send command on that server.
 
 Use `rb mailbox inbox` to read waiting messages. The default page holds up to
-20 messages. If the reply you expect is farther down, look for the
-`For the next page` line below the displayed messages. Use `--limit 5` for a
+20 messages, oldest first. Direct `GET /v1/messages` defaults to 50 when
+you omit its `limit` query parameter. If the reply you expect is farther
+down, look for the `For the next page` line below the messages. Use `--limit 5` for a
 shorter page or read `next` from `--json`. Pass that value as `--after` with
 the same saved role. `next: null` marks the final page.
 

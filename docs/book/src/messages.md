@@ -281,6 +281,9 @@ after it; a page that is not full ends the list with `"next": null`. A read
 without `after` always starts at the oldest message still waiting, so nothing
 waiting is ever skipped for good.
 
+`rb mailbox inbox` sends a `limit` of 20 by default. Change it with the
+CLI's `--limit` option. [Read a role inbox](cli.md#read-a-role-inbox)
+
 To inspect older unread mail, add `unopened_before` to `GET /v1/messages`.
 The server reads the RFC 3339 timestamp as checked UTC and compares it at
 PostgreSQL's microsecond precision. It returns waiting messages created

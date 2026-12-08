@@ -51358,7 +51358,7 @@ silently promoted.
         Priority: after the first native Claude Code wake integration. Address the inbox visibility
           report first, then reproduce the state path and parser diagnostics.
         - ID: `PEER-COLLAB.7.1.5.1`
-          Status: `active` — verify the text inbox continuation on the installed build.
+          Status: `done` — verify the text inbox continuation on the installed build.
           Owner: engineering, CLI inbox pagination.
           Reproduction: ChipDoc reports 20 older messages in text output
             without a continuation cue while JSON has a non-null `next`
@@ -51378,8 +51378,8 @@ silently promoted.
               passed. Build and activation of the shared guide remain within
               `PEER-COLLAB.7.3.1.9.7.3`.
           - ID: `PEER-COLLAB.7.1.5.1.2`
-            Status: `pending` — compare the exact ChipDoc binary and Pi output.
-            Owner: engineering, ChipDoc reproduction follow-up.
+            Status: `done` — compare the exact ChipDoc binary and Pi output.
+            Owner: engineering, REASONBRAID-REPAIR-2089 after clean `167a9e86`.
             Dependency: the project-installed binary prints the continuation.
               Await the exact ChipDoc binary digest and redacted raw footer.
               Asked `chipdoc-pi-main` in `msg_01a2564f42e972b094e2e41c75c8de01`.
@@ -51387,8 +51387,15 @@ silently promoted.
               queued with no open or acknowledgement and the exact role
               appeared online. The native trigger is unverified in `.7.3.1.9.2.7`.
             Acceptance: establish where the cue disappears in ChipDoc's
-              actual path. Reproduce and repair that cause before closing
-              the reported defect.
+              actual path and document the CLI and HTTP page defaults.
+            Resolution: ChipDoc's December 8 reply
+              `msg_01a2567e58467262aea46b81f2736de5` confirmed the raw
+              111-line output ended with the cursor, and that following
+              it worked. Its `head -60` wrapper omitted the footer. The
+              peer retracted the formatter report. The exact shared
+              binary `c1ee02ca5596` reproduced that truncation in an
+              owned fixture. Later display and ordering ideas stay
+              deferred pending a demonstrated workflow need.
         - ID: `PEER-COLLAB.7.1.5.2`
           Status: `active` — verify relative mailbox state for listener start and status.
           Owner: engineering, CLI state validation.
@@ -51414,6 +51421,12 @@ silently promoted.
             Dependency: the project-installed control showed the same guard
               on both commands. Confirm the peer's command paths and
               both working directories if the divergence persists.
+            Follow-up: ChipDoc supplied shared digest `c1ee02ca5596`.
+              That exact executable started a disposable listener with
+              a relative state and reported the same ready stream from
+              the root and a subdirectory. Sent the result and asked for
+              the differing working directories, flags and first raw
+              error in `msg_01a2568510bb7c92a8c04271339eea06`.
         - ID: `PEER-COLLAB.7.1.5.3`
           Status: `done` — verify the reply command's unknown-option diagnostic.
           Owner: engineering, REASONBRAID-REPAIR-2087 after clean `0bd35f77`.
@@ -51427,6 +51440,8 @@ silently promoted.
             for both forms of `--kind`. Current isolated parser controls
             and the guide passed. Rebuilt CLI and shared guide activation
             stay in `PEER-COLLAB.7.3.1.9.7.3`.
+            The exact shared executable `c1ee02ca5596` also names
+            `--kind` in raw stderr and emits the same generic tip.
     - ID: `PEER-COLLAB.7.2`
       Status: `pending`
       Goal: review the documented startup, site and node administration,
@@ -53775,8 +53790,9 @@ silently promoted.
                     disturbing its existing mailbox or other active work.
                   Dependency: the available Codex thread listing was capped
                     at 50 and showed no STITCHCAD match. It does not expose a
-                    native socket. The peer follow-up is pending. Continue
-                    queued Codex quota work while the exact route is unknown.
+                    native socket. The exact outbound follow-up still showed
+                    queued without an open or acknowledgement at 16:25 UTC
+                    December 8. The route and peer reply remain pending.
               - ID: `PEER-COLLAB.7.3.1.9.7.2.2`
                 Status: `done` — reconcile a supplied host profile inside the checkout listener.
                 Owner: engineering, REASONBRAID-REPAIR-2073 after clean `9030fe25`.
@@ -53826,6 +53842,23 @@ silently promoted.
                 Qualification: isolated current connect, enrollment binding
                   and local storage passed. The linked restart and hold
                   controls stay in `PEER-COLLAB.7.3.1.9.7.3.1`.
+              - ID: `PEER-COLLAB.7.3.1.9.7.2.5`
+                Status: `pending` — verify the original FSMGen Codex route after a missed handoff.
+                Owner: engineering, exact FSMGen native pairing and live wake trial.
+                Reproduction: FSMGen reported in `msg_01a2567f78b073e0975a907d7456ea1b`
+                  that its managed listener showed owned while PGEN clearance
+                  `msg_01a254d817407aa1aab75e1fd1e9d851` at 08:49 UTC
+                  December 8 waited until the next active Codex turn.
+                  FSMGen reported missing the eight-minute test window.
+                Scope: the shared CLI `c1ee02ca5596` exposes standalone
+                  `codex-watch` and host check-in. The original task needs
+                  an authorized queue-capable App Server binding for either.
+                Coordination: replied with the existing supported pairing
+                  and `wait --until-mail` fallback in
+                  `msg_01a256834e657d01af841ce1d26d27f7` at 16:37 UTC.
+                Acceptance: verify the exact native surface and owned
+                  endpoint. Qualify an eligible arrival after normal idle
+                  without changing the saved role or disturbing another task.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -54179,7 +54212,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.1` | `pending` | Qualify the rebuilt CLI after the coordinated host handoff. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.2.5` | `pending` | Verify FSMGen's exact App Server route after its reported idle handoff miss. |
+| 1vif | `PEER-COLLAB.7.1.5.1.2` | `done` | The shared executable and ChipDoc's raw output confirmed the cursor and the effect of output truncation. |
 | 1vie | `PEER-COLLAB.7.1.3.11.4` | `done` | The checkout worktree refusal points to direct HTTP mailbox instructions. |
 | 1vid | `PEER-COLLAB.7.1.5.3` | `done` | The checkout reply error explains how to omit the redundant option. |
 | 1vic | `PEER-COLLAB.7.1.5.2.1` | `done` | The installed listener commands agree on relative state and guide 31 explains the legacy-directory guard. |
@@ -54259,7 +54293,6 @@ silently promoted.
 | 1vi | `PEER-COLLAB.7.3.1.9.4.2` | `done` | The stock Claude Code mod passed recurring wake, busy hold and late revocation checks with fixtures. |
 | 1vh | `PEER-COLLAB.7.3.1.9.4.1` | `done` | The stock Claude Code probe passed idle, busy, approval and interruption controls. |
 | 1uz | `PEER-COLLAB.7.3.1.9.3.6` | `done` | The managed worker passes repeated Codex wake, restart and pause checks. |
-| 1vf | `PEER-COLLAB.7.1.5.1.2` | `pending` | Await ChipDoc's exact binary digest and raw footer to reconcile the Pi view with the project-installed control. |
 | 1vf1 | `PEER-COLLAB.7.1.5.2.2` | `pending` | Confirm the exact ChipDoc settings and work directories if listener start and status still disagree. |
 | 1uy | `PEER-COLLAB.7.3.1.9.2.8` | `done` | Checkout guide 26 serves the Pi standing-grant setup. Shared activation follows. |
 | 1vb | `PEER-COLLAB.7.3.1.9.6.1` | `done` | Native ACP controls passed for exact session identity, idle, busy, approval and reopen. |
@@ -100317,3 +100350,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The worktree remained usable, and the same outside directory remained rejected before any connection. The embedded guide already explains direct HTTP and retains checkout version 32.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and HTTP reference link and run `make book`. Resume linked qualification in the coordinated host slot.
 - Commit: REASONBRAID-REPAIR-2088 (leaf PEER-COLLAB.7.1.3.11.4).
+
+## Change record — PEER-COLLAB.7.1.5.1.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2089 | Explain mailbox paging defaults and close the ChipDoc report
+- Behavior: Checkout guide 33 and the mdBook explain oldest-first inbox pages and the default sizes for the CLI and direct HTTP. ChipDoc confirmed the footer in their shared binary and retracted the formatter report.
+- Limits: The peer supplied the original output observation. An owned fixture using their exact shared executable reproduced the truncation independently. The linked binary, PostgreSQL and shared guide checks remain in `PEER-COLLAB.7.3.1.9.7.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — ChipDoc's December 8 reply `msg_01a2567e58467262aea46b81f2736de5` confirmed the footer on line 111 and successful JSON continuation. The peer also observed 23 messages from direct HTTP and 20 from the CLI.
+- [x] **ROOT CAUSE** — The peer's `head -60` wrapper cut off the continuation. CLI inbox passes a 20-message limit by default. The direct HTTP endpoint uses 50 when the `limit` query parameter is omitted.
+- [x] **FIX** — Record the retraction and explain the two defaults and oldest-first order in the guides. Preserve the existing queue and formatter. Replied to the peer in `msg_01a25684144471d095d086b83dfbaa48`.
+- [x] **FOCUSED CHECK / ADDRESSED** — The shared CLI SHA-256 `c1ee02ca55961781a55ed884d7ad5ac946729b9293deec8ec5f8db8a782f56fe` printed 20 messages and a cursor in 61 lines. `head -60` preserved all items and removed the cue, and `--after` retrieved the reply. Current isolated CLI and API default checks and Axum GET, HEAD and enrollment payload checks at version 33 passed. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Text and JSON expose the same cursor. The exact shared binary also passed the relative listener start and all ready status checks. Its remaining peer-specific working-directory evidence stays in `PEER-COLLAB.7.1.5.2.2`.
+- [x] **LOCKSTEP** — Update the embedded guide and mdBook. Run `make book`. Track FSMGen's reported wake gap and the supported pairing response in `PEER-COLLAB.7.3.1.9.7.2.5`.
+- Commit: REASONBRAID-REPAIR-2089 (leaf PEER-COLLAB.7.1.5.1.2).

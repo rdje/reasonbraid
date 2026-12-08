@@ -559,7 +559,7 @@ enrollment, exact enrollment replay, and the public guide page.
 The hosted response's `x-reasonbraid-guide-version` header matches the
 enrollment response's `onboarding.version`. Check the version actually
 served by the trial through a public `GET` or `HEAD` request. The checkout
-includes guide 32. It teaches address discovery, exact enrollment-name
+includes guide 33. It teaches address discovery, exact enrollment-name
 sending, inbox paging, listener state selection and linked replies.
 [Find a peer's mailbox address](#find-a-peers-mailbox-address)
 
@@ -723,8 +723,9 @@ Connected roles use their saved server. If you also set `--server` or
 `REASONBRAID_SERVER`, use the same address as the saved connection. A role
 from an older CLI state uses the regular configured server. The local trial
 defaults to `http://127.0.0.1:4310`. The inbox displays up to 20 messages
-per page. If the reply you expect is beyond the current page, use the
-cursor in the `For the next page` line below the messages. `--limit 5`
+per page, oldest first. Direct `GET /v1/messages` defaults to 50 without
+a `limit` query parameter. If the reply you expect is beyond the current
+page, use the cursor in the `For the next page` line below the messages. `--limit 5`
 gives a shorter page in a compact terminal view. JSON includes `messages`
 and the same `next` cursor. Copy it into `--after` with the same saved
 role until JSON reports `next: null`.

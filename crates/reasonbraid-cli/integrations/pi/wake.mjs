@@ -27,8 +27,10 @@ function parseGrant(grant, ctx, role) {
 }
 
 async function mailboxWake(session, args) {
-    const roleArgs = session.role === undefined ? [] : ["--as", session.role];
-    const { stdout } = await exec("rb", ["mailbox", "wake", ...roleArgs, ...args], {
+    const actor = session.launch?.roleId ?? session.role;
+    const roleArgs = actor === undefined ? [] : ["--as", actor];
+    const serverArgs = session.launch ? [`--server=${session.launch.server}`] : [];
+    const { stdout } = await exec(session.launch?.rb ?? "rb", ["mailbox", "wake", ...roleArgs, ...args, ...serverArgs], {
         cwd: session.ctx.cwd,
         env: session.env,
         signal: session.abort.signal,
@@ -107,10 +109,17 @@ export function createMailboxWake(pi, inlineGrant) {
     let active;
 
     function mayRequest(session, grant) {
-        return active === session && session.online && session.ordinaryIdle && !session.uiBlocked
+        return active === session && !session.finishing && session.online && session.ordinaryIdle && !session.uiBlocked
             && !session.receipt && (!grant || activeGrant(grant))
             && session.ctx.sessionManager.getSessionId() === session.id
             && session.ctx.isIdle() && !session.ctx.hasPendingMessages();
+    }
+
+    function finishManaged(session) {
+        if (active === session) {
+            session.finishing = true;
+            session.ctx.shutdown();
+        }
     }
 
     async function check(session) {
@@ -119,6 +128,7 @@ export function createMailboxWake(pi, inlineGrant) {
         }
         session.checking = true;
         session.dirty = false;
+        let dispatched = false;
         try {
             const grant = await currentGrant(session);
             if (!activeGrant(grant)) {
@@ -146,6 +156,7 @@ export function createMailboxWake(pi, inlineGrant) {
                 }
                 const page = await mailboxWake(session, after ? [...args, "--after", after] : args);
                 for (const message of page.message_ids) {
+                    if (session.launch && message !== session.launch.messageId) continue;
                     if (!mayRequest(session, grant)) {
                         session.dirty = true;
                         return;
@@ -191,6 +202,7 @@ export function createMailboxWake(pi, inlineGrant) {
                         display: true,
                         details: { receipt: session.receipt },
                     }, { triggerTurn: true });
+                    dispatched = true;
                     return;
                 }
                 after = page.next;
@@ -205,7 +217,9 @@ export function createMailboxWake(pi, inlineGrant) {
             }
         } finally {
             session.checking = false;
-            if (session.dirty && mayRequest(session)) {
+            if (session.launch && !dispatched) {
+                finishManaged(session);
+            } else if (session.dirty && mayRequest(session)) {
                 void check(session);
             }
         }
@@ -250,6 +264,10 @@ export function createMailboxWake(pi, inlineGrant) {
                 }
             }
         }
+        if (session.launch && session.startedReceipt) {
+            finishManaged(session);
+            return;
+        }
         void check(session);
     });
     pi.on("ui_prompt_start", () => {
@@ -265,7 +283,7 @@ export function createMailboxWake(pi, inlineGrant) {
     });
 
     return {
-        start(ctx, role, env, follow, { ownerLease = false, retainedIdle = false } = {}) {
+        start(ctx, role, env, follow, { ownerLease = false, retainedIdle = false, launch } = {}) {
             if (inlineGrant === undefined && (!follow || !ctx.isProjectTrusted())) {
                 return false;
             }
@@ -284,6 +302,7 @@ export function createMailboxWake(pi, inlineGrant) {
                 id: ctx.sessionManager.getSessionId(),
                 inlineGrant: parsed,
                 ownerLease,
+                launch,
                 abort: new AbortController(),
                 online: false,
                 ordinaryIdle: ownerLease && retainedIdle && !parsed,
@@ -292,6 +311,7 @@ export function createMailboxWake(pi, inlineGrant) {
                 dirty: false,
                 checking: false,
                 reserving: false,
+                finishing: false,
             };
             if (!parsed && !ownerLease) recordSessionPhase(pi, ctx, active.id, "open");
             return true;

@@ -306,7 +306,7 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
 
     const records = [];
     let stderr = "";
-    function launchPi(selection) {
+    function launchPi(selection, binding) {
         return spawn("pi", ["--mode", "rpc", "--offline", "--approve", "--no-extensions", "--no-mcp",
             "--no-tools", "--no-context-files", "--provider", "rb-fixture", "--model", "fixture",
             "--thinking", "off", ...selection, "--extension", extension], {
@@ -322,14 +322,15 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
                 BUN_INSTALL_CACHE_DIR: join(directory, "bun-cache"),
                 XDG_CACHE_HOME: join(directory, "cache"),
                 NO_PROXY: "localhost,127.0.0.1",
+                ...(binding ? { REASONBRAID_PI_SUPERVISOR_BINDING: JSON.stringify(binding) } : {}),
             },
             stdio: ["pipe", "pipe", "pipe"],
         });
     }
-    function startPi(selection) {
+    function startPi(selection, binding) {
         records.length = 0;
         stderr = "";
-        child = launchPi(selection);
+        child = launchPi(selection, binding);
         child.stderr.setEncoding("utf8").on("data", (text) => { stderr += text; });
         const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
         lines.on("line", (line) => records.push(JSON.parse(line)));
@@ -363,11 +364,19 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
     assert.equal(records.find((record) => record.id === "end").data?.sessionId, session, stderr);
 
     const sessionFile = identity().data.sessionFile;
-    async function phases() {
+    async function sessionEntries() {
         const text = await readFile(sessionFile, "utf8");
-        return text.trim().split("\n").map(JSON.parse)
+        return text.trim().split("\n").map(JSON.parse);
+    }
+    async function phases() {
+        return (await sessionEntries())
             .filter((entry) => entry.customType === "reasonbraid-mailbox-session-phase")
             .map((entry) => entry.data);
+    }
+    async function managedLaunch(messageId) {
+        return { role, roleId: "rol_018fa000-0000-7000-8000-000000000003", session,
+            workspace: directory, sessionFile, rb: join(directory, "rb"), server: "http://127.0.0.1:4310",
+            closedEntry: (await sessionEntries()).at(-1).id, messageId };
     }
     child.stdin.end();
     assert.equal(await exited, 0, stderr);
@@ -407,20 +416,43 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
     assert.equal(existsSync(ownerFile), false);
 
     await publish({ grant, message: "third", version: 4, recovery: sessionFile });
-    startPi(["--session", sessionFile]);
-    await waitForPi(async () => (await calls()).some((args) => args[3] === "settle" && args[4] === "receipt-third"));
+    startPi(["--session", sessionFile], await managedLaunch("third"));
+    await waitFor(async () => (await calls()).some((args) => args[3] === "settle" && args[4] === "receipt-third"));
+    assert.equal(await exited, 0, stderr);
+    child = undefined;
     assert.equal(requests.length, 5, stderr);
     assert.match(JSON.stringify(requests.at(-1)), /Check the ReasonBraid mailbox/);
     assert.match(JSON.stringify(requests.at(-1)), /Ordinary turn with the managed lease/);
+    assert.equal(existsSync(ownerFile), false);
+    assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "closed_idle", ownerLease: true }, stderr);
+
+    await publish({ grant, message: "other-arrival", version: 5, recovery: sessionFile });
+    const wrongBinding = await managedLaunch("other-arrival");
+    wrongBinding.session = "other-session";
+    startPi(["--session", sessionFile], wrongBinding);
+    assert.equal(await exited, 0, stderr);
+    child = undefined;
+    assert.equal(requests.length, 5, "A mismatched launch binding admitted model work");
+    assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "closed_idle", ownerLease: true }, stderr);
+
+    startPi(["--session", sessionFile], await managedLaunch("unavailable-target"));
+    assert.equal(await exited, 0, stderr);
+    child = undefined;
+    assert.equal(requests.length, 5, "A different arrival displaced the scoped target");
+    assert.equal(existsSync(ownerFile), false);
+
+    await publish({ grant, version: 6, recovery: sessionFile });
+    startPi(["--session", sessionFile]);
+    await waitForPi(async () => (await phases()).at(-1)?.phase === "open");
     child.kill("SIGKILL");
     await exited;
     child = undefined;
     await waitFor(() => !existsSync(ownerFile));
     assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "open", ownerLease: true }, stderr);
 
-    await publish({ grant, message: "held", version: 5, recovery: sessionFile });
+    await publish({ grant, message: "held", version: 7, recovery: sessionFile });
     startPi(["--session", sessionFile]);
-    await waitForPi(async () => (await calls()).some(([action, version]) => action === "follower-ready" && version === 5));
+    await waitForPi(async () => (await calls()).some(([action, version]) => action === "follower-ready" && version === 7));
     await delay(250);
     child.stdin.end();
     assert.equal(await exited, 0, stderr);

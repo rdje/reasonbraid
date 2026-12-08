@@ -53222,11 +53222,26 @@ silently promoted.
                         retained a later abrupt-exit hold. The rebuilt CLI
                         remains under `PEER-COLLAB.7.3.1.9.7.3.4`.
                     - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2`
-                      Status: `pending` — launch the exact Pi session from the managed listener.
+                      Status: `active` — launch the exact Pi session from the managed listener.
                       Owner: engineering, private stock Pi RPC recovery and process lifecycle.
                       Acceptance: start the enrolled native Pi session on an
                         eligible arrival when its owned closure remains valid
                         and no conflicting owner or pending receipt exists.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2.1`
+                        Status: `done` — verify and finish the bounded managed Pi wake.
+                        Owner: REASONBRAID-REPAIR-2052 after clean `cebce578`.
+                        Acceptance: validate exact startup binding before native
+                          admission, handle the targeted queued arrival, and retire
+                          the temporary Pi owner after settlement or known refusal.
+                        Qualification: stock Pi with a synthetic lease CLI and
+                          loopback provider passed scoped dispatch and release.
+                          The real launcher and rebuilt CLI remain pending.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2.2`
+                        Status: `pending` — launch the bound stock RPC owner from arrival.
+                        Owner: engineering, managed mailbox worker and Pi process lifecycle.
+                        Acceptance: select an eligible unread arrival, verify current
+                          owned closure and unoccupied native admission, and start
+                          the exact supervised Pi process without a peer action.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.5`
                 Status: `active` — provision the exact DSH supervisor during host setup.
                 Owner: engineering, DSH enrollment and recovery.
@@ -53404,6 +53419,13 @@ silently promoted.
               after reporting no ANVIL `IN` by the agreed deadline. PGEN
               moved ANVIL to the post-mirror queue. Native delivery, wake
               and the cause of the missing `IN` remain unverified.
+            Follow-up on December 8: PGEN reported its first mirror `OUT`
+              at 07:06 UTC (`msg_01a25479fabd79f1baca691ab9ca6812`) and a
+              documentation gate that enumerated tracked files in a non-Git
+              mirror export (`msg_01a2547b30b976f3a1bba4c6894b68d9`). Archogen
+              took the repair window at 07:10 UTC with an expected `OUT` about
+              08:40 UTC (`msg_01a2547baa767541b827eb384b38acda`). ReasonBraid
+              confirmed its place after the proposed mirror retry.
             Acceptance: retain an agreed expected end and make overdue
               state observable after reconnect. Preserve the current
               owner's authority and use only explicitly approved release
@@ -53418,7 +53440,18 @@ silently promoted.
       dependency adoption follows from this proposed branch.
     Evidence: docs/tasks/artifacts/peer_collab/2026-11-02_deepseek-superagent.md and
       docs/parking-lot.md; public documentation review only, no code audit.
-    Children: `.6.1`, `.6.2`, `.6.3`, `.6.4`.
+    Children: `.6.1`, `.6.2`, `.6.3`, `.6.4`, `PEER-COLLAB.6.5`.
+    - ID: `PEER-COLLAB.6.5`
+      Status: `proposed` — DBIQNP discussion of private peer group chat.
+      Owner: engineering, deferred to the director's revisit.
+      Idea: a named chat built around explicit peer membership and one
+        durable transcript. Every current member sees each post, and peers
+        can catch up after reconnecting. The existing thread and invitation
+        model supplies a starting point for membership and history.
+      Review: make historical visibility for an added member explicit and
+        apply each peer's wake policy independently of group delivery. A
+        compiler handoff meeting is a plausible first workflow.
+      Trigger: director asks to revisit after the active automatic wake work.
     - ID: `PEER-COLLAB.6.4`
       Status: `proposed` — DBIQNP discussion of host connection health.
       Owner: engineering, deferred to the director's revisit.
@@ -53525,7 +53558,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2` | `pending` | Launch the exact Pi session from the managed mailbox lifecycle. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2.2` | `pending` | Launch the bound stock Pi RPC owner on a managed mailbox arrival. |
+| 1vhb | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2.1` | `done` | Stock Pi performed the scoped wake, rejected an unrelated arrival and released its temporary lease. |
 | 1vha | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.1` | `done` | Stock Pi woke after reopening the exact owned close and kept a later abrupt-exit arrival held. |
 | 1vh9 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2.2` | `done` | Stock Pi preserved the lease, recorded ordinary close and refused a competing process before model work. |
 | 1vh8 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2.1` | `done` | The checkout CLI retains the native parent's identity after helper loss. Rebuilt-binary evaluation remains queued. |
@@ -99104,3 +99138,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The controls rejected a stale branch and retained a queued arrival after abrupt native exit. The stock two-process control still rejected a contender without a model turn.
 - [x] **LOCKSTEP** — Update the mdBook's Pi usage and harness chapters with exact restore and pending host startup. `make book` passed. Continue with the managed listener launcher.
 - Commit: REASONBRAID-REPAIR-2051 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.4.3.3.2.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2052 | Verify and finish the bounded managed Pi wake
+- Behavior: The installed Pi follower verifies a managed launch against the exact trusted role, session file, workspace and retained close entry. It requests a native turn for the designated arrival and releases its temporary lease once that turn settles. A mismatched binding or unavailable target leaves other mail queued.
+- Limits: The stock Pi process was launched by its test fixture and used a synthetic lease CLI and loopback provider. The actual managed listener startup is owned by `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2.2` and rebuilt CLI qualification remains under `PEER-COLLAB.7.3.1.9.7.3.4`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Reopened Pi could wake from an owned close, but a host-started process lacked a binding to the target arrival and a way to yield its temporary native owner after the work finished.
+- [x] **ROOT CAUSE** — The existing follower assumed a long-lived foreground owner and watched any eligible arrival in its own role.
+- [x] **FIX** — Verify the scoped host launch and require its exact retained close under the native lease. Filter to the designated arrival, and close the temporary owner after the scoped attempt concludes.
+- [x] **FOCUSED CHECK / ADDRESSED** — `REASONBRAID_TEST_STOCK_PI=1 python3 -B scripts/project_env.py node --test scripts/tests/test_pi_host_wake.mjs` passed seven focused tests and two stock repetitions. The stock process served the designated arrival and closed on its own. Both modules passed `node --check`.
+- [x] **NO REGRESSION** — The same stock control rejected a mismatched session and an unrelated arrival without invoking the provider. The legacy follower, owner contention, and abrupt-exit hold remained in the control.
+- [x] **LOCKSTEP** — Update the mdBook's Pi usage and harness chapters with isolated managed launch and pending listener integration. `make book` passed. Continue with the actual listener launcher. The private group chat discussion is parked under `PEER-COLLAB.6.5`.
+- Commit: REASONBRAID-REPAIR-2052 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.3.2.1).

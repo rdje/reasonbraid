@@ -1,4 +1,5 @@
 import { execFile, spawn } from "node:child_process";
+import { isAbsolute } from "node:path";
 import { createInterface } from "node:readline";
 import { promisify } from "node:util";
 import { createMailboxWake, recordSessionPhase, retainedOrdinaryIdle } from "./wake.mjs";
@@ -28,6 +29,21 @@ function readNotice(line) {
 }
 
 const exec = promisify(execFile);
+
+function supervisorBinding(ctx, role) {
+    const raw = process.env.REASONBRAID_PI_SUPERVISOR_BINDING;
+    if (raw === undefined) return;
+    const binding = JSON.parse(raw);
+    if (!binding || ![binding.role, binding.roleId, binding.rb, binding.server,
+        binding.closedEntry, binding.messageId].every((value) => typeof value === "string" && value.trim())
+        || !isAbsolute(binding.rb) || binding.workspace !== ctx.cwd
+        || binding.session !== ctx.sessionManager.getSessionId()
+        || binding.sessionFile !== ctx.sessionManager.getSessionFile()
+        || (role && role !== binding.role && role !== binding.roleId)) {
+        throw new Error("The Pi process does not match the managed recovery binding.");
+    }
+    return binding;
+}
 
 async function recoveryConfigured(cwd, env, roleArgs) {
     try {
@@ -65,16 +81,18 @@ function readClaim(child) {
     });
 }
 
-async function acquireOwner(ctx, role, env, onLost) {
+async function acquireOwner(ctx, role, env, onLost, launch) {
     const file = ctx.sessionManager.getSessionFile();
     const session = ctx.sessionManager.getSessionId();
-    const roleArgs = role ? ["--as", role] : [];
-    if (!file || !await recoveryConfigured(ctx.cwd, env, roleArgs)) {
+    const actor = launch?.roleId ?? role;
+    const roleArgs = actor ? ["--as", actor] : [];
+    const serverArgs = launch ? [`--server=${launch.server}`] : [];
+    if (!file || (!launch && !await recoveryConfigured(ctx.cwd, env, roleArgs))) {
         return { state: "unconfigured" };
     }
 
-    const child = spawn("rb", ["mailbox", "wake", ...roleArgs, "pi-owner",
-        "--session", session, "--session-file", file, "--owner-pid", String(process.pid)], {
+    const child = spawn(launch?.rb ?? "rb", ["mailbox", "wake", ...roleArgs, "pi-owner",
+        "--session", session, "--session-file", file, "--owner-pid", String(process.pid), ...serverArgs], {
         cwd: ctx.cwd, env, stdio: ["pipe", "pipe", "ignore"],
     });
     let held = false;
@@ -128,10 +146,22 @@ export default function reasonBraidMailbox(pi, settings = {}) {
         if (!ctx.hasUI || active) {
             return;
         }
-        const role = settings.role ?? pi.getFlag("reasonbraid-role");
+        const configuredRole = settings.role ?? pi.getFlag("reasonbraid-role");
         const verbosity = settings.activity ?? pi.getFlag("reasonbraid-activity") ?? "normal";
         const follow = settings.follow ?? pi.getFlag("reasonbraid-follow");
-        const env = settings.stateDirectory === undefined
+        let launch;
+        try {
+            launch = supervisorBinding(ctx, configuredRole);
+            if (launch && (!follow || !ctx.isProjectTrusted() || settings.wake !== undefined)) {
+                throw new Error("The Pi follower does not authorize managed recovery.");
+            }
+        } catch {
+            ctx.ui.notify("ReasonBraid could not confirm the requested managed Pi session.", "warning");
+            ctx.shutdown();
+            return;
+        }
+        const role = launch?.role ?? configuredRole;
+        const env = launch || settings.stateDirectory === undefined
             ? undefined
             : { ...process.env, REASONBRAID_CLI_STATE: settings.stateDirectory };
         let retainedIdle = false;
@@ -140,10 +170,16 @@ export default function reasonBraidMailbox(pi, settings = {}) {
                 wake?.stop();
                 ctx.ui.notify("Pi lost its managed ReasonBraid session lease.", "warning");
                 ctx.shutdown();
-            });
+            }, launch);
             if (owner.state === "held") {
                 const session = ctx.sessionManager.getSessionId();
                 retainedIdle = retainedOrdinaryIdle(ctx, owner.closedEntry);
+                if (launch && (!retainedIdle || owner.closedEntry !== launch.closedEntry)) {
+                    await owner.release();
+                    ctx.ui.notify("ReasonBraid could not confirm the requested Pi closure.", "warning");
+                    ctx.shutdown();
+                    return;
+                }
                 if (!recordSessionPhase(pi, ctx, session, "open", true)) {
                     await owner.release();
                     ctx.ui.notify("ReasonBraid could not record the managed Pi session's open state.", "warning");
@@ -151,7 +187,7 @@ export default function reasonBraidMailbox(pi, settings = {}) {
                     return;
                 }
                 nativeOwner = owner;
-            } else if (owner.state !== "unconfigured") {
+            } else if (launch || owner.state !== "unconfigured") {
                 ctx.ui.notify(owner.state === "busy"
                     ? "Another managed Pi process owns this session."
                     : "ReasonBraid could not acquire the managed Pi session lease.", "warning");
@@ -160,17 +196,18 @@ export default function reasonBraidMailbox(pi, settings = {}) {
             }
         }
         const wakeEnabled = wake?.start(ctx, role, env, follow, {
-            ownerLease: nativeOwner !== undefined, retainedIdle,
+            ownerLease: nativeOwner !== undefined, retainedIdle, launch,
         });
         const args = follow
             ? ["mailbox", "listener", "follow", wakeEnabled ? "--events" : "--json"]
             : ["mailbox", "listen"];
         args.push("--activity", verbosity);
         if (role) {
-            args.push("--as", role);
+            args.push("--as", launch?.roleId ?? role);
         }
+        if (launch) args.push(`--server=${launch.server}`);
         const component = follow ? "activity display" : "mailbox listener";
-        const child = spawn("rb", args, {
+        const child = spawn(launch?.rb ?? "rb", args, {
             cwd: ctx.cwd,
             env,
             stdio: ["ignore", "pipe", "ignore"],

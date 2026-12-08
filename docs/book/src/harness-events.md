@@ -915,6 +915,13 @@ manual prompt. Stock Pi exercised this with the original history and a
 loopback provider. After an abrupt exit instead of an ordinary close,
 the next queued arrival remained held.
 
+A managed launch targets one queued arrival in the exact enrolled
+session. The follower checks the saved file, workspace, role, and owned
+close before admitting that arrival. After settlement it records the
+ordinary close and releases the temporary lease. Stock Pi exercised
+that sequence in the isolated fixture. A mismatched launch and an
+unrelated queued arrival both completed without a provider request.
+
 If Pi exits, mail stays queued until the saved session opens again.
 Starting the Pi process from the managed mailbox listener and verifying
 the rebuilt CLI remain pending.

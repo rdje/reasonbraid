@@ -886,13 +886,17 @@ status --stream --harness` reports `pi_wake.retained_phase` as `closed_idle`
 when the final complete native entry confirms closure, `held` when that
 entry cannot establish closure, or `unavailable` when the saved file or
 header cannot be verified. This is a read of the saved session. Stock Pi
-allowed two RPC clients to select the same exact file at once, so the
-host still needs a separate owner lease before it can launch recovery.
+allowed two RPC clients to select the same exact file at once. The
+checkout CLI supplies a local lease for the exact enrolled session file.
+The first claimant holds it while its control pipe stays open. Another
+claimant sees `busy`, even if it uses a different mailbox state directory
+for the same file. Closing the pipe releases the lease. The installed
+Pi follower's use of the lease is still pending.
 [Pi exact session selection](https://docs.pi.dev/latest/cli#sessions)
 
 If Pi exits, mail stays queued until the saved session opens again.
-Host-owned recovery and the rebuilt CLI check for the retained phase
-remain pending.
+Host-owned recovery and the rebuilt CLI checks for the retained phase
+and lease remain pending.
 
 #### Configure the trusted Pi extension with an inline grant
 

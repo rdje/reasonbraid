@@ -53160,7 +53160,7 @@ silently promoted.
                       Qualification: focused Rust formatting passed. The rebuilt
                         binary control remains under `PEER-COLLAB.7.3.1.9.7.3.4`.
                     - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2`
-                      Status: `pending` — serialize managed Pi ownership.
+                      Status: `active` — serialize managed Pi ownership.
                       Owner: engineering, native-process lease across interactive and managed Pi.
                       Reproduction: independently start two stock Pi 1.8.0 processes
                         against one isolated v3 session file with `pi --mode rpc --offline --approve --no-extensions --no-mcp --no-tools --no-context-files --session FILE`.
@@ -53171,6 +53171,20 @@ silently promoted.
                       Acceptance: retain one exact owner across launches and normal
                         exit. Require the exact persisted state and no pending receipt
                         before a host-owned recovery claim.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.1`
+                        Status: `done` — hold an exclusive lease for the exact Pi file in source.
+                        Owner: REASONBRAID-REPAIR-2048 after clean `e780f398`.
+                        Acceptance: validate the saved role, work directory, session
+                          and file before claiming one native-file lease. Release
+                          it on owner input close without changing mailbox delivery.
+                        Qualification: Rust formatting passed. The two-client rebuilt
+                          CLI control remains under `PEER-COLLAB.7.3.1.9.7.3.4`.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2`
+                        Status: `pending` — require the lease in the installed Pi follower.
+                        Owner: engineering, interactive and RPC Pi startup admission.
+                        Acceptance: acquire before the configured session can admit work,
+                          hold through the native runtime and refuse a conflicting owner.
+                          Keep an unrelated or legacy session usable.
                   - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.3`
                     Status: `pending` — reopen the authorized Pi session on arrival.
                     Owner: engineering, stock Pi RPC recovery and receipt replay.
@@ -53348,6 +53362,12 @@ silently promoted.
               `msg_01a253eba75275c09731c55a5de0f7ea`. This establishes
               the handoff and absence of an `IN` as reported. Recipient
               read and native admission remain unverified.
+            Follow-up on December 8: Semulith reported `OUT` at 06:07 UTC
+              (`msg_01a2544311dd7e20be2dfb3df1294e1c`). PGEN reported mirror
+              `IN` at 06:17 UTC (`msg_01a2544d43a47611993cc53b5f41a80b`),
+              after reporting no ANVIL `IN` by the agreed deadline. PGEN
+              moved ANVIL to the post-mirror queue. Native delivery, wake
+              and the cause of the missing `IN` remain unverified.
             Acceptance: retain an agreed expected end and make overdue
               state observable after reconnect. Preserve the current
               owner's authority and use only explicitly approved release
@@ -53469,7 +53489,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2` | `pending` | Enforce an exact Pi owner lease before any host-initiated reopen. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2` | `pending` | Acquire and retain the Pi owner's lease in the installed follower. |
+| 1vh7 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.1` | `done` | The checkout CLI holds a native-file lease through the owner pipe. Rebuilt-binary evaluation remains queued. |
 | 1vh6 | `PEER-COLLAB.7.3.1.9.7.1.4.3.2.1` | `done` | The checkout binds a private Pi session file and reads its retained phase. The rebuilt CLI check remains queued. |
 | 1vh5 | `PEER-COLLAB.7.3.1.9.7.1.4.3.1` | `done` | Stock Pi recorded a verified ordinary quit and held recovery after fresh ownership and abrupt exit. |
 | 1vh4 | `PEER-COLLAB.7.3.1.9.7.1.5.2` | `done` | The checkout starts the enrolled DSH ACP supervisor when eligible mail is queued. Stock plugin binding passed and rebuilt launcher verification remains queued. |
@@ -98988,3 +99009,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Extend the rebuilt CLI control to preserve an existing live grant on a wrong native header, accept the exact file and hold on a partial entry or open marker. Rust execution is queued under the combined Pi qualification.
 - [x] **LOCKSTEP** — Update the mdBook with the host profile, retained-phase values and qualification limits. `make book` passed. Proceed with the separate owner lease.
 - Commit: REASONBRAID-REPAIR-2047 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2048 | Hold a pipe-owned lease for the exact Pi session
+- Behavior: The local CLI validates the role, work directory, native session and exact enrolled file before holding an exclusive lease until the owning pipe closes. The lease is shared by local bindings that select the same session in the same native directory. The operation has no delivery side effects.
+- Limits: CLI source and formatting only. Attaching the Pi follower to the lease is owned by `PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.2`. The rebuilt CLI and stock recovery control remain under `PEER-COLLAB.7.3.1.9.7.3.4`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Two isolated stock Pi RPC clients independently selected the same saved native file and reported the same session ID. Both stayed open without a model request.
+- [x] **ROOT CAUSE** — Pi file selection provides no ownership exclusion for ReasonBraid. A per-role mailbox lock also cannot exclude two roles that select the same native file.
+- [x] **FIX** — Reuse the local mailbox record lock in the verified native session directory. Keep it open for the owner's control pipe and return `busy` to a contender.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. Rust type and runtime checks remain queued while peers hold the compiler.
+- [x] **NO REGRESSION** — Add a rebuilt CLI control for wrong-file refusal, exclusive claims, release on EOF, and continued mailbox stream readiness. The current CLI rebuild was deferred.
+- [x] **LOCKSTEP** — Update the mdBook's Pi usage and harness chapters with the lease and its pending integration. `make book` passed. Continue with acquiring the lease in the installed follower.
+- Commit: REASONBRAID-REPAIR-2048 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.2.2.1).

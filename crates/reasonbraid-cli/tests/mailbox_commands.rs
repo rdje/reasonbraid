@@ -3267,6 +3267,7 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     use futures_util::{stream, StreamExt};
     use reasonbraid_core::UtcTimestamp;
     use std::os::unix::fs::PermissionsExt;
+    use tokio::io::{AsyncBufReadExt, BufReader};
 
     let fixture = Fixture::new();
     let root = fixture.0.ancestors().nth(3).unwrap();
@@ -3309,7 +3310,7 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     });
     std::fs::write(&profile_path, profile.to_string()).unwrap();
     std::fs::set_permissions(&profile_path, std::fs::Permissions::from_mode(0o600)).unwrap();
-    let invoke = async |cwd: &std::path::Path, args: &[&str]| {
+    let command = |cwd: &std::path::Path| {
         let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
         command
             .current_dir(cwd)
@@ -3320,10 +3321,13 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
             )
             .env_remove("REASONBRAID_CODEX_ONBOARDING_PROFILE")
             .env_remove("REASONBRAID_CLAUDE_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_DSH_ONBOARDING_PROFILE")
             .env_remove("REASONBRAID_KIMI_ONBOARDING_PROFILE")
             .env_remove("REASONBRAID_SERVER");
-        run_rb(command, args, None).await
+        command
     };
+    let invoke =
+        async |cwd: &std::path::Path, args: &[&str]| run_rb(command(cwd), args, None).await;
     let link = format!("{base}/onboarding?tenant_id={tenant}");
     let connect = ["mailbox", "connect", &link, "--enroll", "host-pi"];
     let (ok, out, err) = invoke(root, &connect).await;
@@ -3389,6 +3393,60 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     assert_eq!(status().await["pi_wake"]["retained_phase"], "held");
     write_session(&session, "open");
     assert_eq!(status().await["pi_wake"]["retained_phase"], "held");
+
+    let ownership = [
+        "mailbox",
+        "wake",
+        "pi-owner",
+        "--session",
+        session.as_str(),
+        "--session-file",
+    ];
+    let mut wrong_file = ownership.to_vec();
+    wrong_file.push("wrong-file.jsonl");
+    let (ok, _, err) = invoke(root, &wrong_file).await;
+    assert!(
+        !ok && err.contains("does not match the enrolled recovery file"),
+        "{err}"
+    );
+    let mut owner = ownership.to_vec();
+    owner.push(native_session.to_str().unwrap());
+    let mut first = command(root)
+        .args(&owner)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+    let mut reply = BufReader::new(first.stdout.take().unwrap()).lines();
+    let held = tokio::time::timeout(Duration::from_secs(8), reply.next_line())
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        serde_json::from_str::<Value>(&held).unwrap()["state"],
+        "held"
+    );
+    let (ok, out, err) = invoke(root, &owner).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap()["state"],
+        "busy"
+    );
+    drop(first.stdin.take());
+    assert!(tokio::time::timeout(Duration::from_secs(8), first.wait())
+        .await
+        .unwrap()
+        .unwrap()
+        .success());
+    let (ok, out, err) = invoke(root, &owner).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap()["state"],
+        "held"
+    );
+    assert_eq!(status().await["stream"], "ready");
 
     let expires_at = profile["grant"]["expiresAt"].clone();
     profile["grant"]["expiresAt"] = json!(now.checked_add_millis(-1).unwrap());

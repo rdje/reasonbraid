@@ -6,6 +6,7 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use std::{
     fs::File,
     io::{BufRead, BufReader, Read, Seek, SeekFrom},
@@ -35,6 +36,29 @@ struct SessionHeader {
 impl Recovery {
     pub(super) fn verify(&self, workspace: &Path, session: &str) -> Result<(), CliError> {
         self.open(workspace, session).map(drop)
+    }
+
+    pub(super) fn owner_path(
+        &self,
+        selected_file: &Path,
+        session: &str,
+    ) -> Result<PathBuf, CliError> {
+        let root = mailbox_workspace_root()?;
+        let relative = selected_file.strip_prefix(&root).unwrap_or(selected_file);
+        if relative != self.session_file.as_path() {
+            return Err(CliError::usage(
+                "The displayed Pi session file does not match the enrolled recovery file.".into(),
+            ));
+        }
+        let parent = self.session_file.parent().ok_or_else(|| {
+            CliError::state("The enrolled Pi session file has no parent directory.".into())
+        })?;
+        // All roles and state stores referring to this file use the same local lease.
+        let identity = format!("{:x}", Sha256::digest(session.as_bytes()));
+        Ok(root
+            .join(parent)
+            .join(".reasonbraid-pi-owner")
+            .join(identity))
     }
 
     pub(super) fn retained_phase(

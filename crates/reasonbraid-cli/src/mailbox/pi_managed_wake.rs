@@ -15,7 +15,10 @@ use reasonbraid_core::{AgentRoleId, TenantId, UtcTimestamp};
 use recovery::Recovery;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::path::{Path, PathBuf};
+use std::{
+    io::{self, Write},
+    path::{Path, PathBuf},
+};
 
 const CONFIG: &str = "pi-managed-wake";
 
@@ -178,6 +181,19 @@ impl Setup {
             .transpose()
     }
 
+    fn matches_session(
+        &self,
+        api: &ApiClient,
+        role: &PrincipalRef,
+        session: &str,
+    ) -> Result<bool, CliError> {
+        Ok(self.role_id == role.id
+            && role.tenant.as_deref().and_then(|value| value.parse().ok()) == Some(self.tenant_id)
+            && self.server == api.base
+            && self.session == session
+            && self.workspace == current_workspace()?)
+    }
+
     fn grant(&self) -> Result<Option<Grant>, CliError> {
         Ok(Profile::read(&self.source)?
             .filter(|profile| {
@@ -248,13 +264,7 @@ pub fn read_grant(
     let Some(setup) = Setup::read(&path)? else {
         return Ok("null".into());
     };
-    if setup.role_id != role.id
-        || role.tenant.as_deref().and_then(|value| value.parse().ok()) != Some(setup.tenant_id)
-        || setup.server != api.base
-        || setup.session != session
-        || setup.workspace != current_workspace()?
-        || competing(&path)?
-    {
+    if !setup.matches_session(&api, &role, session)? || competing(&path)? {
         return Ok("null".into());
     }
     let Some(grant) = setup
@@ -272,4 +282,50 @@ pub fn read_grant(
         "expiresAt": grant.expires_at,
     })
     .to_string())
+}
+
+/// Hold a local Pi session lease while the owning process keeps its pipe open.
+pub fn hold_owner(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    session: &str,
+    session_file: &Path,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let path = listener_path(cfg, &api, &role);
+    let unconfigured = || format!("{}\n", json!({"state":"unconfigured"}));
+    let Some(setup) = Setup::read(&path)? else {
+        return Ok(unconfigured());
+    };
+    let Some(recovery) = &setup.recovery else {
+        return Ok(unconfigured());
+    };
+    if !setup.matches_session(&api, &role, session)? {
+        return Ok(unconfigured());
+    }
+    let owner_path = recovery.owner_path(session_file, &setup.session)?;
+    recovery.verify(&setup.workspace, &setup.session)?;
+    let _owner = match MailboxRecord::open(&owner_path) {
+        Ok(owner) => owner,
+        Err(_) if MailboxRecord::is_owned(&owner_path)? => {
+            return Ok(format!("{}\n", json!({"state":"busy"})));
+        }
+        Err(error) => return Err(error),
+    };
+    {
+        let mut output = io::stdout().lock();
+        writeln!(output, "{}", json!({"state":"held"}))
+            .and_then(|_| output.flush())
+            .map_err(owner_pipe_error)?;
+    }
+    io::copy(&mut io::stdin().lock(), &mut io::sink()).map_err(owner_pipe_error)?;
+    Ok(String::new())
+}
+
+fn owner_pipe_error(error: io::Error) -> CliError {
+    CliError::state(format!(
+        "Could not communicate with the Pi session owner: {error}"
+    ))
 }

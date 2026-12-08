@@ -1366,7 +1366,7 @@ pub struct RoleOnboarding {
     instructions: &'static str,
 }
 
-pub(crate) const ROLE_ONBOARDING_VERSION: u8 = 28;
+pub(crate) const ROLE_ONBOARDING_VERSION: u8 = 29;
 pub(crate) const ROLE_ONBOARDING_GUIDE: &str = include_str!("api/role-onboarding.md");
 
 fn role_onboarding(kind: &str) -> Option<RoleOnboarding> {

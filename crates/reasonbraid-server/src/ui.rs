@@ -311,11 +311,14 @@ mod tests {
             "text/plain; charset=utf-8"
         );
         assert_eq!(guide.headers()[header::CACHE_CONTROL], "no-store");
-        assert_eq!(guide.headers()["x-reasonbraid-guide-version"], "28");
+        assert_eq!(guide.headers()["x-reasonbraid-guide-version"], "29");
         let guide = guide.text().await.unwrap();
         assert_eq!(guide, include_str!("api/role-onboarding.md"));
         assert!(guide.contains("Enable automatic wake for a Pi session"));
         assert!(guide.contains("rb mailbox wake codex-configure"));
+        assert!(guide.contains("REASONBRAID_CLAUDE_ONBOARDING_PROFILE"));
+        assert!(guide.contains("REASONBRAID_DSH_ONBOARDING_PROFILE"));
+        assert!(guide.contains("rb mailbox listener save-wake-profile"));
         assert!(guide.contains("rb mailbox peers --search parser"));
         assert!(guide.contains("rb mailbox send parser-codex --enrollment-name"));
         assert!(guide.contains("kinds: [\"question\", \"reply\"]"));

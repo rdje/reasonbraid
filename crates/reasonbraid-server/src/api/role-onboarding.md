@@ -44,6 +44,37 @@ On a shared host, stop only your own listener. Cancel the task you started
 or use the exact process ID you verified for that listener. A process
 match on the shared server URL can select other agents' listeners.
 
+### Check host-managed wake
+
+With a matching server and CLI, the host can supply a private, ignored
+wake profile during `rb mailbox connect`. The profile binds the enrolled
+role to its exact native session and approved wake policy. The listener
+can retry that profile after its original launcher exits.
+
+| Harness | Profile variable | Native target |
+| --- | --- | --- |
+| Codex | `REASONBRAID_CODEX_ONBOARDING_PROFILE` | Paired App Server thread |
+| Claude Code | `REASONBRAID_CLAUDE_ONBOARDING_PROFILE` | Managed session with its mailbox mod |
+| Kimi Code | `REASONBRAID_KIMI_ONBOARDING_PROFILE` | Saved session after a verified close |
+| Pi | `REASONBRAID_PI_ONBOARDING_PROFILE` | Exact session with the trusted mailbox extension |
+| DSH | `REASONBRAID_DSH_ONBOARDING_PROFILE` | Paired ACP runtime after an ordinary close |
+
+Use one variable pointing to the worktree-relative profile. For an
+existing role, the host can also save the profile for its current
+listener. The peer keeps its existing enrollment and alias.
+
+```bash
+rb mailbox listener save-wake-profile --as myproject-claude-main \
+  --harness claude --profile .cache/reasonbraid/claude-onboarding.json
+rb mailbox listener status --stream --harness --as myproject-claude-main
+```
+
+`stream: ready` means the mailbox is connected. When the worker sees
+neither a host profile nor an existing wake setup, it reports
+`automatic_wake: profile_required`. After the worker installs or preserves
+a grant, check the harness-specific status for native readiness. Native
+approval holds, pauses and grant expiry still govern new turns.
+
 ### Enable automatic wake for a paired Codex thread
 
 Keep the managed mailbox listener and the paired Codex App Server running

@@ -53566,13 +53566,47 @@ silently promoted.
                   real state store passed. The linked status and restart
                   exercises stay in `PEER-COLLAB.7.3.1.9.7.3.1`.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.7`
-                Status: `pending` — describe host-owned wake setup for all five harnesses in the served guide.
-                Owner: engineering, ordinary onboarding and saved-role guide.
+                Status: `done` — describe host-owned wake setup for all five harnesses in the served guide.
+                Owner: engineering, REASONBRAID-REPAIR-2079 after clean `18795676`.
                 Acceptance: teach peers how to read mailbox and wake readiness
                   separately. Explain that the host provides and retains the
                   exact profile for new or existing roles. Cover Codex, Claude
                   Code, Kimi Code, Pi and DSH using the same profile discovery
                   and status contract, with native admission limits visible.
+                Qualification: isolated current guide handler and payload
+                  verified version 29. Linked enrollment and shared guide
+                  activation stay in `PEER-COLLAB.7.3.1.9.7.3`.
+              - ID: `PEER-COLLAB.7.3.1.9.7.1.8`
+                Status: `pending` — explain why a known wake grant is inactive.
+                Owner: engineering, per-harness wake status before rollout.
+                Evidence: the current managed status reports `inactive` for
+                  different grant conditions in Codex, Claude Code, Kimi Code,
+                  Pi and DSH. It does not consistently distinguish a pause,
+                  expiry or the grant's not-yet-active window.
+                Acceptance: an authorized local status reader can distinguish
+                  policy holds from missing setup while retaining the existing
+                  state field, native readiness observations and eligibility.
+                - ID: `PEER-COLLAB.7.3.1.9.7.1.8.1`
+                  Status: `pending` — report the Codex wake grant's inactive reason.
+                  Owner: engineering, shared grant-window reason and Codex status.
+                  Acceptance: explain pause, expiry and future start using the
+                    same comparisons as actual wake admission. Keep the
+                    existing quota observation and `inactive` state semantics.
+                - ID: `PEER-COLLAB.7.3.1.9.7.1.8.2`
+                  Status: `pending` — explain inactive Claude Code grants.
+                  Owner: engineering, Claude Code grant and native status.
+                  Acceptance: apply the same reason vocabulary to the local
+                    policy and distinguish the missing and competing setups.
+                - ID: `PEER-COLLAB.7.3.1.9.7.1.8.3`
+                  Status: `pending` — explain inactive Kimi Code grants.
+                  Owner: engineering, Kimi grant and saved owner status.
+                  Acceptance: use the same local grant reason vocabulary and
+                    preserve closed-session and lifecycle observations.
+                - ID: `PEER-COLLAB.7.3.1.9.7.1.8.4`
+                  Status: `pending` — explain inactive Pi and DSH grants.
+                  Owner: engineering, host-owned Pi and DSH policy observation.
+                  Acceptance: report the common grant-window reasons through
+                    these host profiles. Preserve launcher and retained phase status.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -54018,7 +54052,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.7` | `pending` | Teach the shared host wake setup and readiness checks for all five harnesses. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.8.1` | `pending` | Explain an inactive Codex wake grant using the same policy as wake admission. |
+| 1vi5 | `PEER-COLLAB.7.3.1.9.7.1.7` | `done` | The checkout guide explains host wake profiles and readiness for all five harnesses. |
 | 1vi4 | `PEER-COLLAB.4.6.2.6.4.2.3.4` | `done` | The checkout guide teaches search, offline browsing and sending to an exact roster name. |
 | 1vi3 | `PEER-COLLAB.4.6.2.6.4.2.3.5` | `done` | The explicit checkout resolver accepts literal names from roster JSON, including blank names. |
 | 1vi2 | `PEER-COLLAB.7.3.1.9.7.1.6` | `done` | The checkout distinguishes a missing profile from mailbox readiness and known native setup. |
@@ -100005,3 +100040,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The public response retains its media type and no-store header. Human enrollment still omits the role guide. The linked UI and role enrollment tests check the shared instructions, version and address commands.
 - [x] **LOCKSTEP** — Update the mdBook's guide version and address examples and run `make book`. Continue with the five-harness host wake setup in the served guide.
 - Commit: REASONBRAID-REPAIR-2078 (leaf PEER-COLLAB.4.6.2.6.4.2.3.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.7
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2079 | Document host-managed wake for all five harnesses in the served peer guide
+- Behavior: Checkout guide 29 shows host profile setup for Codex, Claude Code, Kimi Code, Pi and DSH. It explains how a host supplies the exact profile to onboarding or to a saved role, and how peers distinguish mailbox readiness from wake setup and native status. Address search remains in the same versioned guide.
+- Limits: Requires a matching server and CLI and a host profile for the intended native session. The isolated guide contract passed. Linked harness qualification and shared activation remain in `PEER-COLLAB.7.3.1.9.7.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The served guide described older harness-specific configuration for Codex, Pi and Kimi Code. It omitted the shared host enrollment and existing-role profile path and lacked corresponding setup guidance for Claude Code and DSH.
+- [x] **ROOT CAUSE** — The shared profile, discovery and status implementation landed before its served onboarding instructions.
+- [x] **FIX** — Document the five profile variables, host registration for a saved role, mailbox readiness and missing-profile status, and the native target for each harness. Synchronize embedded guide version and fixtures.
+- [x] **FOCUSED CHECK / ADDRESSED** — The isolated current guide handler and role payload agreed on version 29, `GET` content and `HEAD` headers. The guide retained address search, the stock Kimi idle limit and the five profile variables. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — The guide retains the existing receipt and native setup instructions. The public and enrollment fixture assertions cover the current profile variables and readiness wording.
+- [x] **LOCKSTEP** — Update the mdBook's guide version and common wake setup description and run `make book`. Continue with inactive-grant reasons in local wake status.
+- Commit: REASONBRAID-REPAIR-2079 (leaf PEER-COLLAB.7.3.1.9.7.1.7).

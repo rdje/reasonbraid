@@ -15,8 +15,10 @@ use uuid::Uuid;
 pub enum WakeReceiptAction {
     Reserve(MailboxMessageRef),
     Status,
+    StartDispatch(Uuid),
     Settle(Uuid),
     Release(Uuid),
+    ReleaseUnused(Uuid),
 }
 
 pub enum WakeReceiptSession<'a> {
@@ -38,6 +40,9 @@ struct Ledger {
 struct Receipt {
     id: String,
     message_id: MailboxMessageRef,
+    // Older DSH receipts may already have reached the runtime.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    dispatch_started: Option<bool>,
 }
 
 fn read(raw: Option<Vec<u8>>) -> Result<Ledger, CliError> {
@@ -83,7 +88,7 @@ pub(super) fn claude_settled(
     }))
 }
 
-fn reserve(path: &Path, message_id: MailboxMessageRef) -> Result<Value, CliError> {
+fn reserve(path: &Path, message_id: MailboxMessageRef, dsh: bool) -> Result<Value, CliError> {
     let writer = MailboxRecord::open_with_observers(path)?;
     let mut ledger = read(writer.load()?)?;
     if let Some(receipt) = ledger
@@ -104,9 +109,30 @@ fn reserve(path: &Path, message_id: MailboxMessageRef) -> Result<Value, CliError
     ledger.pending = Some(Receipt {
         id: Uuid::now_v7().to_string(),
         message_id,
+        dispatch_started: dsh.then_some(false),
     });
     save(&writer, &ledger)?;
     Ok(json!({"status": "reserved", "receipt": ledger.pending}))
+}
+
+fn start_dispatch(path: &Path, id: Uuid) -> Result<Value, CliError> {
+    let id = id.to_string();
+    let writer = MailboxRecord::open_with_observers(path)?;
+    let mut ledger = read(writer.load()?)?;
+    let receipt = ledger
+        .pending
+        .as_mut()
+        .filter(|receipt| receipt.id == id)
+        .ok_or_else(|| CliError::usage("No matching wake receipt in this session.".into()))?;
+    if receipt.dispatch_started != Some(false) {
+        return Err(CliError::usage(
+            "The DSH wake receipt has no unused reservation.".into(),
+        ));
+    }
+    receipt.dispatch_started = Some(true);
+    let response = json!({"status": "started", "receipt": receipt});
+    save(&writer, &ledger)?;
+    Ok(response)
 }
 
 fn settle(path: &Path, id: Uuid) -> Result<Value, CliError> {
@@ -121,13 +147,18 @@ fn settle(path: &Path, id: Uuid) -> Result<Value, CliError> {
         .take()
         .filter(|receipt| receipt.id == id)
         .ok_or_else(|| CliError::usage("No matching wake receipt in this session.".into()))?;
+    if receipt.dispatch_started == Some(false) {
+        return Err(CliError::usage(
+            "The DSH wake receipt has no recorded dispatch.".into(),
+        ));
+    }
     let response = json!({"status": "settled", "receipt": receipt});
     ledger.settled.push(receipt);
     save(&writer, &ledger)?;
     Ok(response)
 }
 
-fn release(path: &Path, id: Uuid) -> Result<Value, CliError> {
+fn release(path: &Path, id: Uuid, only_unused: bool) -> Result<Value, CliError> {
     let writer = MailboxRecord::open_with_observers(path)?;
     let mut ledger = read(writer.load()?)?;
     if let Some(receipt) = &ledger.pending {
@@ -135,6 +166,9 @@ fn release(path: &Path, id: Uuid) -> Result<Value, CliError> {
             return Err(CliError::usage(
                 "No matching wake receipt in this session.".into(),
             ));
+        }
+        if only_unused && receipt.dispatch_started != Some(false) {
+            return Ok(json!({"status": "pending", "receipt": receipt}));
         }
         ledger.pending = None;
         save(&writer, &ledger)?;
@@ -178,6 +212,17 @@ pub fn run_scoped_wake_receipt(
                 .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
     }
 
+    let dsh = matches!(&session, WakeReceiptSession::Dsh(_));
+    if !dsh
+        && matches!(
+            &action,
+            WakeReceiptAction::StartDispatch(_) | WakeReceiptAction::ReleaseUnused(_)
+        )
+    {
+        return Err(CliError::usage(
+            "This wake receipt action requires DSH.".into(),
+        ));
+    }
     let binding = match session {
         WakeReceiptSession::Pi(id) => {
             if !valid_session_name(id) {
@@ -203,9 +248,11 @@ pub fn run_scoped_wake_receipt(
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let path = receipt_path(&listener_path(cfg, &api, &role), binding);
     let response = match action {
-        WakeReceiptAction::Reserve(message_id) => reserve(&path, message_id)?,
+        WakeReceiptAction::Reserve(message_id) => reserve(&path, message_id, dsh)?,
+        WakeReceiptAction::StartDispatch(id) => start_dispatch(&path, id)?,
         WakeReceiptAction::Settle(id) => settle(&path, id)?,
-        WakeReceiptAction::Release(id) => release(&path, id)?,
+        WakeReceiptAction::Release(id) => release(&path, id, false)?,
+        WakeReceiptAction::ReleaseUnused(id) => release(&path, id, true)?,
         WakeReceiptAction::Status => {
             let ledger = read(MailboxRecord::read_current(&path)?)?;
             let status = if ledger.pending.is_some() {

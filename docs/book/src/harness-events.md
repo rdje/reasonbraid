@@ -514,7 +514,9 @@ native turn and flushes that session before reporting completion. It holds
 further wakes until the caller confirms settlement of that exact receipt.
 
 The checkout reserves an independent CLI receipt scope for DSH. The host
-can inspect it with a rebuilt CLI and the exact enrolled session ID.
+can inspect it with a rebuilt CLI and the exact enrolled session ID. A
+pending receipt includes `dispatch_started`. `false` marks a reservation
+whose dispatch has yet to start. An older receipt can omit the field.
 
 ```bash
 rb mailbox wake --as myproject-dsh-main receipt --harness dsh \
@@ -552,14 +554,17 @@ inbox check carries its receipt reference. The CLI settles that receipt
 when the exact native turn completes and its session flushes. If DSH exits
 after that turn and before settlement, the reopened owner matches the
 receipt to the completed native turn and settles it without another inbox
-check. When the evidence is incomplete, the outstanding receipt remains
-held. Temporary candidate lookup failures are retried.
+check. The CLI records the start of dispatch before the plugin submits to
+DSH. After restart, the plugin can release a reservation whose dispatch
+never started and reserve the eligible message again. A receipt whose
+dispatch may have reached DSH stays held until the owner can establish its
+outcome. Temporary candidate lookup failures are retried.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py
 ```
 
-The stock DSH control passed with the managed listener and six arrivals
+The previous stock DSH control passed with the managed listener and six arrivals
 from a synthetic mailbox. It caught up on a message received while both
 the listener and DSH process were down after they restarted. The reopened
 wake used the original conversation, and a competing native process could
@@ -567,13 +572,14 @@ not acquire it while its owner was running. After abrupt exit during an
 approval, the next arrival remained queued until a fresh ordinary turn
 completed. A second interruption after native completion but before CLI
 settlement recovered the original receipt without another provider
-request. The following eligible arrival woke normally. The control used
-`--receipt-compatibility` to exercise receipt handling through the older
-checkout CLI in an isolated scope.
+request. The following eligible arrival woke normally. That run used the
+older checkout CLI's receipt scope in isolation. The current control
+requires the rebuilt DSH CLI and adds interruption checks on both sides of
+the dispatch record.
 
-The stock checks open the saved native session explicitly. Host-initiated
-reopen, recovery of proven unused reservations, the control against the
-rebuilt DSH receipt scope and host-managed enrollment are pending.
+The stock checks open the saved native session explicitly. Type and runtime
+qualification of the new CLI scope and dispatch actions, host-initiated
+reopen and host-managed enrollment are pending.
 
 ## Choosing subscriptions
 

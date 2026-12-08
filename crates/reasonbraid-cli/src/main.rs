@@ -422,10 +422,14 @@ enum MailboxWakeReceiptCommand {
     Reserve { message_id: String },
     /// Inspect the outstanding reservation for this session.
     Status,
+    /// Record the start of dispatch before calling the DSH runtime.
+    StartDispatch { receipt_id: uuid::Uuid },
     /// Retire the exact receipt after the client confirms the outcome.
     Settle { receipt_id: uuid::Uuid },
     /// Release the exact reservation after the harness confirms it declined the wake.
     Release { receipt_id: uuid::Uuid },
+    /// Recover an exact DSH reservation whose dispatch never started.
+    ReleaseUnused { receipt_id: uuid::Uuid },
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1882,11 +1886,17 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                         WakeReceiptAction::Reserve(message_id)
                     }
                     MailboxWakeReceiptCommand::Status => WakeReceiptAction::Status,
+                    MailboxWakeReceiptCommand::StartDispatch { receipt_id } => {
+                        WakeReceiptAction::StartDispatch(receipt_id)
+                    }
                     MailboxWakeReceiptCommand::Settle { receipt_id } => {
                         WakeReceiptAction::Settle(receipt_id)
                     }
                     MailboxWakeReceiptCommand::Release { receipt_id } => {
                         WakeReceiptAction::Release(receipt_id)
+                    }
+                    MailboxWakeReceiptCommand::ReleaseUnused { receipt_id } => {
+                        WakeReceiptAction::ReleaseUnused(receipt_id)
                     }
                 };
                 reasonbraid_cli::mailbox::run_scoped_wake_receipt(

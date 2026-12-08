@@ -25,7 +25,7 @@ from probe_dsh_mailbox_wake import (
 )
 
 
-def prepare_client(work, rb, env, mailbox, role, compatibility):
+def prepare_client(work, rb, env, mailbox, role):
     commands = work / "bin"
     commands.mkdir(mode=0o700)
     launcher = commands / "rb"
@@ -33,13 +33,9 @@ def prepare_client(work, rb, env, mailbox, role, compatibility):
     marker = shlex.quote(str(work / "candidate-retry"))
     block_settlement = shlex.quote(str(work / "block-settlement"))
     settlement_observed = shlex.quote(str(work / "settlement-observed"))
-    receipt_scope = f'''
-if [ "$1:$2:$3:$5:$6:$7" = 'mailbox:wake:--as:receipt:--harness:dsh' ]; then
-    role=$4
-    shift 7
-    exec {binary} mailbox wake --as "$role" receipt --harness pi "$@"
-fi
-''' if compatibility else ""
+    before_dispatch = shlex.quote(str(work / "block-before-dispatch"))
+    after_dispatch = shlex.quote(str(work / "block-after-dispatch"))
+    dispatch_observed = shlex.quote(str(work / "dispatch-observed"))
     launcher.write_text(f'''#!/bin/sh
 if [ "$1:$2:$5" = 'mailbox:wake:candidates' ] && (set -C; : > {marker}) 2>/dev/null; then
     exit 75
@@ -48,7 +44,18 @@ if [ "$1:$2:$5:${{10}}" = 'mailbox:wake:receipt:settle' ] && [ -f {block_settlem
     : > {settlement_observed}
     exit 75
 fi
-{receipt_scope}exec {binary} "$@"
+if [ "$1:$2:$5:${{10}}" = 'mailbox:wake:receipt:start-dispatch' ]; then
+    if [ -f {before_dispatch} ]; then
+        : > {dispatch_observed}
+        exit 75
+    fi
+    if [ -f {after_dispatch} ]; then
+        {binary} "$@" >/dev/null || exit $?
+        : > {dispatch_observed}
+        exit 75
+    fi
+fi
+exec {binary} "$@"
 ''')
     launcher.chmod(0o700)
     state = work / "mailbox"
@@ -61,8 +68,8 @@ fi
     return launcher
 
 
-def exercise(binary, rb, work, env, mailbox, role, sender, requests, arrive, history, compatibility):
-    client = prepare_client(work, rb, env, mailbox, role, compatibility)
+def exercise(binary, rb, work, env, mailbox, role, sender, requests, arrive, history):
+    client = prepare_client(work, rb, env, mailbox, role)
     base = [str(client), "mailbox"]
     workspace = work / "workspace"
     scope = {"cwd": str(workspace), "mcpServers": []}
@@ -121,6 +128,23 @@ def exercise(binary, rb, work, env, mailbox, role, sender, requests, arrive, his
     def resume(native):
         native.session = identity
         native.call("session/resume", {**scope, "sessionId": identity})
+
+    def interrupt_dispatch(label, started):
+        cut = work / f"block-{label}-dispatch"
+        observed = work / "dispatch-observed"
+        observed.unlink(missing_ok=True)
+        cut.touch(mode=0o600)
+        with acp(binary, work, env, patch, label, exit_status=-signal.SIGKILL) as native:
+            resume(native)
+            mail = arrive()
+            wait_for(observed.is_file, f"the fixture cut {label} dispatch")
+            no_provider_request(requests)
+            native.child.kill()
+        cut.unlink()
+        receipt = ledger()["pending"]
+        require(receipt and receipt["message_id"] == mail and receipt["dispatch_started"] is started,
+                f"The expected durable dispatch state was lost {label} interruption")
+        return receipt
 
     with managed_listener("original"):
         with acp(binary, work, env, patch, "paired") as native:
@@ -187,12 +211,25 @@ def exercise(binary, rb, work, env, mailbox, role, sender, requests, arrive, his
             receive(arrive())
             native.call("session/close", {"sessionId": identity})
 
+        unused = interrupt_dispatch("before", False)
+        with acp(binary, work, env, patch, "recovered-unused") as native:
+            resume(native)
+            receive(unused["message_id"])
+            require(not settled(unused["message_id"], unused["id"]),
+                    "DSH used the abandoned reservation instead of reserving again")
+            native.call("session/close", {"sessionId": identity})
+
+        uncertain = interrupt_dispatch("after", True)
+        with acp(binary, work, env, patch, "retained-uncertain") as native:
+            resume(native)
+            no_request_during_recheck(requests)
+            require(ledger()["pending"] == uncertain, "DSH released an uncertain dispatch after restart")
+            native.call("session/close", {"sessionId": identity})
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rb", type=Path, default=Path("target/debug/rb"))
-    parser.add_argument("--receipt-compatibility", action="store_true",
-                        help="use the older checkout CLI's Pi receipt scope in this isolated control")
     args = parser.parse_args()
     rb = (ROOT / args.rb).resolve(strict=True)
     require(rb.is_relative_to(ROOT) and os.access(rb, os.X_OK), "Use a checkout rb executable")
@@ -206,9 +243,8 @@ def main():
           mailbox_fixture(role, sender) as (mailbox, arrive, _)):
         work = Path(scratch)
         exercise(binary, rb, work, dsh_environment(work, port), mailbox, role, sender, requests,
-                 arrive, history, args.receipt_compatibility)
-    scope = "older CLI with isolated compatible receipts" if args.receipt_compatibility else "exact DSH CLI receipts"
-    print(f"DSH MAILBOX ARRIVAL: six wakes settled across pause, restart, approval and receipt replay ({scope})")
+                 arrive, history)
+    print("DSH MAILBOX ARRIVAL: seven exact wakes settled and an uncertain dispatch stayed held")
 
 
 if __name__ == "__main__":

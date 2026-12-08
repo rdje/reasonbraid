@@ -52787,7 +52787,10 @@ silently promoted.
                         Acceptance: run the current Rust owner and affected
                           Codex, Kimi and receipt checks. Exercise the full
                           stock control including the lack of headless
-                          ownership during a saved hold after the next repair.
+                          ownership during a saved hold. With the same
+                          rebuilt binary, exercise DSH's scoped CLI receipt,
+                          both sides of the dispatch boundary and stock
+                          managed listener recovery.
                     - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3.3`
                       Status: `done` — implement preservation of the terminal during a hold.
                       Owner: REASONBRAID-REPAIR-2026 after clean `23fd3642`.
@@ -52901,11 +52904,14 @@ silently promoted.
                       four-arrival restart control with isolated older CLI
                       receipts. The rebuilt receipt control remains pending.
                   - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.2`
-                    Status: `active` — reconcile an outstanding receipt at native restart.
+                    Status: `done` — implement outstanding receipt reconciliation at native restart.
                     Owner: engineering, DSH receipt replay.
                     Acceptance: recover the exact already-completed receipt
                       without repeating its turn, retry proven unused
                       reservations and preserve ambiguous or held outcomes.
+                    Qualification: native completed replay passed. The
+                      new dispatch boundary is implemented and its targeted
+                      real-binary verification remains in the next window.
                     - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.2.1`
                       Status: `done` — settle an exact completed wake after native restart.
                       Owner: REASONBRAID-REPAIR-2033 after clean `2ce5bc09`.
@@ -52916,12 +52922,15 @@ silently promoted.
                         completion and before receipt settlement, using the
                         isolated older CLI receipt mode.
                     - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.2.2`
-                      Status: `pending` — distinguish unused wake reservations after exit.
-                      Owner: engineering, DSH durable dispatch boundary.
+                      Status: `done` — distinguish unused wake reservations after exit.
+                      Owner: REASONBRAID-REPAIR-2034 after clean `80fba90d`.
                       Acceptance: use durable handoff evidence to recover
                         a proven unused reservation. A process could have
                         admitted a wake before its native message was flushed,
                         so missing native evidence alone cannot permit replay.
+                      Qualification: implementation and syntax checks pass.
+                        The real-CLI dispatch checks and stock arrival cut
+                        controls remain in `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
                   - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.3`
                     Status: `pending` — start an authorized saved DSH session on eligible mail.
                     Owner: engineering, DSH host recovery.
@@ -53090,14 +53099,15 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.6.2.2.3.2.2` | `pending` | Record the DSH dispatch boundary and recover a proven unused reservation. |
+| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` | `pending` | Qualify both Claude Code recovery paths and the exact DSH CLI in the coordinated compiler window. |
+| 1vgt | `PEER-COLLAB.7.3.1.9.6.2.2.3.2.2` | `done` | The checkout records the DSH dispatch boundary and has focused binary controls queued. |
+| 2 | `PEER-COLLAB.7.3.1.9.6.2.2.3.3` | `pending` | Reopen the authorized saved DSH conversation on eligible arrivals. |
 | 1vgs | `PEER-COLLAB.7.3.1.9.6.2.2.3.2.1` | `done` | After abrupt native exit, the stock control settled the same completed receipt without another provider request. |
 | 1vgr | `PEER-COLLAB.7.3.1.9.6.2.2.3.1` | `done` | The stock runtime restored the exact ordinarily closed session and held the interrupted approval after process exit. |
 | 1vgq | `PEER-COLLAB.7.3.1.9.6.2.2.2` | `done` | The stock DSH listener settled two eligible arrivals across a held session, grant pause and native approval. |
 | 1vgp | `PEER-COLLAB.7.3.1.9.6.2.2.1` | `done` | The stock pairing confirms an exact flushed turn, and the DSH CLI receipt scope is implemented. |
 | 1vgo | `PEER-COLLAB.7.3.1.9.6.2.1` | `done` | The stock DSH plugin submitted a fixed wake with its exact receipt into the paired idle conversation. |
 | 1vgn | `PEER-COLLAB.7.3.1.9.6.1.2` | `done` | Stock ACP refused inbox admission during an actual pending approval until its independent rejection and settlement. |
-| 1vgm | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` | `pending` | Qualify both Claude Code recovery paths in the next coordinated compiler window. |
 | 1vgl | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.3` | `done` | The checkout requires an exact saved ordinary-idle record before headless recovery. |
 | 1vgj | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.1` | `done` | The stock terminal resumed with the real approval hold and picked up the exact saved mail after ordinary work. |
 | 1vgi | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.1` | `done` | The stock sandboxed mod wakes the open native owner and settles the exact actual CLI receipt. |
@@ -98400,3 +98410,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same focused control retains grant pause, listener restart, native ownership, approval and interrupted approval checks. `deploy/probe_dsh_mailbox_pairing.py` additionally found no retained completion for an unrelated receipt. `node --check` passes for both changed modules.
 - [x] **LOCKSTEP** — Document exact replay, retained holds and remaining dispatch evidence in the mdBook. Continue under `PEER-COLLAB.7.3.1.9.6.2.2.3.2.2`.
 - Commit: REASONBRAID-REPAIR-2033 (leaf PEER-COLLAB.7.3.1.9.6.2.2.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.6.2.2.3.2.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2034 | Record the DSH wake dispatch boundary before native admission
+- Behavior: The DSH receipt records whether dispatch has started in the same locked durable ledger. The watcher persists that boundary before submitting to DSH. It can release a reservation whose dispatch never started, then reserve the still-eligible mail again. Once dispatch may have started, only a confirmed decline or matching completed native outcome permits retirement. An older receipt without the marker is treated as uncertain.
+- Limits: Rust and the native watcher wiring passed implementation and source checks. Type and runtime qualification of the new CLI actions and the actual stock DSH control remain queued under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`. This checkout is not deployed.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — After an owner exits between reservation and native admission, the retained receipt can exist without any durable native proof. The previous checkout could not distinguish a receipt that was never dispatched from one that reached the harness before its log flushed.
+- [x] **ROOT CAUSE** — The CLI ledger recorded reservation and settlement only. A negative native search cannot prove what happened between a local reservation and the first durable native message.
+- [x] **FIX** — Add DSH-scoped `start-dispatch` and `release-unused` transitions with the existing exclusive mailbox record. Recheck the grant and owner immediately before native submission. Preserve prior record compatibility and leave an uncertain dispatch outstanding.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check`, `node --check` and the generated private fixture launcher's `/bin/sh -n` passed. This is an implementation-only check while the peer holds the compiler.
+- [x] **NO REGRESSION** — Add exact CLI assertions for both sides of dispatch, repeated and wrong-session starts, unrelated harness scopes and settlement. Extend the stock DSH control with interruptions on each side of the dispatch marker. Their actual runtime results remain pending in the named binary window.
+- [x] **LOCKSTEP** — Document the durable boundary and status in the mdBook with precise qualification limits. Continue with the compiler handoff and stock controls.
+- Commit: REASONBRAID-REPAIR-2034 (leaf PEER-COLLAB.7.3.1.9.6.2.2.3.2.2).

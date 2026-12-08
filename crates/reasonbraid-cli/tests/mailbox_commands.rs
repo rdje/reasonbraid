@@ -2192,6 +2192,12 @@ async fn mailbox_wake_receipt_reserves_once_and_recovers_across_invocations() {
         call(fixture, "worker", session, &args).await
     }
 
+    async fn dsh(fixture: &Fixture, session: &str, action: &[&str]) -> (bool, String, String) {
+        let mut args = vec!["--harness", "dsh"];
+        args.extend_from_slice(action);
+        call(fixture, "worker", session, &args).await
+    }
+
     let session = "pi-session";
     let first = call(&fixture, "worker", session, &["reserve", "msg_first"]);
     let second = call(&fixture, "worker", session, &["reserve", "msg_second"]);
@@ -2301,41 +2307,52 @@ async fn mailbox_wake_receipt_reserves_once_and_recovers_across_invocations() {
     let (ok, _, err) = claude(&fixture, "another-harness", &["status"]).await;
     assert!(!ok && err.contains("exact Claude Code session UUID"));
 
-    let dsh = response(
-        call(
-            &fixture,
-            "worker",
-            session,
-            &["--harness", "dsh", "reserve", "msg_first"],
-        )
-        .await,
+    let unused = response(dsh(&fixture, session, &["reserve", "msg_first"]).await);
+    assert_eq!(unused["status"], "reserved");
+    assert_eq!(unused["receipt"]["dispatch_started"], false);
+    let unused_id = unused["receipt"]["id"].as_str().unwrap();
+    let (ok, _, err) = dsh(&fixture, session, &["settle", unused_id]).await;
+    assert!(!ok && err.contains("no recorded dispatch"));
+    let (ok, _, err) = dsh(
+        &fixture,
+        "another-dsh-session",
+        &["start-dispatch", unused_id],
+    )
+    .await;
+    assert!(!ok && err.contains("No matching wake receipt"));
+    let (ok, _, err) = claude(&fixture, session, &["release-unused", unused_id]).await;
+    assert!(!ok && err.contains("action requires DSH"));
+    assert_eq!(
+        response(dsh(&fixture, session, &["release-unused", unused_id]).await),
+        json!({"status":"idle", "receipt":null})
     );
-    assert_eq!(dsh["status"], "reserved");
-    let dsh_id = dsh["receipt"]["id"].as_str().unwrap();
+    let (ok, _, err) = dsh(&fixture, session, &["start-dispatch", unused_id]).await;
+    assert!(!ok && err.contains("No matching wake receipt"));
+
+    let next = response(dsh(&fixture, session, &["reserve", "msg_first"]).await);
+    assert_eq!(next["status"], "reserved");
+    let dsh_id = next["receipt"]["id"].as_str().unwrap();
+    assert_ne!(dsh_id, unused_id);
     let (ok, _, err) = claude(&fixture, session, &["settle", dsh_id]).await;
     assert!(!ok && err.contains("No matching wake receipt"));
+    let started = response(dsh(&fixture, session, &["start-dispatch", dsh_id]).await);
+    assert_eq!(started["status"], "started");
+    assert_eq!(started["receipt"]["id"], dsh_id);
+    assert_eq!(started["receipt"]["dispatch_started"], true);
+    let (ok, _, err) = dsh(&fixture, session, &["start-dispatch", dsh_id]).await;
+    assert!(!ok && err.contains("no unused reservation"));
+    let pending = json!({"status":"pending", "receipt":started["receipt"]});
     assert_eq!(
-        response(
-            call(
-                &fixture,
-                "worker",
-                session,
-                &["--harness", "dsh", "settle", dsh_id]
-            )
-            .await
-        )["status"],
+        response(dsh(&fixture, session, &["release-unused", dsh_id]).await),
+        pending
+    );
+    assert_eq!(response(dsh(&fixture, session, &["status"]).await), pending);
+    assert_eq!(
+        response(dsh(&fixture, session, &["settle", dsh_id]).await)["status"],
         "settled"
     );
     assert_eq!(
-        response(
-            call(
-                &fixture,
-                "worker",
-                session,
-                &["--harness", "dsh", "reserve", "msg_first"]
-            )
-            .await
-        )["status"],
+        response(dsh(&fixture, session, &["reserve", "msg_first"]).await)["status"],
         "settled"
     );
     assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);

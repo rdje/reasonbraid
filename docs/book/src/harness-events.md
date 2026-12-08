@@ -958,9 +958,29 @@ The stock fixture exercised the same RPC invocation and trusted project
 extension discovery with a synthetic mailbox and loopback provider.
 Without project trust it made no provider request. When the follower
 exited before dispatch, Pi released its lease and retained ordinary
-closure. The rebuilt listener's end-to-end startup and shared activation
-remain pending. The current `pi_wake.state` still reports grant
-configuration. Native launcher diagnostics are tracked separately.
+closure. The fixture also confirmed that the native lease claimant was
+the launched stock RPC process.
+
+Use `rb mailbox listener status --stream --harness` to see the current
+worker's latest Pi launch observation under `pi_wake.launcher`. The
+`process_started` state records the spawn. The worker reports
+`native_owner_confirmed` when its exact child holds the native session
+lease. For example, the worker can display this result.
+
+```json
+{
+  "at": "2026-12-08T08:10:00Z",
+  "state": "native_owner_confirmed"
+}
+```
+
+An `executable_unavailable` failure means the worker could not start Pi.
+`native_owner_unconfirmed` means the worker could not verify its child's
+exact lease before the startup deadline. Check the trusted project
+follower in the enrolled working directory if that deadline expires.
+`pi_wake.state` still describes the grant, and `retained_phase` describes
+the saved session. The rebuilt listener's end-to-end startup and shared
+activation remain pending.
 
 #### Configure the trusted Pi extension with an inline grant
 

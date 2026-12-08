@@ -10,6 +10,7 @@ use std::{io, path::Path};
 #[serde(tag = "state", rename_all = "snake_case")]
 pub(super) enum LaunchState {
     ProcessStarted,
+    NativeOwnerConfirmed,
     Exited { successful: bool },
     Failed { reason: LaunchFailure },
 }
@@ -22,6 +23,7 @@ pub(super) enum LaunchFailure {
     ProcessStart,
     InitializationWrite,
     ProcessObservation,
+    NativeOwnerUnconfirmed,
 }
 
 impl LaunchFailure {
@@ -53,7 +55,22 @@ pub(super) struct Reporter {
 }
 
 impl Reporter {
-    pub(super) fn open(listener: &Path, name: &str) -> Result<Option<Self>, CliError> {
+    pub(super) fn record(
+        reporter: &mut Option<Self>,
+        listener: &Path,
+        name: &str,
+        state: LaunchState,
+    ) {
+        if reporter.is_none() {
+            *reporter = Self::open(listener, name).ok().flatten();
+        }
+        if let Some(reporter) = reporter {
+            // A diagnostics failure must leave the mailbox worker usable.
+            let _ = reporter.write(state);
+        }
+    }
+
+    fn open(listener: &Path, name: &str) -> Result<Option<Self>, CliError> {
         let managed = listener.join("managed");
         let Some(worker) = listener_worker::observe(&managed)? else {
             return Ok(None);
@@ -66,7 +83,7 @@ impl Reporter {
         }))
     }
 
-    pub(super) fn write(&self, state: LaunchState) -> Result<(), CliError> {
+    fn write(&self, state: LaunchState) -> Result<(), CliError> {
         let snapshot = Snapshot {
             worker: self.worker.clone(),
             launch: Observation {

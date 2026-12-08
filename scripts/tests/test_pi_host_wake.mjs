@@ -439,9 +439,11 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
 
     await projectTrust("always");
     startPi(["--session", sessionFile], await managedLaunch("third"));
+    const managedPid = child.pid;
     await waitFor(async () => (await calls()).some((args) => args[3] === "settle" && args[4] === "receipt-third"));
     assert.equal(await exited, 0, stderr);
     child = undefined;
+    assert.ok((await calls()).some((args) => args[0] === "pi-owner" && args[6] === String(managedPid)), stderr);
     assert.equal(requests.length, 5, stderr);
     assert.match(JSON.stringify(requests.at(-1)), /Check the ReasonBraid mailbox/);
     assert.match(JSON.stringify(requests.at(-1)), /Ordinary turn with the managed lease/);

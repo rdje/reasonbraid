@@ -7,7 +7,7 @@ pub(super) use rpc_recovery::Supervisor;
 
 use super::{
     claude_wake, codex_wake, kimi_managed_wake, listener_path, role_mailbox,
-    terminal_process::ChildIdentity, wake_receipt::valid_session_name,
+    terminal_process::ChildIdentity, wake_launcher_health, wake_receipt::valid_session_name,
 };
 use crate::{
     bootstrap_state::canonical_server,
@@ -24,6 +24,7 @@ use std::{
 };
 
 const CONFIG: &str = "pi-managed-wake";
+const HEALTH: &str = "pi-launcher";
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -254,6 +255,9 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
             .retained_phase(&setup.workspace, &setup.session)
             .unwrap_or("unavailable");
         observation["retained_phase"] = json!(retained);
+    }
+    if let Ok(Some(launch)) = wake_launcher_health::observe(path, HEALTH) {
+        observation["launcher"] = json!(launch);
     }
     Ok(Some(observation))
 }

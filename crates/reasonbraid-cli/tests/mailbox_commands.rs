@@ -31,6 +31,18 @@ impl Fixture {
         std::fs::create_dir_all(&path).unwrap();
         Self(path)
     }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    fn path_with_git_only(&self) -> &std::path::Path {
+        let executable_path = std::env::var_os("PATH").unwrap_or_default();
+        let git = std::env::split_paths(&executable_path)
+            .map(|dir| dir.join("git"))
+            .find(|path| path.is_file())
+            .expect("Git is required for mailbox workspace verification");
+        let git = std::fs::canonicalize(git).unwrap();
+        std::os::unix::fs::symlink(git, self.0.join("git")).unwrap();
+        &self.0
+    }
 }
 impl Drop for Fixture {
     fn drop(&mut self) {
@@ -3201,15 +3213,8 @@ async fn host_connect_binds_only_the_exact_private_dsh_profile() {
         "dsh_home":relative("home"), "grant":relative("grant.json"), "patch":relative("overlay.yml"),
     }).to_string(), 0o600);
 
-    let executable_path = std::env::var_os("PATH").unwrap_or_default();
-    let git = std::env::split_paths(&executable_path)
-        .map(|dir| dir.join("git"))
-        .find(|path| path.is_file())
-        .expect("Git is required for mailbox workspace verification");
-    let git = std::fs::canonicalize(git).unwrap();
-    std::os::unix::fs::symlink(git, fixture.0.join("git")).unwrap();
     // Keep the worker's executable lookup independent of any stock DSH installed on the host.
-    let path = &fixture.0;
+    let path = fixture.path_with_git_only();
     let invoke = async |args: &[&str]| {
         let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
         command
@@ -3322,21 +3327,40 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     let profile_path = fixture.0.join("onboarding.json");
     let role = AgentRoleId::new();
     let tenant = TenantId::new();
+    let sender = AgentRoleId::new();
     let session = uuid::Uuid::now_v7().to_string();
+    let (arrive, unread) = tokio::sync::watch::channel(false);
+    let changes = unread.clone();
     let origin = Router::new()
         .route("/v1/enrollments", post(move |Json(body): Json<Value>| async move {
             assert_eq!(body["name"], "host-pi");
             assert_eq!(body["tenant_id"], json!(tenant));
             Json(json!({"kind":"role", "name":"host-pi", "tenant_id":tenant, "principal_id":role}))
         }))
-        .route("/v1/messages", get(move |headers: HeaderMap| async move {
-            assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
-            Json(json!({"next":null, "messages":[]}))
+        .route("/v1/messages", get(move |headers: HeaderMap| {
+            let waiting = *unread.borrow();
+            async move {
+                assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+                let messages = if waiting {
+                    vec![json!({"message_id":"pi-launch-fixture", "sender_id":sender,
+                                "kind":"question", "created_at":UtcTimestamp::now()})]
+                } else {
+                    Vec::new()
+                };
+                Json(json!({"next":null, "messages":messages}))
+            }
         }))
-        .route("/v1/messages/events", get(move |headers: HeaderMap| async move {
-            assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
-            let ready = Ok::<_, std::convert::Infallible>(Event::default().event("ready").data("{}"));
-            Sse::new(stream::once(async { ready }).chain(stream::pending()))
+        .route("/v1/messages/events", get(move |headers: HeaderMap| {
+            let changes = changes.clone();
+            async move {
+                assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+                let ready = Ok::<_, std::convert::Infallible>(Event::default().event("ready").data("{}"));
+                let updates = stream::unfold(changes, |mut changes| async move {
+                    changes.changed().await.ok()?;
+                    Some((Ok(Event::default().event("mailbox_changed").data("{}")), changes))
+                });
+                Sse::new(stream::once(async { ready }).chain(updates))
+            }
         }));
     let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", socket.local_addr().unwrap());
@@ -3350,17 +3374,19 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     let mut profile = json!({
         "server":base, "tenant_id":tenant, "role":"host-pi",
         "grant":{
-            "session":session, "senders":[AgentRoleId::new()], "kinds":["question", "reply"],
+            "session":session, "senders":[sender], "kinds":["question", "reply"],
             "since":now.checked_add_millis(-5_000).unwrap(),
             "expiresAt":now.checked_add_millis(300_000).unwrap(),
         },
     });
     std::fs::write(&profile_path, profile.to_string()).unwrap();
     std::fs::set_permissions(&profile_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+    let path = fixture.path_with_git_only();
     let command = |cwd: &std::path::Path| {
         let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
         command
             .current_dir(cwd)
+            .env("PATH", path)
             .env("REASONBRAID_CLI_STATE", &state_dir)
             .env(
                 "REASONBRAID_PI_ONBOARDING_PROFILE",
@@ -3536,6 +3562,26 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
         "held"
     );
     assert_eq!(status().await["stream"], "ready");
+
+    arrive.send_replace(true);
+    let failed = tokio::time::timeout(Duration::from_secs(12), async {
+        loop {
+            let report = status().await;
+            if report["pi_wake"]["launcher"]["state"] == "failed" {
+                break report;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+    })
+    .await
+    .expect("did not observe the managed Pi launcher failure");
+    assert_eq!(
+        failed["pi_wake"]["launcher"]["reason"],
+        "executable_unavailable"
+    );
+    assert_eq!(failed["pi_wake"]["state"], "configured");
+    assert_eq!(failed["pi_wake"]["retained_phase"], "closed_idle");
+    assert_eq!(failed["stream"], "ready");
 
     let expires_at = profile["grant"]["expiresAt"].clone();
     profile["grant"]["expiresAt"] = json!(now.checked_add_millis(-1).unwrap());

@@ -53253,8 +53253,8 @@ silently promoted.
                           follower exit made no provider calls. The rebuilt worker
                           startup remains under `PEER-COLLAB.7.3.1.9.7.3.4`.
                     - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.3.3`
-                      Status: `pending` — expose managed Pi launcher health.
-                      Owner: engineering, Pi diagnostics after DSH launch health.
+                      Status: `done` — expose managed Pi launcher health.
+                      Owner: REASONBRAID-REPAIR-2055 after clean `550b10c0`.
                       Priority: before shared wake rollout.
                       Source reproduction: provide eligible unread mail and a valid
                         exact recovery binding with an owned close, then omit `pi`
@@ -53266,6 +53266,10 @@ silently promoted.
                         exact native ownership. Exercise a missing executable and
                         untrusted or missing project follower through the rebuilt
                         worker without exposing profile data or mailbox contents.
+                      Qualification: stock Pi's exact native claimant matched its
+                        launched RPC child in the focused control. Rebuilt CLI
+                        reporting and the unclaimed-child deadline remain under
+                        `PEER-COLLAB.7.3.1.9.7.3.4`.
                   - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3.4`
                     Status: `pending` — preserve Pi recovery when the enrolled worktree moves.
                     Owner: engineering, Pi native session relocation after launcher diagnostics.
@@ -53416,6 +53420,9 @@ silently promoted.
                   from the rebuilt worker through stock Pi with no manual RPC
                   launch. Exercise ordinary close, a competing owner, a pending
                   receipt, an abrupt exit, and listener stop through that path.
+                  Verify missing executable and unclaimed-child diagnostics
+                  from the current worker. Only the exact native lease qualifies
+                  an owner observation.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.5`
                 Status: `pending` — qualify the rebuilt DSH enrollment path.
                 Owner: engineering, coordinated compiler window and stock ACP control.
@@ -53481,6 +53488,8 @@ silently promoted.
               confirmed its place after the proposed mirror retry.
               FSMGen reported its serial run OUT and the PGEN prerequisite clear
               at 07:52 UTC (`msg_01a254a4288f78d08712af88b6515383`).
+              Archogen reported OUT at 08:08 UTC and handed 15 minutes to RGX
+              before PGEN's retry (`msg_01a254b1ccfc7483a03f4b08fbdc98dc`).
             Acceptance: retain an agreed expected end and make overdue
               state observable after reconnect. Preserve the current
               owner's authority and use only explicitly approved release
@@ -53613,9 +53622,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.3` | `pending` | Expose managed Pi launcher health before shared rollout. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3.4` | `pending` | Preserve exact Pi recovery when the worktree moves. |
+| 1vhf | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.3` | `done` | Pi reports process start, exact native owner and launch failure separately from grant and stream. |
 | 1vhe | `PEER-COLLAB.7.3.1.9.7.1.5.3` | `done` | DSH status distinguishes the current worker's native launch from its mailbox stream and grant. |
-| 1vhf | `PEER-COLLAB.7.3.1.9.7.1.4.3.4` | `pending` | Preserve exact Pi recovery when the worktree moves. |
 | 1vhc | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2.2` | `done` | The checkout binds exact Pi launch to an eligible arrival. Stock invocation honored project trust and exited after follower loss. |
 | 1vhb | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.2.1` | `done` | Stock Pi performed the scoped wake, rejected an unrelated arrival and released its temporary lease. |
 | 1vha | `PEER-COLLAB.7.3.1.9.7.1.4.3.3.1` | `done` | Stock Pi woke after reopening the exact owned close and kept a later abrupt-exit arrival held. |
@@ -99239,3 +99248,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The integration control checks that the grant remains configured and the stream stays ready across both launch failures and that stopped-worker status omits the prior launcher observation. The checkout CLI for that control still needs a rebuild.
 - [x] **LOCKSTEP** — Update the mdBook with DSH launcher states and the reproduced Pi worktree relocation limit. `make book` passed. Pi launcher health is next and verified relocation is owned by `PEER-COLLAB.7.3.1.9.7.1.4.3.4`.
 - Commit: REASONBRAID-REPAIR-2054 (leaf PEER-COLLAB.7.3.1.9.7.1.5.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.4.3.3.3
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2055 | Report Pi launcher health and native ownership
+- Behavior: The current managed worker records Pi process start, exact native owner confirmation, failures, and exits under `pi_wake.launcher`. Failure to verify the exact native lease at the startup deadline has its own reason. Grant and retained-session state remain independent.
+- Limits: The stock fixture checks process identity with a synthetic lease CLI and loopback provider. Rebuilt worker status, deadline handling and actual wake verification remain owned by `PEER-COLLAB.7.3.1.9.7.3.4`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Give the managed Pi worker eligible mail and an exact retained close while Pi is missing on its executable path. The earlier worker kept the grant configured and could not show the native failure.
+- [x] **ROOT CAUSE** — The worker discarded launch errors and retained no current-worker observation of spawn and exact native ownership.
+- [x] **FIX** — Reuse the managed launcher reporter. Publish bounded spawn and timeout reasons without raw errors. Confirm the exact launched process identity only while it holds the native lease. Report exits separately.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. `REASONBRAID_TEST_STOCK_PI=1 python3 -B scripts/project_env.py node --test --test-name-pattern 'stock Pi' scripts/tests/test_pi_host_wake.mjs` passed with a lease claimant PID matching the stock RPC child. The rebuilt missing-executable integration control is authored and remains queued.
+- [x] **NO REGRESSION** — The stock control preserved the original closed entry when trust was withheld, refused contending native ownership, and kept abrupt-exit work held. The rebuilt control checks that missing Pi leaves the grant and mailbox stream available.
+- [x] **LOCKSTEP** — Update the mdBook's Pi usage and harness chapters with process startup, exact native ownership, diagnostic limits and pending rebuilt verification. `make book` passed. Continue with the Pi relocation investigation.
+- Commit: REASONBRAID-REPAIR-2055 (leaf PEER-COLLAB.7.3.1.9.7.1.4.3.3.3).

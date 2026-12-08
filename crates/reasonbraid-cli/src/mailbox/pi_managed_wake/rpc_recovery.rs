@@ -1,9 +1,11 @@
 //! Reopen the exact enrolled Pi session over RPC when authorized mail is waiting.
 
-use super::{competing, recovery::LaunchTarget, retained_owner, Grant, Setup};
+use super::{competing, recovery::LaunchTarget, retained_owner, Grant, Setup, HEALTH};
 use crate::{
     mailbox::{
-        terminal_process::ChildIdentity, wake::first_unsettled_candidate,
+        terminal_process::ChildIdentity,
+        wake::first_unsettled_candidate,
+        wake_launcher_health::{LaunchFailure, LaunchState, Reporter},
         wake_receipt::settled_messages,
     },
     state_store::{mailbox_workspace_root, MailboxRecord},
@@ -30,6 +32,7 @@ const SHUTDOWN: Duration = Duration::from_secs(5);
 #[derive(Default)]
 pub(in crate::mailbox) struct Supervisor {
     process: Option<RecoveryProcess>,
+    health: Option<Reporter>,
 }
 
 impl Supervisor {
@@ -55,14 +58,8 @@ impl Supervisor {
                 continue;
             }
             next_check = Instant::now() + RECHECK;
-            if let Some(process) = &mut self.process {
-                match process.child.try_wait() {
-                    Ok(Some(_)) => self.process = None,
-                    Ok(None) if !process.startup_expired() => continue,
-                    _ => self.stop().await,
-                }
-            }
-            if !*inbox.borrow() || !running().unwrap_or(false) {
+            self.observe_process(path).await;
+            if self.process.is_some() || !*inbox.borrow() || !running().unwrap_or(false) {
                 continue;
             }
             let Ok(Some(setup)) = Setup::read(path) else {
@@ -96,13 +93,64 @@ impl Supervisor {
             {
                 continue;
             }
-            match RecoveryProcess::launch(cfg, api, path, &setup, target, &message) {
+            let launch = PreparedRecovery::prepare(cfg, api, path, &setup, target, &message)
+                .map_err(|_| LaunchFailure::InvalidInputs)
+                .and_then(|prepared| prepared.map(PreparedRecovery::start).transpose());
+            match launch {
                 Ok(None) => continue,
-                Ok(Some(process)) => self.process = Some(process),
-                Err(_) => (),
+                Ok(Some(process)) => {
+                    self.process = Some(process);
+                    self.report(path, LaunchState::ProcessStarted);
+                }
+                Err(reason) => self.report(path, LaunchState::Failed { reason }),
             }
             last_attempt = Some((message, Instant::now() + RETRY));
         }
+    }
+
+    async fn observe_process(&mut self, path: &Path) {
+        let Some(process) = &mut self.process else {
+            return;
+        };
+        match process.child.try_wait() {
+            Ok(Some(exit)) => {
+                self.process = None;
+                self.report(
+                    path,
+                    LaunchState::Exited {
+                        successful: exit.success(),
+                    },
+                );
+            }
+            Ok(None) => match process.check_startup() {
+                Some(StartupChange::OwnerConfirmed) => {
+                    self.report(path, LaunchState::NativeOwnerConfirmed);
+                }
+                Some(StartupChange::DeadlineExpired) => {
+                    self.report(
+                        path,
+                        LaunchState::Failed {
+                            reason: LaunchFailure::NativeOwnerUnconfirmed,
+                        },
+                    );
+                    self.stop().await;
+                }
+                None => (),
+            },
+            Err(_) => {
+                self.report(
+                    path,
+                    LaunchState::Failed {
+                        reason: LaunchFailure::ProcessObservation,
+                    },
+                );
+                self.stop().await;
+            }
+        }
+    }
+
+    fn report(&mut self, path: &Path, state: LaunchState) {
+        Reporter::record(&mut self.health, path, HEALTH, state);
     }
 
     pub(in crate::mailbox) async fn stop(&mut self) {
@@ -141,15 +189,14 @@ async fn candidate(
     first_unsettled_candidate(api, &role.id, &senders, &grant.kinds, grant.since, &settled).await
 }
 
-struct RecoveryProcess {
-    child: Child,
+struct PreparedRecovery {
+    command: Command,
     owner_path: PathBuf,
-    startup_deadline: Option<Instant>,
-    _launcher: MailboxRecord,
+    launcher: MailboxRecord,
 }
 
-impl RecoveryProcess {
-    fn launch(
+impl PreparedRecovery {
+    fn prepare(
         cfg: &Config,
         api: &ApiClient,
         listener: &Path,
@@ -204,7 +251,8 @@ impl RecoveryProcess {
         }
         let temporary = runtime.join("tmp");
         // The native follower still checks trust, the live grant and the exact close under its lease.
-        let child = Command::new("pi")
+        let mut command = Command::new("pi");
+        command
             .args(["--mode", "rpc", "--offline", "--agent-dir"])
             .arg(&target.agent_directory)
             .arg("--session-dir")
@@ -226,31 +274,54 @@ impl RecoveryProcess {
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
-            .kill_on_drop(true)
-            .spawn()
-            .map_err(|error| {
-                CliError::state(format!("Could not start the Pi supervisor: {error}"))
-            })?;
+            .kill_on_drop(true);
         Ok(Some(Self {
-            child,
+            command,
             owner_path: target.owner_path,
-            startup_deadline: Some(Instant::now() + STARTUP),
-            _launcher: launcher,
+            launcher,
         }))
     }
 
-    fn startup_expired(&mut self) -> bool {
-        let Some(deadline) = self.startup_deadline else {
-            return false;
-        };
+    fn start(mut self) -> Result<RecoveryProcess, LaunchFailure> {
+        let child = self
+            .command
+            .spawn()
+            .map_err(|error| LaunchFailure::spawn(&error))?;
+        Ok(RecoveryProcess {
+            child,
+            owner_path: self.owner_path,
+            startup_deadline: Some(Instant::now() + STARTUP),
+            _launcher: self.launcher,
+        })
+    }
+}
+
+struct RecoveryProcess {
+    child: Child,
+    owner_path: PathBuf,
+    startup_deadline: Option<Instant>,
+    _launcher: MailboxRecord,
+}
+
+enum StartupChange {
+    OwnerConfirmed,
+    DeadlineExpired,
+}
+
+impl RecoveryProcess {
+    fn check_startup(&mut self) -> Option<StartupChange> {
+        let deadline = self.startup_deadline?;
         let owner = MailboxRecord::read_current(&self.owner_path)
             .and_then(retained_owner)
             .ok()
             .flatten();
-        if owner.is_some() && owner == self.child.id().and_then(ChildIdentity::capture) {
+        if owner.is_some()
+            && owner == self.child.id().and_then(ChildIdentity::capture)
+            && MailboxRecord::is_owned(&self.owner_path).unwrap_or(false)
+        {
             self.startup_deadline = None;
-            return false;
+            return Some(StartupChange::OwnerConfirmed);
         }
-        Instant::now() >= deadline
+        (Instant::now() >= deadline).then_some(StartupChange::DeadlineExpired)
     }
 }

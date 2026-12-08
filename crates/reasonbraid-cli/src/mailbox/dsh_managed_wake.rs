@@ -369,12 +369,7 @@ impl Supervisor {
     }
 
     fn report(&mut self, path: &Path, state: LaunchState) {
-        if self.health.is_none() {
-            self.health = Reporter::open(path, HEALTH).ok().flatten();
-        }
-        if let Some(health) = &self.health {
-            let _ = health.write(state);
-        }
+        Reporter::record(&mut self.health, path, HEALTH, state);
     }
 
     pub(super) async fn stop(&mut self) {

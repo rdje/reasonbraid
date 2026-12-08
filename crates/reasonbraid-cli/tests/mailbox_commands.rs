@@ -3994,7 +3994,10 @@ async fn host_connect_binds_only_the_exact_private_dsh_profile() {
         ok && out.contains("Kept the current DSH wake grant"),
         "{out}: {err}"
     );
-    assert_eq!(status().await["dsh_wake"]["state"], "inactive");
+    let mismatched = status().await;
+    assert_eq!(mismatched["stream"], "ready");
+    assert_eq!(mismatched["dsh_wake"]["state"], "inactive");
+    assert_eq!(mismatched["dsh_wake"]["hold_reason"], "grant_unavailable");
     let (ok, _, err) = invoke(&["mailbox", "listener", "stop"]).await;
     assert!(ok, "{err}");
     tokio::time::timeout(Duration::from_secs(10), async {
@@ -4326,6 +4329,10 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     profile["grant"]["expiresAt"] = json!(now.checked_add_millis(-1).unwrap());
     std::fs::write(&profile_path, profile.to_string()).unwrap();
     assert!(read(root, &session).await.is_null());
+    let expired = status().await;
+    assert_eq!(expired["pi_wake"]["state"], "inactive");
+    assert_eq!(expired["pi_wake"]["hold_reason"], "expired");
+    assert_eq!(expired["pi_wake"]["retained_phase"], "closed_idle");
     profile["grant"]["expiresAt"] = expires_at;
     profile["grant"]["paused"] = json!(true);
     std::fs::write(&profile_path, profile.to_string()).unwrap();
@@ -4334,7 +4341,9 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
         ok && out.contains("Kept the current Pi wake grant"),
         "{out}: {err}"
     );
-    assert_eq!(status().await["pi_wake"]["state"], "inactive");
+    let paused = status().await;
+    assert_eq!(paused["pi_wake"]["state"], "inactive");
+    assert_eq!(paused["pi_wake"]["hold_reason"], "paused");
     assert!(read(root, &session).await.is_null());
 
     let receipt_prefix = ["mailbox", "wake", "receipt", "--session", session.as_str()];
@@ -4477,7 +4486,9 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     assert!(read(root, "another-session").await.is_null());
     assert!(read(root, &session).await.is_null());
     std::fs::remove_file(&profile_path).unwrap();
-    assert_eq!(status().await["pi_wake"]["state"], "inactive");
+    let revoked = status().await;
+    assert_eq!(revoked["pi_wake"]["state"], "inactive");
+    assert_eq!(revoked["pi_wake"]["hold_reason"], "grant_unavailable");
     assert!(read(root, &session).await.is_null());
     origin.abort();
     let _ = origin.await;

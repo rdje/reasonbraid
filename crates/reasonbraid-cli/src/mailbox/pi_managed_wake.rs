@@ -9,7 +9,8 @@ pub(super) use rpc_recovery::Supervisor;
 
 use super::{
     claude_wake, codex_wake, kimi_managed_wake, listener_path, role_mailbox,
-    terminal_process::ChildIdentity, wake_launcher_health, wake_receipt::valid_session_name,
+    terminal_process::ChildIdentity, wake::WakeGrantHold, wake_launcher_health,
+    wake_receipt::valid_session_name,
 };
 use crate::{
     bootstrap_state::canonical_server,
@@ -56,7 +57,11 @@ impl Grant {
     }
 
     fn active(&self, now: UtcTimestamp) -> bool {
-        self.reserves_binding(now) && now >= self.since
+        self.hold_reason(now).is_none()
+    }
+
+    fn hold_reason(&self, now: UtcTimestamp) -> Option<WakeGrantHold> {
+        WakeGrantHold::for_window(self.paused, self.since, self.expires_at, now)
     }
 }
 
@@ -248,12 +253,19 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     let Some(setup) = Setup::read(path)? else {
         return Ok(None);
     };
-    let state = match setup.grant() {
-        Ok(Some(grant)) if grant.active(UtcTimestamp::now()) && !competing(path)? => "configured",
-        Ok(_) => "inactive",
-        Err(_) => "unavailable",
+    let (state, hold_reason) = match setup.grant() {
+        Ok(Some(grant)) => match grant.hold_reason(UtcTimestamp::now()) {
+            Some(reason) => ("inactive", Some(reason)),
+            None if competing(path)? => ("inactive", Some(WakeGrantHold::CompetingGrant)),
+            None => ("configured", None),
+        },
+        Ok(None) => ("inactive", Some(WakeGrantHold::GrantUnavailable)),
+        Err(_) => ("unavailable", Some(WakeGrantHold::GrantUnavailable)),
     };
     let mut observation = json!({"state":state});
+    if let Some(reason) = hold_reason {
+        observation["hold_reason"] = json!(reason);
+    }
     if let Some(recovery) = &setup.recovery {
         let retained = recovery
             .retained_phase(&setup.workspace, &setup.session)

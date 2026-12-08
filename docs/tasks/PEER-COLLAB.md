@@ -53577,7 +53577,7 @@ silently promoted.
                   verified version 29. Linked enrollment and shared guide
                   activation stay in `PEER-COLLAB.7.3.1.9.7.3`.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.8`
-                Status: `pending` — explain why a known wake grant is inactive.
+                Status: `active` — explain why a known wake grant is inactive.
                 Owner: engineering, per-harness wake status before rollout.
                 Evidence: the current managed status reports `inactive` for
                   different grant conditions in Codex, Claude Code, Kimi Code,
@@ -53624,10 +53624,33 @@ silently promoted.
                     post-persistence dispatch controls passed. Linked tests
                     remain in `PEER-COLLAB.7.3.1.9.7.3.3`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.1.8.4`
-                  Status: `pending` — explain inactive Pi and DSH grants.
-                  Owner: engineering, host-owned Pi and DSH policy observation.
+                  Status: `done` — explain inactive Pi and DSH grants.
+                  Owner: engineering, REASONBRAID-REPAIR-2083 after clean `c0a34ccd`.
                   Acceptance: report the common grant-window reasons through
-                    these host profiles. Preserve launcher and retained phase status.
+                    these host profiles. Distinguish missing, mismatched and
+                    unreadable grant input from live competing grants.
+                    Preserve launcher and retained phase status.
+                  Qualification: isolated current profile, eligibility and
+                    status controls passed for both harnesses. Linked checks
+                    remain in `PEER-COLLAB.7.3.1.9.7.3.4` and
+                    `PEER-COLLAB.7.3.1.9.7.3.5`.
+                - ID: `PEER-COLLAB.7.3.1.9.7.1.8.5`
+                  Status: `pending` — preserve mailbox status when a native observer fails.
+                  Owner: engineering, next work before wake qualification.
+                  Reproduction: save a paused DSH profile and an active Pi
+                    profile for the same role. A disposable Rust fixture
+                    using both current grant readers and binding checks saw
+                    Pi `configured` until it replaced the paused DSH grant
+                    with invalid JSON. DSH then reported `unavailable`,
+                    while Pi's competing-grant query returned the read error.
+                    The CLI harness report propagates that error before
+                    rendering stream readiness and the other native fields.
+                  Impact: local diagnostics can disappear when an unrelated
+                    profile or native record becomes unreadable.
+                  Acceptance: report the unavailable native status safely,
+                    keep independent stream and harness observations visible,
+                    and preserve fail-closed wake admission for an unknown
+                    competing binding.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -54085,7 +54108,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.8.4` | `pending` | Explain the Pi and DSH grant states and keep their launcher and retained phase observations. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.8.5` | `pending` | Keep stream and other harness observations when a native status cannot be read. |
+| 1vi9 | `PEER-COLLAB.7.3.1.9.7.1.8.4` | `done` | The checkout Pi and DSH status explains inactive grants and keeps launcher and recovery observations. |
 | 1vi8 | `PEER-COLLAB.7.3.1.9.7.1.8.3` | `done` | Kimi Code reports the grant hold and rechecks the exact budget before submitting a prompt. |
 | 1vi7 | `PEER-COLLAB.7.3.1.9.7.1.8.2` | `done` | The checkout Claude Code status distinguishes policy, unavailable and competing grants. |
 | 1vi6 | `PEER-COLLAB.7.3.1.9.7.1.8.1` | `done` | The checkout Codex status explains why a saved grant is inactive. |
@@ -100132,3 +100156,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The active path still submits and completes the prompt. The normal enrollment test checks that replay preserves a pause and reports its reason. The pending linked runtime batch owns both the CLI and the exact boundary check.
 - [x] **LOCKSTEP** — Update the mdBook's managed Kimi Code wake status and expiry behavior and run `make book`. Continue with Pi and DSH diagnostics.
 - Commit: REASONBRAID-REPAIR-2082 (leaf PEER-COLLAB.7.3.1.9.7.1.8.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.8.4
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2083 | Explain inactive Pi and DSH wake grants
+- Behavior: `pi_wake.hold_reason` and `dsh_wake.hold_reason` distinguish pause, expiry, an unopened grant window, unavailable or mismatched private inputs, and a competing grant. The launcher observations and Pi retained phase remain independent of the grant status.
+- Limits: Two focused isolated Rust controls passed against the current grant and status routines. Linked qualification remains in `PEER-COLLAB.7.3.1.9.7.3.4` and `PEER-COLLAB.7.3.1.9.7.3.5`. A separate competing-binding baseline reproduced loss of status after an unrelated profile read error. The fix is next in `.7.3.1.9.7.1.8.5`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The same Pi and DSH `inactive` state covered pauses, expired or future grants, mismatched profiles and binding competition.
+- [x] **ROOT CAUSE** — The native harnesses collapsed the grant match, time window and conflict decision into one status branch.
+- [x] **FIX** — Reuse the common grant-window result in actual admission and status, and add a typed reason to unavailable and inactive native observations.
+- [x] **FOCUSED CHECK / ADDRESSED** — Current Pi and DSH fixture controls passed valid, paused, expired, future, mismatched, missing, invalid and competing grants. Both preserved launcher status and Pi preserved its retained phase. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Native admission uses the same grant boundaries and reservation behavior. Normal enrollment tests check expiry, pause, revoked Pi status and DSH mismatch without losing the live stream.
+- [x] **LOCKSTEP** — Update Pi and DSH status in the mdBook and run `make book`. Continue with independent status reporting after a native read error.
+- Commit: REASONBRAID-REPAIR-2083 (leaf PEER-COLLAB.7.3.1.9.7.1.8.4).

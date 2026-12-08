@@ -3040,7 +3040,7 @@ async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
     use axum::response::sse::{Event, Sse};
     use futures_util::{stream, StreamExt};
     use reasonbraid_core::UtcTimestamp;
-    use std::os::unix::fs::PermissionsExt;
+    use std::{os::unix::fs::PermissionsExt, time::Duration};
 
     let fixture = Fixture::new();
     let root = fixture.0.ancestors().nth(3).unwrap();
@@ -3064,6 +3064,13 @@ async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
                         "principal_id":role, "replayed":count != 0,
                     }))
                 }
+            }),
+        )
+        .route(
+            "/v1/messages/identity",
+            get(move |headers: HeaderMap| async move {
+                assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+                Json(json!({"principal_id":role, "tenant_id":tenant, "name":"host-codex"}))
             }),
         )
         .route(
@@ -3092,17 +3099,22 @@ async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
     };
     let link = format!("{base}/onboarding?tenant_id={tenant}");
     let args = ["mailbox", "connect", &link, "--enroll", "host-codex"];
-    let invoke = async |args: &[&str]| {
+    let invoke = async |args: &[&str], with_profile: bool| {
         let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
         command
             .env("REASONBRAID_CLI_STATE", &state_dir)
-            .env(
+            .env_remove("REASONBRAID_CODEX_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_CLAUDE_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_DSH_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_KIMI_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_PI_ONBOARDING_PROFILE")
+            .env_remove("REASONBRAID_SERVER");
+        if with_profile {
+            command.env(
                 "REASONBRAID_CODEX_ONBOARDING_PROFILE",
                 profile_path.strip_prefix(root).unwrap(),
-            )
-            .env_remove("REASONBRAID_CLAUDE_ONBOARDING_PROFILE")
-            .env_remove("REASONBRAID_KIMI_ONBOARDING_PROFILE")
-            .env_remove("REASONBRAID_SERVER");
+            );
+        }
         run_rb(command, args, None).await
     };
     let now = UtcTimestamp::now();
@@ -3117,7 +3129,7 @@ async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
     });
     std::fs::write(&profile_path, profile.to_string()).unwrap();
     std::fs::set_permissions(&profile_path, std::fs::Permissions::from_mode(0o600)).unwrap();
-    let (ok, out, err) = invoke(&args).await;
+    let (ok, out, err) = invoke(&args, true).await;
     assert!(
         !ok && out.is_empty() && err.contains("different mailbox enrollment"),
         "{out}: {err}"
@@ -3136,7 +3148,7 @@ async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
         assert!(ok, "{err}");
         serde_json::from_str::<Value>(&out).unwrap()
     };
-    let (ok, out, err) = invoke(&args).await;
+    let (ok, out, err) = invoke(&args, true).await;
     assert!(
         ok && out.contains("Saved the host Codex wake grant"),
         "{out}: {err}"
@@ -3162,7 +3174,7 @@ async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
     )
     .await;
     assert!(ok, "{out}: {err}");
-    let (ok, out, err) = invoke(&args).await;
+    let (ok, out, err) = invoke(&args, true).await;
     assert!(
         ok && out.contains("Kept the current Codex wake grant"),
         "{out}: {err}"
@@ -3172,9 +3184,35 @@ async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
     let mut save_only = args.to_vec();
     save_only.push("--save-only");
     std::fs::write(&profile_path, "unused host profile").unwrap();
-    let (ok, out, err) = invoke(&save_only).await;
+    let (ok, out, err) = invoke(&save_only, true).await;
     assert!(ok && !out.contains("Codex wake"), "{out}: {err}");
     assert_eq!(status().await["codex_wake"]["state"], "inactive");
+    std::fs::write(&profile_path, profile.to_string()).unwrap();
+    let (ok, _, err) = invoke(&["mailbox", "listener", "stop"], false).await;
+    assert!(ok, "{err}");
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while status().await["owned"] == true {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    })
+    .await
+    .expect("the original listener did not stop");
+    tokio::time::timeout(Duration::from_secs(8), async {
+        loop {
+            let current = status().await;
+            if current["stream"] == "ready" && current["automatic_wake"] == "preserved" {
+                assert_eq!(current["codex_wake"]["state"], "inactive");
+                break;
+            }
+            if current["owned"] == false {
+                let (ok, out, err) = invoke(&["mailbox", "listener", "start"], false).await;
+                assert!(ok, "{out}: {err}");
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    })
+    .await
+    .expect("a replacement listener did not discover the retained wake profile");
     assert_eq!(enrollments.load(std::sync::atomic::Ordering::Relaxed), 3);
     server.abort();
     let _ = server.await;
@@ -3338,6 +3376,36 @@ async fn listener_reconcile_uses_the_canonical_role_and_preserves_a_stop() {
         "{out}: {err}"
     );
     assert_eq!(status().await["codex_wake"]["state"], "inactive");
+
+    let relative_profile = profile_path.strip_prefix(root).unwrap();
+    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
+    command
+        .env("REASONBRAID_CLI_STATE", &state_dir)
+        .env("REASONBRAID_CODEX_ONBOARDING_PROFILE", relative_profile)
+        .env_remove("REASONBRAID_CLAUDE_ONBOARDING_PROFILE")
+        .env_remove("REASONBRAID_DSH_ONBOARDING_PROFILE")
+        .env_remove("REASONBRAID_KIMI_ONBOARDING_PROFILE")
+        .env_remove("REASONBRAID_PI_ONBOARDING_PROFILE")
+        .env_remove("REASONBRAID_SERVER");
+    let (ok, out, err) = run_rb(
+        command,
+        &["mailbox", "connect", &link, "--as", alias],
+        Some(&role.to_string()),
+    )
+    .await;
+    assert!(
+        ok && out.contains("Saved the host wake profile for the managed listener")
+            && out.contains("listener is stopped"),
+        "{out}: {err}"
+    );
+    let saved_profile = state_dir
+        .join("listeners")
+        .join(initial["owner"]["binding"].as_str().unwrap())
+        .join("host-wake-source/state.json");
+    assert_eq!(
+        serde_json::from_slice::<Value>(&std::fs::read(saved_profile).unwrap()).unwrap(),
+        json!({"harness":"codex", "path":relative_profile})
+    );
     assert_eq!(
         std::fs::read(state_dir.join("state.json")).unwrap(),
         snapshot

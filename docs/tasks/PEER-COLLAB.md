@@ -53517,6 +53517,15 @@ silently promoted.
                   Qualification: typed status and worker provenance are implemented.
                     The exact failing executable and early-exit cases are added
                     to the rebuilt control under `PEER-COLLAB.7.3.1.9.7.3.5`.
+              - ID: `PEER-COLLAB.7.3.1.9.7.1.6`
+                Status: `pending` — identify a subscribed role that still needs a wake profile.
+                Owner: engineering, managed mailbox status and host repair.
+                Acceptance: show when an active saved-role worker has neither
+                  a configured host source nor a usable pairing observation.
+                  Distinguish the missing source from pending verification,
+                  installer failures, native holds and a stopped worker. Keep
+                  the report safe for all five harnesses and expose no local
+                  profile contents, socket paths or role IDs.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -53617,13 +53626,18 @@ silently promoted.
                   profile reader also supports source checkout fixtures and
                   validates their file privacy separately.
               - ID: `PEER-COLLAB.7.3.1.9.7.2.4`
-                Status: `pending` — retain a host profile source during ordinary onboarding.
-                Owner: engineering, normal host connect and restart recovery.
+                Status: `done` — retain a host profile source during ordinary onboarding.
+                Owner: engineering, REASONBRAID-REPAIR-2075 after clean `ce93fac6`.
                 Acceptance: a host-supplied profile for an enrolled or newly
                   enrolled role survives worker and supervisor replacement.
                   The worker can retry the exact source even after the
                   original launcher environment is gone. Keep exact
                   identity checks, saved holds, and `--save-only` behavior.
+                  Publish the ignored, worktree-relative reference after
+                  the role is saved and before the harness installs a grant.
+                Qualification: isolated current connect, enrollment binding
+                  and local storage passed. The linked restart and hold
+                  controls stay in `PEER-COLLAB.7.3.1.9.7.3.1`.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -53647,9 +53661,11 @@ silently promoted.
                 Acceptance: run `host_connect_installs_a_codex_grant_and_preserves_a_pause`
                   from the rebuilt CLI. Verify wrong-scope refusal, exact
                   enrollment, separate stream and wake status, and explicit
-                  pause preservation. Run
+                  pause preservation after restart without the launcher
+                  profile environment. Run
                   `listener_reconcile_uses_the_canonical_role_and_preserves_a_stop`
-                  for explicit reconciliation and
+                  for explicit reconciliation, existing-role connect and
+                  preservation of the saved listener stop. Run
                   `listener_automatically_reconciles_an_existing_role_without_blocking_its_stream`
                   plus `listener_discovers_a_saved_profile_after_the_worker_starts`
                   for the ordinary managed worker upgrade. Run
@@ -53955,7 +53971,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.4` | `pending` | Retain the host profile in normal onboarding so the listener can retry it across restarts. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.6` | `pending` | Show when a subscribed role still needs a host wake profile. |
+| 1vi1 | `PEER-COLLAB.7.3.1.9.7.2.4` | `done` | Normal checkout onboarding retains a host wake profile source across worker restarts. |
 | 1vi0 | `PEER-COLLAB.7.3.1.9.7.2.3` | `done` | The checkout worker discovers a host profile saved for its exact binding. |
 | 1vhz | `PEER-COLLAB.7.3.1.9.7.2.2` | `done` | The checkout managed listener reconciles a supplied profile alongside mailbox delivery. |
 | 1vhy | `PEER-COLLAB.4.6.2.6.4.2.3.2` | `done` | The checkout CLI browses and searches authorized addresses and sends to an explicit enrollment name. |
@@ -99882,3 +99899,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Registering a source leaves enrollment state and listener ownership intact. Both explicit and saved sources still use their harness's canonical identity and existing grant installer. Verified there are no tracked default state paths in the real index or reachable history.
 - [x] **LOCKSTEP** — Update the mdBook's setup, status and local storage chapters and run `make book`. Continue with retaining the source during normal onboarding.
 - Commit: REASONBRAID-REPAIR-2074 (leaf PEER-COLLAB.7.3.1.9.7.2.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.4
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2075 | Retain host wake profiles during ordinary onboarding
+- Behavior: `rb mailbox connect` can keep the exact ignored host profile reference for new and existing enrollments. New enrollment publishes it before installing the grant. An existing role's managed worker discovers it using the canonical role and the saved alias. The source survives worker replacement and `--save-only` retains its existing scope.
+- Limits: Requires a host profile bound to the exact enrollment and native session. Isolated current connect, enrollment binding and local state passed with a disposable harness installer and listener fixture. Linked and stock harness qualification remains in `PEER-COLLAB.7.3.1.9.7.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — A host profile supplied only through the initial launcher environment could disappear from the next worker after an installation failure or launcher replacement.
+- [x] **ROOT CAUSE** — The normal connect path validated and could install the profile in memory. It did not retain the origin-scoped profile reference after persisting the role.
+- [x] **FIX** — Retain an eligible private, ignored reference after saving the verified role. Save it before trying the first grant. A normal existing-role connection uses the verified canonical name for the profile and preserves the local alias and listener hold.
+- [x] **FOCUSED CHECK / ADDRESSED** — The isolated current `run_connect` and actual client enrollment and state storage accepted matching roles, retained the source before a fixture installer failure, recovered it without the original environment, preserved an existing alias, and skipped profile work in save-only mode. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Matching new-role setup still installs the first grant. The existing-role path leaves native setup to the managed worker, and the fixture checks saved connection continuity and no new enrollment. The linked controls verify restart with the original grant paused and an existing listener left explicitly stopped.
+- [x] **LOCKSTEP** — Update the mdBook's setup and local state chapters and run `make book`. Continue with missing-profile diagnostics for subscribed roles while native qualification waits for the build window.
+- Commit: REASONBRAID-REPAIR-2075 (leaf PEER-COLLAB.7.3.1.9.7.2.4).

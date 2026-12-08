@@ -100,7 +100,11 @@ retained stream record alone gives no ready status after exit.
 
 `rb mailbox listener save-wake-profile` keeps a private reference beside
 the saved role's listener state. The reference contains the harness and
-the worktree-relative input path. The worker verifies the canonical
+the worktree-relative input path. Normal `rb mailbox connect` also keeps
+this reference when the host supplies a private, ignored wake profile.
+It writes the reference after saving the enrolled role and before trying
+to install the first grant, so a failed grant install can be retried after
+the worker is replaced. The worker verifies the canonical
 origin, tenant and role before applying the profile. It uses the current
 reference when it finishes that verification. The live `automatic_wake`
 status omits profile paths and enrollment identifiers.

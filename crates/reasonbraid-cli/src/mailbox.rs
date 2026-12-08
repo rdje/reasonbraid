@@ -309,6 +309,14 @@ impl HostWakeSource {
             .map_err(|_| CliError::state("Invalid saved host wake profile source.".into()))
     }
 
+    fn save_for_listener(&self, path: &std::path::Path) -> Result<(), CliError> {
+        let bytes = serde_json::to_vec(self).map_err(|_| {
+            CliError::state("Could not encode the host wake profile source.".into())
+        })?;
+        state_store::MailboxRecord::open_with_observers(&path.join(HOST_WAKE_SOURCE))?
+            .publish(&bytes)
+    }
+
     fn load(
         &self,
         server: &str,
@@ -385,6 +393,54 @@ impl HostWakeInstallation {
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+struct OnboardingWakeProfile {
+    source: HostWakeSource,
+    profile: HostWakeProfile,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+impl OnboardingWakeProfile {
+    fn from_environment(
+        server: &str,
+        tenant: TenantId,
+        name: &str,
+    ) -> Result<Option<Self>, CliError> {
+        let Some(source) = HostWakeSource::from_environment()? else {
+            return Ok(None);
+        };
+        let profile = source.load(server, tenant, name)?;
+        Ok(Some(Self { source, profile }))
+    }
+
+    fn apply(
+        self,
+        cfg: &Config,
+        api: &ApiClient,
+        role: &PrincipalRef,
+        install_now: bool,
+    ) -> Result<String, CliError> {
+        let retained = state_store::require_ignored_mailbox_host_profile(&self.source.path).is_ok();
+        if retained {
+            self.source
+                .save_for_listener(&listener_path(cfg, api, role))?;
+        }
+        let mut output = if install_now {
+            self.profile.install(cfg, api, role)?.describe()
+        } else {
+            String::new()
+        };
+        if !retained {
+            output.push_str(
+                "Automatic profile retry across restarts requires an ignored host profile file.\n",
+            );
+        } else if !install_now {
+            output.push_str("Saved the host wake profile for the managed listener.\n");
+        }
+        Ok(output)
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 enum HostWakeApplyError {
     Source(CliError),
     Install(CliError),
@@ -423,13 +479,13 @@ pub async fn run_connect(
     explicit_server: bool,
     save_only: bool,
 ) -> Result<String, CliError> {
-    let (server, tenant) = onboarding_endpoint(link)?;
+    let (server, tenant_id) = onboarding_endpoint(link)?;
     check_configured_server(cfg, &server, explicit_server)?;
     #[cfg(any(target_os = "linux", target_os = "macos"))]
-    let wake_profile = match enroll {
-        Some(name) if !save_only => HostWakeSource::from_environment()?
-            .map(|source| source.load(&server, tenant, name))
-            .transpose()?,
+    let mut wake_profile = match enroll {
+        Some(name) if !save_only => {
+            OnboardingWakeProfile::from_environment(&server, tenant_id, name)?
+        }
         _ => None,
     };
     #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -438,7 +494,7 @@ pub async fn run_connect(
             "Choose one host harness pairing for this enrollment.".into(),
         ));
     }
-    let tenant = tenant.to_string();
+    let tenant = tenant_id.to_string();
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     let kimi_pairing = kimi_session.map(|session_id| {
         kimi_cli::validate_session_id(session_id)?;
@@ -499,6 +555,14 @@ pub async fn run_connect(
                     .into(),
             ));
         }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if !save_only && kimi_pairing.is_none() {
+            // Connecting an existing role remains available when its optional profile is invalid.
+            wake_profile =
+                OnboardingWakeProfile::from_environment(&server, tenant_id, &identity.name)
+                    .ok()
+                    .flatten();
+        }
         let name = alias.unwrap_or(&identity.name);
         validate_connect_name(name)?;
         (
@@ -537,8 +601,7 @@ pub async fn run_connect(
     } else if let Some(profile) = wake_profile {
         let role = resolve_principal(writer.state(), &name)?;
         profile
-            .install(cfg, &api, &role)
-            .map(|installation| installation.describe())
+            .apply(cfg, &api, &role, enroll.is_some())
             .map_err(|error| match error {
                 CliError::State(detail) => {
                     CliError::state(format!("Saved the mailbox connection. {detail}"))
@@ -640,10 +703,7 @@ pub fn run_listener_save_wake_profile(
         harness,
         path: profile,
     };
-    let bytes = serde_json::to_vec(&source)
-        .map_err(|_| CliError::state("Could not encode the host wake profile source.".into()))?;
-    let path = listener_path(cfg, &api, &role).join(HOST_WAKE_SOURCE);
-    state_store::MailboxRecord::open(&path)?.publish(&bytes)?;
+    source.save_for_listener(&listener_path(cfg, &api, &role))?;
     Ok(
         "Saved the host wake profile location. Check rb mailbox listener status --harness.\n"
             .into(),

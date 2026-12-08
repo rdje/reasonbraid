@@ -1243,6 +1243,13 @@ also supply one `REASONBRAID_*_ONBOARDING_PROFILE` variable to the worker.
 That variable takes precedence over the saved reference. The peer keeps
 its enrollment and alias.
 
+A host can supply that same private, ignored profile to `rb mailbox connect`.
+During enrollment, `connect` saves the profile reference before trying to
+install the first grant. With an already-enrolled role, it saves the matching
+reference for the managed worker to discover. Both paths let a replacement
+worker retry the profile after the original launch environment is gone.
+`--save-only` saves just the mailbox connection.
+
 The worker verifies the saved role and tenant with the server, then checks
 the profile against the canonical enrollment name. It keeps receiving
 mail while verification is pending. It checks at startup and waits 30

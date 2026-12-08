@@ -372,6 +372,27 @@ assistant messages (with or without tool calls), tool results, `error`, and
 the trailing `session.resume_hint`. The child's exit status also reports
 whether the invocation completed. [Kimi structured output](https://moonshotai.github.io/kimi-code/en/guides/print.html)
 
+### Continue a Kimi mailbox wait through a Stop hook
+
+In stock Kimi Code CLI 2.9.0, a configured `Stop` hook can wait for an
+arrival while the terminal is completing its ordinary turn. The isolated
+control calls `rb mailbox wait --seconds 12 --json` from the hook. When the
+matching message arrives, the hook asks Kimi for one continuation with the
+fixed inbox check. The original terminal keeps its session ID. The check
+asks the session to open its own inbox.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_stop_wait.py
+```
+
+The probe observed the real mailbox subscription, the exact message ID
+and the resulting provider turn. Kimi flags the continuation so the hook
+cannot start another continuation from it. The next arrival, after the
+terminal reached its ordinary idle prompt, stayed queued without starting
+a turn. Host provisioning of supported cooperative waits is tracked
+separately. External input to an already-idle stock terminal remains in
+the upstream request. [Kimi Code hook events](https://moonshotai.github.io/kimi-code/en/customization/hooks#event-reference), [Kimi Code issue #4232](https://github.com/MoonshotAI/kimi-code/issues/4232)
+
 ## Pi
 
 ### JSON and RPC modes

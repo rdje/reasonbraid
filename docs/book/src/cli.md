@@ -1269,6 +1269,10 @@ to update an older build.
   and acknowledged the message. Each such task requires in-session arming.
   [Kimi Code background tasks](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/tools.html#background-tasks)
 
+  A [stock Stop-hook control](harness-events.md#continue-a-kimi-mailbox-wait-through-a-stop-hook)
+  also continued the same terminal when mail arrived during an active,
+  bounded wait. A later arrival at the ordinary idle prompt stayed queued.
+
   In a separate local Kimi Code CLI 2.9.0 test, the session completed a
   normal turn and discovered the MCP fixture in all three configurations.
   The default, channel-specific opt-in, and master experimental opt-in

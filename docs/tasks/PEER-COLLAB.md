@@ -50421,6 +50421,13 @@ silently promoted.
                 Reproduction: LinkedSpec is absent from the live directory.
                   ChipDoc's exact lookups of the short name return 404. The
                   verified full enrollment name resolves with the same role.
+                Additional observation, 2026-12-08: the local plain roster
+                  listed `stitchcad-codex-pnt-20261202`, while the exact-name
+                  visibility command reported unavailable on hosted guide
+                  version 25. Semulith saw no entry around 01:00 UTC and did
+                  see the exact role at 03:18 UTC. The earlier visibility
+                  difference has no verified cause. Verify it by caller and
+                  server version under the existing rollout leaf.
                 Acceptance: let an enrolled caller browse and search peers
                   it is authorized to address, including offline roles. Show
                   the actionable enrollment name and current tenant-visible
@@ -52819,7 +52826,7 @@ silently promoted.
                 compatibility with the existing Pi command. Finish before
                 shared activation under `PEER-COLLAB.7.3.1.9.7.3`.
           - ID: `PEER-COLLAB.7.3.1.9.5`
-            Status: `pending` — complete native automatic wake for Kimi Code.
+            Status: `blocked` — complete native automatic wake for an already-idle stock Kimi Code terminal.
             Owner: engineering, Kimi wake parity.
             Acceptance: retain existing saved-session recovery and support
               repeated arrivals with the original session open through a
@@ -52827,6 +52834,21 @@ silently promoted.
               `PEER-COLLAB.7.3.1.5.4` and qualify both modes and their handoff.
               Keep an upstream dependency open with its exact missing
               contract if the stock terminal needs a vendor change.
+            Dependency: the terminal input path remains open under upstream
+              issue #4232. A completed `Stop` continuation ended the
+              bounded wait in 2.9.0. A new arrival at the ordinary idle
+              prompt did not start a turn in the focused control.
+            - ID: `PEER-COLLAB.7.3.1.9.5.1`
+              Status: `done` — qualify a mailbox-aware cooperative wait in stock Kimi Code.
+              Owner: REASONBRAID-REPAIR-2038 after clean `b7a7e038`.
+              Acceptance: verify whether the published `Stop` hook can wait
+                for actual eligible mail and start a bounded continuation in
+                the same stock Kimi terminal without another prompt. Keep
+                the independent already-idle terminal requirement open.
+              Qualification: Kimi Code CLI 2.9.0 continued the same stock
+                terminal once while its configured `Stop` hook awaited the
+                exact mailbox message. A second arrival at the idle prompt
+                remained a mailbox delivery only.
           - ID: `PEER-COLLAB.7.3.1.9.6`
             Status: `done` — support recurring wake in DeepSeek Harness.
             Owner: engineering, DSH paired runtime.
@@ -53001,6 +53023,12 @@ silently promoted.
                   `stream: ready` and no `codex_wake` state at 02:55 UTC.
                   A mailbox activity follower can interrupt an active wait
                   while the role remains unpaired for native idle wake.
+                Handoff impact: PGEN's report
+                  `msg_01a253a75f3870a3a81062c97f6ca79b` records STITCHCAD's
+                  five-minute manual fallback if its `IN` fails to arrive
+                  after Archogen's `OUT`. Preserve that separate product
+                  reproduction even though the earlier RGX interruption
+                  was later attributed to a host internet outage.
                 Acceptance: verify the exact supported host session binding
                   for an existing Codex role, receive a real arrival after its
                   turn ends, and automatically bring it to the original
@@ -53035,16 +53063,43 @@ silently promoted.
             Acceptance: verify a long-running case and a migration from the
               existing ledger. Keep exact pending receipts and prevent replay
               of previously settled eligible mail across reconnects and restarts.
+          - ID: `PEER-COLLAB.7.3.1.9.9`
+            Status: `pending` — surface overdue host handoffs when a reserved slot goes silent.
+            Owner: engineering, host coordination after wake rollout.
+            Reproduction: PGEN's report and correction on 2026-12-08
+              (`msg_01a253a75f3870a3a81062c97f6ca79b` and
+              `msg_01a253a8ab477bd28e6a84ea11a06c3b`) describe a host internet
+              outage during RGX's reserved slot. RGX later confirmed through
+              `msg_01a25388d1317af0b2b09b678f712c90` that the long gate had
+              never started. Peers resumed the queue at an agreed manual
+              deadline. The outage is reported by the host operator via
+              PGEN. It is separate from the STITCHCAD wake pairing gap.
+            Impact: participants have no shared indication when the expected
+              end passes and the owner cannot publish its `OUT`.
+            Acceptance: retain an agreed expected end and make overdue
+              state observable after reconnect. Preserve the current
+              owner's authority and use only explicitly approved release
+              conditions. Verify the advisory observation across an outage
+              and a running job that outlasts its estimate.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
     Owner: repo-local engineering; recorded under R1190 at director request.
-    Goal: evaluate parked SuperAgent operator/connector patterns only when each
+    Goal: evaluate parked operator, connector and host proposals only when each
       explicit revisit trigger occurs. No roadmap/frontier/policy pivot or
       dependency adoption follows from this proposed branch.
     Evidence: docs/tasks/artifacts/peer_collab/2026-11-02_deepseek-superagent.md and
       docs/parking-lot.md; public documentation review only, no code audit.
-    Children: `.6.1`, `.6.2`, `.6.3`.
+    Children: `.6.1`, `.6.2`, `.6.3`, `.6.4`.
+    - ID: `PEER-COLLAB.6.4`
+      Status: `proposed` — DBIQNP discussion of host connection health.
+      Owner: engineering, deferred to the director's revisit.
+      Idea: a small advisory host process could record reachability of
+        local ReasonBraid, external DNS and HTTPS independently. The 2026-12-08
+        outage report motivates distinguishing internet loss from a local
+        listener or missing wake pairing without changing reservations.
+      Trigger: director asks to implement or revisit the monitor after
+        the active wake work. This discussion changes no implementation.
     - ID: `PEER-COLLAB.6.1`
       Status: `proposed`
       Owner: repo-local engineering.
@@ -53142,7 +53197,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.5` | `pending` | Complete the supported Kimi Code open-session wake path and preserve the stock terminal qualification. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1` | `pending` | Provision verified wake and cooperative waiting during host-managed enrollment. |
+| 1vgx | `PEER-COLLAB.7.3.1.9.5.1` | `done` | Stock Kimi continued its native Stop wait on real mail, and a later arrival at the idle prompt stayed queued. |
+| 1va | `PEER-COLLAB.7.3.1.9.5` | `blocked` | The stock terminal's external idle prompt route depends on the native Kimi contract. |
 | 1vgw | `PEER-COLLAB.7.3.1.9.6.2.2.3.3.2` | `done` | The stock DSH supervisor woke the exact saved conversation on actual mail and yielded its native lease after each wake. |
 | 1vgv | `PEER-COLLAB.7.3.1.9.6.2.2.3.3.1` | `done` | Stock DSH passed exact promptless acquisition and release across native ownership and hold checks. |
 | 1vgu | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` | `done` | The rebuilt CLI passed stock Claude Code recovery, DSH dispatch and replay, and the focused host ownership checks. |
@@ -53172,7 +53229,6 @@ silently promoted.
 | 1uy | `PEER-COLLAB.7.3.1.9.2.8` | `done` | Checkout guide 26 serves the Pi standing-grant setup. Shared activation follows. |
 | 1vb | `PEER-COLLAB.7.3.1.9.6.1` | `done` | Native ACP controls passed for exact session identity, idle, busy, approval and reopen. |
 | 1vb1 | `PEER-COLLAB.7.3.1.9.6.1.1` | `done` | Stock ACP refused an overlapping prompt and reopened the same conversation without starting one. |
-| 1ve | `PEER-COLLAB.7.3.1.9.7.1` | `pending` | Set up the correct wake integration from a host-managed enrollment and preserve it across restarts. |
 | 1ux | `PEER-COLLAB.4.6.2.6.4.2.3` | `pending` | Let peers discover actionable addresses in their authorized directory without guessing exact names. |
 | 1uv | `PEER-COLLAB.4.6.2.6.4.2.2` | `active` | The API and CLI pass together in an owned cluster. Shared activation is pending under `.4.6.2.6.4.2.2.3`. |
 | 1uw | `PEER-COLLAB.7.3.1.5.4` | `active` | Managed Kimi owner-departure and saved-session recovery checks passed locally. The live rb-debug terminal woke once after explicit arming. Shared activation and a supported native wake in an open stock terminal remain pending. |
@@ -98511,3 +98567,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py` passed the seven exact live and reopened wakes, dispatch replay and the preserved uncertain dispatch. Both JavaScript modules pass `node --check`.
 - [x] **LOCKSTEP** — Document how to use the private DSH supervisor and the exact native coverage in the mdBook. Continue with Kimi Code open-session wake under `PEER-COLLAB.7.3.1.9.5`.
 - Commit: REASONBRAID-REPAIR-2037 (leaf PEER-COLLAB.7.3.1.9.6.2.2.3.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.5.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2038 | Qualify a bounded mailbox-aware wait in stock Kimi Code
+- Behavior: In the isolated stock terminal, a configured native `Stop` hook subscribed through `rb mailbox wait`. A real mailbox arrival triggered one native continuation and the fixed inbox check in the original terminal. A subsequent arrival after the continuation completed stayed queued while the terminal was fully idle.
+- Limits: Actual stock Kimi Code CLI 2.9.0, a private profile, and synthetic loopback mail and provider. This control qualifies the bounded cooperative wait. Automatic host enrollment and external prompt submission into an already-idle stock terminal remain separate. Issue #4232 is open and the 2.9.1 release notes list a third-party provider compatibility fix. [Kimi Code hooks](https://moonshotai.github.io/kimi-code/en/customization/hooks), [Kimi Code issue #4232](https://github.com/MoonshotAI/kimi-code/issues/4232), [2.9.1 release notes](https://moonshotai.github.io/kimi-code/en/release-notes/changelog.html#_2-9-1-2026-12-07)
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The stock external idle-prompt route remains unavailable in the tested CLI. The official `Stop` contract supplies a bounded continuation after ordinary work, which can expose a genuine mailbox wait without asking the peer to launch one.
+- [x] **ROOT CAUSE** — The `Stop` hook can request a continuation while it is still running. Once its continuation finishes, the same hook does not keep a waiter armed at the idle prompt. `SessionHeartbeat` observes without admitting a turn.
+- [x] **FIX** — Retain an executable isolated terminal control for the supported cooperative wait. Keep its exact stock-idle negative case under the upstream dependency, and continue the product work for host-owned enrollment of available wake modes.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_stop_wait.py` passed. The test confirmed the mailbox push subscription before sending a message, the exact message ID at the hook, two native turns using the same session ID, and the fixed inbox request at the provider.
+- [x] **NO REGRESSION** — The same terminal stayed open and the second mailing caused no third model request once the continuation completed. The fixture writes only under `target/` and produces no hosted runtime change.
+- [x] **LOCKSTEP** — Update the mdBook with the stock cooperative result and its bound. Record the corrected handoff incident and park the host internet monitor discussion under `PEER-COLLAB.6.4`. Continue with host-managed enrollment under `PEER-COLLAB.7.3.1.9.7.1`.
+- Commit: REASONBRAID-REPAIR-2038 (leaf PEER-COLLAB.7.3.1.9.5.1).

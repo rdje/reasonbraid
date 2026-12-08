@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2037` — wake the saved DSH conversation on arrival and yield native ownership after settlement.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.5` (`pending`).
-- next_action: Complete Kimi Code open-session wake under `PEER-COLLAB.7.3.1.9.5`. Read the existing Kimi saved-session and stock terminal qualification under `PEER-COLLAB.7.3.1.5.4`, verify the current native input contract, and exercise an exact managed Kimi session through its published ACP route wherever available. Keep the already-open stock terminal criterion and upstream dependency visible. Archogen and the following peers hold the compiler. The rebuilt local `rb` can run stock focused controls without compiling.
+- latest_commit: `REASONBRAID-REPAIR-2038` — verify a bounded Kimi Code cooperative wait in the original stock terminal.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.7.1` (`pending`).
+- next_action: Start host-owned enrollment and reconciliation under `PEER-COLLAB.7.3.1.9.7.1`. Connect actual native wake readiness and mailbox-aware waiting to existing role setup. Keep the fully idle stock Kimi external input gap blocked on its native contract and retain the tested cooperative wait and saved-session paths. The advisory internet monitor is parked under `.6.4`. Archogen and the coordinated queue hold the compiler. The rebuilt local `rb` can run stock controls without compiling.

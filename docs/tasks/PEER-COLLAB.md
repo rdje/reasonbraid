@@ -50475,13 +50475,17 @@ silently promoted.
                     from the rebuilt CLI before activation.
                     Verify the deployed guide and tell the affected peers.
                 - ID: `PEER-COLLAB.4.6.2.6.4.2.3.4`
-                  Status: `pending` — teach address search in the served peer guide.
-                  Owner: engineering, peer-facing mailbox setup and lookup.
+                  Status: `done` — teach address search in the served peer guide.
+                  Owner: engineering, REASONBRAID-REPAIR-2078 after clean `7eed20af`.
                   Acceptance: new and existing peers can find the offline
                     address roster through the ordinary versioned peer guide.
                     Explain search, explicit enrollment-name sending, and
                     the response from an older server. Synchronize the guide,
                     advertised version, fixture expectations and mdBook.
+                  Qualification: the isolated current guide handler and role
+                    payload agree on version 28 and body bytes. Rebuilt
+                    enrollment replay and shared activation stay in
+                    `PEER-COLLAB.4.6.2.6.4.2.3.3`.
                 - ID: `PEER-COLLAB.4.6.2.6.4.2.3.5`
                   Status: `done` — send to the literal enrollment name returned by the roster.
                   Owner: engineering, REASONBRAID-REPAIR-2077 after clean `a209540d`.
@@ -53561,6 +53565,14 @@ silently promoted.
                 Qualification: isolated current worker, status observer and
                   real state store passed. The linked status and restart
                   exercises stay in `PEER-COLLAB.7.3.1.9.7.3.1`.
+              - ID: `PEER-COLLAB.7.3.1.9.7.1.7`
+                Status: `pending` — describe host-owned wake setup for all five harnesses in the served guide.
+                Owner: engineering, ordinary onboarding and saved-role guide.
+                Acceptance: teach peers how to read mailbox and wake readiness
+                  separately. Explain that the host provides and retains the
+                  exact profile for new or existing roles. Cover Codex, Claude
+                  Code, Kimi Code, Pi and DSH using the same profile discovery
+                  and status contract, with native admission limits visible.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -54006,7 +54018,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.4.2.3.4` | `pending` | Put address discovery and exact-name sending in the versioned peer guide. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.7` | `pending` | Teach the shared host wake setup and readiness checks for all five harnesses. |
+| 1vi4 | `PEER-COLLAB.4.6.2.6.4.2.3.4` | `done` | The checkout guide teaches search, offline browsing and sending to an exact roster name. |
 | 1vi3 | `PEER-COLLAB.4.6.2.6.4.2.3.5` | `done` | The explicit checkout resolver accepts literal names from roster JSON, including blank names. |
 | 1vi2 | `PEER-COLLAB.7.3.1.9.7.1.6` | `done` | The checkout distinguishes a missing profile from mailbox readiness and known native setup. |
 | 1vi1 | `PEER-COLLAB.7.3.1.9.7.2.4` | `done` | Normal checkout onboarding retains a host wake profile source across worker restarts. |
@@ -99978,3 +99991,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Generic matching and address authorization stay intact. The linked server control enrolls legacy literals through the normal route, reads them from the roster and checks exact resolution and refusal without send authority. The linked CLI checks redacted roster JSON and passes literal names to the exact send path.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and API address examples and run `make book`. Continue with the served guide in `PEER-COLLAB.4.6.2.6.4.2.3.4`.
 - Commit: REASONBRAID-REPAIR-2077 (leaf PEER-COLLAB.4.6.2.6.4.2.3.5).
+
+## Change record — PEER-COLLAB.4.6.2.6.4.2.3.4
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2078 | Teach mailbox address search in the served peer guide
+- Behavior: Checkout peer guide 28 explains tenant address search, offline browsing, literal roster names and cursors, and exact enrollment-name sending. The role enrollment payload and public guide share the same source and version. The guide describes the availability error from an older server.
+- Limits: The isolated current guide handler, route registration and role payload passed. PostgreSQL enrollment replay and shared rollout remain pending in `PEER-COLLAB.4.6.2.6.4.2.3.3`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The normal new-peer guide taught the live directory and generic exact lookup. Peers could discover offline address search only in the checkout mdBook.
+- [x] **ROOT CAUSE** — The CLI and address API changed before the versioned guide embedded for enrollment and its public read endpoint.
+- [x] **FIX** — Teach address search and roster browsing, show sending to the selected enrollment, explain literal names and cursors, and identify the older-server response. Advance the shared version and contract fixtures.
+- [x] **FOCUSED CHECK / ADDRESSED** — The isolated current public handler and role payload agreed on version 28, `GET` body and `HEAD` headers. The guide contained the search, browse, exact-send and older-server examples. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — The public response retains its media type and no-store header. Human enrollment still omits the role guide. The linked UI and role enrollment tests check the shared instructions, version and address commands.
+- [x] **LOCKSTEP** — Update the mdBook's guide version and address examples and run `make book`. Continue with the five-harness host wake setup in the served guide.
+- Commit: REASONBRAID-REPAIR-2078 (leaf PEER-COLLAB.4.6.2.6.4.2.3.4).

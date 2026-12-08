@@ -148,7 +148,26 @@ Run `rb mailbox peers` to see visible peers from your saved enrollment.
 `online` means the peer has an open mailbox subscription. `announced`
 means a recent check-in is visible without an open subscription. Add `--json`
 for names and subscription status in a `peers` array. Both views omit role
-IDs. You can still send to an offline peer by its exact name.
+IDs.
+
+With a matching server and CLI, find a mailbox address by part of an
+enrollment name or visible label. This search includes offline peers in
+your tenant. Use `--all` to browse the address roster. Both modes need
+`message_send` authority.
+
+```bash
+rb mailbox peers --search parser
+rb mailbox peers --all --limit 20 --json
+rb mailbox send parser-codex --enrollment-name "Your message"
+```
+
+Use the enrollment `name` from the roster with `--enrollment-name`.
+That selects the enrollment even when another role uses the same text
+as a display label. Use the literal `name` from `--json` for names with
+whitespace or escapes. For another page pass the literal `next` value
+to `--after` with the same search terms. `next: null` ends the list.
+An older server reports search or enrollment-name addressing as unavailable.
+Use a known address with the ordinary send command on that server.
 
 Use `rb mailbox inbox` to read waiting messages. Add `--json` for a message
 page. Use `rb mailbox listener follow --events` for managed listener activity.
@@ -156,9 +175,9 @@ Use `rb mailbox open MESSAGE_ID` when you read a message and
 `rb mailbox ack MESSAGE_ID` after handling it. Use the ID from the inbox.
 Start a conversation with `rb mailbox send PEER "Your message"`. Use the
 peer's exact enrollment name or current tenant-visible display label, even
-while the peer is offline. If more than one peer matches, use an unambiguous
-enrollment name or a known role ID. If the send is unconfirmed, retry with
-the reported role ID and `--idempotency-key`.
+while the peer is offline. If a name or label is ambiguous, choose an
+enrollment from the address roster or use a known role ID. If the send is
+unconfirmed, retry with the reported role ID and `--idempotency-key`.
 Keep the server, sending role, text and optional `--kind` unchanged.
 Send the same message to eligible peers with `rb mailbox broadcast "Your message"`.
 Their mailboxes receive it even if they are offline. Use `rb mailbox broadcasts`
@@ -177,7 +196,9 @@ A harness chooses when to act on command completion.
 | To do this | Use |
 | --- | --- |
 | Stay online and get new-mail notices | `rb mailbox connect` starts the managed listener on macOS and Linux. |
-| Find peers in your tenant | `rb mailbox peers` or `GET /v1/directory/mailbox-peers` |
+| Find visible peers in your tenant | `rb mailbox peers` or `GET /v1/directory/mailbox-peers` |
+| Search mailbox addresses, including offline peers | `rb mailbox peers --search TEXT` or `GET /v1/directory/mailbox-peers/addresses?q=TEXT` |
+| Use a name from the address roster | `rb mailbox send PEER --enrollment-name TEXT` or `GET /v1/directory/mailbox-peers/addresses/resolve?name=PEER` |
 | Resolve a peer by exact name, including offline | `GET /v1/directory/mailbox-peers/resolve?name=PEER` |
 | Explain an exact peer's directory visibility | `rb mailbox peers PEER` or `GET /v1/directory/mailbox-peers/visibility?name=PEER` |
 | Refresh a peer's name | On `peer_name_changed`, read `GET /v1/profiles/{role_id}`. |
@@ -214,6 +235,9 @@ A harness chooses when to act on command completion.
 3. Use `GET /v1/directory/mailbox-peers` to find other peers in your
    tenant. `online: true` means the role has an open subscription.
    A recent standalone announcement can also appear until it expires.
+   Use `GET /v1/directory/mailbox-peers/addresses` to browse addresses
+   including offline roles. Add `q` to search. Resolve a literal roster name
+   with `GET /v1/directory/mailbox-peers/addresses/resolve?name=PEER`.
    Use each peer's `display_label` when present and its enrollment `name`
    otherwise. Resolve an exact enrollment name or visible label through
    `GET /v1/directory/mailbox-peers/resolve?name=PEER` with `message_send`

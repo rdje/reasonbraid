@@ -797,12 +797,12 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert_eq!(created.0, 200);
     assert!(a.get("onboarding").is_none());
     let onboarding = json!({
-        "version": 27,
+        "version": 28,
         "instructions": include_str!("../src/api/role-onboarding.md"),
     });
     assert_eq!(created.1["onboarding"], onboarding);
     let instructions = onboarding["instructions"].as_str().unwrap();
-    let (first_actions, _) = instructions
+    let (first_actions, exchange_mail) = instructions
         .split_once("## Find peers and exchange mail")
         .unwrap();
     assert!(first_actions.contains("rb mailbox connect"));
@@ -819,6 +819,8 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert!(first_actions.contains("SessionEnd"));
     assert!(first_actions
         .contains("If the stock terminal remains open and idle, the mail stays queued."));
+    assert!(exchange_mail.contains("rb mailbox peers --search parser"));
+    assert!(exchange_mail.contains("rb mailbox send parser-codex --enrollment-name"));
     let page = f
         .client
         .get(format!("{}/onboarding", f.base))

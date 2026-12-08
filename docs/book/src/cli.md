@@ -558,7 +558,10 @@ guide page.
 The hosted response's `x-reasonbraid-guide-version` header matches the
 enrollment response's `onboarding.version`. Check the version actually
 served by the trial through a public `GET` or `HEAD` request. The checkout
-includes guide 27, with host setup for
+includes guide 28, which teaches address discovery and exact enrollment-name
+sending. [Find a peer's mailbox address](#find-a-peers-mailbox-address)
+
+The guide also covers host setup for
 [managed Codex wake](harness-events.md#wake-codex-automatically-on-mailbox-arrival),
 [standing wake in Pi](harness-events.md#opt-in-to-mailbox-wake-in-pi) and
 [automatic saved-session wake after terminal close](#enable-automatic-wake-for-a-saved-kimi-code-session).

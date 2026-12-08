@@ -1,8 +1,10 @@
 //! Start the exact host-owned Claude Code session for an eligible mailbox arrival.
 
 use super::{
-    claude_terminal::recovery_target, codex_wake, kimi_managed_wake, listener_path,
-    resolve_mailbox_recipient, role_mailbox, wake::candidate_page, wake_receipt::claude_settled,
+    claude_terminal::{recovery_target, AdmissionPhase},
+    codex_wake, kimi_managed_wake, listener_path, resolve_mailbox_recipient, role_mailbox,
+    wake::candidate_page,
+    wake_receipt::claude_settled,
 };
 use crate::{
     state_store::{mailbox_workspace_root, MailboxRecord},
@@ -211,6 +213,7 @@ pub(super) fn authorize_launch(
     role: &str,
     session: &str,
     revision: &str,
+    phase: Option<AdmissionPhase>,
 ) -> Result<(), CliError> {
     let inactive = || {
         CliError::usage(
@@ -221,6 +224,7 @@ pub(super) fn authorize_launch(
     let grant = setup.grant()?.ok_or_else(inactive)?;
     if setup.role_id != role
         || setup.session_id != session
+        || phase != Some(AdmissionPhase::Idle)
         || competing(path)?
         || !grant.active()
         || setup.revision(&grant)? != revision
@@ -240,7 +244,10 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     } else {
         "inactive"
     };
-    Ok(Some(json!({"state": state})))
+    let admission = recovery_target(path)?
+        .filter(|target| target.session_id == setup.session_id)
+        .and_then(|target| target.admission);
+    Ok(Some(json!({"state": state, "admission": admission})))
 }
 
 async fn candidate(
@@ -333,6 +340,7 @@ pub(super) async fn watch(
             continue;
         };
         if !target.available
+            || target.admission != Some(AdmissionPhase::Idle)
             || setup.session_id != target.session_id
             || setup.role_id != role.id
             || competing(path).unwrap_or(true)

@@ -376,6 +376,17 @@ enum MailboxWakeCommand {
         #[arg(long)]
         grant: std::path::PathBuf,
     },
+    /// Read or record admission for the mod running under the exact Claude Code owner.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[command(hide = true)]
+    ClaudeAdmission {
+        #[arg(long)]
+        session: String,
+        #[arg(long)]
+        launch: uuid::Uuid,
+        #[arg(long, value_enum)]
+        phase: Option<reasonbraid_cli::mailbox::ClaudeAdmissionPhase>,
+    },
     /// Prepare or resolve an uncertain wake for a paired saved Kimi session.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     KimiReceipt {
@@ -1794,6 +1805,20 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     &grant,
                 )
             }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            MailboxWakeCommand::ClaudeAdmission {
+                session,
+                launch,
+                phase,
+            } => reasonbraid_cli::mailbox::claude_admission(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+                &session,
+                launch,
+                phase,
+            ),
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             MailboxWakeCommand::KimiReceipt { command } => {
                 use reasonbraid_cli::mailbox::KimiReceiptAction;

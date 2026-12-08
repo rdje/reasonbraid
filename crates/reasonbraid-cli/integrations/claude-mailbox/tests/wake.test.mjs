@@ -4,11 +4,12 @@ import { test } from "node:test";
 import { register } from "../hooks/register.js";
 
 const id = "e5662c04-b0bb-4b54-a133-ec4413b85563";
+const launchId = "019a42ce-3242-74e0-af16-7060d016036e";
 const root = "/owned/worktree";
 const grantPath = "target/wake.json";
 const prompt = "Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention.";
 
-async function fixture(store) {
+async function fixture(store, hostAdmission) {
     const hooks = new Map();
     const calls = [];
     const prompts = [];
@@ -31,7 +32,11 @@ async function fixture(store) {
     });
     const $ = {
         clock: { now: async () => Date.now() },
-        env: { get: async (name) => store && (name === "CLAUDE_CODE_DISABLE_AGENT_VIEW" ? "1" : `${root}/target/profile`) },
+        env: { get: async (name) => ({
+            CLAUDE_CODE_DISABLE_AGENT_VIEW: store && "1",
+            CLAUDE_CONFIG_DIR: store && `${root}/target/profile`,
+            REASONBRAID_CLAUDE_LAUNCH_ID: hostAdmission && launchId,
+        })[name] },
         store: { get: async (key) => store.get(key), set: async (key, value) => store.set(key, value) },
         session: { id: async () => id, cwd: async () => `${root}/src` },
         vcs: { detect: async () => ({ root, mainRoot: "/owned/main" }) },
@@ -58,6 +63,16 @@ async function fixture(store) {
                     return response({ claude_terminal: { session_id: id, state: "running" } });
                 }
                 assert.deepEqual(argv.slice(0, 5), ["rb", "mailbox", "wake", "--as", "reviewer"]);
+                if (argv[5] === "claude-admission") {
+                    assert.ok(hostAdmission);
+                    assert.deepEqual(argv.slice(6, 10), ["--session", id, "--launch", launchId]);
+                    if (argv.length > 10) {
+                        assert.equal(argv[10], "--phase");
+                        hostAdmission.phase = argv[11];
+                        hostAdmission.writes.push(argv[11]);
+                    }
+                    return response({ phase: hostAdmission.phase });
+                }
                 if (argv[5] === "candidates") {
                     assert.deepEqual(argv.slice(6), ["--since", grant.since, "--limit", "200",
                         "--sender", "role_director", "--kind", "question"]);
@@ -197,6 +212,22 @@ test("keeps an explicit Claude Code stop after reopening the exact managed sessi
         assert.equal(resumed.prompts.length, 0);
         await resumed.ordinary("resumed-ordinary");
         assert.equal(resumed.prompts.length, 1);
+    } finally {
+        resumed.close();
+    }
+});
+
+test("uses the exact host owner's admission ahead of the old profile state", async () => {
+    const store = new Map([[`mailbox-wake-admission:${JSON.stringify(["reviewer", id])}`, "idle"]]);
+    const admission = { phase: "working", writes: [] };
+    const resumed = await fixture(store, admission);
+    try {
+        await resumed.arrival("ready", "msg_held_for_owner");
+        assert.equal(resumed.prompts.length, 0);
+        await resumed.ordinary("clears-host-hold");
+        assert.equal(resumed.prompts.length, 1);
+        await resumed.emit("session.stop", { source: "user" });
+        assert.deepEqual(admission.writes, ["working", "working", "idle", "held"]);
     } finally {
         resumed.close();
     }

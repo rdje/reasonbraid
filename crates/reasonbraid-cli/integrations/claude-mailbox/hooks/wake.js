@@ -187,16 +187,32 @@ async function openAdmission(host, session) {
     }
 
     const key = `mailbox-wake-admission:${JSON.stringify([session.role, session.id])}`;
+    const launch = await host.managedLaunch();
+    const phases = ["idle", "working", "held"];
+    const record = async (value) => {
+        const args = ["claude-admission", "--session", session.id, "--launch", launch];
+        if (value) args.push("--phase", value);
+        const { phase } = await mailboxWake(host, session, args);
+        if ((phase !== null && !phases.includes(phase)) || (value && phase !== value)) {
+            throw new Error("ReasonBraid could not confirm the stored Claude Code admission.");
+        }
+        return phase;
+    };
+    const initial = launch ? await record() ?? await host.readAdmission(key) : await host.readAdmission(key);
+    const active = phases.includes(initial) ? initial : "held";
+    if (launch) await record(active);
+
     let activeWrite = Promise.resolve();
     const admission = {
-        idle: await host.readAdmission(key) === "idle",
+        idle: active === "idle",
         async write(value) {
             admission.idle = false;
             const write = activeWrite.catch(() => {}).then(async () => {
                 if (!await paired(host, session)) {
                     throw new Error("ReasonBraid could not save admission for a changed Claude Code session.");
                 }
-                await host.writeAdmission(key, value);
+                if (launch) await record(value);
+                else await host.writeAdmission(key, value);
             });
             activeWrite = write;
             await write;

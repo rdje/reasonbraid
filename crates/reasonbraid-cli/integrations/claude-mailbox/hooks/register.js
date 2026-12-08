@@ -58,6 +58,7 @@ export function register(on, options) {
                 read: (path) => $.fs.read(path),
                 managedProfile: async () => await $.env.get("CLAUDE_CODE_DISABLE_AGENT_VIEW") === "1"
                     ? $.env.get("CLAUDE_CONFIG_DIR") : undefined,
+                managedLaunch: () => $.env.get("REASONBRAID_CLAUDE_LAUNCH_ID"),
                 readAdmission: (key) => $.store.get(key),
                 writeAdmission: (key, value) => $.store.set(key, value),
                 run: (argv, init) => $.process.run(argv, init),

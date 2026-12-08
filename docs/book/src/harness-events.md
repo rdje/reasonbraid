@@ -299,10 +299,10 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wak
 
 Run without a control flag to exercise the checkout's managed restart
 path. It requires a rebuilt `rb` with the new recovery commands. The
-combined check also verifies that a saved approval hold keeps the exact
-terminal available to reopen. The current arrival launcher can take the
-owner lock before the mod reads that hold. The host-side hold gate and
-the combined runtime qualification are pending.
+checkout checks the last owned process's recorded admission before starting
+the headless process. A saved approval hold keeps the exact terminal
+available to reopen and process ordinary recovery. The combined native
+and real CLI qualification is pending.
 
 ## Kimi Code
 

@@ -334,6 +334,7 @@ if [ "$1" = --print ]; then
     done
 else
     printf '%s\n' "$1" "$2" "$CLAUDE_CONFIG_DIR" "$TMPDIR"
+    printf '%s\n' "$REASONBRAID_CLAUDE_LAUNCH_ID"
     IFS= read -r line && test "$line" = finish
 fi
 "#,
@@ -416,7 +417,7 @@ fi
     );
     let mut first = launch();
     let mut output = BufReader::new(first.stdout.take().unwrap()).lines();
-    let opened = tokio::time::timeout(Duration::from_secs(8), async {
+    let (opened, launch_id) = tokio::time::timeout(Duration::from_secs(8), async {
         assert_eq!(output.next_line().await.unwrap().unwrap(), "--session-id");
         let id = output.next_line().await.unwrap().unwrap();
         assert_eq!(uuid::Uuid::parse_str(&id).unwrap().to_string(), id);
@@ -426,12 +427,44 @@ fi
         );
         let temporary = PathBuf::from(output.next_line().await.unwrap().unwrap());
         assert!(temporary.starts_with(&directory) && temporary.is_dir());
-        id
+        let launch_id = output.next_line().await.unwrap().unwrap();
+        assert_eq!(
+            uuid::Uuid::parse_str(&launch_id).unwrap().to_string(),
+            launch_id
+        );
+        (id, launch_id)
     })
     .await
     .unwrap();
     let (ok, out, error) = run_rb(command(), &arguments(&config_arg), None).await;
     assert!(!ok && out.is_empty() && error.contains("lock"), "{error}");
+    fn admission<'a>(session: &'a str, launch: &'a str) -> [&'a str; 11] {
+        [
+            "mailbox",
+            "wake",
+            "--as",
+            "worker",
+            "claude-admission",
+            "--session",
+            session,
+            "--launch",
+            launch,
+            "--phase",
+            "idle",
+        ]
+    }
+    let (ok, out, error) = run_rb(command(), &admission(&opened, &launch_id), None).await;
+    assert!(ok, "{error}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({"phase": "idle"})
+    );
+    let wrong_launch = uuid::Uuid::now_v7().to_string();
+    let (ok, out, error) = run_rb(command(), &admission(&opened, &wrong_launch), None).await;
+    assert!(
+        !ok && out.is_empty() && error.contains("owner changed"),
+        "{error}"
+    );
     first
         .stdin
         .take()
@@ -447,6 +480,11 @@ fi
     assert_eq!(
         terminal_status(command()).await,
         json!({"session_id": opened, "state": "exited"})
+    );
+    let (ok, out, error) = run_rb(command(), &admission(&opened, &launch_id), None).await;
+    assert!(
+        !ok && out.is_empty() && error.contains("owner changed"),
+        "{error}"
     );
 
     let mut headless = command()

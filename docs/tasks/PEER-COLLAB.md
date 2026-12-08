@@ -52789,8 +52789,8 @@ silently promoted.
                           stock control including the lack of headless
                           ownership during a saved hold after the next repair.
                     - ID: `PEER-COLLAB.7.3.1.9.4.3.2.3.3.3`
-                      Status: `pending` — preserve an operator's ability to reopen a held owner.
-                      Owner: engineering, recovery admission before headless launch.
+                      Status: `done` — implement preservation of the terminal during a hold.
+                      Owner: REASONBRAID-REPAIR-2026 after clean `23fd3642`.
                       Reproduction: end an owned Claude Code process during
                         approval with eligible mail queued and its grant active.
                         The watcher checks the receipt and departed owner, but
@@ -52801,6 +52801,9 @@ silently promoted.
                         and remains available to its exact authorized terminal
                         owner. A known ordinary idle departure still wakes on
                         eligible arrival without another peer command.
+                      Qualification: the focused mod checks pass. The real
+                        CLI launcher and new hold check remain with
+                        `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
             - ID: `PEER-COLLAB.7.3.1.9.4.4`
               Status: `done` — verify Claude Code and Pi wake receipts through the real CLI.
               Owner: REASONBRAID-REPAIR-2017 after clean `76bc2de6`.
@@ -52997,8 +53000,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.3` | `pending` | Keep a held Claude Code session available to the terminal that can clear it. |
-| 1vgk | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` | `pending` | Qualify both native recovery paths with the rebuilt CLI after the ownership fix. |
+| 1 | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2` | `pending` | Qualify both native recovery paths with the rebuilt CLI. |
+| 1vgl | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.3` | `done` | The checkout requires an exact saved ordinary-idle record before headless recovery. |
 | 1vgj | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.1` | `done` | The stock terminal resumed with the real approval hold and picked up the exact saved mail after ordinary work. |
 | 1vgi | `PEER-COLLAB.7.3.1.9.4.3.2.3.3.1` | `done` | The stock sandboxed mod wakes the open native owner and settles the exact actual CLI receipt. |
 | 1vgh | `PEER-COLLAB.7.3.1.9.4.3.2.3.2` | `done` | The checkout watcher is wired to eligible Claude Code arrivals. Runtime qualification is pending. |
@@ -98187,3 +98190,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The approval control also passed its open-owner idle wake before beginning the permission request. The synthetic tool was never approved. The test stopped only its own terminal group and the role kept its session UUID.
 - [x] **LOCKSTEP** — Record the stock approval control, the precise launcher ownership gap and the pending combined check in the mdBook. Continue under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.3`.
 - Commit: REASONBRAID-REPAIR-2025 (leaf PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.4.3.2.3.3.3
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2026 | Require exact durable idle before Claude Code arrival recovery
+- Behavior: The checkout's managed listener and its detached owner both require the previous native process to leave a verified ordinary-idle record before headless startup. The mod uses the same durable record to hold during native work, explicit stop and approval. The terminal owner remains available to recover the exact conversation after an interrupted approval.
+- Limits: The mod transitions, older-CLI compatibility and Rust formatting passed. The host compiler window is reserved. Type and runtime qualification of the new CLI path and the no-headless-owner witness are pending under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`. This checkout is not deployed.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The exact native permission fixture keeps queued mail held through an explicit terminal reopen. With automatic launch, the prior source checked only for an eligible message, departed owner, grant and receipt before launching. The hold was visible only after the native mod started.
+- [x] **ROOT CAUSE** — The launcher and the mod used separate evidence for process startup and admission. A promptless headless owner could take the same lock needed by the terminal that clears the saved hold.
+- [x] **FIX** — Tie the private admission record to the exact role, session and launch. The mod records work before the provider step and can adopt the legacy profile phase only on first attachment. New launches inherit only the phase witnessed for the exact prior owner. Check confirmed idle before launch and recheck it under the owner and admission locks. Report the phase separately on a configured binding.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` passes the implementation-only Rust syntax and formatting check. `python3 -B scripts/project_env.py node --test crates/reasonbraid-cli/integrations/claude-mailbox/tests/wake.test.mjs` passed four tests, including authoritative held admission with a stale idle profile phase.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wake.py --approval-control` passed with stock Claude Code and the R2020 CLI, preserving the old profile behavior. The updated owner and combined control check stale launch authorization, holds that preserve terminal ownership and exact idle restart when the current build is available.
+- [x] **LOCKSTEP** — Update the mdBook's admission, manifest prerequisites and native qualification status. Continue under `PEER-COLLAB.7.3.1.9.4.3.2.3.3.2.2`.
+- Commit: REASONBRAID-REPAIR-2026 (leaf PEER-COLLAB.7.3.1.9.4.3.2.3.3.3).

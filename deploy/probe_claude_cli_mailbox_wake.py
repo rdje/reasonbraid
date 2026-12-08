@@ -228,6 +228,7 @@ def probe(work, claude, rb, provider, mailbox, role, sender, requests, history, 
                 return
             history.clear()
             run("wake", "claude-configure", "--grant", str(grant_path.relative_to(ROOT)))
+            require(status()["claude_wake"]["admission"] == "idle", "An ordinary exit lost its idle admission")
             no_request_during_recheck(requests)
             require(exact_owner("exited") and not read_pids(launches), "A settled message reopened Claude Code")
             write_private(grant_path, dict(grant, paused=True))
@@ -256,6 +257,7 @@ def probe(work, claude, rb, provider, mailbox, role, sender, requests, history, 
             no_request_during_recheck(requests)
             require(exact_owner("departed") and len(read_pids(launches)) == 1,
                     "A headless launcher displaced the terminal needed to clear a saved approval hold")
+            require(status()["claude_wake"]["admission"] == "working", "The prior approval left no durable hold")
             resume_approval_hold(held)
     finally:
         if grant_path.exists():

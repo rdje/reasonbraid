@@ -13,6 +13,7 @@ use tokio::{io::AsyncWriteExt, process::Command};
 use uuid::Uuid;
 
 const OWNER: &str = "claude-terminal-owner";
+const ADMISSION: &str = "claude-terminal-admission";
 const INITIALIZE: &[u8] = concat!(
     r#"{"type":"control_request","request_id":"reasonbraid-initialize","request":{"subtype":"initialize"}}"#,
     "\n"
@@ -30,6 +31,8 @@ struct Binding {
     workspace: PathBuf,
     config_dir: PathBuf,
     session_id: String,
+    #[serde(default)]
+    admission_owner: Option<AdmissionOwner>,
     process: Process,
 }
 
@@ -43,10 +46,96 @@ impl Binding {
     }
 }
 
+#[derive(Deserialize, Serialize)]
+struct AdmissionOwner {
+    id: Uuid,
+    inherited: Option<AdmissionPhase>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize, clap::ValueEnum)]
+#[serde(rename_all = "snake_case")]
+pub enum AdmissionPhase {
+    Idle,
+    Working,
+    Held,
+}
+
+#[derive(Deserialize, Serialize)]
+struct Admission {
+    session_id: String,
+    launch_id: Uuid,
+    phase: AdmissionPhase,
+}
+
+fn decode_admission(bytes: Option<Vec<u8>>) -> Result<Option<Admission>, CliError> {
+    bytes
+        .map(|bytes| {
+            serde_json::from_slice(&bytes)
+                .map_err(|_| CliError::state("Invalid Claude Code wake admission record.".into()))
+        })
+        .transpose()
+}
+
+fn current_phase(binding: &Binding, admission: Option<Admission>) -> Option<AdmissionPhase> {
+    let owner = binding.admission_owner.as_ref()?;
+    let admission = admission?;
+    (admission.session_id == binding.session_id && admission.launch_id == owner.id)
+        .then_some(admission.phase)
+}
+
+fn saved_phase(path: &Path, binding: &Binding) -> Result<Option<AdmissionPhase>, CliError> {
+    Ok(current_phase(
+        binding,
+        decode_admission(MailboxRecord::read_current(&path.join(ADMISSION))?)?,
+    ))
+}
+
+/// Read or record admission for the mod running under the exact current owner.
+pub fn admission(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    session_id: &str,
+    launch_id: Uuid,
+    phase: Option<AdmissionPhase>,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let path = listener_path(cfg, &api, &role);
+    let changed = || CliError::state("The Claude Code wake admission owner changed.".into());
+    let record = MailboxRecord::open_with_observers(&path.join(ADMISSION))?;
+    let owner = MailboxRecord::reader(&path.join(OWNER))?.ok_or_else(changed)?;
+    let binding = decode(owner.read_current()?.as_deref())?.ok_or_else(changed)?;
+    let admission_owner = binding.admission_owner.as_ref().ok_or_else(changed)?;
+    if binding.role_id != role.id
+        || binding.session_id != session_id
+        || admission_owner.id != launch_id
+        || matches!(&binding.process, Process::Exited { .. })
+        || !owner.is_owned()?
+    {
+        return Err(changed());
+    }
+    let phase = if let Some(phase) = phase {
+        let admission = Admission {
+            session_id: session_id.into(),
+            launch_id,
+            phase,
+        };
+        let bytes = serde_json::to_vec(&admission)
+            .map_err(|_| CliError::state("Could not encode Claude Code wake admission.".into()))?;
+        record.publish(&bytes)?;
+        Some(phase)
+    } else {
+        current_phase(&binding, decode_admission(record.load()?)?).or(admission_owner.inherited)
+    };
+    Ok(json!({"phase":phase}).to_string())
+}
+
 pub(super) struct RecoveryTarget {
     pub session_id: String,
     pub workspace: PathBuf,
     pub available: bool,
+    pub admission: Option<AdmissionPhase>,
 }
 
 pub(super) fn recovery_target(path: &Path) -> Result<Option<RecoveryTarget>, CliError> {
@@ -57,10 +146,12 @@ pub(super) fn recovery_target(path: &Path) -> Result<Option<RecoveryTarget>, Cli
         return Ok(None);
     };
     let available = !record.is_owned()? && binding.can_resume();
+    let admission = saved_phase(path, &binding)?;
     Ok(Some(RecoveryTarget {
         session_id: binding.session_id,
         workspace: binding.workspace,
         available,
+        admission,
     }))
 }
 
@@ -227,6 +318,7 @@ async fn launch(
                     workspace: workspace.into(),
                     config_dir: config_dir.into(),
                     session_id: Uuid::now_v7().to_string(),
+                    admission_owner: None,
                     process: Process::Launching,
                 },
                 "--session-id",
@@ -236,12 +328,30 @@ async fn launch(
     };
     let temporary = root.join(&path).join("claude-terminal-temp");
     drop(MailboxRecord::open(&temporary)?);
+    let admission = MailboxRecord::open_with_observers(&path.join(ADMISSION))?;
+    let phase = current_phase(&binding, decode_admission(admission.load()?)?);
     if let Some(revision) = managed_grant {
-        super::claude_wake::authorize_launch(&path, &role.id, &binding.session_id, revision)?;
+        super::claude_wake::authorize_launch(
+            &path,
+            &role.id,
+            &binding.session_id,
+            revision,
+            phase,
+        )?;
     }
 
+    let launch_id = Uuid::now_v7();
+    let inherited = binding
+        .admission_owner
+        .as_ref()
+        .map(|_| phase.unwrap_or(AdmissionPhase::Held));
+    binding.admission_owner = Some(AdmissionOwner {
+        id: launch_id,
+        inherited,
+    });
     binding.process = Process::Launching;
     save(&owner, &binding)?;
+    drop(admission);
     let mut command = Command::new("claude");
     if recovery {
         command.args([
@@ -260,6 +370,7 @@ async fn launch(
         .env("CLAUDE_CONFIG_DIR", config)
         .env("CLAUDE_CODE_DISABLE_AGENT_VIEW", "1")
         .env("DISABLE_AUTOUPDATER", "1")
+        .env("REASONBRAID_CLAUDE_LAUNCH_ID", launch_id.to_string())
         .env("TMPDIR", &temporary)
         .env("TMP", &temporary)
         .env("TEMP", &temporary)

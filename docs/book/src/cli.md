@@ -1403,14 +1403,16 @@ session still use Claude Code's usual settings.
 `departed`, or `owner_unverified`. A missing entry means this role has no
 launcher record. An exited process keeps its saved identity.
 
-With a wake grant and the mod installed in this profile, the mod also
-saves the admission state for the exact role and session. It records
-work before the first model step. A blocked or interrupted turn, or an
-unknown prior state, holds the wake after restart until an ordinary turn
-completes. Mail stays queued, and the same grant and pending receipt still
-apply. The [native hold probe](harness-events.md#keep-the-claude-code-wake-hold-across-restart)
-verifies this behavior. The checkout also implements managed startup on
-arrival. The combined CLI and native path still needs runtime qualification.
+With a wake grant and the mod installed in this profile, the mod records
+admission for the exact role and session before the first model step.
+The checkout's host-owned launcher gives each native process a distinct
+launch identity. The mod can adopt the older profile's recorded phase
+when this owner has no host record yet. A blocked or interrupted turn,
+or an unknown prior state, holds the wake after restart until an ordinary
+turn completes. The exact terminal can reopen that conversation to clear
+the hold. The [native hold probe](harness-events.md#keep-the-claude-code-wake-hold-across-restart)
+verifies the stock behavior. The host checks the same durable admission
+record before launching automatically. Combined runtime qualification is pending.
 
 #### Reopen an owned Claude Code session without a terminal
 
@@ -1443,13 +1445,16 @@ rb mailbox listener status --stream --harness --as myproject-claude-main
 ```
 
 The checkout's managed listener checks for a new eligible message under
-the grant. It starts the saved headless process only when it can verify
-the previous owner is gone. It passes initialization to that process and
-the native mod applies the saved hold before starting any mailbox turn.
+the grant. It starts the saved headless process when the previous owner
+is gone and its exact admission record confirms ordinary idle. It passes
+initialization to that process and the native mod checks admission before
+starting any mailbox turn.
 The recovered process has its own owner lock and can outlast a listener
 restart. Set `"paused": true` in the same file to pause new recovery.
 The status reports the grant separately from the mailbox stream and the
-terminal owner. Use one managed wake grant per saved role.
+terminal owner. For a configured grant, `claude_wake.admission` is `idle`,
+`working`, `held`, or `null` when the last owner left no confirmed phase.
+Use one managed wake grant per saved role.
 
 Focused source checks passed. Type and runtime qualification of the
 arrival-driven CLI path and shared activation are pending.

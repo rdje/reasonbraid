@@ -1509,6 +1509,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Review selected allocation, keep cited evidence and shared names, and
     verify native quiescence, exact residue and unchanged protected inputs.
 
+- ID: `GENERATED-ARTIFACTS.5.8.8`
+  Status: `done` — retire reproducible Python bytecode in the scheduled daily cleanup.
+  Owner: REASONBRAID-CLEANUP-0035 after clean `9a5f2c6a`.
+  Acceptance: check the listed Rust artifact directories and remove only
+    ignored Python bytecode whose tracked source remains in the same project.
+    Pin cache identity before unlink, verify exact residue, and demonstrate
+    regeneration in a disposable repository directory. Preserve cited
+    evidence, runtime state and the binaries for the queued harness checks.
+  Qualification: an independent residue check found no eligible bytecode,
+    and a tracked script regenerated in a disposable directory. The cleanup
+    passed its protected-file checks before the summary print failed.
+
 - ID: `GENERATED-ARTIFACTS.5.9`
   Status: `done` — CLEANUP0028 reduced eight PostgreSQL payloads
   Owner: REASONBRAID-CLEANUP-0028 after clean `2a59427e`.
@@ -4660,6 +4672,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | --- | --- | --- | --- |
 | 1 | `GENERATED-ARTIFACTS.6` | `active` | Enrollment windows are checked at stored precision. Timestamp and write census follow-ups are queued after product work. |
 | 1a0 | `GENERATED-ARTIFACTS.5.8.7` | `done` | The targeted compiler cleanup and protected-file verification pass. |
+| 1a1 | `GENERATED-ARTIFACTS.5.8.8` | `done` | The daily bytecode cleanup verifies zero eligible residue and successful regeneration. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -9525,3 +9538,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / READBACK** — `residue`, `protect-after` and `qualify` for the same attempt exit 0. Every selected entry is absent, 4,370,141 retained entries match exactly, and 326,401 protected identities and 313,216 hashes agree.
 - [x] **MEASUREMENT / LOCKSTEP** — Both `du -x -k -d 1 target` runs exit 0, with 1,477 distinct rows each. `target/` goes from 410,173,744 to 352,994,976 KiB, `target/cargo-build` from 131,030,584 to 73,850,012 KiB, and `target/debug` remains 80,801,956 KiB. The initial pre-cleanup target scan was 413,441,536 KiB. Update the cleanup clock and building annex. Return to the managed worker and its exact role binding.
 - Commit: REASONBRAID-CLEANUP-0034 (leaf GENERATED-ARTIFACTS.5.8.7).
+
+## Change record — GENERATED-ARTIFACTS.5.8.8
+
+- Change record: 2026-12-08 | REASONBRAID-CLEANUP-0035 | Retire reproducible Python bytecode in the daily cleanup
+- Behavior: The daily inspection removed ignored CPython bytecode under `scripts/__pycache__` with corresponding tracked sources. A repeat census found zero eligible and zero other `.pyc` files in that directory.
+- Limits: The cleanup verified exact residue and protected bytes before its final summary raised a missing `json` import. The removal count and byte totals are unavailable. The Rust census identified 30 legacy and 108 current incremental `.bin` files. Those caches and the retained probe logs remain available for the queued verification.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The previous cleanup clock passed 24 hours during the quota work. Check `release`, `debug/deps` and `debug/incremental` in both Cargo paths. The selected disposable population is ignored Python bytecode with tracked source.
+- [x] **ROOT CAUSE** — Earlier Python runs populated the cache. The bytecode can be recreated directly from the tracked script inside repository-owned storage.
+- [x] **FIX** — Select target paths only when the local Python magic number, owned single-link file, tracked source, ignore rule and same-volume identity agree. Check tracked references and exact identities before unlink. The deletion scope was limited to the Python cache directory.
+- [x] **FOCUSED CHECK / ADDRESSED** — The readback with `python3 -B scripts/project_env.py python3 -B` found zero eligible bytecode files and regenerated `scripts/census_retained_fixtures.py` with `py_compile` in a disposable directory under `target`. The source and three protected file hash comparisons passed before the failed summary. `git diff --check` passed.
+- [x] **NO REGRESSION** — The current checkout CLI, stock Codex control binary and persisted mailbox connection snapshot passed the protected byte comparisons. The read-only Rust census kept compiler outputs and retained proof logs out of the deletion selection.
+- [x] **LOCKSTEP** — Overwrite the daily cleanup record and document the narrow bytecode check in the mdBook. Return to `PEER-COLLAB.7.3.1.2.6.3.3.3` for legacy quota settlement evidence.
+- Commit: REASONBRAID-CLEANUP-0035 (leaf GENERATED-ARTIFACTS.5.8.8).

@@ -2316,6 +2316,10 @@ Review generated artifacts about once per day. Check `release`,
 `debug/incremental`, and `debug/deps` in both the current `target/cargo-build`
 layout and the legacy `target` layout. The latest sweep and its retained
 evidence are recorded in `docs/ARTIFACT_CLEANUP.md`.
+For Python bytecode, verify that each selected file is ignored and has a
+tracked source in this checkout. Check that the selected files are gone
+and regenerate a representative cache file under a disposable `target/`
+directory.
 
 The December 7 sweep removed reproducible data from 32 stopped PostgreSQL
 fixtures, three pinned Chrome archive and runtime copies, and 141 duplicate

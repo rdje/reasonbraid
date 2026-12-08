@@ -54,7 +54,7 @@ export default function reasonBraidMailbox(pi, settings = {}) {
         const env = settings.stateDirectory === undefined
             ? undefined
             : { ...process.env, REASONBRAID_CLI_STATE: settings.stateDirectory };
-        const wakeEnabled = wake?.start(ctx, role, env);
+        const wakeEnabled = wake?.start(ctx, role, env, follow);
         const args = follow
             ? ["mailbox", "listener", "follow", wakeEnabled ? "--events" : "--json"]
             : ["mailbox", "listen"];

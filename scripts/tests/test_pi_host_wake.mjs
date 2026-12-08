@@ -1,0 +1,281 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { delimiter, join } from "node:path";
+import { createInterface } from "node:readline";
+import { test } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { createMailboxWake } from "../../crates/reasonbraid-cli/integrations/pi/wake.mjs";
+
+const root = fileURLToPath(new URL("../../target/pi-host-wake-controls/", import.meta.url));
+const role = "host-pi";
+const session = "fixture-pi-session";
+const grant = {
+    role,
+    session,
+    senders: ["fixture-sender"],
+    kinds: ["question", "reply"],
+    since: new Date(Date.now() - 60000).toISOString(),
+    expiresAt: new Date(Date.now() + 600000).toISOString(),
+};
+
+const fakeRb = String.raw`
+const fs = require("node:fs");
+const args = process.argv.slice(2);
+const statePath = process.env.RB_PI_HOST_CONTROL_STATE;
+const state = JSON.parse(fs.readFileSync(statePath));
+const command = args.includes("--as") ? args.slice(4) : args.slice(2);
+if (args[1] === "listener") {
+    if (args[2] !== "follow" || !args.includes("--events")) {
+        process.exit(1);
+    }
+    let version = state.version;
+    console.log(JSON.stringify({event: "ready"}));
+    setInterval(() => {
+        const next = JSON.parse(fs.readFileSync(statePath));
+        if (next.version !== version) {
+            version = next.version;
+            console.log(JSON.stringify({event: "mailbox_changed"}));
+        }
+    }, 30);
+    return;
+}
+fs.appendFileSync(process.env.RB_PI_HOST_CONTROL_LOG, JSON.stringify(command) + "\n");
+switch (command[0]) {
+    case "pi-grant":
+        process.stdout.write(JSON.stringify(state.grant));
+        break;
+    case "candidates":
+        process.stdout.write(JSON.stringify({message_ids: state.message ? [state.message] : [], next: null}));
+        break;
+    case "receipt": {
+        const action = command[3];
+        if (action === "reserve" && state.revokeOnReserve) {
+            state.grant = null;
+            fs.writeFileSync(statePath, JSON.stringify(state));
+        }
+        process.stdout.write(JSON.stringify({
+            status: action === "reserve" ? "reserved" : action === "settle" ? "settled" : "idle",
+            receipt: action === "release" ? null : {id: "receipt-" + state.message},
+        }));
+        break;
+    }
+    default:
+        process.exitCode = 1;
+}
+`;
+
+async function mailboxFixture(state) {
+    await mkdir(root, { recursive: true });
+    const directory = await mkdtemp(join(root, "case-"));
+    const statePath = join(directory, "state.json");
+    const logPath = join(directory, "requests.jsonl");
+    const publish = async (value) => {
+        const next = join(directory, "state.next");
+        await writeFile(next, JSON.stringify(value));
+        await rename(next, statePath);
+    };
+    await publish(state);
+    await writeFile(logPath, "");
+    await writeFile(join(directory, "rb"), `#!${process.execPath}\n${fakeRb}`, { mode: 0o700 });
+    const calls = async () => (await readFile(logPath, "utf8")).trim().split("\n")
+        .filter(Boolean).map(JSON.parse);
+    const env = {
+        ...process.env,
+        PATH: directory + delimiter + process.env.PATH,
+        RB_PI_HOST_CONTROL_STATE: statePath,
+        RB_PI_HOST_CONTROL_LOG: logPath,
+    };
+    return { directory, env, calls, publish };
+}
+
+async function fixture(t, state, inlineGrant) {
+    const { directory, env, calls, publish } = await mailboxFixture(state);
+    const events = new Map();
+    const messages = [];
+    const notices = [];
+    const pi = {
+        on: (event, handler) => events.set(event, handler),
+        sendMessage: (message, options) => messages.push({ message, options }),
+    };
+    const ctx = {
+        cwd: directory,
+        isProjectTrusted: () => true,
+        isIdle: () => true,
+        hasPendingMessages: () => false,
+        sessionManager: { getSessionId: () => session },
+        ui: { notify: (message) => notices.push(message) },
+    };
+    const wake = createMailboxWake(pi, inlineGrant);
+    t.after(async () => {
+        wake.stop();
+        await rm(directory, { recursive: true, force: true });
+    });
+    assert.equal(wake.start(ctx, inlineGrant?.role, env, true), true);
+    const settle = async (message) => {
+        if (message) {
+            events.get("before_agent_start")({ messageType: "custom", message });
+            events.get("agent_start")();
+        }
+        events.get("turn_end")({ outcome: "completed", message: { stopReason: "stop" } });
+        await events.get("agent_settled")({ aborted: false });
+    };
+    return { wake, messages, notices, calls, settle, publish };
+}
+
+async function waitFor(condition, timeout = 5000) {
+    const deadline = Date.now() + timeout;
+    while (!await condition()) {
+        assert.ok(Date.now() < deadline, "Pi host wake did not reach the expected outcome");
+        await delay(15);
+    }
+}
+
+test("Pi checks its exact host grant before each managed wake", async (t) => {
+    const { wake, messages, notices, calls, settle, publish } = await fixture(t, { grant, message: "first" });
+    wake.observe("ready");
+    assert.deepEqual(await calls(), []);
+    await settle();
+    await waitFor(() => messages.length === 1);
+    const first = messages[0];
+    assert.equal(first.message.details.receipt, "receipt-first");
+    assert.equal(first.options.triggerTurn, true);
+    assert.match(first.message.content, /Check the ReasonBraid mailbox/);
+    assert.deepEqual((await calls()).map(([command]) => command), ["pi-grant", "candidates", "receipt", "pi-grant"]);
+
+    await settle(first.message);
+    await publish({ grant, message: "second" });
+    wake.observe("mailbox_changed");
+    await waitFor(() => messages.length === 2);
+    assert.equal(messages[1].message.details.receipt, "receipt-second");
+    assert.deepEqual(notices, []);
+});
+
+test("Pi releases an unused reservation when the host revokes the grant", async (t) => {
+    const { wake, messages, calls, settle, publish } = await fixture(t, { grant, message: "first", revokeOnReserve: true });
+    wake.observe("ready");
+    await settle();
+    await waitFor(async () => (await calls()).some((args) => args[3] === "release"));
+    assert.deepEqual(messages, []);
+    assert.deepEqual((await calls()).at(-1), ["receipt", "--session", session, "release", "receipt-first"]);
+    await publish({ grant, message: "second" });
+    wake.observe("mailbox_changed");
+    await waitFor(() => messages.length === 1);
+    assert.equal(messages[0].message.details.receipt, "receipt-second");
+});
+
+test("a trusted inline Pi grant retains its own wake path", async (t) => {
+    const { wake, messages, calls, settle } = await fixture(t, { grant: null, message: "first" }, grant);
+    wake.observe("ready");
+    await settle();
+    await waitFor(() => messages.length === 1);
+    assert.deepEqual((await calls()).map(([command]) => command), ["candidates", "receipt"]);
+});
+
+test("stock Pi follows two arrivals in the same native session", {
+    skip: process.env.REASONBRAID_TEST_STOCK_PI !== "1",
+}, async (t) => {
+    const { directory, env, calls, publish } = await mailboxFixture({ grant, version: 0 });
+    const requests = [];
+    const provider = createServer(async (request, response) => {
+        if (request.url !== "/v1/chat/completions") {
+            response.writeHead(404).end();
+            return;
+        }
+        let body = "";
+        for await (const chunk of request) {
+            body += chunk;
+        }
+        requests.push(JSON.parse(body));
+        response.writeHead(200, { "Content-Type": "text/event-stream" });
+        const fields = { id: "chatcmpl-fixture", object: "chat.completion.chunk", model: "fixture" };
+        for (const choice of [
+            { index: 0, delta: { role: "assistant", content: "Fixture response." }, finish_reason: null },
+            { index: 0, delta: {}, finish_reason: "stop" },
+        ]) {
+            response.write(`data: ${JSON.stringify({ ...fields, choices: [choice] })}\n\n`);
+        }
+        response.end("data: [DONE]\n\n");
+    });
+    let child;
+    let exited;
+    t.after(async () => {
+        if (child) {
+            child.stdin.end();
+            const timeout = setTimeout(() => child.kill("SIGKILL"), 2000);
+            await exited;
+            clearTimeout(timeout);
+        }
+        await new Promise((resolve) => provider.close(resolve));
+        await rm(directory, { recursive: true, force: true });
+    });
+    await new Promise((resolve, reject) => {
+        provider.once("error", reject);
+        provider.listen(0, "127.0.0.1", resolve);
+    });
+    const agentDir = join(directory, "agent");
+    await mkdir(agentDir);
+    await writeFile(join(agentDir, "models.json"), JSON.stringify({
+        providers: {
+            "rb-fixture": {
+                baseUrl: `http://127.0.0.1:${provider.address().port}/v1`,
+                api: "openai-completions", apiKey: "fixture", models: [{ id: "fixture" }],
+            },
+        },
+    }));
+    const extension = join(directory, "extension.mjs");
+    const mailbox = fileURLToPath(new URL("../../crates/reasonbraid-cli/integrations/pi/mailbox.mjs", import.meta.url));
+    await writeFile(extension, `import mailbox from ${JSON.stringify(mailbox)};\nexport default (pi) => mailbox(pi, { role: ${JSON.stringify(role)}, follow: true });\n`);
+
+    child = spawn("pi", ["--mode", "rpc", "--offline", "--approve", "--no-extensions", "--no-mcp",
+        "--no-tools", "--no-context-files", "--provider", "rb-fixture", "--model", "fixture",
+        "--thinking", "off", "--session-id", session, "--extension", extension], {
+        cwd: directory,
+        env: {
+            PATH: env.PATH,
+            RB_PI_HOST_CONTROL_STATE: env.RB_PI_HOST_CONTROL_STATE,
+            RB_PI_HOST_CONTROL_LOG: env.RB_PI_HOST_CONTROL_LOG,
+            PI_CODING_AGENT_DIR: agentDir,
+            TMPDIR: directory,
+            TMP: directory,
+            TEMP: directory,
+            BUN_INSTALL_CACHE_DIR: join(directory, "bun-cache"),
+            XDG_CACHE_HOME: join(directory, "cache"),
+            NO_PROXY: "localhost,127.0.0.1",
+        },
+        stdio: ["pipe", "pipe", "pipe"],
+    });
+    const records = [];
+    let stderr = "";
+    child.stderr.setEncoding("utf8").on("data", (text) => { stderr += text; });
+    const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
+    lines.on("line", (line) => records.push(JSON.parse(line)));
+    exited = new Promise((resolve) => {
+        child.once("error", (error) => { stderr += error.message; resolve(); });
+        child.once("exit", resolve);
+    });
+    const waitForPi = (condition) => waitFor(() => {
+        assert.equal(child.exitCode, null, stderr);
+        return condition();
+    }, 10000);
+    const rpc = (id, type, fields = {}) => child.stdin.write(JSON.stringify({ id, type, ...fields }) + "\n");
+    const identity = () => records.find((record) => record.id === "identity");
+    rpc("identity", "get_state");
+    await waitForPi(identity);
+    assert.equal(identity().data?.sessionId, session, stderr);
+    rpc("warmup", "prompt", { message: "Fixture ordinary turn." });
+    await waitForPi(() => records.some((record) => record.type === "agent_settled"));
+    assert.equal(requests.length, 1, stderr);
+
+    for (const [index, message] of ["first", "second"].entries()) {
+        await publish({ grant, message, version: index + 1 });
+        await waitForPi(async () => (await calls()).some((args) => args[3] === "settle" && args[4] === `receipt-${message}`));
+        assert.equal(requests.length, index + 2, stderr);
+        assert.match(JSON.stringify(requests.at(-1)), /Check the ReasonBraid mailbox/);
+    }
+    rpc("end", "get_state");
+    await waitForPi(() => records.some((record) => record.id === "end"));
+    assert.equal(records.find((record) => record.id === "end").data?.sessionId, session, stderr);
+});

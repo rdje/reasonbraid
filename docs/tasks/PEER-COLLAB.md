@@ -53105,12 +53105,37 @@ silently promoted.
                   Qualification: source and formatting complete. The
                     rebuilt CLI and stock runtime are owned by `.9.7.3.4`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.1.4.2`
-                  Status: `pending` — consume the host grant in the shipped Pi extension.
-                  Owner: engineering, installed Pi admission and launch.
+                  Status: `done` — consume the host grant in the shipped Pi extension.
+                  Owner: REASONBRAID-REPAIR-2043 after clean `0da0e5ff`.
                   Acceptance: automatically observe the host profile on
                     trusted session start and before native admission.
                     Preserve inline grant compatibility and exact pending
                     receipts. Qualify actual stock idle and repeated wakes.
+                  Scope: the trusted managed follower obtains the exact
+                    host grant automatically when an inline grant is absent.
+                    Retain the native settled and approval boundaries. The
+                    combined rebuilt CLI control stays in `.9.7.3.4`.
+                  Qualification: stock Pi 1.8.0 passed two arrival-triggered
+                    turns in the same RPC session with a synthetic mailbox
+                    and loopback provider. A focused control passed grant
+                    revocation and release of an unused exact receipt.
+                - ID: `PEER-COLLAB.7.3.1.9.7.1.4.3`
+                  Status: `pending` — recover an exact enrolled Pi session after ordinary exit.
+                  Owner: engineering, Pi managed owner and saved-session recovery.
+                  Priority: after DSH enrollment and before the combined
+                    five-harness wake rollout.
+                  Source reproduction: exit an enrolled Pi session using
+                    the managed follower. `session_shutdown` closes the
+                    extension's subscription, and the managed listener
+                    only exposes the Pi grant. It has no Pi process owner
+                    to resume on a later arrival.
+                  Impact: eligible mail received after Pi exits stays
+                    queued until the original conversation opens again.
+                  Acceptance: exercise an arrival with the Pi session
+                    absent, reopen through its exact native session and
+                    workspace, and finish the exact wake. Preserve native
+                    approval or interruption holds, exclusive ownership,
+                    pending receipts and host grant revocation.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.5`
                 Status: `pending` — provision the exact DSH supervisor during host setup.
                 Owner: engineering, DSH enrollment and recovery.
@@ -53365,7 +53390,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.2` | `pending` | Connect the installed Pi extension to its exact host enrollment grant. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.5` | `pending` | Provision the exact DSH supervisor during host-managed enrollment. |
+| 1vh2 | `PEER-COLLAB.7.3.1.9.7.1.4.2` | `done` | Stock Pi completed two arrival-triggered turns in the same session through the host-profile extension path. The rebuilt CLI and absent-session recovery remain owned separately. |
 | 1vh1 | `PEER-COLLAB.7.3.1.9.7.1.4.1` | `done` | The checkout binds a private Pi profile at enrollment and exposes an exact live grant lookup. Rebuilt-binary qualification remains queued. |
 | 1vh0 | `PEER-COLLAB.7.3.1.9.7.1.3` | `done` | The checkout installs the Kimi lifecycle pairing and post-close wake grant at enrollment. Rebuilt-binary qualification remains queued. |
 | 1vgz | `PEER-COLLAB.7.3.1.9.7.1.2` | `done` | The checkout binds the first managed Claude Code launch and grant during host enrollment. Rebuilt-binary qualification remains queued. |
@@ -98809,3 +98835,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Add a real-binary control for native work-directory and session matching, replay, pause, removal and separate listener state. Actual execution remains pending in the named binary window.
 - [x] **LOCKSTEP** — Update the mdBook's Pi CLI and native harness chapters. `make book` passed. Record the observed host handoff with its native observation limits. Continue with the shipped Pi extension in `PEER-COLLAB.7.3.1.9.7.1.4.2`.
 - Commit: REASONBRAID-REPAIR-2042 (leaf PEER-COLLAB.7.3.1.9.7.1.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.4.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2043 | Use the exact host grant in the managed Pi extension
+- Behavior: The trusted managed follower checks the exact host profile when inline wake settings are absent. It rechecks the grant after reservation, releases a confirmed unused receipt on revocation, and completes native receipts using the exact Pi turn. Explicit inline configuration retains priority.
+- Limits: Stock Pi 1.8.0 ran against a synthetic mailbox and a loopback provider. The fixture supplied the host grant through the same CLI interface. The combined rebuilt CLI control is pending under `PEER-COLLAB.7.3.1.9.7.3.4`. Exact Pi recovery after process exit is owned by `PEER-COLLAB.7.3.1.9.7.1.4.3` before shared rollout.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The CLI could return an enrolled Pi grant, while the managed extension required a separate inline `wake` grant to request a turn.
+- [x] **ROOT CAUSE** — The existing observer initialized only from the static extension configuration. It had no way to refresh the live grant or check revocation after making a reservation.
+- [x] **FIX** — Read the live grant before eligible work and recheck it before native submission. Release the exact unused receipt using the CLI's `idle` result, while preserving uncertain or dispatched receipts and ordinary-idle checks.
+- [x] **FOCUSED CHECK / ADDRESSED** — `REASONBRAID_TEST_STOCK_PI=1 python3 -B scripts/project_env.py node --test scripts/tests/test_pi_host_wake.mjs` passed four tests. Stock Pi 1.8.0 handled two arrivals in the same native RPC session and issued both settlement commands to the isolated mailbox fixture. Both module syntax checks and `git diff --check` passed.
+- [x] **NO REGRESSION** — The focused controls preserve an inline grant and release an unused receipt after injected revocation, then admit a later message after the grant is restored. The stock fixture uses a private agent directory, a synthetic provider key and loopback transport.
+- [x] **LOCKSTEP** — Update the mdBook's Pi CLI and harness chapters with the managed path, examples and verification scope. `make book` passed. Track the absent-session gap and continue with DSH enrollment in `PEER-COLLAB.7.3.1.9.7.1.5`.
+- Commit: REASONBRAID-REPAIR-2043 (leaf PEER-COLLAB.7.3.1.9.7.1.4.2).

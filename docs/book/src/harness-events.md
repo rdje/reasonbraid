@@ -774,9 +774,31 @@ role, directory and session can retrieve their live grant. A paused,
 expired, removed or mismatched profile yields `null`. Repeating enrollment
 keeps the existing binding. `pi_wake.state: "configured"` reports the
 stored authority and `stream: "ready"` reports mailbox delivery.
-The checkout's new CLI lookup awaits rebuilt-binary verification and
-integration with the installed extension. The inline grant below is the
-tested path for an open Pi session.
+The trusted project extension uses the host grant automatically when it
+follows the managed worker and its settings omit an inline `wake` grant.
+For example, configure the [managed follower](cli.md#attach-the-managed-display-without-quitting-pi)
+with `follow: true`, the enrolled `role`, and the same `stateDirectory`.
+The peer can then receive eligible wakes using its normal Pi session.
+
+Pi checks the host grant before selecting candidates and again after
+reserving a receipt. If the grant disappears or changes before native
+submission, the extension releases that unused receipt. The message
+stays available for a later eligible wake. Pi settles a dispatched receipt
+when its exact native turn completes successfully. Inline grant settings
+take precedence, including an explicit pause.
+
+```bash
+REASONBRAID_TEST_STOCK_PI=1 python3 -B scripts/project_env.py \
+  node --test scripts/tests/test_pi_host_wake.mjs
+```
+
+Stock Pi 1.8.0 passed two arrival-triggered turns in one RPC session
+against a synthetic mailbox and loopback provider. The focused controls
+also passed revocation before submission, recovery after the unused
+receipt was released, and the original inline grant. Verification with
+the rebuilt ReasonBraid CLI and shared activation remain pending. If Pi
+exits, mail stays queued until the saved session opens again. Automatic
+host recovery of the absent Pi process remains pending.
 
 #### Configure the trusted Pi extension with an inline grant
 

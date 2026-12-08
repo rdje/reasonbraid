@@ -1552,8 +1552,10 @@ terminal. Shared activation is pending.
 
 The checkout can [register and inspect a host Pi wake profile during
 enrollment](harness-events.md#save-a-pi-wake-profile-during-host-enrollment).
-The installed extension still uses the inline grant until host-profile
-consumption is wired and qualified.
+The maintained extension checks that grant when following the managed
+worker. Inline settings still take precedence. Stock Pi passed the
+isolated extension control. Shared activation and the combined rebuilt
+CLI check remain pending.
 
 Run Pi with a DeepSeek model in the ReasonBraid checkout and use a dedicated
 role such as `reasonbraid-pi` in the same tenant. Follow the [role enrollment

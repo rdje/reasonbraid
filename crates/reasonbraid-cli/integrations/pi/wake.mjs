@@ -20,11 +20,12 @@ function parseGrant(grant, ctx, role) {
         || !(Number.isFinite(since) && Number.isFinite(expiresAt) && since < expiresAt)) {
         return;
     }
-    return { ...grant, since, expiresAt };
+    return { role, session: grant.session, senders: grant.senders, kinds: grant.kinds, since, expiresAt };
 }
 
 async function mailboxWake(session, args) {
-    const { stdout } = await exec("rb", ["mailbox", "wake", "--as", session.grant.role, ...args], {
+    const roleArgs = session.role === undefined ? [] : ["--as", session.role];
+    const { stdout } = await exec("rb", ["mailbox", "wake", ...roleArgs, ...args], {
         cwd: session.ctx.cwd,
         env: session.env,
         signal: session.abort.signal,
@@ -34,19 +35,36 @@ async function mailboxWake(session, args) {
     return JSON.parse(stdout);
 }
 
-const receiptArgs = (session) => ["receipt", "--session", session.grant.session];
+const receiptArgs = (session) => ["receipt", "--session", session.id];
 
-export function createMailboxWake(pi, grant) {
-    if (!grant || grant.enabled === false) {
+function activeGrant(grant) {
+    const now = Date.now();
+    return grant && now >= grant.since && now < grant.expiresAt;
+}
+
+async function currentGrant(session) {
+    if (session.inlineGrant) {
+        return session.inlineGrant;
+    }
+    try {
+        const grant = await mailboxWake(session, ["pi-grant", "--session", session.id]);
+        return grant && parseGrant(grant, session.ctx, session.role ?? grant.role);
+    } catch {
+        // An older CLI or a missing host profile leaves the display usable.
+        return undefined;
+    }
+}
+
+export function createMailboxWake(pi, inlineGrant) {
+    if (inlineGrant !== undefined && (!inlineGrant || inlineGrant.enabled === false)) {
         return;
     }
     let active;
 
-    function mayRequest(session) {
-        const now = Date.now();
+    function mayRequest(session, grant) {
         return active === session && session.online && session.ordinaryIdle && !session.uiBlocked
-            && !session.receipt && now >= session.grant.since && now < session.grant.expiresAt
-            && session.ctx.sessionManager.getSessionId() === session.grant.session
+            && !session.receipt && (!grant || activeGrant(grant))
+            && session.ctx.sessionManager.getSessionId() === session.id
             && session.ctx.isIdle() && !session.ctx.hasPendingMessages();
     }
 
@@ -57,24 +75,33 @@ export function createMailboxWake(pi, grant) {
         session.checking = true;
         session.dirty = false;
         try {
-            const args = ["candidates", "--since", new Date(session.grant.since).toISOString(),
+            const grant = await currentGrant(session);
+            if (!activeGrant(grant)) {
+                return;
+            }
+            if (!mayRequest(session)) {
+                session.dirty = true;
+                return;
+            }
+            session.role = grant.role;
+            const args = ["candidates", "--since", new Date(grant.since).toISOString(),
                 "--limit", "200"];
-            for (const sender of session.grant.senders) {
+            for (const sender of grant.senders) {
                 args.push("--sender", sender);
             }
-            for (const kind of session.grant.kinds) {
+            for (const kind of grant.kinds) {
                 args.push("--kind", kind);
             }
             const cursors = new Set();
             let after;
             do {
-                if (!mayRequest(session)) {
+                if (!mayRequest(session, grant)) {
                     session.dirty = true;
                     return;
                 }
                 const page = await mailboxWake(session, after ? [...args, "--after", after] : args);
                 for (const message of page.message_ids) {
-                    if (!mayRequest(session)) {
+                    if (!mayRequest(session, grant)) {
                         session.dirty = true;
                         return;
                     }
@@ -85,7 +112,18 @@ export function createMailboxWake(pi, grant) {
                     if (result.status !== "reserved") {
                         return;
                     }
-                    if (!mayRequest(session)) {
+                    if (!session.inlineGrant
+                        && JSON.stringify(await currentGrant(session)) !== JSON.stringify(grant)) {
+                        if (active === session) {
+                            session.receipt = result.receipt.id;
+                            const released = await mailboxWake(session, [...receiptArgs(session), "release", session.receipt]);
+                            if (released.status === "idle") {
+                                session.receipt = undefined;
+                            }
+                        }
+                        return;
+                    }
+                    if (!mayRequest(session, grant)) {
                         if (active === session) {
                             session.receipt = result.receipt.id;
                             session.ctx.ui.notify(
@@ -170,9 +208,12 @@ export function createMailboxWake(pi, grant) {
     });
 
     return {
-        start(ctx, role, env) {
-            const parsed = parseGrant(grant, ctx, role);
-            if (!parsed) {
+        start(ctx, role, env, follow) {
+            if (inlineGrant === undefined && (!follow || !ctx.isProjectTrusted())) {
+                return false;
+            }
+            const parsed = inlineGrant && parseGrant(inlineGrant, ctx, role);
+            if (inlineGrant && !parsed) {
                 ctx.ui.notify(
                     "ReasonBraid mailbox wake needs a trusted grant for this exact role and Pi session.",
                     "warning",
@@ -182,7 +223,9 @@ export function createMailboxWake(pi, grant) {
             active = {
                 ctx,
                 env,
-                grant: parsed,
+                role,
+                id: ctx.sessionManager.getSessionId(),
+                inlineGrant: parsed,
                 abort: new AbortController(),
                 online: false,
                 ordinaryIdle: false,

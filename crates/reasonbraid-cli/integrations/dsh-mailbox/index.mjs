@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { realpathSync, statSync } from "node:fs";
 import { resolve } from "node:path";
+import { watchMailbox } from "./listener.mjs";
 
 export const inject = ["agents", "sessions"];
 
@@ -13,6 +14,11 @@ function name(value) {
         && value === value.trim() && !/\p{Cc}/u.test(value);
 }
 
+function relativePath(value) {
+    return name(value) && value.split("/").every((part) =>
+        part && ![".", "..", ".git"].includes(part) && !part.includes("\\"));
+}
+
 function workspaceRoot(cwd) {
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
     return realpathSync(execFileSync("git", ["rev-parse", "--show-toplevel"], {
@@ -22,8 +28,7 @@ function workspaceRoot(cwd) {
 
 function pairing(config) {
     const { role, session, workspace = "." } = config ?? {};
-    if (!name(role) || !name(session) || !name(workspace) || (workspace !== "."
-        && workspace.split("/").some((part) => !part || [".", "..", ".git"].includes(part) || part.includes("\\")))) {
+    if (!name(role) || !name(session) || (workspace !== "." && !relativePath(workspace))) {
         throw new Error("Supply the exact saved role, DSH session and worktree-relative directory.");
     }
     const root = workspaceRoot(process.cwd());
@@ -33,7 +38,7 @@ function pairing(config) {
         || metadata.dev !== statSync(root).dev || workspaceRoot(cwd) !== root) {
         throw new Error("The DSH mailbox pairing must use this worktree's physical directory.");
     }
-    return { role, session, cwd };
+    return { role, session, cwd, root };
 }
 
 export function apply(ctx, config) {
@@ -101,7 +106,7 @@ export function apply(ctx, config) {
     });
     attach(ctx.agents.get(binding.session));
 
-    ctx.provide("reasonbraidMailboxPairing", Object.freeze({
+    const service = Object.freeze({
         state,
         submit(role, session, receipt) {
             if (typeof receipt !== "string" || !RECEIPT_ID.test(receipt)) return "invalid_receipt";
@@ -137,5 +142,13 @@ export function apply(ctx, config) {
             wake = undefined;
             return "settled";
         },
-    }));
+    });
+    ctx.provide("reasonbraidMailboxPairing", service);
+    if (config.grant !== undefined) {
+        if (!relativePath(config.grant)) throw new Error("Supply a worktree-relative DSH wake grant path.");
+        if (!process.env.DSH_HOME || workspaceRoot(process.env.DSH_HOME) !== binding.root) {
+            throw new Error("Use a private worktree DSH profile for automatic mailbox wake.");
+        }
+        watchMailbox(ctx, binding, service, config.grant);
+    }
 }

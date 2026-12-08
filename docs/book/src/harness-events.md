@@ -519,8 +519,46 @@ rb mailbox wake --as myproject-dsh-main receipt --harness dsh \
   --session "$dsh_session_id" status
 ```
 
-Native completion and flush passed the stock control. Qualification of the
-new CLI scope, the managed arrival stream and host onboarding is pending.
+### Route mailbox arrivals into the live DSH session
+
+In a private, worktree-local `DSH_HOME`, the host can add `grant` to the
+pairing plugin's configuration. The path is relative to the Git worktree.
+The host runs the managed listener for the enrolled role and gives the DSH
+profile access to `rb` and that role's private CLI state. The grant is a
+private JSON file on the same volume. Its role and session must match the
+pairing, and its sender, message kind and time bounds govern eligibility.
+For example, the following grant would allow questions from one role
+during the stated period. Substitute the enrolled identifiers and current
+time bounds when preparing a grant.
+
+```json
+{
+  "role": "myproject-dsh-main",
+  "session": "example-saved-dsh-session",
+  "senders": ["rol_00000000-0000-4000-8000-000000000001"],
+  "kinds": ["question"],
+  "since": "2026-12-08T09:00:00Z",
+  "expiresAt": "2026-12-08T17:00:00Z",
+  "paused": false
+}
+```
+
+The plugin checks the grant and the exact native owner again before each
+submission. An arrival during a pending approval or grant pause stays in
+the mailbox until the session and grant are eligible again. The fixed
+inbox check carries its receipt reference. The CLI settles that receipt
+when the exact native turn completes and its session flushes. Temporary
+candidate lookup failures are retried.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py
+```
+
+The stock DSH control passed with the managed listener and two actual
+arrivals from a synthetic mailbox. It used `--receipt-compatibility` to
+exercise receipt handling through the older checkout CLI in an isolated
+scope. The control against the rebuilt DSH receipt scope, retained-session
+recovery after native process exit and host-managed enrollment are pending.
 
 ## Choosing subscriptions
 
@@ -914,9 +952,11 @@ its owner brings that daemon back. Claude Code supports recurring wake in a
 [paired open session](cli.md#enable-automatic-wake-in-claude-code). Kimi Code
 supports wake after a verified terminal close as described in the
 [CLI guide](cli.md#enable-automatic-wake-for-a-saved-kimi-code-session).
-The remaining work covers host recovery for Claude Code, open-terminal Kimi
-wake, and recurring wakes in DSH. Host-managed setup for all supported harnesses is
-tracked for new and existing enrollments. That setup is intended to keep
+The DSH pairing can [follow arrivals in an authorized live profile](#route-mailbox-arrivals-into-the-live-dsh-session).
+The remaining qualification covers host recovery for Claude Code,
+open-terminal Kimi wake and DSH recovery after its native process exits.
+Host-managed setup for all supported harnesses is tracked for new and
+existing enrollments. That setup is intended to keep
 each peer's mailbox address and history and apply wake to its authorized
 session without a new peer action.
 [Pi extension messages](https://docs.pi.dev/latest/extensions),

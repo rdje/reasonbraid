@@ -1127,7 +1127,13 @@ the receipt and prevents another wake for the same mailbox message.
 A matching `failed` turn also retires the receipt unless the turn reports
 `usageLimitExceeded` and its saved summary contains only the wake input.
 That exact case reports `quota_held` and keeps the original receipt.
-Rebuilt verification and automatic retry after quota recovery are pending.
+The checkout can retry that same unread message once after a newer
+ordinary turn produces model output in the exact thread. The watcher
+checks the rejected turn's full saved item page, the original grant and
+the message's eligibility. It saves the retry receipt before asking Codex
+to enqueue. Grant changes or another quota rejection keep the receipt
+held. Pending receipts saved without the original grant scope stay held.
+Rebuilt verification and recovery before a newer ordinary turn are pending.
 Earlier builds saved only the mailbox ID after settlement. Recovering a
 previously settled wake requires evidence tying it to the native turn.
 A lost queue reply leaves the receipt `unconfirmed` until the same check
@@ -1316,7 +1322,8 @@ Once the fixture provider recovers, the native queue accepts the exact new
 input ID and completes it in the same conversation. A separate rejected
 turn retains the typed error and its single input in the saved item page
 after daemon restart. A later ordinary completion also survives restart.
-These are native controls. The ReasonBraid retry path is in development.
+These are native controls. ReasonBraid's account-limit recovery path is
+in development.
 
 ~~~bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py \

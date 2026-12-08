@@ -66,6 +66,18 @@ impl Grant {
         }
         Ok(())
     }
+
+    fn retry_scope(&self) -> String {
+        let scope = json!([
+            self.pairing.role_id,
+            self.pairing.thread_id,
+            self.since,
+            self.expires_at,
+            self.senders,
+            self.kinds
+        ]);
+        format!("{:x}", Sha256::digest(scope.to_string()))
+    }
 }
 
 impl<P> Grant<P> {
@@ -95,6 +107,10 @@ struct Wake {
     message_id: MailboxMessageRef,
     client_id: String,
     submitted: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    retry_scope: Option<String>,
+    #[serde(default)]
+    retried: bool,
 }
 
 impl Ledger {
@@ -122,6 +138,7 @@ async fn candidate(
     role: &str,
     grant: &Grant,
     ledger: &Ledger,
+    wanted: Option<&MailboxMessageRef>,
 ) -> Result<Option<MailboxMessageRef>, CliError> {
     let senders = grant.senders.iter().map(ToString::to_string).collect();
     let mut after = None;
@@ -140,7 +157,7 @@ async fn candidate(
         if let Some(message) = page
             .message_ids
             .into_iter()
-            .find(|id| !ledger.settled.contains(id))
+            .find(|id| wanted.is_none_or(|wanted| wanted == id) && !ledger.settled.contains(id))
         {
             return Ok(Some(message));
         }
@@ -270,28 +287,44 @@ async fn attempt(
         return Ok(Status::InactiveGrant);
     }
     let mut ledger = Ledger::load(record)?;
+    let scope = grant.retry_scope();
+    let mut retry = None;
     if let Some(pending) = ledger.pending.take() {
-        match wake::receipt_outcome(&grant.pairing, &pending.client_id).await? {
+        let allow_retry =
+            !pending.retried && pending.retry_scope.as_deref() == Some(scope.as_str());
+        match wake::receipt_outcome(&grant.pairing, &pending.client_id, allow_retry).await? {
             wake::ReceiptOutcome::Unfinished if pending.submitted => return Ok(Status::Pending),
             wake::ReceiptOutcome::Unfinished => return Ok(Status::Unconfirmed),
             wake::ReceiptOutcome::QuotaHeld => return Ok(Status::QuotaHeld),
-            wake::ReceiptOutcome::Settled => (),
+            wake::ReceiptOutcome::RetryAfter(turn) => retry = Some((pending, turn)),
+            wake::ReceiptOutcome::Settled => {
+                ledger.settled.push(pending.message_id);
+                ledger.save(record)?;
+            }
         }
-        ledger.settled.push(pending.message_id);
-        ledger.save(record)?;
     }
 
-    let message_id = candidate(api, role, grant, &ledger).await?;
+    let wanted = retry.as_ref().map(|(pending, _)| &pending.message_id);
+    let mut message_id = candidate(api, role, grant, &ledger, wanted).await?;
     if !grant.active() {
         return Ok(Status::InactiveGrant);
+    }
+    if let Some((retired, _)) = retry.take_if(|_| message_id.is_none()) {
+        if !admitted()? {
+            return Ok(Status::InactiveGrant);
+        }
+        ledger.settled.push(retired.message_id);
+        ledger.save(record)?;
+        message_id = candidate(api, role, grant, &ledger, None).await?;
     }
     let Some(message_id) = message_id else {
         return Ok(Status::WaitingForMail);
     };
-    if !admitted()? {
+    if !grant.active() || !admitted()? {
         return Ok(Status::InactiveGrant);
     }
-    let Some(prepared) = wake::prepare(&grant.pairing).await? else {
+    let expected_turn = retry.as_ref().map(|(_, turn)| turn.as_str());
+    let Some(prepared) = wake::prepare(&grant.pairing, expected_turn).await? else {
         return Ok(Status::ThreadHeld);
     };
     if !grant.active() || !admitted()? {
@@ -300,10 +333,13 @@ async fn attempt(
 
     // Keep the correlation ID on disk before asking Codex to enqueue the input.
     let client_id = Uuid::now_v7().to_string();
+    let previous = retry.map(|(pending, _)| pending);
     ledger.pending = Some(Wake {
         message_id,
         client_id: client_id.clone(),
         submitted: false,
+        retry_scope: Some(scope),
+        retried: previous.is_some(),
     });
     ledger.save(record)?;
     match prepared
@@ -316,13 +352,13 @@ async fn attempt(
             Ok(Status::Submitted)
         }
         Ok(wake::Submission::Held) => {
-            ledger.pending = None;
+            ledger.pending = previous;
             ledger.save(record)?;
             Ok(Status::ThreadHeld)
         }
         Ok(wake::Submission::Unconfirmed) => Ok(Status::Unconfirmed),
         Err(error) => {
-            ledger.pending = None;
+            ledger.pending = previous;
             ledger.save(record)?;
             Err(error.into())
         }

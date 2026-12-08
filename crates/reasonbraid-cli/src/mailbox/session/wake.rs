@@ -26,6 +26,7 @@ pub(in crate::mailbox) enum ReceiptOutcome {
     Unfinished,
     Settled,
     QuotaHeld,
+    RetryAfter(String),
 }
 
 #[derive(Deserialize)]
@@ -52,6 +53,7 @@ struct WakeHistory {
 
 #[derive(Deserialize)]
 struct WakeTurn {
+    id: String,
     status: String,
     error: Option<TurnFailure>,
     items: Vec<WakeItem>,
@@ -63,6 +65,20 @@ struct WakeItem {
     kind: String,
     #[serde(rename = "clientId")]
     client_id: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SavedItems {
+    data: Vec<SavedItem>,
+    next_cursor: Value,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SavedItem {
+    turn_id: String,
+    item: WakeItem,
 }
 
 async fn bounded<T>(
@@ -118,6 +134,7 @@ async fn queue_is_empty(
 
 pub(in crate::mailbox) async fn prepare(
     pairing: &Pairing,
+    expected_turn: Option<&str>,
 ) -> Result<Option<PreparedWake>, Unavailable> {
     bounded(async {
         let mut socket = connect_codex_with(pairing, true).await?;
@@ -128,8 +145,10 @@ pub(in crate::mailbox) async fn prepare(
         }
         let latest = turns(&mut socket, pairing, 3, 1).await?;
         let previous_turn = match latest.into_iter().next() {
-            Some(turn) if completed(&turn) => Some(turn.id),
-            None if !is_saved => None,
+            Some(turn) if completed(&turn) && expected_turn.is_none_or(|id| id == turn.id) => {
+                Some(turn.id)
+            }
+            None if !is_saved && expected_turn.is_none() => None,
             _ => return Ok(None),
         };
         if !queue_is_empty(&mut socket, pairing, 4).await? {
@@ -221,6 +240,7 @@ impl PreparedWake {
 pub(in crate::mailbox) async fn receipt_outcome(
     pairing: &Pairing,
     client_id: &str,
+    allow_retry: bool,
 ) -> Result<ReceiptOutcome, Unavailable> {
     bounded(async {
         let mut socket = connect_codex(pairing).await?;
@@ -230,7 +250,8 @@ pub(in crate::mailbox) async fn receipt_outcome(
             &mut socket,
             3,
             "thread/turns/list",
-            json!({"threadId": pairing.thread_id, "itemsView": "summary", "limit": LIMIT}),
+            json!({"threadId": pairing.thread_id, "itemsView": "summary",
+                   "sortDirection": "desc", "limit": LIMIT}),
         )
         .await?;
         if latest.data.len() > LIMIT {
@@ -257,11 +278,47 @@ pub(in crate::mailbox) async fn receipt_outcome(
             .and_then(Value::as_str)
             == Some("usageLimitExceeded");
         Ok(match turn.status.as_str() {
-            "failed" if quota && turn.items.len() == 1 => ReceiptOutcome::QuotaHeld,
+            "failed" if quota && turn.items.len() == 1 => {
+                let later = latest.data.first().filter(|later| {
+                    later.id != turn.id
+                        && !later.id.is_empty()
+                        && later.status == "completed"
+                        && later.error.is_none()
+                        && later.items.iter().any(|item| item.kind == "agentMessage")
+                });
+                if let Some(later) = later.filter(|_| allow_retry && !turn.id.is_empty()) {
+                    if only_saved_input(&mut socket, pairing, &turn.id, client_id).await? {
+                        return Ok(ReceiptOutcome::RetryAfter(later.id.clone()));
+                    }
+                }
+                ReceiptOutcome::QuotaHeld
+            }
             "completed" if turn.error.is_none() => ReceiptOutcome::Settled,
             "interrupted" | "failed" => ReceiptOutcome::Settled,
             _ => ReceiptOutcome::Unfinished,
         })
     })
     .await
+}
+
+async fn only_saved_input(
+    socket: &mut Socket,
+    pairing: &Pairing,
+    turn_id: &str,
+    client_id: &str,
+) -> Result<bool, Unavailable> {
+    let items = request::<SavedItems>(
+        socket,
+        4,
+        "thread/items/list",
+        json!({"threadId": pairing.thread_id, "turnId": turn_id, "limit": 2}),
+    )
+    .await;
+    match items {
+        Ok(page) => Ok(page.next_cursor.is_null()
+            && matches!(page.data.as_slice(), [entry] if entry.turn_id == turn_id
+                && entry.item.kind == "userMessage" && entry.item.client_id.as_deref() == Some(client_id))),
+        Err(Unavailable::Protocol) => Ok(false),
+        Err(error) => Err(error),
+    }
 }

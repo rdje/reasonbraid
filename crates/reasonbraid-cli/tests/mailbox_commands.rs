@@ -686,6 +686,16 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
                     request["params"],
                     json!({"threadId":thread,"excludeTurns":true})
                 );
+            } else if method == "thread/items/list" {
+                assert_eq!(
+                    request["params"],
+                    json!({"threadId":thread,"turnId":"wake-turn","limit":2})
+                );
+                if result.as_ref() == Some(&Value::Null) {
+                    let ids = client_ids.lock().await;
+                    result = Some(json!({"data":[{"turnId":"wake-turn",
+                        "item":{"type":"userMessage","clientId":ids.last().unwrap().to_string()}}],"nextCursor":null}));
+                }
             } else if method == "thread/turns/list" {
                 let view = if expected == method {
                     "notLoaded"
@@ -704,10 +714,12 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
                     if let Some(extra) = turn.get("extraItem") {
                         items.push(extra.clone());
                     }
-                    result = Some(
-                        json!({"data":[{"id":"wake-turn","status":turn["status"],"error":turn["error"],
-                        "items":items}]}),
-                    );
+                    let mut data = Vec::new();
+                    if let Some(later) = turn.get("laterTurn") {
+                        data.push(later.clone());
+                    }
+                    data.push(json!({"id":"wake-turn","status":turn["status"],"error":turn["error"],"items":items}));
+                    result = Some(json!({"data":data}));
                 }
             }
             let Some(result) = result else { return };
@@ -725,9 +737,14 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
         assert!(!matches!(socket.next().await, Some(Ok(Message::Text(_)))));
     };
 
-    let run_with = async |steps, expected| {
+    let run_with_connections = async |connections: Vec<Vec<(&'static str, Option<Value>)>>,
+                                      expected| {
         let ((ok, out, err), ()) = tokio::time::timeout(Duration::from_secs(12), async {
-            tokio::join!(run(), check(steps))
+            tokio::join!(run(), async {
+                for steps in connections {
+                    check(steps).await;
+                }
+            })
         })
         .await
         .unwrap();
@@ -737,6 +754,7 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
             json!({"status":expected})
         );
     };
+    let run_with = async |steps, expected| run_with_connections(vec![steps], expected).await;
     let idle_wake = |turn_id, reply| {
         vec![
             ("thread/read", Some(idle.clone())),
@@ -961,6 +979,77 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
         )
         .await;
     }
+
+    let mut recovered = captured_history("failed", quota).unwrap();
+    recovered["laterTurn"] = json!({"id":"quota-recovered", "status":"completed", "error":null,
+                                    "items":[{"type":"agentMessage"}]});
+    let mut changed_grant = grant.clone();
+    changed_grant["senders"] = json!([sender, AgentRoleId::new()]);
+    let changed_input = changed_grant.to_string();
+    let ((ok, out, err), ()) = tokio::time::timeout(Duration::from_secs(12), async {
+        tokio::join!(
+            rb_with_input(&fixture, Some(&base), &args, Some(&changed_input)),
+            check(vec![
+                ("thread/read", Some(idle.clone())),
+                ("thread/turns/list:summary", Some(recovered.clone())),
+            ])
+        )
+    })
+    .await
+    .unwrap();
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({"status":"quota_held"})
+    );
+
+    run_with(
+        vec![
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list:summary", Some(recovered.clone())),
+            (
+                "thread/items/list",
+                Some(json!({"data":[],"nextCursor":"next-page"})),
+            ),
+        ],
+        "quota_held",
+    )
+    .await;
+
+    let proof = || {
+        vec![
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list:summary", Some(recovered.clone())),
+            ("thread/items/list", Some(Value::Null)),
+        ]
+    };
+    run_with_connections(
+        vec![
+            proof(),
+            vec![
+                ("thread/read", Some(idle.clone())),
+                ("thread/turns/list", Some(completed("different-turn"))),
+            ],
+        ],
+        "thread_held",
+    )
+    .await;
+    let previous_count = client_ids.lock().await.len();
+    run_with_connections(
+        vec![proof(), idle_wake("quota-recovered", Some(Value::Null))],
+        "submitted",
+    )
+    .await;
+    assert_eq!(client_ids.lock().await.len(), previous_count + 1);
+    run_with(
+        vec![
+            ("thread/read", Some(idle.clone())),
+            ("thread/turns/list:summary", Some(recovered)),
+        ],
+        "quota_held",
+    )
+    .await;
+    assert_eq!(client_ids.lock().await.len(), previous_count + 1);
     server.abort();
 }
 

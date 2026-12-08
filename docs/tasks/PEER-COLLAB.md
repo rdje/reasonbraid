@@ -51537,11 +51537,29 @@ silently promoted.
                       accepts the exact queued input after the fixture provider
                       recovers, and retains later completion across restart.
                   - ID: `PEER-COLLAB.7.3.1.2.6.3.3.2.2`
-                    Status: `pending` — retry the same unread wake after verified recovery.
+                    Status: `active` — retry the same unread wake after verified recovery.
                     Owner: engineering, exact policy and one bounded replay.
                     Acceptance: prove the original dispatch had no completed
                       work, apply the same grant, confirm the message remains
                       eligible, and persist the bounded retry before enqueue.
+                    - ID: `PEER-COLLAB.7.3.1.2.6.3.3.2.2.1`
+                      Status: `done` — retry once after a later successful native turn.
+                      Owner: REASONBRAID-REPAIR-2062 after clean `0541cf19`.
+                      Acceptance: prove the full saved item page for the
+                        exact failed wake and a newer ordinary turn with
+                        model output. Match the original grant and unread
+                        message. Persist and bound the retry across restart.
+                      Qualification: stock Codex supplied the complete item
+                        page and later model output over the regular App
+                        Server connection. Rebuilt CLI controls stay under
+                        `PEER-COLLAB.7.3.1.9.7.3.1`.
+                    - ID: `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2`
+                      Status: `pending` — use verified quota recovery before another native turn.
+                      Owner: engineering, scoped native account quota observation.
+                      Acceptance: verify the same quota window or limit bucket
+                        with read-only structured evidence. Expose a known
+                        reset and admit a bounded retry for the same grant,
+                        exact saved wake and eligible message when it recovers.
                 - ID: `PEER-COLLAB.7.3.1.2.6.3.3.3`
                   Status: `pending` — repair proven legacy quota settlements.
                   Owner: engineering, existing Codex receipt migration before shared activation.
@@ -53743,7 +53761,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.2.6.3.3.2.2` | `pending` | Require exact recovery evidence and retry the original eligible Codex wake. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2` | `pending` | Verify a native quota reset and retry without requiring a newer ordinary turn. |
+| 1vhn | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.1` | `done` | The checkout retries once after exact saved-input proof and a later native model result. |
 | 1vhm | `PEER-COLLAB.7.3.1.2.6.3.3.2.1` | `done` | Stock Codex preserves exact quota evidence across restart and accepts a queued retry after fixture recovery. |
 | 1vhl | `PEER-COLLAB.7.3.1.9.7.2.1.2` | `pending` | Verify the existing Codex peer when its native App Server route is confirmed. |
 | 1vhk | `PEER-COLLAB.7.3.1.2.6.3.3.1` | `done` | The checkout retains the exact wake receipt with a typed quota failure and only the recorded wake input. |
@@ -99474,3 +99493,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native saved resumption retained both the exact failed turn and later ordinary completion. The item page showed one correlated input and no following page before and after restart.
 - [x] **LOCKSTEP** — Document the verified `systemError` behavior, native completion, recipe and open ReasonBraid retry work in the mdBook. Continue at `PEER-COLLAB.7.3.1.2.6.3.3.2.2`.
 - Commit: REASONBRAID-REPAIR-2061 (leaf PEER-COLLAB.7.3.1.2.6.3.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.3.3.2.2.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2062 | Retry an exact Codex wake after a verified ordinary completion
+- Behavior: The checkout permits one retry for the same eligible unread message after a later native turn produces model output in the paired thread. The complete item page proves the rejected turn recorded only the exact input. The original grant scope and retry budget survive process replacement, and an ambiguous enqueue stays correlated.
+- Limits: The stock test qualifies the native evidence. Linked CLI positives and refusals stay under `PEER-COLLAB.7.3.1.9.7.3.1`. Recovery before a newer ordinary turn remains under `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2`. Pending receipts saved without an original grant scope stay held.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — After an exact quota hold, an ordinary successful turn can establish recovery. The prior pending receipt still holds the original unread message indefinitely.
+- [x] **ROOT CAUSE** — The quota hold had no authorization and receipt transition for verified recovery. A terminal turn summary can identify the rejected input while the complete item page establishes what the failed turn recorded.
+- [x] **FIX** — Require a later completed turn with model output and the complete single correlated item page. Recheck the candidate under the original policy, pin the newer turn through final native admission, and persist the replacement correlation and one-retry boundary before enqueue.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. A stock Codex 0.174.0 control connection with no experimental capability request read the exact saved item page after restart and confirmed newer `agentMessage` output in the same thread. Provider exchanges were local fixtures.
+- [x] **NO REGRESSION** — The CLI integration control now covers a changed grant, incomplete item proof, a changed latest turn, one accepted retry and refusal to spend the retry again. The existing controls retain partial and ordinary settlement behavior.
+- [x] **LOCKSTEP** — Document the exact evidence and one retry, and distinguish quota-reset observation still in development. Continue at `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2`.
+- Commit: REASONBRAID-REPAIR-2062 (leaf PEER-COLLAB.7.3.1.2.6.3.3.2.2.1).

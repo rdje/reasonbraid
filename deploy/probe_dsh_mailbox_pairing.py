@@ -99,7 +99,10 @@ def probe(binary, work, env, requests, release_busy):
         client.session = identity
         expect("unpaired")
         client.call("session/resume", {**scope, "sessionId": identity})
-        expect("held", "submit")
+        deadline = monotonic() + 8
+        while command(work, "state", ROLE, identity) == "held" and monotonic() < deadline:
+            sleep(0.05)
+        expect("idle")
         no_provider_request(requests)
 
         busy = client.prompt("Hold for message")

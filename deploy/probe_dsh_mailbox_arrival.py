@@ -2,13 +2,16 @@
 """Exercise managed ReasonBraid arrivals in the exact stock DSH session."""
 
 import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
 import shlex
 import shutil
+import signal
 import subprocess
 from tempfile import TemporaryDirectory
+from threading import Event
 from uuid import uuid4
 
 from probe_claude_cli_mailbox_wake import no_request_during_recheck, wait_for, write_private
@@ -17,7 +20,9 @@ from probe_claude_mailbox_wake import (
 )
 from probe_codex_mailbox_wake import mailbox_fixture, process, timestamp
 from probe_dsh_mailbox_pairing import PAIRING, ROLE
-from probe_dsh_mailbox_wake import APPROVAL_CALL, acp, approval_hold, approval_policy, dsh_environment
+from probe_dsh_mailbox_wake import (
+    APPROVAL_CALL, acp, approval_hold, approval_policy, dsh_environment, request_approval,
+)
 
 
 def prepare_client(work, rb, env, mailbox, role, compatibility):
@@ -50,7 +55,7 @@ fi
     return launcher
 
 
-def exercise(binary, rb, work, env, mailbox, role, sender, requests, arrive, compatibility):
+def exercise(binary, rb, work, env, mailbox, role, sender, requests, arrive, history, compatibility):
     client = prepare_client(work, rb, env, mailbox, role, compatibility)
     base = [str(client), "mailbox"]
     workspace = work / "workspace"
@@ -67,7 +72,7 @@ def exercise(binary, rb, work, env, mailbox, role, sender, requests, arrive, com
     grant_path = work / "wake.json"
     grant = {"role": ROLE, "session": identity, "senders": [sender], "kinds": ["question"],
              "since": timestamp(-60), "expiresAt": timestamp(300), "paused": False}
-    write_private(grant_path, grant)
+    write_private(grant_path, dict(grant, paused=True))
     config = {"role": ROLE, "session": identity, "workspace": str(workspace.relative_to(ROOT)),
               "grant": str(grant_path.relative_to(ROOT))}
     with patch.open("a") as output:
@@ -95,19 +100,24 @@ def exercise(binary, rb, work, env, mailbox, role, sender, requests, arrive, com
         wait_for(exact, "the exact mailbox receipt to settle")
         no_provider_request(requests)
 
-    with process([*base, "listener", "run", "--activity", "quiet", "--as", ROLE], env,
-                 work / "listener.log", cwd=workspace) as listener:
-        wait_for(lambda: json.loads(run("listener", "status", "--stream"))["stream"] == "ready",
-                 "the actual managed listener to become ready")
+    @contextmanager
+    def managed_listener(label):
+        with process([*base, "listener", "run", "--activity", "quiet", "--as", ROLE], env,
+                     work / f"listener-{label}.log", cwd=workspace) as listener:
+            wait_for(lambda: json.loads(run("listener", "status", "--stream"))["stream"] == "ready",
+                     "the actual managed listener to become ready")
+            yield
+            run("listener", "stop")
+            require(listener.wait(timeout=8) == 0, "The managed listener did not stop normally")
+
+    def resume(native):
+        native.session = identity
+        native.call("session/resume", {**scope, "sessionId": identity})
+
+    with managed_listener("original"):
         with acp(binary, work, env, patch, "paired") as native:
-            native.session = identity
-            native.call("session/resume", {**scope, "sessionId": identity})
+            resume(native)
             first = arrive()
-            no_request_during_recheck(requests)
-            write_private(grant_path, dict(grant, paused=True))
-            ordinary = native.prompt("Ordinary recovery")
-            provider_request(requests, "ordinary")
-            native.completed(ordinary)
             no_request_during_recheck(requests)
             write_private(grant_path, grant)
             receive(first)
@@ -122,8 +132,33 @@ def exercise(binary, rb, work, env, mailbox, role, sender, requests, arrive, com
             approval_hold(native, work, requests, deliver_while_held)
             receive(awaiting_approval[0])
             native.call("session/close", {"sessionId": identity})
-        run("listener", "stop")
-        require(listener.wait(timeout=8) == 0, "The managed listener did not stop normally")
+
+    third = arrive()
+    history.clear()
+    with managed_listener("restarted"):
+        with acp(binary, work, env, patch, "reopened", exit_status=-signal.SIGKILL) as native:
+            resume(native)
+            receive(third)
+            require(history.is_set(), "The reopened mailbox wake lost the exact DSH conversation")
+            with acp(binary, work, env, patch, "competing") as other:
+                other.session = identity
+                response = other.response(other.send("session/resume", {**scope, "sessionId": identity}))
+                require("error" in response, "A second native runtime acquired the live DSH conversation")
+                no_provider_request(requests)
+            request_approval(native, requests)
+            fourth = arrive()
+            no_request_during_recheck(requests)
+            native.child.kill()
+
+        with acp(binary, work, env, patch, "interrupted") as native:
+            resume(native)
+            no_request_during_recheck(requests)
+            require(not (workspace / "permission-canary").exists(), "The interrupted approval executed the tool")
+            ordinary = native.prompt("Ordinary recovery")
+            provider_request(requests, "ordinary")
+            native.completed(ordinary)
+            receive(fourth)
+            native.call("session/close", {"sessionId": identity})
 
 
 def main():
@@ -138,14 +173,15 @@ def main():
     require(binary, "Install DeepSeek Harness before running the native control")
     parent = local_directory(ROOT, "target/dsh-mailbox-arrival-probe")
     role, sender = f"rol_{uuid4()}", f"rol_{uuid4()}"
+    history = Event()
     with (TemporaryDirectory(prefix="run-", dir=parent) as scratch,
-          provider_fixture(approval_call=APPROVAL_CALL) as (port, requests, _, _),
+          provider_fixture(resumed_history=history, approval_call=APPROVAL_CALL) as (port, requests, _, _),
           mailbox_fixture(role, sender) as (mailbox, arrive, _)):
         work = Path(scratch)
         exercise(binary, rb, work, dsh_environment(work, port), mailbox, role, sender, requests,
-                 arrive, args.receipt_compatibility)
+                 arrive, history, args.receipt_compatibility)
     scope = "older CLI with isolated compatible receipts" if args.receipt_compatibility else "exact DSH CLI receipts"
-    print(f"DSH MAILBOX ARRIVAL: two native wakes settled across pause and approval ({scope})")
+    print(f"DSH MAILBOX ARRIVAL: four wakes settled across pause, restart and approval ({scope})")
 
 
 if __name__ == "__main__":

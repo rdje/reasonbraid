@@ -151,9 +151,11 @@ def provider_fixture(*, resumed_history=None, approval_call=None):
             # A resumed Claude turn can merge consecutive user blocks.
             position, label = max((content.rfind(marker), label) for marker, label in INPUT_LABELS)
             last_content = request["messages"][-1]["content"]
-            if approval_call and isinstance(last_content, list) and any(
-                block.get("type") == "tool_result" and block.get("tool_use_id") == APPROVAL_CALL_ID
-                for block in last_content
+            # DSH can pair a restored tool result with a fresh ordinary or wake prompt.
+            if (approval_call and (position < 0 or label not in ("ordinary", "wake"))
+                and isinstance(last_content, list)
+                and any(block.get("type") == "tool_result" and block.get("tool_use_id") == APPROVAL_CALL_ID
+                        for block in last_content)
             ):
                 position, label = 0, "approval-result"
             if position < 0:

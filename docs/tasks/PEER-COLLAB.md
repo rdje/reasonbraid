@@ -52885,11 +52885,33 @@ silently promoted.
                     isolated receipt compatibility mode. The same control
                     with the exact DSH CLI scope is queued for the rebuilt CLI.
                 - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3`
-                  Status: `pending` — qualify DSH managed listener and native process restart.
+                  Status: `active` — qualify DSH managed listener and native process restart.
                   Owner: engineering, durable restart and repeated mail.
                   Acceptance: reopen only its exact retained session,
                     preserve the native hold, and qualify actual mailbox
                     arrivals and duplicate suppression before activation.
+                  - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.1`
+                    Status: `done` — restore ordinary readiness in the exact native owner.
+                    Owner: REASONBRAID-REPAIR-2032 after clean `09de104a`.
+                    Acceptance: read the native durable turn boundary after
+                      same-session ownership is acquired. Confirm prior
+                      ordinary completion permits actual new mail, and an
+                      interrupted approval remains held across process exit.
+                    Qualification: stock DSH passed the exact owner and
+                      four-arrival restart control with isolated older CLI
+                      receipts. The rebuilt receipt control remains pending.
+                  - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.2`
+                    Status: `pending` — reconcile an outstanding receipt at native restart.
+                    Owner: engineering, DSH receipt replay.
+                    Acceptance: recover the exact already-completed receipt
+                      without repeating its turn, retry proven unused
+                      reservations and preserve ambiguous or held outcomes.
+                  - ID: `PEER-COLLAB.7.3.1.9.6.2.2.3.3`
+                    Status: `pending` — start an authorized saved DSH session on eligible mail.
+                    Owner: engineering, DSH host recovery.
+                    Acceptance: catch up through the managed listener, reopen
+                      the exact independently eligible saved session, honor the
+                      native write owner and yield after the wake settles.
           - ID: `PEER-COLLAB.7.3.1.9.7`
             Status: `pending` — activate wake transparently across enrollments.
             Owner: engineering, director's default-on wake requirement.
@@ -53052,7 +53074,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.6.2.2.3` | `pending` | Qualify exact DSH session recovery and receipt replay across listener and native process restart. |
+| 1 | `PEER-COLLAB.7.3.1.9.6.2.2.3.2` | `pending` | Reconcile an outstanding receipt against exact native DSH evidence after restart. |
+| 1vgr | `PEER-COLLAB.7.3.1.9.6.2.2.3.1` | `done` | The stock runtime restored the exact ordinarily closed session and held the interrupted approval after process exit. |
 | 1vgq | `PEER-COLLAB.7.3.1.9.6.2.2.2` | `done` | The stock DSH listener settled two eligible arrivals across a held session, grant pause and native approval. |
 | 1vgp | `PEER-COLLAB.7.3.1.9.6.2.2.1` | `done` | The stock pairing confirms an exact flushed turn, and the DSH CLI receipt scope is implemented. |
 | 1vgo | `PEER-COLLAB.7.3.1.9.6.2.1` | `done` | The stock DSH plugin submitted a fixed wake with its exact receipt into the paired idle conversation. |
@@ -98332,3 +98355,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The fixture kept the first arrival queued while the session was held and the grant was paused, deferred the second during a real native approval, and found no extra provider requests after either receipt settled.
 - [x] **LOCKSTEP** — Update the mdBook with the plugin's host grant and supported arrival behavior, the isolated compatibility scope and the remaining restart qualification. Continue under `PEER-COLLAB.7.3.1.9.6.2.2.3`.
 - Commit: REASONBRAID-REPAIR-2031 (leaf PEER-COLLAB.7.3.1.9.6.2.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.6.2.2.3.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2032 | Restore ordinary readiness in the exact reopened DSH session
+- Behavior: When the pairing attaches to the exact native owner, it can establish ordinary idle from the most recent owner-local durable turn. It scans through DSH's public read handle in bounded pages and discards results overtaken by a live turn or approval transition. A closed ordinary turn permits catch-up after reopen. An interrupted or unconfirmed turn keeps wake held.
+- Limits: DSH 0.2.2-rc.5 passed with stock ACP and the older checkout CLI's isolated receipt compatibility mode. Host-initiated reopen, outstanding receipt replay, and the control with the rebuilt DSH CLI scope remain pending. The published persistence contract describes exclusive ownership and the interruption record. [DSH 0.2.2-rc.5 session persistence](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/docs/subsystems/persistence.md)
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The previous pairing held every reopened DSH conversation until a fresh ordinary turn. An eligible arrival after a completed native turn and clean restart still required a new prompt.
+- [x] **ROOT CAUSE** — The live pairing only saw newly emitted turn events. The stock runtime keeps the exact completed turn in its native durable log and records interruption on resuming an incomplete turn.
+- [x] **FIX** — Verify the retained boundary through the public native flush and read handle after attaching to the exact owner. Ignore fork-inherited history and results superseded by newer live admission events. Update the synthetic provider to recognize a fresh ordinary or wake prompt that accompanies a restored tool result.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py --receipt-compatibility` settled four arrivals. A message accepted by the synthetic mailbox while both the listener and native process were down woke the same saved conversation after they reopened, with the original history and without an intervening manual prompt.
+- [x] **NO REGRESSION** — The same control refused a competing native process, held a fourth message after abrupt exit during actual approval, then settled it after a distinct ordinary turn. The permission canary stayed absent, and no extra provider requests followed settlement. The stock pairing control and `deploy/probe_claude_cli_mailbox_wake.py --approval-control` also passed. `node --check` and `git diff --check` passed.
+- [x] **LOCKSTEP** — Update the mdBook with recovered ordinary readiness, preserved holds and remaining host and receipt work. Correct the CLI table's obsolete claim that the checkout lacks a DSH wake integration. Continue under `PEER-COLLAB.7.3.1.9.6.2.2.3.2`.
+- Commit: REASONBRAID-REPAIR-2032 (leaf PEER-COLLAB.7.3.1.9.6.2.2.3.1).

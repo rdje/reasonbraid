@@ -3,7 +3,7 @@ import { realpathSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { watchMailbox } from "./listener.mjs";
 
-export const inject = ["agents", "sessions"];
+export const inject = ["agents", "sessions", "sessionPersistence"];
 
 const INBOX_CHECK =
     "Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention.";
@@ -41,10 +41,35 @@ function pairing(config) {
     return { role, session, cwd, root };
 }
 
+async function retainedOrdinaryIdle(ctx, session) {
+    let end = session.seq;
+    await ctx.sessions.flush(session);
+    const log = await ctx.sessionPersistence.open(session.id, "read");
+    try {
+        const inherited = log.inheritedEventCount;
+        while (end > inherited) {
+            const start = Math.max(inherited, end - 64);
+            const { events } = await log.read(start, end - start);
+            if (events.length !== end - start) return false;
+            for (let index = events.length - 1; index >= 0; index -= 1) {
+                const event = events[index];
+                if (event.type === "turn/end") return event.data.reason.kind === "completed";
+                if (event.type === "turn/start" || event.type === "approval/asked") return false;
+            }
+            end = start;
+        }
+        return false;
+    } finally {
+        await log.close();
+    }
+}
+
 export function apply(ctx, config) {
     const binding = pairing(config);
+    const logger = ctx.logger("reasonbraid-mailbox");
     let owner;
     let approvals = 0;
+    let admissionRevision = 0;
     let ordinaryIdle = false;
     let turn;
     let wake;
@@ -60,6 +85,16 @@ export function apply(ctx, config) {
         ordinaryIdle = source === "startup" && !agent.session.header.isSeeded;
         turn = undefined;
         wake = undefined;
+        if (!ordinaryIdle) {
+            const revision = admissionRevision;
+            void retainedOrdinaryIdle(ctx, agent.session).then((idle) => {
+                if (owner === agent && revision === admissionRevision && idle) ordinaryIdle = true;
+            }).catch(() => {
+                if (owner === agent && revision === admissionRevision) {
+                    logger.warn("ReasonBraid could not confirm the retained DSH session's idle state.");
+                }
+            });
+        }
     }
 
     function state(role, session) {
@@ -82,6 +117,7 @@ export function apply(ctx, config) {
         if (session !== owner?.session) return;
         switch (event.type) {
         case "turn/start":
+            admissionRevision += 1;
             ordinaryIdle = false;
             turn = event.data.turn;
             break;
@@ -91,15 +127,18 @@ export function apply(ctx, config) {
             }
             break;
         case "turn/end":
+            admissionRevision += 1;
             approvals = 0;
             ordinaryIdle = event.data.reason.kind === "completed";
             if (wake && wake.turn === event.data.turn) wake.outcome = event.data.reason.kind;
             turn = undefined;
             break;
         case "approval/asked":
+            admissionRevision += 1;
             approvals += 1;
             break;
         case "approval/decided":
+            admissionRevision += 1;
             approvals = Math.max(0, approvals - 1);
             break;
         }

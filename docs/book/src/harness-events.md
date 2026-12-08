@@ -497,8 +497,10 @@ session and a Git worktree-relative directory. It uses the public
 `ctx.agents.get()` registry in the owning profile and sends an ordinary
 `Agent.followup()` only to that agent. The prompt contains the fixed
 inbox check and its receipt reference. The plugin reports busy and
-approval waits separately and leaves a reopened session held until it
-observes an ordinary completed turn. [DSH 0.2.2-rc.5 Agent API](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/core/agent/README.md#drive-an-agents-conversation)
+approval waits separately. When the exact session reopens, the plugin
+checks its latest native turn through DSH's durable session API. An ordinary
+completion restores wake readiness. An interrupted or unconfirmed turn
+leaves wake held until an ordinary turn completes. [DSH 0.2.2-rc.5 Agent API](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/core/agent/README.md#drive-an-agents-conversation), [DSH session persistence](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/docs/subsystems/persistence.md)
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_pairing.py
@@ -554,11 +556,18 @@ candidate lookup failures are retried.
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py
 ```
 
-The stock DSH control passed with the managed listener and two actual
-arrivals from a synthetic mailbox. It used `--receipt-compatibility` to
-exercise receipt handling through the older checkout CLI in an isolated
-scope. The control against the rebuilt DSH receipt scope, retained-session
-recovery after native process exit and host-managed enrollment are pending.
+The stock DSH control passed with the managed listener and four arrivals
+from a synthetic mailbox. It caught up on a message received while both
+the listener and DSH process were down after they restarted. The reopened
+wake used the original conversation, and a competing native process could
+not acquire it while its owner was running. After abrupt exit during an
+approval, the next arrival remained queued until a fresh ordinary turn
+completed. The control used `--receipt-compatibility` to exercise receipt
+handling through the older checkout CLI in an isolated scope.
+
+The stock checks open the saved native session explicitly. Host-initiated
+reopen, recovery of outstanding receipts, the control against the rebuilt
+DSH receipt scope and host-managed enrollment are pending.
 
 ## Choosing subscriptions
 
@@ -954,7 +963,7 @@ supports wake after a verified terminal close as described in the
 [CLI guide](cli.md#enable-automatic-wake-for-a-saved-kimi-code-session).
 The DSH pairing can [follow arrivals in an authorized live profile](#route-mailbox-arrivals-into-the-live-dsh-session).
 The remaining qualification covers host recovery for Claude Code,
-open-terminal Kimi wake and DSH recovery after its native process exits.
+open-terminal Kimi wake, and host-initiated reopen and receipt recovery for DSH.
 Host-managed setup for all supported harnesses is tracked for new and
 existing enrollments. That setup is intended to keep
 each peer's mailbox address and history and apply wake to its authorized

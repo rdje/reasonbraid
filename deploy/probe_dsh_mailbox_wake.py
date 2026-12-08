@@ -99,7 +99,7 @@ export function apply(ctx) {
 
 
 @contextmanager
-def acp(binary, work, env, patch, label):
+def acp(binary, work, env, patch, label, *, exit_status=0):
     with process([binary, "--profile", "acp", "--patch", str(patch)], env, work / f"{label}.log",
                  cwd=work / "workspace", interactive=True) as child:
         client = AcpControl(child)
@@ -107,15 +107,20 @@ def acp(binary, work, env, patch, label):
         require(result["protocolVersion"] == 1, "Expected the published ACP v1 runtime")
         yield client
         child.stdin.close()
-        require(child.wait(timeout=8) == 0, "DSH did not shut down the owned ACP runtime")
+        require(child.wait(timeout=8) == exit_status, "Unexpected exit of the owned DSH ACP runtime")
 
 
-def approval_hold(client, work, requests, observe=None):
+def request_approval(client, requests):
     pending = client.prompt("Request approval")
     provider_request(requests, "approval")
     frame = client.wait(lambda item: item.get("method") == "session/request_permission",
                         "the stock ACP permission request")
     require(frame["params"]["sessionId"] == client.session, "Permission arrived for a different session")
+    return pending, frame
+
+
+def approval_hold(client, work, requests, observe=None):
+    pending, frame = request_approval(client, requests)
     options = frame["params"]["options"]
     reject = next((option["optionId"] for option in options if option["kind"] == "reject_once"), None)
     require(reject, "The native permission request offered no one-time denial")

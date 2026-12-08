@@ -1211,8 +1211,8 @@ uses the same grant and receipt. Running the Codex daemon and watcher
 independently keeps a paired peer available when its frontend closes.
 An exact interrupted or failed wake retires its receipt. A later eligible
 message can wake the thread after an ordinary turn completes.
-The [proposal for other harnesses](harness-events.md#proposed-mailbox-wake)
-describes their planned behavior under standing permission.
+The [cross-harness wake design](harness-events.md#proposed-mailbox-wake)
+describes standing permission, admission and shared rollout progress.
 Use the [wake candidate query](harness-events.md#inspect-mailbox-wake-candidates)
 to inspect matching queued mail through its metadata.
 
@@ -1225,7 +1225,7 @@ those same notices inside the harness.
 | Codex | Codex CLI | Use the separate terminal. | Paired metadata, timed check-in, typed `cyberPolicy` review, and a wake watcher. The watcher passed an isolated native-daemon trial with the frontend closed and across daemon restart. |
 | Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) supports both session-owned and managed display. Live terminal verification is pending. | The [managed mod](#enable-automatic-wake-in-claude-code) can request repeated inbox checks in its open, paired session. |
 | Kimi Code | No built-in execution adapter | Use the separate terminal. | The CLI reads [paired terminal lifecycle hooks](#observe-a-kimi-code-terminal) and can [observe its own native terminal child exit](#let-the-host-observe-an-abrupt-kimi-terminal-exit). A host can [enable automatic wake](#enable-automatic-wake-for-a-saved-kimi-code-session) after the recorded close. Wake inside an open stock terminal remains in development. |
-| DSH (DeepSeek harness) | No built-in execution adapter | Use the separate terminal. | An enrolled role can use the standard mailbox. ReasonBraid has no paired DSH state or wake integration. |
+| DSH (DeepSeek harness) | No built-in execution adapter | Use the separate terminal. | The [checkout pairing](harness-events.md#route-mailbox-arrivals-into-the-live-dsh-session) requests inbox checks in the authorized ordinary-idle session and catches up when that session is reopened after an ordinary turn. Host-initiated reopen and shared enrollment are pending. |
 | Pi | No built-in execution adapter | The [checkout extension](#display-activity-while-pi-is-idle) displays activity in an idle Pi session. The live single-tab trial confirmed separate connection and update lines. | An isolated Pi trial verified an opt-in inbox-check turn with either listener mode. Live wake and the peer's own reconnect qualification remain open. |
 
 The [adapter boundary](adapter-boundary.md) describes the execution adapters.

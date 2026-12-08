@@ -1134,6 +1134,15 @@ the message's eligibility. It saves the retry receipt before asking Codex
 to enqueue. Grant changes or another quota rejection keep the receipt
 held. Pending receipts saved without the original grant scope stay held.
 Rebuilt verification and recovery before a newer ordinary turn are pending.
+
+When Codex returns an account identity and explicitly denies ordinary
+usage, the checkout records that evidence with the pending receipt. It
+keeps an account digest and can save the native window reset time for
+an unambiguous timed limit. Unknown account or permission observations
+leave the receipt held. The backend's explicit permission controls proof
+of account recovery. A reset timestamp describes the window. Automatic
+retry based on account recovery is in development.
+
 Earlier builds saved only the mailbox ID after settlement. Recovering a
 previously settled wake requires evidence tying it to the native turn.
 A lost queue reply leaves the receipt `unconfirmed` until the same check

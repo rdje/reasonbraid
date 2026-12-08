@@ -51554,12 +51554,28 @@ silently promoted.
                         Server connection. Rebuilt CLI controls stay under
                         `PEER-COLLAB.7.3.1.9.7.3.1`.
                     - ID: `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2`
-                      Status: `pending` — use verified quota recovery before another native turn.
+                      Status: `active` — use verified quota recovery before another native turn.
                       Owner: engineering, scoped native account quota observation.
                       Acceptance: verify the same quota window or limit bucket
                         with read-only structured evidence. Expose a known
                         reset and admit a bounded retry for the same grant,
                         exact saved wake and eligible message when it recovers.
+                      - ID: `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.1`
+                        Status: `done` — verify and retain native account quota-window evidence.
+                        Owner: REASONBRAID-REPAIR-2063 after clean `3bcaf1b8`.
+                        Acceptance: use the installed App Server's public
+                          schema and read-only account limit contract. Keep
+                          ambiguous, unsupported and stale observations held.
+                        Qualification: installed Codex schema supplies an
+                          active-account ordinary-usage permission. The native
+                          read held an unauthenticated daemon. Rebuilt CLI
+                          observation controls remain under `.9.7.3.1`.
+                      - ID: `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.2`
+                        Status: `pending` — admit the exact held wake after a verified reset.
+                        Owner: engineering, native quota-specific retry admission.
+                        Acceptance: pin the last exact quota failure, verify
+                          the reset and saved no-work proof, and reuse the
+                          existing authorization and one-retry boundary.
                 - ID: `PEER-COLLAB.7.3.1.2.6.3.3.3`
                   Status: `pending` — repair proven legacy quota settlements.
                   Owner: engineering, existing Codex receipt migration before shared activation.
@@ -53761,7 +53777,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2` | `pending` | Verify a native quota reset and retry without requiring a newer ordinary turn. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.2` | `pending` | Admit one exact retry after the same account reports restored ordinary usage. |
+| 1vho | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.1` | `done` | The checkout stores the native account denial and available timed window evidence with the pending wake. |
 | 1vhn | `PEER-COLLAB.7.3.1.2.6.3.3.2.2.1` | `done` | The checkout retries once after exact saved-input proof and a later native model result. |
 | 1vhm | `PEER-COLLAB.7.3.1.2.6.3.3.2.1` | `done` | Stock Codex preserves exact quota evidence across restart and accepts a queued retry after fixture recovery. |
 | 1vhl | `PEER-COLLAB.7.3.1.9.7.2.1.2` | `pending` | Verify the existing Codex peer when its native App Server route is confirmed. |
@@ -99507,3 +99524,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The CLI integration control now covers a changed grant, incomplete item proof, a changed latest turn, one accepted retry and refusal to spend the retry again. The existing controls retain partial and ordinary settlement behavior.
 - [x] **LOCKSTEP** — Document the exact evidence and one retry, and distinguish quota-reset observation still in development. Continue at `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2`.
 - Commit: REASONBRAID-REPAIR-2062 (leaf PEER-COLLAB.7.3.1.2.6.3.3.2.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.1
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2063 | Retain explicit Codex account quota denial evidence
+- Behavior: For an exact held wake under its original grant, the checkout reads Codex account limit metadata and keeps an explicit ordinary-usage denial with a digest of the affected account. It saves the window reset when the native snapshot identifies one timed bucket with complete exhausted-window reset data. Unavailable observations keep the wake held and are sampled at most once every 30 seconds when the daemon answers.
+- Limits: Installed public schema and the unauthenticated stock response are verified. No real account or provider call was used. Rebuilt storage and throttle controls remain under `PEER-COLLAB.7.3.1.9.7.3.1`. Fresh recovery admission stays under `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.2`.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The exact quota hold can retry after a newer model turn, but has no retained evidence from the original account's documented quota endpoint.
+- [x] **ROOT CAUSE** — The installed App Server's account-rate-limit schema provides an optional active-account ID and a distinct ordinary-usage permission. A percentage or a window reset does not establish that permission.
+- [x] **FIX** — Read the native quota view only after an exact matching quota failure and original grant match. Keep explicit denials with a local account digest. Retain the native time as window metadata. Throttle repeated unavailable reads and preserve the pending receipt.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. The installed Codex `app-server generate-json-schema` exported the account and limit-window contract inside a disposable checkout directory. A stock unauthenticated App Server accepted `account/rateLimits/read` with null params and withheld quota data.
+- [x] **NO REGRESSION** — The rebuilt integration control now checks a denied account with one scoped window, absence of the raw account ID from the receipt, and suppression of immediate repeated account reads. The existing completion-based retry keeps its separate evidence check.
+- [x] **LOCKSTEP** — Document the account signal, window metadata and pending retry. Continue at `PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.2`.
+- Commit: REASONBRAID-REPAIR-2063 (leaf PEER-COLLAB.7.3.1.2.6.3.3.2.2.2.1).

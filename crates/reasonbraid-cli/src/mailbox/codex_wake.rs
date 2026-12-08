@@ -21,6 +21,7 @@ use tokio::{sync::Notify, time};
 use uuid::Uuid;
 
 const WAKE_RECHECK: Duration = Duration::from_secs(2);
+const QUOTA_OBSERVATION_RECHECK_MS: i64 = 30_000;
 
 pub(super) mod managed;
 
@@ -111,6 +112,15 @@ struct Wake {
     retry_scope: Option<String>,
     #[serde(default)]
     retried: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    quota_observation: Option<QuotaObservation>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct QuotaObservation {
+    checked_at: UtcTimestamp,
+    denial: Option<wake::QuotaDenial>,
 }
 
 impl Ledger {
@@ -289,13 +299,37 @@ async fn attempt(
     let mut ledger = Ledger::load(record)?;
     let scope = grant.retry_scope();
     let mut retry = None;
-    if let Some(pending) = ledger.pending.take() {
+    if let Some(mut pending) = ledger.pending.take() {
         let allow_retry =
             !pending.retried && pending.retry_scope.as_deref() == Some(scope.as_str());
-        match wake::receipt_outcome(&grant.pairing, &pending.client_id, allow_retry).await? {
+        let observe_quota = allow_retry
+            && pending.quota_observation.as_ref().is_none_or(|observed| {
+                observed.denial.is_none()
+                    && observed
+                        .checked_at
+                        .checked_add_millis(QUOTA_OBSERVATION_RECHECK_MS)
+                        .is_some_and(|next| next <= UtcTimestamp::now())
+            });
+        match wake::receipt_outcome(
+            &grant.pairing,
+            &pending.client_id,
+            allow_retry,
+            observe_quota,
+        )
+        .await?
+        {
             wake::ReceiptOutcome::Unfinished if pending.submitted => return Ok(Status::Pending),
             wake::ReceiptOutcome::Unfinished => return Ok(Status::Unconfirmed),
             wake::ReceiptOutcome::QuotaHeld => return Ok(Status::QuotaHeld),
+            wake::ReceiptOutcome::QuotaObserved(denial) => {
+                pending.quota_observation = Some(QuotaObservation {
+                    checked_at: UtcTimestamp::now(),
+                    denial,
+                });
+                ledger.pending = Some(pending);
+                ledger.save(record)?;
+                return Ok(Status::QuotaHeld);
+            }
             wake::ReceiptOutcome::RetryAfter(turn) => retry = Some((pending, turn)),
             wake::ReceiptOutcome::Settled => {
                 ledger.settled.push(pending.message_id);
@@ -340,6 +374,7 @@ async fn attempt(
         submitted: false,
         retry_scope: Some(scope),
         retried: previous.is_some(),
+        quota_observation: None,
     });
     ledger.save(record)?;
     match prepared

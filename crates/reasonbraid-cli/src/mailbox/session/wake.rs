@@ -5,9 +5,10 @@ use super::{
     TurnFailure, TurnMetadata, TurnPage, Unavailable, PROBE_TIMEOUT,
 };
 use reasonbraid_core::UtcTimestamp;
-use serde::{de::IgnoredAny, Deserialize};
+use serde::{de::IgnoredAny, Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::future::Future;
+use sha2::{Digest, Sha256};
+use std::{collections::BTreeMap, future::Future};
 
 const INBOX_CHECK: &str = "Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention.";
 
@@ -26,6 +27,7 @@ pub(in crate::mailbox) enum ReceiptOutcome {
     Unfinished,
     Settled,
     QuotaHeld,
+    QuotaObserved(Option<QuotaDenial>),
     RetryAfter(String),
 }
 
@@ -79,6 +81,69 @@ struct SavedItems {
 struct SavedItem {
     turn_id: String,
     item: WakeItem,
+}
+
+#[derive(Deserialize, Serialize)]
+pub(in crate::mailbox) struct QuotaDenial {
+    account_digest: String,
+    window_reset_at: Option<i64>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct AccountRateLimits {
+    account_id: Option<String>,
+    ordinary_usage_allowed: Option<bool>,
+    rate_limits: LimitBucket,
+    rate_limits_by_limit_id: Option<BTreeMap<String, LimitBucket>>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct LimitBucket {
+    limit_id: Option<String>,
+    rate_limit_reached_type: Option<String>,
+    primary: Option<LimitWindow>,
+    secondary: Option<LimitWindow>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct LimitWindow {
+    used_percent: i32,
+    resets_at: Option<i64>,
+}
+
+impl AccountRateLimits {
+    fn denial(&self) -> Option<QuotaDenial> {
+        let account_id = self.account_id.as_deref().filter(|id| !id.is_empty())?;
+        (self.ordinary_usage_allowed == Some(false)).then(|| QuotaDenial {
+            account_digest: format!("{:x}", Sha256::digest(account_id.as_bytes())),
+            window_reset_at: self.window_reset_at(),
+        })
+    }
+
+    fn window_reset_at(&self) -> Option<i64> {
+        let key = self.rate_limits.limit_id.as_deref()?;
+        let buckets = self.rate_limits_by_limit_id.as_ref()?;
+        let bucket = buckets.get(key)?;
+        if buckets.len() != 1
+            || bucket.limit_id.as_deref() != Some(key)
+            || bucket.rate_limit_reached_type.as_deref() != Some("rate_limit_reached")
+        {
+            return None;
+        }
+        let mut reset = None;
+        for window in [bucket.primary.as_ref(), bucket.secondary.as_ref()]
+            .into_iter()
+            .flatten()
+            .filter(|window| window.used_percent >= 100)
+        {
+            let next = window.resets_at.filter(|at| *at > 0)?;
+            reset = Some(reset.map_or(next, |previous: i64| previous.max(next)));
+        }
+        reset
+    }
 }
 
 async fn bounded<T>(
@@ -241,6 +306,7 @@ pub(in crate::mailbox) async fn receipt_outcome(
     pairing: &Pairing,
     client_id: &str,
     allow_retry: bool,
+    observe_quota: bool,
 ) -> Result<ReceiptOutcome, Unavailable> {
     bounded(async {
         let mut socket = connect_codex(pairing).await?;
@@ -290,6 +356,10 @@ pub(in crate::mailbox) async fn receipt_outcome(
                     if only_saved_input(&mut socket, pairing, &turn.id, client_id).await? {
                         return Ok(ReceiptOutcome::RetryAfter(later.id.clone()));
                     }
+                } else if observe_quota {
+                    return Ok(ReceiptOutcome::QuotaObserved(
+                        observe_quota_denial(&mut socket).await?,
+                    ));
                 }
                 ReceiptOutcome::QuotaHeld
             }
@@ -299,6 +369,14 @@ pub(in crate::mailbox) async fn receipt_outcome(
         })
     })
     .await
+}
+
+async fn observe_quota_denial(socket: &mut Socket) -> Result<Option<QuotaDenial>, Unavailable> {
+    match request::<AccountRateLimits>(socket, 4, "account/rateLimits/read", Value::Null).await {
+        Ok(limits) => Ok(limits.denial()),
+        Err(Unavailable::Protocol) => Ok(None),
+        Err(error) => Err(error),
+    }
 }
 
 async fn only_saved_input(

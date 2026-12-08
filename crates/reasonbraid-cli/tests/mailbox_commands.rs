@@ -567,6 +567,7 @@ fi
 async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
     use async_tungstenite::{tokio::accept_async, tungstenite::Message};
     use futures_util::StreamExt;
+    use sha2::{Digest, Sha256};
     use tokio::net::{TcpListener, UnixListener};
 
     let fixture = Fixture::new();
@@ -696,6 +697,8 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
                     result = Some(json!({"data":[{"turnId":"wake-turn",
                         "item":{"type":"userMessage","clientId":ids.last().unwrap().to_string()}}],"nextCursor":null}));
                 }
+            } else if method == "account/rateLimits/read" {
+                assert!(request["params"].is_null());
             } else if method == "thread/turns/list" {
                 let view = if expected == method {
                     "notLoaded"
@@ -966,19 +969,52 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
         "submitted",
     )
     .await;
-    for _ in 0..2 {
-        run_with(
-            vec![
-                ("thread/read", Some(idle.clone())),
-                (
-                    "thread/turns/list:summary",
-                    captured_history("failed", quota.clone()),
-                ),
-            ],
-            "quota_held",
-        )
-        .await;
+    let account = "synthetic-account-id";
+    let reset_at = 1_798_000_000i64;
+    let bucket = json!({"limitId":"codex", "rateLimitReachedType":"rate_limit_reached",
+                        "primary":{"usedPercent":100,"resetsAt":reset_at}});
+    for pass in 0..2 {
+        let mut steps = vec![
+            ("thread/read", Some(idle.clone())),
+            (
+                "thread/turns/list:summary",
+                captured_history("failed", quota.clone()),
+            ),
+        ];
+        if pass == 0 {
+            steps.push((
+                "account/rateLimits/read",
+                Some(json!({
+                    "accountId":account, "ordinaryUsageAllowed":false,
+                    "rateLimits":bucket, "rateLimitsByLimitId":{"codex":bucket},
+                })),
+            ));
+        }
+        run_with(steps, "quota_held").await;
     }
+    let bindings = fixture.0.join("state/listeners");
+    let binding = std::fs::read_dir(bindings)
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let ledger = std::fs::read_dir(binding.join("wake-receipts"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path()
+        .join("state.json");
+    let saved = std::fs::read_to_string(ledger).unwrap();
+    assert!(!saved.contains(account));
+    let saved: Value = serde_json::from_str(&saved).unwrap();
+    let denial = &saved["pending"]["quota_observation"]["denial"];
+    assert_eq!(
+        *denial,
+        json!({"account_digest":format!("{:x}", Sha256::digest(account.as_bytes())),
+                              "window_reset_at":reset_at})
+    );
 
     let mut recovered = captured_history("failed", quota).unwrap();
     recovered["laterTurn"] = json!({"id":"quota-recovered", "status":"completed", "error":null,

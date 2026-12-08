@@ -47,7 +47,7 @@ def timestamp(shift=0):
 
 
 @contextmanager
-def mailbox_fixture(role, sender):
+def mailbox_fixture(role, sender, *, enrollment=None):
     subscribers = set()
     messages = []
     lock = Lock()
@@ -114,6 +114,14 @@ def mailbox_fixture(role, sender):
                     subscribers.remove(notices)
 
         def do_POST(self):
+            if self.path == "/v1/enrollments" and enrollment is not None:
+                name, tenant = enrollment
+                request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                if request.get("name") == name and request.get("tenant_id") == tenant:
+                    self.write_json({"kind": "role", "name": name, "tenant_id": tenant, "principal_id": role})
+                else:
+                    self.send_error(400)
+                return
             if self.headers.get("x-reasonbraid-principal") != role:
                 self.send_error(403)
                 return

@@ -664,10 +664,29 @@ rb mailbox listener status --stream --harness --as myproject-dsh-main
 The host runs connect from the native session's work directory. A matching
 active grant reports `dsh_wake.state: "configured"`, separately from the
 mailbox stream. Replay preserves the saved profile and an existing grant
-pause or revocation. This checkout binds the supervisor profile. Managed
-ACP startup and verification with the rebuilt CLI are still pending.
+pause or revocation.
 
-#### Run the private DSH supervisor
+In this checkout, the managed listener starts `dsh --profile acp` from
+the saved work directory when the role has unread mail and its grant is
+active. Install `dsh` on the mailbox listener's `PATH`. The process uses
+the enrolled private home and overlay. The plugin checks the overlay's
+role, session, work directory and grant against the enrollment, then uses
+the listener's CLI, server and canonical role ID. The listener closes the
+ACP connection on stop and keeps its temporary and XDG directories on
+the worktree volume.
+
+`configured` describes the policy. To verify a wake, check the exact
+native turn and its settled receipt. A missing DSH executable or a failed
+native launch leaves messages queued and the mailbox stream available.
+The listener can retry while mail remains queued. An explicitly stopped
+mailbox listener stays stopped on connect replay. `rb mailbox listener
+start --as myproject-dsh-main` resumes it.
+
+The plugin binding passed with stock DSH and a test-launched ACP process.
+Verification of launcher startup from enrollment with the rebuilt CLI
+and shared rollout are pending.
+
+#### Test the private DSH supervisor
 
 The host can keep a private DSH supervisor profile running with the same
 pairing and grant. Configure both `grant` and `managedRecovery` in the
@@ -701,9 +720,9 @@ The stock DSH control passed two wakes after ordinary close using the
 rebuilt CLI, a private supervisor profile, and a synthetic mailbox and
 provider. It verified original history and native owner release, including
 when a terminal owned the session between arrivals. It also checked a
-paused grant, an expired grant, and a saved approval hold. Provisioning
-the native supervisor process from the saved enrollment and the shared
-rollout remain pending.
+paused grant, an expired grant, and a saved approval hold. Use the same
+control with `--enrolled` after rebuilding the checkout CLI to exercise
+host startup and explicit stop replay.
 
 ## Choosing subscriptions
 

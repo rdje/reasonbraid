@@ -1,4 +1,4 @@
-//! Host enrollment for an exact private DSH supervisor.
+//! Host enrollment and lifecycle for an exact private DSH supervisor.
 
 use super::{
     claude_wake, codex_wake, kimi_managed_wake, listener_path, pi_managed_wake,
@@ -16,12 +16,22 @@ use reasonbraid_core::{TenantId, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
-    os::unix::fs::MetadataExt,
+    os::unix::{ffi::OsStrExt, fs::MetadataExt},
     path::{Component, Path, PathBuf},
-    process::Command,
+    process::{Command, Stdio},
+    time::Duration,
+};
+use tokio::{
+    io::AsyncWriteExt,
+    process::{Child, Command as AsyncCommand},
+    sync::watch,
+    time::Instant,
 };
 
 const CONFIG: &str = "dsh-managed-wake";
+const RECHECK: Duration = Duration::from_secs(5);
+const SHUTDOWN: Duration = Duration::from_secs(5);
+const INITIALIZE: &[u8] = b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":1,\"clientCapabilities\":{}}}\n";
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -199,14 +209,7 @@ fn validate_home(root: &Path, relative: &Path) -> Result<(), CliError> {
     {
         return Err(invalid());
     }
-    let mut git = Command::new("git");
-    for (name, _) in
-        std::env::vars_os().filter(|(name, _)| name.to_string_lossy().starts_with("GIT_"))
-    {
-        git.env_remove(name);
-    }
-    if !git
-        .current_dir(root)
+    if !git_at(root)
         .args(["check-ignore", "-q", "--"])
         .arg(relative)
         .status()
@@ -216,6 +219,17 @@ fn validate_home(root: &Path, relative: &Path) -> Result<(), CliError> {
         return Err(invalid());
     }
     Ok(())
+}
+
+fn git_at(directory: &Path) -> Command {
+    let mut git = Command::new("git");
+    git.current_dir(directory);
+    for (name, _) in
+        std::env::vars_os().filter(|(name, _)| name.to_string_lossy().starts_with("GIT_"))
+    {
+        git.env_remove(name);
+    }
+    git
 }
 
 fn competing(path: &Path) -> Result<bool, CliError> {
@@ -244,4 +258,155 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
         Err(_) => "unavailable",
     };
     Ok(Some(json!({"state":state})))
+}
+
+#[derive(Default)]
+pub(super) struct Supervisor {
+    child: Option<Child>,
+}
+
+impl Supervisor {
+    pub(super) async fn watch(
+        &mut self,
+        cfg: &Config,
+        api: &ApiClient,
+        role: &PrincipalRef,
+        path: &Path,
+        mut inbox: watch::Receiver<bool>,
+        running: impl Fn() -> Result<bool, CliError>,
+    ) {
+        let mut next_attempt = Instant::now();
+        loop {
+            tokio::select! {
+                result = inbox.changed() => {
+                    if result.is_err() { return; }
+                }
+                _ = tokio::time::sleep(RECHECK), if *inbox.borrow() || self.child.is_some() => (),
+            }
+            if let Some(child) = &mut self.child {
+                if matches!(child.try_wait(), Ok(Some(_))) {
+                    self.child = None;
+                } else {
+                    continue;
+                }
+            }
+            if !*inbox.borrow() || Instant::now() < next_attempt || !running().unwrap_or(false) {
+                continue;
+            }
+            next_attempt = Instant::now() + RECHECK;
+            let Ok(Some(setup)) = Setup::read(path) else {
+                continue;
+            };
+            if setup.role_id != role.id
+                || !setup
+                    .live_grant()
+                    .is_ok_and(|grant| grant.is_some_and(|grant| grant.active(UtcTimestamp::now())))
+                || competing(path).unwrap_or(true)
+            {
+                continue;
+            }
+            if let Ok(child) = Self::launch(cfg, api, path, &setup) {
+                self.child = Some(child);
+                if let Some(input) = self.child.as_mut().and_then(|child| child.stdin.as_mut()) {
+                    if !tokio::time::timeout(RECHECK, input.write_all(INITIALIZE))
+                        .await
+                        .is_ok_and(|result| result.is_ok())
+                    {
+                        self.stop().await;
+                    }
+                }
+            }
+        }
+    }
+
+    pub(super) async fn stop(&mut self) {
+        if let Some(mut child) = self.child.take() {
+            // ACP EOF lets the native plugin close its follower and flush its owner.
+            drop(child.stdin.take());
+            if !tokio::time::timeout(SHUTDOWN, child.wait())
+                .await
+                .is_ok_and(|result| result.is_ok())
+            {
+                let _ = child.kill().await;
+            }
+        }
+    }
+
+    fn launch(
+        cfg: &Config,
+        api: &ApiClient,
+        path: &Path,
+        setup: &Setup,
+    ) -> Result<Child, CliError> {
+        let root = mailbox_workspace_root()?;
+        validate_home(&root, &setup.dsh_home)?;
+        read_mailbox_host_profile(&setup.patch)?;
+        let cwd = root.join(&setup.workspace);
+        let root_device = root
+            .metadata()
+            .map_err(|error| {
+                CliError::state(format!("Could not inspect the DSH worktree: {error}"))
+            })?
+            .dev();
+        if !cwd.starts_with(&root)
+            || !cwd.canonicalize().is_ok_and(|canonical| canonical == cwd)
+            || !cwd
+                .metadata()
+                .is_ok_and(|metadata| metadata.is_dir() && metadata.dev() == root_device)
+            || !git_at(&cwd)
+                .args(["rev-parse", "--show-toplevel"])
+                .output()
+                .is_ok_and(|result| {
+                    result.status.success()
+                        && result.stdout.strip_suffix(b"\n") == Some(root.as_os_str().as_bytes())
+                })
+        {
+            return Err(CliError::state(
+                "The enrolled DSH work directory moved.".into(),
+            ));
+        }
+        let executable = std::env::current_exe()
+            .map_err(|error| CliError::state(format!("Could not locate rb: {error}")))?;
+        let (Some(workspace), Some(rb)) = (cwd.to_str(), executable.to_str()) else {
+            return Err(CliError::state(
+                "DSH supervisor paths must use UTF-8.".into(),
+            ));
+        };
+        let binding = json!({
+            "role": setup.role,
+            "roleId": setup.role_id,
+            "session": setup.session,
+            "cwd": workspace,
+            "grant": setup.grant,
+            "server": api.base,
+            "rb": rb,
+        });
+        let runtime = root.join(path).join("dsh-runtime");
+        for directory in ["tmp", "cache", "config", "state", "data"] {
+            MailboxRecord::open(&runtime.join(directory))?;
+        }
+        let temporary = runtime.join("tmp");
+        AsyncCommand::new("dsh")
+            .args(["--profile", "acp", "--patch"])
+            .arg(root.join(&setup.patch))
+            .current_dir(cwd)
+            .env("DSH_HOME", root.join(&setup.dsh_home))
+            .env("REASONBRAID_CLI_STATE", root.join(&cfg.state_dir))
+            .env("REASONBRAID_DSH_SUPERVISOR_BINDING", binding.to_string())
+            .env("TMPDIR", &temporary)
+            .env("TMP", &temporary)
+            .env("TEMP", &temporary)
+            .env("XDG_CACHE_HOME", runtime.join("cache"))
+            .env("XDG_CONFIG_HOME", runtime.join("config"))
+            .env("XDG_STATE_HOME", runtime.join("state"))
+            .env("XDG_DATA_HOME", runtime.join("data"))
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .kill_on_drop(true)
+            .spawn()
+            .map_err(|error| {
+                CliError::state(format!("Could not start the DSH supervisor: {error}"))
+            })
+    }
 }

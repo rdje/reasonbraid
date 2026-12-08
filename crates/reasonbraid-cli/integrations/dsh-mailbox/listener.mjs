@@ -41,13 +41,16 @@ function isActive(grant) {
     return grant && !grant.paused && grant.since <= now && now < grant.expires;
 }
 
-export function watchMailbox(ctx, binding, pairing, grantPath, recover) {
+export function watchMailbox(ctx, binding, pairing, grantPath, recover, supervisor) {
     const path = resolve(binding.root, grantPath);
     const abort = new AbortController();
     const logger = ctx.logger("reasonbraid-mailbox");
     const { role, session } = binding;
+    const executable = supervisor?.rb ?? "rb";
+    const address = ["--as", supervisor?.roleId ?? role];
+    const server = supervisor ? [`--server=${supervisor.server}`] : [];
     const wake = async (args) => {
-        const { stdout } = await exec("rb", ["mailbox", "wake", "--as", role, ...args], {
+        const { stdout } = await exec(executable, ["mailbox", "wake", ...address, ...args, ...server], {
             cwd: binding.cwd, signal: abort.signal, timeout: 10000, maxBuffer: 128 * 1024,
         });
         return JSON.parse(stdout);
@@ -213,7 +216,9 @@ export function watchMailbox(ctx, binding, pairing, grantPath, recover) {
 
     function connect() {
         if (follower || abort.signal.aborted) return;
-        const child = spawn("rb", ["mailbox", "listener", "follow", "--events", "--activity", "quiet", "--as", role], {
+        const child = spawn(executable, [
+            "mailbox", "listener", "follow", "--events", "--activity", "quiet", ...address, ...server,
+        ], {
             cwd: binding.cwd, stdio: ["ignore", "pipe", "ignore"],
         });
         follower = child;

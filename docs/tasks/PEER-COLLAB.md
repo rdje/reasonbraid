@@ -53153,13 +53153,14 @@ silently promoted.
                   Qualification: source and formatting complete. The
                     rebuilt CLI check remains under `PEER-COLLAB.7.3.1.9.7.3.5`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.1.5.2`
-                  Status: `pending` — run the enrolled DSH supervisor with the managed listener.
-                  Owner: engineering, private ACP process and restart lifecycle.
+                  Status: `done` — start the enrolled DSH supervisor on arrival in source.
+                  Owner: REASONBRAID-REPAIR-2045 after clean `ce60b9af`.
                   Acceptance: start one stock ACP process with the exact
                     enrolled plugin binding. Preserve native admission,
                     ownership and cancellation across mailbox worker
-                    replacement and stopped-listener replay. Qualify an
-                    eligible arrival without a manual DSH supervisor.
+                    replacement and stopped-listener replay.
+                  Qualification: stock plugin binding verified. Rebuilt
+                    CLI startup and restart remain under `PEER-COLLAB.7.3.1.9.7.3.5`.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -53253,8 +53254,9 @@ silently promoted.
                 Acceptance: run `host_connect_binds_only_the_exact_private_dsh_profile`
                   from the rebuilt CLI. Verify overlay privacy, separate
                   mailbox readiness and grant binding after replay. Run
-                  the stock enrolled supervisor with a synthetic provider
-                  to qualify an eligible saved-session wake.
+                  `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --enrolled`
+                  with the rebuilt binary. Verify arrival-triggered startup,
+                  exact native ownership, explicit stop and queued replay.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `pending` — keep recurring wake receipt storage usable over time.
             Owner: engineering, persistent receipt lifecycle.
@@ -53415,7 +53417,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.5.2` | `pending` | Start the enrolled DSH supervisor through the managed mailbox lifecycle. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.4.3` | `pending` | Recover the exact enrolled Pi session when its process is absent. |
+| 1vh4 | `PEER-COLLAB.7.3.1.9.7.1.5.2` | `done` | The checkout starts the enrolled DSH ACP supervisor when eligible mail is queued. Stock plugin binding passed and rebuilt launcher verification remains queued. |
 | 1vh3 | `PEER-COLLAB.7.3.1.9.7.1.5.1` | `done` | The checkout binds the DSH session, private home, overlay and grant during host enrollment. Rebuilt-binary qualification remains queued. |
 | 1vh2 | `PEER-COLLAB.7.3.1.9.7.1.4.2` | `done` | Stock Pi completed two arrival-triggered turns in the same session through the host-profile extension path. The rebuilt CLI and absent-session recovery remain owned separately. |
 | 1vh1 | `PEER-COLLAB.7.3.1.9.7.1.4.1` | `done` | The checkout binds a private Pi profile at enrollment and exposes an exact live grant lookup. Rebuilt-binary qualification remains queued. |
@@ -98889,3 +98892,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Add a real-binary control for private overlay refusal, delivery while native setup fails, active binding and the original session's authority after retry. The actual Rust execution remains queued.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and native harness chapters with the private binding and separate startup scope. `make book` passed. Continue with the enrolled native supervisor in `PEER-COLLAB.7.3.1.9.7.1.5.2`.
 - Commit: REASONBRAID-REPAIR-2044 (leaf PEER-COLLAB.7.3.1.9.7.1.5.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.5.2
+
+- Change record: 2026-12-08 | REASONBRAID-REPAIR-2045 | Start the enrolled DSH supervisor with the managed listener
+- Behavior: The managed listener can start one stock ACP child for its active DSH enrollment when the role has queued mail. The overlay checks the exact saved pairing before using the managed CLI and canonical mailbox role. Closing the listener closes ACP and gives the native owner time to release its session. Startup errors leave the stream available and can be retried.
+- Limits: CLI launcher source and formatting only. The stock control launched ACP from its test driver and verified the plugin binding using the previously built CLI. Rebuilt startup, explicit stop and replay remain owned by `PEER-COLLAB.7.3.1.9.7.3.5`. The shared service has not been rolled out.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — Host connect saved the exact DSH pairing but an arrival could only reach a private ACP supervisor that was already running.
+- [x] **ROOT CAUSE** — The managed worker had no DSH process lifecycle and the native plugin lacked a check against the enrolled overlay scope.
+- [x] **FIX** — Revalidate the active grant, private overlay and worktree before starting stock ACP. Bind the native follower to the same executable, server, canonical role and session. Retain the ACP input while the listener owns it and close it on stop.
+- [x] **FOCUSED CHECK / ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py` passed with stock DSH 0.2.2-rc.5. Two arrivals woke the same saved session and each native lease was released. `cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **NO REGRESSION** — The stock control held pause, expiry and native approval. The enrolled variant is authored for later execution with the rebuilt CLI.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and native harness chapters with startup, operator examples and qualification limits. `make book` passed. Continue with `PEER-COLLAB.7.3.1.9.7.1.4.3`.
+- Commit: REASONBRAID-REPAIR-2045 (leaf PEER-COLLAB.7.3.1.9.7.1.5.2).

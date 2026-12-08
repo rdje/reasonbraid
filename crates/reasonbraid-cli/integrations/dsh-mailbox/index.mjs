@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { realpathSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+import { isAbsolute, resolve } from "node:path";
 import { watchMailbox } from "./listener.mjs";
 
 export const inject = ["agents", "sessions", "sessionPersistence"];
@@ -50,6 +50,19 @@ function requirePrivateProfile(binding) {
         || (profile.mode & 0o077) !== 0 || workspaceRoot(physical) !== binding.root) {
         throw new Error("Use a private worktree DSH profile for automatic mailbox wake.");
     }
+}
+
+function supervisorBinding(binding, config, recover) {
+    const raw = process.env.REASONBRAID_DSH_SUPERVISOR_BINDING;
+    if (raw === undefined) return;
+    const enrolled = JSON.parse(raw);
+    if (!recover || enrolled?.role !== binding.role || enrolled.session !== binding.session
+        || enrolled.cwd !== binding.cwd || !relativePath(config.grant) || enrolled.grant !== config.grant
+        || !name(enrolled.roleId) || !name(enrolled.server)
+        || typeof enrolled.rb !== "string" || !isAbsolute(enrolled.rb)) {
+        throw new Error("The DSH overlay does not match the enrolled supervisor binding.");
+    }
+    return enrolled;
 }
 
 async function* retainedEvents(ctx, session) {
@@ -108,6 +121,7 @@ export function apply(ctx, config) {
     const binding = pairing(config);
     const recover = config.managedRecovery ?? false;
     if (typeof recover !== "boolean") throw new Error("The DSH managedRecovery setting must be a boolean.");
+    const supervisor = supervisorBinding(binding, config, recover);
     if (recover || config.grant !== undefined) requirePrivateProfile(binding);
     const logger = ctx.logger("reasonbraid-mailbox");
     let owner;
@@ -279,6 +293,6 @@ export function apply(ctx, config) {
     ctx.provide("reasonbraidMailboxPairing", service);
     if (config.grant !== undefined) {
         if (!relativePath(config.grant)) throw new Error("Supply a worktree-relative DSH wake grant path.");
-        watchMailbox(ctx, binding, service, config.grant, recover);
+        watchMailbox(ctx, binding, service, config.grant, recover, supervisor);
     }
 }

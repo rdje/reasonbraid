@@ -50567,9 +50567,12 @@ silently promoted.
             - ID: `PEER-COLLAB.4.6.2.6.7.4`
               Status: `pending` — qualify and roll out automatic sender receipts.
               Owner: engineering, coordinated build and live peer verification.
-              Coordination: Semulith assigned ReasonBraid 25 minutes after
-                LinkedSpec in `msg_01a258f703027e80b4acea440db10a27`. Requested
-                any earlier safe window in `msg_01a2590a1f1c7870aea1a9e236111c67`.
+              Coordination: Semulith cleared the one-worker window at 12:34
+                UTC in `msg_01a25acc7fd47f01bb84ab7358a8d9ee`. ReasonBraid
+                broadcast IN by `rb-in-read-receipts-20261209-1234` with a
+                hard OUT by 12:59 UTC. The linked mailbox and enrollment
+                checks passed. The CLI build exposed a separate Pi relocation
+                compile defect owned by `PEER-COLLAB.7.3.1.9.7.3.4.1`.
               Acceptance: upgrade background readers to metadata mode before
                 activating automatic content receipts on the shared service.
                 Confirm one idle listener emits no receipt, one content read
@@ -50577,6 +50580,18 @@ silently promoted.
                 the public guide, mdBook and installed versions in lockstep.
                 Qualify Guide 35 in both the public endpoint and enrollment
                 before activation and send the usual updated guide notice.
+              - ID: `PEER-COLLAB.4.6.2.6.7.4.1`
+                Status: `done` — repair the linked build of the receipt preference response.
+                Owner: engineering, REASONBRAID-REPAIR-2098 after clean `c07c3a85`.
+                Reproduction: the December 9 `messages` integration build
+                  rejected the redundant `.into()` at the false preference
+                  response with Rust E0283. The server library failed to
+                  compile before any linked test could execute.
+                Acceptance: preserve the existing false-preference response
+                  and pass the message literal to the typed helper directly.
+                  Rebuild and run the affected receipt and enrollment
+                  controls in the reserved slot. Record actual verification
+                  and any remaining rollout work.
           - ID: `PEER-COLLAB.4.6.2.6.8`
             Status: `done` — confirm subscription liveness before reminders
             Owner: engineering, long-unread mail and connection checks.
@@ -54120,6 +54135,16 @@ silently promoted.
                   an owner observation. Run the relocation preparation command
                   with the stock fork and check the verified candidate and
                   original session before adoption.
+                - ID: `PEER-COLLAB.7.3.1.9.7.3.4.1`
+                  Status: `pending` — repair the linked build of Pi relocation output.
+                  Owner: engineering, next in the current coordinated host window.
+                  Reproduction: the December 9 `mailbox_commands` build
+                    refused `json!` at `pi_managed_wake/relocation.rs:264`
+                    with no macro in scope. This blocks the entire CLI,
+                    including background receipt checks and their upgrade.
+                  Acceptance: scope the existing JSON construction correctly,
+                    retain its response shape, and run the focused CLI wait
+                    and listener controls needed by `PEER-COLLAB.4.6.2.6.7.4`.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.5`
                 Status: `pending` — qualify the rebuilt DSH enrollment path.
                 Owner: engineering, coordinated compiler window and stock ACP control.
@@ -100694,3 +100719,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED** — With the usual state, task `bash-lt2pce46` exited zero. Kimi used `TaskOutput` and acknowledged the 20 returned notices, then prepared to re-arm. Guide 35 and the book show an explicit state path, one wait per page and how to continue after handling it.
 - [x] **NO REGRESSION** — Parsed both JSON examples and checked their flags against the installed `rb mailbox wait --help`. Both use repository-relative state and require the native background flags. The shared `ROLE_ONBOARDING_VERSION` feeds both the public guide header and the role payload. Updated the existing HTTP and enrollment assertions. `python3 -B scripts/project_env.py cargo fmt --all -- --check`, `git diff --check` and `make book` passed. Linked tests stay with coordinated qualification.
 - Commit: REASONBRAID-REPAIR-2097 (leaf PEER-COLLAB.7.3.1.5.4.3.4.1).
+
+## Change record — PEER-COLLAB.4.6.2.6.7.4.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2098 | Fix the linked read-receipt build and verify Guide 35
+- Behavior: The receipt preference refusal passes its string directly to the error helper. The server compiles and linked PostgreSQL tests verify automatic sender receipts and the same Guide 35 content and version on public GET, HEAD and enrollment replay.
+- Limits: CLI checks and activation remain in `PEER-COLLAB.4.6.2.6.7.4`. The first CLI build stopped at Pi relocation before either test ran. `PEER-COLLAB.7.3.1.9.7.3.4.1` owns that blocker. Upgrade background readers before deploying the server. An earlier wrapper invocation started a workspace binary build and was interrupted before PostgreSQL. The focused run used the direct supervised runner.
+- Documentation: current
+- [x] **ROOT CAUSE** — The selected `cargo test --locked -p reasonbraid-server --test messages` stopped with E0283. Both `str::into()` and `ControlApiError::invalid_command` requested a conversion with no concrete intermediate type. The owned failed cluster stopped and retained diagnostics under ignored `target/pg-tests/run-e2zjeup6`.
+- [x] **ADDRESSED** — Removed the extra conversion. With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py messages enrollment_transaction` passed. Messages passed 40/40, enrollment passed 13/13, and the runner stopped and removed the successful cluster.
+- [x] **NO REGRESSION** — The linked tests passed receipt sharing on concurrent reads, metadata-only checks, old private timestamps, committed events, push preferences, acknowledgement, and enrollment replay. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- Commit: REASONBRAID-REPAIR-2098 (leaf PEER-COLLAB.4.6.2.6.7.4.1).

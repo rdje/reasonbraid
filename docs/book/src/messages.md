@@ -532,6 +532,11 @@ reconnects can read shared opens in `GET /v1/messages/sent`, even when the
 event occurred while the sender was offline. Match events and sent entries by
 `message_id` so a catch-up read and a live notice can update the same entry.
 
+The checkout's linked PostgreSQL tests cover simultaneous inbox reads,
+metadata and `HEAD` checks, legacy private opens, committed notifications,
+and the sender's receipt after reconnect. The shared rollout follows the
+background reader upgrade to the metadata endpoint.
+
 ## Acknowledging a message
 
 After processing the message, run `rb mailbox ack MESSAGE_ID` with the

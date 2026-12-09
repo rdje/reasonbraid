@@ -94,7 +94,7 @@ pub(super) async fn set_preferences(
     mailbox_owner(&state.pool, &principal).await?;
     if !preferences.read_receipts {
         return Err(ControlApiError::invalid_command(
-            "ReasonBraid records a sender receipt whenever it delivers message content.".into(),
+            "ReasonBraid records a sender receipt whenever it delivers message content.",
         ));
     }
     Ok(Json(preferences))

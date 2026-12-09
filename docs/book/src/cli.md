@@ -1998,9 +1998,11 @@ prompts, tool output or transcript paths.
 [Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html)
 
 `SessionEnd(reason=exit)` describes the end of one Kimi session. Both a
-terminal exit and a switch to a new session can emit it. Automatic listener
-cleanup for a Kimi terminal is still being wired to the exact process exit
-and its last active session.
+terminal exit and a switch to a new session can emit it. In the checkout,
+`rb mailbox listener kimi-terminal` requests cleanup after a successful
+child exit with matching native evidence for the last active, enrolled
+session. The linked stock terminal passed the session switch and enrolled
+exit controls. Automatic resume and shared deployment remain pending.
 [Stock Kimi Code lifecycle check](harness-events.md#automatic-cleanup-on-intentional-exit)
 
 #### Request a turn for a saved Kimi Code session

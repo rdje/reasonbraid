@@ -54466,8 +54466,8 @@ silently promoted.
                         which signals can distinguish native process exit
                         from a session transition in the same process.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.3.2`
-                      Status: `pending` — release only the departing Kimi terminal's exact listener.
-                      Owner: engineering, after the stock lifecycle control.
+                      Status: `done` — release only the departing Kimi terminal's exact listener.
+                      Owner: engineering, REASONBRAID-REPAIR-2114 after clean `c3e07b08`.
                       Acceptance: correlate the exact current managed child
                         and enrolled native session with an intentional
                         end callback and successful process exit. Preserve
@@ -54790,7 +54790,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.2` | `pending` | Use the exact native session and managed child outcome to release the listener after intentional Kimi exit. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.3` | `pending` | Reopen the exact Kimi session under fresh ownership and restore its retained listener. |
+| 1vin15 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.2` | `done` | Stock Kimi preserved its listener during a session switch and released it on the enrolled terminal exit. |
 | 1vin14 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.1` | `done` | Stock Kimi `/new` emitted the same exit reason as both slash aliases and left its terminal alive. |
 | 1vin13 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.4` | `done` | A verified return waited for the previous worker and honored a manual stop during shutdown. |
 | 1vin12 | `PEER-COLLAB.7.3.1.9.7.4.5.3.2` | `done` | Stock Claude Code `/exit` and `/quit` released the listener and resume restored it. |
@@ -101255,3 +101256,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same finalized probe verified the `kimi_code_cli` client identity. `/new` left the terminal process running with a new session. Quitting that terminal later emitted an exit for the new session's ID. The fixture keeps its XDG state under its ignored run directory. The earlier helper's repository-root device ID was moved into that directory, verified byte-for-byte, and did not recur on the final run.
 - [x] **LOCKSTEP** — Update the mdBook's CLI pairing and harness lifecycle chapters. Use the exact process and last observed session to gate cleanup in the next owned slice.
 - Commit: REASONBRAID-REPAIR-2113 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.3.2
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2114 | Release the listener after the enrolled Kimi terminal exits
+- Behavior: The paired Kimi launch tracks its last native terminal session and the corresponding orderly exit. The host-owned terminal requests an exact listener stop after its child succeeds and that exit matches the enrolled session. A session switch and its later departure preserve the listener.
+- Limits: Verified with stock Kimi Code 2.9.0, the linked CLI and isolated mailbox and provider. Automatic same-session launch and listener restart remain in `PEER-COLLAB.7.3.1.9.7.4.5.3.3.3`. Shared rollout remains pending.
+- Documentation: current
+- [x] **ROOT CAUSE** — On the prior linked CLI, the enrolled terminal exited successfully but the listener stayed owned. The existing hook retained a generic closed state. Stock Kimi also emits that close when switching contexts, so the launch needs the last native session and its exact exit reason in addition to the child result.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --linked` passed. The linked listener survived `/new` and quitting the new session, then stopped on the enrolled terminal exit and retained its current worker registration.
+- [x] **NO REGRESSION** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands kimi_host_terminal_records_its_abrupt_child_exit -- --exact --test-threads=1` and the same selection for `kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes` each passed. The linked fixture kept its generated state below its ignored run directory.
+- [x] **LOCKSTEP** — Update the mdBook's CLI pairing and harness lifecycle chapters. Semulith cleared the one-worker 19:12 UTC slot in `msg_01a25c3857bd71318d3f32bea0af13e1`. Broadcast IN under `rb-in-kimi-terminal-exit-20261209` and OUT under `rb-out-kimi-terminal-exit-20261209` before 19:17 UTC.
+- Commit: REASONBRAID-REPAIR-2114 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.3.2).

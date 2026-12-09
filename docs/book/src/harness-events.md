@@ -832,14 +832,17 @@ In stock Kimi Code 2.9.0, `/exit` and `/quit` exit the terminal and emit
 `SessionStart(source=resume)`. `/new` also emits
 `SessionEnd(reason=exit)` for the previous session while the terminal
 continues with a different session. A later `/quit` from that terminal
-reports the new session ID. The Kimi cleanup adapter needs the host process
-exit and the last active session in addition to the native reason. The
-stock signals are verified and the listener wiring is pending.
+reports the new session ID. The checkout's Kimi terminal launcher uses the
+last active session and the native exit reason to qualify cleanup after
+the managed child exits successfully. The linked terminal check verified
+that switching and then quitting the new session carried the original
+listener forward. Quitting the enrolled terminal released it. Automatic
+same-session restart remains pending.
 [Kimi Code hooks](https://moonshotai.github.io/kimi-code/en/customization/hooks),
 [Kimi Code slash commands](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/slash-commands.html)
 
 ```bash
-python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py
+python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --linked
 ```
 
 For example, a confirmed `/quit` ends that session's listener. A dropped

@@ -32,6 +32,8 @@ struct Hook {
     cwd: PathBuf,
     turn_id: Option<u64>,
     finish_reason: Option<String>,
+    source: Option<String>,
+    reason: Option<String>,
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize)]
@@ -61,15 +63,43 @@ enum ObservationSource {
 }
 
 #[derive(Deserialize, Serialize)]
+struct TerminalSession {
+    session_id: String,
+    orderly_exit: bool,
+}
+
+#[derive(Deserialize, Serialize)]
 struct Pairing {
     session_id: String,
     #[serde(default)]
     launch_id: Option<String>,
     observation: Option<Observation>,
     last_signal_at: Option<UtcTimestamp>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    terminal_session: Option<TerminalSession>,
 }
 
 impl Pairing {
+    fn observe_terminal(&mut self, hook: &Hook) {
+        match hook.hook_event_name {
+            Event::SessionStart => {
+                let qualified = matches!(hook.source.as_deref(), Some("startup" | "resume"))
+                    && validate_session_id(&hook.session_id).is_ok();
+                self.terminal_session = qualified.then(|| TerminalSession {
+                    session_id: hook.session_id.clone(),
+                    orderly_exit: false,
+                });
+            }
+            Event::SessionEnd => {
+                if let Some(session) = self.terminal_session.as_mut() {
+                    session.orderly_exit = session.session_id == hook.session_id
+                        && hook.reason.as_deref() == Some("exit");
+                }
+            }
+            _ => {}
+        }
+    }
+
     fn apply(&mut self, hook: Hook, at: UtcTimestamp) {
         let prior = self.observation.as_ref();
         let closed = prior.is_some_and(|prior| matches!(prior.state, State::Closed));
@@ -196,6 +226,7 @@ fn save_pairing(
         launch_id: Some(launch_id),
         observation: None,
         last_signal_at: None,
+        terminal_session: None,
     }
     .publish(&record)
 }
@@ -226,8 +257,17 @@ pub(super) fn record_hook(path: &Path, launch_id: &str) -> Result<(), CliError> 
         return Ok(());
     };
     let mut pairing = Pairing::read(&bytes)?;
-    if hook.session_id == pairing.session_id && pairing.launch_id.as_deref() == Some(launch_id) {
-        pairing.apply(hook, UtcTimestamp::now());
+    let paired = hook.session_id == pairing.session_id;
+    let terminal_event = matches!(
+        hook.hook_event_name,
+        Event::SessionStart | Event::SessionEnd
+    );
+    if pairing.launch_id.as_deref() == Some(launch_id) && (paired || terminal_event) {
+        // A switch changes the launch's active context even when its new session is unpaired.
+        pairing.observe_terminal(&hook);
+        if paired {
+            pairing.apply(hook, UtcTimestamp::now());
+        }
         pairing.publish(&record)?;
     }
     Ok(())
@@ -288,6 +328,17 @@ pub(super) fn awaiting_first_signal(
     Ok(paired_session(path, session)?.is_some_and(|pairing| {
         pairing.launch_id.as_deref() == Some(launch_id) && pairing.last_signal_at.is_none()
     }))
+}
+
+pub(super) fn confirmed_terminal_exit(
+    path: &Path,
+    session: &str,
+    launch_id: &str,
+) -> Result<bool, CliError> {
+    Ok(paired_session(path, session)?
+        .filter(|pairing| pairing.launch_id.as_deref() == Some(launch_id))
+        .and_then(|pairing| pairing.terminal_session)
+        .is_some_and(|active| active.session_id == session && active.orderly_exit))
 }
 
 pub(super) fn record_process_exit(

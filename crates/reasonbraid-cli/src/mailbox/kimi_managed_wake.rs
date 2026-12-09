@@ -3,7 +3,7 @@
 use super::{
     events::can_reconnect,
     kimi_acp::{self, DispatchError, Grant, KimiReceiptAction, Status},
-    kimi_cli, listener_path, role_mailbox,
+    kimi_cli, listener_path, listener_worker, role_mailbox, run_listener_session_exit,
     terminal_process::ChildIdentity,
 };
 use crate::{
@@ -379,6 +379,20 @@ pub async fn run_terminal(
     })?;
     kimi_cli::record_process_exit(&path, session, launch)?;
     if exit.success() {
+        if kimi_cli::confirmed_terminal_exit(&path, session, launch)? {
+            if let Some(worker) = listener_worker::observe(&path.join("managed"))? {
+                let registration = Uuid::parse_str(worker.registration_id()).map_err(|_| {
+                    CliError::state("Invalid managed listener registration.".into())
+                })?;
+                run_listener_session_exit(
+                    cfg,
+                    state,
+                    selected_role,
+                    explicit_server,
+                    registration,
+                )?;
+            }
+        }
         Ok(String::new())
     } else {
         Err(CliError::state(format!(

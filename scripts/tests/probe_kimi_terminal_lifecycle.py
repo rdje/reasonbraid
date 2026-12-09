@@ -7,16 +7,21 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 import shlex
 import shutil
+import subprocess
 import sys
 from tempfile import mkdtemp
 from threading import Thread
 from time import sleep
+from uuid import uuid4
 
 from probe_kimi_channel import BASELINE, ROOT, Model, prepare
 
 sys.path.insert(0, str(ROOT / "deploy"))
 from probe_claude_mailbox_wake import require
+from probe_codex_mailbox_wake import mailbox_fixture, timestamp
 from probe_pi_listener_exit import terminal, wait_for
+
+ROLE = "fixture-kimi-lifecycle"
 
 
 def observe(path):
@@ -32,7 +37,7 @@ def send(pty, line):
     os.write(pty.master, b"\r")
 
 
-def probe(binary, work, model):
+def probe(binary, work, model, linked):
     env = prepare(work, model, "default")
     env.update(
         TMP=env["TMPDIR"], TEMP=env["TMPDIR"], XDG_CACHE_HOME=str(work / "cache"),
@@ -104,6 +109,86 @@ def probe(binary, work, model):
     require(all(event.get("client_type") == "kimi_code_cli" for event in events()),
             "Kimi Code changed the hook's native client identity")
     print("Kimi Code /new emitted the same exit reason for the old session and kept its terminal process alive.")
+    if linked:
+        probe_listener_exit(work, env, session, events, leave)
+
+
+def probe_listener_exit(work, env, session, events, leave):
+    rb = ROOT / "target/debug/rb"
+    require(os.access(rb, os.X_OK), "Build the checkout rb for the linked listener probe")
+    role, sender, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "ten"))
+    env["REASONBRAID_CLI_STATE"] = str((work / "cli").relative_to(ROOT))
+    config = work / "kimi/config.toml"
+    observer = shlex.join([str(rb), "mailbox", "listener", "kimi-hook", "--as", ROLE])
+    with config.open("a", encoding="utf-8") as settings:
+        for event in ("SessionStart", "SessionEnd"):
+            print(f"\n[[hooks]]\nevent = {json.dumps(event)}\ncommand = {json.dumps(observer)}", file=settings)
+
+    def cli(*args, payload=None):
+        result = subprocess.run([rb, "mailbox", *args], cwd=ROOT, env=env, input=payload,
+                                text=True, capture_output=True, timeout=10)
+        require(result.returncode == 0, result.stderr.strip() or result.stdout)
+        return result.stdout
+
+    def configure(mailbox):
+        env["REASONBRAID_KIMI_LAUNCH_ID"] = str(uuid4())
+        cli("connect", f"{mailbox}/onboarding?tenant_id={tenant}", "--enroll", ROLE, "--kimi-session", session)
+        grant = {"role_id": role, "session_id": session, "kimi_home": str((work / "kimi").relative_to(ROOT)),
+                 "senders": [sender], "kinds": ["question"], "since": timestamp(-60),
+                 "expires_at": timestamp(300), "paused": True}
+        cli("wake", "kimi-configure", "--as", ROLE, payload=json.dumps(grant))
+
+    def status():
+        return json.loads(cli("listener", "status", "--stream", "--owner", "--harness", "--as", ROLE))
+
+    def ready():
+        report = status()
+        if report["stream"] == "ready":
+            return report["owner"]["worker"]["registration"]
+        return None
+
+    def native_resume(pty, begin):
+        wait_for(lambda: any(event["hook_event_name"] == "SessionStart" and event.get("source") == "resume"
+                             and event["session_id"] == session for event in events()[begin:]),
+                 "the enrolled Kimi session reopening through its launcher", pty)
+        wait_for(lambda: status()["harness"]["state"] == "starting",
+                 "the ReasonBraid lifecycle callback for that resume", pty)
+
+    def released(registration):
+        report = status()
+        return not report["owned"] and report.get("session_exit", {}).get("registration") == registration
+
+    terminal_args = [rb, "mailbox", "listener", "kimi-terminal", "--as", ROLE]
+    with mailbox_fixture(role, sender, enrollment=(ROLE, tenant)) as (mailbox, _, _):
+        env["REASONBRAID_SERVER"] = mailbox
+        try:
+            configure(mailbox)
+            registration = wait_for(ready, "the initial managed Kimi listener")
+            begin = len(events())
+            with terminal(terminal_args, env, work / "linked-switch.tty") as pty:
+                native_resume(pty, begin)
+                send(pty, "/new")
+                new_session = wait_for(lambda: next((event["session_id"] for event in events()[begin:]
+                                                     if event["hook_event_name"] == "SessionStart"
+                                                     and event["session_id"] != session), None),
+                                       "the different Kimi session", pty)
+                require(ready() == registration, "A session switch stopped the listener")
+                send(pty, BASELINE)
+                wait_for(lambda: any(event["hook_event_name"] == "Stop" and event["session_id"] == new_session
+                                     for event in events()[begin:]), "the switched session's first fixture turn", pty)
+                leave(pty, "/quit", new_session)
+            require(ready() == registration, "Quitting a switched Kimi session stopped the enrolled listener")
+
+            configure(mailbox)
+            begin = len(events())
+            with terminal(terminal_args, env, work / "linked-exit.tty") as pty:
+                native_resume(pty, begin)
+                leave(pty, "/exit", session)
+            wait_for(lambda: released(registration), "the exact Kimi listener's retained exit")
+            print("The linked listener survived /new and quitting the new session, then stopped on the enrolled terminal exit.")
+        finally:
+            cli("listener", "stop", "--as", ROLE)
+            wait_for(lambda: not status()["owned"], "the fixture listener stopping")
 
 
 def main():
@@ -112,6 +197,7 @@ def main():
         return
     binary = shutil.which("kimi")
     require(binary, "Install the stock Kimi CLI")
+    require(sys.argv[1:] in ([], ["--linked"]), "Use --linked to verify the checkout listener")
     os.umask(0o077)
     work = Path(mkdtemp(prefix="kimi-terminal-lifecycle.", dir=ROOT / "target"))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
@@ -120,7 +206,7 @@ def main():
         thread = Thread(target=model.serve_forever)
         thread.start()
         try:
-            probe(binary, work, model)
+            probe(binary, work, model, linked="--linked" in sys.argv[1:])
         finally:
             model.shutdown()
             thread.join()

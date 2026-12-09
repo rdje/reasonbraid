@@ -50646,6 +50646,12 @@ silently promoted.
                     and StitchCAD have switched to the installed image or
                     stopped under their own policy. Check the current host
                     census and newly connected readers before activation.
+                  Progress: rb-debug's replacement image matches the shared
+                    CLI. On December 9 the director stopped StitchCAD's detached
+                    listener. Both processes are gone and its local status
+                    reports no owner. ChipDoc then confirmed its ready upgrade
+                    in `msg_01a25b60ecfd77329a88f8fe23ca8ae1`. The fresh census
+                    found all eight running passive readers on the current image.
                   Acceptance: activate the prepared server, verify Guide 35
                     and one live receipt on an owned role. Observe the
                     receipt remaining absent after the idle background refresh
@@ -54297,6 +54303,69 @@ silently promoted.
                   watcher loss, false health evidence, offline reminders and
                   recovery for Codex, Claude Code, Kimi Code, Pi and DSH.
                   Use the stock interfaces and the production host entry point.
+              - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
+                Status: `active` — release listener resources on a verified intentional harness exit.
+                Owner: engineering, host monitoring and enrollment lifecycle.
+                Reproduction: StitchCAD closed its Codex session. Its detached
+                  listener and supervisor continued to run on the old CLI.
+                  The director stopped the listener from the enrolled worktree.
+                  Until then, StitchCAD remained a receipt rollout blocker with
+                  its connection and listener resources still allocated.
+                Acceptance: handle `/exit`, `/quit` and equivalent confirmed
+                  user exits across all supported harnesses. Release the exact
+                  departing session's listener, keep its mailbox and authorized
+                  pairing, and attach one current listener on its next verified
+                  start or resume. An idle, crashed, disconnected or unknown
+                  session keeps its applicable wake and recovery behavior.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.5.1`
+                  Status: `done` — verify the orphaned listener and specify exit ownership.
+                  Owner: engineering, REASONBRAID-REPAIR-2104 after clean `698f0926`.
+                  Acceptance: independently observe the detached process before
+                    and after the operator's stop. Align the roadmap, mdBook
+                    and owned rollout with the verified boundary.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2`
+                  Status: `pending` — route verified quit through exact listener ownership.
+                  Owner: engineering, next coordinated watcher implementation window.
+                  Acceptance: reuse managed stop control with the current exact
+                    role, harness, session and worker generation. A delayed or
+                    repeated exit cannot stop the replacement worker or a different
+                    session. Persist expected offline separately from manual stop,
+                    crashes and transport loss. On verified resume, restore one
+                    current listener, retaining grants, approvals and pending mail.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3`
+                  Status: `pending` — bind supported native exit and resume observations.
+                  Owner: engineering, per-harness adapter work after `.7.3.1.9.7.4.5.2`.
+                  Acceptance: verify the source and mode of each observation.
+                    Update the command inventory where exact invocation is
+                    observable. Keep unknown causes from triggering cleanup.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.1`
+                    Status: `pending` — qualify Codex terminal and App Server exit and resume evidence.
+                    Acceptance: distinguish user exit from a thread unsubscribe,
+                      daemon loss and an idle or interrupted turn.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.2`
+                    Status: `pending` — qualify Claude Code exit and resume evidence.
+                    Acceptance: distinguish explicit exit from a turn stop,
+                      session clear and host-managed recovery completion.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.3`
+                    Status: `pending` — qualify Kimi Code exit and resume evidence.
+                    Acceptance: separate an intentional exit from an unqualified
+                      `SessionEnd`, a stale hook and observed process loss.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.4`
+                    Status: `pending` — qualify Pi terminal quit and resume evidence.
+                    Acceptance: separate the original terminal's quit from
+                      extension reload and a temporary managed RPC child's close.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5`
+                    Status: `pending` — qualify DSH exit and resume evidence.
+                    Acceptance: distinguish intentional native departure from
+                      ACP loss and temporary supervised owner completion.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4`
+                  Status: `pending` — qualify cleanup and resumed delivery across all five harnesses.
+                  Owner: engineering, focused native verification after all adapters.
+                  Acceptance: exercise quit, crash, reconnect, late exit, and
+                    resume in each stock harness. Confirm that only the session's
+                    listener is released, expected offline does not trigger a
+                    compliance reminder, and the same mailbox receives queued
+                    arrivals on verified reattachment within their retention.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `active` — keep recurring wake receipt storage usable over time.
             Owner: engineering, persistent receipt lifecycle.
@@ -54573,7 +54642,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.7.4.3.2` | `pending` | Activate automatic receipts and Guide 35 after the remaining readers switch. |
+| 1 | `PEER-COLLAB.4.6.2.6.7.4.3.2` | `pending` | All eight passive readers match the installed CLI. Recheck before activating automatic receipts and Guide 35. |
+| 1vin1 | `PEER-COLLAB.7.3.1.9.7.4.5.1` | `done` | Verified StitchCAD's detached listener stop and defined the intentional-exit contract. |
+| 1vin2 | `PEER-COLLAB.7.3.1.9.7.4.5.2` | `pending` | Implement generation-scoped cleanup and resume for the managed listener. |
 | 1vim1 | `PEER-COLLAB.7.1.5.4.1` | `done` | The live service retains sender lookup after ACK. The book explains the current content-recovery limit. |
 | 1vim2 | `PEER-COLLAB.7.1.5.4.2` | `pending` | Prevent accidental manual acknowledgement after automatic receipt activation. |
 | 1vim3 | `PEER-COLLAB.7.1.5.4.3` | `pending` | Add scoped retrieval for retained acknowledged content after the acknowledgement guard. |
@@ -100888,3 +100959,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ROOT CAUSE** — ChipDoc reported nineteen ID-only ACKs in `msg_01a25b190a827031ab24ccfdaaa515d1`. The waiting query excludes acknowledged rows while `messages::acknowledge` updates `acknowledged_at`. The original notice IDs established that two of the nineteen were reader-upgrade actions.
 - [x] **ADDRESSED** — A live `rb mailbox inbox` on the reporting reply's recipient omitted the acknowledged ID. Repeating `rb mailbox ack` returned `replayed:true`. The recipient's `GET /v1/messages/{message_id}/reply-target` returned the matching sender and exactly two fields. Sent the remedial steps and scoped lookup in `msg_01a25b1c3ce57dd19bee4627a6476f17` and `msg_01a25b1e3e707702a22d0ca2e1b66ae2`.
 - Commit: REASONBRAID-REPAIR-2103 (leaf PEER-COLLAB.7.1.5.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2104 | Own automatic listener release on a verified harness exit
+- Behavior: Define host-owned release of the exact departing session's listener, reacquisition at verified resume and the five native adapter slices. Document current manual cleanup and the observed StitchCAD result.
+- Limits: The operator stopped StitchCAD manually. Automatic cleanup code and native command qualification remain pending. The subsequent ChipDoc upgrade cleared the last observed old reader. Guide 25 remained served.
+- Documentation: current
+- [x] **ROOT CAUSE** — The initial `ps` and `lsof` comparison found StitchCAD's detached supervisor and worker alive on the old CLI image after the director reported exiting its Codex session. `listener_supervisor::run_listener_supervisor` detaches and owns the worker by mailbox role. Its loop follows the managed stop record and worker exit, with no verified harness quit input.
+- [x] **ADDRESSED** — The director's `rb mailbox listener stop` returned `stop_requested:true`. `rb mailbox listener status --stream --owner` returned `managed:false`, `owned:false`, `owner:null` and `stream:null`. A fresh host process census found neither StitchCAD process. ChipDoc's worker still used the old loaded image and rb-debug matched the installed image.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py node --test --test-name-pattern='Pi (keeps closure evidence held|records ordinary closure|restores readiness only)' scripts/tests/test_pi_host_wake.mjs` passed 3/3 existing closure and reopen controls. This measures Pi evidence handling. Managed listener cleanup remains owned by `PEER-COLLAB.7.3.1.9.7.4.5.2`.
+- Commit: REASONBRAID-REPAIR-2104 (leaf PEER-COLLAB.7.3.1.9.7.4.5.1).

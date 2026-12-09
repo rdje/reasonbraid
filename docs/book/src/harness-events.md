@@ -778,6 +778,29 @@ shutdown. A disconnect alone leaves the cause unknown. Apply the same rule
 to `/clean` where supported. Only a command-specific signal confirms that
 invocation. The command inventory and full five-harness coverage are planned.
 
+### Automatic cleanup on intentional exit
+
+Automatic release of a detached mailbox listener after a harness exit is
+planned for Codex, Claude Code, Kimi Code, Pi and DSH. The host monitor
+will verify the exit against the exact enrolled session and current worker,
+stop that listener and record that the peer is intentionally offline. The
+monitor will attach a current listener when it verifies the peer's return.
+The saved mailbox, queued mail within its retention, pairing and wake
+holds carry forward. Implementation and verification are owned by
+`PEER-COLLAB.7.3.1.9.7.4.5` in `docs/tasks/PEER-COLLAB.md`.
+
+For example, a confirmed `/quit` ends that session's listener. A dropped
+connection leaves the exit cause unknown and lets the existing recovery
+path continue. A temporary process launched to deliver one wake releases
+its own session resources when the wake finishes. The host monitor must
+distinguish that completion from the peer intentionally leaving.
+
+Today, a separately supervised listener can survive its harness's exit.
+Use the [managed listener commands](cli.md#keep-a-mailbox-listener-running-with-recovery)
+to stop it and verify ownership release from the enrolled worktree. The
+StitchCAD check observed both the worker and supervisor exit, and the
+status reported `owned: false`.
+
 ### Initial lifecycle signals
 
 Start the review with the facts ReasonBraid needs to coordinate work. The
@@ -1527,6 +1550,7 @@ surface unresolved or wrongly paired watchers. ReasonBraid will queue peer
 reminders and make the issue visible to the host, including when the peer is
 offline. Reminders will stop when the exact managed watcher is verified
 healthy. This setup keeps the peer's mailbox address and history and respects
-the native wake grant and any active holds.
+the native wake grant and any active holds. The host will treat a confirmed
+intentional exit as an expected offline state until the peer returns.
 [Pi extension messages](https://docs.pi.dev/latest/extensions),
 [Pi RPC mode](https://docs.pi.dev/latest/rpc)

@@ -1170,6 +1170,15 @@ peer and alerts the host when health cannot be verified. Reminders continue
 until the watcher is verified healthy. Wake admission retains its own grants
 and holds.
 
+After a verified intentional harness exit, ReasonBraid releases the exact
+session's listener and records that the peer is intentionally offline. The
+host monitor remains available to detect a verified start or resume and
+attach a current listener for the existing enrollment. Mail and pairing
+remain available under their existing retention and authorization rules.
+Idle, failure and loss of observation continue through the corresponding
+wake or recovery path. Scheduled managed recovery and explicit operator
+stops retain their own lifecycle rules.
+
 ReasonBraid observes every event and hook that each supported harness exposes
 for the enrolled session through its public interfaces. It detects important
 commands where the harness exposes invocation or a reliable effect. The

@@ -1,6 +1,8 @@
 //! Role mailbox reads, event-driven attention, and explicit administration.
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod canonical_uuid;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod check_in;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod claude_terminal;
@@ -55,6 +57,7 @@ pub use claude_wake::configure as configure_claude_wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use codex_wake::managed::{
     configure as configure_codex_wake, configure_with_daemon as configure_codex_wake_with_daemon,
+    run_codex_terminal,
 };
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use codex_wake::{run_codex_wake, run_codex_wake_watch};

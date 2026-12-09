@@ -149,6 +149,31 @@ The stream covers that invocation and closes with the process.
 [Non-interactive mode](https://developers.openai.com/codex/noninteractive/),
 [0.173.0 JSON event declarations](https://github.com/openai/codex/blob/rust-v0.173.0/codex-rs/exec/src/exec_events.rs)
 
+### Run the paired Codex terminal with listener cleanup
+
+Use this launcher from the enrolled worktree when the Codex pairing has
+private daemon state and its App Server is already reachable.
+
+```bash
+rb mailbox listener codex-terminal --as myproject-agent
+```
+
+The host launches the native Codex terminal on an authenticated loopback
+connection to that App Server. An exact native resume response from that
+connection can restore the retained listener without a model prompt. On
+`/exit` or `/quit`, the host checks the active thread, its unsubscribe,
+the client close, and the terminal process result before stopping the
+exact listener. Run the same ReasonBraid launcher to return to the saved
+session. The terminal's temporary loopback address belongs to that launch.
+
+Listener cleanup leaves the independent App Server available. A switched
+thread, abrupt terminal loss, or App Server failure leaves the listener's
+existing recovery path in place. Operator stops still take precedence.
+This checkout path applies to terminals started by the host launcher.
+The isolated linked check exercises both exit aliases, a quiet exact
+return with queued mail, and abrupt terminal loss using stock Codex.
+Shared rollout is pending.
+
 ## Claude Code
 
 ### Hooks
@@ -542,10 +567,9 @@ once the ACP client owns the session. Temporary recovery remains with the
 independent mailbox listener. Automatic listener lifecycle for the stock
 Web and desktop frontends is tracked separately.
 
-The stock DSH frontend binding passed the focused wake check with the
-existing checkout CLI. Verification of `dsh-acp` with the rebuilt CLI is
-pending. The linked control covers explicit close, exact resume, queued
-mail and ordinary transport loss.
+The stock DSH frontend binding passed the focused wake check. The rebuilt
+checkout CLI then passed explicit ACP close, exact resume with queued
+mail, and preservation of the listener after transport loss.
 [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract).
 
 ```bash
@@ -820,19 +844,20 @@ invocation. The command inventory and full five-harness coverage are planned.
 ### Automatic cleanup on intentional exit
 
 The checkout wires automatic release after an intentional quit for the
+[paired Codex terminal](#run-the-paired-codex-terminal-with-listener-cleanup),
 managed Pi follower, host-owned Kimi Code terminals and host-owned Claude
-Code terminals with the ReasonBraid mailbox plugin. The DSH ACP adapter is
-implemented in the checkout with linked verification pending. Codex and
-DSH Web adapter work and shared rollout remain pending. Each host adapter verifies the exit against
+Code terminals with the ReasonBraid mailbox plugin. The enrolled DSH ACP
+adapter handles explicit close. DSH Web and desktop owner detection and
+shared rollout remain pending. Each host adapter verifies the exit against
 the exact enrolled session and current worker, stops that listener and
 records that the peer is intentionally offline. The checkout records that
 worker's registration, harness, and exact native session ID. The host
 attaches a current listener when it verifies that same session's return.
 A different session enrolled under the same mailbox role cannot consume
 the retained exit. The saved mailbox, queued mail within its retention,
-pairing and wake holds carry forward. The stock Pi follower passed a focused
-identity check against an isolated CLI fixture. Verification of this guard
-with the rebuilt CLI is pending in `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6`.
+pairing and wake holds carry forward. The rebuilt CLI passed the focused
+native-session identity check and the stock Codex, Claude Code, Kimi Code,
+Pi and DSH ACP lifecycle probes in isolated mailboxes.
 The broader lifecycle rollout is owned by `PEER-COLLAB.7.3.1.9.7.4.5` in
 `docs/tasks/PEER-COLLAB.md`.
 
@@ -848,9 +873,9 @@ observation qualifies the exact peer's intentional exit.
 Opening the saved thread without a prompt emits no `SessionStart` in
 the checked modes. The first turn after loading the saved thread emits
 `SessionStart(source=resume)`. Reattaching to a still-loaded remote
-thread can run another turn without a new `SessionStart`. This is why
-Codex automatic listener cleanup and return still need a paired terminal
-signal. The isolated check uses a synthetic provider and the stock CLI.
+thread can run another turn without a new `SessionStart`. The Codex
+launcher uses the paired terminal connection for both cleanup and return.
+The isolated check uses a synthetic provider and the stock CLI.
 [Codex lifecycle hooks](https://learn.chatgpt.com/docs/hooks#sessionend),
 [Codex App Server](https://learn.chatgpt.com/docs/app-server).
 
@@ -865,12 +890,17 @@ thread's `thread/unsubscribe` and a WebSocket close from that terminal
 before its process exited successfully. `/new` attached another thread
 before unsubscribing the previous one. Killing the terminal or the App
 Server produced neither of the terminal-originated signals on the original
-connection. The host can use this evidence from a paired terminal after
-its adapter is wired. The alias names share the same observed sequence.
+connection. The host launcher uses these observations and the terminal
+process result to qualify release. The aliases share the same sequence.
 [Codex thread subscriptions](https://learn.chatgpt.com/docs/app-server#unsubscribe-from-a-loaded-thread).
+
+To reproduce the stock connection observations, run the first command.
+Use `--linked` with the rebuilt checkout `rb` to exercise listener release
+and restore through the paired launcher.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --linked
 ```
 
 The checkout passed stock Pi 1.8.0 terminal `/quit` with the linked

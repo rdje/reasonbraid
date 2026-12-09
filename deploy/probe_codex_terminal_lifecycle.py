@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 from queue import Queue
+import re
 import signal
 import shlex
 import shutil
@@ -60,9 +61,14 @@ def wait_for_history(tui, transcript):
     review = b"Trust all and continue"
     baseline = ANSWER.encode()
     pending = [restricted, review, baseline]
+
+    def prompt():
+        screen = re.sub(rb"\x1b\[[0-?]*[ -/]*[@-~]", b"", transcript.read_bytes())
+        compact = b"".join(screen.split())
+        return next((label for label in pending if b"".join(label.split()) in compact), None)
+
     while True:
-        ready = wait_for(lambda: next((label for label in pending if label in transcript.read_bytes()), None),
-                         "restored history or fixture startup prompt", tui)
+        ready = wait_for(prompt, "restored history or fixture startup prompt", tui)
         if ready == baseline:
             return
         pending.remove(ready)

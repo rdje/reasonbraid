@@ -66,6 +66,7 @@ impl FromStr for ListenerNativeSession {
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ListenerSessionExit {
+    #[serde(with = "super::canonical_uuid")]
     pub registration: Uuid,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub native: Option<ListenerNativeSession>,

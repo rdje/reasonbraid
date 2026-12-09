@@ -1,5 +1,8 @@
 //! Run authorized Codex wake checks on the managed mailbox stream.
 
+mod terminal;
+pub use terminal::run as run_codex_terminal;
+
 use super::{
     attempt, quota_status, receipt_path, Grant, Pairing, ReceiptStore, Status, WAKE_RECHECK,
 };

@@ -542,6 +542,8 @@ enum MailboxListenerCommand {
     KimiTerminal,
     /// Run the enrolled DSH ACP connection for an interactive client.
     DshAcp,
+    /// Run the paired Codex client on its existing App Server.
+    CodexTerminal,
     /// Run one host-owned Claude Code terminal for the saved role.
     ClaudeTerminal {
         /// Private, ignored Claude Code configuration directory in this worktree.
@@ -2327,6 +2329,19 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             as_,
             command: MailboxListenerCommand::KimiHook,
         }) => reasonbraid_cli::mailbox::run_kimi_hook(cfg, as_.as_deref(), explicit_server).await,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::CodexTerminal,
+        }) => {
+            reasonbraid_cli::mailbox::run_codex_terminal(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+            )
+            .await
+        }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

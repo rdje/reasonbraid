@@ -54509,11 +54509,22 @@ silently promoted.
                           thread was attached. Abrupt terminal and server
                           loss did not send either terminal observation.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2`
-                        Status: `pending` — wire the qualified Codex client signals to the enrolled listener.
+                        Status: `done` — bind clean close and quiet exact return of the paired Codex terminal.
+                        Owner: engineering, REASONBRAID-REPAIR-2121 after clean `9083ce8b`.
+                        Linked build dependency: the previous implementation
+                          stored a typed UUID without a Serde representation.
+                          This leaf owns reuse of the mailbox's canonical UUID
+                          string codec for exact listener registrations. Keep
+                          the package lockfile and protected review scope intact.
                         Acceptance: connect only the authorized terminal's
                           evidence to the exact native listener guard. Keep
                           unrelated clients, process loss, and thread
                           switches out of the deliberate departure path.
+                        Verification: the final linked stock terminal passed
+                          both quit aliases, exact restart and abrupt loss.
+                          The shared exact listener check and four sibling
+                          harness probes passed against the unchanged lock.
+                        Commit: REASONBRAID-REPAIR-2121.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.2`
                     Status: `done` — qualify exit and resume for host-owned Claude Code terminals.
                     Owner: engineering, REASONBRAID-REPAIR-2111 after clean `d5808178`.
@@ -54931,6 +54942,11 @@ silently promoted.
     Reproduction: R1707's new review refuses `docs/tasks/PEER-COLLAB.md` as
       oversized. The preceding revision is already above the task bound.
       R1707 retires the frozen historical Commit Log to its Git source.
+      R2121 reproduced the refusal with a 9,093,164-byte task file
+      and a new indexed guest-action review for a one-edge lock change.
+      The product uses its existing canonical UUID codec and needs no lock
+      change. Prioritize a bounded review-owner capacity repair before the
+      next unavoidable new review and retain this reproduction for it.
     Acceptance: keep new reviewed task records within the bounded reader
       contract. Preserve open ownership, all dated change records, exact
       retrieval of retired prose and derived mdBook navigation. Account
@@ -54940,13 +54956,13 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2` | `pending` | Bind the qualified Codex client and process signals to the exact listener. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6` | `pending` | Close linked native-session verification from the completed compiler run. |
+| 1vin28 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2` | `done` | The paired stock Codex launcher passed intentional listener release, quiet exact return and abrupt-loss preservation. |
 | 1vin27 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.1` | `done` | Stock Codex confirmed exact quiet reattachment and distinguished deliberate terminal close from transport loss. |
 | 1vin26 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7` | `pending` | Retain verified native departures when the current supervisor is between workers. |
 | 1vin25 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3` | `pending` | Verify exact DSH ACP listener release and restart on the rebuilt CLI. |
 | 1vin24 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2` | `pending` | Qualify explicit DSH departure and return from Web or desktop. |
 | 1vin23 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.1` | `done` | The checkout observes exact ACP close and return; the stock frontend binding preserved wake and ownership. |
-| 1vin22 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6` | `pending` | Run the linked identity and stock terminal checks at the next cleared serial compiler window. |
 | 1vin21 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5` | `done` | The checkout stores the native identity and requires an exact match to resume a retained exit. |
 | 1vin19 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.1` | `done` | Stock DSH reported identical disposal on ACP close and EOF and exposed no Web exit slash alias. |
 | 1vin17 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.1` | `done` | Stock Codex distinguished embedded shutdown from remote detach and exposed a missing return hook. |
@@ -101499,3 +101515,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `/new` attached a different native thread before unsubscribing the old one. Killing the terminal and stopping the backend each produced no terminal-originated unsubscribe or close on the paired connection. The probe forwards the stock frames unchanged and records only relevant lifecycle fields from isolated fixture sessions.
 - [x] **LOCKSTEP** — Update the mdBook's Codex lifecycle limits and reproduction. Keep automatic listener cleanup and return pending until the host-owned path consumes the verified client evidence.
 - Commit: REASONBRAID-REPAIR-2120 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2121 | Release and restore the listener for an enrolled Codex terminal
+- Behavior: `rb mailbox listener codex-terminal --as <role-name>` runs the stock terminal on its authenticated connection to the enrolled App Server. An exact native resume can restore the retained listener before the first prompt. An exact unsubscribe, orderly client close and successful terminal exit permit the host to release the matching listener. Abstain on thread changes and unqualified transport or process loss. The independent App Server remains alive.
+- Limits: Requires the paired ReasonBraid launcher and a reachable private App Server. The linked checkout fixture uses an isolated server and synthetic provider. Existing terminals opened outside this launcher and the shared installation remain pending. A verified exit during a supervisor's worker gap is tracked in `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The existing stock Codex connection probe distinguished deliberate terminal closure and thread switch from generic notifications or process loss. The host needed to consume that evidence from the exact terminal connection. The linked build also exposed a missing UUID serialization trait for typed registrations. Reuse the existing canonical string codec to retain the typed registration and keep the lockfile unchanged.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --linked` passed with stock Codex 0.175.0. `/exit` stopped the exact listener. Quiet exact resume restored it and returned queued mail. `/quit` stopped the replacement listener. The App Server stayed live and resume issued no model request.
+- [x] **NO REGRESSION** — Killing the paired terminal preserved its original listener registration in the linked probe. `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_listener_excludes_aliases_and_can_restart_after_owner_exit -- --exact --test-threads=1` passed the exact stop, return and operator controls. The stock native Pi, Claude Code, Kimi Code and DSH ACP commands also exited successfully. Their scoped evidence follows in the two verification leaves already assigned.
+- Commit gate recovery: The first gate detected `Cargo.lock` as the sole changed guest-action premise. Its only change was adding the existing `serde_core` edge to the existing `uuid` package. A staged scoped review refused the 9,093,164-byte owning task file against its 8 MiB bound. Reuse the existing CLI codec to remove the need for that lockfile and protected-source review change. `CARGO_NET_OFFLINE=true python3 -B scripts/project_env.py cargo tree --locked --offline -p reasonbraid-cli -e features -i uuid` passed with `v4` and `v7` and the original lockfile. `PEER-COLLAB.8` retains the source-review capacity issue.
+- [x] **LOCKSTEP** — Add the Codex launcher recipe and lifecycle limits to the mdBook and link the CLI harness summary. Finish the linked identity and DSH ACP verification records next. The first compiler window was released at 21:10 UTC. The final unchanged-lock recheck passed every command and the slot was released at 22:05 UTC.
+- Commit: REASONBRAID-REPAIR-2121 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2).

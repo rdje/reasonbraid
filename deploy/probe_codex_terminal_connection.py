@@ -5,15 +5,20 @@ import argparse
 from contextlib import contextmanager, suppress
 from itertools import count
 import json
+import os
 from pathlib import Path
 import shutil
 import signal
 import socket
 from socketserver import BaseRequestHandler, ThreadingUnixStreamServer
+import subprocess
 from tempfile import mkdtemp
 from threading import Thread
+from uuid import uuid4
 
-from probe_codex_mailbox_wake import ROOT, app_server, isolate_codex, local_directory, provider_fixture, require
+from probe_codex_mailbox_wake import (
+    ROOT, app_server, isolate_codex, local_directory, mailbox_fixture, prepare_probe, provider_fixture, require,
+)
 from probe_codex_terminal_lifecycle import seed, type_line, wait_for_history
 from probe_pi_listener_exit import terminal, wait_for
 
@@ -205,15 +210,100 @@ def probe(codex, work, port, requests):
         require(len(requests) == baseline, "Reattaching without a prompt requested model work")
 
 
+def linked_probe(codex, rb, work, port, requests):
+    role, sender = f"rol_{uuid4()}", f"rol_{uuid4()}"
+    with mailbox_fixture(role, sender) as (mailbox, arrive, _):
+        grant, env = prepare_probe(codex, work, port, mailbox, role, sender)
+        workspace = work / "workspace"
+        native = work / "codex"
+        env.update(TERM="xterm-256color", PATH=str(codex.parent) + os.pathsep + env["PATH"])
+        with (native / "config.toml").open("a", encoding="utf-8") as settings:
+            print(f'\n[projects.{json.dumps(str(ROOT))}]\ntrust_level = "untrusted"', file=settings)
+        grant["paused"] = True
+        session = grant["pairing"]["thread_id"]
+        selected = ["--as", "wake-probe"]
+        base = [rb, "mailbox"]
+
+        def run(*parts, data=None):
+            child = subprocess.run([*base, *parts, *selected], cwd=workspace, env=env, input=data,
+                                   text=True, capture_output=True, timeout=15)
+            require(child.returncode == 0, f"The paired Codex control failed: {child.stderr}")
+            return child.stdout
+
+        def status():
+            return json.loads(run("listener", "status", "--stream", "--owner"))
+
+        def ready(previous=None):
+            report = status()
+            registration = ((report.get("owner") or {}).get("worker") or {}).get("registration")
+            return registration if report["stream"] == "ready" and registration != previous else None
+
+        def released(registration):
+            report = status()
+            return not report["owned"] and report.get("session_exit") == {
+                "registration": registration, "native": {"harness": "codex", "session": session},
+            }
+
+        def leave(tui, alias):
+            type_line(tui, alias)
+            wait_for(lambda: tui.process.poll() is not None, f"the adopted terminal's {alias}", tui)
+            require(tui.process.returncode == 0, f"The adopted terminal failed on {alias}")
+
+        command = [*base, "listener", "codex-terminal", *selected]
+        baseline = len(requests)
+        endpoint = Path(grant["pairing"]["socket"])
+        with app_server(codex, env, work, endpoint, "linked-daemon") as daemon:
+            run("wake", "codex-configure", "--daemon-state", str(native.relative_to(ROOT)), data=json.dumps(grant))
+            run("listener", "start")
+            try:
+                initial = wait_for(ready, "the initial enrolled listener")
+                trace = work / "linked-abrupt.tty"
+                with terminal(command, env, trace, cwd=workspace) as tui:
+                    wait_for_history(tui, trace)
+                    tui.kill_group()
+                    tui.process.wait(timeout=5)
+                require(ready() == initial, "Abrupt client loss stopped the listener")
+
+                trace = work / "linked-exit.tty"
+                with terminal(command, env, trace, cwd=workspace) as tui:
+                    wait_for_history(tui, trace)
+                    leave(tui, "/exit")
+                wait_for(lambda: released(initial), "the retained Codex departure")
+                queued = arrive()
+                require(released(initial), "Mail arrival displaced Codex's intentional exit")
+
+                trace = work / "linked-quit.tty"
+                with terminal(command, env, trace, cwd=workspace) as tui:
+                    wait_for_history(tui, trace)
+                    replacement = wait_for(lambda: ready(initial), "the paired listener on quiet Codex return", tui)
+                    inbox = json.loads(run("inbox", "--json"))
+                    require(queued in [message["message_id"] for message in inbox["messages"]],
+                            "The reopened Codex mailbox lost its queued message")
+                    leave(tui, "/quit")
+                wait_for(lambda: released(replacement), "the replacement listener's retained exit")
+                require(daemon.poll() is None and len(requests) == baseline,
+                        "The terminal lifecycle stopped its App Server or started model work")
+            finally:
+                run("listener", "stop")
+    print("The linked Codex terminal released its exact listener, restored queued mail, and preserved abrupt loss.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--codex", default=shutil.which("codex"))
+    parser.add_argument("--linked", action="store_true", help="exercise the rebuilt host-owned Codex terminal")
     args = parser.parse_args()
     require(args.codex is not None, "Install Codex or pass --codex")
     work = Path(mkdtemp(prefix="cx-", dir=local_directory(ROOT, "target")))
     print(f"Isolated diagnostics: {work.relative_to(ROOT)}", flush=True)
+    codex = Path(args.codex).resolve()
     with provider_fixture() as (port, requests):
-        probe(Path(args.codex).resolve(), work, port, requests)
+        if args.linked:
+            rb = ROOT / "target/debug/rb"
+            require(os.access(rb, os.X_OK), "Build the checkout rb binary before the linked probe")
+            linked_probe(codex, rb, work, port, requests)
+        else:
+            probe(codex, work, port, requests)
 
 
 if __name__ == "__main__":

@@ -57,7 +57,7 @@ impl Binding {
 
 #[derive(Deserialize, Serialize)]
 struct AdmissionOwner {
-    #[serde(with = "launch_uuid")]
+    #[serde(with = "super::canonical_uuid")]
     id: Uuid,
     inherited: Option<AdmissionPhase>,
 }
@@ -73,29 +73,9 @@ pub enum AdmissionPhase {
 #[derive(Deserialize, Serialize)]
 struct Admission {
     session_id: String,
-    #[serde(with = "launch_uuid")]
+    #[serde(with = "super::canonical_uuid")]
     launch_id: Uuid,
     phase: AdmissionPhase,
-}
-
-mod launch_uuid {
-    use serde::{de::Error, Deserialize, Deserializer, Serializer};
-    use uuid::Uuid;
-
-    pub(super) fn serialize<S: Serializer>(value: &Uuid, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.collect_str(value)
-    }
-
-    pub(super) fn deserialize<'de, D: Deserializer<'de>>(
-        deserializer: D,
-    ) -> Result<Uuid, D::Error> {
-        let value = String::deserialize(deserializer)?;
-        let id = Uuid::parse_str(&value).map_err(D::Error::custom)?;
-        if id.to_string() != value {
-            return Err(D::Error::custom("Expected a canonical launch UUID."));
-        }
-        Ok(id)
-    }
 }
 
 fn decode_admission(bytes: Option<Vec<u8>>) -> Result<Option<Admission>, CliError> {

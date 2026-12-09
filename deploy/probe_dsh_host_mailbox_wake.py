@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import contextmanager, nullcontext
+from http.cookiejar import CookieJar
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,9 @@ import signal
 import subprocess
 from tempfile import TemporaryDirectory
 from threading import Event
+from urllib.error import HTTPError
+from urllib.parse import urljoin, urlsplit
+from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
 from uuid import uuid4
 
 from probe_claude_cli_mailbox_wake import no_request_during_recheck, wait_for, write_private
@@ -24,7 +28,7 @@ from probe_dsh_mailbox_wake import (
 
 
 def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, history, arrive, enrolled,
-          owner_lifecycle, frontend_binding):
+          owner_lifecycle, frontend_binding, web_lifecycle):
     launcher = prepare_client(work, rb, env, mailbox, role)
     workspace = work / "workspace"
     scope = {"cwd": str(workspace), "mcpServers": []}
@@ -114,6 +118,9 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
         wait_for(resume, "the host to yield native ownership to the ordinary terminal")
 
     with listener():
+        if web_lifecycle:
+            probe_web_owner(binary, launcher, work, env, dict(config, managedRecovery=False), cli, arrive, requests)
+            return
         if owner_lifecycle:
             probe_owner(launcher, work, env, scope, identity, status, arrive, requests, stop)
             return
@@ -239,6 +246,116 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
     require(requests.empty(), "The DSH lifecycle started unexpected model work")
 
 
+def probe_web_owner(binary, launcher, work, env, config, cli, arrive, requests):
+    workspace = work / "workspace"
+    session = config["session"]
+    url_file = work / "browser-owner.json"
+    module = work / "web-owner-fixture.mjs"
+    module.write_text('''import { renameSync, writeFileSync } from "node:fs";
+export const inject = ["agents", "agentLoop", "commands", "connection", "webApp"];
+export function apply(ctx, { file, session }) {
+    async function prepare() {
+        const { agent } = await ctx.agents.resume({ resumeSessionId: session });
+        const command = ctx.commands.find(agent, "reasonbraid-mailbox");
+        if (!command) throw new Error("The enrolled session cannot discover the mailbox controls");
+        return { url: ctx.connection.authenticatedUrl(ctx.webApp.getAdvertisedUrl()) };
+    }
+    void prepare().catch(error => ({ error: error.message })).then(result => {
+        writeFileSync(`${file}.next`, JSON.stringify(result), { mode: 0o600 });
+        renameSync(`${file}.next`, file);
+    });
+}
+''', encoding="utf-8")
+    patch = work / "web-owner.patch.yml"
+    fixture = {"file": str(url_file), "session": session}
+    patch.write_text(f"- insert:\n    - id: rb-dsh-web-pairing\n      name: {json.dumps(PAIRING.as_uri())}\n"
+                     f"      config: {json.dumps(config)}\n"
+                     f"    - id: rb-dsh-web-owner-fixture\n      name: {json.dumps(module.as_uri())}\n"
+                     f"      config: {json.dumps(fixture)}\n")
+
+    def request(opener, base, action=None, origin=None):
+        url = urljoin(base, "reasonbraid-mailbox")
+        headers = {} if origin is None else {"Origin": origin}
+        req = Request(url if action is None else f"{url}?action={action}",
+                      headers=headers, data=None if action is None else b"")
+        try:
+            with opener(req, timeout=12) as result:
+                return result.status, result.read().decode()
+        except HTTPError as error:
+            return error.code, error.read().decode()
+
+    def submit(browser, base, login, action):
+        chromium = os.getenv("R3_BROWSER_BIN")
+        if not chromium:
+            return request(browser, base, action, base.rstrip("/"))[0]
+        worker = ROOT / "deploy/probe_dsh_web_browser.mjs"
+        run = subprocess.run(["node", worker, str(Path(chromium).resolve()), work], cwd=workspace,
+                             env=env, text=True, capture_output=True, timeout=30, input=json.dumps({
+                                 "login": login, "panel": urljoin(base, "reasonbraid-mailbox"), "action": action,
+                             }))
+        require(run.returncode == 0,
+                f"The pinned browser could not exercise the native Web form: {run.stderr[-1600:]}")
+        return 200
+
+    @contextmanager
+    def connected(label, browser_check=False):
+        url_file.unlink(missing_ok=True)
+        args = [binary, "--profile", "web", "--patch", str(patch), "--host", "127.0.0.1", "--port", "0", "--no-open"]
+        with process(args, env, work / f"web-owner-{label}.log", cwd=workspace):
+            boot = wait_for(lambda: json.loads(url_file.read_text()) if url_file.is_file() else None,
+                            "the stock DSH Web owner and pairing")
+            require("url" in boot, boot.get("error", "Missing DSH Web login URL"))
+            origin = urlsplit(boot["url"])
+            base = f"{origin.scheme}://{origin.netloc}/"
+            opener = build_opener(HTTPCookieProcessor(CookieJar())).open
+            if not (browser_check and os.getenv("R3_BROWSER_BIN")):
+                with opener(boot["url"], timeout=10) as login:
+                    require(login.geturl() == base, "Stock DSH Web did not establish the browser owner session")
+            yield opener, base, boot["url"]
+
+    def status():
+        return json.loads(cli("status", "--owner", "--stream"))
+
+    def released(registration):
+        report = status()
+        return not report["owned"] and report["session_exit"] == {
+            "registration": registration, "native": {"harness": "dsh", "session": session},
+        }
+
+    initial = status()["owner"]["worker"]["registration"]
+    with connected("disconnect") as (browser, base, _):
+        code, panel = request(browser, base)
+        require(code == 200 and "Take mailbox offline" in panel, f"The browser owner could not open the panel ({code})")
+        origin = base.rstrip("/")
+        require(request(urlopen, base, "leave", origin)[0] in {401, 403}, "The panel accepted an unauthenticated exit")
+        require(request(browser, base, "leave", "http://different.invalid")[0] == 403,
+                "The panel accepted a different origin")
+        require(request(browser, base, "leave")[0] == 403, "The panel accepted a post without an origin")
+    require(status()["owner"]["worker"]["registration"] == initial, "Web shutdown unexpectedly released the listener")
+
+    with connected("departure", browser_check=True) as (browser, base, login):
+        code = submit(browser, base, login, "leave")
+        require(code == 200, f"The exact Web owner failed to take the listener offline ({code})")
+        wait_for(lambda: released(initial), "the retained Web owner exit")
+        queued = arrive()
+        require(released(initial), "Queued mail overrode the Web owner's intentional exit")
+
+    with connected("return", browser_check=True) as (browser, base, login):
+        code = submit(browser, base, login, "return")
+        require(code == 200, f"The exact Web owner failed to restore the listener ({code})")
+        require(status()["owner"]["worker"]["registration"] != initial, "The Web return reused a retired worker")
+        result = subprocess.run([launcher, "mailbox", "inbox", "--as", ROLE, "--json"], cwd=workspace,
+                                env=env, text=True, capture_output=True, timeout=8, check=True)
+        require(queued in [item["message_id"] for item in json.loads(result.stdout)["messages"]],
+                "The revived Web listener lost its queued message")
+    cli("stop")
+    wait_for(lambda: not status()["owned"], "the operator's Web listener stop")
+    with connected("manual-stop") as (browser, base, _):
+        require(request(browser, base, "return", base.rstrip("/"))[0] == 409,
+                "The Web owner bypassed an operator stop")
+    require(requests.empty(), "The DSH Web lifecycle started unexpected model work")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rb", type=Path, default=Path("target/debug/rb"))
@@ -246,6 +363,7 @@ def main():
     modes.add_argument("--enrolled", action="store_true", help="let host enrollment start the native supervisor")
     modes.add_argument("--owner-lifecycle", action="store_true", help="exercise adopted ACP close and return")
     modes.add_argument("--frontend-binding", action="store_true", help="verify the stock ACP frontend's wake scope")
+    modes.add_argument("--web-owner-lifecycle", action="store_true", help="exercise the stock Web owner controls")
     args = parser.parse_args()
     enrolled = args.enrolled or args.owner_lifecycle
     rb = (ROOT / args.rb).resolve(strict=True)
@@ -260,7 +378,10 @@ def main():
           mailbox_fixture(role, sender, enrollment=(ROLE, tenant) if enrolled else None) as (mailbox, arrive, _)):
         work = Path(scratch)
         probe(binary, rb, work, dsh_environment(work, port), mailbox, role, sender, tenant,
-              requests, history, arrive, enrolled, args.owner_lifecycle, args.frontend_binding)
+              requests, history, arrive, enrolled, args.owner_lifecycle, args.frontend_binding, args.web_owner_lifecycle)
+    if args.web_owner_lifecycle:
+        print("DSH WEB OWNER: authenticated departure released the exact listener and return restored queued mail")
+        return
     if args.frontend_binding:
         print("DSH ACP FRONTEND: profile held recovery until its client resumed the exact session, then woke it")
         return

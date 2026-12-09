@@ -54666,12 +54666,24 @@ silently promoted.
                             remains in its actively owned follow-up.
                           Commit: REASONBRAID-REPAIR-2124.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.2`
-                          Status: `pending` — connect a scoped interactive DSH command to listener departure and return.
-                          Owner: engineering, after the stock Web command proof.
+                          Status: `done` — connect the scoped DSH Web controls to listener departure and return.
+                          Owner: engineering, REASONBRAID-REPAIR-2125 after clean `b89c1de13`.
+                          Investigation: qualify the interactive remote principal
+                            at the command handler. The stock owner Gateway call
+                            succeeded but exposed no principal in the handler's
+                            profile, command or Agent context. The scoped command
+                            can guide the operator to a published Web route that
+                            admits the native browser owner before any change.
+                            Keep the separate native Desktop quit path open.
                           Acceptance: only a trusted current owner can release
                             its exact listener or reopen a matching retained
                             exit. Preserve active work, operator stops and
                             cancellation. Use the normal stock frontend entry.
+                          Verification: pinned Chromium exercised both Web panel
+                            buttons after native browser authentication. Exact
+                            worker release, resumed queued mail, cross-origin
+                            refusal, transport loss and manual stop passed.
+                          Commit: REASONBRAID-REPAIR-2125.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3`
                           Status: `pending` — qualify the Desktop application owner path.
                           Owner: engineering, before shared DSH Desktop rollout.
@@ -54681,6 +54693,14 @@ silently promoted.
                             quit capability exists. Confirm window hide leaves
                             the session and listener active. Keep OS shutdown,
                             update, crash and canceled quit distinct.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4`
+                          Status: `pending` — qualify automatic return and any native Web departure signal.
+                          Owner: engineering, before transparent Web lifecycle rollout.
+                          Acceptance: distinguish authenticated owner selection
+                            of the exact native session from background discovery,
+                            tab loss, startup recovery and competing clients.
+                            Identify an explicit native Web departure action if
+                            available; the owner panel remains the explicit path.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3`
                         Status: `done` — link and verify the enrolled DSH ACP launcher.
                         Owner: engineering, REASONBRAID-REPAIR-2123 after clean `69389d2c1`.
@@ -54995,9 +55015,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.2` | `pending` | Connect the verified Web command scope to guarded listener departure and return. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3` | `pending` | Qualify a published Desktop owner signal or the scoped mailbox controls in the native application. |
+| 1vin33 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.2` | `done` | The stock DSH Web browser owner released and restored its exact mailbox listener. |
+| 1vin34 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4` | `pending` | Qualify transparent Web return and an explicit native departure observation if available. |
 | 1vin31 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.1` | `done` | The stock DSH Web registry admitted the exact owner's direct command and refused unrelated and canceled dispatch. |
-| 1vin32 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3` | `pending` | Qualify a published Desktop owner signal or the scoped command in the native application. |
 | 1vin30 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3` | `done` | The linked stock DSH ACP profile passed exact close and return while preserving the listener on ordinary EOF. |
 | 1vin29 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6` | `done` | The linked guard refused stale identities and restored the matching session after the old owner drained. |
 | 1vin28 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2` | `done` | The paired stock Codex launcher passed intentional listener release, quiet exact return and abrupt-loss preservation. |
@@ -101605,3 +101626,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same passing probe confirmed neither `/exit` nor `/quit` was present in the stock Web registry and repeated the stock ACP close, EOF, abrupt loss and quiet exact return controls. The experiment retains its synthetic profile in a worktree-local temporary directory during each run.
 - [x] **LOCKSTEP** — Document the supported Web command observation and the pinned Desktop native quit boundary. Advance to the scoped product integration.
 - Commit: REASONBRAID-REPAIR-2124 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.2
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2125 | Add exact listener controls for the DSH Web browser owner
+- Behavior: The private Web pairing exposes `/reasonbraid-mailbox` in the exact enrolled DSH session. The command points to the host's mailbox panel. There the native authenticated browser owner can take the exact listener offline and resume it after returning to the same live DSH session. The panel uses guarded `rb` operations and rechecks the exact pairing, worker and native session. An unrelated or canceled request cannot submit an operation before admission. Active DSH work takes precedence over going offline.
+- Limits: The panel manages the mailbox listener while leaving the DSH host and conversation available. Automatic Web return and native Web departure are assigned to `.7.3.1.9.7.4.5.3.5.2.2.4`. Native Desktop, the between-worker gap and the shared rollout remain pending. A private profile configured by saved role name uses the existing listener commands.
+- Documentation: current
+- [x] **ROOT CAUSE** — The public Gateway with an owner Peer successfully invoked a stock scoped command, while the probe found no caller principal on the command, Agent or profile context in its handler. Use the slash command only to locate the controls. At the native Web route, use DSH's Connection admission and require the authenticated browser owner before any listener change.
+- [x] **ADDRESSED** — With `R3_BROWSER_BIN` set to the repository-local Chrome for Testing 153.0.8010.36, `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --web-owner-lifecycle` exited 0. Both rendered buttons authenticated with the stock Web launcher, confirmed their result, released or restored the exact worker and exposed mail queued during the intentional exit. Unauthenticated or foreign-origin requests and requests without an Origin were refused. Stopping the Web runtime alone preserved the worker. A later manual operator stop could not be resumed through the panel. The lifecycle tests issued no model request.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-lifecycle` and the same command with `--frontend-binding` each exited 0. Stock ACP still releases the exact owner only on explicit close and preserves it on EOF. Its frontend still acquires the native session before the existing eligible wake. `node --check` passed for the Web lifecycle adapter and browser control.
+- [x] **LOCKSTEP** — Document the exact Web pairing, protected buttons and supported limits. Continue the separate Desktop owner qualification.
+- Commit: REASONBRAID-REPAIR-2125 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.2).

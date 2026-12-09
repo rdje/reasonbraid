@@ -693,6 +693,35 @@ and dispatched once. An uncertain dispatch remained held.
 The live-session control opens the saved native session explicitly. The
 managed recovery control below starts it from an eligible arrival.
 
+### Manage the mailbox listener in DSH Web
+
+In the private Web profile configured above, use the saved ReasonBraid role
+name for `role` and keep `managedRecovery` false or omitted. Open the enrolled
+DSH session and enter `/reasonbraid-mailbox`. The command gives the address of
+the mailbox panel on the same DSH application. Open it in the authenticated
+browser.
+
+Use **Take mailbox offline** to request release of the current worker. A busy
+turn or pending approval asks you to finish that work first. Mail arriving
+while the listener is stopped stays queued. To restore it, open the exact
+saved DSH session and use **Resume mailbox listener** on the same panel. It
+requires a matching retained exit. An earlier operator stop still takes
+precedence.
+
+The Web runtime and its conversation can stay open while the listener is
+offline. Closing a tab or stopping the Web process leaves listener recovery
+in place. Automatic return on a browser reconnect and native Desktop quit
+are pending.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --web-owner-lifecycle
+```
+
+With `R3_BROWSER_BIN` set to the project-pinned Chrome for Testing binary,
+the probe clicks both buttons in the stock browser session. Its unauthenticated,
+foreign-origin and missing-Origin checks exercise the same Web route.
+[DSH browser authentication](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/client/connection/README.md#browser-authentication-and-request-trust).
+
 ### Acquire a saved DSH session without a prompt
 
 In the same private worktree profile, `managedRecovery: true` lets a host
@@ -983,9 +1012,9 @@ In the same stock Web profile, the public command registry dispatched a
 plugin-owned command only to the exact enrolled session. A different live
 session could neither discover nor dispatch it. A canceled dispatch produced
 no handler effect. Reacquiring the exact saved agent restored the command,
-with no model request in either case. The probe calls the Web host command
-service. Connecting the scoped command to listener departure and return in
-the stock browser remains pending.
+with no model request in either case. That probe calls the Web host command
+service. The [browser mailbox controls](#manage-the-mailbox-listener-in-dsh-web)
+use the authenticated browser owner for listener changes.
 [DSH command package](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/interaction/commands/README.md).
 
 The DSH Desktop 0.2.2-rc.5 reference describes closing the main window as

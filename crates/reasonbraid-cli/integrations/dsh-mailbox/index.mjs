@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { realpathSync, statSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { watchMailbox } from "./listener.mjs";
+import { enableWebLifecycle } from "./web-lifecycle.mjs";
 
 export const inject = ["agents", "sessions", "sessionPersistence"];
 
@@ -295,5 +296,11 @@ export function apply(ctx, config) {
     if (config.grant !== undefined) {
         if (!relativePath(config.grant)) throw new Error("Supply a worktree-relative DSH wake grant path.");
         watchMailbox(ctx, binding, service, config.grant, recover && !supervisor?.interactive, supervisor);
+        if (!recover) {
+            enableWebLifecycle(ctx, binding, {
+                current: () => owner === ctx.agents.get(binding.session) ? owner : undefined,
+                phase: () => state(binding.role, binding.session),
+            });
+        }
     }
 }

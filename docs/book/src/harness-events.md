@@ -1018,11 +1018,15 @@ use the authenticated browser owner for listener changes.
 [DSH command package](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/interaction/commands/README.md).
 
 The DSH Desktop 0.2.2-rc.5 reference describes closing the main window as
-hiding the application while the host and tasks continue. It uses private
-shell-to-host IPC for the application's native quit confirmation. ReasonBraid
-has no verified Desktop quit signal. The native application trial and a
-supported owner command remain separately tracked.
-[DSH Desktop window and quit behavior](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#closing-the-window-and-quitting).
+hiding the application while the host and tasks continue. The stock macOS app
+preserved its loaded session while hidden. A normal AppKit quit and a direct
+`SIGTERM` both exposed the same generic plugin disposal callback. ReasonBraid
+cannot use that callback to infer intentional departure or release a listener.
+On both isolated launches, the public agent hook identified the exact session
+when it resumed without submitting a prompt. Desktop listener controls and
+automatic listener restart remain pending.
+[DSH Desktop window and quit behavior](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#closing-the-window-and-quitting),
+[AppKit normal quit](https://developer.apple.com/documentation/appkit/nsrunningapplication/terminate()).
 
 For example, a confirmed `/quit` ends that session's listener. A dropped
 connection leaves the exit cause unknown and lets the existing recovery

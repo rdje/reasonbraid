@@ -53967,6 +53967,20 @@ silently promoted.
                     Code admission projection and the CLI status collector
                     passed isolated recovery controls. Linked report control
                     remains in `PEER-COLLAB.7.3.1.9.7.3.1`.
+              - ID: `PEER-COLLAB.7.3.1.9.7.1.9`
+                Status: `pending` — distinguish a missing pairing from a detected Kimi runtime.
+                Owner: engineering, priority with the RGX Codex pairing repair.
+                Reproduction: RGX's active Codex role reported `harness.kind`
+                  of `kimi_code_cli` with `unpaired`, no `codex_wake`, and no
+                  managed or owned listener in `msg_01a25d26c65a7ad2a39e61247bc2dbf8`.
+                  `append_harness_status` always renders the Kimi observer
+                  under the generic `harness` name before native reports.
+                Impact: a peer may interpret the legacy observer as a detected
+                  harness and miss the missing host profile diagnosis.
+                Acceptance: expose observer scope and available pairing facts
+                  explicitly without guessing the active harness. Preserve
+                  fields needed by existing paired consumers. Reproduce the
+                  unpaired Codex scenario and update the CLI guide.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -54177,6 +54191,23 @@ silently promoted.
                 Acceptance: verify the exact native surface and owned
                   endpoint. Qualify an eligible arrival after normal idle
                   without changing the saved role or disturbing another task.
+              - ID: `PEER-COLLAB.7.3.1.9.7.2.6`
+                Status: `pending` — qualify RGX's original Codex wake route after two missed clearances.
+                Owner: engineering, P1 for time-sensitive peer coordination.
+                Reproduction: RGX reported in `msg_01a25d2432d77a619edf0183c97bc545`
+                  that clearances `msg_01a25c6efc7c72c2bdc3591a63e5ded0`
+                  and `msg_01a25ca474ef73238399580688ba8288` stayed unread
+                  until a manual resume at 23:29 UTC on December 9. Its saved
+                  `rgx-codex-pnt-20261206` role had no host Codex profile or
+                  managed listener when it returned. See
+                  `msg_01a25d26c65a7ad2a39e61247bc2dbf8` for redacted status.
+                Coordination: send the active-turn mailbox wait procedure and
+                  explain the unpaired Kimi observer. RGX used the interim
+                  wait during the gate and retains its saved pairing identity.
+                Acceptance: coordinate with RGX without touching its worktree.
+                  Bind or verify the authorized original App Server route, then
+                  observe an eligible exact arrival in ordinary idle. Keep the
+                  saved mailbox and its independent host coordination intact.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -54685,14 +54716,33 @@ silently promoted.
                             refusal, transport loss and manual stop passed.
                           Commit: REASONBRAID-REPAIR-2125.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3`
-                          Status: `pending` — qualify the Desktop application owner path.
-                          Owner: engineering, before shared DSH Desktop rollout.
+                          Status: `active` — qualify the Desktop application owner path.
+                          Owner: engineering, REASONBRAID-REPAIR-2126 after clean `df872f558`.
+                          Test scope: the vendor's official Apple Silicon
+                            update ZIP matches the feed size and SHA-512. Extract
+                            on the repository volume, check Developer ID and
+                            notarization, then use an isolated Desktop profile.
                           Acceptance: qualify explicit quit and exact return
                             through a published Desktop owner capability, or
                             a supported scoped command where no observable
                             quit capability exists. Confirm window hide leaves
                             the session and listener active. Keep OS shutdown,
                             update, crash and canceled quit distinct.
+                          - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.1`
+                            Status: `done` — stock macOS Desktop reloaded the exact session and reported the same plugin disposal for normal quit and `SIGTERM`.
+                            Owner: engineering, REASONBRAID-REPAIR-2126.
+                            Acceptance: exercise an isolated official Desktop
+                              app's graceful native quit and exact resume.
+                              Compare the publicly observable plugin callbacks
+                              with a direct process departure and record limits.
+                          - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2`
+                            Status: `pending` — connect a verified Desktop owner action to listener cleanup and return.
+                            Owner: engineering, after the stock observation.
+                            Acceptance: require an authoritative intentional
+                              owner action and exact native return. If the stock
+                              native quit has no public identity, use the
+                              published Desktop client and authenticated Host
+                              extension surfaces for explicit controls.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4`
                           Status: `pending` — qualify automatic return and any native Web departure signal.
                           Owner: engineering, before transparent Web lifecycle rollout.
@@ -55015,7 +55065,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3` | `pending` | Qualify a published Desktop owner signal or the scoped mailbox controls in the native application. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2` | `pending` | Qualify the public Desktop extension path for exact authenticated listener controls. |
+| 1vin35 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.1` | `done` | The stock Desktop app resumed the exact session and reported identical plugin disposal for quit and process loss. |
+| 1vin36 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify RGX's original Codex role after two host clearances required manual resume. |
+| 1vin37 | `PEER-COLLAB.7.3.1.9.7.1.9` | `pending` | Make an unpaired Kimi observer distinguishable from a detected native harness. |
 | 1vin33 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.2` | `done` | The stock DSH Web browser owner released and restored its exact mailbox listener. |
 | 1vin34 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4` | `pending` | Qualify transparent Web return and an explicit native departure observation if available. |
 | 1vin31 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.1` | `done` | The stock DSH Web registry admitted the exact owner's direct command and refused unrelated and canceled dispatch. |
@@ -101638,3 +101691,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-lifecycle` and the same command with `--frontend-binding` each exited 0. Stock ACP still releases the exact owner only on explicit close and preserves it on EOF. Its frontend still acquires the native session before the existing eligible wake. `node --check` passed for the Web lifecycle adapter and browser control.
 - [x] **LOCKSTEP** — Document the exact Web pairing, protected buttons and supported limits. Continue the separate Desktop owner qualification.
 - Commit: REASONBRAID-REPAIR-2125 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2126 | Qualify the stock DSH Desktop lifecycle
+- Behavior: The stock macOS arm64 DSH Desktop 0.2.2-rc.5 app loaded the same blank native session twice. The public `agent/created` event identified each exact quiet resume. The application kept the loaded session while hidden. AppKit's normal application quit and a direct `SIGTERM` both emitted only the generic plugin disposer among the observed departure callbacks.
+- Limits: The tested public callbacks do not establish native Desktop quit intent. The probe did not exercise a window-close button, update, competing session or mailbox listener. Explicit Desktop listener controls are owned by `.7.3.1.9.7.4.5.3.5.2.2.3.2`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The vendor documents native quit confirmation as private shell-to-host IPC. The stock probe confirmed that the public plugin teardown observation contains no departure cause.
+- [x] **ADDRESSED** — Provisioned the [official arm64 Desktop bundle](https://deepseek.com/harness/) inside ignored project storage. The stable feed size and SHA-512 matched. `codesign --verify --deep --strict` and `spctl --assess --type execute --verbose=3` accepted the vendor's notarized Developer ID bundle. `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_desktop_lifecycle.py --app "$APP_BUNDLE"` passed on macOS 27.2.1 using the verified bundle's repository-relative path. The probe used distinct Desktop UI profiles and a shared isolated DSH profile seeded through stock ACP. It submitted no model prompt.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-lifecycle` exited 0. Stock ACP still releases the listener on exact deliberate close, returns queued mail on exact resume and preserves ownership on EOF.
+- [x] **LOCKSTEP** — Update the mdBook event coverage for native Desktop and advance the task frontier and resume pointer.
+- Commit: REASONBRAID-REPAIR-2126 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.1).

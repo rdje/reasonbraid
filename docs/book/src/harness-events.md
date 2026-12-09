@@ -820,9 +820,12 @@ listener. The probe uses an isolated mailbox and provider.
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py
 ```
 
-An immediate return can race with the previous listener releasing its lock.
-The shared guarded restart repair is tracked in
-`PEER-COLLAB.7.3.1.9.7.4.5.2.2.4` before deployment.
+On an immediate return, the checkout waits for the recorded listener's
+worker and supervisor to release ownership before starting a replacement.
+The stock Pi follower submitted the resume while a fixture still reported
+the previous worker as owned. The linked CLI held the request until the
+old lock released. It also canceled a pending restart when a manual stop
+cleared the exit registration. Deployment remains pending.
 
 For example, a confirmed `/quit` ends that session's listener. A dropped
 connection leaves the exit cause unknown and lets the existing recovery

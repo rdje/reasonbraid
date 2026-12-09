@@ -6066,10 +6066,27 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         owner_status("primary", true).await["session_exit"]["registration"],
         restarted_registration
     );
-    let matches = tokio::join!(
-        resume(restarted_registration),
-        resume(restarted_registration)
-    );
+    let matches = {
+        use rustix::fs::{flock, FlockOperation};
+        let draining_worker =
+            std::fs::File::open(directory.join("listeners").join(binding).join("state.lock"))
+                .unwrap();
+        flock(&draining_worker, FlockOperation::NonBlockingLockExclusive).unwrap();
+        let mut resumes = Box::pin(async {
+            tokio::join!(
+                resume(restarted_registration),
+                resume(restarted_registration)
+            )
+        });
+        assert!(
+            tokio::time::timeout(Duration::from_millis(500), &mut resumes)
+                .await
+                .is_err(),
+            "a guarded resume returned before the old worker released its lock"
+        );
+        drop(draining_worker);
+        resumes.await
+    };
     assert!(
         matches.0.contains("Mailbox listener ready.")
             || matches.1.contains("Mailbox listener ready.")
@@ -6099,8 +6116,16 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         })
         .await
         .expect("the resumed supervisor did not release its lease");
+        let mut resume_during_stop = Box::pin(resume(resumed_registration));
+        assert!(
+            tokio::time::timeout(Duration::from_millis(500), &mut resume_during_stop)
+                .await
+                .is_err(),
+            "a guarded resume returned while the prior supervisor still held its lease"
+        );
+        assert_stop("primary", None, true).await;
+        assert_eq!(resume_during_stop.await, no_match);
     }
-    assert_stop("primary", None, false).await;
     assert_eq!(resume(resumed_registration).await, no_match);
     assert!(owner_status("primary", true).await["session_exit"].is_null());
     // An older supervisor can replace the worker without clearing an exit record.

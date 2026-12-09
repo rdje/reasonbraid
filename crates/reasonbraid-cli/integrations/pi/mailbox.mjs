@@ -150,10 +150,10 @@ async function updateManagedListener(owner, ctx, action) {
             }
         } else {
             const registration = status.session_exit?.registration;
-            if (status.owned === false && typeof registration === "string") {
+            if (typeof registration === "string") {
                 const startRole = owner.binding.savedRole ? ["--as", owner.binding.savedRole] : [];
                 await exec("rb", ["mailbox", "listener", "start", ...startRole, `--server=${server}`,
-                    "--if-exit-registration", registration], { ...options, timeout: 7000 });
+                    "--if-exit-registration", registration], { ...options, timeout: 12000 });
             }
         }
     } catch {

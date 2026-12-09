@@ -54389,8 +54389,8 @@ silently promoted.
                         resume of the already-saved role and origin. Exercise
                         multiple saved roles and a stale exit registration.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.4`
-                      Status: `pending` — retain a verified return while the old listener drains.
-                      Owner: engineering, P1 before shared lifecycle rollout.
+                      Status: `done` — retain a verified return while the old listener drains.
+                      Owner: engineering, REASONBRAID-REPAIR-2112 after clean `0530a833`.
                       Reproduction: issue an exact `--session-exit` stop then
                         immediately call `start --if-exit-registration` with
                         the same registration. The linked CLI returns
@@ -54766,7 +54766,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.4` | `pending` | Preserve a verified return while its previous listener drains. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3` | `pending` | Qualify intentional Kimi Code departure and return through its native owner. |
+| 1vin13 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.4` | `done` | A verified return waited for the previous worker and honored a manual stop during shutdown. |
 | 1vin12 | `PEER-COLLAB.7.3.1.9.7.4.5.3.2` | `done` | Stock Claude Code `/exit` and `/quit` released the listener and resume restored it. |
 | 1vin8 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4.2` | `done` | Stock Pi `/quit` released the worker and reopening the same session restored delivery. |
 | 1vin11 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5` | `pending` | Bind the retained exit to its exact native session before shared rollout. |
@@ -101205,3 +101206,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The stock Claude Code probe verified that `/clear` and abrupt process loss preserved the active listener generation. The linked ownership test kept the headless recovery path separate. `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py` passed after the fixture's shared group cleanup changed to issue its signal once. The existing Claude Code wake unit checks passed four tests with zero failures.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and native lifecycle chapters. The coordinated 17:44 UTC serial warm slot was confirmed in `msg_01a25be729ab7aa08e817f21b979930f`. Broadcast IN under `rb-in-claude-lifecycle-20261209` and OUT under `rb-out-claude-lifecycle-20261209` before the 17:48:30 UTC announced deadline.
 - Commit: REASONBRAID-REPAIR-2111 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.2.2.4
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2112 | Preserve verified resume while the previous listener drains
+- Behavior: The guarded start waits up to five seconds for the previous worker and supervisor to release ownership. It checks the exit registration again during that wait and the detached supervisor checks it under the control lock. Pi sends the guarded resume as soon as it sees the retained exit, including while the previous worker still owns the listener.
+- Limits: The checked CLI and native harnesses are from the checkout. The linked lock fixture holds the previous worker or supervisor to exercise an early return. The stock terminal checks exercise normal reopen with retained mail. Shared deployment, exact native exit identity and raw-role resume remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The linked CLI returned “Mailbox listener is stopping. Start it again after it exits.” for an exact resume issued immediately after stop. The fixture still showed the same retained exit after the worker released its lock, and only the repeated command restored delivery. Pi's adapter also skipped the conditional start while that worker reported ownership.
+- [x] **ADDRESSED** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_listener_excludes_aliases_and_can_restart_after_owner_exit -- --exact --test-threads=1` passed. Two guarded starts waited for the previous worker lock and produced one ready replacement. A guarded start waiting for the earlier supervisor stopped waiting when an operator cleared the exit.
+- [x] **NO REGRESSION** — With `REASONBRAID_TEST_STOCK_PI=1`, `python3 -B scripts/project_env.py node --test --test-name-pattern='stock Pi follows arrivals and excludes a second managed native owner' scripts/tests/test_pi_host_wake.mjs` passed. The stock Pi and Claude Code linked terminal probes passed again with queued mail on return and their reload, clear, and abrupt-loss controls. The focused Rust test preserved unrelated ownership and rejected a stale registration.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and lifecycle chapters with the bounded wait and tested cancellation. Semulith cleared the one-worker 18:34 UTC slot in `msg_01a25c157d627ad3b81dc203a2d2744a`. Broadcast IN under `rb-in-rapid-resume-20261209` and OUT under `rb-out-rapid-resume-20261209` before 18:39 UTC.
+- Commit: REASONBRAID-REPAIR-2112 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.4).

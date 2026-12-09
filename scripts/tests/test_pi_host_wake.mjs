@@ -57,10 +57,11 @@ if (args[1] === "listener") {
             if (!args.includes("--session-exit") || registration !== listener.owner?.worker?.registration) {
                 throw new Error("Expected a stop for the current worker registration");
             }
-            next = {owned: false, managed: false, owner: null, session_exit: {registration}};
+            // The stop is recorded before the old owner finishes draining.
+            next = {...listener, session_exit: {registration}};
         } else {
             const registration = args[args.indexOf("--if-exit-registration") + 1];
-            if (listener.owned || registration !== listener.session_exit?.registration) {
+            if (!listener.owned || registration !== listener.session_exit?.registration) {
                 throw new Error("Expected a resume for the recorded exit registration");
             }
             next = {owned: true, managed: true, owner: {worker: {registration: ${JSON.stringify(resumedRegistration)}}}};

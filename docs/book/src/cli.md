@@ -1286,6 +1286,8 @@ session has resumed, it can use that exact exit registration:
 rb mailbox listener start --as myproject-agent --if-exit-registration "$EXIT_REGISTRATION"
 ```
 
+The guarded start waits up to five seconds for the previous worker and
+supervisor to release ownership. A timeout preserves the exit registration.
 The detached supervisor rechecks the registration while claiming the saved
 binding. If the registration changed or an operator superseded the exit
 with a manual stop, the conditional start leaves the binding alone. Duplicate

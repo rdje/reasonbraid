@@ -82,12 +82,10 @@ pub async fn run_listener_start_when(
     }
     let path = listener_path(cfg, &api, &role);
     let preserve_stop = matches!(condition, ListenerStartCondition::PreserveStop);
-    if matches!(condition, ListenerStartCondition::AfterSessionExit(_)) {
-        let managed = path.join("managed");
-        let control = MailboxRecord::read_current(&managed.join("control"))?;
-        if !condition.allows(&managed, control.as_deref())? {
-            return Ok(NO_MATCHING_EXIT.into());
-        }
+    if matches!(condition, ListenerStartCondition::AfterSessionExit(_))
+        && !wait_for_listener_exit(&path, condition).await?
+    {
+        return Ok(NO_MATCHING_EXIT.into());
     }
     if let Some(message) = startup_status(&path, preserve_stop)? {
         return Ok(message.into());
@@ -144,6 +142,30 @@ pub async fn run_listener_start_when(
                 "Mailbox listener is connecting. Check rb mailbox listener status --stream.\n"
                     .into(),
             );
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+}
+
+async fn wait_for_listener_exit(
+    path: &Path,
+    condition: ListenerStartCondition,
+) -> Result<bool, CliError> {
+    let managed = path.join("managed");
+    let control = managed.join("control");
+    let supervisor = path.join("supervisor");
+    let deadline = tokio::time::Instant::now() + STARTUP_WAIT;
+    loop {
+        if !condition.allows(&managed, MailboxRecord::read_current(&control)?.as_deref())? {
+            return Ok(false);
+        }
+        if !MailboxRecord::is_owned(path)? && !MailboxRecord::is_owned(&supervisor)? {
+            return Ok(true);
+        }
+        if tokio::time::Instant::now() >= deadline {
+            return Err(CliError::state(
+                "The exited mailbox listener did not release its ownership in time.".into(),
+            ));
         }
         tokio::time::sleep(Duration::from_millis(100)).await;
     }

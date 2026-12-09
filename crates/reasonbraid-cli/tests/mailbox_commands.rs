@@ -5743,14 +5743,12 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
             json!({"owned": owned})
         );
     };
-    let assert_stop = async |alias: &str, requested: bool| {
-        let (ok, out, err) = rb_with_input(
-            &fixture,
-            None,
-            &["mailbox", "listener", "stop", "--as", alias],
-            None,
-        )
-        .await;
+    let assert_stop = async |alias: &str, registration: Option<&str>, requested: bool| {
+        let mut args = vec!["mailbox", "listener", "stop", "--as", alias];
+        if let Some(registration) = registration {
+            args.extend(["--if-registration", registration]);
+        }
+        let (ok, out, err) = rb_with_input(&fixture, None, &args, None).await;
         assert!(ok, "{err}");
         assert_eq!(
             serde_json::from_str::<Value>(&out).unwrap(),
@@ -5829,11 +5827,11 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         owner_status("primary", false).await,
         json!({"owned": false, "owner": null})
     );
-    assert_stop("primary", false).await;
+    assert_stop("primary", None, false).await;
     assert!(!directory.join("listeners").exists());
     let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
     let (mut owner, _owner_notices) = start("primary", false).await;
-    assert_stop("same-role", false).await;
+    assert_stop("same-role", None, false).await;
     assert_stream("same-role", true, false, None).await;
     assert_ownership("same-role", true).await;
     assert_ownership("other", false).await;
@@ -5935,13 +5933,21 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         replacement_worker["registration"],
         independent_registration.to_string()
     );
-    assert_stop("primary", true).await;
+    let replacement_registration = replacement_worker["registration"].as_str().unwrap();
+    assert_stop(
+        "primary",
+        independent_worker["registration"].as_str(),
+        false,
+    )
+    .await;
+    assert_stream("same-role", true, true, Some("ready")).await;
+    assert_stop("primary", Some(replacement_registration), true).await;
     let stopped = tokio::time::timeout(Duration::from_secs(5), replacement.wait())
         .await
         .expect("managed listener did not exit after stop")
         .unwrap();
     assert!(stopped.success());
-    assert_stop("same-role", false).await;
+    assert_stop("same-role", Some(replacement_registration), false).await;
     assert_ownership("primary", false).await;
     assert_stream("same-role", false, false, None).await;
     assert!(owner_status("primary", false).await["owner"].is_null());
@@ -5961,6 +5967,7 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         assert_eq!(legacy["managed"], true);
         assert_eq!(legacy["owner"]["lock"], held["lock"]);
         assert!(legacy["owner"]["worker"].is_null());
+        assert_stop("primary", Some(replacement_registration), false).await;
     }
     assert_ownership("other", true).await;
     assert!(independent.try_wait().unwrap().is_none());
@@ -5973,8 +5980,10 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         restarted_worker["registration"],
         replacement_worker["registration"]
     );
+    assert_stop("same-role", Some(replacement_registration), false).await;
+    assert_eq!(owner_status("primary", false).await, restarted_status);
     restarted.kill().await.unwrap();
-    assert_stop("primary", false).await;
+    assert_stop("primary", None, false).await;
     assert_stream("primary", false, false, None).await;
     independent.kill().await.unwrap();
     assert_eq!(
@@ -5996,7 +6005,7 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         "ReasonBraid mailbox disconnected. Reconnecting."
     );
     assert_stream("same-role", true, true, Some("reconnecting")).await;
-    assert_stop("same-role", true).await;
+    assert_stop("same-role", None, true).await;
     let stopped = tokio::time::timeout(Duration::from_secs(5), offline.wait())
         .await
         .expect("offline listener did not exit after stop")

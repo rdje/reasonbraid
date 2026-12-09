@@ -1387,6 +1387,18 @@ pub fn run_listener_stop(
     selected_role: Option<&str>,
     explicit_server: bool,
 ) -> Result<String, CliError> {
+    run_listener_stop_with_registration(cfg, state, selected_role, explicit_server, None)
+}
+
+/// Request exit, optionally requiring the selected role's exact live worker registration.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub fn run_listener_stop_with_registration(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    registration: Option<uuid::Uuid>,
+) -> Result<String, CliError> {
     use state_store::MailboxRecord;
 
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
@@ -1398,7 +1410,15 @@ pub fn run_listener_stop(
     };
     let stop_requested = if has_owner()? {
         let control = MailboxRecord::open(&managed.join("control"))?;
-        let active = has_owner()?;
+        // A replacement worker needs this lock to publish its registration.
+        let active = match registration {
+            Some(registration) => {
+                let expected = registration.to_string();
+                listener_worker::observe(&managed)?
+                    .is_some_and(|worker| worker.registration_id() == expected)
+            }
+            None => has_owner()?,
+        };
         if active && control.load()?.as_deref() != Some(b"stop") {
             control.publish(b"stop")?;
         }

@@ -1255,6 +1255,20 @@ includes the observed owner lock and mailbox stream.
 An older listener or an unavailable image identity gives `owner.worker: null`.
 The binding and lock identity are still available while the role lock is held.
 
+To target an exact worker with the checkout CLI, pass the saved role's
+`owner.worker.registration` from `status --owner` to the stop command:
+
+```bash
+rb mailbox listener stop --as myproject-agent --if-registration "$REGISTRATION_ID"
+```
+
+The check and stop use the same lock as worker registration. A stale ID,
+another role's ID or a worker without a live registration returns
+`stop_requested: false`. This also applies during a supervisor's gap between
+workers. Use `status --stream --owner` to verify ownership release after a
+successful stop. The host will use this guard when wiring verified harness
+exits to managed cleanup.
+
 Before enabling automatic read receipts, upgrade active background
 mailbox readers to the metadata-capable CLI. Installing `rb` updates the
 binary selected by PATH. Restart an active managed worker with its saved

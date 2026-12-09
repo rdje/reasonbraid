@@ -54335,7 +54335,7 @@ silently promoted.
                     and after the operator's stop. Align the roadmap, mdBook
                     and owned rollout with the verified boundary.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2`
-                  Status: `pending` — route verified quit through exact listener ownership.
+                  Status: `active` — route verified quit through exact listener ownership.
                   Owner: engineering, next coordinated watcher implementation window.
                   Acceptance: reuse managed stop control with the current exact
                     role, harness, session and worker generation. A delayed or
@@ -54343,6 +54343,21 @@ silently promoted.
                     session. Persist expected offline separately from manual stop,
                     crashes and transport loss. On verified resume, restore one
                     current listener, retaining grants, approvals and pending mail.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.1`
+                    Status: `done` — stop only the registered worker observed by the caller.
+                    Owner: engineering, REASONBRAID-REPAIR-2106 after clean `981a1dea`.
+                    Acceptance: compare the live registration under the same
+                      lock as worker publication and the managed stop request.
+                      Reject stale, foreign and legacy registrations without
+                      changing the role's state. Preserve the existing manual
+                      stop behavior and verify an exact stop through the CLI.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2`
+                    Status: `pending` — retain intentional offline state and restore on verified resume.
+                    Owner: engineering, after `.7.3.1.9.7.4.5.2.1`.
+                    Acceptance: bind the stop to a native session and verified
+                      exit source. Record its expected absence and allow one
+                      new watcher on verified resume. Preserve manual stop,
+                      wake policy, active holds and the saved mailbox identity.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3`
                   Status: `pending` — bind supported native exit and resume observations.
                   Owner: engineering, per-harness adapter work after `.7.3.1.9.7.4.5.2`.
@@ -54653,7 +54668,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2` | `pending` | Implement generation-scoped cleanup and resume for the managed listener in the coordinated window. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2` | `pending` | Use native exit evidence to record intentional offline state and restore the listener on verified resume. |
+| 1vin4 | `PEER-COLLAB.7.3.1.9.7.4.5.2.1` | `done` | The linked CLI can stop the exact observed worker and refuses a stale, foreign or legacy registration. |
 | 1vin3 | `PEER-COLLAB.4.6.2.6.7.4.3.3` | `pending` | Collect Guide 35 confirmations and verify readers when absent peers reconnect. |
 | 1vin2 | `PEER-COLLAB.4.6.2.6.7.4.3.2` | `done` | Guide 35 and automatic receipts are live. The passive refresh, body read, replay and ACK passed. |
 | 1vin1 | `PEER-COLLAB.7.3.1.9.7.4.5.1` | `done` | Verified StitchCAD's detached listener stop and defined the intentional-exit contract. |
@@ -101012,3 +101028,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 | `msg_01a25b6a2d837d33822adf9f51310a96` | Pending |
 | `msg_01a25b6a2d8579a08b15f28db85710dd` | Pending |
 | `msg_01a25b6a2d8670b094d3d119f6084e2b` | Pending |
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.2.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2106 | Match the live listener registration before stopping it
+- Behavior: `rb mailbox listener stop --if-registration` accepts the current role's `owner.worker.registration`. The command compares that registration while holding the same control lock used for worker publication and stop. The existing manual command and library entry point still perform a role-scoped stop.
+- Limits: This change supplies a guarded local stop to the future host monitor. Native exit qualification, a durable intentional-offline state, resume handling and shared CLI installation remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous `run_listener_stop` checked only whether the selected saved role had a live worker or supervisor. A delayed cleanup request therefore had no way to distinguish the original worker from its replacement. The managed worker publishes its identity while holding `managed/control`, which also serializes stop requests.
+- [x] **ADDRESSED** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_listener_excludes_aliases_and_can_restart_after_owner_exit -- --exact --test-threads=1` passed with one pass and zero failures. The CLI refused another role's registration and stopped the exact worker through a saved alias.
+- [x] **NO REGRESSION** — The same test left a replacement and legacy owner running when supplied a stale registration, preserved the independent role and saved enrollment, and passed the unguarded stop for a reconnecting listener. `python3 -B scripts/project_env.py cargo fmt --all -- --check` passed.
+- [x] **LOCKSTEP** — The CLI chapter describes the flag, `stop_requested:false` result and ownership verification. The host monitor and per-harness triggers remain in the owned follow-ups.
+- Commit: REASONBRAID-REPAIR-2106 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.1).

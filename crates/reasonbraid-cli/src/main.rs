@@ -575,7 +575,11 @@ enum MailboxListenerCommand {
         events: bool,
     },
     /// Request the selected managed listener's exit.
-    Stop,
+    Stop {
+        /// Apply the stop only to this live registration from status --owner.
+        #[arg(long)]
+        if_registration: Option<uuid::Uuid>,
+    },
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -2402,12 +2406,13 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
-            command: MailboxListenerCommand::Stop,
-        }) => reasonbraid_cli::mailbox::run_listener_stop(
+            command: MailboxListenerCommand::Stop { if_registration },
+        }) => reasonbraid_cli::mailbox::run_listener_stop_with_registration(
             cfg,
             &state,
             as_.as_deref(),
             explicit_server,
+            if_registration,
         ),
         Command::Mailbox(MailboxCommand::Open(args)) => {
             run_message_action(

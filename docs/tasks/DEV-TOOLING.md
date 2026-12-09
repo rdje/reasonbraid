@@ -30,8 +30,9 @@ preserving their existing commands, environment, diagnostics and exit status.
   clear feature/scope limits, fresh output and mdBook navigation.
 - Focused checks, strict lint, relevant examples and output checks pass.
 - CI owns documentation verification; each completed leaf is committed.
-- Resume PEER-COLLAB.4.3.2.2.2.3.20.6.4.4 and then
-  PEER-COLLAB.4.3.2.2.2.3.20.6.4.5 after this foundation.
+- After the foundation, restore priority to the peer-engine prune and
+  adjudication repairs. Both have since closed in
+  `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4` and `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5`.
 
 ## Task Tree
 
@@ -1638,9 +1639,9 @@ preserving their existing commands, environment, diagnostics and exit status.
   Priority: P2, scheduled gradual migration after the P1 engine repairs.
   Goal: adopt further workflow orchestration one verified command at a time.
   Children: DEV-TOOLING.7.1, DEV-TOOLING.7.2.
-  Activation: after PEER-COLLAB.4.3.2.2.2.3.20.6.4.4 prune and .5 adjudication
-    close, unless an engine integrity finding extends the P1 chain. Current
-    foundation/routing .3/.4 finish first. No new command is implemented here.
+  Activation: the named P1 prune and adjudication prerequisites and the
+    foundation/routing work are complete. Pick `.7.1` when the PNT queue
+    reaches contributor tooling and the required checks can run on the host.
   Limit: Make/Python commands stay authoritative until their migration proves
     equivalent; direct make book and pre-Cargo environment launchers stay direct.
 
@@ -1677,7 +1678,7 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.7.1` | `pending` | Scheduled after PEER P1 prune/adjudication; opt-in check delegation |
+| 1 | `DEV-TOOLING.7.1` | `pending` | Prune and adjudication are complete. Next tooling slice is opt-in check delegation when higher-priority product work allows. |
 | 2 | `DEV-TOOLING.7.2` | `pending` | After .7.1, single check orchestration owner |
 
 ## Decisions

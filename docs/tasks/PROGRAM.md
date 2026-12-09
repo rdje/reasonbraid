@@ -44,7 +44,7 @@ post-LAN track has a named owner. This tree does not implement product code.
 | 5 | `PHASE-5` | `done` | 15–26 + evaluators | evidence provenance, workflows | G5 on declared domains |
 | 6 | `PHASE-6` | `done` | 18–30 + governance review | authority, deliberation, Git/object, correction | G3; reconstructable policy lifecycle |
 | 7 | `PHASE-7` | `done` | 18–32 + external review | Phase 1 + applicable Phase 2; not Phases 3–6 if disabled | G6–G7 for a named profile |
-| 8 | `PHASE-8` | `active` | 16–30 | stable trust and compatibility | G8 |
+| 8 | `PHASE-8` | `done` | 16–30 | stable trust and compatibility | G8 met on the local guard of record. Current qualification is in `LIVE_STATUS.md`. |
 | 9 | `PHASE-9` | `proposed` | 12–24 after beta | sustained operational evidence | G9 |
 
 The phase states above record historical execution closure. Current qualification
@@ -165,6 +165,15 @@ after the corrective exit bar (`REASONBRAID-DOC-0162`).
   Verification: census in `RB-SEED.2`
   Commit: `RB-SEED.2`
 
+- ID: `PROGRAM.2`
+  Status: `done` — reconcile open tree frontiers with their dependencies.
+  Owner: engineering, REASONBRAID-REPAIR-2096 after clean `6ce9b403`.
+  Acceptance: check every registered tree against its owning file. Review
+    open frontiers with their documented priorities and triggers. Correct
+    completed dependencies still presented as blockers and out-of-date
+    pointers. Retain the current product frontier and the reasons that
+    require other trees to wait. Record how PNT rechecks their eligibility.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -209,3 +218,13 @@ Implementation and acceptance belong to `docs/tasks/SIGNOFF-REPAIR.md`.
 
 - `2026-09-05`: Created as the v0.4.1 programme map.
 - `2026-09-06`: Phase 1 row → `active`; frontier pointer refreshed (stale `proposed`/PHASE-0 wording retired after the `.1` decomposition).
+
+## Change record — PROGRAM.2
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2096 | Reconcile task-tree frontiers with completed dependencies
+- Behavior: The tooling frontier recognizes the completed P1 prune and adjudication prerequisites and keeps its opt-in check delegation as the next eligible tooling slice. The Phase 8 map reflects its historical closure and links to current qualification. The signoff frontier points to the external qualification path. PNT rechecks affected frontiers as prerequisites close and picks independent ready work in roadmap order.
+- Limits: Review of 21 registered top-level trees and their open frontiers. Leaf verification and release qualification retain their existing owners. Book annex ordering follows its publication and peer-notice trigger, human clients retain the engine correctness gate, and the stable-release tree still requires beta evidence. The read-receipt rollout remains the next product action after the host handoff.
+- Documentation: current
+- [x] **OWNERSHIP** — Compared the registered index with every top-level owning file. Found 12 completed trees, eight active trees including the programme map, and one proposed tree. Confirmed both named P1 prerequisites are `done` in `PEER-COLLAB`, while `DEV-TOOLING.7.1` remains `pending`. Reconciled the current pointers and updated the mdBook's task-tree workflow.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_frontier_status.py`, `bash scripts/check_tree_index_frontier.sh`, `bash scripts/check_task_status.sh`, `git diff --check` and `make book` passed.
+- Commit: REASONBRAID-REPAIR-2096 (leaf PROGRAM.2).

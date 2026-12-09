@@ -29,6 +29,11 @@ the next unit starts. The message brief is cleared and Git must be clean at that
 boundary. Incomplete work and verification stay with the active owner; a planned
 next-action pointer does not authorize starting the next unit early.
 
+Each open task tree keeps a frontier with its next step. Work selection
+rechecks the frontier against completed prerequisites and the roadmap's
+priorities. A held item records what would reopen it and who can clear it.
+An independent ready item can advance while a held item waits.
+
 The [recent changes](recent-changes.md) page derives each slice's behavior,
 actual checks and remaining limits directly from its owning task record. This
 keeps information available immediately without repeating it in several logs.

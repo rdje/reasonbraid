@@ -25,6 +25,12 @@ top-level task's recursive breakdown and its execution evidence.
 5. Commit via `COMMIT.md`; log the commit in the tree's Commit Log; move the leaf to `done`.
 6. Update the frontier to the next leaf. One commit per leaf.
 
+When selecting work in PNT, compare open frontiers with their recorded
+prerequisites. Recheck a dependent tree when its prerequisite closes. Keep
+the next action visible for ready work. For a held tree, name the condition
+that reopens it and who can clear it. If the current leaf is waiting, carry
+forward any independent work that is eligible under the roadmap priorities.
+
 ## Discover subtasks
 
 When a leaf uncovers new work, add child leaves (`<TREE-ID>.2.1`, …) rather than expanding

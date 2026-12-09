@@ -4232,6 +4232,8 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
         let result: Value = serde_json::from_str(&held).unwrap();
         assert_eq!(result["state"], "held");
         assert_eq!(result["closed_entry"], "pi-owner-proof");
+        assert_eq!(result["role_id"], role.to_string());
+        assert_eq!(result["server"], base);
         child
     };
     let mut first = claim().await;
@@ -4469,6 +4471,7 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
         serde_json::from_str::<Value>(&out).unwrap(),
         json!({
             "state":"held", "closed_entry":"pi-owner-proof",
+            "role_id": role.to_string(), "server": base,
         })
     );
 

@@ -71,9 +71,10 @@ function readClaim(child) {
         child.once("close", () => finish({ state: "unavailable" }));
         lines.once("line", (line) => {
             try {
-                const { state, closed_entry: closedEntry } = line.length <= 1024 ? JSON.parse(line) : {};
+                const { state, closed_entry: closedEntry, role_id: roleId, server } =
+                    line.length <= 8192 ? JSON.parse(line) : {};
                 finish(["held", "busy", "unconfigured"].includes(state)
-                    ? { state, closedEntry } : { state: "unavailable" });
+                    ? { state, closedEntry, roleId, server } : { state: "unavailable" });
             } catch {
                 finish({ state: "unavailable" });
             }
@@ -82,6 +83,7 @@ function readClaim(child) {
 }
 
 async function acquireOwner(ctx, role, env, onLost, launch) {
+    const cwd = ctx.cwd;
     const file = ctx.sessionManager.getSessionFile();
     const session = ctx.sessionManager.getSessionId();
     const actor = launch?.roleId ?? role;
@@ -113,14 +115,47 @@ async function acquireOwner(ctx, role, env, onLost, launch) {
         }
     };
 
-    const { state, closedEntry } = await readClaim(child);
+    const { state, closedEntry, roleId, server } = await readClaim(child);
     if (state === "held" && child.exitCode === null && child.signalCode === null
-        && ctx.sessionManager.getSessionId() === session && ctx.sessionManager.getSessionFile() === file) {
+        && ctx.cwd === cwd && ctx.sessionManager.getSessionId() === session
+        && ctx.sessionManager.getSessionFile() === file) {
         held = true;
-        return { state, closedEntry, release };
+        const binding = !launch && typeof roleId === "string" && roleId.startsWith("rol_")
+            && typeof server === "string" && server.trim() ? { roleId, server } : undefined;
+        const isCurrent = (current) => !stopping && child.exitCode === null && child.signalCode === null
+            && current.cwd === cwd && current.sessionManager.getSessionId() === session
+            && current.sessionManager.getSessionFile() === file;
+        return { state, closedEntry, release, binding, isCurrent, env };
     }
     await release();
     return { state: state === "held" ? "unavailable" : state };
+}
+
+async function updateManagedListener(owner, ctx, action) {
+    if (!owner?.binding || !owner.isCurrent(ctx)) return;
+    const { roleId, server } = owner.binding;
+    const bindingArgs = ["--as", roleId, `--server=${server}`];
+    const options = { cwd: ctx.cwd, env: owner.env, timeout: 3000, maxBuffer: 16 * 1024 };
+    try {
+        const { stdout } = await exec("rb", ["mailbox", "listener", "status", "--stream", "--owner", ...bindingArgs], options);
+        const status = JSON.parse(stdout);
+        if (!owner.isCurrent(ctx)) return;
+        if (action === "stop") {
+            const registration = status.owner?.worker?.registration;
+            if (status.managed && status.owned && typeof registration === "string") {
+                await exec("rb", ["mailbox", "listener", "stop", ...bindingArgs,
+                    "--if-registration", registration, "--session-exit"], options);
+            }
+        } else {
+            const registration = status.session_exit?.registration;
+            if (status.owned === false && typeof registration === "string") {
+                await exec("rb", ["mailbox", "listener", "start", ...bindingArgs,
+                    "--if-exit-registration", registration], { ...options, timeout: 7000 });
+            }
+        }
+    } catch {
+        ctx.ui.notify(`ReasonBraid could not ${action} its managed listener for this Pi session.`, "warning");
+    }
 }
 
 export default function reasonBraidMailbox(pi, settings = {}) {
@@ -142,7 +177,7 @@ export default function reasonBraidMailbox(pi, settings = {}) {
     const wake = createMailboxWake(pi, settings.wake);
     let active;
     let nativeOwner;
-    pi.on("session_start", async (_event, ctx) => {
+    pi.on("session_start", async (event, ctx) => {
         if (!ctx.hasUI || active) {
             return;
         }
@@ -187,6 +222,9 @@ export default function reasonBraidMailbox(pi, settings = {}) {
                     return;
                 }
                 nativeOwner = owner;
+                if (event.reason === "startup" || event.reason === "resume") {
+                    await updateManagedListener(owner, ctx, "start");
+                }
             } else if (launch || owner.state !== "unconfigured") {
                 ctx.ui.notify(owner.state === "busy"
                     ? "Another managed Pi process owns this session."
@@ -281,6 +319,9 @@ export default function reasonBraidMailbox(pi, settings = {}) {
             ctx.ui.setWidget(WIDGET_KEY, undefined);
         }
         try {
+            if (event.reason === "quit") {
+                await updateManagedListener(owner, ctx, "stop");
+            }
             if (listener) {
                 listener.lines.close();
                 if (listener.child.pid !== undefined) listener.child.kill("SIGTERM");

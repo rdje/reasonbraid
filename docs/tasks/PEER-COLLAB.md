@@ -54393,9 +54393,25 @@ silently promoted.
                     Acceptance: separate an intentional exit from an unqualified
                       `SessionEnd`, a stale hook and observed process loss.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.4`
-                    Status: `pending` — qualify Pi terminal quit and resume evidence.
+                    Status: `active` — qualify Pi terminal quit and resume evidence.
                     Acceptance: separate the original terminal's quit from
                       extension reload and a temporary managed RPC child's close.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.4.1`
+                      Status: `done` — wire a trusted Pi owner's native exit and return to the shared controls.
+                      Owner: engineering, REASONBRAID-REPAIR-2109 after clean `95e0cfed`.
+                      Acceptance: capture the exact enrolled role and origin in
+                        the existing Pi owner lease reply. Under that native
+                        lease, a normal quit stops the observed listener and
+                        returning to the same session resumes the retained exit.
+                        Preserve behavior for reload, process loss, an old
+                        CLI, and temporary ReasonBraid-started RPC sessions.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.4.2`
+                      Status: `pending` — qualify the linked CLI and stock terminal quit and reopen.
+                      Owner: engineering, first eligible coordinated verification window.
+                      Acceptance: use the rebuilt CLI with an owned stock Pi
+                        terminal, confirm `/quit` reaches the documented hook,
+                        and resume the original session with pending mail. Check
+                        reload and abnormal loss with no automatic stop request.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5`
                     Status: `pending` — qualify DSH exit and resume evidence.
                     Acceptance: distinguish intentional native departure from
@@ -54684,7 +54700,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4` | `pending` | Wire verified Pi terminal quit and reopen to the exact listener stop and resume controls. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4.2` | `pending` | Qualify Pi terminal `/quit` and reopen with the rebuilt CLI and a retained mailbox. |
+| 1vin7 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4.1` | `done` | The trusted Pi follower requests an exact stop on native quit and resumes the same enrollment on reopen. |
 | 1vin6 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.2` | `done` | The linked CLI resumes the matching retained exit once and preserves a manual stop. |
 | 1vin5 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.1` | `done` | The linked CLI retains exact intentional exit state while preserving the ordinary stop control. |
 | 1vin4 | `PEER-COLLAB.7.3.1.9.7.4.5.2.1` | `done` | The linked CLI can stop the exact observed worker and refuses a stale, foreign or legacy registration. |
@@ -101082,3 +101099,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same test verified exact stop, the independent reader, retained StateFile bytes, and normal disconnect/stop handling. `cargo fmt --all` and `git diff --check` completed for the edited sources.
 - [x] **LOCKSTEP** — Update the shipped CLI chapter and state storage chapter. The coordinator granted a five-minute warm slot at 16:33 UTC in `msg_01a25ba6f4d27c32b31b56fb5ba28530`. ReasonBraid broadcast OUT before 16:38 UTC with `rb-out-exact-resume-20261209` after the test job had exited.
 - Commit: REASONBRAID-REPAIR-2108 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.4.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2109 | Wire trusted Pi quit and reopen to the managed listener
+- Behavior: The validated Pi lease reply identifies the exact role and server. An original managed Pi session's native `quit` stops its observed worker registration. On native startup or resume, the follower requests the matching listener restart. Temporary wake processes, missing lease identity, and other shutdown reasons avoid these requests.
+- Limits: The stock Pi 1.8.0 test exercises real RPC lifecycle hooks with a synthetic companion CLI and loopback provider. Linked Rust separately verifies the lease reply. Direct stock terminal `/quit` with the linked CLI and shared rollout remain pending. The native reason identifies orderly quit and can cover terminal or orderly signal exit. It cannot identify the exact text of a command.
+- Documentation: current
+- [x] **ROOT CAUSE** — Pi published a native quit reason, but the follower closed only its display child. The existing lease already proved the exact Pi session, file, worktree and native parent, while its response lacked the canonical role and origin needed to target the shared listener.
+- [x] **ADDRESSED** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands host_connect_installs_a_pi_grant_for_only_the_exact_session -- --exact --test-threads=1` passed with one pass and zero failures. The linked CLI returned the canonical role and server only for the granted owner.
+- [x] **NO REGRESSION** — With `REASONBRAID_TEST_STOCK_PI=1`, `python3 -B scripts/project_env.py node --test --test-name-pattern='stock Pi follows arrivals and excludes a second managed native owner' scripts/tests/test_pi_host_wake.mjs` passed with one pass and zero failures. It checked the exact stop after normal close, restart on reopening the same file, and zero stop requests on a temporary managed RPC close or a killed Pi process. Resuming the listener started no model turn. `node --check`, `cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **LOCKSTEP** — Update the mdBook's Pi lifecycle and CLI sections. The exact linked test ran one worker on the named 16:49 UTC slot in `msg_01a25bb5996a7fb2bb0aced2d1eb47f5`. Broadcast OUT with `rb-out-pi-exit-lease-20261209` before the 16:52 UTC deadline.
+- Commit: REASONBRAID-REPAIR-2109 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.4.1).

@@ -12,6 +12,10 @@ import { createMailboxWake, retainedOrdinaryIdle } from "../../crates/reasonbrai
 
 const root = fileURLToPath(new URL("../../target/pi-host-wake-controls/", import.meta.url));
 const role = "host-pi";
+const roleId = "rol_018fa000-0000-7000-8000-000000000003";
+const server = "http://127.0.0.1:4310";
+const initialRegistration = "018fa000-0000-7000-8000-000000000011";
+const resumedRegistration = "018fa000-0000-7000-8000-000000000012";
 const session = "fixture-pi-session";
 const grant = {
     role,
@@ -27,10 +31,40 @@ const fs = require("node:fs");
 const args = process.argv.slice(2);
 const statePath = process.env.RB_PI_HOST_CONTROL_STATE;
 const state = JSON.parse(fs.readFileSync(statePath));
+const listenerFile = statePath + ".listener";
+const roleId = ${JSON.stringify(roleId)};
+const server = ${JSON.stringify(server)};
 const command = args.includes("--as") ? args.slice(4) : args.slice(2);
 if (args[1] === "listener") {
     if (args[2] === "status") {
-        console.log(JSON.stringify({pi_wake: state.recovery ? {retained_phase: "held"} : null}));
+        const status = args.includes("--owner") && fs.existsSync(listenerFile)
+            ? JSON.parse(fs.readFileSync(listenerFile))
+            : {pi_wake: state.recovery ? {retained_phase: "held"} : null};
+        console.log(JSON.stringify(status));
+        return;
+    }
+    if (args[2] === "stop" || args[2] === "start") {
+        const listener = JSON.parse(fs.readFileSync(listenerFile));
+        const action = args[2];
+        if (args[args.indexOf("--as") + 1] !== roleId || !args.includes("--server=" + server)) {
+            throw new Error("Unpaired listener mutation");
+        }
+        let next;
+        if (action === "stop") {
+            const registration = args[args.indexOf("--if-registration") + 1];
+            if (!args.includes("--session-exit") || registration !== listener.owner?.worker?.registration) {
+                throw new Error("Expected a stop for the current worker registration");
+            }
+            next = {owned: false, managed: false, owner: null, session_exit: {registration}};
+        } else {
+            const registration = args[args.indexOf("--if-exit-registration") + 1];
+            if (listener.owned || registration !== listener.session_exit?.registration) {
+                throw new Error("Expected a resume for the recorded exit registration");
+            }
+            next = {owned: true, managed: true, owner: {worker: {registration: ${JSON.stringify(resumedRegistration)}}}};
+        }
+        fs.writeFileSync(listenerFile, JSON.stringify(next));
+        fs.appendFileSync(process.env.RB_PI_HOST_CONTROL_LOG, JSON.stringify(["listener-lifecycle", ...args]) + "\n");
         return;
     }
     if (args[2] !== "follow" || !args.includes("--events") || state.exitFollower) {
@@ -51,7 +85,9 @@ if (args[1] === "listener") {
 fs.appendFileSync(process.env.RB_PI_HOST_CONTROL_LOG, JSON.stringify(command) + "\n");
 switch (command[0]) {
     case "pi-owner": {
-        const reply = (state, closed_entry) => console.log(JSON.stringify({state, closed_entry}));
+        const reply = (state, closed_entry) => console.log(JSON.stringify({
+            state, closed_entry, ...(state === "held" ? {role_id: roleId, server} : {}),
+        }));
         if (!state.recovery || command[2] !== state.grant.session || command[4] !== state.recovery
             || command[6] !== String(process.ppid)) {
             process.exitCode = 1;
@@ -383,8 +419,8 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
             .map((entry) => entry.data);
     }
     async function managedLaunch(messageId) {
-        return { role, roleId: "rol_018fa000-0000-7000-8000-000000000003", session,
-            workspace: directory, sessionFile, rb: join(directory, "rb"), server: "http://127.0.0.1:4310",
+        return { role, roleId, session,
+            workspace: directory, sessionFile, rb: join(directory, "rb"), server,
             closedEntry: (await sessionEntries()).at(-1).id, messageId };
     }
     child.stdin.end();
@@ -438,6 +474,11 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
     assert.equal((await sessionEntries()).at(-1).id, withheldTrust.closedEntry, stderr);
 
     await projectTrust("always");
+    const listenerFile = env.RB_PI_HOST_CONTROL_STATE + ".listener";
+    await writeFile(listenerFile, JSON.stringify({
+        owned: true, managed: true, owner: { worker: { registration: initialRegistration } },
+    }));
+    const lifecycle = async () => (await calls()).filter(([action]) => action === "listener-lifecycle");
     startPi(["--session", sessionFile], await managedLaunch("third"));
     const managedPid = child.pid;
     await waitFor(async () => (await calls()).some((args) => args[3] === "settle" && args[4] === "receipt-third"));
@@ -449,6 +490,7 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
     assert.match(JSON.stringify(requests.at(-1)), /Ordinary turn with the managed lease/);
     assert.equal(existsSync(ownerFile), false);
     assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "closed_idle", ownerLease: true }, stderr);
+    assert.deepEqual(await lifecycle(), [], "A temporary managed Pi process changed the shared listener");
 
     await publish({ grant, message: "other-arrival", version: 5, recovery: sessionFile });
     const wrongBinding = await managedLaunch("other-arrival");
@@ -481,6 +523,7 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
     child = undefined;
     await waitFor(() => !existsSync(ownerFile));
     assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "open", ownerLease: true }, stderr);
+    assert.deepEqual(await lifecycle(), [], "A killed Pi process recorded a quit");
 
     await publish({ grant, message: "held", version: 7, recovery: sessionFile });
     startPi(["--session", sessionFile]);
@@ -491,4 +534,18 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
     child = undefined;
     assert.equal(requests.length, 5, "An open record did not prove ordinary closure");
     assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "open", ownerLease: true }, stderr);
+    assert.deepEqual(await lifecycle(), [[
+        "listener-lifecycle", "mailbox", "listener", "stop", "--as", roleId, `--server=${server}`,
+        "--if-registration", initialRegistration, "--session-exit",
+    ]], stderr);
+
+    await publish({ grant, version: 8, recovery: sessionFile });
+    startPi(["--session", sessionFile]);
+    await waitForPi(async () => (await calls()).some(([action, version]) => action === "follower-ready" && version === 8));
+    assert.deepEqual((await lifecycle())[1], [
+        "listener-lifecycle", "mailbox", "listener", "start", "--as", roleId, `--server=${server}`,
+        "--if-exit-registration", initialRegistration,
+    ], stderr);
+    assert.equal(JSON.parse(await readFile(listenerFile, "utf8")).owner.worker.registration, resumedRegistration);
+    assert.equal(requests.length, 5, "Listener resumption started a model turn");
 });

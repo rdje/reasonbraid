@@ -1290,8 +1290,9 @@ The detached supervisor rechecks the registration while claiming the saved
 binding. If the registration changed or an operator superseded the exit
 with a manual stop, the conditional start leaves the binding alone. Duplicate
 resume requests share one supervisor. Verify the replacement with
-`status --stream --owner`. Native exit and resume observations for the five
-harnesses still need to be connected to these commands.
+`status --stream --owner`. The checkout's trusted Pi follower uses these
+commands with its native session lease. The other four native adapters
+remain in progress. [Harness exit monitoring](harness-events.md#automatic-cleanup-on-intentional-exit)
 
 Before enabling automatic read receipts, upgrade active background
 mailbox readers to the metadata-capable CLI. Installing `rb` updates the

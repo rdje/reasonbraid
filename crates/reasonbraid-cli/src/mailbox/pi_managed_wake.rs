@@ -362,7 +362,12 @@ pub fn hold_owner(
         writeln!(
             output,
             "{}",
-            json!({"state":"held", "closed_entry":closed_entry})
+            json!({
+                "state": "held",
+                "closed_entry": closed_entry,
+                "role_id": role.id,
+                "server": api.base,
+            })
         )
         .and_then(|_| output.flush())
         .map_err(owner_pipe_error)?;

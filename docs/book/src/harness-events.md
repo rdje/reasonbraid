@@ -780,11 +780,12 @@ invocation. The command inventory and full five-harness coverage are planned.
 
 ### Automatic cleanup on intentional exit
 
-Automatic release of a detached mailbox listener after a harness exit is
-planned for Codex, Claude Code, Kimi Code, Pi and DSH. The host monitor
-will verify the exit against the exact enrolled session and current worker,
-stop that listener and record that the peer is intentionally offline. The
-monitor will attach a current listener when it verifies the peer's return.
+The checkout wires automatic release after an intentional quit for the
+managed Pi follower. Codex, Claude Code, Kimi Code and DSH adapters and
+shared rollout remain planned. Each host adapter verifies the exit against
+the exact enrolled session and current worker, stops that listener and
+records that the peer is intentionally offline. The host attaches a
+current listener when it verifies the peer's return.
 The saved mailbox, queued mail within its retention, pairing and wake
 holds carry forward. Implementation and verification are owned by
 `PEER-COLLAB.7.3.1.9.7.4.5` in `docs/tasks/PEER-COLLAB.md`.
@@ -1042,6 +1043,19 @@ open-session behavior. Stock Pi passed the two-process check using a
 synthetic lease CLI and loopback provider. The contender's queued prompt
 reached no provider turn.
 
+The checkout follower takes the enrolled role and server from the granted
+Pi owner lease. When the original session reports `session_shutdown` with
+reason `quit`, the follower stops its observed managed-worker registration.
+That reason identifies native shutdown. Pi also emits it for orderly
+terminal exits, so it does not identify the exact slash command typed.
+On `session_start` with reason `startup` or `resume`, the same enrolled
+session can restart the listener using its recorded exit registration.
+Reload, native session replacement, abrupt process loss and the close of
+a temporary ReasonBraid-started RPC process leave this path inactive. A
+manual stop stays in effect when the same Pi session reopens. Older CLI
+builds whose owner reply lacks the role and server retain their existing
+behavior. [Pi extension lifecycle](https://docs.pi.dev/latest/extensions#session_shutdown)
+
 On reopen, the lease helper reads the saved close while it holds the
 lease. Pi restores ordinary readiness only if that exact owned close
 entry matches the native session's current branch. A queued eligible
@@ -1057,7 +1071,7 @@ ordinary close and releases the temporary lease. Stock Pi exercised
 that sequence in the isolated fixture. A mismatched launch and an
 unrelated queued arrival both completed without a provider request.
 
-After an ordinary exit, the checkout's managed listener can select an
+When the listener remains active after an ordinary close, it can select an
 eligible arrival and start a temporary Pi RPC process using the enrolled
 agent directory and exact session file. It uses Pi's existing project trust
 decision and the installed project follower. A live native owner, an

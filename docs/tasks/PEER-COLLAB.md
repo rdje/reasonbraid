@@ -54422,10 +54422,14 @@ silently promoted.
                         the exit record and compare it on resume. Exercise
                         two pairings for one role, legacy records and a
                         genuine return of the original session.
-                      Linked verification: pending `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6`.
+                      Linked verification: passed in `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6`.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6`
-                      Status: `pending` — verify the native-session exit guard with the rebuilt CLI.
-                      Owner: engineering, queued single-worker Rust window.
+                      Status: `done` — verify the native-session exit guard with the rebuilt CLI.
+                      Owner: engineering, REASONBRAID-REPAIR-2122 after clean `2d17ef088`.
+                      Verification: the exact role listener test passed, and
+                        stock Pi, Claude Code and Kimi Code preserved the
+                        original pairing across the verified exit and return.
+                      Commit: REASONBRAID-REPAIR-2122.
                       Acceptance: run the selected linked listener test with
                         same-role different session, different harness,
                         registration-only caller, legacy record and exact
@@ -54956,11 +54960,11 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6` | `pending` | Close linked native-session verification from the completed compiler run. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3` | `pending` | Close the rebuilt DSH ACP owner lifecycle verification. |
+| 1vin29 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6` | `done` | The linked guard refused stale identities and restored the matching session after the old owner drained. |
 | 1vin28 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2` | `done` | The paired stock Codex launcher passed intentional listener release, quiet exact return and abrupt-loss preservation. |
 | 1vin27 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.1` | `done` | Stock Codex confirmed exact quiet reattachment and distinguished deliberate terminal close from transport loss. |
 | 1vin26 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7` | `pending` | Retain verified native departures when the current supervisor is between workers. |
-| 1vin25 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3` | `pending` | Verify exact DSH ACP listener release and restart on the rebuilt CLI. |
 | 1vin24 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2` | `pending` | Qualify explicit DSH departure and return from Web or desktop. |
 | 1vin23 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.1` | `done` | The checkout observes exact ACP close and return; the stock frontend binding preserved wake and ownership. |
 | 1vin21 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5` | `done` | The checkout stores the native identity and requires an exact match to resume a retained exit. |
@@ -101528,3 +101532,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - Commit gate recovery: The first gate detected `Cargo.lock` as the sole changed guest-action premise. Its only change was adding the existing `serde_core` edge to the existing `uuid` package. A staged scoped review refused the 9,093,164-byte owning task file against its 8 MiB bound. Reuse the existing CLI codec to remove the need for that lockfile and protected-source review change. `CARGO_NET_OFFLINE=true python3 -B scripts/project_env.py cargo tree --locked --offline -p reasonbraid-cli -e features -i uuid` passed with `v4` and `v7` and the original lockfile. `PEER-COLLAB.8` retains the source-review capacity issue.
 - [x] **LOCKSTEP** — Add the Codex launcher recipe and lifecycle limits to the mdBook and link the CLI harness summary. Finish the linked identity and DSH ACP verification records next. The first compiler window was released at 21:10 UTC. The final unchanged-lock recheck passed every command and the slot was released at 22:05 UTC.
 - Commit: REASONBRAID-REPAIR-2121 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.2.2.6
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2122 | Verify the native-session guard through the rebuilt listener CLI
+- Behavior: The rebuilt checkout binds intentional departure to the exact current worker, harness and native session. The matching return starts a replacement worker after the previous owner releases its locks. The new record rejects a registration-only caller. A legacy registration-only record remains readable, and the native-session resume refuses to consume it.
+- Limits: Focused serial verification against isolated mailboxes and stock host-owned sessions. Bare canonical role ID with multiple saved roles and a verified exit during a supervisor's worker gap remain in `.7.3.1.9.7.4.5.2.2.3` and `.7.3.1.9.7.4.5.2.2.7`. Shared rollout remains pending.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous registration-only identity could not distinguish two native pairings for the same mailbox role. Check the bound harness and exact session against the retained registration under the shared control lock.
+- [x] **ADDRESSED** — With the source committed as `2d17ef088`, `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_listener_excludes_aliases_and_can_restart_after_owner_exit -- --exact --test-threads=1` exited 0 with one passing test in 8.53 seconds. It refused a stale registration, registration-only resume, a different harness or session, and native resume from a legacy record. The original session started one replacement while duplicate requests shared the supervisor and a later operator stop took precedence.
+- [x] **NO REGRESSION** — With the same rebuilt `rb`, `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py`, `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py` and `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --linked` each exited 0. Stock Pi and Claude Code preserved their listener on reload or clear and abrupt loss as applicable. Stock Kimi Code did so on `/new` and on quitting the unrelated new session. All three restored queued mail when the enrolled session returned.
+- [x] **LOCKSTEP** — Clarify what the guarded CLI reports for updated and historical records and link the currently verified launcher paths. Close the separate DSH ACP linked record next.
+- Commit: REASONBRAID-REPAIR-2122 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.6).

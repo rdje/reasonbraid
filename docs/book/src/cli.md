@@ -1266,8 +1266,8 @@ The check and stop use the same lock as worker registration. A stale ID,
 another role's ID or a worker without a live registration returns
 `stop_requested: false`. This also applies during a supervisor's gap between
 workers. Use `status --stream --owner` to verify ownership release after a
-successful stop. The host will use this guard when wiring verified harness
-exits to managed cleanup.
+successful stop. The paired harness adapters use this guard when releasing
+a listener after a verified exit.
 
 After verifying an intentional native exit, the host can use the checkout
 CLI's guarded stop with `--session-exit` and `--native-session`. Give the
@@ -1299,14 +1299,17 @@ claiming the saved binding. A different harness or session, a stale
 registration, or a superseding operator stop leaves the listener stopped.
 Older exit records with only a registration still support the older explicit
 registration-only command. Updated native observers require an exit that
-records their exact session. Duplicate resume requests share one supervisor.
-Verify the replacement with `status --stream --owner`. The checkout's trusted Pi follower uses these
-commands with its native session lease and the enrolled saved name for
-start. A Pi setup that selects the role by bare canonical ID needs a unique
-saved default to restart automatically. The checkout also wires an enrolled
-Claude Code terminal through its configured lifecycle hooks and Kimi Code
-through its host-owned terminal launcher. Codex and DSH adapter work
-continues. [Harness exit monitoring](harness-events.md#automatic-cleanup-on-intentional-exit)
+records their exact session. An identity mismatch returns `No matching exited
+mailbox listener to resume.` and preserves the retained exit. Duplicate resume
+requests share one supervisor. Verify the replacement worker and its new
+registration with `status --stream --owner`.
+
+The trusted Pi follower uses these commands with its native session lease
+and the enrolled saved name for start. A Pi setup that selects the role by
+bare canonical ID needs a unique saved default to restart automatically.
+The checkout also wires the enrolled Claude Code terminal hooks, the Kimi
+Code and Codex terminal launchers, and the DSH ACP owner's explicit close
+and resume. [Harness exit monitoring](harness-events.md#automatic-cleanup-on-intentional-exit)
 
 Before enabling automatic read receipts, upgrade active background
 mailbox readers to the metadata-capable CLI. Installing `rb` updates the

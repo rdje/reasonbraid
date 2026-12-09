@@ -988,7 +988,8 @@ Pi will use. Repeating the command returns `state: "already_current"`.
 The role, session ID, wake receipts, pause policy and original lease carry
 forward. The original conversation file is preserved. Keep the newly
 enrolled file in its private relocation directory. It now stores the live
-conversation and may receive new entries. Rebuilt CLI verification is pending.
+conversation and may receive new entries. The linked CLI builds and exposes
+both commands. Native prepare and adoption still await a rebuilt-CLI trial.
 
 The host can replay connect from the original work directory to add this
 record to an existing matching enrollment. A later replay preserves the

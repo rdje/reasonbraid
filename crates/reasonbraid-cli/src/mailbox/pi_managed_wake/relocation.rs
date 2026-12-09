@@ -10,7 +10,7 @@ use crate::{
     CliError, Config, StateFile,
 };
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
     ffi::OsStr,

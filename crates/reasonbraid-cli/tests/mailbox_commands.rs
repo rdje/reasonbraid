@@ -3312,7 +3312,7 @@ async fn listener_reconcile_uses_the_canonical_role_and_preserves_a_stop() {
         "server":base, "tenant_id":tenant, "role":alias,
         "grant":{
             "pairing":{
-                "thread_id":uuid::Uuid::now_v7(), "workspace":".",
+                "thread_id":uuid::Uuid::now_v7().to_string(), "workspace":".",
                 "socket":fixture.0.join("codex.sock").strip_prefix(root).unwrap(),
             },
             "senders":[AgentRoleId::new()], "kinds":["question", "reply"],
@@ -3514,7 +3514,7 @@ async fn check_automatic_listener_reconciliation(use_environment: bool) {
         "server":base, "tenant_id":tenant, "role":canonical,
         "grant":{
             "pairing":{
-                "thread_id":uuid::Uuid::now_v7(), "workspace":".",
+                "thread_id":uuid::Uuid::now_v7().to_string(), "workspace":".",
                 "socket":fixture.0.join("codex.sock").strip_prefix(root).unwrap(),
             },
             "senders":[AgentRoleId::new()], "kinds":["question", "reply"],

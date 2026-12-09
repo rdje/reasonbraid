@@ -50572,7 +50572,11 @@ silently promoted.
                 broadcast IN by `rb-in-read-receipts-20261209-1234` with a
                 hard OUT by 12:59 UTC. The linked mailbox and enrollment
                 checks passed. The CLI build exposed a separate Pi relocation
-                compile defect owned by `PEER-COLLAB.7.3.1.9.7.3.4.1`.
+                compile defect fixed in `PEER-COLLAB.7.3.1.9.7.3.4.1`.
+                The linked CLI wait and listener tests then passed. At 12:57
+                UTC ReasonBraid sent OUT with key
+                `rb-out-read-receipts-20261209-1257`. Semulith confirmed the
+                handoff in `msg_01a25ae195877590b58fee7c633b60f4`.
               Acceptance: upgrade background readers to metadata mode before
                 activating automatic content receipts on the shared service.
                 Confirm one idle listener emits no receipt, one content read
@@ -54136,15 +54140,19 @@ silently promoted.
                   with the stock fork and check the verified candidate and
                   original session before adoption.
                 - ID: `PEER-COLLAB.7.3.1.9.7.3.4.1`
-                  Status: `pending` — repair the linked build of Pi relocation output.
-                  Owner: engineering, next in the current coordinated host window.
+                  Status: `done` — restore the linked mailbox CLI build.
+                  Owner: engineering, REASONBRAID-REPAIR-2099 after clean `94220a03`.
                   Reproduction: the December 9 `mailbox_commands` build
                     refused `json!` at `pi_managed_wake/relocation.rs:264`
                     with no macro in scope. This blocks the entire CLI,
                     including background receipt checks and their upgrade.
+                    The next linked build reached two Codex enrollment
+                    fixtures and rejected raw UUIDs with E0277. Those
+                    fixtures must use the wire thread ID string.
                   Acceptance: scope the existing JSON construction correctly,
-                    retain its response shape, and run the focused CLI wait
-                    and listener controls needed by `PEER-COLLAB.4.6.2.6.7.4`.
+                    retain its response shape, and encode the fixture IDs as
+                    strings. Run the focused CLI wait and listener controls
+                    needed by `PEER-COLLAB.4.6.2.6.7.4`.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.5`
                 Status: `pending` — qualify the rebuilt DSH enrollment path.
                 Owner: engineering, coordinated compiler window and stock ACP control.
@@ -100730,3 +100738,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED** — Removed the extra conversion. With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py messages enrollment_transaction` passed. Messages passed 40/40, enrollment passed 13/13, and the runner stopped and removed the successful cluster.
 - [x] **NO REGRESSION** — The linked tests passed receipt sharing on concurrent reads, metadata-only checks, old private timestamps, committed events, push preferences, acknowledgement, and enrollment replay. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
 - Commit: REASONBRAID-REPAIR-2098 (leaf PEER-COLLAB.4.6.2.6.7.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.4.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2099 | Restore the linked mailbox CLI build and verify reader modes
+- Behavior: Import the JSON macro used by Pi relocation and encode the two Codex enrollment fixture thread IDs in their existing string representation. The rebuilt foreground wait retrieves message bodies. The continuous listener uses metadata when the endpoint is available.
+- Limits: The rebuilt Pi prepare and adopt command help passed. Native relocation qualification remains in `PEER-COLLAB.7.3.1.9.7.3.4`. Shared CLI activation, existing background worker upgrades and service activation remain in `PEER-COLLAB.4.6.2.6.7.4`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The first `mailbox_commands` build failed on the missing `json!` import in Pi relocation. After that fix, E0277 identified two existing Codex fixtures passing raw UUID values into JSON even though that UUID type lacks `Serialize` in the CLI feature set.
+- [x] **ADDRESSED** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_wait_reconnects_and_reads_only_on_ready_and_new_mail -- --exact --test-threads=1` passed. The same command with `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` passed. Both tests reported one pass and zero failures or ignores.
+- [x] **NO REGRESSION** — The rebuilt `target/debug/rb` passed an owned loopback control. The continuous listener returned the metadata message ID without calling the content route. A foreground wait returned the synthetic body without calling metadata. `rb mailbox wake pi-relocate-prepare --help` and `rb mailbox wake pi-relocate-adopt --help` exposed the existing commands. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
+- [x] **LOCKSTEP** — Update the mdBook's Pi relocation qualification. Broadcast host OUT before the agreed 12:59 UTC deadline. No ReasonBraid compiler or PostgreSQL test job remains.
+- Commit: REASONBRAID-REPAIR-2099 (leaf PEER-COLLAB.7.3.1.9.7.3.4.1).

@@ -64,7 +64,10 @@ pub use kimi_managed_wake::{
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_activity::{run_listener_follow, ListenerFollowOutput};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use listener_supervisor::{run_listener_start, run_listener_supervisor};
+pub use listener_supervisor::{
+    run_listener_start, run_listener_start_when, run_listener_supervisor,
+    run_listener_supervisor_when, ListenerStartCondition,
+};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use pi_managed_wake::{
     adopt_relocation as adopt_pi_relocation, hold_owner as hold_pi_owner,
@@ -1321,8 +1324,8 @@ pub async fn run_managed_listener(
         let codex_outcome = codex_wake::managed::open_outcome(&path)?;
         let worker = listener_worker::publish(&managed)?;
         let registration = MailboxRecord::open_with_observers(&managed)?;
+        clear_listener_session_exit(&managed)?;
         if supervisor.is_none() {
-            clear_listener_session_exit(&managed)?;
             record.publish(b"running")?;
         }
         (

@@ -144,6 +144,12 @@ matches. Startup and explicit manual stops clear the recorded reason while
 holding the control lock. The ordinary `stop` bytes remain readable by
 an earlier supervisor.
 
+A conditional resume checks the stopped control and its recorded exit again
+inside that lock. The replacement supervisor publishes its lease before
+committing the run state. The new worker clears the previous exit when it
+registers. A newer manual stop clears the exit and prevents a delayed resume
+from starting the listener.
+
 A managed worker publishes its latest 32 display events beneath its local
 registration. The record carries connection changes, waiting counts and
 pagination. It contains no message IDs or bodies. `rb mailbox listener follow`

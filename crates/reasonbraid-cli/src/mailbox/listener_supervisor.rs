@@ -1,7 +1,7 @@
 //! Own and recover one mailbox worker in an independent terminal.
 
 use super::{
-    clear_listener_session_exit, listener_path, listener_should_run, listener_status,
+    listener_exit_registration, listener_path, listener_should_run, listener_status,
     mailbox_role_name, role_mailbox, ActivityVerbosity, ListenerStreamState,
 };
 use crate::{state_store::MailboxRecord, CliError, Config, StateFile};
@@ -16,6 +16,36 @@ use tokio::process::Command;
 use uuid::Uuid;
 
 const STARTUP_WAIT: Duration = Duration::from_secs(5);
+const NO_MATCHING_EXIT: &str = "No matching exited mailbox listener to resume.\n";
+
+/// Conditions under which a host may start the saved role's listener.
+#[derive(Clone, Copy)]
+pub enum ListenerStartCondition {
+    Manual,
+    PreserveStop,
+    AfterSessionExit(Uuid),
+}
+
+impl ListenerStartCondition {
+    fn allows(self, managed: &Path, control: Option<&[u8]>) -> Result<bool, CliError> {
+        match self {
+            Self::Manual => Ok(true),
+            Self::PreserveStop => Ok(control != Some(b"stop")),
+            Self::AfterSessionExit(registration) => Ok(control == Some(b"stop")
+                && listener_exit_registration(managed)? == Some(registration)),
+        }
+    }
+}
+
+impl From<bool> for ListenerStartCondition {
+    fn from(preserve_stop: bool) -> Self {
+        if preserve_stop {
+            Self::PreserveStop
+        } else {
+            Self::Manual
+        }
+    }
+}
 
 /// Start one independent supervisor and report its observed subscription state.
 pub async fn run_listener_start(
@@ -25,6 +55,24 @@ pub async fn run_listener_start(
     explicit_server: bool,
     preserve_stop: bool,
 ) -> Result<String, CliError> {
+    run_listener_start_when(
+        cfg,
+        state,
+        selected_role,
+        explicit_server,
+        preserve_stop.into(),
+    )
+    .await
+}
+
+/// Start a detached supervisor if the selected condition still holds.
+pub async fn run_listener_start_when(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    condition: ListenerStartCondition,
+) -> Result<String, CliError> {
     let name = mailbox_role_name(state, selected_role)?;
     let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
     if !state.principals.contains_key(name) {
@@ -33,6 +81,14 @@ pub async fn run_listener_start(
         ));
     }
     let path = listener_path(cfg, &api, &role);
+    let preserve_stop = matches!(condition, ListenerStartCondition::PreserveStop);
+    if matches!(condition, ListenerStartCondition::AfterSessionExit(_)) {
+        let managed = path.join("managed");
+        let control = MailboxRecord::read_current(&managed.join("control"))?;
+        if !condition.allows(&managed, control.as_deref())? {
+            return Ok(NO_MATCHING_EXIT.into());
+        }
+    }
     if let Some(message) = startup_status(&path, preserve_stop)? {
         return Ok(message.into());
     }
@@ -51,8 +107,16 @@ pub async fn run_listener_start(
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    if preserve_stop {
-        launch.arg("--preserve-stop");
+    match condition {
+        ListenerStartCondition::Manual => (),
+        ListenerStartCondition::PreserveStop => {
+            launch.arg("--preserve-stop");
+        }
+        ListenerStartCondition::AfterSessionExit(registration) => {
+            launch
+                .arg("--if-exit-registration")
+                .arg(registration.to_string());
+        }
     }
     let mut child = launch.spawn().map_err(|error| {
         CliError::state(format!("Could not launch the mailbox supervisor: {error}"))
@@ -67,6 +131,9 @@ pub async fn run_listener_start(
         })? {
             if MailboxRecord::is_owned(&path.join("supervisor"))? {
                 return Ok("Mailbox listener is connecting.\n".into());
+            }
+            if matches!(condition, ListenerStartCondition::AfterSessionExit(_)) && exit.success() {
+                return Ok(NO_MATCHING_EXIT.into());
             }
             return Err(CliError::state(format!(
                 "The mailbox supervisor exited before connecting ({exit})."
@@ -115,6 +182,28 @@ pub async fn run_listener_supervisor(
     detached: bool,
     preserve_stop: bool,
 ) -> Result<String, CliError> {
+    run_listener_supervisor_when(
+        cfg,
+        state,
+        selected_role,
+        explicit_server,
+        activity,
+        detached,
+        preserve_stop.into(),
+    )
+    .await
+}
+
+/// Claim the saved binding and check the start condition under the control lock.
+pub async fn run_listener_supervisor_when(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    activity: ActivityVerbosity,
+    detached: bool,
+    condition: ListenerStartCondition,
+) -> Result<String, CliError> {
     if detached {
         rustix::process::setsid().map_err(|error| {
             CliError::state(format!("Could not detach the mailbox supervisor: {error}"))
@@ -128,10 +217,16 @@ pub async fn run_listener_supervisor(
     }
     let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
     let path = listener_path(cfg, &api, &role);
+    let managed = path.join("managed");
     let generation = Uuid::now_v7().to_string();
     let (_lease, control) = {
-        let control = MailboxRecord::open(&path.join("managed/control"))?;
-        if preserve_stop && control.load()?.as_deref() == Some(b"stop") {
+        let control_path = managed.join("control");
+        let control = if matches!(condition, ListenerStartCondition::AfterSessionExit(_)) {
+            MailboxRecord::open_with_observers(&control_path)?
+        } else {
+            MailboxRecord::open(&control_path)?
+        };
+        if !condition.allows(&managed, control.load()?.as_deref())? {
             return Ok(String::new());
         }
         let lease = MailboxRecord::open(&path.join("supervisor")).map_err(|error| {
@@ -144,9 +239,8 @@ pub async fn run_listener_supervisor(
                 "A mailbox listener already owns this binding.".into(),
             ));
         }
-        clear_listener_session_exit(&path.join("managed"))?;
-        control.publish(b"running")?;
         lease.publish(generation.as_bytes())?;
+        control.publish(b"running")?;
         (lease, control.into_reader())
     };
 

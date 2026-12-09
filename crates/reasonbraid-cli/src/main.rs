@@ -505,7 +505,11 @@ struct MailboxMessageArgs {
 #[derive(Debug, Subcommand)]
 enum MailboxListenerCommand {
     /// Start a supervised mailbox listener for the saved role.
-    Start,
+    Start {
+        /// Resume only the listener stopped for this recorded session exit.
+        #[arg(long)]
+        if_exit_registration: Option<uuid::Uuid>,
+    },
     /// Apply a host wake profile to the saved role while preserving holds.
     Reconcile,
     /// Save a private host wake profile for the managed worker to discover.
@@ -561,6 +565,13 @@ enum MailboxListenerCommand {
         detached: bool,
         #[arg(long, hide = true, requires = "detached")]
         preserve_stop: bool,
+        #[arg(
+            long,
+            hide = true,
+            requires = "detached",
+            conflicts_with = "preserve_stop"
+        )]
+        if_exit_registration: Option<uuid::Uuid>,
     },
     /// Display an existing managed listener's activity from the local store.
     Follow {
@@ -2234,14 +2245,21 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
-            command: MailboxListenerCommand::Start,
+            command:
+                MailboxListenerCommand::Start {
+                    if_exit_registration,
+                },
         }) => {
-            reasonbraid_cli::mailbox::run_listener_start(
+            use reasonbraid_cli::mailbox::ListenerStartCondition;
+            reasonbraid_cli::mailbox::run_listener_start_when(
                 cfg,
                 &state,
                 as_.as_deref(),
                 explicit_server,
-                false,
+                if_exit_registration.map_or(
+                    ListenerStartCondition::Manual,
+                    ListenerStartCondition::AfterSessionExit,
+                ),
             )
             .await
         }
@@ -2363,16 +2381,21 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     activity,
                     detached,
                     preserve_stop,
+                    if_exit_registration,
                 },
         }) => {
-            reasonbraid_cli::mailbox::run_listener_supervisor(
+            use reasonbraid_cli::mailbox::ListenerStartCondition;
+            reasonbraid_cli::mailbox::run_listener_supervisor_when(
                 cfg,
                 &state,
                 as_.as_deref(),
                 explicit_server,
                 activity,
                 detached,
-                preserve_stop,
+                if_exit_registration.map_or(
+                    preserve_stop.into(),
+                    ListenerStartCondition::AfterSessionExit,
+                ),
             )
             .await
         }

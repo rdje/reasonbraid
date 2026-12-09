@@ -6031,19 +6031,72 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         b"stop"
     );
 
-    let (mut resumed, _resumed_notices) = start("primary", true).await;
+    let _stop_resumed = StopListener {
+        state: &directory,
+        server: &origin,
+        role: "primary",
+    };
+    let resume = async |registration: &str| {
+        let (ok, out, err) = rb_with_input(
+            &fixture,
+            None,
+            &[
+                "mailbox",
+                "listener",
+                "start",
+                "--as",
+                "primary",
+                "--if-exit-registration",
+                registration,
+            ],
+            None,
+        )
+        .await;
+        assert!(ok, "{err}");
+        out
+    };
+    let no_match = "No matching exited mailbox listener to resume.\n";
+    assert_eq!(resume(replacement_registration).await, no_match);
+    assert_eq!(
+        owner_status("primary", true).await["session_exit"]["registration"],
+        restarted_registration
+    );
+    let matches = tokio::join!(
+        resume(restarted_registration),
+        resume(restarted_registration)
+    );
+    assert!(
+        matches.0.contains("Mailbox listener ready.")
+            || matches.1.contains("Mailbox listener ready.")
+    );
     let resumed_status = owner_status("same-role", true).await;
     assert!(resumed_status["session_exit"].is_null());
+    assert_eq!(resumed_status["stream"], "ready");
     let resumed_registration = resumed_status["owner"]["worker"]["registration"]
         .as_str()
         .unwrap();
+    assert_ne!(resumed_registration, restarted_registration);
+    assert_eq!(resume(restarted_registration).await, no_match);
     assert_exit(resumed_registration, true).await;
-    assert!(tokio::time::timeout(Duration::from_secs(5), resumed.wait())
+    {
+        use rustix::fs::{flock, FlockOperation};
+        let supervisor_lock = std::fs::File::open(
+            directory
+                .join("listeners")
+                .join(binding)
+                .join("supervisor/state.lock"),
+        )
+        .unwrap();
+        tokio::time::timeout(Duration::from_secs(5), async {
+            while flock(&supervisor_lock, FlockOperation::NonBlockingLockExclusive).is_err() {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
         .await
-        .unwrap()
-        .unwrap()
-        .success());
+        .expect("the resumed supervisor did not release its lease");
+    }
     assert_stop("primary", None, false).await;
+    assert_eq!(resume(resumed_registration).await, no_match);
     assert!(owner_status("primary", true).await["session_exit"].is_null());
     // An older supervisor can replace the worker without clearing an exit record.
     std::fs::write(

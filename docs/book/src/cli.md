@@ -1279,8 +1279,19 @@ rb mailbox listener stop --as myproject-agent --if-registration "$REGISTRATION_I
 Once the stop is recorded, `status --stream --owner` reports the departed
 worker's ID in `session_exit.registration`. Check `owned: false` to confirm
 the worker released its lock. An ordinary operator stop or an explicit
-listener start clears the exit record. Automatic detection and resume are
-separate implementation steps.
+listener start clears the exit record. When the host verifies the native
+session has resumed, it can use that exact exit registration:
+
+```bash
+rb mailbox listener start --as myproject-agent --if-exit-registration "$EXIT_REGISTRATION"
+```
+
+The detached supervisor rechecks the registration while claiming the saved
+binding. If the registration changed or an operator superseded the exit
+with a manual stop, the conditional start leaves the binding alone. Duplicate
+resume requests share one supervisor. Verify the replacement with
+`status --stream --owner`. Native exit and resume observations for the five
+harnesses still need to be connected to these commands.
 
 Before enabling automatic read receipts, upgrade active background
 mailbox readers to the metadata-capable CLI. Installing `rb` updates the

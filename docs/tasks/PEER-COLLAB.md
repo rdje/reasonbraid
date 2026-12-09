@@ -54368,8 +54368,8 @@ silently promoted.
                         new run or on an overriding operator stop. Verify an
                         incorrect generation cannot record an exit.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.2`
-                      Status: `pending` — reopen the expected offline binding only after verified native resume.
-                      Owner: engineering, after `.7.3.1.9.7.4.5.2.2.1`.
+                      Status: `done` — reopen the expected offline binding only after verified native resume.
+                      Owner: engineering, REASONBRAID-REPAIR-2108 after clean `cf6de966`.
                       Acceptance: consume the exact retained exit registration
                         under the control lock and start one new listener
                         for its resumed native session. Ignore late or repeated
@@ -54684,7 +54684,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.2` | `pending` | Allow one listener restart after a verified resume matching the committed exit registration. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4` | `pending` | Wire verified Pi terminal quit and reopen to the exact listener stop and resume controls. |
+| 1vin6 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.2` | `done` | The linked CLI resumes the matching retained exit once and preserves a manual stop. |
 | 1vin5 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.1` | `done` | The linked CLI retains exact intentional exit state while preserving the ordinary stop control. |
 | 1vin4 | `PEER-COLLAB.7.3.1.9.7.4.5.2.1` | `done` | The linked CLI can stop the exact observed worker and refuses a stale, foreign or legacy registration. |
 | 1vin3 | `PEER-COLLAB.4.6.2.6.7.4.3.3` | `pending` | Collect Guide 35 confirmations and verify readers when absent peers reconnect. |
@@ -101069,3 +101070,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same test cleared the marker on an explicit restart and an operator stop, suppressed a retained older marker when a replacement had registered, and preserved the saved role and unrelated worker. `cargo fmt --all` and `git diff --check` completed for these files.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and private control storage chapters. Broadcast OUT with `rb-out-listener-exit-20261209` at 15:58 UTC, before the 16:05 deadline. The resume check window was requested in `msg_01a25b86974473628026bcaa9f89d506`.
 - Commit: REASONBRAID-REPAIR-2107 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.2.2.2
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2108 | Restart one listener for the matching retained session exit
+- Behavior: `rb mailbox listener start --if-exit-registration` compares the recorded exit for the saved binding. The detached supervisor repeats the comparison under the control lock before acquiring the lease and publishing its run. A new worker clears the retained exit as it registers. The explicit `start` and connect-preserved stop behavior carry forward.
+- Limits: The test invokes the host's resume control directly in a loopback fixture. The per-harness adapter must verify the native session return before calling it. Pi, Codex, Claude Code, Kimi Code and DSH wiring and stock qualification remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous start path could either preserve any stopped control or clear it manually. It had no way to match an exact recorded exit. The detached supervisor changes control after the launcher check, so a launcher-only condition would leave a race with manual stop and duplicate resume.
+- [x] **ADDRESSED** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_listener_excludes_aliases_and_can_restart_after_owner_exit -- --exact --test-threads=1` passed with one pass and zero failures. A stale registration left the exit intact. Two concurrent matching starts produced one ready replacement. Replayed resume and resume after a manual stop left the saved binding alone.
+- [x] **NO REGRESSION** — The same test verified exact stop, the independent reader, retained StateFile bytes, and normal disconnect/stop handling. `cargo fmt --all` and `git diff --check` completed for the edited sources.
+- [x] **LOCKSTEP** — Update the shipped CLI chapter and state storage chapter. The coordinator granted a five-minute warm slot at 16:33 UTC in `msg_01a25ba6f4d27c32b31b56fb5ba28530`. ReasonBraid broadcast OUT before 16:38 UTC with `rb-out-exact-resume-20261209` after the test job had exited.
+- Commit: REASONBRAID-REPAIR-2108 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.2).

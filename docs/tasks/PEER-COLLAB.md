@@ -54429,7 +54429,7 @@ silently promoted.
                     Update the command inventory where exact invocation is
                     observable. Keep unknown causes from triggering cleanup.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.1`
-                    Status: `pending` — qualify Codex terminal and App Server exit and resume evidence.
+                    Status: `active` — qualify Codex terminal and App Server exit and resume evidence.
                     Acceptance: distinguish user exit from a thread unsubscribe,
                       daemon loss and an idle or interrupted turn.
                     Peer evidence: RGX reported in
@@ -54438,6 +54438,35 @@ silently promoted.
                       observed the completion only after a manual resume at
                       17:39 UTC on December 9. RGX reported no managed worker.
                       Verify the wake and delivery states separately.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.1.1`
+                      Status: `done` — qualify stock Codex terminal departure and return.
+                      Owner: engineering, REASONBRAID-REPAIR-2116 after clean `377ebd98`.
+                      Acceptance: exercise both slash aliases and exact resume
+                        in stock Codex. Compare the embedded and remote App
+                        Server paths. Identify what the public callbacks and
+                        owned terminal process can establish before wiring cleanup.
+                      Result: stock Codex CLI 0.175.0 embedded `/exit` and
+                        `/quit` emit the same `SessionEnd(other)`. A terminal
+                        attached to a persistent App Server emits no immediate
+                        `SessionEnd` on either quit or an abrupt client loss.
+                        Reopening a still-loaded thread provides no new start
+                        hook. Opening or reattaching without a prompt provides
+                        no `SessionStart` in either checked mode.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2`
+                      Status: `pending` — wire a qualified Codex exit and return to the listener.
+                      Owner: engineering, resume after the independent DSH
+                        qualification. Evaluate a host-owned exact terminal
+                        launch and attachment signal before enabling cleanup.
+                      Reproduction: run the stock probe while the remote server
+                        stays alive. Both slash exits and a killed TUI leave the
+                        same thread available without a close or return hook.
+                      Impact: hooks and thread lifecycle alone cannot identify
+                        the paired user's departure or silent reattachment.
+                      Acceptance: release the exact worker on verified owner
+                        departure and restart on exact return without a prompt.
+                        Preserve the worker on an unrelated client disconnect,
+                        daemon loss, turn interruption, and inactivity unload.
+                        Explicitly own any unsupported upstream signal.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.2`
                     Status: `done` — qualify exit and resume for host-owned Claude Code terminals.
                     Owner: engineering, REASONBRAID-REPAIR-2111 after clean `d5808178`.
@@ -54790,7 +54819,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1` | `pending` | Qualify exact exit and resume through the supported Codex terminal and App Server interfaces. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5` | `pending` | Qualify DSH departure and exact resume while Codex needs a client-scoped terminal signal. |
+| 1vin18 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2` | `pending` | Bind Codex cleanup and restore to the paired terminal rather than generic hook or thread state. |
+| 1vin17 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.1` | `done` | Stock Codex distinguished embedded shutdown from remote detach and exposed a missing return hook. |
 | 1vin16 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.3` | `done` | Stock Kimi resumed the exact session, restored queued mail and honored a superseding manual stop. |
 | 1vin15 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.2` | `done` | Stock Kimi preserved its listener during a session switch and released it on the enrolled terminal exit. |
 | 1vin14 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.1` | `done` | Stock Kimi `/new` emitted the same exit reason as both slash aliases and left its terminal alive. |
@@ -101281,3 +101312,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands kimi_host_terminal_records_its_abrupt_child_exit -- --exact --test-threads=1` and the same selection for `kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes` each passed. The linked stock probe also retained its switch, exact close and fixture locality controls.
 - [x] **LOCKSTEP** — Update the mdBook's CLI pairing and harness lifecycle chapters. Semulith cleared the one-worker 19:20 UTC slot in `msg_01a25c3ff37e7ca39ae70f44c8ded363`. Broadcast IN under `rb-in-kimi-resume-20261209` and OUT under `rb-out-kimi-resume-20261209` before 19:35 UTC.
 - Commit: REASONBRAID-REPAIR-2115 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.3.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.1.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2116 | Qualify stock Codex terminal exit and App Server reattachment
+- Behavior: The stock Codex 0.175.0 probe compares the embedded terminal and the terminal attached to a persistent local App Server. It records exact session and hook observations after each exit alias and reopen.
+- Limits: This change adds verification and documents the current lifecycle boundary. Automatic Codex listener exit cleanup and return remain pending in `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The documented `SessionEnd` describes the conversation lifecycle and uses the generic reason `other`. A remote terminal can disconnect while the App Server keeps the session loaded. That client's reattachment can reuse the loaded session without a new `SessionStart`.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_lifecycle.py` passed on stock Codex CLI 0.175.0. Embedded `/exit` and `/quit` each emitted `SessionEnd(other)` for the enrolled thread. Its first turn after reopening emitted `SessionStart(resume)` for the same thread.
+- [x] **NO REGRESSION** — Remote `/exit`, `/quit` and abrupt client loss preserved the daemon and produced no immediate `SessionEnd`. Opening the saved terminal produced no hook before the first prompt. The already-loaded remote thread emitted no second `SessionStart` on reattachment or its follow-up turn. The probe kept project hooks untrusted, approved only the isolated fixture hooks, and used a synthetic local provider.
+- [x] **LOCKSTEP** — Update the mdBook's automatic exit coverage with the observed boundary and reproduction. Keep automatic exit and return pending until a trusted paired-client signal qualifies.
+- Commit: REASONBRAID-REPAIR-2116 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.1.1).

@@ -791,6 +791,28 @@ The saved mailbox, queued mail within its retention, pairing and wake
 holds carry forward. Implementation and verification are owned by
 `PEER-COLLAB.7.3.1.9.7.4.5` in `docs/tasks/PEER-COLLAB.md`.
 
+Stock Codex CLI 0.175.0 emits `SessionEnd(reason=other)` on `/exit`
+and `/quit` when its App Server is embedded. Both aliases report the
+same reason, which also covers other conversation endings. When the
+terminal is attached to a persistent App Server, both aliases and an
+abrupt terminal loss leave the server alive without an immediate
+`SessionEnd`. A `thread/closed` notification can also result from the
+last client unsubscribing and the idle-unload timer expiring. Neither
+observation qualifies the exact peer's intentional exit.
+
+Opening the saved thread without a prompt emits no `SessionStart` in
+the checked modes. The first turn after loading the saved thread emits
+`SessionStart(source=resume)`. Reattaching to a still-loaded remote
+thread can run another turn without a new `SessionStart`. This is why
+Codex automatic listener cleanup and return still need a paired terminal
+signal. The isolated check uses a synthetic provider and the stock CLI.
+[Codex lifecycle hooks](https://learn.chatgpt.com/docs/hooks#sessionend),
+[Codex App Server](https://learn.chatgpt.com/docs/app-server).
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_lifecycle.py
+```
+
 The checkout passed stock Pi 1.8.0 terminal `/quit` with the linked
 ReasonBraid CLI. Reopening its exact saved session restored the listener
 and exposed mail queued while the terminal was closed. `/reload` and an

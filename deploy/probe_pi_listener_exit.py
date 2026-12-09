@@ -124,13 +124,13 @@ class Terminal:
 
 
 @contextlib.contextmanager
-def terminal(args, env, transcript_path):
+def terminal(args, env, transcript_path, *, cwd=ROOT):
     with transcript_path.open("wb") as transcript:
         master, slave = os.openpty()
         try:
             try:
                 fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 30, 100, 0, 0))
-                process = subprocess.Popen(args, cwd=ROOT, env=env, stdin=slave, stdout=slave,
+                process = subprocess.Popen(args, cwd=cwd, env=env, stdin=slave, stdout=slave,
                                            stderr=slave, start_new_session=True)
             finally:
                 os.close(slave)

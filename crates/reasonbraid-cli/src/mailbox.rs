@@ -9,6 +9,8 @@ mod claude_wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod codex_wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod dsh_acp_owner;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod dsh_managed_wake;
 mod events;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -56,6 +58,8 @@ pub use codex_wake::managed::{
 };
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use codex_wake::{run_codex_wake, run_codex_wake_watch};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use dsh_managed_wake::run_dsh_acp_owner;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use kimi_acp::{run as run_kimi_wake, KimiReceiptAction, KimiReceiptOutcome};
 #[cfg(any(target_os = "linux", target_os = "macos"))]

@@ -59,7 +59,8 @@ function supervisorBinding(binding, config, recover) {
     if (!recover || enrolled?.role !== binding.role || enrolled.session !== binding.session
         || enrolled.cwd !== binding.cwd || !relativePath(config.grant) || enrolled.grant !== config.grant
         || !name(enrolled.roleId) || !name(enrolled.server)
-        || typeof enrolled.rb !== "string" || !isAbsolute(enrolled.rb)) {
+        || typeof enrolled.rb !== "string" || !isAbsolute(enrolled.rb)
+        || (enrolled.interactive !== undefined && typeof enrolled.interactive !== "boolean")) {
         throw new Error("The DSH overlay does not match the enrolled supervisor binding.");
     }
     return enrolled;
@@ -293,6 +294,6 @@ export function apply(ctx, config) {
     ctx.provide("reasonbraidMailboxPairing", service);
     if (config.grant !== undefined) {
         if (!relativePath(config.grant)) throw new Error("Supply a worktree-relative DSH wake grant path.");
-        watchMailbox(ctx, binding, service, config.grant, recover, supervisor);
+        watchMailbox(ctx, binding, service, config.grant, recover && !supervisor?.interactive, supervisor);
     }
 }

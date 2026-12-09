@@ -54432,6 +54432,21 @@ silently promoted.
                         return. Verify the Pi, Claude Code and Kimi linked
                         terminal controls with the same rebuilt CLI. Fix any
                         failure before the shared lifecycle qualification.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7`
+                      Status: `pending` — retain a verified departure during a supervisor's worker gap.
+                      Owner: engineering, before shared lifecycle rollout.
+                      Reproduction: hold a managed supervisor lease after its
+                        previous worker is gone and before it publishes a
+                        replacement registration. The exact-worker observer
+                        correctly reports no live registration. Native exit
+                        adapters therefore have no worker to submit for the
+                        conditional stop and retain no intentional exit.
+                      Impact: the supervisor can start another worker after
+                        the peer intentionally left during the restart gap.
+                      Acceptance: qualify the exact supervisor generation
+                        under the existing control lock when no worker is
+                        registered. Preserve the native session match and
+                        refuse stale evidence after a replacement takes over.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3`
                   Status: `active` — bind supported native exit and resume observations.
                   Owner: engineering, per-harness adapter work after `.7.3.1.9.7.4.5.2`.
@@ -54464,9 +54479,9 @@ silently promoted.
                         no `SessionStart` in either checked mode.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2`
                       Status: `pending` — wire a qualified Codex exit and return to the listener.
-                      Owner: engineering, resume after the independent DSH
-                        qualification. Evaluate a host-owned exact terminal
-                        launch and attachment signal before enabling cleanup.
+                      Owner: engineering, after the DSH ACP implementation.
+                        Evaluate a host-owned exact terminal launch and
+                        attachment signal before enabling cleanup.
                       Reproduction: run the stock probe while the remote server
                         stays alive. Both slash exits and a killed TUI leave the
                         same thread available without a close or return hook.
@@ -54559,7 +54574,7 @@ silently promoted.
                         `session/resume` emits `agent/created(source=resume)`
                         without admitting an ordinary prompt.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2`
-                      Status: `pending` — wire a verified interactive DSH departure and return.
+                      Status: `active` — wire a verified interactive DSH departure and return.
                       Owner: engineering, after the shared native-session
                         identity guard in `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5`.
                       Reproduction: the stock probe receives the same
@@ -54572,6 +54587,40 @@ silently promoted.
                         restore it on the same saved native session's return.
                         Keep EOF and temporary supervisor activity out of
                         the intentional-offline path.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.1`
+                        Status: `done` — bind DSH ACP close and resume to the enrolled owner in the checkout.
+                        Owner: engineering, REASONBRAID-REPAIR-2119 after clean `c66d17a3`.
+                        Acceptance: observe successful explicit `session/close`
+                          and `session/resume` for the exact saved worktree
+                          through a host-owned native ACP connection. Preserve
+                          other ACP traffic, EOF, failed requests and unrelated
+                          sessions. Verify the exact listener and queued mail.
+                        Verification blocker: the stock DSH frontend produced
+                          the expected wake request while its fixture waited
+                          for a settlement in the retired inline ledger.
+                          Replace the fixture's inline-only lookup with one
+                          that reads also the scoped indexed receipt. The
+                          adjacent DSH arrival control shares the outdated
+                          assertion and can use the same test helper.
+                        Verification: the stock frontend grant and arrival
+                          controls passed with the prior linked CLI. The
+                          new ACP launcher verification remains in
+                          `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3`.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2`
+                        Status: `pending` — qualify the supported DSH Web or desktop owner signal.
+                        Acceptance: bind human departure and exact return in
+                          a stock interactive DSH frontend via a documented
+                          owner capability or scoped command. Keep unrelated
+                          browser closure and background recovery independent.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3`
+                        Status: `pending` — link and verify the enrolled DSH ACP launcher.
+                        Owner: engineering, queued warm Rust window with the
+                          exact native exit guard qualification.
+                        Acceptance: run `deploy/probe_dsh_host_mailbox_wake.py --owner-lifecycle`
+                          with the rebuilt checkout CLI. Exercise pending
+                          mail, manual stop, EOF and exact lease release.
+                          Run the focused `dsh_acp_owner` correlation controls
+                          if needed to isolate an ambiguous request case.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4`
                   Status: `pending` — qualify cleanup and resumed delivery across all five harnesses.
                   Owner: engineering, focused native verification after all adapters.
@@ -54663,6 +54712,19 @@ silently promoted.
               Qualification: the actual state-store control migrated and
                 reopened the exact index beneath a 64-component scope.
                 Rebuilt CLI verification stays in `PEER-COLLAB.7.3.1.9.8.4`.
+            - ID: `PEER-COLLAB.7.3.1.9.8.6`
+              Status: `pending` — repair the Claude Code wake receipt fixture's version-two lookup.
+              Owner: engineering, with the recurring receipt verification batch.
+              Reproduction: the fixture in `deploy/probe_claude_cli_mailbox_wake.py`
+                looks up exact settled messages in `state["settled"]`. The
+                current version-two snapshot keeps that inline field empty
+                and records settlements in the scoped index.
+              Impact: a successful Claude Code wake can look unsettled to
+                the fixture. The DSH fixture exposed the same outdated
+                assertion during its native frontend check.
+              Acceptance: verify the exact settled receipt through the
+                fixture's current storage representation or a non-mutating
+                public observation. Run the linked Claude Code wake control.
           - ID: `PEER-COLLAB.7.3.1.9.9`
             Status: `pending` — surface overdue host handoffs when a reserved slot goes silent.
             Owner: engineering, host coordination after wake rollout.
@@ -54856,11 +54918,14 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2` | `pending` | Wire verified DSH owner departure and exact return without treating transport closure as an exit. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2` | `pending` | Qualify a paired Codex client signal for intentional departure and exact return. |
+| 1vin26 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7` | `pending` | Retain verified native departures when the current supervisor is between workers. |
+| 1vin25 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3` | `pending` | Verify exact DSH ACP listener release and restart on the rebuilt CLI. |
+| 1vin24 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2` | `pending` | Qualify explicit DSH departure and return from Web or desktop. |
+| 1vin23 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.1` | `done` | The checkout observes exact ACP close and return; the stock frontend binding preserved wake and ownership. |
 | 1vin22 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6` | `pending` | Run the linked identity and stock terminal checks at the next cleared serial compiler window. |
 | 1vin21 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5` | `done` | The checkout stores the native identity and requires an exact match to resume a retained exit. |
 | 1vin19 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.1` | `done` | Stock DSH reported identical disposal on ACP close and EOF and exposed no Web exit slash alias. |
-| 1vin18 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2` | `pending` | Bind Codex cleanup and restore to the paired terminal rather than generic hook or thread state. |
 | 1vin17 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.1` | `done` | Stock Codex distinguished embedded shutdown from remote detach and exposed a missing return hook. |
 | 1vin16 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.3` | `done` | Stock Kimi resumed the exact session, restored queued mail and honored a superseding manual stop. |
 | 1vin15 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.2` | `done` | Stock Kimi preserved its listener during a session switch and released it on the enrolled terminal exit. |
@@ -101387,3 +101452,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The six light Pi controls passed via `python3 -B scripts/project_env.py node --test scripts/tests/test_pi_host_wake.mjs`. The three revised stock terminal probes parsed. The linked listener control now covers cross-session, cross-harness and legacy-record refusal, exact return after drain, and preserving a superseding operator stop. Those linked assertions await the rebuilt CLI.
 - [x] **LOCKSTEP** — Update the mdBook's stop and resume command examples and its harness lifecycle reference. Semulith queued a ten-minute warm compiler slot after Archogen in `msg_01a25c6b587673e2b6697d5d613be849`. Run the separately owned linked verification after explicit clearance.
 - Commit: REASONBRAID-REPAIR-2118 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.5).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2119 | Bind enrolled DSH ACP close and return to the mailbox listener
+- Behavior: The checkout's `rb mailbox listener dsh-acp` launches the enrolled native ACP connection for a trusted frontend. It preserves the protocol stream and acts only on a successful exact native `session/resume` or explicit `session/close` in the same owner connection. It ignores failed and ambiguous lifecycle requests. The interactive DSH profile wakes the native session after its client opens it and leaves temporary recovery to the separate listener.
+- Limits: The stock frontend configuration and arrival checks passed with the previous linked CLI. Rebuilt launcher checks are pending in `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3`. Web and desktop remain under `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2`. A verified exit during a supervisor worker gap is separately owned by `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The stock generic `agent/disposed` says only that the Agent left its registry. Both explicit close and ACP EOF produce the same event. Native ACP provides a successful reply correlated to the exact close or resume request and controller connection.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --frontend-binding` passed on stock DSH with the existing checkout binary. Before the native client resumed, an eligible arrival did not start a temporary owner. Resuming the exact session then delivered and settled the queued wake while the listener continued running. `python3 -B scripts/project_env.py cargo fmt -p reasonbraid-cli -- --check` passed.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py` passed seven exact wakes and preserved an uncertain dispatch after the fixture's old inline-only settlement lookup was corrected. Both DSH fixtures can verify the exact indexed receipt. The new linked launcher probe remains pending at the queued compiler window.
+- [x] **LOCKSTEP** — Update the mdBook's DSH frontend command and lifecycle coverage with scoped and pending behavior. Keep the original supervisor path and its wake grant distinct from the ACP owner's lifecycle.
+- Commit: REASONBRAID-REPAIR-2119 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.1).

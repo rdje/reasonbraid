@@ -80,9 +80,12 @@ def mailbox_fixture(role, sender, *, enrollment=None):
             url = urlsplit(self.path)
             if url.path == "/v1/messages/events":
                 self.stream("subscription_checks" not in parse_qs(url.query))
-            elif url.path == "/v1/messages":
+            elif url.path in ("/v1/messages", "/v1/messages/metadata"):
                 with lock:
-                    self.write_json({"messages": messages, "next": None})
+                    page = messages if url.path == "/v1/messages" else [
+                        {key: value for key, value in message.items() if key != "body"} for message in messages
+                    ]
+                    self.write_json({"messages": page, "next": None})
             elif url.path == "/v1/directory/mailbox-peers/resolve":
                 self.write_json({"role_id": role})
             else:

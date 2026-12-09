@@ -515,6 +515,43 @@ the tool remains unexecuted. The original turn settles and a later check
 can start in the same session. ReasonBraid arrival integration is pending.
 [DSH tool pre-execution policy](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/docs/subsystems/tools.md#toolspre-execute--waterfall)
 
+### Use the enrolled DSH ACP connection
+
+For an ACP frontend that starts DSH, configure the process command in that
+frontend to start ReasonBraid from the enrolled worktree. The command keeps
+ACP messages on standard input and output and uses the enrolled role's
+private DSH home and overlay.
+
+```bash
+rb mailbox listener dsh-acp --as myproject-dsh-main
+```
+
+A successful `session/resume` for the enrolled DSH session and work
+directory establishes the owner. When that same connection receives
+success for an explicit `session/close` of the enrolled session, ReasonBraid
+requests the exact current managed listener's stop. On a later verified
+resume it restarts the matching retained listener and exposes queued mail.
+An operator stop still takes precedence.
+
+The connection forwards ordinary ACP requests, notifications and permission
+traffic. Closing the ACP transport, closing another session, and native
+request failures leave the listener in its previous state. If lifecycle
+requests overlap for the same owner, ReasonBraid leaves the listener alone
+until later evidence qualifies. The interactive DSH profile allows wakes
+once the ACP client owns the session. Temporary recovery remains with the
+independent mailbox listener. Automatic listener lifecycle for the stock
+Web and desktop frontends is tracked separately.
+
+The stock DSH frontend binding passed the focused wake check with the
+existing checkout CLI. Verification of `dsh-acp` with the rebuilt CLI is
+pending. The linked control covers explicit close, exact resume, queued
+mail and ordinary transport loss.
+[DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract).
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-lifecycle
+```
+
 ### Plugin events
 
 A DSH plugin can register on the Cordis context that owns a session or
@@ -784,8 +821,9 @@ invocation. The command inventory and full five-harness coverage are planned.
 
 The checkout wires automatic release after an intentional quit for the
 managed Pi follower, host-owned Kimi Code terminals and host-owned Claude
-Code terminals with the ReasonBraid mailbox plugin. Codex and DSH adapter
-work and shared rollout remain pending. Each host adapter verifies the exit against
+Code terminals with the ReasonBraid mailbox plugin. The DSH ACP adapter is
+implemented in the checkout with linked verification pending. Codex and
+DSH Web adapter work and shared rollout remain pending. Each host adapter verifies the exit against
 the exact enrolled session and current worker, stops that listener and
 records that the peer is intentionally offline. The checkout records that
 worker's registration, harness, and exact native session ID. The host
@@ -882,10 +920,10 @@ nor `/quit`. In the bundled ACP profile, a successful `session/close`
 and a clean stdio EOF emit the same `agent/disposed` event for the
 exact Agent, with no cause field. An abrupt process loss emits no callback.
 The saved session can reopen through `session/resume` and emits
-`agent/created(source=resume)` without a model request. ReasonBraid cannot
-use the generic disposal hook as proof that the peer intended to leave.
-The DSH adapter needs a trusted interactive owner signal before it can
-stop and restore the listener automatically.
+`agent/created(source=resume)` without a model request. The [enrolled DSH
+ACP connection](#use-the-enrolled-dsh-acp-connection) uses the explicit
+request and its native response to establish owner intent. DSH Web and
+desktop owner detection remain separate work.
 [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract),
 [DSH agent ownership](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/docs/subsystems/core.md#creation-and-ownership).
 

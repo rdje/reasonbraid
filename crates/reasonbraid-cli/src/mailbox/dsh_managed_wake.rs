@@ -1,10 +1,12 @@
 //! Host enrollment and lifecycle for an exact private DSH supervisor.
 
 use super::{
-    claude_wake, codex_wake, kimi_managed_wake, listener_path, pi_managed_wake,
+    claude_wake, codex_wake, dsh_acp_owner, kimi_managed_wake, listener_path, mailbox_role_name,
+    pi_managed_wake, role_mailbox,
     wake::WakeGrantHold,
     wake_launcher_health::{self, LaunchFailure, LaunchState, Reporter},
     wake_receipt::valid_session_name,
+    HostWakeHarness, ListenerNativeSession,
 };
 use crate::{
     bootstrap_state::canonical_server,
@@ -12,12 +14,13 @@ use crate::{
         mailbox_workspace_root, read_mailbox_host_profile, read_optional_mailbox_host_profile,
         MailboxRecord,
     },
-    ApiClient, CliError, Config, PrincipalRef,
+    ApiClient, CliError, Config, PrincipalRef, StateFile,
 };
 use reasonbraid_core::{TenantId, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
+    io::{self, IsTerminal},
     os::unix::{ffi::OsStrExt, fs::MetadataExt},
     path::{Component, Path, PathBuf},
     process::{Command, Stdio},
@@ -280,6 +283,52 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     Ok(Some(observation))
 }
 
+/// Run the enrolled DSH ACP connection for a trusted interactive controller.
+pub async fn run_dsh_acp_owner(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    if io::stdin().is_terminal() {
+        return Err(CliError::usage(
+            "Start the DSH ACP owner from an ACP client.".into(),
+        ));
+    }
+    let name = mailbox_role_name(state, selected_role)?;
+    let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
+    let path = listener_path(cfg, &api, &role);
+    let setup = Setup::read(&path)?
+        .filter(|setup| setup.role_id == role.id && setup.role == name)
+        .ok_or_else(|| {
+            CliError::usage("Use the saved DSH enrollment name for this ACP owner.".into())
+        })?;
+    let _lease = MailboxRecord::open(&path.join("dsh-acp-owner"))?;
+    let native = ListenerNativeSession::new(HostWakeHarness::Dsh, setup.session.clone())?;
+    let cwd = mailbox_workspace_root()?.join(&setup.workspace);
+    let owner = dsh_acp_owner::Owner {
+        cfg,
+        state,
+        role: name,
+        explicit_server,
+        path: &path,
+        cwd: &cwd,
+        session: &setup.session,
+        native,
+    };
+    let child = Supervisor::command(cfg, &api, &path, &setup, Connection::Frontend)?
+        .spawn()
+        .map_err(|error| CliError::state(format!("Could not start the DSH ACP owner: {error}")))?;
+    owner.relay(child).await?;
+    Ok(String::new())
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Connection {
+    Recovery,
+    Frontend,
+}
+
 #[derive(Default)]
 pub(super) struct Supervisor {
     child: Option<Child>,
@@ -349,7 +398,7 @@ impl Supervisor {
     }
 
     async fn start(&mut self, cfg: &Config, api: &ApiClient, path: &Path, setup: &Setup) {
-        let spawn = Self::command(cfg, api, path, setup)
+        let spawn = Self::command(cfg, api, path, setup, Connection::Recovery)
             .map_err(|_| LaunchFailure::InvalidInputs)
             .and_then(|mut command| {
                 command
@@ -404,6 +453,7 @@ impl Supervisor {
         api: &ApiClient,
         path: &Path,
         setup: &Setup,
+        connection: Connection,
     ) -> Result<AsyncCommand, CliError> {
         let root = mailbox_workspace_root()?;
         validate_home(&root, &setup.dsh_home)?;
@@ -447,6 +497,7 @@ impl Supervisor {
             "grant": setup.grant,
             "server": api.base,
             "rb": rb,
+            "interactive": connection == Connection::Frontend,
         });
         let runtime = root.join(path).join("dsh-runtime");
         for directory in ["tmp", "cache", "config", "state", "data"] {
@@ -469,9 +520,11 @@ impl Supervisor {
             .env("XDG_STATE_HOME", runtime.join("state"))
             .env("XDG_DATA_HOME", runtime.join("data"))
             .stdin(Stdio::piped())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
             .kill_on_drop(true);
+        match connection {
+            Connection::Recovery => command.stdout(Stdio::null()).stderr(Stdio::null()),
+            Connection::Frontend => command.stdout(Stdio::piped()).stderr(Stdio::inherit()),
+        };
         Ok(command)
     }
 }

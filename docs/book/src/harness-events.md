@@ -858,6 +858,21 @@ signal. The isolated check uses a synthetic provider and the stock CLI.
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_lifecycle.py
 ```
 
+The exact Codex terminal connection exposes more evidence. Stock Codex
+0.175.0 returned the saved thread ID and worktree in its `thread/resume`
+response before any model prompt. Both quit aliases sent the paired
+thread's `thread/unsubscribe` and a WebSocket close from that terminal
+before its process exited successfully. `/new` attached another thread
+before unsubscribing the previous one. Killing the terminal or the App
+Server produced neither of the terminal-originated signals on the original
+connection. The host can use this evidence from a paired terminal after
+its adapter is wired. The alias names share the same observed sequence.
+[Codex thread subscriptions](https://learn.chatgpt.com/docs/app-server#unsubscribe-from-a-loaded-thread).
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py
+```
+
 The checkout passed stock Pi 1.8.0 terminal `/quit` with the linked
 ReasonBraid CLI. Reopening its exact saved session restored the listener
 and exposed mail queued while the terminal was closed. `/reload` and an

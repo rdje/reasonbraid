@@ -54478,7 +54478,7 @@ silently promoted.
                         hook. Opening or reattaching without a prompt provides
                         no `SessionStart` in either checked mode.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2`
-                      Status: `pending` — wire a qualified Codex exit and return to the listener.
+                      Status: `active` — wire a qualified Codex exit and return to the listener.
                       Owner: engineering, after the DSH ACP implementation.
                         Evaluate a host-owned exact terminal launch and
                         attachment signal before enabling cleanup.
@@ -54492,6 +54492,28 @@ silently promoted.
                         Preserve the worker on an unrelated client disconnect,
                         daemon loss, turn interruption, and inactivity unload.
                         Explicitly own any unsupported upstream signal.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.1`
+                        Status: `done` — qualify the host-owned Codex terminal's client connection.
+                        Owner: engineering, REASONBRAID-REPAIR-2120 after clean `7aafd311`.
+                        Acceptance: observe the exact response when stock
+                          Codex reattaches without a prompt. Compare explicit
+                          terminal exit, another active thread, abrupt loss
+                          and persistent server ownership through its public
+                          socket transport and owned child result.
+                        Result: stock Codex CLI 0.175.0 confirmed the exact
+                          thread and worktree in the terminal's `thread/resume`
+                          response before a prompt. Both exit aliases sent
+                          the paired thread's unsubscribe and a client close
+                          frame before the child exited successfully. `/new`
+                          also unsubscribed the old thread after the new
+                          thread was attached. Abrupt terminal and server
+                          loss did not send either terminal observation.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2`
+                        Status: `pending` — wire the qualified Codex client signals to the enrolled listener.
+                        Acceptance: connect only the authorized terminal's
+                          evidence to the exact native listener guard. Keep
+                          unrelated clients, process loss, and thread
+                          switches out of the deliberate departure path.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.2`
                     Status: `done` — qualify exit and resume for host-owned Claude Code terminals.
                     Owner: engineering, REASONBRAID-REPAIR-2111 after clean `d5808178`.
@@ -54918,7 +54940,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2` | `pending` | Qualify a paired Codex client signal for intentional departure and exact return. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2` | `pending` | Bind the qualified Codex client and process signals to the exact listener. |
+| 1vin27 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.1` | `done` | Stock Codex confirmed exact quiet reattachment and distinguished deliberate terminal close from transport loss. |
 | 1vin26 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7` | `pending` | Retain verified native departures when the current supervisor is between workers. |
 | 1vin25 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3` | `pending` | Verify exact DSH ACP listener release and restart on the rebuilt CLI. |
 | 1vin24 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2` | `pending` | Qualify explicit DSH departure and return from Web or desktop. |
@@ -101464,3 +101487,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py` passed seven exact wakes and preserved an uncertain dispatch after the fixture's old inline-only settlement lookup was corrected. Both DSH fixtures can verify the exact indexed receipt. The new linked launcher probe remains pending at the queued compiler window.
 - [x] **LOCKSTEP** — Update the mdBook's DSH frontend command and lifecycle coverage with scoped and pending behavior. Keep the original supervisor path and its wake grant distinct from the ACP owner's lifecycle.
 - Commit: REASONBRAID-REPAIR-2119 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2120 | Qualify the exact stock Codex terminal connection
+- Behavior: The stock Codex 0.175.0 probe observes the public App Server request and reply on the owner terminal's private connection. Exact return is visible without a prompt. Both literal quit aliases send an unsubscribe for the paired thread and a WebSocket close before the terminal exits successfully.
+- Limits: This change adds verification and documents the current terminal contract. It does not activate a Codex listener exit or resume adapter. Host-owned integration remains pending in `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The generic App Server notifications and hooks describe the conversation, shared server, or subscription. The stock terminal's own connection carries its exact `thread/resume` and the deliberate unsubscribe and close sequence. A thread switch can also unsubscribe the previously attached thread, so an unsubscribe alone still lacks owner intent.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py` passed with stock Codex 0.175.0. The exact worktree and thread were present in the `thread/resume` response and no model request followed reattachment. Both quit aliases closed only the terminal and left the private App Server alive.
+- [x] **NO REGRESSION** — `/new` attached a different native thread before unsubscribing the old one. Killing the terminal and stopping the backend each produced no terminal-originated unsubscribe or close on the paired connection. The probe forwards the stock frames unchanged and records only relevant lifecycle fields from isolated fixture sessions.
+- [x] **LOCKSTEP** — Update the mdBook's Codex lifecycle limits and reproduction. Keep automatic listener cleanup and return pending until the host-owned path consumes the verified client evidence.
+- Commit: REASONBRAID-REPAIR-2120 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.1).

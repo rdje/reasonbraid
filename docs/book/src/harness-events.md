@@ -485,10 +485,12 @@ headless profile returns text and a process exit status.
 [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/packages/acp/acp/README.md#standard-acp-v1-surface),
 [DSH headless contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.2-rc.1/packages/bundle/headless/README.md)
 
-On the earlier 0.1.2-rc.1 package, the launcher help includes examples for
-`tui`. In an isolated stock `DSH_HOME`, `dsh --profile tui --help` returns
-`profile "tui" does not exist`. `dsh --profile acp --help` succeeds. Any
-separately installed frontend has its own display contract.
+The launcher help includes examples for an installed `tui` profile. The
+stock 0.1.2-rc.1 and 0.2.2-rc.5 packages in an isolated `DSH_HOME` return
+`profile "tui" does not exist` for `dsh --profile tui --help`. Use the
+available ACP or Web profile. A separately installed frontend has its own
+command and lifecycle contract.
+[DSH 0.2.2-rc.5 CLI profiles](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/cli/README.md#profiles).
 
 ### Owned ACP admission and recovery
 
@@ -868,6 +870,22 @@ stop while reopening the terminal.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --linked
+```
+
+Stock DSH 0.2.2-rc.5's Web command registry exposes neither `/exit`
+nor `/quit`. In the bundled ACP profile, a successful `session/close`
+and a clean stdio EOF emit the same `agent/disposed` event for the
+exact Agent, with no cause field. An abrupt process loss emits no callback.
+The saved session can reopen through `session/resume` and emits
+`agent/created(source=resume)` without a model request. ReasonBraid cannot
+use the generic disposal hook as proof that the peer intended to leave.
+The DSH adapter needs a trusted interactive owner signal before it can
+stop and restore the listener automatically.
+[DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract),
+[DSH agent ownership](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/docs/subsystems/core.md#creation-and-ownership).
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_terminal_lifecycle.py
 ```
 
 For example, a confirmed `/quit` ends that session's listener. A dropped

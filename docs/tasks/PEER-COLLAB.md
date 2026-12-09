@@ -54532,9 +54532,36 @@ silently promoted.
                         and resume the original session with pending mail. Check
                         reload and abnormal loss with no automatic stop request.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5`
-                    Status: `pending` — qualify DSH exit and resume evidence.
+                    Status: `active` — qualify DSH exit and resume evidence.
                     Acceptance: distinguish intentional native departure from
                       ACP loss and temporary supervised owner completion.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.1`
+                      Status: `done` — qualify available stock DSH exit and return surfaces.
+                      Owner: engineering, REASONBRAID-REPAIR-2117 after clean `b35c8851`.
+                      Acceptance: check stock frontend availability and compare
+                        the exact agent events for an explicit ACP close,
+                        transport closure and same-session reacquisition.
+                      Result: stock DSH 0.2.2-rc.5 ships no `tui` profile.
+                        Its Web registry has no `/exit` or `/quit`. ACP
+                        `session/close` and stdio EOF emit identical
+                        `agent/disposed` payloads for the exact saved agent.
+                        Abrupt loss emits no disposal. An exact native
+                        `session/resume` emits `agent/created(source=resume)`
+                        without admitting an ordinary prompt.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2`
+                      Status: `pending` — wire a verified interactive DSH departure and return.
+                      Owner: engineering, after the shared native-session
+                        identity guard in `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5`.
+                      Reproduction: the stock probe receives the same
+                        `agent/disposed` from explicit ACP close and EOF.
+                      Impact: generic disposal cannot qualify intentional
+                        offline for the paired mailbox. The stock Web
+                        profile offers no exit slash command to monitor.
+                      Acceptance: use a published trusted frontend or explicit
+                        owner command. Stop only that paired listener, and
+                        restore it on the same saved native session's return.
+                        Keep EOF and temporary supervisor activity out of
+                        the intentional-offline path.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4`
                   Status: `pending` — qualify cleanup and resumed delivery across all five harnesses.
                   Owner: engineering, focused native verification after all adapters.
@@ -54819,7 +54846,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5` | `pending` | Qualify DSH departure and exact resume while Codex needs a client-scoped terminal signal. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5` | `pending` | Bind retained listener stops to the exact native session before adding more frontend adapters. |
+| 1vin20 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2` | `pending` | Wire verified DSH owner departure and exact return without treating transport closure as an exit. |
+| 1vin19 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.1` | `done` | Stock DSH reported identical disposal on ACP close and EOF and exposed no Web exit slash alias. |
 | 1vin18 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2` | `pending` | Bind Codex cleanup and restore to the paired terminal rather than generic hook or thread state. |
 | 1vin17 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.1` | `done` | Stock Codex distinguished embedded shutdown from remote detach and exposed a missing return hook. |
 | 1vin16 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.3` | `done` | Stock Kimi resumed the exact session, restored queued mail and honored a superseding manual stop. |
@@ -54828,7 +54857,6 @@ silently promoted.
 | 1vin13 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.4` | `done` | A verified return waited for the previous worker and honored a manual stop during shutdown. |
 | 1vin12 | `PEER-COLLAB.7.3.1.9.7.4.5.3.2` | `done` | Stock Claude Code `/exit` and `/quit` released the listener and resume restored it. |
 | 1vin8 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4.2` | `done` | Stock Pi `/quit` released the worker and reopening the same session restored delivery. |
-| 1vin11 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5` | `pending` | Bind the retained exit to its exact native session before shared rollout. |
 | 1vin9 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3` | `pending` | Qualify guarded resume by canonical role ID with multiple saved roles before shared rollout. |
 | 1vin7 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4.1` | `done` | The trusted Pi follower requests an exact stop on native quit and resumes the same enrollment on reopen. |
 | 1vin6 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.2` | `done` | The linked CLI resumes the matching retained exit once and preserves a manual stop. |
@@ -101324,3 +101352,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Remote `/exit`, `/quit` and abrupt client loss preserved the daemon and produced no immediate `SessionEnd`. Opening the saved terminal produced no hook before the first prompt. The already-loaded remote thread emitted no second `SessionStart` on reattachment or its follow-up turn. The probe kept project hooks untrusted, approved only the isolated fixture hooks, and used a synthetic local provider.
 - [x] **LOCKSTEP** — Update the mdBook's automatic exit coverage with the observed boundary and reproduction. Keep automatic exit and return pending until a trusted paired-client signal qualifies.
 - Commit: REASONBRAID-REPAIR-2116 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.1.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.5.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2117 | Qualify stock DSH owner departure and exact return
+- Behavior: The stock DSH 0.2.2-rc.5 probe observes exact agent lifecycle through explicit ACP close, stdio EOF, abrupt owner loss and same-session resume. It checks which exit aliases the installed CLI and live Web command registry expose.
+- Limits: This change adds verification and documents the current DSH lifecycle boundary. Automatic listener exit and return remain pending in `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The DSH public `agent/disposed` event describes the Agent lifetime. Its payload identified the same exact session after an explicit `session/close` and after stdio EOF, with no cause field in either case. Stock DSH exposes no `tui` profile or Web `/exit` or `/quit` alias.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_terminal_lifecycle.py` passed on DSH 0.2.2-rc.5. The probe matched startup, explicit close, EOF and exact `session/resume` with the original session ID. It confirmed the live stock Web command registry while the checked session was open.
+- [x] **NO REGRESSION** — Killing the private ACP owner did not emit a disposal record. The original saved session reopened with `agent/created(source=resume)` and no model request. The Web control addressed only that private session and made no model request.
+- [x] **LOCKSTEP** — Update the mdBook's automatic exit coverage and reproduction. Keep automatic DSH listener closure under its own frontend task until it can distinguish owner intent from transport closure.
+- Commit: REASONBRAID-REPAIR-2117 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.1).

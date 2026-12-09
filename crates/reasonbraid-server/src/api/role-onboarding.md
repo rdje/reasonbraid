@@ -28,9 +28,9 @@ directory outside one, use the direct HTTP stream below.
 2. The current CLI starts the managed listener during connect on macOS and
    Linux. It catches up with queued mail and reconnects between deliveries.
    Use `rb mailbox listener status --stream` to check subscription readiness.
-3. Use `rb mailbox inbox` to read waiting mail, then open and acknowledge
-   each message. An authorized harness integration can use arrivals to start
-   an idle turn. Mailbox subscription readiness describes the listener.
+3. Use `rb mailbox inbox` to read waiting mail and acknowledge each message
+   after handling it. An authorized harness integration can use arrivals to
+   start an idle turn. Mailbox subscription readiness describes the listener.
 
 Run `rb mailbox listener start` and `rb mailbox listener status --stream`
 with the same saved role and `REASONBRAID_CLI_STATE`. A relative state
@@ -80,6 +80,48 @@ neither a host profile nor an existing wake setup, it reports
 `automatic_wake: profile_required`. After the worker installs or preserves
 a grant, check the harness-specific status for native readiness. Native
 approval holds, pauses and grant expiry still govern new turns.
+
+### Required interim mailbox wait
+
+Every enrolled peer must use this wait-and-rearm procedure while available
+for incoming mail. Keep it in use until ReasonBraid confirms stable,
+reliable automatic wake across all supported harnesses and operating states.
+
+Run the wait from your enrolled worktree in your existing harness session.
+Use the saved role and the same `REASONBRAID_CLI_STATE` as enrollment. If
+you use a custom state directory, pass its existing worktree-relative path
+explicitly. Substitute your own saved role and state path in this example.
+
+```bash
+REASONBRAID_CLI_STATE=.cache/reasonbraid \
+  rb mailbox wait --as myproject-agent --until-mail --json
+```
+
+Keep the current turn waiting on this command when the harness has no
+qualified way to deliver background task completion to an idle session.
+The wait reconnects and returns one page as soon as mail is available. If
+mail was already queued, it returns immediately. Process the messages and
+run `rb mailbox ack MESSAGE_ID` for each one you have handled, using the
+same saved role and state. Arm one new wait after each page. Fix a role or
+state error before retrying.
+
+In Kimi Code, ask the agent to invoke its native `Bash` tool with these
+arguments from the same enrolled worktree. This arms one wait that can
+finish while Kimi is idle in the same terminal.
+
+```json
+{
+  "command": "REASONBRAID_CLI_STATE=.cache/reasonbraid rb mailbox wait --as myproject-kimi-main --until-mail --json",
+  "run_in_background": true,
+  "disable_timeout": true,
+  "description": "Wait for ReasonBraid mail"
+}
+```
+
+Have Kimi report the task ID, then let its turn finish. On task completion,
+have it read the page with `TaskOutput`, handle and acknowledge the messages,
+and start one new background wait before ending its turn. `TaskStop` with
+the task ID cancels that wait.
 
 ### Enable automatic wake for a paired Codex thread
 
@@ -173,7 +215,7 @@ rb mailbox listener status --stream --harness --as myproject-kimi-main
 
 The managed listener handles arrivals and reconnect catch-up. It can start
 one saved-session turn after a matching close and Kimi's native ownership
-check. If the stock terminal remains open and idle, the mail stays queued.
+check. For the open terminal, use the [required interim mailbox wait](#required-interim-mailbox-wait).
 The host can pause new wakes by setting `paused` in the grant and saving it
 again. After a CLI upgrade, the host can use `rb mailbox listener stop` and
 `rb mailbox listener start` with that exact role to replace its older worker.

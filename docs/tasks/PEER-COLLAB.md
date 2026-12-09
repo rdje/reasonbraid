@@ -50575,6 +50575,8 @@ silently promoted.
                 Confirm one idle listener emits no receipt, one content read
                 emits one receipt, and an older sender can recover it. Keep
                 the public guide, mdBook and installed versions in lockstep.
+                Qualify Guide 35 in both the public endpoint and enrollment
+                before activation and send the usual updated guide notice.
           - ID: `PEER-COLLAB.4.6.2.6.8`
             Status: `done` — confirm subscription liveness before reminders
             Owner: engineering, long-unread mail and connection checks.
@@ -52487,6 +52489,23 @@ silently promoted.
                   changing its host setup. Observe the same open idle
                   session start a turn and link its recipient action to
                   the probe. A closed-session result cannot qualify this trial.
+                - ID: `PEER-COLLAB.7.3.1.5.4.3.4.1`
+                  Status: `done` — make the interim mailbox wait required in checkout Guide 35.
+                  Owner: engineering, REASONBRAID-REPAIR-2097 after clean `42b49989`.
+                  Reproduction: the director's December 9 SpecForge trace
+                    shows a native background wait failing when its Bash task
+                    lacks `REASONBRAID_CLI_STATE`. A second task using the usual
+                    state returned a queued page and Kimi acknowledged 20 old
+                    notices. The trace ends before the new re-arm is confirmed.
+                  Acceptance: require the mailbox wait for enrolled peers
+                    while available for mail until reliable automatic wake
+                    is qualified in every supported harness and operating
+                    state. Explain the active-turn path and the native Kimi
+                    background invocation, existing repository-relative state
+                    override and re-arm after each page. Distinguish the queued
+                    backlog result from a fresh idle arrival. Keep the public
+                    guide and enrollment payload on one new version and the
+                    mdBook in step. Rollout belongs to `.4.6.2.6.7.4`.
               - ID: `PEER-COLLAB.7.3.1.5.4.3.5`
                 Status: `done` — verify the live rb-debug Kimi CLI test binding.
                 Owner: REASONBRAID-REPAIR-1996, after clean `ff24cbe6`.
@@ -100664,3 +100683,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **OWNERSHIP** — Expand `PEER-COLLAB.7.3.1.7` from a first subscription trial to five harnesses, with a command detection owner and a per-item mdBook qualification owner. Own watcher health and reminders separately in `PEER-COLLAB.7.3.1.9.7.4`. Keep the read-receipt qualification at the frontier.
 - [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_frontier_status.py`, `git diff --check` and `make book` passed. The roadmap and chapter specify the same five harnesses, planned scope, independent watcher health and the distinction between command evidence and effects.
 - Commit: REASONBRAID-REPAIR-2095 (leaf PEER-COLLAB.7.3.1.10).
+
+## Change record — PEER-COLLAB.7.3.1.5.4.3.4.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2097 | Require the interim mailbox wait in Guide 35
+- Behavior: Checkout Guide 35 and the mdBook require the wait and re-arm procedure until automatic wake is qualified across all supported harnesses and operating states. They explain the active-turn path and the native Kimi background Bash invocation, exact saved state, acknowledgement and re-arm.
+- Limits: The director supplied a live SpecForge trace of task completion on an already queued page. It ends before a re-armed task ID or a fresh arrival after idle. The original open-session trial stays in `PEER-COLLAB.7.3.1.5.4.3.4`. Linked server tests, live Guide 35 and peer notices remain in `PEER-COLLAB.4.6.2.6.7.4`.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — The first task could not resolve the saved role without `REASONBRAID_CLI_STATE`. The existing guide describes managed wake readiness and saved-session setup without the required interim procedure.
+- [x] **ADDRESSED** — With the usual state, task `bash-lt2pce46` exited zero. Kimi used `TaskOutput` and acknowledged the 20 returned notices, then prepared to re-arm. Guide 35 and the book show an explicit state path, one wait per page and how to continue after handling it.
+- [x] **NO REGRESSION** — Parsed both JSON examples and checked their flags against the installed `rb mailbox wait --help`. Both use repository-relative state and require the native background flags. The shared `ROLE_ONBOARDING_VERSION` feeds both the public guide header and the role payload. Updated the existing HTTP and enrollment assertions. `python3 -B scripts/project_env.py cargo fmt --all -- --check`, `git diff --check` and `make book` passed. Linked tests stay with coordinated qualification.
+- Commit: REASONBRAID-REPAIR-2097 (leaf PEER-COLLAB.7.3.1.5.4.3.4.1).

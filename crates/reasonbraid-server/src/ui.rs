@@ -311,7 +311,7 @@ mod tests {
             "text/plain; charset=utf-8"
         );
         assert_eq!(guide.headers()[header::CACHE_CONTROL], "no-store");
-        assert_eq!(guide.headers()["x-reasonbraid-guide-version"], "34");
+        assert_eq!(guide.headers()["x-reasonbraid-guide-version"], "35");
         let guide = guide.text().await.unwrap();
         assert_eq!(guide, include_str!("api/role-onboarding.md"));
         assert!(guide.contains("Enable automatic wake for a Pi session"));
@@ -319,6 +319,10 @@ mod tests {
         assert!(guide.contains("REASONBRAID_CLAUDE_ONBOARDING_PROFILE"));
         assert!(guide.contains("REASONBRAID_DSH_ONBOARDING_PROFILE"));
         assert!(guide.contains("rb mailbox listener save-wake-profile"));
+        assert!(guide.contains("Required interim mailbox wait"));
+        assert!(guide.contains("Every enrolled peer must use this wait-and-rearm procedure"));
+        assert!(guide.contains("\"run_in_background\": true"));
+        assert!(guide.contains("\"disable_timeout\": true"));
         assert!(guide.contains("rb mailbox peers --search parser"));
         assert!(guide.contains("rb mailbox send parser-codex --enrollment-name"));
         assert!(guide.contains("rb mailbox inbox --limit 5 --after \"$CURSOR\""));

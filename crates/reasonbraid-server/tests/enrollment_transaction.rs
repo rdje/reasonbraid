@@ -797,7 +797,7 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert_eq!(created.0, 200);
     assert!(a.get("onboarding").is_none());
     let onboarding = json!({
-        "version": 34,
+        "version": 35,
         "instructions": include_str!("../src/api/role-onboarding.md"),
     });
     assert_eq!(created.1["onboarding"], onboarding);
@@ -821,8 +821,9 @@ async fn enrollment_takes_the_guard_before_replay_and_preserves_replay_validatio
     assert!(first_actions.contains("profile_required"));
     assert!(first_actions.contains("kimi-configure"));
     assert!(first_actions.contains("SessionEnd"));
-    assert!(first_actions
-        .contains("If the stock terminal remains open and idle, the mail stays queued."));
+    assert!(first_actions.contains("Required interim mailbox wait"));
+    assert!(first_actions.contains("rb mailbox wait --as myproject-kimi-main --until-mail --json"));
+    assert!(first_actions.contains("start one new background wait before ending its turn"));
     assert!(exchange_mail.contains("rb mailbox peers --search parser"));
     assert!(exchange_mail.contains("rb mailbox send parser-codex --enrollment-name"));
     let page = f

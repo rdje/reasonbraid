@@ -32,6 +32,7 @@ const args = process.argv.slice(2);
 const statePath = process.env.RB_PI_HOST_CONTROL_STATE;
 const state = JSON.parse(fs.readFileSync(statePath));
 const listenerFile = statePath + ".listener";
+const savedRole = ${JSON.stringify(role)};
 const roleId = ${JSON.stringify(roleId)};
 const server = ${JSON.stringify(server)};
 const command = args.includes("--as") ? args.slice(4) : args.slice(2);
@@ -46,7 +47,8 @@ if (args[1] === "listener") {
     if (args[2] === "stop" || args[2] === "start") {
         const listener = JSON.parse(fs.readFileSync(listenerFile));
         const action = args[2];
-        if (args[args.indexOf("--as") + 1] !== roleId || !args.includes("--server=" + server)) {
+        const selected = action === "stop" ? roleId : savedRole;
+        if (args[args.indexOf("--as") + 1] !== selected || !args.includes("--server=" + server)) {
             throw new Error("Unpaired listener mutation");
         }
         let next;
@@ -543,7 +545,7 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
     startPi(["--session", sessionFile]);
     await waitForPi(async () => (await calls()).some(([action, version]) => action === "follower-ready" && version === 8));
     assert.deepEqual((await lifecycle())[1], [
-        "listener-lifecycle", "mailbox", "listener", "start", "--as", roleId, `--server=${server}`,
+        "listener-lifecycle", "mailbox", "listener", "start", "--as", role, `--server=${server}`,
         "--if-exit-registration", initialRegistration,
     ], stderr);
     assert.equal(JSON.parse(await readFile(listenerFile, "utf8")).owner.worker.registration, resumedRegistration);

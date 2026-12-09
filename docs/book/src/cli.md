@@ -1291,7 +1291,9 @@ binding. If the registration changed or an operator superseded the exit
 with a manual stop, the conditional start leaves the binding alone. Duplicate
 resume requests share one supervisor. Verify the replacement with
 `status --stream --owner`. The checkout's trusted Pi follower uses these
-commands with its native session lease. The other four native adapters
+commands with its native session lease and the enrolled saved name for
+start. A Pi setup that selects the role by bare canonical ID needs a unique
+saved default to restart automatically. The other four native adapters
 remain in progress. [Harness exit monitoring](harness-events.md#automatic-cleanup-on-intentional-exit)
 
 Before enabling automatic read receipts, upgrade active background

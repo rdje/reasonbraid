@@ -121,7 +121,9 @@ async function acquireOwner(ctx, role, env, onLost, launch) {
         && ctx.sessionManager.getSessionFile() === file) {
         held = true;
         const binding = !launch && typeof roleId === "string" && roleId.startsWith("rol_")
-            && typeof server === "string" && server.trim() ? { roleId, server } : undefined;
+            && typeof server === "string" && server.trim()
+            ? { roleId, server, savedRole: role === roleId ? undefined : role }
+            : undefined;
         const isCurrent = (current) => !stopping && child.exitCode === null && child.signalCode === null
             && current.cwd === cwd && current.sessionManager.getSessionId() === session
             && current.sessionManager.getSessionFile() === file;
@@ -149,7 +151,8 @@ async function updateManagedListener(owner, ctx, action) {
         } else {
             const registration = status.session_exit?.registration;
             if (status.owned === false && typeof registration === "string") {
-                await exec("rb", ["mailbox", "listener", "start", ...bindingArgs,
+                const startRole = owner.binding.savedRole ? ["--as", owner.binding.savedRole] : [];
+                await exec("rb", ["mailbox", "listener", "start", ...startRole, `--server=${server}`,
                     "--if-exit-registration", registration], { ...options, timeout: 7000 });
             }
         }

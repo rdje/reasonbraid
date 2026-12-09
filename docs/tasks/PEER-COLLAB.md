@@ -54374,6 +54374,18 @@ silently promoted.
                         under the control lock and start one new listener
                         for its resumed native session. Ignore late or repeated
                         resume evidence and preserve a manual stop or hold.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3`
+                      Status: `pending` — allow exact guarded resume by saved role ID.
+                      Owner: engineering, before shared lifecycle rollout.
+                      Reproduction: select a Pi enrollment by its canonical
+                        role ID from a state containing multiple saved roles.
+                        Status and stop accept that ID. Guarded start requires
+                        a saved name, and default selection is ambiguous.
+                      Impact: the exact session can stop its listener on quit
+                        and requires a manual restart after returning.
+                      Acceptance: accept the canonical ID only for a guarded
+                        resume of the already-saved role and origin. Exercise
+                        multiple saved roles and a stale exit registration.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3`
                   Status: `pending` — bind supported native exit and resume observations.
                   Owner: engineering, per-harness adapter work after `.7.3.1.9.7.4.5.2`.
@@ -54393,7 +54405,7 @@ silently promoted.
                     Acceptance: separate an intentional exit from an unqualified
                       `SessionEnd`, a stale hook and observed process loss.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.4`
-                    Status: `active` — qualify Pi terminal quit and resume evidence.
+                    Status: `done` — qualify Pi terminal quit and resume by saved name.
                     Acceptance: separate the original terminal's quit from
                       extension reload and a temporary managed RPC child's close.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.4.1`
@@ -54406,8 +54418,8 @@ silently promoted.
                         Preserve behavior for reload, process loss, an old
                         CLI, and temporary ReasonBraid-started RPC sessions.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.4.2`
-                      Status: `pending` — qualify the linked CLI and stock terminal quit and reopen.
-                      Owner: engineering, first eligible coordinated verification window.
+                      Status: `done` — qualify the linked CLI and stock terminal quit and reopen.
+                      Owner: engineering, REASONBRAID-REPAIR-2110 after clean `62e4f022`.
                       Acceptance: use the rebuilt CLI with an owned stock Pi
                         terminal, confirm `/quit` reaches the documented hook,
                         and resume the original session with pending mail. Check
@@ -54700,7 +54712,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4.2` | `pending` | Qualify Pi terminal `/quit` and reopen with the rebuilt CLI and a retained mailbox. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.2` | `pending` | Wire verified Claude Code departure and return to the exact listener controls. |
+| 1vin8 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4.2` | `done` | Stock Pi `/quit` released the worker and reopening the same session restored delivery. |
+| 1vin9 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3` | `pending` | Qualify guarded resume by canonical role ID with multiple saved roles before shared rollout. |
 | 1vin7 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4.1` | `done` | The trusted Pi follower requests an exact stop on native quit and resumes the same enrollment on reopen. |
 | 1vin6 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.2` | `done` | The linked CLI resumes the matching retained exit once and preserves a manual stop. |
 | 1vin5 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.1` | `done` | The linked CLI retains exact intentional exit state while preserving the ordinary stop control. |
@@ -101111,3 +101125,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — With `REASONBRAID_TEST_STOCK_PI=1`, `python3 -B scripts/project_env.py node --test --test-name-pattern='stock Pi follows arrivals and excludes a second managed native owner' scripts/tests/test_pi_host_wake.mjs` passed with one pass and zero failures. It checked the exact stop after normal close, restart on reopening the same file, and zero stop requests on a temporary managed RPC close or a killed Pi process. Resuming the listener started no model turn. `node --check`, `cargo fmt --all -- --check` and `git diff --check` passed.
 - [x] **LOCKSTEP** — Update the mdBook's Pi lifecycle and CLI sections. The exact linked test ran one worker on the named 16:49 UTC slot in `msg_01a25bb5996a7fb2bb0aced2d1eb47f5`. Broadcast OUT with `rb-out-pi-exit-lease-20261209` before the 16:52 UTC deadline.
 - Commit: REASONBRAID-REPAIR-2109 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.4.2
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2110 | Qualify Pi terminal exit and listener resume
+- Behavior: The Pi follower uses the canonical role and server to inspect and stop its listener. On verified return it uses the enrolled saved name for the conditional start. The original exit registration protects the request even if the name changed bindings.
+- Limits: Qualification used stock Pi 1.8.0, the linked checkout CLI and an isolated mailbox. A Pi setup selecting a bare canonical role ID still needs a unique default to resume. The multiple-role case is owned by `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3`. Shared activation and the other native adapters remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE** — The initial terminal run recorded the correct exit but the linked CLI returned “Choose a saved role name to start its listener.” Pi had used the canonical role ID for all three commands. The status and stop commands accept that ID and the start command resolves a saved name.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py` passed. Native `/quit` released the exact listener and retained the exit registration. Reopening the same Pi session restored its listener and queued mail.
+- [x] **NO REGRESSION** — The same direct test observed that `/reload` and abrupt loss preserved the active listener generation. With `REASONBRAID_TEST_STOCK_PI=1`, `python3 -B scripts/project_env.py node --test --test-name-pattern='stock Pi follows arrivals and excludes a second managed native owner' scripts/tests/test_pi_host_wake.mjs` passed again, exercising a temporary RPC close and duplicate ownership.
+- [x] **LOCKSTEP** — Update the mdBook's lifecycle and CLI sections with the stock terminal verification, saved-name scope and probe command.
+- Commit: REASONBRAID-REPAIR-2110 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.4.2).

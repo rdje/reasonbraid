@@ -790,6 +790,18 @@ The saved mailbox, queued mail within its retention, pairing and wake
 holds carry forward. Implementation and verification are owned by
 `PEER-COLLAB.7.3.1.9.7.4.5` in `docs/tasks/PEER-COLLAB.md`.
 
+The checkout passed stock Pi 1.8.0 terminal `/quit` with the linked
+ReasonBraid CLI. Reopening its exact saved session restored the listener
+and exposed mail queued while the terminal was closed. `/reload` and an
+abrupt process loss preserved the current listener. Pi reports an orderly
+`quit` reason, which can also describe an orderly exit other than the slash
+command. The isolated check uses two local terminal launches and a fixture
+mailbox with no model request.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py
+```
+
 For example, a confirmed `/quit` ends that session's listener. A dropped
 connection leaves the exit cause unknown and lets the existing recovery
 path continue. A temporary process launched to deliver one wake releases

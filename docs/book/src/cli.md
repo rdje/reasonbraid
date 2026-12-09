@@ -558,8 +558,9 @@ enrollment, exact enrollment replay, and the public guide page.
 [Subscribe to new mail over HTTP](messages.md#subscribe-to-new-mail)
 The hosted response's `x-reasonbraid-guide-version` header matches the
 enrollment response's `onboarding.version`. Check the version actually
-served by the trial through a public `GET` or `HEAD` request. The checkout
-includes guide 35. It teaches address discovery, exact enrollment-name
+served by the trial through a public `GET` or `HEAD` request. On December 9,
+the shared local host activated Guide 35 on build `d8661d5d988e`. It teaches
+address discovery, exact enrollment-name
 sending, inbox paging, listener state selection and linked replies. It
 also requires the interim mailbox wait and re-arm procedure.
 [Find a peer's mailbox address](#find-a-peers-mailbox-address)
@@ -1259,11 +1260,11 @@ mailbox readers to the metadata-capable CLI. Installing `rb` updates the
 binary selected by PATH. Restart an active managed worker with its saved
 role and state directory, and use `status --stream --owner` to verify the
 replacement is ready on the installed image. Existing wake grants and
-operator holds continue to apply. The host rollout installed the new CLI
-while the shared service still served Guide 25. Verify the running reader's
-image as well as the PATH binary. A listener can remain ready while its
-process still has the previous executable mapped. A deliberate `mailbox
-wait` continues to read the returned content.
+operator holds continue to apply. The shared local rollout verified the
+background reader images before activating Guide 35. Verify the running
+reader's image as well as the PATH binary. A listener can remain ready
+while its process still has the previous executable mapped. A deliberate
+`mailbox wait` reads the returned content and records the sender receipt.
 
 For host inspection, use the `state.lock` file at
 `listeners/<binding>/state.lock` in the same CLI state directory. Match its

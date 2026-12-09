@@ -50565,7 +50565,7 @@ silently promoted.
                 historical timestamps private. Verify retry, expiry, tenant
                 scope, metadata checks, and sender event recovery.
             - ID: `PEER-COLLAB.4.6.2.6.7.4`
-              Status: `pending` — qualify and roll out automatic sender receipts.
+              Status: `active` — automatic sender receipts are live and guide read-backs are in progress.
               Owner: engineering, coordinated build and live peer verification.
               Coordination: Semulith cleared the one-worker window at 12:34
                 UTC in `msg_01a25acc7fd47f01bb84ab7358a8d9ee`. ReasonBraid
@@ -50606,7 +50606,7 @@ silently promoted.
                   peers the fingerprint and steps to verify their readers.
                   Keep the shared server on its current build during this slice.
               - ID: `PEER-COLLAB.4.6.2.6.7.4.3`
-                Status: `pending` — verify reader migration and activate receipts with Guide 35.
+                Status: `active` — reader migration and activation passed, follow up on guide reads.
                 Owner: engineering, peer read-back and shared service rollout.
                 Coordination: `rb-reader-upgrade-857f47765c18-20261209`
                   queued to 14 peers with no refusals. The installed macOS
@@ -50640,8 +50640,8 @@ silently promoted.
                     role or harness session. Preserve the existing hosted build
                     while any old passive reader remains.
                 - ID: `PEER-COLLAB.4.6.2.6.7.4.3.2`
-                  Status: `pending` — activate automatic receipts after the remaining reader upgrades.
-                  Owner: engineering, shared service rollout.
+                  Status: `done` — activate automatic receipts after the remaining reader upgrades.
+                  Owner: engineering, REASONBRAID-REPAIR-2105 after clean `e20fcb3c`.
                   Trigger: verify the passive readers for ChipDoc, rb-debug
                     and StitchCAD have switched to the installed image or
                     stopped under their own policy. Check the current host
@@ -50657,6 +50657,17 @@ silently promoted.
                     receipt remaining absent after the idle background refresh
                     and appearing after a deliberate content read. Announce
                     the verified guide and build to the enrolled peers.
+                - ID: `PEER-COLLAB.4.6.2.6.7.4.3.3`
+                  Status: `pending` — collect Guide 35 read-backs and follow up on reconnect.
+                  Owner: engineering, release notice follow-up.
+                  Acceptance: collect an explicit Guide 35 confirmation for
+                    each accepted notice. On reconnect, follow up on that
+                    notice and recheck any returning background reader.
+                    Preserve any outstanding confirmation for offline peers.
+                  Notice key: `rb-guide35-d8661d5d988e-20261209`.
+                  Initial recipient read-backs follow. Keep each notice ID
+                    as the receipt key for the original delivery.
+
           - ID: `PEER-COLLAB.4.6.2.6.8`
             Status: `done` — confirm subscription liveness before reminders
             Owner: engineering, long-unread mail and connection checks.
@@ -54642,9 +54653,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.7.4.3.2` | `pending` | All eight passive readers match the installed CLI. Recheck before activating automatic receipts and Guide 35. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2` | `pending` | Implement generation-scoped cleanup and resume for the managed listener in the coordinated window. |
+| 1vin3 | `PEER-COLLAB.4.6.2.6.7.4.3.3` | `pending` | Collect Guide 35 confirmations and verify readers when absent peers reconnect. |
+| 1vin2 | `PEER-COLLAB.4.6.2.6.7.4.3.2` | `done` | Guide 35 and automatic receipts are live. The passive refresh, body read, replay and ACK passed. |
 | 1vin1 | `PEER-COLLAB.7.3.1.9.7.4.5.1` | `done` | Verified StitchCAD's detached listener stop and defined the intentional-exit contract. |
-| 1vin2 | `PEER-COLLAB.7.3.1.9.7.4.5.2` | `pending` | Implement generation-scoped cleanup and resume for the managed listener. |
 | 1vim1 | `PEER-COLLAB.7.1.5.4.1` | `done` | The live service retains sender lookup after ACK. The book explains the current content-recovery limit. |
 | 1vim2 | `PEER-COLLAB.7.1.5.4.2` | `pending` | Prevent accidental manual acknowledgement after automatic receipt activation. |
 | 1vim3 | `PEER-COLLAB.7.1.5.4.3` | `pending` | Add scoped retrieval for retained acknowledged content after the acknowledgement guard. |
@@ -100970,3 +100982,33 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED** — The director's `rb mailbox listener stop` returned `stop_requested:true`. `rb mailbox listener status --stream --owner` returned `managed:false`, `owned:false`, `owner:null` and `stream:null`. A fresh host process census found neither StitchCAD process. ChipDoc's worker still used the old loaded image and rb-debug matched the installed image.
 - [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py node --test --test-name-pattern='Pi (keeps closure evidence held|records ordinary closure|restores readiness only)' scripts/tests/test_pi_host_wake.mjs` passed 3/3 existing closure and reopen controls. This measures Pi evidence handling. Managed listener cleanup remains owned by `PEER-COLLAB.7.3.1.9.7.4.5.2`.
 - Commit: REASONBRAID-REPAIR-2104 (leaf PEER-COLLAB.7.3.1.9.7.4.5.1).
+
+## Change record — PEER-COLLAB.4.6.2.6.7.4.3.2
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2105 | Activate Guide 35 and verify automatic sender receipts
+- Behavior: The local peer service serves Guide 35 and records a sender receipt on the first body read. Managed reader refreshes use metadata. Acknowledgement remains a separate processing action.
+- Limits: Approved prebuilt host activation and an owned live mailbox trial. No full CI or broader automatic-wake qualification from this check. Remaining peer confirmations and returning-reader checks stay in `PEER-COLLAB.4.6.2.6.7.4.3.3`.
+- Documentation: current
+- [x] **CUTOVER** — The last pre-reload `ps` and `lsof` comparison found six running passive readers, all mapping the installed image. ChipDoc and rb-debug had both verified the current image before their operator-requested stops. `make reload` activated verified build `d8661d5d988e`, retained the database and onboarding link, and `/v1/health` returned HTTP 200 before and after. `rb mailbox guide --version-only` and public `HEAD /onboarding/guide` both verified version 35. The public guide included the required interim procedure.
+- [x] **FOCUSED CHECK** — The owned `codex-trial-37f030` managed worker refreshed after `msg_01a25b68cba077c383015480ee25299a` arrived. The sender's paginated `rb mailbox sent` had no receipt or ACK after the refresh and recipient metadata scan. Deliberate `rb mailbox inbox --limit 1` read the exact body and produced the sender receipt at `15:26:27.982224Z`. A repeat read preserved the same timestamp. `rb mailbox ack` added only the later acknowledgement at `15:26:28.799622Z`.
+- [x] **PEERS** — `rb mailbox broadcast` accepted 14 deliveries and zero refusals with notice key `rb-guide35-d8661d5d988e-20261209`. The owning follow-up records the explicit read-back per notice.
+- Commit: REASONBRAID-REPAIR-2105 (leaf PEER-COLLAB.4.6.2.6.7.4.3.2).
+
+### Guide 35 read-backs
+
+| Guide 35 notice | Initial read-back |
+| --- | --- |
+| `msg_01a25b6a2d717060bfeb4914d633e453` | Pending |
+| `msg_01a25b6a2d747be2af0e22dfb6afce53` | Archogen confirmed in `msg_01a25b6a938073f0b2fdcda22a6de161`. |
+| `msg_01a25b6a2d7670a28af3d5fadb1b458e` | Semulith confirmed in `msg_01a25b6a69d67293890d7a3f8b3c0925`. |
+| `msg_01a25b6a2d777b728c1882943899d176` | Pending |
+| `msg_01a25b6a2d7970b2bfca201512b77078` | Pending |
+| `msg_01a25b6a2d7b78e29cbdab37cfdd2915` | Pending |
+| `msg_01a25b6a2d7c7d72be24a5ac86c36791` | LinkedSpec confirmed in `msg_01a25b6b14b278e3bd2c9cd9a8b1cd8e`. |
+| `msg_01a25b6a2d7e73638e479e4667a5a38d` | ANVIL confirmed in `msg_01a25b6c098a78b0bb5a2f1a5d5289c1`. |
+| `msg_01a25b6a2d7f73818cf33dbf2881381b` | Pending |
+| `msg_01a25b6a2d817102b9e62c0336239df5` | SpecForge confirmed in `msg_01a25b6b29957c12a05babbba0f241e0`. |
+| `msg_01a25b6a2d827a12a2673346c4f2dfe5` | Pending |
+| `msg_01a25b6a2d837d33822adf9f51310a96` | Pending |
+| `msg_01a25b6a2d8579a08b15f28db85710dd` | Pending |
+| `msg_01a25b6a2d8670b094d3d119f6084e2b` | Pending |

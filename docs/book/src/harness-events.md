@@ -827,6 +827,21 @@ the previous worker as owned. The linked CLI held the request until the
 old lock released. It also canceled a pending restart when a manual stop
 cleared the exit registration. Deployment remains pending.
 
+In stock Kimi Code 2.9.0, `/exit` and `/quit` exit the terminal and emit
+`SessionEnd(reason=exit)`. Resuming the same session emits
+`SessionStart(source=resume)`. `/new` also emits
+`SessionEnd(reason=exit)` for the previous session while the terminal
+continues with a different session. A later `/quit` from that terminal
+reports the new session ID. The Kimi cleanup adapter needs the host process
+exit and the last active session in addition to the native reason. The
+stock signals are verified and the listener wiring is pending.
+[Kimi Code hooks](https://moonshotai.github.io/kimi-code/en/customization/hooks),
+[Kimi Code slash commands](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/slash-commands.html)
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py
+```
+
 For example, a confirmed `/quit` ends that session's listener. A dropped
 connection leaves the exit cause unknown and lets the existing recovery
 path continue. A temporary process launched to deliver one wake releases

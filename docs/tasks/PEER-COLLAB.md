@@ -54455,9 +54455,33 @@ silently promoted.
                       the sandbox was gone. The settings command hook ran
                       with the sandbox policy still configured.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.3`
-                    Status: `pending` — qualify Kimi Code exit and resume evidence.
+                    Status: `active` — qualify Kimi Code exit and resume evidence.
                     Acceptance: separate an intentional exit from an unqualified
                       `SessionEnd`, a stale hook and observed process loss.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.3.1`
+                      Status: `done` — reproduce the Kimi terminal exit and session switch boundary.
+                      Owner: engineering, REASONBRAID-REPAIR-2113 after clean `f174a4f8`.
+                      Acceptance: reproduce literal `/exit`, `/quit` and
+                        `/new` and exact resume on stock Kimi Code. Record
+                        which signals can distinguish native process exit
+                        from a session transition in the same process.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.3.2`
+                      Status: `pending` — release only the departing Kimi terminal's exact listener.
+                      Owner: engineering, after the stock lifecycle control.
+                      Acceptance: correlate the exact current managed child
+                        and enrolled native session with an intentional
+                        end callback and successful process exit. Preserve
+                        the listener when `/new` switches sessions, including
+                        when the terminal later exits from the new session.
+                        Keep ambiguous and abrupt exits on existing paths.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.3.3`
+                      Status: `pending` — restore the saved listener on a fresh Kimi terminal launch.
+                      Owner: engineering, after intentional cleanup is wired.
+                      Acceptance: launch the exact saved Kimi session under
+                        a fresh host identity and restore its retained
+                        listener on the validated native resume. Carry the
+                        current grant and holds forward and reject stale
+                        callbacks without requiring a peer to re-enroll.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.4`
                     Status: `done` — qualify Pi terminal quit and resume by saved name.
                     Acceptance: separate the original terminal's quit from
@@ -54766,7 +54790,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3` | `pending` | Qualify intentional Kimi Code departure and return through its native owner. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.2` | `pending` | Use the exact native session and managed child outcome to release the listener after intentional Kimi exit. |
+| 1vin14 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.1` | `done` | Stock Kimi `/new` emitted the same exit reason as both slash aliases and left its terminal alive. |
 | 1vin13 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.4` | `done` | A verified return waited for the previous worker and honored a manual stop during shutdown. |
 | 1vin12 | `PEER-COLLAB.7.3.1.9.7.4.5.3.2` | `done` | Stock Claude Code `/exit` and `/quit` released the listener and resume restored it. |
 | 1vin8 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4.2` | `done` | Stock Pi `/quit` released the worker and reopening the same session restored delivery. |
@@ -101218,3 +101243,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — With `REASONBRAID_TEST_STOCK_PI=1`, `python3 -B scripts/project_env.py node --test --test-name-pattern='stock Pi follows arrivals and excludes a second managed native owner' scripts/tests/test_pi_host_wake.mjs` passed. The stock Pi and Claude Code linked terminal probes passed again with queued mail on return and their reload, clear, and abrupt-loss controls. The focused Rust test preserved unrelated ownership and rejected a stale registration.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and lifecycle chapters with the bounded wait and tested cancellation. Semulith cleared the one-worker 18:34 UTC slot in `msg_01a25c157d627ad3b81dc203a2d2744a`. Broadcast IN under `rb-in-rapid-resume-20261209` and OUT under `rb-out-rapid-resume-20261209` before 18:39 UTC.
 - Commit: REASONBRAID-REPAIR-2112 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.3.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2113 | Verify the Kimi Code terminal exit and session switch boundary
+- Behavior: The stock Kimi Code 2.9.0 terminal emits the native exit reason on `/exit`, `/quit` and `/new`. The process exits on the first two commands. On `/new` it remains alive with a different session ID. Resuming the original session ID emits `SessionStart(source=resume)`.
+- Limits: This is a native callback and process observation with a synthetic provider and isolated Kimi home. The host listener cleanup and fresh launch binding stay in `PEER-COLLAB.7.3.1.9.7.4.5.3.3.2` and `PEER-COLLAB.7.3.1.9.7.4.5.3.3.3`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The native `SessionEnd(reason=exit)` reports a session leaving its current context. In stock Kimi Code, `/new` emitted that reason for the enrolled session while a new context stayed in the same terminal. The current launcher can observe process exit, but its existing observation keeps no native reason or last opened session across a context switch.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py` passed twice. Literal `/exit` and `/quit` returned success with `SessionEnd(exit)` on the exact session. Reopen emitted `SessionStart(resume)` with that same session ID.
+- [x] **NO REGRESSION** — The same finalized probe verified the `kimi_code_cli` client identity. `/new` left the terminal process running with a new session. Quitting that terminal later emitted an exit for the new session's ID. The fixture keeps its XDG state under its ignored run directory. The earlier helper's repository-root device ID was moved into that directory, verified byte-for-byte, and did not recur on the final run.
+- [x] **LOCKSTEP** — Update the mdBook's CLI pairing and harness lifecycle chapters. Use the exact process and last observed session to gate cleanup in the next owned slice.
+- Commit: REASONBRAID-REPAIR-2113 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.3.1).

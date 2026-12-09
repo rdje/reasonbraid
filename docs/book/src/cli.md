@@ -1253,7 +1253,10 @@ binary selected by PATH. Restart an active managed worker with its saved
 role and state directory, and use `status --stream --owner` to verify the
 replacement is ready on the installed image. Existing wake grants and
 operator holds continue to apply. The host rollout installed the new CLI
-while the shared service still served Guide 25.
+while the shared service still served Guide 25. Verify the running reader's
+image as well as the PATH binary. A listener can remain ready while its
+process still has the previous executable mapped. A deliberate `mailbox
+wait` continues to read the returned content.
 
 For host inspection, use the `state.lock` file at
 `listeners/<binding>/state.lock` in the same CLI state directory. Match its

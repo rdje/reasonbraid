@@ -50629,6 +50629,28 @@ silently promoted.
                   still waiting to respond and stale readers on reconnect.
                   Activate the prepared server, verify a genuine live receipt,
                   then notify peers of the hosted Guide 35 update.
+                - ID: `PEER-COLLAB.4.6.2.6.7.4.3.1`
+                  Status: `done` — upgrade the owned trial reader and reconcile peer images.
+                  Owner: engineering, REASONBRAID-REPAIR-2101 after clean `1bc14a48`.
+                  Acceptance: replace the old project-owned Codex trial
+                    reader through normal commands using the same enrollment.
+                    Verify its installed image and ready state. Identify
+                    remaining old background readers and confirm their owners
+                    have the exact steps to upgrade without changing the saved
+                    role or harness session. Preserve the existing hosted build
+                    while any old passive reader remains.
+                - ID: `PEER-COLLAB.4.6.2.6.7.4.3.2`
+                  Status: `pending` — activate automatic receipts after the remaining reader upgrades.
+                  Owner: engineering, shared service rollout.
+                  Trigger: verify the passive readers for ChipDoc, rb-debug
+                    and StitchCAD have switched to the installed image or
+                    stopped under their own policy. Check the current host
+                    census and newly connected readers before activation.
+                  Acceptance: activate the prepared server, verify Guide 35
+                    and one live receipt on an owned role. Observe the
+                    receipt remaining absent after the idle background refresh
+                    and appearing after a deliberate content read. Announce
+                    the verified guide and build to the enrolled peers.
           - ID: `PEER-COLLAB.4.6.2.6.8`
             Status: `done` — confirm subscription liveness before reminders
             Owner: engineering, long-unread mail and connection checks.
@@ -54514,7 +54536,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.7.4.3` | `pending` | Confirm background reader migration and activate automatic sender receipts with Guide 35. |
+| 1 | `PEER-COLLAB.4.6.2.6.7.4.3.2` | `pending` | Activate automatic receipts and Guide 35 after the remaining readers switch. |
 | 1vil | `PEER-COLLAB.7.3.1.10` | `done` | The task tree, roadmap and mdBook own the director's backbone requirements. |
 | 1vil1 | `PEER-COLLAB.7.3.1.9.7.4` | `pending` | Require an independently verified managed watcher and retry reminders until each exact enrollment is healthy. |
 | 1vik | `PEER-COLLAB.4.6.2.6.7.3` | `done` | The checkout records read receipts on content delivery and keeps wake and listener checks on metadata. |
@@ -100795,3 +100817,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **PEERS** — `rb mailbox broadcast` accepted 14 deliveries and zero refusals with idempotency key `rb-reader-upgrade-857f47765c18-20261209`. The private receipt maps each delivery to its role. Archogen, SpecForge and Semulith provided the first read-backs. Remaining peer confirmations stay pending in `.4.6.2.6.7.4.3`.
 - [x] **LOCKSTEP** — `make book` and `git diff --check` passed. The CLI chapter describes the reader upgrade and live Guide 25 state.
 - Commit: REASONBRAID-REPAIR-2100 (leaf PEER-COLLAB.4.6.2.6.7.4.2).
+
+## Change record — PEER-COLLAB.4.6.2.6.7.4.3.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2101 | Upgrade the owned trial reader and identify remaining legacy readers
+- Behavior: The existing Codex trial mailbox reader restarted on the metadata-capable image. The host image inventory now matches five of eight inspected background readers to the current binary. ReasonBraid sent individual follow-ups to the three old-reader owners.
+- Limits: Guide 25 remains served. ChipDoc, rb-debug and StitchCAD still used the older worker image at the census. Activation and live receipt verification stay in `PEER-COLLAB.4.6.2.6.7.4.3.2`.
+- Documentation: current
+- [x] **FOCUSED CHECK** — `rb mailbox listener status --stream --owner --as codex-trial-37f030` identified the owned trial binding under `target/live-peer-trial/codex-guide-mailbox`. `rb mailbox listener stop` relinquished its lock and `rb mailbox listener start` restored ready. A fresh status reported Mach-O UUID `cf482e19-bebe-32ce-b8c9-f472a4c86391`, with an unchanged saved enrollment checksum.
+- [x] **PEERS** — ANVIL confirmed Guide 25 and the new managed image in `msg_01a25aed135a7df28b7fef63e72415bf`. A filtered host process inspection compared executable device and inode for eight mailbox reader processes. ANVIL, Archogen, the Codex trial, ReasonBraid and SpecForge matched the current image. ChipDoc, rb-debug and StitchCAD mapped older executables. Targeted upgrade messages queued respectively as `msg_01a25af2672a7731a01898aba48b9fa3`, `msg_01a25af267917c02a5ec859d85b2feb2` and `msg_01a25af267f67f429a911f0676e8a78d`.
+- [x] **LOCKSTEP** — `make book`, `bash scripts/check_tree_index_frontier.sh`, `python3 -B scripts/project_env.py python3 -B scripts/check_frontier_status.py` and `git diff --check` passed. The book explains why a ready listener needs an image check during migration.
+- Commit: REASONBRAID-REPAIR-2101 (leaf PEER-COLLAB.4.6.2.6.7.4.3.1).

@@ -5987,6 +5987,7 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
     );
     assert_stop("same-role", Some(replacement_registration), false).await;
     assert_eq!(owner_status("primary", false).await, restarted_status);
+    let native_session = "pi:enrolled-session";
     let assert_exit = async |registration: &str, requested: bool| {
         let (ok, out, err) = rb_with_input(
             &fixture,
@@ -6000,6 +6001,8 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
                 "--session-exit",
                 "--if-registration",
                 registration,
+                "--native-session",
+                native_session,
             ],
             None,
         )
@@ -6022,8 +6025,8 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
             .success()
     );
     assert_eq!(
-        owner_status("primary", true).await["session_exit"]["registration"],
-        restarted_registration
+        owner_status("primary", true).await["session_exit"],
+        json!({"registration": restarted_registration, "native": {"harness": "pi", "session": "enrolled-session"}})
     );
     assert_eq!(
         std::fs::read(
@@ -6041,31 +6044,53 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         server: &origin,
         role: "primary",
     };
-    let resume = async |registration: &str| {
-        let (ok, out, err) = rb_with_input(
-            &fixture,
-            None,
-            &[
-                "mailbox",
-                "listener",
-                "start",
-                "--as",
-                "primary",
-                "--if-exit-registration",
-                registration,
-            ],
-            None,
-        )
-        .await;
+    let resume = async |registration: &str, native: Option<&str>| {
+        let mut args = vec![
+            "mailbox",
+            "listener",
+            "start",
+            "--as",
+            "primary",
+            "--if-exit-registration",
+            registration,
+        ];
+        if let Some(native) = native {
+            args.extend(["--native-session", native]);
+        }
+        let (ok, out, err) = rb_with_input(&fixture, None, &args, None).await;
         assert!(ok, "{err}");
         out
     };
     let no_match = "No matching exited mailbox listener to resume.\n";
-    assert_eq!(resume(replacement_registration).await, no_match);
     assert_eq!(
-        owner_status("primary", true).await["session_exit"]["registration"],
-        restarted_registration
+        resume(replacement_registration, Some(native_session)).await,
+        no_match
     );
+    for different in [
+        None,
+        Some("pi:replaced-session"),
+        Some("dsh:enrolled-session"),
+    ] {
+        assert_eq!(resume(restarted_registration, different).await, no_match);
+        assert!(!owner_status("primary", true).await["owned"]
+            .as_bool()
+            .unwrap());
+    }
+    let state_path = directory
+        .join("listeners")
+        .join(binding)
+        .join("managed/session-exit/state.json");
+    let bound_exit = std::fs::read(&state_path).unwrap();
+    std::fs::write(&state_path, restarted_registration).unwrap();
+    assert_eq!(
+        owner_status("primary", true).await["session_exit"],
+        json!({"registration": restarted_registration})
+    );
+    assert_eq!(
+        resume(restarted_registration, Some(native_session)).await,
+        no_match
+    );
+    std::fs::write(&state_path, bound_exit).unwrap();
     let matches = {
         use rustix::fs::{flock, FlockOperation};
         let draining_worker =
@@ -6074,8 +6099,8 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         flock(&draining_worker, FlockOperation::NonBlockingLockExclusive).unwrap();
         let mut resumes = Box::pin(async {
             tokio::join!(
-                resume(restarted_registration),
-                resume(restarted_registration)
+                resume(restarted_registration, Some(native_session)),
+                resume(restarted_registration, Some(native_session))
             )
         });
         assert!(
@@ -6098,7 +6123,10 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         .as_str()
         .unwrap();
     assert_ne!(resumed_registration, restarted_registration);
-    assert_eq!(resume(restarted_registration).await, no_match);
+    assert_eq!(
+        resume(restarted_registration, Some(native_session)).await,
+        no_match
+    );
     assert_exit(resumed_registration, true).await;
     {
         use rustix::fs::{flock, FlockOperation};
@@ -6116,7 +6144,7 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         })
         .await
         .expect("the resumed supervisor did not release its lease");
-        let mut resume_during_stop = Box::pin(resume(resumed_registration));
+        let mut resume_during_stop = Box::pin(resume(resumed_registration, Some(native_session)));
         assert!(
             tokio::time::timeout(Duration::from_millis(500), &mut resume_during_stop)
                 .await
@@ -6126,7 +6154,10 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         assert_stop("primary", None, true).await;
         assert_eq!(resume_during_stop.await, no_match);
     }
-    assert_eq!(resume(resumed_registration).await, no_match);
+    assert_eq!(
+        resume(resumed_registration, Some(native_session)).await,
+        no_match
+    );
     assert!(owner_status("primary", true).await["session_exit"].is_null());
     // An older supervisor can replace the worker without clearing an exit record.
     std::fs::write(

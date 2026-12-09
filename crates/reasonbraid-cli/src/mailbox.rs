@@ -20,6 +20,8 @@ mod kimi_managed_wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_activity;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod listener_exit;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_supervisor;
 #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
 mod listener_tests;
@@ -63,6 +65,8 @@ pub use kimi_managed_wake::{
 };
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_activity::{run_listener_follow, ListenerFollowOutput};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use listener_exit::{ListenerNativeSession, ListenerSessionExit};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_supervisor::{
     run_listener_start, run_listener_start_when, run_listener_supervisor,
@@ -234,7 +238,7 @@ const HOST_WAKE_SOURCE: &str = "host-wake-source";
 
 /// Harness owning a host-provisioned mailbox wake profile.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, clap::ValueEnum)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, clap::ValueEnum)]
 #[serde(rename_all = "snake_case")]
 pub enum HostWakeHarness {
     Codex,
@@ -997,8 +1001,8 @@ pub fn run_listener_status(
         let mut status = json!(&observation);
         let managed = path.join("managed");
         if MailboxRecord::read_current(&managed.join("control"))?.as_deref() == Some(b"stop") {
-            if let Some(registration) = listener_exit_registration(&managed)? {
-                status["session_exit"] = json!({"registration": registration.to_string()});
+            if let Some(exit) = ListenerSessionExit::read(&managed)? {
+                status["session_exit"] = json!(exit);
             }
         }
         (status, observation.lock)
@@ -1080,18 +1084,22 @@ pub async fn run_kimi_hook(
     let state = load_state(cfg)?;
     let (api, role) = role_mailbox(cfg, &state, selected_role, explicit_server)?;
     let path = listener_path(cfg, &api, &role);
-    let resumed = kimi_cli::record_hook(&path, &launch_id)?;
-    if resumed && kimi_managed_wake::owns_terminal_launch(&path, &launch_id)? {
-        if let Some(registration) = listener_exit_registration(&path.join("managed"))? {
-            run_listener_start_when(
-                cfg,
-                &state,
-                selected_role,
-                explicit_server,
-                ListenerStartCondition::AfterSessionExit(registration),
-            )
-            .await?;
-        }
+    let Some(session) = kimi_cli::record_hook(&path, &launch_id)? else {
+        return Ok(String::new());
+    };
+    if !kimi_managed_wake::owns_terminal_launch(&path, &launch_id)? {
+        return Ok(String::new());
+    }
+    let native = ListenerNativeSession::new(HostWakeHarness::Kimi, session)?;
+    if let Some(exit) = ListenerSessionExit::for_native(&path.join("managed"), &native)? {
+        run_listener_start_when(
+            cfg,
+            &state,
+            selected_role,
+            explicit_server,
+            ListenerStartCondition::AfterSessionExit(exit),
+        )
+        .await?;
     }
     Ok(String::new())
 }
@@ -1337,7 +1345,7 @@ pub async fn run_managed_listener(
         let codex_outcome = codex_wake::managed::open_outcome(&path)?;
         let worker = listener_worker::publish(&managed)?;
         let registration = MailboxRecord::open_with_observers(&managed)?;
-        clear_listener_session_exit(&managed)?;
+        ListenerSessionExit::clear(&managed)?;
         if supervisor.is_none() {
             record.publish(b"running")?;
         }
@@ -1428,8 +1436,7 @@ pub fn run_listener_stop_with_registration(
         state,
         selected_role,
         explicit_server,
-        registration,
-        false,
+        ListenerStop::Operator(registration),
     )
 }
 
@@ -1440,45 +1447,21 @@ pub fn run_listener_session_exit(
     state: &StateFile,
     selected_role: Option<&str>,
     explicit_server: bool,
-    registration: uuid::Uuid,
+    exit: ListenerSessionExit,
 ) -> Result<String, CliError> {
     request_listener_stop(
         cfg,
         state,
         selected_role,
         explicit_server,
-        Some(registration),
-        true,
+        ListenerStop::Native(exit),
     )
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-fn listener_exit_registration(managed: &std::path::Path) -> Result<Option<uuid::Uuid>, CliError> {
-    let Some(record) = state_store::MailboxRecord::read_current(&managed.join("session-exit"))?
-        .filter(|bytes| !bytes.is_empty())
-    else {
-        return Ok(None);
-    };
-    let registration = std::str::from_utf8(&record)
-        .ok()
-        .and_then(|value| uuid::Uuid::parse_str(value).ok())
-        .ok_or_else(|| CliError::state("Invalid managed listener session exit.".into()))?;
-    let expected = registration.to_string();
-    Ok(listener_worker::last_registered(managed)?
-        .is_some_and(|worker| worker.registration_id() == expected)
-        .then_some(registration))
-}
-
-// Callers hold the managed control lock when changing the exit record.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-fn clear_listener_session_exit(managed: &std::path::Path) -> Result<(), CliError> {
-    use state_store::MailboxRecord;
-
-    let path = managed.join("session-exit");
-    if MailboxRecord::read_current(&path)?.is_some_and(|bytes| !bytes.is_empty()) {
-        MailboxRecord::open(&path)?.publish(b"")?;
-    }
-    Ok(())
+enum ListenerStop {
+    Operator(Option<uuid::Uuid>),
+    Native(ListenerSessionExit),
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1487,8 +1470,7 @@ fn request_listener_stop(
     state: &StateFile,
     selected_role: Option<&str>,
     explicit_server: bool,
-    registration: Option<uuid::Uuid>,
-    session_exit: bool,
+    request: ListenerStop,
 ) -> Result<String, CliError> {
     use state_store::MailboxRecord;
 
@@ -1499,9 +1481,13 @@ fn request_listener_stop(
     let has_owner = || -> Result<bool, CliError> {
         Ok(MailboxRecord::is_owned(&supervisor)? || MailboxRecord::is_owned(&managed)?)
     };
+    let (registration, exit) = match &request {
+        ListenerStop::Operator(registration) => (*registration, None),
+        ListenerStop::Native(exit) => (Some(exit.registration), Some(exit)),
+    };
     let manual_stop = registration.is_none();
     let stop_requested =
-        if has_owner()? || (manual_stop && listener_exit_registration(&managed)?.is_some()) {
+        if has_owner()? || (manual_stop && ListenerSessionExit::read(&managed)?.is_some()) {
             let control = MailboxRecord::open(&managed.join("control"))?;
             // A replacement worker needs this lock to publish its registration.
             let active = match registration {
@@ -1512,19 +1498,17 @@ fn request_listener_stop(
                 }
                 None => has_owner()?,
             };
-            if !session_exit && (manual_stop || active) {
-                clear_listener_session_exit(&managed)?;
+            if exit.is_none() && (manual_stop || active) {
+                ListenerSessionExit::clear(&managed)?;
             }
             if active && control.load()?.as_deref() != Some(b"stop") {
-                if session_exit {
-                    let exited = registration.expect("session-exit stops require a registration");
-                    MailboxRecord::open(&managed.join("session-exit"))?
-                        .publish(exited.to_string().as_bytes())?;
+                if let Some(exit) = exit {
+                    exit.publish(&managed)?;
                 }
-                // Until this publication, readers ignore the staged exit registration.
+                // Until this publication, readers ignore the staged exit record.
                 control.publish(b"stop")?;
             }
-            active && (!session_exit || listener_exit_registration(&managed)? == registration)
+            active && (exit.is_none() || ListenerSessionExit::read(&managed)?.as_ref() == exit)
         } else {
             false
         };

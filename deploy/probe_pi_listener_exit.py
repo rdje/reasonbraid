@@ -220,7 +220,9 @@ def run_probe(server, directory, rb, pi):
 
     def stopped(registration):
         current = status()
-        return current["owned"] is False and current.get("session_exit", {}).get("registration") == registration
+        return not current["owned"] and current.get("session_exit") == {
+            "registration": registration, "native": {"harness": "pi", "session": SESSION_ID},
+        }
 
     args = [pi, "--offline", "--approve", "--no-extensions", "--no-mcp", "--no-tools",
             "--no-context-files", "--provider", "fixture", "--model", "fixture", "--thinking", "off",

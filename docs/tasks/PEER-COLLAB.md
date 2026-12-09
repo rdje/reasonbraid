@@ -54407,8 +54407,8 @@ silently promoted.
                         missing markers, unrelated leases and duplicate resume
                         handling. Exercise a rapid terminal return.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5`
-                      Status: `pending` — retain the exact native session with the exit record.
-                      Owner: engineering, P1 before shared lifecycle rollout.
+                      Status: `done` — bind retained exit and return to the exact native session in the checkout.
+                      Owner: engineering, REASONBRAID-REPAIR-2118 after clean `05514bf1`, P1 before shared lifecycle rollout.
                       Reproduction: inspect the shared exit record written by
                         an exact stop. It carries the listener registration
                         alone. A later adapter operating under the same saved
@@ -54422,6 +54422,16 @@ silently promoted.
                         the exit record and compare it on resume. Exercise
                         two pairings for one role, legacy records and a
                         genuine return of the original session.
+                      Linked verification: pending `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6`.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6`
+                      Status: `pending` — verify the native-session exit guard with the rebuilt CLI.
+                      Owner: engineering, queued single-worker Rust window.
+                      Acceptance: run the selected linked listener test with
+                        same-role different session, different harness,
+                        registration-only caller, legacy record and exact
+                        return. Verify the Pi, Claude Code and Kimi linked
+                        terminal controls with the same rebuilt CLI. Fix any
+                        failure before the shared lifecycle qualification.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3`
                   Status: `active` — bind supported native exit and resume observations.
                   Owner: engineering, per-harness adapter work after `.7.3.1.9.7.4.5.2`.
@@ -54846,8 +54856,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5` | `pending` | Bind retained listener stops to the exact native session before adding more frontend adapters. |
-| 1vin20 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2` | `pending` | Wire verified DSH owner departure and exact return without treating transport closure as an exit. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2` | `pending` | Wire verified DSH owner departure and exact return without treating transport closure as an exit. |
+| 1vin22 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6` | `pending` | Run the linked identity and stock terminal checks at the next cleared serial compiler window. |
+| 1vin21 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5` | `done` | The checkout stores the native identity and requires an exact match to resume a retained exit. |
 | 1vin19 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.1` | `done` | Stock DSH reported identical disposal on ACP close and EOF and exposed no Web exit slash alias. |
 | 1vin18 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2` | `pending` | Bind Codex cleanup and restore to the paired terminal rather than generic hook or thread state. |
 | 1vin17 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.1` | `done` | Stock Codex distinguished embedded shutdown from remote detach and exposed a missing return hook. |
@@ -101364,3 +101375,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Killing the private ACP owner did not emit a disposal record. The original saved session reopened with `agent/created(source=resume)` and no model request. The Web control addressed only that private session and made no model request.
 - [x] **LOCKSTEP** — Update the mdBook's automatic exit coverage and reproduction. Keep automatic DSH listener closure under its own frontend task until it can distinguish owner intent from transport closure.
 - Commit: REASONBRAID-REPAIR-2117 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.2.2.5
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2118 | Bind retained listener exit to the exact native harness session
+- Behavior: The checkout stores the exact departing harness and native session with its listener registration. Updated Pi, Claude Code and Kimi Code adapters send the verified identity. The guarded start and detached supervisor match the entire exit under the existing control and ownership conditions. Other native sessions and harnesses cannot claim the exit.
+- Limits: Implementation-only commit with focused stock Pi and Rust formatting checks. The rebuilt Rust CLI and linked native terminal checks remain pending in `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6`. Existing registration-only records remain readable and work through their explicit registration-only command. Updated adapters require an identity-bearing exit. Shared rollout remains pending.
+- Documentation: current
+- [x] **ROOT CAUSE** — The exact worker ID scoped intentional stop to a registration and mailbox origin. That retained record lacked the native identity, allowing another native pairing for the same role to present a matching registration on return.
+- [x] **ADDRESSED** — `REASONBRAID_TEST_STOCK_PI=1 python3 -B scripts/project_env.py node --test --test-name-pattern 'stock Pi follows' scripts/tests/test_pi_host_wake.mjs` passed. The stock Pi probe used an exact local CLI fixture, left a different native session's exit intact, and resumed the reported session without a model turn. `python3 -B scripts/project_env.py cargo fmt -p reasonbraid-cli -- --check` passed.
+- [x] **NO REGRESSION** — The six light Pi controls passed via `python3 -B scripts/project_env.py node --test scripts/tests/test_pi_host_wake.mjs`. The three revised stock terminal probes parsed. The linked listener control now covers cross-session, cross-harness and legacy-record refusal, exact return after drain, and preserving a superseding operator stop. Those linked assertions await the rebuilt CLI.
+- [x] **LOCKSTEP** — Update the mdBook's stop and resume command examples and its harness lifecycle reference. Semulith queued a ten-minute warm compiler slot after Archogen in `msg_01a25c6b587673e2b6697d5d613be849`. Run the separately owned linked verification after explicit clearance.
+- Commit: REASONBRAID-REPAIR-2118 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.5).

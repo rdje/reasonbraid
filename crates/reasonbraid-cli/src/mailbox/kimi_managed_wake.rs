@@ -5,6 +5,7 @@ use super::{
     kimi_acp::{self, DispatchError, Grant, KimiReceiptAction, Status},
     kimi_cli, listener_path, listener_worker, role_mailbox, run_listener_session_exit,
     terminal_process::ChildIdentity,
+    HostWakeHarness, ListenerNativeSession, ListenerSessionExit,
 };
 use crate::{
     bootstrap_state::canonical_server,
@@ -439,7 +440,13 @@ pub async fn run_terminal(
                     state,
                     selected_role,
                     explicit_server,
-                    registration,
+                    ListenerSessionExit {
+                        registration,
+                        native: Some(ListenerNativeSession::new(
+                            HostWakeHarness::Kimi,
+                            session.clone(),
+                        )?),
+                    },
                 )?;
             }
         }

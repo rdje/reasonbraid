@@ -1,9 +1,9 @@
 //! Exclusive ownership for Claude Code sessions started by this host.
 
 use super::{
-    listener_exit_registration, listener_path, listener_worker, mailbox_role_name, role_mailbox,
-    run_listener_session_exit, run_listener_start_when, terminal_process::ChildIdentity,
-    ListenerStartCondition,
+    listener_path, listener_worker, mailbox_role_name, role_mailbox, run_listener_session_exit,
+    run_listener_start_when, terminal_process::ChildIdentity, HostWakeHarness,
+    ListenerNativeSession, ListenerSessionExit, ListenerStartCondition,
 };
 use crate::{state_store, state_store::MailboxRecord, CliError, Config, StateFile};
 use serde::{Deserialize, Serialize};
@@ -224,24 +224,34 @@ pub async fn session_hook(
         return Ok(String::new());
     }
 
+    let native = ListenerNativeSession::new(HostWakeHarness::Claude, hook.session_id)?;
     if closing {
         if let Some(worker) = listener_worker::observe(&managed)? {
             let registration = Uuid::parse_str(worker.registration_id())
                 .map_err(|_| CliError::state("Invalid managed listener registration.".into()))?;
-            run_listener_session_exit(cfg, state, Some(&name), explicit_server, registration)?;
+            run_listener_session_exit(
+                cfg,
+                state,
+                Some(&name),
+                explicit_server,
+                ListenerSessionExit {
+                    registration,
+                    native: Some(native),
+                },
+            )?;
         }
     } else {
-        let registration = listener_exit_registration(&managed)?;
+        let exit = ListenerSessionExit::for_native(&managed, &native)?;
         // The mod also needs admission when this same native session opens.
         // The detached supervisor rechecks the captured exit under its control lock.
         drop(admission);
-        if let Some(registration) = registration {
+        if let Some(exit) = exit {
             run_listener_start_when(
                 cfg,
                 state,
                 Some(&name),
                 explicit_server,
-                ListenerStartCondition::AfterSessionExit(registration),
+                ListenerStartCondition::AfterSessionExit(exit),
             )
             .await?;
         }

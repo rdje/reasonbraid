@@ -51,6 +51,9 @@ if (args[1] === "listener") {
         if (args[args.indexOf("--as") + 1] !== selected || !args.includes("--server=" + server)) {
             throw new Error("Unpaired listener mutation");
         }
+        if (args[args.indexOf("--native-session") + 1] !== "pi:" + ${JSON.stringify(session)}) {
+            throw new Error("Unpaired native session");
+        }
         let next;
         if (action === "stop") {
             const registration = args[args.indexOf("--if-registration") + 1];
@@ -58,7 +61,7 @@ if (args[1] === "listener") {
                 throw new Error("Expected a stop for the current worker registration");
             }
             // The stop is recorded before the old owner finishes draining.
-            next = {...listener, session_exit: {registration}};
+            next = {...listener, session_exit: {registration, native: {harness: "pi", session: ${JSON.stringify(session)}}}};
         } else {
             const registration = args[args.indexOf("--if-exit-registration") + 1];
             if (!listener.owned || registration !== listener.session_exit?.registration) {
@@ -539,15 +542,29 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
     assert.deepEqual((await phases()).at(-1), { version: 1, session, phase: "open", ownerLease: true }, stderr);
     assert.deepEqual(await lifecycle(), [[
         "listener-lifecycle", "mailbox", "listener", "stop", "--as", roleId, `--server=${server}`,
-        "--if-registration", initialRegistration, "--session-exit",
+        "--if-registration", initialRegistration, "--session-exit", "--native-session", `pi:${session}`,
     ]], stderr);
 
+    const matchingExit = JSON.parse(await readFile(listenerFile, "utf8"));
+    await writeFile(listenerFile, JSON.stringify({
+        ...matchingExit, session_exit: {...matchingExit.session_exit, native: {harness: "pi", session: "other-session"}},
+    }));
     await publish({ grant, version: 8, recovery: sessionFile });
     startPi(["--session", sessionFile]);
     await waitForPi(async () => (await calls()).some(([action, version]) => action === "follower-ready" && version === 8));
+    assert.equal((await lifecycle()).length, 1, "A different native Pi session could resume the listener");
+    child.kill("SIGKILL");
+    await exited;
+    child = undefined;
+    await waitFor(() => !existsSync(ownerFile));
+
+    await writeFile(listenerFile, JSON.stringify(matchingExit));
+    await publish({ grant, version: 9, recovery: sessionFile });
+    startPi(["--session", sessionFile]);
+    await waitForPi(async () => (await calls()).some(([action, version]) => action === "follower-ready" && version === 9));
     assert.deepEqual((await lifecycle())[1], [
         "listener-lifecycle", "mailbox", "listener", "start", "--as", role, `--server=${server}`,
-        "--if-exit-registration", initialRegistration,
+        "--if-exit-registration", initialRegistration, "--native-session", `pi:${session}`,
     ], stderr);
     assert.equal(JSON.parse(await readFile(listenerFile, "utf8")).owner.worker.registration, resumedRegistration);
     assert.equal(requests.length, 5, "Listener resumption started a model turn");

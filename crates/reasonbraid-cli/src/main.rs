@@ -509,6 +509,9 @@ enum MailboxListenerCommand {
         /// Resume only the listener stopped for this recorded session exit.
         #[arg(long)]
         if_exit_registration: Option<uuid::Uuid>,
+        /// Exact departing session as HARNESS:SESSION.
+        #[arg(long, requires = "if_exit_registration")]
+        native_session: Option<reasonbraid_cli::mailbox::ListenerNativeSession>,
     },
     /// Apply a host wake profile to the saved role while preserving holds.
     Reconcile,
@@ -575,6 +578,8 @@ enum MailboxListenerCommand {
             conflicts_with = "preserve_stop"
         )]
         if_exit_registration: Option<uuid::Uuid>,
+        #[arg(long, hide = true, requires = "if_exit_registration")]
+        native_session: Option<reasonbraid_cli::mailbox::ListenerNativeSession>,
     },
     /// Display an existing managed listener's activity from the local store.
     Follow {
@@ -596,6 +601,9 @@ enum MailboxListenerCommand {
         /// Preserve a verified native exit as the reason for the stop.
         #[arg(long, requires = "if_registration")]
         session_exit: bool,
+        /// Exact departing session as HARNESS:SESSION.
+        #[arg(long, requires = "session_exit")]
+        native_session: Option<reasonbraid_cli::mailbox::ListenerNativeSession>,
     },
 }
 
@@ -2251,18 +2259,21 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             command:
                 MailboxListenerCommand::Start {
                     if_exit_registration,
+                    native_session,
                 },
         }) => {
-            use reasonbraid_cli::mailbox::ListenerStartCondition;
+            use reasonbraid_cli::mailbox::{ListenerSessionExit, ListenerStartCondition};
             reasonbraid_cli::mailbox::run_listener_start_when(
                 cfg,
                 &state,
                 as_.as_deref(),
                 explicit_server,
-                if_exit_registration.map_or(
-                    ListenerStartCondition::Manual,
-                    ListenerStartCondition::AfterSessionExit,
-                ),
+                if_exit_registration.map_or(ListenerStartCondition::Manual, |registration| {
+                    ListenerStartCondition::AfterSessionExit(ListenerSessionExit {
+                        registration,
+                        native: native_session,
+                    })
+                }),
             )
             .await
         }
@@ -2390,9 +2401,10 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     detached,
                     preserve_stop,
                     if_exit_registration,
+                    native_session,
                 },
         }) => {
-            use reasonbraid_cli::mailbox::ListenerStartCondition;
+            use reasonbraid_cli::mailbox::{ListenerSessionExit, ListenerStartCondition};
             reasonbraid_cli::mailbox::run_listener_supervisor_when(
                 cfg,
                 &state,
@@ -2400,10 +2412,12 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 explicit_server,
                 activity,
                 detached,
-                if_exit_registration.map_or(
-                    preserve_stop.into(),
-                    ListenerStartCondition::AfterSessionExit,
-                ),
+                if_exit_registration.map_or(preserve_stop.into(), |registration| {
+                    ListenerStartCondition::AfterSessionExit(ListenerSessionExit {
+                        registration,
+                        native: native_session,
+                    })
+                }),
             )
             .await
         }
@@ -2444,13 +2458,17 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 MailboxListenerCommand::Stop {
                     if_registration: Some(registration),
                     session_exit: true,
+                    native_session,
                 },
         }) => reasonbraid_cli::mailbox::run_listener_session_exit(
             cfg,
             &state,
             as_.as_deref(),
             explicit_server,
-            registration,
+            reasonbraid_cli::mailbox::ListenerSessionExit {
+                registration,
+                native: native_session,
+            },
         ),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {

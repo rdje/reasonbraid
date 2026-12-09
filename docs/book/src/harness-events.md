@@ -787,11 +787,16 @@ managed Pi follower, host-owned Kimi Code terminals and host-owned Claude
 Code terminals with the ReasonBraid mailbox plugin. Codex and DSH adapter
 work and shared rollout remain pending. Each host adapter verifies the exit against
 the exact enrolled session and current worker, stops that listener and
-records that the peer is intentionally offline. The host attaches a
-current listener when it verifies the peer's return.
-The saved mailbox, queued mail within its retention, pairing and wake
-holds carry forward. Implementation and verification are owned by
-`PEER-COLLAB.7.3.1.9.7.4.5` in `docs/tasks/PEER-COLLAB.md`.
+records that the peer is intentionally offline. The checkout records that
+worker's registration, harness, and exact native session ID. The host
+attaches a current listener when it verifies that same session's return.
+A different session enrolled under the same mailbox role cannot consume
+the retained exit. The saved mailbox, queued mail within its retention,
+pairing and wake holds carry forward. The stock Pi follower passed a focused
+identity check against an isolated CLI fixture. Verification of this guard
+with the rebuilt CLI is pending in `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6`.
+The broader lifecycle rollout is owned by `PEER-COLLAB.7.3.1.9.7.4.5` in
+`docs/tasks/PEER-COLLAB.md`.
 
 Stock Codex CLI 0.175.0 emits `SessionEnd(reason=other)` on `/exit`
 and `/quit` when its App Server is embedded. Both aliases report the

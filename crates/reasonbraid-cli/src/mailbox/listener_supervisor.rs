@@ -1,8 +1,8 @@
 //! Own and recover one mailbox worker in an independent terminal.
 
 use super::{
-    listener_exit_registration, listener_path, listener_should_run, listener_status,
-    mailbox_role_name, role_mailbox, ActivityVerbosity, ListenerStreamState,
+    listener_path, listener_should_run, listener_status, mailbox_role_name, role_mailbox,
+    ActivityVerbosity, ListenerSessionExit, ListenerStreamState,
 };
 use crate::{state_store::MailboxRecord, CliError, Config, StateFile};
 use clap::ValueEnum;
@@ -19,20 +19,20 @@ const STARTUP_WAIT: Duration = Duration::from_secs(5);
 const NO_MATCHING_EXIT: &str = "No matching exited mailbox listener to resume.\n";
 
 /// Conditions under which a host may start the saved role's listener.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub enum ListenerStartCondition {
     Manual,
     PreserveStop,
-    AfterSessionExit(Uuid),
+    AfterSessionExit(ListenerSessionExit),
 }
 
 impl ListenerStartCondition {
-    fn allows(self, managed: &Path, control: Option<&[u8]>) -> Result<bool, CliError> {
+    fn allows(&self, managed: &Path, control: Option<&[u8]>) -> Result<bool, CliError> {
         match self {
             Self::Manual => Ok(true),
             Self::PreserveStop => Ok(control != Some(b"stop")),
-            Self::AfterSessionExit(registration) => Ok(control == Some(b"stop")
-                && listener_exit_registration(managed)? == Some(registration)),
+            Self::AfterSessionExit(exit) => Ok(control == Some(b"stop")
+                && ListenerSessionExit::read(managed)?.as_ref() == Some(exit)),
         }
     }
 }
@@ -83,7 +83,7 @@ pub async fn run_listener_start_when(
     let path = listener_path(cfg, &api, &role);
     let preserve_stop = matches!(condition, ListenerStartCondition::PreserveStop);
     if matches!(condition, ListenerStartCondition::AfterSessionExit(_))
-        && !wait_for_listener_exit(&path, condition).await?
+        && !wait_for_listener_exit(&path, &condition).await?
     {
         return Ok(NO_MATCHING_EXIT.into());
     }
@@ -105,15 +105,18 @@ pub async fn run_listener_start_when(
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    match condition {
+    match &condition {
         ListenerStartCondition::Manual => (),
         ListenerStartCondition::PreserveStop => {
             launch.arg("--preserve-stop");
         }
-        ListenerStartCondition::AfterSessionExit(registration) => {
+        ListenerStartCondition::AfterSessionExit(exit) => {
             launch
                 .arg("--if-exit-registration")
-                .arg(registration.to_string());
+                .arg(exit.registration.to_string());
+            if let Some(native) = &exit.native {
+                launch.arg("--native-session").arg(native.to_string());
+            }
         }
     }
     let mut child = launch.spawn().map_err(|error| {
@@ -149,7 +152,7 @@ pub async fn run_listener_start_when(
 
 async fn wait_for_listener_exit(
     path: &Path,
-    condition: ListenerStartCondition,
+    condition: &ListenerStartCondition,
 ) -> Result<bool, CliError> {
     let managed = path.join("managed");
     let control = managed.join("control");

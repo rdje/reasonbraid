@@ -94,7 +94,9 @@ def probe(work, rb, claude, session, sender, tenant, provider, mailbox, arrive, 
 
     def released(registration):
         report = status()
-        return not report["owned"] and report.get("session_exit", {}).get("registration") == registration
+        return not report["owned"] and report.get("session_exit") == {
+            "registration": registration, "native": {"harness": "claude", "session": session},
+        }
 
     def leave(pty, command):
         pty.send(command)

@@ -1270,29 +1270,37 @@ successful stop. The host will use this guard when wiring verified harness
 exits to managed cleanup.
 
 After verifying an intentional native exit, the host can use the checkout
-CLI's guarded stop with `--session-exit`:
+CLI's guarded stop with `--session-exit` and `--native-session`. Give the
+harness and exact enrolled session ID as `HARNESS:SESSION`. Here `PI_SESSION_ID`
+is the ID observed by the trusted Pi owner.
 
 ```bash
-rb mailbox listener stop --as myproject-agent --if-registration "$REGISTRATION_ID" --session-exit
+native_session="pi:$PI_SESSION_ID"
+rb mailbox listener stop --as myproject-agent --if-registration "$REGISTRATION_ID" \
+  --session-exit --native-session "$native_session"
 ```
 
-Once the stop is recorded, `status --stream --owner` reports the departed
-worker's ID in `session_exit.registration`. Check `owned: false` to confirm
-the worker released its lock. An ordinary operator stop or an explicit
-listener start clears the exit record. When the host verifies the native
-session has resumed, it can use that exact exit registration:
+`status --stream --owner` reports the departed worker in
+`session_exit.registration` and its identity in `session_exit.native.harness`
+and `session_exit.native.session`. Check `owned: false` to confirm the
+worker released its lock. An ordinary operator stop or an explicit listener
+start clears the exit record. After verifying the same native session's
+return, use the exact exit registration and native session together.
 
 ```bash
-rb mailbox listener start --as myproject-agent --if-exit-registration "$EXIT_REGISTRATION"
+rb mailbox listener start --as myproject-agent --if-exit-registration "$EXIT_REGISTRATION" \
+  --native-session "$native_session"
 ```
 
 The guarded start waits up to five seconds for the previous worker and
-supervisor to release ownership. A timeout preserves the exit registration.
-The detached supervisor rechecks the registration while claiming the saved
-binding. If the registration changed or an operator superseded the exit
-with a manual stop, the conditional start leaves the binding alone. Duplicate
-resume requests share one supervisor. Verify the replacement with
-`status --stream --owner`. The checkout's trusted Pi follower uses these
+supervisor to release ownership. A timeout preserves the exit record. The
+detached supervisor rechecks both the registration and native session while
+claiming the saved binding. A different harness or session, a stale
+registration, or a superseding operator stop leaves the listener stopped.
+Older exit records with only a registration still support the older explicit
+registration-only command. Updated native observers require an exit that
+records their exact session. Duplicate resume requests share one supervisor.
+Verify the replacement with `status --stream --owner`. The checkout's trusted Pi follower uses these
 commands with its native session lease and the enrolled saved name for
 start. A Pi setup that selects the role by bare canonical ID needs a unique
 saved default to restart automatically. The checkout also wires an enrolled

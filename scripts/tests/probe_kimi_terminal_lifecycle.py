@@ -164,7 +164,9 @@ def probe_listener_exit(work, env, session, events, leave):
 
     def released(registration):
         report = status()
-        return not report["owned"] and report.get("session_exit", {}).get("registration") == registration
+        return not report["owned"] and report.get("session_exit") == {
+            "registration": registration, "native": {"harness": "kimi", "session": session},
+        }
 
     terminal_args = [rb, "mailbox", "listener", "kimi-terminal", "--as", ROLE]
     with mailbox_fixture(role, sender, enrollment=(ROLE, tenant)) as (mailbox, arrive, _):

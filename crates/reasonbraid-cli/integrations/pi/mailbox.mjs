@@ -136,6 +136,8 @@ async function acquireOwner(ctx, role, env, onLost, launch) {
 async function updateManagedListener(owner, ctx, action) {
     if (!owner?.binding || !owner.isCurrent(ctx)) return;
     const { roleId, server } = owner.binding;
+    const session = ctx.sessionManager.getSessionId();
+    const nativeSession = `pi:${session}`;
     const bindingArgs = ["--as", roleId, `--server=${server}`];
     const options = { cwd: ctx.cwd, env: owner.env, timeout: 3000, maxBuffer: 16 * 1024 };
     try {
@@ -146,14 +148,14 @@ async function updateManagedListener(owner, ctx, action) {
             const registration = status.owner?.worker?.registration;
             if (status.managed && status.owned && typeof registration === "string") {
                 await exec("rb", ["mailbox", "listener", "stop", ...bindingArgs,
-                    "--if-registration", registration, "--session-exit"], options);
+                    "--if-registration", registration, "--session-exit", "--native-session", nativeSession], options);
             }
         } else {
-            const registration = status.session_exit?.registration;
-            if (typeof registration === "string") {
+            const exit = status.session_exit;
+            if (typeof exit?.registration === "string" && exit.native?.harness === "pi" && exit.native.session === session) {
                 const startRole = owner.binding.savedRole ? ["--as", owner.binding.savedRole] : [];
                 await exec("rb", ["mailbox", "listener", "start", ...startRole, `--server=${server}`,
-                    "--if-exit-registration", registration], { ...options, timeout: 12000 });
+                    "--if-exit-registration", exit.registration, "--native-session", nativeSession], { ...options, timeout: 12000 });
             }
         }
     } catch {

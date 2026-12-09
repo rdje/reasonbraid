@@ -249,8 +249,8 @@ pub(super) fn rebind_terminal(
     Pairing::new(session_id, launch_id.into()).publish(&record)
 }
 
-/// Record the hook and indicate an exact native resume of the enrolled session.
-pub(super) fn record_hook(path: &Path, launch_id: &str) -> Result<bool, CliError> {
+/// Record the hook and return the enrolled session ID on an exact native resume.
+pub(super) fn record_hook(path: &Path, launch_id: &str) -> Result<Option<String>, CliError> {
     let invalid =
         || CliError::usage("Supply one Kimi Code lifecycle hook as JSON on standard input.".into());
     let stdin = io::stdin();
@@ -265,15 +265,15 @@ pub(super) fn record_hook(path: &Path, launch_id: &str) -> Result<bool, CliError
         ))
     })?;
     if hook.client_type != "kimi_code_cli" || hook.cwd != cwd {
-        return Ok(false);
+        return Ok(None);
     }
     let path = path.join(RECORD);
     if MailboxRecord::read(&path)?.is_none() {
-        return Ok(false);
+        return Ok(None);
     }
     let record = MailboxRecord::open_with_observers(&path)?;
     let Some(bytes) = record.load()? else {
-        return Ok(false);
+        return Ok(None);
     };
     let mut pairing = Pairing::read(&bytes)?;
     let paired = hook.session_id == pairing.session_id;
@@ -291,9 +291,9 @@ pub(super) fn record_hook(path: &Path, launch_id: &str) -> Result<bool, CliError
             pairing.apply(hook, UtcTimestamp::now());
         }
         pairing.publish(&record)?;
-        return Ok(resumed);
+        return Ok(resumed.then_some(pairing.session_id));
     }
-    Ok(false)
+    Ok(None)
 }
 
 pub(super) fn status(path: &Path) -> Result<Value, CliError> {

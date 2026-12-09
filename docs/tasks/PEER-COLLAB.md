@@ -54644,12 +54644,43 @@ silently promoted.
                           new ACP launcher verification passed in
                           `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3`.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2`
-                        Status: `pending` — qualify the supported DSH Web or desktop owner signal.
+                        Status: `active` — qualify the supported DSH Web and Desktop owner signals.
                         Owner: engineering, next product slice after the linked ACP verification.
                         Acceptance: bind human departure and exact return in
                           a stock interactive DSH frontend via a documented
                           owner capability or scoped command. Keep unrelated
                           browser closure and background recovery independent.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.1`
+                          Status: `done` — qualify exact direct human commands in the stock Web runtime.
+                          Owner: engineering, REASONBRAID-REPAIR-2124 after clean `fe13c8126`.
+                          Acceptance: use the tagged public command registry in
+                            the stock Web profile. Verify an enrolled saved
+                            session's direct, model-free invocation, a rejected
+                            different session, cancellation, and exact return
+                            after the native owner releases its lease. Record
+                            the separate Desktop window and private quit scope.
+                          Verification: the stock Web registry admitted only
+                            the exact command owner before and after native
+                            reacquisition. Wrong-session and canceled commands
+                            registered no effect. Desktop native quit reporting
+                            remains in its actively owned follow-up.
+                          Commit: REASONBRAID-REPAIR-2124.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.2`
+                          Status: `pending` — connect a scoped interactive DSH command to listener departure and return.
+                          Owner: engineering, after the stock Web command proof.
+                          Acceptance: only a trusted current owner can release
+                            its exact listener or reopen a matching retained
+                            exit. Preserve active work, operator stops and
+                            cancellation. Use the normal stock frontend entry.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3`
+                          Status: `pending` — qualify the Desktop application owner path.
+                          Owner: engineering, before shared DSH Desktop rollout.
+                          Acceptance: qualify explicit quit and exact return
+                            through a published Desktop owner capability, or
+                            a supported scoped command where no observable
+                            quit capability exists. Confirm window hide leaves
+                            the session and listener active. Keep OS shutdown,
+                            update, crash and canceled quit distinct.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3`
                         Status: `done` — link and verify the enrolled DSH ACP launcher.
                         Owner: engineering, REASONBRAID-REPAIR-2123 after clean `69389d2c1`.
@@ -54964,7 +54995,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2` | `pending` | Identify the supported Web and desktop owner signal for deliberate DSH departure and exact return. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.2` | `pending` | Connect the verified Web command scope to guarded listener departure and return. |
+| 1vin31 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.1` | `done` | The stock DSH Web registry admitted the exact owner's direct command and refused unrelated and canceled dispatch. |
+| 1vin32 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3` | `pending` | Qualify a published Desktop owner signal or the scoped command in the native application. |
 | 1vin30 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3` | `done` | The linked stock DSH ACP profile passed exact close and return while preserving the listener on ordinary EOF. |
 | 1vin29 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6` | `done` | The linked guard refused stale identities and restored the matching session after the old owner drained. |
 | 1vin28 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2` | `done` | The paired stock Codex launcher passed intentional listener release, quiet exact return and abrupt-loss preservation. |
@@ -101560,3 +101593,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same passing linked probe closed a different DSH session, dropped the owning ACP transport and received a native refusal of a duplicate resume. Each preserved the original registration. A later operator stop cleared the retained exit and the native resume left the listener stopped. Lifecycle actions sent no model request.
 - [x] **LOCKSTEP** — Record the stock and exact CLI behavior in the mdBook's ACP recipe. Continue with the stock Web and desktop owner signals.
 - Commit: REASONBRAID-REPAIR-2123 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2124 | Verify exact session command scope in the stock DSH Web profile
+- Behavior: Stock DSH accepts plugin-owned direct human commands through `ctx.commands` without a model prompt. A plugin mounted beneath the exact resumed agent context scoped the probe command to that agent. After the owner released it, a fresh acquisition of the same saved session made the command available again.
+- Limits: The test invokes the public host command service in the stock Web profile. Listener effects and browser composer qualification are in `.7.3.1.9.7.4.5.3.5.2.2.2`. The pinned Desktop documentation distinguishes a hidden window from confirmed native quit, which uses private shell-to-host IPC. Stock Desktop was not exercised. Its supported owner signal or scoped command is in `.7.3.1.9.7.4.5.3.5.2.2.3`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The stock Web command registry has no exit aliases. Generic disposal describes a native lifetime event rather than explicit peer intent. A mounted session-scoped command receives the exact destination Agent and an adapter-owned cancellation signal. The tagged Desktop documentation treats main window close as a hide while work continues.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_terminal_lifecycle.py` exited 0 with stock DSH 0.2.2-rc.5. The direct Web host command ran once after each exact acquisition of one saved session. A different live session could neither discover nor dispatch it. A canceled dispatch produced no handler effect. Both successful invocations saw the exact session and issued no model request.
+- [x] **NO REGRESSION** — The same passing probe confirmed neither `/exit` nor `/quit` was present in the stock Web registry and repeated the stock ACP close, EOF, abrupt loss and quiet exact return controls. The experiment retains its synthetic profile in a worktree-local temporary directory during each run.
+- [x] **LOCKSTEP** — Document the supported Web command observation and the pinned Desktop native quit boundary. Advance to the scoped product integration.
+- Commit: REASONBRAID-REPAIR-2124 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.1).

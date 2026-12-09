@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Observe how the stock DSH ACP owner departs and returns to a saved session."""
+"""Observe stock DSH owner lifecycle and the scoped Web command surface."""
 
 import json
 from pathlib import Path
@@ -88,14 +88,64 @@ def web_commands(binary, work, env, session):
     module = work / "command-observer.mjs"
     module.write_text('''import { renameSync, writeFileSync } from "node:fs";
 export const inject = ["agents", "agentLoop", "commands"];
-export function apply(ctx, { session, audit }) {
-    async function observe() {
-        const { agent, dispose } = await ctx.agents.resume({ resumeSessionId: session });
-        try {
-            return { names: ctx.commands.list(agent).map(({ name }) => name) };
-        } finally {
-            await dispose();
+export function apply(ctx, { session, cwd, audit }) {
+    const name = "rb-owner-test";
+    const calls = [];
+    const commands = {
+        inject: ["commands"],
+        apply(commandCtx) {
+            commandCtx.commands.register({
+                name,
+                description: "Test a direct command to the enrolled DSH session",
+                handler({ agent, signal }) {
+                    signal.throwIfAborted();
+                    calls.push(agent.session.id);
+                    return { kind: "success", text: "Exact owner command accepted" };
+                },
+            });
+        },
+    };
+    ctx.on("agent/created", ({ agent, source }) => {
+        if (source === "resume" && agent.session.id === session && agent.session.header.cwd === cwd) {
+            agent.ctx.plugin(commands);
         }
+    });
+
+    function run(agent, signal = new AbortController().signal) {
+        return ctx.commands.execute(agent, `/${name}`, [], signal);
+    }
+
+    async function withExactOwner(test) {
+        const handle = await ctx.agents.resume({ resumeSessionId: session });
+        try {
+            return await test(handle.agent);
+        } finally {
+            await handle.dispose();
+        }
+    }
+
+    async function observe() {
+        const first = await withExactOwner(async (agent) => {
+            const names = ctx.commands.list(agent).map(({ name }) => name);
+            const other = await ctx.agents.create({ meta: { cwd } });
+            try {
+                const unrelated = ctx.commands.find(other.agent, name) === undefined
+                    && await run(other.agent) === undefined;
+                const cancelled = await run(agent, AbortSignal.abort()).catch(() => undefined);
+                const result = await run(agent);
+                return {
+                    names,
+                    unrelated,
+                    cancelled: cancelled?.result.kind !== "success",
+                    admitted: result?.result.kind,
+                };
+            } finally {
+                await other.dispose();
+            }
+        });
+        const released = ctx.agents.get(session) === undefined;
+        const returned = await withExactOwner(async (agent) => (await run(agent))?.result.kind);
+        return { ...first, released, returned, calls };
     }
     void observe().catch((error) => ({ error: String(error) })).then((result) => {
         const temporary = `${audit}.next`;
@@ -105,7 +155,7 @@ export function apply(ctx, { session, audit }) {
 }
 ''', encoding="utf-8")
     audit = work / "commands.json"
-    settings = {"audit": str(audit), "session": session}
+    settings = {"audit": str(audit), "session": session, "cwd": str(work / "workspace")}
     patch = work / "web.patch.yml"
     patch.write_text(f"- insert:\n    - id: rb-fixture-commands\n      name: {json.dumps(module.as_uri())}\n"
                      f"      config: {json.dumps(settings)}\n", encoding="utf-8")
@@ -114,9 +164,17 @@ export function apply(ctx, { session, audit }) {
         registry = wait_for(lambda: json.loads(audit.read_text()) if audit.is_file() else None,
                             "the live stock DSH web command registry")
         require("names" in registry, f"Could not inspect the stock DSH Web registry: {registry.get('error')}")
-        names = registry["names"]
-        require(names and not {"exit", "quit"}.intersection(names), "The stock DSH web exit commands changed")
+        names = set(registry["names"])
+        require(names - {"rb-owner-test"} and not {"exit", "quit"} & names,
+                "The stock DSH Web exit commands changed")
+        require("rb-owner-test" in names and registry["admitted"] == "success",
+                "The exact session's Web command was not dispatched")
+        require(registry["unrelated"] and registry["cancelled"], "An unrelated or cancelled command was admitted")
+        require(registry["released"] and registry["returned"] == "success",
+                "The command was not scoped to the reopened session owner")
+        require(registry["calls"] == [session, session], "Unexpected command handler invocation")
     print("The stock DSH web command registry exposes neither /exit nor /quit.")
+    print("The Web profile dispatched a scoped command only to the exact saved session, including after native reacquisition.")
 
 
 def main():

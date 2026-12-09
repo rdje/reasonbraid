@@ -971,14 +971,29 @@ exact Agent, with no cause field. An abrupt process loss emits no callback.
 The saved session can reopen through `session/resume` and emits
 `agent/created(source=resume)` without a model request. The [enrolled DSH
 ACP connection](#use-the-enrolled-dsh-acp-connection) uses the explicit
-request and its native response to establish owner intent. DSH Web and
-desktop owner detection remain separate work.
+request and its native response to establish owner intent.
 [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract),
 [DSH agent ownership](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/docs/subsystems/core.md#creation-and-ownership).
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_terminal_lifecycle.py
 ```
+
+In the same stock Web profile, the public command registry dispatched a
+plugin-owned command only to the exact enrolled session. A different live
+session could neither discover nor dispatch it. A canceled dispatch produced
+no handler effect. Reacquiring the exact saved agent restored the command,
+with no model request in either case. The probe calls the Web host command
+service. Connecting the scoped command to listener departure and return in
+the stock browser remains pending.
+[DSH command package](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/interaction/commands/README.md).
+
+The DSH Desktop 0.2.2-rc.5 reference describes closing the main window as
+hiding the application while the host and tasks continue. It uses private
+shell-to-host IPC for the application's native quit confirmation. ReasonBraid
+has no verified Desktop quit signal. The native application trial and a
+supported owner command remain separately tracked.
+[DSH Desktop window and quit behavior](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#closing-the-window-and-quitting).
 
 For example, a confirmed `/quit` ends that session's listener. A dropped
 connection leaves the exit cause unknown and lets the existing recovery

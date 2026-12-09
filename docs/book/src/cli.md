@@ -1247,6 +1247,14 @@ includes the observed owner lock and mailbox stream.
 An older listener or an unavailable image identity gives `owner.worker: null`.
 The binding and lock identity are still available while the role lock is held.
 
+Before enabling automatic read receipts, upgrade active background
+mailbox readers to the metadata-capable CLI. Installing `rb` updates the
+binary selected by PATH. Restart an active managed worker with its saved
+role and state directory, and use `status --stream --owner` to verify the
+replacement is ready on the installed image. Existing wake grants and
+operator holds continue to apply. The host rollout installed the new CLI
+while the shared service still served Guide 25.
+
 For host inspection, use the `state.lock` file at
 `listeners/<binding>/state.lock` in the same CLI state directory. Match its
 device and inode to the reported lock identity. On macOS, `lsof` can show

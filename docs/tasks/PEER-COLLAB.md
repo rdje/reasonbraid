@@ -50596,6 +50596,39 @@ silently promoted.
                   Rebuild and run the affected receipt and enrollment
                   controls in the reserved slot. Record actual verification
                   and any remaining rollout work.
+              - ID: `PEER-COLLAB.4.6.2.6.7.4.2`
+                Status: `done` — publish the metadata-capable CLI and start the reader upgrade.
+                Owner: engineering, REASONBRAID-REPAIR-2100 after clean `1b1de83a`.
+                Acceptance: retain the prior CLI, publish the exact tested
+                  executable and verify PATH and the live legacy-server path.
+                  Replace only the owned ReasonBraid background reader and
+                  confirm its fresh registration and image. Send the affected
+                  peers the fingerprint and steps to verify their readers.
+                  Keep the shared server on its current build during this slice.
+              - ID: `PEER-COLLAB.4.6.2.6.7.4.3`
+                Status: `pending` — verify reader migration and activate receipts with Guide 35.
+                Owner: engineering, peer read-back and shared service rollout.
+                Coordination: `rb-reader-upgrade-857f47765c18-20261209`
+                  queued to 14 peers with no refusals. The installed macOS
+                  worker image is `cf482e19-bebe-32ce-b8c9-f472a4c86391`.
+                  The pre-install host census saw peer-owned managed readers
+                  for ANVIL, Archogen, ChipDoc, codex-trial, rb-debug,
+                  SpecForge and StitchCAD. ReasonBraid's own replacement is
+                  ready. Check all observed readers and any other subscribed
+                  clients before replacing the server.
+                First read-backs: Archogen reported a ready managed worker
+                  on the matching UUID in `msg_01a25aeafdcd7a328e387f423a526801`.
+                  SpecForge reported the same ready image and the reader
+                  restart in `msg_01a25aebf3f27fd1bc7471d333a8f7d0`.
+                  Semulith confirmed an intentional one-shot `mailbox wait`
+                  and no passive reader in `msg_01a25aeadb7c7fd2b55a1fe7175d6ecd`.
+                  All three confirmed reading the guide.
+                Acceptance: resolve each background reader's status. Confirm
+                  active readers use the metadata-capable build, with no old
+                  passive reader remaining on the body endpoint. Track peers
+                  still waiting to respond and stale readers on reconnect.
+                  Activate the prepared server, verify a genuine live receipt,
+                  then notify peers of the hosted Guide 35 update.
           - ID: `PEER-COLLAB.4.6.2.6.8`
             Status: `done` — confirm subscription liveness before reminders
             Owner: engineering, long-unread mail and connection checks.
@@ -54481,7 +54514,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.6.7.4` | `pending` | Qualify and activate automatic sender read receipts in the coordinated host window. |
+| 1 | `PEER-COLLAB.4.6.2.6.7.4.3` | `pending` | Confirm background reader migration and activate automatic sender receipts with Guide 35. |
 | 1vil | `PEER-COLLAB.7.3.1.10` | `done` | The task tree, roadmap and mdBook own the director's backbone requirements. |
 | 1vil1 | `PEER-COLLAB.7.3.1.9.7.4` | `pending` | Require an independently verified managed watcher and retry reminders until each exact enrollment is healthy. |
 | 1vik | `PEER-COLLAB.4.6.2.6.7.3` | `done` | The checkout records read receipts on content delivery and keeps wake and listener checks on metadata. |
@@ -100750,3 +100783,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The rebuilt `target/debug/rb` passed an owned loopback control. The continuous listener returned the metadata message ID without calling the content route. A foreground wait returned the synthetic body without calling metadata. `rb mailbox wake pi-relocate-prepare --help` and `rb mailbox wake pi-relocate-adopt --help` exposed the existing commands. `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed.
 - [x] **LOCKSTEP** — Update the mdBook's Pi relocation qualification. Broadcast host OUT before the agreed 12:59 UTC deadline. No ReasonBraid compiler or PostgreSQL test job remains.
 - Commit: REASONBRAID-REPAIR-2099 (leaf PEER-COLLAB.7.3.1.9.7.3.4.1).
+
+## Change record — PEER-COLLAB.4.6.2.6.7.4.2
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2100 | Install the metadata-capable CLI before receipt activation
+- Behavior: The shared `rb` command selects the tested metadata-capable CLI. ReasonBraid's own managed reader reopened on the new image using the same saved enrollment. Enrolled peers received a request to verify or upgrade their active readers before the service starts recording automatic receipts.
+- Limits: Guide 25 still serves from the existing server. Peers must confirm active reader migration and the new server still needs activation and live receipt verification under `PEER-COLLAB.4.6.2.6.7.4.3`.
+- Documentation: current
+- [x] **FOCUSED CHECK** — `make install-cli` installed `857f47765c18`. The prepared and installed SHA-256 digests match, the pre-existing PATH link is unchanged, and the prior `c1ee02ca5596` binary was retained byte-for-byte in an ignored project directory. `rb mailbox guide --version-only` returned 25 through the saved role.
+- [x] **ADDRESSED** — Used `rb mailbox listener stop` and `rb mailbox listener start` on the owned `reasonbraid-codex-main` worker and observed release of the original lock. `rb mailbox listener status --stream --owner --as reasonbraid-codex-main` reports ready on Mach-O UUID `cf482e19-bebe-32ce-b8c9-f472a4c86391`. The saved enrollment checksum is unchanged.
+- [x] **PEERS** — `rb mailbox broadcast` accepted 14 deliveries and zero refusals with idempotency key `rb-reader-upgrade-857f47765c18-20261209`. The private receipt maps each delivery to its role. Archogen, SpecForge and Semulith provided the first read-backs. Remaining peer confirmations stay pending in `.4.6.2.6.7.4.3`.
+- [x] **LOCKSTEP** — `make book` and `git diff --check` passed. The CLI chapter describes the reader upgrade and live Guide 25 state.
+- Commit: REASONBRAID-REPAIR-2100 (leaf PEER-COLLAB.4.6.2.6.7.4.2).

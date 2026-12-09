@@ -1,10 +1,15 @@
 //! Exclusive ownership for Claude Code sessions started by this host.
 
-use super::{listener_path, role_mailbox, terminal_process::ChildIdentity};
+use super::{
+    listener_exit_registration, listener_path, listener_worker, mailbox_role_name, role_mailbox,
+    run_listener_session_exit, run_listener_start_when, terminal_process::ChildIdentity,
+    ListenerStartCondition,
+};
 use crate::{state_store, state_store::MailboxRecord, CliError, Config, StateFile};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
+    io::Read,
     os::unix::fs::MetadataExt,
     path::{Component, Path, PathBuf},
     process::Stdio,
@@ -14,6 +19,10 @@ use uuid::Uuid;
 
 const OWNER: &str = "claude-terminal-owner";
 const ADMISSION: &str = "claude-terminal-admission";
+const LAUNCH_ID: &str = "REASONBRAID_CLAUDE_LAUNCH_ID";
+const TERMINAL_ROLE: &str = "REASONBRAID_CLAUDE_TERMINAL_ROLE";
+const TERMINAL_CLI: &str = "REASONBRAID_CLAUDE_TERMINAL_RB";
+const HOOK_LIMIT: u64 = 16 * 1024;
 const INITIALIZE: &[u8] = concat!(
     r#"{"type":"control_request","request_id":"reasonbraid-initialize","request":{"subtype":"initialize"}}"#,
     "\n"
@@ -112,6 +121,29 @@ fn saved_phase(path: &Path, binding: &Binding) -> Result<Option<AdmissionPhase>,
     ))
 }
 
+fn current_launch(
+    path: &Path,
+    role_id: &str,
+    session_id: &str,
+    launch_id: Uuid,
+) -> Result<Option<Binding>, CliError> {
+    let Some(owner) = MailboxRecord::reader(&path.join(OWNER))? else {
+        return Ok(None);
+    };
+    let Some(binding) = decode(owner.read_current()?.as_deref())? else {
+        return Ok(None);
+    };
+    let same = binding.role_id == role_id
+        && binding.session_id == session_id
+        && binding
+            .admission_owner
+            .as_ref()
+            .is_some_and(|entry| entry.id == launch_id)
+        && !matches!(&binding.process, Process::Exited { .. })
+        && owner.is_owned()?;
+    Ok(same.then_some(binding))
+}
+
 /// Read or record admission for the mod running under the exact current owner.
 pub fn admission(
     cfg: &Config,
@@ -126,17 +158,8 @@ pub fn admission(
     let path = listener_path(cfg, &api, &role);
     let changed = || CliError::state("The Claude Code wake admission owner changed.".into());
     let record = MailboxRecord::open_with_observers(&path.join(ADMISSION))?;
-    let owner = MailboxRecord::reader(&path.join(OWNER))?.ok_or_else(changed)?;
-    let binding = decode(owner.read_current()?.as_deref())?.ok_or_else(changed)?;
+    let binding = current_launch(&path, &role.id, session_id, launch_id)?.ok_or_else(changed)?;
     let admission_owner = binding.admission_owner.as_ref().ok_or_else(changed)?;
-    if binding.role_id != role.id
-        || binding.session_id != session_id
-        || admission_owner.id != launch_id
-        || matches!(&binding.process, Process::Exited { .. })
-        || !owner.is_owned()?
-    {
-        return Err(changed());
-    }
     let phase = if let Some(phase) = phase {
         let admission = Admission {
             session_id: session_id.into(),
@@ -151,6 +174,80 @@ pub fn admission(
         current_phase(&binding, decode_admission(record.load()?)?).or(admission_owner.inherited)
     };
     Ok(json!({"phase":phase}).to_string())
+}
+
+#[derive(Deserialize)]
+struct SessionHook {
+    hook_event_name: String,
+    session_id: String,
+    cwd: PathBuf,
+    reason: Option<String>,
+    source: Option<String>,
+}
+
+/// Act on Claude Code's native settings hook while the original launcher still owns the session.
+pub async fn session_hook(
+    cfg: &Config,
+    state: &StateFile,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let Ok(name) = std::env::var(TERMINAL_ROLE) else {
+        return Ok(String::new());
+    };
+    let Some(launch_id) = std::env::var(LAUNCH_ID)
+        .ok()
+        .and_then(|value| Uuid::parse_str(&value).ok())
+    else {
+        return Ok(String::new());
+    };
+    let hook: SessionHook = serde_json::from_reader(std::io::stdin().lock().take(HOOK_LIMIT))
+        .map_err(|_| CliError::usage("Invalid Claude Code session hook input.".into()))?;
+    let closing = match (
+        hook.hook_event_name.as_str(),
+        hook.reason.as_deref(),
+        hook.source.as_deref(),
+    ) {
+        ("SessionEnd", Some("prompt_input_exit"), _) => true,
+        ("SessionStart", _, Some("resume")) => false,
+        _ => return Ok(String::new()),
+    };
+    let (api, role) = role_mailbox(cfg, state, Some(&name), explicit_server)?;
+    let root = state_store::mailbox_workspace_root()?;
+    let path = listener_path(cfg, &api, &role);
+    let managed = path.join("managed");
+    // Serialize the launch check with a replacement terminal publishing its identity.
+    let admission = MailboxRecord::open_with_observers(&path.join(ADMISSION))?;
+    let Some(binding) = current_launch(&path, &role.id, &hook.session_id, launch_id)? else {
+        return Ok(String::new());
+    };
+    if hook.cwd.strip_prefix(&root).ok() != Some(binding.workspace.as_path()) {
+        return Ok(String::new());
+    }
+
+    if closing {
+        if let Some(worker) = listener_worker::observe(&managed)? {
+            let registration = Uuid::parse_str(worker.registration_id())
+                .map_err(|_| CliError::state("Invalid managed listener registration.".into()))?;
+            run_listener_session_exit(cfg, state, Some(&name), explicit_server, registration)?;
+        }
+    } else {
+        let registration = listener_exit_registration(&managed)?;
+        // The mod also needs admission when this same native session opens.
+        // The detached supervisor rechecks the captured exit under its control lock.
+        drop(admission);
+        if let Some(registration) = registration {
+            run_listener_start_when(
+                cfg,
+                state,
+                Some(&name),
+                explicit_server,
+                ListenerStartCondition::AfterSessionExit(registration),
+            )
+            .await?;
+        }
+    }
+    // SessionStart hook stdout would become model context.
+    Ok(String::new())
 }
 
 pub(super) struct RecoveryTarget {
@@ -305,10 +402,15 @@ async fn launch(
     explicit_server: bool,
     requested: Launch<'_>,
 ) -> Result<String, CliError> {
-    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let name = mailbox_role_name(state, selected_role)?;
+    let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
     let root = state_store::mailbox_workspace_root()?;
     let (workdir, workspace) = work_directory(&root)?;
     let recovery = matches!(&requested, Launch::Recovery { .. });
+    let terminal_cli = (!recovery)
+        .then(std::env::current_exe)
+        .transpose()
+        .map_err(|error| CliError::state(format!("Could not locate rb: {error}")))?;
     let (terminal_profile, managed_grant) = match requested {
         Launch::Terminal(config_dir) => (Some((config_dir, profile(&root, config_dir)?)), None),
         Launch::Recovery { managed_grant } => (None, managed_grant),
@@ -394,6 +496,7 @@ async fn launch(
     drop(admission);
     let mut command = Command::new("claude");
     if recovery {
+        command.env_remove(TERMINAL_ROLE).env_remove(TERMINAL_CLI);
         command.args([
             "--print",
             "--input-format",
@@ -402,6 +505,8 @@ async fn launch(
             "stream-json",
             "--verbose",
         ]);
+    } else if let Some(rb) = terminal_cli {
+        command.env(TERMINAL_ROLE, name).env(TERMINAL_CLI, rb);
     }
     let child = command
         .arg(session_flag)
@@ -410,7 +515,7 @@ async fn launch(
         .env("CLAUDE_CONFIG_DIR", config)
         .env("CLAUDE_CODE_DISABLE_AGENT_VIEW", "1")
         .env("DISABLE_AUTOUPDATER", "1")
-        .env("REASONBRAID_CLAUDE_LAUNCH_ID", launch_id.to_string())
+        .env(LAUNCH_ID, launch_id.to_string())
         .env("TMPDIR", &temporary)
         .env("TMP", &temporary)
         .env("TEMP", &temporary)

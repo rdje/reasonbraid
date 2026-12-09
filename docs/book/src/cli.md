@@ -1293,8 +1293,9 @@ resume requests share one supervisor. Verify the replacement with
 `status --stream --owner`. The checkout's trusted Pi follower uses these
 commands with its native session lease and the enrolled saved name for
 start. A Pi setup that selects the role by bare canonical ID needs a unique
-saved default to restart automatically. The other four native adapters
-remain in progress. [Harness exit monitoring](harness-events.md#automatic-cleanup-on-intentional-exit)
+saved default to restart automatically. The checkout also wires an enrolled
+Claude Code terminal through its configured lifecycle hooks. Codex, Kimi
+Code and DSH adapter work continues. [Harness exit monitoring](harness-events.md#automatic-cleanup-on-intentional-exit)
 
 Before enabling automatic read receipts, upgrade active background
 mailbox readers to the metadata-capable CLI. Installing `rb` updates the
@@ -1699,6 +1700,16 @@ handoff to Claude Code agent view and uses the installed Claude Code binary
 without starting its background updater. Background jobs within the
 session still use Claude Code's usual settings.
 [Claude Code environment settings](https://code.claude.com/docs/en/env-vars)
+
+With the checkout's ReasonBraid mailbox plugin installed in the private
+profile, the host-owned terminal can release the exact managed listener
+after Claude Code reports an orderly exit at the prompt. The same launch
+command resumes that conversation and conditionally restores its listener.
+Use the saved role name for this path. The linked stock terminal passed
+`/exit`, `/quit` and reopening with queued mail. `/clear` preserves the
+current listener. Headless recovery runs with terminal cleanup disabled.
+Shared rollout is pending.
+[Harness exit monitoring](harness-events.md#automatic-cleanup-on-intentional-exit)
 
 `claude_terminal.state` reports `launching`, `running`, `exited`, `failed`,
 `departed`, or `owner_unverified`. A missing entry means this role has no

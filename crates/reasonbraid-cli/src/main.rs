@@ -543,6 +543,9 @@ enum MailboxListenerCommand {
         #[arg(long)]
         config_dir: std::path::PathBuf,
     },
+    /// Accept an exact host-owned Claude Code session callback.
+    #[command(hide = true)]
+    ClaudeSessionHook,
     /// Reopen a host-owned Claude Code session for its mailbox mod.
     ClaudeRecover {
         #[arg(long, hide = true)]
@@ -2352,6 +2355,11 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             )
             .await
         }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            command: MailboxListenerCommand::ClaudeSessionHook,
+            ..
+        }) => reasonbraid_cli::mailbox::run_claude_session_hook(cfg, &state, explicit_server).await,
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

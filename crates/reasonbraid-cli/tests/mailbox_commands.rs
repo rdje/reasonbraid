@@ -334,6 +334,7 @@ async fn claude_terminal_owns_the_exact_session_across_launches() {
         r#"#!/bin/sh
 test "$CLAUDE_CODE_DISABLE_AGENT_VIEW:$DISABLE_AUTOUPDATER" = 1:1 || exit 1
 if [ "$1" = --print ]; then
+    test -z "$REASONBRAID_CLAUDE_TERMINAL_ROLE$REASONBRAID_CLAUDE_TERMINAL_RB" || exit 1
     test "$#" = 8 && test "$2 $3 $4 $5 $6 $7" = '--input-format stream-json --output-format stream-json --verbose --resume' || exit 1
     IFS= read -r frame || exit 1
     test "$frame" = '{"type":"control_request","request_id":"reasonbraid-initialize","request":{"subtype":"initialize"}}' || exit 1
@@ -345,6 +346,7 @@ if [ "$1" = --print ]; then
         checks=$((checks + 1))
     done
 else
+    test "$REASONBRAID_CLAUDE_TERMINAL_ROLE" = worker && test -x "$REASONBRAID_CLAUDE_TERMINAL_RB" || exit 1
     printf '%s\n' "$1" "$2" "$CLAUDE_CONFIG_DIR" "$TMPDIR"
     printf '%s\n' "$REASONBRAID_CLAUDE_LAUNCH_ID"
     IFS= read -r line && test "$line" = finish

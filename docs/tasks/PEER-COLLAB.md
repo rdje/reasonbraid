@@ -54381,13 +54381,49 @@ silently promoted.
                         role ID from a state containing multiple saved roles.
                         Status and stop accept that ID. Guarded start requires
                         a saved name, and default selection is ambiguous.
-                      Impact: the exact session can stop its listener on quit
-                        and requires a manual restart after returning.
+                      Impact: an exact Pi or Claude terminal configured by
+                        raw ID can stop its listener on quit and requires a
+                        manual restart after returning when no saved name is
+                        available to start.
                       Acceptance: accept the canonical ID only for a guarded
                         resume of the already-saved role and origin. Exercise
                         multiple saved roles and a stale exit registration.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.4`
+                      Status: `pending` — retain a verified return while the old listener drains.
+                      Owner: engineering, P1 before shared lifecycle rollout.
+                      Reproduction: issue an exact `--session-exit` stop then
+                        immediately call `start --if-exit-registration` with
+                        the same registration. The linked CLI returns
+                        “Mailbox listener is stopping. Start it again after it
+                        exits.” No replacement appears until the call is retried
+                        after the old owner releases its lock.
+                      Impact: reopening immediately can leave the peer online
+                        with a stopped listener and no further native resume
+                        callback. Pi currently skips the conditional call while
+                        the old worker is still owned.
+                      Acceptance: let the conditional start wait for the exact
+                        prior worker and supervisor to drain, then retain the
+                        existing under-lock exit match. Preserve manual stop,
+                        missing markers, unrelated leases and duplicate resume
+                        handling. Exercise a rapid terminal return.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5`
+                      Status: `pending` — retain the exact native session with the exit record.
+                      Owner: engineering, P1 before shared lifecycle rollout.
+                      Reproduction: inspect the shared exit record written by
+                        an exact stop. It carries the listener registration
+                        alone. A later adapter operating under the same saved
+                        role and origin cannot tell which native pairing
+                        wrote it.
+                      Impact: a verified return from a different native
+                        pairing for the same mailbox could restore the
+                        earlier pairing's listener. Paused and replaced
+                        pairings must be covered by the rollout checks.
+                      Acceptance: preserve the exact harness and session in
+                        the exit record and compare it on resume. Exercise
+                        two pairings for one role, legacy records and a
+                        genuine return of the original session.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3`
-                  Status: `pending` — bind supported native exit and resume observations.
+                  Status: `active` — bind supported native exit and resume observations.
                   Owner: engineering, per-harness adapter work after `.7.3.1.9.7.4.5.2`.
                   Acceptance: verify the source and mode of each observation.
                     Update the command inventory where exact invocation is
@@ -54396,10 +54432,28 @@ silently promoted.
                     Status: `pending` — qualify Codex terminal and App Server exit and resume evidence.
                     Acceptance: distinguish user exit from a thread unsubscribe,
                       daemon loss and an idle or interrupted turn.
+                    Peer evidence: RGX reported in
+                      `msg_01a25be4919a7ee3bad840d68db45818` that a one-shot
+                      mailbox wait returned a page after it went idle. It
+                      observed the completion only after a manual resume at
+                      17:39 UTC on December 9. RGX reported no managed worker.
+                      Verify the wake and delivery states separately.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.2`
-                    Status: `pending` — qualify Claude Code exit and resume evidence.
+                    Status: `done` — qualify exit and resume for host-owned Claude Code terminals.
+                    Owner: engineering, REASONBRAID-REPAIR-2111 after clean `d5808178`.
                     Acceptance: distinguish explicit exit from a turn stop,
                       session clear and host-managed recovery completion.
+                      Match the current interactive launcher and its exact
+                      session, saved role and origin before changing the
+                      independent listener. Verify both slash command forms
+                      and keep shared and full stock qualification explicit.
+                    Investigation: Claude Code 2.1.335 emitted
+                      `prompt_input_exit` for `/exit` and `/quit` and `clear`
+                      for `/clear`. Calling the CLI from the mod's
+                      `session.end` or `classic.SessionEnd` callback with
+                      `sandbox:true` failed after session teardown because
+                      the sandbox was gone. The settings command hook ran
+                      with the sandbox policy still configured.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.3`
                     Status: `pending` — qualify Kimi Code exit and resume evidence.
                     Acceptance: separate an intentional exit from an unqualified
@@ -54712,8 +54766,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.2` | `pending` | Wire verified Claude Code departure and return to the exact listener controls. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.4` | `pending` | Preserve a verified return while its previous listener drains. |
+| 1vin12 | `PEER-COLLAB.7.3.1.9.7.4.5.3.2` | `done` | Stock Claude Code `/exit` and `/quit` released the listener and resume restored it. |
 | 1vin8 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4.2` | `done` | Stock Pi `/quit` released the worker and reopening the same session restored delivery. |
+| 1vin11 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5` | `pending` | Bind the retained exit to its exact native session before shared rollout. |
 | 1vin9 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3` | `pending` | Qualify guarded resume by canonical role ID with multiple saved roles before shared rollout. |
 | 1vin7 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4.1` | `done` | The trusted Pi follower requests an exact stop on native quit and resumes the same enrollment on reopen. |
 | 1vin6 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.2` | `done` | The linked CLI resumes the matching retained exit once and preserves a manual stop. |
@@ -101074,7 +101130,7 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 | `msg_01a25b6a2d7f73818cf33dbf2881381b` | Pending |
 | `msg_01a25b6a2d817102b9e62c0336239df5` | SpecForge confirmed in `msg_01a25b6b29957c12a05babbba0f241e0`. |
 | `msg_01a25b6a2d827a12a2673346c4f2dfe5` | Pending |
-| `msg_01a25b6a2d837d33822adf9f51310a96` | Pending |
+| `msg_01a25b6a2d837d33822adf9f51310a96` | RGX confirmed in `msg_01a25be4921770b09fa224d1b3734996`. |
 | `msg_01a25b6a2d8579a08b15f28db85710dd` | Pending |
 | `msg_01a25b6a2d8670b094d3d119f6084e2b` | Pending |
 
@@ -101137,3 +101193,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same direct test observed that `/reload` and abrupt loss preserved the active listener generation. With `REASONBRAID_TEST_STOCK_PI=1`, `python3 -B scripts/project_env.py node --test --test-name-pattern='stock Pi follows arrivals and excludes a second managed native owner' scripts/tests/test_pi_host_wake.mjs` passed again, exercising a temporary RPC close and duplicate ownership.
 - [x] **LOCKSTEP** — Update the mdBook's lifecycle and CLI sections with the stock terminal verification, saved-name scope and probe command.
 - Commit: REASONBRAID-REPAIR-2110 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.4.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.2
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2111 | Connect Claude Code terminal exit and resume to its listener
+- Behavior: The mailbox plugin routes native Claude Code `SessionEnd(prompt_input_exit)` and `SessionStart(resume)` through the host launcher's CLI. The launcher binds the callback to its current role, origin, launch UUID, native session and work directory. Exit requests an exact worker stop. Returning through the same terminal launcher starts the saved listener only for the retained exit registration. The headless recovery process has neither terminal hook variable.
+- Limits: Stock Claude Code 2.1.335 on macOS, with a worktree-local profile, saved role name, synthetic mailbox and provider. The native reason confirms orderly departure at the prompt. It does not distinguish the two slash aliases from other orderly exits. Rapid return, raw-ID resume, native exit identity and deployment remain open under `PEER-COLLAB.7.3.1.9.7.4.5.2.2.4`, `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3`, `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5` and `PEER-COLLAB.7.3.1.9.7.4.5.4`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The old linked CLI left the listener owned after stock `/exit`. A prototype using `$.process.run` from the native mod shutdown callback failed with “this session has no sandbox.” The configured settings command hook ran while leaving the session sandbox policy in force. It delivered typed `prompt_input_exit`, `resume` and `clear` reasons in isolated controls.
+- [x] **ADDRESSED** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands claude_terminal_owns_the_exact_session_across_launches -- --exact --test-threads=1` passed. `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py` passed after rebuilding. Native `/exit` and `/quit` released their exact listeners. Resume restored the same mailbox and exposed the queued message.
+- [x] **NO REGRESSION** — The stock Claude Code probe verified that `/clear` and abrupt process loss preserved the active listener generation. The linked ownership test kept the headless recovery path separate. `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py` passed after the fixture's shared group cleanup changed to issue its signal once. The existing Claude Code wake unit checks passed four tests with zero failures.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and native lifecycle chapters. The coordinated 17:44 UTC serial warm slot was confirmed in `msg_01a25be729ab7aa08e817f21b979930f`. Broadcast IN under `rb-in-claude-lifecycle-20261209` and OUT under `rb-out-claude-lifecycle-20261209` before the 17:48:30 UTC announced deadline.
+- Commit: REASONBRAID-REPAIR-2111 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.2).

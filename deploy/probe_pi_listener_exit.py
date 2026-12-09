@@ -99,6 +99,7 @@ class Terminal:
         self.process = process
         self.master = master
         self.transcript = transcript
+        self.group_stopped = False
 
     def drain(self):
         if not select.select([self.master], [], [], 0)[0]:
@@ -112,6 +113,14 @@ class Terminal:
 
     def send(self, command):
         os.write(self.master, (command + "\r").encode())
+
+    def kill_group(self):
+        if self.group_stopped:
+            return
+        # Only the isolated fixture owns this process group.
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(self.process.pid, signal.SIGKILL)
+        self.group_stopped = True
 
 
 @contextlib.contextmanager
@@ -129,9 +138,7 @@ def terminal(args, env, transcript_path):
             try:
                 yield session
             finally:
-                # The probe owns this isolated process group, including display children.
-                with contextlib.suppress(ProcessLookupError):
-                    os.killpg(process.pid, signal.SIGKILL)
+                session.kill_group()
                 process.wait(timeout=5)
                 session.drain()
         finally:

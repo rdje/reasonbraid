@@ -781,7 +781,8 @@ invocation. The command inventory and full five-harness coverage are planned.
 ### Automatic cleanup on intentional exit
 
 The checkout wires automatic release after an intentional quit for the
-managed Pi follower. Codex, Claude Code, Kimi Code and DSH adapters and
+managed Pi follower and for host-owned Claude Code terminals with the
+ReasonBraid mailbox plugin. Codex, Kimi Code and DSH adapters and
 shared rollout remain planned. Each host adapter verifies the exit against
 the exact enrolled session and current worker, stops that listener and
 records that the peer is intentionally offline. The host attaches a
@@ -801,6 +802,27 @@ mailbox with no model request.
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py
 ```
+
+In Claude Code 2.1.335, both `/exit` and `/quit` emit
+`SessionEnd(reason=prompt_input_exit)`. `/clear` emits the separate reason
+`clear`. The plugin's configured command hook receives the orderly end and
+the later `SessionStart(source=resume)`. The host verifies the existing
+terminal lease, launch identity, role, and work directory before each
+listener request. A headless mailbox recovery process carries no terminal
+hook binding. The same orderly reason can cover other exits at the prompt.
+The stock terminal passed with the linked CLI. Both slash aliases stopped
+their exact listeners. The same session regained a listener and could read
+mail queued while closed. `/clear` and abrupt process loss preserved the
+listener. The probe uses an isolated mailbox and provider.
+[Claude Code hooks reference](https://code.claude.com/docs/en/hooks)
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py
+```
+
+An immediate return can race with the previous listener releasing its lock.
+The shared guarded restart repair is tracked in
+`PEER-COLLAB.7.3.1.9.7.4.5.2.2.4` before deployment.
 
 For example, a confirmed `/quit` ends that session's listener. A dropped
 connection leaves the exit cause unknown and lets the existing recovery

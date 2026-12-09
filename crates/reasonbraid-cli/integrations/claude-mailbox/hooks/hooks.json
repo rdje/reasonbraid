@@ -1,3 +1,27 @@
 {
-  "modules": ["./register.js"]
+  "modules": ["./register.js"],
+  "hooks": {
+    "SessionEnd": [
+      {
+        "matcher": "prompt_input_exit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"$REASONBRAID_CLAUDE_TERMINAL_RB\" ]; then exec \"$REASONBRAID_CLAUDE_TERMINAL_RB\" mailbox listener claude-session-hook; fi"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"$REASONBRAID_CLAUDE_TERMINAL_RB\" ]; then exec \"$REASONBRAID_CLAUDE_TERMINAL_RB\" mailbox listener claude-session-hook; fi"
+          }
+        ]
+      }
+    ]
+  }
 }

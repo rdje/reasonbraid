@@ -54641,18 +54641,22 @@ silently promoted.
                           assertion and can use the same test helper.
                         Verification: the stock frontend grant and arrival
                           controls passed with the prior linked CLI. The
-                          new ACP launcher verification remains in
+                          new ACP launcher verification passed in
                           `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3`.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2`
                         Status: `pending` — qualify the supported DSH Web or desktop owner signal.
+                        Owner: engineering, next product slice after the linked ACP verification.
                         Acceptance: bind human departure and exact return in
                           a stock interactive DSH frontend via a documented
                           owner capability or scoped command. Keep unrelated
                           browser closure and background recovery independent.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3`
-                        Status: `pending` — link and verify the enrolled DSH ACP launcher.
-                        Owner: engineering, queued warm Rust window with the
-                          exact native exit guard qualification.
+                        Status: `done` — link and verify the enrolled DSH ACP launcher.
+                        Owner: engineering, REASONBRAID-REPAIR-2123 after clean `69389d2c1`.
+                        Verification: exact explicit close, resumed queued
+                          mail, transport EOF and operator stop all passed
+                          through the rebuilt CLI with stock DSH ACP.
+                        Commit: REASONBRAID-REPAIR-2123.
                         Acceptance: run `deploy/probe_dsh_host_mailbox_wake.py --owner-lifecycle`
                           with the rebuilt checkout CLI. Exercise pending
                           mail, manual stop, EOF and exact lease release.
@@ -54960,12 +54964,12 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3` | `pending` | Close the rebuilt DSH ACP owner lifecycle verification. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2` | `pending` | Identify the supported Web and desktop owner signal for deliberate DSH departure and exact return. |
+| 1vin30 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3` | `done` | The linked stock DSH ACP profile passed exact close and return while preserving the listener on ordinary EOF. |
 | 1vin29 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6` | `done` | The linked guard refused stale identities and restored the matching session after the old owner drained. |
 | 1vin28 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2` | `done` | The paired stock Codex launcher passed intentional listener release, quiet exact return and abrupt-loss preservation. |
 | 1vin27 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.1` | `done` | Stock Codex confirmed exact quiet reattachment and distinguished deliberate terminal close from transport loss. |
 | 1vin26 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7` | `pending` | Retain verified native departures when the current supervisor is between workers. |
-| 1vin24 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2` | `pending` | Qualify explicit DSH departure and return from Web or desktop. |
 | 1vin23 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.1` | `done` | The checkout observes exact ACP close and return; the stock frontend binding preserved wake and ownership. |
 | 1vin21 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5` | `done` | The checkout stores the native identity and requires an exact match to resume a retained exit. |
 | 1vin19 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.1` | `done` | Stock DSH reported identical disposal on ACP close and EOF and exposed no Web exit slash alias. |
@@ -101544,3 +101548,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — With the same rebuilt `rb`, `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py`, `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py` and `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --linked` each exited 0. Stock Pi and Claude Code preserved their listener on reload or clear and abrupt loss as applicable. Stock Kimi Code did so on `/new` and on quitting the unrelated new session. All three restored queued mail when the enrolled session returned.
 - [x] **LOCKSTEP** — Clarify what the guarded CLI reports for updated and historical records and link the currently verified launcher paths. Close the separate DSH ACP linked record next.
 - Commit: REASONBRAID-REPAIR-2122 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.6).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2123 | Verify the enrolled DSH ACP owner's listener lifecycle
+- Behavior: An enrolled stock DSH ACP connection reports exact intentional closure when the native server acknowledges an explicit close from the owning frontend. The exact subsequent resume restores the listener and exposes mail queued after that departure. Transport EOF and unrelated sessions leave the existing listener in place.
+- Limits: Stock DSH 0.2.2-rc.5 with one private enrolled ACP connection and a synthetic mailbox. Web and desktop owner observations and shared rollout remain pending. A confirmed exit during a supervisor worker gap remains separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE** — The stock generic `agent/disposed` observation is the same after a successful explicit close and a clean transport EOF. Correlate a successful native reply to the owning connection's exact close or resume request for the enrolled session.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-lifecycle` exited 0 with the rebuilt checkout `rb` from R2121. Exact close released the worker and retained its session identity. An arriving message left the exit intact. A later exact resume started a new worker and returned that message. Closing the replacement retained its new registration.
+- [x] **NO REGRESSION** — The same passing linked probe closed a different DSH session, dropped the owning ACP transport and received a native refusal of a duplicate resume. Each preserved the original registration. A later operator stop cleared the retained exit and the native resume left the listener stopped. Lifecycle actions sent no model request.
+- [x] **LOCKSTEP** — Record the stock and exact CLI behavior in the mdBook's ACP recipe. Continue with the stock Web and desktop owner signals.
+- Commit: REASONBRAID-REPAIR-2123 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3).

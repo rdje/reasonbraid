@@ -567,9 +567,13 @@ once the ACP client owns the session. Temporary recovery remains with the
 independent mailbox listener. Automatic listener lifecycle for the stock
 Web and desktop frontends is tracked separately.
 
-The stock DSH frontend binding passed the focused wake check. The rebuilt
-checkout CLI then passed explicit ACP close, exact resume with queued
-mail, and preservation of the listener after transport loss.
+The stock DSH 0.2.2-rc.5 frontend binding passed the focused wake check.
+With the rebuilt CLI, closing the enrolled session released the listener
+and left it stopped while mail arrived. Resuming that session restored the
+listener and exposed the queued message. Closing another DSH session,
+dropping the transport and a rejected resume preserved the listener's
+original registration. Reopening after an operator stop preserved the stop.
+The lifecycle probe issued no model request.
 [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract).
 
 ```bash

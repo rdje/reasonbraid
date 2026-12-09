@@ -1,8 +1,8 @@
 //! Own and recover one mailbox worker in an independent terminal.
 
 use super::{
-    listener_path, listener_should_run, listener_status, mailbox_role_name, role_mailbox,
-    ActivityVerbosity, ListenerStreamState,
+    clear_listener_session_exit, listener_path, listener_should_run, listener_status,
+    mailbox_role_name, role_mailbox, ActivityVerbosity, ListenerStreamState,
 };
 use crate::{state_store::MailboxRecord, CliError, Config, StateFile};
 use clap::ValueEnum;
@@ -144,6 +144,7 @@ pub async fn run_listener_supervisor(
                 "A mailbox listener already owns this binding.".into(),
             ));
         }
+        clear_listener_session_exit(&path.join("managed"))?;
         control.publish(b"running")?;
         lease.publish(generation.as_bytes())?;
         (lease, control.into_reader())

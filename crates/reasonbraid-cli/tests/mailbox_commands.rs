@@ -5982,13 +5982,84 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
     );
     assert_stop("same-role", Some(replacement_registration), false).await;
     assert_eq!(owner_status("primary", false).await, restarted_status);
-    restarted.kill().await.unwrap();
+    let assert_exit = async |registration: &str, requested: bool| {
+        let (ok, out, err) = rb_with_input(
+            &fixture,
+            None,
+            &[
+                "mailbox",
+                "listener",
+                "stop",
+                "--as",
+                "primary",
+                "--session-exit",
+                "--if-registration",
+                registration,
+            ],
+            None,
+        )
+        .await;
+        assert!(ok, "{err}");
+        assert_eq!(
+            serde_json::from_str::<Value>(&out).unwrap(),
+            json!({"stop_requested": requested})
+        );
+    };
+    let restarted_registration = restarted_worker["registration"].as_str().unwrap();
+    assert_exit(replacement_registration, false).await;
+    assert!(owner_status("primary", true).await["session_exit"].is_null());
+    assert_exit(restarted_registration, true).await;
+    assert!(
+        tokio::time::timeout(Duration::from_secs(5), restarted.wait())
+            .await
+            .unwrap()
+            .unwrap()
+            .success()
+    );
+    assert_eq!(
+        owner_status("primary", true).await["session_exit"]["registration"],
+        restarted_registration
+    );
+    assert_eq!(
+        std::fs::read(
+            directory
+                .join("listeners")
+                .join(binding)
+                .join("managed/control/state.json")
+        )
+        .unwrap(),
+        b"stop"
+    );
+
+    let (mut resumed, _resumed_notices) = start("primary", true).await;
+    let resumed_status = owner_status("same-role", true).await;
+    assert!(resumed_status["session_exit"].is_null());
+    let resumed_registration = resumed_status["owner"]["worker"]["registration"]
+        .as_str()
+        .unwrap();
+    assert_exit(resumed_registration, true).await;
+    assert!(tokio::time::timeout(Duration::from_secs(5), resumed.wait())
+        .await
+        .unwrap()
+        .unwrap()
+        .success());
     assert_stop("primary", None, false).await;
+    assert!(owner_status("primary", true).await["session_exit"].is_null());
+    // An older supervisor can replace the worker without clearing an exit record.
+    std::fs::write(
+        directory
+            .join("listeners")
+            .join(binding)
+            .join("managed/session-exit/state.json"),
+        restarted_registration,
+    )
+    .unwrap();
+    assert!(owner_status("primary", true).await["session_exit"].is_null());
     assert_stream("primary", false, false, None).await;
     independent.kill().await.unwrap();
     assert_eq!(
         *requests.lock().await,
-        [role.clone(), other, role.clone(), role]
+        [role.clone(), other, role.clone(), role.clone(), role]
     );
     assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
     server.abort();

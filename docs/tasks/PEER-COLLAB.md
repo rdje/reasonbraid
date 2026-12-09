@@ -54352,12 +54352,28 @@ silently promoted.
                       changing the role's state. Preserve the existing manual
                       stop behavior and verify an exact stop through the CLI.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2`
-                    Status: `pending` — retain intentional offline state and restore on verified resume.
+                    Status: `active` — retain intentional offline state and restore on verified resume.
                     Owner: engineering, after `.7.3.1.9.7.4.5.2.1`.
                     Acceptance: bind the stop to a native session and verified
                       exit source. Record its expected absence and allow one
                       new watcher on verified resume. Preserve manual stop,
                       wake policy, active holds and the saved mailbox identity.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.1`
+                      Status: `done` — record the intentionally exited worker alongside the stop request.
+                      Owner: engineering, REASONBRAID-REPAIR-2107 after clean `aef29822`.
+                      Acceptance: retain the existing stop control bytes so
+                        running supervisors can exit normally. Record the
+                        matched worker registration as the exit origin. Expose
+                        it only with a committed stop and clear it before a
+                        new run or on an overriding operator stop. Verify an
+                        incorrect generation cannot record an exit.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.2`
+                      Status: `pending` — reopen the expected offline binding only after verified native resume.
+                      Owner: engineering, after `.7.3.1.9.7.4.5.2.2.1`.
+                      Acceptance: consume the exact retained exit registration
+                        under the control lock and start one new listener
+                        for its resumed native session. Ignore late or repeated
+                        resume evidence and preserve a manual stop or hold.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3`
                   Status: `pending` — bind supported native exit and resume observations.
                   Owner: engineering, per-harness adapter work after `.7.3.1.9.7.4.5.2`.
@@ -54668,7 +54684,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2` | `pending` | Use native exit evidence to record intentional offline state and restore the listener on verified resume. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.2` | `pending` | Allow one listener restart after a verified resume matching the committed exit registration. |
+| 1vin5 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.1` | `done` | The linked CLI retains exact intentional exit state while preserving the ordinary stop control. |
 | 1vin4 | `PEER-COLLAB.7.3.1.9.7.4.5.2.1` | `done` | The linked CLI can stop the exact observed worker and refuses a stale, foreign or legacy registration. |
 | 1vin3 | `PEER-COLLAB.4.6.2.6.7.4.3.3` | `pending` | Collect Guide 35 confirmations and verify readers when absent peers reconnect. |
 | 1vin2 | `PEER-COLLAB.4.6.2.6.7.4.3.2` | `done` | Guide 35 and automatic receipts are live. The passive refresh, body read, replay and ACK passed. |
@@ -101040,3 +101057,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same test left a replacement and legacy owner running when supplied a stale registration, preserved the independent role and saved enrollment, and passed the unguarded stop for a reconnecting listener. `python3 -B scripts/project_env.py cargo fmt --all -- --check` passed.
 - [x] **LOCKSTEP** — The CLI chapter describes the flag, `stop_requested:false` result and ownership verification. The host monitor and per-harness triggers remain in the owned follow-ups.
 - Commit: REASONBRAID-REPAIR-2106 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.2.2.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2107 | Retain a matched session exit alongside the stop control
+- Behavior: The checkout CLI accepts a worker-matched `--session-exit` stop and retains its registration. An explicit listener start or an overriding operator stop clears the exit record. The control file still carries the established `stop` bytes.
+- Limits: The test uses an explicit invocation with verified fixture registrations. The native adapters, automatic resume, rollout and complete five-harness verification remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE** — The existing control record stores `running` or `stop`. Its readers compare those exact bytes. Putting the exit reason there would change the control contract for running supervisors. A separate registration record can precede the stop publication under the same lock.
+- [x] **ADDRESSED** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_listener_excludes_aliases_and_can_restart_after_owner_exit -- --exact --test-threads=1` passed with one pass and zero failures. The CLI refused a stale exit, retained the exact registration after the worker stopped, and the fixture verified the existing `stop` bytes.
+- [x] **NO REGRESSION** — The same test cleared the marker on an explicit restart and an operator stop, suppressed a retained older marker when a replacement had registered, and preserved the saved role and unrelated worker. `cargo fmt --all` and `git diff --check` completed for these files.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and private control storage chapters. Broadcast OUT with `rb-out-listener-exit-20261209` at 15:58 UTC, before the 16:05 deadline. The resume check window was requested in `msg_01a25b86974473628026bcaa9f89d506`.
+- Commit: REASONBRAID-REPAIR-2107 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.1).

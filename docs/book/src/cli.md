@@ -1269,6 +1269,19 @@ workers. Use `status --stream --owner` to verify ownership release after a
 successful stop. The host will use this guard when wiring verified harness
 exits to managed cleanup.
 
+After verifying an intentional native exit, the host can use the checkout
+CLI's guarded stop with `--session-exit`:
+
+```bash
+rb mailbox listener stop --as myproject-agent --if-registration "$REGISTRATION_ID" --session-exit
+```
+
+Once the stop is recorded, `status --stream --owner` reports the departed
+worker's ID in `session_exit.registration`. Check `owned: false` to confirm
+the worker released its lock. An ordinary operator stop or an explicit
+listener start clears the exit record. Automatic detection and resume are
+separate implementation steps.
+
 Before enabling automatic read receipts, upgrade active background
 mailbox readers to the metadata-capable CLI. Installing `rb` updates the
 binary selected by PATH. Restart an active managed worker with its saved

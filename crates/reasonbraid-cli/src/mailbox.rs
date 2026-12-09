@@ -991,7 +991,14 @@ pub fn run_listener_status(
     let path = listener_path(cfg, &api, &role);
     let (mut status, lock) = if with_stream {
         let observation = listener_status(&path)?;
-        (json!(&observation), observation.lock)
+        let mut status = json!(&observation);
+        let managed = path.join("managed");
+        if MailboxRecord::read_current(&managed.join("control"))?.as_deref() == Some(b"stop") {
+            if let Some(registration) = listener_exit_registration(&managed)? {
+                status["session_exit"] = json!({"registration": registration.to_string()});
+            }
+        }
+        (status, observation.lock)
     } else {
         let lock = MailboxRecord::held_lock(&path)?;
         (json!({"owned": lock.is_some()}), lock)
@@ -1315,6 +1322,7 @@ pub async fn run_managed_listener(
         let worker = listener_worker::publish(&managed)?;
         let registration = MailboxRecord::open_with_observers(&managed)?;
         if supervisor.is_none() {
+            clear_listener_session_exit(&managed)?;
             record.publish(b"running")?;
         }
         (
@@ -1399,6 +1407,73 @@ pub fn run_listener_stop_with_registration(
     explicit_server: bool,
     registration: Option<uuid::Uuid>,
 ) -> Result<String, CliError> {
+    request_listener_stop(
+        cfg,
+        state,
+        selected_role,
+        explicit_server,
+        registration,
+        false,
+    )
+}
+
+/// Stop the exact registered worker observed during a verified native session exit.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub fn run_listener_session_exit(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    registration: uuid::Uuid,
+) -> Result<String, CliError> {
+    request_listener_stop(
+        cfg,
+        state,
+        selected_role,
+        explicit_server,
+        Some(registration),
+        true,
+    )
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn listener_exit_registration(managed: &std::path::Path) -> Result<Option<uuid::Uuid>, CliError> {
+    let Some(record) = state_store::MailboxRecord::read_current(&managed.join("session-exit"))?
+        .filter(|bytes| !bytes.is_empty())
+    else {
+        return Ok(None);
+    };
+    let registration = std::str::from_utf8(&record)
+        .ok()
+        .and_then(|value| uuid::Uuid::parse_str(value).ok())
+        .ok_or_else(|| CliError::state("Invalid managed listener session exit.".into()))?;
+    let expected = registration.to_string();
+    Ok(listener_worker::last_registered(managed)?
+        .is_some_and(|worker| worker.registration_id() == expected)
+        .then_some(registration))
+}
+
+// Callers hold the managed control lock when changing the exit record.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn clear_listener_session_exit(managed: &std::path::Path) -> Result<(), CliError> {
+    use state_store::MailboxRecord;
+
+    let path = managed.join("session-exit");
+    if MailboxRecord::read_current(&path)?.is_some_and(|bytes| !bytes.is_empty()) {
+        MailboxRecord::open(&path)?.publish(b"")?;
+    }
+    Ok(())
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn request_listener_stop(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    registration: Option<uuid::Uuid>,
+    session_exit: bool,
+) -> Result<String, CliError> {
     use state_store::MailboxRecord;
 
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
@@ -1408,24 +1483,35 @@ pub fn run_listener_stop_with_registration(
     let has_owner = || -> Result<bool, CliError> {
         Ok(MailboxRecord::is_owned(&supervisor)? || MailboxRecord::is_owned(&managed)?)
     };
-    let stop_requested = if has_owner()? {
-        let control = MailboxRecord::open(&managed.join("control"))?;
-        // A replacement worker needs this lock to publish its registration.
-        let active = match registration {
-            Some(registration) => {
-                let expected = registration.to_string();
-                listener_worker::observe(&managed)?
-                    .is_some_and(|worker| worker.registration_id() == expected)
+    let manual_stop = registration.is_none();
+    let stop_requested =
+        if has_owner()? || (manual_stop && listener_exit_registration(&managed)?.is_some()) {
+            let control = MailboxRecord::open(&managed.join("control"))?;
+            // A replacement worker needs this lock to publish its registration.
+            let active = match registration {
+                Some(registration) => {
+                    let expected = registration.to_string();
+                    listener_worker::observe(&managed)?
+                        .is_some_and(|worker| worker.registration_id() == expected)
+                }
+                None => has_owner()?,
+            };
+            if !session_exit && (manual_stop || active) {
+                clear_listener_session_exit(&managed)?;
             }
-            None => has_owner()?,
+            if active && control.load()?.as_deref() != Some(b"stop") {
+                if session_exit {
+                    let exited = registration.expect("session-exit stops require a registration");
+                    MailboxRecord::open(&managed.join("session-exit"))?
+                        .publish(exited.to_string().as_bytes())?;
+                }
+                // Until this publication, readers ignore the staged exit registration.
+                control.publish(b"stop")?;
+            }
+            active && (!session_exit || listener_exit_registration(&managed)? == registration)
+        } else {
+            false
         };
-        if active && control.load()?.as_deref() != Some(b"stop") {
-            control.publish(b"stop")?;
-        }
-        active
-    } else {
-        false
-    };
     Ok(format!("{}\n", json!({"stop_requested": stop_requested})))
 }
 

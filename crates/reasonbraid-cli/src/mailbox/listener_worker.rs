@@ -20,6 +20,11 @@ impl WorkerRegistration {
     pub(super) fn registration_id(&self) -> &str {
         &self.registration
     }
+
+    fn read(bytes: &[u8]) -> Result<Self, CliError> {
+        serde_json::from_slice(bytes)
+            .map_err(|error| CliError::state(format!("Invalid managed mailbox worker: {error}")))
+    }
 }
 
 #[derive(Deserialize, Serialize)]
@@ -71,9 +76,15 @@ pub(super) fn observe(managed: &Path) -> Result<Option<WorkerRegistration>, CliE
     {
         return Ok(None);
     }
-    serde_json::from_slice(&bytes)
-        .map(Some)
-        .map_err(|error| CliError::state(format!("Invalid managed mailbox worker: {error}")))
+    WorkerRegistration::read(&bytes).map(Some)
+}
+
+/// Read the last published worker identity, even after it releases its locks.
+pub(super) fn last_registered(managed: &Path) -> Result<Option<WorkerRegistration>, CliError> {
+    MailboxRecord::read_current(&managed.join(WORKER))?
+        .as_deref()
+        .map(WorkerRegistration::read)
+        .transpose()
 }
 
 #[cfg(target_os = "linux")]

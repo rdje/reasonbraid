@@ -137,6 +137,13 @@ to a different binding. The worker checks that lease through an open local
 directory. A stop request shares the same role-scoped control record, so it
 also applies between workers.
 
+A checked session-exit stop stores the observed worker registration beside
+the control record before publishing `stop`. A status reader displays that
+exit only after the control records a stop and the last worker registration
+matches. Startup and explicit manual stops clear the recorded reason while
+holding the control lock. The ordinary `stop` bytes remain readable by
+an earlier supervisor.
+
 A managed worker publishes its latest 32 display events beneath its local
 registration. The record carries connection changes, waiting counts and
 pagination. It contains no message IDs or bodies. `rb mailbox listener follow`

@@ -2314,8 +2314,10 @@ Commands, exact custody and limits are in
 
 Review generated artifacts about once per day. Check `release`,
 `debug/incremental`, and `debug/deps` in both the current `target/cargo-build`
-layout and the legacy `target` layout. The latest sweep and its retained
-evidence are recorded in `docs/ARTIFACT_CLEANUP.md`.
+layout and the legacy `target` layout. Include top-level `target` logs and
+binaries and the project's script bytecode. Record a zero-removal review when
+no verified deletion candidates remain. Find the latest result in
+`docs/ARTIFACT_CLEANUP.md`.
 For Python bytecode, verify that each selected file is ignored and has a
 tracked source in this checkout. Check that the selected files are gone
 and regenerate a representative cache file under a disposable `target/`

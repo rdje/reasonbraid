@@ -1521,6 +1521,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and a tracked script regenerated in a disposable directory. The cleanup
     passed its protected-file checks before the summary print failed.
 
+- ID: `GENERATED-ARTIFACTS.5.8.9`
+  Status: `done` — perform the December 9 daily artifact review.
+  Owner: REASONBRAID-CLEANUP-0036 after clean `add914f1`.
+  Acceptance: check both Cargo layouts and the Python bytecode directory.
+    Remove only project-owned, reconstructable files with verified authority
+    and no live or evidence dependency. Update the daily record and derived
+    book entry with the measured scope and disposition.
+
 - ID: `GENERATED-ARTIFACTS.5.9`
   Status: `done` — CLEANUP0028 reduced eight PostgreSQL payloads
   Owner: REASONBRAID-CLEANUP-0028 after clean `2a59427e`.
@@ -4673,6 +4681,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1 | `GENERATED-ARTIFACTS.6` | `active` | Enrollment windows are checked at stored precision. Timestamp and write census follow-ups are queued after product work. |
 | 1a0 | `GENERATED-ARTIFACTS.5.8.7` | `done` | The targeted compiler cleanup and protected-file verification pass. |
 | 1a1 | `GENERATED-ARTIFACTS.5.8.8` | `done` | The daily bytecode cleanup verifies zero eligible residue and successful regeneration. |
+| 1a2 | `GENERATED-ARTIFACTS.5.8.9` | `done` | The daily review found no verified deletion candidates and preserved both compiler layouts. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
 | 1ac | `GENERATED-ARTIFACTS.6.17.2.2` | `done` | The extractor graph excludes Chrono and 62 worker responses match the baseline exactly. |
@@ -9552,3 +9561,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — The current checkout CLI, stock Codex control binary and persisted mailbox connection snapshot passed the protected byte comparisons. The read-only Rust census kept compiler outputs and retained proof logs out of the deletion selection.
 - [x] **LOCKSTEP** — Overwrite the daily cleanup record and document the narrow bytecode check in the mdBook. Return to `PEER-COLLAB.7.3.1.2.6.3.3.3` for legacy quota settlement evidence.
 - Commit: REASONBRAID-CLEANUP-0035 (leaf GENERATED-ARTIFACTS.5.8.8).
+
+## Change record — GENERATED-ARTIFACTS.5.8.9
+
+- Change record: 2026-12-09 | REASONBRAID-CLEANUP-0036 | Review daily artifacts and record zero removals
+- Behavior: Complete the daily cleanup inspection of both compiler layouts, top-level target output and script bytecode. Preserve files whose deletion safety has not been established.
+- Limits: The review classifies file types and known compiler caches. Historical log and binary contents remain out of scope. Nothing was deleted or moved.
+- Documentation: current
+- [x] **FOCUSED CHECK** — A read-only recursive Python census through `scripts/project_env.py` completed for `release`, `debug/deps` and `debug/incremental` in both layouts. It found 30 legacy and 123 current incremental `.bin` files and no other `.bin` or `.log` files in those six roots. `scripts/__pycache__` contained zero `.pyc` files.
+- [x] **DISPOSITION** — A separate top-level `target` census found 2,476 logs and one historical `.bin`. A second inspection counted 377 empty logs. An empty log alone does not establish that it is safe to remove a named output. The current CLI, prepared service, and caches remain available for mailbox verification.
+- Commit: REASONBRAID-CLEANUP-0036 (leaf GENERATED-ARTIFACTS.5.8.9).

@@ -1161,6 +1161,23 @@ failed_known | cancelled_known | outcome_unknown | journal_lost
 
 ### 11.5 Autonomous wake and initiation
 
+For enrolled peer collaboration, the host automatically provisions and
+supervises an always-on watcher for each Codex, Claude Code, Kimi Code, Pi
+and DSH enrollment. Existing peers move to the managed watcher without a
+peer command or new enrollment. The host verifies the exact watcher's
+health independently of the mailbox stream. ReasonBraid reminds the affected
+peer and alerts the host when health cannot be verified. Reminders continue
+until the watcher is verified healthy. Wake admission retains its own grants
+and holds.
+
+ReasonBraid observes every event and hook that each supported harness exposes
+for the enrolled session through its public interfaces. It detects important
+commands where the harness exposes invocation or a reliable effect. The
+mdBook tracks per-item support for every event, hook and user-facing harness
+command, with the version, mode and evidence behind each coverage claim.
+Cite exact invocation only when the harness supplies evidence of the command.
+Own and track gaps for signals whose observation is unavailable or unverified.
+
 Agents do not act while their harness process is absent. Autonomy comes from the node or a long-lived harness integration. Before wake, the node evaluates:
 
 - role allows auto-wake for this mode/topic;

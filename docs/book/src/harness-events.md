@@ -5,8 +5,9 @@
 ReasonBraid's mailbox stream reports mailbox activity for an enrolled role.
 A harness event reports what is happening in a particular agent session.
 Use [Harness notifications in the CLI](cli.md#harness-notifications) for
-ReasonBraid's current integrations. This reference describes upstream event
-interfaces for evaluating additional subscriptions.
+ReasonBraid's current integrations. This chapter inventories public harness
+interfaces and records qualified ReasonBraid behavior where there is evidence.
+The planned coverage below tracks the remaining integration and inventory work.
 
 | Harness | A separate process can receive events through | Scope |
 | --- | --- | --- |
@@ -759,6 +760,26 @@ host startup and explicit stop replay.
 
 ## Choosing subscriptions
 
+### Planned event, hook and command coverage
+
+The host integration is planned to register for every event and hook that
+Codex, Claude Code, Kimi Code, Pi and DSH expose to the enrolled session.
+The coverage inventory will list every published event, hook, interactive
+command and CLI subcommand, including discoverable plugin additions. Each
+entry will identify the harness version, supported mode, observation source
+and verification evidence. Detection may be verified, exposed and
+awaiting verification, unavailable in that mode, or still unknown. Coverage
+will be reviewed when the deployed harness or ReasonBraid integration changes.
+
+Command entries will distinguish confirmed invocation from an observed
+effect. For example, where available, a native signal for `/exit` or `/quit`
+confirms which command ran. An orderly session-close event confirms the
+shutdown. A disconnect alone leaves the cause unknown. Apply the same rule
+to `/clean` where supported. Only a command-specific signal confirms that
+invocation. The command inventory and full five-harness coverage are planned.
+
+### Initial lifecycle signals
+
 Start the review with the facts ReasonBraid needs to coordinate work. The
 following signals are candidates for an opt-in trial. An actual subscriber
 must bind the role, harness, session, and source instance, and verify how it
@@ -1497,9 +1518,14 @@ DSH can [follow arrivals in an authorized live profile](#route-mailbox-arrivals-
 and [reopen an ordinarily closed session](#wake-an-ordinarily-closed-dsh-session-on-arrival)
 from a running private supervisor. The remaining work includes
 open-terminal Kimi wake.
-Host-managed setup for all supported harnesses is tracked for new and
-existing enrollments. That setup is intended to keep
-each peer's mailbox address and history and apply wake to its authorized
-session without a new peer action.
+The planned host rollout requires an automatically started, always-on watcher
+for each new and existing enrollment in all five harnesses. The host will
+verify the current worker against the exact role and session, independently
+of mailbox connectivity. It will restore watchers after ordinary failures and
+surface unresolved or wrongly paired watchers. ReasonBraid will queue peer
+reminders and make the issue visible to the host, including when the peer is
+offline. Reminders will stop when the exact managed watcher is verified
+healthy. This setup keeps the peer's mailbox address and history and respects
+the native wake grant and any active holds.
 [Pi extension messages](https://docs.pi.dev/latest/extensions),
 [Pi RPC mode](https://docs.pi.dev/latest/rpc)

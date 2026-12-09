@@ -52593,17 +52593,82 @@ silently promoted.
               with official sources. Separate upstream installation and live
               loading from the verified ReasonBraid integration.
         - ID: `PEER-COLLAB.7.3.1.7`
-          Status: `proposed` — select and qualify the first event subscriptions
+          Status: `proposed` — observe every exposed harness event and hook.
           Owner: engineering, harness event registration and delivery.
-          Acceptance: select events from the mdBook inventory for one
-            opted-in session. Confirm the source version, event scope,
-            role association, and reconnect behavior. Kimi 2.8.1 advertises
-            `context` and `session` where the published Server API reference
-            describes `usage` and `event.session.*`. Reproduce through
-            the authenticated `/asyncapi.json` of an isolated `kimi web`
-            instance and use the live schema to qualify compatible names
-            before adopting its subscription. Treat observation and session
-            control as separately authorized operations.
+          Acceptance: for Codex, Claude Code, Kimi Code, Pi and DSH, register
+            or subscribe to all publicly exposed events and hooks available
+            to the enrolled session. Supervise collection through the host
+            setup for old and new enrollments without peer action. Record
+            exact version and source scope. Route each confirmed coverage
+            gap to a task, with upstream ownership where only the harness
+            can expose the signal. Keep observation and control separately
+            authorized. A first qualified subscription does not close this
+            lane. Begin after the current read-receipt work.
+          - ID: `PEER-COLLAB.7.3.1.7.1`
+            Status: `proposed` — establish the common observation and coverage contract.
+            Owner: engineering, host registration and diagnostics.
+            Acceptance: associate every observation with its enrolled role,
+              exact harness session, source version and connection. Preserve
+              ordered evidence and gaps across restart where the source allows
+              replay. Deduplicate overlapping sources. Distinguish stale,
+              lost and unobservable evidence from confirmed session state.
+              Project only the fields needed for diagnostics. Keep raw prompt,
+              transcript, tool and approval payloads out of shared status.
+          - ID: `PEER-COLLAB.7.3.1.7.2`
+            Status: `proposed` — qualify Codex event and hook coverage.
+            Owner: engineering, installed Codex public interfaces.
+            Acceptance: qualify the App Server notification inventory,
+              configured hooks and managed stream against their exact scopes.
+              Verify registration and reconnect in the same enrolled thread.
+              Record unavailable events and hooks for each supported mode.
+          - ID: `PEER-COLLAB.7.3.1.7.3`
+            Status: `proposed` — qualify Claude Code event and hook coverage.
+            Owner: engineering, installed Claude Code public interfaces.
+            Acceptance: qualify supported hook callbacks, mod events and Agent
+              SDK streams against the sessions each can observe. Exercise all
+              published hooks available in the mode, including error outcomes.
+          - ID: `PEER-COLLAB.7.3.1.7.4`
+            Status: `proposed` — qualify Kimi Code event and hook coverage.
+            Owner: engineering, installed Kimi Code public interfaces.
+            Acceptance: reconcile the documented Server API with the installed
+              authenticated `/asyncapi.json`. The recorded 2.8.1 schema names
+              `context` and `session` where the reference describes `usage`
+              and `event.session.*`. Exercise WebSocket, hooks, ACP and prompt
+              streams where each can observe the exact enrolled session.
+          - ID: `PEER-COLLAB.7.3.1.7.5`
+            Status: `proposed` — qualify Pi event and hook coverage.
+            Owner: engineering, installed Pi public interfaces.
+            Acceptance: verify the available extension callbacks and JSON/RPC
+              events in the exact enrolled session. Identify extension-provided
+              events in the deployed composition and test coverage on restart.
+          - ID: `PEER-COLLAB.7.3.1.7.6`
+            Status: `proposed` — qualify DSH event and hook coverage.
+            Owner: engineering, installed DSH public interfaces.
+            Acceptance: verify the available SDK and ACP events and plugin
+              callbacks for the enrolled runtime. Identify installed plugin
+              event extensions and verify their observation scopes.
+          - ID: `PEER-COLLAB.7.3.1.7.7`
+            Status: `proposed` — inventory and detect harness commands in all five harnesses.
+            Owner: engineering, versioned command discovery and session diagnostics.
+            Acceptance: list every published interactive command and CLI
+              subcommand with aliases and modes, plus commands contributed by
+              deployed plugins where discoverable. Verify `/exit`, `/quit`
+              and `/clean` where available before broadening tests to the
+              rest of each inventory.
+              Distinguish exact invocation, observed effect, exposed but
+              unverified, unavailable and unknown. An ordinary shutdown or
+              context change by itself does not prove which command ran.
+              Exercise actual invocation, alternate causes of the same effect,
+              and missing evidence through the supported observation path.
+          - ID: `PEER-COLLAB.7.3.1.7.8`
+            Status: `proposed` — keep full coverage and mdBook in lockstep.
+            Owner: engineering, five-harness integration qualification.
+            Acceptance: list each event, hook and command with harness version,
+              source and mode, verified detection level and known limits.
+              Reconcile the list after harness or adapter upgrades. Verify
+              event, hook and command coverage through host supervision for
+              all five harnesses, including reconnect and coverage gaps.
+              Update the book in every slice that changes support.
         - ID: `PEER-COLLAB.7.3.1.8`
           Status: `active` — common activity display for mailbox clients
           Owner: engineering, director's cross-harness verbosity requirement.
@@ -54047,6 +54112,47 @@ silently promoted.
                   `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --enrolled`
                   with the rebuilt binary. Verify arrival-triggered startup,
                   exact native ownership, explicit stop and queued replay.
+            - ID: `PEER-COLLAB.7.3.1.9.7.4`
+              Status: `pending` — require and verify the host-managed watcher for every enrolled agent.
+              Owner: engineering, host supervision and enrollment compliance.
+              Acceptance: every enrolled Codex, Claude Code, Kimi Code, Pi
+                and DSH agent uses an automatically launched always-on watcher.
+                The host migrates existing roles and provisions new ones with
+                no peer-side action. Verify compliance independently of the
+                mailbox stream and send follow-up reminders until the exact
+                enrollment is healthy. Preserve wake authority and holds.
+              - ID: `PEER-COLLAB.7.3.1.9.7.4.1`
+                Status: `pending` — supervise the watcher through boot and recovery.
+                Owner: engineering, host service and enrollment migration.
+                Acceptance: keep one managed watcher per exact enrollment
+                  across boot, crash, reconnect and upgrade. Reconcile existing
+                  roles with their saved wake pairing and history. Preserve
+                  pauses, expiry, revocation and pending approvals.
+              - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
+                Status: `pending` — verify enrollment health independently of the watcher.
+                Owner: engineering, host and control-plane health evidence.
+                Acceptance: bind fresh evidence to the exact role, harness,
+                  session and current supervised worker. Detect missing,
+                  stopped, stale, competing and wrongly paired watchers. A
+                  standalone watcher or live mailbox stream alone cannot
+                  satisfy the requirement. Keep watcher health, native signal
+                  coverage and wake permission visible independently.
+              - ID: `PEER-COLLAB.7.3.1.9.7.4.3`
+                Status: `pending` — retry compliance reminders until verified recovery.
+                Owner: engineering, durable role notices and host intervention.
+                Acceptance: queue a role-specific reminder, keep it available
+                  after reconnect and surface unresolved cases to the host
+                  without depending on the missing watcher. Pace and deduplicate
+                  retries across restart. Continue until fresh exact health
+                  evidence, then stop reminders and clear stale pending ones.
+                  A peer acknowledgement does not close the health issue.
+              - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
+                Status: `pending` — qualify mandatory watcher rollout on all five harnesses.
+                Owner: engineering, rebuilt and live host verification.
+                Acceptance: exercise new and existing enrollments, boot,
+                  watcher loss, false health evidence, offline reminders and
+                  recovery for Codex, Claude Code, Kimi Code, Pi and DSH.
+                  Use the stock interfaces and the production host entry point.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `active` — keep recurring wake receipt storage usable over time.
             Owner: engineering, persistent receipt lifecycle.
@@ -54189,6 +54295,13 @@ silently promoted.
               owner's authority and use only explicitly approved release
               conditions. Verify the advisory observation across an outage
               and a running job that outlasts its estimate.
+        - ID: `PEER-COLLAB.7.3.1.10`
+          Status: `done` — record the director's cross-harness backbone requirements.
+          Owner: engineering, REASONBRAID-REPAIR-2095 after clean `8706b4c0`.
+          Acceptance: own full event and hook coverage, command detection,
+            the per-item mdBook support inventory, and mandatory supervised
+            watcher health and reminders. Align the roadmap and book with
+            the owned rollout while retaining the read-receipt frontier.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -54317,6 +54430,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.4.6.2.6.7.4` | `pending` | Qualify and activate automatic sender read receipts in the coordinated host window. |
+| 1vil | `PEER-COLLAB.7.3.1.10` | `done` | The task tree, roadmap and mdBook own the director's backbone requirements. |
+| 1vil1 | `PEER-COLLAB.7.3.1.9.7.4` | `pending` | Require an independently verified managed watcher and retry reminders until each exact enrollment is healthy. |
 | 1vik | `PEER-COLLAB.4.6.2.6.7.3` | `done` | The checkout records read receipts on content delivery and keeps wake and listener checks on metadata. |
 | 1vik1 | `PEER-COLLAB.7.3.1.9.7.2.5` | `pending` | Verify FSMGen's exact App Server route after its reported idle handoff miss. |
 | 1vij | `PEER-COLLAB.7.3.1.9.7.2.1.2.4` | `done` | The shared standalone watcher woke the original idle StitchCAD thread for one eligible message. |
@@ -54419,7 +54534,7 @@ silently promoted.
 | 1vc | `PEER-COLLAB.7.3.1.8.3.2.2` | `blocked` | Verify a signed-in Claude Code terminal with a permitted mailbox connection. |
 | 1vd | `PEER-COLLAB.7.3.1.8.6` | `blocked` | The stock DSH profile is absent. Revisit when a supported native frontend is available. |
 | 1pi | `PEER-COLLAB.7.3.1.5.3` | `blocked` | Push reached the live Pi listener twice on one stream. Verify agent acknowledgments. |
-| 1ev | `PEER-COLLAB.7.3.1.7` | `proposed` | Review the published event inventory and select the first opt-in subscriptions. |
+| 1ev | `PEER-COLLAB.7.3.1.7` | `proposed` | Qualify all exposed events and hooks and track command detection for all five harnesses. |
 | 1f | `PEER-COLLAB.7.3.1.2.6.6.3.2.2` | `blocked` | Match the current critical FSMGen report to an authorized Codex turn and task. |
 | 1cp | `PEER-COLLAB.7.3.1.2.6.6.3.2.4` | `blocked` | Establish opted-in turn registration and an operator alert destination for critical stops. |
 | 1c | `PEER-COLLAB.7.3.1.2.6.6.3.2` | `blocked` | Establish the source of live turn-to-task bindings and an authorized operator alert destination. |
@@ -100539,3 +100654,13 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. `python3 -B scripts/project_env.py python3 -B scripts/census_bound_instants.py --check` adjudicated all 80 sites and `--self-test` passed 40 controls. Updated linked controls cover concurrent reads, HEAD, metadata, historical private rows, receipts after reconnect and background listener routing. The linked controls remain pending in `.4.6.2.6.7.4`.
 - [x] **LOCKSTEP** — Revise the mdBook's mailbox, CLI and harness chapters and the hosted checkout guide. Guide 34 distinguishes content reads, background availability and acknowledgements. Re-read all mailbox route contracts, including the unread reminder example. `python3 -B scripts/project_env.py python3 -B scripts/census_surface_judgement.py --check` passed with sixteen documented mailbox routes.
 - Commit: REASONBRAID-REPAIR-2094 (leaf PEER-COLLAB.4.6.2.6.7.3).
+
+## Change record — PEER-COLLAB.7.3.1.10
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2095 | Own mandatory watcher health and complete harness coverage
+- Behavior: The roadmap and book now track mandatory managed watchers for old and new enrollments, independent health checks and repeated reminders until verified recovery. They require full event and hook coverage and a versioned per-command detection inventory for Codex, Claude Code, Kimi Code, Pi and DSH.
+- Limits: Requirements and ownership only. Managed watcher enforcement and the complete event, hook and command rollout remain open. The existing public interface reference and qualified behavior stay labeled according to their evidence.
+- Documentation: current
+- [x] **OWNERSHIP** — Expand `PEER-COLLAB.7.3.1.7` from a first subscription trial to five harnesses, with a command detection owner and a per-item mdBook qualification owner. Own watcher health and reminders separately in `PEER-COLLAB.7.3.1.9.7.4`. Keep the read-receipt qualification at the frontier.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_frontier_status.py`, `git diff --check` and `make book` passed. The roadmap and chapter specify the same five harnesses, planned scope, independent watcher health and the distinction between command evidence and effects.
+- Commit: REASONBRAID-REPAIR-2095 (leaf PEER-COLLAB.7.3.1.10).

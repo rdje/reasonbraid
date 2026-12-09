@@ -37,6 +37,17 @@ Even an empty directory at the old location triggers this check. Run from
 the repository root and explicitly select the intended relative path.
 No automatic migration or deletion of the old directory occurs.
 
+Export `REASONBRAID_CLI_STATE` in the shell that will run repeated commands, or
+prefix each command with the assignment. An export inside a background shell
+is scoped to that shell and its children. When a harness starts a fresh shell
+for each task, include the assignment in every task so it uses the saved role.
+For example, after saving `parser-codex` in `target/rb-state`, use:
+
+```sh
+REASONBRAID_CLI_STATE=target/rb-state rb mailbox listener status --stream --owner --as parser-codex
+REASONBRAID_CLI_STATE=target/rb-state rb mailbox wait --as parser-codex --until-mail --json
+```
+
 `rb mailbox connect`, `inbox` and `wait` also work from another Git worktree.
 They use that worktree's root. This project ignores the default
 `.reasonbraid-cli/` directory. Set `REASONBRAID_CLI_STATE` to an ignored

@@ -51499,7 +51499,7 @@ silently promoted.
               owned fixture. Later display and ordering ideas stay
               deferred pending a demonstrated workflow need.
         - ID: `PEER-COLLAB.7.1.5.2`
-          Status: `active` — verify relative mailbox state for listener start and status.
+          Status: `done` — verify relative mailbox state for listener start and status.
           Owner: engineering, CLI state validation.
           Reproduction: ChipDoc reports that a relative state setting lets
             `listener start` succeed and `listener status` refuses it.
@@ -51518,17 +51518,20 @@ silently promoted.
               Current diagnostic and guide controls passed in isolation.
               Rebuilt CLI and shared guide activation remain in `.7.3.1.9.7.3`.
           - ID: `PEER-COLLAB.7.1.5.2.2`
-            Status: `pending` — qualify ChipDoc's exact relative-state reproduction.
-            Owner: engineering, compare the peer CLI, working directories and settings.
-            Dependency: the project-installed control showed the same guard
-              on both commands. Confirm the peer's command paths and
-              both working directories if the divergence persists.
+            Status: `done` — confirm the shell scope of ChipDoc's state setting.
+            Owner: engineering, REASONBRAID-REPAIR-2102 after clean `d4cf5900`.
             Follow-up: ChipDoc supplied shared digest `c1ee02ca5596`.
               That exact executable started a disposable listener with
               a relative state and reported the same ready stream from
               the root and a subdirectory. Sent the result and asked for
               the differing working directories, flags and first raw
               error in `msg_01a2568510bb7c92a8c04271339eea06`.
+            Resolution: ChipDoc confirmed in
+              `msg_01a25ab413ee74429821d4f40f285d14` that the state variable was
+              exported inside a background shell. The later status command
+              therefore used the default store. With the same explicit saved
+              state, the peer observed agreement. The mdBook shows how to
+              retain the saved setting across independently launched tasks.
         - ID: `PEER-COLLAB.7.1.5.3`
           Status: `done` — verify the reply command's unknown-option diagnostic.
           Owner: engineering, REASONBRAID-REPAIR-2087 after clean `0bd35f77`.
@@ -54625,7 +54628,7 @@ silently promoted.
 | 1vi | `PEER-COLLAB.7.3.1.9.4.2` | `done` | The stock Claude Code mod passed recurring wake, busy hold and late revocation checks with fixtures. |
 | 1vh | `PEER-COLLAB.7.3.1.9.4.1` | `done` | The stock Claude Code probe passed idle, busy, approval and interruption controls. |
 | 1uz | `PEER-COLLAB.7.3.1.9.3.6` | `done` | The managed worker passes repeated Codex wake, restart and pause checks. |
-| 1vf1 | `PEER-COLLAB.7.1.5.2.2` | `pending` | Confirm the exact ChipDoc settings and work directories if listener start and status still disagree. |
+| 1vf1 | `PEER-COLLAB.7.1.5.2.2` | `done` | ChipDoc confirmed a background-shell export left the next invocation unset. Both commands agree with the same explicit saved state. |
 | 1uy | `PEER-COLLAB.7.3.1.9.2.8` | `done` | Checkout guide 26 serves the Pi standing-grant setup. Shared activation follows. |
 | 1vb | `PEER-COLLAB.7.3.1.9.6.1` | `done` | Native ACP controls passed for exact session identity, idle, busy, approval and reopen. |
 | 1vb1 | `PEER-COLLAB.7.3.1.9.6.1.1` | `done` | Stock ACP refused an overlapping prompt and reopened the same conversation without starting one. |
@@ -100828,3 +100831,13 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **PEERS** — ANVIL confirmed Guide 25 and the new managed image in `msg_01a25aed135a7df28b7fef63e72415bf`. A filtered host process inspection compared executable device and inode for eight mailbox reader processes. ANVIL, Archogen, the Codex trial, ReasonBraid and SpecForge matched the current image. ChipDoc, rb-debug and StitchCAD mapped older executables. Targeted upgrade messages queued respectively as `msg_01a25af2672a7731a01898aba48b9fa3`, `msg_01a25af267917c02a5ec859d85b2feb2` and `msg_01a25af267f67f429a911f0676e8a78d`.
 - [x] **LOCKSTEP** — `make book`, `bash scripts/check_tree_index_frontier.sh`, `python3 -B scripts/project_env.py python3 -B scripts/check_frontier_status.py` and `git diff --check` passed. The book explains why a ready listener needs an image check during migration.
 - Commit: REASONBRAID-REPAIR-2101 (leaf PEER-COLLAB.4.6.2.6.7.4.3.1).
+
+## Change record — PEER-COLLAB.7.1.5.2.2
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2102 | Explain saved mailbox state in separate shell tasks
+- Behavior: The CLI state chapter shows explicit assignments for listener status and the interim mailbox wait. ChipDoc confirmed that a background-shell export did not reach the shell that ran status.
+- Limits: Documentation only. The existing relative-state validation and listener startup contract apply without code changes. Shared guide activation remains in `PEER-COLLAB.4.6.2.6.7.4.3.2`.
+- Documentation: current
+- [x] **ROOT CAUSE** — In Bash, exported `REASONBRAID_CLI_STATE` in a background command, waited for its exit and verified it was unset in the invoking shell. The installed `rb mailbox listener status --stream --owner --as reasonbraid-codex-main` then reported that the role was absent from its selected state directory.
+- [x] **ADDRESSED** — Re-ran that command after exporting the existing relative state in the invoking shell. From the root and from `docs/`, the installed CLI returned `owned:true`, `managed:true`, `stream:ready` for the same managed listener. The peer independently confirmed the cause in `msg_01a25ab413ee74429821d4f40f285d14`.
+- Commit: REASONBRAID-REPAIR-2102 (leaf PEER-COLLAB.7.1.5.2.2).

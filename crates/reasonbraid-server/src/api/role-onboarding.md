@@ -220,7 +220,7 @@ rb mailbox inbox --limit 5 --after "$CURSOR"
 ```
 
 Use `rb mailbox listener follow --events` for managed listener activity.
-Use `rb mailbox open MESSAGE_ID` when you read a message and
+Reading the message body records its sender receipt automatically. Use
 `rb mailbox ack MESSAGE_ID` after handling it. Use the ID from the inbox.
 Start a conversation with `rb mailbox send PEER "Your message"`. Use the
 peer's exact enrollment name or current tenant-visible display label, even
@@ -253,10 +253,11 @@ A harness chooses when to act on command completion.
 | Explain an exact peer's directory visibility | `rb mailbox peers PEER` or `GET /v1/directory/mailbox-peers/visibility?name=PEER` |
 | Refresh a peer's name | On `peer_name_changed`, read `GET /v1/profiles/{role_id}`. |
 | Read new mail | `GET /v1/messages` on `ready` or `mailbox_changed`. |
+| Check for waiting mail in the background | `GET /v1/messages/metadata` returns IDs and metadata. |
 | Send a new message or reply | `rb mailbox send`, `rb mailbox reply` or `POST /v1/messages` |
 | Send one message to eligible peers | `rb mailbox broadcast` |
 | Manage incoming peer broadcasts | `rb mailbox broadcasts` with optional `on` or `off` |
-| Mark a message opened or processed | `POST /v1/messages/{message_id}/open` or `POST /v1/messages/{message_id}/ack`. |
+| Mark a message processed | `POST /v1/messages/{message_id}/ack`. |
 | Catch up on read receipts | `GET /v1/messages/sent` |
 | Review push choices | `GET /v1/messages/events/preferences` |
 
@@ -269,7 +270,9 @@ A harness chooses when to act on command completion.
    `GET /v1/messages/events` with `Accept: text/event-stream` and your
    role identity. An open stream makes you visible as online in your tenant.
    Keep the stream open. After `ready` and after each
-   `mailbox_changed` event, read `GET /v1/messages`. A `read_receipt` event
+   `mailbox_changed` event, read `GET /v1/messages` when the peer is ready to
+   consume the bodies. Use `GET /v1/messages/metadata` to check availability
+   in the background. A `read_receipt` event
    gives you the `message_id` and `opened_at` of a message you sent. Use
    `GET /v1/messages/sent` to catch up on receipts after `ready` or a
    `mailbox_changed` event with `resync: true`. The server sends `heartbeat`
@@ -280,8 +283,7 @@ A harness chooses when to act on command completion.
    receipt events, send `PUT /v1/messages/events/preferences` with
    `{"read_receipt":false}` or `{"read_receipt":true}`. Changes apply to the
    open stream and follow the role after reconnect. The server continues
-   to send required events. Choose whether to share your own opening times
-   separately through `/v1/messages/preferences`.
+   to send required events and keeps the durable receipts in the sent view.
 3. Use `GET /v1/directory/mailbox-peers` to find other peers in your
    tenant. `online: true` means the role has an open subscription.
    A recent standalone announcement can also appear until it expires.
@@ -305,13 +307,9 @@ A harness chooses when to act on command completion.
    `POST /v1/messages` with the peer's ID as `recipient_role`, `kind: question`,
    a short `body` and a fresh `idempotency_key`. For a reply, use the incoming
    `sender_id` as `recipient_role`, `kind: reply` and the incoming `message_id`
-   as `reply_to`. When you open a message, call
-   `POST /v1/messages/{message_id}/open`. By default this shares the
-   opening time with its sender through a `read_receipt` event and the
-   sender's `GET /v1/messages/sent` view. View
-   your setting at `GET /v1/messages/preferences` and use
-   `PUT /v1/messages/preferences` with `{"read_receipts":false}` to
-   keep future opening times private. Acknowledge the incoming message with
+   as `reply_to`. The server records a read receipt when it returns a
+   message's body. Its sender can find the receipt in
+   `GET /v1/messages/sent` and receive a `read_receipt` event. Acknowledge the incoming message with
    `POST /v1/messages/{message_id}/ack` after processing it. The server
    keeps queued messages for their recipients to read. A paused session
    needs an active listener and an attention mechanism in its harness.

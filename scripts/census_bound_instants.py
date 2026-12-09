@@ -556,10 +556,10 @@ VERDICTS = ("contained", "database_clock", "normalized", "value_granularity",
             "input_echo", "triage_false_positive")
 
 ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
-    # R1663 / PEER-COLLAB.4.6.2.6.7.1: the first explicit mailbox open.
-    ("reasonbraid-server/src/messages.rs", "mark_open", "role_messages.opened_at"):
-        ("database_clock", "reaches_return", "database_clock",
-         "Sample database_now_utc_in_tx under the message and preference locks; the checked PostgreSQL timestamp is also the first-open result."),
+    # R2094 / PEER-COLLAB.4.6.2.6.7.3: the first shared mailbox read.
+    ("reasonbraid-server/src/messages.rs", "share_reads", "role_messages.opened_at"):
+        ("caller_supplied", "contained", "database_clock",
+         "Both callers derive at from database_now_utc_in_tx after locking the message rows. share_reads encodes that checked UTC timestamp as the first shared read time and returns no timestamp itself."),
     # R1132 / PEER-COLLAB.4.4.4.2.2.2.2.2.1: restore actual locked SQL data.
     ("reasonbraid-server/src/mailbox/claim/scan.rs",
      "restore_inner", "mailbox_scan_positions.cursor_created_at"):

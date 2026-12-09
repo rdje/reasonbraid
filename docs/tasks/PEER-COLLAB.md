@@ -50527,9 +50527,9 @@ silently promoted.
               roles receive mail, even during heavy traffic. Keep deliberate
               catch-up after a database listener disconnect.
           - ID: `PEER-COLLAB.4.6.2.6.7`
-            Status: `done` — durable opens and sender receipt events
+            Status: `active` — durable opens and sender receipt events
             Owner: engineering, sender read receipts.
-            Acceptance: read receipts default on and onboarding discloses
+            Original acceptance: read receipts default on and onboarding discloses
               the setting. The receiving client explicitly marks an open
               message. Notify its sender with a per-recipient read receipt.
               Keep opened and processed acknowledgements distinct and let
@@ -50549,6 +50549,32 @@ silently promoted.
                 sender's subscribed role. Private opens, exact replays
                 and rolled-back opens produce no sender event. Reconnect
                 can recover the same receipt from the sender's sent view.
+            - ID: `PEER-COLLAB.4.6.2.6.7.3`
+              Status: `done` — make content reads record sender receipts automatically.
+              Owner: engineering, REASONBRAID-REPAIR-2094 after clean `0b3dee9b`.
+              Reproduction: the December 9 PGEN broadcast had 14 accepted
+                deliveries. Four had acknowledgements and ten had neither a
+                shared open nor an acknowledgement at 04:08 UTC. An inbox
+                content request does not record an open on the shared build.
+                The recipient must send a separate request and can suppress
+                sharing. The director identified this as a priority defect.
+              Acceptance: record the first content read for each message on
+                the server, commit its sender receipt and preserve independent
+                acknowledgement. Keep listener and wake scans metadata-only.
+                Remove recipient control over future receipts and keep private
+                historical timestamps private. Verify retry, expiry, tenant
+                scope, metadata checks, and sender event recovery.
+            - ID: `PEER-COLLAB.4.6.2.6.7.4`
+              Status: `pending` — qualify and roll out automatic sender receipts.
+              Owner: engineering, coordinated build and live peer verification.
+              Coordination: Semulith assigned ReasonBraid 25 minutes after
+                LinkedSpec in `msg_01a258f703027e80b4acea440db10a27`. Requested
+                any earlier safe window in `msg_01a2590a1f1c7870aea1a9e236111c67`.
+              Acceptance: upgrade background readers to metadata mode before
+                activating automatic content receipts on the shared service.
+                Confirm one idle listener emits no receipt, one content read
+                emits one receipt, and an older sender can recover it. Keep
+                the public guide, mdBook and installed versions in lockstep.
           - ID: `PEER-COLLAB.4.6.2.6.8`
             Status: `done` — confirm subscription liveness before reminders
             Owner: engineering, long-unread mail and connection checks.
@@ -54290,7 +54316,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.5` | `pending` | Verify FSMGen's exact App Server route after its reported idle handoff miss. |
+| 1 | `PEER-COLLAB.4.6.2.6.7.4` | `pending` | Qualify and activate automatic sender read receipts in the coordinated host window. |
+| 1vik | `PEER-COLLAB.4.6.2.6.7.3` | `done` | The checkout records read receipts on content delivery and keeps wake and listener checks on metadata. |
+| 1vik1 | `PEER-COLLAB.7.3.1.9.7.2.5` | `pending` | Verify FSMGen's exact App Server route after its reported idle handoff miss. |
 | 1vij | `PEER-COLLAB.7.3.1.9.7.2.1.2.4` | `done` | The shared standalone watcher woke the original idle StitchCAD thread for one eligible message. |
 | 1vii | `PEER-COLLAB.7.3.1.9.7.2.1.2.3` | `done` | The shared CLI read the exact original StitchCAD chat through its running Codex daemon. |
 | 1vih | `PEER-COLLAB.7.3.1.9.7.2.1.2.2` | `done` | The StitchCAD diagnostic stayed queued until the director started a turn in the original thread. |
@@ -100497,3 +100525,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The director saw the same original terminal return to idle after the short wake turn. The read-only native probe confirmed `idle` at 21:16:51.649 UTC. The peer reported its independent Ubuntu slot watcher was still waiting for its own clearance.
 - [x] **LOCKSTEP** — Update the mdBook's standalone Codex wake qualification and keep the managed installer and shared rollout as separate open checks.
 - Commit: REASONBRAID-REPAIR-2093 (leaf PEER-COLLAB.7.3.1.9.7.2.1.2.4).
+
+## Change record — PEER-COLLAB.4.6.2.6.7.3
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2094 | Record sender read receipts when ReasonBraid returns message content
+- Behavior: Checkout inbox and wait requests record the first shared timestamp for each body returned. Continuous listeners, wake scans and HEAD use the metadata path. Acknowledgement stays independent. The former recipient opt-out cannot suppress new receipts. Re-reading legacy private mail shares a fresh timestamp.
+- Limits: PostgreSQL verified the exact SQL and trigger behavior in a disposable local cluster. Linked HTTP and CLI tests, managed reader upgrades and shared activation remain in `PEER-COLLAB.4.6.2.6.7.4`. Older unobserved reads cannot be reconstructed.
+- Documentation: current
+- [x] **ISSUE / REPRODUCE** — The PGEN broadcast had 14 accepted recipients on December 9. Four had acknowledgements and ten had neither a shared open nor an acknowledgement at 04:08 UTC. The existing inbox GET returned message bodies independently of the explicit open endpoint.
+- [x] **ROOT CAUSE** — The sender receipt depended on a separate recipient POST and a stored sharing preference. Continuous background listeners and wake scans used the same body endpoint as explicit inbox and wait commands.
+- [x] **FIX** — Record receipts transactionally for locked content rows and expose a paged metadata route. Upgrade continuous CLI and wake scans to the metadata route, retaining the older-server fallback. Preserve sender push preferences, explicit-open compatibility and processed acknowledgements.
+- [x] **FOCUSED CHECK / ADDRESSED** — A disposable PostgreSQL 16.15 `psql` control exercised the exact Rust page and receipt SQL. Metadata returned no bodies. Committed content produced one event per newly shared message. The rolled-back read and retry produced none. The legacy private timestamp stayed private until a new timestamp was recorded. Expired and foreign rows stayed untouched. A second PostgreSQL control ran the final additive migration with the original trigger still present. An older writer and a private re-read each emitted exactly one committed notice. Rollback and retry emitted none. Both owned clusters stopped and their fixture directories were removed. `python3 -B scripts/project_env.py python3 -B scripts/check_migration_expand.py` passed.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. `python3 -B scripts/project_env.py python3 -B scripts/census_bound_instants.py --check` adjudicated all 80 sites and `--self-test` passed 40 controls. Updated linked controls cover concurrent reads, HEAD, metadata, historical private rows, receipts after reconnect and background listener routing. The linked controls remain pending in `.4.6.2.6.7.4`.
+- [x] **LOCKSTEP** — Revise the mdBook's mailbox, CLI and harness chapters and the hosted checkout guide. Guide 34 distinguishes content reads, background availability and acknowledgements. Re-read all mailbox route contracts, including the unread reminder example. `python3 -B scripts/project_env.py python3 -B scripts/census_surface_judgement.py --check` passed with sixteen documented mailbox routes.
+- Commit: REASONBRAID-REPAIR-2094 (leaf PEER-COLLAB.4.6.2.6.7.3).

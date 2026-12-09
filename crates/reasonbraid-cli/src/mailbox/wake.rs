@@ -76,7 +76,7 @@ pub(super) async fn candidate_page(
     limit: u16,
     after: Option<&str>,
 ) -> Result<CandidatePage, CliError> {
-    let page = api.mailbox_page("/v1/messages", role, limit, after).await?;
+    let page = api.mailbox_metadata(role, limit, after).await?;
     let page: PendingPage = serde_json::from_value(page)
         .map_err(|_| CliError::Malformed("invalid mailbox candidate page".into()))?;
     let message_ids = page

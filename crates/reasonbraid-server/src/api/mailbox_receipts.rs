@@ -1,4 +1,4 @@
-//! Recipient-controlled read receipts, independent of message acknowledgement.
+//! Sender read receipts, independent of message acknowledgement.
 
 use std::sync::Arc;
 
@@ -21,7 +21,7 @@ use super::{
     mailbox_owner, resolve_principal, retired_principal_error, ApiJson, ApiState, ControlApiError,
 };
 
-async fn begin_write(
+pub(super) async fn begin_write(
     pool: &PgPool,
     tenant: &str,
     role: &str,
@@ -79,15 +79,10 @@ pub(super) async fn preferences(
     headers: HeaderMap,
 ) -> Result<Json<Preferences>, ControlApiError> {
     let principal = resolve_principal(&headers)?;
-    let tenant = mailbox_owner(&state.pool, &principal).await?;
-    let read_receipts = sqlx::query_scalar(
-        "SELECT mailbox_read_receipts FROM agent_roles WHERE tenant_id = $1 AND role_id = $2",
-    )
-    .bind(tenant)
-    .bind(principal.id_string())
-    .fetch_one(&state.pool)
-    .await?;
-    Ok(Json(Preferences { read_receipts }))
+    mailbox_owner(&state.pool, &principal).await?;
+    Ok(Json(Preferences {
+        read_receipts: true,
+    }))
 }
 
 pub(super) async fn set_preferences(
@@ -96,18 +91,12 @@ pub(super) async fn set_preferences(
     ApiJson(preferences): ApiJson<Preferences>,
 ) -> Result<Json<Preferences>, ControlApiError> {
     let principal = resolve_principal(&headers)?;
-    let tenant = mailbox_owner(&state.pool, &principal).await?;
-    let role = principal.id_string();
-    let mut transaction = begin_write(&state.pool, &tenant, &role).await?;
-    sqlx::query(
-        "UPDATE agent_roles SET mailbox_read_receipts = $3 WHERE tenant_id = $1 AND role_id = $2",
-    )
-    .bind(tenant)
-    .bind(role)
-    .bind(preferences.read_receipts)
-    .execute(&mut *transaction)
-    .await?;
-    transaction.commit().await?;
+    mailbox_owner(&state.pool, &principal).await?;
+    if !preferences.read_receipts {
+        return Err(ControlApiError::invalid_command(
+            "ReasonBraid records a sender receipt whenever it delivers message content.".into(),
+        ));
+    }
     Ok(Json(preferences))
 }
 

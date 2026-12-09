@@ -239,7 +239,7 @@ enum MailboxCommand {
         #[command(subcommand)]
         command: MailboxListenerCommand,
     },
-    /// Record that you opened a message, using your read-receipt setting.
+    /// Record an explicit open, or show the receipt already recorded by the server.
     Open(MailboxMessageArgs),
     /// Mark a processed message acknowledged and remove it from the inbox.
     Ack(MailboxMessageArgs),

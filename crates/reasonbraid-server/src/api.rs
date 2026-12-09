@@ -43,7 +43,7 @@ pub(crate) use recruitment_transitions::respond_to_call_core;
 
 use axum::{
     extract::{Path, Query, State},
-    http::{HeaderMap, StatusCode},
+    http::{header, HeaderMap, StatusCode},
     response::{IntoResponse, Response},
     routing::{get, post, put},
     Json, Router,
@@ -1025,7 +1025,13 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
             get(mailbox_peers::visibility),
         )
         .route("/v1/directory/match", post(directory_match))
-        .route("/v1/messages", post(send_message).get(list_messages))
+        .route(
+            "/v1/messages",
+            post(send_message)
+                .get(list_messages)
+                .head(list_message_metadata),
+        )
+        .route("/v1/messages/metadata", get(list_message_metadata))
         .route("/v1/messages/broadcast", post(mailbox_broadcast::send))
         .route(
             "/v1/messages/broadcast/preferences",
@@ -1366,7 +1372,7 @@ pub struct RoleOnboarding {
     instructions: &'static str,
 }
 
-pub(crate) const ROLE_ONBOARDING_VERSION: u8 = 33;
+pub(crate) const ROLE_ONBOARDING_VERSION: u8 = 34;
 pub(crate) const ROLE_ONBOARDING_GUIDE: &str = include_str!("api/role-onboarding.md");
 
 fn role_onboarding(kind: &str) -> Option<RoleOnboarding> {
@@ -7641,7 +7647,7 @@ struct InboxPageQuery {
 /// One page of the reader's side, or the caller's refusal: a `limit` outside
 /// 1..=200, or an `after` that is not one of the reader's own messages.
 async fn message_page(
-    pool: &PgPool,
+    connection: &mut sqlx::PgConnection,
     side: crate::messages::Side,
     tenant: &str,
     reader: &str,
@@ -7655,16 +7661,15 @@ async fn message_page(
             crate::messages::MAX_PAGE
         )));
     }
-    let mut connection = pool.acquire().await?;
     if let Some(after) = &query.after {
-        if !crate::messages::on_side(&mut connection, side, tenant, reader, after).await? {
+        if !crate::messages::on_side(connection, side, tenant, reader, after).await? {
             return Err(ControlApiError::invalid_command(format!(
                 "after `{after}` is not a message of this reader"
             )));
         }
     }
     let rows = crate::messages::page(
-        &mut connection,
+        connection,
         side,
         tenant,
         reader,
@@ -7744,11 +7749,46 @@ async fn list_messages(
         limit,
         unopened_before,
     }): Query<InboxPageQuery>,
-) -> Result<Json<Value>, ControlApiError> {
+) -> Result<impl IntoResponse, ControlApiError> {
     let principal = resolve_principal(&headers)?;
     let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let role = principal.id_string();
+    let mut transaction = mailbox_receipts::begin_write(&state.pool, &tenant, &role).await?;
+    let (mut rows, next) = message_page(
+        &mut transaction,
+        crate::messages::Side::ReadMailbox,
+        &tenant,
+        &role,
+        &MessagePageQuery { after, limit },
+        unopened_before,
+    )
+    .await?;
+    crate::messages::record_content_reads(&mut transaction, &tenant, &role, &mut rows).await?;
+    transaction.commit().await?;
+    Ok((
+        [(header::CACHE_CONTROL, "no-store")],
+        Json(json!({
+            "messages": rows.iter().map(crate::messages::Stored::delivery).collect::<Vec<_>>(),
+            "next": next,
+        })),
+    ))
+}
+
+/// A metadata request reports availability without delivering a message body.
+async fn list_message_metadata(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Query(InboxPageQuery {
+        after,
+        limit,
+        unopened_before,
+    }): Query<InboxPageQuery>,
+) -> Result<impl IntoResponse, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let mut connection = state.pool.acquire().await?;
     let (rows, next) = message_page(
-        &state.pool,
+        &mut connection,
         crate::messages::Side::Mailbox,
         &tenant,
         &principal.id_string(),
@@ -7756,10 +7796,13 @@ async fn list_messages(
         unopened_before,
     )
     .await?;
-    Ok(Json(json!({
-        "messages": rows.iter().map(crate::messages::Stored::delivery).collect::<Vec<_>>(),
-        "next": next,
-    })))
+    Ok((
+        [(header::CACHE_CONTROL, "no-store")],
+        Json(json!({
+            "messages": rows.iter().map(crate::messages::Stored::delivery_metadata).collect::<Vec<_>>(),
+            "next": next,
+        })),
+    ))
 }
 
 /// `GET /v1/messages/sent` — what the caller sent, oldest first, each with what
@@ -7776,8 +7819,9 @@ async fn list_sent_messages(
             "an unenrolled principal has sent nothing",
         ));
     };
+    let mut connection = state.pool.acquire().await?;
     let (rows, next) = message_page(
-        &state.pool,
+        &mut connection,
         crate::messages::Side::Sent,
         &tenant,
         &principal.id_string(),
@@ -7787,7 +7831,7 @@ async fn list_sent_messages(
     .await?;
     // Each state at the database's clock, the one expiry is written against.
     let now = sqlx::query_scalar("SELECT now()")
-        .fetch_one(&state.pool)
+        .fetch_one(&mut *connection)
         .await?;
     let now = crate::db::decode_utc_timestamp(now, "now")?;
     Ok(Json(json!({

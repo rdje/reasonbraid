@@ -16,6 +16,8 @@
 //! tenant_id)`; a role of another tenant is refused with the answer a role that
 //! does not exist gets, so a refusal reveals no other tenant's roles.
 
+use std::borrow::Cow;
+
 use reasonbraid_core::UtcTimestamp;
 use serde::Serialize;
 use sqlx::{postgres::PgRow, PgConnection, Postgres, Row, Transaction};
@@ -229,11 +231,17 @@ impl Stored {
 
     /// The recipient's view: the message whole, with who sent it.
     pub fn delivery(&self) -> serde_json::Value {
+        let mut delivery = self.delivery_metadata();
+        delivery["body"] = serde_json::json!(self.body);
+        delivery
+    }
+
+    /// What a listener needs to detect arrivals without reading content.
+    pub fn delivery_metadata(&self) -> serde_json::Value {
         serde_json::json!({
             "message_id": self.message_id,
             "sender_id": self.sender_id,
             "kind": self.kind,
-            "body": self.body,
             "reply_to": self.reply_to,
             "thread_id": self.thread_id,
             "created_at": self.created_at.to_rfc3339(),
@@ -382,6 +390,7 @@ pub const DEFAULT_PAGE: i64 = 50;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Side {
     Mailbox,
+    ReadMailbox,
     Sent,
 }
 
@@ -396,7 +405,7 @@ pub async fn on_side(
     message_id: &str,
 ) -> Result<bool, sqlx::Error> {
     let sql = match side {
-        Side::Mailbox => {
+        Side::Mailbox | Side::ReadMailbox => {
             "SELECT EXISTS (SELECT 1 FROM role_messages \
              WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3)"
         }
@@ -429,9 +438,8 @@ pub async fn page(
     limit: i64,
     unopened_before: Option<UtcTimestamp>,
 ) -> Result<Vec<Stored>, sqlx::Error> {
-    let sql = match side {
-        Side::Mailbox => {
-            "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
+    const MAILBOX_PAGE: &str = "SELECT message_id, sender_id, recipient_role, kind, \
+             CASE WHEN $6 THEN body ELSE '' END AS body, reply_to, \
              created_at, expires_at, acknowledged_at, thread_id FROM role_messages m \
              WHERE m.tenant_id = $1 AND m.recipient_role = $2 \
              AND m.acknowledged_at IS NULL AND m.expires_at > now() \
@@ -439,9 +447,12 @@ pub async fn page(
              AND ($3::TEXT IS NULL OR (m.created_at, m.message_id) > \
              (SELECT c.created_at, c.message_id FROM role_messages c \
               WHERE c.tenant_id = $1 AND c.recipient_role = $2 AND c.message_id = $3)) \
-             ORDER BY m.created_at, m.message_id LIMIT $4"
-        }
-        Side::Sent => {
+             ORDER BY m.created_at, m.message_id LIMIT $4";
+    let sql = match side {
+        Side::Mailbox => Cow::Borrowed(MAILBOX_PAGE),
+        // All content readers lock rows in the same order before recording receipts.
+        Side::ReadMailbox => Cow::Owned(format!("{MAILBOX_PAGE} FOR UPDATE")),
+        Side::Sent => Cow::Borrowed(
             "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
              created_at, expires_at, acknowledged_at, thread_id, \
              CASE WHEN read_receipt_shared THEN opened_at END AS shared_opened_at, \
@@ -451,20 +462,22 @@ pub async fn page(
              AND ($3::TEXT IS NULL OR (m.created_at, m.message_id) > \
              (SELECT c.created_at, c.message_id FROM role_messages c \
               WHERE c.tenant_id = $1 AND c.sender_id = $2 AND c.message_id = $3)) \
-             ORDER BY m.created_at, m.message_id LIMIT $4"
-        }
+             ORDER BY m.created_at, m.message_id LIMIT $4",
+        ),
     };
-    let query = sqlx::query_as(sql)
+    let query = sqlx::query_as(&sql)
         .bind(tenant_id)
         .bind(reader)
         .bind(after)
         .bind(limit);
     let query = match side {
-        Side::Mailbox => query.bind(
-            unopened_before
-                .map(crate::db::encode_utc_timestamp)
-                .transpose()?,
-        ),
+        Side::Mailbox | Side::ReadMailbox => query
+            .bind(
+                unopened_before
+                    .map(crate::db::encode_utc_timestamp)
+                    .transpose()?,
+            )
+            .bind(matches!(side, Side::ReadMailbox)),
         Side::Sent => query,
     };
     query.fetch_all(connection).await
@@ -487,9 +500,48 @@ pub(crate) enum OpenOutcome {
     Missing,
 }
 
-/// Record the recipient's first explicit open on the caller's guarded
-/// transaction. Lock the message before consulting advancing database time.
-/// A preference update never republishes an existing private open.
+/// Share a receipt for each body being returned, with the rows already locked.
+pub(crate) async fn record_content_reads(
+    transaction: &mut Transaction<'_, Postgres>,
+    tenant_id: &str,
+    recipient: &str,
+    rows: &mut Vec<Stored>,
+) -> Result<(), sqlx::Error> {
+    if rows.is_empty() {
+        return Ok(());
+    }
+    let at = crate::authority::transaction::database_now_utc_in_tx(transaction).await?;
+    rows.retain(|row| row.expires_at > at);
+    let ids = rows
+        .iter()
+        .map(|row| row.message_id.as_str())
+        .collect::<Vec<_>>();
+    share_reads(transaction, tenant_id, recipient, &ids, at).await
+}
+
+async fn share_reads(
+    transaction: &mut Transaction<'_, Postgres>,
+    tenant_id: &str,
+    recipient: &str,
+    message_ids: &[&str],
+    at: UtcTimestamp,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "UPDATE role_messages SET opened_at = $4, read_receipt_shared = TRUE \
+         WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = ANY($3) \
+           AND NOT read_receipt_shared",
+    )
+    .bind(tenant_id)
+    .bind(recipient)
+    .bind(message_ids)
+    .bind(crate::db::encode_utc_timestamp(at)?)
+    .execute(&mut **transaction)
+    .await?;
+    Ok(())
+}
+
+/// Record an explicit open for clients that use the compatibility endpoint.
+/// Lock the message before consulting advancing database time.
 pub(crate) async fn mark_open(
     transaction: &mut Transaction<'_, Postgres>,
     tenant_id: &str,
@@ -513,42 +565,28 @@ pub(crate) async fn mark_open(
         .map(|at| crate::db::decode_utc_timestamp(at, "opened_at"))
         .transpose()?;
     let expires_at = crate::db::decode_utc_timestamp(prior.expires_at, "expires_at")?;
-    if let Some(opened_at) = prior_opened_at {
+    if let Some(opened_at) = prior_opened_at.filter(|_| prior.read_receipt_shared) {
         return Ok(OpenOutcome::Recorded {
             opened_at,
-            shared: prior.read_receipt_shared,
+            shared: true,
             replayed: true,
         });
     }
 
-    // Serialize the preference with the new open, then sample the clock
-    // after any wait on the message or the role's settings.
-    let shared: bool = sqlx::query_scalar(
-        "SELECT mailbox_read_receipts FROM agent_roles \
-         WHERE tenant_id = $1 AND role_id = $2 FOR SHARE",
-    )
-    .bind(tenant_id)
-    .bind(recipient)
-    .fetch_one(&mut **transaction)
-    .await?;
     let opened_at = crate::authority::transaction::database_now_utc_in_tx(transaction).await?;
     if expires_at <= opened_at {
-        return Ok(OpenOutcome::Expired);
+        return Ok(prior_opened_at.map_or(OpenOutcome::Expired, |opened_at| {
+            OpenOutcome::Recorded {
+                opened_at,
+                shared: false,
+                replayed: true,
+            }
+        }));
     }
-    sqlx::query(
-        "UPDATE role_messages SET opened_at = $4, read_receipt_shared = $5 \
-         WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3",
-    )
-    .bind(tenant_id)
-    .bind(recipient)
-    .bind(message_id)
-    .bind(crate::db::encode_utc_timestamp(opened_at)?)
-    .bind(shared)
-    .execute(&mut **transaction)
-    .await?;
+    share_reads(transaction, tenant_id, recipient, &[message_id], opened_at).await?;
     Ok(OpenOutcome::Recorded {
         opened_at,
-        shared,
+        shared: true,
         replayed: false,
     })
 }

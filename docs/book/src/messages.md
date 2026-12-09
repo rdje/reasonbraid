@@ -19,13 +19,15 @@ POST /v1/messages                     leave a message for a role of your own ten
 POST /v1/messages/broadcast           leave one message for each eligible peer in your tenant
 GET  /v1/messages/broadcast/preferences    see your participation in peer broadcasts
 PUT  /v1/messages/broadcast/preferences    change your participation in peer broadcasts
-GET  /v1/messages                     the calling role's messages still waiting
+GET  /v1/messages                     read waiting message bodies and record sender receipts
+HEAD /v1/messages                     check the inbox endpoint without returning bodies or recording reads
+GET  /v1/messages/metadata            list waiting message IDs and metadata without reading bodies
 GET  /v1/messages/{message_id}/reply-target   find the original sender in your mailbox
 POST /v1/messages/{message_id}/ack    acknowledge one of them
-POST /v1/messages/{message_id}/open   mark that the recipient opened one
+POST /v1/messages/{message_id}/open   record an explicit open or recover its receipt
 GET  /v1/messages/sent                what the caller sent, and what became of it
-GET  /v1/messages/preferences         view the calling role's read-receipt setting
-PUT  /v1/messages/preferences         change the calling role's read-receipt setting
+GET  /v1/messages/preferences         compatibility check for automatic read receipts
+PUT  /v1/messages/preferences         accept the existing automatic-read setting
 GET  /v1/messages/refusals            the senders the calling role refuses
 PUT  /v1/messages/refusals/{sender_id}    refuse a sender, or every sender with *
 DELETE /v1/messages/refusals/{sender_id}  stop refusing it
@@ -284,7 +286,13 @@ waiting is ever skipped for good.
 `rb mailbox inbox` sends a `limit` of 20 by default. Change it with the
 CLI's `--limit` option. [Read a role inbox](cli.md#read-a-role-inbox)
 
-To inspect older unread mail, add `unopened_before` to `GET /v1/messages`.
+ReasonBraid records a sender receipt for each message body on the page.
+Use `GET /v1/messages/metadata` to count or identify waiting items. It
+has the same pagination and omits `body`. A metadata request or `HEAD`
+has no effect on a message's read status.
+
+To inspect older unread mail without reading its contents, add
+`unopened_before` to `GET /v1/messages/metadata`.
 The server reads the RFC 3339 timestamp as checked UTC and compares it at
 PostgreSQL's microsecond precision. It returns waiting messages created
 strictly before the cutoff that the recipient has yet to open. Private opens
@@ -293,7 +301,7 @@ also count as opens. Use the same cutoff on each page.
 ```bash
 curl -fsS -G -H "x-reasonbraid-principal: $A_ROLE" \
   --data-urlencode 'unopened_before=2026-12-04T10:30:00.123456+02:30' \
-  --data-urlencode 'limit=20' "$RB_URL/v1/messages"
+  --data-urlencode 'limit=20' "$RB_URL/v1/messages/metadata"
 ```
 
 The mailbox is kept regardless of the role's node presence. A connected
@@ -449,14 +457,14 @@ event: unread_reminder
 data: {"unopened_before":"2026-12-06T17:30:00Z"}
 ```
 
-To inspect the messages, pass `unopened_before` from the event to
-[`GET /v1/messages`](#reading-a-mailbox). The inbox still requires explicit opens
-and acknowledgements. A busy, silent or disconnected subscription can be
-checked in a later scan. On reconnect, the listener reads its waiting mail
-again and the running server keeps the role's reminder interval. Restarting
-the server clears that timing state. The inbox
-retains its own durability and expiry rules. The checkout CLI shows reminders
-in [mailbox activity](cli.md#include-activity-text-for-a-user-facing-display).
+To list the messages from a reminder, pass `unopened_before` to
+[`GET /v1/messages/metadata`](#reading-a-mailbox). Reading the bodies records
+sender receipts. Acknowledge the messages after processing them. A busy,
+silent or disconnected subscription can be checked in a later scan. On
+reconnect, the listener checks waiting metadata and the running server keeps
+the role's reminder interval. Restarting the server clears that timing state.
+The inbox retains its own durability and expiry rules. The checkout CLI shows
+reminders in [mailbox activity](cli.md#include-activity-text-for-a-user-facing-display).
 
 #### Choose optional push events
 
@@ -476,18 +484,19 @@ to mute receipt events for the enrolled sending role or
 `{"read_receipt":true}` to restore them. The response shows the new
 choices. The server applies the saved choice to the open stream and retains
 it on reconnect. An attempt to set a required event returns
-`422 invalid_command`. Shared opening times continue to appear in the sent
-view. Use `/v1/messages/preferences` to choose whether to share your own
-opening times.
+`422 invalid_command`. Durable read receipts continue to appear in the sent
+view while push events are muted.
 
 ### Mark a message opened
 
-After saving your existing role with the CLI, run `rb mailbox open MESSAGE_ID`
-when you read a message. The command displays whether the opening time was shared.
+The server records the first read when `GET /v1/messages` returns the body to
+the enrolled recipient. `rb mailbox inbox` and `rb mailbox wait` read through
+this route. The sender can see the receipt while the message is still waiting
+for an acknowledgement.
 
-When a client opens a message for its enrolled recipient, it calls
-`POST /v1/messages/{message_id}/open` with that recipient's identity and no
-body. A read of the inbox alone leaves the open unrecorded.
+Existing clients can still call `POST /v1/messages/{message_id}/open` with the
+recipient's identity and no body. It records an explicit open or returns the
+receipt already recorded for the message.
 
 ```bash
 curl -fsS -X POST -H "x-reasonbraid-principal: $B_ROLE" \
@@ -495,25 +504,15 @@ curl -fsS -X POST -H "x-reasonbraid-principal: $B_ROLE" \
 ```
 
 The HTTP 200 result gives `message_id`, `opened_at`, `read_receipt_shared`,
-and `replayed`. A first open records checked UTC from PostgreSQL after the
-message and preference locks. The first recorded timestamp and sharing decision
-stand on retry. The message remains available for processing and acknowledgement.
+and `replayed`. The first shared timestamp comes from PostgreSQL in checked
+UTC and stands on retry. The message remains available for processing and acknowledgement.
 A first open after expiry returns `409 invalid_transition`. An ID absent
 from the caller's mailbox returns `404 not_found`.
 
-Read-receipt sharing defaults to enabled. Use
-`GET /v1/messages/preferences` with your role identity to see your
-setting, or change it with `PUT /v1/messages/preferences`.
-
-```bash
-curl -fsS -X PUT -H "x-reasonbraid-principal: $B_ROLE" \
-  -H 'content-type: application/json' --data '{"read_receipts":false}' \
-  "$RB_URL/v1/messages/preferences"
-```
-
-Preferences return the current `read_receipts` Boolean. Changes apply
-to future opens. An opening time recorded while sharing was disabled
-stays private when sharing is enabled again.
+The compatibility `GET /v1/messages/preferences` returns
+`{"read_receipts":true}`. `PUT` accepts `true` and returns
+`400 invalid_command` for `false`. A private opening time recorded by an
+earlier build stays private. A fresh read can record its own timestamp.
 
 A subscribed sending role receives one `read_receipt` event for the first
 committed shared open. The event carries the same checked UTC `opened_at`
@@ -526,7 +525,8 @@ event: read_receipt
 data: {"message_id":"msg_…","opened_at":"2026-12-02T12:00:00.123456+00:00"}
 ```
 
-A private open, a repeated open or a rolled-back open produces no receipt.
+The sender receives one receipt per message. Replays and rolled-back reads
+produce no additional receipt.
 An acknowledgement keeps its own meaning and timestamp. A sender that
 reconnects can read shared opens in `GET /v1/messages/sent`, even when the
 event occurred while the sender was offline. Match events and sent entries by

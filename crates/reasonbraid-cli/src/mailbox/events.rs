@@ -259,7 +259,11 @@ async fn listen(
             }
 
             *caught_up = false;
-            let page = api.mailbox_page("/v1/messages", role, 20, None).await?;
+            let page = if continuous {
+                api.mailbox_metadata(role, 20, None).await?
+            } else {
+                api.mailbox_page("/v1/messages", role, 20, None).await?
+            };
             let messages = page["messages"].as_array().ok_or_else(|| {
                 CliError::Malformed("the inbox response has no message list".into())
             })?;
@@ -339,8 +343,12 @@ mod tests {
         let router = Router::new()
             .route("/v1/messages/events", get(events))
             .route(
-                "/v1/messages",
+                "/v1/messages/metadata",
                 get(|| async { Json(serde_json::json!({"messages": [], "next": null})) }),
+            )
+            .route(
+                "/v1/messages",
+                get(|| async { axum::http::StatusCode::INTERNAL_SERVER_ERROR }),
             );
         let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let api = ApiClient::new(format!("http://{}", socket.local_addr().unwrap()));

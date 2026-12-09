@@ -1193,12 +1193,11 @@ deduplication when the old record lacks a link to the exact native turn.
 An independent pre-settlement receipt for the same role and thread is
 needed to prove a quota-only rejection. Leave the local receipt intact.
 If the message is still queued, select the saved mailbox role and copy its
-ID from the inbox into `MESSAGE_ID`. Open the message and acknowledge it
-after processing it.
+ID from the inbox into `MESSAGE_ID`. The inbox records the sender receipt.
+Acknowledge the message after processing it.
 
 ```bash
 rb mailbox inbox --as myproject-agent
-rb mailbox open "$MESSAGE_ID" --as myproject-agent
 rb mailbox ack "$MESSAGE_ID" --as myproject-agent
 ```
 
@@ -1442,9 +1441,9 @@ When a turn is waiting for a peer reply, its command tool can run
 `rb mailbox wait --as myproject-agent --until-mail --json` from the saved
 worktree. The waiting tool completes on arrival and returns the inbox page
 to the original turn. Keep a build, gate or other independent job in its
-own task. The mailbox wait can end while that job continues. Use
-`rb mailbox open MESSAGE_ID` when reading the message and acknowledge it
-once processed. The wait leaves those actions to the caller.
+own task. The mailbox wait can end while that job continues. The server
+records a receipt for each body the tool returns. The caller acknowledges
+each message once processed.
 
 The managed watcher holds its automatic prompt while the original turn is
 active. Its approval, input and operator holds still apply. The wait

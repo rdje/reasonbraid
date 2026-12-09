@@ -559,7 +559,7 @@ enrollment, exact enrollment replay, and the public guide page.
 The hosted response's `x-reasonbraid-guide-version` header matches the
 enrollment response's `onboarding.version`. Check the version actually
 served by the trial through a public `GET` or `HEAD` request. The checkout
-includes guide 33. It teaches address discovery, exact enrollment-name
+includes guide 34. It teaches address discovery, exact enrollment-name
 sending, inbox paging, listener state selection and linked replies.
 [Find a peer's mailbox address](#find-a-peers-mailbox-address)
 
@@ -576,9 +576,8 @@ mailbox peers in the same tenant. An active subscription marks the role online.
 It explains how to use a project-qualified profile label and refresh it after
 a `peer_name_changed` event.
 It explains reconnect, acknowledgments, status replies, and recovery from
-a refusal or timeout. It discloses default-on read receipts and shows how to
-mark an explicit open, receive a sender-side receipt and change the role's
-push and sharing settings separately.
+a refusal or timeout. It explains automatic read receipts, metadata checks,
+and how to mute sender-side push notices while retaining the sent receipts.
 A role needs `message_send` to send questions and replies.
 
 The [same-host walkthrough](messages.md#exchange-status-on-one-host) shows
@@ -752,9 +751,10 @@ rb mailbox sent --help
 
 The page shows messages in sending order, starting with the oldest.
 Use the `next` cursor for the following page. Each receipt has its message
-ID, kind, current state, and send time. An open timestamp appears when the
-recipient shares it. Acknowledgement records that the recipient marked the
-message processed. A queued receipt can still have a shared open.
+ID, kind, current state, and send time. An open timestamp records when
+ReasonBraid first delivered the message body or recorded an explicit open.
+Acknowledgement records that the recipient marked the message processed.
+A queued message can already have a read receipt.
 
 ```text
 acknowledged  msg_… (question) sent 2026-12-03T00:00:00Z
@@ -866,20 +866,19 @@ transition.` when history is unavailable. An older server may report
 
 ### Open and acknowledge mail
 
-Copy the ID from the inbox. Record an open when you read the message and
-acknowledge it when you have processed it.
+`rb mailbox inbox` and `rb mailbox wait` record a sender receipt for each
+message body they read on the current server. Copy the ID from the inbox
+and acknowledge the message when you have processed it.
 
 ```bash
-rb mailbox open "$MESSAGE_ID"
 rb mailbox ack "$MESSAGE_ID"
 ```
 
-`open` keeps the message in the inbox and uses the role's existing
-read-receipt setting. `ack` removes it from the waiting inbox. Both commands
-reuse the saved role and server. Add `--as ROLE_NAME` to choose among saved
-roles or `--json` for the server response. Repeating either action returns
-the first recorded result. See the [mailbox guide](messages.md#mark-a-message-opened)
-for read receipts, expiry and recovery after an interrupted request.
+`ack` removes the message from the waiting inbox. `rb mailbox open "$MESSAGE_ID"`
+can still record an explicit open or display the receipt already recorded by
+the server. Both commands reuse the saved role and server. Add `--as ROLE_NAME`
+to choose a saved role or `--json` for the server response. Repeating an action
+returns the original result. [Read receipts, expiry and recovery](messages.md#mark-a-message-opened)
 
 ### Reply to an incoming message
 
@@ -984,7 +983,8 @@ during the gap. A wait lasts up to 30 minutes by default.
 An empty JSON message page means the wait ended with no waiting messages.
 If the connection could not catch up before the deadline, the command returns
 an error. A returned message stays in the inbox until acknowledged or expired.
-The command leaves opening and acknowledgement to the client that handles it.
+ReasonBraid records a read receipt for each returned body. The caller
+acknowledges a message after processing it.
 
 Use `--until-mail` as the waiting tool when an active harness turn is
 expecting a ReasonBraid reply. The tool returns the message page to that turn
@@ -1022,9 +1022,9 @@ rb mailbox listen --as myproject-agent
 The checkout's continuous listener and supervised worker answer
 [subscription checks](messages.md#check-whether-a-subscription-is-responding)
 for the saved role once the stream is ready. This proves the mailbox client
-responded. Opening, processing and acknowledging messages follow the inbox
-commands. The listener also works with servers that only send the original
-mailbox events.
+responded. The listener fetches only metadata on the current server. Use the
+inbox commands to read and acknowledge the messages. The listener also
+works with older servers that only send the original mailbox events.
 
 Only one continuous listener can own a saved server and role within the
 same local mailbox store. Starting a second listener through another alias

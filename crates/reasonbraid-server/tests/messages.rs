@@ -1319,7 +1319,7 @@ async fn an_acknowledged_message_leaves_the_mailbox_and_its_sender_sees_when() {
 }
 
 #[tokio::test]
-async fn the_recipient_controls_explicit_read_receipts_independently_of_ack() {
+async fn reading_message_content_records_the_sender_receipt_independently_of_ack() {
     let _guard = guard().await;
     let Some(pool) = pool().await else { return };
     let server = TestServer::start(&pool).await;
@@ -1334,14 +1334,22 @@ async fn the_recipient_controls_explicit_read_receipts_independently_of_ack() {
     let (status, first) = send(&client, &base, &sender, question(&recipient, "shared")).await;
     assert_eq!(status, 201, "{first}");
     let first_id = first["message_id"].as_str().unwrap();
-    let (_, inbox) = read(&client, &base, &recipient, "/v1/messages").await;
-    assert_eq!(ids(&inbox), vec![first_id]);
-    let (_, sent) = read(&client, &base, &sender, "/v1/messages/sent").await;
-    assert!(sent["messages"][0].get("opened_at").is_none());
-    for field in ["created_at", "expires_at"] {
-        assert_eq!(inbox["messages"][0][field], first[field]);
-        assert_eq!(sent["messages"][0][field], first[field]);
-    }
+    let (_, metadata) = read(&client, &base, &recipient, "/v1/messages/metadata").await;
+    assert_eq!(ids(&metadata), vec![first_id]);
+    assert!(metadata["messages"][0].get("body").is_none());
+    let head = client
+        .head(format!("{base}/v1/messages"))
+        .header(PRINCIPAL_HEADER, &recipient)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(head.status(), 200);
+    assert!(head.bytes().await.unwrap().is_empty());
+    assert!(
+        read(&client, &base, &sender, "/v1/messages/sent").await.1["messages"][0]
+            .get("opened_at")
+            .is_none()
+    );
 
     let open = |role: &str, id: &str| {
         client
@@ -1354,11 +1362,33 @@ async fn the_recipient_controls_explicit_read_receipts_independently_of_ack() {
         assert_eq!(response.status().as_u16(), 404);
     }
 
+    // The preference saved by an older build cannot suppress a new receipt.
+    sqlx::query("UPDATE agent_roles SET mailbox_read_receipts = FALSE WHERE role_id = $1")
+        .bind(&recipient)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let ((status, inbox), (replay_status, repeated_inbox)) = tokio::join!(
+        read(&client, &base, &recipient, "/v1/messages"),
+        read(&client, &base, &recipient, "/v1/messages"),
+    );
+    assert_eq!((status, replay_status), (200, 200));
+    assert_eq!(inbox, repeated_inbox);
+    assert_eq!(ids(&inbox), vec![first_id]);
+    assert!(inbox["messages"][0]["body"].is_string());
+    let (_, sent) = read(&client, &base, &sender, "/v1/messages/sent").await;
+    assert!(sent["messages"][0]["opened_at"].is_string());
+    for field in ["created_at", "expires_at"] {
+        assert_eq!(inbox["messages"][0][field], first[field]);
+        assert_eq!(sent["messages"][0][field], first[field]);
+    }
+
     let response = open(&recipient, first_id).await.unwrap();
     assert_eq!(response.status().as_u16(), 200);
     let first_open: Value = response.json().await.unwrap();
     assert_eq!(first_open["read_receipt_shared"], true);
-    assert_eq!(first_open["replayed"], false);
+    assert_eq!(first_open["replayed"], true);
+    assert_eq!(first_open["opened_at"], sent["messages"][0]["opened_at"]);
     let replay: Value = open(&recipient, first_id)
         .await
         .unwrap()
@@ -1409,25 +1439,18 @@ async fn the_recipient_controls_explicit_read_receipts_independently_of_ack() {
             .send()
     };
     let response = set(false).await.unwrap();
-    assert_eq!(response.status().as_u16(), 200);
+    assert_eq!(response.status().as_u16(), 400);
+    assert_eq!(set(true).await.unwrap().status().as_u16(), 200);
     let (_, private) = send(&client, &base, &sender, question(&recipient, "private")).await;
     let private_id = private["message_id"].as_str().unwrap();
-    let private_open: Value = open(&recipient, private_id)
-        .await
-        .unwrap()
-        .json()
-        .await
-        .unwrap();
-    assert_eq!(private_open["read_receipt_shared"], false);
-    assert_eq!(set(true).await.unwrap().status().as_u16(), 200);
-    let private_replay: Value = open(&recipient, private_id)
-        .await
-        .unwrap()
-        .json()
-        .await
-        .unwrap();
-    assert_eq!(private_replay["opened_at"], private_open["opened_at"]);
-    assert_eq!(private_replay["read_receipt_shared"], false);
+    let private_at: time::OffsetDateTime = sqlx::query_scalar(
+        "UPDATE role_messages SET created_at = now() - INTERVAL '2 seconds', \
+         opened_at = now() - INTERVAL '1 second' WHERE message_id = $1 RETURNING opened_at",
+    )
+    .bind(private_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
     let (_, sent) = read(&client, &base, &sender, "/v1/messages/sent").await;
     let entries = sent["messages"].as_array().unwrap();
     let shared = entries
@@ -1441,6 +1464,21 @@ async fn the_recipient_controls_explicit_read_receipts_independently_of_ack() {
     assert_eq!(shared["state"], "acknowledged");
     assert_eq!(shared["opened_at"], first_open["opened_at"]);
     assert!(private.get("opened_at").is_none());
+    let (_, reread) = read(&client, &base, &recipient, "/v1/messages").await;
+    assert_eq!(ids(&reread), vec![private_id]);
+    let (_, sent) = read(&client, &base, &sender, "/v1/messages/sent").await;
+    let shared_reread = sent["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["message_id"] == private_id)
+        .unwrap();
+    let public_at: reasonbraid_core::UtcTimestamp = shared_reread["opened_at"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!(public_at.unix_nanoseconds() > private_at.unix_timestamp_nanos());
 
     let (_, expired) = send(&client, &base, &sender, question(&recipient, "expired")).await;
     let expired_id = expired["message_id"].as_str().unwrap();
@@ -1511,16 +1549,7 @@ async fn inbox_cutoff_selects_only_older_unopened_messages_for_the_recipient() {
     let (status, other_recipient) =
         send(&client, &base, &recipient, question(&sender, "other-role")).await;
     assert_eq!(status, 201, "{other_recipient}");
-    client
-        .put(format!("{base}/v1/messages/preferences"))
-        .header(PRINCIPAL_HEADER, &recipient)
-        .json(&json!({"read_receipts": false}))
-        .send()
-        .await
-        .unwrap()
-        .error_for_status()
-        .unwrap();
-    let private_open = client
+    let opened = client
         .post(format!("{base}/v1/messages/{}/open", messages["opened"]))
         .header(PRINCIPAL_HEADER, &recipient)
         .send()
@@ -1531,20 +1560,20 @@ async fn inbox_cutoff_selects_only_older_unopened_messages_for_the_recipient() {
         .json::<Value>()
         .await
         .unwrap();
-    assert_eq!(private_open["read_receipt_shared"], false);
+    assert_eq!(opened["read_receipt_shared"], true);
     assert_eq!(
         ack(&client, &base, &recipient, &messages["acknowledged"])
             .await
             .0,
         200
     );
-    let (_, before) = read(&client, &base, &recipient, "/v1/messages").await;
+    let (_, before) = read(&client, &base, &recipient, "/v1/messages/metadata").await;
     let (_, sent_before) = read(&client, &base, &sender, "/v1/messages/sent").await;
 
     let cutoff = cutoff.to_offset(offset!(+2:30)).format(&Rfc3339).unwrap();
     let filtered = |role: &str, after: Option<&str>| {
         let request = client
-            .get(format!("{base}/v1/messages"))
+            .get(format!("{base}/v1/messages/metadata"))
             .header(PRINCIPAL_HEADER, role)
             .query(&[("unopened_before", cutoff.as_str()), ("limit", "1")]);
         match after {
@@ -1601,7 +1630,7 @@ async fn inbox_cutoff_selects_only_older_unopened_messages_for_the_recipient() {
             .status(),
         400,
     );
-    let (_, after) = read(&client, &base, &recipient, "/v1/messages").await;
+    let (_, after) = read(&client, &base, &recipient, "/v1/messages/metadata").await;
     let (_, sent_after) = read(&client, &base, &sender, "/v1/messages/sent").await;
     assert_eq!(after, before);
     assert_eq!(sent_after, sent_before);
@@ -1776,7 +1805,7 @@ async fn unread_reminders_require_a_fresh_answer_and_coalesce_across_scans() {
         .0,
         201
     );
-    let (_, inbox_before) = read(&client, &base, &recipient, "/v1/messages").await;
+    let (_, inbox_before) = read(&client, &base, &recipient, "/v1/messages/metadata").await;
     let events = format!("{base}/v1/messages/events?subscription_checks=true");
     let answer = |role: &str, id: &str| {
         client
@@ -1814,12 +1843,14 @@ async fn unread_reminders_require_a_fresh_answer_and_coalesce_across_scans() {
         &client,
         &base,
         &recipient,
-        &format!("/v1/messages?unopened_before={cutoff}"),
+        &format!("/v1/messages/metadata?unopened_before={cutoff}"),
     )
     .await;
     assert_eq!(ids(&candidates), vec![first, second]);
     assert_eq!(
-        read(&client, &base, &recipient, "/v1/messages").await.1,
+        read(&client, &base, &recipient, "/v1/messages/metadata")
+            .await
+            .1,
         inbox_before
     );
     drop(recipient_events);
@@ -1844,9 +1875,9 @@ async fn unread_reminders_require_a_fresh_answer_and_coalesce_across_scans() {
         404
     );
     client
-        .put(format!("{base}/v1/messages/preferences"))
-        .header(PRINCIPAL_HEADER, &sender)
-        .json(&json!({"read_receipts": false}))
+        .put(format!("{base}/v1/messages/events/preferences"))
+        .header(PRINCIPAL_HEADER, &recipient)
+        .json(&json!({"read_receipt": false}))
         .send()
         .await
         .unwrap()
@@ -2061,18 +2092,6 @@ async fn only_committed_shared_opens_notify_the_sending_role() {
             .await
             .unwrap()
     };
-    let set = async |enabled| {
-        client
-            .put(format!("{base}/v1/messages/preferences"))
-            .header(PRINCIPAL_HEADER, &recipient)
-            .json(&json!({"read_receipts": enabled}))
-            .send()
-            .await
-            .unwrap()
-            .error_for_status()
-            .unwrap();
-    };
-
     let shared = post(&sender, &recipient, "shared").await;
     let private = post(&sender, &recipient, "private").await;
     let offline = post(&sender, &recipient, "offline").await;
@@ -2094,12 +2113,15 @@ async fn only_committed_shared_opens_notify_the_sending_role() {
     assert_eq!(sending.next().await, mailbox_changed);
     transaction.rollback().await.unwrap();
 
-    set(false).await;
-    assert_eq!(open(&private).await["read_receipt_shared"], false);
-    set(true).await;
-    assert_eq!(open(&private).await["replayed"], true);
+    sqlx::query("UPDATE role_messages SET opened_at = created_at WHERE message_id = $1")
+        .bind(&private)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let (_, page) = read(&client, &base, &recipient, "/v1/messages?limit=1").await;
+    assert_eq!(ids(&page), vec![shared.as_str()]);
     let shared_open = open(&shared).await;
-    assert_eq!(shared_open["replayed"], false);
+    assert_eq!(shared_open["replayed"], true);
     assert_eq!(
         sending.next().await,
         (
@@ -2109,6 +2131,17 @@ async fn only_committed_shared_opens_notify_the_sending_role() {
     );
     assert_eq!(open(&shared).await["replayed"], true);
     assert_eq!(ack(&client, &base, &recipient, &shared).await.0, 200);
+    let (_, page) = read(&client, &base, &recipient, "/v1/messages?limit=1").await;
+    assert_eq!(ids(&page), vec![private.as_str()]);
+    let private_reread = open(&private).await;
+    assert_eq!(private_reread["replayed"], true);
+    assert_eq!(
+        sending.next().await,
+        (
+            "read_receipt".into(),
+            json!({"message_id": private, "opened_at": private_reread["opened_at"]})
+        ),
+    );
 
     // Each ordinary mailbox notification follows the tested database actions.
     // The next event must be its own delivery, even on the two other streams.

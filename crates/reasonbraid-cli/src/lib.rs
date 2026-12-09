@@ -652,6 +652,24 @@ impl ApiClient {
         };
         self.parse(request.send().await?).await
     }
+
+    pub(crate) async fn mailbox_metadata(
+        &self,
+        role: &str,
+        limit: u16,
+        after: Option<&str>,
+    ) -> Result<Value, CliError> {
+        match self
+            .mailbox_page("/v1/messages/metadata", role, limit, after)
+            .await
+        {
+            // Older servers have no metadata route and do not record reads on GET.
+            Err(CliError::Server {
+                status: 404, code, ..
+            }) if code == "unknown" => self.mailbox_page("/v1/messages", role, limit, after).await,
+            result => result,
+        }
+    }
 }
 
 // ── Output ────────────────────────────────────────────────────────────────────────

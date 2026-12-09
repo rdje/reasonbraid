@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2102` — confirmed ChipDoc's shell-scope diagnosis and documented explicit saved state for separately launched mailbox tasks.
+- latest_commit: `REASONBRAID-REPAIR-2103` — confirmed retained sender lookup after ACK and documented safe mailbox processing. Manual ACK protection and acknowledged-body recovery follow under `.7.1.5.4.2` and `.7.1.5.4.3`.
 - active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.6.7.4.3.2` (`pending`).
-- next_action: Verify ChipDoc, rb-debug and StitchCAD upgrade or stop their old passive readers, then activate automatic receipts and Guide 35 with prepared server `d8661d5d988e`. StitchCAD's detached reader survived the Codex session exit. rb-debug received the separate upgrade request after confirming its interim wait returned mail. Guide 25 is still served. Server checks passed 53/53 in R2098 and both focused CLI tests passed in R2099. ReasonBraid is OUT of the compiler queue.
+- next_action: Verify ChipDoc and StitchCAD upgrade or stop their old passive readers, then activate automatic receipts and Guide 35 with prepared server `d8661d5d988e`. StitchCAD's detached reader survived the Codex session exit. rb-debug confirmed a ready replacement in `msg_01a25b21c3557b10a82f1b7a9cf18ab1` and its loaded image matches the shared CLI. Guide 25 is still served. Server checks passed 53/53 in R2098 and both focused CLI tests passed in R2099. ReasonBraid is OUT of the compiler queue.

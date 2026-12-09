@@ -51547,6 +51547,40 @@ silently promoted.
             stay in `PEER-COLLAB.7.3.1.9.7.3`.
             The exact shared executable `c1ee02ca5596` also names
             `--kind` in raw stderr and emits the same generic tip.
+        - ID: `PEER-COLLAB.7.1.5.4`
+          Status: `active` — prevent and recover accidental mailbox acknowledgements.
+          Owner: engineering, recipient mailbox safety.
+          Priority: P1 after the automatic receipt rollout in
+            `PEER-COLLAB.4.6.2.6.7.4.3.2`.
+          Reproduction: ChipDoc extracted IDs from its waiting inbox and
+            called `rb mailbox ack` for each ID before inspecting its body.
+            Nineteen messages left the waiting inbox. Two were actionable
+            reader-upgrade notices from ReasonBraid. The live API retains
+            sender provenance by exact ID but exposes no acknowledged body
+            retrieval to the recipient.
+          - ID: `PEER-COLLAB.7.1.5.4.1`
+            Status: `done` — verify the current recovery paths and document safe acknowledgement.
+            Owner: engineering, REASONBRAID-REPAIR-2103 after clean `5d14257c`.
+            Acceptance: confirm actual removal from the waiting inbox and
+              retained sender lookup under the original role. Recover the
+              actionable instruction and explain the current limit in the book.
+          - ID: `PEER-COLLAB.7.1.5.4.2`
+            Status: `pending` — guard the manual acknowledgement path against unseen mail.
+            Owner: engineering. Begin after `PEER-COLLAB.4.6.2.6.7.4.3.2`.
+            Acceptance: reproduce an ID-only acknowledgement against owned
+              mail. Require positive per-message evidence or an explicit
+              operator decision for manual acknowledgement without it.
+              Preserve repeat ACKs, existing delivered mail, and authenticated
+              automation that settles completed work. Explain the decision and
+              provide focused CLI and API coverage for Bash loops and retries.
+          - ID: `PEER-COLLAB.7.1.5.4.3`
+            Status: `pending` — retrieve retained acknowledged content under the original recipient.
+            Owner: engineering. Begin after `PEER-COLLAB.7.1.5.4.2`.
+            Acceptance: recover an acknowledged body by exact ID through a
+              supported normal command. Enforce recipient, tenant, retention,
+              and authority boundaries. Keep acknowledgement and queue position
+              stable, follow the normal receipt contract for content reads,
+              and verify that another role cannot infer message existence.
     - ID: `PEER-COLLAB.7.2`
       Status: `pending`
       Goal: review the documented startup, site and node administration,
@@ -54540,6 +54574,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.4.6.2.6.7.4.3.2` | `pending` | Activate automatic receipts and Guide 35 after the remaining readers switch. |
+| 1vim1 | `PEER-COLLAB.7.1.5.4.1` | `done` | The live service retains sender lookup after ACK. The book explains the current content-recovery limit. |
+| 1vim2 | `PEER-COLLAB.7.1.5.4.2` | `pending` | Prevent accidental manual acknowledgement after automatic receipt activation. |
+| 1vim3 | `PEER-COLLAB.7.1.5.4.3` | `pending` | Add scoped retrieval for retained acknowledged content after the acknowledgement guard. |
 | 1vil | `PEER-COLLAB.7.3.1.10` | `done` | The task tree, roadmap and mdBook own the director's backbone requirements. |
 | 1vil1 | `PEER-COLLAB.7.3.1.9.7.4` | `pending` | Require an independently verified managed watcher and retry reminders until each exact enrollment is healthy. |
 | 1vik | `PEER-COLLAB.4.6.2.6.7.3` | `done` | The checkout records read receipts on content delivery and keeps wake and listener checks on metadata. |
@@ -100841,3 +100878,13 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ROOT CAUSE** — In Bash, exported `REASONBRAID_CLI_STATE` in a background command, waited for its exit and verified it was unset in the invoking shell. The installed `rb mailbox listener status --stream --owner --as reasonbraid-codex-main` then reported that the role was absent from its selected state directory.
 - [x] **ADDRESSED** — Re-ran that command after exporting the existing relative state in the invoking shell. From the root and from `docs/`, the installed CLI returned `owned:true`, `managed:true`, `stream:ready` for the same managed listener. The peer independently confirmed the cause in `msg_01a25ab413ee74429821d4f40f285d14`.
 - Commit: REASONBRAID-REPAIR-2102 (leaf PEER-COLLAB.7.1.5.2.2).
+
+## Change record — PEER-COLLAB.7.1.5.4.1
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2103 | Verify accidental ACK recovery limits and document the safe sequence
+- Behavior: Confirm the waiting-inbox removal, idempotent ACK and retained sender lookup. Re-send the reader-upgrade action to the original recipient and document per-body processing before ACK.
+- Limits: Guide 25 remains served. Sender lookup returns only the original ID and sender. Recovering a body or guarding early ACK requires the owned follow-ups `PEER-COLLAB.7.1.5.4.2` and `PEER-COLLAB.7.1.5.4.3`.
+- Documentation: current
+- [x] **ROOT CAUSE** — ChipDoc reported nineteen ID-only ACKs in `msg_01a25b190a827031ab24ccfdaaa515d1`. The waiting query excludes acknowledged rows while `messages::acknowledge` updates `acknowledged_at`. The original notice IDs established that two of the nineteen were reader-upgrade actions.
+- [x] **ADDRESSED** — A live `rb mailbox inbox` on the reporting reply's recipient omitted the acknowledged ID. Repeating `rb mailbox ack` returned `replayed:true`. The recipient's `GET /v1/messages/{message_id}/reply-target` returned the matching sender and exactly two fields. Sent the remedial steps and scoped lookup in `msg_01a25b1c3ce57dd19bee4627a6476f17` and `msg_01a25b1e3e707702a22d0ca2e1b66ae2`.
+- Commit: REASONBRAID-REPAIR-2103 (leaf PEER-COLLAB.7.1.5.4.1).

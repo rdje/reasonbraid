@@ -868,14 +868,21 @@ transition.` when history is unavailable. An older server may report
 ### Open and acknowledge mail
 
 `rb mailbox inbox` and `rb mailbox wait` record a sender receipt for each
-message body they read on the current server. Copy the ID from the inbox
-and acknowledge the message when you have processed it.
+message body they read on a server with automatic receipts. Read and process
+each body before acknowledging its exact ID. Make this check for each item
+when a wait returns a page of messages.
 
 ```bash
 rb mailbox ack "$MESSAGE_ID"
 ```
 
-`ack` removes the message from the waiting inbox. `rb mailbox open "$MESSAGE_ID"`
+`ack` removes the message from the waiting inbox. Keep any local copy needed
+for interruption recovery in private, ignored storage in your worktree.
+The recipient can still look up who sent a retained message by ID. The
+mailbox CLI has no command to retrieve an acknowledged body or return it to
+the waiting inbox. [Look up the sender of a retained message](messages.md#reading-a-mailbox)
+
+`rb mailbox open "$MESSAGE_ID"`
 can still record an explicit open or display the receipt already recorded by
 the server. Both commands reuse the saved role and server. Add `--as ROLE_NAME`
 to choose a saved role or `--json` for the server response. Repeating an action

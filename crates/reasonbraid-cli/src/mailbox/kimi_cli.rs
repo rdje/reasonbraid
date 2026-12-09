@@ -80,6 +80,16 @@ struct Pairing {
 }
 
 impl Pairing {
+    fn new(session_id: &str, launch_id: String) -> Self {
+        Self {
+            session_id: session_id.into(),
+            launch_id: Some(launch_id),
+            observation: None,
+            last_signal_at: None,
+            terminal_session: None,
+        }
+    }
+
     fn observe_terminal(&mut self, hook: &Hook) {
         match hook.hook_event_name {
             Event::SessionStart => {
@@ -221,17 +231,26 @@ fn save_pairing(
             ));
         }
     }
-    Pairing {
-        session_id: session_id.into(),
-        launch_id: Some(launch_id),
-        observation: None,
-        last_signal_at: None,
-        terminal_session: None,
-    }
-    .publish(&record)
+    Pairing::new(session_id, launch_id).publish(&record)
 }
 
-pub(super) fn record_hook(path: &Path, launch_id: &str) -> Result<(), CliError> {
+pub(super) fn rebind_terminal(
+    path: &Path,
+    session_id: &str,
+    previous: &str,
+    launch_id: &str,
+) -> Result<(), CliError> {
+    let changed = || CliError::state("The saved Kimi terminal pairing changed.".into());
+    let record = MailboxRecord::open_with_observers(&path.join(RECORD))?;
+    let pairing = Pairing::read(&record.load()?.ok_or_else(changed)?)?;
+    if pairing.session_id != session_id || pairing.launch_id.as_deref() != Some(previous) {
+        return Err(changed());
+    }
+    Pairing::new(session_id, launch_id.into()).publish(&record)
+}
+
+/// Record the hook and indicate an exact native resume of the enrolled session.
+pub(super) fn record_hook(path: &Path, launch_id: &str) -> Result<bool, CliError> {
     let invalid =
         || CliError::usage("Supply one Kimi Code lifecycle hook as JSON on standard input.".into());
     let stdin = io::stdin();
@@ -246,15 +265,15 @@ pub(super) fn record_hook(path: &Path, launch_id: &str) -> Result<(), CliError> 
         ))
     })?;
     if hook.client_type != "kimi_code_cli" || hook.cwd != cwd {
-        return Ok(());
+        return Ok(false);
     }
     let path = path.join(RECORD);
     if MailboxRecord::read(&path)?.is_none() {
-        return Ok(());
+        return Ok(false);
     }
     let record = MailboxRecord::open_with_observers(&path)?;
     let Some(bytes) = record.load()? else {
-        return Ok(());
+        return Ok(false);
     };
     let mut pairing = Pairing::read(&bytes)?;
     let paired = hook.session_id == pairing.session_id;
@@ -263,14 +282,18 @@ pub(super) fn record_hook(path: &Path, launch_id: &str) -> Result<(), CliError> 
         Event::SessionStart | Event::SessionEnd
     );
     if pairing.launch_id.as_deref() == Some(launch_id) && (paired || terminal_event) {
+        let resumed = paired
+            && matches!(hook.hook_event_name, Event::SessionStart)
+            && hook.source.as_deref() == Some("resume");
         // A switch changes the launch's active context even when its new session is unpaired.
         pairing.observe_terminal(&hook);
         if paired {
             pairing.apply(hook, UtcTimestamp::now());
         }
         pairing.publish(&record)?;
+        return Ok(resumed);
     }
-    Ok(())
+    Ok(false)
 }
 
 pub(super) fn status(path: &Path) -> Result<Value, CliError> {

@@ -31,6 +31,7 @@ const GRANT: &str = "kimi-managed-wake";
 const OUTCOME: &str = "kimi-managed-wake-outcome";
 const TERMINAL_OWNER: &str = "kimi-terminal-owner";
 const TERMINAL_CHILD: &str = "kimi-terminal-child";
+const TERMINAL_DEPARTURE: &str = "kimi-terminal-departure";
 const OBSERVE_INTERVAL: Duration = Duration::from_secs(2);
 const MAX_WAKE_RETRIES: u8 = 3;
 
@@ -38,6 +39,8 @@ const MAX_WAKE_RETRIES: u8 = 3;
 struct ManagedGrant {
     generation: String,
     launch_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    replaces_launch_id: Option<String>,
     workspace: PathBuf,
     grant: Grant,
 }
@@ -110,6 +113,12 @@ struct TerminalChild {
     identity: ChildIdentity,
 }
 
+#[derive(Deserialize, Serialize)]
+struct TerminalDeparture {
+    launch_id: String,
+    session_id: String,
+}
+
 #[derive(Clone, Eq, PartialEq)]
 enum CloseEvidence {
     Recorded(UtcTimestamp),
@@ -141,6 +150,7 @@ impl ManagedGrant {
         Ok(Self {
             generation: Uuid::now_v7().to_string(),
             launch_id,
+            replaces_launch_id: None,
             workspace,
             grant,
         })
@@ -150,6 +160,45 @@ impl ManagedGrant {
         let bytes = serde_json::to_vec(self)
             .map_err(|_| CliError::state("Could not encode the managed Kimi wake grant.".into()))?;
         MailboxRecord::open(&path.join(GRANT))?.publish(&bytes)
+    }
+
+    fn prepare_terminal_launch(
+        &mut self,
+        path: &Path,
+        previous: Option<&[u8]>,
+    ) -> Result<(), CliError> {
+        let session = self.grant.session_id.as_str();
+        if previous != Some(self.launch_id.as_bytes())
+            && kimi_cli::awaiting_first_signal(path, session, &self.launch_id)?
+        {
+            return Ok(());
+        }
+
+        let fresh = || {
+            CliError::usage("Pair and configure a fresh host launch UUID for this terminal.".into())
+        };
+        let bytes =
+            MailboxRecord::read_current(&path.join(TERMINAL_DEPARTURE))?.ok_or_else(fresh)?;
+        let departed: TerminalDeparture = serde_json::from_slice(&bytes)
+            .map_err(|_| CliError::state("Invalid managed Kimi terminal departure.".into()))?;
+        if previous != Some(departed.launch_id.as_bytes())
+            || departed.session_id != session
+            || kimi_cli::paired_launch(path, session)?.as_deref()
+                != Some(departed.launch_id.as_str())
+        {
+            return Err(fresh());
+        }
+        if self.launch_id == departed.launch_id {
+            self.replaces_launch_id = Some(departed.launch_id.clone());
+            self.launch_id = Uuid::now_v7().to_string();
+            self.generation = Uuid::now_v7().to_string();
+            // Publish the replacement epoch before rebinding. A failed rebind can
+            // retry only against the same recorded departure and former pairing.
+            self.publish(path)?;
+        } else if self.replaces_launch_id.as_deref() != Some(departed.launch_id.as_str()) {
+            return Err(fresh());
+        }
+        kimi_cli::rebind_terminal(path, session, &departed.launch_id, &self.launch_id)
     }
 
     fn close_evidence(&self, path: &Path) -> Result<Option<CloseEvidence>, CliError> {
@@ -322,25 +371,20 @@ pub async fn run_terminal(
 ) -> Result<String, CliError> {
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let path = listener_path(cfg, &api, &role);
-    let managed = ManagedGrant::read(&path)?.ok_or_else(|| {
+    let configuration = MailboxRecord::open(&path.join("managed-wake-config"))?;
+    let mut managed = ManagedGrant::read(&path)?.ok_or_else(|| {
         CliError::usage("Configure the host's saved Kimi wake grant before launching.".into())
     })?;
     managed.grant.validate_role(&role.id)?;
-    let session = &managed.grant.session_id;
-    let launch = &managed.launch_id;
     let owner = MailboxRecord::open(&path.join(TERMINAL_OWNER))?;
     let previous = owner.load()?;
-    if previous.as_deref() == Some(launch.as_bytes())
-        || !kimi_cli::awaiting_first_signal(&path, session, launch)?
-    {
-        return Err(CliError::usage(
-            "Pair and configure a fresh host launch UUID for this terminal.".into(),
-        ));
-    }
-
     let home = managed.grant.home()?;
     let workspace = managed.workspace()?;
+    managed.prepare_terminal_launch(&path, previous.as_deref())?;
+    let session = &managed.grant.session_id;
+    let launch = &managed.launch_id;
     owner.publish(launch.as_bytes())?;
+    drop(configuration);
     let child = Command::new("kimi")
         .args(["--session", session])
         .current_dir(workspace)
@@ -380,6 +424,12 @@ pub async fn run_terminal(
     kimi_cli::record_process_exit(&path, session, launch)?;
     if exit.success() {
         if kimi_cli::confirmed_terminal_exit(&path, session, launch)? {
+            let departed = TerminalDeparture {
+                session_id: session.clone(),
+                launch_id: launch.clone(),
+            };
+            MailboxRecord::open(&path.join(TERMINAL_DEPARTURE))?
+                .publish(json!(departed).to_string().as_bytes())?;
             if let Some(worker) = listener_worker::observe(&path.join("managed"))? {
                 let registration = Uuid::parse_str(worker.registration_id()).map_err(|_| {
                     CliError::state("Invalid managed listener registration.".into())
@@ -399,6 +449,15 @@ pub async fn run_terminal(
             "Kimi Code CLI exited with {exit}."
         )))
     }
+}
+
+pub(super) fn owns_terminal_launch(path: &Path, launch: &str) -> Result<bool, CliError> {
+    let Some(owner) = MailboxRecord::reader(&path.join(TERMINAL_OWNER))? else {
+        return Ok(false);
+    };
+    Ok(owner.is_owned()?
+        && owner.read_current()?.as_deref() == Some(launch.as_bytes())
+        && ManagedGrant::read(path)?.is_some_and(|grant| grant.launch_id == launch))
 }
 
 pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {

@@ -781,9 +781,9 @@ invocation. The command inventory and full five-harness coverage are planned.
 ### Automatic cleanup on intentional exit
 
 The checkout wires automatic release after an intentional quit for the
-managed Pi follower and for host-owned Claude Code terminals with the
-ReasonBraid mailbox plugin. Codex, Kimi Code and DSH adapters and
-shared rollout remain planned. Each host adapter verifies the exit against
+managed Pi follower, host-owned Kimi Code terminals and host-owned Claude
+Code terminals with the ReasonBraid mailbox plugin. Codex and DSH adapter
+work and shared rollout remain pending. Each host adapter verifies the exit against
 the exact enrolled session and current worker, stops that listener and
 records that the peer is intentionally offline. The host attaches a
 current listener when it verifies the peer's return.
@@ -836,8 +836,11 @@ reports the new session ID. The checkout's Kimi terminal launcher uses the
 last active session and the native exit reason to qualify cleanup after
 the managed child exits successfully. The linked terminal check verified
 that switching and then quitting the new session carried the original
-listener forward. Quitting the enrolled terminal released it. Automatic
-same-session restart remains pending.
+listener forward. Quitting the enrolled terminal released it. Running the
+same host launcher reopened the enrolled session under a fresh launch UUID
+and exposed mail queued while it was closed. The fixture also recovered an
+interrupted launch update, ignored a stale callback and preserved a manual
+stop while reopening the terminal.
 [Kimi Code hooks](https://moonshotai.github.io/kimi-code/en/customization/hooks),
 [Kimi Code slash commands](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/slash-commands.html)
 

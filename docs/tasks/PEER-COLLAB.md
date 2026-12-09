@@ -54455,7 +54455,7 @@ silently promoted.
                       the sandbox was gone. The settings command hook ran
                       with the sandbox policy still configured.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.3`
-                    Status: `active` — qualify Kimi Code exit and resume evidence.
+                    Status: `done` — qualify host-owned stock Kimi Code exit and resume.
                     Acceptance: separate an intentional exit from an unqualified
                       `SessionEnd`, a stale hook and observed process loss.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.3.1`
@@ -54475,8 +54475,8 @@ silently promoted.
                         when the terminal later exits from the new session.
                         Keep ambiguous and abrupt exits on existing paths.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.3.3`
-                      Status: `pending` — restore the saved listener on a fresh Kimi terminal launch.
-                      Owner: engineering, after intentional cleanup is wired.
+                      Status: `done` — restore the saved listener on a fresh Kimi terminal launch.
+                      Owner: engineering, REASONBRAID-REPAIR-2115 after clean `a81df054`.
                       Acceptance: launch the exact saved Kimi session under
                         a fresh host identity and restore its retained
                         listener on the validated native resume. Carry the
@@ -54790,7 +54790,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.3` | `pending` | Reopen the exact Kimi session under fresh ownership and restore its retained listener. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1` | `pending` | Qualify exact exit and resume through the supported Codex terminal and App Server interfaces. |
+| 1vin16 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.3` | `done` | Stock Kimi resumed the exact session, restored queued mail and honored a superseding manual stop. |
 | 1vin15 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.2` | `done` | Stock Kimi preserved its listener during a session switch and released it on the enrolled terminal exit. |
 | 1vin14 | `PEER-COLLAB.7.3.1.9.7.4.5.3.3.1` | `done` | Stock Kimi `/new` emitted the same exit reason as both slash aliases and left its terminal alive. |
 | 1vin13 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.4` | `done` | A verified return waited for the previous worker and honored a manual stop during shutdown. |
@@ -101268,3 +101269,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands kimi_host_terminal_records_its_abrupt_child_exit -- --exact --test-threads=1` and the same selection for `kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes` each passed. The linked fixture kept its generated state below its ignored run directory.
 - [x] **LOCKSTEP** — Update the mdBook's CLI pairing and harness lifecycle chapters. Semulith cleared the one-worker 19:12 UTC slot in `msg_01a25c3857bd71318d3f32bea0af13e1`. Broadcast IN under `rb-in-kimi-terminal-exit-20261209` and OUT under `rb-out-kimi-terminal-exit-20261209` before 19:17 UTC.
 - Commit: REASONBRAID-REPAIR-2114 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.3.3
+
+- Change record: 2026-12-09 | REASONBRAID-REPAIR-2115 | Restore the retained listener on the enrolled Kimi terminal's resume
+- Behavior: The launcher records its exact verified departure and can reopen that saved Kimi session using a fresh launch and the existing grant. The native resume requests one guarded listener restart. The saved replacement launch can finish rebinding after interruption between the grant and pairing updates. An overriding manual stop clears the listener restart condition while allowing the terminal itself to reopen.
+- Limits: Verified with stock Kimi Code 2.9.0, the linked CLI and isolated host-owned sessions. Automatic relaunch applies after a verified orderly departure observed by this launcher. Existing abrupt or unresolved departures keep their fresh-pairing requirement. Shared deployment is pending.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous launcher consumed the saved launch UUID at startup and refused reuse after exit. Even an exact Kimi resume had no path to a fresh launch and a conditional listener restart without configuring a new launch.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --linked` passed. The same command reopened the enrolled session without re-enrollment, used a different launch UUID and listener, kept the paused grant and exposed queued mail. An old callback left the current native state unchanged. A fixture interrupted after the new grant write recovered that same successor without overriding a subsequent manual stop.
+- [x] **NO REGRESSION** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands kimi_host_terminal_records_its_abrupt_child_exit -- --exact --test-threads=1` and the same selection for `kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes` each passed. The linked stock probe also retained its switch, exact close and fixture locality controls.
+- [x] **LOCKSTEP** — Update the mdBook's CLI pairing and harness lifecycle chapters. Semulith cleared the one-worker 19:20 UTC slot in `msg_01a25c3ff37e7ca39ae70f44c8ded363`. Broadcast IN under `rb-in-kimi-resume-20261209` and OUT under `rb-out-kimi-resume-20261209` before 19:35 UTC.
+- Commit: REASONBRAID-REPAIR-2115 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.3.3).

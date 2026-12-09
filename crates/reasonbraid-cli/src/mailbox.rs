@@ -1069,7 +1069,7 @@ fn native_status(observation: Result<Option<Value>, CliError>) -> Option<Value> 
 
 /// Record one native lifecycle callback for an explicitly paired Kimi Code role.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub fn run_kimi_hook(
+pub async fn run_kimi_hook(
     cfg: &Config,
     selected_role: Option<&str>,
     explicit_server: bool,
@@ -1079,7 +1079,20 @@ pub fn run_kimi_hook(
     };
     let state = load_state(cfg)?;
     let (api, role) = role_mailbox(cfg, &state, selected_role, explicit_server)?;
-    kimi_cli::record_hook(&listener_path(cfg, &api, &role), &launch_id)?;
+    let path = listener_path(cfg, &api, &role);
+    let resumed = kimi_cli::record_hook(&path, &launch_id)?;
+    if resumed && kimi_managed_wake::owns_terminal_launch(&path, &launch_id)? {
+        if let Some(registration) = listener_exit_registration(&path.join("managed"))? {
+            run_listener_start_when(
+                cfg,
+                &state,
+                selected_role,
+                explicit_server,
+                ListenerStartCondition::AfterSessionExit(registration),
+            )
+            .await?;
+        }
+    }
     Ok(String::new())
 }
 

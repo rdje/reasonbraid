@@ -17,6 +17,7 @@ from uuid import uuid4
 from probe_kimi_channel import BASELINE, ROOT, Model, prepare
 
 sys.path.insert(0, str(ROOT / "deploy"))
+from probe_claude_cli_mailbox_wake import write_private
 from probe_claude_mailbox_wake import require
 from probe_codex_mailbox_wake import mailbox_fixture, timestamp
 from probe_pi_listener_exit import terminal, wait_for
@@ -27,8 +28,12 @@ ROLE = "fixture-kimi-lifecycle"
 def observe(path):
     event = json.load(sys.stdin)
     fields = ("hook_event_name", "source", "reason", "session_id", "client_type")
+    record = {key: event[key] for key in fields if key in event}
+    launch = os.environ.get("REASONBRAID_KIMI_LAUNCH_ID")
+    if launch:
+        record["launch_id"] = launch
     with path.open("a", encoding="utf-8") as audit:
-        print(json.dumps({key: event[key] for key in fields if key in event}), file=audit)
+        print(json.dumps(record), file=audit)
 
 
 def send(pty, line):
@@ -148,22 +153,26 @@ def probe_listener_exit(work, env, session, events, leave):
         return None
 
     def native_resume(pty, begin):
-        wait_for(lambda: any(event["hook_event_name"] == "SessionStart" and event.get("source") == "resume"
-                             and event["session_id"] == session for event in events()[begin:]),
-                 "the enrolled Kimi session reopening through its launcher", pty)
+        event = wait_for(lambda: next((record for record in events()[begin:]
+                                       if record["hook_event_name"] == "SessionStart"
+                                       and record.get("source") == "resume"
+                                       and record["session_id"] == session), None),
+                         "the enrolled Kimi session reopening through its launcher", pty)
         wait_for(lambda: status()["harness"]["state"] == "starting",
                  "the ReasonBraid lifecycle callback for that resume", pty)
+        return event["launch_id"]
 
     def released(registration):
         report = status()
         return not report["owned"] and report.get("session_exit", {}).get("registration") == registration
 
     terminal_args = [rb, "mailbox", "listener", "kimi-terminal", "--as", ROLE]
-    with mailbox_fixture(role, sender, enrollment=(ROLE, tenant)) as (mailbox, _, _):
+    with mailbox_fixture(role, sender, enrollment=(ROLE, tenant)) as (mailbox, arrive, _):
         env["REASONBRAID_SERVER"] = mailbox
         try:
             configure(mailbox)
             registration = wait_for(ready, "the initial managed Kimi listener")
+            binding = status()["owner"]["binding"]
             begin = len(events())
             with terminal(terminal_args, env, work / "linked-switch.tty") as pty:
                 native_resume(pty, begin)
@@ -186,6 +195,41 @@ def probe_listener_exit(work, env, session, events, leave):
                 leave(pty, "/exit", session)
             wait_for(lambda: released(registration), "the exact Kimi listener's retained exit")
             print("The linked listener survived /new and quitting the new session, then stopped on the enrolled terminal exit.")
+
+            message = arrive()
+            previous_launch = env["REASONBRAID_KIMI_LAUNCH_ID"]
+            begin = len(events())
+            with terminal(terminal_args, env, work / "linked-resume.tty") as pty:
+                native_launch = native_resume(pty, begin)
+                require(native_launch != previous_launch, "Kimi reused the retired host launch")
+                replacement = wait_for(ready, "the restored Kimi listener", pty)
+                require(replacement != registration, "The old listener registration was reused")
+                require(status()["harness"]["wake"]["state"] == "inactive", "Resume changed the paused wake grant")
+                messages = json.loads(cli("inbox", "--as", ROLE, "--json"))["messages"]
+                require(any(item["message_id"] == message for item in messages), "Queued mail is missing on resume")
+                old_exit = {"hook_event_name": "SessionEnd", "reason": "exit", "session_id": session,
+                            "client_type": "kimi_code_cli", "cwd": str(ROOT)}
+                cli("listener", "kimi-hook", "--as", ROLE, payload=json.dumps(old_exit))
+                require(status()["harness"]["state"] == "starting", "A stale launch callback changed the resumed session")
+                leave(pty, "/quit", session)
+            wait_for(lambda: released(replacement), "the resumed listener's recorded exit")
+
+            # Model interruption after the new grant is durable but before the pairing is updated.
+            saved_grant = work / "cli" / "listeners" / binding / "kimi-managed-wake" / "state.json"
+            interrupted = json.loads(saved_grant.read_text())
+            require(interrupted["launch_id"] == native_launch, "The stored grant has the wrong launch")
+            replacement_launch = str(uuid4())
+            interrupted.update(launch_id=replacement_launch, replaces_launch_id=native_launch,
+                               generation=str(uuid4()))
+            write_private(saved_grant, interrupted)
+            cli("listener", "stop", "--as", ROLE)
+            begin = len(events())
+            with terminal(terminal_args, env, work / "linked-manual-stop.tty") as pty:
+                require(native_resume(pty, begin) == replacement_launch, "The staged launch was not recovered")
+                leave(pty, "/exit", session)
+            require(not status()["owned"] and status().get("session_exit") is None,
+                    "Reopening after a manual stop restored the listener")
+            print("Kimi resumed without re-enrollment, restored queued mail, and recovered a partial launch update while honoring a manual stop.")
         finally:
             cli("listener", "stop", "--as", ROLE)
             wait_for(lambda: not status()["owned"], "the fixture listener stopping")

@@ -146,10 +146,20 @@ async function updateManagedListener(owner, ctx, action) {
         if (!owner.isCurrent(ctx)) return;
         if (action === "stop") {
             const registration = status.owner?.worker?.registration;
+            const gap = status.supervisor_gap;
+            let guard;
             if (status.managed && status.owned && typeof registration === "string") {
-                await exec("rb", ["mailbox", "listener", "stop", ...bindingArgs,
-                    "--if-registration", registration, "--session-exit", "--native-session", nativeSession], options);
+                guard = ["--if-registration", registration];
+            } else if (typeof gap?.generation === "string"
+                && (gap.last_worker_registration === null || typeof gap.last_worker_registration === "string")) {
+                guard = ["--if-supervisor-generation", gap.generation];
+                if (gap.last_worker_registration !== null) {
+                    guard.push("--if-last-worker-registration", gap.last_worker_registration);
+                }
             }
+            if (!guard) return;
+            await exec("rb", ["mailbox", "listener", "stop", ...bindingArgs,
+                ...guard, "--session-exit", "--native-session", nativeSession], options);
         } else {
             const exit = status.session_exit;
             if (typeof exit?.registration === "string" && exit.native?.harness === "pi" && exit.native.session === session) {

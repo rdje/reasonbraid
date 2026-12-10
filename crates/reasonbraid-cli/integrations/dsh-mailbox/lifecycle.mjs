@@ -37,11 +37,20 @@ export function listenerLifecycle(binding, owner) {
                     return [409, "Finish the current DSH turn or approval before going offline."];
                 }
                 const registration = report.owner?.worker?.registration;
-                if (!REGISTRATION.test(registration ?? "")) {
-                    return [409, "The enrolled mailbox has no current listener worker."];
+                const gap = report.supervisor_gap;
+                let guard;
+                if (REGISTRATION.test(registration ?? "")) {
+                    guard = ["--if-registration", registration];
+                } else if (REGISTRATION.test(gap?.generation ?? "")
+                    && (gap.last_worker_registration === null || REGISTRATION.test(gap.last_worker_registration ?? ""))) {
+                    guard = ["--if-supervisor-generation", gap.generation];
+                    if (gap.last_worker_registration !== null) {
+                        guard.push("--if-last-worker-registration", gap.last_worker_registration);
+                    }
+                } else {
+                    return [409, "The enrolled mailbox has no current listener worker or supervisor to stop."];
                 }
-                const { stdout } = await listener("stop", ["--session-exit", "--if-registration",
-                    registration, ...native], signal);
+                const { stdout } = await listener("stop", ["--session-exit", ...guard, ...native], signal);
                 return JSON.parse(stdout).stop_requested
                     ? [200, "ReasonBraid is taking this mailbox listener offline."]
                     : [409, "The listener changed before the request. Check its current state and retry."];

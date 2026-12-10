@@ -100,12 +100,20 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
                 if state.exists():
                     stop()
         else:
-            command = [str(launcher), "mailbox", "listener", "run", "--activity", "quiet", "--as", ROLE]
+            mode = "supervise" if web_lifecycle else "run"
+            command = [str(launcher), "mailbox", "listener", mode, "--activity", "quiet", "--as", ROLE]
             with process(command, env, work / "listener.log", cwd=workspace) as child:
                 wait_for(lambda: status()["stream"] == "ready", "the mailbox listener")
-                yield
-                cli("stop")
-                require(child.wait(timeout=8) == 0, "The managed mailbox listener did not stop")
+                try:
+                    yield child
+                finally:
+                    cli("stop")
+                    require(child.wait(timeout=8) == 0, "The managed mailbox listener did not stop")
+                    if web_lifecycle:
+                        def drained():
+                            report = json.loads(cli("status", "--owner", "--stream"))
+                            return not report["owned"] and report.get("supervisor_gap") is None
+                        wait_for(drained, "the Web listener and its supervisor to stop")
 
     def settled(message_id):
         return settled_dsh_receipt(work / "mailbox", message_id)
@@ -123,14 +131,14 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
 
         wait_for(resume, "the host to yield native ownership to the ordinary terminal")
 
-    with listener():
+    with listener() as listener_child:
         if desktop_app:
             probe_desktop_owner(desktop_app, work, env, dict(config, managedRecovery=False), terminal_patch,
                                 other, cli, arrive, requests)
             return
         if web_lifecycle:
             probe_web_owner(binary, work, env, dict(config, managedRecovery=False), other,
-                            cli, arrive, requests)
+                            cli, arrive, requests, listener_child)
             return
         if owner_lifecycle:
             probe_owner(launcher, work, env, scope, identity, status, arrive, requests, stop)
@@ -262,7 +270,7 @@ class KeepRedirect(HTTPRedirectHandler):
         return None
 
 
-def probe_web_owner(binary, work, env, config, other, cli, arrive, requests):
+def probe_web_owner(binary, work, env, config, other, cli, arrive, requests, supervisor):
     workspace = work / "workspace"
     session = config["session"]
     url_file = work / "browser-owner.json"
@@ -387,7 +395,7 @@ export function apply(ctx, { file, session }) {
 
     def released(registration):
         report = status()
-        return not report["owned"] and report["session_exit"] == {
+        return not report["owned"] and report.get("session_exit") == {
             "registration": registration, "native": {"harness": "dsh", "session": session},
         }
 
@@ -434,17 +442,38 @@ export function apply(ctx, { file, session }) {
     require(status()["owner"]["worker"]["registration"] == initial, "Web shutdown unexpectedly released the listener")
 
     with connected("departure", browser_check=True) as (browser, base, login):
-        code = submit(browser, base, login, "leave")
-        require(code == 200, f"The exact Web owner failed to take the listener offline ({code})")
-        wait_for(lambda: released(initial), "the retained Web owner exit")
-        queued = arrive()
-        require(released(initial), "Queued mail overrode the Web owner's intentional exit")
+        worker = status()["owner"]["worker"]
+        parent = subprocess.check_output(["ps", "-o", "ppid=", "-p", str(worker["pid"])], text=True)
+        require(int(parent.strip()) == supervisor.pid and worker["registration"] == initial,
+                "Only the fixture's original worker can be stopped for this check")
+        supervisor.send_signal(signal.SIGSTOP)
+        try:
+            os.kill(worker["pid"], signal.SIGKILL)
+
+            def observed_gap():
+                report = status()
+                if not report["owned"]:
+                    return report.get("supervisor_gap")
+                return None
+
+            gap = wait_for(observed_gap, "the exact Web listener supervisor gap")
+            require(gap["last_worker_registration"] == initial, "The supervisor gap lost its original worker identity")
+            departed = gap["generation"]
+            code = submit(browser, base, login, "leave")
+            require(code == 200, f"The exact Web owner failed to take the listener offline during the gap ({code})")
+            wait_for(lambda: released(departed), "the retained Web owner exit")
+            queued = arrive()
+            require(released(departed), "Queued mail overrode the Web owner's intentional exit")
+        finally:
+            supervisor.send_signal(signal.SIGCONT)
+        require(supervisor.wait(timeout=8) == 0 and released(departed),
+                "The Web supervisor restarted a worker after the retained exit")
 
     chromium = os.getenv("R3_BROWSER_BIN")
     previous = initial
     if chromium:
         with connected("automatic-return", browser_check=True) as (_, base, login):
-            select_exact(base, login, chromium, "automatic-return", 200, lambda: released(initial))
+            select_exact(base, login, chromium, "automatic-return", 200, lambda: released(departed))
         previous = status()["owner"]["worker"]["registration"]
         require(previous != initial and queued in queued_messages(),
                 "Visible exact Web return did not restore the listener and its queued message")
@@ -501,7 +530,7 @@ def main():
         print("DSH DESKTOP OWNER: menu release, manual return, and automatic exact selection passed")
         return
     if args.web_owner_lifecycle:
-        print("DSH WEB OWNER: authenticated departure released the exact listener and return restored queued mail")
+        print("DSH WEB OWNER: authenticated departure stopped the exact supervisor gap and return restored queued mail")
         return
     if args.frontend_binding:
         print("DSH ACP FRONTEND: profile held recovery until its client resumed the exact session, then woke it")

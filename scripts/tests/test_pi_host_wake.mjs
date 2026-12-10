@@ -16,6 +16,7 @@ const roleId = "rol_018fa000-0000-7000-8000-000000000003";
 const server = "http://127.0.0.1:4310";
 const initialRegistration = "018fa000-0000-7000-8000-000000000011";
 const resumedRegistration = "018fa000-0000-7000-8000-000000000012";
+const supervisorGeneration = "018fa000-0000-7000-8000-000000000013";
 const session = "fixture-pi-session";
 const grant = {
     role,
@@ -56,15 +57,23 @@ if (args[1] === "listener") {
         }
         let next;
         if (action === "stop") {
-            const registration = args[args.indexOf("--if-registration") + 1];
-            if (!args.includes("--session-exit") || registration !== listener.owner?.worker?.registration) {
-                throw new Error("Expected a stop for the current worker registration");
+            if (!args.includes("--session-exit")) throw new Error("Expected a verified session exit");
+            const option = name => args.includes(name) ? args[args.indexOf(name) + 1] : undefined;
+            const worker = option("--if-registration");
+            const generation = option("--if-supervisor-generation");
+            if (worker) {
+                if (generation || worker !== listener.owner?.worker?.registration) {
+                    throw new Error("Expected a stop for the current worker registration");
+                }
+            } else if (!generation || generation !== listener.supervisor_gap?.generation
+                || (option("--if-last-worker-registration") ?? null) !== listener.supervisor_gap.last_worker_registration) {
+                throw new Error("Expected a stop for the current supervisor gap");
             }
             // The stop is recorded before the old owner finishes draining.
-            next = {...listener, session_exit: {registration, native: {harness: "pi", session: ${JSON.stringify(session)}}}};
+            next = {...listener, session_exit: {registration: worker ?? generation, native: {harness: "pi", session: ${JSON.stringify(session)}}}};
         } else {
             const registration = args[args.indexOf("--if-exit-registration") + 1];
-            if (!listener.owned || registration !== listener.session_exit?.registration) {
+            if ((!listener.owned && !listener.supervisor_gap) || registration !== listener.session_exit?.registration) {
                 throw new Error("Expected a resume for the recorded exit registration");
             }
             next = {owned: true, managed: true, owner: {worker: {registration: ${JSON.stringify(resumedRegistration)}}}};
@@ -568,4 +577,32 @@ test("stock Pi follows arrivals and excludes a second managed native owner", {
     ], stderr);
     assert.equal(JSON.parse(await readFile(listenerFile, "utf8")).owner.worker.registration, resumedRegistration);
     assert.equal(requests.length, 5, "Listener resumption started a model turn");
+
+    child.kill("SIGKILL");
+    await exited;
+    child = undefined;
+    await waitFor(() => !existsSync(ownerFile));
+    await writeFile(listenerFile, JSON.stringify({
+        owned: false, managed: false, owner: null,
+        supervisor_gap: {generation: supervisorGeneration, last_worker_registration: resumedRegistration},
+    }));
+    await publish({ grant, version: 10, recovery: sessionFile });
+    startPi(["--session", sessionFile]);
+    await waitForPi(async () => (await calls()).some(([action, version]) => action === "follower-ready" && version === 10));
+    child.stdin.end();
+    assert.equal(await exited, 0, stderr);
+    child = undefined;
+    assert.deepEqual((await lifecycle())[2], [
+        "listener-lifecycle", "mailbox", "listener", "stop", "--as", roleId, `--server=${server}`,
+        "--if-supervisor-generation", supervisorGeneration, "--if-last-worker-registration", resumedRegistration,
+        "--session-exit", "--native-session", `pi:${session}`,
+    ], stderr);
+    await publish({ grant, version: 11, recovery: sessionFile });
+    startPi(["--session", sessionFile]);
+    await waitForPi(async () => (await calls()).some(([action, version]) => action === "follower-ready" && version === 11));
+    assert.deepEqual((await lifecycle())[3], [
+        "listener-lifecycle", "mailbox", "listener", "start", "--as", role, `--server=${server}`,
+        "--if-exit-registration", supervisorGeneration, "--native-session", `pi:${session}`,
+    ], stderr);
+    assert.equal(requests.length, 5, "The supervisor gap triggered unexpected model work");
 });

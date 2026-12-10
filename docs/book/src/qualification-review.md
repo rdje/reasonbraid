@@ -52,6 +52,8 @@ browser owner from the tested release.
 
 Stock DSH Web `0.2.2-rc.5` with the project-pinned Chrome `153.0.8010.36`
 restored the exact listener when the enrolled conversation became visible.
+The authenticated panel also released a listener after its worker exited
+while the supervisor was held. Exact return recovered the queued message.
 Background history and a minimized browser preserved the retained exit.
 The probe closed the browser after the return and confirmed the restored
 listener survived. The protected return route refused other sessions,

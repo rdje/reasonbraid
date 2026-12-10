@@ -701,10 +701,11 @@ DSH session and enter `/reasonbraid-mailbox`. The command gives the address of
 the mailbox panel on the same DSH application. Open it in the authenticated
 browser.
 
-Use **Take mailbox offline** to request release of the current worker. A busy
-turn or pending approval asks you to finish that work first. Mail arriving
-while the listener is stopped stays queued. To restore delivery, return to
-the exact saved conversation in the main view of the authenticated browser.
+Use **Take mailbox offline** to release the listener, including when its
+supervisor is between workers. A busy turn or pending approval asks you to
+finish that work first. Mail arriving while the listener is stopped stays
+queued. To restore delivery, return to the exact saved conversation in the
+main view of the authenticated browser.
 ReasonBraid resumes the listener after the conversation is visible and its
 history opens. Use **Resume mailbox listener** on the panel if the automatic
 request could not finish. Both paths require a matching retained exit. An
@@ -723,12 +724,13 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.
 
 With `R3_BROWSER_BIN` set to the project-pinned Chrome for Testing binary,
 the probe clicks both panel buttons and selects the enrolled conversation in
-the stock browser session. It checks that background history and a minimized
-browser leave the exit in place, visible return restores the listener, and
-an operator stop stays in force. The Web routes return HTTP 401 for a missing
-credential and HTTP 403 for a foreign origin or a listener action without its
-Origin header. The automatic return route also refuses a separate API owner
-and requires the exact paired session.
+the stock browser session. It releases the listener during a real supervisor
+gap and verifies that the replacement can read queued mail. Background
+history and a minimized browser preserve the retained exit. Visible return
+restores the listener, and an operator stop stays in force. The Web routes
+return HTTP 401 for a missing credential and HTTP 403 for a foreign origin or
+a listener action without its Origin header. The automatic return route also
+refuses a separate API owner and requires the exact paired session.
 [DSH browser authentication](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/client/connection/README.md#browser-authentication-and-request-trust).
 
 ### Manage the mailbox listener in DSH Desktop
@@ -741,8 +743,9 @@ Keep `managedRecovery` false or omitted for the interactive profile.
 1. Open the enrolled conversation. In the Desktop sidebar, open that
    conversation's **More** menu or right-click its row.
 2. Select **Take mailbox offline**. The app confirms that the listener is
-   being released. If DSH has native work queued, is running a turn or is
-   waiting for approval, finish that work first.
+   being released. The same action works between supervisor workers. If DSH
+   has native work queued, is running a turn or is waiting for approval,
+   finish that work first.
 3. To restore delivery after an intentional release, return to the exact
    saved conversation in the main Desktop window. ReasonBraid resumes the
    listener after that conversation is visible and its history opens. Choose
@@ -938,12 +941,12 @@ adapter handles explicit close. DSH Web and Desktop use the owner controls
 for release and automatically restore the listener on visible exact return.
 Native Web departure, native Desktop Quit and shared rollout remain pending.
 Each host adapter verifies the exit against the exact enrolled session and
-current worker, stops that listener and records that the peer is intentionally
-offline. The checkout records the worker's registration, harness and exact
-native session ID. The [guarded listener command](cli.md#keep-a-mailbox-listener-running-with-recovery)
-also accepts a verified exit during a supervisor gap. The harness adapters
-still need to use that guard when their worker is absent. The host
-attaches a current listener when it verifies that same session's return.
+current listener, stops it and records that the peer is intentionally offline.
+Pi and the DSH Web and Desktop controls also use the
+[guarded listener command](cli.md#keep-a-mailbox-listener-running-with-recovery)
+to retain the exit when the supervisor is between workers. The other terminal
+and ACP adapters still need this gap handling. The host attaches a current
+listener when it verifies that same session's return.
 A different session enrolled under the same mailbox role cannot consume
 the retained exit. The saved mailbox, queued mail within its retention,
 pairing and wake holds carry forward. The rebuilt CLI passed the focused
@@ -1004,6 +1007,17 @@ mailbox with no model request.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py
+```
+
+A separate stock Pi control exercised an orderly exit during a simulated
+supervisor gap. The managed follower supplied the held generation, last
+worker and exact native session to the stop command. Reopening the exact
+session used the retained generation to resume, with no model request.
+
+```bash
+REASONBRAID_TEST_STOCK_PI=1 python3 -B scripts/project_env.py \
+  node --test --test-name-pattern 'stock Pi follows arrivals and excludes a second managed native owner' \
+  scripts/tests/test_pi_host_wake.mjs
 ```
 
 In Claude Code 2.1.335, both `/exit` and `/quit` emit

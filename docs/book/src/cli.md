@@ -1427,7 +1427,41 @@ seconds after a pass. Use `--interval` to set the delay or `--once` for one
 pass. Each report shows whether the local recovery command succeeded for
 each entry. Verify native wake readiness with the harness status. The
 checkout supervisor handles registered state stores and explicit roles.
-OS startup registration is still in development.
+
+#### Start the mailbox supervisor at macOS system startup
+
+Render the LaunchDaemon definition as the repository owner, with the
+prepared CLI and the enrolled harnesses on `PATH`. Keep the generated
+file in ignored storage until the host administrator registers it.
+
+```bash
+PATH="$PWD/target/debug:$PATH" \
+  python3 -B deploy/render_mailbox_launch_daemon.py --catalog .project-data/mailboxes.json \
+  > target/org.reasonbraid.mailbox-host.plist
+plutil -lint target/org.reasonbraid.mailbox-host.plist
+```
+
+The host administrator registers the definition in launchd's system
+domain. macOS keeps the registration in its system LaunchDaemons
+directory. The supervisor runs as the repository owner and keeps its
+catalog and logs on the repository volume. The definition derives its
+startup paths from the current checkout when rendered. After relocating
+the checkout, render again and refresh the OS registration.
+[Apple launchd startup](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)
+
+```bash
+sudo install -o root -g wheel -m 0644 target/org.reasonbraid.mailbox-host.plist \
+  /Library/LaunchDaemons/org.reasonbraid.mailbox-host.plist
+sudo launchctl bootstrap system /Library/LaunchDaemons/org.reasonbraid.mailbox-host.plist
+sudo launchctl print system/org.reasonbraid.mailbox-host
+```
+
+The job requests a start at boot and restarts the catalog supervisor if
+it exits. Read the supervisor's reports in
+`.project-data/mailboxes/launchd/supervisor.log`. The macOS fixture passed
+`plutil` validation and ran the generated command and environment against
+the private catalog. Testing with an installed system job and rebooting
+the host remains pending.
 
 #### Reconcile wake for a saved mailbox role
 

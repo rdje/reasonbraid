@@ -54649,6 +54649,20 @@ silently promoted.
                     bindings and a later normal enrollment with no catalog
                     edit. The original alias and explicit stop remained
                     effective, and aliases shared the exact ready worker.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.4`
+                  Status: `done` — supplied the macOS launchd startup definition for the host supervisor.
+                  Owner: engineering, REASONBRAID-REPAIR-2155 after clean `aead67ebf`.
+                  Acceptance: generate a system startup service from the
+                    current checkout for the owning non-root account. Keep
+                    the private catalog and logs on the repository volume.
+                    Validate the native plist and exercise its exact program
+                    and environment against registered fixture roles. Record
+                    the installer boundary and retain actual boot qualification.
+                  Qualification: native `plutil` accepted the generated
+                    LaunchDaemon. Its program and environment recovered
+                    the registered fixture roles as the checkout owner.
+                    Native launchd registration and reboot qualification
+                    remain in the parent.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -55474,7 +55488,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Register automatic OS startup for the supervisor and qualify live boot and migration. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Qualify native launchd restart and the actual host startup and migration. |
+| 1vin73 | `PEER-COLLAB.7.3.1.9.7.4.1.4` | `done` | The generated macOS LaunchDaemon passed native validation and its command recovered the fixtures. |
 | 1vin72 | `PEER-COLLAB.7.3.1.9.7.4.1.3` | `done` | The host discovered existing and newly saved connections without a per-role catalog edit. |
 | 1vin71 | `PEER-COLLAB.7.3.1.9.7.4.1.2` | `done` | The host catalog recovered a new saved role on recheck and preserved the other role's stop. |
 | 1vin70 | `PEER-COLLAB.7.3.1.9.7.4.1.1` | `done` | The linked CLI restored a lost supervisor without clearing either kind of stop or duplicating a listener. |
@@ -102479,3 +102494,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Under Archogen's granted host window, `python3 -B scripts/project_env.py cargo build --offline --locked -j 1 -p reasonbraid-cli --bin rb` rebuilt in 2 minutes 7 seconds. `python3 -B deploy/probe_mailbox_host_supervisor.py` then passed inside that same isolated project environment. It recovered a later ordinary enrollment with the running catalog unchanged, kept the existing exact worker through a padded alias, preserved the other role's stop and checked private catalog permissions and failure isolation. Static checks passed. ReasonBraid released the host immediately after the probe.
 - [x] **LOCKSTEP** — Document registered state stores, exact local role selection, discovery output and the remaining host startup work in the mdBook.
 - Commit: REASONBRAID-REPAIR-2154 (leaf PEER-COLLAB.7.3.1.9.7.4.1.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.4
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2155 | Render the macOS system startup job for mailbox supervision
+- Behavior: The checkout renders a launchd system job using the repository owner's identity and installed tools. It requests startup and restart of the catalog supervisor, resolves the same CLI for every enrollment, and keeps its catalog and logs on the repository volume.
+- Limits: The test exercised the generated process arguments and environment without registering a system job. The native startup and actual boot checks are pending. The host-owned OS registration is refreshed after moving the checkout.
+- Documentation: current
+- [x] **ROOT CAUSE** — The catalog supervisor could recover saved roles during its own process lifetime. The deployment had no native definition to launch that supervisor at system startup.
+- [x] **ADDRESSED** — Render a native LaunchDaemon from the current root and checked `rb` command. Use the non-root repository owner, a private relative catalog and repository-volume logs. Bind the recovery CLI before entering a role's work directory so a different directory cannot change the chosen command.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd` passed on macOS 27.2.1. Native `plutil -lint` accepted the generated job. Its program arguments and environment recovered the existing and later enrolled roles and preserved aliases and the operator stop in the loopback fixture. The same probe without `--launchd` passed. Python parsing and `git diff --check` passed.
+- [x] **LOCKSTEP** — Document generation, native OS registration, repository-volume logs and the remaining system boot check in the mdBook.
+- Commit: REASONBRAID-REPAIR-2155 (leaf PEER-COLLAB.7.3.1.9.7.4.1.4).

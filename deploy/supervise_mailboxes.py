@@ -6,6 +6,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import time
@@ -64,9 +65,12 @@ def run_mailbox(enrollment, *arguments):
            if name != "REASONBRAID_SERVER"
            and not (name.startswith("REASONBRAID_") and name.endswith("_ONBOARDING_PROFILE"))}
     env["REASONBRAID_CLI_STATE"] = str(state)
+    executable = shutil.which("rb")
+    if executable is None:
+        raise ValueError("the host supervisor could not find rb on its PATH")
     with Directory.root(work), Directory.root(state):
         return subprocess.run(
-            ["rb", "mailbox", "listener", *arguments], cwd=work, env=env,
+            [Path(executable).absolute(), "mailbox", "listener", *arguments], cwd=work, env=env,
             stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=15,
         )
 

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Exercise host catalog recovery with the rebuilt CLI and a loopback mailbox."""
 
+import argparse
 from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
+import plistlib
+import pwd
 import subprocess
 from tempfile import mkdtemp
 from uuid import uuid4
@@ -13,7 +16,25 @@ from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, req
 from probe_pi_listener_exit import wait_for, write_json
 
 
-def probe(rb, work):
+def launchd_command(catalog, work, env):
+    result = subprocess.run(
+        ["python3", "-B", "deploy/render_mailbox_launch_daemon.py", "--catalog", str(catalog.relative_to(ROOT))],
+        cwd=ROOT, env=env, capture_output=True, timeout=10, check=True,
+    )
+    plist = work / "mailbox-host.plist"
+    plist.write_bytes(result.stdout)
+    subprocess.run(["plutil", "-lint", str(plist)], cwd=ROOT, env=env, timeout=5, check=True)
+    job = plistlib.loads(result.stdout)
+    require(job["UserName"] == pwd.getpwuid(os.geteuid()).pw_name and job["RunAtLoad"] and job["KeepAlive"],
+            "The startup job did not retain the non-root owner and supervisor lifetime")
+    for key in ("StandardOutPath", "StandardErrorPath"):
+        path = Path(job[key])
+        require(path.is_relative_to(ROOT) and path.parent.stat().st_dev == ROOT.stat().st_dev,
+                "The startup job placed a mailbox log off the repository volume")
+    return job["ProgramArguments"], Path(job["WorkingDirectory"]), job["EnvironmentVariables"]
+
+
+def probe(rb, work, use_launchd):
     workspace = work / "workspace"
     workspace.mkdir(mode=0o700)
     state = work / "state"
@@ -93,9 +114,13 @@ def probe(rb, work):
                     "The supervisor accepted a catalog readable by other users")
             catalog.chmod(0o600)
 
+            host_work = ROOT
+            if use_launchd:
+                command, host_work, host_env = launchd_command(catalog, work, host_env)
+
             log = work / "host.log"
             with log.open("wb") as output:
-                supervisor = subprocess.Popen([*command, "--interval", "0.1"], cwd=ROOT, env=host_env,
+                supervisor = subprocess.Popen([*command, "--interval", "0.1"], cwd=host_work, env=host_env,
                                               stdin=subprocess.DEVNULL, stdout=output)
                 try:
                     initial = wait_for(lambda: report("not-enrolled", "host-stopped"), "first host pass")
@@ -133,12 +158,15 @@ def probe(rb, work):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--launchd", action="store_true", help="exercise the generated macOS startup command")
+    args = parser.parse_args()
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")
     os.umask(0o077)
     work = Path(mkdtemp(prefix="mailbox-host-supervisor.", dir=local_directory(ROOT, "target")))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
-    probe(rb, work)
+    probe(rb, work, args.launchd)
 
 
 if __name__ == "__main__":

@@ -1911,6 +1911,14 @@ own task. The mailbox wait can end while that job continues. The server
 records a receipt for each body the tool returns. The caller acknowledges
 each message once processed.
 
+After the wait returns, process the page and start a fresh wait in the
+same turn if you still need to receive mail. For example, an earlier
+scheduling notice can complete the wait before a later clearance arrives.
+Until another wait or the paired managed watcher takes over, the later
+message stays in the inbox for the next read. A background command's
+successful exit establishes that it returned a page. An active Codex turn
+must still receive the result and re-arm the wait.
+
 The managed watcher holds its automatic prompt while the original turn is
 active. Its approval, input and operator holds still apply. The wait
 command participates only when the turn uses it as the waiting tool. Host

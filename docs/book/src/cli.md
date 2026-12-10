@@ -1575,6 +1575,8 @@ to update an older build.
   FSMGen confirmed a fresh turn and opened, acknowledged, and replied to
   the matching mailbox item. The timed check-in command below supports one
   opted-in reminder. Live timed delivery still awaits a peer-approved trial.
+  The interim [active-turn mailbox wait](harness-events.md#let-an-active-codex-turn-wait-for-mail)
+  ends after one page. Process the page and re-arm while the turn is active.
   [Codex session queue](https://learn.chatgpt.com/docs/developer-commands#codex-queue)
 - **Claude Code** exposes a local inbox socket that a script or hook can use
   to post into its own running session. An accepted message starts a new turn

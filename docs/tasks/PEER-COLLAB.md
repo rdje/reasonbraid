@@ -54213,12 +54213,17 @@ silently promoted.
                   recorded no acknowledgement for an additional 02:51 UTC
                   clearance by 02:56 UTC on December 10. Request
                   `msg_01a25de2b9b37c70821509dc54a1d0bc` asks RGX whether its
-                  interim wait was armed and when it saw the clearance. The
-                  delivery and wake causes remain open.
+                  interim wait was armed and when it saw the clearance.
+                  RGX confirmed the earlier 02:48 UTC notice completed the
+                  wait and no replacement was armed at 02:51 UTC. Its first
+                  observed turn in which it could act was the 06:24 UTC
+                  manual resume. The original managed route remains unverified.
                 Acceptance: coordinate with RGX without touching its worktree.
-                  Bind or verify the authorized original App Server route, then
-                  observe an eligible exact arrival in ordinary idle. Keep the
-                  saved mailbox and its independent host coordination intact.
+                  Bind or verify the authorized original App Server route.
+                  Observe two eligible exact arrivals starting two distinct
+                  native turns, each from ordinary idle, with no peer re-arming
+                  between them. Keep the saved mailbox and its independent
+                  host coordination intact.
                 - ID: `PEER-COLLAB.7.3.1.9.7.2.6.1`
                   Status: `done` — verify the follow-up receipt and request an exact Codex observation.
                   Owner: engineering, REASONBRAID-REPAIR-2137 after clean `163b845d9`.
@@ -54234,6 +54239,17 @@ silently promoted.
                     owner to verify the authorized route and arrange an idle
                     wake trial outside its scheduled work window. The parent
                     resumes at that owner's read-back.
+                - ID: `PEER-COLLAB.7.3.1.9.7.2.6.2`
+                  Status: `done` — confirmed RGX's one-shot wait gap and required repeat wake in the original route trial.
+                  Owner: engineering, REASONBRAID-REPAIR-2146 after clean `57645f4f2`.
+                  Acceptance: distinguish successful wait completion from a
+                    native turn, record the peer's clearance timing, and
+                    keep both the exact route trial and host supervision
+                    responsible for resolving the gap.
+                  Qualification: RGX's read-back establishes the interval
+                    without a replacement wait. The linked CLI check returns
+                    one inbox page after reconnect. The authorized native
+                    route and repeated ordinary-idle wake remain open.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -54500,6 +54516,10 @@ silently promoted.
                   watcher loss, false health evidence, offline reminders and
                   recovery for Codex, Claude Code, Kimi Code, Pi and DSH.
                   Use the stock interfaces and the production host entry point.
+                  Include consecutive eligible arrivals across ordinary idle
+                  returns. Confirm the original watcher remains healthy and
+                  admits both arrivals without peer-side re-arming, including
+                  after an earlier notice completes a one-shot wait.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -55273,6 +55293,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Qualify active Pi contender, interruption and listener stop, then prepare a stock relocation. |
+| 1vin60 | `PEER-COLLAB.7.3.1.9.7.2.6.2` | `done` | RGX confirmed the gap between waits. The original route and host rollout require consecutive automatic wakes. |
 | 1vin59 | `PEER-COLLAB.7.3.1.9.7.3.4.4` | `done` | The worker diagnosed and reaped a stock Pi process without a native owner claim. |
 | 1vin58 | `PEER-COLLAB.7.3.1.9.7.3.4.3` | `done` | The rebuilt worker launched stock Pi, confirmed its native lease, and settled the exact arrival. |
 | 1vin57 | `PEER-COLLAB.7.3.1.9.7.3.4.2` | `done` | Linked Pi grant, lease, executable diagnostic and relocation adoption checks passed. |
@@ -55282,7 +55303,7 @@ silently promoted.
 | 1vin53 | `PEER-COLLAB.7.3.1.9.7.3.1.2` | `done` | Linked Codex admission, terminal receipt and quota recovery checks passed. |
 | 1vin52 | `PEER-COLLAB.7.3.1.9.7.3.1.1` | `done` | Linked Codex enrollment, reconciliation, and post-start discovery passed with one ready stream. |
 | 1vin51 | `PEER-COLLAB.7.3.1.9.7.2.6.1` | `done` | Confirmed the follow-up remains queued and requested the exact authorized route. |
-| 1vin36 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify the original Codex route and ordinary-idle wake when RGX returns. |
+| 1vin36 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify the authorized original Codex route and two ordinary-idle wakes when RGX can run the exact trial. |
 | 1vin50 | `PEER-COLLAB.7.3.1.9.7.1.9` | `done` | An unpaired role reports unknown without a harness ID, and the linked Kimi check preserves pairing and wake status. |
 | 1vin49 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3` | `done` | The stock Pi probe restored the exact listener and queued mail by canonical role ID across multiple saved roles. |
 | 1vin48 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.2` | `done` | Linked Codex, Claude Code, Kimi Code and DSH ACP owner checks passed. |
@@ -102156,3 +102177,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Under the same guard, the default `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py` run confirmed an exact stock native owner, settled one arrival and retained ordinary close. Python parsing and `git diff --check` passed.
 - [x] **LOCKSTEP** — Document the timeout diagnostic, observed child cleanup and exact stock reproduction in the mdBook.
 - Commit: REASONBRAID-REPAIR-2145 (leaf PEER-COLLAB.7.3.1.9.7.3.4.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.6.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2146 | Confirm the interval between RGX mailbox waits
+- Behavior: An interim wait ends after the first page. When its completion gives the session a turn, that turn can process the page and renew the wait. The original Codex pairing trial and mandatory watcher rollout now require repeated automatic wake from ordinary idle.
+- Limits: The peer could observe the successful command exit and its own manual resume. The original native pairing is still unverified, and the reply provides no native delivery trace for the earlier completion. The public onboarding guide already directs peers to keep the current turn waiting when idle completions are unqualified.
+- Documentation: current
+- [x] **ROOT CAUSE** — The original RGX role confirmed in `msg_01a25ea09df27463979dc02cbf83cfc0` and `msg_01a25ea16d5d7de181bf9710d919d296` that its 02:48 UTC scheduling notice ended the one-shot wait with exit 0. No second wait was armed when the 02:51 clearance arrived. Its follow-up `msg_01a25ea26c377ff28a809fa77d7ba041` reported the first opportunity to act was the 06:24 manual resume. The clearance was still in its inbox.
+- [x] **ADDRESSED** — Acknowledge the three peer read-backs after processing. Own the native trial in `.7.3.1.9.7.2.6` and the repeat-arrival host rollout acceptance in `.7.3.1.9.7.4.4`. Both checks require consecutive eligible arrivals across ordinary idle returns without starting another one-shot wait.
+- [x] **NO REGRESSION** — The rebuilt `mailbox_commands` test binary ran `role_wait_reconnects_and_reads_only_on_ready_and_new_mail --exact --test-threads=1`. The selected test passed in 2.36 seconds. It returned one page after reconnect to the isolated mailbox and preserved the original role state.
+- [x] **LOCKSTEP** — Describe one-page completion and same-turn re-arming in the CLI and harness event chapters. Render the authored chapters and verify the link and updated example.
+- Commit: REASONBRAID-REPAIR-2146 (leaf PEER-COLLAB.7.3.1.9.7.2.6.2).

@@ -394,11 +394,7 @@ def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders
         return {**outcome, "state": "state_unavailable"}
 
 
-def read_catalog_report(path, *, check_health=False, compliance_state=None, reminder_timing=None, send_reminders=False):
-    observed_at_ns = time.time_ns() if compliance_state is not None else None
-    enrollments, settings, senders = load_catalog(path)
-    if send_reminders and not senders:
-        raise ValueError("--send-reminders requires a configured reminder sender")
+def inspect_enrollments(enrollments, settings, *, check_health):
     outcomes = []
     seen = set()
     for entry in enrollments:
@@ -420,8 +416,12 @@ def read_catalog_report(path, *, check_health=False, compliance_state=None, remi
                 outcomes.append(enrollment_health(selected, configured.get("native_session")))
             else:
                 outcomes.append(reconcile(selected, configured.get("onboarding_link")))
-    if not check_health:
-        return {"enrollments": outcomes}
+    return outcomes
+
+
+def catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders):
+    observed_at_ns = time.time_ns() if compliance_state is not None else None
+    outcomes = inspect_enrollments(enrollments, settings, check_health=True)
     outcomes = merge_health_aliases(outcomes, settings)
     mark_competing_workers(outcomes)
     for row in outcomes:
@@ -444,6 +444,22 @@ def read_catalog_report(path, *, check_health=False, compliance_state=None, remi
                 for reservation in reservations
             ]
     return report
+
+
+def read_catalog_report(path, *, check_health=False, compliance_state=None, reminder_timing=None, send_reminders=False):
+    enrollments, settings, senders = load_catalog(path)
+    if check_health:
+        if send_reminders and not senders:
+            raise ValueError("--send-reminders requires a configured reminder sender")
+        return catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders)
+    recovery = {"enrollments": inspect_enrollments(enrollments, settings, check_health=False)}
+    if compliance_state is None:
+        return recovery
+    try:
+        health = catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders)
+    except (OSError, ValueError) as error:
+        health = {"error": str(error)}
+    return {"recovery": recovery, "health": health}
 
 
 @contextmanager
@@ -469,7 +485,11 @@ def supervise(path, once, interval, output, *, check_health=False, compliance_st
         try:
             report = read_catalog_report(path, check_health=check_health, compliance_state=compliance_state,
                                          reminder_timing=reminder_timing, send_reminders=send_reminders)
-            exit_code = int(any(not row["ok"] for row in report["enrollments"]))
+            checks = report.values() if "recovery" in report else [report]
+            if any("error" in check for check in checks):
+                exit_code = 2
+            else:
+                exit_code = int(any(not row["ok"] for check in checks for row in check["enrollments"]))
         except (OSError, ValueError) as error:
             report = {"error": str(error)}
             exit_code = 2
@@ -486,9 +506,9 @@ def main():
     parser.add_argument("--catalog", required=True, help="private mailbox catalog relative to this repository")
     parser.add_argument("--report-file", help="append reports to a private file relative to this repository")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--once", action="store_true", help="make one recovery pass and exit")
+    mode.add_argument("--once", action="store_true", help="make one supervisor pass and exit")
     mode.add_argument("--check-health", action="store_true", help="inspect current enrollment health once")
-    parser.add_argument("--compliance-state-dir", help="retain observations in an existing private local directory")
+    parser.add_argument("--compliance-state-dir", help="check health and retain observations in an existing private directory")
     parser.add_argument("--reserve-reminders", type=int, nargs=2, metavar=("FIRST_DELAY_SECONDS", "RETRY_SECONDS"),
                         help="reserve eligible reminders with the specified initial delay and retry interval")
     parser.add_argument("--send-reminders", action="store_true", help="send fresh notices through configured host roles")
@@ -496,8 +516,6 @@ def main():
     args = parser.parse_args()
     if not math.isfinite(args.interval) or args.interval <= 0:
         parser.error("--interval must be positive and finite")
-    if args.compliance_state_dir is not None and not args.check_health:
-        parser.error("--compliance-state-dir requires --check-health")
     reminder_timing = None
     if args.send_reminders and args.reserve_reminders is None:
         parser.error("--send-reminders requires --reserve-reminders")

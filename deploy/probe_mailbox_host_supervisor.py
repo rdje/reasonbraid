@@ -477,10 +477,16 @@ def probe_reminder_delivery(work):
     health_calls = 0
     post_keys = []
     post_ids = {}
+    recovery_calls = []
 
     def cli(scope, *arguments):
         nonlocal health_calls
-        if arguments[0] == "health":
+        if arguments[0] == "start":
+            require(scope == peered and arguments[1:] == ("--as=peer alias", "--preserve-stop"),
+                    "The standing service changed normal recovery semantics")
+            recovery_calls.append(at)
+            value = "fixture recovery"
+        elif arguments[0] == "health":
             health_calls += 1
             require(arguments[1:] == ("--as=peer alias", f"--expect-native-session={expected}"),
                     "Health did not inspect the exact reserved session")
@@ -580,6 +586,49 @@ def probe_reminder_delivery(work):
     require(closed["episode_started_at_ns"] is None and closed.get("last_delivery") is None
             and closed["pending_reminder"] is None, "Verified exit left a reminder episode open")
     print("Fresh host passes retain unconfirmed delivery and settle exact receipts before pacing new notices.")
+
+    class EndFixtureLoop(Exception):
+        pass
+
+    def wait_between_passes(interval):
+        nonlocal phase, at, health_calls
+        require(interval == 0.1, "The service ignored its selected recovery interval")
+        if phase == "exit_before_pass":
+            raise EndFixtureLoop
+        phase = "exit_before_pass"
+        at += 1_000_000_000
+        health_calls = 0
+
+    at += 1_000_000_000
+    phase = None
+    health_calls = 0
+    service = [argument for argument in command if argument != "--check-health"]
+    service += ["--send-reminders", "--interval", "0.1"]
+    with patch.object(sys, "argv", service), patch("supervise_mailboxes.run_mailbox", side_effect=cli), \
+            patch("supervise_mailboxes.time.time_ns", side_effect=lambda: at), \
+            patch("supervise_mailboxes.time.sleep", side_effect=wait_between_passes), redirect_stdout(StringIO()) as output:
+        try:
+            supervisor_main()
+        except EndFixtureLoop:
+            pass
+        else:
+            raise RuntimeError("The standing service returned before its next pass")
+    first, second = map(json.loads, output.getvalue().splitlines())
+    require(len(recovery_calls) == 2 and all(row["recovery"]["enrollments"][0]["ok"] for row in (first, second)),
+            "The standing service missed a recovery pass")
+    require(first["health"]["reminder_delivery"][0]["state"] == "accepted"
+            and second["health"]["reminder_delivery"] == []
+            and second["health"]["mailboxes"][0]["compliance"]["state"] == "intentional_exit",
+            "The standing service skipped delivery or ignored the subsequent exit")
+
+    with patch.object(sys, "argv", [*service, "--once"]), patch("supervise_mailboxes.run_mailbox", side_effect=cli), \
+            patch("supervise_mailboxes.record_observations", side_effect=OSError("fixture ledger unavailable")), \
+            redirect_stdout(StringIO()) as output:
+        require(supervisor_main() == 2, "A failed compliance write lost its error outcome")
+    failed = json.loads(output.getvalue())
+    require(failed["recovery"]["enrollments"][0]["ok"] and failed["health"]["error"] == "fixture ledger unavailable",
+            "A failed ledger hid the recovery outcome")
+    print("The standing service recovers and observes every pass and isolates ledger errors from recovery.")
 
 
 def launchd_definition(catalog, work, env, log):

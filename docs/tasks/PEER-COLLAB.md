@@ -55133,13 +55133,31 @@ silently promoted.
                       produced a new key only after cooldown and cleared
                       the verified exit episode.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.4`
-                    Status: `pending` — schedule compliance and recovery together under the standing host service.
+                    Status: `active` — schedule compliance and recovery together under the standing host service.
                     Owner: engineering, recurring mailbox supervision.
                     Acceptance: enable the configured reminder lifecycle
                       through the normal host supervisor and startup
                       definition. Preserve passive one-pass inspection and
                       verify recurring operation with isolated enrollments
                       before the fleet qualification.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.4.1`
+                      Status: `done` — run one compliance pass after each configured recovery pass.
+                      Owner: engineering, REASONBRAID-REPAIR-2181 after clean `f893f5d45`.
+                      Acceptance: keep the current foreground and one-pass
+                        entry points. Recover first and inspect the same
+                        catalog snapshot before using the configured reminder
+                        dispatch. Preserve the recovery report when the
+                        compliance store cannot be read or written.
+                      Evidence: the isolated recurring service recovered,
+                        delivered, then observed an exact exit with no due
+                        reminder. A separate failing ledger pass kept its
+                        successful recovery report alongside the health error.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.4.2`
+                      Status: `pending` — carry the configured compliance options into macOS startup.
+                      Owner: engineering, host startup definition.
+                      Acceptance: render the same validated options and
+                        require a prepared CLI with the necessary capabilities.
+                        Verify generated arguments and isolated startup behavior.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
                 Status: `pending` — qualify mandatory watcher rollout on all five harnesses.
                 Owner: engineering, rebuilt and live host verification.
@@ -56009,7 +56027,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.6.4` | `pending` | Schedule periodic health, recovery and configured reminders under the standing host service. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.6.4.2` | `pending` | Render startup arguments for the standing service and verify the isolated launch definition. |
+| 1vin99 | `PEER-COLLAB.7.3.1.9.7.4.3.6.4.1` | `done` | Verified recurring compliance, due delivery, exact exit and recovery alongside a health error. |
 | 1vin98 | `PEER-COLLAB.7.3.1.9.7.4.3.6.3` | `done` | Verified receipt persistence, exact retry after interruption and a later notice after cooldown. |
 | 1vin97 | `PEER-COLLAB.7.3.1.9.7.4.3.6.2` | `done` | Verified isolated dispatch from the exact durable tenant sender, with the linked gate queued. |
 | 1vin96 | `PEER-COLLAB.7.3.1.9.7.4.3.6.1` | `done` | Implemented the exact host sender and receipt checks with linked controls scheduled. |
@@ -103372,3 +103391,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --compliance-contract` passed. Earlier episode and unconfirmed reservation records remain readable.
 - [x] **LOCKSTEP** — Document accepted receipt durability, uncertain settlement, cooldown and a new notice for continued absence.
 - Commit: REASONBRAID-REPAIR-2180 (leaf PEER-COLLAB.7.3.1.9.7.4.3.6.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.3.6.4.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2181 | Check compliance after each configured recovery pass
+- Behavior: the standing supervisor can perform recovery, health and configured reminder delivery from one catalog snapshot each pass. Combined reporting retains recovery even when the compliance store fails. `--once` can run the same combined pass before exiting.
+- Limits: isolated recurring supervisor checks passed. The linked binary gate, startup arguments and live activation remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The configured compliance entry point returned after one health pass. The standing recovery supervisor had no way to schedule its durable notices.
+- [x] **ADDRESSED** — Reuse one catalog snapshot for recovery followed by health and dispatch. Preserve separate recovery and health reports across transient ledger failures.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --reminder-delivery-contract` passed for repeated recovery, first delivery, a following precise exit and an independent ledger failure. `git diff --check` passed.
+- [x] **NO REGRESSION** — The `--health-contract` and `--migration-contract` probes passed. Existing recovery-only and health-only callers retain their reports.
+- [x] **LOCKSTEP** — Document recurring foreground invocation, one combined pass, output grouping, exit codes and qualification limits.
+- Commit: REASONBRAID-REPAIR-2181 (leaf PEER-COLLAB.7.3.1.9.7.4.3.6.4.1).

@@ -1748,8 +1748,32 @@ key. Verified recovery or intentional exit ends the episode. The health
 rows still determine the pass exit code.
 
 The isolated dispatch and receipt settlement controls passed. Linked
-send verification and scheduling delivery in the live host supervisor
-remain pending.
+send verification remains pending.
+
+#### Check compliance after each recovery pass
+
+Start the supervisor in its regular recovery mode with a compliance
+state directory to inspect health after each recovery pass. Configure
+`reminder_senders` and add the delivery options to send due notices:
+
+```bash
+PATH="$PWD/target/debug:$PATH" \
+  python3 -B deploy/supervise_mailboxes.py --catalog .project-data/mailboxes.json \
+  --compliance-state-dir .project-data/mailboxes/compliance \
+  --reserve-reminders 60 900 --send-reminders --interval 15
+```
+
+Each pass uses one catalog snapshot for `recovery` and then `health`.
+The supervisor waits the selected interval after each pass. If the
+compliance store becomes unavailable, the report preserves the recovery
+result and shows the health error. Use `--once` for one combined pass or
+`--check-health` for health inspection alone. A combined pass returns
+`2` for a catalog or health processing error, `1` for a failed recovery
+or unhealthy enrollment, and `0` when both checks succeed for every role.
+
+The isolated control exercised consecutive supervisor passes, delivery,
+a subsequent verified exit and recovery during a ledger failure. The
+macOS startup options and live host rollout remain pending.
 
 #### Start the mailbox supervisor at macOS system startup
 

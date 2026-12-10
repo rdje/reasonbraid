@@ -45,8 +45,12 @@ class Provider(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Content-Length", str(len(stream)))
-        self.end_headers()
-        self.wfile.write(stream)
+        try:
+            self.end_headers()
+            self.wfile.write(stream)
+        except (BrokenPipeError, ConnectionResetError):
+            if not self.server.disconnect_expected.is_set():
+                raise
 
 
 def prepare(work, provider, mailbox, sender, tenant, session, *, follower_enabled):
@@ -155,12 +159,12 @@ def refuse_contender(rb, pi, work, workspace, source, env):
             f"The stock contender did not report the occupied session: {notice[-1200:]}")
 
 
-def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, unclaimed_owner, interrupted_owner):
+def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, mode):
     workspace, source, env = prepare(work, provider, mailbox, sender, tenant, session,
-                                     follower_enabled=not unclaimed_owner)
+                                     follower_enabled=mode != "unclaimed_owner")
     seed_session(pi, workspace, source, env, provider, session)
     launches = work / "native-launch.txt"
-    if unclaimed_owner or interrupted_owner:
+    if mode is not None:
         commands = work / "bin"
         commands.mkdir()
         launcher = commands / "pi"
@@ -180,6 +184,11 @@ def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, u
     def status():
         return json.loads(cli("listener", "status", "--stream", "--owner", "--harness", "--as", ROLE))
 
+    def listener_stopped():
+        observed = status()
+        return (not observed["managed"] and not observed["owned"] and observed["owner"] is None
+                and observed["stream"] is None and observed.get("supervisor_gap") is None)
+
     def receipt(*action):
         return json.loads(cli("wake", "--as", ROLE, "receipt", "--session", session, *action))
 
@@ -198,7 +207,7 @@ def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, u
         require(not provider.requested.is_set(), "The worker started Pi before an eligible arrival")
 
         message = arrive()
-        if unclaimed_owner:
+        if mode == "unclaimed_owner":
             wait_for(lambda: launcher_is("process_started"), "a stock Pi child without a follower")
             pid, _ = fixture_child(launches, original["owner"], source)
             wait_for(lambda: launcher_is("failed"), "the native ownership startup deadline", timeout=40)
@@ -219,7 +228,22 @@ def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, u
         pending = receipt("status")
         require(pending["status"] == "pending" and pending["receipt"]["message_id"] == message,
                 "The stock Pi native owner did not reserve the exact arrival")
-        if interrupted_owner:
+        if mode == "stopped_worker":
+            pid, _ = fixture_child(launches, original["owner"], source)
+            provider.disconnect_expected.set()
+            stopped = json.loads(cli("listener", "stop", "--as", ROLE))
+            require(stopped["stop_requested"], "The operator stop did not target the active mailbox worker")
+            wait_for(listener_stopped, "explicit mailbox worker and supervisor cleanup")
+            wait_for(lambda: not native_process(pid), "the worker reaping its Pi child before shutdown")
+            later = arrive()
+            cli("listener", "reconcile", "--as", ROLE)
+            require(listener_stopped(), "A queued arrival or reconciliation restarted the stopped listener")
+            require(receipt("status") == pending and queued(message) and queued(later) and len(provider.calls) == 1,
+                    "Stopping the mailbox changed its pending receipt, queued messages, or request count")
+            print("Explicit listener stop reaped stock Pi and preserved its pending receipt and both queued messages.")
+            return
+
+        if mode == "interrupted_owner":
             child = fixture_child(launches, original["owner"], source)
             refuse_contender(rb, pi, work, workspace, source, env)
             require(launcher_is("native_owner_confirmed") and receipt("status") == pending,
@@ -227,6 +251,7 @@ def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, u
             require(fixture_child(launches, original["owner"], source) == child,
                     "The original fixture process changed before its planned interruption")
             pid, _ = child
+            provider.disconnect_expected.set()
             os.kill(pid, signal.SIGKILL)
             wait_for(lambda: launcher_is("exited"), "observation of abrupt native departure")
             wait_for(lambda: not native_process(pid), "the worker reaping its interrupted native child")
@@ -261,16 +286,19 @@ def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, u
         provider.release.set()
         if (work / "cli/state.json").is_file():
             cli("listener", "stop", "--as", ROLE)
-            wait_for(lambda: not status()["owned"] and status().get("supervisor_gap") is None,
-                     "the fixture listener and supervisor to stop")
+            wait_for(listener_stopped, "the fixture listener and supervisor to stop")
     print("Stock Pi first enrollment launched and settled one wake with an exact native lease and ordinary close.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--unclaimed-owner", action="store_true", help="verify a stock child without the trusted follower")
-    mode.add_argument("--interrupted-owner", action="store_true", help="verify competing and abruptly lost stock ownership")
+    mode.add_argument("--unclaimed-owner", action="store_const", const="unclaimed_owner", dest="mode",
+                      help="verify a stock child without the trusted follower")
+    mode.add_argument("--interrupted-owner", action="store_const", const="interrupted_owner", dest="mode",
+                      help="verify competing and abruptly lost stock ownership")
+    mode.add_argument("--stopped-worker", action="store_const", const="stopped_worker", dest="mode",
+                      help="verify explicit listener stop during a pending stock wake")
     args = parser.parse_args()
     rb = ROOT / "target/debug/rb"
     pi = shutil.which("pi")
@@ -284,11 +312,11 @@ def main():
         provider.calls = []
         provider.requested = Event()
         provider.release = Event()
+        provider.disconnect_expected = Event()
         thread = Thread(target=provider.serve_forever)
         thread.start()
         try:
-            probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, str(uuid4()),
-                  unclaimed_owner=args.unclaimed_owner, interrupted_owner=args.interrupted_owner)
+            probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, str(uuid4()), mode=args.mode)
         finally:
             provider.release.set()
             provider.shutdown()

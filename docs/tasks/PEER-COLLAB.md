@@ -54476,6 +54476,18 @@ silently promoted.
                     worker reaped its original child after abrupt loss
                     and retained the held phase and pending receipt. The
                     original mailbox and queued question stayed ready.
+                - ID: `PEER-COLLAB.7.3.1.9.7.3.4.6`
+                  Status: `done` — verified explicit listener stop during a pending stock Pi wake.
+                  Owner: engineering, REASONBRAID-REPAIR-2148 after clean `08f35b0a1`.
+                  Acceptance: stop the isolated role through its normal CLI
+                    while the worker's Pi child has the exact pending wake.
+                    Verify child and listener cleanup, preserved receipt and
+                    queued mail, and no restart on another arrival or profile
+                    reconciliation.
+                  Qualification: the normal CLI stopped the worker and
+                    supervisor, and the worker reaped its stock Pi child.
+                    The exact receipt remained pending and both questions
+                    stayed queued after reconciliation of the stopped role.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.5`
                 Status: `pending` — qualify the rebuilt DSH enrollment path.
                 Owner: engineering, coordinated compiler window and stock ACP control.
@@ -55304,7 +55316,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Qualify listener stop during a pending stock Pi wake, then prepare a stock relocation. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Prepare a checked stock Pi relocation from the original saved conversation. |
+| 1vin62 | `PEER-COLLAB.7.3.1.9.7.3.4.6` | `done` | Explicit listener stop reaped stock Pi and preserved its pending receipt and both queued messages. |
 | 1vin61 | `PEER-COLLAB.7.3.1.9.7.3.4.5` | `done` | Stock Pi refused a contender. Abrupt loss retained the pending receipt, queued message and ready worker. |
 | 1vin60 | `PEER-COLLAB.7.3.1.9.7.2.6.2` | `done` | RGX confirmed the gap between waits. The original route and host rollout require consecutive automatic wakes. |
 | 1vin59 | `PEER-COLLAB.7.3.1.9.7.3.4.4` | `done` | The worker diagnosed and reaped a stock Pi process without a native owner claim. |
@@ -102214,3 +102227,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Under the same guard, the `--unclaimed-owner` control completed with child exit 0 using the shared launch identity check. It still reported the startup timeout, reaped the child and preserved the ready mailbox. Python parsing and `git diff --check` passed.
 - [x] **LOCKSTEP** — Add the new probe and the held-state, pending-receipt and ready-listener observations to the mdBook's stock Pi section.
 - Commit: REASONBRAID-REPAIR-2147 (leaf PEER-COLLAB.7.3.1.9.7.3.4.5).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.4.6
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2148 | Qualify explicit listener stop with a pending stock Pi wake
+- Behavior: The normal listener stop closes the enrolled worker and supervisor during a pending wake. The worker reaps its exact stock Pi child and retains the pending receipt. A later question and profile reconciliation leave the listener stopped and both questions queued.
+- Limits: This isolated control uses stock Pi 1.8.0 and a local fixture provider. Stock relocation preparation and shared activation remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The first stop run passed the role and child checks but the fixture provider tried to write its response after the deliberate native disconnect. Mark only the planned stop and abrupt-exit paths as expecting a client disconnect. Unexpected client disconnects still report the server error.
+- [x] **ADDRESSED** — With the host guard, `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --stopped-worker` completed with child exit 0. The explicit stop reaped the stock Pi child and released both mailbox processes. The original wake receipt remained pending, the first and later questions stayed queued and profile reconciliation kept the listener stopped. The loopback provider handled the deliberate disconnect without a traceback.
+- [x] **NO REGRESSION** — Under the same guard, the `--interrupted-owner` control completed with child exit 0, including the stock contender refusal and retained pending arrival after abrupt loss. Python parsing and `git diff --check` passed.
+- [x] **LOCKSTEP** — Document the explicit-stop control, queued questions and pending receipt in the mdBook's stock Pi section.
+- Commit: REASONBRAID-REPAIR-2148 (leaf PEER-COLLAB.7.3.1.9.7.3.4.6).

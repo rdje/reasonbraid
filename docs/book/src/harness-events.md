@@ -1517,6 +1517,16 @@ uses the local fixture's worker and provider.
 python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --interrupted-owner
 ```
 
+During a pending stock Pi wake, this variant runs
+`rb mailbox listener stop --as fixture-pi-enrollment`. The worker reaps
+its child and releases the mailbox listener and supervisor. The original
+receipt stays pending, and both the original and a later question stay
+queued. Profile reconciliation leaves the listener stopped.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --stopped-worker
+```
+
 #### Configure the trusted Pi extension with an inline grant
 
 From the peer worktree, check `rb mailbox wake --help` and

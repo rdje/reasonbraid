@@ -258,7 +258,41 @@ def classify_compliance(row):
     return {"state": "host_attention", "reason": supervision}
 
 
-def catalog_outcomes(path, *, check_health=False):
+def summarize_mailboxes(outcomes, settings):
+    by_binding = {}
+    for row in outcomes:
+        if "binding" in row:
+            by_binding.setdefault(row["binding"], []).append(row)
+
+    priority = {"healthy": 0, "intentional_exit": 1, "host_attention": 2, "reminder_candidate": 3}
+    conflict_reasons = {"competing_workers", "pairing_expectation_conflict"}
+    mailboxes = []
+    for binding, rows in by_binding.items():
+        configured = []
+        expected_sessions = set()
+        conflicts = []
+        for row in rows:
+            expected = settings.get(binding_key(row, row["role"]), {}).get("native_session")
+            if expected is not None:
+                configured.append(row)
+                expected_sessions.add(expected)
+            if row["compliance"]["reason"] in conflict_reasons:
+                conflicts.append(row)
+        selected = min(conflicts or configured or rows, key=lambda row: priority[row["compliance"]["state"]])
+        assessment = selected["compliance"]
+        if not conflicts and len(expected_sessions) > 1:
+            assessment = {"state": "host_attention", "reason": "pairing_expectation_conflict"}
+        mailboxes.append({
+            "binding": binding,
+            "role": selected["role"],
+            "working_directory": selected["working_directory"],
+            "state_directory": selected["state_directory"],
+            "compliance": assessment,
+        })
+    return mailboxes
+
+
+def read_catalog_report(path, *, check_health=False):
     enrollments, settings = load_catalog(path)
     outcomes = []
     seen = set()
@@ -281,12 +315,13 @@ def catalog_outcomes(path, *, check_health=False):
                 outcomes.append(enrollment_health(selected, configured.get("native_session")))
             else:
                 outcomes.append(reconcile(selected, configured.get("onboarding_link")))
-    if check_health:
-        outcomes = merge_health_aliases(outcomes, settings)
-        mark_competing_workers(outcomes)
-        for row in outcomes:
-            row["compliance"] = classify_compliance(row)
-    return outcomes
+    if not check_health:
+        return {"enrollments": outcomes}
+    outcomes = merge_health_aliases(outcomes, settings)
+    mark_competing_workers(outcomes)
+    for row in outcomes:
+        row["compliance"] = classify_compliance(row)
+    return {"enrollments": outcomes, "mailboxes": summarize_mailboxes(outcomes, settings)}
 
 
 @contextmanager
@@ -309,9 +344,8 @@ def supervise(path, once, interval, output, *, check_health=False):
     previous = None
     while True:
         try:
-            outcomes = catalog_outcomes(path, check_health=check_health)
-            report = {"enrollments": outcomes}
-            exit_code = int(any(not row["ok"] for row in outcomes))
+            report = read_catalog_report(path, check_health=check_health)
+            exit_code = int(any(not row["ok"] for row in report["enrollments"]))
         except (OSError, ValueError) as error:
             report = {"error": str(error)}
             exit_code = 2

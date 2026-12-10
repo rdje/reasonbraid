@@ -1608,8 +1608,14 @@ its reason.
 
 For example, the compliance field for an eligible role whose worker is
 absent is `{"state":"reminder_candidate","reason":"absent"}`. The catalog
-pass reports the observation. Durable reminder scheduling and sending
-remain pending.
+pass also returns a `mailboxes` array with one assessment per verified
+role and origin. Each entry gives the selected role, working directory
+and state directory. A verified healthy worker or exact intentional exit
+takes precedence over an absent alternate scope. Competing registrations
+or different configured sessions route the mailbox to host attention.
+The per-enrollment rows retain their individual observations. The command
+exit code still reflects every inspected enrollment. Durable reminder
+scheduling and sending remain pending.
 
 The focused dispatch fixture passed with all five harnesses accepted as
 expectations and with separate supervision and pairing outcomes. The

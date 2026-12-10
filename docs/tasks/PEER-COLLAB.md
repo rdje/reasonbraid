@@ -54848,12 +54848,12 @@ silently promoted.
                     Run `listener_health_distinguishes_retained_native_exits`
                     and `native_session_exit_accepts_only_the_live_initial_supervisor_gap`
                     for the worker and supervisor-gap stop observations.
-                  Window: LinkedSpec reported actual IN at 14:54 UTC
-                    under Archogen's fallback in
-                    `msg_01a2607329907ff1861dcdedb5d4fda8`. SpecForge is
-                    next, then the queued flexible six-minute ReasonBraid
-                    slot. Wait for the explicit release and native memory
-                    admission before starting linked checks.
+                  Window: LinkedSpec released at 14:58 UTC in
+                    `msg_01a260761f1a7ae28179458d87e17074`. SpecForge
+                    confirmed actual IN at 15:01 UTC for its reserved
+                    90-minute slot in `msg_01a26079b5067071a99335874b37ad72`.
+                    The flexible six-minute ReasonBraid slot follows.
+                    Wait for explicit release and native memory admission.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.2.3`
                   Status: `done` — implemented expected-session checks for all five harnesses.
                   Owner: engineering, REASONBRAID-REPAIR-2165 after clean `53e1ecf36`.
@@ -55012,8 +55012,8 @@ silently promoted.
                     conflicting expectations, competing workers and
                     unavailable evidence.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.3.2`
-                  Status: `pending` — select one compliance assessment per verified mailbox.
-                  Owner: engineering, before the durable reminder store.
+                  Status: `done` — select one compliance assessment per verified mailbox.
+                  Owner: engineering, REASONBRAID-REPAIR-2174 after clean `ba85d06b0`.
                   Acceptance: consolidate the per-enrollment reports for
                     a verified role and origin. Prevent an absent alternate
                     scope from triggering a reminder when the same exact
@@ -55022,6 +55022,21 @@ silently promoted.
                     attention. Retain the exact selected scope for later
                     delivery and keep private native identities out of
                     the report.
+                  Evidence: the focused health fixture passed for
+                    healthy and absent alternate scopes, exact intentional
+                    exit, two absent scopes, competing workers and
+                    different native expectations across scopes.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.3.3`
+                  Status: `pending` — persist verified mailbox compliance observations.
+                  Owner: engineering, durable observation state.
+                  Acceptance: keep the current assessment, exact selected
+                    scope and observation times in a private local record.
+                    Preserve an ongoing reminder episode across host
+                    process restarts. Allow fresh healthy or intentional
+                    exit evidence to supersede the episode. Bind writes
+                    to the exact verified mailbox and keep the transition
+                    recoverable if a process exits during publication.
+                    Sending and resolving reminder messages are separate.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
                 Status: `pending` — qualify mandatory watcher rollout on all five harnesses.
                 Owner: engineering, rebuilt and live host verification.
@@ -55891,7 +55906,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.2` | `pending` | Consolidate enrollment reports to one verified mailbox target. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.3` | `pending` | Persist exact compliance observations and carry an active reminder episode across host restart. |
+| 1vin92 | `PEER-COLLAB.7.3.1.9.7.4.3.2` | `done` | Verified one compliance assessment per mailbox across enrolled scopes. |
 | 1vin91 | `PEER-COLLAB.7.3.1.9.7.4.2.10` | `done` | Verified physical state directory identity and disappearing scopes. |
 | 1vin90 | `PEER-COLLAB.7.3.1.9.7.4.3.1` | `done` | Verified read-only compliance assessment for healthy, absent, intentionally exited and host-attention cases. |
 | 1vin89 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Run independent health and stock Pi catalog qualification in the queued host window. |
@@ -103155,3 +103171,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` passed. Conflict, eligibility and exact exit cases still passed in the health fixture.
 - [x] **LOCKSTEP** — Document physical state directory counting and unavailable directory evidence in the mdBook.
 - Commit: REASONBRAID-REPAIR-2173 (leaf PEER-COLLAB.7.3.1.9.7.4.2.10).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.3.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2174 | Summarize compliance once per verified mailbox
+- Behavior: catalog health exposes a `mailboxes` summary keyed by verified binding with one scoped compliance assessment. Healthy or exact intentional evidence supersedes an absent alternate scope. Conflicting expectations and competing workers route the mailbox to host attention.
+- Limits: The summary is read-only. It includes scopes with verified binding evidence and preserves all per-enrollment rows and their exit-code contract. Durable observation state and reminder delivery remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE** — Independent enrollment rows can describe one mailbox. A separate absent row could appear eligible for a reminder even when another scope proves the same mailbox healthy or intentionally exited.
+- [x] **ADDRESSED** — Reconcile matching scope assessments by exact role and origin. Preserve competing ownership or different declared sessions as host concerns and keep the selected role and directories for later control.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --health-contract` passed. It covered a healthy scope with an absent alternate, retained exact exit, two absent scopes, conflicting expectations and competing workers.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` passed. Per-enrollment health, recovery reports and original migration selection remain intact.
+- [x] **LOCKSTEP** — Document the mailbox summary, selected scope, conflict outcomes and exit-code contract in the mdBook.
+- Commit: REASONBRAID-REPAIR-2174 (leaf PEER-COLLAB.7.3.1.9.7.4.3.2).

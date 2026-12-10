@@ -20,7 +20,7 @@ from uuid import uuid4
 
 from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, require
 from probe_pi_listener_exit import wait_for, write_json
-from supervise_mailboxes import catalog_outcomes, main as supervisor_main
+from supervise_mailboxes import main as supervisor_main, read_catalog_report
 
 
 def probe_catalog_migration(work):
@@ -50,7 +50,7 @@ def probe_catalog_migration(work):
         return subprocess.CompletedProcess(arguments, 0, detail, "")
 
     with patch("supervise_mailboxes.run_mailbox", side_effect=cli):
-        reports = catalog_outcomes(catalog)
+        reports = read_catalog_report(catalog)["enrollments"]
         require(calls == [
             ("migrate-origin", "--as=legacy mailbox", "--", approved),
             ("start", "--as=legacy mailbox", "--preserve-stop"),
@@ -68,7 +68,7 @@ def probe_catalog_migration(work):
         calls.clear()
         write_json(catalog, {"enrollments": [*entries, {**entries[3], "onboarding_link": refused}]})
         try:
-            catalog_outcomes(catalog)
+            read_catalog_report(catalog)
         except ValueError as error:
             require("only one onboarding link" in str(error) and not calls,
                     "A conflicting onboarding link reached the CLI")
@@ -92,6 +92,7 @@ def probe_catalog_health(work):
     discovered = ["ready", "unknown"]
     ready_binding = sha256(b"ready").hexdigest()
     scope_supervision = {}
+    scope_lifecycle = {}
     expected_sessions = {
         "ready": session, "standalone": f"claude:{uuid4()}", "wrong": "kimi:kimi-fixture-session",
         "missing": "pi:pi-fixture-session", "bad response": "dsh:dsh-fixture-session",
@@ -135,7 +136,7 @@ def probe_catalog_health(work):
             lifecycle = {
                 "exited": "expected_session_exit", "stopping": "retained_stop", "bad lifecycle": ["clear"],
             }
-            reply["lifecycle"] = {"state": lifecycle.get(role, "clear")}
+            reply["lifecycle"] = {"state": scope_lifecycle.get(enrollment["state_directory"], lifecycle.get(role, "clear"))}
         if native is not None:
             reply["native_pairing"] = {
                 "harness": "pi" if role == "bad response" else native.partition(":")[0],
@@ -222,6 +223,9 @@ def probe_catalog_health(work):
                     "Two current workers for the same mailbox appeared healthy")
             require(all(row["compliance"] == {"state": "host_attention", "reason": "competing_workers"}
                         for row in rows), "Competing workers were counted as reminder candidates")
+            mailbox, = result["mailboxes"]
+            require(mailbox["compliance"] == {"state": "host_attention", "reason": "competing_workers"},
+                    "A competing mailbox was eligible for a reminder")
 
         scope_supervision[independent["state_directory"]] = "absent"
         code, result = inspect()
@@ -231,6 +235,25 @@ def probe_catalog_health(work):
                 "An absent worker in another directory hid the one active worker")
         require(rows[1]["compliance"] == {"state": "reminder_candidate", "reason": "absent"},
                 "A missing worker with exact eligibility did not qualify")
+        mailbox, = result["mailboxes"]
+        require(mailbox["compliance"] == {"state": "healthy", "reason": "verified_worker"}
+                and mailbox["state_directory"] == explicit["state_directory"] and mailbox["role"] == second_alias,
+                "A verified mailbox was treated as absent because of an alternate scope")
+
+        scope_supervision[scope["state_directory"]] = "absent"
+        code, result = inspect()
+        mailbox, = result["mailboxes"]
+        require(code == 1 and mailbox["compliance"] == {"state": "reminder_candidate", "reason": "absent"}
+                and mailbox["state_directory"] == explicit["state_directory"],
+                "Two absent scopes did not select one exact reminder candidate")
+
+        scope_lifecycle[scope["state_directory"]] = "expected_session_exit"
+        code, result = inspect()
+        mailbox, = result["mailboxes"]
+        require(code == 1 and mailbox["compliance"] == {"state": "intentional_exit", "reason": "expected_session_exit"},
+                "An absent alternate scope overrode the exact session exit")
+        scope_supervision.clear()
+        scope_lifecycle.clear()
 
         same_state = {**explicit, "working_directory": "target", "state_directory": f"{scope['state_directory']}/."}
         write_json(catalog, {"enrollments": [explicit, same_state]})
@@ -254,12 +277,22 @@ def probe_catalog_health(work):
         code, result = inspect()
         row, = result["enrollments"]
         require(code == 1 and not row["ok"] and "changed during inspection" in row["detail"]
-                and row["compliance"] == {"state": "host_attention", "reason": "evidence_unavailable"},
+                and row["compliance"] == {"state": "host_attention", "reason": "evidence_unavailable"}
+                and not result["mailboxes"],
                 "A state directory removed during inspection supplied trusted evidence")
 
         conflicting = f"codex:{uuid4()}"
         expected_sessions["ready"] = conflicting
-        write_json(catalog, {"enrollments": [scope, explicit, {**scope, "role": "ready", "native_session": conflicting}]})
+        alternate_session = {**scope, "role": "ready", "native_session": conflicting}
+        scope_supervision[independent["state_directory"]] = "absent"
+        write_json(catalog, {"enrollments": [alternate_session, independent]})
+        code, result = inspect()
+        mailbox, = result["mailboxes"]
+        require([row["ok"] for row in result["enrollments"]] == [True, False]
+                and mailbox["compliance"] == {"state": "host_attention", "reason": "pairing_expectation_conflict"},
+                "Separate scopes with different expectations qualified one mailbox")
+
+        write_json(catalog, {"enrollments": [scope, explicit, alternate_session]})
         code, result = inspect()
         rows = result["enrollments"]
         require(code == 1 and len(rows) == 1 and not rows[0]["ok"]
@@ -268,6 +301,8 @@ def probe_catalog_health(work):
                 "Conflicting expectations made the same saved mailbox look healthy")
         require(rows[0]["compliance"] == {"state": "host_attention", "reason": "pairing_expectation_conflict"},
                 "A conflicting expectation prompted the peer instead of the host")
+        mailbox, = result["mailboxes"]
+        require(mailbox["compliance"] == rows[0]["compliance"], "A saved alias conflict lost its host assessment")
 
     print("The host requires verified supervision and an exact pairing, keeps private settings out of reports, and leaves listeners untouched.")
 

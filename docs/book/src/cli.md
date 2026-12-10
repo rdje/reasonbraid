@@ -1448,8 +1448,10 @@ The host runs migration before listener recovery and preserves any
 recorded stop. The same role and directory pair can use one onboarding
 link. An unsuccessful verification leaves that role pending while
 other entries continue. Reports keep the onboarding link private.
-Dispatch and failure handling passed an isolated control. End-to-end
-migration with the rebuilt CLI and shared rollout remain pending.
+The rebuilt CLI passed the origin guard, migration and stop-preserving
+recovery checks. The end-to-end catalog fixture verified the original
+alias once and retained its ready listener and saved state through a
+host restart. Shared rollout remains pending.
 
 Run the end-to-end fixture from the checkout after rebuilding `rb`.
 It uses an isolated server and saved role, then checks the original

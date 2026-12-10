@@ -11,6 +11,7 @@ import pwd
 import re
 import stat
 import subprocess
+import sys
 from tempfile import mkdtemp
 from unittest.mock import patch
 from uuid import uuid4

@@ -54715,11 +54715,11 @@ silently promoted.
                     legacy route and the verified connection workflow.
                   Evidence: the previous checkout CLI reproduced the fallback
                     and released the fixture listener. The updated Rust
-                    sources parsed and formatted. Linked qualification
-                    waits for the shared compiler window.
+                    sources parsed and formatted. The linked qualification
+                    passed under `PEER-COLLAB.7.3.1.9.7.4.1.8`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.8`
-                  Status: `pending` — verify the rebuilt origin guard and legacy route.
-                  Owner: engineering, guarded compiler window after the existing host reservations.
+                  Status: `done` — verified the rebuilt origin guard and legacy catalog route.
+                  Owner: engineering, REASONBRAID-REPAIR-2163 after clean `c4fadfc27`.
                   Acceptance: run `connect_saves_an_existing_role_and_reuses_its_verified_server`,
                     `role_listener_supervisor_recovers_its_worker_and_honors_stop`
                     and `listener_migrates_an_originless_role_using_verified_saved_identity`
@@ -54744,6 +54744,12 @@ silently promoted.
                     minutes followed by Archogen, ANVIL and LinkedSpec in
                     `msg_01a25fe814e87bc0b771db589fedcdf1`. Wait for
                     actual OUT, explicit handoff and memory admission.
+                  Qualification: SpecForge released the host in
+                    `msg_01a25ffb91e97e22850ef5a42e859a49`. All three
+                    linked CLI controls and the real host migration probe
+                    passed with the rebuilt binary. ReasonBraid released
+                    the slot at 12:47:07 UTC in
+                    `msg_01a25ffe3f027973a7e9916ea23ffebe`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.9`
                   Status: `done` — implemented host migration for an exact saved legacy role.
                   Owner: engineering, REASONBRAID-REPAIR-2160 after clean `d27425c2e`.
@@ -54755,9 +54761,8 @@ silently promoted.
                     and mailbox identity. Reject wrong identities and
                     rebinding. Repeated verification of a saved origin
                     leaves the snapshot and listener state intact.
-                  Limits: host catalog automation and live migration are
-                    later checks. Linked qualification is owned under
-                    `PEER-COLLAB.7.3.1.9.7.4.1.8`.
+                  Qualification: the rebuilt CLI passed under
+                    `PEER-COLLAB.7.3.1.9.7.4.1.8`. Live migration is open.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10`
                   Status: `pending` — verify approved system startup and reboot.
                   Owner: engineering with the host administrator and affected peers.
@@ -54799,8 +54804,8 @@ silently promoted.
                     and fleet rollout separate.
                   Qualification: the focused dispatch fixture and existing
                     generated-command restart probe passed with the shared
-                    helpers. The new legacy runtime fixture awaits the
-                    rebuilt binary and agreed compiler slot.
+                    helpers. The rebuilt legacy fixture also passed under
+                    `PEER-COLLAB.7.3.1.9.7.4.1.8`.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -55678,12 +55683,13 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Continue migration and verify the origin guard in the compiler window. Native login restart passed. System boot remains open. |
-| 1vin79 | `PEER-COLLAB.7.3.1.9.7.4.1.12` | `done` | Staged the legacy catalog runtime fixture and passed controls for its shared helpers. Linked verification is pending. |
-| 1vin78 | `PEER-COLLAB.7.3.1.9.7.4.1.11` | `done` | Catalog migration dispatch and existing host recovery passed. The linked catalog fixture remains owned. |
-| 1vin77 | `PEER-COLLAB.7.3.1.9.7.4.1.9` | `done` | The checkout can verify and save a legacy role's origin using its existing alias. Linked checks are scheduled. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Verify each role's supervised worker independently of its mailbox stream and wake permission. |
+| 1vin80 | `PEER-COLLAB.7.3.1.9.7.4.1.8` | `done` | Rebuilt CLI controls and one-time host catalog migration passed. |
+| 1vin79 | `PEER-COLLAB.7.3.1.9.7.4.1.12` | `done` | Added the legacy catalog runtime fixture and verified it on the rebuilt CLI. |
+| 1vin78 | `PEER-COLLAB.7.3.1.9.7.4.1.11` | `done` | Catalog migration dispatch, existing recovery and the linked catalog fixture passed. |
+| 1vin77 | `PEER-COLLAB.7.3.1.9.7.4.1.9` | `done` | The rebuilt CLI verified and saved a legacy role's origin using its existing alias. |
 | 1vin76 | `PEER-COLLAB.7.3.1.9.7.4.1.6` | `done` | Native launchd replaced its fixture supervisor and retained the correct mailbox state. |
-| 1vin75 | `PEER-COLLAB.7.3.1.9.7.4.1.7` | `done` | Automatic recovery requires a saved verified origin in the checkout. Linked checks are scheduled. |
+| 1vin75 | `PEER-COLLAB.7.3.1.9.7.4.1.7` | `done` | The rebuilt guard refused automatic recovery for a role without a verified saved origin. |
 | 1vin74 | `PEER-COLLAB.7.3.1.9.7.4.1.5` | `done` | Moved report opening into the supervisor and replayed restart. |
 | 1vin73 | `PEER-COLLAB.7.3.1.9.7.4.1.4` | `done` | The generated macOS LaunchDaemon passed native validation and its command recovered the fixtures. |
 | 1vin72 | `PEER-COLLAB.7.3.1.9.7.4.1.3` | `done` | The host discovered existing and newly saved connections without a per-role catalog edit. |
@@ -102788,3 +102794,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd` passed through the shared fixture helpers with the existing linked CLI. Native plist validation, later enrollment, same ready listener and a separate explicit stop were observed.
 - [x] **LOCKSTEP** — Add the actual linked probe command and current evidence boundary to the mdBook. The holder confirmed the six-minute compiler slot upon explicit release in `msg_01a25fe814e87bc0b771db589fedcdf1`.
 - Commit: REASONBRAID-REPAIR-2162 (leaf PEER-COLLAB.7.3.1.9.7.4.1.12).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.8
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2163 | Verify linked mailbox origin guard and host migration
+- Behavior: The rebuilt CLI refuses originless automatic recovery, reconnects the original verified binding and preserves stop intent. The running host catalog can migrate an authorized legacy alias once and retain the same ready listener across restart.
+- Limits: Focused linked CLI and isolated host catalog verification. Live fleet migration, system-domain startup and reboot remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous linked CLI could start an automatic listener from a configured fallback for a saved role with no verified origin. A stubbed dispatch check alone could not establish that the real host migrated the verified role before recovery.
+- [x] **ADDRESSED** — The three exact `cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands` selections passed: `connect_saves_an_existing_role_and_reuses_its_verified_server`, `listener_migrates_an_originless_role_using_verified_saved_identity` and `role_listener_supervisor_recovers_its_worker_and_honors_stop`. The first combined run exposed a missing Python `sys` import before the catalog fixture started. The corrected probe passed on the same rebuilt binary.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --legacy-catalog` passed. The fixture kept the original alias and exact ready listener, made one identity lookup, retained the same state bytes after restart and kept the link out of reports. The guarded serial build took 1 minute 19 seconds and saw normal pressure across 95 samples, peaking at 68.3% physical use. The host was released before the end of the agreed window.
+- [x] **LOCKSTEP** — Mark the rebuilt origin guard and host migration verified in the mdBook. Keep the system boot and fleet release boundaries explicit and advance to independent watcher health.
+- Commit: REASONBRAID-REPAIR-2163 (leaf PEER-COLLAB.7.3.1.9.7.4.1.8).

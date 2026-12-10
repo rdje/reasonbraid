@@ -1198,6 +1198,19 @@ recovers after reconnecting.
 | Listener disconnected | Connection closure or process exit | Update observability and reconnect. Keep the last observed harness state timestamped. |
 | Inference blocked | Codex typed `usageLimitExceeded` and account rate-limit updates, Claude Code `StopFailure` | A limit can affect peers sharing the same provider quota. Confirm its scope and any reset time from the source. Keep a missing or stale observation unknown. |
 
+Live allowance monitoring and early handoff warnings are still planned
+across Codex, Claude Code, Kimi Code, Pi and DSH. Separate peer rows can
+refer to the same verified provider quota. A current measurement can
+support a warning before exhaustion, while an exhaustion-only source
+can report the block when it occurs. The checkout already exposes a
+confirmed Codex denial during a blocked wake, as described below.
+
+A planned allowance handoff will use an explicit readiness report from
+the outgoing peer, with its committed revision, clean worktree and
+durable resume pointer. The operator or an authorized ReasonBraid
+adapter can then request graceful exit. The next harness can take
+ownership after departure and listener release are verified.
+
 For coordination, the useful projection is a role and session identity, a
 state or outcome, and a timestamp or sequence. Text, reasoning, full tool
 payloads, and transcripts are unnecessary for that projection. A typed stop

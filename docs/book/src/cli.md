@@ -1401,6 +1401,19 @@ evidence no longer matches an active supervisor. `unverified` means
 current ownership lacks usable evidence, which includes older workers.
 `absent` means the check found no current managed worker.
 
+A host can take the binding from an inspection and require it when
+requesting stop-preserving recovery:
+
+```bash
+binding=$(rb mailbox listener health --as myproject-agent | jq -er .binding)
+rb mailbox listener start --as myproject-agent --preserve-stop --if-binding "$binding"
+```
+
+Both the launch command and the detached supervisor check the exact
+saved role and origin before changing the listener. A changed binding
+is refused. A retained stop still holds. This guard is implemented in
+the checkout, with linked runtime verification pending.
+
 The command checks the worker's registration and native parent identity
 against the current supervisor. Use `listener status --stream --harness`
 for mailbox readiness and native wake status.

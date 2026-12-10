@@ -509,6 +509,9 @@ enum MailboxListenerCommand {
         /// Recover a verified saved role while preserving a recorded stop.
         #[arg(long, conflicts_with = "if_exit_registration")]
         preserve_stop: bool,
+        /// Recover only the exact mailbox binding observed by the host.
+        #[arg(long, requires = "preserve_stop")]
+        if_binding: Option<String>,
         /// Resume only the listener stopped for this recorded session exit.
         #[arg(long)]
         if_exit_registration: Option<uuid::Uuid>,
@@ -611,6 +614,8 @@ enum MailboxListenerCommand {
         detached: bool,
         #[arg(long, hide = true, requires = "detached")]
         preserve_stop: bool,
+        #[arg(long, hide = true, requires = "preserve_stop")]
+        if_binding: Option<String>,
         #[arg(
             long,
             hide = true,
@@ -2305,17 +2310,22 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             command:
                 MailboxListenerCommand::Start {
                     preserve_stop,
+                    if_binding,
                     if_exit_registration,
                     native_session,
                 },
         }) => {
             use reasonbraid_cli::mailbox::{ListenerSessionExit, ListenerStartCondition};
+            let recovery = if_binding.map_or(
+                preserve_stop.into(),
+                ListenerStartCondition::PreserveStopFor,
+            );
             reasonbraid_cli::mailbox::run_listener_start_when(
                 cfg,
                 &state,
                 as_.as_deref(),
                 explicit_server,
-                if_exit_registration.map_or(preserve_stop.into(), |registration| {
+                if_exit_registration.map_or(recovery, |registration| {
                     ListenerStartCondition::AfterSessionExit(ListenerSessionExit {
                         registration,
                         native: native_session,
@@ -2551,11 +2561,16 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     activity,
                     detached,
                     preserve_stop,
+                    if_binding,
                     if_exit_registration,
                     native_session,
                 },
         }) => {
             use reasonbraid_cli::mailbox::{ListenerSessionExit, ListenerStartCondition};
+            let recovery = if_binding.map_or(
+                preserve_stop.into(),
+                ListenerStartCondition::PreserveStopFor,
+            );
             reasonbraid_cli::mailbox::run_listener_supervisor_when(
                 cfg,
                 &state,
@@ -2563,7 +2578,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 explicit_server,
                 activity,
                 detached,
-                if_exit_registration.map_or(preserve_stop.into(), |registration| {
+                if_exit_registration.map_or(recovery, |registration| {
                     ListenerStartCondition::AfterSessionExit(ListenerSessionExit {
                         registration,
                         native: native_session,

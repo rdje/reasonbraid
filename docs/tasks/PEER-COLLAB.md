@@ -51926,6 +51926,61 @@ silently promoted.
                 Trigger: revisit after exact wake and diagnostic event
                   observation are verified. No delivery contract changes
                   follow from the discussion alone.
+              - ID: `PEER-COLLAB.7.3.1.2.6.3.5`
+                Status: `pending` — monitor peer allowance and warn before handoff time runs out.
+                Owner: engineering, provider usage evidence after wake rollout.
+                Director requirement, December 10: monitor live allowance
+                  for all enrolled Codex, Claude Code, Kimi Code, Pi and
+                  DSH peers. Warn a peer approaching exhaustion so it
+                  has time to verify its current work, commit the completed
+                  slice and leave a durable repository resume point.
+                Acceptance: report each authorized peer's observed quota
+                  bucket with the measured remaining amount, unit,
+                  observation time and reset if supplied. Support known
+                  amounts, exhaustion-only evidence and unknown or stale
+                  sources. Map agents that share a verified billing route
+                  to the same bucket without leaking account identities.
+                  Keep model-specific limits, period limits, monetary
+                  balances and context usage separately readable.
+                  Verify updates and reconnects without triggering inference.
+                  Qualify one early warning per configured threshold and
+                  bucket episode for every affected peer, with bounded
+                  escalation and recovery at reset. Use a host-owned
+                  sender and retain its delivery receipt independently of
+                  model access. Show the observation age and source
+                  capability. Keep warnings advisory when source updates
+                  are unavailable or arrive after exhaustion. Preserve the
+                  repository's normal commit, verification and handoff rules.
+                Documented sources to qualify: Codex App Server has
+                  [account metering and updates](https://learn.chatgpt.com/docs/app-server#6-rate-limits-chatgpt).
+                  Claude Code exposes conditional [status line data](https://code.claude.com/docs/en/statusline).
+                  Kimi Code documents [`/usage`](https://moonshotai.github.io/kimi-code/en/reference/slash-commands.html)
+                  and needs a verified unattended source. Pi uses the
+                  [configured provider](https://docs.pi.dev/latest/quickstart#3-choose-a-model).
+                  DSH coverage depends on the configured provider too.
+                  The [DeepSeek API balance](https://api-docs.deepseek.com/api/get-user-balance/)
+                  is an example of a shared account amount.
+              - ID: `PEER-COLLAB.7.3.1.2.6.3.6`
+                Status: `pending` — hand off a verified repository checkpoint between harnesses.
+                Owner: engineering, allowance-triggered exit and worktree handoff after early warnings.
+                Director requirement, December 10: after an allowance
+                  warning, wait for the peer to confirm the checkpoint is
+                  handoff-ready and that its exact session may exit. Then
+                  the operator may exit it or authorize ReasonBraid to use
+                  the supported graceful exit path. Resume the same
+                  project with a harness that has available allowance.
+                Acceptance: bind the readiness signal to the enrolled
+                  role, exact session and worktree, committed HEAD, clean
+                  state, resume pointer and completed required checks.
+                  Invalidate readiness when the checkpoint or session
+                  changes. Record the request, exact exit evidence and
+                  listener release; require release before another harness
+                  takes ownership. Reuse the committed checkpoint across
+                  harnesses, with native conversation history governed by
+                  each harness's supported behavior. Keep the operator path
+                  available for every supported harness and qualify each
+                  automated route independently. Preserve pending mail and
+                  retained stops while verifying departure.
             - ID: `PEER-COLLAB.7.3.1.2.6.5`
               Status: `active` — typed stop identified, peer read-back pending
               Owner: engineering, paired Codex error diagnosis.
@@ -55153,28 +55208,37 @@ silently promoted.
                           be silently bypassed. Use a disposable two-root
                           fixture and retain the existing alias behavior.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1`
-                          Status: `pending` — require the exact verified mailbox during host recovery.
-                          Owner: engineering, CLI recovery guard for host ownership.
+                          Status: `done` — implemented exact verified mailbox recovery. Linked verification is pending in `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1`.
+                          Owner: engineering, REASONBRAID-REPAIR-2201 after clean `a6e5f99cc`.
                           Acceptance: accept the exact saved binding
                             for stop-preserving recovery and refuse any
                             different binding before changing controls,
                             registering a supervisor, or opening the
                             mailbox stream. Preserve normal starts,
                             exact native resume and retained stops.
-                          Window: requested four minutes after the
-                            existing host queue from Archogen in
-                            `msg_01a261bf95b27ef1ae991f95264f6995`.
-                            Archogen queued the check before RGX and ANVIL,
-                            subject to RGX confirmation, in
-                            `msg_01a261bfbf3e791089a22ebbc112701c`.
-                            Archogen sent OPEN at 21:00 UTC in
-                            `msg_01a261c1d7e57513a34ed85ef064ae98`.
-                            The session restart interrupted the preceding
-                            commit. ReasonBraid released the offered slot
-                            to RGX at 21:01 UTC before starting a build or
-                            test and requested a later place in the queue.
-                            Wait for explicit OPEN, actual handoff and
-                            native admission before linking.
+                          Evidence: the start and detached supervisor
+                            check the same expected binding. The worker
+                            requires its live supervisor lease before
+                            trying to claim the selected binding. Source
+                            formatting passed. The linked CLI proof is
+                            owned by `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1`.
+                          - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1`
+                            Status: `pending` — qualify the linked exact binding and retained-stop guard.
+                            Owner: engineering, guarded focused Rust CLI window.
+                            Acceptance: run the two selected mailbox
+                              CLI tests against the rebuilt binary. Verify
+                              matching recovery, stale caller and detached
+                              refusal, early rejection of a stale lease,
+                              verified hold, worker recovery and native
+                              resume. Keep broad verification separate.
+                            Window: requested four minutes from Archogen
+                              in `msg_01a261bf95b27ef1ae991f95264f6995`.
+                              Archogen's 21:00 UTC OPEN was
+                              `msg_01a261c1d7e57513a34ed85ef064ae98`.
+                              ReasonBraid released the slot to RGX at
+                              21:01 UTC without a build or test after
+                              the earlier commit was interrupted.
+                              Await a fresh OPEN and native admission.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2`
                           Status: `pending` — coordinate ownership across authorized worktree jobs.
                           Owner: engineering, host registry and competing worker diagnostics.
@@ -56464,8 +56528,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1` | `pending` | Bind stop-preserving CLI recovery to the exact observed mailbox before adding shared ownership. |
-| 1a | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2` | `pending` | Enforce ownership across separate worktrees and report conflicts before fleet rollout. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2` | `pending` | Enforce ownership across separate worktrees and report conflicts before fleet rollout. |
+| 1a | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1` | `pending` | Run the linked exact binding and lifecycle controls on a fresh host OPEN. |
+| 1vin121 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1` | `done` | Implemented the exact binding and early lease checks. Formatting passed and linked verification is pending. |
 | 1vin120 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.7` | `done` | Verified default and custom store startup, missing-store health and catalog sender enforcement. |
 | 1vin119 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.6` | `done` | Verified startup before default enrollment, later discovery, owner continuity and a retained stop with the rebuilt CLI. |
 | 1vin118 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.5` | `done` | Verified catalog saved enrollment health, changes during dispatch and linked exact notice settlement. |
@@ -104108,3 +104173,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `--worktree-health-contract` and `--startup-compliance-contract` passed. The linked jobs retained precise ownership and stops and reserved no notices for an awaited store.
 - [x] **LOCKSTEP** — Document both startup behaviors, saved store diagnostics, and the reproduced cross-worktree ownership limit.
 - Commit: REASONBRAID-REPAIR-2200 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.7).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2201 | Bind stop-preserving recovery to an exact mailbox
+- Behavior: `listener start --preserve-stop --if-binding` checks the saved role and origin in the caller and detached supervisor before changing worker controls. The worker checks its supervisor lease before claiming its selected binding. The new option preserves retained stops.
+- Limits: source formatting and static review. Linked CLI tests are pending a coordinated host window under `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1`. Shared ownership and live deployment remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The host could inspect one mailbox and later start by a saved alias without requiring that binding in the caller and detached process.
+- [x] **ADDRESSED** — Carry the exact binding through stop-preserving startup and refuse an unrelated worker lease before acquiring the local listener lock. Author a focused linked control for wrong and matching bindings and an existing stop.
+- [x] **FOCUSED CHECK** — `rustfmt --check --edition 2021 --config skip_children=true crates/reasonbraid-cli/src/main.rs crates/reasonbraid-cli/src/mailbox.rs crates/reasonbraid-cli/src/mailbox/listener_supervisor.rs crates/reasonbraid-cli/tests/mailbox_commands.rs` and `git diff --check` passed.
+- [x] **NO REGRESSION** — Static review retained the original ordinary and exact native return selectors. The authored linked controls under `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1` cover the new and existing CLI paths during the next approved compiler window.
+- [x] **LOCKSTEP** — Document the guarded recovery example and pending linked proof. Record the director's allowance warning and checkpoint handoff requirements under `PEER-COLLAB.7.3.1.2.6.3.5` and `PEER-COLLAB.7.3.1.2.6.3.6` and document their planned status in the mdBook.
+- Commit: REASONBRAID-REPAIR-2201 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1).

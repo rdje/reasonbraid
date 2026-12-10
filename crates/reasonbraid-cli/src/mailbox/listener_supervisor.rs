@@ -28,6 +28,7 @@ const NO_MATCHING_EXIT: &str = "No matching exited mailbox listener to resume.\n
 pub enum ListenerStartCondition {
     Manual,
     PreserveStop,
+    PreserveStopFor(String),
     AfterSessionExit(ListenerSessionExit),
 }
 
@@ -35,10 +36,25 @@ impl ListenerStartCondition {
     fn allows(&self, managed: &Path, control: Option<&[u8]>) -> Result<bool, CliError> {
         match self {
             Self::Manual => Ok(true),
-            Self::PreserveStop => Ok(control != Some(b"stop")),
+            Self::PreserveStop | Self::PreserveStopFor(_) => Ok(control != Some(b"stop")),
             Self::AfterSessionExit(exit) => Ok(control == Some(b"stop")
                 && ListenerSessionExit::read(managed)?.as_ref() == Some(exit)),
         }
+    }
+
+    fn preserves_stop(&self) -> bool {
+        matches!(self, Self::PreserveStop | Self::PreserveStopFor(_))
+    }
+
+    fn check_binding(&self, path: &Path) -> Result<(), CliError> {
+        if let Self::PreserveStopFor(expected) = self {
+            if path.file_name().and_then(std::ffi::OsStr::to_str) != Some(expected.as_str()) {
+                return Err(CliError::usage(
+                    "The saved mailbox no longer matches the expected binding.".into(),
+                ));
+            }
+        }
+        Ok(())
     }
 }
 
@@ -65,7 +81,7 @@ fn resolve_listener_role<'a>(
     if !is_saved_name && (!native_return || selector.parse::<AgentRoleId>().is_err()) {
         return Err(CliError::usage(saved_name_error.into()));
     }
-    if matches!(condition, ListenerStartCondition::PreserveStop) {
+    if condition.preserves_stop() {
         validate_connect_name(selector)?;
         if state
             .principals
@@ -137,7 +153,8 @@ pub async fn run_listener_start_when(
         "Choose a saved role name to start its listener.",
     )?;
     let path = listener_path(cfg, &api, &role);
-    let preserve_stop = matches!(condition, ListenerStartCondition::PreserveStop);
+    condition.check_binding(&path)?;
+    let preserve_stop = condition.preserves_stop();
     if matches!(condition, ListenerStartCondition::AfterSessionExit(_))
         && !wait_for_listener_exit(&path, &condition).await?
     {
@@ -165,6 +182,9 @@ pub async fn run_listener_start_when(
         ListenerStartCondition::Manual => (),
         ListenerStartCondition::PreserveStop => {
             launch.arg("--preserve-stop");
+        }
+        ListenerStartCondition::PreserveStopFor(binding) => {
+            launch.args(["--preserve-stop", "--if-binding", binding]);
         }
         ListenerStartCondition::AfterSessionExit(exit) => {
             launch
@@ -300,6 +320,7 @@ pub async fn run_listener_supervisor_when(
         "Choose a saved role name with --as ROLE_NAME to supervise its mailbox.",
     )?;
     let path = listener_path(cfg, &api, &role);
+    condition.check_binding(&path)?;
     let managed = path.join("managed");
     let generation = Uuid::now_v7().to_string();
     let (_lease, control) = {

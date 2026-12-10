@@ -1601,21 +1601,34 @@ pub async fn run_managed_listener(
         .get(name)
         .filter(|saved| saved.id == role.id && saved.kind == "role");
     let path = listener_path(cfg, &api, &role);
-    let _ownership = claim_listener(&path, supervised_by.is_some())?;
     let managed = path.join("managed");
+    let supervisor_changed =
+        || CliError::state("The mailbox worker's supervisor lease changed.".into());
     let supervisor = if let Some(generation) = supervised_by {
-        let changed = || CliError::state("The mailbox worker's supervisor lease changed.".into());
-        let lease = MailboxRecord::reader(&path.join("supervisor"))?.ok_or_else(changed)?;
-        if !lease.is_owned()? || lease.read()?.as_deref() != Some(generation.as_bytes()) {
-            return Err(changed());
-        }
+        let lease =
+            MailboxRecord::reader(&path.join("supervisor"))?.ok_or_else(supervisor_changed)?;
         Some((lease, generation))
     } else {
         None
     };
+    let supervisor_alive = || -> Result<bool, CliError> {
+        match &supervisor {
+            Some((lease, generation)) => {
+                Ok(lease.is_owned()? && lease.read()?.as_deref() == Some(generation.as_bytes()))
+            }
+            None => Ok(true),
+        }
+    };
+    if !supervisor_alive()? {
+        return Err(supervisor_changed());
+    }
+    let _ownership = claim_listener(&path, supervised_by.is_some())?;
     let (_registration, _worker, control, stream, mut activity_log, codex_outcome) = {
         // A stop and a new registration observe the same serialization lock.
         let record = MailboxRecord::open_with_observers(&managed.join("control"))?;
+        if !supervisor_alive()? {
+            return Err(supervisor_changed());
+        }
         if supervisor.is_some() && !listener_should_run(record.load()?)? {
             return Ok(());
         }
@@ -1641,15 +1654,7 @@ pub async fn run_managed_listener(
         )
     };
 
-    let running = || {
-        let supervisor_alive = match &supervisor {
-            Some((lease, generation)) => {
-                lease.is_owned()? && lease.read()?.as_deref() == Some(generation.as_bytes())
-            }
-            None => true,
-        };
-        Ok(supervisor_alive && listener_should_run(control.read_current()?)?)
-    };
+    let running = || Ok(supervisor_alive()? && listener_should_run(control.read_current()?)?);
     let stop = async {
         while running()? {
             tokio::time::sleep(Duration::from_millis(250)).await;

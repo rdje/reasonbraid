@@ -6523,6 +6523,152 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
 }
 
 #[tokio::test]
+async fn role_listener_stop_preserving_start_requires_the_exact_binding() {
+    use axum::body::Body;
+    use futures_util::{stream, StreamExt};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    let fixture = Fixture::new();
+    let directory = fixture.0.join("state");
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let _stop_listener = StopListener {
+        state: &directory,
+        server: &origin,
+        role: "trial",
+    };
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "trial".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: AgentRoleId::new().to_string(),
+            tenant: TenantId::new().to_string(),
+            server: Some(origin.clone()),
+        },
+    );
+    state.save(&directory).unwrap();
+    let (ok, output, error) = rb(
+        &fixture,
+        &origin,
+        &["mailbox", "listener", "health", "--as=trial"],
+    )
+    .await;
+    assert!(ok, "{error}");
+    let observation: Value = serde_json::from_str(&output).unwrap();
+    let binding = observation["binding"].as_str().unwrap();
+
+    let other = "0".repeat(64);
+    assert_ne!(other, binding);
+    for rejected in [
+        vec!["start", "--preserve-stop", "--if-binding", &other],
+        vec![
+            "supervise",
+            "--detached",
+            "--preserve-stop",
+            "--if-binding",
+            &other,
+        ],
+    ] {
+        let mut arguments = vec!["mailbox", "listener", "--as=trial"];
+        arguments.extend(rejected);
+        let (ok, output, error) =
+            tokio::time::timeout(Duration::from_secs(8), rb(&fixture, &origin, &arguments))
+                .await
+                .expect("a stale binding must be refused without starting a worker");
+        assert!(
+            !ok && output.is_empty() && error.contains("no longer matches the expected binding"),
+            "{output}: {error}"
+        );
+    }
+    let (ok, _, error) = rb(
+        &fixture,
+        &origin,
+        &[
+            "mailbox",
+            "listener",
+            "run",
+            "--as=trial",
+            "--supervised-by",
+            "stale-generation",
+        ],
+    )
+    .await;
+    assert!(!ok && error.contains("supervisor lease changed"), "{error}");
+    assert!(!directory.join("listeners").exists());
+
+    let subscriptions = Arc::new(AtomicUsize::new(0));
+    let router = Router::new()
+        .route(
+            "/v1/messages/events",
+            get(|State(count): State<Arc<AtomicUsize>>| async move {
+                count.fetch_add(1, Ordering::SeqCst);
+                let ready =
+                    Ok::<_, std::io::Error>(Bytes::from_static(b"event: ready\ndata: {}\n\n"));
+                let body = Body::from_stream(stream::iter([ready]).chain(stream::pending()));
+                ([(header::CONTENT_TYPE, "text/event-stream")], body)
+            }),
+        )
+        .route(
+            "/v1/messages/metadata",
+            get(|| async { Json(json!({"messages": [], "next": null})) }),
+        )
+        .with_state(subscriptions.clone());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let recover = [
+        "mailbox",
+        "listener",
+        "start",
+        "--as=trial",
+        "--preserve-stop",
+        "--if-binding",
+        binding,
+    ];
+    let (ok, output, error) = rb(&fixture, &origin, &recover).await;
+    assert!(
+        ok && output.contains("Mailbox listener ready"),
+        "{output}: {error}"
+    );
+    assert_eq!(subscriptions.load(Ordering::SeqCst), 1);
+
+    let (ok, _, error) = rb(
+        &fixture,
+        &origin,
+        &["mailbox", "listener", "stop", "--as=trial"],
+    )
+    .await;
+    assert!(ok, "{error}");
+    tokio::time::timeout(Duration::from_secs(8), async {
+        loop {
+            let (ok, output, error) = rb(
+                &fixture,
+                &origin,
+                &["mailbox", "listener", "status", "--as=trial", "--owner"],
+            )
+            .await;
+            assert!(ok, "{error}");
+            let report: Value = serde_json::from_str(&output).unwrap();
+            if report["owned"] == false && report["supervisor_gap"].is_null() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(30)).await;
+        }
+    })
+    .await
+    .expect("the fixture listener did not release its ownership");
+    let (ok, output, error) = rb(&fixture, &origin, &recover).await;
+    assert!(
+        ok && output.contains("Mailbox listener is stopped"),
+        "{output}: {error}"
+    );
+    assert_eq!(subscriptions.load(Ordering::SeqCst), 1);
+    server.abort();
+}
+
+#[tokio::test]
 async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     use axum::body::Body;
     use futures_util::{stream, StreamExt};

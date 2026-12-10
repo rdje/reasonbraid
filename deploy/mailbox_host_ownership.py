@@ -1,0 +1,115 @@
+"""Persist one host recovery owner for each verified mailbox binding."""
+
+from contextlib import contextmanager
+import fcntl
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+from uuid import uuid4
+
+from harness_private_store import Directory, ROOT, validate
+from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree, worktree_directory
+
+
+KEY = re.compile(r"[0-9a-f]{64}")
+OWNER_FIELDS = {"scope", "worktree", "state_directory"}
+
+
+def store_owner(worktree, state_directory):
+    """Describe the selected physical store without retaining a host path."""
+    workspace, root = worktree
+    path = local_path(state_directory, worktree)
+    with worktree_directory(path, worktree, private=True) as state:
+        root_stat = root.check()
+        state_stat = state.check()
+        if not state.still_named_by(root):
+            raise ValueError("The mailbox state directory changed during ownership inspection.")
+        identity = [root_stat.st_dev, root_stat.st_ino, state_stat.st_dev, state_stat.st_ino]
+        return {"scope": sha256(json.dumps(identity).encode()).hexdigest(), "worktree": workspace.name,
+                "state_directory": path.relative_to(workspace).as_posix()}
+
+
+def owner_bytes(owner):
+    if (not isinstance(owner, dict) or set(owner) != OWNER_FIELDS
+            or any(not isinstance(value, str) or not value or "\0" in value for value in owner.values())
+            or not KEY.fullmatch(owner["scope"]) or len(owner["worktree"].encode()) > 255
+            or "/" in owner["worktree"] or len(owner["state_directory"].encode()) > 4096):
+        raise ValueError("Invalid mailbox host owner.")
+    path = Path(owner["state_directory"])
+    if path.is_absolute() or ".." in path.parts or path.as_posix() != owner["state_directory"]:
+        raise ValueError("Invalid mailbox host owner state directory.")
+    return (json.dumps(owner, sort_keys=True) + "\n").encode()
+
+
+@contextmanager
+def ownership_directory(state_dir, binding):
+    if not isinstance(binding, str) or not KEY.fullmatch(binding):
+        raise ValueError("Invalid verified mailbox binding.")
+    path = local_path(state_dir)
+    record, lock = f"owner-{binding}.json", f"owner-{binding}.lock"
+    with Directory.root() as root:
+        require_ignored_paths((ROOT, root), path / record, path / lock)
+        with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
+            yield root, directory, record, lock
+            require_named_worktree(ROOT, root)
+            if not directory.still_named_by(root):
+                raise ValueError("The mailbox ownership directory changed during inspection.")
+
+
+def read_owner(directory, record):
+    try:
+        encoded = directory.read_file(record)
+    except FileNotFoundError:
+        return None
+    owner = json.loads(encoded)
+    if owner_bytes(owner) != encoded:
+        raise ValueError("Invalid mailbox host owner record.")
+    return owner
+
+
+def mailbox_owner(state_dir, binding):
+    """Read the current decision without creating a reservation or lock."""
+    with ownership_directory(state_dir, binding) as (_, directory, record, _):
+        return read_owner(directory, record)
+
+
+def claim_mailbox_owner(state_dir, binding, requested):
+    """Return the durable owner, keeping an existing decision on conflict."""
+    encoded = owner_bytes(requested)
+    with ownership_directory(state_dir, binding) as (root, directory, record, lock):
+        descriptor = os.open(lock, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+                             0o600, dir_fd=directory.fd)
+        try:
+            metadata = validate(descriptor, directory.device, directory=False, private=True)
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+            def require_current_lock():
+                current = os.stat(lock, dir_fd=directory.fd, follow_symlinks=False)
+                if not os.path.samestat(metadata, current):
+                    raise ValueError("The mailbox ownership lock changed during admission.")
+
+            require_current_lock()
+            current = read_owner(directory, record)
+            if current is not None:
+                return current
+
+            temporary = f"owner-{uuid4().hex}.pending"
+            require_ignored_paths((ROOT, root), ROOT / directory.relative / temporary)
+            directory.create_file(temporary, encoded)
+            try:
+                require_named_worktree(ROOT, root)
+                if not directory.still_named_by(root):
+                    raise ValueError("The mailbox ownership directory changed during publication.")
+                require_current_lock()
+                os.replace(temporary, record, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
+                os.fsync(directory.fd)
+            finally:
+                try:
+                    os.unlink(temporary, dir_fd=directory.fd)
+                except FileNotFoundError:
+                    pass
+            return requested
+        finally:
+            os.close(descriptor)

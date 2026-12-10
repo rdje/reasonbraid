@@ -24,7 +24,9 @@ from uuid import uuid4
 from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, require, timestamp
 from probe_pi_listener_exit import wait_for, write_json
 from supervise_mailboxes import main as supervisor_main, read_catalog_report, report_destination, supervise
+from harness_private_store import Directory
 from mailbox_compliance_state import LEDGER, LOCK, publish_state, record_observations
+from mailbox_host_ownership import claim_mailbox_owner, mailbox_owner, store_owner
 from mailbox_worktree import current_worktree, require_ignored_paths
 
 
@@ -760,6 +762,121 @@ def fixture_worktree(path):
     private = path / ".mailbox"
     private.mkdir(mode=0o700)
     return private
+
+
+def probe_host_ownership(work):
+    authority = work / "ownership"
+    authority.mkdir(mode=0o700)
+    relative = authority.relative_to(ROOT).as_posix()
+    scopes = []
+    original_directory = Path.cwd()
+    try:
+        for label in ("original-peer", "competing-peer"):
+            workspace = work / label
+            data = fixture_worktree(workspace)
+            (data / "cli").mkdir(mode=0o700)
+            os.chdir(workspace)
+            with current_worktree() as worktree:
+                scopes.append(store_owner(worktree, ".mailbox/cli"))
+                require(store_owner(worktree, ".mailbox/cli/.") == scopes[-1],
+                        "Another spelling changed the exact physical store")
+    finally:
+        os.chdir(original_directory)
+
+    first, contender = scopes
+    require(first["scope"] != contender["scope"], "Independent worktrees had identical owner scopes")
+    binding = sha256(b"original fixture binding").hexdigest()
+    require(mailbox_owner(relative, binding) is None and not any(authority.iterdir()),
+            "Read-only inspection created ownership state")
+    require(claim_mailbox_owner(relative, binding, first) == first, "The first owner was not retained")
+    record = authority / f"owner-{binding}.json"
+    snapshot = record.stat()
+    require(snapshot.st_mode & 0o077 == 0 and str(work) not in record.read_text(),
+            "The ownership record used a host path or public permissions")
+    require(claim_mailbox_owner(relative, binding, contender) == first
+            and claim_mailbox_owner(relative, binding, first) == first
+            and os.path.samestat(snapshot, record.stat()) and mailbox_owner(relative, binding) == first,
+            "A conflict or exact retry changed the durable owner")
+
+    other_binding = sha256(b"another fixture binding").hexdigest()
+    lock = authority / f"owner-{other_binding}.lock"
+    with lock.open("wb") as held:
+        fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            claim_mailbox_owner(relative, other_binding, contender)
+        except BlockingIOError:
+            require(mailbox_owner(relative, other_binding) is None, "A busy lock published an owner")
+        else:
+            raise RuntimeError("Another claim passed a held ownership lock")
+        child_code = """import json, sys
+from mailbox_host_ownership import claim_mailbox_owner
+try:
+    claim_mailbox_owner(sys.argv[1], sys.argv[2], json.loads(sys.argv[3]))
+except BlockingIOError:
+    raise SystemExit(4)
+"""
+        python_path = os.pathsep.join(str(ROOT / directory) for directory in ("deploy", "scripts"))
+        result = subprocess.run([sys.executable, "-B", "-c", child_code, relative, other_binding, json.dumps(contender)],
+                                cwd=ROOT, env=dict(os.environ, PYTHONPATH=python_path),
+                                capture_output=True, text=True, timeout=5)
+        require(result.returncode == 4, result.stderr or "A separate process passed a held ownership lock")
+    require(claim_mailbox_owner(relative, other_binding, contender) == contender,
+            "A different binding failed after its lock released")
+
+    broken = b'{"scope":"invalid","scope":"duplicated"}\n'
+    record.write_bytes(broken)
+    for observe in (lambda: mailbox_owner(relative, binding),
+                    lambda: claim_mailbox_owner(relative, binding, contender)):
+        try:
+            observe()
+        except ValueError:
+            require(record.read_bytes() == broken, "Invalid ownership evidence was modified")
+        else:
+            raise RuntimeError("Invalid ownership evidence was accepted")
+    try:
+        claim_mailbox_owner("docs", binding, first)
+    except ValueError as error:
+        require("Git-ignored" in str(error), "An unignored owner directory failed for the wrong reason")
+    else:
+        raise RuntimeError("The host accepted an unignored ownership destination")
+
+    moving = work / "moving-ownership"
+    moved = work / "retained-ownership"
+    moving.mkdir(mode=0o700)
+    create_file = Directory.create_file
+
+    def replace_before_publication(directory, name, data):
+        create_file(directory, name, data)
+        moving.rename(moved)
+        moving.mkdir(mode=0o700)
+
+    with patch.object(Directory, "create_file", replace_before_publication):
+        try:
+            claim_mailbox_owner(moving.relative_to(ROOT).as_posix(), binding, first)
+        except ValueError as error:
+            require("changed during publication" in str(error), "A replacement failed for the wrong reason")
+        else:
+            raise RuntimeError("Ownership was published through a replaced directory")
+    require(not any(moving.iterdir()) and [path.suffix for path in moved.iterdir()] == [".lock"],
+            "Replacing a directory disclosed an owner or left a staged snapshot")
+
+    changed_binding = sha256(b"replaced lock fixture binding").hexdigest()
+    changed_lock = authority / f"owner-{changed_binding}.lock"
+
+    def replace_lock(directory, name, data):
+        create_file(directory, name, data)
+        changed_lock.rename(changed_lock.with_suffix(".old"))
+        changed_lock.touch(mode=0o600)
+
+    with patch.object(Directory, "create_file", replace_lock):
+        try:
+            claim_mailbox_owner(relative, changed_binding, contender)
+        except ValueError as error:
+            require("lock changed" in str(error) and mailbox_owner(relative, changed_binding) is None,
+                    "A replaced lock did not prevent publication")
+        else:
+            raise RuntimeError("Ownership was published without the live registry lock")
+    print("The private host registry retains one exact store owner per binding and refuses competing or invalid state.")
 
 
 def probe_worktree_health(work):
@@ -1721,6 +1838,7 @@ def main():
     mode.add_argument("--health-contract", action="store_true", help="check read-only catalog health dispatch")
     mode.add_argument("--report-contract", action="store_true", help="check catalog and report file separation")
     mode.add_argument("--worktree-health-contract", action="store_true", help="check the exact current Git worktree health scope")
+    mode.add_argument("--ownership-contract", action="store_true", help="check private host-wide mailbox ownership decisions")
     mode.add_argument("--compliance-contract", action="store_true", help="check durable compliance observations across processes")
     mode.add_argument("--reminder-delivery-contract", action="store_true", help="check reserved delivery through an isolated sender")
     mode.add_argument("--startup-compliance-contract", action="store_true", help="check configured macOS startup arguments")
@@ -1758,6 +1876,9 @@ def main():
     if args.worktree_health_contract:
         probe_worktree_health(work)
         probe_enrolled_store_health(work)
+        return
+    if args.ownership_contract:
+        probe_host_ownership(work)
         return
     if args.compliance_contract:
         probe_compliance_state(work)

@@ -51960,6 +51960,32 @@ silently promoted.
                   DSH coverage depends on the configured provider too.
                   The [DeepSeek API balance](https://api-docs.deepseek.com/api/get-user-balance/)
                   is an example of a shared account amount.
+                Direct-read case: at 21:20 UTC on December 10, ARCHOGEN
+                  was mailbox-visible and its Claude Code peer reported
+                  unavailable allowance and reset evidence in
+                  `msg_01a261d4c5a5758186e89eca733b2c39`. The installed
+                  `claude agents --json --cwd` returned no matching
+                  registered session. Treat both allowance and reset as
+                  unknown; neither observation establishes exhaustion.
+                - ID: `PEER-COLLAB.7.3.1.2.6.3.5.1`
+                  Status: `pending` — qualify authorized Claude Code allowance collection outside the model.
+                  Owner: engineering, provider observer for existing Claude Code sessions.
+                  Acceptance: attach an authorized worktree-scoped
+                    [status-line collector](https://code.claude.com/docs/en/statusline#manually-configure-a-status-line)
+                    to a running fixture session and check documented
+                    hot reload, eligible plan fields, time and session
+                    correlation, missing fields and reset handling.
+                    Feed only the needed quota projection to the host
+                    through private repository-volume storage. A timer
+                    re-reading cached fields must preserve source age.
+                    No inference prompt or whole-session input is needed.
+                  Candidate on-demand source: the
+                    [Agent SDK documents `/usage` command output](https://code.claude.com/docs/en/agent-sdk/typescript#sdklocalcommandoutputmessage)
+                    and [typed rate-limit events](https://code.claude.com/docs/en/agent-sdk/typescript#sdkratelimitevent).
+                    Verify whether the supported CLI or SDK command
+                    reads the exact authorized Claude login without
+                    inference or session changes. Keep this account
+                    read-back distinct from session-attached evidence.
               - ID: `PEER-COLLAB.7.3.1.2.6.3.6`
                 Status: `pending` — hand off a verified repository checkpoint between harnesses.
                 Owner: engineering, allowance-triggered exit and worktree handoff after early warnings.
@@ -55238,7 +55264,12 @@ silently promoted.
                               ReasonBraid released the slot to RGX at
                               21:01 UTC without a build or test after
                               the earlier commit was interrupted.
-                              Await a fresh OPEN and native admission.
+                              RGX released its slot to ANVIL in
+                            `msg_01a261df3ebd7302b2432e215980970c`.
+                            Archogen confirmed ReasonBraid before its
+                            own later work in
+                            `msg_01a261d8af7278209bdb7a449c9786a1`.
+                            Await a fresh OPEN and native admission.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2`
                           Status: `pending` — coordinate ownership across authorized worktree jobs.
                           Owner: engineering, host registry and competing worker diagnostics.
@@ -55248,6 +55279,40 @@ silently promoted.
                             report the implicated scopes. Preserve the
                             exact owner's stop and require authorized
                             transfer before another scope can take over.
+                          - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.1`
+                            Status: `done` — verified atomic same-volume ownership records.
+                            Owner: engineering, REASONBRAID-REPAIR-2202 after clean `f03982b04`.
+                            Acceptance: make reusable, durable ownership
+                              decisions for the exact verified binding and
+                              worktree/store scope. Preserve the previous
+                              owner on conflict and refuse busy, corrupt,
+                              or changed state. Keep records private, paths
+                              relative and health inspection read-only.
+                            Evidence: the first exact physical scope
+                              kept its owner through a competing claim
+                              and exact retries. Independent processes
+                              shared the lock. A changed directory or
+                              replaced lock refused publication, and
+                              invalid records were preserved.
+                          - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2`
+                            Status: `pending` — enforce the host ownership decision in recovery and health.
+                            Owner: engineering, scoped supervisor and native renderer.
+                            Acceptance: use a verified store scope and the
+                              CLI exact-binding check before any automatic
+                              start. Report the two scopes on conflict and
+                              keep the original owner across an explicit
+                              stop. Validate a real two-worktree conflict
+                              with the rebuilt CLI before live use.
+                          - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3`
+                            Status: `pending` — authorize owner transfer after exact release.
+                            Owner: engineering, ownership handoff and repository relocation.
+                            Acceptance: verify the current owner's
+                              exact release before approving a different
+                              physical scope. Preserve the existing
+                              intentional stop and process recovery
+                              evidence. Verify authorized relocation or
+                              transfer without persisted host paths or
+                              automatic takeover from a competing scope.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56528,7 +56593,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2` | `pending` | Enforce ownership across separate worktrees and report conflicts before fleet rollout. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2` | `pending` | Use the recorded owner in exact recovery and report cross-worktree conflict in health. |
+| 1vin122 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.1` | `done` | Verified private atomic records, lock contention, physical scope identity and replacement refusal. |
 | 1a | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1` | `pending` | Run the linked exact binding and lifecycle controls on a fresh host OPEN. |
 | 1vin121 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1` | `done` | Implemented the exact binding and early lease checks. Formatting passed and linked verification is pending. |
 | 1vin120 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.7` | `done` | Verified default and custom store startup, missing-store health and catalog sender enforcement. |
@@ -104186,3 +104252,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Static review retained the original ordinary and exact native return selectors. The authored linked controls under `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1` cover the new and existing CLI paths during the next approved compiler window.
 - [x] **LOCKSTEP** — Document the guarded recovery example and pending linked proof. Record the director's allowance warning and checkpoint handoff requirements under `PEER-COLLAB.7.3.1.2.6.3.5` and `PEER-COLLAB.7.3.1.2.6.3.6` and document their planned status in the mdBook.
 - Commit: REASONBRAID-REPAIR-2201 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2202 | Retain one private host owner per mailbox binding
+- Behavior: the private ownership registry retains the first exact worktree and store scope for one verified binding. A separate contender receives the existing owner. Exact retries leave the record untouched. Reads create no ownership state.
+- Limits: fixture worktrees and registry operations. Supervisor integration, explicit owner transfer, linked CLI verification and live rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — Independent worktree jobs had no common decision for the same verified mailbox binding.
+- [x] **ADDRESSED** — Publish owner-only records under a binding-specific lock on the checkout volume. Use exact physical scope evidence and retain only relative paths in the records.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --ownership-contract` passed. `git diff --check` passed.
+- [x] **NO REGRESSION** — Observations leave no files, exact retries preserve the first record, an independent process respects a held lock, and invalid or replaced scope state cannot publish an owner.
+- [x] **LOCKSTEP** — State the registry's present qualification and pending integration in the mdBook. Retain the ARCHOGEN example and the documented Claude reads under `PEER-COLLAB.7.3.1.2.6.3.5.1`.
+- Commit: REASONBRAID-REPAIR-2202 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.1).

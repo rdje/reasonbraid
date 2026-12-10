@@ -1633,8 +1633,11 @@ during inspection, that row reports an evidence failure.
 
 This comparison covers the rows in one pass. Separate worktree jobs can
 each report healthy for the same mailbox. An isolated two-worktree check
-reproduced that result against the same verified role and origin. Host-wide
-ownership enforcement remains open before fleet rollout.
+reproduced that result against the same verified role and origin. The
+checkout has a private registry that retains one owner per verified
+binding. Its focused checks covered competing claims, a separate
+process's lock, and changed or invalid records. Integration with
+recovery and health remains open before fleet rollout.
 
 Each row includes a read-only `compliance` assessment with a state and
 its reason.

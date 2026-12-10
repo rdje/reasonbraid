@@ -54762,6 +54762,31 @@ silently promoted.
                     unavailable volume followed by access, and record
                     the effect of host runtime permissions. The login-domain
                     control has already passed.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
+                  Status: `done` — implemented and checked catalog migration dispatch.
+                  Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
+                  Acceptance: accept the original onboarding link at an
+                    exact role, work and state scope. Use the CLI to verify
+                    and save that origin before stop-preserving recovery.
+                    Reject conflicting links and preserve duplicate-scope
+                    handling, report order, unrelated enrollment progress
+                    and the original operator stop. Keep the onboarding
+                    link out of reports, including failure diagnostics.
+                  Qualification: the isolated dispatch fixture confirmed
+                    ordering, one attempt per exact scope, failure isolation,
+                    and private link handling. The normal host probe kept
+                    its original listener and operator stop through restart.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.12`
+                  Status: `pending` — qualify catalog migration through the rebuilt CLI.
+                  Owner: engineering, linked fixture and guarded compiler window.
+                  Acceptance: seed an originless saved role in isolated
+                    state. Use the normal host supervisor and an authorized
+                    fixture onboarding link. Confirm verification, catalog
+                    recovery and readiness with the original identity.
+                    Recheck the catalog and restart the host without making
+                    a second migration request or replacing the ready
+                    listener. Verify no peer-side command and no link in the
+                    report. Keep live migration and fleet rollout separate.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -55640,6 +55665,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Continue migration and verify the origin guard in the compiler window. Native login restart passed. System boot remains open. |
+| 1vin78 | `PEER-COLLAB.7.3.1.9.7.4.1.11` | `done` | Catalog migration dispatch and existing host recovery passed. The linked catalog fixture remains owned. |
 | 1vin77 | `PEER-COLLAB.7.3.1.9.7.4.1.9` | `done` | The checkout can verify and save a legacy role's origin using its existing alias. Linked checks are scheduled. |
 | 1vin76 | `PEER-COLLAB.7.3.1.9.7.4.1.6` | `done` | Native launchd replaced its fixture supervisor and retained the correct mailbox state. |
 | 1vin75 | `PEER-COLLAB.7.3.1.9.7.4.1.7` | `done` | Automatic recovery requires a saved verified origin in the checkout. Linked checks are scheduled. |
@@ -102721,3 +102747,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The ordinary connect workflow retains its existing arguments and behavior. The separately owned compiler window will run its linked control along with the new command's fixture.
 - [x] **LOCKSTEP** — Document the host migration command, its identity checks and retry behavior, and the remaining linked and catalog checks in the mdBook.
 - Commit: REASONBRAID-REPAIR-2160 (leaf PEER-COLLAB.7.3.1.9.7.4.1.9).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.11
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2161 | Migrate legacy mailbox origins during host catalog recovery
+- Behavior: An exact catalog role can carry its authorized original onboarding link. The host migrates the origin before starting stop-preserving recovery. Failed migration does not prevent other entries from running. Conflicting links are refused and migration inputs stay out of reports.
+- Limits: The catalog dispatch and normal host recovery passed focused controls. Full migration through the rebuilt CLI is owned under `PEER-COLLAB.7.3.1.9.7.4.1.12`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The initial catalog could reconcile only an already verified origin. A legacy role needed an explicit host migration outside the running catalog before the host could start its listener.
+- [x] **ADDRESSED** — Store one migration link per exact catalog scope. Perform verification before stop-preserving recovery, keep the original deduplication order, and report a failed migration without exposing its link.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` passed. It exercised an earlier ordinary duplicate, rejected two conflicting links before issuing any command, skipped listener startup after failed verification or timeout, and checked that a separate role ran. `git diff --check` passed.
+- [x] **NO REGRESSION** — The same probe without `--migration-contract` passed with actual fixture mailboxes and the linked checkout CLI. It retained the ready listener and a separate explicit stop through restart and picked up a later enrollment.
+- [x] **LOCKSTEP** — Document the exact catalog role example, private link handling, failure isolation and linked verification boundary in the mdBook.
+- Commit: REASONBRAID-REPAIR-2161 (leaf PEER-COLLAB.7.3.1.9.7.4.1.11).

@@ -17,6 +17,8 @@ from harness_private_store import Directory, ROOT, validate
 
 
 SCOPE_FIELDS = {"working_directory", "state_directory"}
+ROLE_FIELDS = SCOPE_FIELDS | {"role"}
+MIGRATION_FIELDS = ROLE_FIELDS | {"onboarding_link"}
 
 
 def local_path(value):
@@ -41,6 +43,10 @@ def saved_name(role):
     return isinstance(role, str) and bool(role.strip()) and "\0" not in role
 
 
+def binding_key(enrollment, role):
+    return enrollment["state_directory"], enrollment["working_directory"], role
+
+
 def load_catalog(path):
     with Directory.root(path.parent) as directory:
         catalog = json.loads(directory.read_file(path.name), object_pairs_hook=unique_fields)
@@ -49,14 +55,22 @@ def load_catalog(path):
     enrollments = catalog["enrollments"]
     if not isinstance(enrollments, list):
         raise ValueError("enrollments must be a list")
+    migrations = {}
     for enrollment in enrollments:
-        if not isinstance(enrollment, dict) or set(enrollment) not in (SCOPE_FIELDS, SCOPE_FIELDS | {"role"}):
-            raise ValueError("each catalog entry requires working and state directories and allows one role")
+        if not isinstance(enrollment, dict) or set(enrollment) not in (SCOPE_FIELDS, ROLE_FIELDS, MIGRATION_FIELDS):
+            raise ValueError("catalog entries require working and state directories. An onboarding link also needs a role.")
         if any(not isinstance(enrollment[field], str) for field in SCOPE_FIELDS):
             raise ValueError("catalog directories must be strings")
         if "role" in enrollment and not saved_name(enrollment["role"]):
             raise ValueError("each mailbox role must be a saved name")
-    return enrollments
+        if "onboarding_link" in enrollment:
+            link = enrollment["onboarding_link"]
+            if not saved_name(link) or link.strip() != link or len(link.encode("utf-8")) > 4096:
+                raise ValueError("an onboarding link must be nonempty and fit in 4096 bytes without surrounding whitespace")
+            binding = binding_key(enrollment, enrollment["role"])
+            if migrations.setdefault(binding, link) != link:
+                raise ValueError("each catalog role allows only one onboarding link in its work and state scope")
+    return enrollments, migrations
 
 
 def run_mailbox(enrollment, *arguments):
@@ -76,10 +90,18 @@ def run_mailbox(enrollment, *arguments):
         )
 
 
-def reconcile(enrollment):
+def reconcile(enrollment, onboarding_link):
+    selector = f"--as={enrollment['role']}"
     try:
-        result = run_mailbox(enrollment, "start", f"--as={enrollment['role']}", "--preserve-stop")
-    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        if onboarding_link is not None:
+            migration = run_mailbox(enrollment, "migrate-origin", selector, "--", onboarding_link)
+            if migration.returncode != 0:
+                reason = migration.stderr.strip().replace(onboarding_link, "[onboarding link]") or "No CLI detail."
+                return {**enrollment, "ok": False, "detail": f"Origin verification failed. {reason}"}
+        result = run_mailbox(enrollment, "start", selector, "--preserve-stop")
+    except subprocess.TimeoutExpired:
+        return {**enrollment, "ok": False, "detail": "The mailbox recovery command timed out."}
+    except (OSError, ValueError) as error:
         return {**enrollment, "ok": False, "detail": str(error)}
     detail = result.stdout.strip() if result.returncode == 0 else result.stderr.strip()
     return {**enrollment, "ok": result.returncode == 0, "detail": detail}
@@ -99,20 +121,22 @@ def saved_roles(enrollment):
 
 
 def recover_catalog(path):
+    enrollments, migrations = load_catalog(path)
     outcomes = []
     seen = set()
-    for enrollment in load_catalog(path):
+    for entry in enrollments:
+        enrollment = {field: value for field, value in entry.items() if field != "onboarding_link"}
         try:
             roles = saved_roles(enrollment)
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
             outcomes.append({**enrollment, "role": None, "ok": False, "detail": str(error)})
             continue
         for role in roles:
-            binding = (enrollment["state_directory"], enrollment["working_directory"], role)
+            binding = binding_key(enrollment, role)
             if binding in seen:
                 continue
             seen.add(binding)
-            outcomes.append(reconcile({**enrollment, "role": role}))
+            outcomes.append(reconcile({**enrollment, "role": role}, migrations.get(binding)))
     return outcomes
 
 

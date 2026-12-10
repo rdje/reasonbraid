@@ -1425,10 +1425,31 @@ intact. Changing a verified origin is refused. Migration preserves the
 mailbox and the local alias and leaves listener startup to the host.
 
 An unverified legacy role is omitted from automatic discovery. If the
-catalog names it explicitly, recovery reports that the origin must be
-saved before it can start a listener. The guard and migration command
-are implemented in the checkout. Their linked checks, automatic catalog
-migration and shared rollout remain pending.
+catalog names it explicitly without a migration link, recovery reports
+that the origin must be saved before it can start a listener.
+
+To let the host migrate an exact role during recovery, add the original
+tenant onboarding link to that role's private catalog entry.
+
+```json
+{
+  "enrollments": [
+    {
+      "working_directory": ".",
+      "state_directory": ".project-data/cli",
+      "role": "myproject-agent",
+      "onboarding_link": "REPLACE_WITH_ORIGINAL_TENANT_ONBOARDING_LINK"
+    }
+  ]
+}
+```
+
+The host runs migration before listener recovery and preserves any
+recorded stop. The same role and directory pair can use one onboarding
+link. An unsuccessful verification leaves that role pending while
+other entries continue. Reports keep the onboarding link private.
+Dispatch and failure handling passed an isolated control. End-to-end
+migration with the rebuilt CLI and shared rollout remain pending.
 
 The host uses the saved origin and wake profile for each entry. Reconciliation
 preserves an existing listener or a recorded stop and recovers a missing

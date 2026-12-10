@@ -12,10 +12,67 @@ import re
 import stat
 import subprocess
 from tempfile import mkdtemp
+from unittest.mock import patch
 from uuid import uuid4
 
 from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, require
 from probe_pi_listener_exit import wait_for, write_json
+from supervise_mailboxes import recover_catalog
+
+
+def probe_catalog_migration(work):
+    scope = {"working_directory": ".", "state_directory": str(work.relative_to(ROOT))}
+    approved = "https://approved.invalid/onboarding?tenant_id=fixture-tenant"
+    refused = "https://refused.invalid/onboarding?tenant_id=fixture-tenant"
+    unavailable = "https://unavailable.invalid/onboarding?tenant_id=fixture-tenant"
+    catalog = work / "catalog.json"
+    entries = [
+        {**scope, "role": "legacy mailbox"},
+        {**scope, "role": "wrong server", "onboarding_link": refused},
+        {**scope, "role": "offline server", "onboarding_link": unavailable},
+        {**scope, "role": "legacy mailbox", "onboarding_link": approved},
+        {**scope, "role": "another role"},
+    ]
+    write_json(catalog, {"enrollments": entries})
+    calls = []
+
+    def cli(enrollment, *arguments):
+        require("onboarding_link" not in enrollment, "The report context contains the private migration input")
+        calls.append(arguments)
+        if arguments[-1] == refused:
+            return subprocess.CompletedProcess(arguments, 1, "", f"The server could not verify {refused}")
+        if arguments[-1] == unavailable:
+            raise subprocess.TimeoutExpired(arguments, 15)
+        detail = "Mailbox listener is stopped." if arguments[0] == "start" else "Saved the verified server."
+        return subprocess.CompletedProcess(arguments, 0, detail, "")
+
+    with patch("supervise_mailboxes.run_mailbox", side_effect=cli):
+        reports = recover_catalog(catalog)
+        require(calls == [
+            ("migrate-origin", "--as=legacy mailbox", "--", approved),
+            ("start", "--as=legacy mailbox", "--preserve-stop"),
+            ("migrate-origin", "--as=wrong server", "--", refused),
+            ("migrate-origin", "--as=offline server", "--", unavailable),
+            ("start", "--as=another role", "--preserve-stop"),
+        ], "The host recovered a role before verification or skipped an independent role")
+        require([row["role"] for row in reports] == ["legacy mailbox", "wrong server", "offline server", "another role"]
+                and [row["ok"] for row in reports] == [True, False, False, True]
+                and reports[0]["detail"] == "Mailbox listener is stopped.", "The migration report lost role outcomes")
+        report_text = json.dumps(reports)
+        require(all(link not in report_text for link in (approved, refused, unavailable)),
+                "The host report disclosed an onboarding link")
+
+        calls.clear()
+        write_json(catalog, {"enrollments": [*entries, {**entries[3], "onboarding_link": refused}]})
+        try:
+            recover_catalog(catalog)
+        except ValueError as error:
+            require("only one onboarding link" in str(error) and not calls,
+                    "A conflicting onboarding link reached the CLI")
+        else:
+            raise RuntimeError("The host accepted conflicting onboarding links")
+
+    print("The host verified explicit migrations before recovery, preserved reports and isolated failures.")
 
 
 def launchd_definition(catalog, work, env, log):
@@ -277,16 +334,20 @@ def main():
                       help="exercise the generated macOS startup command")
     mode.add_argument("--launchd-native", dest="launchd", action="store_const", const="native",
                       help="restart a temporary macOS launchd job in the current login domain")
+    mode.add_argument("--migration-contract", action="store_true", help="check the host's legacy migration dispatch")
     parser.add_argument("--launchd-login-registration", action="store_true",
                         help="stage only the temporary launchd definition in the native per-user registration directory")
     args = parser.parse_args()
     if args.launchd_login_registration and args.launchd != "native":
         parser.error("--launchd-login-registration requires --launchd-native")
-    rb = ROOT / "target/debug/rb"
-    require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")
     os.umask(0o077)
     work = Path(mkdtemp(prefix="mailbox-host-supervisor.", dir=local_directory(ROOT, "target")))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
+    if args.migration_contract:
+        probe_catalog_migration(work)
+        return
+    rb = ROOT / "target/debug/rb"
+    require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")
     probe(rb, work, args.launchd, args.launchd_login_registration)
 
 

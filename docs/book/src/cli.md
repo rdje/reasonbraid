@@ -1681,8 +1681,8 @@ python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
 ```
 
 A separate Git-root fixture wrote its report to its ignored storage and
-refused an unignored destination. System startup for peer worktrees
-remains a rollout step.
+refused an unignored destination. The macOS startup renderer below
+also accepts this worktree scope.
 
 #### Retain host compliance observations
 
@@ -1878,7 +1878,32 @@ plutil -lint target/org.reasonbraid.mailbox-host.plist
 The renderer checks the state directory and the selected CLI's advertised
 capabilities before writing the definition. The isolated startup control
 validated the property list and ran its emitted supervisor command against
-fixture enrollments. System-domain startup and fleet rollout remain pending.
+fixture enrollments.
+
+For an authorized peer worktree, start at that Git root. Set
+`REASONBRAID_CHECKOUT` to the prepared ReasonBraid checkout and use the
+peer's own relative catalog, report and compliance paths. Ensure the
+report's parent exists and the report and compliance paths are Git-ignored.
+
+```bash
+job=.project-data/mailboxes/launchd.plist
+PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
+  python3 -B "$REASONBRAID_CHECKOUT/deploy/render_mailbox_launch_daemon.py" \
+  --worktree --catalog .project-data/mailboxes/catalog.json \
+  --report-file .project-data/mailboxes/supervisor.jsonl \
+  --compliance-state-dir .project-data/mailboxes/compliance \
+  --reserve-reminders 60 900 --send-reminders > "$job"
+plutil -lint "$job"
+plutil -extract Label raw "$job"
+```
+
+The job runs as the rendering account from the verified peer worktree.
+Its label is stable at that path and distinct from other worktree jobs.
+Use the rendered `Label` for that job's native definition filename and
+`launchctl print` target. A separate Git-root fixture ran the emitted
+command and wrote recovery and health reports and a ledger into the
+selected worktree. Scoped native restart, system startup and automatic
+fleet rollout remain to be verified.
 
 The host administrator registers the definition in launchd's system
 domain. macOS keeps the registration in its system LaunchDaemons

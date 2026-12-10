@@ -54926,15 +54926,15 @@ silently promoted.
                             private ignored report and refused an unignored
                             path before creating a file.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3`
-                    Status: `pending` — activate per-worktree supervision through enrollment and startup.
+                    Status: `active` — activate per-worktree supervision through enrollment and startup.
                     Owner: engineering, host registration and permissions.
                     Acceptance: new and existing authorized scopes acquire
                       standing supervision without a peer-side command.
                       Verify the exact OS registration and behavior across
                       restart before enabling the live fleet.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.1`
-                      Status: `pending` — render the macOS startup job for an exact peer worktree.
-                      Owner: engineering, scoped startup definition and isolated verification.
+                      Status: `done` — rendered the macOS startup job for an exact peer worktree.
+                      Owner: engineering, REASONBRAID-REPAIR-2189 after clean `3c061bf1e`.
                       Acceptance: derive the unprivileged worktree launch
                         directory, distinct job label and catalog, report
                         and compliance arguments from the authorized
@@ -54942,6 +54942,33 @@ silently promoted.
                         disposable local enrollments. Keep native system
                         registration and automatic fleet adoption under
                         the parent and `PEER-COLLAB.7.3.1.9.7.4.1.10`.
+                      Evidence: `plutil` accepted both startup rules. Two
+                        separate roots rendered distinct stable labels.
+                        The scoped command recovered and observed its
+                        fixture role, persisted a report and ledger, and
+                        refused an unignored path and catalog collision.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.2`
+                      Status: `pending` — exercise standing supervision across restart in a separate peer worktree.
+                      Owner: engineering, scoped restart and intentional stop qualification.
+                      Acceptance: use the actual prepared CLI and emitted
+                        command against a separate authorized fixture Git
+                        root. Verify an existing ready worker is reused,
+                        later enrollment is discovered, and a retained stop
+                        survives a supervisor restart. Qualify through an
+                        isolated macOS login-domain job where available.
+                        Keep system-domain boot and real enrollments under
+                        their existing owners.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3`
+                      Status: `pending` — automatically include verified new and previously enrolled worktree roles.
+                      Owner: engineering, authorized local enrollment discovery and rollout.
+                      Acceptance: publish exact role and verified host
+                        scope from ordinary enrollment and reconcile
+                        already saved roles without a peer-side migration
+                        command. Keep registry paths relative to their
+                        verified worktrees and exclude unauthorized,
+                        conflicting and explicitly stopped bindings from
+                        automatic restart. Keep system registration and
+                        fleet qualification under their existing owners.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56200,7 +56227,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.1` | `pending` | Render and exercise the macOS startup job inside the exact peer worktree. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.2` | `pending` | Verify an exact peer worktree's standing supervisor and retained stops across restart. |
+| 1vin109 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.1` | `done` | Verified distinct worktree startup definitions and an emitted command's scoped recovery and compliance. |
 | 1vin108 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.2` | `done` | Verified private worktree reports, saved state separation and report replacement handling. |
 | 1vin107 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.1` | `done` | Verified scoped compliance persistence, delivery, settlement and the generated-path guard. |
 | 1vin106 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.1` | `done` | Verified scoped health and recovery and a real legacy migration and restart. |
@@ -103677,3 +103705,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The `--worktree-health-contract` fixture wrote an ignored report in a separate Git root and refused an unignored path. The `--startup-compliance-contract` fixture continued to execute the ordinary generated startup command.
 - [x] **LOCKSTEP** — Document file destinations, collision checks, replacement handling and a scoped report invocation.
 - Commit: REASONBRAID-REPAIR-2188 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2189 | Render startup for the exact peer worktree
+- Behavior: render an unprivileged macOS job from the authorized current Git root with a distinct stable label, worktree-relative paths and validated recovery and compliance options.
+- Limits: generated definitions and the emitted fixture command passed. Scoped native restart, system startup and automatic fleet enrollment remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The macOS renderer accepted only checkout-local paths and launched the supervisor from that checkout.
+- [x] **ADDRESSED** — Reuse the current worktree anchor and file and ledger validation in rendering. Generate the selected launch directory, scope flag and unique label without touching the scoped report.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --startup-compliance-contract` passed ordinary and scoped `plutil` checks, label stability and separation, scoped emitted recovery and health, and unsafe report refusal. `git diff --check` passed.
+- [x] **NO REGRESSION** — The `--worktree-health-contract` and `--report-contract` controls passed. The ordinary startup command kept its previous arguments and behavior.
+- [x] **LOCKSTEP** — Document the scoped startup invocation, paths, label and verification boundary.
+- Commit: REASONBRAID-REPAIR-2189 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.1).

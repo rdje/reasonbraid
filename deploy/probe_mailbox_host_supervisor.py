@@ -717,6 +717,17 @@ def probe_catalog_report_separation(work):
     print("The supervisor refused catalog and CLI state aliases, including replacements during a run.")
 
 
+def fixture_worktree(path):
+    path.mkdir(mode=0o700)
+    git_env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+    git_env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    subprocess.run(["git", "init", "--quiet", "--template="], cwd=path, env=git_env, check=True, timeout=5)
+    (path / ".gitignore").write_text("/.mailbox/\n", encoding="utf-8")
+    private = path / ".mailbox"
+    private.mkdir(mode=0o700)
+    return private
+
+
 def probe_worktree_health(work):
     state = work / "scope"
     state.mkdir(mode=0o700)
@@ -772,12 +783,7 @@ def probe_worktree_health(work):
     require(row["ok"] and row["detail"] == "Retained fixture stop.",
             "Scoped recovery changed its worktree, mailbox authority or stop semantics")
     peer = work / "peer"
-    peer.mkdir(mode=0o700)
-    git_env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
-    subprocess.run(["git", "init", "--quiet", "--template="], cwd=peer, env=git_env, check=True, timeout=5)
-    (peer / ".gitignore").write_text("/.mailbox/\n", encoding="utf-8")
-    private = peer / ".mailbox"
-    private.mkdir(mode=0o700)
+    private = fixture_worktree(peer)
     write_json(private / "catalog.json", {"enrollments": []})
     persisted = inspect(["--catalog", ".mailbox/catalog.json", "--compliance-state-dir", ".mailbox"], cwd=peer)
     require(persisted.returncode == 0 and json.loads((private / LEDGER).read_text())["mailboxes"] == {},
@@ -820,6 +826,12 @@ def probe_startup_compliance(work):
     shim = binary_dir / "rb"
     shim.write_text('#!/bin/sh\n'
                     'test "$1 $2" = "mailbox listener" || exit 90\n'
+                    'if [ -n "$PROBE_WORKTREE" ]; then\n'
+                    '  test "$(pwd -P)" = "$PROBE_WORKTREE" || exit 93\n'
+                    '  if [ "$4" != "--help" ]; then\n'
+                    '    test "$REASONBRAID_CLI_STATE" = "$PROBE_WORKTREE/.mailbox/cli" || exit 94\n'
+                    '  fi\n'
+                    'fi\n'
                     'if [ "$4" = "--help" ]; then\n'
                     '  case "$3" in saved-roles|health|reminder-target|send-reminder) '
                     'test "$3" != "$PROBE_UNSUPPORTED";; *) exit 91;; esac\n'
@@ -832,7 +844,7 @@ def probe_startup_compliance(work):
                     '  *) exit 92;;\n'
                     'esac\n', encoding="utf-8")
     shim.chmod(0o700)
-    env = dict(os.environ, PATH=f"{binary_dir}{os.pathsep}{os.environ['PATH']}", PROBE_UNSUPPORTED="")
+    env = dict(os.environ, PATH=f"{binary_dir}{os.pathsep}{os.environ['PATH']}", PROBE_UNSUPPORTED="", PROBE_WORKTREE="")
     renderer = [sys.executable, "-B", "deploy/render_mailbox_launch_daemon.py",
                 "--catalog", str(catalog.relative_to(ROOT)), "--report-file", str(report_file.relative_to(ROOT))]
     options = ["--compliance-state-dir", str(private.relative_to(ROOT)), "--reserve-reminders", "60", "900",
@@ -868,7 +880,61 @@ def probe_startup_compliance(work):
     invalid = render([*options[:-2], "0", "--send-reminders"])
     require(invalid.returncode == 2 and b"retry interval must be positive" in invalid.stderr,
             "The renderer accepted an invalid retry interval")
-    print("The validated macOS startup definition ran a combined fixture pass and rejected missing CLI support.")
+
+    peer = work / "peer"
+    peer_private = fixture_worktree(peer)
+    for subdirectory in ("cli", "sender", "compliance"):
+        (peer_private / subdirectory).mkdir(mode=0o700)
+    peer_catalog = json.loads(catalog.read_text())
+    peer_catalog["enrollments"][0]["state_directory"] = ".mailbox/cli"
+    peer_catalog["reminder_senders"][0]["state_directory"] = ".mailbox/sender"
+    write_json(peer_private / "catalog.json", peer_catalog)
+    peer_report = ".mailbox/supervisor.jsonl"
+    worktree_command = [sys.executable, "-B", str(ROOT / "deploy/render_mailbox_launch_daemon.py"),
+                        "--worktree", "--catalog", ".mailbox/catalog.json"]
+    worktree_options = ["--compliance-state-dir", ".mailbox/compliance", *options[2:]]
+
+    def render_worktree(cwd, destination, *arguments):
+        return subprocess.run([*worktree_command, "--report-file", destination, *arguments], cwd=cwd,
+                              env=dict(env, PROBE_WORKTREE=str(cwd)), capture_output=True, timeout=10)
+
+    scoped = render_worktree(peer, peer_report, *worktree_options)
+    require(scoped.returncode == 0, scoped.stderr.decode())
+    scoped_job = plistlib.loads(scoped.stdout)
+    plist = work / "peer-scoped-startup.plist"
+    plist.write_bytes(scoped.stdout)
+    subprocess.run(["plutil", "-lint", str(plist)], cwd=peer, env=env, timeout=5, check=True)
+    require(scoped_job["Label"] != job["Label"] and scoped_job["WorkingDirectory"] == str(peer)
+            and scoped_job["UserName"] == job["UserName"] and scoped_job["KeepAlive"] and scoped_job["RunAtLoad"]
+            and scoped_job["ProgramArguments"][3:] == [
+                "--catalog", ".mailbox/catalog.json", "--report-file", peer_report, "--worktree", *worktree_options,
+            ] and not (peer / peer_report).exists(),
+            "The scoped launch definition changed the owner, argument scope or output before launch")
+    require(render_worktree(peer, peer_report, *worktree_options).stdout == scoped.stdout,
+            "The same worktree rendered a different startup definition")
+    other = work / "other-peer"
+    other_private = fixture_worktree(other)
+    write_json(other_private / "catalog.json", {"enrollments": []})
+    alternate = render_worktree(other, peer_report)
+    require(alternate.returncode == 0
+            and plistlib.loads(alternate.stdout)["Label"] != scoped_job["Label"],
+            alternate.stderr.decode() or "Distinct worktrees rendered the same startup label")
+
+    started = subprocess.run([*scoped_job["ProgramArguments"], "--once"], cwd=scoped_job["WorkingDirectory"],
+                             env={**env, **scoped_job["EnvironmentVariables"], "PROBE_WORKTREE": str(peer)},
+                             capture_output=True, timeout=10)
+    require(started.returncode == 0 and not started.stdout, started.stderr.decode())
+    scoped_report = json.loads((peer / peer_report).read_text())
+    require(scoped_report["recovery"]["enrollments"][0]["ok"] and scoped_report["health"]["enrollments"][0]["ok"]
+            and (peer_private / "compliance" / LEDGER).is_file(),
+            "The scoped startup command failed to recover and retain verification")
+    refused = render_worktree(peer, "unignored.jsonl")
+    require(refused.returncode == 2 and b"must be Git-ignored" in refused.stderr
+            and not (peer / "unignored.jsonl").exists(), "The renderer accepted an unignored scoped report")
+    alias = render_worktree(peer, ".mailbox/catalog.json")
+    require(alias.returncode == 2 and b"report and catalog must use different files" in alias.stderr,
+            "The renderer accepted its catalog as a report")
+    print("Ordinary and distinct worktree macOS definitions ran the configured recovery and compliance fixture.")
 
 
 def launchd_definition(catalog, work, env, log):

@@ -1298,8 +1298,9 @@ REASONBRAID_TEST_STOCK_PI=1 python3 -B scripts/project_env.py \
 Stock Pi 1.8.0 passed two arrival-triggered turns in one RPC session
 against a synthetic mailbox and loopback provider. The focused controls
 also passed revocation before submission, recovery after the unused
-receipt was released, and the original inline grant. Verification with
-the rebuilt ReasonBraid CLI and shared activation remain pending.
+receipt was released, and the original inline grant. The rebuilt
+ReasonBraid CLI passed the linked grant scope, live grant changes and
+lease checks. A stock launch by the rebuilt worker remains pending.
 
 For a trusted managed follower with an ignored Pi session file on the
 worktree volume, the extension records an ordinary quit after the native
@@ -1371,7 +1372,9 @@ The role, session ID, wake receipts, pause policy and original lease carry
 forward. The original conversation file is preserved. Keep the newly
 enrolled file in its private relocation directory. It now stores the live
 conversation and may receive new entries. The linked CLI builds and exposes
-both commands. Native prepare and adoption still await a rebuilt-CLI trial.
+both commands. The rebuilt CLI adopted a verified synthetic candidate
+and preserved its source and settled receipt. Preparation through the
+stock Pi fork remains pending.
 
 The host can replay connect from the original work directory to add this
 record to an existing matching enrollment. A later replay preserves the
@@ -1472,8 +1475,9 @@ saved session. An inactive grant includes `pi_wake.hold_reason` as
 `competing_grant` means another managed grant holds the binding. If the
 competing binding cannot be checked, Pi reports `unavailable` with
 `hold_reason: binding_unavailable` and still reports its retained phase
-and any launcher observation. The rebuilt listener's end-to-end startup
-and shared activation remain pending.
+and any launcher observation. The rebuilt listener reported
+`executable_unavailable` with a ready mailbox stream in the linked
+control. Stock startup and shared activation remain pending.
 
 #### Configure the trusted Pi extension with an inline grant
 

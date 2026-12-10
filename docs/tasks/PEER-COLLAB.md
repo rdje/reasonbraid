@@ -54407,6 +54407,18 @@ silently promoted.
                     retain its response shape, and encode the fixture IDs as
                     strings. Run the focused CLI wait and listener controls
                     needed by `PEER-COLLAB.4.6.2.6.7.4`.
+                - ID: `PEER-COLLAB.7.3.1.9.7.3.4.2`
+                  Status: `done` — qualify the linked Pi grant, native lease and refusal diagnostics.
+                  Owner: engineering, REASONBRAID-REPAIR-2143 after clean `e26731bef`.
+                  Acceptance: exercise exact profile and workspace
+                    scope, expiry, pause and revocation, lease ownership
+                    and release, unavailable executable, and verified
+                    relocation adoption with isolated state.
+                  Qualification: the rebuilt CLI passed the exact scope,
+                    concurrent owner, grant changes, missing executable
+                    and synthetic relocation adoption control. Stock
+                    launch and relocation preparation remain in the
+                    parent.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.5`
                 Status: `pending` — qualify the rebuilt DSH enrollment path.
                 Owner: engineering, coordinated compiler window and stock ACP control.
@@ -55231,7 +55243,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Qualify the first Pi enrollment and native delivery through the rebuilt managed listener. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Qualify stock Pi delivery through the rebuilt managed listener and its actual native lease. |
+| 1vin57 | `PEER-COLLAB.7.3.1.9.7.3.4.2` | `done` | Linked Pi grant, lease, executable diagnostic and relocation adoption checks passed. |
 | 1vin56 | `PEER-COLLAB.7.3.1.9.7.3.3.1` | `done` | Linked Kimi grant and expiry passed, and stock Kimi woke the exact saved session after departure. |
 | 1vin55 | `PEER-COLLAB.7.3.1.9.7.3.2.1` | `done` | Linked owner and revocation controls passed and stock Claude Code handled its first enrolled wake. |
 | 1vin54 | `PEER-COLLAB.7.3.1.9.7.3.1.3` | `done` | Stock Codex 0.175.0 woke the exact idle thread after first enrollment. |
@@ -102076,3 +102089,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The rebuilt binaries passed the exact `host_connect_installs_a_kimi_grant_and_preserves_a_pause` and `mailbox::kimi_acp::grant_tests::kimi_grant_preserves_a_submillisecond_turn_budget` selections. The budget check kept all 600 microseconds and held the grant at the exact expiry. The guarded stock `--linked` run preserved the `/new` switch, deliberate `/exit` and `/quit` cleanup, exact return and manual stop. Python parsing and `git diff --check` passed.
 - [x] **LOCKSTEP** — Record the stock version, exact departure, wake, and deliberate exit boundary in the mdBook and add the stock reproduction command.
 - Commit: REASONBRAID-REPAIR-2142 (leaf PEER-COLLAB.7.3.1.9.7.3.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.4.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2143 | Qualify the linked Pi grant and exact native lease
+- Behavior: The rebuilt CLI bound the exact saved Pi session and work directory, preserved independent delivery readiness, and reported a missing executable while retaining an active grant and ordinary close. Linked controls also verified scope, pause, expiry, revocation, lease exclusion and adoption of a verified relocation fixture.
+- Limits: The test used isolated generated state and a synthetic relocation candidate. Native Pi startup, unclaimed-child reporting and relocation preparation through the actual fork remain in the parent.
+- Documentation: current
+- [x] **ROOT CAUSE** — The stock extension checks used a simulated mailbox CLI. The rebuilt worker's grant, lease, and refusal behavior needed a separate linked check through its actual command entry points.
+- [x] **ADDRESSED** — Under the host memory guard, ran the exact `host_connect_installs_a_pi_grant_for_only_the_exact_session` selection on the rebuilt linked `mailbox_commands` binary with `--test-threads=1`. One test passed in 9.07 seconds. It linked the exact location and session, excluded a competing lease and confirmed `executable_unavailable` without losing the ready stream.
+- [x] **NO REGRESSION** — The same test kept live-grant changes and retained phase separate, refused an invalid recovery file and owner identity, preserved the native source, adopted the verified fixture with its settled receipt, and retained the adopted file on enrollment replay.
+- [x] **LOCKSTEP** — Update the mdBook's Pi grant, launcher diagnostic and relocation sections with the linked scope and remaining stock verification.
+- Commit: REASONBRAID-REPAIR-2143 (leaf PEER-COLLAB.7.3.1.9.7.3.4.2).

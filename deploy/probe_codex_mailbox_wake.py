@@ -80,6 +80,9 @@ def mailbox_fixture(role, sender, *, enrollment=None):
             url = urlsplit(self.path)
             if url.path == "/v1/messages/events":
                 self.stream("subscription_checks" not in parse_qs(url.query))
+            elif url.path == "/v1/messages/identity" and enrollment is not None:
+                name, tenant = enrollment
+                self.write_json({"name": name, "tenant_id": tenant, "principal_id": role})
             elif url.path in ("/v1/messages", "/v1/messages/metadata"):
                 with lock:
                     page = messages if url.path == "/v1/messages" else [
@@ -299,9 +302,11 @@ def prepare_probe(codex, work, provider, mailbox, role, sender, *, cooperative_w
     return grant, dict(env, REASONBRAID_CLI_STATE=str(state), REASONBRAID_SERVER=mailbox)
 
 
-def provider_posts(requests, expected_count):
+def provider_posts(requests, expected_count=None):
     posts = [row for row in requests if row["method"] == "POST"]
-    require(len(posts) == expected_count, f"Expected {expected_count} synthetic provider requests")
+    if expected_count is not None:
+        require(len(posts) == expected_count,
+                f"Expected {expected_count} synthetic provider requests, saw {len(posts)}")
     require(all(PRIVATE_MAIL not in row["body"] and not row["authorization_present"]
                 for row in posts), "Unexpected mailbox text or authentication in provider requests")
     return posts

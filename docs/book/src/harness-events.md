@@ -1621,7 +1621,9 @@ The profile must identify the exact Codex thread and its existing App
 Server endpoint. If the owner has supplied no profile or grant for that
 thread, a ready mailbox stream can still receive mail after the turn ends.
 The thread has no native wake through this integration until the host
-supplies that pairing. Rebuilt reconciliation verification is pending.
+supplies that pairing. Linked checks verified the grant from initial
+enrollment and reconciliation on an existing role. The stock enrollment
+check below exercised the first idle wake.
 [Reconcile wake for a saved mailbox role](cli.md#reconcile-wake-for-a-saved-mailbox-role)
 
 The host can give the managed mailbox listener the same grant as the
@@ -1820,12 +1822,26 @@ Once the fixture provider recovers, the native queue accepts the exact new
 input ID and completes it in the same conversation. A separate rejected
 turn retains the typed error and its single input in the saved item page
 after daemon restart. A later ordinary completion also survives restart.
-These are native controls. Rebuilt CLI verification of ReasonBraid's
-account-limit recovery is pending.
+The linked ReasonBraid CLI also verified its receipt decision with
+simulated account-permission responses.
 
 ~~~bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py \
   --quota-recovery-control target/debug/examples/codex_wake_probe_control
+~~~
+
+#### Check the first enrolled Codex wake
+
+The checkout probe enrolls a fresh local mailbox with the host profile for
+an attached stock Codex thread. On Codex 0.175.0, one eligible question
+started and completed one inbox-check turn in that exact idle thread.
+The same listener settled the receipt and kept the question in its inbox.
+The check counts the daemon's turn events. Stock Codex can also make a
+separate provider request to name the thread. The probe uses a loopback
+mailbox and synthetic provider.
+
+~~~bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --enrolled-wake
 ~~~
 
 #### Let an active Codex turn wait for mail

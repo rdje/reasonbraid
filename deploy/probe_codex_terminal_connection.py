@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import contextmanager, suppress
+from datetime import datetime, timezone
 from itertools import count
 import json
 import os
@@ -17,13 +18,15 @@ from threading import Thread
 from uuid import uuid4
 
 from probe_codex_mailbox_wake import (
-    ROOT, app_server, isolate_codex, local_directory, mailbox_fixture, prepare_probe, process, provider_fixture, require,
+    ROOT, WAKE, app_server, isolate_codex, local_directory, mailbox_fixture, prepare_probe, process, provider_fixture,
+    provider_posts, require, timestamp,
 )
 from probe_codex_terminal_lifecycle import seed, type_line, wait_for_history
 from probe_pi_listener_exit import terminal, wait_for
 
 
 THREAD_METHODS = {"thread/resume", "thread/start", "thread/fork", "thread/unsubscribe"}
+TURN_EVENTS = {"turn/started", "turn/completed"}
 
 
 class Frames:
@@ -78,14 +81,22 @@ def observe(frames, data, records, connection, direction):
                 selected = {key: params[key] for key in ("threadId", "cwd") if key in params}
                 records.append({"connection": connection, "from": direction, "method": method,
                                 "id": frame.get("id"), **selected})
+            elif direction == "server" and isinstance(method, str) and method in TURN_EVENTS:
+                params = frame.get("params") or {}
+                turn = params.get("turn") or {}
+                records.append({"connection": connection, "from": direction, "method": method,
+                                "threadId": params.get("threadId"), "turnId": turn.get("id"),
+                                "state": turn.get("status")})
             elif direction == "server" and "id" in frame and "method" not in frame:
                 request = next((entry for entry in records if entry.get("method") in THREAD_METHODS
                                 and entry["connection"] == connection and entry.get("id") == frame["id"]), None)
                 result = frame.get("result") or {}
                 thread = result.get("thread") if isinstance(result, dict) else None
                 if request and isinstance(thread, dict):
+                    status = thread.get("status")
                     records.append({"connection": connection, "from": direction, "id": frame["id"],
-                                    "threadId": thread.get("id"), "cwd": thread.get("cwd")})
+                                    "threadId": thread.get("id"), "cwd": thread.get("cwd"),
+                                    "state": status.get("type") if isinstance(status, dict) else None})
 
 
 @contextmanager
@@ -315,20 +326,122 @@ def linked_probe(codex, rb, work, port, requests):
     print("The linked Codex terminal stopped the exact supervisor gap, restored queued mail, and preserved abrupt loss.")
 
 
+def enrolled_wake_probe(codex, rb, work, port, requests):
+    name = "wake-probe"
+    role, sender, tenant = f"rol_{uuid4()}", f"rol_{uuid4()}", f"ten_{uuid4()}"
+    workspace = work / "workspace"
+    workspace.mkdir(mode=0o700)
+    state = work / "mailbox"
+    profile = work / "onboarding.json"
+    env = dict(isolate_codex(work, port), TERM="xterm-256color",
+               REASONBRAID_CLI_STATE=str(state.relative_to(ROOT)))
+    with (work / "codex" / "config.toml").open("a", encoding="utf-8") as settings:
+        print(f'\n[projects.{json.dumps(str(ROOT))}]\ntrust_level = "untrusted"', file=settings)
+    backend, endpoint = work / "s", work / "c"
+
+    def run(*parts):
+        child = subprocess.run([rb, "mailbox", *parts], cwd=workspace, env=env,
+                               text=True, capture_output=True, timeout=15)
+        require(child.returncode == 0, f"The enrolled mailbox control failed: {child.stderr}")
+        return child.stdout
+
+    def status():
+        return json.loads(run("listener", "status", "--stream", "--owner", "--harness", "--as", name))
+
+    def drained():
+        report = status()
+        return not report["owned"] and report.get("supervisor_gap") is None
+
+    with (mailbox_fixture(role, sender, enrollment=(name, tenant)) as (mailbox, arrive, _),
+          app_server(codex, env, work, backend, "enrolled-server")):
+        session = seed(codex, workspace, backend, env)
+        profile.write_text(json.dumps({
+            "server": mailbox, "tenant_id": tenant, "role": name,
+            "grant": {
+                "pairing": {
+                    "thread_id": session, "workspace": str(workspace.relative_to(ROOT)),
+                    "socket": str(backend.relative_to(ROOT)),
+                },
+                "senders": [sender], "kinds": ["question"],
+                "since": timestamp(-60), "expires_at": timestamp(120),
+            },
+        }), encoding="utf-8")
+        profile.chmod(0o600)
+        env["REASONBRAID_CODEX_ONBOARDING_PROFILE"] = str(profile.relative_to(ROOT))
+        trace = work / "enrolled.tty"
+        records = []
+        args = [codex, "resume", "--remote", f"unix://{endpoint}", "--no-alt-screen", session]
+        try:
+            with terminal_connection(endpoint, backend, records), terminal(args, env, trace, cwd=workspace) as tui:
+                wait_for_history(tui, trace)
+                paired = wait_for(lambda: thread_result(records, "thread/resume", workspace, requested=session),
+                                  "the exact enrolled thread to attach", tui)
+                require(paired["state"] == "idle", f"The paired thread reported {paired['state']!r}")
+                require(all(WAKE not in row["body"] for row in provider_posts(requests)),
+                        "The thread was prompted before mailbox arrival")
+
+                connected = run("connect", f"{mailbox}/onboarding?tenant_id={tenant}", "--enroll", name)
+                require("Saved the host Codex wake grant" in connected, "Enrollment did not install the host grant")
+                saved = json.loads((state / "state.json").read_text(encoding="utf-8"))["principals"][name]
+                require((saved["id"], saved["tenant"], saved["server"]) == (role, tenant, mailbox),
+                        "Enrollment saved a different mailbox binding")
+                ready = status()
+                require(ready["stream"] == "ready" and ready["codex_wake"]["state"] == "watching",
+                        "The first enrollment did not start a ready managed watcher")
+
+                received_from = len(records)
+                sent_at = datetime.now(timezone.utc)
+                message = arrive()
+
+                def turn_events(method):
+                    return [event for event in records[received_from:]
+                            if event.get("method") == method and event.get("threadId") == session
+                            and event["connection"] == paired["connection"]]
+
+                def settled():
+                    report = status()
+                    attempt = report["codex_wake"].get("last_attempt") or {}
+                    if (attempt.get("status") == "waiting_for_mail"
+                            and datetime.fromisoformat(attempt["at"]) >= sent_at
+                            and turn_events("turn/completed")):
+                        return report
+                    return None
+
+                finished = wait_for(settled, "the first enrolled Codex wake to settle", tui)
+                require(finished["owner"] == ready["owner"], "The listener was replaced during wake")
+                started, completed = turn_events("turn/started"), turn_events("turn/completed")
+                require(len(started) == len(completed) == 1 and started[0]["turnId"]
+                        and started[0]["turnId"] == completed[0]["turnId"] and completed[0]["state"] == "completed",
+                        "The attached Codex thread did not complete exactly one wake turn")
+                require(any(WAKE in row["body"] for row in provider_posts(requests)),
+                        "The stock thread did not execute the fixed inbox check")
+                inbox = json.loads(run("inbox", "--as", name, "--json"))
+                require(message in [entry["message_id"] for entry in inbox["messages"]],
+                        "The enrolled wake lost the original mailbox message")
+        finally:
+            if (state / "state.json").is_file():
+                run("listener", "stop", "--as", name)
+                wait_for(drained, "the enrolled fixture listener and supervisor to stop")
+    print("CODEX-ENROLLED-WAKE: first host enrollment woke the attached idle thread once and kept its queued mail.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--codex", default=shutil.which("codex"))
-    parser.add_argument("--linked", action="store_true", help="exercise the rebuilt host-owned Codex terminal")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--linked", action="store_true", help="exercise the rebuilt host-owned Codex terminal")
+    mode.add_argument("--enrolled-wake", action="store_true", help="verify first host enrollment wakes stock Codex")
     args = parser.parse_args()
     require(args.codex is not None, "Install Codex or pass --codex")
     work = Path(mkdtemp(prefix="cx-", dir=local_directory(ROOT, "target")))
     print(f"Isolated diagnostics: {work.relative_to(ROOT)}", flush=True)
     codex = Path(args.codex).resolve()
     with provider_fixture() as (port, requests):
-        if args.linked:
+        if args.linked or args.enrolled_wake:
             rb = ROOT / "target/debug/rb"
             require(os.access(rb, os.X_OK), "Build the checkout rb binary before the linked probe")
-            linked_probe(codex, rb, work, port, requests)
+            run = enrolled_wake_probe if args.enrolled_wake else linked_probe
+            run(codex, rb, work, port, requests)
         else:
             probe(codex, work, port, requests)
 

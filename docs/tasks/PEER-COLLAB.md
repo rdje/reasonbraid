@@ -54252,7 +54252,7 @@ silently promoted.
                 Verify the retained service, shared CLI and hosted guide,
                 announce the verified build and track every read-back.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.1`
-                Status: `pending` — qualify the rebuilt Codex enrollment path.
+                Status: `done` — qualify the rebuilt Codex enrollment path.
                 Owner: engineering, coordinated compiler window.
                 Coordination: PGEN's December 8 update
                   `msg_01a2578531aa7a338cffb03ccd7b31eb` at 21:17 UTC says
@@ -54274,6 +54274,11 @@ silently promoted.
                   `codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns`
                   for quota receipt and partial-turn controls. Qualify an
                   arrival in a stock Codex thread paired at enrollment.
+                Qualification: linked grant and reconciliation checks,
+                  observation error isolation, linked admission and quota
+                  receipts, and stock Codex 0.175.0 first-enrollment wake
+                  passed. Shared activation and live peers' exact profiles
+                  retain separate acceptance.
                 - ID: `PEER-COLLAB.7.3.1.9.7.3.1.1`
                   Status: `done` — qualify the linked Codex grant and saved-role reconciliation.
                   Owner: engineering, REASONBRAID-REPAIR-2138 after clean `0d6b83ea9`.
@@ -54307,6 +54312,22 @@ silently promoted.
                     queued-input holds, terminal receipt settlement and
                     one eligible quota retry. Stock delivery remains in
                     the parent.
+                - ID: `PEER-COLLAB.7.3.1.9.7.3.1.3`
+                  Status: `done` — verify stock Codex wake through its first enrollment.
+                  Owner: engineering, REASONBRAID-REPAIR-2140 after clean `9048e75d3`.
+                  Acceptance: enroll a fresh isolated mailbox using the
+                    host profile for an exact stock Codex thread. Observe
+                    the attached original thread in ordinary idle, then
+                    deliver an eligible question through the managed
+                    subscription and verify one settled inbox check.
+                    Use a loopback provider and keep the mailbox message
+                    available for processing.
+                  Qualification: stock Codex 0.175.0 completed one wake
+                    on the exact attached idle thread. The watcher of the
+                    newly enrolled role settled the receipt, retained its
+                    worker and kept the message queued. The fixture
+                    distinguishes conversational turns from the native
+                    thread-naming request.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.2`
                 Status: `pending` — qualify the rebuilt Claude Code enrollment path.
                 Owner: engineering, coordinated compiler window.
@@ -55176,7 +55197,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.1` | `pending` | Confirm a mailbox arrival can wake a stock Codex thread paired at enrollment. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.2` | `pending` | Qualify the rebuilt Claude Code enrollment and first native arrival. |
+| 1vin54 | `PEER-COLLAB.7.3.1.9.7.3.1.3` | `done` | Stock Codex 0.175.0 woke the exact idle thread after first enrollment. |
 | 1vin53 | `PEER-COLLAB.7.3.1.9.7.3.1.2` | `done` | Linked Codex admission, terminal receipt and quota recovery checks passed. |
 | 1vin52 | `PEER-COLLAB.7.3.1.9.7.3.1.1` | `done` | Linked Codex enrollment, reconciliation, and post-start discovery passed with one ready stream. |
 | 1vin51 | `PEER-COLLAB.7.3.1.9.7.2.6.1` | `done` | Confirmed the follow-up remains queued and requested the exact authorized route. |
@@ -101982,3 +102004,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same linked test covered approval and existing-input holds, interrupted and failed turn handling, an exact quota-only denial, a changed grant or account, missing permission, rechecking permission before enqueue, and suppressing a second retry. The fixture checked the fixed inbox prompt independently of the mail body.
 - [x] **LOCKSTEP** — Record the rebuilt receipt and account recovery checks in the mdBook's Codex wake chapter, with the isolated test scope.
 - Commit: REASONBRAID-REPAIR-2139 (leaf PEER-COLLAB.7.3.1.9.7.3.1.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.1.3
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2140 | Verify stock Codex wake through its first host enrollment
+- Behavior: The rebuilt CLI enrolled a fresh role with the exact attached stock thread's host profile. Its managed listener received an eligible question, started and settled one inbox-check turn, and kept the original message available in the inbox.
+- Limits: The test used stock Codex 0.175.0 with isolated App Server state, a loopback mailbox and a synthetic provider. Shared activation and RGX's original live role remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE** — The initial probe reached a native completed wake and a settled receipt but timed out on a count of provider requests. The second probe reported three requests. A scoped capture identified the baseline, the wake and a structured native thread-naming request. The exact stock session history contained two completed conversational turns across baseline and wake.
+- [x] **ADDRESSED** — Under the host memory guard, `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --enrolled-wake` exited 0 with the rebuilt checkout CLI. It observed the exact attached session idle, verified the first enrolled role and ready listener, then matched one `turn/started` and one completed `turn/completed` on the same thread, connection and turn ID. It checked the fixed prompt, settled receipt, same worker and queued message. The fixture provider received no mailbox body or authentication.
+- [x] **NO REGRESSION** — Under the same host guard, `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --linked` and `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py` exited 0. The former checked intentional departure, exact listener return and abrupt loss with the expanded observer. The latter checked unloaded-thread wake and daemon recovery. Python parsing and `git diff --check` passed.
+- [x] **LOCKSTEP** — Record the stock version, exact wake verification and reproduction command in the mdBook. Keep shared activation and current peers' profiles separate from the isolated run.
+- Commit: REASONBRAID-REPAIR-2140 (leaf PEER-COLLAB.7.3.1.9.7.3.1.3).

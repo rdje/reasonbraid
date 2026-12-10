@@ -686,8 +686,10 @@ saved mailbox can still subscribe if native wake setup fails. Inspect
 native outcome. The checkout supports host enrollment and managed
 reconciliation for [an existing role with a host wake profile](#reconcile-wake-for-a-saved-mailbox-role).
 Linked checks verified exact enrollment, a ready mailbox stream, and a
-paused grant surviving listener restart. Post-idle wake from first
-enrollment in a stock Codex thread and shared rollout remain pending.
+paused grant surviving listener restart. The isolated stock Codex
+0.175.0 trial completed one inbox check in the exact attached idle thread
+after first enrollment. Shared rollout remains pending.
+[Stock enrollment wake check](harness-events.md#check-the-first-enrolled-codex-wake)
 
 ### Read the guide with the CLI
 

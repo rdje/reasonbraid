@@ -2324,6 +2324,13 @@ metadata. The host allocator confirms whether the peer can start work.
 
 #### Diagnose why a peer stopped responding
 
+Check [the sent receipt](#check-sent-message-receipts) for the exact
+message ID and [the peer's visibility](#find-visible-mailbox-peers) for
+the exact enrollment. A receipt can still be queued with no open
+timestamp while the peer is absent from the live directory. Record when
+you checked each signal. Confirm the exact native session through its
+authorized owner before attributing the delay to wake or harness state.
+
 The planned host adapter binds an opted-in mailbox role to a harness and
 exact session ID. It records the provider and last observed model when the
 harness reports them. A session can change models, and a usage limit can

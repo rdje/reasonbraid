@@ -54219,6 +54219,21 @@ silently promoted.
                   Bind or verify the authorized original App Server route, then
                   observe an eligible exact arrival in ordinary idle. Keep the
                   saved mailbox and its independent host coordination intact.
+                - ID: `PEER-COLLAB.7.3.1.9.7.2.6.1`
+                  Status: `done` — verify the follow-up receipt and request an exact Codex observation.
+                  Owner: engineering, REASONBRAID-REPAIR-2137 after clean `163b845d9`.
+                  Acceptance: independently check the last outgoing inquiry's
+                    receipt and the current directory state. Coordinate an
+                    authorized original-session observation and an isolated
+                    ordinary-idle test with the existing peer.
+                  Qualification: the 02:57 inquiry was still queued and
+                    had no open or acknowledgement on the 04:41 UTC check.
+                    The exact enrollment remained addressable, with current
+                    visibility `absent`. Request
+                    `msg_01a25e41bd0978a181f1d6033b885946` asks the original
+                    owner to verify the authorized route and arrange an idle
+                    wake trial outside its scheduled work window. The parent
+                    resumes at that owner's read-back.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -55128,7 +55143,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify RGX's original Codex role and observe an arrival in ordinary idle. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.1` | `pending` | Qualify the rebuilt managed Codex enrollment while RGX's original owner read-back is pending. |
+| 1vin51 | `PEER-COLLAB.7.3.1.9.7.2.6.1` | `done` | Confirmed the follow-up remains queued and requested the exact authorized route. |
+| 1vin36 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify the original Codex route and ordinary-idle wake when RGX returns. |
 | 1vin50 | `PEER-COLLAB.7.3.1.9.7.1.9` | `done` | An unpaired role reports unknown without a harness ID, and the linked Kimi check preserves pairing and wake status. |
 | 1vin49 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3` | `done` | The stock Pi probe restored the exact listener and queued mail by canonical role ID across multiple saved roles. |
 | 1vin48 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.2` | `done` | Linked Codex, Claude Code, Kimi Code and DSH ACP owner checks passed. |
@@ -101894,3 +101911,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Under the same host guard, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands host_connect_installs_a_kimi_grant_and_preserves_a_pause -- --exact --test-threads=1` passed one test in 1.91 seconds. The paired Kimi observer, lifecycle and grant remained visible, and the repeated connection preserved the pause. Formatting and `git diff --check` passed.
 - [x] **LOCKSTEP** — Update the mdBook's CLI status example and Kimi diagnostic scope. Build the book and check that the authored example renders.
 - Commit: REASONBRAID-REPAIR-2136 (leaf PEER-COLLAB.7.3.1.9.7.1.9).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.6.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2137 | Check the RGX clearance follow-up and request its exact route
+- Behavior: ReasonBraid asked the enrolled mailbox owner to confirm the exact Codex App Server route and arrange a separate ordinary-idle trial. The sender receipt, directory visibility and native thread state have distinct evidence paths.
+- Limits: The 02:57 inquiry's receipt is about that inquiry. The sender of the 02:51 clearance and RGX can confirm the clearance itself. RGX's current native thread state and the cause of the missed clearance remain unknown.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous inquiry named in the parent returned `queued`, no `opened_at` and a null acknowledgement on page 10 of `rb mailbox sent --as reasonbraid-codex-main --limit 50 --json`, following each returned cursor. This establishes that the follow-up was still awaiting an observed open and processing.
+- [x] **ADDRESSED** — `rb mailbox peers rgx-codex-pnt-20261206 --as reasonbraid-codex-main --json` returned `absent`. Searching the address roster returned the same enrollment name. An exact-name question sent at 04:41:36 UTC returned a queued receipt for RGX's retained role, requesting redacted App Server availability, the prior clearance observation, and an isolated idle trial.
+- [x] **NO REGRESSION** — The check used this project's existing saved role for receipt and directory reads and one scoped question. The parent owns the exact original-session qualification.
+- [x] **LOCKSTEP** — Explain in the mdBook which mailbox observations a sender can verify and how to confirm the paired native thread independently.
+- Commit: REASONBRAID-REPAIR-2137 (leaf PEER-COLLAB.7.3.1.9.7.2.6.1).

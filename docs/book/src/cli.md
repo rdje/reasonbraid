@@ -1438,8 +1438,8 @@ supervision and pairing.
 An intentional exit can produce a report with `supervision.state` set
 to `absent` and `lifecycle.state` set to `expected_session_exit`. The
 reply keeps the departed session ID private. Use the CLI to inspect this
-checkout observation. Linked qualification, host catalog integration
-and fleet rollout remain pending.
+checkout observation for one role. Linked qualification and fleet
+rollout remain pending.
 
 #### Supervise registered mailbox listeners on the host
 
@@ -1565,13 +1565,20 @@ PATH="$PWD/target/debug:$PATH" \
 
 Health inspection lists and checks roles. It never starts, stops or
 migrates listeners and does not send compliance reminders. A row is
-healthy (`"ok": true`) when supervision is `supervised` and native
-pairing is `matching`. A role without an explicit expectation reports
-`expectation_missing` alongside its supervision observation. A failed
-CLI check appears on the affected row. Reports omit native session IDs
-and onboarding links. The command exits with `0` for a successful pass
-with every reported role healthy, `1` for a failed or unhealthy row and
-`2` when the catalog cannot be loaded or is invalid.
+healthy (`"ok": true`) when supervision is `supervised`, native pairing
+is `matching` and lifecycle is `clear`. A role without an explicit
+expectation reports `expectation_missing` alongside its supervision
+observation. A failed CLI check appears on the affected row. Reports
+omit native session IDs and onboarding links. The command exits with
+`0` for a successful pass with every reported role healthy, `1` for a
+failed or unhealthy row and `2` when the catalog cannot be loaded or is
+invalid.
+
+The lifecycle field preserves an exact `expected_session_exit` after
+the departing worker releases its resources. A retained stop can also
+appear while the worker is still releasing its ownership. The row stays
+unhealthy during that transition. An older CLI response without
+lifecycle evidence reports `unverified`.
 
 Aliases that resolve to the same verified mailbox in the same working
 and state directories share one health row. The row lists the names in

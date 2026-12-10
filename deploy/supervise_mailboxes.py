@@ -23,6 +23,9 @@ CATALOG_FIELDS = ROLE_FIELDS | {"onboarding_link", "native_session"}
 HARNESSES = {"codex", "claude", "kimi", "pi", "dsh"}
 SUPERVISION_STATES = {"absent", "standalone", "supervisor_unavailable", "supervised", "unverified"}
 PAIRING_STATES = {"matching", "mismatched", "missing", "unavailable"}
+LIFECYCLE_STATES = {
+    "clear", "retained_stop", "expected_session_exit", "different_session_exit", "unscoped_session_exit", "unverified",
+}
 
 
 def local_path(value):
@@ -146,6 +149,7 @@ def enrollment_health(enrollment, native_session):
         supervision = observation_state(report.get("supervision"), SUPERVISION_STATES)
         if not isinstance(binding, str) or not re.fullmatch(r"[0-9a-f]{64}", binding) or supervision is None:
             raise ValueError("invalid supervision evidence")
+        lifecycle = observation_state(report.get("lifecycle"), LIFECYCLE_STATES) or "unverified"
         pairing = {"state": "expectation_missing"}
         if native_session is not None:
             harness = native_session.partition(":")[0]
@@ -161,9 +165,10 @@ def enrollment_health(enrollment, native_session):
     return {
         **enrollment,
         "binding": binding,
-        "ok": supervision == "supervised" and pairing["state"] == "matching",
+        "ok": supervision == "supervised" and pairing["state"] == "matching" and lifecycle == "clear",
         "supervision": {"state": supervision},
         "native_pairing": pairing,
+        "lifecycle": {"state": lifecycle},
     }
 
 

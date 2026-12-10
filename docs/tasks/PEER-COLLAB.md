@@ -54920,6 +54920,35 @@ silently promoted.
                     reminders are separate.
                   Limits: formatting passed. Linked tests remain under
                     `PEER-COLLAB.7.3.1.9.7.4.2.2`.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.2.7`
+                  Status: `done` — report lifecycle evidence in the host catalog.
+                  Owner: engineering, REASONBRAID-REPAIR-2169 after clean `eda0a180c`.
+                  Acceptance: surface current lifecycle independently of
+                    worker supervision and native pairing in the host
+                    catalog check. A retained or indeterminate stop may
+                    not count as a healthy running enrollment. Preserve
+                    exact intentional exit while the old worker is
+                    releasing and after it is absent. Older or unreadable
+                    lifecycle evidence stays unverified. Keep inspection
+                    read-only and preserve the existing recovery path.
+                  Evidence: the focused dispatch fixture passed with
+                    current, absent, stopping and unavailable evidence.
+                    Existing origin migration dispatch passed. The linked
+                    host catalog fixture remains under
+                    `PEER-COLLAB.7.3.1.9.7.4.2.2`.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.2.8`
+                  Status: `pending` — flag competing workers across directory scopes.
+                  Owner: engineering, before host compliance reminders.
+                  Reproduction: the focused alias fixture returns equal
+                    verified role-and-origin bindings for two different
+                    state scopes. A supervised matching worker in each
+                    scope currently yields two healthy rows. This can
+                    conceal duplicate managed workers on the host.
+                  Acceptance: preserve both scopes and report competing
+                    live workers for one verified binding. Keep a single
+                    verified worker and an absent second scope
+                    distinguishable. Use only current ownership evidence
+                    and keep raw session IDs out of the report.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.3`
                 Status: `pending` — retry compliance reminders until verified recovery.
                 Owner: engineering, durable role notices and host intervention.
@@ -55799,6 +55828,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Verify each role's supervised worker independently of its mailbox stream and wake permission. |
+| 1vin86 | `PEER-COLLAB.7.3.1.9.7.4.2.7` | `done` | Verified host lifecycle dispatch with linked health scheduled. |
 | 1vin85 | `PEER-COLLAB.7.3.1.9.7.4.2.6` | `done` | Implemented retained exit evidence with linked checks scheduled. |
 | 1vin84 | `PEER-COLLAB.7.3.1.9.7.4.2.5` | `done` | Verified shared mailbox alias health and expectation conflicts. |
 | 1vin82 | `PEER-COLLAB.7.3.1.9.7.4.2.3` | `done` | Implemented exact native-pairing checks across five harnesses. Linked checks are scheduled. |
@@ -102991,3 +103021,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The new linked assertions exercise an ordinary retained stop, exact and differing native exits, the legacy unscoped record, released control and corrupt evidence, plus the existing verified supervisor gap.
 - [x] **LOCKSTEP** — Document all lifecycle states, their relation to supervision and local pairing, and the remaining rollout limits in the mdBook.
 - Commit: REASONBRAID-REPAIR-2168 (leaf PEER-COLLAB.7.3.1.9.7.4.2.6).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.2.7
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2169 | Include retained lifecycle in host mailbox health
+- Behavior: catalog health reports retained lifecycle alongside current supervision and pairing. A healthy running enrollment has verified supervision, a matching session and clear lifecycle. An exact native exit stays visible after the worker releases its resources. Missing or invalid lifecycle status reports unverified evidence.
+- Limits: The focused host dispatch controls passed. Linked health remains scheduled under `PEER-COLLAB.7.3.1.9.7.4.2.2`. Duplicate workers across scopes are owned by `PEER-COLLAB.7.3.1.9.7.4.2.8`. This check sends no reminders.
+- Documentation: current
+- [x] **ROOT CAUSE** — The catalog previously counted a still-running worker with a retained stop as healthy and could not explain a deliberate session exit after that worker departed.
+- [x] **ADDRESSED** — Carry the CLI's read-only lifecycle observation into the catalog report and require clear lifecycle to call a worker healthy. Report old or invalid evidence as unverified.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --health-contract` passed. It covered a retained matching exit with absent supervision, a stop during live supervision, and missing or malformed lifecycle data.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` passed. The health path remains read-only and the original discovery and recovery paths continue to operate.
+- [x] **LOCKSTEP** — Document the catalog format, clear lifecycle requirement, intentional exit and older reader behavior in the mdBook.
+- Commit: REASONBRAID-REPAIR-2169 (leaf PEER-COLLAB.7.3.1.9.7.4.2.7).

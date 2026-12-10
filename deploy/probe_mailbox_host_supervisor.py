@@ -91,6 +91,8 @@ def probe_catalog_health(work):
         "ready": session, "standalone": f"claude:{uuid4()}", "wrong": "kimi:kimi-fixture-session",
         "missing": "pi:pi-fixture-session", "bad response": "dsh:dsh-fixture-session",
         "failed": session, "timeout": session,
+        "exited": "pi:departed-fixture-session", "stopping": "pi:stopping-fixture-session",
+        "old report": session, "bad lifecycle": session,
     }
     entries = [
         scope, other_scope,
@@ -119,8 +121,13 @@ def probe_catalog_health(work):
             raise subprocess.TimeoutExpired(arguments, 15)
         reply = {
             "binding": ready_binding if role == second_alias else sha256(role.encode()).hexdigest(),
-            "supervision": {"state": "standalone" if role == "standalone" else "supervised"},
+            "supervision": {"state": {"standalone": "standalone", "exited": "absent"}.get(role, "supervised")},
         }
+        if role != "old report":
+            lifecycle = {
+                "exited": "expected_session_exit", "stopping": "retained_stop", "bad lifecycle": ["clear"],
+            }
+            reply["lifecycle"] = {"state": lifecycle.get(role, "clear")}
         if native is not None:
             reply["native_pairing"] = {
                 "harness": "pi" if role == "bad response" else native.partition(":")[0],
@@ -142,15 +149,23 @@ def probe_catalog_health(work):
     with patch("supervise_mailboxes.run_mailbox", side_effect=cli):
         code, result = inspect()
         rows = result["enrollments"]
+        by_role = {row["role"]: row for row in rows}
         require(code == 1 and [row["role"] for row in rows] == [
             "ready", "unknown", None, "standalone", "wrong", "missing", "bad response", "failed", "timeout",
-        ] and [row["ok"] for row in rows] == [True] + [False] * 8,
+            "exited", "stopping", "old report", "bad lifecycle",
+        ] and [row["role"] for row in rows if row["ok"]] == ["ready"],
                 "Health inspection lost an enrollment or accepted incomplete evidence")
-        require([row["native_pairing"]["state"] for row in (rows[0], rows[1], rows[3], rows[4], rows[5])]
+        require([by_role[role]["native_pairing"]["state"] for role in ("ready", "unknown", "standalone", "wrong", "missing")]
                 == ["matching", "expectation_missing", "matching", "mismatched", "missing"]
-                and rows[3]["supervision"]["state"] == "standalone"
-                and rows[0]["binding"] == ready_binding, "The report lost independent health evidence")
-        require(all("detail" in row for row in (rows[2], *rows[6:])), "The report lost inspection failures")
+                and by_role["standalone"]["supervision"]["state"] == "standalone"
+                and by_role["ready"]["binding"] == ready_binding, "The report lost independent health evidence")
+        require([by_role[role]["lifecycle"]["state"] for role in ("ready", "exited", "stopping", "old report", "bad lifecycle")]
+                == ["clear", "expected_session_exit", "retained_stop", "unverified", "unverified"]
+                and by_role["exited"]["supervision"]["state"] == "absent"
+                and by_role["stopping"]["supervision"]["state"] == "supervised",
+                "The report lost retained exit evidence or counted a stopping worker as healthy")
+        require(all("detail" in by_role[role] for role in (None, "bad response", "failed", "timeout")),
+                "The report lost inspection failures")
 
         calls.clear()
         write_json(catalog, {"enrollments": [entries[2], entries[3]]})

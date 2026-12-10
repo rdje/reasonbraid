@@ -55089,8 +55089,8 @@ silently promoted.
                           Focused contract probes and linked explicit
                           loopback delivery passed.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.6`
-                        Status: `pending` — publish an exact host worktree scope through ordinary enrollment.
-                        Owner: engineering, automatic inclusion of authorized host scopes.
+                        Status: `done` — start an authorized worktree job before the default store's first enrollment.
+                        Owner: engineering, REASONBRAID-REPAIR-2199 after clean `f0c51a3c0`.
                         Acceptance: represent an operator-authorized
                           saved CLI store in its exact worktree so ordinary
                           enrollment and pre-existing roles can use the
@@ -55099,6 +55099,23 @@ silently promoted.
                           Do not require per-role setup from a peer.
                           Retain an explicit stop and separate real
                           system startup and fleet deployment proof.
+                        Evidence: the default store is discovered from
+                          the exact selected Git root, including when
+                          the CLI creates it after startup. The emitted
+                          macOS command found the first and later roles
+                          through ordinary enrollment, retained the
+                          ready owner after restart and kept a stop.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.7`
+                        Status: `pending` — prepare standing supervision before a custom store is created.
+                        Owner: engineering, automatic worktree enrollment with ordinary custom CLI state.
+                        Acceptance: let an explicitly selected custom
+                          store appear after startup if its scope can
+                          already be verified. Report an awaited store
+                          distinctly from a present store with no roles.
+                          Preserve exact worktree roots, private storage,
+                          Git-ignore and report separation, stop retention
+                          and current role discovery. Run an isolated
+                          fixture through normal enrollment and startup.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56379,7 +56396,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.6` | `pending` | Bind ordinary enrollment and existing saved roles to an exact authorized worktree store for host supervision. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.7` | `pending` | Allow a chosen private custom worktree CLI store to appear after startup and report the wait separately. |
+| 1vin119 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.6` | `done` | Verified startup before default enrollment, later discovery, owner continuity and a retained stop with the rebuilt CLI. |
 | 1vin118 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.5` | `done` | Verified catalog saved enrollment health, changes during dispatch and linked exact notice settlement. |
 | 1vin117 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.4` | `done` | Verified recovery for an older saved alias and retained profile through the actual scoped supervisor. |
 | 1vin116 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1` | `done` | Verified four unit controls and five linked harness enrollment controls. |
@@ -103994,3 +104012,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same probe passed `--health-contract`, `--worktree-health-contract`, `--startup-compliance-contract` and `--linked-reminder-delivery`. The configured sender and receipt transport retained their exact behavior.
 - [x] **LOCKSTEP** — Document saved catalog expectations, override scope, reminder recheck and CLI capability in the mdBook.
 - Commit: REASONBRAID-REPAIR-2198 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.5).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.6
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2199 | Start an authorized worktree supervisor before default enrollment
+- Behavior: `--worktree` uses the ordinary CLI default store when no other source is given. A standing host job can wait for the CLI to establish the private store, then discover each verified saved role. A later pass and restart preserve listener ownership and explicit stops.
+- Limits: separate fixture Git worktree, emitted macOS job command run directly and rebuilt CLI enrollment over loopback. Custom missing stores, actual native system boot, host-wide registration and live fleet rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The worktree supervisor required a separate source path even for the ordinary CLI default, and startup could not precede the store's creation.
+- [x] **ADDRESSED** — Use the verified current worktree with its ignored default store when a source is omitted. Start without that store until the CLI creates it. Retain the checked catalog and explicit custom-store paths.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-default-store` passed the pre-enrollment start, existing and later role, owner retention, unignored default refusal and explicit stop controls. `git diff --check` passed.
+- [x] **NO REGRESSION** — The same probe passed `--startup-compliance-contract` and `--worktree-health-contract`. The emitted command retained the non-root owner and exact worktree.
+- [x] **LOCKSTEP** — Document default selection, pre-enrollment behavior, custom-store selection and the linked startup recipe in the mdBook.
+- Commit: REASONBRAID-REPAIR-2199 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.6).

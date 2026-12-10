@@ -1714,10 +1714,27 @@ also accepts this worktree scope.
 
 #### Discover verified roles directly from a saved store
 
+Run the host job from the authorized peer's exact Git worktree root.
+With `--worktree` and no enrollment source option, it uses
+`.reasonbraid-cli`, the store used by `rb mailbox connect` when
+`REASONBRAID_CLI_STATE` is unset. Keep that directory Git-ignored.
+
+```bash
+PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
+  python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" --worktree
+```
+
+The host can start before the default store exists. Its first report
+has an empty `enrollments` list. A later pass discovers verified roles as
+soon as an ordinary connection saves them there. The first pass leaves
+the directory for the CLI to create. An operator can register one host
+job for the worktree without adding a source entry for each role.
+
 From the authorized peer worktree root, use `--worktree --saved-state-dir`
-with the relative path of its private, Git-ignored CLI store. The host
-checks its verified saved roles on each pass. Roles that share the same
-verified mailbox are discovered once, and individual stops are retained.
+with the relative path of an existing private, Git-ignored CLI store
+when enrollment uses a different path. The host checks verified saved
+roles on each pass. Roles that share the same verified mailbox are
+discovered once, and individual stops are retained.
 
 ```bash
 python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
@@ -1997,7 +2014,8 @@ Run the test from the ReasonBraid checkout. It needs the prepared CLI,
 a macOS login domain and access to the project volume.
 
 To start direct saved-store discovery from an authorized peer worktree,
-render with the same `--saved-state-dir` used in the foreground:
+render with `--worktree` for the default CLI store. Add the same
+`--saved-state-dir` used in the foreground for an existing custom store.
 
 ```bash
 PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
@@ -2015,6 +2033,14 @@ discovery. It retained the original
 listener and explicit stop after restart and started a later verified
 enrollment from the same store. Its temporary login job was removed.
 System startup and automatic host-wide registration remain to be verified.
+
+To check discovery from a fresh worktree, use the rebuilt checkout CLI
+and run the isolated fixture. It runs the emitted macOS command on
+macOS, enrolls through the normal CLI, and checks restart and stop retention.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-default-store
+```
 
 The host administrator registers the definition in launchd's system
 domain. macOS keeps the registration in its system LaunchDaemons

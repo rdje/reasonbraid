@@ -27,6 +27,7 @@ ROLE_FIELDS = SCOPE_FIELDS | {"role"}
 CATALOG_FIELDS = ROLE_FIELDS | {"onboarding_link", "native_session"}
 SENDER_FIELDS = ROLE_FIELDS | {"server", "tenant_id", "sender_id"}
 CLI_STATE_FILES = {"state.json", "state.lock", "state.json.next"}
+DEFAULT_SAVED_STATE_DIR = ".reasonbraid-cli"
 UUID_TEXT = r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}"
 HARNESSES = {"codex", "claude", "kimi", "pi", "dsh"}
 LIVE_WORKER_STATES = {"standalone", "supervisor_unavailable", "supervised"}
@@ -40,6 +41,7 @@ LIFECYCLE_STATES = {
 @dataclass(frozen=True)
 class SavedRoleStore:
     directory: str
+    wait_for_creation: bool = False
 
 
 def unique_fields(pairs):
@@ -95,9 +97,14 @@ def load_catalog(path, worktree=None):
         if worktree is None:
             raise ValueError("--saved-state-dir requires --worktree")
         state = local_path(path.directory, worktree)
-        with worktree_directory(state, worktree, private=True):
-            require_ignored_paths(worktree, *(state / name for name in sorted(CLI_STATE_FILES)))
-        return [{"working_directory": ".", "state_directory": path.directory}], {}, {}
+        require_ignored_paths(worktree, *(state / name for name in sorted(CLI_STATE_FILES)))
+        try:
+            with worktree_directory(state, worktree, private=True):
+                return [{"working_directory": ".", "state_directory": path.directory}], {}, {}
+        except FileNotFoundError:
+            if not path.wait_for_creation:
+                raise
+            return [], {}, {}
     with worktree_directory(path.parent, worktree) as directory:
         catalog = json.loads(directory.read_file(path.name), object_pairs_hook=unique_fields)
     if not isinstance(catalog, dict) or not {"enrollments"} <= catalog.keys() <= {"enrollments", "reminder_senders"}:
@@ -596,16 +603,20 @@ def supervise(path, once, interval, output, *, check_health=False, compliance_st
 
 
 def add_enrollment_options(parser):
-    source = parser.add_mutually_exclusive_group(required=True)
+    source = parser.add_mutually_exclusive_group()
     source.add_argument("--catalog", help="private mailbox catalog relative to the selected root")
     source.add_argument("--saved-state-dir", help="discover verified roles in one saved CLI store in the selected worktree")
-    parser.add_argument("--worktree", action="store_true", help="scope mailbox supervision to the current Git worktree")
+    parser.add_argument("--worktree", action="store_true",
+                        help="scope supervision to the current Git worktree, using its default CLI store if no source is set")
 
 
 def select_catalog(catalog, saved_state_dir, worktree):
-    if saved_state_dir is None:
+    if catalog is not None:
         return local_path(catalog, worktree)
-    store = SavedRoleStore(saved_state_dir)
+    if saved_state_dir is None and worktree is None:
+        raise ValueError("use --catalog or select an authorized --worktree")
+    store = (SavedRoleStore(DEFAULT_SAVED_STATE_DIR, wait_for_creation=True) if saved_state_dir is None
+             else SavedRoleStore(saved_state_dir))
     load_catalog(store, worktree)
     return store
 

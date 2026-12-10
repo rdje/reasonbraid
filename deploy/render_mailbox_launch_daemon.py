@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 from supervise_mailboxes import (
-    add_compliance_options, add_enrollment_options, binding_key, load_catalog, reminder_schedule,
+    SavedRoleStore, add_compliance_options, add_enrollment_options, binding_key, load_catalog, reminder_schedule,
     require_separate_report, select_catalog,
 )
 from harness_private_store import ROOT
@@ -40,7 +40,7 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
     commands = ["saved-roles"]
     if compliance_state_dir is not None:
         commands.append("health")
-    needs_enrolled_health = any(
+    needs_enrolled_health = isinstance(source, SavedRoleStore) or any(
         "role" not in entry or "native_session" not in settings.get(binding_key(entry, entry["role"]), {})
         for entry in enrollments
     )
@@ -71,7 +71,11 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
             finally:
                 os.close(existing)
     label = "org.reasonbraid.mailbox-host"
-    selection = ("--catalog", catalog) if saved_state_dir is None else ("--saved-state-dir", saved_state_dir)
+    selection = ()
+    if catalog is not None:
+        selection = ("--catalog", catalog)
+    elif saved_state_dir is not None:
+        selection = ("--saved-state-dir", saved_state_dir)
     arguments = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
                  *selection, "--report-file", report_file]
     if worktree is not None:

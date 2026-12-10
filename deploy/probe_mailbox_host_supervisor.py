@@ -1191,6 +1191,78 @@ def catalog_report(log, roles, after=0):
     return None
 
 
+def probe_linked_default_store(rb, work):
+    workspace = work / "default-store-peer"
+    private = fixture_worktree(workspace)
+    state = workspace / ".reasonbraid-cli"
+    cli, env = fixture_cli(rb, workspace, state)
+    enrollment_env = dict(env)
+    enrollment_env.pop("REASONBRAID_CLI_STATE", None)
+    command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"), "--worktree"]
+    result = subprocess.run([*command, "--once"], cwd=workspace, env=enrollment_env,
+                            capture_output=True, text=True, timeout=10)
+    require(result.returncode == 2 and "must be Git-ignored" in result.stderr and not state.exists(),
+            "The supervisor accepted or created an unignored default store")
+    with (workspace / ".gitignore").open("a", encoding="utf-8") as ignore:
+        ignore.write("/.reasonbraid-cli/\n")
+    report = private / "host.jsonl"
+    if sys.platform == "darwin":
+        job = launchd_definition([], work, enrollment_env, report, scope=workspace)
+        command = job["ProgramArguments"]
+        env = {**enrollment_env, **job["EnvironmentVariables"]}
+    else:
+        command.extend(("--report-file", ".mailbox/host.jsonl"))
+        env = enrollment_env
+
+    def status(role):
+        return json.loads(cli("listener", "status", "--as", role, "--owner", "--stream"))
+
+    def stop(role):
+        cli("listener", "stop", "--as", role)
+
+        def released():
+            evidence = status(role)
+            return not evidence["owned"] and evidence.get("supervisor_gap") is None
+
+        wait_for(released, f"the fixture listener for {role} to release")
+
+    enrolled = []
+    with ExitStack() as fixtures:
+        def enroll(role):
+            role_id, sender, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "ten"))
+            origin, _, _ = fixtures.enter_context(mailbox_fixture(role_id, sender, enrollment=(role, tenant)))
+            result = subprocess.run([rb, "mailbox", "connect", f"{origin}/onboarding?tenant_id={tenant}",
+                                     "--enroll", role, "--save-only"], cwd=workspace, env=enrollment_env,
+                                    capture_output=True, text=True, timeout=10)
+            require(result.returncode == 0, result.stderr or result.stdout)
+            enrolled.append(role)
+
+        try:
+            with local_supervisor(command, workspace, env, report) as restart:
+                wait_for(lambda: report.stat().st_size > 0, "the first default store pass")
+                empty = json.loads(report.read_text().splitlines()[0])
+                require(empty == {"enrollments": []} and not state.exists(),
+                        "The supervisor did not wait for the CLI to establish the default store")
+                enroll("first-default-role")
+                rows = wait_for(lambda: catalog_report(report, enrolled), "the first default-store role")
+                owner = status(enrolled[0])["owner"]
+                require(rows[0]["ok"] and owner and (state / "state.json").is_file(),
+                        "The host did not supervise the role saved by ordinary enrollment")
+                after = report.stat().st_size
+                restart()
+                wait_for(lambda: catalog_report(report, enrolled, after), "the restarted host's existing-role pass")
+                require(status(enrolled[0])["owner"] == owner, "Host restart replaced the existing listener")
+                stop(enrolled[0])
+                enroll("later-default-role")
+                rows = wait_for(lambda: catalog_report(report, enrolled), "the later default-store role")
+                require(all(row["ok"] for row in rows) and not status(enrolled[0])["owned"]
+                        and status(enrolled[1])["stream"] == "ready", "Later enrollment lost the retained stop or readiness")
+        finally:
+            for role in enrolled:
+                stop(role)
+    print("The standing host job discovered first and later default CLI enrollments and kept an explicit stop.")
+
+
 def probe_linked_enrolled_store(rb, work):
     workspace = work / "previously-enrolled"
     private = fixture_worktree(workspace)
@@ -1621,6 +1693,7 @@ def main():
     mode.add_argument("--compliance-contract", action="store_true", help="check durable compliance observations across processes")
     mode.add_argument("--reminder-delivery-contract", action="store_true", help="check reserved delivery through an isolated sender")
     mode.add_argument("--startup-compliance-contract", action="store_true", help="check configured macOS startup arguments")
+    mode.add_argument("--linked-default-store", action="store_true", help="discover ordinary CLI enrollments after host startup")
     mode.add_argument("--linked-enrolled-store", action="store_true", help="reconcile a retained profile through the rebuilt CLI")
     mode.add_argument("--linked-reminder-delivery", action="store_true", help="check host delivery through the rebuilt CLI")
     mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
@@ -1666,7 +1739,9 @@ def main():
         return
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")
-    if args.linked_enrolled_store:
+    if args.linked_default_store:
+        probe_linked_default_store(rb, work)
+    elif args.linked_enrolled_store:
         probe_linked_enrolled_store(rb, work)
     elif args.linked_reminder_delivery:
         probe_linked_reminder_delivery(rb, work)

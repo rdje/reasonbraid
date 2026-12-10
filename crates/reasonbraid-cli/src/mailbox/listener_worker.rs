@@ -56,7 +56,7 @@ pub(super) struct WorkerLease {
     _supervision: Option<MailboxRecord>,
 }
 
-#[derive(Serialize)]
+#[derive(Eq, PartialEq, Serialize)]
 #[serde(tag = "state", rename_all = "snake_case")]
 pub(super) enum SupervisionStatus {
     Absent,

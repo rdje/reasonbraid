@@ -1403,9 +1403,23 @@ current ownership lacks usable evidence, which includes older workers.
 
 The command checks the worker's registration and native parent identity
 against the current supervisor. Use `listener status --stream --harness`
-for mailbox readiness and native wake status. The independent
-supervision check is implemented in the checkout. Its linked
-qualification and fleet rollout remain pending.
+for mailbox readiness and native wake status.
+
+To check an expected native session, add `--expect-native-session` with
+the harness and its native session identifier. The supported harness
+names are `codex`, `claude`, `kimi`, `pi` and `dsh`.
+
+```bash
+rb mailbox listener health --as myproject-agent --expect-native-session "codex:$CODEX_THREAD_ID"
+```
+
+The optional `native_pairing` observation reports `matching`,
+`mismatched`, `missing` or `unavailable`. It includes the harness name
+and keeps the session identifier private. A worker change detected
+during the check makes supervision unverified. Pairing describes the
+installed binding. Wake readiness and permission have their own status.
+The checkout implements these observations. Linked qualification and
+fleet rollout remain pending.
 
 #### Supervise registered mailbox listeners on the host
 

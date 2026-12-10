@@ -470,6 +470,16 @@ fn save_grant(
     Ok(true)
 }
 
+pub(in crate::mailbox) fn matches_session(
+    path: &Path,
+    role_id: &str,
+    session: &str,
+) -> Result<Option<bool>, CliError> {
+    Ok(ManagedGrant::read(path)?.map(|managed| {
+        managed.grant.validate_role(role_id).is_ok() && managed.grant.pairing.thread_id == session
+    }))
+}
+
 pub(in crate::mailbox) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     let Some(managed) = ManagedGrant::read(path)? else {
         return Ok(None);

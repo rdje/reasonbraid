@@ -19,6 +19,14 @@ pub struct ListenerNativeSession {
 }
 
 impl ListenerNativeSession {
+    pub(super) fn harness(&self) -> HostWakeHarness {
+        self.harness
+    }
+
+    pub(super) fn session(&self) -> &str {
+        &self.session
+    }
+
     pub(crate) fn new(harness: HostWakeHarness, session: String) -> Result<Self, CliError> {
         let native = Self { harness, session };
         if !native.valid() {

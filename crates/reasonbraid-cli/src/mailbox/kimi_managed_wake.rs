@@ -451,6 +451,20 @@ pub(super) fn owns_terminal_launch(path: &Path, launch: &str) -> Result<bool, Cl
         && ManagedGrant::read(path)?.is_some_and(|grant| grant.launch_id == launch))
 }
 
+pub(super) fn matches_session(
+    path: &Path,
+    role_id: &str,
+    session: &str,
+) -> Result<Option<bool>, CliError> {
+    let Some(managed) = ManagedGrant::read(path)? else {
+        return Ok(None);
+    };
+    if managed.grant.session_id != session || managed.grant.validate_role(role_id).is_err() {
+        return Ok(Some(false));
+    }
+    Ok(kimi_cli::paired_launch(path, session)?.map(|launch_id| launch_id == managed.launch_id))
+}
+
 pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     let Some(managed) = ManagedGrant::read(path)? else {
         return Ok(None);

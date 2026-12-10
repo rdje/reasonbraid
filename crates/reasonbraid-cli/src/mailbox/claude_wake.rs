@@ -372,6 +372,14 @@ pub(super) fn authorize_launch(
     Ok(())
 }
 
+pub(super) fn matches_session(
+    path: &Path,
+    role_id: &str,
+    session: &str,
+) -> Result<Option<bool>, CliError> {
+    Ok(Setup::read(path)?.map(|setup| setup.role_id == role_id && setup.session_id == session))
+}
+
 pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     let Some(setup) = Setup::read(path)? else {
         return Ok(None);

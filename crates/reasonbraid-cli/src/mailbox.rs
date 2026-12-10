@@ -1075,6 +1075,7 @@ pub fn run_listener_health(
     state: &StateFile,
     selected_role: Option<&str>,
     explicit_server: bool,
+    expect_native_session: Option<&ListenerNativeSession>,
 ) -> Result<String, CliError> {
     let name = mailbox_role_name(state, selected_role)?;
     validate_connect_name(name)?;
@@ -1089,12 +1090,42 @@ pub fn run_listener_health(
     }
     let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
     let path = listener_path(cfg, &api, &role);
-    let supervision = listener_worker::observe_supervision(&path)?;
+    let mut supervision = listener_worker::observe_supervision(&path)?;
+    let native_pairing = expect_native_session
+        .map(|session| native_pairing_observation(&path, &api, &role, session));
+    if native_pairing.is_some() && supervision != listener_worker::observe_supervision(&path)? {
+        supervision = listener_worker::SupervisionStatus::Unverified;
+    }
     let binding = path.file_name().and_then(std::ffi::OsStr::to_str);
-    Ok(format!(
-        "{}\n",
-        json!({"binding": binding, "supervision": supervision})
-    ))
+    let mut health = json!({"binding": binding, "supervision": supervision});
+    if let Some(native_pairing) = native_pairing {
+        health["native_pairing"] = native_pairing;
+    }
+    Ok(format!("{health}\n"))
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn native_pairing_observation(
+    path: &std::path::Path,
+    api: &ApiClient,
+    role: &PrincipalRef,
+    expected: &ListenerNativeSession,
+) -> Value {
+    let session = expected.session();
+    let observed = match expected.harness() {
+        HostWakeHarness::Codex => codex_wake::managed::matches_session(path, &role.id, session),
+        HostWakeHarness::Claude => claude_wake::matches_session(path, &role.id, session),
+        HostWakeHarness::Kimi => kimi_managed_wake::matches_session(path, &role.id, session),
+        HostWakeHarness::Pi => pi_managed_wake::matches_session(path, api, role, session),
+        HostWakeHarness::Dsh => dsh_managed_wake::matches_session(path, &role.id, session),
+    };
+    let state = match observed {
+        Ok(Some(true)) => "matching",
+        Ok(Some(false)) => "mismatched",
+        Ok(None) => "missing",
+        Err(_) => "unavailable",
+    };
+    json!({"harness": expected.harness(), "state": state})
 }
 
 /// Report whether the local listener ownership lock is held for this binding.

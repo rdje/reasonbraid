@@ -56,6 +56,40 @@ async fn rb(fixture: &Fixture, base: &str, args: &[&str]) -> (bool, String, Stri
     rb_with_input(fixture, Some(base), args, None).await
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+async fn assert_expected_native_pairing(
+    fixture: &Fixture,
+    alias: &str,
+    harness: &str,
+    session: &str,
+) {
+    let other = uuid::Uuid::now_v7().to_string();
+    for (expected, state) in [(session, "matching"), (other.as_str(), "mismatched")] {
+        let native_session = format!("{harness}:{expected}");
+        let (ok, out, err) = rb_with_input(
+            fixture,
+            None,
+            &[
+                "mailbox",
+                "listener",
+                "health",
+                "--as",
+                alias,
+                "--expect-native-session",
+                &native_session,
+            ],
+            None,
+        )
+        .await;
+        assert!(ok && !out.contains(expected), "{out}: {err}");
+        let health: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(
+            health["native_pairing"],
+            json!({"harness":harness, "state":state})
+        );
+    }
+}
+
 async fn rb_with_input(
     fixture: &Fixture,
     base: Option<&str>,
@@ -3052,6 +3086,7 @@ async fn host_connect_binds_the_first_claude_owner_and_preserves_revocation() {
     assert_eq!(waiting["stream"], "ready");
     assert_eq!(waiting["claude_wake"]["state"], "awaiting_owner");
     assert!(waiting["claude_terminal"].is_null());
+    assert_expected_native_pairing(&fixture, "host-claude", "claude", &session).await;
 
     let wrong = relative("other-config");
     let (ok, out, err) = invoke(&[
@@ -3225,6 +3260,7 @@ async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
     assert_eq!(current["stream"], "ready");
     assert_eq!(current["codex_wake"]["state"], "watching");
 
+    assert_expected_native_pairing(&fixture, "host-codex", "codex", &thread).await;
     let mut pause = profile["grant"].clone();
     pause["paused"] = json!(true);
     pause["pairing"]["role_id"] = json!(role);
@@ -4171,6 +4207,7 @@ async fn host_connect_binds_only_the_exact_private_dsh_profile() {
         "{out}: {err}"
     );
     assert_eq!(status().await["dsh_wake"]["state"], "configured");
+    assert_expected_native_pairing(&fixture, "host-dsh", "dsh", session).await;
 
     let wait_for_launch = async |state: &str| {
         tokio::time::timeout(Duration::from_secs(15), async {
@@ -4345,6 +4382,7 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
     let initial = status().await;
     assert_eq!(initial["stream"], "ready");
     assert_eq!(initial["pi_wake"]["state"], "configured");
+    assert_expected_native_pairing(&fixture, "host-pi", "pi", &session).await;
     let active = read(root, &session).await;
     assert_eq!(active["role"], "host-pi");
     assert_eq!(active["session"], session);
@@ -4802,6 +4840,7 @@ async fn host_connect_installs_a_kimi_grant_and_preserves_a_pause() {
     assert_eq!(waiting["harness"]["kind"], "kimi_code_cli");
     assert_eq!(waiting["harness"]["reason"], "awaiting_hook");
     assert_eq!(waiting["harness"]["wake"]["state"], "awaiting_close");
+    assert_expected_native_pairing(&fixture, "host-kimi", "kimi", "session_fixture").await;
     let signal = json!({
         "hook_event_name":"SessionStart", "client_type":"kimi_code_cli",
         "session_id":"session_fixture", "cwd":root,

@@ -54838,10 +54838,29 @@ silently promoted.
                     current worker registration to the generation later
                     observed during its worker gap. Preserve stop and exact
                     return behavior while keeping wake authorization separate.
+                    Run `listener_health_reports_missing_pairing_for_each_expected_harness`
+                    and the five existing host enrollment controls in
+                    `mailbox_commands` for current and mismatched native
+                    pairings. Verify the returned data omits raw session IDs.
                   Window: Archogen queued the next flexible six minutes
                     after ANVIL, LinkedSpec and SpecForge in
                     `msg_01a26010dc5575f39f39883eb3cb6c29`. Wait for
                     an explicit release and native memory admission.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.2.3`
+                  Status: `done` — implemented expected-session checks for all five harnesses.
+                  Owner: engineering, REASONBRAID-REPAIR-2165 after clean `53e1ecf36`.
+                  Acceptance: independently compare an explicitly selected
+                    Codex, Claude Code, Kimi Code, Pi or DSH session with
+                    its installed pairing for the saved role and origin.
+                    Distinguish matching, missing, mismatched and unavailable
+                    pairing evidence. Keep raw session IDs out of the
+                    health reply. Keep worker supervision and wake
+                    permission independently visible. Preserve observations
+                    without the optional expected-session argument.
+                  Limits: host catalog enrollment expectations, durable
+                    compliance and fleet activation are separate. Linked
+                    assertions are owned under
+                    `PEER-COLLAB.7.3.1.9.7.4.2.2`.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.3`
                 Status: `pending` — retry compliance reminders until verified recovery.
                 Owner: engineering, durable role notices and host intervention.
@@ -55711,6 +55730,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Verify each role's supervised worker independently of its mailbox stream and wake permission. |
+| 1vin82 | `PEER-COLLAB.7.3.1.9.7.4.2.3` | `done` | Implemented exact native-pairing checks across five harnesses. Linked checks are scheduled. |
 | 1vin81 | `PEER-COLLAB.7.3.1.9.7.4.2.1` | `done` | Implemented independent worker and supervisor evidence. Linked checks are scheduled. |
 | 1vin80 | `PEER-COLLAB.7.3.1.9.7.4.1.8` | `done` | Rebuilt CLI controls and one-time host catalog migration passed. |
 | 1vin79 | `PEER-COLLAB.7.3.1.9.7.4.1.12` | `done` | Added the legacy catalog runtime fixture and verified it on the rebuilt CLI. |
@@ -102847,3 +102867,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The new tests cover standalone, missing and unverified registrations and compare the real worker and its supervisor generation with the existing lifecycle observations. The existing `listener status` wire fields are unchanged.
 - [x] **LOCKSTEP** — Document the read-only health command, each supervision state and the current qualification boundary in the mdBook.
 - Commit: REASONBRAID-REPAIR-2164 (leaf PEER-COLLAB.7.3.1.9.7.4.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.2.3
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2165 | Check the expected native pairing in mailbox health
+- Behavior: `rb mailbox listener health --expect-native-session` compares the supplied native session to the installed pairing for Codex, Claude Code, Kimi Code, Pi or DSH. It reports the pairing result separately from supervision and omits the raw session ID.
+- Limits: Implementation only. Formatting and parsing passed. The linked standalone, worker-gap and five native pairing controls remain under `PEER-COLLAB.7.3.1.9.7.4.2.2`. Catalog enforcement and durable reminders remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — A correct worker and supervisor can still belong to a role paired with the wrong native session. Mailbox stream and current supervisor evidence alone cannot establish that pairing.
+- [x] **ADDRESSED** — Reuse each harness's installed setup records and validate the expected session for the saved role and origin. For Kimi, compare the installed launch with its terminal pairing. Recheck the supervisor across the optional pairing observation.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py rustfmt --check --edition 2021 --config skip_children=true` passed on all eleven changed Rust files. `git diff --check` passed. The linked tests await the reserved window.
+- [x] **NO REGRESSION** — Add linked assertions for matching and mismatched pairings in the five existing host enrollment controls, and a unit case for absent pairings. Observations without the optional argument retain the original supervision fields.
+- [x] **LOCKSTEP** — Document the supported names, result states and separation from wake readiness in the mdBook.
+- Commit: REASONBRAID-REPAIR-2165 (leaf PEER-COLLAB.7.3.1.9.7.4.2.3).

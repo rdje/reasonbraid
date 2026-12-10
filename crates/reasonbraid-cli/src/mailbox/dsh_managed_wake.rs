@@ -257,6 +257,14 @@ pub(super) fn reserves_binding(path: &Path) -> Result<bool, CliError> {
         .is_some_and(|grant| grant.reserves_binding(UtcTimestamp::now())))
 }
 
+pub(super) fn matches_session(
+    path: &Path,
+    role_id: &str,
+    session: &str,
+) -> Result<Option<bool>, CliError> {
+    Ok(Setup::read(path)?.map(|setup| setup.role_id == role_id && setup.session == session))
+}
+
 pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     let Some(setup) = Setup::read(path)? else {
         return Ok(None);

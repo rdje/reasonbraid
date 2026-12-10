@@ -69,7 +69,8 @@ fn listener_health_distinguishes_standalone_and_unverified_ownership() {
     let fixture = Fixture::new("http://127.0.0.1:1".into());
     let health = || {
         let report =
-            run_listener_health(&fixture.cfg, &fixture.state, Some("fixture"), false).unwrap();
+            run_listener_health(&fixture.cfg, &fixture.state, Some("fixture"), false, None)
+                .unwrap();
         serde_json::from_str::<Value>(&report).unwrap()
     };
     assert_eq!(health()["supervision"]["state"], "absent");
@@ -80,9 +81,34 @@ fn listener_health_distinguishes_standalone_and_unverified_ownership() {
     let standalone = listener_worker::publish(&fixture.managed, None).unwrap();
     let observed = health();
     assert_eq!(observed["supervision"]["state"], "standalone");
+    assert!(observed.get("native_pairing").is_none());
     assert!(observed["supervision"]["worker_registration"].is_string());
     drop(standalone);
     assert_eq!(health()["supervision"]["state"], "unverified");
+}
+
+#[test]
+fn listener_health_reports_missing_pairing_for_each_expected_harness() {
+    let fixture = Fixture::new("http://127.0.0.1:1".into());
+    let id = Uuid::now_v7().to_string();
+    for harness in ["codex", "claude", "kimi", "pi", "dsh"] {
+        let expected = format!("{harness}:{id}").parse().unwrap();
+        let report = run_listener_health(
+            &fixture.cfg,
+            &fixture.state,
+            Some("fixture"),
+            false,
+            Some(&expected),
+        )
+        .unwrap();
+        assert!(!report.contains(&id));
+        let observed = serde_json::from_str::<Value>(&report).unwrap();
+        assert_eq!(observed["supervision"]["state"], "absent");
+        assert_eq!(
+            observed["native_pairing"],
+            json!({"harness": harness, "state": "missing"})
+        );
+    }
 }
 
 #[test]

@@ -535,7 +535,11 @@ enum MailboxListenerCommand {
     /// List connected mailbox roles in the selected CLI state store as JSON.
     SavedRoles,
     /// Report local supervision evidence for a verified saved role as JSON.
-    Health,
+    Health {
+        /// Compare the installed native pairing with this HARNESS:SESSION.
+        #[arg(long)]
+        expect_native_session: Option<reasonbraid_cli::mailbox::ListenerNativeSession>,
+    },
     /// Print local listener ownership as JSON.
     Status {
         /// Include the managed registration and last observed stream state.
@@ -2348,12 +2352,16 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
-            command: MailboxListenerCommand::Health,
+            command:
+                MailboxListenerCommand::Health {
+                    expect_native_session,
+                },
         }) => reasonbraid_cli::mailbox::run_listener_health(
             cfg,
             &state,
             as_.as_deref(),
             explicit_server,
+            expect_native_session.as_ref(),
         ),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {

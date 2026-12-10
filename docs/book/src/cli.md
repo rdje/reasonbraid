@@ -1839,8 +1839,8 @@ the next notice can follow 15 minutes after confirmation, with a new
 key. Verified recovery or intentional exit ends the episode. The health
 rows still determine the pass exit code.
 
-The isolated dispatch and receipt settlement controls passed. Linked
-send verification remains pending.
+The isolated dispatch and receipt settlement controls passed. The
+linked host delivery control below also passed against a loopback mailbox.
 
 #### Check compliance after each recovery pass
 
@@ -1875,9 +1875,11 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_superviso
 ```
 
 The control supplies fixture health observations and resolves and sends
-through the rebuilt CLI to a loopback mailbox endpoint. It checks the
-exact reserved notice, the stored receipt, cooldown and exit suppression.
-The checkout can run the control once the linked CLI is available.
+through the rebuilt CLI to a loopback mailbox endpoint. It verified the
+exact sender, recipient and reserved notice, then matched the server
+receipt to the persisted ledger entry. Healthy supervision, the confirmed
+receipt's cooldown and the retained exact exit each suppressed delivery.
+Live reminder deployment remains to be verified.
 
 #### Start the mailbox supervisor at macOS system startup
 

@@ -55339,7 +55339,7 @@ silently promoted.
                       and sender across competing and failed passes, refused a
                       replacement, and accepted only the matching receipt.
                       The linked CLI transport passed under `.7.4.2.2`.
-                      The combined host fixture remains under `.7.4.4.1.2`.
+                      The combined host fixture passed under `.7.4.4.1.2`.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.3`
                     Status: `done` — confirmed delivery settles the reservation and paces later notices.
                     Owner: engineering, REASONBRAID-REPAIR-2180 after clean `9197f0f6d`.
@@ -55397,7 +55397,7 @@ silently promoted.
                   Use the cross-peer cases in `.7.2.8` to verify the observed
                   gaps against the corresponding harness routes.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.4.1`
-                  Status: `active` — connect the standing supervisor and rebuilt CLI in an isolated delivery control.
+                  Status: `done` — verified the standing supervisor and rebuilt CLI in an isolated delivery control.
                   Owner: engineering, integrated watcher compliance qualification.
                   Acceptance: exercise a due notice through the real CLI
                     and an isolated mailbox endpoint. Verify the exact sender,
@@ -55413,14 +55413,21 @@ silently promoted.
                       state, confirmed receipt, cooldown and intentional exit
                       using controlled native health observations. Qualify
                       actual native events in the per-harness controls.
-                    Limits: entry point and old-CLI refusal passed. Run
-                      the actual loopback control in the sibling leaf.
+                    Evidence: entry point and old-CLI refusal passed.
+                      The rebuilt loopback control passed in the sibling
+                      leaf `PEER-COLLAB.7.3.1.9.7.4.4.1.2`.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.4.1.2`
-                    Status: `pending` — execute the integrated control with the rebuilt checkout CLI.
-                    Owner: engineering, linked fixture qualification after the coordinated rebuild.
+                    Status: `done` — executed the integrated control with the rebuilt checkout CLI.
+                    Owner: engineering, REASONBRAID-REPAIR-2193 after clean `aae18f7a5`.
                     Acceptance: record the actual sender, recipient and
                       receipt contract results from the isolated endpoint,
                       including suppression after confirmed intentional exit.
+                    Evidence: the real CLI resolved the exact recipient,
+                      sent the fixed notice from the configured sender
+                      and returned a matching server receipt. The host
+                      retained it, suppressed early repeats and ended the
+                      episode on intentional exit. This used only fixture
+                      mailboxes and controlled native health observations.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -56277,8 +56284,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.1.2` | `pending` | Exercise isolated host reminder delivery and durable settlement with the rebuilt CLI. |
-| 1vin112 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2` | `pending` | Verify a native-session expectation from the exact authorized enrollment. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2` | `pending` | Verify a native-session expectation from the exact authorized enrollment. |
+| 1vin113 | `PEER-COLLAB.7.3.1.9.7.4.4.1.2` | `done` | Verified isolated host reminder delivery and durable settlement through the rebuilt CLI. |
 | 1vin111 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.1` | `done` | Verified direct saved-store discovery through emitted and native startup, with restart, late enrollment and stop controls. |
 | 1vin110 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.2` | `done` | Verified command and native macOS scoped restart, retained stop, new enrollment and cleanup. |
 | 1vin109 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.1` | `done` | Verified distinct worktree startup definitions and an emitted command's scoped recovery and compliance. |
@@ -103809,3 +103816,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The linked checks preserved grants, pause, revoke and stop decisions and suppressed raw session identifiers. Pi preserved the queued message and exact owner behavior across the verified lifecycle.
 - [x] **LOCKSTEP** — Update the mdBook with the verified harness controls, the stock Pi catalog probe and the isolated transport evidence.
 - Commit: REASONBRAID-REPAIR-2192 (leaf PEER-COLLAB.7.3.1.9.7.4.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.4.1.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2193 | Verify linked host reminder delivery
+- Behavior: the standing supervisor sent the fixed, exact reserved notice through the rebuilt CLI to a local fixture mailbox and settled its matching receipt durably. The confirmed cooldown and intentional exit suppressed further sends.
+- Limits: an isolated loopback endpoint and controlled native health input. Linked worker and stock Pi evidence is under `PEER-COLLAB.7.3.1.9.7.4.2.2`. Production rollout and system startup remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The combined host fixture had been prepared before the linked reminder transport was available in the checkout binary.
+- [x] **ADDRESSED** — Run the complete supervisor-to-CLI-to-endpoint control after the coordinated rebuild and retain a concise result.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-reminder-delivery` passed sender and recipient binding, fixed notice, confirmed receipt settlement, cooldown and exact intentional exit. `git diff --check` passed.
+- [x] **NO REGRESSION** — The same control produced no notice for a healthy watcher, retained recovery alongside health and exercised only local fixture state.
+- [x] **LOCKSTEP** — Update the mdBook with the completed linked supervisor delivery control and its deployment boundary.
+- Commit: REASONBRAID-REPAIR-2193 (leaf PEER-COLLAB.7.3.1.9.7.4.4.1.2).

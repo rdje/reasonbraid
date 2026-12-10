@@ -540,6 +540,12 @@ enum MailboxListenerCommand {
         #[arg(long)]
         expect_native_session: Option<reasonbraid_cli::mailbox::ListenerNativeSession>,
     },
+    /// Resolve the canonical role and server for a reserved mailbox binding.
+    ReminderTarget {
+        /// Exact binding from the host's reservation.
+        #[arg(long)]
+        if_binding: String,
+    },
     /// Print local listener ownership as JSON.
     Status {
         /// Include the managed registration and last observed stream state.
@@ -2362,6 +2368,17 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             as_.as_deref(),
             explicit_server,
             expect_native_session.as_ref(),
+        ),
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::ReminderTarget { if_binding },
+        }) => reasonbraid_cli::mailbox::run_listener_reminder_target(
+            cfg,
+            &state,
+            as_.as_deref(),
+            explicit_server,
+            &if_binding,
         ),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {

@@ -54848,6 +54848,8 @@ silently promoted.
                     Run `listener_health_distinguishes_retained_native_exits`
                     and `native_session_exit_accepts_only_the_live_initial_supervisor_gap`
                     for the worker and supervisor-gap stop observations.
+                    Run `listener_reminder_target_requires_the_verified_saved_binding`
+                    for the exact saved role, origin, and alias controls.
                   Window: LinkedSpec released at 14:58 UTC in
                     `msg_01a260761f1a7ae28179458d87e17074`. SpecForge
                     confirmed actual IN at 15:01 UTC for its reserved
@@ -55059,8 +55061,8 @@ silently promoted.
                     reuse, omitted or stale observations and verified
                     intentional exit.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.3.5`
-                  Status: `pending` — resolve a reserved reminder's exact mailbox recipient.
-                  Owner: engineering, verified delivery addressing.
+                  Status: `done` — implemented exact recipient resolution for reserved reminders.
+                  Owner: engineering, REASONBRAID-REPAIR-2177 after clean `c87fb752b`.
                   Acceptance: resolve the scoped saved name to the
                     canonical role and origin through the CLI. Require
                     equality with the reserved mailbox binding and
@@ -55068,6 +55070,19 @@ silently promoted.
                     aliases whose text differs from the peer's public
                     enrollment name. Keep the session identity private.
                     Sending and recording the server receipt follow.
+                  Limits: formatting passed. The linked command control
+                    remains under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6`
+                  Status: `pending` — deliver reserved notices through an authorized host mailbox.
+                  Owner: engineering, verified reminder delivery.
+                  Acceptance: recheck the fresh reservation for the
+                    exact binding and resolve its canonical role and
+                    origin. Send through a separately configured host
+                    role on that same verified origin. Use the retained
+                    idempotency key so a transient failure or restart
+                    cannot create a duplicate notice. Require a
+                    verified server receipt. Keep isolated delivery
+                    checks separate from live fleet activation.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
                 Status: `pending` — qualify mandatory watcher rollout on all five harnesses.
                 Owner: engineering, rebuilt and live host verification.
@@ -55937,7 +55952,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.5` | `pending` | Resolve a reserved reminder to the exact canonical role and origin. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.6` | `pending` | Deliver a verified reservation through a separately authorized host mailbox. |
+| 1vin95 | `PEER-COLLAB.7.3.1.9.7.4.3.5` | `done` | Implemented exact reminder addressing with linked controls scheduled. |
 | 1vin94 | `PEER-COLLAB.7.3.1.9.7.4.3.4` | `done` | Verified durable reminder pacing and stable retry identity. |
 | 1vin93 | `PEER-COLLAB.7.3.1.9.7.4.3.3` | `done` | Verified private state publication and episode continuity across host processes. |
 | 1vin92 | `PEER-COLLAB.7.3.1.9.7.4.3.2` | `done` | Verified one compliance assessment per mailbox across enrolled scopes. |
@@ -103243,3 +103259,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --health-contract` and `--migration-contract` passed. Reservation remains an opt-in host operation.
 - [x] **LOCKSTEP** — Document the delay, retry interval, durable output and pending delivery in the mdBook.
 - Commit: REASONBRAID-REPAIR-2176 (leaf PEER-COLLAB.7.3.1.9.7.4.3.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.3.5
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2177 | Resolve the exact mailbox for a reserved reminder
+- Behavior: `rb mailbox listener reminder-target --if-binding` returns the canonical role and verified server for a matching saved alias and reservation binding. It refuses a missing or changed role or server before providing a target.
+- Limits: Implementation only. Formatting and parsing passed. Linked verification is queued under `PEER-COLLAB.7.3.1.9.7.4.2.2`. Delivery remains under `PEER-COLLAB.7.3.1.9.7.4.3.6`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The selected alias is local to the inspected CLI state. Treating its text as the public mailbox address could select a different role or the wrong origin after a rebind.
+- [x] **ADDRESSED** — Reuse the same verified role resolution as mailbox health and require the exact reservation binding before returning the canonical role and server.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py rustfmt --check --edition 2021 --config skip_children=true` passed on three Rust files. `git diff --check` passed. The linked assertions await the reserved window.
+- [x] **NO REGRESSION** — The new linked assertions cover a saved alias, changed role, changed origin and an unverified legacy entry. Existing health keeps the same verified role lookup.
+- [x] **LOCKSTEP** — Document the exact target command, input and report fields with the remaining linked verification and delivery limits.
+- Commit: REASONBRAID-REPAIR-2177 (leaf PEER-COLLAB.7.3.1.9.7.4.3.5).

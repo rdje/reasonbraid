@@ -1068,15 +1068,13 @@ pub fn run_listener_saved_roles(state: &StateFile, selected_role: Option<&str>) 
     format!("{}\n", json!({"roles": roles}))
 }
 
-/// Inspect local worker supervision for the exact saved role and origin.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub fn run_listener_health(
+fn verified_listener_role(
     cfg: &Config,
     state: &StateFile,
     selected_role: Option<&str>,
     explicit_server: bool,
-    expect_native_session: Option<&ListenerNativeSession>,
-) -> Result<String, CliError> {
+) -> Result<(ApiClient, PrincipalRef), CliError> {
     let name = mailbox_role_name(state, selected_role)?;
     validate_connect_name(name)?;
     if !state
@@ -1088,7 +1086,19 @@ pub fn run_listener_health(
             "Choose a saved mailbox role with a verified origin.".into(),
         ));
     }
-    let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
+    role_mailbox(cfg, state, Some(name), explicit_server)
+}
+
+/// Inspect local worker supervision for the exact saved role and origin.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub fn run_listener_health(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    expect_native_session: Option<&ListenerNativeSession>,
+) -> Result<String, CliError> {
+    let (api, role) = verified_listener_role(cfg, state, selected_role, explicit_server)?;
     let path = listener_path(cfg, &api, &role);
     let managed = path.join("managed");
     let observe_stop =
@@ -1113,6 +1123,26 @@ pub fn run_listener_health(
         health["native_pairing"] = native_pairing;
     }
     Ok(format!("{health}\n"))
+}
+
+/// Resolve the saved mailbox addressed by an exact observed binding.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub fn run_listener_reminder_target(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    expected_binding: &str,
+) -> Result<String, CliError> {
+    let (api, role) = verified_listener_role(cfg, state, selected_role, explicit_server)?;
+    let path = listener_path(cfg, &api, &role);
+    if path.file_name().and_then(std::ffi::OsStr::to_str) != Some(expected_binding) {
+        return Err(CliError::usage(
+            "The saved mailbox no longer matches the reserved binding.".into(),
+        ));
+    }
+    let target = json!({"binding": expected_binding, "role_id": role.id, "server": api.base});
+    Ok(format!("{target}\n"))
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]

@@ -71,6 +71,40 @@ impl Drop for Fixture {
 }
 
 #[test]
+fn listener_reminder_target_requires_the_verified_saved_binding() {
+    let mut fixture = Fixture::new("http://127.0.0.1:1".into());
+    let binding = fixture.binding.file_name().unwrap().to_str().unwrap();
+    let resolve = |state: &StateFile| {
+        run_listener_reminder_target(&fixture.cfg, state, Some("fixture"), false, binding)
+    };
+    let target: Value = serde_json::from_str(&resolve(&fixture.state).unwrap()).unwrap();
+    let saved_id = fixture.state.principals["fixture"].id.clone();
+    assert_eq!(
+        target,
+        json!({"binding": binding, "role_id": saved_id, "server": "http://127.0.0.1:1"})
+    );
+    fixture.state.principals.get_mut("fixture").unwrap().id = AgentRoleId::new().to_string();
+    assert!(resolve(&fixture.state)
+        .unwrap_err()
+        .to_string()
+        .contains("no longer matches"));
+
+    let saved = fixture.state.principals.get_mut("fixture").unwrap();
+    saved.id = saved_id;
+    saved.server = Some("http://127.0.0.1:2".into());
+    assert!(resolve(&fixture.state)
+        .unwrap_err()
+        .to_string()
+        .contains("no longer matches"));
+
+    fixture.state.principals.get_mut("fixture").unwrap().server = None;
+    assert!(resolve(&fixture.state)
+        .unwrap_err()
+        .to_string()
+        .contains("verified origin"));
+}
+
+#[test]
 fn listener_health_distinguishes_standalone_and_unverified_ownership() {
     let fixture = Fixture::new("http://127.0.0.1:1".into());
     let health = || {

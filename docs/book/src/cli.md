@@ -1663,7 +1663,19 @@ interval. The `reminders` array contains due reservations with the
 selected mailbox scope, an idempotency key and the next retry time.
 The host saves the reservation before reporting it. A newer verified
 exit or recovery clears the pending reservation, and stale or omitted
-evidence yields none. Delivery is pending.
+evidence yields none.
+
+Resolve the canonical recipient through the selected enrollment's saved
+alias and state directory. Use the binding returned in the reservation.
+
+```bash
+rb mailbox listener reminder-target --as myproject-agent --if-binding "$MAILBOX_BINDING"
+```
+
+The read-only command returns the binding, canonical `role_id` and
+saved `server` as JSON. It refuses to resolve a saved name whose role
+or server changed after the observation. The checkout implements
+recipient resolution. Linked verification and delivery remain pending.
 
 #### Start the mailbox supervisor at macOS system startup
 

@@ -1451,6 +1451,14 @@ other entries continue. Reports keep the onboarding link private.
 Dispatch and failure handling passed an isolated control. End-to-end
 migration with the rebuilt CLI and shared rollout remain pending.
 
+Run the end-to-end fixture from the checkout after rebuilding `rb`.
+It uses an isolated server and saved role, then checks the original
+alias and listener after restarting the host process.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --legacy-catalog
+```
+
 The host uses the saved origin and wake profile for each entry. Reconciliation
 preserves an existing listener or a recorded stop and recovers a missing
 supervisor for an eligible role. If one entry fails, the host reports that

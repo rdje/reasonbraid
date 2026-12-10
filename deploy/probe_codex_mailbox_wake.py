@@ -47,7 +47,7 @@ def timestamp(shift=0):
 
 
 @contextmanager
-def mailbox_fixture(role, sender, *, enrollment=None):
+def mailbox_fixture(role, sender, *, enrollment=None, on_identity=None):
     subscribers = set()
     messages = []
     lock = Lock()
@@ -81,6 +81,8 @@ def mailbox_fixture(role, sender, *, enrollment=None):
             if url.path == "/v1/messages/events":
                 self.stream("subscription_checks" not in parse_qs(url.query))
             elif url.path == "/v1/messages/identity" and enrollment is not None:
+                if on_identity is not None:
+                    on_identity(role)
                 name, tenant = enrollment
                 self.write_json({"name": name, "tenant_id": tenant, "principal_id": role})
             elif url.path in ("/v1/messages", "/v1/messages/metadata"):

@@ -184,11 +184,7 @@ def native_supervisor(job, work, log, login_registration):
                 wait_for(lambda: control("print", target).returncode != 0, "launchd to remove the fixture job")
 
 
-def probe(rb, work, launchd_mode, login_registration):
-    workspace = work / "workspace"
-    workspace.mkdir(mode=0o700)
-    state = work / "state"
-    state.mkdir(mode=0o700)
+def fixture_cli(rb, workspace, state):
     env = dict(os.environ, PATH=f"{rb.parent}{os.pathsep}{os.environ['PATH']}",
                NO_PROXY="127.0.0.1,localhost", REASONBRAID_CLI_STATE=str(state))
     env.pop("REASONBRAID_SERVER", None)
@@ -198,6 +194,88 @@ def probe(rb, work, launchd_mode, login_registration):
                                 input=input_text, text=True, capture_output=True, timeout=10)
         require(result.returncode == 0, result.stderr.strip() or result.stdout)
         return result.stdout
+
+    return cli, env
+
+
+def catalog_report(log, roles, after=0):
+    with log.open("rb") as reports:
+        reports.seek(after)
+        lines = reports.read().split(b"\n")
+    for line in reversed(lines[:-1]):
+        rows = json.loads(line).get("enrollments", [])
+        if [row["role"] for row in rows] == list(roles):
+            return rows
+    return None
+
+
+def probe_legacy_catalog(rb, work):
+    state = work / "state"
+    state.mkdir(mode=0o700)
+    cli, env = fixture_cli(rb, work, state)
+    alias = "legacy mailbox"
+    role, sender, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "ten"))
+    state_file = state / "state.json"
+    principal = {"kind": "role", "id": role, "tenant": tenant}
+    write_json(state_file, {"version": 1, "principals": {alias: principal}, "threads": {}})
+    identities = []
+
+    def status():
+        return json.loads(cli("listener", "status", "--as", alias, "--stream", "--owner"))
+
+    def saved_roles():
+        return json.loads(cli("listener", "saved-roles"))["roles"]
+
+    mailbox = mailbox_fixture(role, sender, enrollment=("canonical-peer", tenant), on_identity=identities.append)
+    with mailbox as (origin, _, _):
+        require(not saved_roles(), "The fixture must start without a verified origin")
+        link = f"{origin}/onboarding?tenant_id={tenant}"
+        catalog = work / "catalog.json"
+        log = work / "host.log"
+        write_json(catalog, {"enrollments": [{
+            "working_directory": str(work.relative_to(ROOT)), "state_directory": str(state.relative_to(ROOT)),
+            "role": alias, "onboarding_link": link,
+        }]})
+        command = [sys.executable, "-B", "deploy/supervise_mailboxes.py", "--catalog", str(catalog.relative_to(ROOT))]
+        try:
+            with local_supervisor(command, ROOT, env, log) as restart:
+                initial = wait_for(lambda: catalog_report(log, (alias,)), "legacy role's first catalog pass")
+                require(initial[0]["ok"], initial[0]["detail"])
+                before = status()
+                require(before["managed"] and before["stream"] == "ready" and before["owner"] is not None,
+                        "The migrated role did not get a managed listener")
+                snapshot = state_file.read_bytes()
+                migrated = json.loads(snapshot)["principals"]
+                require(migrated == {alias: {**principal, "server": origin}} and saved_roles() == [alias],
+                        "Migration changed the exact saved identity or left the origin unverified")
+
+                offset = log.stat().st_size
+                restart()
+                replay = wait_for(lambda: catalog_report(log, (alias,), offset), "legacy catalog pass after restart")
+                require(replay[0]["ok"] and status()["owner"] == before["owner"],
+                        "A repeated migration replaced the ready listener")
+                require(identities == [role] and state_file.read_bytes() == snapshot,
+                        "The restarted host reverified or changed a migrated role")
+                require(link not in log.read_text(encoding="utf-8"), "The host report disclosed the onboarding link")
+        finally:
+            if alias in saved_roles():
+                cli("listener", "stop", "--as", alias)
+
+                def released():
+                    observed = status()
+                    return not observed["owned"] and observed.get("supervisor_gap") is None
+
+                wait_for(released, "the migrated fixture's listener and supervisor to stop")
+
+    print("The host migrated the existing alias once and retained its ready listener across restart.")
+
+
+def probe(rb, work, launchd_mode, login_registration):
+    workspace = work / "workspace"
+    workspace.mkdir(mode=0o700)
+    state = work / "state"
+    state.mkdir(mode=0o700)
+    cli, env = fixture_cli(rb, workspace, state)
 
     def status(role):
         return json.loads(cli("listener", "status", "--stream", "--owner", "--harness", "--as", role))
@@ -242,14 +320,7 @@ def probe(rb, work, launchd_mode, login_registration):
             pending.replace(catalog)
 
         def report(*roles, after=0):
-            with log.open("rb") as reports:
-                reports.seek(after)
-                lines = reports.read().split(b"\n")
-            for line in reversed(lines[:-1]):
-                rows = json.loads(line).get("enrollments", [])
-                if [row["role"] for row in rows] == list(roles):
-                    return rows
-            return None
+            return catalog_report(log, roles, after)
 
         later_enrolled = False
         try:
@@ -335,6 +406,7 @@ def main():
     mode.add_argument("--launchd-native", dest="launchd", action="store_const", const="native",
                       help="restart a temporary macOS launchd job in the current login domain")
     mode.add_argument("--migration-contract", action="store_true", help="check the host's legacy migration dispatch")
+    mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
     parser.add_argument("--launchd-login-registration", action="store_true",
                         help="stage only the temporary launchd definition in the native per-user registration directory")
     args = parser.parse_args()
@@ -348,7 +420,10 @@ def main():
         return
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")
-    probe(rb, work, args.launchd, args.launchd_login_registration)
+    if args.legacy_catalog:
+        probe_legacy_catalog(rb, work)
+    else:
+        probe(rb, work, args.launchd, args.launchd_login_registration)
 
 
 if __name__ == "__main__":

@@ -53968,8 +53968,8 @@ silently promoted.
                     passed isolated recovery controls. Linked report control
                     remains in `PEER-COLLAB.7.3.1.9.7.3.1`.
               - ID: `PEER-COLLAB.7.3.1.9.7.1.9`
-                Status: `pending` — distinguish a missing pairing from a detected Kimi runtime.
-                Owner: engineering, priority with the RGX Codex pairing repair.
+                Status: `done` — distinguish a missing pairing from a detected Kimi runtime.
+                Owner: engineering, REASONBRAID-REPAIR-2136 after clean `27f2c5c0b`.
                 Reproduction: RGX's active Codex role reported `harness.kind`
                   of `kimi_code_cli` with `unpaired`, no `codex_wake`, and no
                   managed or owned listener in `msg_01a25d26c65a7ad2a39e61247bc2dbf8`.
@@ -53981,6 +53981,11 @@ silently promoted.
                   explicitly without guessing the active harness. Preserve
                   fields needed by existing paired consumers. Reproduce the
                   unpaired Codex scenario and update the CLI guide.
+                Qualification: the rebuilt CLI returned an unknown unpaired
+                  observation for the isolated Codex role. Focused checks
+                  preserved stream readiness and paired Kimi status, grant
+                  and pause. The original RGX route remains under
+                  `PEER-COLLAB.7.3.1.9.7.2.6`.
             - ID: `PEER-COLLAB.7.3.1.9.7.2`
               Status: `pending` — reconcile peers already enrolled.
               Owner: engineering, in-place wake activation.
@@ -55123,7 +55128,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.1.9` | `pending` | Make an unpaired Kimi observer distinguishable from a detected native harness. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify RGX's original Codex role and observe an arrival in ordinary idle. |
+| 1vin50 | `PEER-COLLAB.7.3.1.9.7.1.9` | `done` | An unpaired role reports unknown without a harness ID, and the linked Kimi check preserves pairing and wake status. |
 | 1vin49 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3` | `done` | The stock Pi probe restored the exact listener and queued mail by canonical role ID across multiple saved roles. |
 | 1vin48 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.2` | `done` | Linked Codex, Claude Code, Kimi Code and DSH ACP owner checks passed. |
 | 1vin47 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.1` | `done` | The stock Pi owner and the authenticated Web control supplied exact supervisor-gap evidence. |
@@ -55137,7 +55143,6 @@ silently promoted.
 | 1vin39 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.2` | `done` | The stock Desktop menu released and restored the exact listener with queued work and manual stop guarded. |
 | 1vin38 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.1` | `done` | The stock Desktop renderer reached the authenticated Fetch route and independent callers were refused. |
 | 1vin35 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.1` | `done` | The stock Desktop app resumed the exact session and reported identical plugin disposal for quit and process loss. |
-| 1vin36 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify RGX's original Codex role after two host clearances required manual resume. |
 | 1vin33 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.2` | `done` | The stock DSH Web browser owner released and restored its exact mailbox listener. |
 | 1vin31 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.1` | `done` | The stock DSH Web registry admitted the exact owner's direct command and refused unrelated and canceled dispatch. |
 | 1vin30 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3` | `done` | The linked stock DSH ACP profile passed exact close and return while preserving the listener on ordinary EOF. |
@@ -101877,3 +101882,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same linked test preserved worker registration, manual stop and exact legacy and native exit checks. The stock Pi probe preserved its current listener on `/reload` and abrupt loss. Formatting, Node syntax, Python parsing and `git diff --check` passed. The host slot was released after the two guarded commands finished.
 - [x] **LOCKSTEP** — Update the mdBook's CLI example, role and origin rules, and the stock Pi reproduction. Keep the pending harness diagnostic and peer wake cases distinct from the completed restart repair.
 - Commit: REASONBRAID-REPAIR-2135 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.1.9
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2136 | Scope the local harness status to saved evidence
+- Behavior: `rb mailbox listener status --harness` shows `unknown` and `unpaired` without `kind` when the selected role has no Kimi terminal pairing. A readable Kimi terminal pairing retains its existing fields. Kimi-specific results identify their observer, including an unavailable Kimi record. Other harness records and automatic wake setup remain separately visible.
+- Limits: The report describes the selected role's saved evidence. The checks used isolated state and a local mailbox fixture. RGX's exact original pairing and shared activation remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous checkout's `rb mailbox listener status --stream --harness --as fixture-codex` returned `kind: kimi_code_cli` with `reason: unpaired` and no `codex_wake`. The isolated state had one saved role on a loopback origin, a synthetic `CODEX_THREAD_ID` in the invocation, and no listener or native configuration. The collector emitted the Kimi kind even when its pairing record was absent.
+- [x] **ADDRESSED** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --lib mailbox::listener_tests::listener_status_keeps_ready_stream_when_native_records_are_invalid -- --exact --test-threads=1` passed one test in 4.88 seconds. It covered a ready stream with a missing wake profile, independent unreadable DSH and Kimi records, and unavailable worker or setup reports. The rebuilt CLI returned the corrected unknown status for the original fixture and omitted harness diagnostics without the flag.
+- [x] **NO REGRESSION** — Under the same host guard, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands host_connect_installs_a_kimi_grant_and_preserves_a_pause -- --exact --test-threads=1` passed one test in 1.91 seconds. The paired Kimi observer, lifecycle and grant remained visible, and the repeated connection preserved the pause. Formatting and `git diff --check` passed.
+- [x] **LOCKSTEP** — Update the mdBook's CLI status example and Kimi diagnostic scope. Build the book and check that the authored example renders.
+- Commit: REASONBRAID-REPAIR-2136 (leaf PEER-COLLAB.7.3.1.9.7.1.9).

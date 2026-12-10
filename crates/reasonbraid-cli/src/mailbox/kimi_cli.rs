@@ -296,12 +296,13 @@ pub(super) fn record_hook(path: &Path, launch_id: &str) -> Result<Option<String>
     Ok(None)
 }
 
-pub(super) fn status(path: &Path) -> Result<Value, CliError> {
-    let unknown = |reason| json!({"kind": "kimi_code_cli", "state": "unknown", "reason": reason});
+pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     let Some(bytes) = MailboxRecord::read(&path.join(RECORD))? else {
-        return Ok(unknown("unpaired"));
+        return Ok(None);
     };
     let pairing = Pairing::read(&bytes)?;
+    let unknown =
+        |reason| Some(json!({"kind": "kimi_code_cli", "state": "unknown", "reason": reason}));
     if pairing.launch_id.is_none() {
         return Ok(unknown("launch_unbound"));
     }
@@ -310,10 +311,10 @@ pub(super) fn status(path: &Path) -> Result<Value, CliError> {
     };
     let age = UtcTimestamp::now().unix_millis() - signal.unix_millis();
     if !matches!(observed.state, State::Closed) && !(0..=SIGNAL_TTL_MILLIS).contains(&age) {
-        return Ok(json!({
+        return Ok(Some(json!({
             "kind": "kimi_code_cli", "state": "unknown", "reason": "stale",
             "last_signal_at": signal,
-        }));
+        })));
     }
     let mut status = json!({
         "kind": "kimi_code_cli",
@@ -324,7 +325,7 @@ pub(super) fn status(path: &Path) -> Result<Value, CliError> {
     if let Some(source) = observed.source {
         status["source"] = json!(source);
     }
-    Ok(status)
+    Ok(Some(status))
 }
 
 pub(super) fn is_paired_session(path: &Path, session: &str) -> Result<bool, CliError> {

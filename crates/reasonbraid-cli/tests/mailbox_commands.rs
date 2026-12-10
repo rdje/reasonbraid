@@ -4585,6 +4585,8 @@ async fn host_connect_installs_a_kimi_grant_and_preserves_a_pause() {
     };
     let waiting = status().await;
     assert_eq!(waiting["stream"], "ready");
+    assert_eq!(waiting["harness"]["observer"], "kimi_code_cli");
+    assert_eq!(waiting["harness"]["kind"], "kimi_code_cli");
     assert_eq!(waiting["harness"]["reason"], "awaiting_hook");
     assert_eq!(waiting["harness"]["wake"]["state"], "awaiting_close");
     let signal = json!({

@@ -1047,12 +1047,21 @@ pub fn run_listener_status(
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 fn append_harness_status(path: &std::path::Path, status: &mut Value) {
-    status["harness"] = kimi_cli::status(path).unwrap_or_else(
-        |_| json!({"kind": "kimi_code_cli", "state": "unknown", "reason": "status_unavailable"}),
-    );
-    if let Some(wake) = native_status(kimi_managed_wake::status(path)) {
-        status["harness"]["wake"] = wake;
+    let kimi = kimi_cli::status(path);
+    let kimi_wake = native_status(kimi_managed_wake::status(path));
+    let has_kimi_observer = !matches!(&kimi, Ok(None)) || kimi_wake.is_some();
+    let mut harness = match kimi {
+        Ok(Some(observation)) => observation,
+        Ok(None) => json!({"state": "unknown", "reason": "unpaired"}),
+        Err(_) => json!({"state": "unknown", "reason": "status_unavailable"}),
+    };
+    if has_kimi_observer {
+        harness["observer"] = json!("kimi_code_cli");
     }
+    if let Some(wake) = kimi_wake {
+        harness["wake"] = wake;
+    }
+    status["harness"] = harness;
     for (field, observation) in [
         ("codex_wake", codex_wake::managed::status(path)),
         ("claude_terminal", claude_terminal::status(path)),

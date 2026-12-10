@@ -177,10 +177,6 @@ fn listener_status_keeps_ready_stream_when_native_records_are_invalid() {
     let _worker = MailboxRecord::open(&fixture.managed).unwrap();
     let stream = MailboxRecord::open(&fixture.managed.join("stream")).unwrap();
     stream.publish(br#""ready""#).unwrap();
-    let dsh = MailboxRecord::open(&fixture.binding.join("dsh-managed-wake")).unwrap();
-    dsh.publish(b"{").unwrap();
-    let reconcile = MailboxRecord::open(&fixture.managed.join("wake-reconcile")).unwrap();
-    reconcile.publish(br#""verifying""#).unwrap();
     let observe = || {
         let report = run_listener_status(
             &fixture.cfg,
@@ -194,9 +190,28 @@ fn listener_status_keeps_ready_stream_when_native_records_are_invalid() {
         .unwrap();
         serde_json::from_str::<Value>(&report).unwrap()
     };
+    {
+        let _missing = MailboxRecord::open(&fixture.binding.join(WAKE_PROFILE_MISSING)).unwrap();
+        let unpaired = observe();
+        assert_eq!(unpaired["stream"], "ready");
+        assert_eq!(
+            unpaired["harness"],
+            json!({"state": "unknown", "reason": "unpaired"})
+        );
+        assert_eq!(unpaired["automatic_wake"], "profile_required");
+        assert!(unpaired.get("codex_wake").is_none());
+    }
+
+    let dsh = MailboxRecord::open(&fixture.binding.join("dsh-managed-wake")).unwrap();
+    dsh.publish(b"{").unwrap();
+    let reconcile = MailboxRecord::open(&fixture.managed.join("wake-reconcile")).unwrap();
+    reconcile.publish(br#""verifying""#).unwrap();
     let partial = observe();
     assert_eq!(partial["stream"], "ready");
-    assert_eq!(partial["harness"]["reason"], "unpaired");
+    assert_eq!(
+        partial["harness"],
+        json!({"state": "unknown", "reason": "unpaired"})
+    );
     assert_eq!(partial["automatic_wake"], "verifying");
     assert_eq!(
         partial["dsh_wake"],
@@ -211,8 +226,10 @@ fn listener_status_keeps_ready_stream_when_native_records_are_invalid() {
     registration.publish(b"{").unwrap();
     let partial = observe();
     assert_eq!(partial["stream"], "ready");
-    assert_eq!(partial["harness"]["state"], "unknown");
-    assert_eq!(partial["harness"]["reason"], "status_unavailable");
+    assert_eq!(
+        partial["harness"],
+        json!({"observer": "kimi_code_cli", "state": "unknown", "reason": "status_unavailable"})
+    );
     assert_eq!(partial["automatic_wake"], "status_unavailable");
     assert_eq!(partial["dsh_wake"]["state"], "unavailable");
     assert_eq!(

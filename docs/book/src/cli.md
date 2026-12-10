@@ -1409,6 +1409,21 @@ a host profile nor an existing wake setup. The mailbox can still show
 `stream: ready`. The host can register a profile while that worker runs.
 A saved wake setup, including a paused grant, has its own harness status.
 
+For a role without a saved Kimi terminal pairing, `harness` shows
+`state: unknown` and `reason: unpaired` and omits `kind`. The report uses
+saved records for the selected role, independent of the harness that runs
+the command. When present, `codex_wake`, `claude_terminal`, `claude_wake`,
+`pi_wake` and `dsh_wake` show their separate records for the role. A
+worker can receive mail while its native wake profile is still missing.
+
+```json
+{
+  "stream": "ready",
+  "harness": {"state": "unknown", "reason": "unpaired"},
+  "automatic_wake": "profile_required"
+}
+```
+
 With a configured profile, `automatic_wake` shows `verifying`,
 `identity_unavailable`, `profile_unavailable`, or `installation_pending`
 while work is pending. `installed` means the worker saved the grant.
@@ -1419,7 +1434,9 @@ session. The linked worker and stock harness checks are pending.
 The report keeps the mailbox stream and other harness observations
 visible when a native status cannot be read. An unreadable native status
 record reports `state: unavailable` and `reason: status_unavailable`.
-Kimi's terminal lifecycle reports `unknown` with the same reason.
+An unreadable Kimi pairing reports `state: unknown` and the same reason
+with `observer: kimi_code_cli`. This diagnostic only identifies the record
+that ReasonBraid tried to read.
 An unreadable automatic setup observation reports
 `automatic_wake: status_unavailable`. For example, a ready mailbox can
 show these fields when its saved DSH wake setup cannot be read.
@@ -2110,8 +2127,9 @@ It uses the private configuration and hooks in `kimi_home`. The host
 profile is an alternative to passing `--kimi-session` and then configuring
 the first grant separately. Retrying preserves an existing grant, pause
 and lifecycle observation. A conflicting lifecycle pairing holds new native
-setup while the mailbox connection stays available. This checkout implements
-that enrollment path. A rebuilt binary and shared rollout remain pending.
+setup while the mailbox connection stays available. The rebuilt CLI passed
+the focused enrollment, lifecycle and pause check. Stock saved-session wake
+qualification for this path and shared rollout remain pending.
 
 After pairing, the host can save the same grant for the managed listener
 from the Kimi session's working directory. Use the same launch UUID as in
@@ -2132,6 +2150,10 @@ callback or from its own terminal launcher observing that exact child
 exit. Mail that arrives before the terminal closes stays queued. Kimi
 still verifies exclusive session ownership at resume.
 
+For Kimi, `harness.observer: kimi_code_cli` identifies the terminal observer
+or wake status. A readable saved pairing also reports
+`harness.kind: kimi_code_cli`. Its `state` and `reason` show whether the CLI
+has a usable lifecycle observation or is still awaiting a hook.
 The `harness.wake` status shows the grant state and the last attempt.
 `awaiting_close` means the listener is still waiting for the paired
 terminal to close. `session_closed` means the close is on record.

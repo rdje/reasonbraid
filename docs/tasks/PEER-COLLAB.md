@@ -54948,8 +54948,8 @@ silently promoted.
                         fixture role, persisted a report and ledger, and
                         refused an unignored path and catalog collision.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.2`
-                      Status: `pending` — exercise standing supervision across restart in a separate peer worktree.
-                      Owner: engineering, scoped restart and intentional stop qualification.
+                      Status: `done` — qualified standing supervision across restart in a separate peer worktree.
+                      Owner: engineering, REASONBRAID-REPAIR-2190 after clean `ae9fe2aa8`.
                       Acceptance: use the actual prepared CLI and emitted
                         command against a separate authorized fixture Git
                         root. Verify an existing ready worker is reused,
@@ -54958,6 +54958,12 @@ silently promoted.
                         isolated macOS login-domain job where available.
                         Keep system-domain boot and real enrollments under
                         their existing owners.
+                      Evidence: the linked CLI and emitted scoped command
+                        retained the live worker and an explicit stop after
+                        restart and found a later role. The native macOS
+                        login-domain job passed the same control and left
+                        no registration or staged job file. The ordinary
+                        generated command replay also passed.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3`
                       Status: `pending` — automatically include verified new and previously enrolled worktree roles.
                       Owner: engineering, authorized local enrollment discovery and rollout.
@@ -54969,6 +54975,17 @@ silently promoted.
                         conflicting and explicitly stopped bindings from
                         automatic restart. Keep system registration and
                         fleet qualification under their existing owners.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.1`
+                        Status: `pending` — discover roles in a worktree's exact authorized saved store.
+                        Owner: engineering, standing enrollment discovery.
+                        Acceptance: support selecting a verified, private
+                          ignored store through the scoped supervisor and
+                          its startup definition. Reuse verified saved-role
+                          discovery each pass so former and later
+                          enrollments use the same job. Preserve explicit
+                          stops, catalog mode and report collision guards.
+                          Native-session expectations and host-wide job
+                          registration remain part of the parent.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56227,7 +56244,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.2` | `pending` | Verify an exact peer worktree's standing supervisor and retained stops across restart. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.1` | `pending` | Start role discovery against the exact saved store authorized for a peer worktree. |
+| 1vin110 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.2` | `done` | Verified command and native macOS scoped restart, retained stop, new enrollment and cleanup. |
 | 1vin109 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.1` | `done` | Verified distinct worktree startup definitions and an emitted command's scoped recovery and compliance. |
 | 1vin108 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.2` | `done` | Verified private worktree reports, saved state separation and report replacement handling. |
 | 1vin107 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.1` | `done` | Verified scoped compliance persistence, delivery, settlement and the generated-path guard. |
@@ -103718,3 +103736,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The `--worktree-health-contract` and `--report-contract` controls passed. The ordinary startup command kept its previous arguments and behavior.
 - [x] **LOCKSTEP** — Document the scoped startup invocation, paths, label and verification boundary.
 - Commit: REASONBRAID-REPAIR-2189 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2190 | Qualify native restart in the peer worktree
+- Behavior: the exact scoped startup job retains a ready listener and explicit stop across supervisor restart, and discovers a role enrolled afterward.
+- Limits: linked fixture and macOS login-domain qualification. System-domain boot and live enrollment rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The existing restart control exercised the host checkout. The peer worktree renderer had executed its emitted command only once with a fixture CLI.
+- [x] **ADDRESSED** — Reuse the linked restart control inside a separate fixture Git root, running the scoped generated command and a temporary native login-domain job.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-native --worktree-startup --launchd-login-registration` passed linked ownership, restart, exact stop and later enrollment controls. The unique job and staged metadata were absent after cleanup. `git diff --check` passed.
+- [x] **NO REGRESSION** — Both the scoped `--launchd --worktree-startup` and ordinary `--launchd` generated-command replay passed.
+- [x] **LOCKSTEP** — Document the native scoped test, actual restart behavior and remaining system startup and fleet rollout.
+- Commit: REASONBRAID-REPAIR-2190 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.2).

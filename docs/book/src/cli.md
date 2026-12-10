@@ -1902,8 +1902,20 @@ Its label is stable at that path and distinct from other worktree jobs.
 Use the rendered `Label` for that job's native definition filename and
 `launchctl print` target. A separate Git-root fixture ran the emitted
 command and wrote recovery and health reports and a ledger into the
-selected worktree. Scoped native restart, system startup and automatic
-fleet rollout remain to be verified.
+selected worktree. The scoped macOS login-domain test also ran with the
+linked CLI and fixture mailboxes. launchd replaced the supervisor and
+preserved the ready listener's owner and an explicit stop. The new
+supervisor discovered a mailbox enrolled after restart. The probe
+removed its temporary native registration.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py \
+  --launchd-native --worktree-startup --launchd-login-registration
+```
+
+Run the test from the ReasonBraid checkout. It needs the prepared CLI,
+a macOS login domain and access to the project volume. System startup
+and automatic fleet rollout remain to be verified.
 
 The host administrator registers the definition in launchd's system
 domain. macOS keeps the registration in its system LaunchDaemons

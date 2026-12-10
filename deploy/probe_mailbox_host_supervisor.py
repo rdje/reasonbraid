@@ -937,12 +937,13 @@ def probe_startup_compliance(work):
     print("Ordinary and distinct worktree macOS definitions ran the configured recovery and compliance fixture.")
 
 
-def launchd_definition(catalog, work, env, log):
-    log_path = str(log.relative_to(ROOT))
+def launchd_definition(catalog, work, env, log, *, scope=ROOT):
+    log_path = str(log.relative_to(scope))
+    command = [sys.executable, "-B", str(ROOT / "deploy/render_mailbox_launch_daemon.py"),
+               "--catalog", str(catalog.relative_to(scope)), "--report-file", log_path]
+    scoped = ["--worktree"] if scope != ROOT else []
     result = subprocess.run(
-        ["python3", "-B", "deploy/render_mailbox_launch_daemon.py", "--catalog", str(catalog.relative_to(ROOT)),
-         "--report-file", log_path],
-        cwd=ROOT, env=env, capture_output=True, timeout=10, check=True,
+        [*command, *scoped], cwd=scope, env=env, capture_output=True, timeout=10, check=True,
     )
     plist = work / "mailbox-host.plist"
     plist.write_bytes(result.stdout)
@@ -950,7 +951,9 @@ def launchd_definition(catalog, work, env, log):
     job = plistlib.loads(result.stdout)
     require(job["UserName"] == pwd.getpwuid(os.geteuid()).pw_name and job["RunAtLoad"] and job["KeepAlive"],
             "The startup job did not retain the non-root owner and supervisor lifetime")
-    require(job["ProgramArguments"][-2:] == ["--report-file", log_path]
+    trailing = ["--report-file", log_path, *scoped]
+    require(job["ProgramArguments"][-len(trailing):] == trailing
+            and job["WorkingDirectory"] == str(scope)
             and not {"StandardOutPath", "StandardErrorPath"} & job.keys()
             and log.parent.stat().st_dev == ROOT.stat().st_dev,
             "The supervisor must open its same-volume report after launch")
@@ -1246,10 +1249,15 @@ def probe_legacy_catalog(rb, work, *, worktree=False):
     print("The host migrated the existing alias once and retained its ready listener across restart.")
 
 
-def probe(rb, work, launchd_mode, login_registration):
-    workspace = work / "workspace"
-    workspace.mkdir(mode=0o700)
-    state = work / "state"
+def probe(rb, work, launchd_mode, login_registration, *, scoped=False):
+    if scoped:
+        scope = workspace = work / "peer"
+        data = fixture_worktree(scope)
+    else:
+        scope, data = ROOT, work
+        workspace = work / "workspace"
+        workspace.mkdir(mode=0o700)
+    state = data / "state"
     state.mkdir(mode=0o700)
     cli, env = fixture_cli(rb, workspace, state)
 
@@ -1282,13 +1290,13 @@ def probe(rb, work, launchd_mode, login_registration):
             wait_for(released, f"{role}'s listener and supervisor to stop")
 
         def entry(role):
-            scope = {"working_directory": str(workspace.relative_to(ROOT)),
-                     "state_directory": str(state.relative_to(ROOT))}
+            enrollment = {"working_directory": str(workspace.relative_to(scope)),
+                          "state_directory": str(state.relative_to(scope))}
             if role is not None:
-                scope["role"] = role
-            return scope
+                enrollment["role"] = role
+            return enrollment
 
-        catalog = work / "catalog.json"
+        catalog = data / "catalog.json"
 
         def publish(*roles):
             pending = catalog.with_suffix(".pending")
@@ -1303,26 +1311,29 @@ def probe(rb, work, launchd_mode, login_registration):
             cli("listener", "start", "--as", "host-stopped")
             stop("host-stopped")
             publish("not-enrolled", "host-stopped")
-            command = ["python3", "-B", "deploy/supervise_mailboxes.py", "--catalog", str(catalog.relative_to(ROOT))]
+            command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
+                       "--catalog", str(catalog.relative_to(scope))]
+            if scoped:
+                command.append("--worktree")
             host_env = dict(env, REASONBRAID_SERVER="http://127.0.0.1:1",
                             REASONBRAID_CODEX_ONBOARDING_PROFILE="target/unavailable-onboarding.json")
             catalog.chmod(0o644)
-            refused = subprocess.run([*command, "--once"], cwd=ROOT, env=host_env, capture_output=True,
+            refused = subprocess.run([*command, "--once"], cwd=scope, env=host_env, capture_output=True,
                                      text=True, timeout=5)
             require(refused.returncode == 2 and "error" in json.loads(refused.stdout),
                     "The supervisor accepted a catalog readable by other users")
             catalog.chmod(0o600)
 
-            log = work / "host.log"
+            log = data / "host.log"
             if launchd_mode:
                 log.write_text("unchanged\n", encoding="utf-8")
                 log.chmod(0o644)
-                refused = subprocess.run([*command, "--once", "--report-file", str(log.relative_to(ROOT))],
-                                         cwd=ROOT, env=host_env, capture_output=True, text=True, timeout=5)
+                refused = subprocess.run([*command, "--once", "--report-file", str(log.relative_to(scope))],
+                                         cwd=scope, env=host_env, capture_output=True, text=True, timeout=5)
                 require(refused.returncode == 2 and log.read_text(encoding="utf-8") == "unchanged\n",
                         "The supervisor wrote to a report readable by other users")
                 log.unlink()
-                job = launchd_definition(catalog, work, host_env, log)
+                job = launchd_definition(catalog, work, host_env, log, scope=scope)
             else:
                 job = None
             if launchd_mode == "native":
@@ -1393,9 +1404,13 @@ def main():
     mode.add_argument("--worktree-legacy-catalog", action="store_true", help="recover a legacy role in an explicit worktree")
     parser.add_argument("--launchd-login-registration", action="store_true",
                         help="stage only the temporary launchd definition in the native per-user registration directory")
+    parser.add_argument("--worktree-startup", action="store_true",
+                        help="run the generated startup probe in a separate fixture Git worktree")
     args = parser.parse_args()
     if args.launchd_login_registration and args.launchd != "native":
         parser.error("--launchd-login-registration requires --launchd-native")
+    if args.worktree_startup and args.launchd is None:
+        parser.error("--worktree-startup requires --launchd or --launchd-native")
     os.umask(0o077)
     work = Path(mkdtemp(prefix="mailbox-host-supervisor.", dir=local_directory(ROOT, "target")))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
@@ -1428,7 +1443,7 @@ def main():
     elif args.legacy_catalog or args.worktree_legacy_catalog:
         probe_legacy_catalog(rb, work, worktree=args.worktree_legacy_catalog)
     else:
-        probe(rb, work, args.launchd, args.launchd_login_registration)
+        probe(rb, work, args.launchd, args.launchd_login_registration, scoped=args.worktree_startup)
 
 
 if __name__ == "__main__":

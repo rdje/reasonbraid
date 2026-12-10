@@ -54295,6 +54295,18 @@ silently promoted.
                     through the 30-second discovery interval and grant
                     installation. Stock post-idle delivery and quota
                     receipt controls remain in the parent.
+                - ID: `PEER-COLLAB.7.3.1.9.7.3.1.2`
+                  Status: `done` — qualify linked Codex admission and quota receipts.
+                  Owner: engineering, REASONBRAID-REPAIR-2139 after clean `4f2e5aa45`.
+                  Acceptance: exercise the rebuilt CLI's exact admission,
+                    hold, settlement and quota retry through the existing
+                    linked fixtures. Keep stock first-enrollment delivery
+                    as a subsequent native check.
+                  Qualification: the exact linked CLI check passed with
+                    ordinary-idle and saved-thread admission, approval and
+                    queued-input holds, terminal receipt settlement and
+                    one eligible quota retry. Stock delivery remains in
+                    the parent.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.2`
                 Status: `pending` — qualify the rebuilt Claude Code enrollment path.
                 Owner: engineering, coordinated compiler window.
@@ -55164,7 +55176,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.1` | `pending` | Qualify Codex admission and quota receipts, then an arrival in a stock thread paired at enrollment. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.1` | `pending` | Confirm a mailbox arrival can wake a stock Codex thread paired at enrollment. |
+| 1vin53 | `PEER-COLLAB.7.3.1.9.7.3.1.2` | `done` | Linked Codex admission, terminal receipt and quota recovery checks passed. |
 | 1vin52 | `PEER-COLLAB.7.3.1.9.7.3.1.1` | `done` | Linked Codex enrollment, reconciliation, and post-start discovery passed with one ready stream. |
 | 1vin51 | `PEER-COLLAB.7.3.1.9.7.2.6.1` | `done` | Confirmed the follow-up remains queued and requested the exact authorized route. |
 | 1vin36 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify the original Codex route and ordinary-idle wake when RGX returns. |
@@ -101957,3 +101970,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The already-rebuilt linked `mailbox_commands` binary passed the exact `host_connect_installs_a_codex_grant_and_preserves_a_pause` and `listener_reconcile_uses_the_canonical_role_and_preserves_a_stop` selections in 2.55 and 1.97 seconds. They preserved the saved role, scoped enrollment, grant pause across restart, and operator stop. The independent unreadable-record check passed under REASONBRAID-REPAIR-2136. Formatting and `git diff --check` passed.
 - [x] **LOCKSTEP** — Update the mdBook's enrollment and reconciliation sections with the linked scope and remaining stock qualification. Rebuild the authored chapter.
 - Commit: REASONBRAID-REPAIR-2138 (leaf PEER-COLLAB.7.3.1.9.7.3.1.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.1.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2139 | Qualify the linked Codex admission and quota receipt
+- Behavior: The rebuilt CLI admitted ordinary-idle and saved-thread wakes, respected holds, settled terminal receipts, and admitted at most one retry for an eligible quota rejection after exact recovery evidence.
+- Limits: The test uses an isolated mailbox and simulated App Server responses. Stock post-idle delivery from initial enrollment remains pending.
+- Documentation: current
+- [x] **ROOT CAUSE** — The Codex enrollment qualification listed a separate linked admission check. The new and existing role configuration checks established the grant, stream and pause without exercising its native receipt protocol.
+- [x] **ADDRESSED** — Ran `codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns` as an exact selection with `--test-threads=1` on the existing linked `mailbox_commands` binary. One test passed in 4.48 seconds. To rebuild that selection, use `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns -- --exact --test-threads=1`.
+- [x] **NO REGRESSION** — The same linked test covered approval and existing-input holds, interrupted and failed turn handling, an exact quota-only denial, a changed grant or account, missing permission, rechecking permission before enqueue, and suppressing a second retry. The fixture checked the fixed inbox prompt independently of the mail body.
+- [x] **LOCKSTEP** — Record the rebuilt receipt and account recovery checks in the mdBook's Codex wake chapter, with the isolated test scope.
+- Commit: REASONBRAID-REPAIR-2139 (leaf PEER-COLLAB.7.3.1.9.7.3.1.2).

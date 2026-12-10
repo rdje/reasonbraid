@@ -1562,7 +1562,9 @@ checks the rejected turn's full saved item page, the original grant and
 the message's eligibility. It saves the retry receipt before asking Codex
 to enqueue. Grant changes or another quota rejection keep the receipt
 held. Pending receipts saved without the original grant scope stay held.
-Rebuilt CLI verification is pending.
+The rebuilt CLI passed linked controls for ordinary-idle and saved-thread
+admission, terminal receipt settlement and the single quota retry using
+an isolated mailbox and simulated App Server.
 
 When Codex returns an account identity and explicitly denies ordinary
 usage, the checkout records that evidence with the pending receipt. It
@@ -1575,7 +1577,8 @@ explicitly restores ordinary usage for the recorded account. It checks
 the exact saved wake and reads the permission again just before enqueue.
 The paired thread can still be in `systemError` for that same rejected
 turn. A different account, missing permission or a newer failed turn
-keeps the original wake held.
+keeps the original wake held. The linked CLI check also verified that
+permission withdrawn just before enqueue keeps the wake held.
 
 Earlier builds saved only the mailbox ID after settlement. An unread
 message can still have a settled wake. The listener keeps that wake's

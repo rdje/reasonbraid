@@ -1465,8 +1465,10 @@ lease. For example, the worker can display this result.
 
 An `executable_unavailable` failure means the worker could not start Pi.
 `native_owner_unconfirmed` means the worker could not verify its child's
-exact lease before the startup deadline. Check the trusted project
-follower in the enrolled working directory if that deadline expires.
+exact lease before the startup deadline. The worker stops that child.
+In the stock no-follower trial, the same mailbox stayed ready and kept
+the question queued. Check the trusted project follower in the enrolled
+working directory if that deadline expires.
 `pi_wake.state` describes the grant, and `retained_phase` describes the
 saved session. An inactive grant includes `pi_wake.hold_reason` as
 `paused`, `expired`, `not_yet_active`, `grant_unavailable` or
@@ -1493,6 +1495,14 @@ queued. The probe uses stock Pi 1.8.0 and loopback fixtures.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py
+```
+
+The startup-timeout variant omits the follower and verifies that the
+worker reaps its stock child. It checks the original mailbox binding,
+queued question and native closure through the timeout.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --unclaimed-owner
 ```
 
 #### Configure the trusted Pi extension with an inline grant

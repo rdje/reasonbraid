@@ -54433,6 +54433,21 @@ silently promoted.
                     settled the original receipt, and recorded a new
                     ordinary close. Negative launch and native relocation
                     controls remain in the parent.
+                - ID: `PEER-COLLAB.7.3.1.9.7.3.4.4`
+                  Status: `done` — verify a stock Pi child without a native owner claim.
+                  Owner: engineering, REASONBRAID-REPAIR-2145 after clean `8d94f6afe`.
+                  Acceptance: exercise a stock managed launch from a
+                    saved ordinary close with no follower to claim the
+                    lease. Verify the worker reports the exact startup
+                    diagnostic, reaps its child and preserves the ready
+                    mailbox and queued message. Keep the fixture stream
+                    alive through the startup deadline.
+                  Qualification: stock Pi 1.8.0 started without a
+                    follower. The worker reported
+                    `native_owner_unconfirmed`, reaped its exact child
+                    and kept the mailbox ready. The original message
+                    remained queued, with no pending receipt or model
+                    request.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.5`
                 Status: `pending` — qualify the rebuilt DSH enrollment path.
                 Owner: engineering, coordinated compiler window and stock ACP control.
@@ -55257,7 +55272,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Qualify Pi's native launch failures and listener stop, then the stock relocation preparation. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Qualify active Pi contender, interruption and listener stop, then prepare a stock relocation. |
+| 1vin59 | `PEER-COLLAB.7.3.1.9.7.3.4.4` | `done` | The worker diagnosed and reaped a stock Pi process without a native owner claim. |
 | 1vin58 | `PEER-COLLAB.7.3.1.9.7.3.4.3` | `done` | The rebuilt worker launched stock Pi, confirmed its native lease, and settled the exact arrival. |
 | 1vin57 | `PEER-COLLAB.7.3.1.9.7.3.4.2` | `done` | Linked Pi grant, lease, executable diagnostic and relocation adoption checks passed. |
 | 1vin56 | `PEER-COLLAB.7.3.1.9.7.3.3.1` | `done` | Linked Kimi grant and expiry passed, and stock Kimi woke the exact saved session after departure. |
@@ -102128,3 +102144,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same test kept the original listener registration and ready stream throughout wake, retained the exact session file, and kept the original message queued. The linked Pi grant and lease checks remain recorded in REASONBRAID-REPAIR-2143. Python parsing and `git diff --check` passed.
 - [x] **LOCKSTEP** — Record the stock version, actual worker launch, native lease and receipt verification, and the reproduction in the mdBook.
 - Commit: REASONBRAID-REPAIR-2144 (leaf PEER-COLLAB.7.3.1.9.7.3.4.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.4.4
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2145 | Verify stock Pi native-owner timeout and cleanup
+- Behavior: The rebuilt worker detected that its stock Pi child had no exact native owner claim by the startup deadline. It reported `native_owner_unconfirmed`, reaped that child, and kept the original listener ready with the message queued.
+- Limits: The test uses an isolated stock Pi 1.8.0 session without a trusted follower, a loopback mailbox and a synthetic provider. An active owner's interruption and an explicit listener stop remain separate controls.
+- Documentation: current
+- [x] **ROOT CAUSE** — The stock success check enrolled a trusted follower and therefore exercised a claimed owner. The unclaimed path needed a real Pi child and a fixture subscription that outlives the 30-second startup deadline. The fixture now sends the server contract's ten-second heartbeat.
+- [x] **ADDRESSED** — Under the host memory guard, `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --unclaimed-owner` exited 0 with stock Pi 1.8.0. It verified the worker's direct child and enrolled session path, observed `native_owner_unconfirmed`, and confirmed that specific child had exited and been reaped. The listener retained its original registration and ordinary close. The message stayed queued with no model request or pending receipt.
+- [x] **NO REGRESSION** — Under the same guard, the default `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py` run confirmed an exact stock native owner, settled one arrival and retained ordinary close. Python parsing and `git diff --check` passed.
+- [x] **LOCKSTEP** — Document the timeout diagnostic, observed child cleanup and exact stock reproduction in the mdBook.
+- Commit: REASONBRAID-REPAIR-2145 (leaf PEER-COLLAB.7.3.1.9.7.3.4.4).

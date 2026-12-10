@@ -106,11 +106,17 @@ def mailbox_fixture(role, sender, *, enrollment=None):
                 self.wfile.flush()
                 if one_shot:
                     one_shot_ready.set()
+                heartbeat_at = monotonic() + 10
                 while not stopping.is_set():
-                    try:
-                        notice = notices.get(timeout=0.1)
-                    except Empty:
-                        continue
+                    remaining = heartbeat_at - monotonic()
+                    if remaining <= 0:
+                        notice = b"event: heartbeat\ndata: {}\n\n"
+                        heartbeat_at = monotonic() + 10
+                    else:
+                        try:
+                            notice = notices.get(timeout=min(0.1, remaining))
+                        except Empty:
+                            continue
                     self.wfile.write(notice)
                     self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError):

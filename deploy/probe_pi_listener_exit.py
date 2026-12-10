@@ -82,8 +82,8 @@ def write_json(path, value):
     path.write_text(json.dumps(value) + "\n", encoding="utf-8")
 
 
-def wait_for(predicate, description, terminal=None):
-    deadline = time.monotonic() + 10
+def wait_for(predicate, description, terminal=None, *, timeout=10):
+    deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if terminal:
             terminal.drain()

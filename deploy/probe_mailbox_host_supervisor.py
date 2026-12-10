@@ -631,6 +631,84 @@ def probe_reminder_delivery(work):
     print("The standing service recovers and observes every pass and isolates ledger errors from recovery.")
 
 
+def probe_startup_compliance(work):
+    private = work / "compliance"
+    private.mkdir(mode=0o700)
+    sender_state = work / "sender"
+    sender_state.mkdir(mode=0o700)
+    binary_dir = work / "bin"
+    binary_dir.mkdir(mode=0o700)
+    catalog = work / "startup-catalog.json"
+    report_file = work / "startup-report.jsonl"
+    scope = {"working_directory": ".", "state_directory": str(work.relative_to(ROOT))}
+    native_session = "pi:startup-compliance-fixture"
+    write_json(catalog, {
+        "enrollments": [{**scope, "role": "fixture-peer", "native_session": native_session}],
+        "reminder_senders": [{
+            **scope, "state_directory": str(sender_state.relative_to(ROOT)), "role": "fixture-sender",
+            "sender_id": f"rol_{uuid4()}", "tenant_id": f"ten_{uuid4()}", "server": "https://startup.invalid",
+        }],
+    })
+    write_json(binary_dir / "health.json", {
+        "binding": sha256(b"startup compliance fixture").hexdigest(),
+        "supervision": {"state": "supervised"},
+        "native_pairing": {"harness": "pi", "state": "matching"},
+        "lifecycle": {"state": "clear"},
+    })
+    shim = binary_dir / "rb"
+    shim.write_text('#!/bin/sh\n'
+                    'test "$1 $2" = "mailbox listener" || exit 90\n'
+                    'if [ "$4" = "--help" ]; then\n'
+                    '  case "$3" in saved-roles|health|reminder-target|send-reminder) '
+                    'test "$3" != "$PROBE_UNSUPPORTED";; *) exit 91;; esac\n'
+                    '  exit $?\n'
+                    'fi\n'
+                    'case "$3 $4 $5" in\n'
+                    '  "start --as=fixture-peer --preserve-stop") exit 0;;\n'
+                    f'  "health --as=fixture-peer --expect-native-session={native_session}") '
+                    'exec cat "$(dirname "$0")/health.json";;\n'
+                    '  *) exit 92;;\n'
+                    'esac\n', encoding="utf-8")
+    shim.chmod(0o700)
+    env = dict(os.environ, PATH=f"{binary_dir}{os.pathsep}{os.environ['PATH']}", PROBE_UNSUPPORTED="")
+    renderer = [sys.executable, "-B", "deploy/render_mailbox_launch_daemon.py",
+                "--catalog", str(catalog.relative_to(ROOT)), "--report-file", str(report_file.relative_to(ROOT))]
+    options = ["--compliance-state-dir", str(private.relative_to(ROOT)), "--reserve-reminders", "60", "900",
+               "--send-reminders"]
+
+    def render(arguments, *, unsupported=""):
+        return subprocess.run([*renderer, *arguments], cwd=ROOT, env=dict(env, PROBE_UNSUPPORTED=unsupported),
+                              capture_output=True, timeout=10)
+
+    default = render([])
+    require(default.returncode == 0, default.stderr.decode())
+    base = plistlib.loads(default.stdout)["ProgramArguments"]
+    require(base[-2:] == ["--report-file", str(report_file.relative_to(ROOT))],
+            "Ordinary startup unexpectedly enabled compliance")
+    configured = render(options)
+    require(configured.returncode == 0, configured.stderr.decode())
+    plist = work / "startup-compliance.plist"
+    plist.write_bytes(configured.stdout)
+    subprocess.run(["plutil", "-lint", str(plist)], cwd=ROOT, env=env, timeout=5, check=True)
+    job = plistlib.loads(configured.stdout)
+    require(job["ProgramArguments"] == [*base, *options] and job["KeepAlive"] and job["RunAtLoad"],
+            "The startup job lost configured options or its standing lifetime")
+    started = subprocess.run([*job["ProgramArguments"], "--once"], cwd=ROOT,
+                             env={**env, **job["EnvironmentVariables"]}, capture_output=True, timeout=10)
+    require(started.returncode == 0, started.stderr.decode())
+    report = json.loads(report_file.read_text())
+    require(report["recovery"]["enrollments"][0]["ok"] and report["health"]["enrollments"][0]["ok"]
+            and report["health"]["reminder_delivery"] == [] and (private / LEDGER).is_file(),
+            "The rendered command failed to run recovery and compliance from the saved directory")
+    old_cli = render(options, unsupported="send-reminder")
+    require(old_cli.returncode == 2 and b"mailbox listener send-reminder" in old_cli.stderr,
+            "The renderer accepted a CLI without configured delivery support")
+    invalid = render([*options[:-2], "0", "--send-reminders"])
+    require(invalid.returncode == 2 and b"retry interval must be positive" in invalid.stderr,
+            "The renderer accepted an invalid retry interval")
+    print("The validated macOS startup definition ran a combined fixture pass and rejected missing CLI support.")
+
+
 def launchd_definition(catalog, work, env, log):
     log_path = str(log.relative_to(ROOT))
     result = subprocess.run(
@@ -965,6 +1043,7 @@ def main():
     mode.add_argument("--health-contract", action="store_true", help="check read-only catalog health dispatch")
     mode.add_argument("--compliance-contract", action="store_true", help="check durable compliance observations across processes")
     mode.add_argument("--reminder-delivery-contract", action="store_true", help="check reserved delivery through an isolated sender")
+    mode.add_argument("--startup-compliance-contract", action="store_true", help="check configured macOS startup arguments")
     mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
     parser.add_argument("--launchd-login-registration", action="store_true",
                         help="stage only the temporary launchd definition in the native per-user registration directory")
@@ -986,6 +1065,9 @@ def main():
         return
     if args.reminder_delivery_contract:
         probe_reminder_delivery(work)
+        return
+    if args.startup_compliance_contract:
+        probe_startup_compliance(work)
         return
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")

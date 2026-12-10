@@ -55077,7 +55077,7 @@ silently promoted.
                   Limits: formatting passed. The linked command control
                     remains under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6`
-                  Status: `active` — deliver reserved notices through an authorized host mailbox.
+                  Status: `done` — implemented and isolated-verified delivery through an authorized host mailbox.
                   Owner: engineering, verified reminder delivery.
                   Acceptance: recheck the fresh reservation for the
                     exact binding and resolve its canonical role and
@@ -55133,7 +55133,7 @@ silently promoted.
                       produced a new key only after cooldown and cleared
                       the verified exit episode.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.4`
-                    Status: `active` — schedule compliance and recovery together under the standing host service.
+                    Status: `done` — scheduled compliance and recovery together under the standing host service.
                     Owner: engineering, recurring mailbox supervision.
                     Acceptance: enable the configured reminder lifecycle
                       through the normal host supervisor and startup
@@ -55153,11 +55153,15 @@ silently promoted.
                         reminder. A separate failing ledger pass kept its
                         successful recovery report alongside the health error.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.4.2`
-                      Status: `pending` — carry the configured compliance options into macOS startup.
-                      Owner: engineering, host startup definition.
+                      Status: `done` — carried the configured compliance options into macOS startup.
+                      Owner: engineering, REASONBRAID-REPAIR-2182 after clean `d27ac3166`.
                       Acceptance: render the same validated options and
                         require a prepared CLI with the necessary capabilities.
                         Verify generated arguments and isolated startup behavior.
+                      Evidence: `plutil` and an isolated run of the rendered
+                        supervisor command passed. The renderer refused an
+                        outdated CLI capability and an invalid reminder pace.
+                        System-domain registration remains separately owned.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
                 Status: `pending` — qualify mandatory watcher rollout on all five harnesses.
                 Owner: engineering, rebuilt and live host verification.
@@ -55171,6 +55175,14 @@ silently promoted.
                   after an earlier notice completes a one-shot wait.
                   Use the cross-peer cases in `.7.2.8` to verify the observed
                   gaps against the corresponding harness routes.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.4.1`
+                  Status: `pending` — connect the standing supervisor and rebuilt CLI in an isolated delivery control.
+                  Owner: engineering, integrated watcher compliance qualification.
+                  Acceptance: exercise a due notice through the real CLI
+                    and an isolated mailbox endpoint. Verify the exact sender,
+                    recipient and retained receipt, and ensure confirmed
+                    recovery or exit suppresses further notices. Keep all
+                    accounts and generated output in the fixture scope.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -56027,7 +56039,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.6.4.2` | `pending` | Render startup arguments for the standing service and verify the isolated launch definition. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.1` | `pending` | Prepare integrated qualification of host delivery through the real CLI and an isolated mailbox endpoint. |
+| 1vin100 | `PEER-COLLAB.7.3.1.9.7.4.3.6.4.2` | `done` | Verified the configured macOS definition and an isolated run of its emitted command. |
 | 1vin99 | `PEER-COLLAB.7.3.1.9.7.4.3.6.4.1` | `done` | Verified recurring compliance, due delivery, exact exit and recovery alongside a health error. |
 | 1vin98 | `PEER-COLLAB.7.3.1.9.7.4.3.6.3` | `done` | Verified receipt persistence, exact retry after interruption and a later notice after cooldown. |
 | 1vin97 | `PEER-COLLAB.7.3.1.9.7.4.3.6.2` | `done` | Verified isolated dispatch from the exact durable tenant sender, with the linked gate queued. |
@@ -103404,3 +103417,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The `--health-contract` and `--migration-contract` probes passed. Existing recovery-only and health-only callers retain their reports.
 - [x] **LOCKSTEP** — Document recurring foreground invocation, one combined pass, output grouping, exit codes and qualification limits.
 - Commit: REASONBRAID-REPAIR-2181 (leaf PEER-COLLAB.7.3.1.9.7.4.3.6.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.3.6.4.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2182 | Render configured watcher compliance at macOS startup
+- Behavior: the macOS startup definition accepts the same compliance store, pacing and delivery options as the foreground supervisor. The renderer verifies state scope and required CLI capabilities before emitting the definition.
+- Limits: isolated rendering and invocation passed. System-domain registration, boot and the live fleet remain under their existing qualification tasks.
+- Documentation: current
+- [x] **ROOT CAUSE** — The macOS startup definition always used recovery without compliance, although the foreground supervisor could run both phases.
+- [x] **ADDRESSED** — Reuse foreground option validation, verify the prepared CLI advertises the required operations, and carry the selected settings into the startup arguments.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --startup-compliance-contract` passed. It validated the property list, ran the emitted command against fixture roles, and refused missing CLI support and an invalid schedule. `git diff --check` passed.
+- [x] **NO REGRESSION** — The same control preserved the ordinary recovery definition. `--reminder-delivery-contract` passed against the shared foreground parser.
+- [x] **LOCKSTEP** — Document both startup examples, capability validation and the remaining system-domain and fleet verification.
+- Commit: REASONBRAID-REPAIR-2182 (leaf PEER-COLLAB.7.3.1.9.7.4.3.6.4.2).

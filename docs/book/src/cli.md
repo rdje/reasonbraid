@@ -1772,8 +1772,8 @@ result and shows the health error. Use `--once` for one combined pass or
 or unhealthy enrollment, and `0` when both checks succeed for every role.
 
 The isolated control exercised consecutive supervisor passes, delivery,
-a subsequent verified exit and recovery during a ledger failure. The
-macOS startup options and live host rollout remain pending.
+a subsequent verified exit and recovery during a ledger failure. Live
+host rollout remains pending.
 
 #### Start the mailbox supervisor at macOS system startup
 
@@ -1787,6 +1787,24 @@ PATH="$PWD/target/debug:$PATH" \
   > target/org.reasonbraid.mailbox-host.plist
 plutil -lint target/org.reasonbraid.mailbox-host.plist
 ```
+
+To start the configured recovery and reminder service at boot, render
+with the same compliance state directory and schedule used in the
+foreground. Use the private catalog with its authorized `reminder_senders`.
+
+```bash
+PATH="$PWD/target/debug:$PATH" \
+  python3 -B deploy/render_mailbox_launch_daemon.py --catalog .project-data/mailboxes.json \
+  --compliance-state-dir .project-data/mailboxes/compliance \
+  --reserve-reminders 60 900 --send-reminders \
+  > target/org.reasonbraid.mailbox-host.plist
+plutil -lint target/org.reasonbraid.mailbox-host.plist
+```
+
+The renderer checks the state directory and the selected CLI's advertised
+capabilities before writing the definition. The isolated startup control
+validated the property list and ran its emitted supervisor command against
+fixture enrollments. System-domain startup and fleet rollout remain pending.
 
 The host administrator registers the definition in launchd's system
 domain. macOS keeps the registration in its system LaunchDaemons

@@ -501,6 +501,26 @@ def supervise(path, once, interval, output, *, check_health=False, compliance_st
         time.sleep(interval)
 
 
+def add_compliance_options(parser):
+    parser.add_argument("--compliance-state-dir", help="check health and retain observations in an existing private directory")
+    parser.add_argument("--reserve-reminders", type=int, nargs=2, metavar=("FIRST_DELAY_SECONDS", "RETRY_SECONDS"),
+                        help="reserve eligible reminders with the specified initial delay and retry interval")
+    parser.add_argument("--send-reminders", action="store_true", help="send fresh notices through configured host roles")
+
+
+def reminder_schedule(compliance_state_dir, reserve_reminders, send_reminders):
+    if send_reminders and reserve_reminders is None:
+        raise ValueError("--send-reminders requires --reserve-reminders")
+    if reserve_reminders is None:
+        return None
+    if compliance_state_dir is None:
+        raise ValueError("--reserve-reminders requires --compliance-state-dir")
+    first_delay, retry_interval = reserve_reminders
+    if first_delay < 0 or retry_interval <= 0:
+        raise ValueError("the first reminder delay must be nonnegative and the retry interval must be positive")
+    return first_delay * 1_000_000_000, retry_interval * 1_000_000_000
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", required=True, help="private mailbox catalog relative to this repository")
@@ -508,25 +528,13 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true", help="make one supervisor pass and exit")
     mode.add_argument("--check-health", action="store_true", help="inspect current enrollment health once")
-    parser.add_argument("--compliance-state-dir", help="check health and retain observations in an existing private directory")
-    parser.add_argument("--reserve-reminders", type=int, nargs=2, metavar=("FIRST_DELAY_SECONDS", "RETRY_SECONDS"),
-                        help="reserve eligible reminders with the specified initial delay and retry interval")
-    parser.add_argument("--send-reminders", action="store_true", help="send fresh notices through configured host roles")
+    add_compliance_options(parser)
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
     args = parser.parse_args()
     if not math.isfinite(args.interval) or args.interval <= 0:
         parser.error("--interval must be positive and finite")
-    reminder_timing = None
-    if args.send_reminders and args.reserve_reminders is None:
-        parser.error("--send-reminders requires --reserve-reminders")
-    if args.reserve_reminders is not None:
-        if args.compliance_state_dir is None:
-            parser.error("--reserve-reminders requires --compliance-state-dir")
-        first_delay, retry_interval = args.reserve_reminders
-        if first_delay < 0 or retry_interval <= 0:
-            parser.error("the first reminder delay must be nonnegative and the retry interval must be positive")
-        reminder_timing = first_delay * 1_000_000_000, retry_interval * 1_000_000_000
     try:
+        reminder_timing = reminder_schedule(args.compliance_state_dir, args.reserve_reminders, args.send_reminders)
         catalog = local_path(args.catalog)
         report_path = local_path(args.report_file) if args.report_file is not None else None
         compliance_state = local_path(args.compliance_state_dir) if args.compliance_state_dir is not None else None
